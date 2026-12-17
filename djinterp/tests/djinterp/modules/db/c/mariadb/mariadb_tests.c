@@ -511,20 +511,20 @@ d_tests_mariadb_configure
 static
 void d_tests_mariadb_configure(void)
 {
-    g_options.host        = d_tests_mariadb_setting(
-                                "DJINTERP_TEST_MARIADB_HOST",
+    g_options.host        =
+        d_tests_mariadb_setting("DJINTERP_TEST_MARIADB_HOST",
                                 &g_copies.host,
                                 "127.0.0.1");
-    g_options.user        = d_tests_mariadb_setting(
-                                "DJINTERP_TEST_MARIADB_USER",
+    g_options.user        =
+        d_tests_mariadb_setting("DJINTERP_TEST_MARIADB_USER",
                                 &g_copies.user,
                                 "root");
-    g_options.password    = d_tests_mariadb_setting(
-                                "DJINTERP_TEST_MARIADB_PASSWORD",
+    g_options.password    =
+        d_tests_mariadb_setting("DJINTERP_TEST_MARIADB_PASSWORD",
                                 &g_copies.password,
                                 NULL);
-    g_options.unix_socket = d_tests_mariadb_setting(
-                                "DJINTERP_TEST_MARIADB_SOCKET",
+    g_options.unix_socket =
+        d_tests_mariadb_setting("DJINTERP_TEST_MARIADB_SOCKET",
                                 &g_copies.unix_socket,
                                 NULL);
     g_options.port        = (unsigned)strtoul(
@@ -5292,10 +5292,10 @@ void d_tests_mariadb_described_types(void)
     const size_t            count      = sizeof(d_tests_mariadb_every_type) /
                                          sizeof(d_tests_mariadb_every_type[0]);
     char                    schema[96] = "";
-    struct dj_mariadb*       db         = d_tests_mariadb_make_every(
-                                             "types",
-                                             schema,
-                                             sizeof(schema));
+    struct dj_mariadb*       db         =
+        d_tests_mariadb_make_every("types",
+                                   schema,
+                                   sizeof(schema));
     struct dj_db_column_list columns    = { 0u, NULL };
 
     d_tests_mariadb_start("mariadb_schema", "described types");
@@ -5343,10 +5343,10 @@ static
 void d_tests_mariadb_described_attributes(void)
 {
     char                    schema[96] = "";
-    struct dj_mariadb*       db         = d_tests_mariadb_make_every(
-                                             "attributes",
-                                             schema,
-                                             sizeof(schema));
+    struct dj_mariadb*       db         =
+        d_tests_mariadb_make_every("attributes",
+                                   schema,
+                                   sizeof(schema));
     struct dj_db_column_list columns    = { 0u, NULL };
 
     d_tests_mariadb_start("mariadb_schema", "described attributes");
@@ -5672,10 +5672,10 @@ static
 void d_tests_mariadb_default_kinds(void)
 {
     char                           schema[96] = "";
-    struct dj_mariadb*              db         = d_tests_mariadb_begin(
-                                                    "kinds",
-                                                    schema,
-                                                    sizeof(schema));
+    struct dj_mariadb*              db         =
+        d_tests_mariadb_begin("kinds",
+                              schema,
+                              sizeof(schema));
     struct dj_db_column_list        columns    = { 0u, NULL };
     const struct dj_db_column_info* column     = NULL;
 
@@ -5762,10 +5762,10 @@ static
 void d_tests_mariadb_column_additions(void)
 {
     char                     schema[96] = "";
-    struct dj_mariadb*        db         = d_tests_mariadb_begin(
-                                              "additions",
-                                              schema,
-                                              sizeof(schema));
+    struct dj_mariadb*        db         =
+        d_tests_mariadb_begin("additions",
+                              schema,
+                              sizeof(schema));
     const struct dj_db_column note       = { "note", D_DB_TYPE_STRING, 0u,
                                             "'-'", 20u, 0u, NULL, 0u };
     const struct dj_db_column serial     = { "serial", D_DB_TYPE_INTEGER,
@@ -6154,10 +6154,10 @@ static
 void d_tests_mariadb_indexes(void)
 {
     char                  schema[96] = "";
-    struct dj_mariadb*     db         = d_tests_mariadb_make_indexed(
-                                           "indexes",
-                                           schema,
-                                           sizeof(schema));
+    struct dj_mariadb*     db         =
+        d_tests_mariadb_make_indexed("indexes",
+                                     schema,
+                                     sizeof(schema));
     struct dj_db_name_list names      = { 0u, NULL };
     bool                  exists     = false;
 
@@ -6194,10 +6194,10 @@ static
 void d_tests_mariadb_index_changes(void)
 {
     char                  schema[96] = "";
-    struct dj_mariadb*     db         = d_tests_mariadb_make_indexed(
-                                           "ixchanges",
-                                           schema,
-                                           sizeof(schema));
+    struct dj_mariadb*     db         =
+        d_tests_mariadb_make_indexed("ixchanges",
+                                     schema,
+                                     sizeof(schema));
     struct dj_db_name_list names      = { 0u, NULL };
 
     d_tests_mariadb_start("mariadb_schema", "index changes");
@@ -6276,10 +6276,10 @@ static
 void d_tests_mariadb_views(void)
 {
     char                  schema[96] = "";
-    struct dj_mariadb*     db         = d_tests_mariadb_make_viewed(
-                                           "views",
-                                           schema,
-                                           sizeof(schema));
+    struct dj_mariadb*     db         =
+        d_tests_mariadb_make_viewed("views",
+                                    schema,
+                                    sizeof(schema));
     struct dj_db_name_list names      = { 0u, NULL };
     bool                  exists     = false;
 
@@ -6393,10 +6393,10 @@ static
 void d_tests_mariadb_triggers(void)
 {
     char                  schema[96] = "";
-    struct dj_mariadb*     db         = d_tests_mariadb_make_triggered(
-                                           "triggers",
-                                           schema,
-                                           sizeof(schema));
+    struct dj_mariadb*     db         =
+        d_tests_mariadb_make_triggered("triggers",
+                                       schema,
+                                       sizeof(schema));
     struct dj_db_name_list names      = { 0u, NULL };
     bool                  exists     = false;
 
@@ -6443,8 +6443,8 @@ static
 void d_tests_mariadb_trigger_changes(void)
 {
     char              schema[96] = "";
-    struct dj_mariadb* db         = d_tests_mariadb_make_triggered(
-                                       "trchanges",
+    struct dj_mariadb* db         =
+        d_tests_mariadb_make_triggered("trchanges",
                                        schema,
                                        sizeof(schema));
 
@@ -7527,12 +7527,11 @@ int d_tests_mariadb_drive_next(
          (result == D_DB_WAIT) && (waits < D_TESTS_MARIADB_ROUNDS);
          ++waits)
     {
-        result = d_mariadb_next_result_continue(
-                     _db,
-                     d_tests_mariadb_wait(_pending),
-                     _pending,
-                     _rows,
-                     _changes);
+        result = d_mariadb_next_result_continue(_db,
+                                                d_tests_mariadb_wait(_pending),
+                                                _pending,
+                                                _rows,
+                                                _changes);
     }
 
     return result;
@@ -8187,11 +8186,11 @@ int d_tests_mariadb_update_nb(
          (result == D_DB_WAIT) && (waits < D_TESTS_MARIADB_ROUNDS);
          ++waits)
     {
-        result = d_mariadb_execute_update_continue(
-                     _statement,
-                     d_tests_mariadb_wait(&pending),
-                     &pending,
-                     _changes);
+        result =
+            d_mariadb_execute_update_continue(_statement,
+                                              d_tests_mariadb_wait(&pending),
+                                              &pending,
+                                              _changes);
     }
 
     return result;
@@ -8215,11 +8214,11 @@ int d_tests_mariadb_query_nb(
          (result == D_DB_WAIT) && (waits < D_TESTS_MARIADB_ROUNDS);
          ++waits)
     {
-        result = d_mariadb_execute_query_continue(
-                     _statement,
-                     d_tests_mariadb_wait(&pending),
-                     &pending,
-                     _rows);
+        result =
+            d_mariadb_execute_query_continue(_statement,
+                                             d_tests_mariadb_wait(&pending),
+                                             &pending,
+                                             _rows);
     }
 
     return result;
@@ -8242,10 +8241,9 @@ int d_tests_mariadb_open_nb(
          (result == D_DB_WAIT) && (waits < D_TESTS_MARIADB_ROUNDS);
          ++waits)
     {
-        result = d_mariadb_open_cursor_continue(
-                     _statement,
-                     d_tests_mariadb_wait(&pending),
-                     &pending);
+        result = d_mariadb_open_cursor_continue(_statement,
+                                                d_tests_mariadb_wait(&pending),
+                                                &pending);
     }
 
     return result;
@@ -8272,11 +8270,10 @@ int d_tests_mariadb_page_nb(
          (result == D_DB_WAIT) && (waits < D_TESTS_MARIADB_ROUNDS);
          ++waits)
     {
-        result = d_mariadb_fetch_rows_continue(
-                     _statement,
-                     d_tests_mariadb_wait(&pending),
-                     &pending,
-                     _rows);
+        result = d_mariadb_fetch_rows_continue(_statement,
+                                               d_tests_mariadb_wait(&pending),
+                                               &pending,
+                                               _rows);
     }
 
     return result;
@@ -8311,10 +8308,10 @@ static
 void d_tests_mariadb_statements_nonblocking(void)
 {
     char                        schema[80] = "";
-    struct dj_mariadb*           db         = d_tests_mariadb_begin(
-                                                 "stmtnb",
-                                                 schema,
-                                                 sizeof(schema));
+    struct dj_mariadb*           db         =
+        d_tests_mariadb_begin("stmtnb",
+                              schema,
+                              sizeof(schema));
     struct dj_mariadb_statement* statement  = NULL;
     struct dj_mariadb_statement* other      = NULL;
     struct dj_db_pending         pending;
@@ -8488,11 +8485,11 @@ void d_tests_mariadb_statements_nonblocking(void)
          (started == D_DB_WAIT) && (waits < D_TESTS_MARIADB_ROUNDS);
          ++waits)
     {
-        started = d_mariadb_execute_query_continue(
-                      other,
-                      d_tests_mariadb_wait(&pending),
-                      &pending,
-                      &rows);
+        started =
+            d_mariadb_execute_query_continue(other,
+                                             d_tests_mariadb_wait(&pending),
+                                             &pending,
+                                             &rows);
     }
 
     D_TESTS_MARIADB_OK(db, started);
@@ -8667,10 +8664,10 @@ static
 void d_tests_mariadb_session_nonblocking(void)
 {
     char                           schema[80] = "";
-    struct dj_mariadb*              holder     = d_tests_mariadb_begin(
-                                                    "sessnb",
-                                                    schema,
-                                                    sizeof(schema));
+    struct dj_mariadb*              holder     =
+        d_tests_mariadb_begin("sessnb",
+                              schema,
+                              sizeof(schema));
     struct dj_mariadb*              db         = NULL;
     struct dj_db_pending            pending;
     const struct dj_mariadb_setting init[1]    =
@@ -8684,10 +8681,10 @@ void d_tests_mariadb_session_nonblocking(void)
 
     d_tests_mariadb_start("mariadb_connection", "the session without blocking");
 
-    const struct dj_mariadb_setting* given = d_tests_mariadb_plain_first(
-                                                two,
-                                                init,
-                                                &count);
+    const struct dj_mariadb_setting* given =
+        d_tests_mariadb_plain_first(two,
+                                    init,
+                                    &count);
 
     D_TESTS_MARIADB_OK(NULL, d_mariadb_connect_with(&g_options,
                                                     given,

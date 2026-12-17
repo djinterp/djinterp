@@ -62,9 +62,9 @@ d_internal_test_layout_module(
     // each unit: its table of assertions is its whole body
     for (u = 0; u < _module->unit_count; ++u)
     {
-        unit = d_report_add_section(
-                   section,
-                   d_test_report_text(&_module->units[u].name));
+        unit =
+            d_report_add_section(section,
+                                 d_test_report_text(&_module->units[u].name));
 
         // its section, holding its table
         if ( (unit == NULL) ||

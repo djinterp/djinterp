@@ -827,8 +827,7 @@ d_tests_starttls_names_distinct(void)
            (i <= (int)D_STARTTLS_ERROR_VERIFY) );
          ++i)
     {
-        const char* text =
-            d_starttls_error_string((enum dj_starttls_error)i);
+        const char* text = d_starttls_error_string((enum dj_starttls_error)i);
 
         distinct = ( (text != NULL)     &&
                      (text[0] != '\0')  &&
@@ -2384,10 +2383,9 @@ d_tests_starttls_broken_writes(
                                          D_NET_ERROR_UNKNOWN);
         peer->fail_after = SIZE_MAX;
         peer->stalls     = true;
-        stalled          =
-            d_tests_starttls_write_fails(peer,
-                                         D_STARTTLS_ERROR_CLOSED,
-                                         D_NET_ERROR_CLOSED);
+        stalled          = d_tests_starttls_write_fails(peer,
+                                                        D_STARTTLS_ERROR_CLOSED,
+                                                        D_NET_ERROR_CLOSED);
     }
 
     d_tests_net_peer_free(peer);

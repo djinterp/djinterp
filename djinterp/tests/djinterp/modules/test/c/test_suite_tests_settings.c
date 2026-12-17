@@ -42,9 +42,8 @@ d_internal_tests_test_suite_set_suite(
     FILE**                        _stream
 )
 {
-    struct dj_test_suite* const suite =
-        d_tests_test_suite_quiet(_options->show,
-                                 _stream);
+    struct dj_test_suite* const suite = d_tests_test_suite_quiet(_options->show,
+                                                                 _stream);
 
     // no suite, or no file
     if (!suite)
@@ -705,9 +704,9 @@ d_tests_test_suite_settings_update(void)
     // the mode off: the file stays
     d_test_suite_options_init(&options);
 
-    struct dj_test_suite* suite = d_internal_tests_test_suite_set_suite(
-                                      &options,
-                                      &stream);
+    struct dj_test_suite* suite =
+        d_internal_tests_test_suite_set_suite(&options,
+                                              &stream);
 
     D_TEST_REQUIRE(suite != NULL);
     D_TEST_EXPECT(!d_test_suite_updating(suite));

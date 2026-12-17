@@ -207,8 +207,8 @@ d_pdf_options_init(
     _options->font_family       = D_PDF_FONT_COURIER;
     _options->align             = D_TEXT_ALIGN_LEFT;
     _options->font_size         = 11.0;
-    _options->text_color        = d_pdf_color_of_preset(
-                                      D_PDF_COLOR_PRESET_BLACK);
+    _options->text_color        =
+        d_pdf_color_of_preset(D_PDF_COLOR_PRESET_BLACK);
     _options->leading           = 14.0;
     _options->indent_cells      = 0u;
     _options->title             = NULL;

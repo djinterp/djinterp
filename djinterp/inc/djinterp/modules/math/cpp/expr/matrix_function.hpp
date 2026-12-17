@@ -1192,12 +1192,12 @@ NS_INTERNAL
         typedef linalg::internal::linalg_kernel<value> kernel;
 
         const std::vector<value> x    = expr_matrix_values_of(_a);
-        const value              norm = expr_matrix_root(
-            ( (expr_matrix_has_complex(_a)) ||
-              (expr_matrix_has_quaternion(_a)) )
-                ? expr_matrix_moduli_squared(x)
-                : kernel::norm_squared(x.data(),
-                                       x.size()));
+        const value              norm =
+            expr_matrix_root(( (expr_matrix_has_complex(_a)) ||
+                               (expr_matrix_has_quaternion(_a)) )
+                                 ? expr_matrix_moduli_squared(x)
+                                 : kernel::norm_squared(x.data(),
+                                                        x.size()));
 
         // in floating point, scaled where a square overflowed or underflowed
         switch (norm.kind())

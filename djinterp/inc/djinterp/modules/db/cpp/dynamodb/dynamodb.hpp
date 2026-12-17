@@ -1798,38 +1798,34 @@ using dynamodb_key = std::map<std::string, value>;
 //   detector: put_item(table, item) method.
 // wraps PutItem — writes (or replaces) a single item.
 template<typename Type>
-using dynamodb_put_item_t =
-    decltype(std::declval<Type&>().put_item(
-        std::declval<const std::string&>(),
-        std::declval<const dynamodb_item&>()));
+using dynamodb_put_item_t = decltype(std::declval<Type&>().put_item(
+                                std::declval<const std::string&>(),
+                                std::declval<const dynamodb_item&>()));
 
 // dynamodb_get_item_t
 //   detector: get_item(table, key) const method.
 // wraps GetItem — reads a single item by primary key.
 template<typename Type>
-using dynamodb_get_item_t =
-    decltype(std::declval<const Type&>().get_item(
-        std::declval<const std::string&>(),
-        std::declval<const dynamodb_key&>()));
+using dynamodb_get_item_t = decltype(std::declval<const Type&>().get_item(
+                                std::declval<const std::string&>(),
+                                std::declval<const dynamodb_key&>()));
 
 // dynamodb_update_item_t
 //   detector: update_item(table, key, updates) method.
 // wraps UpdateItem — mutates attributes of an existing item.
 template<typename Type>
-using dynamodb_update_item_t =
-    decltype(std::declval<Type&>().update_item(
-        std::declval<const std::string&>(),
-        std::declval<const dynamodb_key&>(),
-        std::declval<const dynamodb_item&>()));
+using dynamodb_update_item_t = decltype(std::declval<Type&>().update_item(
+                                   std::declval<const std::string&>(),
+                                   std::declval<const dynamodb_key&>(),
+                                   std::declval<const dynamodb_item&>()));
 
 // dynamodb_delete_item_t
 //   detector: delete_item(table, key) method.
 // wraps DeleteItem — removes a single item by primary key.
 template<typename Type>
-using dynamodb_delete_item_t =
-    decltype(std::declval<Type&>().delete_item(
-        std::declval<const std::string&>(),
-        std::declval<const dynamodb_key&>()));
+using dynamodb_delete_item_t = decltype(std::declval<Type&>().delete_item(
+                                   std::declval<const std::string&>(),
+                                   std::declval<const dynamodb_key&>()));
 
 // -------------------------------------------------------------------------
 // B.  batch operations
@@ -1863,18 +1859,16 @@ using dynamodb_batch_write_item_t =
 // wraps Query — partition-key-bounded retrieval with an optional
 // sort-key condition expression.
 template<typename Type>
-using dynamodb_query_t =
-    decltype(std::declval<const Type&>().query(
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>()));
+using dynamodb_query_t = decltype(std::declval<const Type&>().query(
+                             std::declval<const std::string&>(),
+                             std::declval<const std::string&>()));
 
 // dynamodb_scan_t
 //   detector: scan(table) const method.
 // wraps Scan — full-table sequential read (expensive; prefer query).
 template<typename Type>
-using dynamodb_scan_t =
-    decltype(std::declval<const Type&>().scan(
-        std::declval<const std::string&>()));
+using dynamodb_scan_t = decltype(std::declval<const Type&>().scan(
+                            std::declval<const std::string&>()));
 
 // -------------------------------------------------------------------------
 // D.  transactions
@@ -1957,19 +1951,17 @@ using dynamodb_delete_item_conditional_t =
 // wraps CreateTable. An empty sort_key denotes a simple (partition-only)
 // key schema.
 template<typename Type>
-using dynamodb_create_table_t =
-    decltype(std::declval<Type&>().create_table(
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>()));
+using dynamodb_create_table_t = decltype(std::declval<Type&>().create_table(
+                                    std::declval<const std::string&>(),
+                                    std::declval<const std::string&>(),
+                                    std::declval<const std::string&>()));
 
 // dynamodb_drop_table_t
 //   detector: drop_table(table) method.
 // wraps DeleteTable.
 template<typename Type>
-using dynamodb_drop_table_t =
-    decltype(std::declval<Type&>().drop_table(
-        std::declval<const std::string&>()));
+using dynamodb_drop_table_t = decltype(std::declval<Type&>().drop_table(
+                                  std::declval<const std::string&>()));
 
 // dynamodb_describe_table_t
 //   detector: describe_table(table) const method.
@@ -1983,10 +1975,9 @@ using dynamodb_describe_table_t =
 //   detector: update_table(table, spec) method.
 // wraps UpdateTable — throughput / billing / index changes.
 template<typename Type>
-using dynamodb_update_table_t =
-    decltype(std::declval<Type&>().update_table(
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>()));
+using dynamodb_update_table_t = decltype(std::declval<Type&>().update_table(
+                                    std::declval<const std::string&>(),
+                                    std::declval<const std::string&>()));
 
 // dynamodb_list_tables_t
 //   detector: list_tables() const method.
@@ -2022,11 +2013,10 @@ using dynamodb_delete_gsi_t =
 //   detector: query_index(table, index, key_condition) const method.
 // wraps Query against a secondary index.
 template<typename Type>
-using dynamodb_query_index_t =
-    decltype(std::declval<const Type&>().query_index(
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>()));
+using dynamodb_query_index_t = decltype(std::declval<const Type&>().query_index(
+                                   std::declval<const std::string&>(),
+                                   std::declval<const std::string&>(),
+                                   std::declval<const std::string&>()));
 
 // -------------------------------------------------------------------------
 // I.  DynamoDB Streams
@@ -2053,9 +2043,8 @@ using dynamodb_get_shard_iterator_t =
 //   detector: get_records(shard_iterator) const method.
 // wraps GetRecords.
 template<typename Type>
-using dynamodb_get_records_t =
-    decltype(std::declval<const Type&>().get_records(
-        std::declval<const std::string&>()));
+using dynamodb_get_records_t = decltype(std::declval<const Type&>().get_records(
+                                   std::declval<const std::string&>()));
 
 // dynamodb_list_streams_t
 //   detector: list_streams(table) const method.
@@ -2095,10 +2084,9 @@ using dynamodb_describe_ttl_t =
 //   detector: create_backup(table, backup_name) method.
 // wraps CreateBackup — on-demand backup.
 template<typename Type>
-using dynamodb_create_backup_t =
-    decltype(std::declval<Type&>().create_backup(
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>()));
+using dynamodb_create_backup_t = decltype(std::declval<Type&>().create_backup(
+                                     std::declval<const std::string&>(),
+                                     std::declval<const std::string&>()));
 
 // dynamodb_restore_from_backup_t
 //   detector: restore_table_from_backup(table, backup_arn) method.

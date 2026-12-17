@@ -1432,15 +1432,15 @@ bool d_tests_env_compiler_consistency_check(
           defined(D_ENV_COMPILER_MINOR)  && \
           defined(D_ENV_COMPILER_PATCHLEVEL) )
     {
-        bool at_least_self = D_ENV_COMPILER_VERSION_AT_LEAST(
-            D_ENV_COMPILER_MAJOR,
-            D_ENV_COMPILER_MINOR,
-            D_ENV_COMPILER_PATCHLEVEL);
+        bool at_least_self =
+            D_ENV_COMPILER_VERSION_AT_LEAST(D_ENV_COMPILER_MAJOR,
+                                            D_ENV_COMPILER_MINOR,
+                                            D_ENV_COMPILER_PATCHLEVEL);
 
-        bool at_most_self = D_ENV_COMPILER_VERSION_AT_MOST(
-            D_ENV_COMPILER_MAJOR,
-            D_ENV_COMPILER_MINOR,
-            D_ENV_COMPILER_PATCHLEVEL);
+        bool at_most_self =
+            D_ENV_COMPILER_VERSION_AT_MOST(D_ENV_COMPILER_MAJOR,
+                                           D_ENV_COMPILER_MINOR,
+                                           D_ENV_COMPILER_PATCHLEVEL);
 
         if (!D_TEST_CHECK_MSG(_suite,
                               "version is both at_least and at_most itself",

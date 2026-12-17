@@ -587,11 +587,10 @@ d_ftp_internal_client_send(
         return D_FTP_ERROR_INVALID_ARGUMENT;
     }
 
-    const enum dj_ftp_io io =
-        d_ftp_internal_client_write(_client,
-                                    &_client->control,
-                                    buffer.data,
-                                    buffer.length);
+    const enum dj_ftp_io io = d_ftp_internal_client_write(_client,
+                                                          &_client->control,
+                                                          buffer.data,
+                                                          buffer.length);
 
     // the control connection failed
     if (io != D_FTP_IO_OK)
@@ -660,8 +659,7 @@ d_ftp_internal_client_refusal(
     const struct dj_ftp_client* _client
 )
 {
-    const enum dj_ftp_error error =
-        d_ftp_error_from_reply(_client->reply.code);
+    const enum dj_ftp_error error = d_ftp_error_from_reply(_client->reply.code);
 
     return (error != D_FTP_OK) ? error : D_FTP_ERROR_UNEXPECTED_REPLY;
 }
@@ -1312,10 +1310,9 @@ d_ftp_client_command(
         return D_FTP_ERROR_BAD_SEQUENCE;
     }
 
-    const enum dj_ftp_error error =
-        d_ftp_internal_client_exchange(_client,
-                                       _command,
-                                       _argument);
+    const enum dj_ftp_error error = d_ftp_internal_client_exchange(_client,
+                                                                   _command,
+                                                                   _argument);
 
     return (error != D_FTP_OK) ? error
                                : d_ftp_error_from_reply(_client->reply.code);

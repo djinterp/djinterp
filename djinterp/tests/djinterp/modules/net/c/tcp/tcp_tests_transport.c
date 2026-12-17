@@ -593,10 +593,9 @@ d_tests_tcp_names(
                                  (d_tcp_connect(&pair.client,
                                                 &named,
                                                 NULL) == D_NET_OK) );
-    const bool named_unknown =
-        d_tests_tcp_endpoint(&named,
-                             UNKNOWN,
-                             80u);
+    const bool named_unknown = d_tests_tcp_endpoint(&named,
+                                                    UNKNOWN,
+                                                    80u);
 
     const enum dj_net_error unresolved =
         (named_unknown) ? d_tcp_connect(&pair.server,

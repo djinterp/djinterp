@@ -272,10 +272,10 @@ DResult<void> apply_open_settings(
 
     if (done)
     {
-        done = check_opening(
-                   _opened,
-                   _opened.set_foreign_keys(_sqlite.enable_foreign_keys),
-                   "set_foreign_keys");
+        done =
+            check_opening(_opened,
+                          _opened.set_foreign_keys(_sqlite.enable_foreign_keys),
+                          "set_foreign_keys");
     }
 
     // the journal, where it is not SQLite's default
@@ -623,13 +623,13 @@ DResult<void> sqlite_connection::set_foreign_keys(
     bool _enabled
 )
 {
-    DResult<void> set = this->run_guarded(
-        [this, _enabled]() -> DResult<void>
-        {
-            return m_check(m_db.set_foreign_keys(_enabled),
-                           failure_kind::query,
-                           "set_foreign_keys");
-        });
+    DResult<void> set =
+        this->run_guarded([this, _enabled]() -> DResult<void>
+                          {
+                              return m_check(m_db.set_foreign_keys(_enabled),
+                                             failure_kind::query,
+                                             "set_foreign_keys");
+                          });
 
     // the setting, as the connection now has it
     if (set)
@@ -644,13 +644,13 @@ DResult<void> sqlite_connection::set_busy_timeout(
     int _timeout_ms
 )
 {
-    DResult<void> set = this->run_guarded(
-        [this, _timeout_ms]() -> DResult<void>
-        {
-            return m_check(m_db.set_busy_timeout(_timeout_ms),
-                           failure_kind::query,
-                           "set_busy_timeout");
-        });
+    DResult<void> set =
+        this->run_guarded([this, _timeout_ms]() -> DResult<void>
+                          {
+                              return m_check(m_db.set_busy_timeout(_timeout_ms),
+                                             failure_kind::query,
+                                             "set_busy_timeout");
+                          });
 
     // the wait, as the connection now has it
     if (set)
@@ -1082,12 +1082,12 @@ DResult<void> sqlite_connection::connect_impl()
         flags |= D_SQLITE_OPEN_SHAREDCACHE;
     }
 
-    const int result = opened.open_with(
-        path,
-        flags,
-        (m_sqlite_config.vfs_name.empty())
-            ? face::string_arg()
-            : face::string_arg(m_sqlite_config.vfs_name));
+    const int result =
+        opened.open_with(path,
+                         flags,
+                         (m_sqlite_config.vfs_name.empty())
+                             ? face::string_arg()
+                             : face::string_arg(m_sqlite_config.vfs_name));
 
     // a file that does not open names itself in the message
     if (result != 0)
@@ -1306,13 +1306,13 @@ DResult<void> sqlite_connection::m_begin(
     const char*                     _operation
 )
 {
-    DResult<void> begun = this->run_guarded(
-        [this, _mode, _operation]() -> DResult<void>
-        {
-            return m_check(m_db.begin_transaction(_mode),
-                           failure_kind::transaction,
-                           _operation);
-        });
+    DResult<void> begun =
+        this->run_guarded([this, _mode, _operation]() -> DResult<void>
+                          {
+                              return m_check(m_db.begin_transaction(_mode),
+                                             failure_kind::transaction,
+                                             _operation);
+                          });
 
     // a transaction open, as the database now has one
     if (begun)

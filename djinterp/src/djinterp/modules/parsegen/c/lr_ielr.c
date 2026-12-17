@@ -326,10 +326,9 @@ d_parsegen_ielr_internal_phase1(
         // a kernel item [B -> b . A g] with g nullable hands its lookahead on
         for (uint32_t k = 0u; k < size; k++)
         {
-            const uint32_t item =
-                d_parsegen_ielr_internal_kernel_item(a,
-                                                     p,
-                                                     k);
+            const uint32_t item = d_parsegen_ielr_internal_kernel_item(a,
+                                                                       p,
+                                                                       k);
 
             if ( (d_parsegen_lr_internal_next(g,
                                               item) == sym) &&
@@ -376,9 +375,8 @@ d_parsegen_ielr_internal_new(
 )
 {
     struct dj_parsegen_lr_build* const build = _ielr->build;
-    const uint32_t size =
-        d_parsegen_ielr_internal_kernel_size(_ielr->lr0,
-                                             _state);
+    const uint32_t size = d_parsegen_ielr_internal_kernel_size(_ielr->lr0,
+                                                               _state);
     struct dj_parsegen_internal_ielr_annotation* const annotation =
         (struct dj_parsegen_internal_ielr_annotation*)
         d_parsegen_lr_internal_alloc(
@@ -583,10 +581,9 @@ d_parsegen_ielr_internal_through(
     struct dj_parsegen_internal_ielr_contribution* _contribution
 )
 {
-    const uint32_t go =
-        d_parsegen_lr_internal_goto_of(_ielr->lr0,
-                                       _state,
-                                       _symbol);
+    const uint32_t go = d_parsegen_lr_internal_goto_of(_ielr->lr0,
+                                                       _state,
+                                                       _symbol);
 
     // no goto on the symbol hands nothing on
     if (go == D_PARSEGEN_LR_NONE)
@@ -724,10 +721,9 @@ d_parsegen_ielr_internal_inadequacy(
             continue;
         }
 
-        const uint32_t kernel =
-            d_parsegen_lr_internal_kernel_find(_ielr->lr0,
-                                               _state,
-                                               _reduce[r]);
+        const uint32_t kernel = d_parsegen_lr_internal_kernel_find(_ielr->lr0,
+                                                                   _state,
+                                                                   _reduce[r]);
 
         // a kernel item contributes itself, an item of the closure through its
         // goto
@@ -930,10 +926,9 @@ d_parsegen_ielr_internal_carry(
                 d_parsegen_ielr_internal_kernel_item(_ielr->lr0,
                                                      _state,
                                                      k);
-            const uint32_t back =
-                d_parsegen_lr_internal_kernel_find(_ielr->lr0,
-                                                   _pred,
-                                                   item - 1u);
+            const uint32_t back = d_parsegen_lr_internal_kernel_find(_ielr->lr0,
+                                                                     _pred,
+                                                                     item - 1u);
 
             if (back != D_PARSEGEN_LR_NONE)
             {
@@ -1293,14 +1288,12 @@ d_parsegen_ielr_internal_candidate(
     // each kernel item of the target
     for (uint32_t k = 0u; k < size; k++)
     {
-        const uint32_t item =
-            d_parsegen_ielr_internal_kernel_item(a,
-                                                 _target,
-                                                 k);
-        const uint32_t back =
-            d_parsegen_lr_internal_kernel_find(a,
-                                               core,
-                                               item - 1u);
+        const uint32_t item = d_parsegen_ielr_internal_kernel_item(a,
+                                                                   _target,
+                                                                   k);
+        const uint32_t back = d_parsegen_lr_internal_kernel_find(a,
+                                                                 core,
+                                                                 item - 1u);
 
         // an item carried from the core takes its lookahead
         if (back != D_PARSEGEN_LR_NONE)
@@ -1361,9 +1354,8 @@ d_parsegen_ielr_internal_process(
     for (uint32_t tr = index[core]; tr < index[core + 1u]; tr++)
     {
         const uint32_t target = ((const uint32_t*)a->trans_target.data)[tr];
-        const uint32_t size   =
-            d_parsegen_ielr_internal_kernel_size(a,
-                                                 target);
+        const uint32_t size   = d_parsegen_ielr_internal_kernel_size(a,
+                                                                     target);
         uint32_t       found  = _ielr->first_iso[target];
 
         d_parsegen_ielr_internal_candidate(_ielr,

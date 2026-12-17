@@ -341,10 +341,10 @@ d_arg_internal_option_take_names(
         const size_t              end   = (comma != NULL)
                                           ? (size_t)(comma - _names.data)
                                           : _names.length;
-        const struct dj_pack_text piece = d_arg_internal_trim(
-                                              d_arg_internal_span(
-                                                  _names.data + start,
-                                                  end - start));
+        const struct dj_pack_text piece =
+            d_arg_internal_trim(d_arg_internal_span(
+                                    _names.data + start,
+                                    end - start));
 
         // an empty piece names nothing; the first bad one fails the option
         if (piece.length > 0u)
@@ -546,8 +546,8 @@ d_arg_internal_option_append_names(
     // each name of the list
     for (size_t index = 0u; index < _names->count; ++index)
     {
-        const struct dj_pack_text name = d_arg_internal_text_of(
-                                             _names->items[index]);
+        const struct dj_pack_text name =
+            d_arg_internal_text_of(_names->items[index]);
 
         // a comma before every name but the first
         if (!_writer->first)
@@ -938,10 +938,10 @@ d_arg_internal_option_matching_positional(
     const struct dj_arg_option* _other
 )
 {
-    const struct dj_pack_text mine   = d_arg_internal_text_of(
-                                           _option->positional_name);
-    const struct dj_pack_text theirs = d_arg_internal_text_of(
-                                           _other->positional_name);
+    const struct dj_pack_text mine   =
+        d_arg_internal_text_of(_option->positional_name);
+    const struct dj_pack_text theirs =
+        d_arg_internal_text_of(_other->positional_name);
 
     // this option has only its positional name
     if ( (_option->short_names.count == 0u)  &&

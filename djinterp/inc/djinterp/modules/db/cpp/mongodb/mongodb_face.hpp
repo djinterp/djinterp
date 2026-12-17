@@ -602,9 +602,9 @@ public:
     ) const
     {
         text      text_value;
-        const int result = d_mongodb_change_stream_resume_token(
-            m_stream,
-            text_value.out());
+        const int result =
+            d_mongodb_change_stream_resume_token(m_stream,
+                                                 text_value.out());
 
         _token = text_value.str();
 
@@ -618,9 +618,9 @@ public:
     ) const
     {
         text      text_value;
-        const int result = d_mongodb_change_stream_resume_token(
-            m_stream,
-            text_value.out());
+        const int result =
+            d_mongodb_change_stream_resume_token(m_stream,
+                                                 text_value.out());
 
         // the text; nothing for SQL NULL, and for a failure
         if (text_value.is_null())
@@ -1992,14 +1992,14 @@ public:
     ) D_NOEXCEPT
     {
         dj_mongodb_write_counts value{};
-        const int               result = d_mongodb_update_one(
-            m_db,
-            _database.c_str(),
-            _collection.c_str(),
-            _filter.c_str(),
-            _update.c_str(),
-            _options.c_str(),
-            &value);
+        const int               result =
+            d_mongodb_update_one(m_db,
+                                 _database.c_str(),
+                                 _collection.c_str(),
+                                 _filter.c_str(),
+                                 _update.c_str(),
+                                 _options.c_str(),
+                                 &value);
 
         // the value, or the layer's result when it failed
         if (result != 0)
@@ -2041,14 +2041,14 @@ public:
     ) D_NOEXCEPT
     {
         dj_mongodb_write_counts value{};
-        const int               result = d_mongodb_update_many(
-            m_db,
-            _database.c_str(),
-            _collection.c_str(),
-            _filter.c_str(),
-            _update.c_str(),
-            _options.c_str(),
-            &value);
+        const int               result =
+            d_mongodb_update_many(m_db,
+                                  _database.c_str(),
+                                  _collection.c_str(),
+                                  _filter.c_str(),
+                                  _update.c_str(),
+                                  _options.c_str(),
+                                  &value);
 
         // the value, or the layer's result when it failed
         if (result != 0)
@@ -2090,14 +2090,14 @@ public:
     ) D_NOEXCEPT
     {
         dj_mongodb_write_counts value{};
-        const int               result = d_mongodb_replace_one(
-            m_db,
-            _database.c_str(),
-            _collection.c_str(),
-            _filter.c_str(),
-            _replacement.c_str(),
-            _options.c_str(),
-            &value);
+        const int               result =
+            d_mongodb_replace_one(m_db,
+                                  _database.c_str(),
+                                  _collection.c_str(),
+                                  _filter.c_str(),
+                                  _replacement.c_str(),
+                                  _options.c_str(),
+                                  &value);
 
         // the value, or the layer's result when it failed
         if (result != 0)
@@ -2265,12 +2265,12 @@ public:
     ) const D_NOEXCEPT
     {
         re_std::int64_t value{};
-        const int       result = d_mongodb_estimated_document_count(
-            m_db,
-            _database.c_str(),
-            _collection.c_str(),
-            _options.c_str(),
-            &value);
+        const int       result =
+            d_mongodb_estimated_document_count(m_db,
+                                               _database.c_str(),
+                                               _collection.c_str(),
+                                               _options.c_str(),
+                                               &value);
 
         // the value, or the layer's result when it failed
         if (result != 0)
@@ -2544,14 +2544,14 @@ public:
     ) D_NOEXCEPT
     {
         dj_mongodb_write_counts value{};
-        const int               result = d_mongodb_bulk_write(
-            m_db,
-            _database.c_str(),
-            _collection.c_str(),
-            _operations.c_str(),
-            _flags,
-            _options.c_str(),
-            &value);
+        const int               result =
+            d_mongodb_bulk_write(m_db,
+                                 _database.c_str(),
+                                 _collection.c_str(),
+                                 _operations.c_str(),
+                                 _flags,
+                                 _options.c_str(),
+                                 &value);
 
         // the value, or the layer's result when it failed
         if (result != 0)
@@ -2587,12 +2587,12 @@ public:
     ) D_NOEXCEPT
     {
         dj_mongodb_write_counts value{};
-        const int               result = d_mongodb_client_bulk_write(
-            m_db,
-            _operations.c_str(),
-            _flags,
-            _options.c_str(),
-            &value);
+        const int               result =
+            d_mongodb_client_bulk_write(m_db,
+                                        _operations.c_str(),
+                                        _flags,
+                                        _options.c_str(),
+                                        &value);
 
         // the value, or the layer's result when it failed
         if (result != 0)
@@ -2759,13 +2759,13 @@ public:
     ) D_NOEXCEPT
     {
         mongodb_change_stream value{};
-        const int             result = d_mongodb_watch_collection(
-            m_db,
-            _database.c_str(),
-            _collection.c_str(),
-            _pipeline.c_str(),
-            _options.c_str(),
-            value.out());
+        const int             result =
+            d_mongodb_watch_collection(m_db,
+                                       _database.c_str(),
+                                       _collection.c_str(),
+                                       _pipeline.c_str(),
+                                       _options.c_str(),
+                                       value.out());
 
         // the value, or the layer's result when it failed
         if (result != 0)
@@ -2801,12 +2801,12 @@ public:
     ) D_NOEXCEPT
     {
         mongodb_change_stream value{};
-        const int             result = d_mongodb_watch_database(
-            m_db,
-            _database.c_str(),
-            _pipeline.c_str(),
-            _options.c_str(),
-            value.out());
+        const int             result =
+            d_mongodb_watch_database(m_db,
+                                     _database.c_str(),
+                                     _pipeline.c_str(),
+                                     _options.c_str(),
+                                     value.out());
 
         // the value, or the layer's result when it failed
         if (result != 0)
@@ -2839,11 +2839,11 @@ public:
     ) D_NOEXCEPT
     {
         mongodb_change_stream value{};
-        const int             result = d_mongodb_watch_deployment(
-            m_db,
-            _pipeline.c_str(),
-            _options.c_str(),
-            value.out());
+        const int             result =
+            d_mongodb_watch_deployment(m_db,
+                                       _pipeline.c_str(),
+                                       _options.c_str(),
+                                       value.out());
 
         // the value, or the layer's result when it failed
         if (result != 0)

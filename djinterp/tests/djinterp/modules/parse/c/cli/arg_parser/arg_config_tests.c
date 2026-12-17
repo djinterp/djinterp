@@ -20176,8 +20176,8 @@ d_tests_arg_config_stream_nulls(void)
     const int                        no_text   =
         d_arg_parser_parse_config(&run.parser,
                                   gone);
-    const struct dj_arg_error* const error     = d_arg_parser_error(
-                                                     &run.parser);
+    const struct dj_arg_error* const error     =
+        d_arg_parser_error(&run.parser);
     const bool                       kept      =
         ( (error != NULL)                        &&
           (error->status == D_ARG_ERROR_PARSE) );

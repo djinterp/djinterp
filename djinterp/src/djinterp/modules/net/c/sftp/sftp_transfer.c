@@ -537,9 +537,8 @@ d_internal_download_status(
     struct dj_sftp_packet*            _packet
 )
 {
-    const enum dj_sftp_error error =
-        d_sftp_internal_client_status(_client,
-                                      _packet);
+    const enum dj_sftp_error error = d_sftp_internal_client_status(_client,
+                                                                   _packet);
 
     // EOF: nothing more lies from here on
     if (error == D_SFTP_ERROR_EOF)
@@ -741,10 +740,9 @@ d_internal_download_advance(
         // bytes that arrived before the slot's turn go first
         if (slot->filled > 0u)
         {
-            const enum dj_sftp_error error =
-                _download->sink(_download->context,
-                                slot->data,
-                                slot->filled);
+            const enum dj_sftp_error error = _download->sink(_download->context,
+                                                             slot->data,
+                                                             slot->filled);
 
             if (error != D_SFTP_OK)
             {

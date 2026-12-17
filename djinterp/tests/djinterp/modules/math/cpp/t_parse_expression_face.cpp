@@ -1059,12 +1059,11 @@ namespace
 
         // (1 + 2) * (3 + 4) + x: one pass folds the numbers, bottom up,
         // and a second changes nothing
-        const t_expr numbers_term =
-            A2(t_op_add,
-               A2(t_op_mul,
-                  A2(t_op_add, L("1"), L("2")),
-                  A2(t_op_add, L("3"), L("4"))),
-               L("x"));
+        const t_expr numbers_term = A2(t_op_add,
+                                       A2(t_op_mul,
+                                          A2(t_op_add, L("1"), L("2")),
+                                          A2(t_op_add, L("3"), L("4"))),
+                                       L("x"));
         const t_expr folded =
             dj::rewrite_to_fixpoint<t_op, t_atom>(numbers_term, &t_fold_rule);
 

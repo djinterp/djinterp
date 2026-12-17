@@ -109,18 +109,16 @@ d_tests_expr_term(void)
 
         d_parse_expr_term_init_heap(&w);
 
-        const uint32_t short_copy =
-            d_parse_expr_term_copy_with(&w,
-                                        &t,
-                                        both,
-                                        room,
-                                        need - 1u);
-        const uint32_t made =
-            d_parse_expr_term_copy_with(&w,
-                                        &t,
-                                        both,
-                                        room,
-                                        need);
+        const uint32_t short_copy = d_parse_expr_term_copy_with(&w,
+                                                                &t,
+                                                                both,
+                                                                room,
+                                                                need - 1u);
+        const uint32_t made = d_parse_expr_term_copy_with(&w,
+                                                          &t,
+                                                          both,
+                                                          room,
+                                                          need);
 
         ok = d_tests_expr_expect(( (ok)                                  &&
                                    (need <= sizeof(room))                &&

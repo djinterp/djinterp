@@ -999,8 +999,7 @@ d_tests_inverse_random(void)
         {
             const long double u = (long double)d_tests_unit() +
                                   (d_tests_top(11) * ldexpl(1.0L, -64));
-            volatile long double x =
-                d_tests_inverse_argument(k, u, 62, 16000);
+            volatile long double x = d_tests_inverse_argument(k, u, 62, 16000);
             const long double got = d_tests_inverse_one(k, 2, true, x);
             const double      d   = D_TESTS_ULPS_LD(got, library[k](x));
 

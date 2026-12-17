@@ -1311,8 +1311,8 @@ namespace
         typedef m::quaternion<ld>                        q_type;
 
         const ld                    eps = std::numeric_limits<ld>::epsilon();
-        const m::value              A   = d_tests_value_of(
-            "[sqrt(2), jm; km, 1]");
+        const m::value              A   =
+            d_tests_value_of("[sqrt(2), jm; km, 1]");
         const std::vector<m::value> e   = d_tests_elements(A);
         std::vector<operand>        oa;
         std::vector<q_type>         qa;
@@ -1445,8 +1445,8 @@ namespace
         {
             const m::value A   = d_tests_random_exact(_rng, 3);
             const m::value B   = d_tests_random_exact(_rng, 3);
-            const m::value R   = d_tests_value_of(
-                "[3, 1, 0; 1, 4, 1; 0, 1, 5]");
+            const m::value R   =
+                d_tests_value_of("[3, 1, 0; 1, 4, 1; 0, 1, 5]");
             const m::value inv = m::expr_inv(A).value();
             const m::value X   = m::expr_solve(A, B).value();
             const m::value Y   = m::expr_solve(R, B).value();
@@ -1658,8 +1658,8 @@ namespace
         bool                        _hermitian
     )
     {
-        const std::vector<m::value> values = d_tests_elements(
-            m::expr_eig(_a).value());
+        const std::vector<m::value> values =
+            d_tests_elements(m::expr_eig(_a).value());
         long double                 size   = 0.0L;
         bool                        ok     = ( (values.size() == _ref.n) &&
                                                (m::expr_norm(_a).value().to(
@@ -1860,8 +1860,7 @@ namespace
             const std::string u  = ( (k == 0) ? "[1 + jm, 0; 0, 2 - im + km]"
                                               : "[1 + jm, 0, 0; 0, 2km, 0; "
                                                 "0, 0, 3 - im]" );
-            const m::value    e1 = d_tests_value_of(
-                ("eig(" + a + ")").c_str());
+            const m::value    e1 = d_tests_value_of(("eig(" + a + ")").c_str());
             const m::value    e2 = d_tests_value_of(
                 ("eig(" + u + " * " + a + " * inv(" + u + "))").c_str());
             const std::vector<m::value> x = d_tests_elements(e1);
@@ -1949,8 +1948,8 @@ namespace
                     d_tests_q(Type(0), Type(0), Type(0), Type(0)),
                     d_tests_q(Type(1), Type(2), Type(3), Type(4)),
                     b });
-        const std::vector<m::value> e = d_tests_elements(
-            m::expr_eig(U).value());
+        const std::vector<m::value> e =
+            d_tests_elements(m::expr_eig(U).value());
         m::complex<Type>            z0;
         m::complex<Type>            z1;
 
@@ -2021,8 +2020,8 @@ namespace
                     d_tests_q(0.0, 0.0, 1.0, 0.0),
                     d_tests_q(0.0, 0.0, 0.0, 1.0),
                     d_tests_q(2.0, 0.0, 0.0, 0.0) });
-        const std::vector<m::value> nans = d_tests_elements(
-            m::expr_eig(N).value());
+        const std::vector<m::value> nans =
+            d_tests_elements(m::expr_eig(N).value());
         long double re = 0.0L;
         long double im = 0.0L;
 

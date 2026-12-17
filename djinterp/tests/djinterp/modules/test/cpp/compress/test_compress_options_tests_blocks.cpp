@@ -35,8 +35,7 @@ bool co_check_block(
         const dj::DCompressOptions moved = co_mutated(i);
         const bool                 mine  = (std::string(t[i].block) ==
                                             std::string(_block));
-        const bool                 eq    =
-            co_block_equal(_block, fresh, moved);
+        const bool                 eq    = co_block_equal(_block, fresh, moved);
 
         if (mine)
         {

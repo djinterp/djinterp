@@ -1392,11 +1392,11 @@ template<typename Type,
          typename>
 DResult<void> database_connection<Derived, DbType>::begin_transaction()
 {
-    DResult<void> done = run_guarded(
-        [this]() -> DResult<void>
-        {
-            return m_self().begin_transaction_impl();
-        });
+    DResult<void> done =
+        run_guarded([this]() -> DResult<void>
+                    {
+                        return m_self().begin_transaction_impl();
+                    });
 
     // the transaction's state, as the database left it
     if (done)
@@ -1415,11 +1415,11 @@ DResult<void> database_connection<Derived, DbType>::begin_transaction(
     isolation_level _isolation
 )
 {
-    DResult<void> done = run_guarded(
-        [this, _isolation]() -> DResult<void>
-        {
-            return m_self().begin_transaction_impl(_isolation);
-        });
+    DResult<void> done =
+        run_guarded([this, _isolation]() -> DResult<void>
+                    {
+                        return m_self().begin_transaction_impl(_isolation);
+                    });
 
     // the transaction's state, as the database left it
     if (done)
@@ -1436,11 +1436,10 @@ template<typename Type,
          typename>
 DResult<void> database_connection<Derived, DbType>::commit()
 {
-    DResult<void> done = run_guarded(
-        [this]() -> DResult<void>
-        {
-            return m_self().commit_impl();
-        });
+    DResult<void> done = run_guarded([this]() -> DResult<void>
+                                     {
+                                         return m_self().commit_impl();
+                                     });
 
     // the transaction's state, as the database left it
     if (done)
@@ -1457,11 +1456,10 @@ template<typename Type,
          typename>
 DResult<void> database_connection<Derived, DbType>::rollback()
 {
-    DResult<void> done = run_guarded(
-        [this]() -> DResult<void>
-        {
-            return m_self().rollback_impl();
-        });
+    DResult<void> done = run_guarded([this]() -> DResult<void>
+                                     {
+                                         return m_self().rollback_impl();
+                                     });
 
     // the transaction's state, as the database left it
     if (done)
@@ -1644,11 +1642,11 @@ DResult<void> database_connection<Derived, DbType>::set_auto_commit(
     bool _enabled
 )
 {
-    DResult<void> set = run_guarded(
-        [this, _enabled]() -> DResult<void>
-        {
-            return m_self().set_auto_commit_impl(_enabled);
-        });
+    DResult<void> set =
+        run_guarded([this, _enabled]() -> DResult<void>
+                    {
+                        return m_self().set_auto_commit_impl(_enabled);
+                    });
 
     // the mode, as the session now has it
     if (set)
@@ -2158,10 +2156,9 @@ NS_INTERNAL
     // calls; their absence makes the operation done as it starts for an
     // embedded vendor (SQLite), and refused for any other (MongoDB)
     template<typename Face>
-    using send_query_start_t =
-        decltype(std::declval<Face&>().send_query_start(
-            std::declval<face::string_arg>(),
-            std::declval<dj_db_pending&>()));
+    using send_query_start_t = decltype(std::declval<Face&>().send_query_start(
+                                   std::declval<face::string_arg>(),
+                                   std::declval<dj_db_pending&>()));
 
     template<typename Type>
     using connect_start_hook_t =
@@ -2960,17 +2957,17 @@ using execute_async_t = decltype(std::declval<Type&>().execute_async(
 // execute_query_async_t
 //   detector: execute_query_async(const std::string&) method.
 template<typename Type>
-using execute_query_async_t = decltype(
-    std::declval<Type&>().execute_query_async(
-        std::declval<const std::string&>()));
+using execute_query_async_t =
+    decltype(std::declval<Type&>().execute_query_async(
+                 std::declval<const std::string&>()));
 
 // 2.1.4
 // execute_update_async_t
 //   detector: execute_update_async(const std::string&) method.
 template<typename Type>
-using execute_update_async_t = decltype(
-    std::declval<Type&>().execute_update_async(
-        std::declval<const std::string&>()));
+using execute_update_async_t =
+    decltype(std::declval<Type&>().execute_update_async(
+                 std::declval<const std::string&>()));
 
 // 2.2    Traits
 //------------------------------------------------------------------------------

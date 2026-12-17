@@ -1926,15 +1926,15 @@ define_gen_check(
 )
 {
     const auto   gens = std::make_shared<DGenRequest>();
-    kit::DCommand gen  = _program.add_command(
-        "gen",
-        "write a sheet's header, in C or C++",
-        [gens](kit::DProgram& _p, kit::DCommand _c)
-        {
-            return run_gen(_p,
-                           _c,
-                           *gens);
-        });
+    kit::DCommand gen  =
+        _program.add_command("gen",
+                             "write a sheet's header, in C or C++",
+                             [gens](kit::DProgram& _p, kit::DCommand _c)
+                             {
+                                 return run_gen(_p,
+                                                _c,
+                                                *gens);
+                             });
 
     gen.group(reading);
     gen.add_option("SHEET",
@@ -2104,15 +2104,15 @@ define_examples(
 )
 {
     const auto   request = std::make_shared<DExamplesRequest>();
-    kit::DCommand made    = _program.add_command(
-        "examples",
-        "list the built-in examples, by shelf",
-        [request](kit::DProgram& _p, kit::DCommand _c)
-        {
-            return run_examples(_p,
-                                _c,
-                                *request);
-        });
+    kit::DCommand made    =
+        _program.add_command("examples",
+                             "list the built-in examples, by shelf",
+                             [request](kit::DProgram& _p, kit::DCommand _c)
+                             {
+                                 return run_examples(_p,
+                                                     _c,
+                                                     *request);
+                             });
 
     made.group(reading);
     add_format(made,

@@ -883,10 +883,10 @@ int d_internal_postgres_prepare_text(
     PGresult* description = NULL;
 
     made->prepared = true;
-    result         = d_internal_postgres_take(
-                         _db,
-                         PQdescribePrepared(_db, made->name),
-                         &description);
+    result         =
+        d_internal_postgres_take(_db,
+                                 PQdescribePrepared(_db, made->name),
+                                 &description);
 
     // the parameters, counted, and room for their values
     if (result == 0)
@@ -1295,11 +1295,10 @@ int d_internal_postgres_drive(
         // the exchange's send, written as far as the socket takes it
         if (_statement->sending)
         {
-            const int written = d_internal_postgres_flush(
-                                    db,
-                                    events,
-                                    _statement->turned_on,
-                                    _pending);
+            const int written = d_internal_postgres_flush(db,
+                                                          events,
+                                                          _statement->turned_on,
+                                                          _pending);
 
             if (written == D_DB_WAIT)
             {
@@ -1862,10 +1861,10 @@ int d_postgres_prepare_start(
     const bool look = ( ( (!d_internal_postgres_closes()) ||
                           (dj_internal_postgres_left_behind != 0) ) &&
                         (PQtransactionStatus(_db) == PQTRANS_INTRANS) );
-    const int  sent = d_internal_postgres_send_phase(
-                          made,
-                          (look) ? D_INTERNAL_POSTGRES_LOOKING
-                                 : D_INTERNAL_POSTGRES_PREPARING);
+    const int  sent =
+        d_internal_postgres_send_phase(made,
+                                       (look) ? D_INTERNAL_POSTGRES_LOOKING
+                                              : D_INTERNAL_POSTGRES_PREPARING);
 
     // refused before anything was sent
     if (sent != D_DB_WAIT)
@@ -2423,9 +2422,9 @@ int d_postgres_execute_start(
         return ready;
     }
 
-    const int sent = d_internal_postgres_send_phase(
-                         _statement,
-                         D_INTERNAL_POSTGRES_EXECUTING);
+    const int sent =
+        d_internal_postgres_send_phase(_statement,
+                                       D_INTERNAL_POSTGRES_EXECUTING);
 
     // refused before anything was sent
     if (sent != D_DB_WAIT)
@@ -2474,12 +2473,12 @@ int d_postgres_execute_update_continue(
     int64_t*                      _changes
 )
 {
-    const int result = d_internal_postgres_continue(
-                           _statement,
-                           _events,
-                           _pending,
-                           D_INTERNAL_POSTGRES_EXECUTING,
-                           D_INTERNAL_POSTGRES_EXECUTING);
+    const int result =
+        d_internal_postgres_continue(_statement,
+                                     _events,
+                                     _pending,
+                                     D_INTERNAL_POSTGRES_EXECUTING,
+                                     D_INTERNAL_POSTGRES_EXECUTING);
 
     // still to come, or a failure
     if (result != 0)
@@ -2531,12 +2530,12 @@ int d_postgres_execute_query_continue(
         return D_DB_INVALID_ARGUMENT;
     }
 
-    const int result = d_internal_postgres_continue(
-                           _statement,
-                           _events,
-                           _pending,
-                           D_INTERNAL_POSTGRES_EXECUTING,
-                           D_INTERNAL_POSTGRES_EXECUTING);
+    const int result =
+        d_internal_postgres_continue(_statement,
+                                     _events,
+                                     _pending,
+                                     D_INTERNAL_POSTGRES_EXECUTING,
+                                     D_INTERNAL_POSTGRES_EXECUTING);
 
     // still to come, or a failure
     if (result != 0)
@@ -2583,9 +2582,9 @@ int d_postgres_open_cursor_start(
         return ready;
     }
 
-    const int sent = d_internal_postgres_send_phase(
-                         _statement,
-                         D_INTERNAL_POSTGRES_OPENING);
+    const int sent =
+        d_internal_postgres_send_phase(_statement,
+                                       D_INTERNAL_POSTGRES_OPENING);
 
     return (sent == D_DB_WAIT)
                ? d_internal_postgres_continue(_statement,

@@ -196,12 +196,12 @@ int d_internal_mongodb_storage_total(
     bson_append_document_end(&stage, &stats);
     bson_append_document_end(&pipeline, &stage);
 
-    mongoc_cursor_t* const cursor = mongoc_collection_aggregate(
-                                        collection,
-                                        MONGOC_QUERY_NONE,
-                                        &pipeline,
-                                        NULL,
-                                        NULL);
+    mongoc_cursor_t* const cursor =
+        mongoc_collection_aggregate(collection,
+                                    MONGOC_QUERY_NONE,
+                                    &pipeline,
+                                    NULL,
+                                    NULL);
     const bson_t*          entry  = NULL;
     int64_t                total  = 0;
     bson_error_t           error;

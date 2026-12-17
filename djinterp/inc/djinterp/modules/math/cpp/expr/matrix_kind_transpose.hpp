@@ -406,8 +406,7 @@ NS_INTERNAL
                 return value(D_MATH_VALUE_ERROR_DOMAIN);
             }
 
-            const std::vector<value> elements =
-                expr_block_elements(_rows[i]);
+            const std::vector<value> elements = expr_block_elements(_rows[i]);
 
             begun    = true;
             rows    += shape.rows;

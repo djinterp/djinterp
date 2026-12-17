@@ -1436,14 +1436,14 @@ public:
         }
 
         // hand each live subscriber to the (possibly overridden) deliverer.
-        const size_type delivered = m_registry.dispatch(
-            _topic,
-            [&](handler_type& _h)
-            {
-                m_self().do_deliver(_h,
-                                    _topic,
-                                    _payload);
-            });
+        const size_type delivered =
+            m_registry.dispatch(_topic,
+                                [&](handler_type& _h)
+                                {
+                                    m_self().do_deliver(_h,
+                                                        _topic,
+                                                        _payload);
+                                });
 
         return (delivered > 0)
                ? DPubSubStatusOk

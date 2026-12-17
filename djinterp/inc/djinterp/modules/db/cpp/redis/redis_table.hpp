@@ -566,10 +566,9 @@ namespace redis {
                 return internal::fail(std::move(ready.error()));
             }
 
-            const std::string pattern =
-                make_redis_key(m_key_prefix,
-                               m_separator,
-                               _suffix_pattern);
+            const std::string pattern = make_redis_key(m_key_prefix,
+                                                       m_separator,
+                                                       _suffix_pattern);
 
             std::vector<std::string> result;
             re_std::int64_t          cursor = 0;
@@ -616,8 +615,7 @@ namespace redis {
 
             for (const auto& id : *ids)
             {
-                DResult<row_type> fields =
-                    m_connection->hgetall(row_key(id));
+                DResult<row_type> fields = m_connection->hgetall(row_key(id));
 
                 if (!fields)
                 {

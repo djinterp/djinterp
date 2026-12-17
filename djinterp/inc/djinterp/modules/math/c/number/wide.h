@@ -1050,10 +1050,8 @@ d_math_wide_mul(
     struct dj_math_wide  _b
 )
 {
-    const size_t na =
-        d_internal_math_wide_length(_a.limb, D_MATH_WIDE_LIMBS);
-    const size_t nb =
-        d_internal_math_wide_length(_b.limb, D_MATH_WIDE_LIMBS);
+    const size_t na = d_internal_math_wide_length(_a.limb, D_MATH_WIDE_LIMBS);
+    const size_t nb = d_internal_math_wide_length(_b.limb, D_MATH_WIDE_LIMBS);
 
     dj_math_wide_limb   product[2u * D_MATH_WIDE_LIMBS] = { 0u };
     struct dj_math_wide result = { { 0u }, false };
@@ -1099,10 +1097,8 @@ d_math_wide_divmod(
     struct dj_math_wide  _b
 )
 {
-    const size_t na =
-        d_internal_math_wide_length(_a.limb, D_MATH_WIDE_LIMBS);
-    const size_t nb =
-        d_internal_math_wide_length(_b.limb, D_MATH_WIDE_LIMBS);
+    const size_t na = d_internal_math_wide_length(_a.limb, D_MATH_WIDE_LIMBS);
+    const size_t nb = d_internal_math_wide_length(_b.limb, D_MATH_WIDE_LIMBS);
 
     struct dj_math_wide q = { { 0u }, false };
     struct dj_math_wide r = { { 0u }, false };

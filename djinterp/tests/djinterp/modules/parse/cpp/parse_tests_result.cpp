@@ -802,43 +802,43 @@ bool tests_parse_result_inherited_match()
     int err_calls = 0;
 
     // the success branch selects the ok arm alone
-    std::string from_ok = success.match(
-        [&ok_calls](const int& _v)
-        {
-            ++ok_calls;
-            return std::string("ok:") + std::to_string(_v);
-        },
-        [&err_calls](const dp::DParseError& _e)
-        {
-            ++err_calls;
-            return std::string("err:") + _e.message();
-        });
+    std::string from_ok =
+        success.match([&ok_calls](const int& _v)
+                      {
+                          ++ok_calls;
+                          return std::string("ok:") + std::to_string(_v);
+                      },
+                      [&err_calls](const dp::DParseError& _e)
+                      {
+                          ++err_calls;
+                          return std::string("err:") + _e.message();
+                      });
 
     D_PA_CHECK(from_ok == std::string("ok:12"));
     D_PA_CHECK(ok_calls  == 1);
     D_PA_CHECK(err_calls == 0);
 
     // the failure branch selects the err arm alone
-    std::string from_err = failure.match(
-        [&ok_calls](const int& _v)
-        {
-            ++ok_calls;
-            return std::string("ok:") + std::to_string(_v);
-        },
-        [&err_calls](const dp::DParseError& _e)
-        {
-            ++err_calls;
-            return std::string("err:") + _e.message();
-        });
+    std::string from_err =
+        failure.match([&ok_calls](const int& _v)
+                      {
+                          ++ok_calls;
+                          return std::string("ok:") + std::to_string(_v);
+                      },
+                      [&err_calls](const dp::DParseError& _e)
+                      {
+                          ++err_calls;
+                          return std::string("err:") + _e.message();
+                      });
 
     D_PA_CHECK(from_err == std::string("err:malformed"));
     D_PA_CHECK(ok_calls  == 1);
     D_PA_CHECK(err_calls == 1);
 
     // the err arm sees the whole descriptor, not just the message
-    std::size_t reported = failure.match(
-        [](const int&) { return static_cast<std::size_t>(0); },
-        [](const dp::DParseError& _e) { return _e.offset(); });
+    std::size_t reported =
+        failure.match([](const int&) { return static_cast<std::size_t>(0); },
+                      [](const dp::DParseError& _e) { return _e.offset(); });
 
     D_PA_CHECK(reported == 4u);
 

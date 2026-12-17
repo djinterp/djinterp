@@ -430,8 +430,7 @@ d_internal_stress_go(
 
     for (i = 0; i < _block->thread_count; ++i)
     {
-        _report->ops_per_thread[i] = d_atomic_load_size(
-                                         &_block->per_thread[i]);
+        _report->ops_per_thread[i] = d_atomic_load_size(&_block->per_thread[i]);
         _report->total_ops        += _report->ops_per_thread[i];
     }
 

@@ -753,12 +753,11 @@ d_parsegen_lr_internal_lr0(
     {
         const uint32_t item = _build->g.item_base[k];
 
-        _automaton->start_state[k] =
-            d_parsegen_lr_internal_state(_build,
-                                         _automaton,
-                                         &table,
-                                         &item,
-                                         1u);
+        _automaton->start_state[k] = d_parsegen_lr_internal_state(_build,
+                                                                  _automaton,
+                                                                  &table,
+                                                                  &item,
+                                                                  1u);
 
         // a start that made no state cannot go on
         if (_automaton->start_state[k] == D_PARSEGEN_LR_NONE)

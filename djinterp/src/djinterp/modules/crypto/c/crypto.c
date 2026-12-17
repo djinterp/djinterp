@@ -1497,9 +1497,9 @@ d_crypto_random(
         return D_CRYPTO_STATUS_OK;
     }
 
-    const struct dj_crypto_provider* provider = d_internal_crypto_pick(
-                                                    _crypto,
-                                                    D_CRYPTO_ALG_RANDOM);
+    const struct dj_crypto_provider* provider =
+        d_internal_crypto_pick(_crypto,
+                               D_CRYPTO_ALG_RANDOM);
 
     if (!provider)
     {

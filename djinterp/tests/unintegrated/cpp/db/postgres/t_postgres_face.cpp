@@ -630,10 +630,10 @@ void d_tests_postgres_face_nonblocking(
 
     for (int i = 0; (result == D_DB_WAIT) && (i < 10000); ++i)
     {
-        result = series.execute_query_continue(
-                     d_tests_postgres_face_wait(pending),
-                     pending,
-                     found);
+        result =
+            series.execute_query_continue(d_tests_postgres_face_wait(pending),
+                                          pending,
+                                          found);
     }
 
     D_TESTS_POSTGRES_FACE_CHECK( (result == 0) && (found.row_count() == 3u) );
@@ -641,9 +641,9 @@ void d_tests_postgres_face_nonblocking(
 
     for (int i = 0; (result == D_DB_WAIT) && (i < 10000); ++i)
     {
-        result = series.open_cursor_continue(
-                     d_tests_postgres_face_wait(pending),
-                     pending);
+        result =
+            series.open_cursor_continue(d_tests_postgres_face_wait(pending),
+                                        pending);
     }
 
     D_TESTS_POSTGRES_FACE_CHECK(result == 0);
@@ -651,10 +651,9 @@ void d_tests_postgres_face_nonblocking(
 
     for (int i = 0; (result == D_DB_WAIT) && (i < 10000); ++i)
     {
-        result = series.fetch_rows_continue(
-                     d_tests_postgres_face_wait(pending),
-                     pending,
-                     found);
+        result = series.fetch_rows_continue(d_tests_postgres_face_wait(pending),
+                                            pending,
+                                            found);
     }
 
     D_TESTS_POSTGRES_FACE_CHECK( (result == 0) && (found.row_count() == 2u) );
@@ -918,12 +917,12 @@ void d_tests_postgres_face_cpp23(
     std::printf("C++23 forms\n");
 
     const auto count     = _db.query_int64("SELECT count(*) FROM notes");
-    const auto missing   = _db.query_text(
-                               "SELECT body FROM notes WHERE id = 9");
-    const auto null_body = _db.query_text(
-                               "SELECT body FROM notes WHERE id = 1");
-    const auto body      = _db.query_textf(
-                               "SELECT body FROM notes WHERE id = %d", 2);
+    const auto missing   =
+        _db.query_text("SELECT body FROM notes WHERE id = 9");
+    const auto null_body =
+        _db.query_text("SELECT body FROM notes WHERE id = 1");
+    const auto body      =
+        _db.query_textf("SELECT body FROM notes WHERE id = %d", 2);
     const auto truth     = _db.query_bool("SELECT 2 > 1");
     const auto tables    = _db.list_tables(0);
     const auto people    = _db.list_columns(0, "people");

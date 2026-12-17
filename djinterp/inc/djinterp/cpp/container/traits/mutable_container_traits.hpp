@@ -527,14 +527,12 @@ public:
         is_immutable_container<clean_type>::value;
     static constexpr DMutability grade =
         mutability_of<clean_type>::value;
-    static constexpr const char* grade_name =
-        mutability_name(grade);
+    static constexpr const char* grade_name = mutability_name(grade);
 
     // access dimension (the 2-D model's second coordinate)
     static constexpr DAccessRestriction access =
         access_restriction_of<clean_type>::value;
-    static constexpr const char* access_name =
-        access_restriction_name(access);
+    static constexpr const char* access_name = access_restriction_name(access);
     static constexpr bool constrains_element =
         djinterp::constrains_element<clean_type>::value;
     static constexpr bool constrains_key =

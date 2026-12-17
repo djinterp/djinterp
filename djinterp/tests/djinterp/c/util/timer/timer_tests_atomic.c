@@ -626,8 +626,7 @@ d_tests_timer_atomic_wall(void)
     shared.refs[shared.ref_count++] = d_timer_mutex_us32_ref(&shared.locked);
 #if D_ENV_HAS_LONG_LONG
     d_timer_atomic_ns64_init(&shared.atomic64);
-    shared.refs[shared.ref_count++] =
-        d_timer_atomic_ns64_ref(&shared.atomic64);
+    shared.refs[shared.ref_count++] = d_timer_atomic_ns64_ref(&shared.atomic64);
 #endif
 
     // the wall begins before any thread can read a clock

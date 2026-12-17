@@ -2463,10 +2463,9 @@ d_ninja_doc_set_path(
                            : false;
     }
 
-    const struct dj_ninja_value* const value =
-        d_internal_path_value(_doc,
-                              statement,
-                              _path);
+    const struct dj_ninja_value* const value = d_internal_path_value(_doc,
+                                                                     statement,
+                                                                     _path);
 
     d_internal_expect_none(&expect,
                            _text);

@@ -496,12 +496,11 @@ public:
         m_open_file_if_needed();
 
         // colour, as the options ask and where the console goes
-        m_color = d_test_suite_color_on(
-            static_cast<int>(color(m_options)),
-            (m_console == &std::cout) ? stdout
-            : (m_console == &std::cerr) ? stderr
-                                        : nullptr,
-            report_ostream(m_options));
+        m_color = d_test_suite_color_on(static_cast<int>(color(m_options)),
+                                        (m_console == &std::cout) ? stdout
+                                        : (m_console == &std::cerr) ? stderr
+                                                                    : nullptr,
+                                        report_ostream(m_options));
 
         m_handler.run(_nodes);
 

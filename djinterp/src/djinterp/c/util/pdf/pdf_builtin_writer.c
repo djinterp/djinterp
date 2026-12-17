@@ -803,8 +803,8 @@ d_internal_pdf_draw_text(
     const struct dj_pdf_color* _color
 )
 {
-    struct dj_internal_pdf_op op = d_internal_pdf_op_init(
-                                      (int32_t)D_INTERNAL_PDF_OP_TEXT);
+    struct dj_internal_pdf_op op =
+        d_internal_pdf_op_init((int32_t)D_INTERNAL_PDF_OP_TEXT);
 
     if ( (!_text) &&
          (_length > 0u) )
@@ -854,8 +854,8 @@ d_internal_pdf_draw_line(
     const struct dj_pdf_paint* _paint
 )
 {
-    struct dj_internal_pdf_op op = d_internal_pdf_op_init(
-                                      (int32_t)D_INTERNAL_PDF_OP_LINE);
+    struct dj_internal_pdf_op op =
+        d_internal_pdf_op_init((int32_t)D_INTERNAL_PDF_OP_LINE);
 
     op.a = _from;
     op.b = _to;
@@ -886,8 +886,8 @@ d_internal_pdf_draw_rect(
     const struct dj_pdf_paint* _paint
 )
 {
-    struct dj_internal_pdf_op op = d_internal_pdf_op_init(
-                                      (int32_t)D_INTERNAL_PDF_OP_RECT);
+    struct dj_internal_pdf_op op =
+        d_internal_pdf_op_init((int32_t)D_INTERNAL_PDF_OP_RECT);
 
     op.rect = _rect;
 
@@ -917,8 +917,8 @@ d_internal_pdf_draw_path(
     const struct dj_pdf_paint* _paint
 )
 {
-    struct dj_internal_pdf_op op = d_internal_pdf_op_init(
-                                      (int32_t)D_INTERNAL_PDF_OP_PATH);
+    struct dj_internal_pdf_op op =
+        d_internal_pdf_op_init((int32_t)D_INTERNAL_PDF_OP_PATH);
     size_t                    bytes;  // filled before it is read
 
     if ( (!_path)                 ||
@@ -970,8 +970,8 @@ d_internal_pdf_save_state(
     void* _context
 )
 {
-    struct dj_internal_pdf_op op = d_internal_pdf_op_init(
-                                      (int32_t)D_INTERNAL_PDF_OP_SAVE);
+    struct dj_internal_pdf_op op =
+        d_internal_pdf_op_init((int32_t)D_INTERNAL_PDF_OP_SAVE);
 
     return d_internal_pdf_record((struct dj_pdf_builtin*)_context,
                                  &op);
@@ -990,8 +990,8 @@ d_internal_pdf_restore_state(
     void* _context
 )
 {
-    struct dj_internal_pdf_op op = d_internal_pdf_op_init(
-                                      (int32_t)D_INTERNAL_PDF_OP_RESTORE);
+    struct dj_internal_pdf_op op =
+        d_internal_pdf_op_init((int32_t)D_INTERNAL_PDF_OP_RESTORE);
 
     return d_internal_pdf_record((struct dj_pdf_builtin*)_context,
                                  &op);
@@ -1284,9 +1284,9 @@ d_internal_pdf_emit_text(
     const struct dj_internal_pdf_fonts* _fonts
 )
 {
-    const size_t index = d_internal_pdf_font_index(
-                             _fonts,
-                             d_pdf_base_font_name(_op->font));
+    const size_t index =
+        d_internal_pdf_font_index(_fonts,
+                                  d_pdf_base_font_name(_op->font));
 
     d_internal_pdf_puts(_s,
                         "BT\n/F");
@@ -2462,8 +2462,8 @@ d_internal_pdf_capabilities(
     _out->vector_graphics = 1;
     _out->metadata        = 1;
     _out->images          = 1;
-    _out->compression     = d_pdf_builtin_compressing(
-                                (const struct dj_pdf_builtin*)_context);
+    _out->compression     =
+        d_pdf_builtin_compressing((const struct dj_pdf_builtin*)_context);
 
     return 1;
 }

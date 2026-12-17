@@ -2781,9 +2781,8 @@ d_internal_map_slide(
                     names = grown_names;
                 }
 
-                size_t* const grown_sizes =
-                    realloc(sizes,
-                            grown_to * sizeof(*sizes));
+                size_t* const grown_sizes = realloc(sizes,
+                                                    grown_to * sizeof(*sizes));
 
                 if (grown_sizes)
                 {
@@ -5535,12 +5534,11 @@ d_internal_replace(
         }
     }
 
-    struct dj_internal_change* const change =
-        d_internal_change_of(state,
-                             _media,
-                             index,
-                             _problem,
-                             _capacity);
+    struct dj_internal_change* const change = d_internal_change_of(state,
+                                                                   _media,
+                                                                   index,
+                                                                   _problem,
+                                                                   _capacity);
 
     // a replacement whose checksum cannot be tracked is not made
     if ( (!change) ||

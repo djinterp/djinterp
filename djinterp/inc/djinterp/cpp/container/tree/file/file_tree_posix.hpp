@@ -167,8 +167,8 @@ struct DPosixScanner
                 ? static_cast<re_std::uint64_t>(st.st_size)
                 : 0;
 
-            DFileNodeId id = _ctx.intern_child(
-                _parent, child_name, child_len, type, sz);
+            DFileNodeId id =
+                _ctx.intern_child(_parent, child_name, child_len, type, sz);
 
             if (type == file_type_directory)
             {

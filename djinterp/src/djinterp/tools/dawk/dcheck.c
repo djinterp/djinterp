@@ -2170,9 +2170,8 @@ main(
     // something different and would otherwise say nothing.
     for (size_t at = 0; at < d_dss_at_rule_count(sheet); ++at)
     {
-        const struct dj_dss_at_rule* const at_rule =
-            d_dss_at_rule_at(sheet,
-                             at);
+        const struct dj_dss_at_rule* const at_rule = d_dss_at_rule_at(sheet,
+                                                                      at);
 
         const char* const kind = d_dss_text(sheet,
                                             at_rule->name);
@@ -2718,9 +2717,8 @@ main(
                         d_dss_declaration_at(sheet,
                                              rule->first_declaration + which);
 
-                    const char* const claim =
-                        d_dss_text(sheet,
-                                   declaration->property);
+                    const char* const claim = d_dss_text(sheet,
+                                                         declaration->property);
 
                     // first match: a later rule's claim yields to an earlier.
                     // A violation names no value for rules to compete over,
@@ -2888,9 +2886,8 @@ main(
                             // survives elsewhere, and for nothing else
                             if (none)
                             {
-                                struct dj_node* const gone =
-                                    d_node_at(tree,
-                                              node);
+                                struct dj_node* const gone = d_node_at(tree,
+                                                                       node);
 
                                 // a redundant line, the whole of it, is deleted
                                 if ( (gone)                        &&
@@ -3045,9 +3042,8 @@ main(
                             // verified one-word block comment.
                             struct dj_audit_claim       audit = {0};
                             const char*                 why   = NULL;
-                            const struct dj_node* const gone  =
-                                d_node_at(tree,
-                                          node);
+                            const struct dj_node* const gone  = d_node_at(tree,
+                                                                          node);
 
                             memset(&audit,
                                    0,

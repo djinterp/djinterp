@@ -80,10 +80,10 @@ d_tests_graph_edge_add
 bool
 d_tests_graph_edge_add(void)
 {
-    struct dj_graph*          graph = d_tests_graph_make(
-                                          D_GRAPH_FLAG_UNDIRECTED,
-                                          0u,
-                                          sizeof(double));
+    struct dj_graph*          graph =
+        d_tests_graph_make(D_GRAPH_FLAG_UNDIRECTED,
+                           0u,
+                           sizeof(double));
     struct dj_graph_vertex_id v[3]  = { { 0u, 0u } };
     struct dj_graph_vertex_id from  = d_graph_vertex_none();
     struct dj_graph_vertex_id to    = d_graph_vertex_none();
@@ -159,10 +159,9 @@ d_tests_graph_edge_kinds
 bool
 d_tests_graph_edge_kinds(void)
 {
-    struct dj_graph*          graph = d_tests_graph_make(
-                                          D_GRAPH_FLAG_DIRECTED,
-                                          0u,
-                                          0u);
+    struct dj_graph*          graph = d_tests_graph_make(D_GRAPH_FLAG_DIRECTED,
+                                                         0u,
+                                                         0u);
     struct dj_graph_vertex_id v[2]  = { { 0u, 0u } };
     struct dj_graph_edge_id   e     = d_graph_edge_none();
 
@@ -256,11 +255,11 @@ d_tests_graph_edge_acyclic
 bool
 d_tests_graph_edge_acyclic(void)
 {
-    struct dj_graph*          graph = d_tests_graph_make(
-                                          D_GRAPH_FLAG_ACYCLIC |
-                                              D_GRAPH_FLAG_PARALLEL,
-                                          0u,
-                                          0u);
+    struct dj_graph*          graph =
+        d_tests_graph_make(D_GRAPH_FLAG_ACYCLIC |
+                               D_GRAPH_FLAG_PARALLEL,
+                           0u,
+                           0u);
     struct dj_graph_vertex_id v[4]  = { { 0u, 0u } };
     struct dj_graph_edge_id   e     = d_graph_edge_none();
 
@@ -370,12 +369,12 @@ d_tests_graph_edge_lookup
 bool
 d_tests_graph_edge_lookup(void)
 {
-    struct dj_graph*          graph = d_tests_graph_make(
-                                          D_GRAPH_FLAG_UNDIRECTED |
-                                              D_GRAPH_FLAG_PARALLEL |
-                                              D_GRAPH_FLAG_LOOPS,
-                                          0u,
-                                          0u);
+    struct dj_graph*          graph =
+        d_tests_graph_make(D_GRAPH_FLAG_UNDIRECTED |
+                               D_GRAPH_FLAG_PARALLEL |
+                               D_GRAPH_FLAG_LOOPS,
+                           0u,
+                           0u);
     struct dj_graph_vertex_id v[3]  = { { 0u, 0u } };
     struct dj_graph_vertex_id other = d_graph_vertex_none();
     struct dj_graph_edge_id   e[3]  = { { 0u, 0u } };
@@ -569,10 +568,10 @@ d_tests_graph_edge_labels
 bool
 d_tests_graph_edge_labels(void)
 {
-    struct dj_graph*          graph     = d_tests_graph_make(
-                                              D_GRAPH_FLAG_PARALLEL,
-                                              0u,
-                                              sizeof(char));
+    struct dj_graph*          graph     =
+        d_tests_graph_make(D_GRAPH_FLAG_PARALLEL,
+                           0u,
+                           sizeof(char));
     struct dj_graph_vertex_id v[3]      = { { 0u, 0u } };
     struct dj_graph_vertex_id next      = d_graph_vertex_none();
     struct dj_graph_vertex_id from      = d_graph_vertex_none();
@@ -667,10 +666,10 @@ d_tests_graph_edge_reconnect
 bool
 d_tests_graph_edge_reconnect(void)
 {
-    struct dj_graph*          graph     = d_tests_graph_make(
-                                              D_GRAPH_FLAG_ACYCLIC,
-                                              0u,
-                                              sizeof(int));
+    struct dj_graph*          graph     =
+        d_tests_graph_make(D_GRAPH_FLAG_ACYCLIC,
+                           0u,
+                           sizeof(int));
     struct dj_graph_vertex_id v[3]      = { { 0u, 0u } };
     struct dj_graph_vertex_id from      = d_graph_vertex_none();
     struct dj_graph_vertex_id to        = d_graph_vertex_none();
@@ -772,10 +771,9 @@ d_tests_graph_edge_reverse
 bool
 d_tests_graph_edge_reverse(void)
 {
-    struct dj_graph*          graph = d_tests_graph_make(
-                                          D_GRAPH_FLAG_DIRECTED,
-                                          0u,
-                                          0u);
+    struct dj_graph*          graph = d_tests_graph_make(D_GRAPH_FLAG_DIRECTED,
+                                                         0u,
+                                                         0u);
     struct dj_graph_vertex_id v[3]  = { { 0u, 0u } };
     struct dj_graph_vertex_id from  = d_graph_vertex_none();
     struct dj_graph_vertex_id to    = d_graph_vertex_none();

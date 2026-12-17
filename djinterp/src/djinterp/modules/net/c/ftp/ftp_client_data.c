@@ -899,11 +899,10 @@ d_internal_client_receive(
                                                  D_FTP_ERROR_DATA_CONNECTION);
         }
 
-        const enum dj_ftp_error error =
-            d_internal_client_deliver(_transfer,
-                                      state,
-                                      chunk,
-                                      received);
+        const enum dj_ftp_error error = d_internal_client_deliver(_transfer,
+                                                                  state,
+                                                                  chunk,
+                                                                  received);
 
         // the sink abandons the transfer
         if (error != D_FTP_OK)
@@ -941,11 +940,10 @@ d_internal_client_write_data(
         return D_FTP_OK;
     }
 
-    const enum dj_ftp_io io =
-        d_ftp_internal_client_write(_client,
-                                    &_client->data,
-                                    _data,
-                                    _size);
+    const enum dj_ftp_io io = d_ftp_internal_client_write(_client,
+                                                          &_client->data,
+                                                          _data,
+                                                          _size);
 
     return (io == D_FTP_IO_OK)
            ? D_FTP_OK

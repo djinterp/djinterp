@@ -652,10 +652,10 @@ int d_internal_mariadb_case_rule(
         return 0;
     }
 
-    const int result = d_internal_mariadb_query_int64(
-        _db,
-        &value,
-        "SELECT @@lower_case_table_names");
+    const int result =
+        d_internal_mariadb_query_int64(_db,
+                                       &value,
+                                       "SELECT @@lower_case_table_names");
 
     // the failure is the caller's to report
     if (result != 0)
@@ -2128,11 +2128,11 @@ bool d_internal_mariadb_quote_value(
 
     at[0] = '\'';
 
-    const unsigned long written = d_internal_mariadb_escape(
-                                      db->native,
-                                      at + 1,
-                                      _text,
-                                      (unsigned long)length);
+    const unsigned long written =
+        d_internal_mariadb_escape(db->native,
+                                  at + 1,
+                                  _text,
+                                  (unsigned long)length);
 
     // a refusal leaves the length as it was
     if (written == (unsigned long)-1)

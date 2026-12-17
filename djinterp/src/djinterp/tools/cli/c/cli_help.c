@@ -1166,8 +1166,7 @@ d_internal_cli_help_arguments(
         d_cli_json_member(_json,
                           "max");
 
-        const int most =
-            d_arg_option_items_expected_max(option);
+        const int most = d_arg_option_items_expected_max(option);
 
         // no most: null
         if (most >= (int)D_ARG_EXPECTED_UNLIMITED)
@@ -1795,8 +1794,7 @@ d_internal_cli_help_each_setting(
     const char*         _own
 )
 {
-    struct dj_option_env_registry* const registry =
-        d_option_env_registry();
+    struct dj_option_env_registry* const registry = d_option_env_registry();
     const struct dj_option_env* const    root     =
         d_option_env_registry_frame(registry);
     const uint32_t                       count    =

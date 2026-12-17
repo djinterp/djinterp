@@ -944,10 +944,9 @@ load_grid(
     _grid.index_every       = get_small(in,
                                         "index_every",
                                         _grid.index_every);
-    _grid.auto_segments     =
-        get_small(in,
-                  "auto_segments",
-                  _grid.auto_segments);
+    _grid.auto_segments     = get_small(in,
+                                        "auto_segments",
+                                        _grid.auto_segments);
     _grid.show_indices      = get_bool(in,
                                        "show_indices",
                                        _grid.show_indices);
@@ -960,10 +959,9 @@ load_grid(
     _grid.show_usage        = get_bool(in,
                                        "show_usage",
                                        _grid.show_usage);
-    _grid.lines_past_rows   =
-        get_bool(in,
-                 "lines_past_rows",
-                 _grid.lines_past_rows);
+    _grid.lines_past_rows   = get_bool(in,
+                                       "lines_past_rows",
+                                       _grid.lines_past_rows);
     _grid.show_labels       = get_bool(in,
                                        "show_labels",
                                        _grid.show_labels);
@@ -982,12 +980,11 @@ load_grid(
     _grid.values_first      = get_bool(in,
                                        "values_first",
                                        _grid.values_first);
-    _grid.show_cell_boxes   =
-        get_bool(in,
-                 "show_cell_boxes",
-                 get_bool(in,
-                          "show_range_boxes",
-                          _grid.show_cell_boxes));
+    _grid.show_cell_boxes   = get_bool(in,
+                                       "show_cell_boxes",
+                                       get_bool(in,
+                                                "show_range_boxes",
+                                                _grid.show_cell_boxes));
     _grid.square_cells      = get_bool(in,
                                        "square_cells",
                                        _grid.square_cells);
@@ -997,17 +994,15 @@ load_grid(
     _grid.full_names        = get_bool(in,
                                        "full_names",
                                        _grid.full_names);
-    _grid.names_by_value    =
-        get_bool(in,
-                 "names_by_value",
-                 _grid.names_by_value);
+    _grid.names_by_value    = get_bool(in,
+                                       "names_by_value",
+                                       _grid.names_by_value);
     _grid.names_value_form  = read_word(in.find("names_value_form"),
                                         value_forms,
                                         _grid.names_value_form);
-    _grid.abbreviate_unused =
-        get_bool(in,
-                 "abbreviate_unused",
-                 _grid.abbreviate_unused);
+    _grid.abbreviate_unused = get_bool(in,
+                                       "abbreviate_unused",
+                                       _grid.abbreviate_unused);
     _grid.unused_run        = get_small(in,
                                         "unused_run",
                                         _grid.unused_run);
@@ -1020,10 +1015,9 @@ load_grid(
     _grid.sort_by           = read_word(in.find("sort_by"),
                                         sort_keys,
                                         _grid.sort_by);
-    _grid.sort_descending   =
-        get_bool(in,
-                 "sort_descending",
-                 _grid.sort_descending);
+    _grid.sort_descending   = get_bool(in,
+                                       "sort_descending",
+                                       _grid.sort_descending);
 
     const DJsonValue* rules = in.find("rules");
 

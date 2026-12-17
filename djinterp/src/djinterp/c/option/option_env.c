@@ -1363,10 +1363,9 @@ d_internal_option_env_scope_seen(
     const uint32_t                id    =
         D_INTERNAL_OPTION_ENV_MAKE_ID(_frame->depth,
                                       _index + 1u);
-    const struct dj_option_result found =
-        d_option_env_find_scope(_env,
-                                name,
-                                strlen(name));
+    const struct dj_option_result found = d_option_env_find_scope(_env,
+                                                                  name,
+                                                                  strlen(name));
 
     return ( (found.is_ok) &&
              (found.payload.value == id) ) ? id : D_OPTION_ENV_GLOBAL;
@@ -3436,11 +3435,10 @@ d_internal_option_env_get_unlocked(
         return d_option_fail(status);
     }
 
-    const struct dj_option* const cell =
-        d_internal_option_env_in_force(_env,
-                                       _scope,
-                                       _var,
-                                       &frame);
+    const struct dj_option* const cell = d_internal_option_env_in_force(_env,
+                                                                        _scope,
+                                                                        _var,
+                                                                        &frame);
 
     d_internal_option_env_default(decl,
                                   _value);
@@ -4334,18 +4332,18 @@ d_internal_option_env_bind(
     const int64_t flag = (_kind == D_OPTION_ENV_KIND_BOOL)
                              ? ((*(const bool*)_bytes) ? 1 : 0)
                              : 0;
-    const int32_t status = d_internal_option_env_admit(
-                               _env,
-                               _scope,
-                               _var,
-                               _source,
-                               _kind,
-                               (_kind == D_OPTION_ENV_KIND_INT)
-                                   ? (const int64_t*)_bytes
-                               : (_kind == D_OPTION_ENV_KIND_BOOL)
-                                   ? &flag
-                                   : NULL,
-                               &decl);
+    const int32_t status =
+        d_internal_option_env_admit(_env,
+                                    _scope,
+                                    _var,
+                                    _source,
+                                    _kind,
+                                    (_kind == D_OPTION_ENV_KIND_INT)
+                                        ? (const int64_t*)_bytes
+                                    : (_kind == D_OPTION_ENV_KIND_BOOL)
+                                        ? &flag
+                                        : NULL,
+                                    &decl);
 
     // a value the variable refuses
     if (status != (int32_t)D_OPTION_STATUS_OK)
@@ -5597,11 +5595,10 @@ d_internal_option_env_assign_from_unlocked(
         return d_option_fail((int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
     }
 
-    const struct dj_option_result found =
-        d_option_env_resolve(_env,
-                             _name,
-                             _name_size,
-                             &scope);
+    const struct dj_option_result found = d_option_env_resolve(_env,
+                                                               _name,
+                                                               _name_size,
+                                                               &scope);
 
     // a name the frame does not know
     if (!found.is_ok)
@@ -5836,14 +5833,14 @@ d_internal_option_env_quoted(
     if (decl->kind == D_OPTION_ENV_KIND_TEXT)
     {
         const struct dj_option_env_var* admitted = NULL;
-        const int32_t status = d_internal_option_env_admit(
-                                   _env,
-                                   _scope,
-                                   _var,
-                                   _source,
-                                   D_OPTION_ENV_KIND_TEXT,
-                                   NULL,
-                                   &admitted);
+        const int32_t status =
+            d_internal_option_env_admit(_env,
+                                        _scope,
+                                        _var,
+                                        _source,
+                                        D_OPTION_ENV_KIND_TEXT,
+                                        NULL,
+                                        &admitted);
 
         // a text the variable refuses
         if (status != (int32_t)D_OPTION_STATUS_OK)
@@ -6047,11 +6044,10 @@ d_internal_option_env_statement(
         ++at;
     }
 
-    const struct dj_option_result var =
-        d_option_env_resolve(_env,
-                             text + unset,
-                             at - (size_t)unset,
-                             &scope);
+    const struct dj_option_result var = d_option_env_resolve(_env,
+                                                             text + unset,
+                                                             at - (size_t)unset,
+                                                             &scope);
 
     // skip the blanks after the name
     while ( (at < size) &&

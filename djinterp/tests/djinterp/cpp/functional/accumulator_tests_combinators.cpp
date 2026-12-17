@@ -131,9 +131,8 @@ bool test_combinators_composition()
     values.push_back(4);
 
     // sum the evens (2 + 4 = 6), then add one -> 7
-    auto pipeline = map_output(
-        filtered(accumulate_sum<int>(), is_even()),
-        [](int _x) { return _x + 1; });
+    auto pipeline = map_output(filtered(accumulate_sum<int>(), is_even()),
+                               [](int _x) { return _x + 1; });
 
     D_INTERNAL_ACC_CHECK(pipeline.run(values) == 7);
 

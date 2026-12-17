@@ -948,14 +948,14 @@ d_tests_text_lineup_prefix_suffix(
                  sizeof(tmpl));
         tmpl.tokens = tokens;
         tmpl.flags  = 0;
-        result = d_text_lineup(
-                     &tmpl,
-                     buf,
-                     20,
-                     "This prefix is definitely longer than twenty chars",
-                     NULL,
-                     false,
-                     false);
+        result =
+            d_text_lineup(&tmpl,
+                          buf,
+                          20,
+                          "This prefix is definitely longer than twenty chars",
+                          NULL,
+                          false,
+                          false);
         test_oversize_rejected = (result == false);
 
         // test 7: same oversize prefix allowed with ALLOW_OVERSIZE_PREFIX
@@ -965,14 +965,14 @@ d_tests_text_lineup_prefix_suffix(
                  sizeof(tmpl));
         tmpl.tokens = tokens;
         tmpl.flags  = D_TEXT_LINEUP_FLAG_ALLOW_OVERSIZE_PREFIX;
-        result = d_text_lineup(
-                     &tmpl,
-                     buf,
-                     20,
-                     "This prefix is definitely longer than twenty chars",
-                     NULL,
-                     false,
-                     false);
+        result =
+            d_text_lineup(&tmpl,
+                          buf,
+                          20,
+                          "This prefix is definitely longer than twenty chars",
+                          NULL,
+                          false,
+                          false);
         test_oversize_allowed = (result == true);
     }
 

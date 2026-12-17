@@ -935,10 +935,10 @@ d_tests_min_enum_map_remove(
         result = d_container_ok(d_min_enum_map_remove(
                                     map,
                                     D_TEST_COLOR_MIN_ENUM_MAP_RED));
-        bool still_contains = d_container_yes(
-                                  d_min_enum_map_contains(
-                                      map,
-                                      D_TEST_COLOR_MIN_ENUM_MAP_RED));
+        bool still_contains =
+            d_container_yes(d_min_enum_map_contains(
+                                map,
+                                D_TEST_COLOR_MIN_ENUM_MAP_RED));
         test_existing_entry = ( (result) &&
                                 (!still_contains) );
     }

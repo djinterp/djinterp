@@ -788,18 +788,15 @@ public:
         std::memory_order _failure = std::memory_order_acquire
     ) noexcept
     {
-        re_std::uintptr_t expected =
-            pack(_expected_ptr,
-                 _expected_stamp);
-        re_std::uintptr_t desired =
-            pack(_desired_ptr,
-                 _desired_stamp);
+        re_std::uintptr_t expected = pack(_expected_ptr,
+                                          _expected_stamp);
+        re_std::uintptr_t desired = pack(_desired_ptr,
+                                         _desired_stamp);
 
-        bool ok = m_packed.compare_exchange_weak(
-            expected,
-            desired,
-            _success,
-            _failure);
+        bool ok = m_packed.compare_exchange_weak(expected,
+                                                 desired,
+                                                 _success,
+                                                 _failure);
 
         if (!ok)
         {

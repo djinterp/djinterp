@@ -124,14 +124,14 @@ d_graph_internal_partition_new(
 
     while (index != D_INTERNAL_GRAPH_NIL)
     {
-        partition->generation[index] = d_graph_internal_slot(
-                                           &_graph->vertices,
-                                           index)->generation;
+        partition->generation[index] =
+            d_graph_internal_slot(&_graph->vertices,
+                                  index)->generation;
         partition->order[at]         = index;
         at                          += 1u;
-        index                        = d_graph_internal_slot(
-                                           &_graph->vertices,
-                                           index)->next;
+        index                        =
+            d_graph_internal_slot(&_graph->vertices,
+                                  index)->next;
     }
 
     *_out = partition;
@@ -452,9 +452,9 @@ d_graph_is_acyclic(
                                             D_INTERNAL_GRAPH_NIL,
                                             D_INTERNAL_GRAPH_NIL,
                                             D_INTERNAL_GRAPH_NIL };
-    const dj_container_status_t  status = d_graph_internal_cycle_search(
-                                              _graph,
-                                              &search);
+    const dj_container_status_t  status =
+        d_graph_internal_cycle_search(_graph,
+                                      &search);
 
     free(search.parent);
 
@@ -503,9 +503,9 @@ d_graph_find_cycle(
                                             D_INTERNAL_GRAPH_NIL,
                                             D_INTERNAL_GRAPH_NIL,
                                             D_INTERNAL_GRAPH_NIL };
-    dj_container_status_t        status = d_graph_internal_cycle_search(
-                                              _graph,
-                                              &search);
+    dj_container_status_t        status =
+        d_graph_internal_cycle_search(_graph,
+                                      &search);
 
     // a search that could not run, or one that found no cycle
     if ( (d_container_failed(status)) ||
@@ -628,9 +628,9 @@ d_graph_connected_components(
     }
 
     struct dj_graph_partition* partition = NULL;
-    dj_container_status_t      status    = d_graph_internal_partition_new(
-                                               _graph,
-                                               &partition);
+    dj_container_status_t      status    =
+        d_graph_internal_partition_new(_graph,
+                                       &partition);
 
     // nothing to fill without a partition
     if (d_container_failed(status))
@@ -815,9 +815,9 @@ d_graph_strong_components(
     }
 
     struct dj_graph_partition* partition = NULL;
-    dj_container_status_t      status    = d_graph_internal_partition_new(
-                                               _graph,
-                                               &partition);
+    dj_container_status_t      status    =
+        d_graph_internal_partition_new(_graph,
+                                       &partition);
 
     // nothing to fill without a partition
     if (d_container_failed(status))

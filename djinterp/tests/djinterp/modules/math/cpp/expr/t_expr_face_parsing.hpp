@@ -336,8 +336,8 @@ namespace
                         "mod with an inexact operand: in its kind, "
                         "floored");
 
-        const m::value far_mod = d_tests_value_of(
-            "9223372036854775807 mod (1 / 2)");
+        const m::value far_mod =
+            d_tests_value_of("9223372036854775807 mod (1 / 2)");
 
         D_TESTS_EXPECT( (far_mod.kind() == D_MATH_VALUE_LONG_DOUBLE) &&
                         (far_mod == m::value(0.0L)),
@@ -1595,8 +1595,8 @@ namespace
                                                      x, n1) }))),
                         "a call a primary: sin(x) ^ 2 is (sin(x)) ^ 2");
 
-        const m::expr_term three_fact = d_tests_apply(
-                                            m::expr_op_kind::factorial, n3);
+        const m::expr_term three_fact =
+            d_tests_apply(m::expr_op_kind::factorial, n3);
 
         D_TESTS_EXPECT( d_tests_parses("2 ^ 3!",
                                        d_tests_apply(m::expr_op_kind::pow,

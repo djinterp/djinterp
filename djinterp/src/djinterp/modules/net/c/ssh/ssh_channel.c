@@ -149,9 +149,8 @@ d_internal_channel_settle(
     enum dj_ssh_error      _status
 )
 {
-    const enum dj_ssh_error status =
-        d_ssh_internal_settle(_channel->session,
-                              _status);
+    const enum dj_ssh_error status = d_ssh_internal_settle(_channel->session,
+                                                           _status);
 
     // a fatal failure ends the channel with its session
     if (d_ssh_internal_is_fatal(status))

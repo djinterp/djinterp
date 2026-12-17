@@ -192,9 +192,8 @@ d_internal_classify(
 {
     const size_t wide_count =
         sizeof(dj_internal_dline_wide) / sizeof(dj_internal_dline_wide[0]);
-    const size_t zero_count =
-        sizeof(dj_internal_dline_zero_width) /
-        sizeof(dj_internal_dline_zero_width[0]);
+    const size_t zero_count = sizeof(dj_internal_dline_zero_width) /
+                              sizeof(dj_internal_dline_zero_width[0]);
 
     // a space or a tab leaves a line blank; anything else does not
     if ( (_cp != ' ')  &&
@@ -722,9 +721,8 @@ d_line_build_text(
 
     // line 1 starts after the mark, as the lexer reads it
     const char* const            body   = (_text) ? (_text + skip) : "";
-    struct dj_text_source* const source =
-        d_text_source_borrow(body,
-                             _length - skip);
+    struct dj_text_source* const source = d_text_source_borrow(body,
+                                                               _length - skip);
 
     // the line index is the one allocation; it comes before any node, so a
     // failure leaves the tree as it was

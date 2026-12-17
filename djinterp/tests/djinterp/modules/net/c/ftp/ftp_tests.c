@@ -2176,10 +2176,9 @@ t_timeouts(void)
     struct timespec t1 = { 0 };
     clock_gettime(CLOCK_MONOTONIC,
                   &t0);
-    const enum dj_ftp_error e =
-        d_ftp_client_connect(&c,
-                             "127.0.0.1",
-                             ntohs(a.sin_port));
+    const enum dj_ftp_error e = d_ftp_client_connect(&c,
+                                                     "127.0.0.1",
+                                                     ntohs(a.sin_port));
     clock_gettime(CLOCK_MONOTONIC,
                   &t1);
     const long ms = (long)(t1.tv_sec - t0.tv_sec) * 1000L +

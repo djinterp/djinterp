@@ -2014,32 +2014,28 @@ struct redis_result_set_impl;
 // wraps redisAppendCommand() / redisCommand() — the basic command
 // dispatcher.
 template<typename Type>
-using redis_send_command_t =
-    decltype(std::declval<Type&>().send_command(
-        std::declval<const std::string&>()));
+using redis_send_command_t = decltype(std::declval<Type&>().send_command(
+                                 std::declval<const std::string&>()));
 
 // redis_execute_command_t
 //   detector: execute_command(const std::string&) method.
 // synchronous round-trip variant.
 template<typename Type>
-using redis_execute_command_t =
-    decltype(std::declval<Type&>().execute_command(
-        std::declval<const std::string&>()));
+using redis_execute_command_t = decltype(std::declval<Type&>().execute_command(
+                                    std::declval<const std::string&>()));
 
 // redis_get_reply_t
 //   detector: get_reply() method.
 // wraps redisGetReply() — pulls the next reply from the receive
 // buffer.
 template<typename Type>
-using redis_get_reply_t =
-    decltype(std::declval<Type&>().get_reply());
+using redis_get_reply_t = decltype(std::declval<Type&>().get_reply());
 
 // redis_ping_t
 //   detector: ping() const method.
 // wraps the PING command.
 template<typename Type>
-using redis_ping_t =
-    decltype(std::declval<const Type&>().ping());
+using redis_ping_t = decltype(std::declval<const Type&>().ping());
 
 // -------------------------------------------------------------------------
 // B.  PUB/SUB messaging
@@ -2049,49 +2045,43 @@ using redis_ping_t =
 //   detector: subscribe(const std::string&) method.
 // SUBSCRIBE <channel>.
 template<typename Type>
-using redis_subscribe_t =
-    decltype(std::declval<Type&>().subscribe(
-        std::declval<const std::string&>()));
+using redis_subscribe_t = decltype(std::declval<Type&>().subscribe(
+                              std::declval<const std::string&>()));
 
 // redis_unsubscribe_t
 //   detector: unsubscribe(const std::string&) method.
 // UNSUBSCRIBE <channel>.
 template<typename Type>
-using redis_unsubscribe_t =
-    decltype(std::declval<Type&>().unsubscribe(
-        std::declval<const std::string&>()));
+using redis_unsubscribe_t = decltype(std::declval<Type&>().unsubscribe(
+                                std::declval<const std::string&>()));
 
 // redis_psubscribe_t
 //   detector: psubscribe(const std::string&) method.
 // PSUBSCRIBE <pattern>.
 template<typename Type>
-using redis_psubscribe_t =
-    decltype(std::declval<Type&>().psubscribe(
-        std::declval<const std::string&>()));
+using redis_psubscribe_t = decltype(std::declval<Type&>().psubscribe(
+                               std::declval<const std::string&>()));
 
 // redis_punsubscribe_t
 //   detector: punsubscribe(const std::string&) method.
 // PUNSUBSCRIBE <pattern>.
 template<typename Type>
-using redis_punsubscribe_t =
-    decltype(std::declval<Type&>().punsubscribe(
-        std::declval<const std::string&>()));
+using redis_punsubscribe_t = decltype(std::declval<Type&>().punsubscribe(
+                                 std::declval<const std::string&>()));
 
 // redis_publish_t
 //   detector: publish(channel, message) method.
 // PUBLISH <channel> <message>.
 template<typename Type>
-using redis_publish_t =
-    decltype(std::declval<Type&>().publish(
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>()));
+using redis_publish_t = decltype(std::declval<Type&>().publish(
+                            std::declval<const std::string&>(),
+                            std::declval<const std::string&>()));
 
 // redis_get_message_t
 //   detector: get_message() method.
 // retrieves the next pub/sub message.
 template<typename Type>
-using redis_get_message_t =
-    decltype(std::declval<Type&>().get_message());
+using redis_get_message_t = decltype(std::declval<Type&>().get_message());
 
 // -------------------------------------------------------------------------
 // C.  transactions (MULTI / EXEC / DISCARD / WATCH)
@@ -2101,37 +2091,32 @@ using redis_get_message_t =
 //   detector: multi() method.
 // begins a transaction block (MULTI).
 template<typename Type>
-using redis_multi_t =
-    decltype(std::declval<Type&>().multi());
+using redis_multi_t = decltype(std::declval<Type&>().multi());
 
 // redis_exec_t
 //   detector: exec() method.
 // executes the queued transaction (EXEC).
 template<typename Type>
-using redis_exec_t =
-    decltype(std::declval<Type&>().exec());
+using redis_exec_t = decltype(std::declval<Type&>().exec());
 
 // redis_discard_t
 //   detector: discard() method.
 // aborts the queued transaction (DISCARD).
 template<typename Type>
-using redis_discard_t =
-    decltype(std::declval<Type&>().discard());
+using redis_discard_t = decltype(std::declval<Type&>().discard());
 
 // redis_watch_t
 //   detector: watch(const std::string&) method.
 // optimistic lock on a key (WATCH).
 template<typename Type>
-using redis_watch_t =
-    decltype(std::declval<Type&>().watch(
-        std::declval<const std::string&>()));
+using redis_watch_t = decltype(std::declval<Type&>().watch(
+                          std::declval<const std::string&>()));
 
 // redis_unwatch_t
 //   detector: unwatch() method.
 // clears all watched keys (UNWATCH).
 template<typename Type>
-using redis_unwatch_t =
-    decltype(std::declval<Type&>().unwatch());
+using redis_unwatch_t = decltype(std::declval<Type&>().unwatch());
 
 // -------------------------------------------------------------------------
 // D.  pipelining
@@ -2141,15 +2126,13 @@ using redis_unwatch_t =
 //   detector: pipeline_start() method.
 // begins a pipeline batch.
 template<typename Type>
-using redis_pipeline_start_t =
-    decltype(std::declval<Type&>().pipeline_start());
+using redis_pipeline_start_t = decltype(std::declval<Type&>().pipeline_start());
 
 // redis_pipeline_exec_t
 //   detector: pipeline_exec() method.
 // flushes the pipeline batch and gathers replies.
 template<typename Type>
-using redis_pipeline_exec_t =
-    decltype(std::declval<Type&>().pipeline_exec());
+using redis_pipeline_exec_t = decltype(std::declval<Type&>().pipeline_exec());
 
 // redis_pipeline_discard_t
 //   detector: pipeline_discard() method.
@@ -2166,29 +2149,26 @@ using redis_pipeline_discard_t =
 //   detector: eval(script, keys, args) method.
 // EVAL <script> <numkeys> <key...> <arg...>.
 template<typename Type>
-using redis_eval_t =
-    decltype(std::declval<Type&>().eval(
-        std::declval<const std::string&>(),
-        std::declval<const std::vector<std::string>&>(),
-        std::declval<const std::vector<std::string>&>()));
+using redis_eval_t = decltype(std::declval<Type&>().eval(
+                         std::declval<const std::string&>(),
+                         std::declval<const std::vector<std::string>&>(),
+                         std::declval<const std::vector<std::string>&>()));
 
 // redis_evalsha_t
 //   detector: evalsha(sha1, keys, args) method.
 // EVALSHA <sha1> <numkeys> <key...> <arg...>.
 template<typename Type>
-using redis_evalsha_t =
-    decltype(std::declval<Type&>().evalsha(
-        std::declval<const std::string&>(),
-        std::declval<const std::vector<std::string>&>(),
-        std::declval<const std::vector<std::string>&>()));
+using redis_evalsha_t = decltype(std::declval<Type&>().evalsha(
+                            std::declval<const std::string&>(),
+                            std::declval<const std::vector<std::string>&>(),
+                            std::declval<const std::vector<std::string>&>()));
 
 // redis_script_load_t
 //   detector: script_load(const std::string&) method.
 // SCRIPT LOAD <script> — caches a script and returns its SHA1.
 template<typename Type>
-using redis_script_load_t =
-    decltype(std::declval<Type&>().script_load(
-        std::declval<const std::string&>()));
+using redis_script_load_t = decltype(std::declval<Type&>().script_load(
+                                std::declval<const std::string&>()));
 
 // -------------------------------------------------------------------------
 // F.  key-space operations
@@ -2198,68 +2178,60 @@ using redis_script_load_t =
 //   detector: get(key) method.
 // GET <key>.
 template<typename Type>
-using redis_get_t =
-    decltype(std::declval<Type&>().get(
-        std::declval<const std::string&>()));
+using redis_get_t = decltype(std::declval<Type&>().get(
+                        std::declval<const std::string&>()));
 
 // redis_set_t
 //   detector: set(key, value) method.
 // SET <key> <value>.
 template<typename Type>
-using redis_set_t =
-    decltype(std::declval<Type&>().set(
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>()));
+using redis_set_t = decltype(std::declval<Type&>().set(
+                        std::declval<const std::string&>(),
+                        std::declval<const std::string&>()));
 
 // redis_del_t
 //   detector: del(key) method.
 // DEL <key>.
 template<typename Type>
-using redis_del_t =
-    decltype(std::declval<Type&>().del(
-        std::declval<const std::string&>()));
+using redis_del_t = decltype(std::declval<Type&>().del(
+                        std::declval<const std::string&>()));
 
 // redis_exists_t
 //   detector: has_key(key) const method.
 // EXISTS <key>.
 template<typename Type>
-using redis_exists_t =
-    decltype(std::declval<const Type&>().has_key(
-        std::declval<const std::string&>()));
+using redis_exists_t = decltype(std::declval<const Type&>().has_key(
+                           std::declval<const std::string&>()));
 
 // redis_expire_t
 //   detector: expire(key, seconds) method.
 // EXPIRE <key> <seconds>.
 template<typename Type>
-using redis_expire_t =
-    decltype(std::declval<Type&>().expire(
-        std::declval<const std::string&>(),
-        std::declval<re_std::int64_t>()));
+using redis_expire_t = decltype(std::declval<Type&>().expire(
+                           std::declval<const std::string&>(),
+                           std::declval<re_std::int64_t>()));
 
 // redis_ttl_t
 //   detector: ttl(key) const method.
 // TTL <key>.
 template<typename Type>
-using redis_ttl_t =
-    decltype(std::declval<const Type&>().ttl(
-        std::declval<const std::string&>()));
+using redis_ttl_t = decltype(std::declval<const Type&>().ttl(
+                        std::declval<const std::string&>()));
 
 // redis_keys_t
 //   detector: keys(pattern) const method.
 // KEYS <pattern>.
 template<typename Type>
-using redis_keys_t =
-    decltype(std::declval<const Type&>().keys(
-        std::declval<const std::string&>()));
+using redis_keys_t = decltype(std::declval<const Type&>().keys(
+                         std::declval<const std::string&>()));
 
 // redis_scan_t
 //   detector: scan(cursor, pattern) method.
 // SCAN <cursor> [MATCH <pattern>] — cursor-based iteration.
 template<typename Type>
-using redis_scan_t =
-    decltype(std::declval<Type&>().scan(
-        std::declval<re_std::int64_t>(),
-        std::declval<const std::string&>()));
+using redis_scan_t = decltype(std::declval<Type&>().scan(
+                         std::declval<re_std::int64_t>(),
+                         std::declval<const std::string&>()));
 
 // -------------------------------------------------------------------------
 // G.  hash operations
@@ -2269,45 +2241,40 @@ using redis_scan_t =
 //   detector: hget(key, field) const method.
 // HGET <key> <field>.
 template<typename Type>
-using redis_hget_t =
-    decltype(std::declval<const Type&>().hget(
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>()));
+using redis_hget_t = decltype(std::declval<const Type&>().hget(
+                         std::declval<const std::string&>(),
+                         std::declval<const std::string&>()));
 
 // redis_hset_t
 //   detector: hset(key, field, value) method.
 // HSET <key> <field> <value>.
 template<typename Type>
-using redis_hset_t =
-    decltype(std::declval<Type&>().hset(
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>()));
+using redis_hset_t = decltype(std::declval<Type&>().hset(
+                         std::declval<const std::string&>(),
+                         std::declval<const std::string&>(),
+                         std::declval<const std::string&>()));
 
 // redis_hdel_t
 //   detector: hdel(key, field) method.
 // HDEL <key> <field>.
 template<typename Type>
-using redis_hdel_t =
-    decltype(std::declval<Type&>().hdel(
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>()));
+using redis_hdel_t = decltype(std::declval<Type&>().hdel(
+                         std::declval<const std::string&>(),
+                         std::declval<const std::string&>()));
 
 // redis_hgetall_t
 //   detector: hgetall(key) const method.
 // HGETALL <key>.
 template<typename Type>
-using redis_hgetall_t =
-    decltype(std::declval<const Type&>().hgetall(
-        std::declval<const std::string&>()));
+using redis_hgetall_t = decltype(std::declval<const Type&>().hgetall(
+                            std::declval<const std::string&>()));
 
 // redis_hkeys_t
 //   detector: hkeys(key) const method.
 // HKEYS <key>.
 template<typename Type>
-using redis_hkeys_t =
-    decltype(std::declval<const Type&>().hkeys(
-        std::declval<const std::string&>()));
+using redis_hkeys_t = decltype(std::declval<const Type&>().hkeys(
+                          std::declval<const std::string&>()));
 
 // -------------------------------------------------------------------------
 // H.  list operations
@@ -2317,45 +2284,40 @@ using redis_hkeys_t =
 //   detector: lpush(key, value) method.
 // LPUSH <key> <value>.
 template<typename Type>
-using redis_lpush_t =
-    decltype(std::declval<Type&>().lpush(
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>()));
+using redis_lpush_t = decltype(std::declval<Type&>().lpush(
+                          std::declval<const std::string&>(),
+                          std::declval<const std::string&>()));
 
 // redis_rpush_t
 //   detector: rpush(key, value) method.
 // RPUSH <key> <value>.
 template<typename Type>
-using redis_rpush_t =
-    decltype(std::declval<Type&>().rpush(
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>()));
+using redis_rpush_t = decltype(std::declval<Type&>().rpush(
+                          std::declval<const std::string&>(),
+                          std::declval<const std::string&>()));
 
 // redis_lpop_t
 //   detector: lpop(key) method.
 // LPOP <key>.
 template<typename Type>
-using redis_lpop_t =
-    decltype(std::declval<Type&>().lpop(
-        std::declval<const std::string&>()));
+using redis_lpop_t = decltype(std::declval<Type&>().lpop(
+                         std::declval<const std::string&>()));
 
 // redis_rpop_t
 //   detector: rpop(key) method.
 // RPOP <key>.
 template<typename Type>
-using redis_rpop_t =
-    decltype(std::declval<Type&>().rpop(
-        std::declval<const std::string&>()));
+using redis_rpop_t = decltype(std::declval<Type&>().rpop(
+                         std::declval<const std::string&>()));
 
 // redis_lrange_t
 //   detector: lrange(key, start, stop) const method.
 // LRANGE <key> <start> <stop>.
 template<typename Type>
-using redis_lrange_t =
-    decltype(std::declval<const Type&>().lrange(
-        std::declval<const std::string&>(),
-        std::declval<re_std::int64_t>(),
-        std::declval<re_std::int64_t>()));
+using redis_lrange_t = decltype(std::declval<const Type&>().lrange(
+                           std::declval<const std::string&>(),
+                           std::declval<re_std::int64_t>(),
+                           std::declval<re_std::int64_t>()));
 
 // -------------------------------------------------------------------------
 // I.  set operations
@@ -2365,27 +2327,24 @@ using redis_lrange_t =
 //   detector: sadd(key, member) method.
 // SADD <key> <member>.
 template<typename Type>
-using redis_sadd_t =
-    decltype(std::declval<Type&>().sadd(
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>()));
+using redis_sadd_t = decltype(std::declval<Type&>().sadd(
+                         std::declval<const std::string&>(),
+                         std::declval<const std::string&>()));
 
 // redis_srem_t
 //   detector: srem(key, member) method.
 // SREM <key> <member>.
 template<typename Type>
-using redis_srem_t =
-    decltype(std::declval<Type&>().srem(
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>()));
+using redis_srem_t = decltype(std::declval<Type&>().srem(
+                         std::declval<const std::string&>(),
+                         std::declval<const std::string&>()));
 
 // redis_smembers_t
 //   detector: smembers(key) const method.
 // SMEMBERS <key>.
 template<typename Type>
-using redis_smembers_t =
-    decltype(std::declval<const Type&>().smembers(
-        std::declval<const std::string&>()));
+using redis_smembers_t = decltype(std::declval<const Type&>().smembers(
+                             std::declval<const std::string&>()));
 
 // -------------------------------------------------------------------------
 // J.  sorted set operations
@@ -2395,30 +2354,27 @@ using redis_smembers_t =
 //   detector: zadd(key, score, member) method.
 // ZADD <key> <score> <member>.
 template<typename Type>
-using redis_zadd_t =
-    decltype(std::declval<Type&>().zadd(
-        std::declval<const std::string&>(),
-        std::declval<double>(),
-        std::declval<const std::string&>()));
+using redis_zadd_t = decltype(std::declval<Type&>().zadd(
+                         std::declval<const std::string&>(),
+                         std::declval<double>(),
+                         std::declval<const std::string&>()));
 
 // redis_zrem_t
 //   detector: zrem(key, member) method.
 // ZREM <key> <member>.
 template<typename Type>
-using redis_zrem_t =
-    decltype(std::declval<Type&>().zrem(
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>()));
+using redis_zrem_t = decltype(std::declval<Type&>().zrem(
+                         std::declval<const std::string&>(),
+                         std::declval<const std::string&>()));
 
 // redis_zrange_t
 //   detector: zrange(key, start, stop) const method.
 // ZRANGE <key> <start> <stop>.
 template<typename Type>
-using redis_zrange_t =
-    decltype(std::declval<const Type&>().zrange(
-        std::declval<const std::string&>(),
-        std::declval<re_std::int64_t>(),
-        std::declval<re_std::int64_t>()));
+using redis_zrange_t = decltype(std::declval<const Type&>().zrange(
+                           std::declval<const std::string&>(),
+                           std::declval<re_std::int64_t>(),
+                           std::declval<re_std::int64_t>()));
 
 // -------------------------------------------------------------------------
 // K.  stream operations
@@ -2428,21 +2384,19 @@ using redis_zrange_t =
 //   detector: xadd(key, id, fields) method.
 // XADD <key> <id> <field value...>.
 template<typename Type>
-using redis_xadd_t =
-    decltype(std::declval<Type&>().xadd(
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>(),
-        std::declval<const std::vector<std::string>&>()));
+using redis_xadd_t = decltype(std::declval<Type&>().xadd(
+                         std::declval<const std::string&>(),
+                         std::declval<const std::string&>(),
+                         std::declval<const std::vector<std::string>&>()));
 
 // redis_xread_t
 //   detector: xread(key, last_id, count) const method.
 // XREAD COUNT <count> STREAMS <key> <last_id>.
 template<typename Type>
-using redis_xread_t =
-    decltype(std::declval<const Type&>().xread(
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>(),
-        std::declval<re_std::int64_t>()));
+using redis_xread_t = decltype(std::declval<const Type&>().xread(
+                          std::declval<const std::string&>(),
+                          std::declval<const std::string&>(),
+                          std::declval<re_std::int64_t>()));
 
 // -------------------------------------------------------------------------
 // L.  server info and diagnostics
@@ -2452,30 +2406,26 @@ using redis_xread_t =
 //   detector: info() const method.
 // INFO — returns server status block.
 template<typename Type>
-using redis_info_t =
-    decltype(std::declval<const Type&>().info());
+using redis_info_t = decltype(std::declval<const Type&>().info());
 
 // redis_client_id_t
 //   detector: client_id() const method.
 // CLIENT ID — the connection's unique identifier.
 template<typename Type>
-using redis_client_id_t =
-    decltype(std::declval<const Type&>().client_id());
+using redis_client_id_t = decltype(std::declval<const Type&>().client_id());
 
 // redis_dbsize_t
 //   detector: dbsize() const method.
 // DBSIZE — number of keys in the current database.
 template<typename Type>
-using redis_dbsize_t =
-    decltype(std::declval<const Type&>().dbsize());
+using redis_dbsize_t = decltype(std::declval<const Type&>().dbsize());
 
 // redis_use_database_t
 //   detector: use_database(int) method.
 // SELECT <index> — switches the logical database (0–15 by default).
 template<typename Type>
-using redis_use_database_t =
-    decltype(std::declval<Type&>().use_database(
-        std::declval<int>()));
+using redis_use_database_t = decltype(std::declval<Type&>().use_database(
+                                 std::declval<int>()));
 
 // -------------------------------------------------------------------------
 // M.  cluster operations
@@ -2510,29 +2460,25 @@ using redis_cluster_nodes_t =
 //   detector: save() method.
 // SAVE — synchronous RDB snapshot.
 template<typename Type>
-using redis_save_t =
-    decltype(std::declval<Type&>().save());
+using redis_save_t = decltype(std::declval<Type&>().save());
 
 // redis_bgsave_t
 //   detector: bgsave() method.
 // BGSAVE — background RDB snapshot.
 template<typename Type>
-using redis_bgsave_t =
-    decltype(std::declval<Type&>().bgsave());
+using redis_bgsave_t = decltype(std::declval<Type&>().bgsave());
 
 // redis_bgrewriteaof_t
 //   detector: bgrewriteaof() method.
 // BGREWRITEAOF — background AOF rewrite.
 template<typename Type>
-using redis_bgrewriteaof_t =
-    decltype(std::declval<Type&>().bgrewriteaof());
+using redis_bgrewriteaof_t = decltype(std::declval<Type&>().bgrewriteaof());
 
 // redis_lastsave_t
 //   detector: lastsave() const method.
 // LASTSAVE — Unix timestamp of last successful RDB snapshot.
 template<typename Type>
-using redis_lastsave_t =
-    decltype(std::declval<const Type&>().lastsave());
+using redis_lastsave_t = decltype(std::declval<const Type&>().lastsave());
 
 
 //==============================================================================

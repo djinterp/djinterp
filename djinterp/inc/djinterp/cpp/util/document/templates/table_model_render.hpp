@@ -280,9 +280,8 @@ NS_INTERNAL
 
         for (_l = 0; _l < _stack.size(); ++_l)
         {
-            const std::string _label =
-                header_label_at_helper(_stack[_l],
-                                       _pos);
+            const std::string _label = header_label_at_helper(_stack[_l],
+                                                              _pos);
 
             // a level with nothing over this position adds no separator either
             if (_label.empty())

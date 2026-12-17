@@ -428,14 +428,14 @@ d_internal_test_suite_view(
     _view->id            = _index;
     _view->name          = node->name;
     _view->descriptor    = node->descriptor;
-    _view->module        = d_internal_test_suite_above(
-                               _suite,
-                               _index,
-                               D_INTERNAL_TEST_SUITE_KIND_MODULE);
-    _view->block         = d_internal_test_suite_above(
-                               _suite,
-                               _index,
-                               D_INTERNAL_TEST_SUITE_KIND_BLOCK);
+    _view->module        =
+        d_internal_test_suite_above(_suite,
+                                    _index,
+                                    D_INTERNAL_TEST_SUITE_KIND_MODULE);
+    _view->block         =
+        d_internal_test_suite_above(_suite,
+                                    _index,
+                                    D_INTERNAL_TEST_SUITE_KIND_BLOCK);
     _view->checks        = node->checks;
     _view->checks_failed = node->checks_failed;
     _view->skipped       = ( (node->skipped) ||
@@ -1133,11 +1133,11 @@ d_internal_test_suite_close_block(
          (_suite->block_last != D_INTERNAL_TEST_SUITE_NONE)  &&
          (!d_internal_test_suite_hook(_suite->block_hooks.teardown)) )
     {
-        char* const text = d_internal_test_suite_hook_text(
-                               _suite,
-                               "teardown",
-                               "block",
-                               _suite->nodes[index].name);
+        char* const text =
+            d_internal_test_suite_hook_text(_suite,
+                                            "teardown",
+                                            "block",
+                                            _suite->nodes[index].name);
 
         d_internal_test_suite_fail_after(_suite,
                                          _suite->block_last,
@@ -1189,11 +1189,11 @@ d_internal_test_suite_close_module(
          (_suite->module_last != D_INTERNAL_TEST_SUITE_NONE)  &&
          (!d_internal_test_suite_hook(_suite->module_teardown)) )
     {
-        char* const text = d_internal_test_suite_hook_text(
-                               _suite,
-                               "teardown",
-                               "module",
-                               _suite->nodes[index].name);
+        char* const text =
+            d_internal_test_suite_hook_text(_suite,
+                                            "teardown",
+                                            "module",
+                                            _suite->nodes[index].name);
 
         d_internal_test_suite_fail_after(_suite,
                                          _suite->module_last,
@@ -2947,10 +2947,9 @@ d_internal_test_suite_parse_report_setting(
                 "--color=",
                 8) == 0)
     {
-        const bool good =
-            d_internal_test_suite_parse_word(_arg + 8,
-                                             colors,
-                                             &_options->color);
+        const bool good = d_internal_test_suite_parse_word(_arg + 8,
+                                                           colors,
+                                                           &_options->color);
 
         return (good) ? 1 : 0;
     }
@@ -2984,11 +2983,10 @@ d_internal_test_suite_parse_report_setting(
                 "--repeat=",
                 9) == 0)
     {
-        const bool good =
-            d_internal_test_suite_parse_count(_arg + 9,
-                                              1,
-                                              (size_t)1000000,
-                                              &_options->repeat);
+        const bool good = d_internal_test_suite_parse_count(_arg + 9,
+                                                            1,
+                                                            (size_t)1000000,
+                                                            &_options->repeat);
 
         return (good) ? 1 : 0;
     }
@@ -3041,10 +3039,9 @@ d_internal_test_suite_parse_document_setting(
                 "--document=",
                 11) == 0)
     {
-        const bool good =
-            d_internal_test_suite_parse_word(_arg + 11,
-                                             formats,
-                                             &_options->document);
+        const bool good = d_internal_test_suite_parse_word(_arg + 11,
+                                                           formats,
+                                                           &_options->document);
 
         return (good) ? 1 : 0;
     }
@@ -3053,10 +3050,9 @@ d_internal_test_suite_parse_document_setting(
                 "--split=",
                 8) == 0)
     {
-        const bool good =
-            d_internal_test_suite_parse_word(_arg + 8,
-                                             splits,
-                                             &_options->split);
+        const bool good = d_internal_test_suite_parse_word(_arg + 8,
+                                                           splits,
+                                                           &_options->split);
 
         return (good) ? 1 : 0;
     }
@@ -3113,9 +3109,8 @@ d_internal_test_suite_parse_setting(
         return (run == 1);
     }
 
-    const int document =
-        d_internal_test_suite_parse_document_setting(_options,
-                                                     _arg);
+    const int document = d_internal_test_suite_parse_document_setting(_options,
+                                                                      _arg);
 
     // a report builder's setting, good or bad
     if (document >= 0)
@@ -4850,11 +4845,11 @@ d_test_suite_add_module(
                 _suite->pending.teardown    = block->teardown;
                 _suite->pending.before_each = block->before_each;
                 _suite->pending.after_each  = block->after_each;
-                block_open = d_internal_test_suite_open(
-                                 _suite,
-                                 D_INTERNAL_TEST_SUITE_KIND_BLOCK,
-                                 block->name,
-                                 block->descriptor);
+                block_open =
+                    d_internal_test_suite_open(_suite,
+                                               D_INTERNAL_TEST_SUITE_KIND_BLOCK,
+                                               block->name,
+                                               block->descriptor);
             }
 
             // the row's own limit, for the test it opens
@@ -8793,13 +8788,13 @@ d_test_suite_check_array_at(
 
     free(note.text);
 
-    const bool result = d_internal_test_suite_count(
-                            suite,
-                            false,
-                            (_name) ? _name : "arrays",
-                            (message.failed) ? NULL : message.text,
-                            _file,
-                            _line);
+    const bool result =
+        d_internal_test_suite_count(suite,
+                                    false,
+                                    (_name) ? _name : "arrays",
+                                    (message.failed) ? NULL : message.text,
+                                    _file,
+                                    _line);
 
     free(message.text);
 
@@ -9795,31 +9790,29 @@ d_test_suite_take_stop(void)
                                     _scope,
                                     "show",
                                     (int64_t)_out->show);
-        _out->table           = d_internal_test_suite_env_bool(
-                                    _env,
-                                    _scope,
-                                    "table",
-                                    _out->table);
+        _out->table           = d_internal_test_suite_env_bool(_env,
+                                                               _scope,
+                                                               "table",
+                                                               _out->table);
         _out->color           = (int)d_internal_test_suite_env_int(
                                     _env,
                                     _scope,
                                     "color",
                                     (int64_t)_out->color);
-        _out->timing          = d_internal_test_suite_env_bool(
-                                    _env,
-                                    _scope,
-                                    "timing",
-                                    _out->timing);
+        _out->timing          = d_internal_test_suite_env_bool(_env,
+                                                               _scope,
+                                                               "timing",
+                                                               _out->timing);
         _out->time_unit       = (int)d_internal_test_suite_env_int(
                                     _env,
                                     _scope,
                                     "time_unit",
                                     (int64_t)_out->time_unit);
-        _out->stop_on_failure = d_internal_test_suite_env_bool(
-                                    _env,
-                                    _scope,
-                                    "stop_on_failure",
-                                    _out->stop_on_failure);
+        _out->stop_on_failure =
+            d_internal_test_suite_env_bool(_env,
+                                           _scope,
+                                           "stop_on_failure",
+                                           _out->stop_on_failure);
         _out->max_failures    = (size_t)d_internal_test_suite_env_int(
                                     _env,
                                     _scope,
@@ -9835,11 +9828,10 @@ d_test_suite_take_stop(void)
                                     _scope,
                                     "repeat_until",
                                     (int64_t)_out->repeat_until);
-        _out->update          = d_internal_test_suite_env_bool(
-                                    _env,
-                                    _scope,
-                                    "update",
-                                    _out->update);
+        _out->update          = d_internal_test_suite_env_bool(_env,
+                                                               _scope,
+                                                               "update",
+                                                               _out->update);
         _out->timeout_ms      = (unsigned long)d_internal_test_suite_env_int(
                                     _env,
                                     _scope,
@@ -9850,11 +9842,10 @@ d_test_suite_take_stop(void)
                                     _scope,
                                     "timeout_mode",
                                     (int64_t)_out->timeout_mode);
-        _out->listeners       = d_internal_test_suite_env_bool(
-                                    _env,
-                                    _scope,
-                                    "listeners",
-                                    _out->listeners);
+        _out->listeners       = d_internal_test_suite_env_bool(_env,
+                                                               _scope,
+                                                               "listeners",
+                                                               _out->listeners);
         _out->hook_failure    = (int)d_internal_test_suite_env_int(
                                     _env,
                                     _scope,

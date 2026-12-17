@@ -1598,8 +1598,8 @@ d_tests_fractions(
         const bool          mixed = (i >= _count);
         struct dj_tests_big n     = d_tests_random_big(top);
         struct dj_tests_big d     = d_tests_random_big(top);
-        struct dj_tests_big w     = d_tests_random_big(
-                                        (mixed) ? (D_TESTS_WORD + 4) : 0);
+        struct dj_tests_big w     =
+            d_tests_random_big((mixed) ? (D_TESTS_WORD + 4) : 0);
         struct dj_tests_big g     = d_tests_random_big(24);
         const int           zeros = (d_tests_below(5L) == 0)
                                         ? (int)d_tests_below(45L) : 0;

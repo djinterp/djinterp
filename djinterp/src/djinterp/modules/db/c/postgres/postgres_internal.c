@@ -1223,10 +1223,10 @@ int d_internal_postgres_target(
         return 0;
     }
 
-    const int result = d_internal_postgres_query(
-                           _db,
-                           &name,
-                           "SELECT pg_catalog.current_schema()");
+    const int result =
+        d_internal_postgres_query(_db,
+                                  &name,
+                                  "SELECT pg_catalog.current_schema()");
 
     // a failure, or no schema
     if (result != 0)

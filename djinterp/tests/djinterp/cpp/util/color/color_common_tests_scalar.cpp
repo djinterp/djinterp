@@ -146,14 +146,12 @@ tests_color_common_clamp_channel_boundaries_inclusive()
                == channel_t(-0.5));
 
     // idempotence
-    const channel_t once =
-        clamp_channel(channel_t(5),
-                      channel_t(0),
-                      channel_t(1));
-    const channel_t twice =
-        clamp_channel(once,
-                      channel_t(0),
-                      channel_t(1));
+    const channel_t once = clamp_channel(channel_t(5),
+                                         channel_t(0),
+                                         channel_t(1));
+    const channel_t twice = clamp_channel(once,
+                                          channel_t(0),
+                                          channel_t(1));
     D_CC_CHECK(once == twice);
 
     return true;
@@ -311,18 +309,15 @@ tests_color_common_clamp_channel_is_constexpr
 bool
 tests_color_common_clamp_channel_is_constexpr()
 {
-    D_CONSTEXPR channel_t lo_arm =
-        clamp_channel(channel_t(-1),
-                      channel_t(0),
-                      channel_t(1));
-    D_CONSTEXPR channel_t hi_arm =
-        clamp_channel(channel_t(2),
-                      channel_t(0),
-                      channel_t(1));
-    D_CONSTEXPR channel_t mid_arm =
-        clamp_channel(channel_t(0.5),
-                      channel_t(0),
-                      channel_t(1));
+    D_CONSTEXPR channel_t lo_arm = clamp_channel(channel_t(-1),
+                                                 channel_t(0),
+                                                 channel_t(1));
+    D_CONSTEXPR channel_t hi_arm = clamp_channel(channel_t(2),
+                                                 channel_t(0),
+                                                 channel_t(1));
+    D_CONSTEXPR channel_t mid_arm = clamp_channel(channel_t(0.5),
+                                                  channel_t(0),
+                                                  channel_t(1));
 
     static_assert(lo_arm == channel_t(0),
                   "clamp_channel low arm constexpr");
@@ -609,14 +604,12 @@ tests_color_common_approx_equal_is_constexpr
 bool
 tests_color_common_approx_equal_is_constexpr()
 {
-    D_CONSTEXPR bool near =
-        approx_equal(channel_t(0.5),
-                     channel_t(0.75),
-                     channel_t(0.25));
-    D_CONSTEXPR bool far =
-        approx_equal(channel_t(0),
-                     channel_t(1),
-                     channel_t(0.25));
+    D_CONSTEXPR bool near = approx_equal(channel_t(0.5),
+                                         channel_t(0.75),
+                                         channel_t(0.25));
+    D_CONSTEXPR bool far = approx_equal(channel_t(0),
+                                        channel_t(1),
+                                        channel_t(0.25));
 
     static_assert(near,
                   "approx_equal true case must be constexpr");

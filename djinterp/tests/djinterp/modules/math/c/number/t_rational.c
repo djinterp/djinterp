@@ -559,12 +559,12 @@ d_tests_wide(void)
         const struct dj_tests_big halves  =
             d_tests_big_add(d_tests_big_of_wide(p_half),
                             d_tests_big_of_wide(q_half));
-        const struct dj_tests_big gap     = d_tests_big_abs(
-            d_tests_big_add(exact_p, d_tests_big_neg(exact_q)));
-        const struct dj_tests_big back    = d_tests_big_add(
-            d_tests_big_mul(d_tests_big_of_wide(split.quotient),
-                            d_tests_big_of_umax(d, false)),
-            d_tests_big_of_umax(split.remainder, false));
+        const struct dj_tests_big gap     =
+            d_tests_big_abs(d_tests_big_add(exact_p, d_tests_big_neg(exact_q)));
+        const struct dj_tests_big back    =
+            d_tests_big_add(d_tests_big_mul(d_tests_big_of_wide(split.quotient),
+                                            d_tests_big_of_umax(d, false)),
+                            d_tests_big_of_umax(split.remainder, false));
 
         // the products, exact
         D_TESTS_EXPECT_WORDS(

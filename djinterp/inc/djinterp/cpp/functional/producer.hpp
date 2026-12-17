@@ -1481,8 +1481,8 @@ NS_INTERNAL
              typename Next>
     struct unfold_ct_helper<Step, Acc, some_t<Value, Next>>
     {
-        using grown = decltype(
-            append(std::declval<Acc>(), std::declval<Value>()));
+        using grown =
+            decltype(append(std::declval<Acc>(), std::declval<Value>()));
 
         using type = typename unfold_ct_helper<
             Step,

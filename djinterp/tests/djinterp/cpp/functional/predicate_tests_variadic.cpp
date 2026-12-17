@@ -126,8 +126,7 @@ bool test_predicate_variadic()
         for (int v = -4; v <= 4; ++v)
         {
             bool none = none_of(pos, even, neg)(v);
-            bool not_any =
-                predicate_not(any_of(pos, even, neg))(v);
+            bool not_any = predicate_not(any_of(pos, even, neg))(v);
 
             D_PREDICATE_CHECK(none == not_any);
         }

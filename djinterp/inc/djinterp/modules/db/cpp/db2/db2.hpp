@@ -1390,8 +1390,7 @@ using db2_add_compound_t = decltype(std::declval<T&>().add_compound(
 //   detector: end_compound() method.
 // dispatches the pending compound block.
 template<typename T>
-using db2_end_compound_t =
-    decltype(std::declval<T&>().end_compound());
+using db2_end_compound_t = decltype(std::declval<T&>().end_compound());
 
 // -------------------------------------------------------------------------
 // D.  catalog / schema introspection
@@ -1401,23 +1400,20 @@ using db2_end_compound_t =
 //   detector: has_table(const std::string&) const method.
 // probes SYSCAT.TABLES.
 template<typename T>
-using db2_has_table_t =
-    decltype(std::declval<const T&>().has_table(
-        std::declval<const std::string&>()));
+using db2_has_table_t = decltype(std::declval<const T&>().has_table(
+                            std::declval<const std::string&>()));
 
 // db2_list_tables_t
 //   detector: list_tables() const method.
 // queries SYSCAT.TABLES.
 template<typename T>
-using db2_list_tables_t =
-    decltype(std::declval<const T&>().list_tables());
+using db2_list_tables_t = decltype(std::declval<const T&>().list_tables());
 
 // db2_list_schemas_t
 //   detector: list_schemas() const method.
 // queries SYSCAT.SCHEMATA.
 template<typename T>
-using db2_list_schemas_t =
-    decltype(std::declval<const T&>().list_schemas());
+using db2_list_schemas_t = decltype(std::declval<const T&>().list_schemas());
 
 // -------------------------------------------------------------------------
 // E.  escaping
@@ -1426,9 +1422,8 @@ using db2_list_schemas_t =
 // db2_escape_literal_t
 //   detector: escape_literal(const std::string&) const method.
 template<typename T>
-using db2_escape_literal_t =
-    decltype(std::declval<const T&>().escape_literal(
-        std::declval<const std::string&>()));
+using db2_escape_literal_t = decltype(std::declval<const T&>().escape_literal(
+                                 std::declval<const std::string&>()));
 
 // db2_escape_identifier_t
 //   detector: escape_identifier(const std::string&) const method.
@@ -1445,22 +1440,19 @@ using db2_escape_identifier_t =
 //   detector: get_sqlcode() const method.
 // returns the SQLCODE of the most recent statement.
 template<typename T>
-using db2_sqlcode_t =
-    decltype(std::declval<const T&>().get_sqlcode());
+using db2_sqlcode_t = decltype(std::declval<const T&>().get_sqlcode());
 
 // db2_sqlstate_t
 //   detector: get_sqlstate() const method.
 // returns the five-character SQLSTATE of the most recent statement.
 template<typename T>
-using db2_sqlstate_t =
-    decltype(std::declval<const T&>().get_sqlstate());
+using db2_sqlstate_t = decltype(std::declval<const T&>().get_sqlstate());
 
 // db2_get_warning_t
 //   detector: get_warning() const method.
 // returns the most recent diagnostic warning text.
 template<typename T>
-using db2_get_warning_t =
-    decltype(std::declval<const T&>().get_warning());
+using db2_get_warning_t = decltype(std::declval<const T&>().get_warning());
 
 // -------------------------------------------------------------------------
 // G.  LOB streaming

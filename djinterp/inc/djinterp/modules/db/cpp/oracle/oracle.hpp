@@ -1350,8 +1350,7 @@ using oci_execute_batch_t = decltype(std::declval<T&>().execute_batch(
 // oci_read_lob_t
 //   detector: read_lob() method.
 template<typename T>
-using oci_read_lob_t =
-    decltype(std::declval<T&>().read_lob());
+using oci_read_lob_t = decltype(std::declval<T&>().read_lob());
 
 // oci_write_lob_t
 //   detector: write_lob(const std::vector<re_std::uint8_t>&) method.
@@ -1362,8 +1361,7 @@ using oci_write_lob_t = decltype(std::declval<T&>().write_lob(
 // oci_lob_length_t
 //   detector: lob_length() const method.
 template<typename T>
-using oci_lob_length_t =
-    decltype(std::declval<const T&>().lob_length());
+using oci_lob_length_t = decltype(std::declval<const T&>().lob_length());
 
 // -------------------------------------------------------------------------
 // D.  implicit results
@@ -1389,8 +1387,7 @@ using oci_create_session_pool_t =
 // oci_get_session_t
 //   detector: get_session() method.
 template<typename T>
-using oci_get_session_t =
-    decltype(std::declval<T&>().get_session());
+using oci_get_session_t = decltype(std::declval<T&>().get_session());
 
 // -------------------------------------------------------------------------
 // F.  server output
@@ -1493,15 +1490,13 @@ using oci_get_session_id_t =
 // oci_has_table_t
 //   detector: has_table(const std::string&) const method.
 template<typename T>
-using oci_has_table_t =
-    decltype(std::declval<const T&>().has_table(
-        std::declval<const std::string&>()));
+using oci_has_table_t = decltype(std::declval<const T&>().has_table(
+                            std::declval<const std::string&>()));
 
 // oci_list_tables_t
 //   detector: list_tables() const method.
 template<typename T>
-using oci_list_tables_t =
-    decltype(std::declval<const T&>().list_tables());
+using oci_list_tables_t = decltype(std::declval<const T&>().list_tables());
 
 // -------------------------------------------------------------------------
 // M.  CQN (Continuous Query Notification)
@@ -1516,8 +1511,7 @@ using oci_subscribe_t = decltype(std::declval<T&>().subscribe(
 // oci_unsubscribe_t
 //   detector: unsubscribe() method.
 template<typename T>
-using oci_unsubscribe_t =
-    decltype(std::declval<T&>().unsubscribe());
+using oci_unsubscribe_t = decltype(std::declval<T&>().unsubscribe());
 
 
 //==============================================================================

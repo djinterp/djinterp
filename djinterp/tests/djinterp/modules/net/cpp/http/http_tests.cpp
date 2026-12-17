@@ -78,22 +78,22 @@ tests_http_vocabulary()
                     ::d_http_error_to_net(error)) );
     }
 
-    result = D_TESTS_NET_CHECK(
-                 ( (net::to_c(net::DHttpMethod::other) ==
-                    D_HTTP_METHOD_OTHER)                 &&
-                   (net::from_c(D_HTTP_METHOD_PATCH) ==
-                    net::DHttpMethod::patch)             &&
-                   (net::to_c(net::DHttpVersion::http_3) ==
-                    D_HTTP_VERSION_3)                    &&
-                   (net::from_c(D_HTTP_STATUS_CLASS_REDIRECTION) ==
-                    net::DHttpStatusClass::redirection)  &&
-                   (net::to_c(net::DHttpError::field_value) ==
-                    D_HTTP_ERROR_FIELD_VALUE)            &&
-                   (net::to_c(net::DHttpError::host) ==
-                    D_HTTP_ERROR_HOST)                   &&
-                   (static_cast<int>(net::DHttpStatus::im_a_teapot) ==
-                    D_HTTP_STATUS_IM_A_TEAPOT) ),
-                 "enumerators equal their C counterparts") && result;
+    result =
+        D_TESTS_NET_CHECK(( (net::to_c(net::DHttpMethod::other) ==
+                             D_HTTP_METHOD_OTHER)                 &&
+                            (net::from_c(D_HTTP_METHOD_PATCH) ==
+                             net::DHttpMethod::patch)             &&
+                            (net::to_c(net::DHttpVersion::http_3) ==
+                             D_HTTP_VERSION_3)                    &&
+                            (net::from_c(D_HTTP_STATUS_CLASS_REDIRECTION) ==
+                             net::DHttpStatusClass::redirection)  &&
+                            (net::to_c(net::DHttpError::field_value) ==
+                             D_HTTP_ERROR_FIELD_VALUE)            &&
+                            (net::to_c(net::DHttpError::host) ==
+                             D_HTTP_ERROR_HOST)                   &&
+                            (static_cast<int>(net::DHttpStatus::im_a_teapot) ==
+                             D_HTTP_STATUS_IM_A_TEAPOT) ),
+                          "enumerators equal their C counterparts") && result;
     result = D_TESTS_NET_CHECK(mapped,
                                "errors map onto DIoError as onto dj_net_error")
              && result;
@@ -124,13 +124,13 @@ tests_http_methods()
     const net::DHttpError::value refused = net::parse_http_method("G T",
                                                                   untouched);
 
-    result = D_TESTS_NET_CHECK(
-                 ( (internal::same(net::http_method_name(
-                                       net::DHttpMethod::delete_),
-                                   "DELETE")) &&
-                   (net::http_method_name(net::DHttpMethod::other) ==
-                    D_NULLPTR) ),
-                 "method names, and none for an extension") && result;
+    result =
+        D_TESTS_NET_CHECK(( (internal::same(net::http_method_name(
+                                                net::DHttpMethod::delete_),
+                                            "DELETE")) &&
+                            (net::http_method_name(net::DHttpMethod::other) ==
+                             D_NULLPTR) ),
+                          "method names, and none for an extension") && result;
     result = D_TESTS_NET_CHECK(
                  ( (parsed == net::DHttpError::none)       &&
                    (patch == net::DHttpMethod::patch)      &&

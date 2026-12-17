@@ -241,13 +241,13 @@ d_tests_sass_printer(void)
 
     d_tests_sass_sample(sheet);
 
-    auto printer = make_sass_printer(
-                       [&sunk](const char* _data, std::size_t _size)
-                       {
-                           sunk.append(_data,
-                                       _size);
-                       },
-                       DSassRenderMode::indented);
+    auto printer =
+        make_sass_printer([&sunk](const char* _data, std::size_t _size)
+                          {
+                              sunk.append(_data,
+                                          _size);
+                          },
+                          DSassRenderMode::indented);
 
     printer.print(sheet);
     D_TESTS_TEXT_CHECK(sunk == sheet.render_to_sass_source());

@@ -131,9 +131,8 @@ d_parsegen_compose_internal_report(
 {
     char                                 message[D_INTERNAL_COMPOSE_MESSAGE] =
         {0};
-    const struct dj_parsegen_node* const node =
-        d_parsegen_node_at(_grammar,
-                           _node);
+    const struct dj_parsegen_node* const node = d_parsegen_node_at(_grammar,
+                                                                   _node);
     struct dj_parse_span                 span = d_parse_span_unknown();
 
     // a node's place in its source, where the node is known
@@ -228,10 +227,9 @@ d_parsegen_terminal_find(
     }
 
     // a name never interned cannot be a terminal's
-    const uint32_t interned =
-        d_parse_pool_find(&_grammar->pool,
-                          _name,
-                          (uint32_t)strlen(_name) + 1u);
+    const uint32_t interned = d_parse_pool_find(&_grammar->pool,
+                                                _name,
+                                                (uint32_t)strlen(_name) + 1u);
 
     // a name the pool could not take names no terminal
     if (interned == D_PARSE_POOL_NONE)
@@ -374,13 +372,12 @@ d_parsegen_grammar_source(
         return -1;
     }
 
-    void* const grown =
-        d_parsegen_compose_internal_grow(
-            _grammar,
-            _grammar->sources,
-            &_grammar->source_capacity,
-            _grammar->source_count + 1u,
-            (uint32_t)sizeof(struct dj_parsegen_source));
+    void* const grown = d_parsegen_compose_internal_grow(
+                            _grammar,
+                            _grammar->sources,
+                            &_grammar->source_capacity,
+                            _grammar->source_count + 1u,
+                            (uint32_t)sizeof(struct dj_parsegen_source));
 
     if (!grown)
     {
@@ -917,13 +914,12 @@ d_parsegen_grammar_expect(
         return -1;
     }
 
-    void* const grown =
-        d_parsegen_compose_internal_grow(
-            _grammar,
-            _grammar->expects,
-            &_grammar->expect_capacity,
-            _grammar->expect_count + 1u,
-            (uint32_t)sizeof(struct dj_parsegen_expect));
+    void* const grown = d_parsegen_compose_internal_grow(
+                            _grammar,
+                            _grammar->expects,
+                            &_grammar->expect_capacity,
+                            _grammar->expect_count + 1u,
+                            (uint32_t)sizeof(struct dj_parsegen_expect));
 
     if (!grown)
     {

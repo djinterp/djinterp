@@ -89,10 +89,9 @@ tests_color_ycbcr_converting_constructor_wraps_pod
 bool
 tests_color_ycbcr_converting_constructor_wraps_pod()
 {
-    const dj_color_ycbcr pod =
-        d_color_ycbcr_make(channel_t(0.5),
-                           channel_t(0.25),
-                           channel_t(-0.25));
+    const dj_color_ycbcr pod = d_color_ycbcr_make(channel_t(0.5),
+                                                  channel_t(0.25),
+                                                  channel_t(-0.25));
 
     const DYcbcr direct(pod);
     D_CY_CHECK(cy_same(direct,

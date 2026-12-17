@@ -2716,10 +2716,9 @@ d_internal_pop_reader_fill(
         d_net_line_buffer_room(&_reader->lines,
                                _reader->buffer,
                                &room);
-    const struct dj_net_io_result result =
-        d_net_connection_read(_connection,
-                              into,
-                              room);
+    const struct dj_net_io_result result = d_net_connection_read(_connection,
+                                                                 into,
+                                                                 room);
 
     d_net_line_buffer_commit(&_reader->lines,
                              result.count);
@@ -2859,12 +2858,11 @@ d_pop_reader_read_body(
         if (held.length > 0)
         {
             size_t                  consumed = 0;
-            const enum dj_pop_error status   =
-                d_pop_body_decode(_decoder,
-                                  held.data,
-                                  held.length,
-                                  _sink,
-                                  &consumed);
+            const enum dj_pop_error status   = d_pop_body_decode(_decoder,
+                                                                 held.data,
+                                                                 held.length,
+                                                                 _sink,
+                                                                 &consumed);
 
             d_net_line_buffer_consume(&_reader->lines,
                                       consumed);

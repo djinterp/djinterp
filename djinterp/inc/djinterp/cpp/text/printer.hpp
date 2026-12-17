@@ -1395,9 +1395,8 @@ print_document_to_file(
 {
     DFilePrinter _printer(_path);
 
-    const bool printed =
-        _printer.print(_node,
-                       static_cast<DPrintOptions&&>(_options));
+    const bool printed = _printer.print(_node,
+                                        static_cast<DPrintOptions&&>(_options));
 
     return ( (_printer.close()) &&
              (printed) );

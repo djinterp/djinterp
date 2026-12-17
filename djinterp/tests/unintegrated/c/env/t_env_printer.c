@@ -174,12 +174,12 @@ d_internal_env_printer_run(
                                sizeof(dj_internal_env_printer_text),
                                1);
 
-    const int32_t printed = d_env_printer_print(
-                                _printer,
-                                &os,
-                                (dj_internal_env_printer_source != NULL)
-                                    ? dj_internal_env_printer_source
-                                    : d_env_report_here());
+    const int32_t printed =
+        d_env_printer_print(_printer,
+                            &os,
+                            (dj_internal_env_printer_source != NULL)
+                                ? dj_internal_env_printer_source
+                                : d_env_report_here());
 
     return ( (d_ostream_close(&os) != 0) &&
              (printed != 0) ) ? 1 : 0;
@@ -688,9 +688,8 @@ d_tests_env_printer_templates(void)
                                        "  Debug       yes\n") != NULL) );
 
     // a program's own variable, set by text, and used
-    const struct dj_option_result declared =
-        d_env_printer_declare(&printer,
-                              &MARKER[0]);
+    const struct dj_option_result declared = d_env_printer_declare(&printer,
+                                                                   &MARKER[0]);
 
     D_TESTS_ENV_PRINTER_CHECK( (declared.is_ok) &&
                                (declared.payload.value ==
@@ -1028,9 +1027,8 @@ d_tests_env_printer_djin_reads(void)
 
     for (uint32_t i = 0u; i < (uint32_t)D_ENV_PRINTER_VARS; ++i)
     {
-        const struct dj_option_env_var* const mine =
-            d_option_env_var_at(djin,
-                                i);
+        const struct dj_option_env_var* const mine = d_option_env_var_at(djin,
+                                                                         i);
         const struct dj_option_env_var* const its  =
             d_option_env_var_at(d_env_printer_env(alone),
                                 i);

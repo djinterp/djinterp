@@ -162,11 +162,11 @@ d_tests_doc_x_placeholders_group(void)
     {
         const std::string          format = random.format();
         const djinterp::DTextTemplate<char> t(format);
-        const std::string          cpp = t.render(
-            [](std::string_view _key) -> std::string
-            {
-                return d_tests_doc_x_value(std::string(_key));
-            });
+        const std::string          cpp =
+            t.render([](std::string_view _key) -> std::string
+                     {
+                         return d_tests_doc_x_value(std::string(_key));
+                     });
         struct dj_string           out = { 0u, NULL, 0u };
         const bool ok = (d_text_placeholder_render(format.data(),
                                                    format.size(),

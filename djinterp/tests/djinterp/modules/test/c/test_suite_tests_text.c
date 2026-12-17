@@ -61,9 +61,8 @@ d_internal_tests_test_suite_text_run(
 {
     FILE* stream = NULL;
 
-    struct dj_test_suite* const suite =
-        d_tests_test_suite_quiet(_show,
-                                 &stream);
+    struct dj_test_suite* const suite = d_tests_test_suite_quiet(_show,
+                                                                 &stream);
 
     *_held = false;
 
@@ -101,11 +100,11 @@ d_internal_tests_test_suite_text_holds(
 )
 {
     bool        held   = false;
-    char* const report = d_internal_tests_test_suite_text_run(
-                             _got,
-                             _want,
-                             D_TEST_SUITE_SHOW_CHECKS,
-                             &held);
+    char* const report =
+        d_internal_tests_test_suite_text_run(_got,
+                                             _want,
+                                             D_TEST_SUITE_SHOW_CHECKS,
+                                             &held);
     const bool  quiet  = ( (report) &&
                            (!d_tests_test_suite_contains(report,
                                                          "note ")) );
@@ -136,11 +135,11 @@ d_internal_tests_test_suite_text_notes(
 )
 {
     bool        held   = true;
-    char* const report = d_internal_tests_test_suite_text_run(
-                             _got,
-                             _want,
-                             D_TEST_SUITE_SHOW_TESTS,
-                             &held);
+    char* const report =
+        d_internal_tests_test_suite_text_run(_got,
+                                             _want,
+                                             D_TEST_SUITE_SHOW_TESTS,
+                                             &held);
     const bool  noted  = ( (!held) &&
                            (d_tests_test_suite_contains(report,
                                                         _note)) );
@@ -551,12 +550,12 @@ d_internal_tests_test_suite_text_windowed(
                  line[0],
                  D_TESTS_TEST_SUITE_MORE,
                  line[1]);
-        noted = d_internal_tests_test_suite_text_notes(
-                    d_test_text_buffer(got,
-                                       _got),
-                    d_test_text_buffer(want,
-                                       _want),
-                    note);
+        noted =
+            d_internal_tests_test_suite_text_notes(d_test_text_buffer(got,
+                                                                      _got),
+                                                   d_test_text_buffer(want,
+                                                                      _want),
+                                                   note);
     }
 
     free(got);
@@ -814,9 +813,9 @@ d_tests_test_suite_text_files(void)
                        "",
                        0));
 
-    const bool empty = d_internal_tests_test_suite_text_holds(
-                           d_test_text_file(path[0]),
-                           d_test_text_cstr(""));
+    const bool empty =
+        d_internal_tests_test_suite_text_holds(d_test_text_file(path[0]),
+                                               d_test_text_cstr(""));
 
     (void)remove(path[0]);
     D_TEST_REQUIRE(empty);

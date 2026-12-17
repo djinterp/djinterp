@@ -876,9 +876,8 @@ d_parse_json_tree_member(
     uint32_t                         _size
 )
 {
-    const struct dj_parse_json_node* object =
-        d_parse_json_tree_node(_tree,
-                               _object);
+    const struct dj_parse_json_node* object = d_parse_json_tree_node(_tree,
+                                                                     _object);
 
     // only an object has members, and only a name with its bytes is looked for
     if ( (object == NULL)                                ||
@@ -919,9 +918,8 @@ d_parse_json_tree_element(
     uint32_t                         _place
 )
 {
-    const struct dj_parse_json_node* array =
-        d_parse_json_tree_node(_tree,
-                               _array);
+    const struct dj_parse_json_node* array = d_parse_json_tree_node(_tree,
+                                                                    _array);
 
     // only an array has elements, and only up to its count
     if ( (array == NULL)                               ||
@@ -954,9 +952,8 @@ d_parse_json_tree_text(
     uint32_t*                        _size
 )
 {
-    const struct dj_parse_json_node* node =
-        d_parse_json_tree_node(_tree,
-                               _index);
+    const struct dj_parse_json_node* node = d_parse_json_tree_node(_tree,
+                                                                   _index);
 
     // no node, or one with no text
     if ( (node == NULL) ||
@@ -985,9 +982,8 @@ d_parse_json_tree_name(
     uint32_t*                        _size
 )
 {
-    const struct dj_parse_json_node* node =
-        d_parse_json_tree_node(_tree,
-                               _index);
+    const struct dj_parse_json_node* node = d_parse_json_tree_node(_tree,
+                                                                   _index);
 
     // no node, or one with no name
     if ( (node == NULL) ||
@@ -1016,9 +1012,8 @@ d_parse_json_tree_integer(
     struct dj_parse_json_integer*    _out
 )
 {
-    const struct dj_parse_json_node* node =
-        d_parse_json_tree_node(_tree,
-                               _index);
+    const struct dj_parse_json_node* node = d_parse_json_tree_node(_tree,
+                                                                   _index);
 
     // only a number has an integer
     if ( (node == NULL) ||

@@ -979,11 +979,11 @@ d_event_table_clear_key(
     // drop the word's letters one at a time, first to last
     for (;;)
     {
-        const uint32_t index = d_internal_event_table_next_of_key(
-                                   _table,
-                                   _key,
-                                   D_HANDLER_ID_NULL,
-                                   bound);
+        const uint32_t index =
+            d_internal_event_table_next_of_key(_table,
+                                               _key,
+                                               D_HANDLER_ID_NULL,
+                                               bound);
 
         if (index == D_EVENT_INDEX_NONE)
         {
@@ -1459,12 +1459,11 @@ d_event_table_for_each(
     // visit in bind order until the entries or the visitor run out
     for (;;)
     {
-        const uint32_t index = d_internal_event_table_next_in_order(
-                                   _table,
-                                   monotone,
-                                   &cursor,
-                                   last,
-                                   bound);
+        const uint32_t index = d_internal_event_table_next_in_order(_table,
+                                                                    monotone,
+                                                                    &cursor,
+                                                                    last,
+                                                                    bound);
 
         if (index == D_EVENT_INDEX_NONE)
         {
@@ -1512,11 +1511,10 @@ d_event_table_for_each_key(
     // visit the word in word order until it or the visitor runs out
     for (;;)
     {
-        const uint32_t index = d_internal_event_table_next_of_key(
-                                   _table,
-                                   _key,
-                                   last,
-                                   bound);
+        const uint32_t index = d_internal_event_table_next_of_key(_table,
+                                                                  _key,
+                                                                  last,
+                                                                  bound);
 
         if (index == D_EVENT_INDEX_NONE)
         {
@@ -1583,12 +1581,11 @@ d_event_table_merge(
     // append each letter, borrowing its state and carrying its mask
     for (;;)
     {
-        const uint32_t from = d_internal_event_table_next_in_order(
-                                  _other,
-                                  monotone,
-                                  &cursor,
-                                  last,
-                                  bound);
+        const uint32_t from = d_internal_event_table_next_in_order(_other,
+                                                                   monotone,
+                                                                   &cursor,
+                                                                   last,
+                                                                   bound);
         uint32_t       to   = D_EVENT_INDEX_NONE;
 
         if (from == D_EVENT_INDEX_NONE)
@@ -1686,9 +1683,9 @@ d_event_table_get_stats(
                                                       bucket,
                                                       cur))
             {
-                const size_t length = d_event_table_count_for(
-                                          _table,
-                                          _table->entries[cur].key);
+                const size_t length =
+                    d_event_table_count_for(_table,
+                                            _table->entries[cur].key);
 
                 ++stats.key_count;
 

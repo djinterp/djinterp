@@ -533,9 +533,9 @@ decode_literal(
            said);
     context.dialect = cpp_level(_level) ? d_lex_cpp_dialect(year)
                                         : d_lex_c_dialect(year);
-    context.target  = d_lex_target_preset(
-        (_model == DDataModel::llp64) ? D_LEX_TARGET_WINDOWS
-                                      : D_LEX_TARGET_UNIX);
+    context.target  =
+        d_lex_target_preset((_model == DDataModel::llp64) ? D_LEX_TARGET_WINDOWS
+                                                          : D_LEX_TARGET_UNIX);
     context.sink    = &sink;
 
     out.ok          = d_lex_literal_decode(&context,

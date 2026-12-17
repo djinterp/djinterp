@@ -1757,9 +1757,9 @@ d_internal_zlib_window_bits(
     const struct dj_compress_options* _options
 )
 {
-    int32_t bits = d_compress_options_knob_get(
-                       _options,
-                       D_COMPRESS_KNOB_DEFLATE_WINDOW_BITS);
+    int32_t bits =
+        d_compress_options_knob_get(_options,
+                                    D_COMPRESS_KNOB_DEFLATE_WINDOW_BITS);
 
     if ( (bits == D_COMPRESS_KNOB_UNSET)  ||
          (bits < 9)                       ||
@@ -2687,11 +2687,11 @@ d_internal_xz_encoder(
     lzma_match_finder mf     = LZMA_MF_BT4;
     uint32_t          scalar = 0u;
     int               custom = 0;
-    const int32_t     level  = d_compress_resolve_level(
-                                   D_CODEC_ID_XZ,
-                                   d_compress_options_knob_get(
-                                       _options,
-                                       D_COMPRESS_KNOB_LEVEL));
+    const int32_t     level  =
+        d_compress_resolve_level(D_CODEC_ID_XZ,
+                                 d_compress_options_knob_get(
+                                     _options,
+                                     D_COMPRESS_KNOB_LEVEL));
     const uint32_t    preset = (uint32_t)level |
         ( (d_compress_options_knob_get(_options,
                                        D_COMPRESS_KNOB_LZMA_EXTREME) > 0)

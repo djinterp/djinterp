@@ -4402,8 +4402,7 @@ void the_keyboard(
     frames(_window, 3);
 
     const int paged = _window.state().ui.cursor_row;
-    const bitwisedom::gui::grid_point after =
-        grid_spot("name", paged, 0);
+    const bitwisedom::gui::grid_point after = grid_spot("name", paged, 0);
 
     expect( (paged != first)  &&
             (after.found)     &&

@@ -1571,10 +1571,9 @@ d_parsegen_lr_build(
         return -1;
     }
 
-    tables->undeclared_count =
-        d_parsegen_lr_internal_declarations(&build,
-                                            tables,
-                                            conflicts);
+    tables->undeclared_count = d_parsegen_lr_internal_declarations(&build,
+                                                                   tables,
+                                                                   conflicts);
 
     d_parsegen_lr_internal_report(&build,
                                   tables);

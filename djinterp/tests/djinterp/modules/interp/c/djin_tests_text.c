@@ -485,10 +485,9 @@ d_tests_djin_write_long(
     struct dj_option_env_var rows[1] = {0};
 
     {
-        const struct dj_option_env_var row =
-            D_OPTION_ENV_TEXT(row_name,
-                              row_text,
-                              "h");
+        const struct dj_option_env_var row = D_OPTION_ENV_TEXT(row_name,
+                                                               row_text,
+                                                               "h");
 
         rows[0] = row;
     }

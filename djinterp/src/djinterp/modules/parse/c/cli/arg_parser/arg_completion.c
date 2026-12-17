@@ -607,10 +607,8 @@ d_arg_internal_complete_values(
 )
 {
     const struct dj_arg_option* const option = _record->option;
-    const int                         least  = d_arg_internal_parse_min(
-                                                   option);
-    const int                         most   = d_arg_internal_parse_max(
-                                                   option);
+    const int                         least  = d_arg_internal_parse_min(option);
+    const int                         most   = d_arg_internal_parse_max(option);
 
     _record->least        = (least > 0) ? least : 0;
     _record->most         = d_arg_internal_complete_count(option,
@@ -825,8 +823,7 @@ d_arg_internal_complete_add_option(
     _model->options = (struct dj_arg_internal_complete_option*)items;
     record->option  = _option;
     record->command = _command;
-    record->summary = d_arg_internal_complete_line_text(
-                          _option->description);
+    record->summary = d_arg_internal_complete_line_text(_option->description);
     _model->option_count++;
 
     const int status = d_arg_internal_complete_values(_model,

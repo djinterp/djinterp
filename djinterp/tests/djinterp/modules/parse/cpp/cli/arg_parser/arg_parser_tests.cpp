@@ -560,11 +560,10 @@ void exits_failures(
         "--needed", "1", "--count", "2", "--other", "3"
     };
     int                      whole      = 0;
-    cli::DOption              count      = _run.watch(
-                                              "count",
-                                              _run.app().add_option(
-                                                  "--count",
-                                                  whole));
+    cli::DOption              count      = _run.watch("count",
+                                                      _run.app().add_option(
+                                                          "--count",
+                                                          whole));
     cli::DOption              other      = _run.make_option("other",
                                                            _run.root(),
                                                            "--other");
@@ -1101,8 +1100,7 @@ const step_fn ERRORS_STEPS[] =
 
 // ERRORS_COUNT
 //   constant: how many steps ERRORS_STEPS holds.
-const std::size_t ERRORS_COUNT =
-    sizeof(ERRORS_STEPS) / sizeof(ERRORS_STEPS[0]);
+const std::size_t ERRORS_COUNT = sizeof(ERRORS_STEPS) / sizeof(ERRORS_STEPS[0]);
 
 /**
  * @brief OUTPUT 1: a parser's output and error output as strings, then as
@@ -1169,8 +1167,7 @@ const step_fn OUTPUT_STEPS[] =
 
 // OUTPUT_COUNT
 //   constant: how many steps OUTPUT_STEPS holds.
-const std::size_t OUTPUT_COUNT =
-    sizeof(OUTPUT_STEPS) / sizeof(OUTPUT_STEPS[0]);
+const std::size_t OUTPUT_COUNT = sizeof(OUTPUT_STEPS) / sizeof(OUTPUT_STEPS[0]);
 
 /**
  * @brief Ends a parser with a status, into streams of the step's own, and
@@ -1737,8 +1734,7 @@ const step_fn LAYOUT_STEPS[] =
 
 // LAYOUT_COUNT
 //   constant: how many steps LAYOUT_STEPS holds.
-const std::size_t LAYOUT_COUNT =
-    sizeof(LAYOUT_STEPS) / sizeof(LAYOUT_STEPS[0]);
+const std::size_t LAYOUT_COUNT = sizeof(LAYOUT_STEPS) / sizeof(LAYOUT_STEPS[0]);
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
@@ -1806,8 +1802,7 @@ const step_fn TRAITS_STEPS[] =
 
 // TRAITS_COUNT
 //   constant: how many steps TRAITS_STEPS holds.
-const std::size_t TRAITS_COUNT =
-    sizeof(TRAITS_STEPS) / sizeof(TRAITS_STEPS[0]);
+const std::size_t TRAITS_COUNT = sizeof(TRAITS_STEPS) / sizeof(TRAITS_STEPS[0]);
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 

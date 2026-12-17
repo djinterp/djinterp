@@ -2187,9 +2187,8 @@ d_arg_validator_non_negative_number
 struct dj_arg_validator
 d_arg_validator_non_negative_number(void)
 {
-    struct dj_arg_validator validator =
-        d_arg_validator_range_double(0.0,
-                                     DBL_MAX);
+    struct dj_arg_validator validator = d_arg_validator_range_double(0.0,
+                                                                     DBL_MAX);
 
     validator.describe = d_arg_internal_validator_non_negative_describe;
 

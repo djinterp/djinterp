@@ -518,14 +518,14 @@ d_tests_registry_names(void)
                                             level) == 1);
 
     // a script across frames
-    const struct dj_option_result done = d_option_env_registry_load(
-        &registry,
-        "# settings for two djins and the root\n"
-        "printer.title = \"a; b\"\n"
-        "logger.json; color=no\n"
-        "printer.language.key_width=12",
-        D_OPTION_ENV_SOURCE_FILE,
-        &offset);
+    const struct dj_option_result done =
+        d_option_env_registry_load(&registry,
+                                   "# settings for two djins and the root\n"
+                                   "printer.title = \"a; b\"\n"
+                                   "logger.json; color=no\n"
+                                   "printer.language.key_width=12",
+                                   D_OPTION_ENV_SOURCE_FILE,
+                                   &offset);
 
     D_TESTS_REGISTRY_CHECK( (done.is_ok) &&
                             (done.payload.value == 4u) );
@@ -1191,11 +1191,11 @@ d_tests_registry_scoped(void)
                                                                 NULL)) ==
                            (int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
 
-    struct dj_option_result imported = d_option_env_registry_import_each(
-                                           &registry,
-                                           "DJSREG_",
-                                           d_internal_registry_heard,
-                                           &heard);
+    struct dj_option_result imported =
+        d_option_env_registry_import_each(&registry,
+                                          "DJSREG_",
+                                          d_internal_registry_heard,
+                                          &heard);
     uint32_t title = d_option_env_find(&printer,
                                        "title",
                                        5u).payload.value;

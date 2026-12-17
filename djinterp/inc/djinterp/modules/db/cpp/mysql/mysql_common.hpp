@@ -1556,10 +1556,10 @@ DResult<void> mysql_common_connection<Derived, DbType>::change_user(
                 return clean;
             }
 
-            const int result = m_db.change_user(
-                _user,
-                _password,
-                internal::mysql_or_null(_database));
+            const int result =
+                m_db.change_user(_user,
+                                 _password,
+                                 internal::mysql_or_null(_database));
 
             // a refusal, which closed the connection when the ping fails
             if (result != 0)
@@ -2814,8 +2814,7 @@ using mysql_set_charset_t = decltype(std::declval<Type&>().set_charset(
 // mysql_get_charset_t
 //   detector: get_charset() const method.
 template<typename Type>
-using mysql_get_charset_t =
-    decltype(std::declval<const Type&>().get_charset());
+using mysql_get_charset_t = decltype(std::declval<const Type&>().get_charset());
 
 // 5.2    Multi-result set iteration
 //------------------------------------------------------------------------------
@@ -2824,8 +2823,7 @@ using mysql_get_charset_t =
 // wraps mysql_next_result() for iterating over multiple result sets
 // from multi-statement queries or stored procedures.
 template<typename Type>
-using mysql_next_result_t =
-    decltype(std::declval<Type&>().next_result());
+using mysql_next_result_t = decltype(std::declval<Type&>().next_result());
 
 // mysql_more_results_t
 //   detector: more_results() const method.
@@ -2860,8 +2858,7 @@ using mysql_get_option_t = decltype(std::declval<const Type&>().get_option(
 //   detector: get_stat() const method.
 // wraps mysql_stat() for server status string.
 template<typename Type>
-using mysql_get_stat_t =
-    decltype(std::declval<const Type&>().get_stat());
+using mysql_get_stat_t = decltype(std::declval<const Type&>().get_stat());
 
 // mysql_get_thread_id_t
 //   detector: get_thread_id() const method.
@@ -2941,8 +2938,7 @@ using mysql_change_user_t = decltype(std::declval<Type&>().change_user(
 //   detector: get_engine() const method.
 // returns the default storage engine name.
 template<typename Type>
-using mysql_get_engine_t =
-    decltype(std::declval<const Type&>().get_engine());
+using mysql_get_engine_t = decltype(std::declval<const Type&>().get_engine());
 
 // mysql_set_engine_t
 //   detector: set_engine(const std::string&) method.

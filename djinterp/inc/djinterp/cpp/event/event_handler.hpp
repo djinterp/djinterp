@@ -338,8 +338,8 @@ NS_INTERNAL
         Callable,
         std::tuple<Args...>>
     {
-        using type = decltype(
-                         std::declval<Callable&>()(std::declval<Args>()...));
+        using type =
+            decltype(std::declval<Callable&>()(std::declval<Args>()...));
 
         static constexpr bool value = true;
     };

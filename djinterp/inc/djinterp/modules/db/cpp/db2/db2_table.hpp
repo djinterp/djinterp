@@ -267,8 +267,8 @@ namespace db2 {
         // checking. Plain SQL, no ADMIN_CMD needed.
         D_NODISCARD DResult<void> set_integrity_checked()
         {
-            DResult<std::string> name = m_connected_table_name(
-                                            "set_integrity_checked");
+            DResult<std::string> name =
+                m_connected_table_name("set_integrity_checked");
 
             if (!name)
             {
@@ -292,8 +292,7 @@ namespace db2 {
         D_NODISCARD DResult<re_std::int64_t> merge_upsert(
             const std::string& _using_on_when)
         {
-            DResult<std::string> name = m_connected_table_name(
-                                            "merge_upsert");
+            DResult<std::string> name = m_connected_table_name("merge_upsert");
 
             if (!name)
             {

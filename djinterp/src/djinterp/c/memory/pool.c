@@ -782,10 +782,9 @@ d_internal_pool_grow(
         return sized;
     }
 
-    const dj_mem_size block_bytes =
-        d_internal_pool_block_bytes(slots,
-                                    _pool->stride,
-                                    _pool->align);
+    const dj_mem_size block_bytes = d_internal_pool_block_bytes(slots,
+                                                                _pool->stride,
+                                                                _pool->align);
 
     // a block too large to count
     if (block_bytes == 0)
@@ -1454,9 +1453,8 @@ d_internal_pool_release_check(
     // FREE_LIST_FIRST and EXACT: the free list first
     if (_pool->double_release != (uint8_t)D_POOL_DOUBLE_RELEASE_BANDS_FIRST)
     {
-        const enum dj_mem_status status =
-            d_internal_pool_free_check(_pool,
-                                       *_index);
+        const enum dj_mem_status status = d_internal_pool_free_check(_pool,
+                                                                     *_index);
 
         // EXACT: released, and its bands damaged too
         if ( (status == D_MEM_ERR_RELEASED)                                   &&

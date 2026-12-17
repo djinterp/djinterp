@@ -2275,9 +2275,8 @@ d_internal_specificity(
     uint32_t                   _depth
 )
 {
-    const struct dj_dss_selector* const selector =
-        d_dss_selector_at(_sheet,
-                          _selector);
+    const struct dj_dss_selector* const selector = d_dss_selector_at(_sheet,
+                                                                     _selector);
 
     // no selector, or one nested too deep to follow
     if ( (!selector)    ||

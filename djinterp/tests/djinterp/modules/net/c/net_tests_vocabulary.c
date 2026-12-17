@@ -185,12 +185,10 @@ d_tests_net_results(
 )
 {
     const char* const             TEST   = "dj_net_io_result";
-    const struct dj_net_io_result moved  =
-        d_net_io_result_make(5u,
-                             D_NET_OK);
-    const struct dj_net_io_result ended  =
-        d_net_io_result_make(0u,
-                             D_NET_OK);
+    const struct dj_net_io_result moved  = d_net_io_result_make(5u,
+                                                                D_NET_OK);
+    const struct dj_net_io_result ended  = d_net_io_result_make(0u,
+                                                                D_NET_OK);
     const struct dj_net_io_result torn   =
         d_net_io_result_make(3u,
                              D_NET_ERROR_CONNECTION_RESET);

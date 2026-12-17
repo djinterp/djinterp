@@ -1011,8 +1011,8 @@ d_arg_internal_option_try_default(
     struct dj_arg_buffer* _message
 )
 {
-    struct dj_arg_parser* const         parser   = d_arg_internal_parser_of(
-                                                       _option);
+    struct dj_arg_parser* const         parser   =
+        d_arg_internal_parser_of(_option);
     const bool                          callback =
         ( (d_arg_option_has_flag(_option,
                                  D_ARG_OPTION_RUN_CALLBACK_FOR_DEFAULT)) &&

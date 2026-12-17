@@ -312,14 +312,10 @@ tests_progress_switch_covers_every_grade
 */
 bool tests_progress_switch_covers_every_grade()
 {
-    const char* const sequential =
-        progress_name(progress::sequential);
-    const char* const blocking =
-        progress_name(progress::blocking);
-    const char* const lock_free =
-        progress_name(progress::lock_free);
-    const char* const wait_free =
-        progress_name(progress::wait_free);
+    const char* const sequential = progress_name(progress::sequential);
+    const char* const blocking = progress_name(progress::blocking);
+    const char* const lock_free = progress_name(progress::lock_free);
+    const char* const wait_free = progress_name(progress::wait_free);
 
     const bool all_named =
         ( (sequential != nullptr)  &&

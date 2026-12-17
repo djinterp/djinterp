@@ -158,36 +158,34 @@ namespace
         const m::value b      = d_tests_made(m::expr_matrix(2,
                                                             2,
                                                             { 5, 6, 7, 8 }));
-        const m::value floats = d_tests_made(
-                                    m::expr_matrix(2,
-                                                   2,
-                                                   { 0.5f, 1.0f, 1.5f,
-                                                     2.0f }));
-        const m::value doubles = d_tests_made(
-                                     m::expr_matrix(2,
-                                                    2,
-                                                    { 0.5, 1.0, 1.5, 2.0 }));
-        const m::value longs   = d_tests_made(
-                                     m::expr_matrix(2,
-                                                    2,
-                                                    { 0.5L, 1.0L, 1.5L,
-                                                      2.0L }));
+        const m::value floats = d_tests_made(m::expr_matrix(2,
+                                                            2,
+                                                            { 0.5f, 1.0f, 1.5f,
+                                                              2.0f }));
+        const m::value doubles =
+            d_tests_made(m::expr_matrix(2,
+                                        2,
+                                        { 0.5, 1.0, 1.5, 2.0 }));
+        const m::value longs   = d_tests_made(m::expr_matrix(2,
+                                                             2,
+                                                             { 0.5L, 1.0L, 1.5L,
+                                                               2.0L }));
         const m::value row     = d_tests_made(m::expr_vector({ 1, 2, 3 }));
         const m::value col     = d_tests_made(m::expr_matrix(3,
                                                              1,
                                                              { 1, 2, 3 }));
-        const m::value third   = d_tests_made(
-                                     m::expr_vector({ m::value::ratio(1, 3),
-                                                      m::value(2) }));
-        const m::value wide    = d_tests_made(
-                                     m::expr_matrix(2,
-                                                    3,
-                                                    { 1, 2, 3, 4, 5, 6 }));
-        const m::value dense   = d_tests_made(
-                                     m::expr_matrix(2,
-                                                    3,
-                                                    { 1.0, 2.0, 3.0, 4.0,
-                                                      5.0, 6.0 }));
+        const m::value third   =
+            d_tests_made(m::expr_vector({ m::value::ratio(1, 3),
+                                          m::value(2) }));
+        const m::value wide    =
+            d_tests_made(m::expr_matrix(2,
+                                        3,
+                                        { 1, 2, 3, 4, 5, 6 }));
+        const m::value dense   =
+            d_tests_made(m::expr_matrix(2,
+                                        3,
+                                        { 1.0, 2.0, 3.0, 4.0,
+                                          5.0, 6.0 }));
         const m::value pole(D_MATH_VALUE_ERROR_POLE);
         const m::value domain(D_MATH_VALUE_ERROR_DOMAIN);
 
@@ -416,23 +414,22 @@ namespace
         const m::value fib     = d_tests_made(m::expr_matrix(2,
                                                              2,
                                                              { 1, 1, 1, 0 }));
-        const m::value floats  = d_tests_made(
-                                     m::expr_matrix(2,
-                                                    2,
-                                                    { 0.5f, 1.0f, 1.5f,
-                                                      2.0f }));
-        const m::value doubles = d_tests_made(
-                                     m::expr_matrix(2,
-                                                    2,
-                                                    { 0.5, 1.0, 1.5, 2.0 }));
+        const m::value floats  = d_tests_made(m::expr_matrix(2,
+                                                             2,
+                                                             { 0.5f, 1.0f, 1.5f,
+                                                               2.0f }));
+        const m::value doubles =
+            d_tests_made(m::expr_matrix(2,
+                                        2,
+                                        { 0.5, 1.0, 1.5, 2.0 }));
         const m::value row     = d_tests_made(m::expr_vector({ 1, 2, 3 }));
         const m::value col     = d_tests_made(m::expr_matrix(3,
                                                              1,
                                                              { 1, 2, 3 }));
-        const m::value wide    = d_tests_made(
-                                     m::expr_matrix(2,
-                                                    3,
-                                                    { 1, 2, 3, 4, 5, 6 }));
+        const m::value wide    =
+            d_tests_made(m::expr_matrix(2,
+                                        3,
+                                        { 1, 2, 3, 4, 5, 6 }));
         const m::value pole(D_MATH_VALUE_ERROR_POLE);
         const m::value range(D_MATH_VALUE_ERROR_RANGE);
         const m::value domain(D_MATH_VALUE_ERROR_DOMAIN);
@@ -574,11 +571,11 @@ namespace
                         "matrix: a domain error");
 
         const long double two_real = 2.0L;
-        const m::value    boxed    = d_tests_made(
-                                         m::expr_matrix(1,
-                                                        1,
-                                                        { d_tests_real_of(
-                                                              &two_real) }));
+        const m::value    boxed    =
+            d_tests_made(m::expr_matrix(1,
+                                        1,
+                                        { d_tests_real_of(
+                                              &two_real) }));
 
         D_TESTS_EXPECT( d_tests_same_values(
                             m::internal::expr_matrix_power(
@@ -601,11 +598,11 @@ namespace
         const m::value fib100 = m::internal::expr_matrix_power(
                                     fib,
                                     m::value(100));
-        const m::value half   = d_tests_made(
-                                    m::expr_matrix(2,
-                                                   2,
-                                                   { m::value::ratio(1, 2),
-                                                     0, 0, 0 }));
+        const m::value half   =
+            d_tests_made(m::expr_matrix(2,
+                                        2,
+                                        { m::value::ratio(1, 2),
+                                          0, 0, 0 }));
         const m::value flagged = fib100 + half;
 
         D_TESTS_EXPECT( d_tests_stored_as(fib100,
@@ -1100,13 +1097,13 @@ namespace
     d_tests_fold_indexing()
     {
         const m::value         a       = d_tests_two_by_two();
-        const m::value         v       = d_tests_made(
-                                             m::expr_vector({ 5, 6, 7 }));
-        const m::value         wide    = d_tests_made(
-                                             m::expr_matrix(2,
-                                                            3,
-                                                            { 1, 2, 3, 4, 5,
-                                                              6 }));
+        const m::value         v       =
+            d_tests_made(m::expr_vector({ 5, 6, 7 }));
+        const m::value         wide    =
+            d_tests_made(m::expr_matrix(2,
+                                        3,
+                                        { 1, 2, 3, 4, 5,
+                                          6 }));
         m::expr_bindings       bindings;
         const m::value         domain(D_MATH_VALUE_ERROR_DOMAIN);
 
@@ -1669,15 +1666,15 @@ namespace
         // a number times it, on either side
         if (pick == 3)
         {
-            const d_tests_matrix_drawn a     = d_tests_random_matrix(
-                                                   _rng,
-                                                   _rows,
-                                                   _columns,
-                                                   _depth - 1);
+            const d_tests_matrix_drawn a     =
+                d_tests_random_matrix(_rng,
+                                      _rows,
+                                      _columns,
+                                      _depth - 1);
             const unsigned             whole = 1 + _rng.below(3u);
-            const m::expr_term         s     = d_tests_literal(
-                                                   std::to_string(whole)
-                                                       .c_str());
+            const m::expr_term         s     =
+                d_tests_literal(std::to_string(whole)
+                                    .c_str());
 
             out.term  = ( (_rng.below(2u) == 0)
                               ? d_tests_apply(m::expr_op_kind::mul,
@@ -1686,9 +1683,9 @@ namespace
                               : d_tests_apply(m::expr_op_kind::mul,
                                               a.term,
                                               s) );
-            out.value = d_tests_reference_scaled(
-                            m::value(static_cast<int>(whole)),
-                            a.value);
+            out.value =
+                d_tests_reference_scaled(m::value(static_cast<int>(whole)),
+                                         a.value);
 
             return out;
         }
@@ -1697,16 +1694,16 @@ namespace
         if (pick == 4)
         {
             const std::size_t          inner = 1 + _rng.below(3u);
-            const d_tests_matrix_drawn a     = d_tests_random_matrix(
-                                                   _rng,
-                                                   _rows,
-                                                   inner,
-                                                   _depth - 1);
-            const d_tests_matrix_drawn b     = d_tests_random_matrix(
-                                                   _rng,
-                                                   inner,
-                                                   _columns,
-                                                   _depth - 1);
+            const d_tests_matrix_drawn a     =
+                d_tests_random_matrix(_rng,
+                                      _rows,
+                                      inner,
+                                      _depth - 1);
+            const d_tests_matrix_drawn b     =
+                d_tests_random_matrix(_rng,
+                                      inner,
+                                      _columns,
+                                      _depth - 1);
 
             out.term  = d_tests_apply(m::expr_op_kind::mul,
                                       a.term,
@@ -1735,12 +1732,12 @@ namespace
         // a power of a square one
         if (pick == 6)
         {
-            const d_tests_matrix_drawn a = d_tests_random_matrix(
-                                               _rng,
-                                               _rows,
-                                               _rows,
-                                               ( (_depth > 1) ? 1u
-                                                              : 0u ));
+            const d_tests_matrix_drawn a =
+                d_tests_random_matrix(_rng,
+                                      _rows,
+                                      _rows,
+                                      ( (_depth > 1) ? 1u
+                                                     : 0u ));
             const unsigned             n = _rng.below(4u);
 
             out.term  = d_tests_apply(m::expr_op_kind::pow,
@@ -1757,14 +1754,14 @@ namespace
         if (pick == 7)
         {
             const std::size_t          taller = 2 + _rng.below(2u);
-            const std::size_t          chosen = _rng.below(
-                                                    static_cast<unsigned>(
-                                                        taller));
-            const d_tests_matrix_drawn a      = d_tests_random_matrix(
-                                                    _rng,
-                                                    taller,
-                                                    _columns,
-                                                    _depth - 1);
+            const std::size_t          chosen =
+                _rng.below(static_cast<unsigned>(
+                               taller));
+            const d_tests_matrix_drawn a      =
+                d_tests_random_matrix(_rng,
+                                      taller,
+                                      _columns,
+                                      _depth - 1);
 
             out.term  = d_tests_index_of(a.term,
                                          { d_tests_literal(
@@ -1793,13 +1790,13 @@ namespace
                                                                  _rows,
                                                                  _columns,
                                                                  _depth - 1);
-        const d_tests_matrix_drawn b     = d_tests_random_matrix(
-                                               _rng,
-                                               ( sum ? _rows
-                                                     : other ),
-                                               ( sum ? other
-                                                     : _columns ),
-                                               _depth - 1);
+        const d_tests_matrix_drawn b     =
+            d_tests_random_matrix(_rng,
+                                  ( sum ? _rows
+                                        : other ),
+                                  ( sum ? other
+                                        : _columns ),
+                                  _depth - 1);
 
         out.term  = d_tests_apply( sum ? m::expr_op_kind::add
                                        : m::expr_op_kind::mul,

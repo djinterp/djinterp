@@ -742,18 +742,18 @@ bool tests_report_runner_parity_layout()
         {
             std::string cpp_text;
             std::string c_text;
-            const bool  ok = doc_texts(
-                kind,
-                [&](::djinterp::DDocumentRenderer& _r)
-                {
-                    dt::render_test_report(p.cpp, _r);
-                },
-                [&](const struct dj_doc_renderer* _r)
-                {
-                    return d_test_report_render_layout(&p.c, _r);
-                },
-                cpp_text,
-                c_text);
+            const bool  ok =
+                doc_texts(kind,
+                          [&](::djinterp::DDocumentRenderer& _r)
+                          {
+                              dt::render_test_report(p.cpp, _r);
+                          },
+                          [&](const struct dj_doc_renderer* _r)
+                          {
+                              return d_test_report_render_layout(&p.c, _r);
+                          },
+                          cpp_text,
+                          c_text);
 
             D_RR_CHECK(ok);
 

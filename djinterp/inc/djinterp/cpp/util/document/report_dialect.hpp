@@ -282,26 +282,22 @@ cover_lower(
 {
     DTitlePage _page;
 
-    const std::string _title =
-        attr_or(_bag,
-                std::string("title"),
-                attr_or(_ctx.metadata,
-                        std::string("title")));
-    const std::string _subtitle =
-        attr_or(_bag,
-                std::string("subtitle"),
-                attr_or(_ctx.metadata,
-                        std::string("subtitle")));
-    const std::string _author =
-        attr_or(_bag,
-                std::string("author"),
-                attr_or(_ctx.metadata,
-                        std::string("author")));
-    const std::string _date =
-        attr_or(_bag,
-                std::string("date"),
-                attr_or(_ctx.metadata,
-                        std::string("date")));
+    const std::string _title = attr_or(_bag,
+                                       std::string("title"),
+                                       attr_or(_ctx.metadata,
+                                               std::string("title")));
+    const std::string _subtitle = attr_or(_bag,
+                                          std::string("subtitle"),
+                                          attr_or(_ctx.metadata,
+                                                  std::string("subtitle")));
+    const std::string _author = attr_or(_bag,
+                                        std::string("author"),
+                                        attr_or(_ctx.metadata,
+                                                std::string("author")));
+    const std::string _date = attr_or(_bag,
+                                      std::string("date"),
+                                      attr_or(_ctx.metadata,
+                                              std::string("date")));
 
     if (!_title.empty())
     {

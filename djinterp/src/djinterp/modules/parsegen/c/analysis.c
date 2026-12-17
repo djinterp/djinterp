@@ -320,9 +320,8 @@ d_parsegen_analysis_internal_leaf(
 
         case D_PARSEGEN_NODE_LITERAL:
         {
-            const char* const text =
-                d_parse_pool_string(&_grammar->pool,
-                                    (uint32_t)_node->a);
+            const char* const text = d_parse_pool_string(&_grammar->pool,
+                                                         (uint32_t)_node->a);
 
             // the empty literal matches nothing and consumes nothing
             if (text[0] == '\0')
@@ -1518,9 +1517,8 @@ d_parsegen_choice_disjoint(
         *_conflict = D_PARSEGEN_NO_NODE;
     }
 
-    const struct dj_parsegen_node* const node =
-        d_parsegen_node_at(_grammar,
-                           _choice);
+    const struct dj_parsegen_node* const node = d_parsegen_node_at(_grammar,
+                                                                   _choice);
 
     if ( (!node)    ||
          (!_facts)  ||

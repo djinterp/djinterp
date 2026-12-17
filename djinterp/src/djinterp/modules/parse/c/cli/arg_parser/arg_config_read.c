@@ -2330,8 +2330,8 @@ d_arg_internal_config_ml_value(
 )
 {
     struct dj_arg_internal_config_ml ml     = { _quote, true, false, true };
-    const size_t                     blank  = d_arg_internal_config_unblank(
-                                                  _entry->buffer);
+    const size_t                     blank  =
+        d_arg_internal_config_unblank(_entry->buffer);
     const size_t                     offset = (blank != NPOS) ? blank : 0u;
     const struct dj_pack_text        first  =
         d_arg_internal_config_tail(
@@ -2406,15 +2406,13 @@ d_arg_internal_config_name_value(
     size_t                                _comment
 )
 {
-    struct dj_pack_text value  = d_arg_internal_trim(
-                                     d_arg_internal_config_tail(
-                                         _entry->line,
-                                         _delimiter + 1u));
+    struct dj_pack_text value  = d_arg_internal_trim(d_arg_internal_config_tail(
+                                                         _entry->line,
+                                                         _delimiter + 1u));
     int                 status = D_ARG_OK;
 
-    _entry->name = d_arg_internal_trim(
-                       d_arg_internal_config_head(_entry->line,
-                                                  _delimiter));
+    _entry->name = d_arg_internal_trim(d_arg_internal_config_head(_entry->line,
+                                                                  _delimiter));
 
     // a multiline string
     if (d_arg_internal_config_ml_opens(value))
@@ -2481,9 +2479,8 @@ d_arg_internal_config_split_line(
                                                 comment);
     }
 
-    _entry->name = d_arg_internal_trim(
-                       d_arg_internal_config_head(_entry->line,
-                                                  comment));
+    _entry->name = d_arg_internal_trim(d_arg_internal_config_head(_entry->line,
+                                                                  comment));
 
     return d_arg_internal_text_push(_entry->raw,
                                     d_arg_internal_span("true",

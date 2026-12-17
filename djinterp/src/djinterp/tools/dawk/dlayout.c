@@ -124,11 +124,10 @@ d_layout_computed(
     const char*                _property
 )
 {
-    const struct dj_dss_value* const value =
-        d_internal_first_value(_sheet,
-                               _tree,
-                               _node,
-                               _property);
+    const struct dj_dss_value* const value = d_internal_first_value(_sheet,
+                                                                    _tree,
+                                                                    _node,
+                                                                    _property);
 
     // no value, or one with no text
     if ( (!value)                        ||
@@ -155,11 +154,10 @@ d_layout_computed_number(
     double                     _default
 )
 {
-    const struct dj_dss_value* const value =
-        d_internal_first_value(_sheet,
-                               _tree,
-                               _node,
-                               _property);
+    const struct dj_dss_value* const value = d_internal_first_value(_sheet,
+                                                                    _tree,
+                                                                    _node,
+                                                                    _property);
 
     // no number: the default
     if ( (!value)                            ||

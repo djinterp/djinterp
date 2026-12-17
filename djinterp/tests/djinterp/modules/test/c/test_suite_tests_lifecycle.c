@@ -374,9 +374,9 @@ d_tests_test_suite_life_events(void)
     d_internal_tests_test_suite_life_reset();
     d_test_suite_options_init(&options);
 
-    struct dj_test_suite* suite = d_internal_tests_test_suite_life_suite(
-                                      &options,
-                                      &stream);
+    struct dj_test_suite* suite =
+        d_internal_tests_test_suite_life_suite(&options,
+                                               &stream);
 
     D_TEST_REQUIRE(suite != NULL);
     D_TEST_REQUIRE(d_internal_tests_test_suite_life_listen(suite,

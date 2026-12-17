@@ -439,8 +439,8 @@ d_arg_internal_option_add_value(
            (index < pieces.count) );
          ++index)
     {
-        const struct dj_pack_text piece = d_arg_internal_text_of(
-                                              pieces.items[index]);
+        const struct dj_pack_text piece =
+            d_arg_internal_text_of(pieces.items[index]);
 
         if (piece.length > 0u)
         {

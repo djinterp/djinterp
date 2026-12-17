@@ -1061,9 +1061,8 @@ d_parse_program_internal_read_body(
         const size_t   entry_at = entries_at + ((size_t)index * 8u);
         const uint32_t offset   = d_parse_program_internal_get32(_in,
                                                                  entry_at);
-        const uint32_t length   =
-            d_parse_program_internal_get32(_in,
-                                           entry_at + 4u);
+        const uint32_t length   = d_parse_program_internal_get32(_in,
+                                                                 entry_at + 4u);
 
         // an entry must lie inside the blob it claims to index
         if ( ((size_t)offset + (size_t)length) > (size_t)_header->pool_used )

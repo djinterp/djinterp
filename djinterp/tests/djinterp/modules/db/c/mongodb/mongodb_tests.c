@@ -3146,19 +3146,19 @@ void d_tests_mongodb_bulk(void)
         const bool          driver  = d_tests_mongodb_driver_at_least(1u,
                                                                       22u);
         const unsigned long server  = d_mongodb_server_version_number(db);
-        const int           comment = d_mongodb_bulk_write(
-                                          db, NULL, "c",
-                                          "[{\"deleteMany\": {\"filter\": "
-                                          "{\"_id\": -1}}}]",
-                                          0u, "{\"comment\": \"dtm\"}",
-                                          NULL);
-        const int           let     = d_mongodb_bulk_write(
-                                          db, NULL, "c",
-                                          "[{\"deleteMany\": {\"filter\": "
-                                          "{\"$expr\": {\"$eq\": [\"$_id\", "
-                                          "\"$$x\"]}}}}]",
-                                          0u, "{\"let\": {\"x\": -1}}",
-                                          NULL);
+        const int           comment =
+            d_mongodb_bulk_write(db, NULL, "c",
+                                 "[{\"deleteMany\": {\"filter\": "
+                                 "{\"_id\": -1}}}]",
+                                 0u, "{\"comment\": \"dtm\"}",
+                                 NULL);
+        const int           let     =
+            d_mongodb_bulk_write(db, NULL, "c",
+                                 "[{\"deleteMany\": {\"filter\": "
+                                 "{\"$expr\": {\"$eq\": [\"$_id\", "
+                                 "\"$$x\"]}}}}]",
+                                 0u, "{\"let\": {\"x\": -1}}",
+                                 NULL);
 
         D_TESTS_MONGODB_CHECK( (!driver)
                                    ? d_mongodb_result_is_client(comment)
@@ -3596,10 +3596,10 @@ void d_tests_mongodb_change_streams(void)
     char                            last[1024]   = "";
     char                            resume[1024] = "";
     char                            options[1280];
-    struct dj_mongodb* const         db           = d_tests_mongodb_begin(
-                                                       "streams",
-                                                       name,
-                                                       sizeof(name));
+    struct dj_mongodb* const         db           =
+        d_tests_mongodb_begin("streams",
+                              name,
+                              sizeof(name));
     struct dj_mongodb_change_stream* stream       = NULL;
     char*                           token        = NULL;
     struct dj_db_rows                rows;
@@ -4073,9 +4073,9 @@ void d_tests_mongodb_views(void)
                                "[{\"$project\": {\"_id\": 0}}]",
                                "{\"collation\": {\"locale\": \"en\"}}", 0u));
 
-    const int conflict = d_mongodb_create_view(
-                             db, NULL, "x", "v", NULL,
-                             "{\"collation\": {\"locale\": \"fr\"}}", 0u);
+    const int conflict =
+        d_mongodb_create_view(db, NULL, "x", "v", NULL,
+                              "{\"collation\": {\"locale\": \"fr\"}}", 0u);
 
     D_TESTS_MONGODB_CHECK( (conflict > 0) &&
                            (!d_mongodb_result_is_client(conflict)) );
@@ -5335,10 +5335,10 @@ void d_tests_mongodb(
     g_uri        = d_tests_mongodb_setting("DJINTERP_TEST_MONGODB_URI",
                                            &g_copies.uri,
                                            D_TESTS_MONGODB_DEFAULT_URI);
-    g_standalone = d_tests_mongodb_setting(
-                       "DJINTERP_TEST_MONGODB_STANDALONE_URI",
-                       &g_copies.standalone,
-                       NULL);
+    g_standalone =
+        d_tests_mongodb_setting("DJINTERP_TEST_MONGODB_STANDALONE_URI",
+                                &g_copies.standalone,
+                                NULL);
     setup        = d_tests_mongodb_connect(g_uri);
 
     // a deployment to test against: none named, or the one named, which

@@ -1169,8 +1169,8 @@ namespace
                                                    half);
             dj_math_value quot  = d_math_value_div(three,
                                                    d_math_value_from_int(4));
-            dj_math_value large = d_math_value_add(
-                d_math_value_from_uint(D_MATH_UMAX_MAX), half);
+            dj_math_value large =
+                d_math_value_add(d_math_value_from_uint(D_MATH_UMAX_MAX), half);
 
             D_TESTS_EXPECT( (d_tests_same((v + iv).c_value(), sum))    &&
                             (d_tests_same((iv + v).c_value(), sum))    &&

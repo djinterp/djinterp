@@ -1879,8 +1879,8 @@ void draw_dock_window(
          (_attrs.as_bool("tab_row", false)) )
     {
         ImGuiDockNode*          node  = window->DockNode;
-        const grid_columns_seen seen  = grid_columns(
-                                            static_cast<int>(document));
+        const grid_columns_seen seen  =
+            grid_columns(static_cast<int>(document));
         const long              over  = _attrs.as_long("tabs_over", 0);
         const float             left  = node->Pos.x;
         const float             right = node->Pos.x + node->Size.x;

@@ -796,8 +796,7 @@ namespace
 
         for (std::size_t k = 0; k < 8; ++k)
         {
-            const m::expr_result<m::value> folded =
-                d_tests_folded(texts[k], x);
+            const m::expr_result<m::value> folded = d_tests_folded(texts[k], x);
             const m::expr_result<cd>       typed  =
                 d_tests_in<cd>(texts[k], x);
 

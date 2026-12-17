@@ -389,8 +389,7 @@ struct traversable_traits<DPolyVar<X>, void>
             applicative_value_type_t<decltype(_function(
                                                   _fa.m_content))>> >::type
     {
-        using effect_t =
-            decltype(_function(_fa.m_content));        // F<B>
+        using effect_t = decltype(_function(_fa.m_content));        // F<B>
         using inner_t  =
             applicative_value_type_t<effect_t>;      // B
         using shape_t  = DPolyVar<inner_t>;
@@ -460,9 +459,8 @@ struct traversable_traits<DPolyUnit<X>, void>
                    std::declval<const X&>()))>>
        >::type
     {
-        using effect_t = decltype(
-            std::declval<Function&>()(
-                std::declval<const X&>()));
+        using effect_t = decltype(std::declval<Function&>()(
+                                      std::declval<const X&>()));
         using inner_t  = applicative_value_type_t<effect_t>;
         using shape_t  = DPolyUnit<inner_t>;
         using result_t =
@@ -528,9 +526,8 @@ struct traversable_traits<DPolyConst<C, X>, void>
                    std::declval<const X&>()))>>
        >::type
     {
-        using effect_t = decltype(
-            std::declval<Function&>()(
-                std::declval<const X&>()));
+        using effect_t = decltype(std::declval<Function&>()(
+                                      std::declval<const X&>()));
         using inner_t  = applicative_value_type_t<effect_t>;
         using shape_t  = DPolyConst<C, inner_t>;
         using result_t =
@@ -567,10 +564,8 @@ struct functor_traits<DPolySum<L, R>, void>
     -> DPolySum<decltype(functor_traits<L>::map(_fa.m_left, _f)),
                 decltype(functor_traits<R>::map(_fa.m_right, _f))>
     {
-        using new_l =
-            decltype(functor_traits<L>::map(_fa.m_left,  _f));
-        using new_r =
-            decltype(functor_traits<R>::map(_fa.m_right, _f));
+        using new_l = decltype(functor_traits<L>::map(_fa.m_left,  _f));
+        using new_r = decltype(functor_traits<R>::map(_fa.m_right, _f));
         using out_t = DPolySum<new_l, new_r>;
 
         if (_fa.m_is_left)
@@ -609,10 +604,8 @@ struct functor_traits<DPolyProduct<F, G>, void>
     -> DPolyProduct<decltype(functor_traits<F>::map(_fa.m_first, _f)),
                     decltype(functor_traits<G>::map(_fa.m_second, _f))>
     {
-        using new_f =
-            decltype(functor_traits<F>::map(_fa.m_first,  _f));
-        using new_g =
-            decltype(functor_traits<G>::map(_fa.m_second, _f));
+        using new_f = decltype(functor_traits<F>::map(_fa.m_first,  _f));
+        using new_g = decltype(functor_traits<G>::map(_fa.m_second, _f));
 
         return DPolyProduct<new_f, new_g>(
             functor_traits<F>::map(_fa.m_first,  _f),

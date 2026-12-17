@@ -340,11 +340,11 @@ d_arg_split_program_name(
         return D_ARG_ERROR_BAD_ARGUMENT;
     }
 
-    const struct dj_pack_text line   = d_arg_internal_trim(
-                                           (_line.data != NULL)
-                                           ? _line
-                                           : d_arg_internal_span("",
-                                                                 0u));
+    const struct dj_pack_text line   =
+        d_arg_internal_trim((_line.data != NULL)
+                            ? _line
+                            : d_arg_internal_span("",
+                                                  0u));
     const size_t              before = _name->length;
     size_t                    end    = NPOS;
     bool                      found  = false;

@@ -122,8 +122,8 @@ d_tests_sass_detached_adopt(void)
     sass_new   mixin   = make_mixin<sass_backend>("m");
     sass_rule  held    = mixin.get();
     sass_rule  include = mixin->adopt(make_include<sass_backend>("n"));
-    sass_rule  plain   = held.adopt(
-                             djinterp::css::make_style_rule<sass_backend>("a"));
+    sass_rule  plain   =
+        held.adopt(djinterp::css::make_style_rule<sass_backend>("a"));
 
     D_TESTS_TEXT_CHECK(
         ( (include.valid())                                            &&

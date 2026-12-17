@@ -1055,11 +1055,10 @@ d_dio_scan_char_bounded(
                                     _size);
     }
 
-    const enum dj_dio_scan_step step =
-        d_dio_scan_target_text(_src,
-                               _spec,
-                               _target,
-                               _spec->width);
+    const enum dj_dio_scan_step step = d_dio_scan_target_text(_src,
+                                                              _spec,
+                                                              _target,
+                                                              _spec->width);
 
     // %c matches any character, so it fails only at the end of input,
     // on a read error or, for %lc, on an encoding error: input failures

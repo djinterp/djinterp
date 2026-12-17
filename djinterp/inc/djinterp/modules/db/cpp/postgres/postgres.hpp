@@ -1842,22 +1842,19 @@ using pg_send_query_t = decltype(std::declval<T&>().send_query(
 //   detector: get_result() method.
 // wraps PQgetResult().
 template<typename T>
-using pg_get_result_t =
-    decltype(std::declval<T&>().get_result());
+using pg_get_result_t = decltype(std::declval<T&>().get_result());
 
 // pg_is_busy_t
 //   detector: is_busy() const method.
 // wraps PQisBusy().
 template<typename T>
-using pg_is_busy_t =
-    decltype(std::declval<const T&>().is_busy());
+using pg_is_busy_t = decltype(std::declval<const T&>().is_busy());
 
 // pg_consume_input_t
 //   detector: consume_input() method.
 // wraps PQconsumeInput().
 template<typename T>
-using pg_consume_input_t =
-    decltype(std::declval<T&>().consume_input());
+using pg_consume_input_t = decltype(std::declval<T&>().consume_input());
 
 // 8.2    Pipeline mode
 //------------------------------------------------------------------------------
@@ -1865,38 +1862,33 @@ using pg_consume_input_t =
 //   detector: enter_pipeline() method.
 // wraps PQenterPipelineMode().
 template<typename T>
-using pg_enter_pipeline_t =
-    decltype(std::declval<T&>().enter_pipeline());
+using pg_enter_pipeline_t = decltype(std::declval<T&>().enter_pipeline());
 
 // pg_exit_pipeline_t
 //   detector: exit_pipeline() method.
 // wraps PQexitPipelineMode().
 template<typename T>
-using pg_exit_pipeline_t =
-    decltype(std::declval<T&>().exit_pipeline());
+using pg_exit_pipeline_t = decltype(std::declval<T&>().exit_pipeline());
 
 // pg_pipeline_sync_t
 //   detector: pipeline_sync() method.
 // wraps PQpipelineSync().
 template<typename T>
-using pg_pipeline_sync_t =
-    decltype(std::declval<T&>().pipeline_sync());
+using pg_pipeline_sync_t = decltype(std::declval<T&>().pipeline_sync());
 
 // pg_pipeline_flush_t
 //   detector: pipeline_flush() method.
 // wraps PQsendFlushRequest().
 template<typename T>
-using pg_pipeline_flush_t =
-    decltype(std::declval<T&>().pipeline_flush());
+using pg_pipeline_flush_t = decltype(std::declval<T&>().pipeline_flush());
 
 // 8.3    COPY protocol
 //------------------------------------------------------------------------------
 // pg_copy_in_start_t
 //   detector: copy_in_start(const std::string&) method.
 template<typename T>
-using pg_copy_in_start_t =
-    decltype(std::declval<T&>().copy_in_start(
-        std::declval<const std::string&>()));
+using pg_copy_in_start_t = decltype(std::declval<T&>().copy_in_start(
+                               std::declval<const std::string&>()));
 
 // pg_copy_data_t
 //   detector: copy_data(const char*, std::size_t) method.
@@ -1910,8 +1902,7 @@ using pg_copy_data_t = decltype(std::declval<T&>().copy_data(
 //   detector: copy_end() method.
 // wraps PQputCopyEnd().
 template<typename T>
-using pg_copy_end_t =
-    decltype(std::declval<T&>().copy_end());
+using pg_copy_end_t = decltype(std::declval<T&>().copy_end());
 
 // 8.4    LISTEN and NOTIFY
 //------------------------------------------------------------------------------
@@ -1934,8 +1925,7 @@ using pg_notify_t = decltype(std::declval<T&>().notify(
 //   detector: get_notification() method.
 // wraps PQnotifies().
 template<typename T>
-using pg_get_notification_t =
-    decltype(std::declval<T&>().get_notification());
+using pg_get_notification_t = decltype(std::declval<T&>().get_notification());
 
 // 8.5    Parameterized execution
 //------------------------------------------------------------------------------
@@ -1977,15 +1967,13 @@ using pg_parameter_status_t =
 // pg_has_table_t
 //   detector: has_table(const std::string&) const method.
 template<typename T>
-using pg_has_table_t =
-    decltype(std::declval<const T&>().has_table(
-        std::declval<const std::string&>()));
+using pg_has_table_t = decltype(std::declval<const T&>().has_table(
+                           std::declval<const std::string&>()));
 
 // pg_list_tables_t
 //   detector: list_tables() const method.
 template<typename T>
-using pg_list_tables_t =
-    decltype(std::declval<const T&>().list_tables());
+using pg_list_tables_t = decltype(std::declval<const T&>().list_tables());
 
 // 8.8    Escaping
 //------------------------------------------------------------------------------
@@ -1993,9 +1981,8 @@ using pg_list_tables_t =
 //   detector: escape_literal(const std::string&) const method.
 // wraps PQescapeLiteral().
 template<typename T>
-using pg_escape_literal_t =
-    decltype(std::declval<const T&>().escape_literal(
-        std::declval<const std::string&>()));
+using pg_escape_literal_t = decltype(std::declval<const T&>().escape_literal(
+                                std::declval<const std::string&>()));
 
 // pg_escape_identifier_t
 //   detector: escape_identifier(const std::string&) const method.

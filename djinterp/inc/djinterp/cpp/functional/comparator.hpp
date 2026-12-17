@@ -934,10 +934,10 @@ static D_CONSTEXPR bool is_comparator_v = is_comparator<Cmp, T>::value;
 template<typename Fn,
          typename A,
          typename B>
-concept is_binary_predicate_c = requires(
-    const Fn& _fn,
-    const A&  _a,
-    const B&  _b)
+concept is_binary_predicate_c =
+    requires(const Fn& _fn,
+             const A&  _a,
+             const B&  _b)
 {
     static_cast<bool>(_fn(_a, _b));
 };
@@ -948,9 +948,9 @@ concept is_binary_predicate_c = requires(
 // is_binary_predicate_c.
 template<typename Fn,
          typename V>
-concept is_unary_predicate_c = requires(
-    const Fn& _fn,
-    const V&  _v)
+concept is_unary_predicate_c =
+    requires(const Fn& _fn,
+             const V&  _v)
 {
     static_cast<bool>(_fn(_v));
 };

@@ -428,11 +428,11 @@ d_tests_dynload_place(
         return false;
     }
 
-    const bool placed = d_tests_dynload_spill(
-                            d_tests_dynload_path(_env, _as,
-                                                 D_ENV_DYNLOAD_SUFFIX, to,
-                                                 sizeof(to)),
-                            data, size);
+    const bool placed =
+        d_tests_dynload_spill(d_tests_dynload_path(_env, _as,
+                                                   D_ENV_DYNLOAD_SUFFIX, to,
+                                                   sizeof(to)),
+                              data, size);
 
     free(data);
 

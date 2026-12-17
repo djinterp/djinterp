@@ -471,8 +471,7 @@ d_graph_internal_dag_order(
         return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
     }
 
-    dj_container_status_t status = d_container_status_of(
-                                       D_CONTAINER_STATUS_OK);
+    dj_container_status_t status = d_container_status_of(D_CONTAINER_STATUS_OK);
     uint32_t              top    = 1u;
 
     colour[_source] = 1u;
@@ -656,10 +655,9 @@ d_graph_paths_bfs(
     while (head < tail)
     {
         const uint32_t vertex = queue[head];
-        struct dj_graph_cursor cursor =
-            d_graph_internal_cursor_begin(_graph,
-                                          vertex,
-                                          walk);
+        struct dj_graph_cursor cursor = d_graph_internal_cursor_begin(_graph,
+                                                                      vertex,
+                                                                      walk);
 
         head += 1u;
 
@@ -776,8 +774,8 @@ d_graph_internal_dijkstra_run(
                                             _paths->bound,
                                             sizeof(unsigned char));
     struct dj_graph_heap  heap    = { NULL, 0u, 0u, 0u };
-    dj_container_status_t status  = d_container_status_of(
-                                        D_CONTAINER_STATUS_NO_MEMORY);
+    dj_container_status_t status  =
+        d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
 
     // the source first, where the marks could be had
     if (settled)
@@ -830,8 +828,8 @@ d_graph_internal_dijkstra_run(
             if ( (d_container_ok(status)) &&
                  (weight < 0.0) )
             {
-                status = d_container_status_of(
-                             D_CONTAINER_STATUS_INVALID_ARGUMENT);
+                status =
+                    d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
             }
 
             // a settled vertex keeps its path; another may take this edge
@@ -1138,8 +1136,8 @@ d_graph_internal_dag_run(
     uint32_t*             order  = (uint32_t*)malloc(_paths->bound *
                                                      sizeof(uint32_t));
     uint32_t              count  = 0u;
-    dj_container_status_t status = d_container_status_of(
-                                       D_CONTAINER_STATUS_NO_MEMORY);
+    dj_container_status_t status =
+        d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
 
     // the order the source's reach finishes in, where there is room for it
     if (order)
@@ -1158,10 +1156,9 @@ d_graph_internal_dag_run(
         count -= 1u;
 
         const uint32_t         vertex = order[count];
-        struct dj_graph_cursor cursor =
-            d_graph_internal_cursor_begin(_graph,
-                                          vertex,
-                                          _walk);
+        struct dj_graph_cursor cursor = d_graph_internal_cursor_begin(_graph,
+                                                                      vertex,
+                                                                      _walk);
 
         // each edge from it, weighed, may shorten its other end's path
         for (; ( (cursor.edge != D_INTERNAL_GRAPH_NIL) &&

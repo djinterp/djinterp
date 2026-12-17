@@ -384,8 +384,7 @@ bool tests_archive_zip_local_methods_rejects_truncated()
     D_TA_CHECK(!dt::zip_local_methods(header_only, out));
 
     // a header declaring a name longer than the blob can hold
-    dj::byte_blob long_name =
-        ta_local_header("a.txt", dj::byte_blob(), 0u);
+    dj::byte_blob long_name = ta_local_header("a.txt", dj::byte_blob(), 0u);
 
     long_name[26] = static_cast<char>(0xFFu);
     long_name[27] = static_cast<char>(0xFFu);

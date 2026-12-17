@@ -394,12 +394,12 @@ area_green(
     const value_type t_max  = _boundary.parameter_max();
     const value_type eps    = (t_max - t_min) /
                               static_cast<value_type>(_samples * 64);
-    const value_type result = integrate_simpson(
-                                  internal::green_integrand<Edge>(_boundary,
-                                                                  eps),
-                                  t_min,
-                                  t_max,
-                                  _samples) /
+    const value_type result =
+        integrate_simpson(internal::green_integrand<Edge>(_boundary,
+                                                          eps),
+                          t_min,
+                          t_max,
+                          _samples) /
                               static_cast<value_type>(2);
 
     return (result < static_cast<value_type>(0)) ? -result : result;

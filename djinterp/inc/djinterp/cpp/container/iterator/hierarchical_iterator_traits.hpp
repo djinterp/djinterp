@@ -664,10 +664,9 @@ template<typename Type>
 struct supports_pre_order
 {
     static constexpr bool value =
-        has_traversal(
-            container_traversal_capabilities_v<
-                Type>,
-            DTraversalCapability::pre_order);
+        has_traversal(container_traversal_capabilities_v<
+                          Type>,
+                      DTraversalCapability::pre_order);
 };
 
 template<typename Type>
@@ -679,10 +678,9 @@ template<typename Type>
 struct supports_level_order
 {
     static constexpr bool value =
-        has_traversal(
-            container_traversal_capabilities_v<
-                Type>,
-            DTraversalCapability::level_order);
+        has_traversal(container_traversal_capabilities_v<
+                          Type>,
+                      DTraversalCapability::level_order);
 };
 
 template<typename Type>

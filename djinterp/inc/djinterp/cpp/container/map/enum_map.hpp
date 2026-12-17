@@ -272,8 +272,7 @@ public:
         }
 
         // key does not exist: default-insert
-        auto result = this->insert(
-            value_type(_key, Value{}));
+        auto result = this->insert(value_type(_key, Value{}));
 
         return result.iterator->second;
     }

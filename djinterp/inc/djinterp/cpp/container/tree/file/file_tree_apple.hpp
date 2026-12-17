@@ -210,8 +210,8 @@ struct DAppleScanner
                 {
                     std::size_t nlen = std::strlen(name);
 
-                    DFileNodeId id = _ctx.intern_child(
-                        _parent, name, nlen, type, sz);
+                    DFileNodeId id =
+                        _ctx.intern_child(_parent, name, nlen, type, sz);
 
                     if (type == file_type_directory)
                     {

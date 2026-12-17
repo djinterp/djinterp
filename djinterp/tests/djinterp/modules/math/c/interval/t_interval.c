@@ -174,11 +174,11 @@ d_tests_interval_one(
                                                              _bounds,
                                                              _step);
     const long                    off = 64;   // shifts the window to >= 0
-    const struct dj_interval_umax uv  = d_interval_umax_make(
-                                           (dj_math_umax)(_lower + off),
-                                           (dj_math_umax)(_upper + off),
-                                           _bounds,
-                                           (dj_math_umax)_step);
+    const struct dj_interval_umax uv  =
+        d_interval_umax_make((dj_math_umax)(_lower + off),
+                             (dj_math_umax)(_upper + off),
+                             _bounds,
+                             (dj_math_umax)_step);
     long   value = 0;
     size_t i     = 0u;
 

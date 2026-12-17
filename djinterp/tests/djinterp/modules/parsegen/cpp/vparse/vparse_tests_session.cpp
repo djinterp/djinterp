@@ -198,8 +198,7 @@ bool tests_session_errors()
     // none of these is a grammar in the notation it is offered in
     for (const char* text : { "Digits = [0-9", "= ;", "Digits = ( ;" })
     {
-        const vp::DCompileResult outcome =
-            subject.load(text, DFrontend::ebnf);
+        const vp::DCompileResult outcome = subject.load(text, DFrontend::ebnf);
 
         if ( (outcome.m_ok)             ||
              (outcome.m_error.empty())  )

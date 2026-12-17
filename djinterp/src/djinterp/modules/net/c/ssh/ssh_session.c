@@ -258,18 +258,14 @@ d_internal_copy_strings(
     _session->system_known_hosts =
         d_internal_pool_copy(&cursor,
                              _options->system_known_hosts);
-    _session->algorithms.kex       =
-        d_internal_pool_copy(&cursor,
-                             lists->kex);
-    _session->algorithms.host_keys =
-        d_internal_pool_copy(&cursor,
-                             lists->host_keys);
-    _session->algorithms.ciphers   =
-        d_internal_pool_copy(&cursor,
-                             lists->ciphers);
-    _session->algorithms.macs      =
-        d_internal_pool_copy(&cursor,
-                             lists->macs);
+    _session->algorithms.kex       = d_internal_pool_copy(&cursor,
+                                                          lists->kex);
+    _session->algorithms.host_keys = d_internal_pool_copy(&cursor,
+                                                          lists->host_keys);
+    _session->algorithms.ciphers   = d_internal_pool_copy(&cursor,
+                                                          lists->ciphers);
+    _session->algorithms.macs      = d_internal_pool_copy(&cursor,
+                                                          lists->macs);
 
     return D_SSH_OK;
 }
@@ -653,10 +649,9 @@ d_internal_order_host_keys(
                                               ',');
             const size_t      length = (end) ? (size_t)(end - cursor)
                                              : strlen(cursor);
-            const bool        known  =
-                d_internal_algorithm_known(cursor,
-                                           length,
-                                           _types);
+            const bool        known  = d_internal_algorithm_known(cursor,
+                                                                  length,
+                                                                  _types);
 
             // this pass's half only: recorded types first, the rest after
             if ( (length > 0) &&
@@ -792,10 +787,9 @@ d_internal_take_host_key(
 {
     const unsigned char* key    = NULL;
     size_t               size   = 0;
-    enum dj_ssh_error    status =
-        _session->engine->host_key(_session->handle,
-                                   &key,
-                                   &size);
+    enum dj_ssh_error    status = _session->engine->host_key(_session->handle,
+                                                             &key,
+                                                             &size);
 
     // an engine that says OK must give a key
     if ( (status == D_SSH_OK) &&

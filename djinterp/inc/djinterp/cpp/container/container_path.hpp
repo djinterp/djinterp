@@ -1092,10 +1092,9 @@ container_path_build_is_faithful(
     char             _sep = djinterp::path_separator
 )
 {
-    std::vector<DComponentView> word = container_path_collect(
-        _policy,
-        _container,
-        _id);
+    std::vector<DComponentView> word = container_path_collect(_policy,
+                                                              _container,
+                                                              _id);
 
     for (std::size_t i = 0; i < word.size(); ++i)
     {
@@ -1137,11 +1136,10 @@ container_path_relative_string(
     char             _sep = djinterp::path_separator
 )
 {
-    DPathAddress<DComponentView> addr = container_path_relative(
-        _policy,
-        _container,
-        _from,
-        _to);
+    DPathAddress<DComponentView> addr = container_path_relative(_policy,
+                                                                _container,
+                                                                _from,
+                                                                _to);
 
     // no meet: there is no relative address to render
     if (!addr.m_valid)

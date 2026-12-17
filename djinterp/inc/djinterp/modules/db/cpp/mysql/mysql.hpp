@@ -894,9 +894,8 @@ using mysql_ora_has_x_protocol_t =
 // mysql_ora_has_table_t
 //   detector: has_table(const std::string&) const method.
 template<typename Type>
-using mysql_ora_has_table_t =
-    decltype(std::declval<const Type&>().has_table(
-        std::declval<const std::string&>()));
+using mysql_ora_has_table_t = decltype(std::declval<const Type&>().has_table(
+                                  std::declval<const std::string&>()));
 
 // mysql_ora_list_tables_t
 //   detector: list_tables() const method.

@@ -472,9 +472,8 @@ d_internal_take(
     {
         const size_t wanted = (_host->file_capacity == 0u)
                             ? 8u : (_host->file_capacity * 2u);
-        struct dj_internal_file* const grown =
-            realloc(_host->files,
-                    wanted * sizeof(*grown));
+        struct dj_internal_file* const grown = realloc(_host->files,
+                                                       wanted * sizeof(*grown));
 
         if (!grown)
         {

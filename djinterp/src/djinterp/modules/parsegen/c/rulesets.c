@@ -86,9 +86,8 @@ d_parsegen_rulesets_internal_terminal(
 
         case D_PARSEGEN_NODE_LITERAL:
         {
-            const char* const text =
-                d_parse_pool_string(&_grammar->pool,
-                                    (uint32_t)_node->a);
+            const char* const text = d_parse_pool_string(&_grammar->pool,
+                                                         (uint32_t)_node->a);
 
             // a literal: its first byte, where bytes are the terminals
             if ( (!_sets->tokens)    &&

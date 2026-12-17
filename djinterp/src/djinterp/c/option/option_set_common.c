@@ -967,12 +967,12 @@ d_option_set_intersection(
             continue;
         }
 
-        struct dj_option_result added = d_option_set_add_cell(
-                                            _out,
-                                            &_lhs->options[i],
-                                            d_option_slot_const(
-                                                &_lhs->options[i],
-                                                _lhs->values));
+        struct dj_option_result added =
+            d_option_set_add_cell(_out,
+                                  &_lhs->options[i],
+                                  d_option_slot_const(
+                                      &_lhs->options[i],
+                                      _lhs->values));
 
         if (!added.is_ok)
         {
@@ -1055,12 +1055,12 @@ d_option_set_union(
             continue;
         }
 
-        struct dj_option_result added = d_option_set_add_cell(
-                                            _out,
-                                            &_rhs->options[i],
-                                            d_option_slot_const(
-                                                &_rhs->options[i],
-                                                _rhs->values));
+        struct dj_option_result added =
+            d_option_set_add_cell(_out,
+                                  &_rhs->options[i],
+                                  d_option_slot_const(
+                                      &_rhs->options[i],
+                                      _rhs->values));
 
         if (!added.is_ok)
         {

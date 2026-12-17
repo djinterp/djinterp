@@ -398,9 +398,8 @@ void draw_scene(
     dl->PushClipRect(origin, canvas_end, true);
     dl->AddRectFilled(origin, canvas_end, IM_COL32(20, 22, 28, 255));
 
-    DDrawList list =
-        project_scene(_scene, _view.cam, vp, _config,
-                      _view.hovered, _view.selected);
+    DDrawList list = project_scene(_scene, _view.cam, vp, _config,
+                                   _view.hovered, _view.selected);
     render_draw_list(list, dl, origin);
 
     dl->PopClipRect();

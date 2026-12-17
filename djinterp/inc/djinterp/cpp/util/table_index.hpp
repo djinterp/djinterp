@@ -1286,8 +1286,7 @@ public:
             const auto& cv = lookup_column_of<Column>(*it);
 
             // first occurrence wins; duplicates dropped
-            auto inserted = m_map.insert(
-                std::make_pair(cv, i));
+            auto inserted = m_map.insert(std::make_pair(cv, i));
 
             if (!inserted.second)
             {
@@ -1309,8 +1308,8 @@ public:
     {
         auto& row = m_table->container()[_i];
 
-        auto inserted = m_map.insert(
-            std::make_pair(lookup_column_of<Column>(row), _i));
+        auto inserted =
+            m_map.insert(std::make_pair(lookup_column_of<Column>(row), _i));
 
         return inserted.second;
     }

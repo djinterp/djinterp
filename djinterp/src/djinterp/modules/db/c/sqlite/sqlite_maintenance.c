@@ -66,12 +66,12 @@ int d_internal_sqlite_check(
 
     sqlite3_stmt* statement = NULL;
     char*         verdict   = NULL;
-    int           result    = d_internal_sqlite_prepare(
-        _db,
-        &statement,
-        "PRAGMA \"%w\".%s(1)",
-        d_internal_sqlite_schema(_schema),
-        _pragma);
+    int           result    =
+        d_internal_sqlite_prepare(_db,
+                                  &statement,
+                                  "PRAGMA \"%w\".%s(1)",
+                                  d_internal_sqlite_schema(_schema),
+                                  _pragma);
 
     // the verdict is the first row
     if (result == SQLITE_OK)

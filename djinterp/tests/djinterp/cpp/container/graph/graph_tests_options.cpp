@@ -532,14 +532,12 @@ go_index_run(
                 vertices[random.below(vertices.size())];
             const DGraphVertexId to   =
                 vertices[random.below(vertices.size())];
-            const typename Plain::edge_result   left  =
-                plain.add_edge(from,
-                               to,
-                               step);
-            const typename Indexed::edge_result right =
-                indexed.add_edge(from,
-                                 to,
-                                 step);
+            const typename Plain::edge_result   left  = plain.add_edge(from,
+                                                                       to,
+                                                                       step);
+            const typename Indexed::edge_result right = indexed.add_edge(from,
+                                                                         to,
+                                                                         step);
 
             if ( (left.has_value() != right.has_value())  ||
                  ( (left.has_value()) &&

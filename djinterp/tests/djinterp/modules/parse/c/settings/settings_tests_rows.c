@@ -320,12 +320,11 @@ d_tests_settings_sources(void)
     const bool environment =
         d_option_env_registry_import(&registry,
                                      "DJINTERP_").is_ok;
-    const int  command     =
-        d_option_env_registry_take_option(&registry,
-                                          2,
-                                          argv,
-                                          &at,
-                                          &taken);
+    const int  command     = d_option_env_registry_take_option(&registry,
+                                                               2,
+                                                               argv,
+                                                               &at,
+                                                               &taken);
 
     d_tests_settings_putenv("DJINTERP_PARSE_EXPR_MAX_ERRORS",
                             NULL);
@@ -361,8 +360,8 @@ d_tests_settings_standing(void)
 
     D_TEST_REQUIRE(d_tests_settings_open(&registry));
 
-    const uint32_t errors = d_tests_settings_id(
-                                D_PARSE_SETTING_EXPR_MAX_ERRORS);
+    const uint32_t errors =
+        d_tests_settings_id(D_PARSE_SETTING_EXPR_MAX_ERRORS);
 
     memset(&forced,
            0,
@@ -644,12 +643,11 @@ d_tests_settings_switches(void)
     const bool environment =
         d_option_env_registry_import(&registry,
                                      "DJINTERP_").is_ok;
-    const int  command     =
-        d_option_env_registry_take_option(&registry,
-                                          2,
-                                          argv,
-                                          &at,
-                                          &taken);
+    const int  command     = d_option_env_registry_take_option(&registry,
+                                                               2,
+                                                               argv,
+                                                               &at,
+                                                               &taken);
 
     d_tests_settings_putenv("DJINTERP_PARSE_DIAG_TEXT",
                             NULL);

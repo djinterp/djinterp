@@ -710,14 +710,14 @@ d_internal_env_printer_compile(
             source = dj_internal_env_printer_presets[style][part];
         }
 
-        const int32_t status = d_ostream_template_compile(
-                                   &_printer->templates[part],
-                                   _printer->ops + used,
-                                   D_CFG_ENV_PRINTER_TEMPLATE_OPS - used,
-                                   source,
-                                   d_internal_env_printer_lookup,
-                                   _printer,
-                                   &error);
+        const int32_t status =
+            d_ostream_template_compile(&_printer->templates[part],
+                                       _printer->ops + used,
+                                       D_CFG_ENV_PRINTER_TEMPLATE_OPS - used,
+                                       source,
+                                       d_internal_env_printer_lookup,
+                                       _printer,
+                                       &error);
 
         // a template that does not compile is recorded with where it failed
         if (status != D_OSTREAM_TEMPLATE_OK)
@@ -1196,14 +1196,14 @@ d_env_printer_set_template(
 
     struct dj_ostream_template       trial = { 0 };
     struct dj_ostream_template_error error = { 0 };
-    const int32_t                    status = d_ostream_template_compile(
-        &trial,
-        _printer->ops,
-        D_CFG_ENV_PRINTER_TEMPLATE_OPS,
-        _source,
-        d_internal_env_printer_lookup,
-        _printer,
-        &error);
+    const int32_t                    status =
+        d_ostream_template_compile(&trial,
+                                   _printer->ops,
+                                   D_CFG_ENV_PRINTER_TEMPLATE_OPS,
+                                   _source,
+                                   d_internal_env_printer_lookup,
+                                   _printer,
+                                   &error);
 
     _printer->compiled = 0;
 
@@ -1712,10 +1712,10 @@ d_internal_env_printer_count(
         ++count;
     }
 
-    const long key_width  = d_ostream_value_to_long(
-                                &_print->vars[D_ENV_PRINTER_KEY_WIDTH]);
-    const long name_width = d_ostream_value_to_long(
-                                &_print->vars[D_ENV_PRINTER_NAME_WIDTH]);
+    const long key_width  =
+        d_ostream_value_to_long(&_print->vars[D_ENV_PRINTER_KEY_WIDTH]);
+    const long name_width =
+        d_ostream_value_to_long(&_print->vars[D_ENV_PRINTER_NAME_WIDTH]);
 
     _print->entry_width   = (key_width > 0L) ? (size_t)key_width : labels;
     _print->feature_width = (name_width > 0L) ? (size_t)name_width : names;
@@ -2035,11 +2035,11 @@ d_internal_env_printer_resolve(
     // the caller's field hook answers first
     if (print->printer->field != NULL)
     {
-        const int32_t answer = print->printer->field(
-            print->printer->field_context,
-            &print->item,
-            _field,
-            _value);
+        const int32_t answer =
+            print->printer->field(print->printer->field_context,
+                                  &print->item,
+                                  _field,
+                                  _value);
 
         if (answer != 0)
         {
@@ -2326,10 +2326,9 @@ d_env_printer_print(
            (d_ostream_status(_os) == D_OSTREAM_OK) );
          ++i)
     {
-        const size_t count = d_internal_env_printer_enter(
-                                 &print,
-                                 &_report->sections[i],
-                                 mask);
+        const size_t count = d_internal_env_printer_enter(&print,
+                                                          &_report->sections[i],
+                                                          mask);
 
         // a section that shows nothing is skipped
         if (count == 0u)
@@ -2471,9 +2470,9 @@ d_internal_env_printer_line(
     int                          _comment
 )
 {
-    const struct dj_option_env_var* const decl = d_option_env_var_at(
-                                                     &_printer->env,
-                                                     _var);
+    const struct dj_option_env_var* const decl =
+        d_option_env_var_at(&_printer->env,
+                            _var);
 
     char line[D_INTERNAL_ENV_PRINTER_LINE] = { 0 };
 
@@ -2702,8 +2701,8 @@ d_env_printer_dump(
     }
 
     const struct dj_option_env* const env   = &_printer->env;
-    const uint32_t                    base  = d_internal_env_printer_base(
-                                                  _printer);
+    const uint32_t                    base  =
+        d_internal_env_printer_base(_printer);
     const uint32_t                    first = d_option_env_var_index(env,
                                                                      base);
 

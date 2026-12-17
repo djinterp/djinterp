@@ -192,34 +192,34 @@ tests_net_url_parse()
     const net::DUrl&      parsed = full.value;
     bool                  result = true;
 
-    result = D_TESTS_NET_CHECK(
-                 ( (full.ok())                      &&
-                   (internal::same(parsed.scheme(),
-                                   "https"))        &&
-                   (internal::same(parsed.userinfo(),
-                                   "user"))         &&
-                   (internal::same(parsed.host(),
-                                   "Example.COM"))  &&
-                   (internal::same(parsed.path(),
-                                   "/a/b"))         &&
-                   (internal::owns(parsed)) ),
-                 "a url's components are views into its own text")   &&
+    result =
+        D_TESTS_NET_CHECK(( (full.ok())                      &&
+                            (internal::same(parsed.scheme(),
+                                            "https"))        &&
+                            (internal::same(parsed.userinfo(),
+                                            "user"))         &&
+                            (internal::same(parsed.host(),
+                                            "Example.COM"))  &&
+                            (internal::same(parsed.path(),
+                                            "/a/b"))         &&
+                            (internal::owns(parsed)) ),
+                          "a url's components are views into its own text")   &&
              result;
-    result = D_TESTS_NET_CHECK(
-                 ( (parsed.has_userinfo())            &&
-                   (!parsed.has_port())               &&
-                   (parsed.effective_port() == 443u)  &&
-                   (parsed.is_tls())                  &&
-                   (parsed.is_absolute())             &&
-                   (parsed.host_kind() == net::DUrlHost::name) ),
-                 "presence, kind, effective port, and TLS") && result;
-    result = D_TESTS_NET_CHECK(
-                 ( (!bad.ok())                          &&
-                   (bad.error == net::DUrlError::port)  &&
-                   (bad.position == 9u)                 &&
-                   (bad.value.str().empty())            &&
-                   (bad.value.path().empty()) ),
-                 "a refusal says why and where, with an empty url")  &&
+    result =
+        D_TESTS_NET_CHECK(( (parsed.has_userinfo())            &&
+                            (!parsed.has_port())               &&
+                            (parsed.effective_port() == 443u)  &&
+                            (parsed.is_tls())                  &&
+                            (parsed.is_absolute())             &&
+                            (parsed.host_kind() == net::DUrlHost::name) ),
+                          "presence, kind, effective port, and TLS") && result;
+    result =
+        D_TESTS_NET_CHECK(( (!bad.ok())                          &&
+                            (bad.error == net::DUrlError::port)  &&
+                            (bad.position == 9u)                 &&
+                            (bad.value.str().empty())            &&
+                            (bad.value.path().empty()) ),
+                          "a refusal says why and where, with an empty url")  &&
              result;
 
     return result;
@@ -272,14 +272,14 @@ tests_net_url_ownership()
 
         duplicate = alias;
 
-        result = D_TESTS_NET_CHECK(
-                     ( (internal::intact(copied,
-                                         text))  &&
-                       (internal::intact(taken,
-                                         text))  &&
-                       (internal::intact(duplicate,
-                                         text)) ),
-                     "copies and swaps own their views") && result;
+        result =
+            D_TESTS_NET_CHECK(( (internal::intact(copied,
+                                                  text))  &&
+                                (internal::intact(taken,
+                                                  text))  &&
+                                (internal::intact(duplicate,
+                                                  text)) ),
+                              "copies and swaps own their views") && result;
 
 #if (D_MOVE_ENABLED == 1)
         net::DUrl moved;
@@ -290,10 +290,10 @@ tests_net_url_ownership()
 
             moved = std::move(source);
 
-            result = D_TESTS_NET_CHECK(
-                         ( (source.str().empty()) &&
-                           (internal::owns(source)) ),
-                         "a moved-from url is the empty reference") &&
+            result =
+                D_TESTS_NET_CHECK(( (source.str().empty()) &&
+                                    (internal::owns(source)) ),
+                                  "a moved-from url is the empty reference") &&
                      result;
         }
 
@@ -326,8 +326,8 @@ tests_net_url_resolution()
                                                 'x');
     const net::DUrl        base   = net::DUrl::parse(
                                         "http://a/b/c/d;p?q").value;
-    const net::DUrlResult near    = base.resolve(
-                                             net::DUrl::parse("../g").value);
+    const net::DUrlResult near    =
+        base.resolve(net::DUrl::parse("../g").value);
     const net::DUrlResult far     = base.resolve(net::DUrl::parse("g/../../" +
                                                                   tail).value);
     const net::DUrlResult refused = net::DUrl::parse("g").value.resolve(base);
@@ -345,10 +345,10 @@ tests_net_url_resolution()
     result = D_TESTS_NET_CHECK(( (!refused.ok()) &&
                                  (refused.error == net::DUrlError::base) ),
                                "a relative base is refused") && result;
-    result = D_TESTS_NET_CHECK(
-                 ( (normal.ok()) &&
-                   (normal.value.str() == "http://example.com/~a/b") ),
-                 "a normal form is a url of its own") && result;
+    result =
+        D_TESTS_NET_CHECK(( (normal.ok()) &&
+                            (normal.value.str() == "http://example.com/~a/b") ),
+                          "a normal form is a url of its own") && result;
 
     return result;
 }

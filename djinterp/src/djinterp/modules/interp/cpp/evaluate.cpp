@@ -284,10 +284,9 @@ DValue DValue::of_record(
     // each field, into its slot
     for (const auto& field : _fields)
     {
-        struct dj_value* const slot =
-            d_value_table_insert(&out.m_value,
-                                 field.first.data(),
-                                 field.first.size());
+        struct dj_value* const slot = d_value_table_insert(&out.m_value,
+                                                           field.first.data(),
+                                                           field.first.size());
 
         value_must( ( (slot != nullptr) &&
                       (d_value_copy(slot,
@@ -1179,9 +1178,8 @@ run_command(
 )
 {
     const struct dj_parse_expr_term* const term = _walk.code->term();
-    const struct dj_parse_expr_node* const node =
-        d_parse_expr_term_node(term,
-                               _node);
+    const struct dj_parse_expr_node* const node = d_parse_expr_term_node(term,
+                                                                         _node);
     std::vector<std::string>               argv;
 
     // each word of the command

@@ -254,8 +254,7 @@ bool test_producer_generators()
 
         auto fibs = iterate(std::make_pair(0, 1), fib_step());
 
-        std::vector<std::pair<int, int> > pairs =
-            take_n(fibs, 6).collect();
+        std::vector<std::pair<int, int> > pairs = take_n(fibs, 6).collect();
 
         // firsts: 0,1,1,2,3,5
         D_PRODUCER_CHECK(pairs.size() == 6);

@@ -1491,15 +1491,15 @@ d_log_settings(
                                                               D_LOG_VAR_TIME);
     _settings->severity_number = d_internal_log_bool(scope,
                                                      D_LOG_VAR_SEVERITY_NUMBER);
-    _settings->scope           = d_internal_log_bool(
-                                     scope,
-                                     D_LOG_VAR_SCOPE) & (D_CFG_LOG_SCOPE);
+    _settings->scope           =
+        d_internal_log_bool(scope,
+                            D_LOG_VAR_SCOPE) & (D_CFG_LOG_SCOPE);
     _settings->resource        = d_internal_log_bool(scope,
                                                      D_LOG_VAR_RESOURCE) &
                                  (D_CFG_LOG_RESOURCE);
-    _settings->context         = d_internal_log_bool(
-                                     scope,
-                                     D_LOG_VAR_CONTEXT) & (D_CFG_LOG_CONTEXT);
+    _settings->context         =
+        d_internal_log_bool(scope,
+                            D_LOG_VAR_CONTEXT) & (D_CFG_LOG_CONTEXT);
     _settings->observed_time   = d_internal_log_bool(scope,
                                                      D_LOG_VAR_OBSERVED_TIME) &
                                  (D_CFG_LOG_OBSERVED_TIME);
@@ -2562,14 +2562,14 @@ d_log_module_check(
         }
 
         fields.names = code->facts;
-        status       = d_ostream_template_compile(
-                           &compiled,
-                           ops,
-                           (size_t)D_CFG_LOG_TEMPLATE_OPS,
-                           code->text,
-                           d_internal_log_lookup,
-                           &fields,
-                           &error);
+        status       =
+            d_ostream_template_compile(&compiled,
+                                       ops,
+                                       (size_t)D_CFG_LOG_TEMPLATE_OPS,
+                                       code->text,
+                                       d_internal_log_lookup,
+                                       &fields,
+                                       &error);
 
         if (status != (int32_t)D_OSTREAM_TEMPLATE_OK)
         {

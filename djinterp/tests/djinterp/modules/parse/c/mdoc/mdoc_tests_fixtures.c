@@ -836,14 +836,12 @@ d_internal_node_is(
     uint32_t                          _depth
 )
 {
-    const struct dj_parse_mdoc_tree_node* n    =
-        d_parse_mdoc_tree_node(_tree,
-                               _at);
+    const struct dj_parse_mdoc_tree_node* n    = d_parse_mdoc_tree_node(_tree,
+                                                                        _at);
     uint32_t                              size = 0u;
-    const char*                           text =
-        d_parse_mdoc_tree_text(_tree,
-                               _at,
-                               &size);
+    const char*                           text = d_parse_mdoc_tree_text(_tree,
+                                                                        _at,
+                                                                        &size);
 
     // no such node
     if ( (n == NULL) ||
@@ -924,9 +922,8 @@ d_tests_mdoc_tree_matches(
                                &e) !=
              (int)D_PARSE_MDOC_EVENT_END) )
     {
-        const struct dj_parse_mdoc_tree_node* n =
-            d_parse_mdoc_tree_node(&tree,
-                                   at);
+        const struct dj_parse_mdoc_tree_node* n = d_parse_mdoc_tree_node(&tree,
+                                                                         at);
 
         // a walk past the tree's nodes
         if (n == NULL)

@@ -306,9 +306,9 @@ namespace
         for (i = 0; i < _count; ++i)
         {
             const dj_math_umax a = d_tests_random_umax(bits / 2);
-            const dj_math_umax b = d_tests_random_umax(
-                                      (d_tests_below(4UL) == 0UL) ? bits / 2
-                                                                  : 8);
+            const dj_math_umax b =
+                d_tests_random_umax((d_tests_below(4UL) == 0UL) ? bits / 2
+                                                                : 8);
             const dm::integer_value x(a);
             const dm::integer_value y(b);
             const std::string       ta = d_tests_text_of(a);

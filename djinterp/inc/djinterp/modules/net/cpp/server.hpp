@@ -450,9 +450,9 @@ NS_INTERNAL
             }
 
             char                 chunk[16384] = {};
-            const net::DIoResult got          = m_connection.read(
-                chunk,
-                sizeof(chunk));
+            const net::DIoResult got          =
+                m_connection.read(chunk,
+                                  sizeof(chunk));
 
             // a failed read
             if (got.error != net::DIoError::none)
@@ -708,9 +708,9 @@ NS_INTERNAL
         // each header, to the blank line
         for (;;)
         {
-            const net::DIoError::value got = _reader.read_line(
-                line,
-                _options.max_header_bytes);
+            const net::DIoError::value got =
+                _reader.read_line(line,
+                                  _options.max_header_bytes);
 
             // a header past the cap
             if (got == net::DIoError::message_too_large)
@@ -773,9 +773,9 @@ NS_INTERNAL
     {
         std::string                line;
         bool                       http_1_1 = false;
-        const net::DIoError::value first    = _reader.read_line(
-            line,
-            _options.max_header_bytes);
+        const net::DIoError::value first    =
+            _reader.read_line(line,
+                              _options.max_header_bytes);
 
         // the end of the stream, cleanly or mid-line
         if (first == net::DIoError::closed)
@@ -809,10 +809,9 @@ NS_INTERNAL
             return headers;
         }
 
-        const std::string connection =
-            header_value(_out.headers,
-                         http_field::connection,
-                         std::string());
+        const std::string connection = header_value(_out.headers,
+                                                    http_field::connection,
+                                                    std::string());
 
         // HTTP/1.1 keeps alive unless told to close; 1.0 only when asked
         _keep_alive = (http_1_1) ? !icontains(connection,

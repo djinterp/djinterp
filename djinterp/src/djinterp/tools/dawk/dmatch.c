@@ -453,9 +453,8 @@ d_internal_compound_matches(
     uint32_t                   _compound
 )
 {
-    const struct dj_dss_compound* const compound =
-        d_dss_compound_at(_sheet,
-                          _compound);
+    const struct dj_dss_compound* const compound = d_dss_compound_at(_sheet,
+                                                                     _compound);
 
     struct dj_node* const node = d_node_at(_tree,
                                            _node_index);
@@ -908,9 +907,8 @@ d_internal_has(
     uint32_t                   _selector
 )
 {
-    const struct dj_dss_selector* const selector =
-        d_dss_selector_at(_sheet,
-                          _selector);
+    const struct dj_dss_selector* const selector = d_dss_selector_at(_sheet,
+                                                                     _selector);
 
     return ( (selector)               &&
              (d_internal_forward(_sheet,
@@ -939,9 +937,8 @@ d_match_selector(
         return false;
     }
 
-    const struct dj_dss_selector* const selector =
-        d_dss_selector_at(_sheet,
-                          _selector);
+    const struct dj_dss_selector* const selector = d_dss_selector_at(_sheet,
+                                                                     _selector);
 
     if (!selector)
     {
@@ -1036,9 +1033,8 @@ d_internal_unsupported_in(
     uint32_t                   _selector
 )
 {
-    const struct dj_dss_selector* const selector =
-        d_dss_selector_at(_sheet,
-                          _selector);
+    const struct dj_dss_selector* const selector = d_dss_selector_at(_sheet,
+                                                                     _selector);
 
     // the head compound, then each step's
     for (uint32_t part = 0;
@@ -1158,9 +1154,8 @@ d_internal_subject_type(
     uint32_t                   _selector
 )
 {
-    const struct dj_dss_selector* const selector =
-        d_dss_selector_at(_sheet,
-                          _selector);
+    const struct dj_dss_selector* const selector = d_dss_selector_at(_sheet,
+                                                                     _selector);
 
     // no selector, no subject
     if (!selector)
@@ -1173,9 +1168,8 @@ d_internal_subject_type(
         : d_dss_step_at(_sheet,
                         selector->first_step +
                         selector->step_count - 1u)->compound;
-    const struct dj_dss_compound* const compound =
-        d_dss_compound_at(_sheet,
-                          subject);
+    const struct dj_dss_compound* const compound = d_dss_compound_at(_sheet,
+                                                                     subject);
 
     // the subject compound's type, if it names one
     for (uint32_t at = 0u;

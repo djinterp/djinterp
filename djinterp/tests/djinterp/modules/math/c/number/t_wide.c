@@ -2135,8 +2135,7 @@ d_tests_two(
     {
         const struct dj_tests_int want =
             d_tests_int_make(d_tests_nat_gcd(&_a->mag, &_b->mag), false);
-        const struct dj_tests_int got =
-            d_tests_of_wide(d_math_wide_gcd(a, b));
+        const struct dj_tests_int got = d_tests_of_wide(d_math_wide_gcd(a, b));
 
         D_TESTS_EXPECT(d_tests_int_same(&got, &want), "gcd", _a, _b);
     }
@@ -2204,10 +2203,8 @@ d_tests_division_cases(
                                           : ( (h == 16) ? 0xFFFFUL
                                                         : 0xFFFFFFFFUL ) );
                 const struct dj_tests_nat top_a = d_tests_nat_pow2(h - 1);
-                const struct dj_tests_nat next_a =
-                    d_tests_about(h, -2);
-                const struct dj_tests_nat next_b =
-                    d_tests_about(h, -1);
+                const struct dj_tests_nat next_a = d_tests_about(h, -2);
+                const struct dj_tests_nat next_b = d_tests_about(h, -1);
                 struct dj_tests_nat part = { { 0UL } };
 
                 // a = [low, b - 2, b/2], b = [b - 1, b/2], in limbs of h
@@ -2276,8 +2273,8 @@ d_tests_division_cases(
                 continue;
             }
 
-            const struct dj_tests_nat top_k = d_tests_nat_pow2(
-                (k * h < _bits) ? (k * h) : _bits);
+            const struct dj_tests_nat top_k =
+                d_tests_nat_pow2((k * h < _bits) ? (k * h) : _bits);
             const struct dj_tests_nat top_i = d_tests_nat_pow2(i * h);
             const struct dj_tests_nat ones_k = d_tests_nat_sub(&top_k, &one);
             const struct dj_tests_nat ones_i = d_tests_nat_sub(&top_i, &one);

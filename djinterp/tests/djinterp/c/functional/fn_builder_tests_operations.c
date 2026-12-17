@@ -397,9 +397,9 @@ d_tests_fn_builder_and_then(
     struct dj_fn_builder* builder    = d_fn_builder_new();
 
     // ---- and_then appends a transformer ----
-    struct dj_fn_builder* result = d_fn_builder_and_then(
-                                       builder,
-                                       test_helper_double_int);
+    struct dj_fn_builder* result =
+        d_fn_builder_and_then(builder,
+                              test_helper_double_int);
 
     all_passed &= D_TEST_CHECK_MSG(
                       _suite,
@@ -882,11 +882,11 @@ d_tests_fn_builder_deprecated_names(
 
     // ---- a chain through the old names ----
     struct dj_fn_builder* builder = d_fn_builder_new();
-    struct dj_fn_builder* result = d_funtional_builder_where(
-                                       d_funtional_builder_map(
-                                           builder,
-                                           test_helper_double_int),
-                                       test_helper_is_even);
+    struct dj_fn_builder* result =
+        d_funtional_builder_where(d_funtional_builder_map(
+                                      builder,
+                                      test_helper_double_int),
+                                  test_helper_is_even);
 
     all_passed &= D_TEST_CHECK_MSG(_suite,
                                    "deprecated: old names build the same chain",

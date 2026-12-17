@@ -735,12 +735,12 @@ int d_internal_postgres_sending(
     struct dj_db_pending* _pending
 )
 {
-    const int result = d_internal_postgres_flush(
-                           _db,
-                           _events,
-                           ((_pending->state &
-                             D_INTERNAL_POSTGRES_TURNED_ON) != 0u),
-                           _pending);
+    const int result =
+        d_internal_postgres_flush(_db,
+                                  _events,
+                                  ((_pending->state &
+                                    D_INTERNAL_POSTGRES_TURNED_ON) != 0u),
+                                  _pending);
 
     // finished, or failed
     if (result != D_DB_WAIT)

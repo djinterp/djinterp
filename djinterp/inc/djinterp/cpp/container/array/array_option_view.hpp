@@ -538,8 +538,7 @@ public:
 
         for (std::size_t i = 0; i < n; ++i)
         {
-            const auto* found =
-                _other.find_option(p[i].key);
+            const auto* found = _other.find_option(p[i].key);
 
             if (!found)
             {

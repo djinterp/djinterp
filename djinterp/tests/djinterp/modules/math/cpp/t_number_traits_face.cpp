@@ -1275,8 +1275,7 @@ namespace
         {
             for (std::size_t j = 0; j < N; ++j)
             {
-                entries[(i * N) + j] =
-                    _ratio(1L, static_cast<long>(i + j + 1));
+                entries[(i * N) + j] = _ratio(1L, static_cast<long>(i + j + 1));
             }
         }
 

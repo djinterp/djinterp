@@ -1567,11 +1567,10 @@ NS_INTERNAL
                 continue;
             }
 
-            DDrawRect r =
-                offset_rect(field_cell_rect(_field,
-                                            _out.grid_size,
-                                            m.cell),
-                            _out.grid_min);
+            DDrawRect r = offset_rect(field_cell_rect(_field,
+                                                      _out.grid_size,
+                                                      m.cell),
+                                      _out.grid_min);
 
             // a filled mark, or an outlined one
             if (m.filled)

@@ -267,10 +267,8 @@ structural_equal
     const DExpression<OpId, Atom>& _right
 )
 {
-    const DExprLayer<OpId, Atom, DExpression<OpId, Atom> >& _l =
-        _left.out();
-    const DExprLayer<OpId, Atom, DExpression<OpId, Atom> >& _r =
-        _right.out();
+    const DExprLayer<OpId, Atom, DExpression<OpId, Atom> >& _l = _left.out();
+    const DExprLayer<OpId, Atom, DExpression<OpId, Atom> >& _r = _right.out();
 
     if (_l.is_leaf() != _r.is_leaf())
     {

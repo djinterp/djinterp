@@ -215,10 +215,10 @@ d_tests_registry_iterator_filtered(
 
     if (reg)
     {
-        struct dj_registry_iterator it = d_registry_iterator_filtered(
-                                             reg,
-                                             pred_value_positive,
-                                             &ctx);
+        struct dj_registry_iterator it =
+            d_registry_iterator_filtered(reg,
+                                         pred_value_positive,
+                                         &ctx);
 
         result &= D_TEST_CHECK_MSG(
                       _suite,

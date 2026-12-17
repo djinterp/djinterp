@@ -65,8 +65,7 @@ d_tests_html_attribute(
     const char*         _name
 )
 {
-    const djinterp::xml::DXmlAttribute* found =
-        _element.find_attribute(_name);
+    const djinterp::xml::DXmlAttribute* found = _element.find_attribute(_name);
 
     return (found) ? found->value : std::string("(none)");
 }

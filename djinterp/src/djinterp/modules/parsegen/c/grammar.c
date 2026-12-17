@@ -862,9 +862,8 @@ d_parsegen_capture(
     // an optional name, so a diagnostic and a rendering can say which capture
     if (_name)
     {
-        const uint32_t interned =
-            d_parse_pool_intern_string(&_grammar->pool,
-                                       _name);
+        const uint32_t interned = d_parse_pool_intern_string(&_grammar->pool,
+                                                             _name);
 
         // a name the pool could not take makes no node
         if (interned == D_PARSE_POOL_NONE)
@@ -1264,9 +1263,8 @@ d_parsegen_grammar_internal_depth(
     uint32_t                          _level
 )
 {
-    const struct dj_parsegen_node* const node =
-        d_parsegen_node_at(_grammar,
-                           _node);
+    const struct dj_parsegen_node* const node = d_parsegen_node_at(_grammar,
+                                                                   _node);
 
     if ( (!node)                                         ||
          (_level > (uint32_t)D_PARSEGEN_MAX_DEPTH)       )
@@ -1282,10 +1280,9 @@ d_parsegen_grammar_internal_depth(
     while ( (cursor != D_PARSEGEN_NO_NODE)      &&
             (steps <= _grammar->node_count)     )
     {
-        const uint32_t reached =
-            d_parsegen_grammar_internal_depth(_grammar,
-                                              cursor,
-                                              _level + 1u);
+        const uint32_t reached = d_parsegen_grammar_internal_depth(_grammar,
+                                                                   cursor,
+                                                                   _level + 1u);
 
         // the deepest child sets the node's depth
         if (reached > deepest)

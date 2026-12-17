@@ -558,41 +558,40 @@ d_tests_expr_diag_facts(void)
                                   "a record's four facts are stored with it",
                                   __LINE__);
 
-    ok =
-        d_tests_expr_expect(
-            ( (ok)                                               &&
-              (d_parse_diag_fact_at(&sink,
-                                    &items[0],
-                                    0u,
-                                    &fact) == 1)                 &&
-              (strcmp(fact.name,
-                      "token") == 0)                             &&
-              (fact.kind == (uint8_t)D_PARSE_DIAG_FACT_TEXT)     &&
-              (fact.size == 2u)                                  &&
-              (strcmp(fact.text,
-                      "+=") == 0)                                &&
-              (d_parse_diag_fact_at(&sink,
-                                    &items[0],
-                                    1u,
-                                    &fact) == 1)                 &&
-              (fact.kind == (uint8_t)D_PARSE_DIAG_FACT_INTEGER)  &&
-              (fact.low == 7u)                                   &&
-              (fact.high == 0u)                                  &&
-              (d_parse_diag_fact_at(&sink,
-                                    &items[0],
-                                    2u,
-                                    &fact) == 1)                 &&
-              (fact.kind == (uint8_t)D_PARSE_DIAG_FACT_FLAG)     &&
-              (fact.low == 1u)                                   &&
-              (d_parse_diag_fact_at(&sink,
-                                    &items[0],
-                                    3u,
-                                    &fact) == 1)                 &&
-              (strcmp(fact.name,
-                      "open") == 0)                              &&
-              (fact.kind == (uint8_t)D_PARSE_DIAG_FACT_NONE) ),
-            "each fact read back by its place",
-            __LINE__);
+    ok = d_tests_expr_expect(
+             ( (ok)                                               &&
+               (d_parse_diag_fact_at(&sink,
+                                     &items[0],
+                                     0u,
+                                     &fact) == 1)                 &&
+               (strcmp(fact.name,
+                       "token") == 0)                             &&
+               (fact.kind == (uint8_t)D_PARSE_DIAG_FACT_TEXT)     &&
+               (fact.size == 2u)                                  &&
+               (strcmp(fact.text,
+                       "+=") == 0)                                &&
+               (d_parse_diag_fact_at(&sink,
+                                     &items[0],
+                                     1u,
+                                     &fact) == 1)                 &&
+               (fact.kind == (uint8_t)D_PARSE_DIAG_FACT_INTEGER)  &&
+               (fact.low == 7u)                                   &&
+               (fact.high == 0u)                                  &&
+               (d_parse_diag_fact_at(&sink,
+                                     &items[0],
+                                     2u,
+                                     &fact) == 1)                 &&
+               (fact.kind == (uint8_t)D_PARSE_DIAG_FACT_FLAG)     &&
+               (fact.low == 1u)                                   &&
+               (d_parse_diag_fact_at(&sink,
+                                     &items[0],
+                                     3u,
+                                     &fact) == 1)                 &&
+               (strcmp(fact.name,
+                       "open") == 0)                              &&
+               (fact.kind == (uint8_t)D_PARSE_DIAG_FACT_NONE) ),
+             "each fact read back by its place",
+             __LINE__);
 
     ok = d_tests_expr_expect(( (ok)                               &&
                                (d_parse_diag_fact_find(&sink,

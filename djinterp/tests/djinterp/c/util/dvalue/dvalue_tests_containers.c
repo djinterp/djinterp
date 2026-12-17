@@ -728,11 +728,10 @@ d_tests_dvalue_table_churn(void)
         const size_t           n     = d_tests_dvalue_key(name,
                                                           sizeof(name),
                                                           i);
-        const struct dj_value* value =
-            d_value_table_walk(&table,
-                               &cursor,
-                               &key,
-                               &length);
+        const struct dj_value* value = d_value_table_walk(&table,
+                                                          &cursor,
+                                                          &key,
+                                                          &length);
 
         right = ( (right)                        &&
                   (value != NULL)                &&

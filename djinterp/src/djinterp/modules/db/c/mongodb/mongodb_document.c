@@ -1476,9 +1476,8 @@ int d_internal_mongodb_value_rows(
                                           0u };
     bson_iter_t               field;
     bson_iter_t               value;
-    bool                      ok      = d_internal_mongodb_rows_column(
-                                            &builder,
-                                            true);
+    bool                      ok      = d_internal_mongodb_rows_column(&builder,
+                                                                       true);
 
     // each value of the array, as a row
     if ( (ok)                                           &&
@@ -3670,15 +3669,15 @@ int d_mongodb_client_bulk_write(
                                                   "MongoDB 8.0");
     }
 
-    mongoc_bulkwrite_t* const     write   = mongoc_client_bulkwrite_new(
-                                                _db->client);
+    mongoc_bulkwrite_t* const     write   =
+        mongoc_client_bulkwrite_new(_db->client);
     mongoc_bulkwriteopts_t* const opts    = mongoc_bulkwriteopts_new();
     mongoc_write_concern_t*       concern = NULL;
     bson_t                        operations;
     bson_t                        options;
-    int                           result  = d_internal_mongodb_check_flags(
-                                                _db,
-                                                _flags);
+    int                           result  =
+        d_internal_mongodb_check_flags(_db,
+                                       _flags);
 
     bson_init(&operations);
     bson_init(&options);

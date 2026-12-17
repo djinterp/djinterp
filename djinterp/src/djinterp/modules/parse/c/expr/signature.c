@@ -780,9 +780,8 @@ d_internal_expr_op_problem(
     // a chain's join is an infix operator
     if (op->assoc == D_PARSE_EXPR_ASSOC_CHAIN)
     {
-        const struct dj_parse_expr_op* join =
-            d_internal_expr_sig_op(_signature,
-                                   op->join);
+        const struct dj_parse_expr_op* join = d_internal_expr_sig_op(_signature,
+                                                                     op->join);
 
         if ( (op->form != D_PARSE_EXPR_FORM_INFIX)  ||
              (!join)                                ||

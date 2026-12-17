@@ -989,9 +989,8 @@ collect(
     // each diagnostic the sink kept
     for (re_std::uint32_t i = 0u; i < _sink->count; ++i)
     {
-        const struct dj_parse_diagnostic* const each =
-            d_parse_diag_at(_sink,
-                            i);
+        const struct dj_parse_diagnostic* const each = d_parse_diag_at(_sink,
+                                                                       i);
 
         // an error
         if ( (each != nullptr) &&

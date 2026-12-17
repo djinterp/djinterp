@@ -1490,12 +1490,12 @@ int d_internal_mongodb_read_container(
     }
 
     const size_t length = (end) ? (size_t)(end - start) : strlen(start);
-    const int    result = d_internal_mongodb_check_json(
-                              _db,
-                              _json,
-                              start,
-                              length,
-                              D_INTERNAL_MONGODB_JSON_LEVELS);
+    const int    result =
+        d_internal_mongodb_check_json(_db,
+                                      _json,
+                                      start,
+                                      length,
+                                      D_INTERNAL_MONGODB_JSON_LEVELS);
 
     return (result == 0)
                ? d_internal_mongodb_parse(_db, start, length, _out)
@@ -1665,12 +1665,12 @@ int d_internal_mongodb_read_value(
     }
 
     const size_t length  = (end) ? (size_t)(end - start) : strlen(start);
-    const int    checked = d_internal_mongodb_check_json(
-                               _db,
-                               _json,
-                               start,
-                               length,
-                               D_INTERNAL_MONGODB_JSON_LEVELS - 1u);
+    const int    checked =
+        d_internal_mongodb_check_json(_db,
+                                      _json,
+                                      start,
+                                      length,
+                                      D_INTERNAL_MONGODB_JSON_LEVELS - 1u);
 
     // JSON, nesting no more deeply than its holder leaves room for
     if (checked != 0)
@@ -2444,11 +2444,11 @@ d_internal_mongodb_list_kind(
                                            { NULL, 0u, 0u },
                                            0u };
     mongoc_database_t*         handle  = NULL;
-    mongoc_cursor_t* const     cursor  = d_internal_mongodb_list_cursor(
-                                             _db,
-                                             _database,
-                                             &filter,
-                                             &handle);
+    mongoc_cursor_t* const     cursor  =
+        d_internal_mongodb_list_cursor(_db,
+                                       _database,
+                                       &filter,
+                                       &handle);
     const bson_t*              entry   = NULL;
     bool                       ok      = true;
 
@@ -3315,9 +3315,9 @@ int d_internal_mongodb_open_aggregate(
     mongoc_cursor_t**  _cursor
 )
 {
-    const char* const          name       = d_internal_mongodb_database(
-                                                _db,
-                                                _database);
+    const char* const          name       =
+        d_internal_mongodb_database(_db,
+                                    _database);
     mongoc_collection_t* const collection =
         ( (name) &&
           (_collection) )

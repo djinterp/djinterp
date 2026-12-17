@@ -2924,9 +2924,9 @@ void app::apply(
         const auto                found  = std::find(pinned.begin(),
                                                      pinned.end(),
                                                      key);
-        const bool                pin    = payload.as_bool(
-                                               "value",
-                                               found == pinned.end());
+        const bool                pin    =
+            payload.as_bool("value",
+                            found == pinned.end());
 
         if ( (pin)                    &&
              (found == pinned.end())  &&
@@ -3274,9 +3274,9 @@ bool app::apply_shell(
     {
         const tool which = (kind == "view.symbols") ? tool::symbols
                                                     : tool::inspector;
-        const bool open  = payload.as_bool(
-            "value",
-            !current().tools[static_cast<std::size_t>(which)]);
+        const bool open  =
+            payload.as_bool("value",
+                            !current().tools[static_cast<std::size_t>(which)]);
 
         tool_to(which, open, open);
     }
@@ -4592,11 +4592,10 @@ void write_field(
     else if (field == "colour")
     {
         r.transparent = false;
-        r.colour = make_rgba(
-            static_cast<float>(_payload.as_double("r", 1.0)),
-            static_cast<float>(_payload.as_double("g", 1.0)),
-            static_cast<float>(_payload.as_double("b", 1.0)),
-            static_cast<float>(_payload.as_double("a", 1.0)));
+        r.colour = make_rgba(static_cast<float>(_payload.as_double("r", 1.0)),
+                             static_cast<float>(_payload.as_double("g", 1.0)),
+                             static_cast<float>(_payload.as_double("b", 1.0)),
+                             static_cast<float>(_payload.as_double("a", 1.0)));
     }
 
     return;
@@ -5643,11 +5642,11 @@ void app::segment_edit(
              }
              else if (field == "colour")
              {
-                 segment.colour = make_rgba(
-                     static_cast<float>(payload.as_double("r", 1.0)),
-                     static_cast<float>(payload.as_double("g", 1.0)),
-                     static_cast<float>(payload.as_double("b", 1.0)),
-                     static_cast<float>(payload.as_double("a", 1.0)));
+                 segment.colour =
+                     make_rgba(static_cast<float>(payload.as_double("r", 1.0)),
+                               static_cast<float>(payload.as_double("g", 1.0)),
+                               static_cast<float>(payload.as_double("b", 1.0)),
+                               static_cast<float>(payload.as_double("a", 1.0)));
              }
          });
 
@@ -5907,9 +5906,8 @@ void app::save_file(
     file_parts(path, name, stem, extension);
     if (extension != "json") path += ".bitwisedom.json";
 
-    const std::string header_path =
-        directory_of(path) + json_stem(path) +
-        ((kind == 1) ? ".hpp" : ".h");
+    const std::string header_path = directory_of(path) + json_stem(path) +
+                                    ((kind == 1) ? ".hpp" : ".h");
 
     // The companion's extension is part of the saved document settings.
     doc().doc.gen.file_name = json_stem(path) +

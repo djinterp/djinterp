@@ -317,8 +317,8 @@ d_nts_register(
 {
     struct dj_option_env_registry* const registry =
         (_registry != NULL) ? _registry : d_option_env_registry();
-    struct dj_option_result result = d_option_fail(
-                                         D_OPTION_STATUS_INVALID_ARGUMENT);
+    struct dj_option_result result =
+        d_option_fail(D_OPTION_STATUS_INVALID_ARGUMENT);
 
     for (int id = 0; id < (int)D_NTS_DJINS; ++id)
     {

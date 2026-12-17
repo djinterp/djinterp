@@ -1740,9 +1740,8 @@ public:
                     m_segments());
         }
 
-        const DJsonValue generator =
-            differences(generator_object(m_sheet.gen),
-                        generator_object(fresh.gen));
+        const DJsonValue generator = differences(generator_object(m_sheet.gen),
+                                                 generator_object(fresh.gen));
 
         // generator settings a new sheet does not have
         if (!generator.members.empty())

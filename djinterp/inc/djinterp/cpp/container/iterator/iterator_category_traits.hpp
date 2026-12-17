@@ -89,8 +89,7 @@ NS_INTERNAL
     template<typename Container>
     struct begin_iterator_helper
     {
-        using type =
-            decltype(std::begin(std::declval<clean_t<Container>&>()));
+        using type = decltype(std::begin(std::declval<clean_t<Container>&>()));
     };
 
     // iter_category_helper

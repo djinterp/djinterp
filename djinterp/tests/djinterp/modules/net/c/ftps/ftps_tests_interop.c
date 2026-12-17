@@ -683,12 +683,11 @@ run_reuse(
                                                    _tls_host,
                                                    _reuse) == D_FTP_OK);
     D_TESTS_FTP_INTEROP_CHECK(d_ftp_client_login(&c.ftp) == D_FTP_OK);
-    const enum dj_ftp_error e =
-        d_ftp_client_list(&c.ftp,
-                          NULL,
-                          sink_mem,
-                          &back,
-                          NULL);
+    const enum dj_ftp_error e = d_ftp_client_list(&c.ftp,
+                                                  NULL,
+                                                  sink_mem,
+                                                  &back,
+                                                  NULL);
     // the server refuses a data connection that does not resume
     D_TESTS_FTP_INTEROP_CHECK(e == D_FTP_OK);
 
@@ -705,10 +704,9 @@ run_reuse(
         report("listing",
                &c.ftp,
                e);
-        const enum dj_ftp_error next =
-            d_ftp_client_command(&c.ftp,
-                                 D_FTP_COMMAND_NOOP,
-                                 NULL);
+        const enum dj_ftp_error next = d_ftp_client_command(&c.ftp,
+                                                            D_FTP_COMMAND_NOOP,
+                                                            NULL);
         D_TESTS_FTP_INTEROP_CHECK( (next == D_FTP_OK) ||
                                    (next == D_FTP_ERROR_CLOSED) );
         report("next command",

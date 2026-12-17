@@ -2770,15 +2770,14 @@ d_internal_capture(
     // explore until a parse completes, or the alternatives or budget run out
     for (size_t steps = 0; steps < (size_t)D_REGEX_BACKTRACK_MAX; ++steps)
     {
-        const enum dj_internal_step step =
-            d_internal_capture_step(_regex,
-                                    _state,
-                                    pairs,
-                                    _text,
-                                    _length,
-                                    _end,
-                                    &pc,
-                                    &position);
+        const enum dj_internal_step step = d_internal_capture_step(_regex,
+                                                                   _state,
+                                                                   pairs,
+                                                                   _text,
+                                                                   _length,
+                                                                   _end,
+                                                                   &pc,
+                                                                   &position);
 
         // a completed parse is the answer
         if (step == D_INTERNAL_STEP_DONE)

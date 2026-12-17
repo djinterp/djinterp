@@ -1197,9 +1197,8 @@ private:
 
             // find matching close delimiter.
             const std::size_t   inner_start = open_pos + m_open_tag.size();
-            const std::size_t   close_pos   =
-                m_source.find(m_close_tag,
-                              inner_start);
+            const std::size_t   close_pos   = m_source.find(m_close_tag,
+                                                            inner_start);
             if (close_pos == std::string::npos)
             {
                 // unterminated; treat the rest (including the

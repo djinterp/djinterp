@@ -544,9 +544,8 @@ d_tests_option_set_random(void)
         // a removal answers as the model says
         else if ((roll % 6u) < 5u)
         {
-            const struct dj_option_result removed =
-                d_option_set_remove(&set,
-                                    key);
+            const struct dj_option_result removed = d_option_set_remove(&set,
+                                                                        key);
 
             wrong += (removed.is_ok != (model[key] != 0u)) ? 1u : 0u;
             model[key] = 0u;

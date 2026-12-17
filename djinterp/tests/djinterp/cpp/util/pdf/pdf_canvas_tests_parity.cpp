@@ -784,8 +784,7 @@ d_tests_pdf_canvas_apply(
             c_options.grid_width    = t.grid_width;
             c_options.has_header    = t.has_header ? 1 : 0;
             c_options.fill_header   = t.fill_header ? 1 : 0;
-            c_options.header_fill   =
-                d_tests_pdf_canvas_c_color(t.header_fill);
+            c_options.header_fill   = d_tests_pdf_canvas_c_color(t.header_fill);
             c_options.cells         = t.has_cells ? d_tests_pdf_canvas_c_cells
                                                   : NULL;
             c_options.cells_context = const_cast<unsigned long long*>(&seed);

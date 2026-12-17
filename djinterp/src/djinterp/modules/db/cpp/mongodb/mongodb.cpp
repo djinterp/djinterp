@@ -1753,13 +1753,12 @@ DResult<std::optional<std::string>> mongo_connection::find_one_and_update(
                 return internal::fail(std::move(clean.error()));
             }
 
-            const int result = m_db.find_one_and_update(
-                face::string_arg(),
-                _collection,
-                optional_arg(_filter),
-                _update,
-                optional_arg(_options),
-                found);
+            const int result = m_db.find_one_and_update(face::string_arg(),
+                                                        _collection,
+                                                        optional_arg(_filter),
+                                                        _update,
+                                                        optional_arg(_options),
+                                                        found);
 
             return m_modified(result, found, "find_one_and_update");
         });
@@ -1790,13 +1789,12 @@ DResult<std::optional<std::string>> mongo_connection::find_one_and_replace(
                 return internal::fail(std::move(clean.error()));
             }
 
-            const int result = m_db.find_one_and_replace(
-                face::string_arg(),
-                _collection,
-                optional_arg(_filter),
-                _replacement,
-                optional_arg(_options),
-                found);
+            const int result = m_db.find_one_and_replace(face::string_arg(),
+                                                         _collection,
+                                                         optional_arg(_filter),
+                                                         _replacement,
+                                                         optional_arg(_options),
+                                                         found);
 
             return m_modified(result, found, "find_one_and_replace");
         });
@@ -1825,12 +1823,11 @@ DResult<std::optional<std::string>> mongo_connection::find_one_and_delete(
                 return internal::fail(std::move(clean.error()));
             }
 
-            const int result = m_db.find_one_and_delete(
-                face::string_arg(),
-                _collection,
-                optional_arg(_filter),
-                optional_arg(_options),
-                found);
+            const int result = m_db.find_one_and_delete(face::string_arg(),
+                                                        _collection,
+                                                        optional_arg(_filter),
+                                                        optional_arg(_options),
+                                                        found);
 
             return m_modified(result, found, "find_one_and_delete");
         });
@@ -2030,12 +2027,11 @@ DResult<std::unique_ptr<mongo_cursor>> mongo_connection::command_cursor(
                 return internal::fail(std::move(clean.error()));
             }
 
-            DResult<void> done =
-                m_check(m_db.command_cursor(face::string_arg(),
-                                            _command,
-                                            opened),
-                        failure_kind::query,
-                        "command_cursor");
+            DResult<void> done = m_check(m_db.command_cursor(face::string_arg(),
+                                                             _command,
+                                                             opened),
+                                         failure_kind::query,
+                                         "command_cursor");
 
             if (!done)
             {
@@ -2686,12 +2682,11 @@ DResult<std::vector<std::string>> mongo_connection::list_indexes(
                 return internal::fail(std::move(clean.error()));
             }
 
-            DResult<void> done =
-                m_check(m_db.list_indexes(face::string_arg(),
-                                          _collection,
-                                          names),
-                        failure_kind::query,
-                        "list_indexes");
+            DResult<void> done = m_check(m_db.list_indexes(face::string_arg(),
+                                                           _collection,
+                                                           names),
+                                         failure_kind::query,
+                                         "list_indexes");
 
             if (!done)
             {

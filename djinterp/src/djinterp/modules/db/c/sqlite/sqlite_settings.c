@@ -312,12 +312,12 @@ d_sqlite_set_journal_mode(
     const char* const keyword   = d_internal_sqlite_journal_keyword(_mode);
     sqlite3_stmt*     statement = NULL;
     char*             now       = NULL;
-    int               result    = d_internal_sqlite_prepare(
-        _db,
-        &statement,
-        "PRAGMA \"%w\".journal_mode = %s",
-        d_internal_sqlite_schema(_schema),
-        keyword);
+    int               result    =
+        d_internal_sqlite_prepare(_db,
+                                  &statement,
+                                  "PRAGMA \"%w\".journal_mode = %s",
+                                  d_internal_sqlite_schema(_schema),
+                                  keyword);
 
     // the answer is the mode in force afterwards
     if (result == SQLITE_OK)
@@ -359,11 +359,11 @@ d_sqlite_get_journal_mode(
 
     sqlite3_stmt* statement = NULL;
     char*         now       = NULL;
-    int           result    = d_internal_sqlite_prepare(
-        _db,
-        &statement,
-        "PRAGMA \"%w\".journal_mode",
-        d_internal_sqlite_schema(_schema));
+    int           result    =
+        d_internal_sqlite_prepare(_db,
+                                  &statement,
+                                  "PRAGMA \"%w\".journal_mode",
+                                  d_internal_sqlite_schema(_schema));
 
     // the answer is the mode in force
     if (result == SQLITE_OK)
@@ -433,11 +433,11 @@ d_sqlite_set_synchronous(
 
     const char* const schema = d_internal_sqlite_schema(_schema);
     int64_t           now    = -1;
-    int               result = d_internal_sqlite_execute(
-        _db,
-        "PRAGMA \"%w\".synchronous = %d",
-        schema,
-        (int)_value);
+    int               result =
+        d_internal_sqlite_execute(_db,
+                                  "PRAGMA \"%w\".synchronous = %d",
+                                  schema,
+                                  (int)_value);
 
     // read back what took
     if (result == SQLITE_OK)
@@ -479,11 +479,11 @@ d_sqlite_get_synchronous(
     }
 
     int64_t now    = -1;
-    int     result = d_internal_sqlite_pragma_int64(
-        _db,
-        &now,
-        "PRAGMA \"%w\".synchronous",
-        d_internal_sqlite_schema(_schema));
+    int     result =
+        d_internal_sqlite_pragma_int64(_db,
+                                       &now,
+                                       "PRAGMA \"%w\".synchronous",
+                                       d_internal_sqlite_schema(_schema));
 
     // a value the enumeration does not name, or none at all
     if ( (result == D_DB_NOT_FOUND) ||
@@ -548,11 +548,11 @@ int d_sqlite_get_user_version(
     }
 
     int64_t   now    = 0;
-    const int result = d_internal_sqlite_pragma_int64(
-        _db,
-        &now,
-        "PRAGMA \"%w\".user_version",
-        d_internal_sqlite_schema(_schema));
+    const int result =
+        d_internal_sqlite_pragma_int64(_db,
+                                       &now,
+                                       "PRAGMA \"%w\".user_version",
+                                       d_internal_sqlite_schema(_schema));
 
     // a value only on success
     if (result == SQLITE_OK)
@@ -605,11 +605,11 @@ int d_sqlite_get_application_id(
     }
 
     int64_t   now    = 0;
-    const int result = d_internal_sqlite_pragma_int64(
-        _db,
-        &now,
-        "PRAGMA \"%w\".application_id",
-        d_internal_sqlite_schema(_schema));
+    const int result =
+        d_internal_sqlite_pragma_int64(_db,
+                                       &now,
+                                       "PRAGMA \"%w\".application_id",
+                                       d_internal_sqlite_schema(_schema));
 
     // a value only on success
     if (result == SQLITE_OK)

@@ -1650,9 +1650,8 @@ d_msvs_doc_insert(
         return D_MSVS_NONE;
     }
 
-    const struct dj_msvs_element* const parent =
-        d_internal_element_of(_doc,
-                              _parent);
+    const struct dj_msvs_element* const parent = d_internal_element_of(_doc,
+                                                                       _parent);
 
     if (!parent)
     {

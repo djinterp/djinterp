@@ -45,9 +45,9 @@ d_internal_tests_partial_consumer_new_part1(
     int addend = 5;
 
     // test 1: NULL consumer with NULL context should return NULL
-    struct dj_partial_consumer* partial = d_functional_partial_consumer_new(
-                                              NULL,
-                                              NULL);
+    struct dj_partial_consumer* partial =
+        d_functional_partial_consumer_new(NULL,
+                                          NULL);
     result &= D_TEST_CHECK_MSG(_suite,
                                "partial_consumer_new_null_consumer",
                                partial == NULL,
@@ -165,9 +165,9 @@ d_internal_tests_partial_consumer_new_part2(
     bool result = true;
 
     // test 6: creation with no-op consumer
-    struct dj_partial_consumer* partial = d_functional_partial_consumer_new(
-                                              consumer_noop,
-                                              NULL);
+    struct dj_partial_consumer* partial =
+        d_functional_partial_consumer_new(consumer_noop,
+                                          NULL);
     result &= D_TEST_CHECK_MSG(
                   _suite,
                   "partial_consumer_new_noop",
@@ -257,9 +257,9 @@ d_tests_partial_consumer_apply(
                                "NULL partial should not crash");
 
     // test 2: NULL consumer in partial should not crash
-    struct dj_partial_consumer* partial = d_functional_partial_consumer_new(
-                                              consumer_noop,
-                                              NULL);
+    struct dj_partial_consumer* partial =
+        d_functional_partial_consumer_new(consumer_noop,
+                                          NULL);
 
     if (partial)
     {
@@ -547,9 +547,9 @@ d_tests_partial_consumer_free(
                                "Freeing NULL should not crash");
 
     // test 2: normal free after creation
-    struct dj_partial_consumer* partial = d_functional_partial_consumer_new(
-                                              consumer_double_in_place,
-                                              NULL);
+    struct dj_partial_consumer* partial =
+        d_functional_partial_consumer_new(consumer_double_in_place,
+                                          NULL);
 
     if (partial)
     {

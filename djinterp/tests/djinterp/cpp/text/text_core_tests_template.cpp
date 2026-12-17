@@ -401,8 +401,8 @@ d_tests_text_core_template_pattern(void)
     const djinterp::DTextPattern        reader =
                                             djinterp::make_curly_pattern(
                                                 literal);
-    const std::string                   text = generator.render(
-                                            {{"name", "Ada"}, {"age", "36"}});
+    const std::string                   text =
+        generator.render({{"name", "Ada"}, {"age", "36"}});
     const result                        read = reader.extract(text);
     const std::string*                  name = read.m_captures.find("name");
     const std::string*                  age  = read.m_captures.find("age");

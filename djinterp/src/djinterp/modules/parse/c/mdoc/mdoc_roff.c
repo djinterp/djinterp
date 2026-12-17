@@ -1065,10 +1065,9 @@ d_internal_md_say_opened(
         opener_end -= 1u;
     }
 
-    const struct dj_parse_diag_fact name =
-        d_parse_diag_fact_text("name",
-                               _block->text,
-                               _block->size);
+    const struct dj_parse_diag_fact name = d_parse_diag_fact_text("name",
+                                                                  _block->text,
+                                                                  _block->size);
 
     memset(reports,
            0,

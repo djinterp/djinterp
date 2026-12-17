@@ -654,8 +654,8 @@ void d_tests_sqlite_core_support(
 
     // the build's options, as the library lists them
     std::vector<std::string>                 options;
-    db::buffered_result_set rows = D_TESTS_DB_CORE_MUST(
-        _db.execute_query("PRAGMA compile_options"));
+    db::buffered_result_set rows =
+        D_TESTS_DB_CORE_MUST(_db.execute_query("PRAGMA compile_options"));
 
     while (rows.next())
     {

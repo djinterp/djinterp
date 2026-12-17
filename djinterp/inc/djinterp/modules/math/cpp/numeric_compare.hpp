@@ -1119,12 +1119,12 @@ NS_INTERNAL
                                                       ? (i + 2u)
                                                       : (i + 1u);
 
-            _exponent = numeric_signed_add(
-                            _exponent,
-                            numeric_signed(integer_value(numeric_text(
-                                               _text + first,
-                                               _length - first)),
-                                           exponent_negative));
+            _exponent =
+                numeric_signed_add(_exponent,
+                                   numeric_signed(integer_value(numeric_text(
+                                                      _text + first,
+                                                      _length - first)),
+                                                  exponent_negative));
         }
 
         return;

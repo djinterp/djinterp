@@ -98,9 +98,9 @@ bool tests_avail_format_routing()
                     == dj::format_is_writable<tar_gz>())   && ok;
     ok = D_TP_CHECK(dt::report_format_available(dt::DTestArchiveFormat::gz)
                     == dj::format_is_writable<gz>())       && ok;
-    ok = D_TP_CHECK(
-        dt::report_format_available(dt::DTestArchiveFormat::sevenzip)
-        == dj::format_is_writable<sevenzip>()) && ok;
+    ok =
+        D_TP_CHECK(dt::report_format_available(dt::DTestArchiveFormat::sevenzip)
+                   == dj::format_is_writable<sevenzip>()) && ok;
     ok = D_TP_CHECK(dt::report_format_available(dt::DTestArchiveFormat::rar)
                     == dj::format_is_writable<rar>()) && ok;
 

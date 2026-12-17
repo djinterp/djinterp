@@ -2245,54 +2245,48 @@ private:
 // mongo_insert_one_t
 //   detector: insert_one(collection, document).
 template<typename T>
-using mongo_insert_one_t =
-    decltype(std::declval<T&>().insert_one(
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>()));
+using mongo_insert_one_t = decltype(std::declval<T&>().insert_one(
+                               std::declval<const std::string&>(),
+                               std::declval<const std::string&>()));
 
 // mongo_find_one_t
 //   detector: find_one(collection, filter).
 template<typename T>
-using mongo_find_one_t =
-    decltype(std::declval<T&>().find_one(
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>()));
+using mongo_find_one_t = decltype(std::declval<T&>().find_one(
+                             std::declval<const std::string&>(),
+                             std::declval<const std::string&>()));
 
 // mongo_update_one_t
 //   detector: update_one(collection, filter, update).
 template<typename T>
-using mongo_update_one_t =
-    decltype(std::declval<T&>().update_one(
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>()));
+using mongo_update_one_t = decltype(std::declval<T&>().update_one(
+                               std::declval<const std::string&>(),
+                               std::declval<const std::string&>(),
+                               std::declval<const std::string&>()));
 
 // mongo_delete_one_t
 //   detector: delete_one(collection, filter).
 template<typename T>
-using mongo_delete_one_t =
-    decltype(std::declval<T&>().delete_one(
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>()));
+using mongo_delete_one_t = decltype(std::declval<T&>().delete_one(
+                               std::declval<const std::string&>(),
+                               std::declval<const std::string&>()));
 
 // mongo_replace_one_t
 //   detector: replace_one(collection, filter, replacement).
 template<typename T>
-using mongo_replace_one_t =
-    decltype(std::declval<T&>().replace_one(
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>()));
+using mongo_replace_one_t = decltype(std::declval<T&>().replace_one(
+                                std::declval<const std::string&>(),
+                                std::declval<const std::string&>(),
+                                std::declval<const std::string&>()));
 
 // 7.2    Finding and aggregating
 //------------------------------------------------------------------------------
 // mongo_find_t
 //   detector: find(collection, filter).
 template<typename T>
-using mongo_find_t =
-    decltype(std::declval<T&>().find(
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>()));
+using mongo_find_t = decltype(std::declval<T&>().find(
+                         std::declval<const std::string&>(),
+                         std::declval<const std::string&>()));
 
 // mongo_count_documents_t
 //   detector: count_documents(collection, filter), const.
@@ -2305,33 +2299,29 @@ using mongo_count_documents_t =
 // mongo_aggregate_t
 //   detector: aggregate(collection, pipeline).
 template<typename T>
-using mongo_aggregate_t =
-    decltype(std::declval<T&>().aggregate(
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>()));
+using mongo_aggregate_t = decltype(std::declval<T&>().aggregate(
+                              std::declval<const std::string&>(),
+                              std::declval<const std::string&>()));
 
 // 7.3    Collections
 //------------------------------------------------------------------------------
 // mongo_create_collection_t
 //   detector: create_collection(name).
 template<typename T>
-using mongo_create_collection_t =
-    decltype(std::declval<T&>().create_collection(
-        std::declval<const std::string&>()));
+using mongo_create_collection_t = decltype(std::declval<T&>().create_collection(
+                                      std::declval<const std::string&>()));
 
 // mongo_drop_collection_t
 //   detector: drop_collection(name).
 template<typename T>
-using mongo_drop_collection_t =
-    decltype(std::declval<T&>().drop_collection(
-        std::declval<const std::string&>()));
+using mongo_drop_collection_t = decltype(std::declval<T&>().drop_collection(
+                                    std::declval<const std::string&>()));
 
 // mongo_has_collection_t
 //   detector: has_collection(name), const.
 template<typename T>
-using mongo_has_collection_t =
-    decltype(std::declval<const T&>().has_collection(
-        std::declval<const std::string&>()));
+using mongo_has_collection_t = decltype(std::declval<const T&>().has_collection(
+                                   std::declval<const std::string&>()));
 
 // mongo_list_collections_t
 //   detector: list_collections(), const.
@@ -2344,32 +2334,28 @@ using mongo_list_collections_t =
 // mongo_watch_collection_t
 //   detector: watch_collection(collection).
 template<typename T>
-using mongo_watch_collection_t =
-    decltype(std::declval<T&>().watch_collection(
-        std::declval<const std::string&>()));
+using mongo_watch_collection_t = decltype(std::declval<T&>().watch_collection(
+                                     std::declval<const std::string&>()));
 
 // mongo_watch_database_t
 //   detector: watch_database().
 template<typename T>
-using mongo_watch_database_t =
-    decltype(std::declval<T&>().watch_database());
+using mongo_watch_database_t = decltype(std::declval<T&>().watch_database());
 
 // mongo_find_cursor_t
 //   detector: find_cursor(collection).
 template<typename T>
-using mongo_find_cursor_t =
-    decltype(std::declval<T&>().find_cursor(
-        std::declval<const std::string&>()));
+using mongo_find_cursor_t = decltype(std::declval<T&>().find_cursor(
+                                std::declval<const std::string&>()));
 
 // 7.5    Many writes at once
 //------------------------------------------------------------------------------
 // mongo_bulk_write_t
 //   detector: bulk_write(collection, operations).
 template<typename T>
-using mongo_bulk_write_t =
-    decltype(std::declval<T&>().bulk_write(
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>()));
+using mongo_bulk_write_t = decltype(std::declval<T&>().bulk_write(
+                               std::declval<const std::string&>(),
+                               std::declval<const std::string&>()));
 
 // 7.6    GridFS
 //------------------------------------------------------------------------------
@@ -2384,27 +2370,24 @@ using mongo_gridfs_upload_t =
 // mongo_gridfs_download_t
 //   detector: gridfs_download(id).
 template<typename T>
-using mongo_gridfs_download_t =
-    decltype(std::declval<T&>().gridfs_download(
-        std::declval<const std::string&>()));
+using mongo_gridfs_download_t = decltype(std::declval<T&>().gridfs_download(
+                                    std::declval<const std::string&>()));
 
 // 7.7    Indexes
 //------------------------------------------------------------------------------
 // mongo_create_index_t
 //   detector: create_index(collection, name, keys).
 template<typename T>
-using mongo_create_index_t =
-    decltype(std::declval<T&>().create_index(
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>()));
+using mongo_create_index_t = decltype(std::declval<T&>().create_index(
+                                 std::declval<const std::string&>(),
+                                 std::declval<const std::string&>(),
+                                 std::declval<const std::string&>()));
 
 // mongo_list_indexes_t
 //   detector: list_indexes(collection), const.
 template<typename T>
-using mongo_list_indexes_t =
-    decltype(std::declval<const T&>().list_indexes(
-        std::declval<const std::string&>()));
+using mongo_list_indexes_t = decltype(std::declval<const T&>().list_indexes(
+                                 std::declval<const std::string&>()));
 
 // 7.8    Transactions
 //------------------------------------------------------------------------------
@@ -2417,30 +2400,26 @@ using mongo_begin_transaction_t =
 // mongo_commit_t
 //   detector: commit().
 template<typename T>
-using mongo_commit_t =
-    decltype(std::declval<T&>().commit());
+using mongo_commit_t = decltype(std::declval<T&>().commit());
 
 // mongo_rollback_t
 //   detector: rollback().
 template<typename T>
-using mongo_rollback_t =
-    decltype(std::declval<T&>().rollback());
+using mongo_rollback_t = decltype(std::declval<T&>().rollback());
 
 // 7.9    Concerns
 //------------------------------------------------------------------------------
 // mongo_set_read_concern_t
 //   detector: set_read_concern(concern).
 template<typename T>
-using mongo_set_read_concern_t =
-    decltype(std::declval<T&>().set_read_concern(
-        std::declval<const std::string&>()));
+using mongo_set_read_concern_t = decltype(std::declval<T&>().set_read_concern(
+                                     std::declval<const std::string&>()));
 
 // mongo_set_write_concern_t
 //   detector: set_write_concern(concern).
 template<typename T>
-using mongo_set_write_concern_t =
-    decltype(std::declval<T&>().set_write_concern(
-        std::declval<const std::string&>()));
+using mongo_set_write_concern_t = decltype(std::declval<T&>().set_write_concern(
+                                      std::declval<const std::string&>()));
 
 
 //==============================================================================

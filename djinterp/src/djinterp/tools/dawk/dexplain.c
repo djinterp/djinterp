@@ -3028,10 +3028,9 @@ d_internal_value(
         case D_AWK_N_CONCAT:
         {
             const struct dj_awk_node* parts[32] = {0};
-            const size_t              count     =
-                d_internal_concat_parts(_node,
-                                        parts,
-                                        32u);
+            const size_t              count     = d_internal_concat_parts(_node,
+                                                                          parts,
+                                                                          32u);
 
             // two parts read as one after the other; more as a list
             if (count == 2u)
@@ -5004,9 +5003,8 @@ d_internal_expression_summary(
 
         case D_AWK_N_VAR:
         {
-            struct dj_internal_symbol* const symbol =
-                d_internal_name_of(_ex,
-                                   _node);
+            struct dj_internal_symbol* const symbol = d_internal_name_of(_ex,
+                                                                         _node);
 
             // a name is said by what it was settled as
             if ( (symbol) &&
@@ -6983,10 +6981,9 @@ d_internal_name_words(
 )
 {
     const struct dj_internal_word* const special = d_internal_special(_name);
-    struct dj_internal_symbol* const     symbol  =
-        d_internal_symbol(_ex,
-                          _name,
-                          _function);
+    struct dj_internal_symbol* const     symbol  = d_internal_symbol(_ex,
+                                                                     _name,
+                                                                     _function);
     const enum dj_awk_role               role    =
         (symbol) ? symbol->role : D_AWK_ROLE_VARIABLE;
     const char* const                    owner   =
@@ -7806,10 +7803,9 @@ d_internal_say_token(
                              token->start,
                              token->end);
     const struct dj_awk_node*            outer     = NULL;
-    const struct dj_awk_node* const      node      =
-        d_internal_node_at(_ex,
-                           item,
-                           &outer);
+    const struct dj_awk_node* const      node      = d_internal_node_at(_ex,
+                                                                        item,
+                                                                        &outer);
     const size_t                         scope     =
         d_internal_function_of_group(_ex,
                                      item);
@@ -8153,9 +8149,8 @@ d_internal_plain_error(
                 d_internal_token_said(wanted,
                                       (size_t)(found - wanted));
             const char* const got        = found + 8u;
-            const char* const got_say    =
-                d_internal_token_said(got,
-                                      strlen(got));
+            const char* const got_say    = d_internal_token_said(got,
+                                                                 strlen(got));
 
             d_internal_put(&t,
                            "something is missing or out of place. It "

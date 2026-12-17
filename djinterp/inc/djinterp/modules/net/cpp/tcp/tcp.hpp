@@ -496,10 +496,9 @@ public:
         }
 
         const ::dj_tcp_options tuned  = internal::to_c_options(m_options);
-        const DIoError::value result =
-            from_c(::d_tcp_connect(&opened->c_view(),
-                                   &target,
-                                   &tuned));
+        const DIoError::value result = from_c(::d_tcp_connect(&opened->c_view(),
+                                                              &target,
+                                                              &tuned));
 
         // a failed connect hands back only its error
         if (result != DIoError::none)

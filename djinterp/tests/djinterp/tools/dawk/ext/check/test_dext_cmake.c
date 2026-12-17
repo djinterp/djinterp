@@ -491,21 +491,18 @@ d_tests_geometry(void)
                             NULL,
                             NULL);
 
-    const struct dj_node* const command =
-        d_node_at(tree,
-                  d_tests_find(tree,
-                               "command",
-                               3u));
-    const struct dj_node* const quoted =
-        d_node_at(tree,
-                  d_tests_find(tree,
-                               "argument",
-                               11u));
-    const struct dj_node* const spanning =
-        d_node_at(tree,
-                  d_tests_find(tree,
-                               "command",
-                               8u));
+    const struct dj_node* const command = d_node_at(tree,
+                                                    d_tests_find(tree,
+                                                                 "command",
+                                                                 3u));
+    const struct dj_node* const quoted = d_node_at(tree,
+                                                   d_tests_find(tree,
+                                                                "argument",
+                                                                11u));
+    const struct dj_node* const spanning = d_node_at(tree,
+                                                     d_tests_find(tree,
+                                                                  "command",
+                                                                  8u));
 
     d_tests_check( ( (command)                      &&
                      (command->line == 7u)          &&

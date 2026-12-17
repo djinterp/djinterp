@@ -570,9 +570,8 @@ d_tests_test_suite_table_columns(void)
                                           '\n');
         const size_t      length = (end) ? (size_t)(end - line)
                                          : strlen(line);
-        const size_t      width  =
-            d_internal_test_suite_display_width(line,
-                                                length);
+        const size_t      width  = d_internal_test_suite_display_width(line,
+                                                                       length);
 
         // the first row sets the width the others must have
         if (rows == 0)

@@ -673,10 +673,10 @@ d_color_rgb_from_hex(
     dj_color_rgb_hex _hex
 )
 {
-    struct dj_color_rgb_u8 rgb_u8 = d_color_rgb_u8_make(
-                                        (uint8_t)((_hex >> 16) & 0xFFu),
-                                        (uint8_t)((_hex >>  8) & 0xFFu),
-                                        (uint8_t)( _hex        & 0xFFu));
+    struct dj_color_rgb_u8 rgb_u8 =
+        d_color_rgb_u8_make((uint8_t)((_hex >> 16) & 0xFFu),
+                            (uint8_t)((_hex >>  8) & 0xFFu),
+                            (uint8_t)( _hex        & 0xFFu));
 
     return d_color_rgb_from_u8(rgb_u8);
 }
@@ -712,11 +712,11 @@ d_color_rgba_from_hex(
     dj_color_rgba_hex _hex
 )
 {
-    struct dj_color_rgba_u8 rgba_u8 = d_color_rgba_u8_make(
-                                          (uint8_t)((_hex >> 24) & 0xFFu),
-                                          (uint8_t)((_hex >> 16) & 0xFFu),
-                                          (uint8_t)((_hex >>  8) & 0xFFu),
-                                          (uint8_t)( _hex        & 0xFFu));
+    struct dj_color_rgba_u8 rgba_u8 =
+        d_color_rgba_u8_make((uint8_t)((_hex >> 24) & 0xFFu),
+                             (uint8_t)((_hex >> 16) & 0xFFu),
+                             (uint8_t)((_hex >>  8) & 0xFFu),
+                             (uint8_t)( _hex        & 0xFFu));
 
     return d_color_rgba_from_u8(rgba_u8);
 }

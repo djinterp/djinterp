@@ -1659,15 +1659,15 @@ define_duplicate_remove(
                     copies->where);
 
     const auto   gone   = std::make_shared<DRowsRequest>();
-    kit::DCommand remove = _program.add_command(
-        "remove",
-        "remove rows, and everything in them",
-        [gone](kit::DProgram& _p, kit::DCommand _c)
-        {
-            return run_remove(_p,
-                              _c,
-                              *gone);
-        });
+    kit::DCommand remove =
+        _program.add_command("remove",
+                             "remove rows, and everything in them",
+                             [gone](kit::DProgram& _p, kit::DCommand _c)
+                             {
+                                 return run_remove(_p,
+                                                   _c,
+                                                   *gone);
+                             });
 
     remove.group(changing);
     add_sheet(_program,
@@ -1866,15 +1866,15 @@ define_set_get(
                     sets->where);
 
     const auto   gets = std::make_shared<DGetRequest>();
-    kit::DCommand get  = _program.add_command(
-        "get",
-        "print settings; every one, without a KEY",
-        [gets](kit::DProgram& _p, kit::DCommand _c)
-        {
-            return run_get(_p,
-                           _c,
-                           *gets);
-        });
+    kit::DCommand get  =
+        _program.add_command("get",
+                             "print settings; every one, without a KEY",
+                             [gets](kit::DProgram& _p, kit::DCommand _c)
+                             {
+                                 return run_get(_p,
+                                                _c,
+                                                *gets);
+                             });
 
     get.group(changing);
     get.add_option("SHEET",

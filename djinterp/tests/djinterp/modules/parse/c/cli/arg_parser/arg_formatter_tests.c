@@ -6146,8 +6146,8 @@ d_tests_arg_formatter_each_width(
             const int    status  = d_tests_arg_formatter_make(_command,
                                                               mode,
                                                               &help);
-            const size_t longest = d_tests_arg_formatter_longest(
-                                       d_arg_buffer_text(&help));
+            const size_t longest =
+                d_tests_arg_formatter_longest(d_arg_buffer_text(&help));
 
             // help not made, or a line past the width
             if ( (status != D_ARG_OK) ||

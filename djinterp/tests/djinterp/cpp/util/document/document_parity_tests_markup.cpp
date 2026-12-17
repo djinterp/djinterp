@@ -660,8 +660,8 @@ d_tests_doc_m_edges_group(void)
 {
     struct dj_doc_markup_renderer mu;
     struct dj_doc_renderer        c;
-    struct dj_doc_markup_profile  p = d_doc_markup_profile_for(
-        D_DOC_MARKUP_ESCAPE_HTML);
+    struct dj_doc_markup_profile  p =
+        d_doc_markup_profile_for(D_DOC_MARKUP_ESCAPE_HTML);
     djinterp::DHtmlDocumentRenderer cpp;
     std::size_t                     length = 0u;
     const char*                     text   = NULL;

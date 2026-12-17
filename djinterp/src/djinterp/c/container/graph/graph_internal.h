@@ -502,9 +502,8 @@ d_graph_internal_cursor_begin(
     uint32_t               _walk
 )
 {
-    const struct dj_graph_vertex_slot* slot =
-        d_graph_internal_vertex(_graph,
-                                _vertex);
+    const struct dj_graph_vertex_slot* slot = d_graph_internal_vertex(_graph,
+                                                                      _vertex);
     struct dj_graph_cursor cursor = { D_INTERNAL_GRAPH_NIL,
                                       D_INTERNAL_GRAPH_WALK_OUT };
 

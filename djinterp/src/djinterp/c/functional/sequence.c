@@ -719,11 +719,11 @@ d_flat_map(
             break;
         }
 
-        size_t produced = _expander(
-                              (const void*)(source + (index * _element_size)),
-                              (void*)(destination + (written * _out_size)),
-                              _capacity - written,
-                              _context);
+        size_t produced =
+            _expander((const void*)(source + (index * _element_size)),
+                      (void*)(destination + (written * _out_size)),
+                      _capacity - written,
+                      _context);
 
         // an expander must not overrun the capacity it was given
         if (produced > (_capacity - written))

@@ -1188,9 +1188,8 @@ using mariadb_reset_connection_t =
 // mariadb_has_table_t
 //   detector: has_table(const std::string&) const method.
 template<typename Type>
-using mariadb_has_table_t =
-    decltype(std::declval<const Type&>().has_table(
-        std::declval<const std::string&>()));
+using mariadb_has_table_t = decltype(std::declval<const Type&>().has_table(
+                                std::declval<const std::string&>()));
 
 // mariadb_list_tables_t
 //   detector: list_tables() const method.

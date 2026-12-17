@@ -594,8 +594,7 @@ public:
         merge_discipline_of<right_type>::value;
     static constexpr DMergeKind kind =
         merge_kind_of<left_type, right_type>::value;
-    static constexpr const char* kind_name =
-        merge_kind_name(kind);
+    static constexpr const char* kind_name = merge_kind_name(kind);
     static constexpr bool elements_ok =
         merge_elements_compatible<left_type, right_type>::value;
     static constexpr bool mergeable =

@@ -1311,8 +1311,8 @@ d_arg_internal_ini_flag_names(
            (index < _option->flag_names.count) );
          ++index)
     {
-        const struct dj_pack_text name = d_arg_internal_text_of(
-                                             _option->flag_names.items[index]);
+        const struct dj_pack_text name =
+            d_arg_internal_text_of(_option->flag_names.items[index]);
         bool                      took = false;
 
         status = d_arg_internal_ini_flag_as(_option,
@@ -1412,8 +1412,8 @@ d_arg_internal_ini_line(
 {
     const char            lead[2] = { _writer->format->comment, ' ' };
     struct dj_arg_buffer* out     = _writer->out;
-    struct dj_pack_text   name    = d_arg_internal_text_of(
-                                        d_arg_option_single_name(_option));
+    struct dj_pack_text   name    =
+        d_arg_internal_text_of(d_arg_option_single_name(_option));
     int                   status  = (_option->flag_names.count > 0u)
                                     ? d_arg_internal_ini_flag(_writer,
                                                               _option,
@@ -1614,8 +1614,8 @@ d_arg_internal_ini_first_seen(
     size_t                       _index
 )
 {
-    const char* const group = d_arg_option_group(
-                                  _command->options.items[_index]);
+    const char* const group =
+        d_arg_option_group(_command->options.items[_index]);
 
     // an earlier option of the group
     for (size_t earlier = 0u; earlier < _index; ++earlier)
@@ -1656,8 +1656,8 @@ d_arg_internal_ini_options(
            (index < command->options.count) );
          ++index)
     {
-        const char* const group = d_arg_option_group(
-                                      command->options.items[index]);
+        const char* const group =
+            d_arg_option_group(command->options.items[index]);
 
         if ( (strcmp(group,
                      "OPTIONS") != 0)  &&

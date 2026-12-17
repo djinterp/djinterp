@@ -262,11 +262,11 @@ d_internal_tests_predicate_and_eval_part3(
     int  threshold = 5;
 
     // test 10: context usage
-    struct dj_predicate_and* combo = d_predicate_and_new(
-                                         pred_greater_than_threshold,
-                                         &threshold,
-                                         pred_is_even,
-                                         NULL);
+    struct dj_predicate_and* combo =
+        d_predicate_and_new(pred_greater_than_threshold,
+                            &threshold,
+                            pred_is_even,
+                            NULL);
 
     int value = 0;
 
@@ -632,11 +632,11 @@ d_internal_tests_predicate_or_eval_part3(
     int  threshold = 5;
 
     // test 10: context usage
-    struct dj_predicate_or* combo = d_predicate_or_new(
-                                        pred_greater_than_threshold,
-                                        &threshold,
-                                        pred_is_negative,
-                                        NULL);
+    struct dj_predicate_or* combo =
+        d_predicate_or_new(pred_greater_than_threshold,
+                           &threshold,
+                           pred_is_negative,
+                           NULL);
 
     int value = 0;
 

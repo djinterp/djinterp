@@ -672,12 +672,11 @@ d_tests_imap_auth_row(
     const bool parsed =
         (d_imap_capabilities_parse(d_pack_text_from_cstr(_row->capabilities),
                                    &capabilities) == D_IMAP_OK);
-    const enum dj_imap_error error =
-        d_imap_auth_select(&options,
-                           capabilities,
-                           _row->supported,
-                           _row->secure,
-                           &chosen);
+    const enum dj_imap_error error = d_imap_auth_select(&options,
+                                                        capabilities,
+                                                        _row->supported,
+                                                        _row->secure,
+                                                        &chosen);
 
     return ( (parsed)                &&
              (error == _row->error)  &&

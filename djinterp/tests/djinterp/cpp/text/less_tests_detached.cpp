@@ -126,8 +126,8 @@ d_tests_less_detached_adopt(void)
     less_new   mixin = make_mixin<less_backend>(".m");
     less_rule  held  = mixin.get();
     less_rule  call  = mixin->adopt(make_mixin_call<less_backend>(".n"));
-    less_rule  plain = held.adopt(
-                           djinterp::css::make_style_rule<less_backend>("a"));
+    less_rule  plain =
+        held.adopt(djinterp::css::make_style_rule<less_backend>("a"));
 
     D_TESTS_TEXT_CHECK(
         ( (call.valid())                                            &&

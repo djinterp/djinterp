@@ -44,12 +44,12 @@ d_tests_array_filter_in_place(
     d_test_af_fill_sequential(data,
                               D_TEST_ARRAY_FILTER_DATA_SIZE);
 
-    size_t new_count = d_contiguous_filter_in_place(
-                           data,
-                           D_TEST_ARRAY_FILTER_DATA_SIZE,
-                           sizeof(int),
-                           d_test_af_is_even,
-                           NULL);
+    size_t new_count =
+        d_contiguous_filter_in_place(data,
+                                     D_TEST_ARRAY_FILTER_DATA_SIZE,
+                                     sizeof(int),
+                                     d_test_af_is_even,
+                                     NULL);
 
     result &= D_TEST_CHECK_MSG(_suite,
                                "in_place_even_count",
@@ -148,12 +148,12 @@ d_tests_array_filter_in_place_not(
     d_test_af_fill_sequential(data,
                               D_TEST_ARRAY_FILTER_DATA_SIZE);
 
-    size_t new_count = d_contiguous_filter_in_place_not(
-                           data,
-                           D_TEST_ARRAY_FILTER_DATA_SIZE,
-                           sizeof(int),
-                           d_test_af_is_even,
-                           NULL);
+    size_t new_count =
+        d_contiguous_filter_in_place_not(data,
+                                         D_TEST_ARRAY_FILTER_DATA_SIZE,
+                                         sizeof(int),
+                                         d_test_af_is_even,
+                                         NULL);
 
     result &= D_TEST_CHECK_MSG(
                   _suite,
@@ -213,11 +213,11 @@ d_tests_array_filter_in_place_take_first(
                               D_TEST_ARRAY_FILTER_DATA_SIZE);
 
     // test 1: truncate to first 4
-    size_t new_count = d_contiguous_filter_in_place_take_first(
-                           data,
-                           D_TEST_ARRAY_FILTER_DATA_SIZE,
-                           sizeof(int),
-                           4);
+    size_t new_count =
+        d_contiguous_filter_in_place_take_first(data,
+                                                D_TEST_ARRAY_FILTER_DATA_SIZE,
+                                                sizeof(int),
+                                                4);
 
     result &= D_TEST_CHECK_MSG(_suite,
                                "in_place_take_first_count",
@@ -231,11 +231,11 @@ d_tests_array_filter_in_place_take_first(
                                "First 4 elements should be {0, 1, 2, 3}");
 
     // test 2: n=0
-    new_count = d_contiguous_filter_in_place_take_first(
-                    data,
-                    D_TEST_ARRAY_FILTER_DATA_SIZE,
-                    sizeof(int),
-                    0);
+    new_count =
+        d_contiguous_filter_in_place_take_first(data,
+                                                D_TEST_ARRAY_FILTER_DATA_SIZE,
+                                                sizeof(int),
+                                                0);
 
     result &= D_TEST_CHECK_MSG(_suite,
                                "in_place_take_first_zero",
@@ -246,11 +246,11 @@ d_tests_array_filter_in_place_take_first(
     d_test_af_fill_sequential(data,
                               D_TEST_ARRAY_FILTER_DATA_SIZE);
 
-    new_count = d_contiguous_filter_in_place_take_first(
-                    data,
-                    D_TEST_ARRAY_FILTER_DATA_SIZE,
-                    sizeof(int),
-                    100);
+    new_count =
+        d_contiguous_filter_in_place_take_first(data,
+                                                D_TEST_ARRAY_FILTER_DATA_SIZE,
+                                                sizeof(int),
+                                                100);
 
     result &= D_TEST_CHECK_MSG(
                   _suite,
@@ -284,11 +284,11 @@ d_tests_array_filter_in_place_skip_first(
                               D_TEST_ARRAY_FILTER_DATA_SIZE);
 
     // test 1: skip first 3 -> {3,4,5,6,7,8,9}
-    size_t new_count = d_contiguous_filter_in_place_skip_first(
-                           data,
-                           D_TEST_ARRAY_FILTER_DATA_SIZE,
-                           sizeof(int),
-                           3);
+    size_t new_count =
+        d_contiguous_filter_in_place_skip_first(data,
+                                                D_TEST_ARRAY_FILTER_DATA_SIZE,
+                                                sizeof(int),
+                                                3);
 
     result &= D_TEST_CHECK_MSG(_suite,
                                "in_place_skip_first_count",
@@ -306,11 +306,11 @@ d_tests_array_filter_in_place_skip_first(
     d_test_af_fill_sequential(data,
                               D_TEST_ARRAY_FILTER_DATA_SIZE);
 
-    new_count = d_contiguous_filter_in_place_skip_first(
-                    data,
-                    D_TEST_ARRAY_FILTER_DATA_SIZE,
-                    sizeof(int),
-                    0);
+    new_count =
+        d_contiguous_filter_in_place_skip_first(data,
+                                                D_TEST_ARRAY_FILTER_DATA_SIZE,
+                                                sizeof(int),
+                                                0);
 
     result &= D_TEST_CHECK_MSG(
                   _suite,
@@ -319,11 +319,11 @@ d_tests_array_filter_in_place_skip_first(
                   "in_place_skip_first(0) should return original count");
 
     // test 3: n >= count
-    new_count = d_contiguous_filter_in_place_skip_first(
-                    data,
-                    D_TEST_ARRAY_FILTER_DATA_SIZE,
-                    sizeof(int),
-                    100);
+    new_count =
+        d_contiguous_filter_in_place_skip_first(data,
+                                                D_TEST_ARRAY_FILTER_DATA_SIZE,
+                                                sizeof(int),
+                                                100);
 
     result &= D_TEST_CHECK_MSG(_suite,
                                "in_place_skip_first_overflow",
@@ -357,11 +357,11 @@ d_tests_array_filter_in_place_distinct(
     d_test_af_fill_with_duplicates(data,
                                    D_TEST_ARRAY_FILTER_DATA_SIZE);
 
-    size_t new_count = d_contiguous_filter_in_place_distinct(
-                           data,
-                           D_TEST_ARRAY_FILTER_DATA_SIZE,
-                           sizeof(int),
-                           d_test_af_compare_int);
+    size_t new_count =
+        d_contiguous_filter_in_place_distinct(data,
+                                              D_TEST_ARRAY_FILTER_DATA_SIZE,
+                                              sizeof(int),
+                                              d_test_af_compare_int);
 
     result &= D_TEST_CHECK_MSG(
                   _suite,
@@ -373,11 +373,11 @@ d_tests_array_filter_in_place_distinct(
     d_test_af_fill_sequential(data,
                               D_TEST_ARRAY_FILTER_DATA_SIZE);
 
-    new_count = d_contiguous_filter_in_place_distinct(
-                    data,
-                    D_TEST_ARRAY_FILTER_DATA_SIZE,
-                    sizeof(int),
-                    d_test_af_compare_int);
+    new_count =
+        d_contiguous_filter_in_place_distinct(data,
+                                              D_TEST_ARRAY_FILTER_DATA_SIZE,
+                                              sizeof(int),
+                                              d_test_af_compare_int);
 
     result &=
         D_TEST_CHECK_MSG(

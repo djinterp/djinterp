@@ -1814,8 +1814,7 @@ private:
         // before the tree changes: a fixed tree that is full throws bad_alloc
         // from the second allocation, and the tree must still be the tree it
         // was, every node compressed and none of the slab lost.
-        node_type* lower  =
-            m_allocate_node(lower_edge, _node->m_is_terminal);
+        node_type* lower  = m_allocate_node(lower_edge, _node->m_is_terminal);
         node_type* branch = nullptr;
 
 #if (D_ENV_CPP98_HAS_EXCEPTION == 1)
@@ -1990,8 +1989,7 @@ private:
                 rest.data() + r.m_common_len,
                 rest.size() - r.m_common_len);
 
-            node_type* target =
-                m_split_edge(child, r.m_common_len, tail);
+            node_type* target = m_split_edge(child, r.m_common_len, tail);
 
             if (target->m_terminal.m_present)
             {

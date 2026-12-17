@@ -946,8 +946,8 @@ void register_renderers(
         [_documents, which](const element_node<imgui_blueprint>& _node)
         {
             const int         id     = which(_node.attrs);
-            const std::string window = _node.attrs.as_string(
-                                           "preview_window", "");
+            const std::string window =
+                _node.attrs.as_string("preview_window", "");
             const bool        front  = _node.attrs.as_bool("front", true);
 
             return imgui_blueprint{

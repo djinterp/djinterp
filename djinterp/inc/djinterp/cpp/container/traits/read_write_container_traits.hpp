@@ -522,8 +522,7 @@ public:
 
     static constexpr DAccessCapability kind =
         access_capability_of<clean_type>::value;
-    static constexpr const char* kind_name =
-        access_capability_name(kind);
+    static constexpr const char* kind_name = access_capability_name(kind);
 
     static constexpr bool is_read_only =
         kind == DAccessCapability::read_only;

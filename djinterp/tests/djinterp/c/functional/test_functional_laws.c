@@ -876,11 +876,11 @@ d_tests_producer_protocol(
 
     struct dj_producer_filter_state filter_state = {0};
 
-    struct dj_producer filtered = d_producer_filter(
-                                      &filter_state,
-                                      &source,
-                                      &d_internal_test_pred_is_even,
-                                      NULL);
+    struct dj_producer filtered =
+        d_producer_filter(&filter_state,
+                          &source,
+                          &d_internal_test_pred_is_even,
+                          NULL);
     written = d_producer_collect(&filtered,
                                  collected,
                                  16);

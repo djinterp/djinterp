@@ -379,8 +379,7 @@ NS_INTERNAL
         decltype(std::begin(std::declval<C&>()))
     >>
     {
-        using type =
-            decltype(std::begin(std::declval<C&>()));
+        using type = decltype(std::begin(std::declval<C&>()));
     };
 
     template<typename C>

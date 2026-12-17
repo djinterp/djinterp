@@ -253,9 +253,9 @@ d_tests_pdf_w_scene(
 )
 {
     const struct dj_pdf_font  plain = d_pdf_font_init();
-    const struct dj_pdf_font  sans  = d_pdf_make_font(
-                                          (int32_t)D_PDF_FONT_HELVETICA_BOLD,
-                                          14.0);
+    const struct dj_pdf_font  sans  =
+        d_pdf_make_font((int32_t)D_PDF_FONT_HELVETICA_BOLD,
+                        14.0);
     const struct dj_pdf_color black = d_pdf_color_rgb(0.0,
                                                       0.0,
                                                       0.0);
@@ -916,9 +916,9 @@ void
 d_tests_pdf_writer_raw(void)
 {
     size_t                     length = 0u;
-    char*                      raw    = d_tests_pdf_w_write(
-                                            (int32_t)D_PDF_COMPRESSION_NONE,
-                                            &length);
+    char*                      raw    =
+        d_tests_pdf_w_write((int32_t)D_PDF_COMPRESSION_NONE,
+                            &length);
     struct dj_pdf_backend      backend;
     struct dj_pdf_builtin      context;
     struct dj_pdf_capabilities caps;
@@ -1129,9 +1129,9 @@ d_tests_pdf_writer_document(void)
     struct dj_pdf_backend  backend;
     struct dj_pdf_builtin  context;
     struct dj_pdf_document doc;
-    struct dj_pdf_font     times = d_pdf_make_font(
-                                       (int32_t)D_PDF_FONT_TIMES_ROMAN,
-                                       9.0);
+    struct dj_pdf_font     times =
+        d_pdf_make_font((int32_t)D_PDF_FONT_TIMES_ROMAN,
+                        9.0);
     struct dj_pdf_paint    none  = d_pdf_paint_init();
     char*                  pdf   = NULL;
     size_t                 n     = 0u;

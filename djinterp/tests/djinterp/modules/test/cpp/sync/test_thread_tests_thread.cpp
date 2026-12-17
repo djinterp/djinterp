@@ -406,8 +406,7 @@ bool tests_thread_try_join_for_success()
 
     t.start();
 
-    const bool joined =
-        t.try_join_for(std::chrono::seconds(2));
+    const bool joined = t.try_join_for(std::chrono::seconds(2));
 
     D_HT_CHECK(joined);
     D_HT_CHECK(t.completed());
@@ -422,8 +421,7 @@ bool tests_thread_try_join_for_timeout()
 
     t.start();
 
-    const bool joined =
-        t.try_join_for(std::chrono::milliseconds(10));
+    const bool joined = t.try_join_for(std::chrono::milliseconds(10));
 
     D_HT_CHECK(!joined);        // worker outlasts the window
     D_HT_CHECK(t.joinable());   // still running, still joinable

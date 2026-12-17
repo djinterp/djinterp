@@ -1431,9 +1431,8 @@ d_internal_argument(
     size_t                 _k
 )
 {
-    const struct dj_cmake_command* const command =
-        d_internal_command(_cmake,
-                           _n);
+    const struct dj_cmake_command* const command = d_internal_command(_cmake,
+                                                                      _n);
 
     // an argument the command does not have is none
     if ( (!command) ||

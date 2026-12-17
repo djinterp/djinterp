@@ -386,13 +386,13 @@ int d_mongodb_cursor_fetch(
                                         (_cursor->transaction ==
                                          db->transaction) );
     bool                    done    = false;
-    const int               result  = d_internal_mongodb_cursor_rows(
-                                          db,
-                                          _cursor->cursor,
-                                          _max,
-                                          _rows,
-                                          &done,
-                                          session);
+    const int               result  =
+        d_internal_mongodb_cursor_rows(db,
+                                       _cursor->cursor,
+                                       _max,
+                                       _rows,
+                                       &done,
+                                       session);
 
     _cursor->done = ( (done) ||
                       (result != 0) );
@@ -663,13 +663,13 @@ int d_mongodb_watch_collection(
     }
 
     mongoc_collection_destroy(collection);
-    result = d_internal_mongodb_watch(
-                 _db,
-                 d_internal_mongodb_database(_db, _database),
-                 _collection,
-                 _pipeline,
-                 _options,
-                 _stream);
+    result =
+        d_internal_mongodb_watch(_db,
+                                 d_internal_mongodb_database(_db, _database),
+                                 _collection,
+                                 _pipeline,
+                                 _options,
+                                 _stream);
 
     return result;
 }
@@ -762,9 +762,8 @@ int d_mongodb_change_stream_fetch(
                                           0u };
     const bson_t*             event   = NULL;
     size_t                    count   = 0u;
-    bool                      ok      = d_internal_mongodb_rows_column(
-                                            &builder,
-                                            false);
+    bool                      ok      = d_internal_mongodb_rows_column(&builder,
+                                                                       false);
 
     // the events, until the page is full or a wait goes by
     while ( (ok)            &&

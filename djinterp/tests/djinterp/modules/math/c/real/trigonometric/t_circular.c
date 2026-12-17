@@ -725,10 +725,10 @@ d_tests_reduce_fixed(void)
             d_tests_units_of_words(f.word, f.negative);
         const double* p  = f.part;
         const double  ur = d_tests_units_r(ref);
-        const double  dw = d_tests_units_value(
-                               d_tests_units_add(
-                                   fw, d_tests_units_of_words(
-                                           ref->word, ref->negative == 0))) -
+        const double  dw =
+            d_tests_units_value(d_tests_units_add(
+                                    fw, d_tests_units_of_words(
+                                            ref->word, ref->negative == 0))) -
                            ( ((ref->negative != 0) ? -1.0 : 1.0) *
                              ((double)ref->frac / 256.0) );
         const double  dt = d_tests_units_off(p, 3, ref);
@@ -1915,13 +1915,13 @@ d_tests_reduce_path_c(
     return result;
 }
 
-static constexpr dj_tests_reduced g_creduce_cw = d_tests_reduce_path_c(
-                                                     1.0e9, 0);
-static constexpr dj_tests_reduced g_creduce_ph = d_tests_reduce_path_c(
-                                                     -1.0e22, 1);
+static constexpr dj_tests_reduced g_creduce_cw =
+    d_tests_reduce_path_c(1.0e9, 0);
+static constexpr dj_tests_reduced g_creduce_ph =
+    d_tests_reduce_path_c(-1.0e22, 1);
 // x inv just above a half, where a build that fused chose the other k
-static constexpr dj_tests_reduced g_creduce_tie = d_tests_reduce_path_c(
-                                                      1087134412.9418426, 0);
+static constexpr dj_tests_reduced g_creduce_tie =
+    d_tests_reduce_path_c(1087134412.9418426, 0);
 static constexpr dj_math_reduction_options_dbl g_ctriple =
     { D_CFG_MATH_REDUCE_PATH_AUTOMATIC, D_CFG_MATH_REDUCE_PRECISION_TRIPLE };
 static constexpr dj_math_reduction_dbl g_creduce_triple =

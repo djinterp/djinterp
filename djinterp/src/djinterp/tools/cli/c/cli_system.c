@@ -345,8 +345,8 @@ system will not say.
 size_t
 d_cli_internal_terminal_columns(void)
 {
-    const HANDLE               console = d_internal_cli_console(
-                                             (int)D_CLI_STREAM_OUTPUT);
+    const HANDLE               console =
+        d_internal_cli_console((int)D_CLI_STREAM_OUTPUT);
     CONSOLE_SCREEN_BUFFER_INFO info;
 
     // no console, or one that will not say

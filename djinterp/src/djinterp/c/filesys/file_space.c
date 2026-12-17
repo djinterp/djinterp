@@ -116,9 +116,8 @@ d_internal_space_ask(
 )
 {
     struct dj_internal_file_native        held = {0};
-    const dj_internal_file_nchar_t* const dir =
-        d_internal_file_native_of(&held,
-                                  _dir);
+    const dj_internal_file_nchar_t* const dir = d_internal_file_native_of(&held,
+                                                                          _dir);
 
     // the conversion has set errno
     if (!dir)

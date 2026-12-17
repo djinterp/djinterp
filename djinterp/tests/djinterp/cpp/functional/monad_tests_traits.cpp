@@ -65,8 +65,8 @@ namespace {
     // ---- is_monad_combinator ---------------------------------------------
     using bind_combinator_t = decltype(::djinterp::bind_with(arrow_inc()));
     using map_combinator_t  = decltype(::djinterp::map_with(plain_double()));
-    using then_combinator_t = decltype(
-        ::djinterp::then_with(DTestMaybe<int>(0)));
+    using then_combinator_t =
+        decltype(::djinterp::then_with(DTestMaybe<int>(0)));
 
     D_TEST_STATIC(is_monad_combinator< bind_combinator_t, maybe_int >::value);
     D_TEST_STATIC(is_monad_combinator< map_combinator_t, maybe_int >::value);

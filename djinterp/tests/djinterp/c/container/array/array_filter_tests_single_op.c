@@ -42,11 +42,11 @@ d_tests_array_filter_take_first(
                               D_TEST_ARRAY_FILTER_DATA_SIZE);
 
     // test 1: take first 3 elements from {0,1,2,...,9}
-    struct dj_contiguous_filter_result res = d_contiguous_filter_take_first(
-                                                 data,
-                                                 D_TEST_ARRAY_FILTER_DATA_SIZE,
-                                                 sizeof(int),
-                                                 3);
+    struct dj_contiguous_filter_result res =
+        d_contiguous_filter_take_first(data,
+                                       D_TEST_ARRAY_FILTER_DATA_SIZE,
+                                       sizeof(int),
+                                       3);
 
     result &= D_TEST_CHECK_MSG(_suite,
                                "take_first_count",
@@ -152,11 +152,11 @@ d_tests_array_filter_take_last(
                               D_TEST_ARRAY_FILTER_DATA_SIZE);
 
     // test 1: take last 3 from {0,1,...,9} -> {7,8,9}
-    struct dj_contiguous_filter_result res = d_contiguous_filter_take_last(
-                                                 data,
-                                                 D_TEST_ARRAY_FILTER_DATA_SIZE,
-                                                 sizeof(int),
-                                                 3);
+    struct dj_contiguous_filter_result res =
+        d_contiguous_filter_take_last(data,
+                                      D_TEST_ARRAY_FILTER_DATA_SIZE,
+                                      sizeof(int),
+                                      3);
 
     result &= D_TEST_CHECK_MSG(_suite,
                                "take_last_count",
@@ -256,11 +256,11 @@ d_tests_array_filter_take_nth(
                               D_TEST_ARRAY_FILTER_DATA_SIZE);
 
     // test 1: every 2nd element from {0..9} -> {0,2,4,6,8}
-    struct dj_contiguous_filter_result res = d_contiguous_filter_take_nth(
-                                                 data,
-                                                 D_TEST_ARRAY_FILTER_DATA_SIZE,
-                                                 sizeof(int),
-                                                 2);
+    struct dj_contiguous_filter_result res =
+        d_contiguous_filter_take_nth(data,
+                                     D_TEST_ARRAY_FILTER_DATA_SIZE,
+                                     sizeof(int),
+                                     2);
 
     result &= D_TEST_CHECK_MSG(_suite,
                                "take_nth_2_count",
@@ -364,10 +364,10 @@ d_tests_array_filter_head(
                               D_TEST_ARRAY_FILTER_DATA_SIZE);
 
     // test 1: head returns 1 element
-    struct dj_contiguous_filter_result res = d_contiguous_filter_head(
-                                                 data,
-                                                 D_TEST_ARRAY_FILTER_DATA_SIZE,
-                                                 sizeof(int));
+    struct dj_contiguous_filter_result res =
+        d_contiguous_filter_head(data,
+                                 D_TEST_ARRAY_FILTER_DATA_SIZE,
+                                 sizeof(int));
 
     result &= D_TEST_CHECK_MSG(_suite,
                                "head_count",
@@ -426,10 +426,10 @@ d_tests_array_filter_tail(
                               D_TEST_ARRAY_FILTER_DATA_SIZE);
 
     // test 1: tail returns 1 element
-    struct dj_contiguous_filter_result res = d_contiguous_filter_tail(
-                                                 data,
-                                                 D_TEST_ARRAY_FILTER_DATA_SIZE,
-                                                 sizeof(int));
+    struct dj_contiguous_filter_result res =
+        d_contiguous_filter_tail(data,
+                                 D_TEST_ARRAY_FILTER_DATA_SIZE,
+                                 sizeof(int));
 
     result &= D_TEST_CHECK_MSG(_suite,
                                "tail_count",
@@ -490,11 +490,11 @@ d_tests_array_filter_skip_first(
                               D_TEST_ARRAY_FILTER_DATA_SIZE);
 
     // test 1: skip first 3 from {0..9} -> {3,4,5,6,7,8,9}
-    struct dj_contiguous_filter_result res = d_contiguous_filter_skip_first(
-                                                 data,
-                                                 D_TEST_ARRAY_FILTER_DATA_SIZE,
-                                                 sizeof(int),
-                                                 3);
+    struct dj_contiguous_filter_result res =
+        d_contiguous_filter_skip_first(data,
+                                       D_TEST_ARRAY_FILTER_DATA_SIZE,
+                                       sizeof(int),
+                                       3);
 
     result &= D_TEST_CHECK_MSG(_suite,
                                "skip_first_count",
@@ -584,11 +584,11 @@ d_tests_array_filter_skip_last(
                               D_TEST_ARRAY_FILTER_DATA_SIZE);
 
     // test 1: skip last 4 from {0..9} -> {0,1,2,3,4,5}
-    struct dj_contiguous_filter_result res = d_contiguous_filter_skip_last(
-                                                 data,
-                                                 D_TEST_ARRAY_FILTER_DATA_SIZE,
-                                                 sizeof(int),
-                                                 4);
+    struct dj_contiguous_filter_result res =
+        d_contiguous_filter_skip_last(data,
+                                      D_TEST_ARRAY_FILTER_DATA_SIZE,
+                                      sizeof(int),
+                                      4);
 
     result &= D_TEST_CHECK_MSG(_suite,
                                "skip_last_count",
@@ -661,10 +661,10 @@ d_tests_array_filter_init(
                               D_TEST_ARRAY_FILTER_DATA_SIZE);
 
     // test 1: init of {0..9} -> {0..8}
-    struct dj_contiguous_filter_result res = d_contiguous_filter_init(
-                                                 data,
-                                                 D_TEST_ARRAY_FILTER_DATA_SIZE,
-                                                 sizeof(int));
+    struct dj_contiguous_filter_result res =
+        d_contiguous_filter_init(data,
+                                 D_TEST_ARRAY_FILTER_DATA_SIZE,
+                                 sizeof(int));
 
     result &= D_TEST_CHECK_MSG(_suite,
                                "init_count",
@@ -736,10 +736,10 @@ d_tests_array_filter_rest(
                               D_TEST_ARRAY_FILTER_DATA_SIZE);
 
     // test 1: rest of {0..9} -> {1..9}
-    struct dj_contiguous_filter_result res = d_contiguous_filter_rest(
-                                                 data,
-                                                 D_TEST_ARRAY_FILTER_DATA_SIZE,
-                                                 sizeof(int));
+    struct dj_contiguous_filter_result res =
+        d_contiguous_filter_rest(data,
+                                 D_TEST_ARRAY_FILTER_DATA_SIZE,
+                                 sizeof(int));
 
     result &= D_TEST_CHECK_MSG(_suite,
                                "rest_count",
@@ -801,12 +801,12 @@ d_tests_array_filter_range(
                               D_TEST_ARRAY_FILTER_DATA_SIZE);
 
     // test 1: range [2, 5) from {0..9} -> {2, 3, 4}
-    struct dj_contiguous_filter_result res = d_contiguous_filter_range(
-                                                 data,
-                                                 D_TEST_ARRAY_FILTER_DATA_SIZE,
-                                                 sizeof(int),
-                                                 2,
-                                                 5);
+    struct dj_contiguous_filter_result res =
+        d_contiguous_filter_range(data,
+                                  D_TEST_ARRAY_FILTER_DATA_SIZE,
+                                  sizeof(int),
+                                  2,
+                                  5);
 
     result &= D_TEST_CHECK_MSG(_suite,
                                "range_count",
@@ -913,13 +913,13 @@ d_tests_array_filter_slice(
                               D_TEST_ARRAY_FILTER_DATA_SIZE);
 
     // test 1: slice [0:10:2] -> {0, 2, 4, 6, 8}
-    struct dj_contiguous_filter_result res = d_contiguous_filter_slice(
-                                                 data,
-                                                 D_TEST_ARRAY_FILTER_DATA_SIZE,
-                                                 sizeof(int),
-                                                 0,
-                                                 D_TEST_ARRAY_FILTER_DATA_SIZE,
-                                                 2);
+    struct dj_contiguous_filter_result res =
+        d_contiguous_filter_slice(data,
+                                  D_TEST_ARRAY_FILTER_DATA_SIZE,
+                                  sizeof(int),
+                                  0,
+                                  D_TEST_ARRAY_FILTER_DATA_SIZE,
+                                  2);
 
     result &= D_TEST_CHECK_MSG(_suite,
                                "slice_step2_count",
@@ -1029,12 +1029,12 @@ d_tests_array_filter_where(
                               D_TEST_ARRAY_FILTER_DATA_SIZE);
 
     // test 1: filter even from {0..9} -> {0,2,4,6,8}
-    struct dj_contiguous_filter_result res = d_contiguous_filter_where(
-                                                 data,
-                                                 D_TEST_ARRAY_FILTER_DATA_SIZE,
-                                                 sizeof(int),
-                                                 d_test_af_is_even,
-                                                 NULL);
+    struct dj_contiguous_filter_result res =
+        d_contiguous_filter_where(data,
+                                  D_TEST_ARRAY_FILTER_DATA_SIZE,
+                                  sizeof(int),
+                                  d_test_af_is_even,
+                                  NULL);
 
     result &= D_TEST_CHECK_MSG(
                   _suite,
@@ -1141,12 +1141,12 @@ d_tests_array_filter_where_not(
                               D_TEST_ARRAY_FILTER_DATA_SIZE);
 
     // test 1: where_not(is_even) -> odd numbers {1,3,5,7,9}
-    struct dj_contiguous_filter_result res = d_contiguous_filter_where_not(
-                                                 data,
-                                                 D_TEST_ARRAY_FILTER_DATA_SIZE,
-                                                 sizeof(int),
-                                                 d_test_af_is_even,
-                                                 NULL);
+    struct dj_contiguous_filter_result res =
+        d_contiguous_filter_where_not(data,
+                                      D_TEST_ARRAY_FILTER_DATA_SIZE,
+                                      sizeof(int),
+                                      d_test_af_is_even,
+                                      NULL);
 
     result &= D_TEST_CHECK_MSG(
                   _suite,
@@ -1220,12 +1220,12 @@ d_tests_array_filter_at_indices(
     indices[1] = 4;
     indices[2] = 9;
 
-    struct dj_contiguous_filter_result res = d_contiguous_filter_at_indices(
-                                                 data,
-                                                 D_TEST_ARRAY_FILTER_DATA_SIZE,
-                                                 sizeof(int),
-                                                 indices,
-                                                 3);
+    struct dj_contiguous_filter_result res =
+        d_contiguous_filter_at_indices(data,
+                                       D_TEST_ARRAY_FILTER_DATA_SIZE,
+                                       sizeof(int),
+                                       indices,
+                                       3);
 
     result &= D_TEST_CHECK_MSG(_suite,
                                "at_indices_count",
@@ -1328,11 +1328,11 @@ d_tests_array_filter_distinct(
     d_test_af_fill_with_duplicates(data,
                                    D_TEST_ARRAY_FILTER_DATA_SIZE);
 
-    struct dj_contiguous_filter_result res = d_contiguous_filter_distinct(
-                                                 data,
-                                                 D_TEST_ARRAY_FILTER_DATA_SIZE,
-                                                 sizeof(int),
-                                                 d_test_af_compare_int);
+    struct dj_contiguous_filter_result res =
+        d_contiguous_filter_distinct(data,
+                                     D_TEST_ARRAY_FILTER_DATA_SIZE,
+                                     sizeof(int),
+                                     d_test_af_compare_int);
 
     result &=
         D_TEST_CHECK_MSG(
@@ -1420,10 +1420,10 @@ d_tests_array_filter_reverse(
                               D_TEST_ARRAY_FILTER_DATA_SIZE);
 
     // test 1: reverse {0..9} -> {9,8,...,0}
-    struct dj_contiguous_filter_result res = d_contiguous_filter_reverse(
-                                                 data,
-                                                 D_TEST_ARRAY_FILTER_DATA_SIZE,
-                                                 sizeof(int));
+    struct dj_contiguous_filter_result res =
+        d_contiguous_filter_reverse(data,
+                                    D_TEST_ARRAY_FILTER_DATA_SIZE,
+                                    sizeof(int));
 
     result &= D_TEST_CHECK_MSG(_suite,
                                "reverse_count",

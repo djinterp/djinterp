@@ -739,12 +739,12 @@ int d_internal_mariadb_run_begin(
     }
 
     run->count = mysql_num_fields(run->metadata);
-    result     = d_internal_mariadb_columns_make(
-                     mysql_fetch_fields(run->metadata),
-                     run->count,
-                     false,
-                     &run->columns,
-                     &run->binds);
+    result     =
+        d_internal_mariadb_columns_make(mysql_fetch_fields(run->metadata),
+                                        run->count,
+                                        false,
+                                        &run->columns,
+                                        &run->binds);
 
     // no buffers, so none to release
     if (result != 0)
@@ -1482,11 +1482,11 @@ int d_internal_mariadb_prepare_advance(
     // the prepare begun
     if (async->stage == 2)
     {
-        const int stepped = d_internal_mariadb_call_step(
-                                _db,
-                                D_INTERNAL_MARIADB_STEP_PREPARE,
-                                3,
-                                _pending);
+        const int stepped =
+            d_internal_mariadb_call_step(_db,
+                                         D_INTERNAL_MARIADB_STEP_PREPARE,
+                                         3,
+                                         _pending);
 
         if (stepped != 0)
         {
@@ -1606,9 +1606,8 @@ void d_internal_mariadb_execute_stored(
 
         if (_async->mode == D_INTERNAL_MARIADB_GIVES_ROWS)
         {
-            _async->failure = d_internal_mariadb_stored_rows(
-                                  statement,
-                                  &_async->page);
+            _async->failure = d_internal_mariadb_stored_rows(statement,
+                                                             &_async->page);
         }
     }
 
@@ -1883,16 +1882,15 @@ int d_internal_mariadb_fetch_take(
     struct dj_internal_mariadb_run* const   run       = &statement->run;
 
     bool      ended = false;
-    const int taken = d_internal_mariadb_take_row(
-                          native,
-                          _db->native,
-                          _fields,
-                          run->count,
-                          run->columns,
-                          run->binds,
-                          &async->page,
-                          async->ret,
-                          &ended);
+    const int taken = d_internal_mariadb_take_row(native,
+                                                  _db->native,
+                                                  _fields,
+                                                  run->count,
+                                                  run->columns,
+                                                  run->binds,
+                                                  &async->page,
+                                                  async->ret,
+                                                  &ended);
 
     // a failure ends the run, read to its end where rows remain
     if (taken != 0)
@@ -2070,11 +2068,11 @@ int d_internal_mariadb_fetch_advance(
                     break;
                 }
 
-                stepped = d_internal_mariadb_call_step(
-                              _db,
-                              D_INTERNAL_MARIADB_STEP_FETCH,
-                              1,
-                              _pending);
+                stepped =
+                    d_internal_mariadb_call_step(_db,
+                                                 D_INTERNAL_MARIADB_STEP_FETCH,
+                                                 1,
+                                                 _pending);
 
                 break;
 
@@ -2489,10 +2487,10 @@ int d_mariadb_prepare_start(
     async->statement = made;
     async->stmt      = made->native;
 
-    const int result = d_internal_mariadb_begin(
-                           _db,
-                           d_internal_mariadb_prepare_advance,
-                           _pending);
+    const int result =
+        d_internal_mariadb_begin(_db,
+                                 d_internal_mariadb_prepare_advance,
+                                 _pending);
 
     // a failure at once leaves no statement
     if ( (result != 0) &&

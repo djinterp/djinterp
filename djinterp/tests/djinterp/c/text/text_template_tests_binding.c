@@ -619,11 +619,10 @@ d_tests_text_template_bind_function(
     if (tmpl)
     {
         // test 1: bind succeeds
-        err = d_text_template_bind_function(
-                  tmpl,
-                  "greeting",
-                  d_internal_dummy_template_fn,
-                  &dummy_ctx);
+        err = d_text_template_bind_function(tmpl,
+                                            "greeting",
+                                            d_internal_dummy_template_fn,
+                                            &dummy_ctx);
         test_success = (err == D_TEXT_TEMPLATE_SUCCESS);
 
         // test 2: type is FUNCTION
@@ -643,11 +642,10 @@ d_tests_text_template_bind_function(
 
         // test 6: NULL context is valid
         d_text_template_clear(tmpl);
-        err = d_text_template_bind_function(
-                  tmpl,
-                  "no_ctx",
-                  d_internal_dummy_template_fn,
-                  NULL);
+        err = d_text_template_bind_function(tmpl,
+                                            "no_ctx",
+                                            d_internal_dummy_template_fn,
+                                            NULL);
         test_null_ctx = ( (err == D_TEXT_TEMPLATE_SUCCESS) &&
                           (tmpl->bindings[0].value.function.context == NULL) );
 
@@ -656,11 +654,10 @@ d_tests_text_template_bind_function(
         d_text_template_bind_string(tmpl,
                                     "shared",
                                     "text_value");
-        err = d_text_template_bind_function(
-                  tmpl,
-                  "shared",
-                  d_internal_dummy_template_fn,
-                  NULL);
+        err = d_text_template_bind_function(tmpl,
+                                            "shared",
+                                            d_internal_dummy_template_fn,
+                                            NULL);
         test_replaces = ( (err == D_TEXT_TEMPLATE_SUCCESS)  &&
                           (tmpl->binding_count == 1)        &&
                           (tmpl->bindings[0].type ==
@@ -670,11 +667,10 @@ d_tests_text_template_bind_function(
     }
 
     // test 7: NULL template
-    err = d_text_template_bind_function(
-              NULL,
-              "k",
-              d_internal_dummy_template_fn,
-              NULL);
+    err = d_text_template_bind_function(NULL,
+                                        "k",
+                                        d_internal_dummy_template_fn,
+                                        NULL);
     test_null_tmpl = (err == D_TEXT_TEMPLATE_ERROR_NULL_PARAM);
 
     // test 8: NULL key
@@ -682,11 +678,10 @@ d_tests_text_template_bind_function(
     test_null_key = false;
     if (tmpl)
     {
-        err = d_text_template_bind_function(
-                  tmpl,
-                  NULL,
-                  d_internal_dummy_template_fn,
-                  NULL);
+        err = d_text_template_bind_function(tmpl,
+                                            NULL,
+                                            d_internal_dummy_template_fn,
+                                            NULL);
         test_null_key = (err == D_TEXT_TEMPLATE_ERROR_NULL_PARAM);
         d_text_template_free(tmpl);
     }
@@ -812,14 +807,13 @@ d_tests_text_template_bind_list(
          (item_tmpl) )
     {
         // test 1: bind with NULL options succeeds
-        err = d_text_template_bind_list(
-                  tmpl,
-                  "items",
-                  item_tmpl,
-                  5,
-                  d_internal_dummy_list_fn,
-                  &dummy_ctx,
-                  NULL);
+        err = d_text_template_bind_list(tmpl,
+                                        "items",
+                                        item_tmpl,
+                                        5,
+                                        d_internal_dummy_list_fn,
+                                        &dummy_ctx,
+                                        NULL);
         test_success = (err == D_TEXT_TEMPLATE_SUCCESS);
 
         // test 2: type is LIST
@@ -864,14 +858,13 @@ d_tests_text_template_bind_list(
         opts.number_pad_char  = '0';
         opts.number_from_zero = true;
 
-        err = d_text_template_bind_list(
-                  tmpl,
-                  "items2",
-                  item_tmpl,
-                  10,
-                  d_internal_dummy_list_fn,
-                  NULL,
-                  &opts);
+        err = d_text_template_bind_list(tmpl,
+                                        "items2",
+                                        item_tmpl,
+                                        10,
+                                        d_internal_dummy_list_fn,
+                                        NULL,
+                                        &opts);
 
         test_opts_copied =
             ( (err == D_TEXT_TEMPLATE_SUCCESS)                               &&
@@ -893,14 +886,13 @@ d_tests_text_template_bind_list(
         d_text_template_bind_string(tmpl,
                                     "reuse",
                                     "placeholder");
-        err = d_text_template_bind_list(
-                  tmpl,
-                  "reuse",
-                  item_tmpl,
-                  2,
-                  d_internal_dummy_list_fn,
-                  NULL,
-                  NULL);
+        err = d_text_template_bind_list(tmpl,
+                                        "reuse",
+                                        item_tmpl,
+                                        2,
+                                        d_internal_dummy_list_fn,
+                                        NULL,
+                                        NULL);
         test_replaces = ( (err == D_TEXT_TEMPLATE_SUCCESS)  &&
                           (tmpl->binding_count == 1)        &&
                           (tmpl->bindings[0].type ==
@@ -919,14 +911,13 @@ d_tests_text_template_bind_list(
 
     // test 9: NULL template
     item_tmpl = d_text_template_new();
-    err = d_text_template_bind_list(
-              NULL,
-              "k",
-              item_tmpl,
-              1,
-              d_internal_dummy_list_fn,
-              NULL,
-              NULL);
+    err = d_text_template_bind_list(NULL,
+                                    "k",
+                                    item_tmpl,
+                                    1,
+                                    d_internal_dummy_list_fn,
+                                    NULL,
+                                    NULL);
     test_null_tmpl = (err == D_TEXT_TEMPLATE_ERROR_NULL_PARAM);
 
     if (item_tmpl)
@@ -941,14 +932,13 @@ d_tests_text_template_bind_list(
     if ( (tmpl) &&
          (item_tmpl) )
     {
-        err = d_text_template_bind_list(
-                  tmpl,
-                  NULL,
-                  item_tmpl,
-                  1,
-                  d_internal_dummy_list_fn,
-                  NULL,
-                  NULL);
+        err = d_text_template_bind_list(tmpl,
+                                        NULL,
+                                        item_tmpl,
+                                        1,
+                                        d_internal_dummy_list_fn,
+                                        NULL,
+                                        NULL);
         test_null_key = (err == D_TEXT_TEMPLATE_ERROR_NULL_PARAM);
     }
 
@@ -967,14 +957,13 @@ d_tests_text_template_bind_list(
     test_null_item = false;
     if (tmpl)
     {
-        err = d_text_template_bind_list(
-                  tmpl,
-                  "k",
-                  NULL,
-                  1,
-                  d_internal_dummy_list_fn,
-                  NULL,
-                  NULL);
+        err = d_text_template_bind_list(tmpl,
+                                        "k",
+                                        NULL,
+                                        1,
+                                        d_internal_dummy_list_fn,
+                                        NULL,
+                                        NULL);
         test_null_item =
             (err == D_TEXT_TEMPLATE_ERROR_NULL_PARAM);
         d_text_template_free(tmpl);
@@ -987,14 +976,13 @@ d_tests_text_template_bind_list(
     if ( (tmpl) &&
          (item_tmpl) )
     {
-        err = d_text_template_bind_list(
-                  tmpl,
-                  "k",
-                  item_tmpl,
-                  1,
-                  NULL,
-                  NULL,
-                  NULL);
+        err = d_text_template_bind_list(tmpl,
+                                        "k",
+                                        item_tmpl,
+                                        1,
+                                        NULL,
+                                        NULL,
+                                        NULL);
         test_null_fn =
             (err == D_TEXT_TEMPLATE_ERROR_NULL_PARAM);
     }

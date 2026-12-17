@@ -1408,9 +1408,8 @@ private:
             }
             else
             {
-                const std::string_view gap   =
-                    m_text.substr(end,
-                                  each.offset - end);
+                const std::string_view gap   = m_text.substr(end,
+                                                             each.offset - end);
                 const bool             plain =
                     (gap.find_first_not_of(" \t") == std::string_view::npos);
 

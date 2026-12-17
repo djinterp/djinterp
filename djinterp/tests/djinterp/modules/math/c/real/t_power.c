@@ -2190,10 +2190,8 @@ d_tests_hypot_long_double(void)
 
     for (i = 0; i < 100000; ++i)
     {
-        const long double a =
-            floorl(ldexpl((long double)d_tests_unit(), half));
-        const long double b =
-            floorl(ldexpl((long double)d_tests_unit(), half));
+        const long double a = floorl(ldexpl((long double)d_tests_unit(), half));
+        const long double b = floorl(ldexpl((long double)d_tests_unit(), half));
         const int         e = (int)d_tests_below(2000u) - 1000;
 
         D_TESTS_EXPECT(d_tests_same_ldbl(

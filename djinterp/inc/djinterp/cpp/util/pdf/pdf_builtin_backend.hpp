@@ -526,13 +526,12 @@ NS_INTERNAL
 
             for (unsigned filter = 0; filter < 5u; ++filter)
             {
-                const unsigned long sum =
-                    pdf_png_filter_row(filter,
-                                       row,
-                                       above.data(),
-                                       stride,
-                                       _colors,
-                                       &trial[1]);
+                const unsigned long sum = pdf_png_filter_row(filter,
+                                                             row,
+                                                             above.data(),
+                                                             stride,
+                                                             _colors,
+                                                             &trial[1]);
 
                 if ( (filter == 0u) ||
                      (sum < least) )

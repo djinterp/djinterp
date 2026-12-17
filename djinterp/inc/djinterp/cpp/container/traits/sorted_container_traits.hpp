@@ -295,8 +295,7 @@ public:
 
     static constexpr DSortedness kind =
         sortedness_of<clean_type>::value;
-    static constexpr const char* kind_name =
-        sortedness_name(kind);
+    static constexpr const char* kind_name = sortedness_name(kind);
 
     static constexpr bool is_sorted_type =
         is_sorted_container<clean_type>::value;

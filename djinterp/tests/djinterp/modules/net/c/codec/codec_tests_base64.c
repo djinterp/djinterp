@@ -220,11 +220,10 @@ d_tests_codec_base64_strict(
     // each strict refusal
     for (size_t i = 0; i < sizeof(STRICT) / sizeof(STRICT[0]); ++i)
     {
-        const bool refused =
-            d_tests_codec_decodes(STRICT[i],
-                                  D_NET_BASE64_STANDARD,
-                                  D_NET_CODEC_ERROR_MALFORMED,
-                                  "");
+        const bool refused = d_tests_codec_decodes(STRICT[i],
+                                                   D_NET_BASE64_STANDARD,
+                                                   D_NET_CODEC_ERROR_MALFORMED,
+                                                   "");
 
         result = D_TESTS_NET_ASSERT(refused,
                                     TEST,
@@ -235,11 +234,10 @@ d_tests_codec_base64_strict(
     // each refusal unpadded decoding keeps
     for (size_t i = 0; i < sizeof(UNPADDED) / sizeof(UNPADDED[0]); ++i)
     {
-        const bool refused =
-            d_tests_codec_decodes(UNPADDED[i],
-                                  D_NET_BASE64_UNPADDED,
-                                  D_NET_CODEC_ERROR_MALFORMED,
-                                  "");
+        const bool refused = d_tests_codec_decodes(UNPADDED[i],
+                                                   D_NET_BASE64_UNPADDED,
+                                                   D_NET_CODEC_ERROR_MALFORMED,
+                                                   "");
 
         result = D_TESTS_NET_ASSERT(refused,
                                     TEST,

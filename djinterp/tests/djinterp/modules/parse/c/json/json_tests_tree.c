@@ -68,9 +68,8 @@ d_tests_json_kind_of(
     uint32_t                         _index
 )
 {
-    const struct dj_parse_json_node* node =
-        d_parse_json_tree_node(_tree,
-                               _index);
+    const struct dj_parse_json_node* node = d_parse_json_tree_node(_tree,
+                                                                   _index);
 
     return (node != NULL) ? (int)node->kind : 0;
 }

@@ -912,9 +912,9 @@ d_internal_doc_md_table_column(
         return d_internal_doc_md_fail(md);
     }
 
-    md->aligns[md->columns] = d_doc_attributes_align(
-        _attrs,
-        (int32_t)D_TEXT_ALIGN_LEFT);
+    md->aligns[md->columns] =
+        d_doc_attributes_align(_attrs,
+                               (int32_t)D_TEXT_ALIGN_LEFT);
     ++md->columns;
 
     return 1;

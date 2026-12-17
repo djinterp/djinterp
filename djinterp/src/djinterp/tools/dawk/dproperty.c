@@ -557,10 +557,9 @@ d_property_derive(
     if (strcmp(name,
                "file-name") == 0)
     {
-        const char* const file_name =
-            d_internal_ancestor_attribute(_tree,
-                                          _node_index,
-                                          "name");
+        const char* const file_name = d_internal_ancestor_attribute(_tree,
+                                                                    _node_index,
+                                                                    "name");
 
         if ( (!file_name)                     ||
              (strlen(file_name) >= _out_size) )

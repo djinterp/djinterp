@@ -744,9 +744,9 @@ d_tests_event_monoid_seq(void)
     // skip is a unit on both sides, for either verdict
     for (int32_t v = 0; v <= 1; ++v)
     {
-        const struct dj_event_step ta = d_event_step_make(
-                                            &d_internal_event_step_tag,
-                                            &a);
+        const struct dj_event_step ta =
+            d_event_step_make(&d_internal_event_step_tag,
+                              &a);
 
         d_internal_event_tag_init(&a,
                                   'a',
@@ -792,12 +792,12 @@ d_tests_event_monoid_seq(void)
                                   (int32_t)((m >> 2) & 1));
 
         d_internal_event_log_reset();
-        struct dj_event_step left = d_event_step_seq(
-            &n2,
-            d_event_step_seq(&n1,
-                             d_internal_event_tagged(&a),
-                             d_internal_event_tagged(&b)),
-            d_internal_event_tagged(&c));
+        struct dj_event_step left =
+            d_event_step_seq(&n2,
+                             d_event_step_seq(&n1,
+                                              d_internal_event_tagged(&a),
+                                              d_internal_event_tagged(&b)),
+                             d_internal_event_tagged(&c));
         int32_t left_verdict = d_event_step_invoke(&left,
                                                    NULL);
         memcpy(left_log,
@@ -806,10 +806,10 @@ d_tests_event_monoid_seq(void)
         left_log[sizeof(left_log) - 1u] = '\0';
 
         d_internal_event_log_reset();
-        struct dj_event_step right = d_event_step_seq(
-            &n3,
-            d_internal_event_tagged(&b),
-            d_internal_event_tagged(&c));
+        struct dj_event_step right =
+            d_event_step_seq(&n3,
+                             d_internal_event_tagged(&b),
+                             d_internal_event_tagged(&c));
         right = d_event_step_seq(&n4,
                                  d_internal_event_tagged(&a),
                                  right);
@@ -1292,17 +1292,15 @@ d_tests_event_table_alloc_stats(
     dj_event_key                 _base
 )
 {
-    const struct dj_event_table_stats stats =
-        d_event_table_get_stats(_table);
+    const struct dj_event_table_stats stats = d_event_table_get_stats(_table);
     struct dj_event_table             zeroed = { 0 };
     struct dj_event_table_stats       none = { 0 };
     size_t                            longest = 0u;
 
     for (unsigned k = 0u; k < 7u; ++k)
     {
-        const size_t length = d_event_table_count_for(
-                                  _table,
-                                  _base + (dj_event_key)k);
+        const size_t length = d_event_table_count_for(_table,
+                                                      _base + (dj_event_key)k);
 
         longest = (length > longest) ? length : longest;
     }
@@ -1782,15 +1780,15 @@ d_tests_event_dispatch(void)
                          (c.calls == 0) );
 
     // the occurrence form is the same fold
-    struct dj_event_occurrence occurrence = d_event_occurrence_make(
-                                                k,
-                                                d_event_payload_make(NULL,
-                                                                     0u,
-                                                                     0u));
+    struct dj_event_occurrence occurrence =
+        d_event_occurrence_make(k,
+                                d_event_payload_make(NULL,
+                                                     0u,
+                                                     0u));
     d_internal_event_log_reset();
-    struct dj_dispatch_result again = d_event_registry_dispatch_occurrence(
-                                          &r,
-                                          &occurrence);
+    struct dj_dispatch_result again =
+        d_event_registry_dispatch_occurrence(&r,
+                                             &occurrence);
     D_TESTS_EVENT_CHECK( (again.invoked == result.invoked)  &&
                          (again.outcome == result.outcome)  &&
                          (d_internal_event_logged("ab")) );

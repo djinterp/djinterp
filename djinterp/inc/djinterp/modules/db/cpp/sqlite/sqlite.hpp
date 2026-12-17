@@ -1800,9 +1800,8 @@ using sqlite_close_t = decltype(std::declval<T&>().close());
 // sqlite_set_journal_mode_t
 //   detector: set_journal_mode(const std::string&) method.
 template<typename T>
-using sqlite_set_journal_mode_t =
-    decltype(std::declval<T&>().set_journal_mode(
-        std::declval<const std::string&>()));
+using sqlite_set_journal_mode_t = decltype(std::declval<T&>().set_journal_mode(
+                                      std::declval<const std::string&>()));
 
 // sqlite_get_journal_mode_t
 //   detector: get_journal_mode() const method.
@@ -1823,17 +1822,15 @@ using sqlite_checkpoint_t = decltype(std::declval<T&>().checkpoint(
 //   detector: set_pragma(const std::string&, const std::string&)
 // method.
 template<typename T>
-using sqlite_set_pragma_t =
-    decltype(std::declval<T&>().set_pragma(
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>()));
+using sqlite_set_pragma_t = decltype(std::declval<T&>().set_pragma(
+                                std::declval<const std::string&>(),
+                                std::declval<const std::string&>()));
 
 // sqlite_get_pragma_t
 //   detector: get_pragma(const std::string&) const method.
 template<typename T>
-using sqlite_get_pragma_t =
-    decltype(std::declval<const T&>().get_pragma(
-        std::declval<const std::string&>()));
+using sqlite_get_pragma_t = decltype(std::declval<const T&>().get_pragma(
+                                std::declval<const std::string&>()));
 
 // 9.4    Backup API
 //------------------------------------------------------------------------------
@@ -1854,9 +1851,8 @@ using sqlite_backup_from_t = decltype(std::declval<T&>().backup_from(
 // sqlite_set_busy_timeout_t
 //   detector: set_busy_timeout(int) method.
 template<typename T>
-using sqlite_set_busy_timeout_t =
-    decltype(std::declval<T&>().set_busy_timeout(
-        std::declval<int>()));
+using sqlite_set_busy_timeout_t = decltype(std::declval<T&>().set_busy_timeout(
+                                      std::declval<int>()));
 
 // 9.6    Database attachment
 //------------------------------------------------------------------------------
@@ -1879,24 +1875,21 @@ using sqlite_detach_t = decltype(std::declval<T&>().detach_database(
 // sqlite_has_table_t
 //   detector: has_table(const std::string&) const method.
 template<typename T>
-using sqlite_has_table_t =
-    decltype(std::declval<const T&>().has_table(
-        std::declval<const std::string&>()));
+using sqlite_has_table_t = decltype(std::declval<const T&>().has_table(
+                               std::declval<const std::string&>()));
 
 // sqlite_list_tables_t
 //   detector: list_tables() const method.
 template<typename T>
-using sqlite_list_tables_t =
-    decltype(std::declval<const T&>().list_tables());
+using sqlite_list_tables_t = decltype(std::declval<const T&>().list_tables());
 
 // 9.8    Extension loading
 //------------------------------------------------------------------------------
 // sqlite_load_extension_t
 //   detector: load_extension(const std::string&) method.
 template<typename T>
-using sqlite_load_extension_t =
-    decltype(std::declval<T&>().load_extension(
-        std::declval<const std::string&>()));
+using sqlite_load_extension_t = decltype(std::declval<T&>().load_extension(
+                                    std::declval<const std::string&>()));
 
 // sqlite_enable_load_extension_t
 //   detector: enable_load_extension(bool) method.
@@ -1910,8 +1903,7 @@ using sqlite_enable_load_extension_t =
 // sqlite_serialize_t
 //   detector: serialize() method.
 template<typename T>
-using sqlite_serialize_t =
-    decltype(std::declval<T&>().serialize());
+using sqlite_serialize_t = decltype(std::declval<T&>().serialize());
 
 // sqlite_deserialize_t
 //   detector: deserialize(const std::vector<re_std::uint8_t>&) method.
@@ -1924,20 +1916,17 @@ using sqlite_deserialize_t = decltype(std::declval<T&>().deserialize(
 // sqlite_begin_deferred_t
 //   detector: begin_deferred() method.
 template<typename T>
-using sqlite_begin_deferred_t =
-    decltype(std::declval<T&>().begin_deferred());
+using sqlite_begin_deferred_t = decltype(std::declval<T&>().begin_deferred());
 
 // sqlite_begin_immediate_t
 //   detector: begin_immediate() method.
 template<typename T>
-using sqlite_begin_immediate_t =
-    decltype(std::declval<T&>().begin_immediate());
+using sqlite_begin_immediate_t = decltype(std::declval<T&>().begin_immediate());
 
 // sqlite_begin_exclusive_t
 //   detector: begin_exclusive() method.
 template<typename T>
-using sqlite_begin_exclusive_t =
-    decltype(std::declval<T&>().begin_exclusive());
+using sqlite_begin_exclusive_t = decltype(std::declval<T&>().begin_exclusive());
 
 
 //==============================================================================

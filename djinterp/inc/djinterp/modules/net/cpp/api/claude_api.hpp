@@ -811,9 +811,9 @@ parse_results(
             r.line      = line;
             r.custom_id = internal::json_string(line,
                                                 "custom_id");
-            r.type      = result_type_from_string(
-                              internal::json_string(line,
-                                                    "type"));
+            r.type      =
+                result_type_from_string(internal::json_string(line,
+                                                              "type"));
 
             out.push_back(r);
         }

@@ -4116,10 +4116,9 @@ private:
         }
 
         DOperand out;
-        out.value =
-            make_value(m_widened(m_size_type()),
-                       static_cast<DU64>(std::max(8,
-                                                  measured.bits) / 8));
+        out.value = make_value(m_widened(m_size_type()),
+                               static_cast<DU64>(std::max(8,
+                                                          measured.bits) / 8));
 
         return out;
     }

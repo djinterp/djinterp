@@ -331,8 +331,8 @@ d_arg_internal_command_clash_long(
     const char*            _name
 )
 {
-    const struct dj_arg_command* const top    = d_arg_internal_command_top(
-                                                    _command);
+    const struct dj_arg_command* const top    =
+        d_arg_internal_command_top(_command);
     int                                status =
         d_arg_internal_command_clash_with(_command,
                                           "added option matches existing "

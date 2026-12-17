@@ -2426,9 +2426,8 @@ NS_INTERNAL
     // execute_start_t - a statement face that runs without waiting, as the
     // call; its absence makes the operation done as it starts
     template<typename Face>
-    using execute_start_t =
-        decltype(std::declval<Face&>().execute_start(
-            std::declval<dj_db_pending&>()));
+    using execute_start_t = decltype(std::declval<Face&>().execute_start(
+                                std::declval<dj_db_pending&>()));
 
     // 3.4.1
     // statement_steps

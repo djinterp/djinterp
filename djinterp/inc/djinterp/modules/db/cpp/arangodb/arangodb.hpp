@@ -1516,16 +1516,14 @@ struct arango_result_set_impl;
 // arango_execute_aql_t
 //   detector: execute_aql(const std::string&) method.
 template<typename Type>
-using arango_execute_aql_t =
-    decltype(std::declval<Type&>().execute_aql(
-        std::declval<const std::string&>()));
+using arango_execute_aql_t = decltype(std::declval<Type&>().execute_aql(
+                                 std::declval<const std::string&>()));
 
 // arango_explain_aql_t
 //   detector: explain_aql(const std::string&) const method.
 template<typename Type>
-using arango_explain_aql_t =
-    decltype(std::declval<const Type&>().explain_aql(
-        std::declval<const std::string&>()));
+using arango_explain_aql_t = decltype(std::declval<const Type&>().explain_aql(
+                                 std::declval<const std::string&>()));
 
 // -------------------------------------------------------------------------
 // B.  document CRUD
@@ -1535,29 +1533,26 @@ using arango_explain_aql_t =
 //   detector: insert_document(const std::string&, const std::string&)
 // method.
 template<typename Type>
-using arango_insert_document_t =
-    decltype(std::declval<Type&>().insert_document(
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>()));
+using arango_insert_document_t = decltype(std::declval<Type&>().insert_document(
+                                     std::declval<const std::string&>(),
+                                     std::declval<const std::string&>()));
 
 // arango_get_document_t
 //   detector: get_document(const std::string&, const std::string&)
 // const method.
 template<typename Type>
-using arango_get_document_t =
-    decltype(std::declval<const Type&>().get_document(
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>()));
+using arango_get_document_t = decltype(std::declval<const Type&>().get_document(
+                                  std::declval<const std::string&>(),
+                                  std::declval<const std::string&>()));
 
 // arango_update_document_t
 //   detector: update_document(const std::string&, const std::string&,
 // const std::string&) method.
 template<typename Type>
-using arango_update_document_t =
-    decltype(std::declval<Type&>().update_document(
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>()));
+using arango_update_document_t = decltype(std::declval<Type&>().update_document(
+                                     std::declval<const std::string&>(),
+                                     std::declval<const std::string&>(),
+                                     std::declval<const std::string&>()));
 
 // arango_replace_document_t
 //   detector: replace_document(const std::string&, const std::string&,
@@ -1573,10 +1568,9 @@ using arango_replace_document_t =
 //   detector: remove_document(const std::string&, const std::string&)
 // method.
 template<typename Type>
-using arango_remove_document_t =
-    decltype(std::declval<Type&>().remove_document(
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>()));
+using arango_remove_document_t = decltype(std::declval<Type&>().remove_document(
+                                     std::declval<const std::string&>(),
+                                     std::declval<const std::string&>()));
 
 // -------------------------------------------------------------------------
 // C.  collection management
@@ -1593,9 +1587,8 @@ using arango_create_collection_t =
 // arango_drop_collection_t
 //   detector: drop_collection(const std::string&) method.
 template<typename Type>
-using arango_drop_collection_t =
-    decltype(std::declval<Type&>().drop_collection(
-        std::declval<const std::string&>()));
+using arango_drop_collection_t = decltype(std::declval<Type&>().drop_collection(
+                                     std::declval<const std::string&>()));
 
 // arango_has_collection_t
 //   detector: has_collection(const std::string&) const method.
@@ -1617,29 +1610,26 @@ using arango_list_collections_t =
 // arango_create_graph_t
 //   detector: create_graph(const std::string&) method.
 template<typename Type>
-using arango_create_graph_t =
-    decltype(std::declval<Type&>().create_graph(
-        std::declval<const std::string&>()));
+using arango_create_graph_t = decltype(std::declval<Type&>().create_graph(
+                                  std::declval<const std::string&>()));
 
 // arango_traverse_t
 //   detector: traverse(const std::string&, const std::string&, int)
 // method.
 template<typename Type>
-using arango_traverse_t =
-    decltype(std::declval<Type&>().traverse(
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>(),
-        std::declval<int>()));
+using arango_traverse_t = decltype(std::declval<Type&>().traverse(
+                              std::declval<const std::string&>(),
+                              std::declval<const std::string&>(),
+                              std::declval<int>()));
 
 // arango_shortest_path_t
 //   detector: shortest_path(const std::string&, const std::string&,
 // const std::string&) method.
 template<typename Type>
-using arango_shortest_path_t =
-    decltype(std::declval<Type&>().shortest_path(
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>()));
+using arango_shortest_path_t = decltype(std::declval<Type&>().shortest_path(
+                                   std::declval<const std::string&>(),
+                                   std::declval<const std::string&>(),
+                                   std::declval<const std::string&>()));
 
 // -------------------------------------------------------------------------
 // E.  streaming transactions
@@ -1655,16 +1645,14 @@ using arango_begin_stream_trx_t =
 // arango_commit_trx_t
 //   detector: commit_trx(const std::string&) method.
 template<typename Type>
-using arango_commit_trx_t =
-    decltype(std::declval<Type&>().commit_trx(
-        std::declval<const std::string&>()));
+using arango_commit_trx_t = decltype(std::declval<Type&>().commit_trx(
+                                std::declval<const std::string&>()));
 
 // arango_abort_trx_t
 //   detector: abort_trx(const std::string&) method.
 template<typename Type>
-using arango_abort_trx_t =
-    decltype(std::declval<Type&>().abort_trx(
-        std::declval<const std::string&>()));
+using arango_abort_trx_t = decltype(std::declval<Type&>().abort_trx(
+                               std::declval<const std::string&>()));
 
 // -------------------------------------------------------------------------
 // F.  cursor
@@ -1673,16 +1661,14 @@ using arango_abort_trx_t =
 // arango_create_cursor_t
 //   detector: create_cursor(const std::string&) method.
 template<typename Type>
-using arango_create_cursor_t =
-    decltype(std::declval<Type&>().create_cursor(
-        std::declval<const std::string&>()));
+using arango_create_cursor_t = decltype(std::declval<Type&>().create_cursor(
+                                   std::declval<const std::string&>()));
 
 // arango_next_batch_t
 //   detector: next_batch(const std::string&) method.
 template<typename Type>
-using arango_next_batch_t =
-    decltype(std::declval<Type&>().next_batch(
-        std::declval<const std::string&>()));
+using arango_next_batch_t = decltype(std::declval<Type&>().next_batch(
+                                std::declval<const std::string&>()));
 
 // -------------------------------------------------------------------------
 // G.  index management
@@ -1692,17 +1678,15 @@ using arango_next_batch_t =
 //   detector: create_index(const std::string&, const std::string&)
 // method.
 template<typename Type>
-using arango_create_index_t =
-    decltype(std::declval<Type&>().create_index(
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>()));
+using arango_create_index_t = decltype(std::declval<Type&>().create_index(
+                                  std::declval<const std::string&>(),
+                                  std::declval<const std::string&>()));
 
 // arango_list_indexes_t
 //   detector: list_indexes(const std::string&) const method.
 template<typename Type>
-using arango_list_indexes_t =
-    decltype(std::declval<const Type&>().list_indexes(
-        std::declval<const std::string&>()));
+using arango_list_indexes_t = decltype(std::declval<const Type&>().list_indexes(
+                                  std::declval<const std::string&>()));
 
 // -------------------------------------------------------------------------
 // H.  database-level operations
@@ -1727,10 +1711,9 @@ using arango_list_databases_t =
 // arango_create_view_t
 //   detector: create_view(const std::string&, const std::string&) method.
 template<typename Type>
-using arango_create_view_t =
-    decltype(std::declval<Type&>().create_view(
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>()));
+using arango_create_view_t = decltype(std::declval<Type&>().create_view(
+                                 std::declval<const std::string&>(),
+                                 std::declval<const std::string&>()));
 
 
 //==============================================================================

@@ -388,8 +388,7 @@ public:
         provides_mutable_iteration<clean_type>::value;
     static constexpr DIterationMode mode =
         iteration_mode_of<clean_type>::value;
-    static constexpr const char*    mode_name =
-        iteration_mode_name(mode);
+    static constexpr const char*    mode_name = iteration_mode_name(mode);
 };
 
 NS_END  // djinterp

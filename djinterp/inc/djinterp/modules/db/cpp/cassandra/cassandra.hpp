@@ -2082,18 +2082,16 @@ struct cassandra_result_set_impl;
 //   detector: execute_cql(const std::string&) method.
 // wraps cass_session_execute() with a simple statement.
 template<typename Type>
-using cassandra_execute_cql_t =
-    decltype(std::declval<Type&>().execute_cql(
-        std::declval<const std::string&>()));
+using cassandra_execute_cql_t = decltype(std::declval<Type&>().execute_cql(
+                                    std::declval<const std::string&>()));
 
 // cassandra_prepare_cql_t
 //   detector: prepare_cql(const std::string&) method.
 // wraps cass_session_prepare() — returns a handle to a prepared
 // statement.
 template<typename Type>
-using cassandra_prepare_cql_t =
-    decltype(std::declval<Type&>().prepare_cql(
-        std::declval<const std::string&>()));
+using cassandra_prepare_cql_t = decltype(std::declval<Type&>().prepare_cql(
+                                    std::declval<const std::string&>()));
 
 // cassandra_execute_prepared_t
 //   detector: execute_prepared(query_id, params) method.
@@ -2108,8 +2106,7 @@ using cassandra_execute_prepared_t =
 //   detector: ping() const method.
 // issues a no-op statement against system.local to verify liveness.
 template<typename Type>
-using cassandra_ping_t =
-    decltype(std::declval<const Type&>().ping());
+using cassandra_ping_t = decltype(std::declval<const Type&>().ping());
 
 // -------------------------------------------------------------------------
 // B.  asynchronous execution
@@ -2119,17 +2116,15 @@ using cassandra_ping_t =
 //   detector: async_execute(const std::string&) method.
 // wraps cass_session_execute() returning a future-like handle.
 template<typename Type>
-using cassandra_async_execute_t =
-    decltype(std::declval<Type&>().async_execute(
-        std::declval<const std::string&>()));
+using cassandra_async_execute_t = decltype(std::declval<Type&>().async_execute(
+                                      std::declval<const std::string&>()));
 
 // cassandra_async_prepare_t
 //   detector: async_prepare(const std::string&) method.
 // wraps cass_session_prepare() returning a future-like handle.
 template<typename Type>
-using cassandra_async_prepare_t =
-    decltype(std::declval<Type&>().async_prepare(
-        std::declval<const std::string&>()));
+using cassandra_async_prepare_t = decltype(std::declval<Type&>().async_prepare(
+                                      std::declval<const std::string&>()));
 
 // -------------------------------------------------------------------------
 // C.  batch operations
@@ -2139,17 +2134,15 @@ using cassandra_async_prepare_t =
 //   detector: batch_start(int) method.
 // begins a batch (LOGGED / UNLOGGED / COUNTER).
 template<typename Type>
-using cassandra_batch_start_t =
-    decltype(std::declval<Type&>().batch_start(
-        std::declval<int>()));
+using cassandra_batch_start_t = decltype(std::declval<Type&>().batch_start(
+                                    std::declval<int>()));
 
 // cassandra_batch_add_t
 //   detector: batch_add(const std::string&) method.
 // appends a CQL statement to the pending batch.
 template<typename Type>
-using cassandra_batch_add_t =
-    decltype(std::declval<Type&>().batch_add(
-        std::declval<const std::string&>()));
+using cassandra_batch_add_t = decltype(std::declval<Type&>().batch_add(
+                                  std::declval<const std::string&>()));
 
 // cassandra_batch_execute_t
 //   detector: batch_execute() method.
@@ -2184,17 +2177,15 @@ using cassandra_create_keyspace_t =
 //   detector: drop_keyspace(name) method.
 // DROP KEYSPACE.
 template<typename Type>
-using cassandra_drop_keyspace_t =
-    decltype(std::declval<Type&>().drop_keyspace(
-        std::declval<const std::string&>()));
+using cassandra_drop_keyspace_t = decltype(std::declval<Type&>().drop_keyspace(
+                                      std::declval<const std::string&>()));
 
 // cassandra_use_keyspace_t
 //   detector: use_keyspace(name) method.
 // USE <keyspace> — sets the session's default keyspace.
 template<typename Type>
-using cassandra_use_keyspace_t =
-    decltype(std::declval<Type&>().use_keyspace(
-        std::declval<const std::string&>()));
+using cassandra_use_keyspace_t = decltype(std::declval<Type&>().use_keyspace(
+                                     std::declval<const std::string&>()));
 
 // cassandra_list_keyspaces_t
 //   detector: list_keyspaces() const method.
@@ -2211,30 +2202,27 @@ using cassandra_list_keyspaces_t =
 //   detector: create_table(keyspace, table, schema_spec) method.
 // CREATE TABLE — schema_spec is a CQL column-definition fragment.
 template<typename Type>
-using cassandra_create_table_t =
-    decltype(std::declval<Type&>().create_table(
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>()));
+using cassandra_create_table_t = decltype(std::declval<Type&>().create_table(
+                                     std::declval<const std::string&>(),
+                                     std::declval<const std::string&>(),
+                                     std::declval<const std::string&>()));
 
 // cassandra_drop_table_t
 //   detector: drop_table(keyspace, table) method.
 // DROP TABLE.
 template<typename Type>
-using cassandra_drop_table_t =
-    decltype(std::declval<Type&>().drop_table(
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>()));
+using cassandra_drop_table_t = decltype(std::declval<Type&>().drop_table(
+                                   std::declval<const std::string&>(),
+                                   std::declval<const std::string&>()));
 
 // cassandra_alter_table_t
 //   detector: alter_table(keyspace, table, alter_spec) method.
 // ALTER TABLE — adds/drops/renames columns or changes options.
 template<typename Type>
-using cassandra_alter_table_t =
-    decltype(std::declval<Type&>().alter_table(
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>()));
+using cassandra_alter_table_t = decltype(std::declval<Type&>().alter_table(
+                                    std::declval<const std::string&>(),
+                                    std::declval<const std::string&>(),
+                                    std::declval<const std::string&>()));
 
 // cassandra_describe_table_t
 //   detector: describe_table(keyspace, table) const method.
@@ -2261,11 +2249,10 @@ using cassandra_list_tables_t =
 //   detector: insert_row(keyspace, table, row) method.
 // builds and executes an INSERT INTO from a row map.
 template<typename Type>
-using cassandra_insert_row_t =
-    decltype(std::declval<Type&>().insert_row(
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>(),
-        std::declval<const row&>()));
+using cassandra_insert_row_t = decltype(std::declval<Type&>().insert_row(
+                                   std::declval<const std::string&>(),
+                                   std::declval<const std::string&>(),
+                                   std::declval<const row&>()));
 
 // cassandra_select_rows_t
 //   detector: select_rows(cql) const method.
@@ -2279,32 +2266,29 @@ using cassandra_select_rows_t =
 //   detector: update_row(keyspace, table, key, updates) method.
 // builds and executes an UPDATE.
 template<typename Type>
-using cassandra_update_row_t =
-    decltype(std::declval<Type&>().update_row(
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>(),
-        std::declval<const row&>(),
-        std::declval<const row&>()));
+using cassandra_update_row_t = decltype(std::declval<Type&>().update_row(
+                                   std::declval<const std::string&>(),
+                                   std::declval<const std::string&>(),
+                                   std::declval<const row&>(),
+                                   std::declval<const row&>()));
 
 // cassandra_delete_row_t
 //   detector: delete_row(keyspace, table, key) method.
 // builds and executes a DELETE.
 template<typename Type>
-using cassandra_delete_row_t =
-    decltype(std::declval<Type&>().delete_row(
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>(),
-        std::declval<const row&>()));
+using cassandra_delete_row_t = decltype(std::declval<Type&>().delete_row(
+                                   std::declval<const std::string&>(),
+                                   std::declval<const std::string&>(),
+                                   std::declval<const row&>()));
 
 // cassandra_has_row_t
 //   detector: has_row(keyspace, table, key) const method.
 // SELECT COUNT(*) WHERE <key> — note Cassandra COUNTs are bounded.
 template<typename Type>
-using cassandra_has_row_t =
-    decltype(std::declval<const Type&>().has_row(
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>(),
-        std::declval<const row&>()));
+using cassandra_has_row_t = decltype(std::declval<const Type&>().has_row(
+                                std::declval<const std::string&>(),
+                                std::declval<const std::string&>(),
+                                std::declval<const row&>()));
 
 // -------------------------------------------------------------------------
 // G.  lightweight transactions (LWT / Paxos)
@@ -2324,24 +2308,22 @@ using cassandra_insert_if_not_exists_t =
 //   detector: update_if(keyspace, table, key, updates, condition) method.
 // UPDATE ... IF <condition>.
 template<typename Type>
-using cassandra_update_if_t =
-    decltype(std::declval<Type&>().update_if(
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>(),
-        std::declval<const row&>(),
-        std::declval<const row&>(),
-        std::declval<const std::string&>()));
+using cassandra_update_if_t = decltype(std::declval<Type&>().update_if(
+                                  std::declval<const std::string&>(),
+                                  std::declval<const std::string&>(),
+                                  std::declval<const row&>(),
+                                  std::declval<const row&>(),
+                                  std::declval<const std::string&>()));
 
 // cassandra_delete_if_t
 //   detector: delete_if(keyspace, table, key, condition) method.
 // DELETE ... IF <condition>.
 template<typename Type>
-using cassandra_delete_if_t =
-    decltype(std::declval<Type&>().delete_if(
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>(),
-        std::declval<const row&>(),
-        std::declval<const std::string&>()));
+using cassandra_delete_if_t = decltype(std::declval<Type&>().delete_if(
+                                  std::declval<const std::string&>(),
+                                  std::declval<const std::string&>(),
+                                  std::declval<const row&>(),
+                                  std::declval<const std::string&>()));
 
 // -------------------------------------------------------------------------
 // H.  user-defined types (UDT)
@@ -2351,29 +2333,26 @@ using cassandra_delete_if_t =
 //   detector: create_type(keyspace, type_def) method.
 // CREATE TYPE.
 template<typename Type>
-using cassandra_create_type_t =
-    decltype(std::declval<Type&>().create_type(
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>()));
+using cassandra_create_type_t = decltype(std::declval<Type&>().create_type(
+                                    std::declval<const std::string&>(),
+                                    std::declval<const std::string&>()));
 
 // cassandra_drop_type_t
 //   detector: drop_type(keyspace, type_name) method.
 // DROP TYPE.
 template<typename Type>
-using cassandra_drop_type_t =
-    decltype(std::declval<Type&>().drop_type(
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>()));
+using cassandra_drop_type_t = decltype(std::declval<Type&>().drop_type(
+                                  std::declval<const std::string&>(),
+                                  std::declval<const std::string&>()));
 
 // cassandra_alter_type_t
 //   detector: alter_type(keyspace, type_name, alter_spec) method.
 // ALTER TYPE.
 template<typename Type>
-using cassandra_alter_type_t =
-    decltype(std::declval<Type&>().alter_type(
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>()));
+using cassandra_alter_type_t = decltype(std::declval<Type&>().alter_type(
+                                   std::declval<const std::string&>(),
+                                   std::declval<const std::string&>(),
+                                   std::declval<const std::string&>()));
 
 // -------------------------------------------------------------------------
 // I.  materialized views
@@ -2407,21 +2386,19 @@ using cassandra_drop_mv_t =
 //   detector: create_index(keyspace, table, index_name, column) method.
 // CREATE INDEX.
 template<typename Type>
-using cassandra_create_index_t =
-    decltype(std::declval<Type&>().create_index(
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>()));
+using cassandra_create_index_t = decltype(std::declval<Type&>().create_index(
+                                     std::declval<const std::string&>(),
+                                     std::declval<const std::string&>(),
+                                     std::declval<const std::string&>(),
+                                     std::declval<const std::string&>()));
 
 // cassandra_drop_index_t
 //   detector: drop_index(keyspace, index_name) method.
 // DROP INDEX.
 template<typename Type>
-using cassandra_drop_index_t =
-    decltype(std::declval<Type&>().drop_index(
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>()));
+using cassandra_drop_index_t = decltype(std::declval<Type&>().drop_index(
+                                   std::declval<const std::string&>(),
+                                   std::declval<const std::string&>()));
 
 // -------------------------------------------------------------------------
 // K.  consistency level and tracing
@@ -2447,9 +2424,8 @@ using cassandra_get_consistency_t =
 //   detector: set_tracing(bool) method.
 // enables/disables request tracing for subsequent statements.
 template<typename Type>
-using cassandra_set_tracing_t =
-    decltype(std::declval<Type&>().set_tracing(
-        std::declval<bool>()));
+using cassandra_set_tracing_t = decltype(std::declval<Type&>().set_tracing(
+                                    std::declval<bool>()));
 
 // cassandra_get_trace_t
 //   detector: get_last_trace() const method.
@@ -2487,8 +2463,7 @@ using cassandra_local_node_t =
 //   detector: peers() const method.
 // returns the peer nodes from system.peers.
 template<typename Type>
-using cassandra_peers_t =
-    decltype(std::declval<const Type&>().peers());
+using cassandra_peers_t = decltype(std::declval<const Type&>().peers());
 
 // -------------------------------------------------------------------------
 // M.  user-defined functions and aggregates (UDF / UDA)
@@ -2507,10 +2482,9 @@ using cassandra_create_function_t =
 //   detector: drop_function(keyspace, function_name) method.
 // DROP FUNCTION.
 template<typename Type>
-using cassandra_drop_function_t =
-    decltype(std::declval<Type&>().drop_function(
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>()));
+using cassandra_drop_function_t = decltype(std::declval<Type&>().drop_function(
+                                      std::declval<const std::string&>(),
+                                      std::declval<const std::string&>()));
 
 // cassandra_create_aggregate_t
 //   detector: create_aggregate(keyspace, aggregate_def) method.

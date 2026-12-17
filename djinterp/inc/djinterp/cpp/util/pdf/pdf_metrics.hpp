@@ -722,8 +722,7 @@ wrap_to_width(
         else
         {
             // candidate line is the queued text plus this word
-            std::string candidate =
-                line.empty() ? word : (line + " " + word);
+            std::string candidate = line.empty() ? word : (line + " " + word);
 
             if (text_width(_font,
                            _size,

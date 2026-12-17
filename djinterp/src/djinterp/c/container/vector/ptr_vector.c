@@ -123,13 +123,13 @@ d_ptr_vector_new_from_array(
     size_t count    = 0;
     size_t capacity = 0;
 
-    dj_container_status_t status = d_vector_common_init_from_array(
-                                       &elements,
-                                       &count,
-                                       &capacity,
-                                       sizeof(void*),
-                                       _source,
-                                       _count);
+    dj_container_status_t status =
+        d_vector_common_init_from_array(&elements,
+                                        &count,
+                                        &capacity,
+                                        sizeof(void*),
+                                        _source,
+                                        _count);
 
     if (d_container_failed(status))
     {
@@ -432,12 +432,12 @@ d_ptr_vector_reserve(
 
     void* elements = (void*)_ptr_vector->elements;
 
-    dj_container_status_t status = d_vector_common_reserve(
-                                       &elements,
-                                       _ptr_vector->count,
-                                       &_ptr_vector->capacity,
-                                       sizeof(void*),
-                                       _new_capacity);
+    dj_container_status_t status =
+        d_vector_common_reserve(&elements,
+                                _ptr_vector->count,
+                                &_ptr_vector->capacity,
+                                sizeof(void*),
+                                _new_capacity);
 
     if (d_container_failed(status))
     {
@@ -465,11 +465,11 @@ d_ptr_vector_shrink_to_fit(
 
     void* elements = (void*)_ptr_vector->elements;
 
-    dj_container_status_t status = d_vector_common_shrink_to_fit(
-                                       &elements,
-                                       _ptr_vector->count,
-                                       &_ptr_vector->capacity,
-                                       sizeof(void*));
+    dj_container_status_t status =
+        d_vector_common_shrink_to_fit(&elements,
+                                      _ptr_vector->count,
+                                      &_ptr_vector->capacity,
+                                      sizeof(void*));
 
     if (d_container_failed(status))
     {
@@ -498,12 +498,12 @@ d_ptr_vector_ensure_capacity(
 
     void* elements = (void*)_ptr_vector->elements;
 
-    dj_container_status_t status = d_vector_common_ensure_capacity(
-                                       &elements,
-                                       _ptr_vector->count,
-                                       &_ptr_vector->capacity,
-                                       sizeof(void*),
-                                       _required);
+    dj_container_status_t status =
+        d_vector_common_ensure_capacity(&elements,
+                                        _ptr_vector->count,
+                                        &_ptr_vector->capacity,
+                                        sizeof(void*),
+                                        _required);
 
     if (d_container_failed(status))
     {
@@ -555,12 +555,12 @@ d_ptr_vector_push_back(
 
     void* elements = (void*)_ptr_vector->elements;
 
-    dj_container_status_t status = d_vector_common_push_back(
-                                       &elements,
-                                       &_ptr_vector->count,
-                                       &_ptr_vector->capacity,
-                                       sizeof(void*),
-                                       &_value);
+    dj_container_status_t status =
+        d_vector_common_push_back(&elements,
+                                  &_ptr_vector->count,
+                                  &_ptr_vector->capacity,
+                                  sizeof(void*),
+                                  &_value);
 
     if (d_container_failed(status))
     {
@@ -589,12 +589,12 @@ d_ptr_vector_push_front(
 
     void* elements = (void*)_ptr_vector->elements;
 
-    dj_container_status_t status = d_vector_common_push_front(
-                                       &elements,
-                                       &_ptr_vector->count,
-                                       &_ptr_vector->capacity,
-                                       sizeof(void*),
-                                       &_value);
+    dj_container_status_t status =
+        d_vector_common_push_front(&elements,
+                                   &_ptr_vector->count,
+                                   &_ptr_vector->capacity,
+                                   sizeof(void*),
+                                   &_value);
 
     if (d_container_failed(status))
     {
@@ -636,11 +636,11 @@ d_ptr_vector_pop_back(
 
     void* result = NULL;
 
-    dj_container_status_t status = d_vector_common_pop_back(
-                                       _ptr_vector->elements,
-                                       &_ptr_vector->count,
-                                       sizeof(void*),
-                                       &result);
+    dj_container_status_t status =
+        d_vector_common_pop_back(_ptr_vector->elements,
+                                 &_ptr_vector->count,
+                                 sizeof(void*),
+                                 &result);
 
     if (d_container_failed(status))
     {
@@ -682,11 +682,11 @@ d_ptr_vector_pop_front(
 
     void* result = NULL;
 
-    dj_container_status_t status = d_vector_common_pop_front(
-                                       _ptr_vector->elements,
-                                       &_ptr_vector->count,
-                                       sizeof(void*),
-                                       &result);
+    dj_container_status_t status =
+        d_vector_common_pop_front(_ptr_vector->elements,
+                                  &_ptr_vector->count,
+                                  sizeof(void*),
+                                  &result);
 
     if (d_container_failed(status))
     {
@@ -716,8 +716,8 @@ d_ptr_vector_insert(
 
     void* elements = (void*)_ptr_vector->elements;
 
-    dj_container_status_t status = d_vector_common_insert_element(
-                                       &elements,
+    dj_container_status_t status =
+        d_vector_common_insert_element(&elements,
                                        &_ptr_vector->count,
                                        &_ptr_vector->capacity,
                                        sizeof(void*),
@@ -753,14 +753,14 @@ d_ptr_vector_insert_range(
 
     void* elements = (void*)_ptr_vector->elements;
 
-    dj_container_status_t status = d_vector_common_insert_elements(
-                                       &elements,
-                                       &_ptr_vector->count,
-                                       &_ptr_vector->capacity,
-                                       sizeof(void*),
-                                       _index,
-                                       _source,
-                                       _count);
+    dj_container_status_t status =
+        d_vector_common_insert_elements(&elements,
+                                        &_ptr_vector->count,
+                                        &_ptr_vector->capacity,
+                                        sizeof(void*),
+                                        _index,
+                                        _source,
+                                        _count);
 
     if (d_container_failed(status))
     {
@@ -914,13 +914,13 @@ d_ptr_vector_append(
 
     void* elements = (void*)_ptr_vector->elements;
 
-    dj_container_status_t status = d_vector_common_append_elements(
-                                       &elements,
-                                       &_ptr_vector->count,
-                                       &_ptr_vector->capacity,
-                                       sizeof(void*),
-                                       _source,
-                                       _count);
+    dj_container_status_t status =
+        d_vector_common_append_elements(&elements,
+                                        &_ptr_vector->count,
+                                        &_ptr_vector->capacity,
+                                        sizeof(void*),
+                                        _source,
+                                        _count);
 
     if (d_container_failed(status))
     {
@@ -971,13 +971,13 @@ d_ptr_vector_prepend(
 
     void* elements = (void*)_ptr_vector->elements;
 
-    dj_container_status_t status = d_vector_common_prepend_elements(
-                                       &elements,
-                                       &_ptr_vector->count,
-                                       &_ptr_vector->capacity,
-                                       sizeof(void*),
-                                       _source,
-                                       _count);
+    dj_container_status_t status =
+        d_vector_common_prepend_elements(&elements,
+                                         &_ptr_vector->count,
+                                         &_ptr_vector->capacity,
+                                         sizeof(void*),
+                                         _source,
+                                         _count);
 
     if (d_container_failed(status))
     {
@@ -1033,12 +1033,12 @@ d_ptr_vector_resize(
 
     void* elements = (void*)_ptr_vector->elements;
 
-    dj_container_status_t status = d_vector_common_resize(
-                                       &elements,
-                                       &_ptr_vector->count,
-                                       &_ptr_vector->capacity,
-                                       sizeof(void*),
-                                       _new_count);
+    dj_container_status_t status =
+        d_vector_common_resize(&elements,
+                               &_ptr_vector->count,
+                               &_ptr_vector->capacity,
+                               sizeof(void*),
+                               _new_count);
 
     if (d_container_failed(status))
     {
@@ -1069,13 +1069,13 @@ d_ptr_vector_resize_fill(
 
     void* elements = (void*)_ptr_vector->elements;
 
-    dj_container_status_t status = d_vector_common_resize_fill(
-                                       &elements,
-                                       &_ptr_vector->count,
-                                       &_ptr_vector->capacity,
-                                       sizeof(void*),
-                                       _new_count,
-                                       &_fill_value);
+    dj_container_status_t status =
+        d_vector_common_resize_fill(&elements,
+                                    &_ptr_vector->count,
+                                    &_ptr_vector->capacity,
+                                    sizeof(void*),
+                                    _new_count,
+                                    &_fill_value);
 
     if (d_container_failed(status))
     {

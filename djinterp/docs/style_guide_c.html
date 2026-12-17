@@ -613,11 +613,14 @@ natural, readable break is available</li>
 <li>Align parameters with the first parameter after the opening
 parenthesis</li>
 </ul>
-<p>Where the arguments, aligned after the parenthesis, would pass 80
-characters, and the call cannot move below its <code>=</code> to align
-within 80, the call breaks after its parenthesis: each argument on a line
-of its own, four columns past the start of the call's expression, or
-past the line's indentation where that too would pass 80.</p>
+<p>A call's arguments take the first of three shapes that keeps them
+within 80 characters: beside its <code>=</code>, aligned after the
+parenthesis; below the <code>=</code>, four columns in, aligned after the
+parenthesis there; broken after the parenthesis, each argument on a line
+of its own, four columns past the start of the call's expression, or past
+the line's indentation where that too would pass 80. So a call that fits
+beside its <code>=</code> stands there, and one below it that would fit
+beside it moves up.</p>
 <p>A table whose rows are one macro's calls, an X-macro's list above all,
 stays one row a line, each row's arguments on it: the rows are data, and
 read as a table. A row may pass 80 characters to stay on its line; the

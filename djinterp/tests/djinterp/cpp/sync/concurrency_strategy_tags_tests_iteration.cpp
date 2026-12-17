@@ -246,12 +246,9 @@ tests_iteration_switch_covers_every_semantics
 */
 bool tests_iteration_switch_covers_every_semantics()
 {
-    const char* const inconsistent =
-        iteration_name(consistency::inconsistent);
-    const char* const weakly =
-        iteration_name(consistency::weakly_consistent);
-    const char* const snapshot =
-        iteration_name(consistency::snapshot);
+    const char* const inconsistent = iteration_name(consistency::inconsistent);
+    const char* const weakly = iteration_name(consistency::weakly_consistent);
+    const char* const snapshot = iteration_name(consistency::snapshot);
 
     const bool all_named =
         ( (inconsistent != nullptr)  &&

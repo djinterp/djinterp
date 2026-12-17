@@ -741,9 +741,8 @@ d_tests_net_toy_session_create(
         return toy->create_status;
     }
 
-    struct dj_tests_net_toy_session* const session =
-        calloc(1,
-               sizeof(*session));
+    struct dj_tests_net_toy_session* const session = calloc(1,
+                                                            sizeof(*session));
 
     if (!session)
     {
@@ -1008,8 +1007,7 @@ d_tests_net_toy_write(
 
     for (size_t i = 0; i < count; ++i)
     {
-        session->out[session->out_size + i] =
-            d_tests_net_toy_byte(data[i]);
+        session->out[session->out_size + i] = d_tests_net_toy_byte(data[i]);
     }
 
     session->out_size += count;

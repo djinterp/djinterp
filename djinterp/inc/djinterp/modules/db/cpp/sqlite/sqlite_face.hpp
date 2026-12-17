@@ -2615,10 +2615,10 @@ public:
     ) const D_NOEXCEPT
     {
         dj_sqlite_journal_mode value{};
-        const int              result = d_sqlite_get_journal_mode(
-            m_db,
-            _schema.c_str(),
-            &value);
+        const int              result =
+            d_sqlite_get_journal_mode(m_db,
+                                      _schema.c_str(),
+                                      &value);
 
         // the value, or the layer's result when it failed
         if (result != 0)

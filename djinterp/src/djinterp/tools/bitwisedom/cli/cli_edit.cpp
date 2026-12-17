@@ -2162,15 +2162,15 @@ define_new(
 )
 {
     const auto   request = std::make_shared<DNewRequest>();
-    kit::DCommand made    = _program.add_command(
-        "new",
-        "write a new sheet, as File > New makes one",
-        [request](kit::DProgram& _p, kit::DCommand _c)
-        {
-            return run_new(_p,
-                           _c,
-                           *request);
-        });
+    kit::DCommand made    =
+        _program.add_command("new",
+                             "write a new sheet, as File > New makes one",
+                             [request](kit::DProgram& _p, kit::DCommand _c)
+                             {
+                                 return run_new(_p,
+                                                _c,
+                                                *request);
+                             });
 
     made.group(changing);
     made.add_option("--title",
@@ -2278,15 +2278,15 @@ define_add(
 )
 {
     const auto   request = std::make_shared<DAddRequest>();
-    kit::DCommand made    = _program.add_command(
-        "add",
-        "add a row, defined as a bitfield's row is",
-        [request](kit::DProgram& _p, kit::DCommand _c)
-        {
-            return run_add(_p,
-                           _c,
-                           *request);
-        });
+    kit::DCommand made    =
+        _program.add_command("add",
+                             "add a row, defined as a bitfield's row is",
+                             [request](kit::DProgram& _p, kit::DCommand _c)
+                             {
+                                 return run_add(_p,
+                                                _c,
+                                                *request);
+                             });
 
     made.group(changing);
     add_sheet(_program,

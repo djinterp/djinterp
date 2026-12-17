@@ -550,13 +550,13 @@ d_tests_template_utf8_is(
 )
 {
     char          buffer[64];
-    const int32_t status = d_tests_template_written(
-                               buffer,
-                               sizeof(buffer),
-                               d_ostream_value_text(D_TESTS_TEMPLATE_BAD),
-                               _spec,
-                               _policy,
-                               NULL);
+    const int32_t status =
+        d_tests_template_written(buffer,
+                                 sizeof(buffer),
+                                 d_ostream_value_text(D_TESTS_TEMPLATE_BAD),
+                                 _spec,
+                                 _policy,
+                                 NULL);
     const int     ok     =
         (_replaced != 0)
             ? ( (status == D_OSTREAM_OK) &&

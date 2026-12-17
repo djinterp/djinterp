@@ -60,9 +60,9 @@ d_tests_dynload_refused(
     struct dj_dynload_ref ref;
     char                  needle[600];
     const unsigned        inits  = _env->inits;
-    const int             before = d_tests_dynload_mapped(
-                                       d_tests_dynload_needle(_env, needle,
-                                                              sizeof(needle)));
+    const int             before =
+        d_tests_dynload_mapped(d_tests_dynload_needle(_env, needle,
+                                                      sizeof(needle)));
 
     memset(&ref, 0x5A, sizeof(ref));
 

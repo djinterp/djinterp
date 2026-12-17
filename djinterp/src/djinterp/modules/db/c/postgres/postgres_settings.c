@@ -237,11 +237,11 @@ int d_internal_postgres_current_setting(
         return D_DB_INVALID_ARGUMENT;
     }
 
-    const int result = d_internal_postgres_query(
-                           _db,
-                           &value,
-                           "SELECT pg_catalog.current_setting(%Q)",
-                           _name);
+    const int result =
+        d_internal_postgres_query(_db,
+                                  &value,
+                                  "SELECT pg_catalog.current_setting(%Q)",
+                                  _name);
 
     // a failure, or a setting no server leaves NULL
     if (result != 0)
@@ -389,10 +389,10 @@ d_postgres_get_isolation_level(
         return D_DB_INVALID_ARGUMENT;
     }
 
-    int result = d_internal_postgres_current_setting(
-                     _db,
-                     "default_transaction_isolation",
-                     &value);
+    int result =
+        d_internal_postgres_current_setting(_db,
+                                            "default_transaction_isolation",
+                                            &value);
 
     // the spelling, then its level
     if (result != 0)

@@ -1294,10 +1294,9 @@ d_internal_cm_open_bracket(
 
     _s->pos += _image ? 2u : 1u;
 
-    struct dj_internal_cm_inline* const  node    =
-        d_internal_cm_text(_s,
-                           start,
-                           _s->pos);
+    struct dj_internal_cm_inline* const  node    = d_internal_cm_text(_s,
+                                                                      start,
+                                                                      _s->pos);
     struct dj_internal_cm_bracket* const bracket =
         (struct dj_internal_cm_bracket*)d_internal_cm_take(
             _s->reader,

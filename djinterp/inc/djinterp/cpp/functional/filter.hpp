@@ -1478,17 +1478,17 @@ NS_INTERNAL
     // push_back_expression
     //   trait: expression alias for push_back() detection.
     template<typename Type>
-    using push_back_expression = decltype(
-        std::declval<Type&>().push_back(
-            std::declval<typename Type::value_type>()));
+    using push_back_expression =
+        decltype(std::declval<Type&>().push_back(
+                     std::declval<typename Type::value_type>()));
 
     // insert_expression
     //   trait: expression alias for insert(iterator, value) detection.
     template<typename Type>
-    using insert_expression = decltype(
-        std::declval<Type&>().insert(
-            std::declval<Type&>().end(),
-            std::declval<typename Type::value_type>()));
+    using insert_expression =
+        decltype(std::declval<Type&>().insert(
+                     std::declval<Type&>().end(),
+                     std::declval<typename Type::value_type>()));
 
     // filter_method_expr
     //   trait: expression alias detecting a .filter() member that accepts a
@@ -1564,17 +1564,17 @@ NS_INTERNAL
     //   trait: expression alias for invoking Fn on a const vector<Elem>&.
     template<typename Fn,
              typename Elem>
-    using op_call_expr = decltype(
-        std::declval<const Fn&>()(
-            std::declval<const std::vector<Elem>&>()));
+    using op_call_expr =
+        decltype(std::declval<const Fn&>()(
+                     std::declval<const std::vector<Elem>&>()));
 
     // filter_apply_expr
     //   trait: expression alias for Type.apply(const vector<Elem>&).
     template<typename Type,
              typename Elem>
-    using filter_apply_expr = decltype(
-        std::declval<const Type&>().apply(
-            std::declval<const std::vector<Elem>&>()));
+    using filter_apply_expr =
+        decltype(std::declval<const Type&>().apply(
+                     std::declval<const std::vector<Elem>&>()));
 
     // result_ok_expr / result_indices_expr / result_elements_expr
     //   traits: expression aliases for the DFilterResult inspection surface.
@@ -1582,8 +1582,7 @@ NS_INTERNAL
     using result_ok_expr = decltype(std::declval<const Type&>().ok());
 
     template<typename Type>
-    using result_indices_expr =
-        decltype(std::declval<const Type&>().indices());
+    using result_indices_expr = decltype(std::declval<const Type&>().indices());
 
     template<typename Type>
     using result_elements_expr =

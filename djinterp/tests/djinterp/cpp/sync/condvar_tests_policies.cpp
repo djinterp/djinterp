@@ -130,10 +130,9 @@ namespace
 
         _channel->waiting.store(true);
 
-        const bool satisfied =
-            _channel->cv.wait(lock,
-                              _source->get_token(),
-                              _channel->predicate());
+        const bool satisfied = _channel->cv.wait(lock,
+                                                 _source->get_token(),
+                                                 _channel->predicate());
 
         _result->store(satisfied);
         _channel->woke.store(true);

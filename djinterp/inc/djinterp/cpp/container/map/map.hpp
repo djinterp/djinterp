@@ -840,11 +840,9 @@ public:
     using size_type              = std::size_t;
     using difference_type        = std::ptrdiff_t;
 
-    using iterator =
-        decltype(std::declval<Backing&>().begin());
-    using const_iterator =
-        decltype(std::declval<
-            const Backing&>().cbegin());
+    using iterator = decltype(std::declval<Backing&>().begin());
+    using const_iterator = decltype(std::declval<
+                               const Backing&>().cbegin());
 
     using insert_result = DMapResult<iterator>;
 
@@ -1318,10 +1316,9 @@ private:
     )
     {
         // check for duplicate via linear scan
-        auto it = m_linear_find(
-            m_derived().backing().begin(),
-            m_derived().backing().end(),
-            _entry.first);
+        auto it = m_linear_find(m_derived().backing().begin(),
+                                m_derived().backing().end(),
+                                _entry.first);
 
         if (it != m_derived().backing().end())
         {

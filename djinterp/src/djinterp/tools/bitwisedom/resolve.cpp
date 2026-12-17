@@ -1494,9 +1494,9 @@ private:
         // a local name where its macro name belongs
         if (shown.problem == DCProblem::undefined_name)
         {
-            const std::string name = shown.message.substr(
-                                                       0,
-                                                       shown.message.find(' '));
+            const std::string name =
+                shown.message.substr(0,
+                                     shown.message.find(' '));
 
             // each row
             for (const DResolvedRow& each : m_out.rows)

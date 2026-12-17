@@ -306,15 +306,14 @@ d_tests_cli_cpp_program()
     DState      seen   = { std::string(), false, 0 };
     std::string out;
     std::string err;
-    bool        held   = D_TESTS_CLI_CHECK(
-                             (program.made())            &&
-                             (std::strcmp(program.kit().name,
-                                          "prog") == 0)  &&
-                             (make_commands(program,
-                                            seen,
-                                            D_CLI_EXIT_NO)),
-                             "P01",
-                             "the program, and its commands");
+    bool        held   = D_TESTS_CLI_CHECK((program.made())            &&
+                                           (std::strcmp(program.kit().name,
+                                                        "prog") == 0)  &&
+                                           (make_commands(program,
+                                                          seen,
+                                                          D_CLI_EXIT_NO)),
+                                           "P01",
+                                           "the program, and its commands");
     const int   status = run_line(program,
                                   "prog show s.json --all",
                                   out,
@@ -841,36 +840,35 @@ named_operands(
     program.output(kit::string_sink(out),
                    kit::string_sink(err));
 
-    bool held = D_TESTS_CLI_CHECK(
-                    (kit::named_operand(program,
-                                        "example:uart_cr",
-                                        "example",
-                                        "the built-in example",
-                                        name).ok())  &&
-                    (name == "uart_cr")              &&
-                    (kit::named_operand(program,
-                                        std::string("bytes.bin"),
-                                        "example",
-                                        "the built-in example",
-                                        name).ok())  &&
-                    (name.empty())                   &&
-                    (err.empty()),
-                    "F03",
-                    "a named operand, and a file's name");
+    bool held = D_TESTS_CLI_CHECK((kit::named_operand(program,
+                                                      "example:uart_cr",
+                                                      "example",
+                                                      "the built-in example",
+                                                      name).ok())  &&
+                                  (name == "uart_cr")              &&
+                                  (kit::named_operand(program,
+                                                      std::string("bytes.bin"),
+                                                      "example",
+                                                      "the built-in example",
+                                                      name).ok())  &&
+                                  (name.empty())                   &&
+                                  (err.empty()),
+                                  "F03",
+                                  "a named operand, and a file's name");
 
 #if (D_TESTS_ARG_FILES_POSIX == 1)
-    held = D_TESTS_CLI_CHECK(
-               (d_tests_arg_files_file(&_files,
-                                       "example:x",
-                                       "a file\n"))  &&
-               (kit::named_operand(program,
-                                   "example:x",
-                                   "example",
-                                   "the built-in example",
-                                   name).ok())       &&
-               (name == "x"),
-               "F04",
-               "a named operand that is a file's name too") && held;
+    held =
+        D_TESTS_CLI_CHECK((d_tests_arg_files_file(&_files,
+                                                  "example:x",
+                                                  "a file\n"))  &&
+                          (kit::named_operand(program,
+                                              "example:x",
+                                              "example",
+                                              "the built-in example",
+                                              name).ok())       &&
+                          (name == "x"),
+                          "F04",
+                          "a named operand that is a file's name too") && held;
     held = ( (same("F04",
                    "err",
                    "prog: warning: 'example:x' is the built-in example; the "
@@ -906,19 +904,19 @@ d_tests_cli_cpp_files()
     const std::string bytes("a\0b\r\n\xff",
                             6u);
     std::string read("untouched");
-    bool        held = D_TESTS_CLI_CHECK(
-                           (static_cast<int>(kit::DStream::error) ==
-                            static_cast<int>(D_CLI_STREAM_ERROR))   &&
-                           (static_cast<int>(kit::DColour::automatic) ==
-                            static_cast<int>(D_CLI_COLOUR_AUTO))    &&
-                           (kit::is_standard("-"))                  &&
-                           (!kit::is_standard("--"))                &&
-                           (kit::output_sink().write != D_NULLPTR)  &&
-                           (kit::error_sink().write != D_NULLPTR)   &&
-                           (!kit::colour_wanted(kit::DStream::output,
-                                                kit::DColour::never)),
-                           "F01",
-                           "the vocabulary, and the streams");
+    bool        held =
+        D_TESTS_CLI_CHECK((static_cast<int>(kit::DStream::error) ==
+                           static_cast<int>(D_CLI_STREAM_ERROR))   &&
+                          (static_cast<int>(kit::DColour::automatic) ==
+                           static_cast<int>(D_CLI_COLOUR_AUTO))    &&
+                          (kit::is_standard("-"))                  &&
+                          (!kit::is_standard("--"))                &&
+                          (kit::output_sink().write != D_NULLPTR)  &&
+                          (kit::error_sink().write != D_NULLPTR)   &&
+                          (!kit::colour_wanted(kit::DStream::output,
+                                               kit::DColour::never)),
+                          "F01",
+                          "the vocabulary, and the streams");
 
     // a scratch directory for the files
     if (!D_TESTS_CLI_CHECK(d_tests_arg_files_enter(&files),
@@ -1084,16 +1082,15 @@ edit_case(
                                             DEditWork(&edit,
                                                       &file,
                                                       &place));
-    bool         held = D_TESTS_CLI_CHECK(
-                            (edit_made(program,
-                                       add,
-                                       edit,
-                                       file)) &&
-                            (d_tests_cli_file_write("notes.txt",
-                                                    "one\n",
-                                                    4u)),
-                            _tag,
-                            "the program could not be made");
+    bool         held = D_TESTS_CLI_CHECK((edit_made(program,
+                                                     add,
+                                                     edit,
+                                                     file)) &&
+                                          (d_tests_cli_file_write("notes.txt",
+                                                                  "one\n",
+                                                                  4u)),
+                                          _tag,
+                                          "the program could not be made");
 
     held = ( (held) &&
              (D_TESTS_CLI_CHECK( (run_line(program,
@@ -1142,23 +1139,23 @@ d_tests_cli_cpp_edits()
     // filled before it is read
     dj_tests_arg_files files;
     const kit::DEdit   none;
-    bool               held = D_TESTS_CLI_CHECK(
-                                  (static_cast<int>(kit::DEditPlace::back) ==
-                                   static_cast<int>(D_CLI_EDIT_BACK))    &&
-                                  (static_cast<int>(kit::DEditPlace::out) ==
-                                   static_cast<int>(D_CLI_EDIT_OUT))     &&
-                                  (static_cast<int>(kit::DEditPlace::output) ==
-                                   static_cast<int>(D_CLI_EDIT_OUTPUT))  &&
-                                  (static_cast<re_std::uint32_t>(
-                                       kit::DProgramFlags::edits_to_output) ==
-                                   D_CLI_PROGRAM_EDITS_TO_OUTPUT)        &&
-                                  (none.record().operand == D_NULLPTR)   &&
-                                  (none.record().out == D_NULLPTR)       &&
-                                  (none.record().dry_run == D_NULLPTR)   &&
-                                  (none.record().in_place == D_NULLPTR)  &&
-                                  (!none.dry_run()),
-                                  "D01",
-                                  "the vocabulary, and an edit made empty");
+    bool               held =
+        D_TESTS_CLI_CHECK((static_cast<int>(kit::DEditPlace::back) ==
+                           static_cast<int>(D_CLI_EDIT_BACK))    &&
+                          (static_cast<int>(kit::DEditPlace::out) ==
+                           static_cast<int>(D_CLI_EDIT_OUT))     &&
+                          (static_cast<int>(kit::DEditPlace::output) ==
+                           static_cast<int>(D_CLI_EDIT_OUTPUT))  &&
+                          (static_cast<re_std::uint32_t>(
+                               kit::DProgramFlags::edits_to_output) ==
+                           D_CLI_PROGRAM_EDITS_TO_OUTPUT)        &&
+                          (none.record().operand == D_NULLPTR)   &&
+                          (none.record().out == D_NULLPTR)       &&
+                          (none.record().dry_run == D_NULLPTR)   &&
+                          (none.record().in_place == D_NULLPTR)  &&
+                          (!none.dry_run()),
+                          "D01",
+                          "the vocabulary, and an edit made empty");
 
     // a scratch directory for the file
     if (!D_TESTS_CLI_CHECK(d_tests_arg_files_enter(&files),
@@ -1230,12 +1227,12 @@ d_tests_cli_cpp_plugins()
     std::string       found;
     std::string       searched;
     std::string       why;
-    bool              held = D_TESTS_CLI_CHECK(
-                                 (kit::executable_path(D_NULLPTR,
-                                                       executable) == 0) &&
-                                 (!executable.empty()),
-                                 "G01",
-                                 "the runner's own file");
+    bool              held =
+        D_TESTS_CLI_CHECK((kit::executable_path(D_NULLPTR,
+                                                executable) == 0) &&
+                          (!executable.empty()),
+                          "G01",
+                          "the runner's own file");
 
 #if (D_INTERNAL_CLI_PLUGIN_VARIABLE == 1)
     (void)d_tests_cli_setenv("PROG_PLUGIN_PATH",

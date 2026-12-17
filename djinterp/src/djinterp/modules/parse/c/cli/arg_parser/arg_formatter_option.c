@@ -1000,8 +1000,8 @@ d_arg_internal_help_named_line(
     struct dj_arg_buffer*              _out
 )
 {
-    const float  ratio  = d_arg_internal_help_ratio(
-                              _formatter->long_option_alignment_ratio);
+    const float  ratio  =
+        d_arg_internal_help_ratio(_formatter->long_option_alignment_ratio);
     const int    shorts = d_arg_internal_help_scaled(_formatter->column_width,
                                                      ratio);
     const int    longs  = d_arg_internal_help_int(_formatter->column_width) -

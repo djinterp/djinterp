@@ -1223,10 +1223,10 @@ NS_INTERNAL
                                                     expr_chain_of(op.kind)));
         }
 
-        const expr_term node = expr_power_identities(
-                                   expr_fold_constants(
-                                       expr_application(op,
-                                                        simplified)));
+        const expr_term node =
+            expr_power_identities(expr_fold_constants(
+                                      expr_application(op,
+                                                       simplified)));
 
         // a leaf now, or no chain's root
         if (!expr_is_application(node))

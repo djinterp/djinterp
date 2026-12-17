@@ -225,8 +225,7 @@ public:
         if (this->is_at_rule())
         {
             const DLessAtRuleKind   ak =
-                less_at_rule_kind_from_name(
-                    this->at_keyword().c_str());
+                less_at_rule_kind_from_name(this->at_keyword().c_str());
             if (ak == DLessAtRuleKind::plugin)
             {
                 return DLessRuleKind::plugin_import;

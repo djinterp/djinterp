@@ -245,8 +245,8 @@ d_tests_markdown_render_lists(void)
                            "+ [x] done\n+ [ ] todo\n\n" "> - x\n> - y\n\n"));
 
     md_document  apart;
-    md_new_block code = d_tests_markdown_block_of(
-                           DMarkdownBlockKind::indented_code_block);
+    md_new_block code =
+        d_tests_markdown_block_of(DMarkdownBlockKind::indented_code_block);
 
     root = apart.root_block();
     root.add_block(d_tests_markdown_list(false,

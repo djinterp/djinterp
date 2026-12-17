@@ -100,9 +100,8 @@ d_tests_json_count_of(
     uint32_t                         _index
 )
 {
-    const struct dj_parse_json_node* node =
-        d_parse_json_tree_node(_tree,
-                               _index);
+    const struct dj_parse_json_node* node = d_parse_json_tree_node(_tree,
+                                                                   _index);
 
     return (node != NULL) ? node->count : 0xFFFFFFFFu;
 }
@@ -120,9 +119,8 @@ d_tests_json_is_null(
     uint32_t                         _index
 )
 {
-    const struct dj_parse_json_node* node =
-        d_parse_json_tree_node(_tree,
-                               _index);
+    const struct dj_parse_json_node* node = d_parse_json_tree_node(_tree,
+                                                                   _index);
 
     return ( (node != NULL) &&
              (node->kind == (uint8_t)D_PARSE_JSON_NULL) );
@@ -164,9 +162,8 @@ d_tests_json_setting(
     const char*                      _name
 )
 {
-    const struct dj_parse_json_node* list =
-        d_parse_json_tree_node(_tree,
-                               _settings);
+    const struct dj_parse_json_node* list = d_parse_json_tree_node(_tree,
+                                                                   _settings);
 
     // each setting, by its name
     for (uint32_t i = (list != NULL) ? list->first : D_PARSE_JSON_NO_NODE;

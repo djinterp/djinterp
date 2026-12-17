@@ -1528,10 +1528,10 @@ d_array_common_resize_amount(
 
     size_t result = 0;
 
-    dj_container_status_t status = d_array_common_is_valid_resize_amount(
-                                       _count,
-                                       _amount,
-                                       &result);
+    dj_container_status_t status =
+        d_array_common_is_valid_resize_amount(_count,
+                                              _amount,
+                                              &result);
 
     // the check's code says why the new size is refused
     if (d_container_failed(status))
@@ -1578,11 +1578,11 @@ d_array_common_resize_factor(
 
     double result = 0;
 
-    dj_container_status_t status = d_array_common_is_valid_resize_factor(
-                                       _count,
-                                       _factor,
-                                       &result,
-                                       true);
+    dj_container_status_t status =
+        d_array_common_is_valid_resize_factor(_count,
+                                              _factor,
+                                              &result,
+                                              true);
 
     // the check's code says why the new size is refused
     if (d_container_failed(status))

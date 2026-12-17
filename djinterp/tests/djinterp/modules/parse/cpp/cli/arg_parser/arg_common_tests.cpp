@@ -1038,8 +1038,7 @@ const step_fn ERRORS_STEPS[] =
 
 // ERRORS_COUNT
 //   constant: how many steps ERRORS_STEPS holds.
-const std::size_t ERRORS_COUNT =
-    sizeof(ERRORS_STEPS) / sizeof(ERRORS_STEPS[0]);
+const std::size_t ERRORS_COUNT = sizeof(ERRORS_STEPS) / sizeof(ERRORS_STEPS[0]);
 
 /**
  * @brief Writes a list of texts read every way: its size and ends, its

@@ -731,15 +731,15 @@ d_internal_counter_add32(
 )
 {
     bool           whole = false;
-    const uint32_t moved = d_internal_counter_step32(
-                               _type,
-                               d_internal_counter_load32(_value,
-                                                         _type),
-                               true,
-                               _amount,
-                               _lower_gap,
-                               _upper_gap,
-                               &whole);
+    const uint32_t moved =
+        d_internal_counter_step32(_type,
+                                  d_internal_counter_load32(_value,
+                                                            _type),
+                                  true,
+                                  _amount,
+                                  _lower_gap,
+                                  _upper_gap,
+                                  &whole);
 
     d_internal_counter_store32(_value,
                                _type,
@@ -772,15 +772,15 @@ d_internal_counter_sub32(
 )
 {
     bool           whole = false;
-    const uint32_t moved = d_internal_counter_step32(
-                               _type,
-                               d_internal_counter_load32(_value,
-                                                         _type),
-                               false,
-                               _amount,
-                               _lower_gap,
-                               _upper_gap,
-                               &whole);
+    const uint32_t moved =
+        d_internal_counter_step32(_type,
+                                  d_internal_counter_load32(_value,
+                                                            _type),
+                                  false,
+                                  _amount,
+                                  _lower_gap,
+                                  _upper_gap,
+                                  &whole);
 
     d_internal_counter_store32(_value,
                                _type,
@@ -978,15 +978,15 @@ d_internal_counter_add64(
 )
 {
     bool           whole = false;
-    const uint64_t moved = d_internal_counter_step64(
-                               _type,
-                               d_internal_counter_load64(_value,
-                                                         _type),
-                               true,
-                               _amount,
-                               _lower_gap,
-                               _upper_gap,
-                               &whole);
+    const uint64_t moved =
+        d_internal_counter_step64(_type,
+                                  d_internal_counter_load64(_value,
+                                                            _type),
+                                  true,
+                                  _amount,
+                                  _lower_gap,
+                                  _upper_gap,
+                                  &whole);
 
     d_internal_counter_store64(_value,
                                _type,
@@ -1018,15 +1018,15 @@ d_internal_counter_sub64(
 )
 {
     bool           whole = false;
-    const uint64_t moved = d_internal_counter_step64(
-                               _type,
-                               d_internal_counter_load64(_value,
-                                                         _type),
-                               false,
-                               _amount,
-                               _lower_gap,
-                               _upper_gap,
-                               &whole);
+    const uint64_t moved =
+        d_internal_counter_step64(_type,
+                                  d_internal_counter_load64(_value,
+                                                            _type),
+                                  false,
+                                  _amount,
+                                  _lower_gap,
+                                  _upper_gap,
+                                  &whole);
 
     d_internal_counter_store64(_value,
                                _type,

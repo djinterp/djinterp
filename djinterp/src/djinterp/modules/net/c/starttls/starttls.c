@@ -459,11 +459,10 @@ d_internal_write_all(
     }
     else
     {
-        const enum dj_net_error written =
-            d_net_write_all(_session->connection,
-                            _data,
-                            _size,
-                            NULL);
+        const enum dj_net_error written = d_net_write_all(_session->connection,
+                                                          _data,
+                                                          _size,
+                                                          NULL);
 
         status = (written == D_NET_OK)
                      ? D_STARTTLS_OK
@@ -511,11 +510,10 @@ d_internal_fill(
     }
 
     size_t                       received = 0;
-    const enum dj_starttls_error status   =
-        d_internal_read(_session,
-                        into,
-                        room,
-                        &received);
+    const enum dj_starttls_error status   = d_internal_read(_session,
+                                                            into,
+                                                            room,
+                                                            &received);
 
     if (status == D_STARTTLS_OK)
     {
@@ -1036,8 +1034,7 @@ d_starttls_init(
     }
 
     char* buffer      = malloc(_options->buffer_bytes);
-    char* server_name =
-        d_internal_copy_string(_options->server_name);
+    char* server_name = d_internal_copy_string(_options->server_name);
 
     // either allocation failing undoes both
     if ( (!buffer) ||
@@ -1224,9 +1221,8 @@ d_starttls_recv(
         return status;
     }
 
-    const struct dj_pack_text held =
-        d_net_line_buffer_held(&_session->lines,
-                               _session->buffer);
+    const struct dj_pack_text held = d_net_line_buffer_held(&_session->lines,
+                                                            _session->buffer);
 
     // buffered bytes come first
     if (held.length > 0)
@@ -1430,8 +1426,7 @@ d_starttls_recv_line(
     *_line   = NULL;
     *_length = 0;
 
-    enum dj_starttls_error status =
-        d_internal_require_open(_session);
+    enum dj_starttls_error status = d_internal_require_open(_session);
 
     // look for a line end, reading more until one arrives
     while (status == D_STARTTLS_OK)

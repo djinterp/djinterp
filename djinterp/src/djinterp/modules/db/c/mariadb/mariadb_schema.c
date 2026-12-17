@@ -1605,12 +1605,12 @@ int d_mariadb_create_view(
     if ( (unless) &&
          (!native) )
     {
-        const int result = d_internal_mariadb_settled(
-            _db,
-            D_INTERNAL_MARIADB_RELATION,
-            &path,
-            false,
-            &done);
+        const int result =
+            d_internal_mariadb_settled(_db,
+                                       D_INTERNAL_MARIADB_RELATION,
+                                       &path,
+                                       false,
+                                       &done);
 
         if ( (result != 0) ||
              (done) )
@@ -1760,12 +1760,12 @@ int d_mariadb_create_trigger(
     if ( (unless) &&
          (!native) )
     {
-        const int result = d_internal_mariadb_settled(
-            _db,
-            D_INTERNAL_MARIADB_TRIGGER,
-            &path,
-            false,
-            &done);
+        const int result =
+            d_internal_mariadb_settled(_db,
+                                       D_INTERNAL_MARIADB_TRIGGER,
+                                       &path,
+                                       false,
+                                       &done);
 
         if ( (result != 0) ||
              (done) )

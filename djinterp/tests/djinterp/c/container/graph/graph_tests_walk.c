@@ -76,10 +76,9 @@ d_tests_graph_walk_vertices
 bool
 d_tests_graph_walk_vertices(void)
 {
-    struct dj_graph*          graph = d_tests_graph_make(
-                                          D_GRAPH_FLAG_DIRECTED,
-                                          0u,
-                                          0u);
+    struct dj_graph*          graph = d_tests_graph_make(D_GRAPH_FLAG_DIRECTED,
+                                                         0u,
+                                                         0u);
     struct dj_graph_vertex_id v[4]  = { { 0u, 0u } };
     struct dj_graph_vertex_id at    = d_graph_vertex_none();
 
@@ -284,12 +283,12 @@ d_tests_graph_walk_undirected
 bool
 d_tests_graph_walk_undirected(void)
 {
-    struct dj_graph*          graph    = d_tests_graph_make(
-                                             D_GRAPH_FLAG_UNDIRECTED |
-                                                 D_GRAPH_FLAG_PARALLEL |
-                                                 D_GRAPH_FLAG_LOOPS,
-                                             0u,
-                                             0u);
+    struct dj_graph*          graph    =
+        d_tests_graph_make(D_GRAPH_FLAG_UNDIRECTED |
+                               D_GRAPH_FLAG_PARALLEL |
+                               D_GRAPH_FLAG_LOOPS,
+                           0u,
+                           0u);
     struct dj_graph_vertex_id v[3]     = { { 0u, 0u } };
     struct dj_graph_edge_id   e[4]     = { { 0u, 0u } };
     struct dj_graph_edge_id   at       = d_graph_edge_none();

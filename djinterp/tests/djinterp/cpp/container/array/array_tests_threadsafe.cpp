@@ -196,11 +196,10 @@ tests_threadsafe_bulk_operations()
                  (a.at(0) == 10) ));
     D_AY_CHECK(a.version() == v0 + 2);
 
-    const int sum = a.apply_read(
-        [](const ts4_array& _x)
-        {
-            return _x[0] + _x[1] + _x[2] + _x[3];
-        });
+    const int sum = a.apply_read([](const ts4_array& _x)
+                                 {
+                                     return _x[0] + _x[1] + _x[2] + _x[3];
+                                 });
     D_AY_CHECK(sum == 19);
     D_AY_CHECK(a.version() == v0 + 2);
 
@@ -569,11 +568,10 @@ tests_threadsafe_snapshot_and_optimistic()
     D_AY_CHECK(( (s[0] == 1) &&
                  (s.data()[0] == 1) ));
 
-    const int first = a.optimistic(
-        [](const ts4_array& _x)
-        {
-            return _x[0];
-        });
+    const int first = a.optimistic([](const ts4_array& _x)
+                                   {
+                                       return _x[0];
+                                   });
     D_AY_CHECK(first == 100);
 
     return true;

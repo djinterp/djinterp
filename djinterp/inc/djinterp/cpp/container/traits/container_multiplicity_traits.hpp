@@ -319,16 +319,12 @@ public:
         multiplicity_kind_of<clean_type>::value;
     static constexpr std::size_t       bound =
         multiplicity_bound_of<clean_type>::value;
-    static constexpr const char*       kind_name =
-        multiplicity_kind_name(kind);
+    static constexpr const char*       kind_name = multiplicity_kind_name(kind);
 
     // shorthands
-    static constexpr bool is_sequence =
-        is_sequence_kind(kind);
-    static constexpr bool is_unique =
-        is_unique_kind(kind);
-    static constexpr bool is_multiset =
-        is_multiset_kind(kind);
+    static constexpr bool is_sequence = is_sequence_kind(kind);
+    static constexpr bool is_unique = is_unique_kind(kind);
+    static constexpr bool is_multiset = is_multiset_kind(kind);
 };
 
 NS_END  // djinterp

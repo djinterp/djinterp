@@ -2024,8 +2024,8 @@ cli::DOption DCommandInterface<Derived, Base>::add_option_function(
 )
 {
     const ::dj_arg_type* const type  = type_traits<Type>::descriptor();
-    ::dj_arg_option* const     added = d_arg_command_add_option_callback(
-                                          record(),
+    ::dj_arg_option* const     added =
+        d_arg_command_add_option_callback(record(),
                                           _names.get(),
                                           &internal::typed_function<Type,
                                                                     Function>,
@@ -4617,12 +4617,12 @@ int internal::DTypedCall<Type, Function>::operator()() const
     const ::dj_arg_convert_context context = { m_option->integer_rule,
                                               m_option,
                                               D_NULLPTR };
-    const int                     result  = d_arg_convert(
-                                                type_traits<Type>::descriptor(),
-                                                m_results,
-                                                m_count,
-                                                target,
-                                                &context);
+    const int                     result  =
+        d_arg_convert(type_traits<Type>::descriptor(),
+                      m_results,
+                      m_count,
+                      target,
+                      &context);
 
     // values that do not convert are not given to the function
     if (result != D_ARG_OK)

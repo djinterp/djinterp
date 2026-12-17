@@ -1451,9 +1451,8 @@ d_internal_tls_openssl_context_create(
         return d_internal_tls_openssl_library_failure();
     }
 
-    const enum dj_tls_error status =
-        d_internal_tls_openssl_configure(context,
-                                         _config);
+    const enum dj_tls_error status = d_internal_tls_openssl_configure(context,
+                                                                      _config);
 
     // a context that cannot honour its configuration is not kept
     if (status != D_TLS_OK)

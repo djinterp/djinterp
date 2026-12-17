@@ -413,15 +413,13 @@ struct DHtmlDialect
     //   constant: whether tag names must be emitted in lowercase.
     // XHTML requires this; HTML is case-insensitive but lowercase
     // is the convention.
-    static D_CONSTEXPR_VAR bool require_lowercase_tags =
-        is_xhtml_version(Flag);
+    static D_CONSTEXPR_VAR bool require_lowercase_tags = is_xhtml_version(Flag);
 
     // require_quoted_attrs
     //   constant: whether attribute values must be quoted. XHTML
     // requires this; HTML allows unquoted values for many
     // attributes but quoting is always safe.
-    static D_CONSTEXPR_VAR bool require_quoted_attrs =
-        is_xhtml_version(Flag);
+    static D_CONSTEXPR_VAR bool require_quoted_attrs = is_xhtml_version(Flag);
 
     // attr_quote_char
     //   constant: the quote character used for attribute values.

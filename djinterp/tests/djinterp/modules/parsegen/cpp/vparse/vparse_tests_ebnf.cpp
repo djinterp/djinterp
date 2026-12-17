@@ -181,8 +181,7 @@ bool tests_ebnf_grouping()
 
     const vp::peg::DProgram optional =
         build("S = \"a\" (\"b\" | \"c\")? \"d\" ;", ok_optional);
-    const vp::peg::DProgram repeated =
-        build("S = (\"ab\")+ ;", ok_repeated);
+    const vp::peg::DProgram repeated = build("S = (\"ab\")+ ;", ok_repeated);
     const vp::peg::DProgram any =
         build("S = \"<\" . \">\" ;  # any one symbol", ok_any);
 

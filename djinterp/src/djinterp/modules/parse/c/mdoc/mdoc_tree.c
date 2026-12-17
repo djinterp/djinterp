@@ -557,9 +557,8 @@ d_parse_mdoc_tree_text(
     uint32_t*                              _size
 )
 {
-    const struct dj_parse_mdoc_tree_node* node =
-        d_parse_mdoc_tree_node(_tree,
-                               _index);
+    const struct dj_parse_mdoc_tree_node* node = d_parse_mdoc_tree_node(_tree,
+                                                                        _index);
 
     // no such node
     if (node == NULL)

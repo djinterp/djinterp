@@ -228,16 +228,15 @@ bool tests_atomic_size_noexcept()
     static_assert(noexcept(s.compare_exchange_strong(e, 1)),   "");
     static_assert(noexcept(static_cast<std::size_t>(s)),       "");
 
-    const bool ok =
-        noexcept(s.load())                         &&
-        noexcept(s.store(1))                       &&
-        noexcept(s.fetch_add(1))                   &&
-        noexcept(s.fetch_sub(1))                   &&
-        noexcept(s.increment())                    &&
-        noexcept(s.decrement())                    &&
-        noexcept(s.compare_exchange_weak(e, 1))    &&
-        noexcept(s.compare_exchange_strong(e, 1))  &&
-        noexcept(static_cast<std::size_t>(s));
+    const bool ok = noexcept(s.load())                         &&
+                    noexcept(s.store(1))                       &&
+                    noexcept(s.fetch_add(1))                   &&
+                    noexcept(s.fetch_sub(1))                   &&
+                    noexcept(s.increment())                    &&
+                    noexcept(s.decrement())                    &&
+                    noexcept(s.compare_exchange_weak(e, 1))    &&
+                    noexcept(s.compare_exchange_strong(e, 1))  &&
+                    noexcept(static_cast<std::size_t>(s));
     D_AT_CHECK(ok);
 
     return true;
@@ -258,14 +257,13 @@ bool tests_atomic_version_noexcept()
     static_assert(noexcept(v.compare_exchange_strong(e, 1)),    "");
     static_assert(noexcept(static_cast<std::uint64_t>(v)),      "");
 
-    const bool ok =
-        noexcept(v.load())                         &&
-        noexcept(v.store(1))                       &&
-        noexcept(v.fetch_add(1))                   &&
-        noexcept(v.bump())                         &&
-        noexcept(v.compare_exchange_weak(e, 1))    &&
-        noexcept(v.compare_exchange_strong(e, 1))  &&
-        noexcept(static_cast<std::uint64_t>(v));
+    const bool ok = noexcept(v.load())                         &&
+                    noexcept(v.store(1))                       &&
+                    noexcept(v.fetch_add(1))                   &&
+                    noexcept(v.bump())                         &&
+                    noexcept(v.compare_exchange_weak(e, 1))    &&
+                    noexcept(v.compare_exchange_strong(e, 1))  &&
+                    noexcept(static_cast<std::uint64_t>(v));
     D_AT_CHECK(ok);
 
     return true;

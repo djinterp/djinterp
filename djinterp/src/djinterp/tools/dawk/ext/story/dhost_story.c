@@ -1965,11 +1965,10 @@ d_story_sound_label(
     size_t                 _sound
 )
 {
-    const struct dj_internal_sound* const sound =
-        d_internal_sound(_story,
-                         _slide,
-                         _layer,
-                         _sound);
+    const struct dj_internal_sound* const sound = d_internal_sound(_story,
+                                                                   _slide,
+                                                                   _layer,
+                                                                   _sound);
 
     return (sound) ? sound->label : "";
 }
@@ -1986,11 +1985,10 @@ d_story_sound_media(
     size_t                 _sound
 )
 {
-    const struct dj_internal_sound* const sound =
-        d_internal_sound(_story,
-                         _slide,
-                         _layer,
-                         _sound);
+    const struct dj_internal_sound* const sound = d_internal_sound(_story,
+                                                                   _slide,
+                                                                   _layer,
+                                                                   _sound);
 
     return (sound) ? _story->media[sound->media].name : "";
 }
@@ -2007,11 +2005,10 @@ d_story_sound_captions(
     size_t                 _sound
 )
 {
-    const struct dj_internal_sound* const sound =
-        d_internal_sound(_story,
-                         _slide,
-                         _layer,
-                         _sound);
+    const struct dj_internal_sound* const sound = d_internal_sound(_story,
+                                                                   _slide,
+                                                                   _layer,
+                                                                   _sound);
 
     return (sound) ? sound->captions : "";
 }
@@ -2028,11 +2025,10 @@ d_story_sound_start(
     size_t                 _sound
 )
 {
-    const struct dj_internal_sound* const sound =
-        d_internal_sound(_story,
-                         _slide,
-                         _layer,
-                         _sound);
+    const struct dj_internal_sound* const sound = d_internal_sound(_story,
+                                                                   _slide,
+                                                                   _layer,
+                                                                   _sound);
 
     return (sound) ? sound->start : -1L;
 }
@@ -2049,11 +2045,10 @@ d_story_sound_length(
     size_t                 _sound
 )
 {
-    const struct dj_internal_sound* const sound =
-        d_internal_sound(_story,
-                         _slide,
-                         _layer,
-                         _sound);
+    const struct dj_internal_sound* const sound = d_internal_sound(_story,
+                                                                   _slide,
+                                                                   _layer,
+                                                                   _sound);
 
     return (sound) ? sound->length : -1L;
 }
@@ -2085,11 +2080,10 @@ d_story_replace_sound(
         return D_STORY_FAILED;
     }
 
-    const struct dj_internal_sound* const sound =
-        d_internal_sound(_story,
-                         _slide,
-                         _layer,
-                         _sound);
+    const struct dj_internal_sound* const sound = d_internal_sound(_story,
+                                                                   _slide,
+                                                                   _layer,
+                                                                   _sound);
 
     // a slide, a layer or a sound that is not there is absent, not failed
     if (!sound)

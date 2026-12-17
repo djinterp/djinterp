@@ -551,9 +551,8 @@ d_tests_imap_rendered(
     d_tests_imap_capture_init(&timed,
                               sizeof(timed.data));
 
-    const enum dj_imap_error converted =
-        d_imap_datetime_to_unix(_row->datetime,
-                                &seconds);
+    const enum dj_imap_error converted = d_imap_datetime_to_unix(_row->datetime,
+                                                                 &seconds);
     const enum dj_imap_error dated =
         d_imap_date_write(d_tests_imap_capture_sink(&date),
                           _row->datetime);

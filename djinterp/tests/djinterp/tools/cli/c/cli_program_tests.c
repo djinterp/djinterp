@@ -3507,14 +3507,13 @@ d_internal_cli_main_again(void)
                           "A04",
                           "the parser alone takes main's arguments "
                           "again");
-    const bool   taken =
-        D_TESTS_CLI_CHECK(( (d_internal_cli_taken_again(
-                                 __argc,
-                                 (const char* const*)__argv,
-                                 &again)) &&
-                            (again == (size_t)__argc) ),
-                          "A03",
-                          "main's own arguments, taken again");
+    const bool   taken = D_TESTS_CLI_CHECK(( (d_internal_cli_taken_again(
+                                                  __argc,
+                                                  (const char* const*)__argv,
+                                                  &again)) &&
+                                             (again == (size_t)__argc) ),
+                                           "A03",
+                                           "main's own arguments, taken again");
 
     // main's arguments not taken again: said
     if ( (!own) ||

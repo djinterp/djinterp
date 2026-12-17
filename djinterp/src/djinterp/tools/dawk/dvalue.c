@@ -1332,9 +1332,8 @@ d_awk_array_lookup(
                               ? 8u
                               : (_array->entry_capacity * 2u);
 
-        struct dj_internal_entry* grown =
-            realloc(_array->entries,
-                    capacity * sizeof(*grown));
+        struct dj_internal_entry* grown = realloc(_array->entries,
+                                                  capacity * sizeof(*grown));
 
         // report the failure rather than creating a partial element
         if (!grown)

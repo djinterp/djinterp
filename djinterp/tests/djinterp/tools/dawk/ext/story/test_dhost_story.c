@@ -2276,12 +2276,11 @@ d_tests_placing(
 
     // the course written, read back
     const struct dj_story_driver* const drivers[1] = { d_articulate_driver() };
-    struct dj_story* const              back       =
-        d_story_open(out,
-                     drivers,
-                     1u,
-                     why,
-                     sizeof(why));
+    struct dj_story* const              back       = d_story_open(out,
+                                                                  drivers,
+                                                                  1u,
+                                                                  why,
+                                                                  sizeof(why));
 
     d_tests_check(back != NULL,
                   "the course written opens");

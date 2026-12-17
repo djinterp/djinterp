@@ -677,9 +677,9 @@ d_text_buffer_append_string(
         return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
-    dj_container_status_t status = d_text_buffer_ensure_capacity(
-                                       _buffer,
-                                       _buffer->count + len + 1);
+    dj_container_status_t status =
+        d_text_buffer_ensure_capacity(_buffer,
+                                      _buffer->count + len + 1);
 
     if (d_container_failed(status))
     {
@@ -724,9 +724,9 @@ d_text_buffer_append_string_n(
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    dj_container_status_t status = d_text_buffer_ensure_capacity(
-                                       _buffer,
-                                       _buffer->count + _length + 1);
+    dj_container_status_t status =
+        d_text_buffer_ensure_capacity(_buffer,
+                                      _buffer->count + _length + 1);
 
     if (d_container_failed(status))
     {
@@ -772,9 +772,9 @@ d_text_buffer_append_buffer(
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    dj_container_status_t status = d_text_buffer_ensure_capacity(
-                                       _buffer,
-                                       _buffer->count + _length + 1);
+    dj_container_status_t status =
+        d_text_buffer_ensure_capacity(_buffer,
+                                      _buffer->count + _length + 1);
 
     if (d_container_failed(status))
     {
@@ -807,9 +807,9 @@ d_text_buffer_append_char(
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    dj_container_status_t status = d_text_buffer_ensure_capacity(
-                                       _buffer,
-                                       _buffer->count + 2);
+    dj_container_status_t status =
+        d_text_buffer_ensure_capacity(_buffer,
+                                      _buffer->count + 2);
 
     if (d_container_failed(status))
     {
@@ -843,9 +843,9 @@ d_text_buffer_append_chars(
         return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
-    dj_container_status_t status = d_text_buffer_ensure_capacity(
-                                       _buffer,
-                                       _buffer->count + _count + 1);
+    dj_container_status_t status =
+        d_text_buffer_ensure_capacity(_buffer,
+                                      _buffer->count + _count + 1);
 
     if (d_container_failed(status))
     {
@@ -901,11 +901,11 @@ d_text_buffer_append_formatted(
         return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
     }
 
-    dj_container_status_t status = d_text_buffer_ensure_capacity(
-                                       _buffer,
-                                       _buffer->count +
-                                       (size_t)required_size +
-                                       1);
+    dj_container_status_t status =
+        d_text_buffer_ensure_capacity(_buffer,
+                                      _buffer->count +
+                                      (size_t)required_size +
+                                      1);
 
     if (d_container_failed(status))
     {
@@ -974,9 +974,9 @@ d_text_buffer_prepend_string(
         return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
-    dj_container_status_t status = d_text_buffer_ensure_capacity(
-                                       _buffer,
-                                       _buffer->count + len + 1);
+    dj_container_status_t status =
+        d_text_buffer_ensure_capacity(_buffer,
+                                      _buffer->count + len + 1);
 
     if (d_container_failed(status))
     {
@@ -1028,9 +1028,9 @@ d_text_buffer_prepend_buffer(
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    dj_container_status_t status = d_text_buffer_ensure_capacity(
-                                       _buffer,
-                                       _buffer->count + _length + 1);
+    dj_container_status_t status =
+        d_text_buffer_ensure_capacity(_buffer,
+                                      _buffer->count + _length + 1);
 
     if (d_container_failed(status))
     {
@@ -1070,9 +1070,9 @@ d_text_buffer_prepend_char(
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    dj_container_status_t status = d_text_buffer_ensure_capacity(
-                                       _buffer,
-                                       _buffer->count + 2);
+    dj_container_status_t status =
+        d_text_buffer_ensure_capacity(_buffer,
+                                      _buffer->count + 2);
 
     if (d_container_failed(status))
     {
@@ -1124,9 +1124,9 @@ d_text_buffer_insert_string(
         return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
-    dj_container_status_t status = d_text_buffer_ensure_capacity(
-                                       _buffer,
-                                       _buffer->count + len + 1);
+    dj_container_status_t status =
+        d_text_buffer_ensure_capacity(_buffer,
+                                      _buffer->count + len + 1);
 
     if (d_container_failed(status))
     {
@@ -1186,9 +1186,9 @@ d_text_buffer_insert_buffer(
         return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
     }
 
-    dj_container_status_t status = d_text_buffer_ensure_capacity(
-                                       _buffer,
-                                       _buffer->count + _length + 1);
+    dj_container_status_t status =
+        d_text_buffer_ensure_capacity(_buffer,
+                                      _buffer->count + _length + 1);
 
     if (d_container_failed(status))
     {
@@ -1235,9 +1235,9 @@ d_text_buffer_insert_char(
         return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
     }
 
-    dj_container_status_t status = d_text_buffer_ensure_capacity(
-                                       _buffer,
-                                       _buffer->count + 2);
+    dj_container_status_t status =
+        d_text_buffer_ensure_capacity(_buffer,
+                                      _buffer->count + 2);
 
     if (d_container_failed(status))
     {
@@ -1403,12 +1403,12 @@ d_text_buffer_append_formatted_chunked(
               args);
     va_end(args);
 
-    dj_container_status_t result = d_buffer_common_append_data_chunked(
-                                       &_buffer->chunks,
-                                       sizeof(char),
-                                       tmp,
-                                       (size_t)required_size,
-                                       _chunk_capacity);
+    dj_container_status_t result =
+        d_buffer_common_append_data_chunked(&_buffer->chunks,
+                                            sizeof(char),
+                                            tmp,
+                                            (size_t)required_size,
+                                            _chunk_capacity);
     free(tmp);
 
     return result;
@@ -1634,9 +1634,9 @@ d_text_buffer_set_formatted(
         return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
     }
 
-    dj_container_status_t status = d_text_buffer_ensure_capacity(
-                                       _buffer,
-                                       (size_t)required_size + 1);
+    dj_container_status_t status =
+        d_text_buffer_ensure_capacity(_buffer,
+                                      (size_t)required_size + 1);
 
     if (d_container_failed(status))
     {
@@ -3477,11 +3477,11 @@ d_text_buffer_filter_in_place(
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    dj_container_status_t status = d_buffer_common_filter_in_place(
-                                       _buffer->data,
-                                       &_buffer->count,
-                                       sizeof(char),
-                                       _chain);
+    dj_container_status_t status =
+        d_buffer_common_filter_in_place(_buffer->data,
+                                        &_buffer->count,
+                                        sizeof(char),
+                                        _chain);
 
     if (d_container_failed(status))
     {
@@ -3568,8 +3568,8 @@ d_text_buffer_filter_chunked(
     void*  out_data  = NULL;
     size_t out_count = 0;
 
-    dj_container_status_t status = d_buffer_common_filter_chunked(
-                                       _buffer->data,
+    dj_container_status_t status =
+        d_buffer_common_filter_chunked(_buffer->data,
                                        _buffer->count,
                                        sizeof(char),
                                        &_buffer->chunks,

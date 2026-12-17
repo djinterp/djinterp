@@ -129,11 +129,11 @@ d_tests_graph_handle_properties
 bool
 d_tests_graph_handle_properties(void)
 {
-    struct dj_graph*          graph = d_tests_graph_make(
-                                          D_GRAPH_FLAG_UNDIRECTED |
-                                              D_GRAPH_FLAG_LOOPS,
-                                          sizeof(int),
-                                          sizeof(double));
+    struct dj_graph*          graph =
+        d_tests_graph_make(D_GRAPH_FLAG_UNDIRECTED |
+                               D_GRAPH_FLAG_LOOPS,
+                           sizeof(int),
+                           sizeof(double));
     struct dj_graph_vertex_id a     = d_graph_vertex_none();
     struct dj_graph_vertex_id b     = d_graph_vertex_none();
     struct dj_graph_edge_id   e     = d_graph_edge_none();
@@ -391,10 +391,9 @@ d_tests_graph_handle_reserve
 bool
 d_tests_graph_handle_reserve(void)
 {
-    struct dj_graph*          graph = d_tests_graph_make(
-                                          D_GRAPH_FLAG_DIRECTED,
-                                          sizeof(int),
-                                          0u);
+    struct dj_graph*          graph = d_tests_graph_make(D_GRAPH_FLAG_DIRECTED,
+                                                         sizeof(int),
+                                                         0u);
     struct dj_graph_vertex_id a     = d_graph_vertex_none();
     void*                     data  = NULL;
     void*                     after = NULL;

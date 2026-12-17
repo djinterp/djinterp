@@ -3108,9 +3108,8 @@ protected:
         const std::vector<const row_type*>& _rows
     )
     {
-        using prepared_type =
-            decltype(std::declval<Connection&>().prepare(
-                std::declval<const std::string&>()));
+        using prepared_type = decltype(std::declval<Connection&>().prepare(
+                                  std::declval<const std::string&>()));
         using statement_ptr = typename prepared_type::value_type;
 
         DResult<std::vector<size_type>> listed = key_columns();
@@ -3849,8 +3848,7 @@ private:
 
                             if (undone)
                             {
-                                undone = m_connection.release_savepoint(
-                                             m_name);
+                                undone = m_connection.release_savepoint(m_name);
                             }
 
                             static_cast<void>(undone);

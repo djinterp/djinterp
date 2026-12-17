@@ -688,9 +688,9 @@ d_internal_path_join_rooted(
     }
 
     // the part of each root that names a volume, where one does
-    const size_t name1 = d_internal_path_root_name_len(
-                             _path1.text,
-                             d_internal_path_root_len(_path1.text));
+    const size_t name1 =
+        d_internal_path_root_name_len(_path1.text,
+                                      d_internal_path_root_len(_path1.text));
     const size_t name2 = d_internal_path_root_name_len(_path2.text,
                                                        _root2);
 

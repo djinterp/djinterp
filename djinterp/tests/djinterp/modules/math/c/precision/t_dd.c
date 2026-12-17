@@ -598,8 +598,7 @@ d_tests_specials(void)
 // from C++14, every function is a constant expression
 static constexpr double g_ca = 1.000000000931322574615478515625;
 static constexpr double g_cb = 0.999999999068677425384521484375;
-static constexpr struct dj_math_dd g_c_prod =
-    d_math_dd_two_product(g_ca, g_cb);
+static constexpr struct dj_math_dd g_c_prod = d_math_dd_two_product(g_ca, g_cb);
 static constexpr struct dj_math_dd g_c_sum  = d_math_dd_two_sum(1.0e16, 1.0);
 static constexpr struct dj_math_dd g_c_fast = d_math_dd_fast_two_sum(1.0e16,
                                                                      1.0);

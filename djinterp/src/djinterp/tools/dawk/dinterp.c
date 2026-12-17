@@ -604,9 +604,8 @@ d_internal_release(
                               ? 32u
                               : (_in->pool_capacity * 2u);
 
-        struct dj_awk_value** grown =
-            realloc(_in->pool,
-                    capacity * sizeof(*grown));
+        struct dj_awk_value** grown = realloc(_in->pool,
+                                              capacity * sizeof(*grown));
 
         // free the cell rather than losing track of it
         if (!grown)
@@ -764,9 +763,8 @@ d_internal_array(
                                   ? 8u
                                   : (_in->owned_capacity * 2u);
 
-            struct dj_awk_array** grown =
-                realloc(_in->owned,
-                        capacity * sizeof(*grown));
+            struct dj_awk_array** grown = realloc(_in->owned,
+                                                  capacity * sizeof(*grown));
 
             // free the array rather than losing track of it
             if (!grown)
@@ -982,9 +980,8 @@ d_internal_push_field(
                               ? 16u
                               : (_in->field_capacity * 2u);
 
-        struct dj_awk_value** grown =
-            realloc(_in->fields,
-                    capacity * sizeof(*grown));
+        struct dj_awk_value** grown = realloc(_in->fields,
+                                              capacity * sizeof(*grown));
 
         // report the failure rather than dropping the field
         if (!grown)
@@ -3858,9 +3855,8 @@ d_internal_call(
                               ? 16u
                               : (_in->frame_capacity * 2u);
 
-        struct dj_internal_frame* grown =
-            realloc(_in->frames,
-                    capacity * sizeof(*grown));
+        struct dj_internal_frame* grown = realloc(_in->frames,
+                                                  capacity * sizeof(*grown));
 
         // abandon the call when the stack could not grow
         if (!grown)
@@ -4837,9 +4833,8 @@ d_internal_stream_open(
                               ? 8u
                               : (_in->stream_capacity * 2u);
 
-        struct dj_internal_stream* grown =
-            realloc(_in->streams,
-                    capacity * sizeof(*grown));
+        struct dj_internal_stream* grown = realloc(_in->streams,
+                                                   capacity * sizeof(*grown));
 
         // report the failure rather than losing track of the handle
         if (!grown)

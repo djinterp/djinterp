@@ -1312,9 +1312,9 @@ d_internal_math_value_inexact_op(
     }
     else
     {
-        result.real = d_internal_math_value_op_ld(
-            _op, d_internal_math_value_as_ld(_a),
-            d_internal_math_value_as_ld(_b));
+        result.real =
+            d_internal_math_value_op_ld(_op, d_internal_math_value_as_ld(_a),
+                                        d_internal_math_value_as_ld(_b));
     }
 
     return result;

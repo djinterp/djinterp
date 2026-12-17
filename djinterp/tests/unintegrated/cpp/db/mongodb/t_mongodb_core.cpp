@@ -574,8 +574,8 @@ void d_tests_mongodb_core_commands(
 {
     std::printf("commands\n");
 
-    db::buffered_result_set reply = D_TESTS_DB_CORE_MUST(
-        _db.execute_query("{\"ping\": 1}"));
+    db::buffered_result_set reply =
+        D_TESTS_DB_CORE_MUST(_db.execute_query("{\"ping\": 1}"));
 
     D_TESTS_DB_CORE_CHECK( (reply.column_count() == 1u)           &&
                            (reply.column_name(0u) == "document")  &&
@@ -715,8 +715,8 @@ void d_tests_mongodb_core_documents(
     D_TESTS_DB_CORE_CHECK(_db.find_one("docs", "{\"_id\": 43}") ==
                           std::nullopt);
 
-    db::buffered_result_set keyed = D_TESTS_DB_CORE_MUST(
-        _db.find_keyed("docs", "{\"_id\": 42}"));
+    db::buffered_result_set keyed =
+        D_TESTS_DB_CORE_MUST(_db.find_keyed("docs", "{\"_id\": 42}"));
 
     D_TESTS_DB_CORE_CHECK( (keyed.column_count() == 2u)      &&
                            (keyed.column_name(0u) == "_id")  &&
@@ -731,16 +731,15 @@ void d_tests_mongodb_core_documents(
 
     D_TESTS_DB_CORE_CHECK( (written.matched == 1) &&
                            (written.modified == 1) );
-    written = D_TESTS_DB_CORE_MUST(
-        _db.update_many("docs", "{\"n\": {\"$lt\": 6}}",
-                        "{\"$inc\": {\"n\": 100}}"));
+    written =
+        D_TESTS_DB_CORE_MUST(_db.update_many("docs", "{\"n\": {\"$lt\": 6}}",
+                                             "{\"$inc\": {\"n\": 100}}"));
     D_TESTS_DB_CORE_CHECK( (written.matched == 4)   &&
                            (written.modified == 4)  &&
                            (_db.get_affected_rows() == 4) );
-    written = D_TESTS_DB_CORE_MUST(
-        _db.update_one("docs", "{\"_id\": 77}",
-                       "{\"$set\": {\"n\": 77}}",
-                       "{\"upsert\": true}"));
+    written = D_TESTS_DB_CORE_MUST(_db.update_one("docs", "{\"_id\": 77}",
+                                                  "{\"$set\": {\"n\": 77}}",
+                                                  "{\"upsert\": true}"));
     D_TESTS_DB_CORE_CHECK( (written.upserted == 1) &&
                            (_db.get_last_insert_id() == 77) );
     written = D_TESTS_DB_CORE_MUST(
@@ -1251,8 +1250,8 @@ void d_tests_mongodb_core_gridfs(
                                        "{\"filename\": \"a.bin\"}")),
                                    "\"kind\" : \"test\""));
 
-    const std::string empty = D_TESTS_DB_CORE_MUST(
-        _db.gridfs_upload("empty.bin", {}, "", "own"));
+    const std::string empty =
+        D_TESTS_DB_CORE_MUST(_db.gridfs_upload("empty.bin", {}, "", "own"));
 
     D_TESTS_DB_CORE_CHECK(_db.gridfs_download(empty, "own") ==
                           std::vector<re_std::uint8_t>());

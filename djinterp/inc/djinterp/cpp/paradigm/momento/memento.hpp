@@ -542,8 +542,7 @@ using clone_snapshot = DCloneSnapshot;
 struct DSerializedSnapshot
 {
     template<typename State>
-    using snapshot_type_for =
-        decltype(std::declval<const State>().serialize());
+    using snapshot_type_for = decltype(std::declval<const State>().serialize());
 
     // capture
     /**
@@ -637,8 +636,8 @@ NS_END  // internal
 struct DDeltaSnapshot
 {
     template<typename State>
-    using diff_type = decltype(
-        std::declval<const State>().diff(std::declval<const State>()));
+    using diff_type =
+        decltype(std::declval<const State>().diff(std::declval<const State>()));
 
     template<typename State>
     using snapshot_type_for = internal::delta_record<diff_type<State>>;
@@ -741,9 +740,8 @@ struct DExternalSnapshot
     RestoreCallable m_restore_fn;
 
     template<typename State>
-    using snapshot_type_for =
-        decltype(std::declval<CaptureCallable>()(
-            std::declval<const State&>()));
+    using snapshot_type_for = decltype(std::declval<CaptureCallable>()(
+                                  std::declval<const State&>()));
 
     // capture
     /**
@@ -2224,10 +2222,10 @@ concept snapshot_strategy = requires(const State& _cs, State& _s)
 template<typename Policy,
          typename Container,
          typename Snapshot>
-concept history_policy = requires(
-    const Container& _ch,
-    Container&       _h,
-    const Snapshot&  _snap)
+concept history_policy =
+    requires(const Container& _ch,
+             Container&       _h,
+             const Snapshot&  _snap)
 {
     { Policy::should_push(_ch, _snap) } -> std::convertible_to<bool>;
     { Policy::after_push(_h) };

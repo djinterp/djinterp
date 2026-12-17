@@ -604,9 +604,8 @@ void analyse(
         else if ( (answered) &&
                   (!failed) )
         {
-            const auto found =
-                remembered.find(std::make_pair(ins.m_arg,
-                                               step.m_off));
+            const auto found = remembered.find(std::make_pair(ins.m_arg,
+                                                              step.m_off));
             const int  depth = static_cast<int>(frames.size());
 
             // the first match's spans, moved to this depth

@@ -1691,9 +1691,9 @@ int d_postgres_cancel_start(
     if ( (PQcancelStatus(cancel) == CONNECTION_BAD) ||
          (PQcancelStart(cancel) != 1) )
     {
-        const int failed = d_internal_postgres_cancel_failed(
-                               PQcancelErrorMessage(cancel),
-                               _message);
+        const int failed =
+            d_internal_postgres_cancel_failed(PQcancelErrorMessage(cancel),
+                                              _message);
 
         PQcancelFinish(cancel);
 

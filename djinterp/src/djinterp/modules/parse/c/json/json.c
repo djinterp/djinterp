@@ -1299,10 +1299,9 @@ d_internal_json_bad_escape(
                                     0u);
     }
 
-    const struct dj_parse_diag_fact fact =
-        d_parse_diag_fact_text("escape",
-                               _text,
-                               1u + length);
+    const struct dj_parse_diag_fact fact = d_parse_diag_fact_text("escape",
+                                                                  _text,
+                                                                  1u + length);
 
     return d_internal_json_fail(_reader,
                                 _event,
@@ -1352,10 +1351,9 @@ d_internal_json_bad_hex(
 
     shown += (n > 0u) ? n : 1u;
 
-    const struct dj_parse_diag_fact fact =
-        d_parse_diag_fact_text("escape",
-                               _text,
-                               shown);
+    const struct dj_parse_diag_fact fact = d_parse_diag_fact_text("escape",
+                                                                  _text,
+                                                                  shown);
 
     return d_internal_json_fail(_reader,
                                 _event,

@@ -1788,8 +1788,8 @@ d_arg_internal_parse_take_name(
 )
 {
     struct dj_arg_text_list* const pending  = &_command->parser->pending;
-    const struct dj_pack_text      argument = d_arg_internal_parse_back(
-                                                  _command);
+    const struct dj_pack_text      argument =
+        d_arg_internal_parse_back(_command);
     struct dj_arg_command* const   whole    =
         d_arg_internal_find_subcommand(_command,
                                        argument,
@@ -1914,8 +1914,8 @@ d_arg_internal_parse_subcommand(
     }
 
     const struct dj_pack_text    argument = d_arg_internal_parse_back(_command);
-    struct dj_arg_command* const sub      = d_arg_internal_parse_take_name(
-                                                _command);
+    struct dj_arg_command* const sub      =
+        d_arg_internal_parse_take_name(_command);
 
     *_go_on = (sub != NULL);
 

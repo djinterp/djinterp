@@ -1155,12 +1155,11 @@ d_parse_diag_internal_event(
             {
                 const size_t room   = (size_t)D_PARSE_DIAG_MESSAGE_MAX -
                                       *_used;
-                const size_t length =
-                    d_parse_diag_write(_report->pattern,
-                                       _report->facts,
-                                       _report->fact_count,
-                                       _written + *_used,
-                                       room);
+                const size_t length = d_parse_diag_write(_report->pattern,
+                                                         _report->facts,
+                                                         _report->fact_count,
+                                                         _written + *_used,
+                                                         room);
 
                 _event->text      = _written + *_used;
                 _event->text_size = (length < room) ? length : room - 1u;
@@ -2255,9 +2254,8 @@ d_parse_diag_print(
     // render every record the sink managed to store
     for (uint32_t index = 0u; index < _sink->count; index++)
     {
-        const struct dj_parse_diagnostic* const diag =
-            d_parse_diag_at(_sink,
-                            index);
+        const struct dj_parse_diagnostic* const diag = d_parse_diag_at(_sink,
+                                                                       index);
 
         (void)d_parse_diag_format(_sink,
                                   diag,

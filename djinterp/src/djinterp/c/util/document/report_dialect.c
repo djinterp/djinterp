@@ -219,15 +219,14 @@ d_report_section_lower(
 
     if (done)
     {
-        done = d_internal_report_line(
-            &text,
-            0u,
-            d_doc_attributes_value_or(_bag,
-                                      "number",
-                                      ""),
-            d_doc_attributes_value_or(_bag,
-                                      "title",
-                                      ""));
+        done = d_internal_report_line(&text,
+                                      0u,
+                                      d_doc_attributes_value_or(_bag,
+                                                                "number",
+                                                                ""),
+                                      d_doc_attributes_value_or(_bag,
+                                                                "title",
+                                                                ""));
     }
 
     if (done)

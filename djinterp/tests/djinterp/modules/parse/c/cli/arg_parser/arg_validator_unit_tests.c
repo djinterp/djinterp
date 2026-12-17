@@ -1444,14 +1444,14 @@ d_tests_arg_unit_value_kinds
 bool
 d_tests_arg_unit_value_kinds(void)
 {
-    const bool units = d_tests_arg_unit_numeric(
-                           d_tests_arg_unit_of(D_ARG_BUILTIN_INT,
-                                               BYTES,
-                                               3u,
-                                               D_ARG_UNIT_DEFAULT,
-                                               NULL));
-    const bool size  = d_tests_arg_unit_numeric(
-                           d_arg_validator_as_size_value(true));
+    const bool units =
+        d_tests_arg_unit_numeric(d_tests_arg_unit_of(D_ARG_BUILTIN_INT,
+                                                     BYTES,
+                                                     3u,
+                                                     D_ARG_UNIT_DEFAULT,
+                                                     NULL));
+    const bool size  =
+        d_tests_arg_unit_numeric(d_arg_validator_as_size_value(true));
     const bool kept  =
         d_tests_arg_unit_copied("U_INT",
                                 d_tests_arg_unit_of(D_ARG_BUILTIN_INT,

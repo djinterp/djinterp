@@ -271,8 +271,8 @@ struct traversable_traits<std::vector<Type>, void>
         Function                 _function
     )
     {
-        using effect_t = decltype(
-            _function(std::declval<const Type&>()));            // F<B>
+        using effect_t =
+            decltype(_function(std::declval<const Type&>()));            // F<B>
         using inner_t  = applicative_value_type_t<effect_t>;     // B
         using vector_t = std::vector<inner_t>;
         using result_t = typename monad_rebind<effect_t, vector_t>::type;

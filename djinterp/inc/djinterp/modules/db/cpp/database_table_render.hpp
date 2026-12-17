@@ -362,8 +362,8 @@ public:
         {
             reference.engaged       = true;
             reference.target_table  = column.foreign_table.value();
-            reference.target_column = column.foreign_column.value_or(
-                                          std::string());
+            reference.target_column =
+                column.foreign_column.value_or(std::string());
         }
 
         return reference;

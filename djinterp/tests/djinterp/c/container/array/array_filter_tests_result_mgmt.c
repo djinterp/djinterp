@@ -39,11 +39,11 @@ d_tests_array_filter_result_data(
                               D_TEST_ARRAY_FILTER_DATA_SIZE);
 
     // test 1: valid result returns data pointer
-    struct dj_contiguous_filter_result res = d_contiguous_filter_take_first(
-                                                 data,
-                                                 D_TEST_ARRAY_FILTER_DATA_SIZE,
-                                                 sizeof(int),
-                                                 5);
+    struct dj_contiguous_filter_result res =
+        d_contiguous_filter_take_first(data,
+                                       D_TEST_ARRAY_FILTER_DATA_SIZE,
+                                       sizeof(int),
+                                       5);
 
     void* ptr = NULL;
 
@@ -110,11 +110,11 @@ d_tests_array_filter_result_count_fn(
                               D_TEST_ARRAY_FILTER_DATA_SIZE);
 
     // test 1: valid result
-    struct dj_contiguous_filter_result res = d_contiguous_filter_take_first(
-                                                 data,
-                                                 D_TEST_ARRAY_FILTER_DATA_SIZE,
-                                                 sizeof(int),
-                                                 7);
+    struct dj_contiguous_filter_result res =
+        d_contiguous_filter_take_first(data,
+                                       D_TEST_ARRAY_FILTER_DATA_SIZE,
+                                       sizeof(int),
+                                       7);
     size_t cnt = d_contiguous_filter_result_count(&res);
 
     result &= D_TEST_CHECK_MSG(_suite,
@@ -173,11 +173,11 @@ d_tests_array_filter_result_ok(
                               D_TEST_ARRAY_FILTER_DATA_SIZE);
 
     // test 1: successful operation -> true
-    struct dj_contiguous_filter_result res = d_contiguous_filter_take_first(
-                                                 data,
-                                                 D_TEST_ARRAY_FILTER_DATA_SIZE,
-                                                 sizeof(int),
-                                                 3);
+    struct dj_contiguous_filter_result res =
+        d_contiguous_filter_take_first(data,
+                                       D_TEST_ARRAY_FILTER_DATA_SIZE,
+                                       sizeof(int),
+                                       3);
 
     result &= D_TEST_CHECK_MSG(
                   _suite,
@@ -253,11 +253,11 @@ d_tests_array_filter_result_release(
                               D_TEST_ARRAY_FILTER_DATA_SIZE);
 
     // test 1: release transfers ownership
-    struct dj_contiguous_filter_result res = d_contiguous_filter_take_first(
-                                                 data,
-                                                 D_TEST_ARRAY_FILTER_DATA_SIZE,
-                                                 sizeof(int),
-                                                 4);
+    struct dj_contiguous_filter_result res =
+        d_contiguous_filter_take_first(data,
+                                       D_TEST_ARRAY_FILTER_DATA_SIZE,
+                                       sizeof(int),
+                                       4);
 
     size_t out_count = 0;
 
@@ -356,11 +356,11 @@ d_tests_array_filter_result_free(
                               D_TEST_ARRAY_FILTER_DATA_SIZE);
 
     // test 1: free valid result
-    struct dj_contiguous_filter_result res = d_contiguous_filter_take_first(
-                                                 data,
-                                                 D_TEST_ARRAY_FILTER_DATA_SIZE,
-                                                 sizeof(int),
-                                                 5);
+    struct dj_contiguous_filter_result res =
+        d_contiguous_filter_take_first(data,
+                                       D_TEST_ARRAY_FILTER_DATA_SIZE,
+                                       sizeof(int),
+                                       5);
     d_contiguous_filter_result_free(&res);
 
     result &= D_TEST_CHECK_MSG(_suite,

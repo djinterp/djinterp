@@ -275,10 +275,9 @@ fold_threads()
     result<int, DCliStatus>     d = evaluate("| add",
                                              r,
                                              0);
-    result<int, DCliStatus>     e =
-        evaluate_argv({ "twice", "|", "twice" },
-                      r,
-                      3);
+    result<int, DCliStatus>     e = evaluate_argv({ "twice", "|", "twice" },
+                                                  r,
+                                                  3);
 
     D_SP_CHECK(( (a.is_ok()) &&
                  (a.value() == 7) ),

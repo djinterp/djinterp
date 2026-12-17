@@ -1280,8 +1280,7 @@ cas_loop(
 {
     DExponentialBackoff backoff{};
 
-    Type current = _target.load(
-        std::memory_order_acquire);
+    Type current = _target.load(std::memory_order_acquire);
 
     unsigned attempt = 0;
 
@@ -1563,9 +1562,8 @@ template<typename Container,
 class DLockedRange
 {
 public:
-    using const_iterator =
-        decltype(std::begin(
-            std::declval<const Container&>()));
+    using const_iterator = decltype(std::begin(
+                               std::declval<const Container&>()));
 
     DLockedRange(
         const Container&             _c,

@@ -1188,9 +1188,9 @@ unwrap_with(
 template<typename Type,
          typename Error,
          typename Combinator,
-         typename = decltype(
-             std::declval<const Combinator&>().apply(
-                 std::declval<const DResult<Type, Error>&>()))>
+         typename =
+             decltype(std::declval<const Combinator&>().apply(
+                          std::declval<const DResult<Type, Error>&>()))>
 D_CONSTEXPR auto
 operator|(
     const DResult<Type, Error>& _r,
@@ -1345,8 +1345,8 @@ struct traversable_traits<
                     decltype( _function(std::declval<const value_type&>()))>,
                 error_type>()))
     {
-        using effect_t = decltype(
-            _function(std::declval<const value_type&>()));      // F<B>
+        using effect_t =
+            decltype(_function(std::declval<const value_type&>()));      // F<B>
         using inner_t  = applicative_value_type_t<effect_t>;     // B
         using wrap_t   = internal::DTraversableOkHelper<inner_t, error_type>;
         // F<result<B,Error>>

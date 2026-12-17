@@ -77,11 +77,10 @@ bool tests_rcu_read_access()
 {
     rcu4 r(rcu4_array(1, 2, 3, 4));
 
-    const int sum = r.read(
-        [](const rcu4_array& _a)
-        {
-            return _a[0] + _a[3];
-        });
+    const int sum = r.read([](const rcu4_array& _a)
+                           {
+                               return _a[0] + _a[3];
+                           });
     D_AY_CHECK(sum == 5);
 
     int seen = 0;

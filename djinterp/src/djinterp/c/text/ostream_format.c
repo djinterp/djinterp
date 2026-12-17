@@ -1251,9 +1251,9 @@ d_internal_grouping_text_ok(
     while (i < size)
     {
         const unsigned char c      = (unsigned char)_text[i];
-        const size_t        length = d_internal_grouping_utf8(
-                                         (const unsigned char*)_text + i,
-                                         size - i);
+        const size_t        length =
+            d_internal_grouping_utf8((const unsigned char*)_text + i,
+                                     size - i);
 
         if ( (length == 0u)  ||
              (c < 0x20u)     ||

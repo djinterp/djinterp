@@ -197,13 +197,12 @@ d_internal_test_report_document_module(
     size_t u  = 0;
     bool   ok = true;
 
-    ok = d_internal_test_report_document_heading(
-             2u,
-             &_module->name,
-             _options->palette.suite_band,
-             _options->palette.suite_text,
-             _options->suite_bands,
-             _renderer);
+    ok = d_internal_test_report_document_heading(2u,
+                                                 &_module->name,
+                                                 _options->palette.suite_band,
+                                                 _options->palette.suite_text,
+                                                 _options->suite_bands,
+                                                 _renderer);
 
     // the module's figures
     if ( (ok) &&
@@ -219,13 +218,13 @@ d_internal_test_report_document_module(
            (u < _module->unit_count) );
          ++u)
     {
-        ok = d_internal_test_report_document_heading(
-                 3u,
-                 &_module->units[u].name,
-                 _options->palette.card_band,
-                 _options->palette.card_text,
-                 _options->card_bands,
-                 _renderer);
+        ok =
+            d_internal_test_report_document_heading(3u,
+                                                    &_module->units[u].name,
+                                                    _options->palette.card_band,
+                                                    _options->palette.card_text,
+                                                    _options->card_bands,
+                                                    _renderer);
         ok = (ok) &&
              d_test_report_emit_unit_table(&_module->units[u],
                                            _renderer);

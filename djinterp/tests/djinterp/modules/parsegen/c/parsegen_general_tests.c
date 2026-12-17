@@ -1092,14 +1092,14 @@ bool d_tests_general_dangling(
     long_form[3]  = d_parsegen_ref(_grammar, "s");
     long_form[4]  = d_parsegen_token_named(_grammar, "else");
     long_form[5]  = d_parsegen_ref(_grammar, "s");
-    alternatives[0] = d_parsegen_handle(
-                          _grammar, d_parsegen_sequence(_grammar, short_form,
+    alternatives[0] =
+        d_parsegen_handle(_grammar, d_parsegen_sequence(_grammar, short_form,
                                                         4u), 1u);
-    alternatives[1] = d_parsegen_handle(
-                          _grammar, d_parsegen_sequence(_grammar, long_form,
+    alternatives[1] =
+        d_parsegen_handle(_grammar, d_parsegen_sequence(_grammar, long_form,
                                                         6u), 2u);
-    alternatives[2] = d_parsegen_handle(
-                          _grammar, d_parsegen_token_named(_grammar, "x"),
+    alternatives[2] =
+        d_parsegen_handle(_grammar, d_parsegen_token_named(_grammar, "x"),
                           3u);
 
     return ( (d_parsegen_rule_add(_grammar, "s",
@@ -2078,10 +2078,10 @@ int d_tests_general_subtract(
 {
     const struct dj_tests_general_arithmetic* const arithmetic =
         (const struct dj_tests_general_arithmetic*)_ctx;
-    const char* const lhs = d_parsegen_tables_symbol_name(
-                                arithmetic->tables,
-                                arithmetic->tables->production_lhs[
-                                    _production]);
+    const char* const lhs =
+        d_parsegen_tables_symbol_name(arithmetic->tables,
+                                      arithmetic->tables->production_lhs[
+                                          _production]);
     int64_t           value = 0;
 
     (void)_handle;
@@ -2202,8 +2202,8 @@ bool d_tests_general_expects(
 
     for (uint32_t byte = 1u; ok && (byte < 256u); byte++)
     {
-        const uint32_t terminal = d_parsegen_tables_terminal_of_byte(
-                                      t, (unsigned char)byte);
+        const uint32_t terminal =
+            d_parsegen_tables_terminal_of_byte(t, (unsigned char)byte);
         const bool     want     = (strchr(_bytes, (int)byte) != NULL);
         const bool     got      = (terminal != D_PARSEGEN_LR_NONE)      &&
                                   (d_parsegen_termset_test(
@@ -2292,8 +2292,8 @@ int d_tests_general_ways(
 {
     const struct dj_parsegen_tables* const t =
         (const struct dj_parsegen_tables*)_ctx;
-    const char* const lhs = d_parsegen_tables_symbol_name(
-                                t, t->production_lhs[_production]);
+    const char* const lhs =
+        d_parsegen_tables_symbol_name(t, t->production_lhs[_production]);
     int64_t           value = 0;
 
     (void)_handle;
@@ -2463,10 +2463,10 @@ bool d_tests_general_stacks_subject(
 )
 {
     const struct dj_parsegen_tables* const t   = _forest->tables;
-    const uint32_t                         top = d_tests_general_shifter(
-                                                     _forest,
-                                                     d_parsegen_tables_symbol(
-                                                         t, "v"));
+    const uint32_t                         top =
+        d_tests_general_shifter(_forest,
+                                d_parsegen_tables_symbol(
+                                    t, "v"));
     const uint32_t other = (top == 0u) ? 1u : 0u;
     uint32_t       label = D_PARSEGEN_LR_NONE;
     uint32_t       start = D_PARSEGEN_LR_NONE;
@@ -2511,10 +2511,10 @@ bool d_tests_general_stacks_ways(
     const struct dj_parsegen_forest* _forest
 )
 {
-    const uint32_t top = d_tests_general_shifter(
-                             _forest,
-                             d_parsegen_tables_symbol(_forest->tables,
-                                                      "v"));
+    const uint32_t top =
+        d_tests_general_shifter(_forest,
+                                d_parsegen_tables_symbol(_forest->tables,
+                                                         "v"));
     uint32_t       first  = D_PARSEGEN_LR_NONE;
     uint32_t       second = D_PARSEGEN_LR_NONE;
     uint32_t       to     = D_PARSEGEN_LR_NONE;
@@ -3503,9 +3503,9 @@ bool d_tests_general_utf8_one(
 {
     struct dj_parsegen_forest forest;
     uint32_t                  code_point = 0u;
-    const size_t              width      = d_tests_general_decode(
-                                               (const char*)_bytes, _length,
-                                               &code_point);
+    const size_t              width      =
+        d_tests_general_decode((const char*)_bytes, _length,
+                               &code_point);
     const bool                want       = (width == _length)          &&
                                            (code_point >= 0x80u);
     bool                      got        = false;

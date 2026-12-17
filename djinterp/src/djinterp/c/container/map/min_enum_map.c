@@ -497,13 +497,13 @@ d_min_enum_map_merge(
         return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
     }
 
-    const size_t out_count = d_internal_min_enum_map_merge_into(
-                                 new_entries,
-                                 _destination->entries,
-                                 _destination->count,
-                                 _source->entries,
-                                 _source->count,
-                                 _overwrite);
+    const size_t out_count =
+        d_internal_min_enum_map_merge_into(new_entries,
+                                           _destination->entries,
+                                           _destination->count,
+                                           _source->entries,
+                                           _source->count,
+                                           _overwrite);
 
     // commit (swap arrays)
     free(_destination->entries);

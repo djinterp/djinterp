@@ -503,11 +503,11 @@ int d_postgres_query_rows(
         return ready;
     }
 
-    const int result = d_internal_postgres_take(
-                           _db,
-                           PQexecParams(_db, _sql, 0, NULL, NULL, NULL,
-                                        NULL, 0),
-                           &result_rows);
+    const int result =
+        d_internal_postgres_take(_db,
+                                 PQexecParams(_db, _sql, 0, NULL, NULL, NULL,
+                                              NULL, 0),
+                                 &result_rows);
 
     // a failure has no rows to read
     if (result != 0)
@@ -553,11 +553,11 @@ int d_postgres_query_rows_params(
         return ready;
     }
 
-    const int result = d_internal_postgres_take(
-                           _db,
-                           PQexecParams(_db, _sql, (int)_count, NULL,
-                                        _values, NULL, NULL, 0),
-                           &result_rows);
+    const int result =
+        d_internal_postgres_take(_db,
+                                 PQexecParams(_db, _sql, (int)_count, NULL,
+                                              _values, NULL, NULL, 0),
+                                 &result_rows);
 
     // a failure has no rows to read
     if (result != 0)

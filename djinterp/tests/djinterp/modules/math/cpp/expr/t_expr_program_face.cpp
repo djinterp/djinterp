@@ -400,10 +400,8 @@ namespace
             // taken: each run the fold's
             else
             {
-                const m::expr_result<Type> run_all =
-                    program.value().run(all);
-                const m::expr_result<Type> run_two =
-                    program.value().run(two);
+                const m::expr_result<Type> run_all = program.value().run(all);
+                const m::expr_result<Type> run_two = program.value().run(two);
 
                 ++tally.compiled;
                 ++( run_all.is_ok() ? tally.numbers : tally.errors );
@@ -696,8 +694,8 @@ namespace
             m::expr_compile<m::complex<double> >(root).value();
         const m::expr_program<double>  small =
             m::expr_compile<double>(d_tests_term("1 + 2")).value();
-        const m::expr_term             ten   = d_tests_term(
-            "max(x, 2, 3, 4, 5, 6, 7, 8, 9, 10, x - 1)");
+        const m::expr_term             ten   =
+            d_tests_term("max(x, 2, 3, 4, 5, 6, 7, 8, 9, 10, x - 1)");
         const m::value                 bound[] = { m::value(11.5) };
         const m::expr_result<m::complex<double> > ten_fold =
             m::expr_evaluate<m::complex<double> >(ten, m::at("x", 11.5));

@@ -763,9 +763,9 @@ d_parsegen_ex_internal_follows(
 {
     const struct dj_parsegen_tables* const t   = _ex->t;
     const uint32_t                         p   = _ex->item_production[_item];
-    const uint32_t                         len = d_parsegen_tables_rhs_length(
-                                                     t,
-                                                     p);
+    const uint32_t                         len =
+        d_parsegen_tables_rhs_length(t,
+                                     p);
 
     // each symbol after the item's next one
     for (uint32_t at = _item - _ex->item_base[p] + 1u; at < len; at++)

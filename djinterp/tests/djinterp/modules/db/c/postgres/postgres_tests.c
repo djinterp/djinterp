@@ -569,22 +569,20 @@ d_tests_postgres_configure
 static
 void d_tests_postgres_configure(void)
 {
-    g_options.host     = d_tests_postgres_setting(
-                             "DJINTERP_TEST_POSTGRES_HOST",
-                             &g_copies.host,
-                             "127.0.0.1");
-    g_options.user     = d_tests_postgres_setting(
-                             "DJINTERP_TEST_POSTGRES_USER",
-                             &g_copies.user,
-                             "postgres");
-    g_options.password = d_tests_postgres_setting(
-                             "DJINTERP_TEST_POSTGRES_PASSWORD",
-                             &g_copies.password,
-                             NULL);
-    g_options.database = d_tests_postgres_setting(
-                             "DJINTERP_TEST_POSTGRES_DATABASE",
-                             &g_copies.database,
-                             "postgres");
+    g_options.host     = d_tests_postgres_setting("DJINTERP_TEST_POSTGRES_HOST",
+                                                  &g_copies.host,
+                                                  "127.0.0.1");
+    g_options.user     = d_tests_postgres_setting("DJINTERP_TEST_POSTGRES_USER",
+                                                  &g_copies.user,
+                                                  "postgres");
+    g_options.password =
+        d_tests_postgres_setting("DJINTERP_TEST_POSTGRES_PASSWORD",
+                                 &g_copies.password,
+                                 NULL);
+    g_options.database =
+        d_tests_postgres_setting("DJINTERP_TEST_POSTGRES_DATABASE",
+                                 &g_copies.database,
+                                 "postgres");
     g_options.port     = (unsigned)strtoul(
         d_tests_postgres_setting("DJINTERP_TEST_POSTGRES_PORT",
                                  &g_copies.port,
@@ -1526,10 +1524,10 @@ static
 void d_tests_postgres_own_results(void)
 {
     char                         schema[96] = "";
-    struct pg_conn*              db         = d_tests_postgres_begin(
-                                                  "own_results",
-                                                  schema,
-                                                  sizeof(schema));
+    struct pg_conn*              db         =
+        d_tests_postgres_begin("own_results",
+                               schema,
+                               sizeof(schema));
     struct dj_postgres_statement* statement  = NULL;
 
     d_tests_postgres_start("postgres_common", "own results");
@@ -2780,18 +2778,18 @@ void d_tests_postgres_connect_timeouts(void)
     (void)snprintf(port, sizeof(port), "%u", (unsigned)ntohs(address.sin_port));
 
     const time_t began  = time(NULL);
-    const int    result = d_tests_postgres_drive_connect(
-                              d_postgres_connect_with_start(NULL,
-                                                            keywords,
-                                                            values,
-                                                            4u,
-                                                            &db,
-                                                            &pending,
-                                                            &reason),
-                              &db,
-                              &pending,
-                              &reason,
-                              NULL);
+    const int    result =
+        d_tests_postgres_drive_connect(d_postgres_connect_with_start(NULL,
+                                                                     keywords,
+                                                                     values,
+                                                                     4u,
+                                                                     &db,
+                                                                     &pending,
+                                                                     &reason),
+                                       &db,
+                                       &pending,
+                                       &reason,
+                                       NULL);
     const time_t ended  = time(NULL);
 
     D_TESTS_POSTGRES_RESULT(NULL, result, D_POSTGRES_SQLSTATE_CANNOT_CONNECT);
@@ -5300,10 +5298,10 @@ static
 void d_tests_postgres_large_objects(void)
 {
     char                         schema[96] = "";
-    struct pg_conn*              db         = d_tests_postgres_begin(
-                                                  "large_objects",
-                                                  schema,
-                                                  sizeof(schema));
+    struct pg_conn*              db         =
+        d_tests_postgres_begin("large_objects",
+                               schema,
+                               sizeof(schema));
     const char* const            in         = "d_tests_postgres_lo_in.bin";
     const char* const            out        = "d_tests_postgres_lo_out.bin";
     const size_t                 size       = 150001u;
@@ -6500,9 +6498,8 @@ void d_tests_postgres_described_types(void)
                                                                 schema,
                                                                 sizeof(schema));
     struct dj_db_column_list columns    = { 0u, NULL };
-    const size_t            count      =
-        sizeof(d_tests_postgres_every_type) /
-        sizeof(d_tests_postgres_every_type[0]);
+    const size_t            count      = sizeof(d_tests_postgres_every_type) /
+                                         sizeof(d_tests_postgres_every_type[0]);
 
     d_tests_postgres_start("postgres_schema", "described types");
 
@@ -6594,9 +6591,8 @@ void d_tests_postgres_described_attributes(void)
                                                                 sizeof(schema));
     struct dj_db_column_list columns    = { 0u, NULL };
     struct dj_db_name_list   names      = { 0u, NULL };
-    const size_t            count      =
-        sizeof(d_tests_postgres_every_type) /
-        sizeof(d_tests_postgres_every_type[0]);
+    const size_t            count      = sizeof(d_tests_postgres_every_type) /
+                                         sizeof(d_tests_postgres_every_type[0]);
 
     d_tests_postgres_start("postgres_schema", "described attributes");
 
@@ -6824,16 +6820,16 @@ void d_tests_postgres_check_defaults(
     const struct dj_db_column_list* _columns
 )
 {
-    const struct dj_db_column_info* const a = d_tests_postgres_find_column(
-                                                 _columns, "a");
-    const struct dj_db_column_info* const c = d_tests_postgres_find_column(
-                                                 _columns, "c");
-    const struct dj_db_column_info* const f = d_tests_postgres_find_column(
-                                                 _columns, "f");
-    const struct dj_db_column_info* const g = d_tests_postgres_find_column(
-                                                 _columns, "g");
-    const struct dj_db_column_info* const t = d_tests_postgres_find_column(
-                                                 _columns, "t");
+    const struct dj_db_column_info* const a =
+        d_tests_postgres_find_column(_columns, "a");
+    const struct dj_db_column_info* const c =
+        d_tests_postgres_find_column(_columns, "c");
+    const struct dj_db_column_info* const f =
+        d_tests_postgres_find_column(_columns, "f");
+    const struct dj_db_column_info* const g =
+        d_tests_postgres_find_column(_columns, "g");
+    const struct dj_db_column_info* const t =
+        d_tests_postgres_find_column(_columns, "t");
 
     D_TESTS_POSTGRES_CHECK( (a) && (a->default_sql) &&
                             (strstr(a->default_sql, "'abc'") ==
@@ -7029,10 +7025,10 @@ static
 void d_tests_postgres_column_additions(void)
 {
     char                     schema[96] = "";
-    struct pg_conn*          db         = d_tests_postgres_begin(
-                                              "cadd",
-                                              schema,
-                                              sizeof(schema));
+    struct pg_conn*          db         =
+        d_tests_postgres_begin("cadd",
+                               schema,
+                               sizeof(schema));
     const struct dj_db_column note       =
     {
         "note", D_DB_TYPE_STRING, D_DB_COLUMN_NOT_NULL, "''", 40u, 0u, NULL, 0u
@@ -9788,12 +9784,12 @@ int d_tests_postgres_drive_next(
          (result == D_DB_WAIT) && (waits < D_TESTS_POSTGRES_ROUNDS);
          ++waits)
     {
-        result = d_postgres_next_result_continue(
-                     _db,
-                     d_tests_postgres_wait(_pending),
-                     _pending,
-                     _rows,
-                     _changes);
+        result =
+            d_postgres_next_result_continue(_db,
+                                            d_tests_postgres_wait(_pending),
+                                            _pending,
+                                            _rows,
+                                            _changes);
     }
 
     return result;
@@ -9819,10 +9815,9 @@ int d_tests_postgres_drive_send(
             (waits < D_TESTS_POSTGRES_ROUNDS) )
     {
         ++waits;
-        result = d_postgres_send_query_continue(
-                     _db,
-                     d_tests_postgres_wait(_pending),
-                     _pending);
+        result = d_postgres_send_query_continue(_db,
+                                                d_tests_postgres_wait(_pending),
+                                                _pending);
     }
 
     if (_waits)
@@ -10253,11 +10248,11 @@ int d_tests_postgres_drive_query(
          (result == D_DB_WAIT) && (waits < D_TESTS_POSTGRES_ROUNDS);
          ++waits)
     {
-        result = d_postgres_execute_query_continue(
-                     _statement,
-                     d_tests_postgres_wait(_pending),
-                     _pending,
-                     _rows);
+        result =
+            d_postgres_execute_query_continue(_statement,
+                                              d_tests_postgres_wait(_pending),
+                                              _pending,
+                                              _rows);
     }
 
     return result;
@@ -10281,11 +10276,11 @@ int d_tests_postgres_drive_update(
          (result == D_DB_WAIT) && (waits < D_TESTS_POSTGRES_ROUNDS);
          ++waits)
     {
-        result = d_postgres_execute_update_continue(
-                     _statement,
-                     d_tests_postgres_wait(_pending),
-                     _pending,
-                     _changes);
+        result =
+            d_postgres_execute_update_continue(_statement,
+                                               d_tests_postgres_wait(_pending),
+                                               _pending,
+                                               _changes);
     }
 
     return result;
@@ -10309,11 +10304,10 @@ int d_tests_postgres_drive_page(
          (result == D_DB_WAIT) && (waits < D_TESTS_POSTGRES_ROUNDS);
          ++waits)
     {
-        result = d_postgres_fetch_rows_continue(
-                     _statement,
-                     d_tests_postgres_wait(_pending),
-                     _pending,
-                     _rows);
+        result = d_postgres_fetch_rows_continue(_statement,
+                                                d_tests_postgres_wait(_pending),
+                                                _pending,
+                                                _rows);
     }
 
     return result;
@@ -10336,10 +10330,10 @@ int d_tests_postgres_drive_open(
          (result == D_DB_WAIT) && (waits < D_TESTS_POSTGRES_ROUNDS);
          ++waits)
     {
-        result = d_postgres_open_cursor_continue(
-                     _statement,
-                     d_tests_postgres_wait(_pending),
-                     _pending);
+        result =
+            d_postgres_open_cursor_continue(_statement,
+                                            d_tests_postgres_wait(_pending),
+                                            _pending);
     }
 
     return result;
@@ -10396,10 +10390,10 @@ static
 void d_tests_postgres_statements_without_blocking(void)
 {
     char                         schema[96] = "";
-    struct pg_conn*              db         = d_tests_postgres_begin(
-                                                  "stmtnb",
-                                                  schema,
-                                                  sizeof(schema));
+    struct pg_conn*              db         =
+        d_tests_postgres_begin("stmtnb",
+                               schema,
+                               sizeof(schema));
     struct dj_postgres_statement* add        = NULL;
     struct dj_postgres_statement* insert     = NULL;
     struct dj_postgres_statement* series     = NULL;

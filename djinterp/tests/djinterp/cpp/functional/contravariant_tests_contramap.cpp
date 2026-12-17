@@ -442,12 +442,11 @@ bool tests_contramap_accepts_any_unary_callable()
     to_string_of<long> show_long = make_show_long();
 
     // a closure
-    auto from_closure = contramap(
-        [](const std::string& _text)
-        {
-            return static_cast<long>(_text.size());
-        },
-        show_long);
+    auto from_closure = contramap([](const std::string& _text)
+                                  {
+                                      return static_cast<long>(_text.size());
+                                  },
+                                  show_long);
 
     // a function pointer, by address and by name
     auto from_address = contramap(&string_size, show_long);

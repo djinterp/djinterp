@@ -382,9 +382,8 @@ private:
                 cell.level       = 0;
                 cell.position    = pos;
                 cell.size        = static_cast<DScalar>(1);
-                cell.color       =
-                    _config.colors.sample(t,
-                                          _config.shape.color.a);
+                cell.color       = _config.colors.sample(t,
+                                                         _config.shape.color.a);
                 cell.highlighted = false;
                 cell.value       = just(val);
                 cell.source      = m_address(_grid,

@@ -683,10 +683,9 @@ private:
     )
     {
         const DCanvasStyle _style = resolve(_attrs);
-        const std::string  _bg    =
-            attr_or(_attrs,
-                    doc_attr_background,
-                    std::string());
+        const std::string  _bg    = attr_or(_attrs,
+                                            doc_attr_background,
+                                            std::string());
 
         // no ground: the ordinary flow path
         if (_bg.empty())
@@ -759,10 +758,9 @@ private:
             }
         }
 
-        const std::string _color =
-            attr_or(_attrs,
-                    doc_attr_color,
-                    std::string());
+        const std::string _color = attr_or(_attrs,
+                                           doc_attr_color,
+                                           std::string());
 
         if (!_color.empty())
         {
@@ -1082,10 +1080,9 @@ private:
         }
 
         // an explicit background beats the stripe
-        const std::string _bg =
-            attr_or(_bag,
-                    doc_attr_background,
-                    std::string());
+        const std::string _bg = attr_or(_bag,
+                                        doc_attr_background,
+                                        std::string());
 
         if (!_bg.empty())
         {

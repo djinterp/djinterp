@@ -1115,9 +1115,9 @@ int d_mariadb_connect_with(
     // would otherwise use none before 3.4, and insist on it from 3.4
     if (result == 0)
     {
-        result = d_internal_mariadb_ssl_mode(
-                     native,
-                     (unsigned long)D_MARIADB_SSL_PREFERRED);
+        result =
+            d_internal_mariadb_ssl_mode(native,
+                                        (unsigned long)D_MARIADB_SSL_PREFERRED);
     }
 
     // the settings, in their order, over the defaults
@@ -1696,10 +1696,10 @@ int d_internal_mariadb_connect_advance(
     {
         async->stage = 1;
 
-        const int stepped = d_internal_mariadb_step(
-                                _db,
-                                D_INTERNAL_MARIADB_STEP_CONNECT,
-                                _pending);
+        const int stepped =
+            d_internal_mariadb_step(_db,
+                                    D_INTERNAL_MARIADB_STEP_CONNECT,
+                                    _pending);
 
         // waiting, or no such step
         if (stepped != 0)
@@ -1817,9 +1817,9 @@ int d_internal_mariadb_connect_setup(
 
     if (result == 0)
     {
-        result = d_internal_mariadb_ssl_mode(
-                     native,
-                     (unsigned long)D_MARIADB_SSL_PREFERRED);
+        result =
+            d_internal_mariadb_ssl_mode(native,
+                                        (unsigned long)D_MARIADB_SSL_PREFERRED);
     }
 
     for (size_t i = 0u; (result == 0) && (i < _count); ++i)
@@ -1987,10 +1987,10 @@ int d_mariadb_connect_with_start(
         return D_DB_UNSUPPORTED;
     }
 
-    const int result = d_internal_mariadb_begin(
-                           made,
-                           d_internal_mariadb_connect_advance,
-                           _pending);
+    const int result =
+        d_internal_mariadb_begin(made,
+                                 d_internal_mariadb_connect_advance,
+                                 _pending);
 
     // a failure leaves nothing behind but its reason
     if ( (result != 0) &&
@@ -2062,10 +2062,10 @@ int d_internal_mariadb_ping_advance(
     {
         async->stage = 1;
 
-        const int stepped = d_internal_mariadb_step(
-                                _db,
-                                D_INTERNAL_MARIADB_STEP_PING,
-                                _pending);
+        const int stepped =
+            d_internal_mariadb_step(_db,
+                                    D_INTERNAL_MARIADB_STEP_PING,
+                                    _pending);
 
         if (stepped != 0)
         {
@@ -2354,10 +2354,10 @@ int d_internal_mariadb_user_advance(
 
         async->stage = 3;
 
-        const int stepped = d_internal_mariadb_step(
-                                _db,
-                                D_INTERNAL_MARIADB_STEP_USER,
-                                _pending);
+        const int stepped =
+            d_internal_mariadb_step(_db,
+                                    D_INTERNAL_MARIADB_STEP_USER,
+                                    _pending);
 
         if (stepped != 0)
         {
@@ -2817,10 +2817,10 @@ int d_mariadb_cancel_start(
 
     made->async->command = (size_t)mysql_thread_id(_db->native);
 
-    const int result = d_internal_mariadb_begin(
-                           made,
-                           d_internal_mariadb_cancel_advance,
-                           _pending);
+    const int result =
+        d_internal_mariadb_begin(made,
+                                 d_internal_mariadb_cancel_advance,
+                                 _pending);
 
     // finished at once, or failed: the canceller's work is over
     if (result != D_DB_WAIT)

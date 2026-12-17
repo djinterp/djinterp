@@ -1152,9 +1152,8 @@ d_internal_scan_number(
     struct dj_lexer* _lexer
 )
 {
-    const bool separators =
-        d_lex_dialect_has(_lexer->dialect,
-                          D_LEX_FEATURE_DIGIT_SEPARATOR);
+    const bool separators = d_lex_dialect_has(_lexer->dialect,
+                                              D_LEX_FEATURE_DIGIT_SEPARATOR);
 
     (void)d_reader_next(&_lexer->reader);
 

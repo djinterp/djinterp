@@ -432,8 +432,7 @@ ana(
     using corec = corecursive_traits<Carrier>;
 
     // seed one layer: F(Seed)
-    typename corec::template base<Seed> layer =
-        _coalgebra(_seed);
+    typename corec::template base<Seed> layer = _coalgebra(_seed);
 
     // expand seeds: F(Seed) --fmap(ana)--> F(Carrier)
     auto expanded =

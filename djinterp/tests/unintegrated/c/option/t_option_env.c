@@ -1071,14 +1071,14 @@ d_tests_option_env_scripts(void)
     d_internal_option_env_root(&env,
                                &storage);
 
-    const struct dj_option_result done = d_option_env_load(
-        &env,
-        "# a comment line\n"
-        "style=json; key_width = 30   # the key column\n"
-        "\n;;title=\"a;b\\\";#c\"\n"
-        "  -show_title\r\n"
-        "language.key_width=10",
-        &offset);
+    const struct dj_option_result done =
+        d_option_env_load(&env,
+                          "# a comment line\n"
+                          "style=json; key_width = 30   # the key column\n"
+                          "\n;;title=\"a;b\\\";#c\"\n"
+                          "  -show_title\r\n"
+                          "language.key_width=10",
+                          &offset);
 
     D_TESTS_OPTION_ENV_CHECK( (done.is_ok) &&
                               (done.payload.value == 5u) );
@@ -1099,10 +1099,10 @@ d_tests_option_env_scripts(void)
                                                       D_TESTS_STYLE),
                                     "json") == 0);
 
-    const struct dj_option_result failed = d_option_env_load(
-        &env,
-        "key_width=40; style=bogus; key_width=50",
-        &offset);
+    const struct dj_option_result failed =
+        d_option_env_load(&env,
+                          "key_width=40; style=bogus; key_width=50",
+                          &offset);
 
     D_TESTS_OPTION_ENV_CHECK( (!failed.is_ok) &&
                               (offset == 14u) );
@@ -2217,10 +2217,9 @@ d_tests_option_env_layered(void)
     (void)d_option_env_set_parent(&mine,
                                   &root);
 
-    const struct dj_option_result first =
-        d_option_env_declare_all(&mine,
-                                 MINE,
-                                 2u);
+    const struct dj_option_result first = d_option_env_declare_all(&mine,
+                                                                   MINE,
+                                                                   2u);
     const uint32_t depth_only = first.payload.value;
     const uint32_t title      = depth_only + 1u;
 
@@ -3687,11 +3686,11 @@ d_tests_option_env_import_each(void)
     (void)d_setenv("DJEACH_FORMAT",
                    "json");
 
-    struct dj_option_result result = d_option_env_import_each(
-                                         &env,
-                                         "DJEACH_",
-                                         d_internal_option_env_report,
-                                         &heard);
+    struct dj_option_result result =
+        d_option_env_import_each(&env,
+                                 "DJEACH_",
+                                 d_internal_option_env_report,
+                                 &heard);
     D_TESTS_OPTION_ENV_CHECK(D_TESTS_OPTION_ENV_STATUS(result)
                              == (int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
     D_TESTS_OPTION_ENV_CHECK(heard.count == 2u);
@@ -3779,24 +3778,23 @@ d_internal_option_env_check_case(
     char                    buffer[32] = { 0 };
     struct dj_option_result checked = { 0 };
     const uint64_t          before  = d_option_env_generation(_checked);
-    const size_t            length  = d_option_env_check_from(
-                                          _checked,
-                                          _name,
-                                          strlen(_name),
-                                          _value,
-                                          strlen(_value),
-                                          _source,
-                                          buffer,
-                                          sizeof(buffer),
-                                          &checked,
-                                          NULL);
-    const struct dj_option_result bound = d_option_env_assign_from(
-                                              _bound,
-                                              _name,
-                                              strlen(_name),
-                                              _value,
-                                              strlen(_value),
-                                              _source);
+    const size_t            length  = d_option_env_check_from(_checked,
+                                                              _name,
+                                                              strlen(_name),
+                                                              _value,
+                                                              strlen(_value),
+                                                              _source,
+                                                              buffer,
+                                                              sizeof(buffer),
+                                                              &checked,
+                                                              NULL);
+    const struct dj_option_result bound =
+        d_option_env_assign_from(_bound,
+                                 _name,
+                                 strlen(_name),
+                                 _value,
+                                 strlen(_value),
+                                 _source);
     int agree = ( (checked.is_ok == bound.is_ok) &&
                   (d_option_env_generation(_checked) == before) );
 
@@ -4046,11 +4044,11 @@ d_tests_option_env_scoped_import(void)
     (void)d_setenv("DJSCOPED_CART_DEPTH",
                    "12");
 
-    struct dj_option_result result = d_option_env_import_each(
-                                         &env,
-                                         "DJSCOPED_",
-                                         d_internal_option_env_report,
-                                         &heard);
+    struct dj_option_result result =
+        d_option_env_import_each(&env,
+                                 "DJSCOPED_",
+                                 d_internal_option_env_report,
+                                 &heard);
     D_TESTS_OPTION_ENV_CHECK(d_option_env_int(&env,
                                               D_OPTION_ENV_GLOBAL,
                                               0u)

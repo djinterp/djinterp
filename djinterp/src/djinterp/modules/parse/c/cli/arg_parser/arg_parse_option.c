@@ -1443,8 +1443,8 @@ d_arg_internal_parse_minimum(
             (_take->min > _take->collected)  &&
             (d_arg_internal_parse_left(_take->command) > 0u) )
     {
-        const struct dj_pack_text value = d_arg_internal_parse_back(
-                                              _take->command);
+        const struct dj_pack_text value =
+            d_arg_internal_parse_back(_take->command);
 
         d_arg_internal_parse_pop(_take->command);
         status = d_arg_internal_parse_collect(_take,
@@ -1481,8 +1481,8 @@ d_arg_internal_parse_wants(
 )
 {
     const struct dj_arg_command* const command = _take->command;
-    const size_t                       left    = d_arg_internal_parse_left(
-                                                     command);
+    const size_t                       left    =
+        d_arg_internal_parse_left(command);
 
     *_wants = false;
 
@@ -2027,17 +2027,16 @@ d_arg_internal_parse_setting_call(
     }
 
     // the strings are the parser's, given as getopt's caller sees them
-    view[0] = d_arg_internal_parse_setting_arg(
-                  (begun->count > 0u)
-                  ? begun->items[0].data
-                  : (parser->program != NULL)
-                  ? parser->program
-                  : "");
+    view[0] = d_arg_internal_parse_setting_arg((begun->count > 0u)
+                                               ? begun->items[0].data
+                                               : (parser->program != NULL)
+                                               ? parser->program
+                                               : "");
 
     for (size_t index = 1u; index < at; ++index)
     {
-        view[index] = d_arg_internal_parse_setting_arg(
-                          begun->items[index].data);
+        view[index] =
+            d_arg_internal_parse_setting_arg(begun->items[index].data);
     }
 
     for (size_t index = 0u; index < left->count; ++index)

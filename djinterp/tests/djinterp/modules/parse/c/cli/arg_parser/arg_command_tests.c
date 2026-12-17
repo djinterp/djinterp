@@ -2146,10 +2146,9 @@ d_tests_arg_command_places(
     // G2, inside G
     if (_case->target == IN_NESTED)
     {
-        _places[IN_NESTED] =
-            d_arg_command_add_option_group(_places[IN_GROUP],
-                                           "G2",
-                                           NULL);
+        _places[IN_NESTED] = d_arg_command_add_option_group(_places[IN_GROUP],
+                                                            "G2",
+                                                            NULL);
     }
 
     // the subcommand
@@ -3055,10 +3054,9 @@ d_tests_arg_command_h04(
                                    NULL);
     d_arg_parser_clear_definition_error(&_case->run->parser);
 
-    struct dj_arg_option* const help =
-        d_arg_command_set_help_flag(_case->app,
-                                    "-z,--zz",
-                                    "x");
+    struct dj_arg_option* const help = d_arg_command_set_help_flag(_case->app,
+                                                                   "-z,--zz",
+                                                                   "x");
 
     d_tests_arg_command_tried(_case->out,
                               _case->run,
@@ -3177,10 +3175,9 @@ d_tests_arg_command_h16(
                                    false);
     d_arg_parser_clear_definition_error(&_case->run->parser);
 
-    struct dj_arg_option* const help =
-        d_arg_command_set_help_flag(_case->app,
-                                    "-V",
-                                    NULL);
+    struct dj_arg_option* const help = d_arg_command_set_help_flag(_case->app,
+                                                                   "-V",
+                                                                   NULL);
 
     d_tests_arg_command_tried(_case->out,
                               _case->run,
@@ -3367,12 +3364,11 @@ d_tests_arg_command_h08(
     struct dj_tests_arg_command_case* _case
 )
 {
-    struct dj_arg_option* const config =
-        d_arg_command_set_config(_case->app,
-                                 "--cfg",
-                                 NULL,
-                                 NULL,
-                                 false);
+    struct dj_arg_option* const config = d_arg_command_set_config(_case->app,
+                                                                  "--cfg",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     d_tests_arg_command_tried(_case->out,
                               _case->run,
@@ -3434,12 +3430,11 @@ d_tests_arg_command_h10(
                                    D_ARG_OPTION_REQUIRED,
                                    true);
 
-    struct dj_arg_option* const config =
-        d_arg_command_set_config(_case->app,
-                                 "--cfg",
-                                 NULL,
-                                 NULL,
-                                 false);
+    struct dj_arg_option* const config = d_arg_command_set_config(_case->app,
+                                                                  "--cfg",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     d_tests_arg_command_tried(_case->out,
                               _case->run,
@@ -3473,12 +3468,11 @@ d_tests_arg_command_h15(
                                    NULL);
     d_arg_parser_clear_definition_error(&_case->run->parser);
 
-    struct dj_arg_option* const config =
-        d_arg_command_set_config(_case->app,
-                                 "--used",
-                                 "b.ini",
-                                 "Read",
-                                 true);
+    struct dj_arg_option* const config = d_arg_command_set_config(_case->app,
+                                                                  "--used",
+                                                                  "b.ini",
+                                                                  "Read",
+                                                                  true);
 
     d_tests_arg_command_tried(_case->out,
                               _case->run,
@@ -6554,10 +6548,9 @@ d_tests_arg_command_n28(
         d_arg_command_add_subcommand(_case->app,
                                      "s",
                                      NULL);
-    struct dj_arg_option* const  option =
-        d_arg_command_add_option(_case->app,
-                                 "--o",
-                                 NULL);
+    struct dj_arg_option* const  option = d_arg_command_add_option(_case->app,
+                                                                   "--o",
+                                                                   NULL);
 
     d_tests_arg_command_set_tried(_case,
                                   "N28",
@@ -7306,20 +7299,18 @@ d_tests_arg_command_n30(
 )
 {
     struct dj_arg_buffer* const  out = &_case->run->transcript;
-    struct dj_arg_command* const on  =
-        d_arg_command_add_subcommand(_case->app,
-                                     "t",
-                                     NULL);
+    struct dj_arg_command* const on  = d_arg_command_add_subcommand(_case->app,
+                                                                    "t",
+                                                                    NULL);
     struct dj_arg_command* const a   =
         d_tests_arg_watch_command(_case->run,
                                   "a",
                                   d_arg_command_add_subcommand(_case->app,
                                                                "a",
                                                                NULL));
-    struct dj_arg_command* const off =
-        d_arg_command_add_subcommand(_case->app,
-                                     "s",
-                                     NULL);
+    struct dj_arg_command* const off = d_arg_command_add_subcommand(_case->app,
+                                                                    "s",
+                                                                    NULL);
     struct dj_arg_command* const b   =
         d_tests_arg_watch_command(_case->run,
                                   "b",
@@ -7560,10 +7551,9 @@ d_tests_arg_command_n16(
 )
 {
     struct dj_arg_buffer* const out    = &_case->run->transcript;
-    struct dj_arg_option* const option =
-        d_arg_command_add_option(_case->app,
-                                 "-r,--ret",
-                                 "To retire");
+    struct dj_arg_option* const option = d_arg_command_add_option(_case->app,
+                                                                  "-r,--ret",
+                                                                  "To retire");
 
     d_arg_option_set_expected_range(option,
                                     1,
@@ -8026,10 +8016,9 @@ d_tests_arg_command_swept_command(void)
     struct dj_arg_option* const  inner  = d_arg_command_add_option(below,
                                                                    "--inner",
                                                                    NULL);
-    struct dj_arg_command* const group  =
-        d_arg_command_add_option_group(app,
-                                       "G",
-                                       NULL);
+    struct dj_arg_command* const group  = d_arg_command_add_option_group(app,
+                                                                         "G",
+                                                                         NULL);
 
     (void)d_arg_option_needs(needer,
                              inner);
@@ -8121,10 +8110,9 @@ d_tests_arg_command_swept_version(void)
                                          "2",
                                          NULL);
 
-    struct dj_arg_command* const group =
-        d_arg_command_add_option_group(app,
-                                       "G",
-                                       NULL);
+    struct dj_arg_command* const group = d_arg_command_add_option_group(app,
+                                                                        "G",
+                                                                        NULL);
 
     (void)d_arg_command_group_add_option(group,
                                          app->version);
@@ -8330,10 +8318,9 @@ d_tests_arg_command_kept_in_place(void)
     struct dj_arg_command* const moved  = d_arg_command_add_subcommand(sub,
                                                                        "one",
                                                                        NULL);
-    struct dj_arg_command* const group  =
-        d_arg_command_add_option_group(app,
-                                       "H",
-                                       NULL);
+    struct dj_arg_command* const group  = d_arg_command_add_option_group(app,
+                                                                         "H",
+                                                                         NULL);
     const int                    status =
         d_arg_command_group_add_subcommand(group,
                                            moved);
@@ -8608,9 +8595,8 @@ d_tests_arg_command_left_apart(
     const struct dj_arg_command* const sub    =
         d_arg_command_subcommand(&_run->parser.command,
                                  "s");
-    const struct dj_arg_command* const target =
-        d_arg_command_subcommand(_other,
-                                 "q");
+    const struct dj_arg_command* const target = d_arg_command_subcommand(_other,
+                                                                         "q");
 
     (void)d_arg_buffer_printf(_out,
                               "left: --a %lu %lu, s %lu %lu %lu %lu, q %lu\n",
@@ -9079,10 +9065,9 @@ d_tests_arg_command_contexts(void)
 {
     struct dj_tests_arg_run      run       = { 0 };
     struct dj_arg_command* const app       = d_tests_arg_begin(&run);
-    struct dj_arg_command* const sub       =
-        d_arg_command_add_subcommand(app,
-                                     "s",
-                                     NULL);
+    struct dj_arg_command* const sub       = d_arg_command_add_subcommand(app,
+                                                                          "s",
+                                                                          NULL);
     struct dj_arg_buffer         out       = D_ARG_BUFFER_INIT;
     int                          counts[2] = { 0, 0 };
 

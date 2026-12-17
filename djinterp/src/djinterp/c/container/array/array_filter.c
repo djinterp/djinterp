@@ -1449,11 +1449,11 @@ d_contiguous_filter_apply_chain(
 
     for (size_t i = 0; i < _chain->count; ++i)
     {
-        struct dj_contiguous_filter_result next = d_cf_apply_single_op(
-                                                      input_data,
-                                                      input_count,
-                                                      _element_size,
-                                                      &_chain->operations[i]);
+        struct dj_contiguous_filter_result next =
+            d_cf_apply_single_op(input_data,
+                                 input_count,
+                                 _element_size,
+                                 &_chain->operations[i]);
 
         // free the intermediate buffer (but not the original input)
         if (owns_current)
@@ -2478,11 +2478,11 @@ d_contiguous_filter_apply_builder(
                                  _element_size);
     }
 
-    struct dj_contiguous_filter_result result = d_contiguous_filter_apply_chain(
-                                                    _elements,
-                                                    _count,
-                                                    _element_size,
-                                                    chain);
+    struct dj_contiguous_filter_result result =
+        d_contiguous_filter_apply_chain(_elements,
+                                        _count,
+                                        _element_size,
+                                        chain);
 
     d_filter_chain_free(chain);
 

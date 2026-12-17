@@ -244,8 +244,7 @@ DParser<R, E> to_parser(
 
             const layer_t& root_layer = _program.layer();
 
-            DParseResult<child_ptr> first =
-                root_layer.parse(_state);
+            DParseResult<child_ptr> first = root_layer.parse(_state);
 
             if (!first.ok())
             {
@@ -261,8 +260,7 @@ DParser<R, E> to_parser(
                     return output_type(current->pure_value());
                 }
 
-                DParseResult<child_ptr> step =
-                    current->layer().parse(_state);
+                DParseResult<child_ptr> step = current->layer().parse(_state);
 
                 if (!step.ok())
                 {

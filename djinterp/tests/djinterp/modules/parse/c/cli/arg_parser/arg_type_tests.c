@@ -1105,16 +1105,16 @@ d_tests_arg_type_builtin_descriptors(void)
                       (type->expected == 1) );
     }
 
-    const struct dj_arg_type* const boolean = d_arg_type_builtin(
-                                                  D_ARG_BUILTIN_BOOL);
-    const struct dj_arg_type* const number  = d_arg_type_builtin(
-                                                  D_ARG_BUILTIN_INT);
-    const struct dj_arg_type* const count   = d_arg_type_builtin(
-                                                  D_ARG_BUILTIN_SIZE);
-    const struct dj_arg_type* const real    = d_arg_type_builtin(
-                                                  D_ARG_BUILTIN_DOUBLE);
-    const struct dj_arg_type* const text    = d_arg_type_builtin(
-                                                  D_ARG_BUILTIN_STRING);
+    const struct dj_arg_type* const boolean =
+        d_arg_type_builtin(D_ARG_BUILTIN_BOOL);
+    const struct dj_arg_type* const number  =
+        d_arg_type_builtin(D_ARG_BUILTIN_INT);
+    const struct dj_arg_type* const count   =
+        d_arg_type_builtin(D_ARG_BUILTIN_SIZE);
+    const struct dj_arg_type* const real    =
+        d_arg_type_builtin(D_ARG_BUILTIN_DOUBLE);
+    const struct dj_arg_type* const text    =
+        d_arg_type_builtin(D_ARG_BUILTIN_STRING);
 
     return ( (described)                                    &&
              (strcmp(boolean->name,

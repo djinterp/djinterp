@@ -354,12 +354,12 @@ d_tests_compose_macro_make_composable(
 
     // test 6: wrappers work with d_functional_compose_new
     // compose: double then add_10 via generated wrappers
-    struct dj_composed_transformer* composed = d_functional_compose_new(
-                                                   d_plain_double_wrapper,
-                                                   NULL,
-                                                   d_plain_add_10_wrapper,
-                                                   NULL,
-                                                   sizeof(int));
+    struct dj_composed_transformer* composed =
+        d_functional_compose_new(d_plain_double_wrapper,
+                                 NULL,
+                                 d_plain_add_10_wrapper,
+                                 NULL,
+                                 sizeof(int));
 
     if (composed)
     {

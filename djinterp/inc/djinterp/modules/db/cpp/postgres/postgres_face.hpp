@@ -1232,11 +1232,11 @@ public:
     ) D_NOEXCEPT
     {
         struct pg_conn* made   = D_NULLPTR;
-        const int       result = d_postgres_connect_string_start(
-                                     _conninfo.c_str(),
-                                     &made,
-                                     &_pending,
-                                     D_NULLPTR);
+        const int       result =
+            d_postgres_connect_string_start(_conninfo.c_str(),
+                                            &made,
+                                            &_pending,
+                                            D_NULLPTR);
 
         return m_take_started(result, made);
     }
@@ -1262,11 +1262,11 @@ public:
     ) D_NOEXCEPT
     {
         struct pg_conn* made   = D_NULLPTR;
-        const int       result = d_postgres_connect_string_start(
-                                     _conninfo.c_str(),
-                                     &made,
-                                     &_pending,
-                                     _message.out());
+        const int       result =
+            d_postgres_connect_string_start(_conninfo.c_str(),
+                                            &made,
+                                            &_pending,
+                                            _message.out());
 
         return m_take_started(result, made);
     }
@@ -1296,14 +1296,14 @@ public:
     ) D_NOEXCEPT
     {
         struct pg_conn* made   = D_NULLPTR;
-        const int       result = d_postgres_connect_with_start(
-                                     _conninfo.c_str(),
-                                     _keywords,
-                                     _values,
-                                     _count,
-                                     &made,
-                                     &_pending,
-                                     D_NULLPTR);
+        const int       result =
+            d_postgres_connect_with_start(_conninfo.c_str(),
+                                          _keywords,
+                                          _values,
+                                          _count,
+                                          &made,
+                                          &_pending,
+                                          D_NULLPTR);
 
         return m_take_started(result, made);
     }
@@ -1336,14 +1336,14 @@ public:
     ) D_NOEXCEPT
     {
         struct pg_conn* made   = D_NULLPTR;
-        const int       result = d_postgres_connect_with_start(
-                                     _conninfo.c_str(),
-                                     _keywords,
-                                     _values,
-                                     _count,
-                                     &made,
-                                     &_pending,
-                                     _message.out());
+        const int       result =
+            d_postgres_connect_with_start(_conninfo.c_str(),
+                                          _keywords,
+                                          _values,
+                                          _count,
+                                          &made,
+                                          &_pending,
+                                          _message.out());
 
         return m_take_started(result, made);
     }

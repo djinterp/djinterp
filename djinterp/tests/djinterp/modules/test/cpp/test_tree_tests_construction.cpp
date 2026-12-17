@@ -58,8 +58,7 @@ bool tests_tree_construct_from_kinds()
 
     // the kinds must be in force: interior parent (id 10, rank 5) admits a
     // rank-1 child (id 20)
-    DTestTree<DBasicTest>::node_type* p =
-        t.add_root(make_test(10, true));
+    DTestTree<DBasicTest>::node_type* p = t.add_root(make_test(10, true));
     DTestTree<DBasicTest>::node_type* c =
         t.append_child(p, make_test(20, true));
 

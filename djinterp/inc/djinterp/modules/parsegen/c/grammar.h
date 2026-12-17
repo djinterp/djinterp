@@ -916,9 +916,8 @@ d_parsegen_rule_name(
     uint32_t                          _index
 )
 {
-    const struct dj_parsegen_rule* const rule =
-        d_parsegen_rule_at(_grammar,
-                           _index);
+    const struct dj_parsegen_rule* const rule = d_parsegen_rule_at(_grammar,
+                                                                   _index);
 
     if (!rule)
     {

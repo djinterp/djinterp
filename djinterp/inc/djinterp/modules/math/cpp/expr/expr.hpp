@@ -357,9 +357,8 @@ public:
             return *this;
         }
 
-        const expr_result<expr_term> derivative =
-            expr_derivative(m_term,
-                            _variable);
+        const expr_result<expr_term> derivative = expr_derivative(m_term,
+                                                                  _variable);
 
         return ( (derivative.is_ok()) ? expr(derivative.value())
                                       : expr(derivative.error()) );
@@ -388,10 +387,9 @@ public:
             return *this;
         }
 
-        const expr_result<expr_term> derivative =
-            expr_derivative(m_term,
-                            _variable,
-                            _order);
+        const expr_result<expr_term> derivative = expr_derivative(m_term,
+                                                                  _variable,
+                                                                  _order);
 
         return ( (derivative.is_ok()) ? expr(derivative.value())
                                       : expr(derivative.error()) );

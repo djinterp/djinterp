@@ -378,8 +378,7 @@ public:
     D_NODISCARD DResult<std::string>
     show_create_table() const
     {
-        DResult<std::string> name =
-            this->m_connected_name("show_create_table");
+        DResult<std::string> name = this->m_connected_name("show_create_table");
 
         // an open connection, and a name for the table
         if (!name)

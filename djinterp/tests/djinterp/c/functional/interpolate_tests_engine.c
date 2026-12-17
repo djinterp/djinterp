@@ -568,10 +568,10 @@ d_tests_interp_engine_own_scanners(
 
     struct dj_interp_scanner state = {0};
 
-    struct dj_producer scanner = d_interp_brace_scanner(
-                                     &state,
-                                     "<name> and <gone> {name}",
-                                     24);
+    struct dj_producer scanner =
+        d_interp_brace_scanner(&state,
+                               "<name> and <gone> {name}",
+                               24);
     state.open  = '<';
     state.close = '>';
 

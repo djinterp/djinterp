@@ -3155,8 +3155,7 @@ exchange_json()
         const DGenerated  header   = generate(original,
                                               resolved,
                                               "2026.10.11");
-        const DJsonRead   through  = read_json_sheet(
-                                         write_bitfield(original));
+        const DJsonRead   through  = read_json_sheet(write_bitfield(original));
         const std::string all      = write_export(original,
                                                   resolved,
                                                   header);
@@ -3999,8 +3998,8 @@ sorted_and_shown()
     const DResolution res     = resolve(s);
     const int         en      = res.by_full.at("UART_CR_EN");
     const int         top     = res.find(en)->parent;
-    const int         presets = res.find(
-                                    res.by_full.at("UART_CR_DEFAULT"))->parent;
+    const int         presets =
+        res.find(res.by_full.at("UART_CR_DEFAULT"))->parent;
 
     // the sheet's own order
     std::vector<std::size_t> order = display_order(s,

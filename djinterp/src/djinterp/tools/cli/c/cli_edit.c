@@ -259,12 +259,11 @@ d_cli_edit_add_operand(
 
     const bool to_output = ( (_program->flags &
                               D_CLI_PROGRAM_EDITS_TO_OUTPUT) != 0u );
-    char* const words =
-        d_internal_cli_edit_words(_what,
-                                  "",
-                                  (to_output)
-                                  ? dj_internal_cli_edit_output
-                                  : dj_internal_cli_edit_back);
+    char* const words = d_internal_cli_edit_words(_what,
+                                                  "",
+                                                  (to_output)
+                                                  ? dj_internal_cli_edit_output
+                                                  : dj_internal_cli_edit_back);
     struct dj_arg_option* const operand =
         (words != NULL)
         ? d_arg_command_add_option(_command,

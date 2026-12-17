@@ -184,8 +184,8 @@ d_internal_log_code(
     uint32_t                  _style
 )
 {
-    const struct dj_ostream_value number = d_ostream_value_long(
-                                               (long)_code->number);
+    const struct dj_ostream_value number =
+        d_ostream_value_long((long)_code->number);
 
     (void)d_ostream_write_cstr(_os,
                                _code->module->name);
@@ -784,11 +784,11 @@ d_internal_log_resource_json(
 #if D_INTERNAL_LOG_PID
     {
 #if defined(_WIN32)
-        const struct dj_ostream_value pid = d_ostream_value_long(
-                                                (long)_getpid());
+        const struct dj_ostream_value pid =
+            d_ostream_value_long((long)_getpid());
 #else
-        const struct dj_ostream_value pid = d_ostream_value_long(
-                                                (long)getpid());
+        const struct dj_ostream_value pid =
+            d_ostream_value_long((long)getpid());
 #endif
 
         d_internal_log_member(_os,
@@ -859,8 +859,8 @@ d_internal_log_json_record(
     // the severity's number, where the settings ask for it
     if (settings->severity_number != 0u)
     {
-        const struct dj_ostream_value number = d_ostream_value_ulong(
-                                                   _entry->severity);
+        const struct dj_ostream_value number =
+            d_ostream_value_ulong(_entry->severity);
 
         d_internal_log_member(_os,
                               "severityNumber",
@@ -883,8 +883,8 @@ d_internal_log_json_record(
     if ( (settings->dropped_count != 0u) &&
          (_entry->dropped != 0u) )
     {
-        const struct dj_ostream_value dropped = d_ostream_value_size(
-                                                    _entry->dropped);
+        const struct dj_ostream_value dropped =
+            d_ostream_value_size(_entry->dropped);
 
         d_internal_log_member(_os,
                               "droppedAttributesCount",
@@ -1300,11 +1300,11 @@ d_internal_log_otlp_resource(
 #if D_INTERNAL_LOG_PID
     {
 #if defined(_WIN32)
-        const struct dj_ostream_value pid = d_ostream_value_long(
-                                                (long)_getpid());
+        const struct dj_ostream_value pid =
+            d_ostream_value_long((long)_getpid());
 #else
-        const struct dj_ostream_value pid = d_ostream_value_long(
-                                                (long)getpid());
+        const struct dj_ostream_value pid =
+            d_ostream_value_long((long)getpid());
 #endif
 
         d_internal_log_otlp_key(&list,
@@ -1419,8 +1419,8 @@ d_internal_log_otlp_attributes(
     if ( (settings->dropped_count != 0u) &&
          (_entry->dropped != 0u) )
     {
-        const struct dj_ostream_value dropped = d_ostream_value_size(
-                                                    _entry->dropped);
+        const struct dj_ostream_value dropped =
+            d_ostream_value_size(_entry->dropped);
 
         d_internal_log_member(_os,
                               "droppedAttributesCount",
@@ -1490,8 +1490,8 @@ d_internal_log_otlp_record(
 
     if (settings->severity_number != 0u)
     {
-        const struct dj_ostream_value number = d_ostream_value_ulong(
-                                                   _entry->severity);
+        const struct dj_ostream_value number =
+            d_ostream_value_ulong(_entry->severity);
 
         d_internal_log_member(_os,
                               "severityNumber",

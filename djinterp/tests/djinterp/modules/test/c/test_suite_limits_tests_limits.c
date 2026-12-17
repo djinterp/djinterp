@@ -384,13 +384,12 @@ d_internal_tests_test_suite_limits_has(
         };
 
         struct dj_test_summary summary = {0};
-        char* const            report  =
-            d_internal_tests_test_suite_limits_run(
-                &module,
-                D_TEST_SUITE_TIMEOUT_WATCHDOG,
-                NULL,
-                NULL,
-                &summary);
+        char* const            report  = d_internal_tests_test_suite_limits_run(
+                                             &module,
+                                             D_TEST_SUITE_TIMEOUT_WATCHDOG,
+                                             NULL,
+                                             NULL,
+                                             &summary);
 
         D_TEST_REQUIRE(report != NULL);
         free(report);

@@ -1101,12 +1101,12 @@ d_parsegen_glr_internal_reductions_of(
     uint32_t                         _label
 )
 {
-    const uint32_t                          state    = D_INTERNAL_GLR_GNODE(
-                                                           _glr,
-                                                           _node).state;
-    const uint32_t                          position = D_INTERNAL_GLR_GNODE(
-                                                           _glr,
-                                                           _node).position;
+    const uint32_t                          state    =
+        D_INTERNAL_GLR_GNODE(_glr,
+                             _node).state;
+    const uint32_t                          position =
+        D_INTERNAL_GLR_GNODE(_glr,
+                             _node).position;
     const struct dj_parsegen_termset* const la       =
         &_glr->lookahead[position];
 
@@ -1463,15 +1463,15 @@ d_parsegen_glr_internal_apply(
         return 0;
     }
 
-    const uint32_t node = d_parsegen_glr_internal_fnode(
-                              _glr,
-                              lhs,
-                              start,
-                              end,
-                              _glr->value,
-                              (_delivery->to == D_INTERNAL_GLR_NONE)
-                              ? D_PARSEGEN_FOREST_EMPTY
-                              : 0u);
+    const uint32_t node =
+        d_parsegen_glr_internal_fnode(_glr,
+                                      lhs,
+                                      start,
+                                      end,
+                                      _glr->value,
+                                      (_delivery->to == D_INTERNAL_GLR_NONE)
+                                      ? D_PARSEGEN_FOREST_EMPTY
+                                      : 0u);
 
     // the forest node and its family, made
     if ( (node == D_INTERNAL_GLR_NONE)                                    ||

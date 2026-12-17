@@ -59,14 +59,14 @@ d_tests_str_interp_error_string(
     // gather all error strings
     s_success   = d_str_interp_error_string(D_STR_INTERP_SUCCESS);
     s_null      = d_str_interp_error_string(D_STR_INTERP_ERROR_NULL_PARAM);
-    s_buffer    = d_str_interp_error_string(
-                      D_STR_INTERP_ERROR_BUFFER_TOO_SMALL);
-    s_not_found = d_str_interp_error_string(
-                      D_STR_INTERP_ERROR_SPECIFIER_NOT_FOUND);
-    s_too_many  = d_str_interp_error_string(
-                      D_STR_INTERP_ERROR_TOO_MANY_SPECIFIERS);
-    s_alloc     = d_str_interp_error_string(
-                      D_STR_INTERP_ERROR_ALLOCATION_FAILED);
+    s_buffer    =
+        d_str_interp_error_string(D_STR_INTERP_ERROR_BUFFER_TOO_SMALL);
+    s_not_found =
+        d_str_interp_error_string(D_STR_INTERP_ERROR_SPECIFIER_NOT_FOUND);
+    s_too_many  =
+        d_str_interp_error_string(D_STR_INTERP_ERROR_TOO_MANY_SPECIFIERS);
+    s_alloc     =
+        d_str_interp_error_string(D_STR_INTERP_ERROR_ALLOCATION_FAILED);
     s_unknown   = d_str_interp_error_string((enum dj_str_interp_error)999);
 
     // test 1: all non-NULL

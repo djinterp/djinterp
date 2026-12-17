@@ -417,10 +417,10 @@ d_circular_array_mtx_new_copy_resized(
 
     struct dj_circular_array* buffer = NULL;
 
-    dj_container_status_t status = d_circular_array_new_copy_resized(
-                                       _other->buffer,
-                                       _new_capacity,
-                                       &buffer);
+    dj_container_status_t status =
+        d_circular_array_new_copy_resized(_other->buffer,
+                                          _new_capacity,
+                                          &buffer);
 
     d_mutex_unlock(&mt->mutex);
 
@@ -897,9 +897,9 @@ d_circular_array_mtx_push_front_overwrite(
 
     d_mutex_lock(&_mtx->mutex);
 
-    dj_container_status_t result = d_circular_array_push_front_overwrite(
-                                       _mtx->buffer,
-                                       _element);
+    dj_container_status_t result =
+        d_circular_array_push_front_overwrite(_mtx->buffer,
+                                              _element);
 
     d_mutex_unlock(&_mtx->mutex);
 
@@ -925,10 +925,10 @@ d_circular_array_mtx_push_all_overwrite(
 
     d_mutex_lock(&_mtx->mutex);
 
-    dj_container_status_t result = d_circular_array_push_all_overwrite(
-                                       _mtx->buffer,
-                                       _elements,
-                                       _count);
+    dj_container_status_t result =
+        d_circular_array_push_all_overwrite(_mtx->buffer,
+                                            _elements,
+                                            _count);
 
     d_mutex_unlock(&_mtx->mutex);
 
@@ -1408,9 +1408,9 @@ d_circular_array_mtx_to_linear_array(
 
     d_mutex_lock(&_mtx->mutex);
 
-    dj_container_status_t status = d_circular_array_to_linear_array(
-                                       _mtx->buffer,
-                                       _out);
+    dj_container_status_t status =
+        d_circular_array_to_linear_array(_mtx->buffer,
+                                         _out);
 
     d_mutex_unlock(&_mtx->mutex);
 

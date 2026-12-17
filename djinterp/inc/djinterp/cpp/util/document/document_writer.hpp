@@ -557,9 +557,8 @@ public:
         DXmlString _name
     )
     {
-        const dj_index _child =
-            m_add(static_cast<DXmlString&&>(_name),
-                  m_node);
+        const dj_index _child = m_add(static_cast<DXmlString&&>(_name),
+                                      m_node);
         m_link_child(m_node,
                      _child);
 
@@ -578,9 +577,8 @@ public:
         DXmlString _name
     )
     {
-        const dj_index _child =
-            m_add(static_cast<DXmlString&&>(_name),
-                  m_node);
+        const dj_index _child = m_add(static_cast<DXmlString&&>(_name),
+                                      m_node);
         m_link_child(m_node,
                      _child);
 
@@ -600,9 +598,8 @@ public:
     )
     {
         const dj_index _parent = m_at(m_node).parent;
-        const dj_index _sibling =
-            m_add(static_cast<DXmlString&&>(_name),
-                  _parent);
+        const dj_index _sibling = m_add(static_cast<DXmlString&&>(_name),
+                                        _parent);
 
         // splice _sibling in after m_node (references taken AFTER m_add, which
         // may have reallocated the arena).

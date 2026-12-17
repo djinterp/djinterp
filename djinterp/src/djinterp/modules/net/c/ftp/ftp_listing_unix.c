@@ -400,17 +400,14 @@ d_internal_unix_date(
     const size_t                second     =
         d_ftp_internal_skip_blanks(_line,
                                    first_end);
-    const size_t                second_end =
-        d_ftp_internal_token_end(_line,
-                                 second);
-    const struct dj_pack_text   first      =
-        d_ftp_internal_span_at(_line,
-                               _position,
-                               first_end);
-    const struct dj_pack_text   next       =
-        d_ftp_internal_span_at(_line,
-                               second,
-                               second_end);
+    const size_t                second_end = d_ftp_internal_token_end(_line,
+                                                                      second);
+    const struct dj_pack_text   first      = d_ftp_internal_span_at(_line,
+                                                                    _position,
+                                                                    first_end);
+    const struct dj_pack_text   next       = d_ftp_internal_span_at(_line,
+                                                                    second,
+                                                                    second_end);
     struct dj_ftp_internal_date date       =
         { { 0u, 0u, 0u, 0u, 0u, 0u, 0u }, true, true, second_end };
 
@@ -624,9 +621,8 @@ d_ftp_internal_parse_unix(
         return D_FTP_LINE_SKIP;
     }
 
-    const size_t                   mode_end   =
-        d_ftp_internal_token_end(_line,
-                                 0u);
+    const size_t                   mode_end   = d_ftp_internal_token_end(_line,
+                                                                         0u);
     const struct dj_pack_text      mode_field = { _line.data, mode_end };
     enum dj_ftp_entry_type         type       = D_FTP_ENTRY_UNKNOWN;
     uint32_t                       mode       = 0u;

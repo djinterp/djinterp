@@ -59,16 +59,16 @@ namespace
                                       Type(6), Type(3), Type(2),
                                       Type(1), Type(5), Type(7) };
         const Type     right[3]   = { Type(1), Type(2), Type(3) };
-        const m::value a          = d_tests_made(
-                                        m::expr_matrix(3,
-                                                       3,
-                                                       d_tests_dense_values(
-                                                           entries,
-                                                           9)));
-        const m::value b          = d_tests_made(
-                                        m::expr_vector(d_tests_dense_values(
-                                                           right,
-                                                           3)));
+        const m::value a          =
+            d_tests_made(m::expr_matrix(3,
+                                        3,
+                                        d_tests_dense_values(
+                                            entries,
+                                            9)));
+        const m::value b          =
+            d_tests_made(m::expr_vector(d_tests_dense_values(
+                                            right,
+                                            3)));
         Type           lu[9]      = {};
         Type           inverse[9] = {};
         Type           scratch[9] = {};
@@ -106,20 +106,20 @@ namespace
                                       Type(0), Type(0), Type(1) };
         const Type     across[3]  = { Type(0), Type(1), Type(0) };
         const Type     product[3] = { Type(-3), Type(0), Type(1) };
-        const m::value singular   = d_tests_made(
-                                        m::expr_matrix(2,
-                                                       2,
-                                                       d_tests_dense_values(
-                                                           flat,
-                                                           4)));
-        const m::value pair       = d_tests_made(
-                                        m::expr_vector(d_tests_dense_values(
-                                                           right,
-                                                           2)));
-        const m::value other      = d_tests_made(
-                                        m::expr_vector(d_tests_dense_values(
-                                                           across,
-                                                           3)));
+        const m::value singular   =
+            d_tests_made(m::expr_matrix(2,
+                                        2,
+                                        d_tests_dense_values(
+                                            flat,
+                                            4)));
+        const m::value pair       =
+            d_tests_made(m::expr_vector(d_tests_dense_values(
+                                            right,
+                                            2)));
+        const m::value other      =
+            d_tests_made(m::expr_vector(d_tests_dense_values(
+                                            across,
+                                            3)));
         const m::value pole(D_MATH_VALUE_ERROR_POLE);
         const m::value nans       = d_tests_made(m::expr_eig(
                                         d_tests_made(m::expr_matrix(
@@ -366,20 +366,20 @@ namespace
 
         const long double root_two = 1.4142135623730950488L;
         const long double mixed[4] = { root_two, 1.0L, 1.0L, 1.0L };
-        const m::value    with_ld  = d_tests_made(
-                                         m::expr_matrix(2,
-                                                        2,
-                                                        { m::value(root_two),
-                                                          1,
-                                                          1,
-                                                          1 }));
-        const m::value    with_f   = d_tests_made(
-                                         m::expr_matrix(2,
-                                                        2,
-                                                        { m::value(0.5f),
-                                                          1,
-                                                          1,
-                                                          2 }));
+        const m::value    with_ld  =
+            d_tests_made(m::expr_matrix(2,
+                                        2,
+                                        { m::value(root_two),
+                                          1,
+                                          1,
+                                          1 }));
+        const m::value    with_f   =
+            d_tests_made(m::expr_matrix(2,
+                                        2,
+                                        { m::value(0.5f),
+                                          1,
+                                          1,
+                                          2 }));
         long double       lu[4]    = { root_two, 1.0L, 1.0L, 1.0L };
         long double       inv[4]   = {};
         long double       work[4]  = {};
@@ -388,13 +388,13 @@ namespace
         float             lu_f[4]  = { 0.5f, 1.0f, 1.0f, 2.0f };
         std::size_t       perm_f[2] = {};
         float             sign_f   = 1.0f;
-        const m::value    with_two = d_tests_made(
-                                         m::expr_matrix(2,
-                                                        2,
-                                                        { m::value(0.1L),
-                                                          1,
-                                                          1,
-                                                          m::value(0.25f) }));
+        const m::value    with_two =
+            d_tests_made(m::expr_matrix(2,
+                                        2,
+                                        { m::value(0.1L),
+                                          1,
+                                          1,
+                                          m::value(0.25f) }));
         long double       lu_two[4] = { 0.1L, 1.0L, 1.0L, 0.25L };
         std::size_t       perm_two[2] = {};
         long double       sign_two = 1.0L;
@@ -654,19 +654,19 @@ namespace
                         "its determinant 0");
 
         const long double two_real = 2.0L;
-        const m::value    boxed    = d_tests_made(
-                                         m::expr_matrix(1,
-                                                        1,
-                                                        { d_tests_real_of(
-                                                              &two_real) }));
-        const m::value    beside   = d_tests_made(
-                                         m::expr_matrix(2,
-                                                        2,
-                                                        { d_tests_real_of(
-                                                              &two_real),
-                                                          m::value(0.5),
-                                                          1,
-                                                          1 }));
+        const m::value    boxed    =
+            d_tests_made(m::expr_matrix(1,
+                                        1,
+                                        { d_tests_real_of(
+                                              &two_real) }));
+        const m::value    beside   =
+            d_tests_made(m::expr_matrix(2,
+                                        2,
+                                        { d_tests_real_of(
+                                              &two_real),
+                                          m::value(0.5),
+                                          1,
+                                          1 }));
 
         D_TESTS_EXPECT( (d_tests_same_values(m::internal::expr_matrix_det(
                                                  boxed),
@@ -1038,16 +1038,14 @@ namespace
                                              0,
                                              0,
                                              1 })));
-        const m::value past      = d_tests_value_of(
-                                       "eig([1099511627776, 1; 1, "
-                                       "1099511627776])");
-        const m::value lcm       = d_tests_value_of(
-                                       "eig([0, 1 / 4611686018427387904; "
-                                       "0, 1 / 3])");
-        const m::value far       = d_tests_value_of(
-                                       "eig([9000000000000000000])");
-        const std::vector<m::value> wide_values =
-            d_tests_elements_of(wide_eig);
+        const m::value past      = d_tests_value_of("eig([1099511627776, 1; 1, "
+                                                    "1099511627776])");
+        const m::value lcm       =
+            d_tests_value_of("eig([0, 1 / 4611686018427387904; "
+                             "0, 1 / 3])");
+        const m::value far       =
+            d_tests_value_of("eig([9000000000000000000])");
+        const std::vector<m::value> wide_values = d_tests_elements_of(wide_eig);
         const std::vector<m::value> past_values = d_tests_elements_of(past);
         const std::vector<m::value> lcm_values  = d_tests_elements_of(lcm);
         const std::vector<m::value> far_values  = d_tests_elements_of(far);
@@ -1721,14 +1719,13 @@ namespace
         for (std::size_t i = 0; i < count; ++i)
         {
             const std::size_t           n = 1 + rng.below(4u);
-            const std::vector<m::value> elements =
-                d_tests_random_square(rng,
-                                      n,
-                                      false);
-            const m::value              a = d_tests_made(
-                                                m::expr_matrix(n,
-                                                               n,
-                                                               elements));
+            const std::vector<m::value> elements = d_tests_random_square(rng,
+                                                                         n,
+                                                                         false);
+            const m::value              a =
+                d_tests_made(m::expr_matrix(n,
+                                            n,
+                                            elements));
             std::vector<m::value>       right;
             std::vector<m::value>       identity;
             m::value                    diagonal(0);
@@ -1781,8 +1778,7 @@ namespace
                                                   b) ? 1 : 0 );
             }
 
-            const m::value              eig    = d_tests_made(
-                                                     m::expr_eig(a));
+            const m::value              eig    = d_tests_made(m::expr_eig(a));
             const std::vector<m::value> values = d_tests_elements_of(eig);
             bool                        roots  = true;
             long double                 sum    = 0.0L;

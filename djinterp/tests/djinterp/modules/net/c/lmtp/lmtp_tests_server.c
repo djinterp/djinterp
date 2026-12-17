@@ -286,17 +286,16 @@ d_tests_lmtp_server_hellos(
         return false;
     }
 
-    const bool held =
-        D_TESTS_NET_ASSERT(( (ended == D_SMTP_OK)        &&
-                             (d_tests_lmtp_said(peer,
-                                                ORDER))  &&
-                             (d_tests_lmtp_count(peer,
-                                                 "250") ==
-                              d_tests_lmtp_count(peer,
-                                                 "250-") + 1u) ),
-                           TEST,
-                           "EHLO and HELO refused, LHLO taken",
-                           _suite);
+    const bool held = D_TESTS_NET_ASSERT(( (ended == D_SMTP_OK)        &&
+                                           (d_tests_lmtp_said(peer,
+                                                              ORDER))  &&
+                                           (d_tests_lmtp_count(peer,
+                                                               "250") ==
+                                            d_tests_lmtp_count(peer,
+                                                               "250-") + 1u) ),
+                                         TEST,
+                                         "EHLO and HELO refused, LHLO taken",
+                                         _suite);
 
     d_tests_net_peer_free(peer);
 

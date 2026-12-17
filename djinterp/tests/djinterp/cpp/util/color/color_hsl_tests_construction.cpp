@@ -89,10 +89,9 @@ tests_color_hsl_converting_constructor_wraps_pod
 bool
 tests_color_hsl_converting_constructor_wraps_pod()
 {
-    const dj_color_hsl pod =
-        d_color_hsl_make(channel_t(120),
-                         channel_t(0.5),
-                         channel_t(0.5));
+    const dj_color_hsl pod = d_color_hsl_make(channel_t(120),
+                                              channel_t(0.5),
+                                              channel_t(0.5));
 
     const DHsl direct(pod);
     D_CL_CHECK(cl_same(direct,

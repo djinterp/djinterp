@@ -104,9 +104,8 @@ d_tests_has_item(
 {
     for (size_t at = 0u; at < d_awk_explain_item_count(_ex); ++at)
     {
-        const struct dj_awk_explained_item* const item =
-            d_awk_explain_item(_ex,
-                               at);
+        const struct dj_awk_explained_item* const item = d_awk_explain_item(_ex,
+                                                                            at);
 
         if ( (item->level == _level)  &&
              (strcmp(item->kind,
@@ -470,9 +469,8 @@ d_tests_items(void)
 
     for (size_t at = 0u; at < d_awk_explain_item_count(ex); ++at)
     {
-        const struct dj_awk_explained_item* const item =
-            d_awk_explain_item(ex,
-                               at);
+        const struct dj_awk_explained_item* const item = d_awk_explain_item(ex,
+                                                                            at);
 
         // every item sits inside its parent, and below it
         if (item->parent != D_AWK_EXPLAIN_NONE)

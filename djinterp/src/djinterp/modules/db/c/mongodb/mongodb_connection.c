@@ -849,10 +849,10 @@ int d_internal_mongodb_read_hello(
 {
     bson_iter_t field;
 
-    const bool balanced = mongoc_uri_get_option_as_bool(
-                              mongoc_client_get_uri(_db->client),
-                              MONGOC_URI_LOADBALANCED,
-                              false);
+    const bool balanced =
+        mongoc_uri_get_option_as_bool(mongoc_client_get_uri(_db->client),
+                                      MONGOC_URI_LOADBALANCED,
+                                      false);
     const bool router   = ( (bson_iter_init_find(&field, _reply, "msg"))  &&
                             (BSON_ITER_HOLDS_UTF8(&field))                &&
                             (strcmp(bson_iter_utf8(&field, NULL),

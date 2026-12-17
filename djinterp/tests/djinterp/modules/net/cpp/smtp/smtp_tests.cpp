@@ -942,8 +942,8 @@ tests_smtp_attach()
     mallory.secret = "guess";
     mallory.method = smtp::DMechanism::plain;
 
-    const smtp::DVoidResult  second = refused.open(
-        internal::options_for(server));
+    const smtp::DVoidResult  second =
+        refused.open(internal::options_for(server));
     const smtp::DReplyResult denied = refused.authenticate(mallory);
 
     refused.close();
@@ -1009,9 +1009,9 @@ tests_smtp_script()
     envelope.recipients.push_back("nobody@example.com");
 
     const smtp::DReplyResult  signed_in = session.authenticate(alice);
-    const smtp::DReportResult sent      = session.send(
-        envelope,
-        "Subject: x\r\n\r\nhello\r\n");
+    const smtp::DReportResult sent      =
+        session.send(envelope,
+                     "Subject: x\r\n\r\nhello\r\n");
     const smtp::DReplyResult  bye       = session.quit();
     bool                      result    = true;
 
@@ -1263,8 +1263,8 @@ tests_smtp_attached_tls(
                                          smtp::DFailure()));
     const smtp::DReplyResult upgraded  = session.starttls(tls);
     const bool               secure    = session.is_secure();
-    const smtp::DReplyResult signed_in = session.authenticate(
-                                                     internal::alice());
+    const smtp::DReplyResult signed_in =
+        session.authenticate(internal::alice());
     const smtp::DReportResult sent     = session.send(internal::letter(false),
                                                       internal::BODY);
 

@@ -657,13 +657,12 @@ namespace
                                                      rng.below(21) - 10,
                                                      1 + rng.below(6));
             const m::value     z   = m::internal::expr_whole_power(w, q);
-            const m::value     got = d_tests_value_of(
-                                        "x ^ (1 / q)",
-                                        m::at("x", z).at("q", q));
-            const m::value     off = d_tests_value_of(
-                                        "x ^ (1 / q)",
-                                        m::at("x", z + m::value(1))
-                                            .at("q", q));
+            const m::value     got = d_tests_value_of("x ^ (1 / q)",
+                                                      m::at("x", z).at("q", q));
+            const m::value     off =
+                d_tests_value_of("x ^ (1 / q)",
+                                 m::at("x", z + m::value(1))
+                                     .at("q", q));
             bool               has  = false;
             m::value           want;
 
@@ -709,8 +708,7 @@ namespace
 
         const m::value big  = d_tests_value_of(
             "sqrt(9223372036854775807 + 9223372036854775807im)");
-        const m::value wide = d_tests_value_of(
-            "sqrt(2im / 205891132094649)");
+        const m::value wide = d_tests_value_of("sqrt(2im / 205891132094649)");
 
         D_TESTS_EXPECT( (m::expr_is_complex(big))  &&
                         (!big.is_exact())          &&
@@ -832,8 +830,8 @@ namespace
                         "exact part its nearest there");
 
         const m::value flagged = d_tests_value_of("9223372036854775807 + 1");
-        const m::value carried = d_tests_value_of(
-            "exp(x + im)", m::at("x", flagged));
+        const m::value carried =
+            d_tests_value_of("exp(x + im)", m::at("x", flagged));
 
         D_TESTS_EXPECT( ((carried.flags() & D_MATH_VALUE_FLAG_INEXACT) != 0) &&
                         (m::expr_is_complex(carried)),
@@ -1634,8 +1632,8 @@ namespace
                                                     3) == m::value(3)),
                         "min and max through expr_value_fn");
 
-        const m::value lcm = d_tests_value_of(
-            "sqrt(1/4294967291 + 1/4294967279im)");
+        const m::value lcm =
+            d_tests_value_of("sqrt(1/4294967291 + 1/4294967279im)");
 
         D_TESTS_EXPECT( (m::expr_is_complex(lcm)) &&
                         (!lcm.is_exact()),

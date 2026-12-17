@@ -116,11 +116,10 @@ d_tests_options_settings_to_flags(
              && result;
 
     // test 6: all four settings combined
-    flags = D_TEST_SETTINGS_TO_FLAGS(
-        D_TEST_SETTINGS_FLAG_STACK_PUSH_FAIL    |
-        D_TEST_SETTINGS_FLAG_STACK_PUSH_PASS    |
-        D_TEST_SETTINGS_FLAG_STACK_PUSH_WARNING |
-        D_TEST_SETTINGS_FLAG_STACK_PUSH_INFO);
+    flags = D_TEST_SETTINGS_TO_FLAGS(D_TEST_SETTINGS_FLAG_STACK_PUSH_FAIL    |
+                                     D_TEST_SETTINGS_FLAG_STACK_PUSH_PASS    |
+                                     D_TEST_SETTINGS_FLAG_STACK_PUSH_WARNING |
+                                     D_TEST_SETTINGS_FLAG_STACK_PUSH_INFO);
 
     result = D_TEST_CHECK_MSG(_suite,
                               "to_flags_all_combined",
@@ -208,8 +207,8 @@ d_tests_options_flag_roundtrip(
 
     // test 1: STACK_PUSH_FAIL round-trip
     uint32_t original  = D_TEST_SETTINGS_FLAG_STACK_PUSH_FAIL;
-    uint32_t recovered = D_TEST_FLAGS_TO_SETTINGS(
-                             D_TEST_SETTINGS_TO_FLAGS(original));
+    uint32_t recovered =
+        D_TEST_FLAGS_TO_SETTINGS(D_TEST_SETTINGS_TO_FLAGS(original));
 
     result = D_TEST_CHECK_MSG(_suite,
                               "roundtrip_push_fail",
@@ -219,8 +218,7 @@ d_tests_options_flag_roundtrip(
 
     // test 2: STACK_PUSH_PASS round-trip
     original  = D_TEST_SETTINGS_FLAG_STACK_PUSH_PASS;
-    recovered = D_TEST_FLAGS_TO_SETTINGS(
-                    D_TEST_SETTINGS_TO_FLAGS(original));
+    recovered = D_TEST_FLAGS_TO_SETTINGS(D_TEST_SETTINGS_TO_FLAGS(original));
 
     result = D_TEST_CHECK_MSG(_suite,
                               "roundtrip_push_pass",
@@ -233,8 +231,7 @@ d_tests_options_flag_roundtrip(
                 D_TEST_SETTINGS_FLAG_STACK_PUSH_PASS    |
                 D_TEST_SETTINGS_FLAG_STACK_PUSH_WARNING |
                 D_TEST_SETTINGS_FLAG_STACK_PUSH_INFO;
-    recovered = D_TEST_FLAGS_TO_SETTINGS(
-                    D_TEST_SETTINGS_TO_FLAGS(original));
+    recovered = D_TEST_FLAGS_TO_SETTINGS(D_TEST_SETTINGS_TO_FLAGS(original));
 
     result = D_TEST_CHECK_MSG(_suite,
                               "roundtrip_all_settings",

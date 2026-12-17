@@ -45,29 +45,28 @@ d_doc_dialect_init(
     switch (_dialect->format)
     {
         case D_DOC_FORMAT_MARKDOWN:
-            _dialect->valid = d_doc_markdown_renderer_init(
-                &_dialect->as.markdown,
-                &_dialect->renderer);
+            _dialect->valid =
+                d_doc_markdown_renderer_init(&_dialect->as.markdown,
+                                             &_dialect->renderer);
             break;
 
         case D_DOC_FORMAT_XML:
-            _dialect->valid = d_doc_markup_renderer_init(
-                &_dialect->as.markup,
-                &_dialect->renderer,
-                (int32_t)D_DOC_MARKUP_ESCAPE_XML);
+            _dialect->valid =
+                d_doc_markup_renderer_init(&_dialect->as.markup,
+                                           &_dialect->renderer,
+                                           (int32_t)D_DOC_MARKUP_ESCAPE_XML);
             break;
 
         case D_DOC_FORMAT_HTML:
-            _dialect->valid = d_doc_markup_renderer_init(
-                &_dialect->as.markup,
-                &_dialect->renderer,
-                (int32_t)D_DOC_MARKUP_ESCAPE_HTML);
+            _dialect->valid =
+                d_doc_markup_renderer_init(&_dialect->as.markup,
+                                           &_dialect->renderer,
+                                           (int32_t)D_DOC_MARKUP_ESCAPE_HTML);
             break;
 
         case D_DOC_FORMAT_TEXT:
-            _dialect->valid = d_doc_plain_renderer_init(
-                &_dialect->as.plain,
-                &_dialect->renderer);
+            _dialect->valid = d_doc_plain_renderer_init(&_dialect->as.plain,
+                                                        &_dialect->renderer);
             break;
 
         default:

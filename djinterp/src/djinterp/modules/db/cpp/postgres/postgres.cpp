@@ -1579,13 +1579,13 @@ DResult<int> pg_connection::connect_start_impl(
     }
 
     face::text reason;
-    const int  result = m_opening.connect_with_start(
-                            m_pg_config.connection_string,
-                            keywords.keywords(),
-                            keywords.values(),
-                            keywords.size(),
-                            _pending,
-                            reason);
+    const int  result =
+        m_opening.connect_with_start(m_pg_config.connection_string,
+                                     keywords.keywords(),
+                                     keywords.values(),
+                                     keywords.size(),
+                                     _pending,
+                                     reason);
 
     m_opening_stage = 0;
 

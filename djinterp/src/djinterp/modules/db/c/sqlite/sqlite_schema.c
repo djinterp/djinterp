@@ -965,12 +965,11 @@ int d_sqlite_truncate_table(
 
     const char* const schema   = d_internal_sqlite_schema(_schema);
     bool              sequence = false;
-    const int         result   = d_internal_sqlite_has_object(
-        _db,
-        _schema,
-        "table",
-        "sqlite_sequence",
-        &sequence);
+    const int         result   = d_internal_sqlite_has_object(_db,
+                                                              _schema,
+                                                              "table",
+                                                              "sqlite_sequence",
+                                                              &sequence);
 
     // a schema that could not be asked
     if (result != SQLITE_OK)
@@ -1014,12 +1013,12 @@ int d_sqlite_count_rows(
     }
 
     sqlite3_stmt* statement = NULL;
-    const int     result    = d_internal_sqlite_prepare(
-        _db,
-        &statement,
-        "SELECT count(*) FROM \"%w\".\"%w\"",
-        d_internal_sqlite_schema(_schema),
-        _table);
+    const int     result    =
+        d_internal_sqlite_prepare(_db,
+                                  &statement,
+                                  "SELECT count(*) FROM \"%w\".\"%w\"",
+                                  d_internal_sqlite_schema(_schema),
+                                  _table);
 
     // a statement that did not compile has nothing to step
     if (result != SQLITE_OK)

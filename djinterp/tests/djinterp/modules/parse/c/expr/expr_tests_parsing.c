@@ -456,12 +456,11 @@ d_tests_expr_subparse(void)
     // a hole mode of two modes is refused
     {
         struct dj_parse_expr_signature bad = {0};
-        struct dj_parse_expr_mixfix    group =
-            d_tests_expr_mixfix_of(0u,
-                                   C_LP,
-                                   "(",
-                                   C_RP,
-                                   ")");
+        struct dj_parse_expr_mixfix    group = d_tests_expr_mixfix_of(0u,
+                                                                      C_LP,
+                                                                      "(",
+                                                                      C_RP,
+                                                                      ")");
 
         group.hole_mode = 3u;
         d_parse_expr_signature_init_heap(&bad);

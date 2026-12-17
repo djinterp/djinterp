@@ -178,14 +178,12 @@ namespace
         const m::value                  a    = d_tests_two_by_two();
         const dj_math_boxed_kind* const kind =
             m::internal::expr_matrix_kind();
-        const m::value                  row  = d_tests_made(
-                                                   m::expr_vector(
-                                                       { 1, 2, 3 }));
-        const m::value                  col  = d_tests_made(
-                                                   m::expr_matrix(
-                                                       3,
-                                                       1,
-                                                       { 1, 2, 3 }));
+        const m::value                  row  = d_tests_made(m::expr_vector(
+                                                                { 1, 2, 3 }));
+        const m::value                  col  = d_tests_made(m::expr_matrix(
+                                                                3,
+                                                                1,
+                                                                { 1, 2, 3 }));
 
         D_TESTS_EXPECT( (m::expr_is_matrix(a))                       &&
                         (a.kind() == D_MATH_VALUE_BOXED)             &&
@@ -221,38 +219,34 @@ namespace
                         "no number, boolean or none is a matrix");
 
         const long double third     = 1.0L / 3.0L;
-        const m::value    with_half = d_tests_made(
-                                          m::expr_vector(
-                                              { 1,
-                                                m::value(0.5),
-                                                m::value::ratio(1, 3) }));
-        const m::value    floats    = d_tests_made(
-                                          m::expr_vector(
-                                              { m::value(0.5f),
-                                                2 }));
-        const m::value    pure      = d_tests_made(
-                                          m::expr_vector(
-                                              { m::value(0.5f),
-                                                m::value(0.25f) }));
-        const m::value    doubles   = d_tests_made(
-                                          m::expr_vector(
-                                              { m::value(0.25),
-                                                m::value(0.5f) }));
-        const m::value    widest    = d_tests_made(
-                                          m::expr_vector(
-                                              { m::value(0.5f),
-                                                m::value(0.25),
-                                                m::value(third) }));
-        const m::value    real      = d_tests_made(
-                                          m::expr_vector(
-                                              { 1,
-                                                d_tests_real_of(&third) }));
-        const m::value    wide      = d_tests_made(
-                                          m::expr_vector(
-                                              { d_tests_wide_of(
-                                                    "123456789012345678901"
-                                                    "234567890"),
-                                                m::value::ratio(-1, 2) }));
+        const m::value    with_half =
+            d_tests_made(m::expr_vector(
+                             { 1,
+                               m::value(0.5),
+                               m::value::ratio(1, 3) }));
+        const m::value    floats    = d_tests_made(m::expr_vector(
+                                                       { m::value(0.5f),
+                                                         2 }));
+        const m::value    pure      = d_tests_made(m::expr_vector(
+                                                       { m::value(0.5f),
+                                                         m::value(0.25f) }));
+        const m::value    doubles   = d_tests_made(m::expr_vector(
+                                                       { m::value(0.25),
+                                                         m::value(0.5f) }));
+        const m::value    widest    = d_tests_made(m::expr_vector(
+                                                       { m::value(0.5f),
+                                                         m::value(0.25),
+                                                         m::value(third) }));
+        const m::value    real      =
+            d_tests_made(m::expr_vector(
+                             { 1,
+                               d_tests_real_of(&third) }));
+        const m::value    wide      =
+            d_tests_made(m::expr_vector(
+                             { d_tests_wide_of(
+                                   "123456789012345678901"
+                                   "234567890"),
+                               m::value::ratio(-1, 2) }));
 
         D_TESTS_EXPECT( (d_tests_stored_as(
                              pure,
@@ -302,10 +296,10 @@ namespace
                         "an element exact or boxed: values, each element as "
                         "it is given, none rounded");
 
-        const m::value big = d_tests_made(
-                                 m::expr_vector(
-                                     { m::value(18446744073709551615ull),
-                                       1 }));
+        const m::value big =
+            d_tests_made(m::expr_vector(
+                             { m::value(18446744073709551615ull),
+                               1 }));
 
         D_TESTS_EXPECT( ((big.flags() & D_MATH_VALUE_FLAG_INEXACT) != 0u) &&
                         ((a.flags() & D_MATH_VALUE_FLAG_INEXACT) == 0u),
@@ -413,14 +407,13 @@ namespace
                         "a box held as an int holds its number: a copy one "
                         "holder more, a value's end one fewer");
 
-        const m::value same  = d_tests_made(
-                                   m::expr_matrix(2,
-                                                  2,
-                                                  { 1.0, 2.0, 3.0, 4.0 }));
-        const m::value other = d_tests_made(
-                                   m::expr_matrix(2,
-                                                  2,
-                                                  { 1, 2, 3, 5 }));
+        const m::value same  =
+            d_tests_made(m::expr_matrix(2,
+                                        2,
+                                        { 1.0, 2.0, 3.0, 4.0 }));
+        const m::value other = d_tests_made(m::expr_matrix(2,
+                                                           2,
+                                                           { 1, 2, 3, 5 }));
 
         D_TESTS_EXPECT( (a == d_tests_two_by_two())   &&
                         (a == same)                   &&
@@ -924,18 +917,16 @@ namespace
                         "elements in turn, one operand with no brackets "
                         "of its own");
 
-        const m::value exact = d_tests_made(
-                                   m::expr_matrix(
-                                       2,
-                                       2,
-                                       { 1,
-                                         m::value::ratio(1, 2),
-                                         -3,
-                                         m::value::ratio(-1, 4) }));
-        const m::value dense = d_tests_made(
-                                   m::expr_vector({ m::value(0.1),
-                                                    m::value(-2.5),
-                                                    m::value(3.0) }));
+        const m::value exact = d_tests_made(m::expr_matrix(
+                                                2,
+                                                2,
+                                                { 1,
+                                                  m::value::ratio(1, 2),
+                                                  -3,
+                                                  m::value::ratio(-1, 4) }));
+        const m::value dense = d_tests_made(m::expr_vector({ m::value(0.1),
+                                                             m::value(-2.5),
+                                                             m::value(3.0) }));
         const std::string exact_text = m::expr_render(
                                            m::expr_number(exact));
         const std::string dense_text = m::expr_render(
@@ -1263,10 +1254,9 @@ namespace
     d_tests_literals_random()
     {
         const d_tests_alphabet alphabet = d_tests_language();
-        const m::expr_term     put      = d_tests_apply(
-                                              m::expr_op_kind::add,
-                                              m::expr_variable("a"),
-                                              d_tests_literal("1"));
+        const m::expr_term     put      = d_tests_apply(m::expr_op_kind::add,
+                                                        m::expr_variable("a"),
+                                                        d_tests_literal("1"));
         d_tests_rng            rng(20261025u);
         m::expr_syntax         implied;
         m::expr_bindings       bindings;
@@ -1315,10 +1305,9 @@ namespace
 
                 for (unsigned c = 0; c < columns; ++c)
                 {
-                    const m::expr_term element =
-                        d_tests_random_term(rng,
-                                            alphabet,
-                                            2u);
+                    const m::expr_term element = d_tests_random_term(rng,
+                                                                     alphabet,
+                                                                     2u);
                     const m::expr_result<m::value> folded =
                         m::expr_evaluate(element,
                                          bindings,

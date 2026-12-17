@@ -816,6 +816,14 @@ natural, readable break is available</li>
 <li>Align parameters with the first parameter after the opening
 parenthesis</li>
 </ul>
+<p>A call's arguments take the first of three shapes that keeps them
+within 80 characters: beside its <code>=</code>, aligned after the
+parenthesis; below the <code>=</code>, four columns in, aligned after the
+parenthesis there; broken after the parenthesis, each argument on a line
+of its own, four columns past the start of the call's expression, or past
+the line's indentation where that too would pass 80. So a call that fits
+beside its <code>=</code> stands there, and one below it that would fit
+beside it moves up.</p>
 <h3 id="variable-declarations-and-initialization">Variable Declarations
 and Initialization</h3>
 <p>Validate parameters first. Then declare each variable at its point of

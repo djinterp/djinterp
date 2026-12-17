@@ -1067,9 +1067,9 @@ expect_with(
 // method's signature accepting a maybe).
 template<typename Type,
          typename Combinator,
-         typename = decltype(
-             std::declval<const Combinator&>().apply(
-                 std::declval<const DMaybe<Type>&>()))>
+         typename =
+             decltype(std::declval<const Combinator&>().apply(
+                          std::declval<const DMaybe<Type>&>()))>
 D_CONSTEXPR
 auto operator|
 (

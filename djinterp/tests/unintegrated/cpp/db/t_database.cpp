@@ -329,8 +329,8 @@ void d_tests_database_uris(void)
     D_TESTS_DATABASE_CHECK( (listed.host == "h1:5432,h2:5433") &&
                             (listed.database == "db") );
 
-    const db::connection_config local = D_TESTS_DATABASE_MUST(
-        db::parse_connection_string("postgresql:///db"));
+    const db::connection_config local =
+        D_TESTS_DATABASE_MUST(db::parse_connection_string("postgresql:///db"));
 
     D_TESTS_DATABASE_CHECK( (local.host.empty()) &&
                             (local.database == "db") );

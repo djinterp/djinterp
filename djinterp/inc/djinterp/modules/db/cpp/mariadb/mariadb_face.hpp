@@ -1127,13 +1127,12 @@ public:
     ) D_NOEXCEPT
     {
         struct dj_mariadb* made   = D_NULLPTR;
-        const int         result = d_mariadb_connect_with_start(
-                                       _options,
-                                       _settings,
-                                       _count,
-                                       &made,
-                                       &_pending,
-                                       _message.out());
+        const int         result = d_mariadb_connect_with_start(_options,
+                                                                _settings,
+                                                                _count,
+                                                                &made,
+                                                                &_pending,
+                                                                _message.out());
 
         return m_take_started(result, made);
     }
@@ -1246,11 +1245,10 @@ public:
     ) D_NOEXCEPT
     {
         struct dj_mariadb* db     = m_db;
-        const int         result = d_mariadb_connect_continue(
-                                       &db,
-                                       _events,
-                                       &_pending,
-                                       _message.out());
+        const int         result = d_mariadb_connect_continue(&db,
+                                                              _events,
+                                                              &_pending,
+                                                              _message.out());
 
         m_db = db;
 
@@ -1363,11 +1361,10 @@ public:
     ) D_NOEXCEPT
     {
         struct dj_mariadb* db     = m_db;
-        const int         result = d_mariadb_cancel_continue(
-                                       &db,
-                                       _events,
-                                       &_pending,
-                                       _message.out());
+        const int         result = d_mariadb_cancel_continue(&db,
+                                                             _events,
+                                                             &_pending,
+                                                             _message.out());
 
         m_db = db;
 

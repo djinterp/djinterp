@@ -579,18 +579,18 @@ d_tests_fn_combinators(void)
     // composition: second(first(x)), and nothing after a failed first
     {
         int factor = 3;
-        struct dj_composed_transformer* c = d_functional_compose_new(
-                                                &d_tests_fn_times,
-                                                &factor,
-                                                &d_tests_fn_plus_one,
-                                                NULL,
-                                                sizeof(int));
-        struct dj_composed_transformer* f = d_functional_compose_new(
-                                                &d_tests_fn_fail_on_three,
-                                                NULL,
-                                                &d_tests_fn_plus_one,
-                                                NULL,
-                                                sizeof(int));
+        struct dj_composed_transformer* c =
+            d_functional_compose_new(&d_tests_fn_times,
+                                     &factor,
+                                     &d_tests_fn_plus_one,
+                                     NULL,
+                                     sizeof(int));
+        struct dj_composed_transformer* f =
+            d_functional_compose_new(&d_tests_fn_fail_on_three,
+                                     NULL,
+                                     &d_tests_fn_plus_one,
+                                     NULL,
+                                     sizeof(int));
 
         int out = 0;
 
@@ -612,9 +612,9 @@ d_tests_fn_combinators(void)
         int element = 5;
         int total   = 0;
 
-        struct dj_partial_consumer* partial = d_functional_partial_consumer_new(
-                                                  (fn_consumer)NULL,
-                                                  &total);
+        struct dj_partial_consumer* partial =
+            d_functional_partial_consumer_new((fn_consumer)NULL,
+                                              &total);
 
         D_TESTS_FN_CHECK(partial == NULL);
         partial = d_functional_partial_consumer_new(&d_tests_fn_double_it,
@@ -704,10 +704,10 @@ d_tests_fn_pipeline(void)
     size_t    count     = 99u;
 
     // filter, map and take over a view leave the caller's array alone
-    struct dj_functional_pipeline pipe = d_functional_pipeline_begin(
-                                             input,
-                                             6u,
-                                             sizeof(int));
+    struct dj_functional_pipeline pipe =
+        d_functional_pipeline_begin(input,
+                                    6u,
+                                    sizeof(int));
     pipe = d_functional_pipeline_filter(pipe,
                                         &d_tests_fn_even,
                                         NULL);

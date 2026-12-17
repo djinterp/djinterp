@@ -1042,9 +1042,8 @@ NS_INTERNAL
                     return false;
                 }
 
-                const re_std::uint32_t other =
-                    _graph.opposite(current,
-                                    _here).index();
+                const re_std::uint32_t other = _graph.opposite(current,
+                                                               _here).index();
 
                 // an unsettled vertex reached more cheaply is queued again
                 if ( (m_settled[other] == 0u) &&

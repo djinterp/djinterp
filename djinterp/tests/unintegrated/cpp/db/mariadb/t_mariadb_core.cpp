@@ -808,8 +808,8 @@ void d_tests_mariadb_core_lost(
         }
         else
         {
-            db::buffered_result_set length = D_TESTS_DB_CORE_MUST(
-                measured->execute_query());
+            db::buffered_result_set length =
+                D_TESTS_DB_CORE_MUST(measured->execute_query());
 
             D_TESTS_DB_CORE_CHECK( (length.next()) &&
                                    (length.get_long(0u) ==
@@ -1693,8 +1693,8 @@ void d_tests_mariadb_core_tls_refused(
     std::printf("operations over TLS: refused, the rest without it\n");
 
     Connection asking(family_config(_database));
-    Connection plain = d_tests_mariadb_core_untls(
-                           Connection(family_config(_database)));
+    Connection plain =
+        d_tests_mariadb_core_untls(Connection(family_config(_database)));
     auto       refused = asking.connect_async();
     auto       opening = plain.connect_async();
 

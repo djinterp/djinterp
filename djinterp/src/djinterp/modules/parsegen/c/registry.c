@@ -174,13 +174,12 @@ d_parsegen_registry_internal_grow(
     struct dj_parsegen_registry* _registry
 )
 {
-    void* const grown =
-        d_parse_grow(_registry->stages,
-                     &_registry->capacity,
-                     _registry->count + 1u,
-                     (uint32_t)sizeof(*_registry->stages),
-                     (_registry->flags &
-                      D_PARSEGEN_REGISTRY_OWNS_STAGES) != 0u);
+    void* const grown = d_parse_grow(_registry->stages,
+                                     &_registry->capacity,
+                                     _registry->count + 1u,
+                                     (uint32_t)sizeof(*_registry->stages),
+                                     (_registry->flags &
+                                      D_PARSEGEN_REGISTRY_OWNS_STAGES) != 0u);
 
     // check if memory allocation was successful
     if (!grown)

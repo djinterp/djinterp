@@ -419,8 +419,7 @@ void DCssEngine::matched_rules(
     // type bucket
     if (_target.m_type_name != nullptr)
     {
-        bucket_map::const_iterator it =
-            m_type_bucket.find(_target.m_type_name);
+        bucket_map::const_iterator it = m_type_bucket.find(_target.m_type_name);
 
         if (it != m_type_bucket.end())
         {

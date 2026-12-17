@@ -89,9 +89,9 @@ public:
         {
             /* an element strategy vends one object; a byte strategy vends
                bytes, so ask for the object's worth of them */
-            m_items[m_count] = allocate_one(
-                std::integral_constant<bool,
-                    is_byte_strategy<Strategy>::value>());
+            m_items[m_count] =
+                allocate_one(std::integral_constant<bool,
+                                 is_byte_strategy<Strategy>::value>());
         }
         catch (const std::bad_alloc&)
         {

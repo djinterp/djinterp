@@ -117,8 +117,7 @@ namespace
         {
             // a synchronized read: modify() holds the write lock across the
             // callable, so this observation of the value cannot race the writer
-            const int value =
-                _state->modify([](int& _v) { return _v; });
+            const int value = _state->modify([](int& _v) { return _v; });
 
             // the writer only ever stores values in [0, k_writes]
             if ( (value < 0) ||
@@ -485,8 +484,7 @@ bool tests_concurrent_readers_and_writers_leak_nothing()
 
                     while (!stop.load())
                     {
-                        DImmutableSnapshot<tracked> snapshot =
-                            state.snapshot();
+                        DImmutableSnapshot<tracked> snapshot = state.snapshot();
 
                         // hold it a moment, then drop it
                         if (snapshot.get().first < -1)
@@ -497,8 +495,7 @@ bool tests_concurrent_readers_and_writers_leak_nothing()
                 }));
         }
 
-        const bool all_ready =
-            spin_until_count(ready, k_agents, k_deadline_ms);
+        const bool all_ready = spin_until_count(ready, k_agents, k_deadline_ms);
 
         // check if the readers failed to come up
         if (!all_ready)

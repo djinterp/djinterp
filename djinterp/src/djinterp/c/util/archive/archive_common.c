@@ -3048,9 +3048,9 @@ d_internal_tar_header_name(
     const unsigned char* h  = _r->block;
     size_t               nl = d_internal_field_len(h + D_INTERNAL_TAR_OFF_NAME,
                                                    100u);
-    size_t               pl = d_internal_field_len(
-                                  h + D_INTERNAL_TAR_OFF_PREFIX,
-                                  155u);
+    size_t               pl =
+        d_internal_field_len(h + D_INTERNAL_TAR_OFF_PREFIX,
+                             155u);
     size_t               total = (pl != 0u) ? (pl + 1u + nl) : nl;
     struct dj_pack_text  t     = _r->target;
 
@@ -4102,13 +4102,13 @@ d_internal_zip_entry_plan(
         _plan->csize    = 0u;
         counter.write   = &d_internal_count_write;
         counter.context = &_plan->csize;
-        status          = d_compress_to_sink(
-                              d_internal_zip_codec_for_method(_plan->method),
-                              _entry->data.data,
-                              _entry->data.size,
-                              &_options->codec,
-                              counter,
-                              NULL);
+        status          =
+            d_compress_to_sink(d_internal_zip_codec_for_method(_plan->method),
+                               _entry->data.data,
+                               _entry->data.size,
+                               &_options->codec,
+                               counter,
+                               NULL);
     }
 
     // no gain: store (the CRC is over the payload either way)
@@ -4926,13 +4926,13 @@ d_internal_zip_unpack(
     }
     else
     {
-        status = d_decompress(
-                     d_internal_zip_codec_for_method((int32_t)_rec->method),
-                     _p + _rec->data_off,
-                     _rec->csize,
-                     _dst,
-                     _rec->usize,
-                     &got);
+        status =
+            d_decompress(d_internal_zip_codec_for_method((int32_t)_rec->method),
+                         _p + _rec->data_off,
+                         _rec->csize,
+                         _dst,
+                         _rec->usize,
+                         &got);
 
         // more output than the record declares is damage, not a short buffer
         if (status == D_PACK_STATUS_BUFFER_TOO_SMALL)
@@ -5054,10 +5054,10 @@ d_internal_zip_walk(
                                 (rec.name[rec.name_len - 1u] == '/') );
             e->mode         = (rec.attr >> 16) & 07777u;
             e->mtime        = 0;
-            status          = d_internal_zip_unpack(
-                                  p,
-                                  &rec,
-                                  arena + used + rec.name_len);
+            status          =
+                d_internal_zip_unpack(p,
+                                      &rec,
+                                      arena + used + rec.name_len);
         }
 
         used += rec.name_len + rec.usize;
@@ -6138,11 +6138,11 @@ d_archive_bound(
     for (size_t i = 0; i < _entry_count; ++i)
     {
         size_t              payload = 0;
-        enum dj_pack_status s       = d_compress_bound(
-                                          d_format_default_codec(_format),
-                                          _entries[i].data.size,
-                                          NULL,
-                                          &payload);
+        enum dj_pack_status s       =
+            d_compress_bound(d_format_default_codec(_format),
+                             _entries[i].data.size,
+                             NULL,
+                             &payload);
 
         if (s != D_PACK_STATUS_OK)
         {

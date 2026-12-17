@@ -1114,15 +1114,13 @@ NS_INTERNAL
     //   alias template: yields decltype(std::begin(t)) for an lvalue of Type,
     // or substitution failure. Detection candidate for is_iterable_array.
     template<typename Type>
-    using array_begin_expr_t =
-        decltype(std::begin(std::declval<Type&>()));
+    using array_begin_expr_t = decltype(std::begin(std::declval<Type&>()));
 
     // array_end_expr_t
     //   alias template: yields decltype(std::end(t)) for an lvalue of Type,
     // or substitution failure. Detection candidate for is_iterable_array.
     template<typename Type>
-    using array_end_expr_t =
-        decltype(std::end(std::declval<Type&>()));
+    using array_end_expr_t = decltype(std::end(std::declval<Type&>()));
 
 NS_END  // internal
 

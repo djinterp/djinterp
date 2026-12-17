@@ -734,8 +734,7 @@ NS_INTERNAL
             // the level above takes this one's low index
             if (!m_frames.empty())
             {
-                const re_std::uint32_t above =
-                    m_frames.back().m_vertex.index();
+                const re_std::uint32_t above = m_frames.back().m_vertex.index();
 
                 if (m_low[at] < m_low[above])
                 {

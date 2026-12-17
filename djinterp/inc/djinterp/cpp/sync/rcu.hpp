@@ -1304,8 +1304,7 @@ DEpochRegistry::min_active_epoch() const noexcept
 
     // the overflow count holds back what was retired since
     // the epoch its generation began in
-    const re_std::uint64_t word =
-        m_overflow.load(std::memory_order_seq_cst);
+    const re_std::uint64_t word = m_overflow.load(std::memory_order_seq_cst);
 
     if (overflow_count(word) > 0)
     {
@@ -1544,8 +1543,7 @@ public:
      */
     std::size_t scan()
     {
-        const re_std::uint64_t safe =
-            m_registry.min_active_epoch();
+        const re_std::uint64_t safe = m_registry.min_active_epoch();
 
         return m_retired.reclaim_if(
             [safe](

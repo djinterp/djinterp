@@ -327,10 +327,9 @@ d_internal_libssh2_prefer_kex(
     const char*                     _list
 )
 {
-    enum dj_ssh_error status =
-        d_internal_libssh2_prefer(_engine,
-                                  LIBSSH2_METHOD_KEX,
-                                  _list);
+    enum dj_ssh_error status = d_internal_libssh2_prefer(_engine,
+                                                         LIBSSH2_METHOD_KEX,
+                                                         _list);
 
     if ( (status != D_SSH_OK) ||
          (!_list) )
@@ -532,9 +531,8 @@ d_internal_libssh2_handshake(
         return D_SSH_OK;
     }
 
-    const enum dj_ssh_error status =
-        d_internal_libssh2_fail(engine,
-                                code);
+    const enum dj_ssh_error status = d_internal_libssh2_fail(engine,
+                                                             code);
 
     // a broken link is the link's failure, not the handshake's
     if ( (status == D_SSH_ERROR_TRANSPORT)  ||
@@ -793,9 +791,8 @@ d_internal_libssh2_try_identities(
         // a broken agent stops the search; a fatal break is reported
         if (next < 0)
         {
-            const enum dj_ssh_error error =
-                d_internal_libssh2_fail(_engine,
-                                        next);
+            const enum dj_ssh_error error = d_internal_libssh2_fail(_engine,
+                                                                    next);
 
             return (d_ssh_internal_is_fatal(error)) ? error : status;
         }
@@ -981,10 +978,9 @@ d_internal_libssh2_respond(
     // one prompt at a time, stopping at the first left unanswered
     for (int i = 0; i < _count; i++)
     {
-        const bool answered =
-            d_internal_libssh2_answer(engine,
-                                      &_prompts[i],
-                                      &_responses[i]);
+        const bool answered = d_internal_libssh2_answer(engine,
+                                                        &_prompts[i],
+                                                        &_responses[i]);
 
         if (!answered)
         {

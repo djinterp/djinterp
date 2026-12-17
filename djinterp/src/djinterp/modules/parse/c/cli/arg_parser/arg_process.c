@@ -1562,8 +1562,8 @@ d_arg_internal_process_sources(
 )
 {
     struct dj_arg_parser* const parser = _command->parser;
-    int                         status = d_arg_internal_process_config(
-                                             _command);
+    int                         status =
+        d_arg_internal_process_config(_command);
 
     status = (status == D_ARG_OK)
              ? d_arg_internal_process_env(_command)

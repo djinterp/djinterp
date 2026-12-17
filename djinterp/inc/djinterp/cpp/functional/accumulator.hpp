@@ -351,42 +351,41 @@ NS_INTERNAL
     // acc_step_method_expr
     //   trait: expression alias detecting .step(const input_type&).
     template<typename Type>
-    using acc_step_method_expr = decltype(
-        std::declval<Type&>().step(
-            std::declval<const typename Type::input_type&>()));
+    using acc_step_method_expr =
+        decltype(std::declval<Type&>().step(
+                     std::declval<const typename Type::input_type&>()));
 
     // acc_finalize_method_expr
     //   trait: expression alias detecting .finalize() const.
     template<typename Type>
-    using acc_finalize_method_expr = decltype(
-        std::declval<const Type&>().finalize());
+    using acc_finalize_method_expr =
+        decltype(std::declval<const Type&>().finalize());
 
     // acc_run_method_expr
     //   trait: expression alias detecting .run(container) over a
     // vector of input_type.
     template<typename Type>
-    using acc_run_method_expr = decltype(
-        std::declval<Type&>().run(
-            std::declval<
-                const std::vector<typename Type::input_type>&>()));
+    using acc_run_method_expr =
+        decltype(std::declval<Type&>().run(
+                     std::declval<
+                         const std::vector<typename Type::input_type>&>()));
 
     // acc_state_method_expr
     //   trait: expression alias detecting .state() const.
     template<typename Type>
-    using acc_state_method_expr = decltype(
-        std::declval<const Type&>().state());
+    using acc_state_method_expr = decltype(std::declval<const Type&>().state());
 
     // acc_step_fn_method_expr
     //   trait: expression alias detecting .step_fn() const.
     template<typename Type>
-    using acc_step_fn_method_expr = decltype(
-        std::declval<const Type&>().step_fn());
+    using acc_step_fn_method_expr =
+        decltype(std::declval<const Type&>().step_fn());
 
     // acc_finalize_fn_method_expr
     //   trait: expression alias detecting .finalize_fn() const.
     template<typename Type>
-    using acc_finalize_fn_method_expr = decltype(
-        std::declval<const Type&>().finalize_fn());
+    using acc_finalize_fn_method_expr =
+        decltype(std::declval<const Type&>().finalize_fn());
 
 NS_END  // internal
 
@@ -621,9 +620,9 @@ concept accumulator_typedefs = requires
 // accumulator_steppable
 //   concept: satisfied when Type can consume one input via .step().
 template<typename Type>
-concept accumulator_steppable = requires(
-    Type&                              _acc,
-    const typename Type::input_type&   _value)
+concept accumulator_steppable =
+    requires(Type&                              _acc,
+             const typename Type::input_type&   _value)
 {
     _acc.step(_value);
 };

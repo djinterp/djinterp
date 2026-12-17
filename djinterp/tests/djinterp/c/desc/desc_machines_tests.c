@@ -1169,11 +1169,11 @@ d_tests_desc_machines_utf8(
                             "invalid UTF-8 in JSON: desc.json_utf8");
 
     // the machine's own switch wins over the stream's
-    struct dj_ostream* os = d_tests_desc_machines_utf8_fact(
-                                &out,
-                                &state,
-                                D_DESC_JSON_UTF8_REPLACE,
-                                D_OSTREAM_UTF8_REFUSE);
+    struct dj_ostream* os =
+        d_tests_desc_machines_utf8_fact(&out,
+                                        &state,
+                                        D_DESC_JSON_UTF8_REPLACE,
+                                        D_OSTREAM_UTF8_REFUSE);
     D_TEST_CHECK(_suite,
                  ( (d_tests_out_is(&out,
                                    "\"a\":\"x\xEF\xBF\xBDy\"")) &&

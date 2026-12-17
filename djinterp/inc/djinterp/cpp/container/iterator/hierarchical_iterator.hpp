@@ -86,10 +86,8 @@ class DHierarchicalIterator
 private:
     // the inner range is what the outer iterator dereferences to; the inner
     // iterator traverses it, and its dereference is the leaf.
-    using inner_iterator =
-        decltype(std::begin(*std::declval<OuterIter&>()));
-    using leaf_natural_reference =
-        decltype(*std::declval<inner_iterator&>());
+    using inner_iterator = decltype(std::begin(*std::declval<OuterIter&>()));
+    using leaf_natural_reference = decltype(*std::declval<inner_iterator&>());
     using leaf_value =
         typename std::remove_reference<leaf_natural_reference>::type;
 
@@ -246,8 +244,7 @@ template<typename Container,
 class DHierarchicalView
 {
 private:
-    using outer_iterator =
-        decltype(std::begin(std::declval<Container&>()));
+    using outer_iterator = decltype(std::begin(std::declval<Container&>()));
 
 public:
     using iterator = DHierarchicalIterator<outer_iterator, Const>;

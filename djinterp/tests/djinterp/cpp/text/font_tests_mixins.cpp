@@ -419,16 +419,16 @@ an rgb.
 bool
 tests_mixin_color_type_is_parameterised()
 {
-    using probe_fg = decltype(
-        font_mixin::DColorData<true, probe_color>{}.foreground);
-    using wide_fg  = decltype(
-        font_mixin::DColorData<true, wide_color>{}.foreground);
+    using probe_fg =
+        decltype(font_mixin::DColorData<true, probe_color>{}.foreground);
+    using wide_fg  =
+        decltype(font_mixin::DColorData<true, wide_color>{}.foreground);
 
     D_FT_CHECK((std::is_same<probe_fg, probe_color>::value));
     D_FT_CHECK((std::is_same<wide_fg,  wide_color>::value));
 
-    using probe_bg = decltype(
-        font_mixin::DBackgroundData<true, probe_color>{}.background);
+    using probe_bg =
+        decltype(font_mixin::DBackgroundData<true, probe_color>{}.background);
 
     D_FT_CHECK((std::is_same<probe_bg, probe_color>::value));
 

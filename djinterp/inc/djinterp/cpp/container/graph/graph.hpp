@@ -4290,14 +4290,14 @@ public:
         read_lock_type guard(m_mutex);
 
         // each edge leaving it
-        for (edge_id current = m_walk_first(
-                 _from,
-                 m_walk_of(internal::GRAPH_WALK_OUT));
+        for (edge_id current =
+            m_walk_first(_from,
+                         m_walk_of(internal::GRAPH_WALK_OUT));
              !current.is_none();
-             current = m_walk_next(
-                 _from,
-                 current,
-                 m_walk_of(internal::GRAPH_WALK_OUT)))
+             current =
+                 m_walk_next(_from,
+                             current,
+                             m_walk_of(internal::GRAPH_WALK_OUT)))
         {
             if (_predicate(current,
                            *m_edge_store.at(current.index())))

@@ -284,11 +284,11 @@ d_internal_openssl_sign_public(
 )
 {
     struct dj_internal_openssl* ssl  = (struct dj_internal_openssl*)_self;
-    void*                       pkey = ssl->pkey_private(
-                                           D_INTERNAL_OPENSSL_ED25519,
-                                           NULL,
-                                           _seed,
-                                           32);
+    void*                       pkey =
+        ssl->pkey_private(D_INTERNAL_OPENSSL_ED25519,
+                          NULL,
+                          _seed,
+                          32);
     size_t                      size = 32;
     int                         status = D_CRYPTO_STATUS_SYSTEM;
 
@@ -337,11 +337,11 @@ d_internal_openssl_sign(
 )
 {
     struct dj_internal_openssl* ssl    = (struct dj_internal_openssl*)_self;
-    void*                       pkey   = ssl->pkey_private(
-                                             D_INTERNAL_OPENSSL_ED25519,
-                                             NULL,
-                                             _seed,
-                                             32);
+    void*                       pkey   =
+        ssl->pkey_private(D_INTERNAL_OPENSSL_ED25519,
+                          NULL,
+                          _seed,
+                          32);
     void*                       ctx    = ssl->md_ctx_new();
     size_t                      size   = 64;
     int                         status = D_CRYPTO_STATUS_SYSTEM;
@@ -399,11 +399,11 @@ d_internal_openssl_verify(
 )
 {
     struct dj_internal_openssl* ssl  = (struct dj_internal_openssl*)_self;
-    void*                       pkey = ssl->pkey_public(
-                                           D_INTERNAL_OPENSSL_ED25519,
-                                           NULL,
-                                           _public_key,
-                                           32);
+    void*                       pkey =
+        ssl->pkey_public(D_INTERNAL_OPENSSL_ED25519,
+                         NULL,
+                         _public_key,
+                         32);
 
     (void)_alg;
 

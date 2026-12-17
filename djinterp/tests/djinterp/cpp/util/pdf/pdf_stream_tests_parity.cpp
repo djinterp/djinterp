@@ -515,12 +515,12 @@ d_tests_pdf_parity_c_call(
     }
     else if (_o.kind == 7)
     {
-        const struct dj_pdf_image image = d_pdf_make_image(
-            _o.image.width,
-            _o.image.height,
-            static_cast<int32_t>(_o.image.format),
-            _o.image.samples.data(),
-            _o.image.samples.size());
+        const struct dj_pdf_image image =
+            d_pdf_make_image(_o.image.width,
+                             _o.image.height,
+                             static_cast<int32_t>(_o.image.format),
+                             _o.image.samples.data(),
+                             _o.image.samples.size());
 
         (void)d_pdf_document_image(_doc,
                                    &image,
@@ -749,9 +749,8 @@ d_tests_pdf_parity_scene_group(void)
         const std::string cpp_z =
             d_tests_pdf_parity_cpp(ops,
                                    djinterp::DPdfCompression::flate);
-        const std::string c_z =
-            d_tests_pdf_parity_c(ops,
-                                 D_PDF_COMPRESSION_FLATE);
+        const std::string c_z = d_tests_pdf_parity_c(ops,
+                                                     D_PDF_COMPRESSION_FLATE);
 
         D_TESTS_PDF_P_CHECK(cpp_z.find("/FlateDecode") != std::string::npos);
         D_TESTS_PDF_P_CHECK(c_z == cpp_z);
@@ -791,10 +790,10 @@ d_tests_pdf_parity_random_group(void)
 
         for (int z = 0; z < (zlib ? 2 : 1); ++z)
         {
-            const std::string a = d_tests_pdf_parity_cpp(
-                ops,
-                z ? djinterp::DPdfCompression::flate
-                  : djinterp::DPdfCompression::none);
+            const std::string a =
+                d_tests_pdf_parity_cpp(ops,
+                                       z ? djinterp::DPdfCompression::flate
+                                         : djinterp::DPdfCompression::none);
             const std::string b = d_tests_pdf_parity_c(
                 ops,
                 z ? D_PDF_COMPRESSION_FLATE : D_PDF_COMPRESSION_NONE);
@@ -907,10 +906,10 @@ d_tests_pdf_parity_setting_group(void)
 
         if (d_codec_can_compress(D_CODEC_ID_ZLIB))
         {
-            const std::string one = d_tests_pdf_parity_cpp(
-                                        ops,
-                                        DPdfCompression::flate,
-                                        1);
+            const std::string one =
+                d_tests_pdf_parity_cpp(ops,
+                                       DPdfCompression::flate,
+                                       1);
 
             D_TESTS_PDF_P_CHECK(one == d_tests_pdf_parity_c(
                                            ops,

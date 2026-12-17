@@ -2426,9 +2426,8 @@ d_internal_take(
     {
         const size_t wanted = (_host->capacity == 0u)
                             ? 8u : (_host->capacity * 2u);
-        struct dj_msvs_doc** const grown =
-            realloc(_host->solutions,
-                    wanted * sizeof(*grown));
+        struct dj_msvs_doc** const grown = realloc(_host->solutions,
+                                                   wanted * sizeof(*grown));
 
         if (!grown)
         {

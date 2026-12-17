@@ -48,8 +48,8 @@ bool tests_reclaim_frees_matching_nodes()
     list.retire(new int(1), log.deleter_for());
     list.retire(new int(2), log.deleter_for());
 
-    const std::size_t freed = list.reclaim_if(
-        [](const DReclaimList<int>::DEntry&) { return true; });
+    const std::size_t freed =
+        list.reclaim_if([](const DReclaimList<int>::DEntry&) { return true; });
 
     return ( (freed == 2)           &&
              (list.pending() == 0)  &&
@@ -73,8 +73,8 @@ bool tests_reclaim_keeps_non_matching_nodes()
     list.retire(new int(1), log.deleter_for());
     list.retire(new int(2), log.deleter_for());
 
-    const std::size_t freed = list.reclaim_if(
-        [](const DReclaimList<int>::DEntry&) { return false; });
+    const std::size_t freed =
+        list.reclaim_if([](const DReclaimList<int>::DEntry&) { return false; });
 
     const bool kept = ( (freed == 0)           &&
                         (list.pending() == 2)  &&
@@ -106,11 +106,11 @@ bool tests_reclaim_returns_the_count()
     }
 
     // approve tags 0 and 2 only
-    const std::size_t freed = list.reclaim_if(
-        [](const DReclaimList<int>::DEntry& _entry)
-        {
-            return ((_entry.tag == 0) || (_entry.tag == 2));
-        });
+    const std::size_t freed =
+        list.reclaim_if([](const DReclaimList<int>::DEntry& _entry)
+                        {
+                            return ((_entry.tag == 0) || (_entry.tag == 2));
+                        });
 
     const bool counted = ( (freed == 2) &&
                            (list.pending() == 3) );
@@ -262,12 +262,12 @@ bool tests_reclaim_on_an_empty_list_is_a_no_op()
 
     bool predicate_ran = false;
 
-    const std::size_t freed = list.reclaim_if(
-        [&predicate_ran](const DReclaimList<int>::DEntry&)
-        {
-            predicate_ran = true;
-            return true;
-        });
+    const std::size_t freed =
+        list.reclaim_if([&predicate_ran](const DReclaimList<int>::DEntry&)
+                        {
+                            predicate_ran = true;
+                            return true;
+                        });
 
     return ( (freed == 0)           &&
              (list.pending() == 0)  &&
@@ -291,11 +291,11 @@ bool tests_reclaim_can_free_everything()
         list.retire(new int(i), log.deleter_for());
     }
 
-    const std::size_t first = list.reclaim_if(
-        [](const DReclaimList<int>::DEntry&) { return true; });
+    const std::size_t first =
+        list.reclaim_if([](const DReclaimList<int>::DEntry&) { return true; });
 
-    const std::size_t second = list.reclaim_if(
-        [](const DReclaimList<int>::DEntry&) { return true; });
+    const std::size_t second =
+        list.reclaim_if([](const DReclaimList<int>::DEntry&) { return true; });
 
     return ( (first == 6)           &&
              (second == 0)          &&
@@ -488,8 +488,7 @@ bool tests_hazard_scheme_reproduces_protected_reclamation()
     // the readers release their records
     hazards.clear();
 
-    const std::size_t rest =
-        list.reclaim_if(pointer_is_unprotected(&hazards));
+    const std::size_t rest = list.reclaim_if(pointer_is_unprotected(&hazards));
 
     const bool drained =
         ( (rest == 2)            &&

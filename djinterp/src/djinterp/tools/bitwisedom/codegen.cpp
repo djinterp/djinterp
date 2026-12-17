@@ -1862,9 +1862,8 @@ private:
             else
             {
                 // and a long initializer between its words, aligned
-                const std::vector<std::string> cut =
-                    m_split_body(_value + ";",
-                                 LINE - 6);
+                const std::vector<std::string> cut = m_split_body(_value + ";",
+                                                                  LINE - 6);
 
                 m_line(head);
 

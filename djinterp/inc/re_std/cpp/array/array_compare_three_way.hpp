@@ -82,8 +82,8 @@ namespace internal
     // two same-type, same-extent arrays. Equivalent to
     // compare_three_way_result_t<Type> for the homogeneous case.
     template<typename Type>
-    using array_3way_result = decltype(
-        std::declval<Type const&>() <=> std::declval<Type const&>());
+    using array_3way_result =
+        decltype(std::declval<Type const&>() <=> std::declval<Type const&>());
 
 }  // internal
 

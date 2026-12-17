@@ -889,10 +889,9 @@ NS_INTERNAL
 
                 for (std::size_t _i = 0; _i < _n; ++_i)
                 {
-                    const DBindingEnv _row =
-                        scoped_bindings(_element.scope,
-                                        _sequence.at(_i),
-                                        _context.values);
+                    const DBindingEnv _row = scoped_bindings(_element.scope,
+                                                             _sequence.at(_i),
+                                                             _context.values);
 
                     _renderer.begin_row(DDocAttributes());
 

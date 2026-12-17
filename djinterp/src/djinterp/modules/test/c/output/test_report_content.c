@@ -342,8 +342,7 @@ d_internal_test_report_content_row(
 {
     char                     number[D_TEST_REPORT_TALLY_CAPACITY] = {0};
     struct dj_doc_attributes chip   = D_DOC_ATTRIBUTES_INIT;
-    const char*              status = d_test_report_status_text(
-                                          _check->status);
+    const char*              status = d_test_report_status_text(_check->status);
     bool                     ok     = true;
 
     // the status chip carries its style's name; a plain dialect drops it

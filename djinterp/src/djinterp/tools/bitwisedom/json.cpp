@@ -370,9 +370,9 @@ private:
                         return m_fail("a \\u escape needs four digits");
                     }
 
-                    const DParsedInteger code = parse_integer(
-                        "0x" + std::string(m_text.substr(m_at,
-                                                         4)));
+                    const DParsedInteger code =
+                        parse_integer("0x" + std::string(m_text.substr(m_at,
+                                                                       4)));
 
                     // not four hexadecimal digits
                     if (!code.ok)

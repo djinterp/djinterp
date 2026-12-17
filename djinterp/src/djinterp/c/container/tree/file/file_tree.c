@@ -1166,9 +1166,9 @@ d_file_tree_internal_scan_dir(
             continue;
         }
 
-        struct dj_file_tree_node* child_node = d_file_tree_internal_scan_node(
-                                                   entry,
-                                                   child_path);
+        struct dj_file_tree_node* child_node =
+            d_file_tree_internal_scan_node(entry,
+                                           child_path);
 
         if (child_node)
         {
@@ -1226,8 +1226,8 @@ d_file_tree_new_from_path(
 
     struct dj_file_tree* tree = NULL;
 
-    dj_container_status_t status = d_file_tree_new_with_separator(
-                                       root_name,
+    dj_container_status_t status =
+        d_file_tree_new_with_separator(root_name,
                                        D_FILE_PATH_SEP,
                                        &tree);
 
@@ -1540,9 +1540,9 @@ d_file_tree_add_file(
     }
 
     // resolve parent directory
-    struct dj_file_tree_node* parent_node = d_file_tree_internal_resolve_path(
-                                                _tree,
-                                                parent_path);
+    struct dj_file_tree_node* parent_node =
+        d_file_tree_internal_resolve_path(_tree,
+                                          parent_path);
     if ( (!parent_node) ||
          (parent_node->type != D_FILE_NODE_TYPE_DIR) )
     {
@@ -1622,9 +1622,9 @@ d_file_tree_add_dir(
         return -1;
     }
 
-    struct dj_file_tree_node* parent_node = d_file_tree_internal_resolve_path(
-                                                _tree,
-                                                parent_path);
+    struct dj_file_tree_node* parent_node =
+        d_file_tree_internal_resolve_path(_tree,
+                                          parent_path);
     if ( (!parent_node) ||
          (parent_node->type != D_FILE_NODE_TYPE_DIR) )
     {
@@ -1705,9 +1705,9 @@ d_file_tree_add_symlink(
         return -1;
     }
 
-    struct dj_file_tree_node* parent_node = d_file_tree_internal_resolve_path(
-                                                _tree,
-                                                parent_path);
+    struct dj_file_tree_node* parent_node =
+        d_file_tree_internal_resolve_path(_tree,
+                                          parent_path);
     if ( (!parent_node) ||
          (parent_node->type != D_FILE_NODE_TYPE_DIR) )
     {
@@ -1921,9 +1921,9 @@ d_file_tree_move(
         return -1;
     }
 
-    struct dj_file_tree_node* node = d_file_tree_internal_resolve_path(
-                                         _tree,
-                                         _old_path);
+    struct dj_file_tree_node* node =
+        d_file_tree_internal_resolve_path(_tree,
+                                          _old_path);
     if ( (!node) ||
          (node == _tree->root) )
     {
@@ -1941,9 +1941,9 @@ d_file_tree_move(
         return -1;
     }
 
-    struct dj_file_tree_node* new_parent = d_file_tree_internal_resolve_path(
-                                               _tree,
-                                               parent_path);
+    struct dj_file_tree_node* new_parent =
+        d_file_tree_internal_resolve_path(_tree,
+                                          parent_path);
     if ( (!new_parent) ||
          (new_parent->type != D_FILE_NODE_TYPE_DIR) )
     {

@@ -92,9 +92,8 @@ d_internal_fn_builder_append(
             return NULL;
         }
 
-        struct dj_fn_builder_step* const steps =
-            realloc(_builder->steps,
-                    bytes);
+        struct dj_fn_builder_step* const steps = realloc(_builder->steps,
+                                                         bytes);
 
         if (!steps)
         {

@@ -64,10 +64,10 @@ d_tests_pipeline_end(
     bool all_passed = true;
 
     // ---- valid pipeline with _out_count ----
-    struct dj_functional_pipeline pipe = d_functional_pipeline_begin(
-                                             data,
-                                             4,
-                                             sizeof(int));
+    struct dj_functional_pipeline pipe =
+        d_functional_pipeline_begin(data,
+                                    4,
+                                    sizeof(int));
 
     size_t out_count = 0;
 
@@ -273,10 +273,10 @@ d_tests_pipeline_free(
     bool all_passed = true;
 
     // ---- free owned pipeline (begin_copy) ----
-    struct dj_functional_pipeline pipe = d_functional_pipeline_begin_copy(
-                                             data,
-                                             3,
-                                             sizeof(int));
+    struct dj_functional_pipeline pipe =
+        d_functional_pipeline_begin_copy(data,
+                                         3,
+                                         sizeof(int));
 
     all_passed &= D_TEST_CHECK_MSG(
                       _suite,
@@ -379,10 +379,10 @@ d_tests_pipeline_free(
         pipe   = d_functional_pipeline_begin(src,
                                              2,
                                              sizeof(int));
-        struct dj_functional_pipeline mapped = d_functional_pipeline_map(
-                                                   pipe,
-                                                   test_helper_triple_int,
-                                                   NULL);
+        struct dj_functional_pipeline mapped =
+            d_functional_pipeline_map(pipe,
+                                      test_helper_triple_int,
+                                      NULL);
 
         all_passed &= D_TEST_CHECK_MSG(
                           _suite,

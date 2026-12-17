@@ -210,8 +210,8 @@ d_arg_internal_unicode_escape(
     // each digit must be hexadecimal
     for (size_t offset = 0u; offset < _digits; ++offset)
     {
-        const int digit = d_arg_internal_digit_value(
-                              _text.data[_index + 2u + offset]);
+        const int digit =
+            d_arg_internal_digit_value(_text.data[_index + 2u + offset]);
 
         if (digit < 0)
         {

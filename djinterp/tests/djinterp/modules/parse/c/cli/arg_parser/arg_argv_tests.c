@@ -6103,8 +6103,8 @@ d_tests_arg_argv_wide_refused(void)
     const int                    alone    = d_arg_parser_parse_wide(&run.parser,
                                                                     1,
                                                                     ALONE);
-    const bool                   refused  = d_tests_arg_argv_wide_refusals(
-                                                &run);
+    const bool                   refused  =
+        d_tests_arg_argv_wide_refusals(&run);
     const bool                   kept     =
         ( (run.parser.program != NULL)   &&
           (strcmp(run.parser.program,

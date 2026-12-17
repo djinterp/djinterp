@@ -726,11 +726,10 @@ d_internal_math_decimal_read(
     // the point in place
     if (_d != NULL)
     {
-        _d->point = d_internal_math_decimal_place(
-                        (whole > 0u) ? whole : zeros,
-                        (whole == 0u),
-                        size,
-                        below);
+        _d->point = d_internal_math_decimal_place((whole > 0u) ? whole : zeros,
+                                                  (whole == 0u),
+                                                  size,
+                                                  below);
         d_internal_math_decimal_trim(_d);
     }
 

@@ -836,10 +836,10 @@ int d_internal_mariadb_send_advance(
         {
             async->stage = 1;
 
-            const int stepped = d_internal_mariadb_step(
-                                    _db,
-                                    D_INTERNAL_MARIADB_STEP_OPTION,
-                                    _pending);
+            const int stepped =
+                d_internal_mariadb_step(_db,
+                                        D_INTERNAL_MARIADB_STEP_OPTION,
+                                        _pending);
 
             if (stepped != 0)
             {
@@ -865,15 +865,15 @@ int d_internal_mariadb_send_advance(
         async->stage = 3;
 
 #if (D_INTERNAL_MARIADB_ASYNC == 2)
-        const int stepped = d_internal_mariadb_step(
-                                _db,
-                                D_INTERNAL_MARIADB_STEP_SEND,
-                                _pending);
+        const int stepped =
+            d_internal_mariadb_step(_db,
+                                    D_INTERNAL_MARIADB_STEP_SEND,
+                                    _pending);
 #else
-        const int stepped = d_internal_mariadb_step(
-                                _db,
-                                D_INTERNAL_MARIADB_STEP_QUERY,
-                                _pending);
+        const int stepped =
+            d_internal_mariadb_step(_db,
+                                    D_INTERNAL_MARIADB_STEP_QUERY,
+                                    _pending);
 #endif  // D_INTERNAL_MARIADB_ASYNC
 
         if (stepped != 0)
@@ -1099,10 +1099,10 @@ int d_internal_mariadb_next_advance(
 
                 async->stage = 5;
 
-                const int storing = d_internal_mariadb_step(
-                                        _db,
-                                        D_INTERNAL_MARIADB_STEP_STORE,
-                                        _pending);
+                const int storing =
+                    d_internal_mariadb_step(_db,
+                                            D_INTERNAL_MARIADB_STEP_STORE,
+                                            _pending);
 
                 if (storing != 0)
                 {

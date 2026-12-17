@@ -2818,9 +2818,8 @@ d_internal_moved_given(
     size_t                    _c
 )
 {
-    const struct dj_token* const token  =
-        d_internal_moved_token(&_moved->after,
-                               _c);
+    const struct dj_token* const token  = d_internal_moved_token(&_moved->after,
+                                                                 _c);
     struct dj_internal_expect    expect = { 0u, "" };
 
     // a token not where it belongs
@@ -2866,9 +2865,8 @@ d_internal_moved_follow(
     const char*               _what
 )
 {
-    const struct dj_token* const token  =
-        d_internal_moved_token(&_moved->after,
-                               _c);
+    const struct dj_token* const token  = d_internal_moved_token(&_moved->after,
+                                                                 _c);
     const int                    moved  = (int)token->span.column -
                          (int)d_internal_moved_col(&_moved->before,
                                                    _c);
@@ -3351,12 +3349,10 @@ d_internal_moved_same_code(
 {
     for (size_t c = 0u; c < _moved->count; ++c)
     {
-        const struct dj_token* const x =
-            d_internal_moved_token(&_moved->before,
-                                   c);
-        const struct dj_token* const y =
-            d_internal_moved_token(&_moved->after,
-                                   c);
+        const struct dj_token* const x = d_internal_moved_token(&_moved->before,
+                                                                c);
+        const struct dj_token* const y = d_internal_moved_token(&_moved->after,
+                                                                c);
 
         // a code token that is not the same
         if ( (x->kind != y->kind) ||

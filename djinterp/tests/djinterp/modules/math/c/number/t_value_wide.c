@@ -748,8 +748,8 @@ d_tests_plus(
     long                _k
 )
 {
-    const struct dj_tests_big k = d_tests_big_of_umax(
-        (dj_math_umax)((_k < 0L) ? -_k : _k), (_k < 0L));
+    const struct dj_tests_big k =
+        d_tests_big_of_umax((dj_math_umax)((_k < 0L) ? -_k : _k), (_k < 0L));
 
     return d_tests_big_add(_a, k);
 }
@@ -2550,8 +2550,7 @@ d_tests_random_big(
 static struct dj_math_value
 d_tests_random_wide(void)
 {
-    const struct dj_tests_big x =
-        d_tests_random_big(d_tests_random_below(257));
+    const struct dj_tests_big x = d_tests_random_big(d_tests_random_below(257));
 
     return d_tests_wide_value(
         (d_tests_random_below(2) == 0) ? x : d_tests_big_neg(x), 0u);
@@ -2782,8 +2781,7 @@ d_tests_rounding_at(
     {
         const struct dj_tests_big m =
             d_tests_random_big(precision - (int)(trial % 3L));
-        const struct dj_tests_big odd =
-            d_tests_plus(d_tests_big_twice(m), 1L);
+        const struct dj_tests_big odd = d_tests_plus(d_tests_big_twice(m), 1L);
         const struct dj_tests_big big_d =
             d_tests_random_big(1 + d_tests_random_below(512 - precision - 2));
         const struct dj_tests_big scaled = d_tests_big_mul(odd, big_d);

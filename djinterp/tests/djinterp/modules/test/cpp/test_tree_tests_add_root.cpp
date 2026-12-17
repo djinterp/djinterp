@@ -29,8 +29,7 @@ bool tests_tree_add_root_creates_conjunctive_root()
 
     const bool before = (t.root() == nullptr);
 
-    DTestTree<DBasicTest>::node_type* child =
-        t.add_root(make_test(1, true));
+    DTestTree<DBasicTest>::node_type* child = t.add_root(make_test(1, true));
 
     const bool after =
         ( (t.root() != nullptr)  &&
@@ -54,8 +53,7 @@ bool tests_tree_add_root_returns_child_node()
 {
     DTestTree<DBasicTest> t;
 
-    DTestTree<DBasicTest>::node_type* child =
-        t.add_root(make_test(5, true));
+    DTestTree<DBasicTest>::node_type* child = t.add_root(make_test(5, true));
 
     return ( (child != nullptr)                             &&
              (child->data().type_id() == 5)                 &&

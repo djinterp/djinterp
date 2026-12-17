@@ -529,29 +529,29 @@ d_tests_min_enum_map_entry_macros(
                         (e1.value == (void*)0x1234) );
 
     // test D_ENUM_ENTRY_STR
-    struct dj_enum_map_entry e2 = D_ENUM_ENTRY_STR(
-                                      D_TEST_COLOR_MIN_ENUM_MAP_GREEN,
-                                      "green");
+    struct dj_enum_map_entry e2 =
+        D_ENUM_ENTRY_STR(D_TEST_COLOR_MIN_ENUM_MAP_GREEN,
+                         "green");
     bool test_entry_str = ( (e2.key == D_TEST_COLOR_MIN_ENUM_MAP_GREEN) &&
                             (strcmp((char*)e2.value,
                                     "green") == 0) );
 
     // test D_ENUM_ENTRY_INT
-    struct dj_enum_map_entry e3 = D_ENUM_ENTRY_INT(
-                                      D_TEST_COLOR_MIN_ENUM_MAP_BLUE,
-                                      42);
+    struct dj_enum_map_entry e3 =
+        D_ENUM_ENTRY_INT(D_TEST_COLOR_MIN_ENUM_MAP_BLUE,
+                         42);
     bool test_entry_int = ( (e3.key == D_TEST_COLOR_MIN_ENUM_MAP_BLUE) &&
                             ((intptr_t)e3.value == 42) );
 
     // test D_ENUM_ENTRY_NULL
-    struct dj_enum_map_entry e4 = D_ENUM_ENTRY_NULL(
-                                      D_TEST_COLOR_MIN_ENUM_MAP_YELLOW);
+    struct dj_enum_map_entry e4 =
+        D_ENUM_ENTRY_NULL(D_TEST_COLOR_MIN_ENUM_MAP_YELLOW);
     bool test_entry_null = ( (e4.key == D_TEST_COLOR_MIN_ENUM_MAP_YELLOW) &&
                              (e4.value == NULL) );
 
     // test D_ENUM_ENTRY_SELF
-    struct dj_enum_map_entry e5 = D_ENUM_ENTRY_SELF(
-                                      D_TEST_COLOR_MIN_ENUM_MAP_PURPLE);
+    struct dj_enum_map_entry e5 =
+        D_ENUM_ENTRY_SELF(D_TEST_COLOR_MIN_ENUM_MAP_PURPLE);
     bool test_entry_self = ( (e5.key == D_TEST_COLOR_MIN_ENUM_MAP_PURPLE) &&
                              ((intptr_t)e5.value ==
                               D_TEST_COLOR_MIN_ENUM_MAP_PURPLE) );

@@ -65,15 +65,13 @@ d_tests_ak_list_init(void)
         d_tests_ak_file("notes.txt",
                         dj_internal_tests_ak_body,
                         sizeof(dj_internal_tests_ak_body) - 1u);
-    dj_internal_tests_ak_list[1] =
-        d_tests_ak_file("dir/",
-                        NULL,
-                        0u);
+    dj_internal_tests_ak_list[1] = d_tests_ak_file("dir/",
+                                                   NULL,
+                                                   0u);
     dj_internal_tests_ak_list[1].is_directory = 1;
-    dj_internal_tests_ak_list[2] =
-        d_tests_ak_file("dir/inner",
-                        "xyz",
-                        3u);
+    dj_internal_tests_ak_list[2] = d_tests_ak_file("dir/inner",
+                                                   "xyz",
+                                                   3u);
 
     return;
 }

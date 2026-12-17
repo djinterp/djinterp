@@ -1154,12 +1154,9 @@ struct DWin32AttrPopulator
             static_cast<re_std::uint64_t>(fad.nFileSizeLow);
 
         // timestamps
-        _out.m_timestamps.m_created  =
-            filetime_to_ns(fad.ftCreationTime);
-        _out.m_timestamps.m_modified =
-            filetime_to_ns(fad.ftLastWriteTime);
-        _out.m_timestamps.m_accessed =
-            filetime_to_ns(fad.ftLastAccessTime);
+        _out.m_timestamps.m_created  = filetime_to_ns(fad.ftCreationTime);
+        _out.m_timestamps.m_modified = filetime_to_ns(fad.ftLastWriteTime);
+        _out.m_timestamps.m_accessed = filetime_to_ns(fad.ftLastAccessTime);
         _out.m_timestamps.m_changed  =
             _out.m_timestamps.m_modified; // Win32 has no ctime
 

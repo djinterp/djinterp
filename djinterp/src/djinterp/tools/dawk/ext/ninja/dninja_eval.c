@@ -569,9 +569,8 @@ d_internal_warn(
                                "out of memory");
     }
 
-    _graph->warnings[_graph->warning_count] =
-        d_internal_copy(_message,
-                        strlen(_message));
+    _graph->warnings[_graph->warning_count] = d_internal_copy(_message,
+                                                              strlen(_message));
 
     // a warning that cannot be kept
     if (!_graph->warnings[_graph->warning_count])

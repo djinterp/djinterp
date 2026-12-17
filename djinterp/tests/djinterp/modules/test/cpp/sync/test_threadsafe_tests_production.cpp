@@ -92,10 +92,9 @@ bool tests_uprod_condvar_and_once()
     {
         policy::write_lock_type lk(mx);
 
-        const bool ready =
-            cv.wait_for(lk,
-                        std::chrono::milliseconds(1),
-                        []() { return true; });
+        const bool ready = cv.wait_for(lk,
+                                       std::chrono::milliseconds(1),
+                                       []() { return true; });
 
         D_HU_CHECK(ready);
     }

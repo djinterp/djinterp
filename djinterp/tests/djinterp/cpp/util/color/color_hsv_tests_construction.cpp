@@ -89,10 +89,9 @@ tests_color_hsv_converting_constructor_wraps_pod
 bool
 tests_color_hsv_converting_constructor_wraps_pod()
 {
-    const dj_color_hsv pod =
-        d_color_hsv_make(channel_t(120),
-                         channel_t(0.5),
-                         channel_t(0.5));
+    const dj_color_hsv pod = d_color_hsv_make(channel_t(120),
+                                              channel_t(0.5),
+                                              channel_t(0.5));
 
     const DHsv direct(pod);
     D_CV_CHECK(cv_same(direct,

@@ -3386,10 +3386,9 @@ d_tests_arg_option_ignored(
                                    _case->held,
                                    NULL);
 
-    struct dj_arg_option* const added  =
-        d_arg_command_add_option(app,
-                                 _case->added,
-                                 NULL);
+    struct dj_arg_option* const added  = d_arg_command_add_option(app,
+                                                                  _case->added,
+                                                                  NULL);
     const int                   status =
         d_tests_arg_option_ignore(added,
                                   _case->underscore);
@@ -3450,9 +3449,8 @@ d_tests_arg_option_shared(
     {
         const size_t      asked  = _pairs[index].asked;
         const size_t      other  = _pairs[index].other;
-        const char* const shared =
-            d_arg_option_matching_name(_options[asked],
-                                       _options[other]);
+        const char* const shared = d_arg_option_matching_name(_options[asked],
+                                                              _options[other]);
 
         (void)d_arg_buffer_printf(_out,
                                   " %c/%c <%s>",
@@ -3767,9 +3765,8 @@ d_tests_arg_option_added(
                                       &added);
 
         size_t                           count   = 0u;
-        const struct dj_pack_text* const results =
-            d_arg_option_results(_option,
-                                 &count);
+        const struct dj_pack_text* const results = d_arg_option_results(_option,
+                                                                        &count);
 
         (void)d_arg_buffer_printf(_out,
                                   "A %d ",
@@ -3822,9 +3819,8 @@ d_tests_arg_option_reduced(
     }
 
     size_t                           count  = 0u;
-    const struct dj_pack_text* const values =
-        d_arg_option_values(_option,
-                            &count);
+    const struct dj_pack_text* const values = d_arg_option_values(_option,
+                                                                  &count);
 
     d_tests_arg_option_list(_out,
                             values,
@@ -3893,9 +3889,8 @@ d_tests_arg_option_configured(
 {
     struct dj_tests_arg_run      run    = { 0 };
     struct dj_arg_command* const app    = d_tests_arg_begin(&run);
-    struct dj_arg_option* const  option =
-        d_tests_arg_option_configure(app,
-                                     _index);
+    struct dj_arg_option* const  option = d_tests_arg_option_configure(app,
+                                                                       _index);
 
     // an option that could not be made
     if (!option)
@@ -4238,10 +4233,9 @@ d_tests_arg_option_flag_half(
     const size_t                 first = (_index % 2u) * (size_t)FLAG_HALF;
     struct dj_tests_arg_run      run   = { 0 };
     struct dj_arg_command* const app   = d_tests_arg_begin(&run);
-    struct dj_arg_option* const  flag  =
-        d_arg_command_add_flag(app,
-                               FLAG_DEFINITION,
-                               NULL);
+    struct dj_arg_option* const  flag  = d_arg_command_add_flag(app,
+                                                                FLAG_DEFINITION,
+                                                                NULL);
     struct dj_arg_buffer         out   = D_ARG_BUFFER_INIT;
 
     d_tests_arg_option_flag_configure(flag,
@@ -4436,9 +4430,8 @@ d_tests_arg_option_call(
                                d_arg_parser_error(&run.parser));
     }
 
-    const struct dj_pack_text* const results =
-        d_arg_option_results(option,
-                             &count);
+    const struct dj_pack_text* const results = d_arg_option_results(option,
+                                                                    &count);
 
     (void)d_arg_buffer_printf(_out,
                               "%s run=%d results ",
@@ -4752,9 +4745,8 @@ d_tests_arg_option_default_show(
 )
 {
     size_t                           count   = 0u;
-    const struct dj_pack_text* const results =
-        d_arg_option_results(_option,
-                             &count);
+    const struct dj_pack_text* const results = d_arg_option_results(_option,
+                                                                    &count);
 
     (void)d_arg_buffer_printf(_out,
                               "%s default=<%s> results=",
@@ -5573,13 +5565,11 @@ d_tests_arg_option_validated(
     }
 
     size_t                           kept    = 0u;
-    const struct dj_pack_text* const values  =
-        d_arg_option_values(_option,
-                            &kept);
+    const struct dj_pack_text* const values  = d_arg_option_values(_option,
+                                                                   &kept);
     size_t                           given   = 0u;
-    const struct dj_pack_text* const results =
-        d_arg_option_results(_option,
-                             &given);
+    const struct dj_pack_text* const results = d_arg_option_results(_option,
+                                                                    &given);
 
     d_tests_arg_option_list(_out,
                             values,
@@ -5994,9 +5984,8 @@ d_tests_arg_option_results_show(
 )
 {
     size_t                           count   = 0u;
-    const struct dj_pack_text* const results =
-        d_arg_option_results(_option,
-                             &count);
+    const struct dj_pack_text* const results = d_arg_option_results(_option,
+                                                                    &count);
 
     (void)d_arg_buffer_printf(_out,
                               "%s count=%d given=%d run=%d results=",
@@ -6525,12 +6514,12 @@ d_tests_arg_option_default_typed(void)
     struct dj_tests_arg_run      run         = { 0 };
     struct dj_arg_command* const app         = d_tests_arg_begin(&run);
     struct dj_arg_buffer         out         = D_ARG_BUFFER_INIT;
-    const struct dj_arg_type*    int_type    = d_arg_type_builtin(
-                                                   D_ARG_BUILTIN_INT);
-    const struct dj_arg_type*    double_type = d_arg_type_builtin(
-                                                   D_ARG_BUILTIN_DOUBLE);
-    const struct dj_arg_type*    string_type = d_arg_type_builtin(
-                                                   D_ARG_BUILTIN_STRING);
+    const struct dj_arg_type*    int_type    =
+        d_arg_type_builtin(D_ARG_BUILTIN_INT);
+    const struct dj_arg_type*    double_type =
+        d_arg_type_builtin(D_ARG_BUILTIN_DOUBLE);
+    const struct dj_arg_type*    string_type =
+        d_arg_type_builtin(D_ARG_BUILTIN_STRING);
     struct dj_arg_type           unwritable  = *int_type;
     int                          n           = 3;
     double                       d           = 0.0;

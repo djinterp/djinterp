@@ -1137,9 +1137,9 @@ NS_INTERNAL
             return false;
         }
 
-        const value       root  = expr_complex(
-                                      value(static_cast<dj_math_imax>(gr)),
-                                      value(static_cast<dj_math_imax>(gi))) /
+        const value       root  =
+            expr_complex(value(static_cast<dj_math_imax>(gr)),
+                         value(static_cast<dj_math_imax>(gi))) /
                                   den;
         const value       power = expr_whole_power(root, _q);
         const long double dr    = (gr / d) - principal.real();
@@ -1935,13 +1935,12 @@ NS_INTERNAL
         const value c = expr_real(root);
         const value d = expr_imag(root);
 
-        _out = expr_complex_flagged(
-            expr_quaternion_made(c,
-                                 (d * parts.x) / r,
-                                 (d * parts.y) / r,
-                                 (d * parts.z) / r,
-                                 0u),
-            _q.flags());
+        _out = expr_complex_flagged(expr_quaternion_made(c,
+                                                         (d * parts.x) / r,
+                                                         (d * parts.y) / r,
+                                                         (d * parts.z) / r,
+                                                         0u),
+                                    _q.flags());
 
         return true;
     }

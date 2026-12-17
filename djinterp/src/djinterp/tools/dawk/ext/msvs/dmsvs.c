@@ -3000,9 +3000,8 @@ d_internal_read_sln(
 
                 if (ok)
                 {
-                    nests[nest_count].id     =
-                        d_internal_lower_guid(left,
-                                              span_left);
+                    nests[nest_count].id     = d_internal_lower_guid(left,
+                                                                     span_left);
                     nests[nest_count].parent =
                         d_internal_lower_guid(right,
                                               span_right);

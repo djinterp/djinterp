@@ -164,8 +164,8 @@ struct DBsdScanner
                 }
             }
 
-            DFileNodeId id = _ctx.intern_child(
-                _parent, child_name, child_len, type, sz);
+            DFileNodeId id =
+                _ctx.intern_child(_parent, child_name, child_len, type, sz);
 
             if (type == file_type_directory)
             {

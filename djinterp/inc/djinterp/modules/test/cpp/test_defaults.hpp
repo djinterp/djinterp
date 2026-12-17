@@ -3250,13 +3250,12 @@ NS_INTERNAL
     {
         DTestRun                 run{};
         DTestRunTally            tally{};
-        dj_test_suite_event_node view =
-            test_node_view(D_TEST_SUITE_NODE_TEST,
-                           _id,
-                           _test.name,
-                           _test.descriptor,
-                           _scope.module->name,
-                           _scope.block->name);
+        dj_test_suite_event_node view = test_node_view(D_TEST_SUITE_NODE_TEST,
+                                                       _id,
+                                                       _test.name,
+                                                       _test.descriptor,
+                                                       _scope.module->name,
+                                                       _scope.block->name);
         uint64_t                 elapsed = 0;
         const unsigned long      limit   = (_test.timeout_ms != 0)
                                                ? _test.timeout_ms
@@ -3491,11 +3490,10 @@ NS_INTERNAL
             // each test, by its path
             for (ti = 0; ti < b.tests.size(); ++ti)
             {
-                _run.blocks[bi][ti].selected =
-                    test_selected(run_filter(_opts),
-                                  _module.name,
-                                  b.name,
-                                  b.tests[ti].name);
+                _run.blocks[bi][ti].selected = test_selected(run_filter(_opts),
+                                                             _module.name,
+                                                             b.name,
+                                                             b.tests[ti].name);
                 any = ( (any) ||
                         (_run.blocks[bi][ti].selected) );
             }
@@ -3704,10 +3702,10 @@ run_module_tests(
     run.module = &_module;
     run.blocks.resize(_module.blocks.size());
 
-    const bool        update_was = d_test_suite_set_update_default(
-                                       run_update(_opts));
-    const std::size_t diffs_was  = d_test_suite_set_array_diffs_default(
-                                       run_array_diffs(_opts));
+    const bool        update_was =
+        d_test_suite_set_update_default(run_update(_opts));
+    const std::size_t diffs_was  =
+        d_test_suite_set_array_diffs_default(run_array_diffs(_opts));
     std::size_t       bi         = 0;
 
     // a stop left from before is not this run's

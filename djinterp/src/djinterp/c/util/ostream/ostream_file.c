@@ -358,10 +358,9 @@ d_internal_ostream_open_append(
     const char*        _path
 )
 {
-    const int fd =
-        d_file_open(_path,
-                    O_WRONLY | O_CREAT | O_APPEND,
-                    (int)D_CFG_FILE_WRITE_CREATE_MODE);
+    const int fd = d_file_open(_path,
+                               O_WRONLY | O_CREAT | O_APPEND,
+                               (int)D_CFG_FILE_WRITE_CREATE_MODE);
 
     if (fd < 0)
     {

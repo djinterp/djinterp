@@ -580,11 +580,10 @@ namespace cassandra {
                 return internal::fail(std::move(ready.error()));
             }
 
-            DResult<bool> ok =
-                m_connection->update_row(m_keyspace,
-                                         m_table_name,
-                                         _key,
-                                         _updates);
+            DResult<bool> ok = m_connection->update_row(m_keyspace,
+                                                        m_table_name,
+                                                        _key,
+                                                        _updates);
 
             if ( (ok) &&
                  (*ok) )
@@ -616,10 +615,9 @@ namespace cassandra {
                 return internal::fail(std::move(ready.error()));
             }
 
-            DResult<bool> ok =
-                m_connection->delete_row(m_keyspace,
-                                         m_table_name,
-                                         _key);
+            DResult<bool> ok = m_connection->delete_row(m_keyspace,
+                                                        m_table_name,
+                                                        _key);
 
             if ( (ok) &&
                  (*ok) )
@@ -707,10 +705,9 @@ namespace cassandra {
                 return internal::fail(std::move(ready.error()));
             }
 
-            DResult<bool> ok =
-                m_connection->insert_if_not_exists(m_keyspace,
-                                                   m_table_name,
-                                                   _row);
+            DResult<bool> ok = m_connection->insert_if_not_exists(m_keyspace,
+                                                                  m_table_name,
+                                                                  _row);
 
             if ( (ok) &&
                  (*ok) )
@@ -899,8 +896,8 @@ namespace cassandra {
                     break;
                 }
 
-                ready = m_connection->batch_add(
-                    build_insert_statement(kv.second));
+                ready =
+                    m_connection->batch_add(build_insert_statement(kv.second));
 
                 ++count;
             }

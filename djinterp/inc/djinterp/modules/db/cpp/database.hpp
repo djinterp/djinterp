@@ -621,21 +621,18 @@ NS_INTERNAL
     // it, and one without transactions none of their operations (B6,
     // 2026.10.28)
     template<typename Type>
-    using prepare_hook_t =
-        decltype(std::declval<Type&>().prepare_impl(
-            std::declval<const std::string&>()));
+    using prepare_hook_t = decltype(std::declval<Type&>().prepare_impl(
+                               std::declval<const std::string&>()));
 
     template<typename Type>
     using begin_transaction_hook_t =
         decltype(std::declval<Type&>().begin_transaction_impl());
 
     template<typename Type>
-    using commit_hook_t =
-        decltype(std::declval<Type&>().commit_impl());
+    using commit_hook_t = decltype(std::declval<Type&>().commit_impl());
 
     template<typename Type>
-    using rollback_hook_t =
-        decltype(std::declval<Type&>().rollback_impl());
+    using rollback_hook_t = decltype(std::declval<Type&>().rollback_impl());
 
     // has_transaction_state, in_transaction_gate_t - whether a connection
     // can say it is in a transaction: by the vendor's own answer, or from
@@ -654,33 +651,28 @@ NS_INTERNAL
     // face_hook_t - the face of a vendor with a layer, through which
     // run_layer and ask_layer reach the layer's calls
     template<typename Type>
-    using face_hook_t =
-        decltype(std::declval<const Type&>().get_face());
+    using face_hook_t = decltype(std::declval<const Type&>().get_face());
 
     // pool_execute_t - a pooled connection that runs a statement, which
     // connection_pool then checks with the configuration's validation_query
     template<typename Type>
-    using pool_execute_t =
-        decltype(std::declval<Type&>().execute(
-            std::declval<const std::string&>()));
+    using pool_execute_t = decltype(std::declval<Type&>().execute(
+                               std::declval<const std::string&>()));
 
     // result_absolute_t, ... - the members a result set or a statement
     // offers beyond what every one has, as the call
     template<typename Type>
-    using result_absolute_t =
-        decltype(std::declval<Type&>().absolute(
-            std::declval<re_std::int64_t>()));
+    using result_absolute_t = decltype(std::declval<Type&>().absolute(
+                                  std::declval<re_std::int64_t>()));
 
     template<typename Type>
-    using statement_bind_value_t =
-        decltype(std::declval<Type&>().bind_value(
-            std::declval<std::size_t>(),
-            std::declval<const value&>()));
+    using statement_bind_value_t = decltype(std::declval<Type&>().bind_value(
+                                       std::declval<std::size_t>(),
+                                       std::declval<const value&>()));
 
     template<typename Type>
-    using statement_named_t =
-        decltype(std::declval<Type&>().bind_null(
-            std::declval<const std::string&>()));
+    using statement_named_t = decltype(std::declval<Type&>().bind_null(
+                                  std::declval<const std::string&>()));
 
     // result_absolute_base_t, ... - the same calls made through the
     // interface's own gated member template, its gate given rather than
@@ -2101,9 +2093,9 @@ public:
     }
 
     template<typename Type = Connection,
-             typename      = decltype(
-                                 std::declval<Type&>().rollback_to_savepoint(
-                                     std::declval<const std::string&>()))>
+             typename      =
+                 decltype(std::declval<Type&>().rollback_to_savepoint(
+                              std::declval<const std::string&>()))>
     D_NODISCARD DResult<void>
     rollback_to_savepoint(
         const std::string& _name

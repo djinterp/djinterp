@@ -825,9 +825,8 @@ d_tests_parse_log_agree(void)
     for (size_t i = 0u; i < n; ++i)
     {
         struct dj_parse_diag_report     report = {0};
-        const struct dj_msg_code* const code =
-            d_parse_log_code(cases[i].domain,
-                             cases[i].code);
+        const struct dj_msg_code* const code = d_parse_log_code(cases[i].domain,
+                                                                cases[i].code);
 
         D_TEST_REQUIRE(d_tests_parse_log_reset());
         d_parse_diag_sink_init(&sink,
@@ -981,9 +980,8 @@ d_tests_parse_log_json_case(
 )
 {
     char                            text[512] = {0};
-    const struct dj_msg_code* const code =
-        d_parse_log_code(_case->domain,
-                         _case->code);
+    const struct dj_msg_code* const code = d_parse_log_code(_case->domain,
+                                                            _case->code);
 
     // the log reset, and the code known with its words
     if ( (!d_tests_parse_log_reset())  ||

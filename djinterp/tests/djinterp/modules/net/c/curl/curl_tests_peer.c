@@ -663,10 +663,9 @@ d_tests_curl_peer_main(
     // whatever the client sends until it goes
     while (d_tcp_connection_is_open(&conn.tcp))
     {
-        const struct dj_net_io_result got =
-            d_tcp_connection_read(&conn.tcp,
-                                  rest,
-                                  sizeof(rest));
+        const struct dj_net_io_result got = d_tcp_connection_read(&conn.tcp,
+                                                                  rest,
+                                                                  sizeof(rest));
 
         if ( (got.error != D_NET_OK) ||
              (got.count == 0u) )

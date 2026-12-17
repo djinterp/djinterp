@@ -717,11 +717,10 @@ d_option_set_compose(
     struct dj_option_set* spare = _scratch;
 
     {
-        struct dj_option_result seeded =
-            d_option_set_override(target,
-                                  _base,
-                                  _base,
-                                  _policy);
+        struct dj_option_result seeded = d_option_set_override(target,
+                                                               _base,
+                                                               _base,
+                                                               _policy);
 
         if (!seeded.is_ok)
         {
@@ -759,11 +758,10 @@ d_option_set_compose(
     // the answer in _out, so copy it back only when it is not already there.
     if (target != _out)
     {
-        struct dj_option_result copied =
-            d_option_set_override(_out,
-                                  target,
-                                  target,
-                                  _policy);
+        struct dj_option_result copied = d_option_set_override(_out,
+                                                               target,
+                                                               target,
+                                                               _policy);
 
         if (!copied.is_ok)
         {

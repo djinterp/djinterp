@@ -1364,10 +1364,9 @@ d_wiki_add_problem(
         return false;
     }
 
-    _wiki->problems[_wiki->problem_count].line =
-        d_wiki_line_of(_wiki,
-                       _offset,
-                       NULL);
+    _wiki->problems[_wiki->problem_count].line = d_wiki_line_of(_wiki,
+                                                                _offset,
+                                                                NULL);
     _wiki->problems[_wiki->problem_count].what = what;
     _wiki->problem_count++;
 

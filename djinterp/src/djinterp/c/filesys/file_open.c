@@ -581,9 +581,9 @@ d_internal_file_open_translation(
     const char* _mode
 )
 {
-    const int names = d_internal_file_open_names(
-                          _mode,
-                          d_internal_file_open_head(_mode));
+    const int names =
+        d_internal_file_open_names(_mode,
+                                   d_internal_file_open_head(_mode));
 
     // a descriptor the CRT does not have cannot be changed
     if (_fd < 0)

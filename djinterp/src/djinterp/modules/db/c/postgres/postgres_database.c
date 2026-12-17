@@ -313,10 +313,10 @@ int d_postgres_current_schema(
         return D_DB_INVALID_ARGUMENT;
     }
 
-    const int result = d_internal_postgres_query(
-                           _db,
-                           &name,
-                           "SELECT pg_catalog.current_schema()");
+    const int result =
+        d_internal_postgres_query(_db,
+                                  &name,
+                                  "SELECT pg_catalog.current_schema()");
 
     // a failure, or no schema
     if (result != 0)

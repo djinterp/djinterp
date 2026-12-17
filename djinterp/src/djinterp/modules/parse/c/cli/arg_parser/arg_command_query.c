@@ -309,8 +309,8 @@ d_arg_internal_command_group_seen(
     size_t                       _index
 )
 {
-    const char* const group = d_arg_option_group(
-                                  _command->options.items[_index]);
+    const char* const group =
+        d_arg_option_group(_command->options.items[_index]);
 
     // each option before it
     for (size_t index = 0u; index < _index; ++index)

@@ -2083,8 +2083,8 @@ d_tests_expm1_first(
             d_internal_math_expm1_near_dbl(_x));
     }
 
-    one = d_internal_math_expm1_test_dbl(
-        d_internal_math_expm1_from_exp_dbl(_a));
+    one =
+        d_internal_math_expm1_test_dbl(d_internal_math_expm1_from_exp_dbl(_a));
 
     if ( (!one.decided) && ( (_a.e == 0) || (_a.e == -1) ) )
     {

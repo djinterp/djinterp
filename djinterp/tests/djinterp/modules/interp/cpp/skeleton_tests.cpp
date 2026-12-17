@@ -474,8 +474,7 @@ d_tests_interp_read_logic()
     };
     const DScript          words   = djinterp::interp::parse_argv(
         { "size", ">", "100", "and", "not", "x", "==", "-2" });
-    const DScript          line    = parse_line(
-        "size > 100 and not x == -2");
+    const DScript          line    = parse_line("size > 100 and not x == -2");
     bool                   held    = reads_as(cases,
                                               sizeof(cases) / sizeof(cases[0]));
 
@@ -510,8 +509,7 @@ d_tests_interp_read_argv()
 {
     const DScript words = djinterp::interp::parse_argv(
         { "ls", "-l", "|", "grep", "x", ";", "echo", "done" });
-    const DScript line  = parse_line(
-        "ls -l | grep x ; echo done");
+    const DScript line  = parse_line("ls -l | grep x ; echo done");
     const DScript whole = djinterp::interp::parse_argv(
         { "echo", "a;b", "|x", "a b", "(" });
     const DScript split = djinterp::interp::parse_argv(

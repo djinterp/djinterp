@@ -260,10 +260,9 @@ bool tests_no_op_wait_for_with_a_predicate_returns_it()
     std::atomic<int> true_calls(0);
     std::atomic<int> false_calls(0);
 
-    const bool said_true =
-        cv.wait_for(lock,
-                    std::chrono::milliseconds(k_wait_ms),
-                    constant_predicate(true, &true_calls));
+    const bool said_true = cv.wait_for(lock,
+                                       std::chrono::milliseconds(k_wait_ms),
+                                       constant_predicate(true, &true_calls));
 
     const test_clock::time_point start = test_clock::now();
 

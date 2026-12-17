@@ -1476,9 +1476,8 @@ d_internal_expr_reduce_chain(
 
     uint32_t made = D_PARSE_EXPR_NO_NODE;
 
-    const struct dj_parse_expr_op* join =
-        d_parse_expr_find_op(_p->sig,
-                             _f->op->join);
+    const struct dj_parse_expr_op* join = d_parse_expr_find_op(_p->sig,
+                                                               _f->op->join);
     const bool flat = ((join->flags & D_PARSE_EXPR_OP_FLATTEN) != 0u);
 
     for (uint32_t i = 0u; i < links; ++i)
@@ -2949,9 +2948,8 @@ d_internal_expr_operator_roles(
             continue;
         }
 
-        const struct dj_parse_expr_op* op =
-            d_parse_expr_find_op(_p->sig,
-                                 role->op);
+        const struct dj_parse_expr_op* op = d_parse_expr_find_op(_p->sig,
+                                                                 role->op);
 
         // an operator a sub-parse's floor holds back ends the sub-parse
         if (d_internal_expr_held(_p,
@@ -3318,10 +3316,9 @@ d_internal_expr_no_role(
                                      _m,
                                      _token->cls)
         : D_PARSE_EXPR_NO_NODE;
-    const bool     closes =
-        d_internal_expr_is_structural(_p,
-                                      _token->cls,
-                                      true);
+    const bool     closes = d_internal_expr_is_structural(_p,
+                                                          _token->cls,
+                                                          true);
 
     if (target != D_PARSE_EXPR_NO_NODE)
     {

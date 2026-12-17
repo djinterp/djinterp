@@ -387,8 +387,7 @@ public:
     // summary
     static constexpr DStructureKind kind =
         structure_kind_of<clean_type>::value;
-    static constexpr const char*    kind_name =
-        structure_kind_name(kind);
+    static constexpr const char*    kind_name = structure_kind_name(kind);
 };
 
 NS_END  // djinterp

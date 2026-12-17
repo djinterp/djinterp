@@ -953,8 +953,8 @@ d_arg_internal_help_gather(
          ++index)
     {
         const struct dj_arg_command* sub   = _command->subcommands.items[index];
-        const struct dj_pack_text    group = d_arg_internal_text_of(
-                                                 d_arg_command_group(sub));
+        const struct dj_pack_text    group =
+            d_arg_internal_text_of(d_arg_command_group(sub));
 
         // an option group in place; a named one's group, if new
         if (d_arg_command_name(sub)[0] == '\0')

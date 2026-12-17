@@ -2037,9 +2037,8 @@ d_make_doc_add_command(
         return false;
     }
 
-    const struct dj_make_statement* const rule =
-        d_internal_statement(_doc,
-                             _rule);
+    const struct dj_make_statement* const rule = d_internal_statement(_doc,
+                                                                      _rule);
 
     // a rule the file has
     if ( (!rule) ||

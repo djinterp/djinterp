@@ -185,8 +185,7 @@ int d_internal_mongodb_run_ddl(
     // the client's write concern, where it has one
     if (!mongoc_write_concern_is_default(concern))
     {
-        mongoc_write_concern_t* const copy =
-            mongoc_write_concern_copy(concern);
+        mongoc_write_concern_t* const copy = mongoc_write_concern_copy(concern);
 
         (void)mongoc_write_concern_append(copy, &command);
         mongoc_write_concern_destroy(copy);
@@ -313,10 +312,10 @@ int d_internal_mongodb_create_kind(
 )
 {
     enum dj_internal_mongodb_kind kind   = D_INTERNAL_MONGODB_NOTHING;
-    int                          result = d_internal_mongodb_ddl_allowed(
-                                              _db,
-                                              "create",
-                                              true);
+    int                          result =
+        d_internal_mongodb_ddl_allowed(_db,
+                                       "create",
+                                       true);
 
     result = (result == 0)
                  ? d_internal_mongodb_kind_of(_db, _name, _what, &kind)

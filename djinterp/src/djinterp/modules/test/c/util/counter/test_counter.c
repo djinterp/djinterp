@@ -640,9 +640,9 @@ d_test_tally_merge(
     {
         const struct dj_test_tally_entry* entry = &_source->entries[i];
         const struct dj_test_counter*     from  = &entry->counter;
-        struct dj_test_counter*           into  = d_test_tally_track(
-                                                      _destination,
-                                                      entry->key);
+        struct dj_test_counter*           into  =
+            d_test_tally_track(_destination,
+                               entry->key);
 
         // past the limit, an overflowing tally keeps the count all the same
         if ( (!into) &&
@@ -810,26 +810,26 @@ d_test_tally_merge(
             return true;
         }
 
-        const int64_t limit = d_internal_test_counter_env_int(
-                                  _env,
-                                  _scope,
-                                  "tally_limit",
-                                  (int64_t)_out->limit);
-        const int64_t full  = d_internal_test_counter_env_int(
-                                  _env,
-                                  _scope,
-                                  "tally_when_full",
-                                  (int64_t)_out->when_full);
-        const int64_t step  = d_internal_test_counter_env_int(
-                                  _env,
-                                  _scope,
-                                  "counter_step",
-                                  _out->counter.step);
-        const bool    floor = d_internal_test_counter_env_bool(
-                                  _env,
-                                  _scope,
-                                  "counter_floor",
-                                  _out->counter.has_floor);
+        const int64_t limit =
+            d_internal_test_counter_env_int(_env,
+                                            _scope,
+                                            "tally_limit",
+                                            (int64_t)_out->limit);
+        const int64_t full  =
+            d_internal_test_counter_env_int(_env,
+                                            _scope,
+                                            "tally_when_full",
+                                            (int64_t)_out->when_full);
+        const int64_t step  =
+            d_internal_test_counter_env_int(_env,
+                                            _scope,
+                                            "counter_step",
+                                            _out->counter.step);
+        const bool    floor =
+            d_internal_test_counter_env_bool(_env,
+                                             _scope,
+                                             "counter_floor",
+                                             _out->counter.has_floor);
 
         _out->limit             = (size_t)limit;
         _out->when_full         = (enum dj_test_tally_when_full)full;

@@ -649,12 +649,12 @@ void d_tests_mariadb_face_cpp23(
     std::printf("C++23 forms\n");
 
     const auto count      = _db.query_int64("SELECT COUNT(*) FROM notes");
-    const auto missing    = _db.query_text(
-                                "SELECT body FROM notes WHERE id = 9");
-    const auto null_body  = _db.query_text(
-                                "SELECT body FROM notes WHERE id = 1");
-    const auto body       = _db.query_textf(
-                                "SELECT body FROM notes WHERE id = %d", 2);
+    const auto missing    =
+        _db.query_text("SELECT body FROM notes WHERE id = 9");
+    const auto null_body  =
+        _db.query_text("SELECT body FROM notes WHERE id = 1");
+    const auto body       =
+        _db.query_textf("SELECT body FROM notes WHERE id = %d", 2);
     const auto tables     = _db.list_tables(0);
     const auto people     = _db.list_columns(0, "people");
     const auto exists     = _db.has_table_s(0, "people");
@@ -1499,10 +1499,10 @@ void d_tests_mariadb_face_nonblocking(
 
     for (int i = 0; (result == D_DB_WAIT) && (i < 100000); ++i)
     {
-        result = series.execute_query_continue(
-                     d_tests_mariadb_face_wait(pending),
-                     pending,
-                     found);
+        result =
+            series.execute_query_continue(d_tests_mariadb_face_wait(pending),
+                                          pending,
+                                          found);
     }
 
     D_TESTS_MARIADB_FACE_CHECK( (result == 0) && (found.row_count() == 3u) );
@@ -1510,9 +1510,8 @@ void d_tests_mariadb_face_nonblocking(
 
     for (int i = 0; (result == D_DB_WAIT) && (i < 100000); ++i)
     {
-        result = series.open_cursor_continue(
-                     d_tests_mariadb_face_wait(pending),
-                     pending);
+        result = series.open_cursor_continue(d_tests_mariadb_face_wait(pending),
+                                             pending);
     }
 
     D_TESTS_MARIADB_FACE_CHECK(result == 0);
@@ -1520,10 +1519,9 @@ void d_tests_mariadb_face_nonblocking(
 
     for (int i = 0; (result == D_DB_WAIT) && (i < 100000); ++i)
     {
-        result = series.fetch_rows_continue(
-                     d_tests_mariadb_face_wait(pending),
-                     pending,
-                     found);
+        result = series.fetch_rows_continue(d_tests_mariadb_face_wait(pending),
+                                            pending,
+                                            found);
     }
 
     D_TESTS_MARIADB_FACE_CHECK( (result == 0) && (found.row_count() == 2u) );

@@ -104,8 +104,7 @@ bool test_producer_step()
 
     // ---- pair-valued step round-trips both members ----
     {
-        DProducerStep<std::pair<int, int> > s =
-            make_step(std::make_pair(3, 4));
+        DProducerStep<std::pair<int, int> > s = make_step(std::make_pair(3, 4));
 
         D_PRODUCER_CHECK(s.has_value == true);
         D_PRODUCER_CHECK(s.value.first == 3);

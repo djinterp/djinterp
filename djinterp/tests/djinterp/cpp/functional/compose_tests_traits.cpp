@@ -88,8 +88,8 @@ namespace {
     D_TEST_STATIC(!is_composed_transformer< int >::value);
 
     // ---- is_memoized (structural) ----------------------------------------
-    using memoize_t = decltype(
-        ::djinterp::memoize<int (*)(const int&), int>(&free_add_one));
+    using memoize_t =
+        decltype(::djinterp::memoize<int (*)(const int&), int>(&free_add_one));
 
     D_TEST_STATIC(is_memoized< memoize_t >::value);
     D_TEST_STATIC(!is_memoized< add_one >::value);

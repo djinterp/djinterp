@@ -967,10 +967,9 @@ d_internal_doc_plain_rule(
 {
     struct dj_doc_plain_renderer* plain = (struct dj_doc_plain_renderer*)
                                               _context;
-    size_t width = d_doc_parse_size(
-        d_doc_attributes_value_or(_attrs,
-                                  D_DOC_ATTR_WIDTH,
-                                  ""));
+    size_t width = d_doc_parse_size(d_doc_attributes_value_or(_attrs,
+                                                              D_DOC_ATTR_WIDTH,
+                                                              ""));
 
     if (width == 0u)
     {
@@ -1222,13 +1221,13 @@ d_internal_doc_plain_table_column(
         return d_internal_doc_plain_fail(plain);
     }
 
-    plain->aligns[plain->columns] = d_doc_attributes_align(
-        _attrs,
-        (int32_t)D_TEXT_ALIGN_LEFT);
-    plain->hints[plain->columns]  = d_doc_parse_size(
-        d_doc_attributes_value_or(_attrs,
-                                  D_DOC_ATTR_WIDTH,
-                                  ""));
+    plain->aligns[plain->columns] =
+        d_doc_attributes_align(_attrs,
+                               (int32_t)D_TEXT_ALIGN_LEFT);
+    plain->hints[plain->columns]  =
+        d_doc_parse_size(d_doc_attributes_value_or(_attrs,
+                                                   D_DOC_ATTR_WIDTH,
+                                                   ""));
     ++plain->columns;
 
     return 1;

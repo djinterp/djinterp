@@ -1032,8 +1032,8 @@ d_internal_cli_load(
         return opened;
     }
 
-    const dj_cli_plugin_entry_fn      entry  = d_cli_internal_module_entry(
-                                                  handle);
+    const dj_cli_plugin_entry_fn      entry  =
+        d_cli_internal_module_entry(handle);
     const struct dj_cli_plugin* const plugin = (entry != NULL) ? entry()
                                                                : NULL;
     char* const                       path   = d_cli_internal_copy(_path);

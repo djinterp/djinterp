@@ -1396,9 +1396,8 @@ d_internal_emit_directive(
     // a header name is recorded without its delimiters, and its form apart
     if (header != D_SYNTAX_NONE)
     {
-        const size_t length =
-            d_internal_spell(_build,
-                             &_build->tokens[header]);
+        const size_t length = d_internal_spell(_build,
+                                               &_build->tokens[header]);
 
         // a header named in quotes or in angles
         if ( (length != none) &&
@@ -3686,10 +3685,9 @@ d_internal_fn_special(
         if ( (before == D_TOKEN_SCOPE) &&
              (name - 1u > item->first) )
         {
-            const uint32_t owner =
-                d_internal_before_angles(_build,
-                                         item->first,
-                                         name - 2u);
+            const uint32_t owner = d_internal_before_angles(_build,
+                                                            item->first,
+                                                            name - 2u);
 
             return ( (owner != D_SYNTAX_NONE) &&
                      (d_internal_same_spelling(_build,

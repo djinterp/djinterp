@@ -194,8 +194,7 @@ bool monad_tests_operations()
         "monad_join flattens a nested some",
         [&]()
         {
-            DTestMaybe<DTestMaybe<int> > nested =
-                some(DTestMaybe<int>(9));
+            DTestMaybe<DTestMaybe<int> > nested = some(DTestMaybe<int>(9));
             auto m = ::djinterp::monad_join(nested);
 
             record_assertion(verdict,

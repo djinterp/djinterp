@@ -784,9 +784,8 @@ d_internal_push(
                               ? 4u
                               : (_node->capacity * 2u);
 
-        struct dj_awk_node** grown =
-            realloc(_node->list,
-                    capacity * sizeof(*grown));
+        struct dj_awk_node** grown = realloc(_node->list,
+                                             capacity * sizeof(*grown));
 
         // report the failure rather than dropping the child
         if (!grown)
@@ -3258,9 +3257,8 @@ d_internal_add_rule(
                               ? 8u
                               : (program->rule_capacity * 2u);
 
-        struct dj_awk_rule* grown =
-            realloc(program->rules,
-                    capacity * sizeof(*grown));
+        struct dj_awk_rule* grown = realloc(program->rules,
+                                            capacity * sizeof(*grown));
 
         // report the failure rather than dropping the rule
         if (!grown)
@@ -3442,9 +3440,8 @@ d_internal_function(
                               ? 4u
                               : (program->function_capacity * 2u);
 
-        struct dj_awk_function* grown =
-            realloc(program->functions,
-                    capacity * sizeof(*grown));
+        struct dj_awk_function* grown = realloc(program->functions,
+                                                capacity * sizeof(*grown));
 
         // report the failure rather than dropping the definition
         if (!grown)

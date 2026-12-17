@@ -26,8 +26,7 @@ using replay_t = ::djinterp::DReplayScanner<char>;
 // replaying a cache reproduces the exact scanned sequence
 bool test_replay_from_scan()
 {
-    const auto _cache =
-        scan_all(::djinterp::DBraceScanner<char>("a{b}c"));
+    const auto _cache = scan_all(::djinterp::DBraceScanner<char>("a{b}c"));
     const auto _v = scan_all(replay_t(_cache));
 
     D_INTERP_CHECK(_v.size() == _cache.size());
@@ -42,8 +41,7 @@ bool test_replay_from_scan()
 // a single-key cache round-trips name and raw
 bool test_replay_key_fidelity()
 {
-    const auto _cache =
-        scan_all(::djinterp::DBraceScanner<char>("{ name }"));
+    const auto _cache = scan_all(::djinterp::DBraceScanner<char>("{ name }"));
     const auto _v = scan_all(replay_t(_cache));
 
     D_INTERP_CHECK(_v.size() == 1);

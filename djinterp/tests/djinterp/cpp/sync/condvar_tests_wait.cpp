@@ -372,8 +372,7 @@ bool tests_notify_all_wakes_every_waiter()
 
     ch.publish_and_notify_all();
 
-    const bool all_woke =
-        spin_until_count(ch.wakes, k_waiters, k_deadline_ms);
+    const bool all_woke = spin_until_count(ch.wakes, k_waiters, k_deadline_ms);
 
     ch.rescue();
 
@@ -415,8 +414,7 @@ bool tests_notify_one_wakes_at_least_one_of_many()
 
     ch.publish_and_notify_one();
 
-    const bool at_least_one_woke =
-        spin_until_count(ch.wakes, 1, k_deadline_ms);
+    const bool at_least_one_woke = spin_until_count(ch.wakes, 1, k_deadline_ms);
 
     // release whoever is left, however many that is
     ch.rescue();

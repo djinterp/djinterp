@@ -302,10 +302,9 @@ d_tests_imap_astring_row(
     d_tests_imap_capture_init(&capture,
                               sizeof(capture.data));
 
-    const enum dj_imap_error formed =
-        d_imap_astring_form(input,
-                            _row->flags,
-                            &form);
+    const enum dj_imap_error formed = d_imap_astring_form(input,
+                                                          _row->flags,
+                                                          &form);
     const enum dj_imap_error error =
         d_imap_astring_write(d_tests_imap_capture_sink(&capture),
                              input,

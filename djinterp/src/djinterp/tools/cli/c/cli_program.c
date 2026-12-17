@@ -4199,11 +4199,10 @@ d_internal_cli_unmade(
 {
     char                             room[D_INTERNAL_CLI_SPARE] = {0};
     size_t                           length = 0u;
-    const char* const                name =
-        d_internal_cli_unmade_name(_program,
-                                   _argc,
-                                   _argv,
-                                   &length);
+    const char* const                name = d_internal_cli_unmade_name(_program,
+                                                                       _argc,
+                                                                       _argv,
+                                                                       &length);
     const struct dj_arg_error* const defined =
         d_arg_parser_definition_error(_program->parser);
     const char* const                message = (defined != NULL)
@@ -4765,8 +4764,8 @@ d_cli_program_dispatch(
         return D_CLI_EXIT_TROUBLE;
     }
 
-    struct dj_arg_command* const       command = d_cli_program_command(
-                                                    _program);
+    struct dj_arg_command* const       command =
+        d_cli_program_command(_program);
     const struct dj_cli_handler* const work    =
         d_internal_cli_handler(_program,
                                command);

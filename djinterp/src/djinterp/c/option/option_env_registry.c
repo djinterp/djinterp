@@ -486,17 +486,16 @@ d_option_env_registry_check_from(
             : NULL;
 
     // the frame's check answers a null frame, and fills the record, alike
-    const size_t written =
-        d_option_env_check_from(target,
-                                _name,
-                                _name_size,
-                                _value,
-                                _value_size,
-                                _source,
-                                _buffer,
-                                _capacity,
-                                _result,
-                                _checked);
+    const size_t written = d_option_env_check_from(target,
+                                                   _name,
+                                                   _name_size,
+                                                   _value,
+                                                   _value_size,
+                                                   _source,
+                                                   _buffer,
+                                                   _capacity,
+                                                   _result,
+                                                   _checked);
 
     if ( (_checked != NULL)                                                  &&
          (_checked->size >= (uint32_t)sizeof(struct dj_option_env_checked))  &&
@@ -806,10 +805,9 @@ d_internal_option_env_registry_is_bool(
     size_t                         _size
 )
 {
-    struct dj_option_env* const target =
-        d_option_env_registry_target(_registry,
-                                     _name,
-                                     _size);
+    struct dj_option_env* const target = d_option_env_registry_target(_registry,
+                                                                      _name,
+                                                                      _size);
     struct dj_option_env_value  value = { 0 };
     uint32_t                    scope = D_OPTION_ENV_GLOBAL;
 
@@ -819,11 +817,10 @@ d_internal_option_env_registry_is_bool(
         return -1;
     }
 
-    const struct dj_option_result found =
-        d_option_env_resolve(target,
-                             _name,
-                             _size,
-                             &scope);
+    const struct dj_option_result found = d_option_env_resolve(target,
+                                                               _name,
+                                                               _size,
+                                                               &scope);
 
     if ( (!found.is_ok) ||
          (!d_option_env_get(target,

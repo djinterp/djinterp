@@ -283,18 +283,12 @@ tests_reclamation_switch_covers_every_obligation
 */
 bool tests_reclamation_switch_covers_every_obligation()
 {
-    const char* const none =
-        reclamation_name(obligation::none);
-    const char* const individual =
-        reclamation_name(obligation::individual);
-    const char* const refcount =
-        reclamation_name(obligation::reference_count);
-    const char* const grace =
-        reclamation_name(obligation::grace_period);
-    const char* const hazard_arm =
-        reclamation_name(obligation::hazard);
-    const char* const collector =
-        reclamation_name(obligation::collector);
+    const char* const none = reclamation_name(obligation::none);
+    const char* const individual = reclamation_name(obligation::individual);
+    const char* const refcount = reclamation_name(obligation::reference_count);
+    const char* const grace = reclamation_name(obligation::grace_period);
+    const char* const hazard_arm = reclamation_name(obligation::hazard);
+    const char* const collector = reclamation_name(obligation::collector);
 
     const bool all_named =
         ( (none       != nullptr)  &&

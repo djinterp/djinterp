@@ -1085,10 +1085,10 @@ d_internal_template_utf8_valid(
     while (i < _size)
     {
         size_t       bad    = 0u;
-        const size_t length = d_internal_template_utf8_length(
-                                  (const unsigned char*)_text + i,
-                                  _size - i,
-                                  &bad);
+        const size_t length =
+            d_internal_template_utf8_length((const unsigned char*)_text + i,
+                                            _size - i,
+                                            &bad);
 
         if (length == 0u)
         {
@@ -1199,10 +1199,10 @@ d_internal_template_convert_text(
         {
             size_t bad = 0u;
 
-            step = d_internal_template_utf8_length(
-                       (const unsigned char*)_text + i,
-                       _size - i,
-                       &bad);
+            step =
+                d_internal_template_utf8_length((const unsigned char*)_text + i,
+                                                _size - i,
+                                                &bad);
 
             if (step == 0u)
             {
@@ -2035,19 +2035,18 @@ d_internal_template_write_integer(
                                         ? 'd'
                                         : (int32_t)_spec->type;
     const char*            prefix = "";
-    const uint32_t         base   =
-        d_internal_template_base_of(type,
-                                    &prefix);
+    const uint32_t         base   = d_internal_template_base_of(type,
+                                                                &prefix);
     struct dj_ostream_spec spec   = *_spec;
 
-    const size_t count = d_internal_template_digits(
-                             end,
-                             (_value->kind == D_OSTREAM_VALUE_INTEGER)
-                                 ? _value->high
-                                 : 0u,
-                             _value->low,
-                             base,
-                             (type == 'X') ? 1 : 0);
+    const size_t count =
+        d_internal_template_digits(end,
+                                   (_value->kind == D_OSTREAM_VALUE_INTEGER)
+                                       ? _value->high
+                                       : 0u,
+                                   _value->low,
+                                   base,
+                                   (type == 'X') ? 1 : 0);
     char*        start = end - count;
 
     // a JSON number has no '+', no prefix, no leading zeros and no groups;
@@ -3415,14 +3414,14 @@ d_internal_template_field(
                        (size_t)(_tag - _compiler->source) + at);
         }
 
-        const int32_t status = d_internal_template_read_spec(
-                                   _tag + at + 1u,
-                                   _size - at - 1u,
-                                   &op.spec,
-                                   &op.width_field,
-                                   &op.precision_field,
-                                   _compiler,
-                                   &stop);
+        const int32_t status =
+            d_internal_template_read_spec(_tag + at + 1u,
+                                          _size - at - 1u,
+                                          &op.spec,
+                                          &op.width_field,
+                                          &op.precision_field,
+                                          _compiler,
+                                          &stop);
 
         if (status != D_OSTREAM_TEMPLATE_OK)
         {

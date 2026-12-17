@@ -1544,12 +1544,12 @@ void parse_checks(
     static const char* const GIVEN[]   = { "--number", "5", "--word", "abc" };
     static const char* const OUTSIDE[] = { "--number", "11" };
     static const char* const DIGITS[]  = { "--word", "a1" };
-    cli::DOption              number    = _run.watch(
-        "number",
-        _run.app().add_option("--number"));
-    cli::DOption              word      = _run.watch(
-        "word",
-        _run.app().add_option("--word"));
+    cli::DOption              number    =
+        _run.watch("number",
+                   _run.app().add_option("--number"));
+    cli::DOption              word      =
+        _run.watch("word",
+                   _run.app().add_option("--word"));
 
     number->check(cli::range(1,
                              10));
@@ -1580,14 +1580,14 @@ void parse_settings(
     static const char* const EARLY[] = { "--list", "9", "3" };
     static const char* const LATE[]  = { "--list", "1", "9" };
     static const char* const WORD[]  = { "--word", "abc" };
-    cli::DOption              list    = _run.watch(
-        "list",
-        _run.app().add_option("--list")
-                  ->expected(1,
-                             3));
-    cli::DOption              word    = _run.watch(
-        "word",
-        _run.app().add_option("--word"));
+    cli::DOption              list    =
+        _run.watch("list",
+                   _run.app().add_option("--list")
+                             ->expected(1,
+                                        3));
+    cli::DOption              word    =
+        _run.watch("word",
+                   _run.app().add_option("--word"));
 
     list->check(cli::range(1,
                            5).application_index(1),
@@ -1811,15 +1811,15 @@ void extra_in_a_parse(
     };
     static const char* const REFUSED[] = { "--choice", "d" };
     std::vector<std::string> choices;
-    cli::DOption              count     = _run.watch(
-        "count",
-        _run.app().add_option("--count"));
-    cli::DOption              size      = _run.watch(
-        "size",
-        _run.app().add_option("--size"));
-    cli::DOption              choice    = _run.watch(
-        "choice",
-        _run.app().add_option("--choice"));
+    cli::DOption              count     =
+        _run.watch("count",
+                   _run.app().add_option("--count"));
+    cli::DOption              size      =
+        _run.watch("size",
+                   _run.app().add_option("--size"));
+    cli::DOption              choice    =
+        _run.watch("choice",
+                   _run.app().add_option("--choice"));
 
     choices.push_back("a");
     choices.push_back("b");
@@ -1988,8 +1988,7 @@ const step_fn MEMBER_STEPS[] =
 
 // MEMBER_COUNT
 //   constant: how many steps MEMBER_STEPS holds.
-const std::size_t MEMBER_COUNT =
-    sizeof(MEMBER_STEPS) / sizeof(MEMBER_STEPS[0]);
+const std::size_t MEMBER_COUNT = sizeof(MEMBER_STEPS) / sizeof(MEMBER_STEPS[0]);
 
 /**
  * @brief TRANSFORM 1: transformers and checked transformers over a map of
@@ -3172,9 +3171,9 @@ void departed_partial(
 )
 {
     static const char* const GIVEN[] = { "--word", "ab1" };
-    cli::DOption              word    = _run.watch(
-        "word",
-        _run.app().add_option("--word"));
+    cli::DOption              word    =
+        _run.watch("word",
+                   _run.app().add_option("--word"));
 
     word->transform(cli::DValidator(DHalfDone(),
                                    "HALF",
@@ -3321,9 +3320,9 @@ void departed_cut(
 )
 {
     static const char* const GIVEN[] = { "--size", "1zb" };
-    cli::DOption              size    = _run.watch(
-        "size",
-        _run.app().add_option("--size"));
+    cli::DOption              size    =
+        _run.watch("size",
+                   _run.app().add_option("--size"));
 
     size->transform(cli::as_size_value(false));
     _run.parse(GIVEN,

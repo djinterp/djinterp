@@ -2387,8 +2387,7 @@ void async_operations(
         }
         else
         {
-            db::buffered_result_set rows =
-                D_TESTS_DB_CORE_MUST(drive(query));
+            db::buffered_result_set rows = D_TESTS_DB_CORE_MUST(drive(query));
 
             D_TESTS_DB_CORE_CHECK( (rows.row_count() == 3) &&
                                    (first_long(rows) == 1) );

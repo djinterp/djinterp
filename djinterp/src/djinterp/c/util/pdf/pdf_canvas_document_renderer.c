@@ -420,15 +420,15 @@ d_internal_pdf_doc_resolve(
     const struct dj_doc_attributes*               _attrs
 )
 {
-    const struct dj_pdf_canvas_style* named = d_internal_pdf_doc_find_style(
-        _pdf,
-        d_doc_attributes_find(_attrs,
-                              D_DOC_ATTR_STYLE));
+    const struct dj_pdf_canvas_style* named =
+        d_internal_pdf_doc_find_style(_pdf,
+                                      d_doc_attributes_find(_attrs,
+                                                            D_DOC_ATTR_STYLE));
     struct dj_pdf_canvas_style style = (named != NULL) ? *named : _pdf->body;
-    const char*                size  = d_doc_attributes_value_or(
-        _attrs,
-        D_DOC_ATTR_SIZE,
-        "");
+    const char*                size  =
+        d_doc_attributes_value_or(_attrs,
+                                  D_DOC_ATTR_SIZE,
+                                  "");
     double                     points = 0.0;
 
     style.align = d_doc_attributes_align(_attrs,
@@ -473,13 +473,12 @@ d_internal_pdf_doc_flow(
     const struct dj_doc_attributes*         _attrs
 )
 {
-    const struct dj_pdf_canvas_style style = d_internal_pdf_doc_resolve(
-        _pdf,
-        _attrs);
-    const char*                      ground = d_doc_attributes_value_or(
-        _attrs,
-        D_DOC_ATTR_BACKGROUND,
-        "");
+    const struct dj_pdf_canvas_style style = d_internal_pdf_doc_resolve(_pdf,
+                                                                        _attrs);
+    const char*                      ground =
+        d_doc_attributes_value_or(_attrs,
+                                  D_DOC_ATTR_BACKGROUND,
+                                  "");
     struct dj_pdf_color              fill   = d_pdf_color_rgb(1.0,
                                                               1.0,
                                                               1.0);
@@ -757,9 +756,8 @@ d_internal_pdf_doc_rule(
 {
     struct dj_pdf_canvas_document_renderer* pdf =
         (struct dj_pdf_canvas_document_renderer*)_context;
-    const struct dj_pdf_canvas_style style = d_internal_pdf_doc_resolve(
-        pdf,
-        _attrs);
+    const struct dj_pdf_canvas_style style = d_internal_pdf_doc_resolve(pdf,
+                                                                        _attrs);
 
     return d_internal_pdf_doc_drew(pdf,
                                    d_pdf_canvas_rule(pdf->canvas,

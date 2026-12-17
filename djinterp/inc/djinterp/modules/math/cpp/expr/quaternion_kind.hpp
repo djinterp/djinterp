@@ -565,9 +565,9 @@ NS_INTERNAL
         for (std::size_t i = 0; i < 4; ++i)
         {
             flags |= parts[i]->flags();
-            type   = expr_complex_widest(
-                         type,
-                         expr_complex_type_of(parts[i]->c_value()));
+            type   =
+                expr_complex_widest(type,
+                                    expr_complex_type_of(parts[i]->c_value()));
         }
 
         for (std::size_t i = 0; i < 4; ++i)
@@ -1712,9 +1712,9 @@ NS_INTERNAL
         // the widest each asks
         for (std::size_t i = 0; i < _count; ++i)
         {
-            widest = expr_complex_widest(
-                         widest,
-                         expr_quaternion_type_of(_x[i].c_value()));
+            widest =
+                expr_complex_widest(widest,
+                                    expr_quaternion_type_of(_x[i].c_value()));
         }
 
         return ( ( (widest == D_MATH_VALUE_FLOAT) ||

@@ -458,10 +458,9 @@ d_parsegen_lr_internal_symbols(
         d_parsegen_lr_internal_names(_build,
                                      tnames,
                                      G->terminal_count);
-    const uint32_t* const rorder =
-        d_parsegen_lr_internal_names(_build,
-                                     rnames,
-                                     G->rule_count);
+    const uint32_t* const rorder = d_parsegen_lr_internal_names(_build,
+                                                                rnames,
+                                                                G->rule_count);
 
     if ( (!torder) ||
          (!rorder) )
@@ -543,11 +542,11 @@ d_parsegen_lr_internal_record(
 {
     const struct dj_parsegen_grammar* const G     = _build->grammar;
     const struct dj_parsegen_node* const    node  = &G->nodes[_node];
-    const uint32_t                          count = d_parsegen_bnf_symbols(
-                                                        G,
-                                                        _node,
-                                                        NULL,
-                                                        0u);
+    const uint32_t                          count =
+        d_parsegen_bnf_symbols(G,
+                               _node,
+                               NULL,
+                               0u);
 
     _out->lhs      = _lhs;
     _out->rhs      = _rhs->count;

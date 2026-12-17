@@ -195,8 +195,8 @@ d_internal_test_report_builder_refresh(
          (_builder->opened == NULL)               &&
          (!_builder->unopened) )
     {
-        _builder->opened = d_internal_test_report_builder_fopen(
-                               _builder->options.output);
+        _builder->opened =
+            d_internal_test_report_builder_fopen(_builder->options.output);
 
         // the report is lost, which the run must hear of
         if (_builder->opened == NULL)
@@ -1849,30 +1849,29 @@ d_internal_test_report_builder_documents(
         {
             case D_PACK_MODE_ARCHIVE:
             {
-                written = d_internal_test_report_builder_write_archived(
-                              _builder,
-                              docs,
-                              count);
+                written =
+                    d_internal_test_report_builder_write_archived(_builder,
+                                                                  docs,
+                                                                  count);
 
                 break;
             }
 
             case D_PACK_MODE_COMPRESS:
             {
-                written = d_internal_test_report_builder_write_compressed(
-                              _builder,
-                              docs,
-                              count);
+                written =
+                    d_internal_test_report_builder_write_compressed(_builder,
+                                                                    docs,
+                                                                    count);
 
                 break;
             }
 
             default:
             {
-                written = d_internal_test_report_builder_write_loose(
-                              _builder,
-                              docs,
-                              count);
+                written = d_internal_test_report_builder_write_loose(_builder,
+                                                                     docs,
+                                                                     count);
 
                 break;
             }

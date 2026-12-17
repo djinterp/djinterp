@@ -921,8 +921,8 @@ NS_INTERNAL
         // a complex number: its parts' type, complex, where they are dense
         if (expr_is_complex(_x))
         {
-            const expr_matrix_storage parts = expr_matrix_kind_storage(
-                expr_complex_type_of(_x.c_value()));
+            const expr_matrix_storage parts =
+                expr_matrix_kind_storage(expr_complex_type_of(_x.c_value()));
 
             return expr_storage_complex_of(parts);
         }
@@ -930,8 +930,8 @@ NS_INTERNAL
         // a quaternion: its parts' type, quaternion, where they are dense
         if (expr_is_quaternion(_x))
         {
-            const expr_matrix_storage parts = expr_matrix_kind_storage(
-                expr_quaternion_type_of(_x.c_value()));
+            const expr_matrix_storage parts =
+                expr_matrix_kind_storage(expr_quaternion_type_of(_x.c_value()));
 
             return expr_storage_quaternion_of(parts);
         }

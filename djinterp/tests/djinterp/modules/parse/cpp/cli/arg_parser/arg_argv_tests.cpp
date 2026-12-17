@@ -786,8 +786,7 @@ const step_fn QUOTED_STEPS[] =
 
 // QUOTED_COUNT
 //   constant: how many steps QUOTED_STEPS holds.
-const std::size_t QUOTED_COUNT =
-    sizeof(QUOTED_STEPS) / sizeof(QUOTED_STEPS[0]);
+const std::size_t QUOTED_COUNT = sizeof(QUOTED_STEPS) / sizeof(QUOTED_STEPS[0]);
 
 #if (D_INTERNAL_ARG_PARSER_RESPONSE_FILES == 1)
 

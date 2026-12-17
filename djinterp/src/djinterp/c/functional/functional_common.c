@@ -712,10 +712,9 @@ d_functional_find_if(
     // the first element the test accepts
     for (size_t i = 0u; i < _count; ++i)
     {
-        const void* const element =
-            d_internal_functional_at(_input,
-                                     i,
-                                     _element_size);
+        const void* const element = d_internal_functional_at(_input,
+                                                             i,
+                                                             _element_size);
 
         if (_test(element,
                   _context))

@@ -588,8 +588,8 @@ NS_INTERNAL
         decltype(std::declval<Visitor>().visit(std::declval<Element&>()))
     >>
     {
-        using type = decltype(
-            std::declval<Visitor>().visit(std::declval<Element&>()));
+        using type =
+            decltype(std::declval<Visitor>().visit(std::declval<Element&>()));
     };
 
     // visit_result_t

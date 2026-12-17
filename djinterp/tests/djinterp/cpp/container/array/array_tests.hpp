@@ -277,15 +277,13 @@ using ay_swap_t = decltype(std::declval<Type&>().swap(std::declval<Type&>()));
 //   alias: the free array_copy(Src, Dst) and array_swap(A, B).
 template<typename Src,
          typename Dst>
-using ay_array_copy_t = decltype(
-    array_copy(std::declval<const Src&>(),
-               std::declval<Dst&>()));
+using ay_array_copy_t = decltype(array_copy(std::declval<const Src&>(),
+                                            std::declval<Dst&>()));
 
 template<typename A,
          typename B>
-using ay_array_swap_t = decltype(
-    array_swap(std::declval<A&>(),
-               std::declval<B&>()));
+using ay_array_swap_t = decltype(array_swap(std::declval<A&>(),
+                                            std::declval<B&>()));
 
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
