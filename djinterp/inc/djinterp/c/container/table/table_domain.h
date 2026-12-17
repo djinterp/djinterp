@@ -123,7 +123,7 @@ d_table_index_zero(
     uint32_t _rank
 )
 {
-    struct dj_table_index result = {0};
+    struct dj_table_index result = { {0}, 0u };
 
     result.rank = _rank;
 

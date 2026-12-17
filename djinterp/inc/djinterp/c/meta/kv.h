@@ -101,7 +101,7 @@
 * path:      /inc/djinterp/c/meta/kv.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.06
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -1083,7 +1083,7 @@ d_kv_field_make(
     uint16_t       _flags
 )
 {
-    struct dj_kv_field field = {0};
+    struct dj_kv_field field = { 0u, 0u, 0u, 0u };
 
     field.offset = _offset;
     field.size   = _size;

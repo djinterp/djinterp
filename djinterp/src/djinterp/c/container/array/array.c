@@ -1755,7 +1755,10 @@ d_array_append_array(
         return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
     }
 
-    // for append, ignore the index parameter and append at the end
+    // an append goes at the end: the index, which the family's signature
+    // carries, is not read
+    (void)_index;
+
     return d_array_append_elements(_array,
                                    _element_size,
                                    _source,

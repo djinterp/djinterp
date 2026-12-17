@@ -311,7 +311,7 @@ d_table_region_anchor(
     struct dj_table_region _region
 )
 {
-    struct dj_table_index result = {0};
+    struct dj_table_index result = { {0}, 0u };
 
     result.rank = _region.rank;
 

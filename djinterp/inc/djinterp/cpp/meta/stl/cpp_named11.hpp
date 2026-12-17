@@ -98,7 +98,7 @@
 * path:      /inc/djinterp/cpp/meta/stl/cpp_named11.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.27
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -372,13 +372,17 @@ struct is_standard_layout
 template<typename T>
 struct is_pod
 {
-#if !D_ENV_LANG_IS_CPP26_OR_HIGHER
+#if !D_ENV_LANG_IS_CPP20_OR_HIGHER
     static constexpr bool value =
         std::is_pod<T>::value;
 #else
-    // std::is_pod removed in C++26; equivalent definition
+    // std::is_pod is deprecated from C++20 and removed in C++26, and
+    // std::is_trivial deprecated in C++26: trivial spelled out, as trivially
+    // copyable and trivially default-constructible, an array by its element
     static constexpr bool value =
-        ( std::is_trivial<T>::value &&
+        ( std::is_trivially_copyable<T>::value                       &&
+          std::is_trivially_default_constructible<
+              typename std::remove_all_extents<T>::type>::value      &&
           std::is_standard_layout<T>::value );
 #endif
 };

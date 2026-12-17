@@ -157,7 +157,7 @@ d_table_domain_of(
     const struct dj_table* _table
 )
 {
-    struct dj_table_domain result = {0};
+    struct dj_table_domain result = { {0}, 0u };
 
     result.rank = _table->rank;
 
