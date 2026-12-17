@@ -26,7 +26,7 @@
 * path:      /tests/djinterp/cpp/filesys/t_file_width.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.14
-*                                                            revised: 2026.10.14
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 // std
 #include <cerrno>  // EOVERFLOW
@@ -85,7 +85,7 @@ d_tests_file_cpp_count
 */
 static
 void d_tests_file_cpp_count(
-    const djinterp::path& _p,
+    const djinterp::DPath& _p,
     unsigned              _depth,
     bool                  _dir
 )
@@ -108,15 +108,15 @@ d_tests_file_cpp_kinds
 */
 static
 bool d_tests_file_cpp_kinds(
-    const djinterp::path& _root
+    const djinterp::DPath& _root
 )
 {
-    const int            before = g_failures;
-    const djinterp::path big5   = _root / djinterp::path("big5g");
-    const djinterp::path future = _root / djinterp::path("future");
-    const djinterp::path tree   = _root / djinterp::path("tree");
-    const djinterp::path absent = _root / djinterp::path("absent");
-    djinterp::error      ec;
+    const int             before = g_failures;
+    const djinterp::DPath big5   = _root / djinterp::DPath("big5g");
+    const djinterp::DPath future = _root / djinterp::DPath("future");
+    const djinterp::DPath tree   = _root / djinterp::DPath("tree");
+    const djinterp::DPath absent = _root / djinterp::DPath("absent");
+    djinterp::DError      ec;
 
     d_tests_file_cpp_expect( (djinterp::exists(big5,
                                                ec)) &&
@@ -147,13 +147,13 @@ regular files, and reports whether the read ended cleanly.
 */
 static
 bool d_tests_file_cpp_read(
-    const djinterp::path& _dir,
+    const djinterp::DPath& _dir,
     int&                  _count,
     int&                  _regular
 )
 {
-    djinterp::error           ec;
-    djinterp::directory       d(_dir,
+    djinterp::DError          ec;
+    djinterp::DDirectory      d(_dir,
                                 ec);
     djinterp::DDirectoryEntry e;
 
@@ -183,14 +183,14 @@ d_tests_file_cpp_walk
 */
 static
 bool d_tests_file_cpp_walk(
-    const djinterp::path& _root
+    const djinterp::DPath& _root
 )
 {
-    const int            before  = g_failures;
-    const djinterp::path wdir    = _root / djinterp::path("wdir");
-    int                  count   = 0;
-    int                  regular = 0;
-    djinterp::error      ec;
+    const int             before  = g_failures;
+    const djinterp::DPath wdir    = _root / djinterp::DPath("wdir");
+    int                   count   = 0;
+    int                   regular = 0;
+    djinterp::DError      ec;
 
     d_tests_file_cpp_expect( (d_tests_file_cpp_read(wdir,
                                                     count,
@@ -225,14 +225,14 @@ d_tests_file_cpp_tree
 */
 static
 bool d_tests_file_cpp_tree(
-    const djinterp::path& _root
+    const djinterp::DPath& _root
 )
 {
-    const int            before  = g_failures;
-    const djinterp::path tree    = _root / djinterp::path("tree");
-    int                  count   = 0;
-    int                  regular = 0;
-    djinterp::error      ec;
+    const int             before  = g_failures;
+    const djinterp::DPath tree    = _root / djinterp::DPath("tree");
+    int                   count   = 0;
+    int                   regular = 0;
+    djinterp::DError      ec;
 
     d_tests_file_cpp_expect( (d_tests_file_cpp_read(tree,
                                                     count,
@@ -270,16 +270,16 @@ d_tests_file_cpp_status
 */
 static
 bool d_tests_file_cpp_status(
-    const djinterp::path& _root
+    const djinterp::DPath& _root
 )
 {
     typedef djinterp::DFileStatus::size_type size_type;
     typedef djinterp::DFileStatus::time_type time_type;
 
     const int             before = g_failures;
-    const djinterp::path  big3   = _root / djinterp::path("big3g");
-    djinterp::error       ec;
-    djinterp::file        f(_root / djinterp::path("big5g"),
+    const djinterp::DPath big3   = _root / djinterp::DPath("big3g");
+    djinterp::DError      ec;
+    djinterp::DFile       f(_root / djinterp::DPath("big5g"),
                             "rb");
     djinterp::DFileStatus st     = djinterp::status(big3,
                                                     ec);
@@ -296,7 +296,7 @@ bool d_tests_file_cpp_status(
                               (size_type)0xC0000000u) &&
                              (!ec.failed()),
                              "status and file_size read 3 GiB" );
-    st = djinterp::symlink_status(_root / djinterp::path("link"),
+    st = djinterp::symlink_status(_root / djinterp::DPath("link"),
                                   ec);
     d_tests_file_cpp_expect( (!ec.failed()) &&
                              (st.is_symlink()),
@@ -319,7 +319,7 @@ is absent.
 */
 static
 bool d_tests_file_cpp_status(
-    const djinterp::path& _root
+    const djinterp::DPath& _root
 )
 {
     (void)_root;
@@ -339,7 +339,7 @@ d_tests_file_cpp_large
 */
 static
 bool d_tests_file_cpp_large(
-    const djinterp::path& _root
+    const djinterp::DPath& _root
 )
 {
     typedef djinterp::DFileStatus::size_type size_type;
@@ -347,9 +347,9 @@ bool d_tests_file_cpp_large(
 
     const int             before = g_failures;
     const size_type       five   = (size_type)5 * 1024 * 1024 * 1024 + 1;
-    const djinterp::path  big5   = _root / djinterp::path("big5g");
-    djinterp::error       ec;
-    djinterp::file        f(big5,
+    const djinterp::DPath big5   = _root / djinterp::DPath("big5g");
+    djinterp::DError      ec;
+    djinterp::DFile       f(big5,
                             "rb");
     djinterp::DFileStatus st     = djinterp::status(big5,
                                                     ec);
@@ -359,7 +359,7 @@ bool d_tests_file_cpp_large(
                              (djinterp::file_size(big5,
                                                   ec) == five),
                              "status and file_size read 5 GiB + 1" );
-    st = djinterp::status(_root / djinterp::path("future"),
+    st = djinterp::status(_root / djinterp::DPath("future"),
                           ec);
     d_tests_file_cpp_expect( (!ec.failed()) &&
                              (st.modified_time() > (time_type)2147483647),
@@ -395,13 +395,13 @@ d_tests_file_cpp_large
 */
 static
 bool d_tests_file_cpp_large(
-    const djinterp::path& _root
+    const djinterp::DPath& _root
 )
 {
     const int             before = g_failures;
-    const djinterp::path  big5   = _root / djinterp::path("big5g");
-    djinterp::error       ec;
-    djinterp::file        f(big5,
+    const djinterp::DPath big5   = _root / djinterp::DPath("big5g");
+    djinterp::DError      ec;
+    djinterp::DFile       f(big5,
                             "rb");
     djinterp::DFileStatus st     = djinterp::status(big5,
                                                     ec);
@@ -412,7 +412,7 @@ bool d_tests_file_cpp_large(
                                                   ec) == 0) &&
                              (ec.value() == EOVERFLOW),
                              "status and file_size refuse 5 GiB + 1" );
-    st = djinterp::status(_root / djinterp::path("future"),
+    st = djinterp::status(_root / djinterp::DPath("future"),
                           ec);
     d_tests_file_cpp_expect(ec.value() == EOVERFLOW,
                             "status refuses a 2040 time");
@@ -443,7 +443,7 @@ is absent.
 */
 static
 bool d_tests_file_cpp_large(
-    const djinterp::path& _root
+    const djinterp::DPath& _root
 )
 {
     (void)_root;
@@ -470,7 +470,7 @@ int main(
         return 2;
     }
 
-    const djinterp::path root(_argv[1]);
+    const djinterp::DPath root(_argv[1]);
 
     std::printf("t_file_width.cpp: D_FILE_WIDTH %d, narrowed %d\n",
                 (int)D_FILE_WIDTH,
