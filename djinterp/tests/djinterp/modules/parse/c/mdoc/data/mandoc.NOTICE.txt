@@ -1,0 +1,44 @@
+mandoc's manuals and mdoc test inputs, from OpenBSD's source tree
+
+The files under mandoc/ in this folder are taken unmodified, but for their
+names and line endings, from OpenBSD's source tree,
+https://github.com/openbsd/src, at commit
+fb50a119ea5d3fcc9d389e4ccf15a74439c9b3ef (2026-12-14):
+
+  mandoc/manuals/  from share/man/man7/: mdoc.7, roff.7, man.7 and
+                   mandoc_char.7, the manuals of the languages mandoc
+                   reads, each as its name and .txt (mdoc.7.txt)
+  mandoc/regress/  from regress/usr.bin/mandoc/mdoc/: the 287 test
+                   inputs of mandoc's mdoc regression suite, each in
+                   its folder, as its name and .txt (Bl/break.in.txt)
+
+Each file's first line names its revision ($OpenBSD$). The repository
+stores them with LF line endings, as OpenBSD's does; a checkout may give
+them CRLF, which the reader reads alike.
+
+They are mandoc's, the reference reader mdoc(7) names, under the ISC
+licence. The manuals carry their copyright and permission notice in their
+own text. The test inputs carry none of their own: they ship as well in
+mandoc's own distribution, whose LICENSE file
+($Id: LICENSE,v 1.23 2022/06/25 12:44:25 schwarze Exp $) puts every
+non-trivial file of the toolkit under the licence below, the copyright
+held by its developers, among them:
+
+  Copyright (c) 2010-2022 Ingo Schwarze <schwarze@openbsd.org>
+  Copyright (c) 2008-2012, 2014 Kristaps Dzonsons <kristaps@bsd.lv>
+
+  Permission to use, copy, modify, and distribute this software for any
+  purpose with or without fee is hereby granted, provided that the above
+  copyright notice and this permission notice appear in all copies.
+
+  THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+  WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+  MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+  ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+  WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+  ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+  OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+They are test data only. The mdoc suite reads each through: the manuals
+with nothing said, the test inputs with no error. They are not part of
+djinterp's library, are not compiled into it, and are not installed.
