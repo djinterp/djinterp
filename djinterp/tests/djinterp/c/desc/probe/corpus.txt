@@ -503,11 +503,28 @@ the numbers that you pushed onto the stack are big
 read the file that you saved on the stack => read the file that you saved onto the stack
 read the file that holds the data carefully
 
+## what a verb takes besides, as its frames say (DS75 A): a thing it is
+## taken as, alone or after its object; its object and what it is told or
+## wanted to do, or told
+load it as text
+log it as an error
+you loaded it as a module
+I worked as the top
+you stay as the top
+tell it to stop
+I told the program to stop
+want the program to stop
+tell it that the stack is empty
+I told you that the stack was empty
+
 ## what a verb's frames do not take, or need: nothing reads these
 x push 3 from the stack
 x pop 5 onto the stack
 x hold
 x the stack holds
+x push 5 as the top
+x pop it that the stack is empty
+x stop it to push
 
 ## an adjective's degree (DS62 A): its comparative with "than", its
 ## superlative after "the", and "as ... as"; -er where the word has the form,
