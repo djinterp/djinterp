@@ -124,8 +124,7 @@ namespace db2 {
         //   constructor: default - empty, disconnected table.
         db2_table()
             : base_type()
-        {
-        }
+        {}
 
         // db2_table(connection, name)
         //   constructor: binds to a Db2 connection and table name.
@@ -137,8 +136,7 @@ namespace db2 {
                 : base_type(_conn,
                             std::move(_table_name),
                             _kind)
-        {
-        }
+        {}
 
         // db2_table(connection, schema)
         //   constructor: binds with an explicit schema.
@@ -150,8 +148,7 @@ namespace db2 {
                 : base_type(_conn,
                             std::move(_schema),
                             _kind)
-        {
-        }
+        {}
 
         // db2_table(connection, schema, kind, sync)
         //   constructor: binds with schema and sync policy.
@@ -165,8 +162,7 @@ namespace db2 {
                             std::move(_schema),
                             _kind,
                             _sync)
-        {
-        }
+        {}
 
         // ~db2_table()
         //   destructor: non-virtual to match the concrete base (the base
@@ -206,21 +202,29 @@ namespace db2 {
         // qualified_table_name
         //   function: returns the fully-qualified, double-quoted table
         // identifier suitable for use in generated SQL. Uses the shared
-        // dialect-aware quote_identifier helper with the Db2 dialect.
-        std::string qualified_table_name() const
+        // dialect-aware quote_identifier helper with the Db2 dialect; a
+        // name holding a NUL is a query failure, D_DB_INVALID_ARGUMENT.
+        D_NODISCARD DResult<std::string> qualified_table_name() const
         {
-            const std::string table =
+            DResult<std::string> table =
                 quote_identifier(this->m_schema.table_name,
                                  database_type::db2);
 
-            if (m_schema_name.empty())
+            if ( (!table) ||
+                 (m_schema_name.empty()) )
             {
                 return table;
             }
 
-            return quote_identifier(m_schema_name, database_type::db2)
-                 + "."
-                 + table;
+            DResult<std::string> schema =
+                quote_identifier(m_schema_name, database_type::db2);
+
+            if (!schema)
+            {
+                return schema;
+            }
+
+            return *schema + "." + *table;
         }
 
         // =================================================================
@@ -230,66 +234,49 @@ namespace db2 {
         // runstats
         //   function: updates table and index statistics for the query
         // optimizer. Routed through SYSPROC.ADMIN_CMD, the supported way
-        // to invoke RUNSTATS over an SQL connection.
-        void runstats()
+        // to invoke RUNSTATS over an SQL connection. Each maintenance
+        // operation fails as database_table's members do.
+        D_NODISCARD DResult<void> runstats()
         {
-            this->validate_connected("runstats");
-
-            const std::string cmd =
-                "RUNSTATS ON TABLE " + qualified_table_name()
-                + " WITH DISTRIBUTION AND DETAILED INDEXES ALL";
-
-            this->m_connection->execute(
-                "CALL SYSPROC.ADMIN_CMD('" + escape_admin_arg(cmd) + "')");
-
-            return;
+            return m_admin_cmd("runstats",
+                               "RUNSTATS ON TABLE ",
+                               " WITH DISTRIBUTION AND DETAILED INDEXES ALL");
         }
 
         // reorg_table
         //   function: physically reorganizes the table to reclaim space
         // and restore clustering. Routed through SYSPROC.ADMIN_CMD.
-        void reorg_table()
+        D_NODISCARD DResult<void> reorg_table()
         {
-            this->validate_connected("reorg_table");
-
-            const std::string cmd =
-                "REORG TABLE " + qualified_table_name();
-
-            this->m_connection->execute(
-                "CALL SYSPROC.ADMIN_CMD('" + escape_admin_arg(cmd) + "')");
-
-            return;
+            return m_admin_cmd("reorg_table", "REORG TABLE ", "");
         }
 
         // reorg_indexes
         //   function: reorganizes all indexes defined on the table.
         // Routed through SYSPROC.ADMIN_CMD.
-        void reorg_indexes()
+        D_NODISCARD DResult<void> reorg_indexes()
         {
-            this->validate_connected("reorg_indexes");
-
-            const std::string cmd =
-                "REORG INDEXES ALL FOR TABLE " + qualified_table_name();
-
-            this->m_connection->execute(
-                "CALL SYSPROC.ADMIN_CMD('" + escape_admin_arg(cmd) + "')");
-
-            return;
+            return m_admin_cmd("reorg_indexes",
+                               "REORG INDEXES ALL FOR TABLE ",
+                               "");
         }
 
         // set_integrity_checked
         //   function: resolves a check-pending state (e.g. after a LOAD
         // or ALTER) by bringing the table back online with integrity
         // checking. Plain SQL, no ADMIN_CMD needed.
-        void set_integrity_checked()
+        D_NODISCARD DResult<void> set_integrity_checked()
         {
-            this->validate_connected("set_integrity_checked");
+            DResult<std::string> name = m_connected_table_name(
+                                            "set_integrity_checked");
 
-            this->m_connection->execute(
-                "SET INTEGRITY FOR " + qualified_table_name()
-                + " IMMEDIATE CHECKED");
+            if (!name)
+            {
+                return internal::fail(std::move(name.error()));
+            }
 
-            return;
+            return this->m_connection->execute("SET INTEGRITY FOR " + *name +
+                                               " IMMEDIATE CHECKED");
         }
 
         // =================================================================
@@ -301,16 +288,20 @@ namespace db2 {
         // table, forwarding to the connection's merge(). The caller
         // supplies the USING / ON / WHEN clauses; this method prepends
         // the MERGE INTO <qualified table> header. Returns the number of
-        // affected rows.
-        re_std::int64_t merge_upsert(const std::string& _using_on_when)
+        // affected rows, or the failure.
+        D_NODISCARD DResult<re_std::int64_t> merge_upsert(
+            const std::string& _using_on_when)
         {
-            this->validate_connected("merge_upsert");
+            DResult<std::string> name = m_connected_table_name(
+                                            "merge_upsert");
 
-            const std::string sql =
-                "MERGE INTO " + qualified_table_name() + " "
-                + _using_on_when;
+            if (!name)
+            {
+                return internal::fail(std::move(name.error()));
+            }
 
-            return this->m_connection->merge(sql);
+            return this->m_connection->merge("MERGE INTO " + *name + " " +
+                                             _using_on_when);
         }
 
         // =================================================================
@@ -324,14 +315,28 @@ namespace db2 {
         //   function: builds a SELECT against this table with a
         // FOR SYSTEM_TIME AS OF <timestamp> clause for system-period
         // temporal querying. Available since Db2 10.1. Returns the SQL
-        // text; execute it through the connection or the base refresh
-        // path with a custom WHERE as needed.
-        std::string build_system_time_as_of(
+        // text, or the failure of quoting; execute it through the
+        // connection or the base refresh path with a custom WHERE as
+        // needed.
+        D_NODISCARD DResult<std::string> build_system_time_as_of(
             const std::string& _timestamp) const
         {
-            return "SELECT * FROM " + qualified_table_name()
-                 + " FOR SYSTEM_TIME AS OF "
-                 + this->m_connection->escape_literal(_timestamp);
+            DResult<std::string> name    = qualified_table_name();
+            DResult<std::string> literal =
+                this->m_connection->escape_literal(_timestamp);
+
+            if (!name)
+            {
+                return name;
+            }
+
+            if (!literal)
+            {
+                return literal;
+            }
+
+            return "SELECT * FROM " + *name + " FOR SYSTEM_TIME AS OF " +
+                   *literal;
         }
 
     #endif  // D_ENV_DB2_HAS_TEMPORAL_TABLES
@@ -366,6 +371,42 @@ namespace db2 {
         // =================================================================
         //  protected helpers
         // =================================================================
+
+        // m_connected_table_name
+        //   helper: validate_connected, then qualified_table_name().
+        DResult<std::string> m_connected_table_name(
+            const char* _caller) const
+        {
+            DResult<void> ready = this->validate_connected(_caller);
+
+            if (!ready)
+            {
+                return internal::fail(std::move(ready.error()));
+            }
+
+            return qualified_table_name();
+        }
+
+        // m_admin_cmd
+        //   helper: runs a command on the table through
+        // SYSPROC.ADMIN_CMD, the table's name between `_before` and
+        // `_after`.
+        DResult<void> m_admin_cmd(
+            const char*        _caller,
+            const std::string& _before,
+            const std::string& _after)
+        {
+            DResult<std::string> name = m_connected_table_name(_caller);
+
+            if (!name)
+            {
+                return internal::fail(std::move(name.error()));
+            }
+
+            return this->m_connection->execute(
+                "CALL SYSPROC.ADMIN_CMD('" +
+                escape_admin_arg(_before + *name + _after) + "')");
+        }
 
         // escape_admin_arg
         //   helper: escapes a command string for embedding inside the

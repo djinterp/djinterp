@@ -74,6 +74,7 @@ bool d_mongodb_has_database(
     struct dj_mongodb* _db,
     const char*        _name
 ) D_NOTHROW;
+
 int d_mongodb_has_database_s(
     struct dj_mongodb* _db,
     const char*        _name,
@@ -124,6 +125,7 @@ int d_mongodb_use_database(
     struct dj_mongodb* _db,
     const char*        _name
 ) D_NOTHROW;
+
 /**
  * @brief Hands back the name of the handle's current database.
  *

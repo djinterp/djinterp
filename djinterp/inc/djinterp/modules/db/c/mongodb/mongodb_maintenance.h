@@ -103,6 +103,7 @@ int d_mongodb_collection_size(
     const char*        _collection,
     int64_t*           _bytes
 ) D_NOTHROW;
+
 int d_mongodb_database_size(
     struct dj_mongodb* _db,
     const char*        _database,

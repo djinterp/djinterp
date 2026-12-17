@@ -154,14 +154,14 @@ struct dj_postgres_statement
     struct dj_internal_db_rows         page;       // the page, as it fills
 };
 
-// d_internal_postgres_left_behind
+// dj_internal_postgres_left_behind
 //   flag: 1 once a statement's server copy has been left behind - released
 // while the connection could not take its Close, or in a failed transaction
 // before libpq 17 - anywhere in the process; never cleared. Each thread only
 // ever writes 1, so a thread that reads 0 a moment late merely skips one
 // lookup it did not yet need. sig_atomic_t, the one type C99 promises is
 // written whole.
-static volatile sig_atomic_t d_internal_postgres_left_behind = 0;
+static volatile sig_atomic_t dj_internal_postgres_left_behind = 0;
 
 /**
  * @brief Names a statement after its record's address, in hexadecimal.
@@ -279,7 +279,7 @@ int d_internal_postgres_held(
  * is tried, and a name still held (42P05) dropped and tried again. libpq's
  * PQclosePrepared, from 17, leaves no name behind, and needs neither - until
  * a statement is released while the connection cannot take its Close
- * (d_internal_postgres_left_behind).
+ * (dj_internal_postgres_left_behind).
  */
 static
 int d_internal_postgres_clear_stale(
@@ -293,7 +293,7 @@ int d_internal_postgres_clear_stale(
     // a closing that has left no name behind; or no transaction in
     // progress, the only one a PREPARE that fails would fail
     if ( ( (d_internal_postgres_closes()) &&
-           (d_internal_postgres_left_behind == 0) ) ||
+           (dj_internal_postgres_left_behind == 0) ) ||
          (PQtransactionStatus(_db) != PQTRANS_INTRANS) )
     {
         return 0;
@@ -1723,7 +1723,7 @@ int d_postgres_finalize(
     // the server's copy kept: its name may come round again
     if (result != 0)
     {
-        d_internal_postgres_left_behind = 1;
+        dj_internal_postgres_left_behind = 1;
     }
 
     d_internal_postgres_free(_statement);
@@ -1860,7 +1860,7 @@ int d_postgres_prepare_start(
     made->sql = text;
 
     const bool look = ( ( (!d_internal_postgres_closes()) ||
-                          (d_internal_postgres_left_behind != 0) ) &&
+                          (dj_internal_postgres_left_behind != 0) ) &&
                         (PQtransactionStatus(_db) == PQTRANS_INTRANS) );
     const int  sent = d_internal_postgres_send_phase(
                           made,

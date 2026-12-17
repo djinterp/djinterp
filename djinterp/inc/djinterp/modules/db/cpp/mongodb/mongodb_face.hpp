@@ -50,12 +50,10 @@
 * face::mongodb_change_stream owns a change stream likewise, which the
 * watch_ members fill, its members fetch and resume_token. Close every
 * cursor and stream - let it go - before the handle it reads through.
-*   The members that forward are generated, by scripts/gen_db_face.py from the
-* layer's prototypes and scripts/db_face/mongodb_face.hpp.in, and keep the C
-* functions' contracts, in the headers each part names; those written by
-* hand in the template - the ones that connect, adopt, close or hand over
-* the handle, a cursor or a stream, and the transaction mode's beginning -
-* carry their own. Edit the template, not this file.
+*   The members that forward keep the C functions' contracts, in the headers
+* each part names; the ones that connect, adopt, close or hand over the handle,
+* a cursor or a stream, and the transaction mode's beginning, carry their own.
+* Each is written by hand.
 *
 * HOW TO USE
 * ----------

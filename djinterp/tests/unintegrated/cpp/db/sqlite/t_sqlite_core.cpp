@@ -204,7 +204,7 @@ d_tests_sqlite_core_opening
     not as it says: ":memory:", and, with the uri flag, "file::memory:" and
     mode=memory among a URI's parameters, but not mode=memoryx
   - open names another file, which is made; open with flags opens read only
-  - a file that cannot be opened: connection_exception with
+  - a file that cannot be opened: a connection failure with
     SQLITE_CANTOPEN, the connection in error, its message naming the path
   - a custom option SQLite has no setting for, D_DB_UNSUPPORTED; a URI's
     scheme passes
@@ -221,7 +221,7 @@ void d_tests_sqlite_core_opening(
     (void)std::remove(path.c_str());
     D_TESTS_DB_CORE_CHECK(memory.get_state() ==
                           db::DConnectionState::disconnected);
-    memory.connect();
+    D_TESTS_DB_CORE_OK(memory.connect());
     D_TESTS_DB_CORE_CHECK( (memory.is_connected()) &&
                            (memory.ping()) &&
                            (memory.is_in_memory()) );
@@ -235,7 +235,7 @@ void d_tests_sqlite_core_opening(
     D_TESTS_DB_CORE_CHECK( (!memory.is_connected()) &&
                            (!memory.ping()) &&
                            (memory.get_native_handle() == nullptr) );
-    memory.reconnect();
+    D_TESTS_DB_CORE_OK(memory.reconnect());
     D_TESTS_DB_CORE_CHECK(memory.is_connected());
 
     // the file connect(config) names, and whether it is in memory
@@ -243,7 +243,7 @@ void d_tests_sqlite_core_opening(
     db::connection_config in_memory;
 
     in_memory.database = ":memory:";
-    renamed.connect(in_memory);
+    D_TESTS_DB_CORE_OK(renamed.connect(in_memory));
     D_TESTS_DB_CORE_CHECK( (renamed.is_in_memory()) &&
                            (renamed.get_sqlite_config().file_path ==
                             ":memory:") );
@@ -271,15 +271,15 @@ void d_tests_sqlite_core_opening(
     // a file, made, written, and opened read only
     sqlite::sqlite_connection file;
 
-    file.open(path);
+    D_TESTS_DB_CORE_OK(file.open(path));
     D_TESTS_DB_CORE_CHECK( (file.is_connected()) &&
                            (!file.is_in_memory()) &&
                            (file.get_database_name() == path) );
-    file.execute("CREATE TABLE kept (x INTEGER)");
-    file.open(path, sqlite::sqlite_open_flag::read_only);
-    D_TESTS_DB_CORE_CHECK(file.has_table("kept"));
-    D_TESTS_DB_CORE_THROWS_ANY(file.execute("INSERT INTO kept VALUES (1)"),
-                               db::query_exception);
+    D_TESTS_DB_CORE_OK(file.execute("CREATE TABLE kept (x INTEGER)"));
+    D_TESTS_DB_CORE_OK(file.open(path, sqlite::sqlite_open_flag::read_only));
+    D_TESTS_DB_CORE_CHECK(file.has_table("kept") == true);
+    D_TESTS_DB_CORE_FAILS_ANY(file.execute("INSERT INTO kept VALUES (1)"),
+                              query);
     file.close();
 
     db::connection_config generic;
@@ -288,8 +288,8 @@ void d_tests_sqlite_core_opening(
 
     sqlite::sqlite_connection from_generic(generic);
 
-    from_generic.connect();
-    D_TESTS_DB_CORE_CHECK(from_generic.has_table("kept"));
+    D_TESTS_DB_CORE_OK(from_generic.connect());
+    D_TESTS_DB_CORE_CHECK(from_generic.has_table("kept") == true);
 
     sqlite::sqlite_connect_config configured(path);
 
@@ -298,25 +298,19 @@ void d_tests_sqlite_core_opening(
 
     sqlite::sqlite_connection from_config(configured);
 
-    from_config.connect();
+    D_TESTS_DB_CORE_OK(from_config.connect());
     D_TESTS_DB_CORE_CHECK( (from_config.get_journal_mode() == "truncate") &&
                            (from_config.get_pragma("user_version") == "7") );
 
     // what cannot open
     sqlite::sqlite_connection nowhere(_directory + "/no/such/dir/x.db");
 
-    try
-    {
-        nowhere.connect();
-        D_TESTS_DB_CORE_CHECK(false);
-    }
-    catch (const db::connection_exception& e)
-    {
-        D_TESTS_DB_CORE_CHECK( (e.error_code() == RESULT_CANTOPEN) &&
-                               (std::string(e.what()).find("no/such/dir") !=
-                                std::string::npos) );
-    }
+    const db::DResult<void> opened = nowhere.connect();
 
+    D_TESTS_DB_CORE_FAILS(opened, connection, RESULT_CANTOPEN);
+    D_TESTS_DB_CORE_CHECK( (!opened) &&
+                           (opened.error().m_message.find("no/such/dir") !=
+                            std::string::npos) );
     D_TESTS_DB_CORE_CHECK(nowhere.get_state() == db::DConnectionState::error);
 
     generic.database                 = ":memory:";
@@ -324,15 +318,15 @@ void d_tests_sqlite_core_opening(
 
     sqlite::sqlite_connection schemed(generic);
 
-    schemed.connect();
+    D_TESTS_DB_CORE_OK(schemed.connect());
     D_TESTS_DB_CORE_CHECK(schemed.is_connected());
     generic.custom_options["mode"] = "ro";
 
     sqlite::sqlite_connection optioned(generic);
 
-    D_TESTS_DB_CORE_THROWS(optioned.connect(),
-                           db::connection_exception,
-                           D_DB_UNSUPPORTED);
+    D_TESTS_DB_CORE_FAILS(optioned.connect(),
+                          connection,
+                          D_DB_UNSUPPORTED);
     from_generic.disconnect();
     from_config.disconnect();
     (void)std::remove(path.c_str());
@@ -362,65 +356,68 @@ void d_tests_sqlite_core_settings(
     const std::string     path = _directory + "/t_sqlite_core_wal.db";
     sqlite::sqlite_connection memory(":memory:");
 
-    memory.connect();
+    D_TESTS_DB_CORE_OK(memory.connect());
     D_TESTS_DB_CORE_CHECK(memory.get_journal_mode() == "memory");
-    D_TESTS_DB_CORE_THROWS(memory.set_journal_mode("WAL"),
-                           db::query_exception,
-                           D_DB_UNSUPPORTED);
-    D_TESTS_DB_CORE_THROWS(memory.set_journal_mode("sideways"),
-                           db::query_exception,
-                           D_DB_INVALID_ARGUMENT);
-    memory.set_pragma("user_version", "42");
+    D_TESTS_DB_CORE_FAILS(memory.set_journal_mode("WAL"),
+                          query,
+                          D_DB_UNSUPPORTED);
+    D_TESTS_DB_CORE_FAILS(memory.set_journal_mode("sideways"),
+                          query,
+                          D_DB_INVALID_ARGUMENT);
+    D_TESTS_DB_CORE_OK(memory.set_pragma("user_version", "42"));
     D_TESTS_DB_CORE_CHECK(memory.get_pragma("user_version") == "42");
-    D_TESTS_DB_CORE_THROWS((void)memory.get_pragma("no_such_pragma"),
-                           db::query_exception,
-                           D_DB_NOT_FOUND);
-    D_TESTS_DB_CORE_THROWS(memory.set_pragma(std::string("a\0", 2), "1"),
-                           db::query_exception,
-                           D_DB_INVALID_ARGUMENT);
+    D_TESTS_DB_CORE_FAILS(memory.get_pragma("no_such_pragma"),
+                          query,
+                          D_DB_NOT_FOUND);
+    D_TESTS_DB_CORE_FAILS(memory.set_pragma(std::string("a\0", 2), "1"),
+                          query,
+                          D_DB_INVALID_ARGUMENT);
 
     // foreign keys
-    memory.execute("CREATE TABLE parent (id INTEGER PRIMARY KEY)");
-    memory.execute("CREATE TABLE child (p INTEGER REFERENCES parent (id))");
+    D_TESTS_DB_CORE_OK(
+        memory.execute("CREATE TABLE parent (id INTEGER PRIMARY KEY)"));
+    D_TESTS_DB_CORE_OK(
+        memory.execute("CREATE TABLE child (p INTEGER REFERENCES parent "
+                       "(id))"));
     D_TESTS_DB_CORE_CHECK(memory.get_pragma("foreign_keys") == "1");
-    D_TESTS_DB_CORE_THROWS_ANY(memory.execute("INSERT INTO child VALUES (9)"),
-                               db::query_exception);
-    memory.set_foreign_keys(false);
+    D_TESTS_DB_CORE_FAILS_ANY(memory.execute("INSERT INTO child VALUES (9)"),
+                              query);
+    D_TESTS_DB_CORE_OK(memory.set_foreign_keys(false));
     D_TESTS_DB_CORE_CHECK(memory.execute_update(
                               "INSERT INTO child VALUES (9)") == 1);
-    memory.set_busy_timeout(250);
+    D_TESTS_DB_CORE_OK(memory.set_busy_timeout(250));
     D_TESTS_DB_CORE_CHECK(memory.get_pragma("busy_timeout") == "250");
 
     // WAL, on a file
     sqlite::sqlite_connection file(path);
 
     (void)std::remove(path.c_str());
-    file.connect();
-    file.enable_wal();
+    D_TESTS_DB_CORE_OK(file.connect());
+    D_TESTS_DB_CORE_OK(file.enable_wal());
     D_TESTS_DB_CORE_CHECK(file.get_journal_mode() == "wal");
-    file.execute("CREATE TABLE w (x INTEGER)");
+    D_TESTS_DB_CORE_OK(file.execute("CREATE TABLE w (x INTEGER)"));
 
     for (int mode = 0; mode < 3; ++mode)
     {
-        file.checkpoint(mode);
+        D_TESTS_DB_CORE_OK(file.checkpoint(mode));
     }
 
     // TRUNCATE, from 3.8.8
     if (db::face::sqlite::library_version_number() >= 3008008)
     {
-        file.checkpoint(3);
+        D_TESTS_DB_CORE_OK(file.checkpoint(3));
     }
     else
     {
-        D_TESTS_DB_CORE_THROWS(file.checkpoint(3),
-                               db::query_exception,
-                               D_DB_UNSUPPORTED);
+        D_TESTS_DB_CORE_FAILS(file.checkpoint(3),
+                              query,
+                              D_DB_UNSUPPORTED);
     }
 
-    D_TESTS_DB_CORE_THROWS(file.checkpoint(4),
-                           db::query_exception,
-                           D_DB_INVALID_ARGUMENT);
-    file.set_journal_mode("delete");
+    D_TESTS_DB_CORE_FAILS(file.checkpoint(4),
+                          query,
+                          D_DB_INVALID_ARGUMENT);
+    D_TESTS_DB_CORE_OK(file.set_journal_mode("delete"));
     D_TESTS_DB_CORE_CHECK(file.get_journal_mode() == "delete");
     file.close();
     (void)std::remove(path.c_str());
@@ -451,46 +448,47 @@ void d_tests_sqlite_core_schema(
 
     (void)std::remove(other.c_str());
     (void)std::remove(backup.c_str());
-    memory.connect();
-    memory.execute("CREATE TABLE zeta (x INTEGER)");
-    memory.execute("CREATE TABLE alpha (x INTEGER)");
-    D_TESTS_DB_CORE_CHECK( (memory.has_table("zeta")) &&
-                           (!memory.has_table("nope")) );
+    D_TESTS_DB_CORE_OK(memory.connect());
+    D_TESTS_DB_CORE_OK(memory.execute("CREATE TABLE zeta (x INTEGER)"));
+    D_TESTS_DB_CORE_OK(memory.execute("CREATE TABLE alpha (x INTEGER)"));
+    D_TESTS_DB_CORE_CHECK( (memory.has_table("zeta") == true) &&
+                           (memory.has_table("nope") == false) );
     D_TESTS_DB_CORE_CHECK(memory.list_tables() ==
                           (std::vector<std::string>{ "alpha", "zeta" }));
-    D_TESTS_DB_CORE_THROWS((void)memory.has_table(std::string("a\0", 2)),
-                           db::query_exception,
-                           D_DB_INVALID_ARGUMENT);
+    D_TESTS_DB_CORE_FAILS(memory.has_table(std::string("a\0", 2)),
+                          query,
+                          D_DB_INVALID_ARGUMENT);
 
-    memory.attach_database(other, "other");
-    memory.execute("CREATE TABLE other.remote (x INTEGER)");
+    D_TESTS_DB_CORE_OK(memory.attach_database(other, "other"));
+    D_TESTS_DB_CORE_OK(
+        memory.execute("CREATE TABLE other.remote (x INTEGER)"));
     D_TESTS_DB_CORE_CHECK(memory.execute_update(
                               "INSERT INTO other.remote VALUES (1)") == 1);
-    memory.detach_database("other");
-    D_TESTS_DB_CORE_THROWS_ANY(memory.execute("SELECT * FROM other.remote"),
-                               db::query_exception);
+    D_TESTS_DB_CORE_OK(memory.detach_database("other"));
+    D_TESTS_DB_CORE_FAILS_ANY(memory.execute("SELECT * FROM other.remote"),
+                              query);
 
     // the three modes
-    memory.begin_deferred();
+    D_TESTS_DB_CORE_OK(memory.begin_deferred());
     D_TESTS_DB_CORE_CHECK(memory.in_transaction());
-    memory.rollback();
-    memory.begin_immediate();
+    D_TESTS_DB_CORE_OK(memory.rollback());
+    D_TESTS_DB_CORE_OK(memory.begin_immediate());
     D_TESTS_DB_CORE_CHECK(memory.in_transaction());
-    memory.rollback();
-    memory.begin_exclusive();
+    D_TESTS_DB_CORE_OK(memory.rollback());
+    D_TESTS_DB_CORE_OK(memory.begin_exclusive());
     D_TESTS_DB_CORE_CHECK(memory.in_transaction());
-    memory.commit();
+    D_TESTS_DB_CORE_OK(memory.commit());
     D_TESTS_DB_CORE_CHECK(memory.get_isolation_level() ==
                           db::isolation_level::serializable);
 
     // backups, both ways
-    memory.execute("INSERT INTO alpha VALUES (5)");
-    memory.backup_to(backup);
-    memory.execute("DELETE FROM alpha");
-    memory.backup_from(backup);
-    D_TESTS_DB_CORE_CHECK(std::get<re_std::int64_t>(
-                              *memory.execute_scalar(
-                                  "SELECT COUNT(*) FROM alpha")) == 1);
+    D_TESTS_DB_CORE_OK(memory.execute("INSERT INTO alpha VALUES (5)"));
+    D_TESTS_DB_CORE_OK(memory.backup_to(backup));
+    D_TESTS_DB_CORE_OK(memory.execute("DELETE FROM alpha"));
+    D_TESTS_DB_CORE_OK(memory.backup_from(backup));
+    D_TESTS_DB_CORE_CHECK(d_tests_db_core::scalar(
+                              memory,
+                              "SELECT COUNT(*) FROM alpha") == 1);
     D_TESTS_DB_CORE_CHECK(memory.get_face().is_open());
     memory.close();
     (void)std::remove(other.c_str());
@@ -518,8 +516,8 @@ void d_tests_sqlite_core_tables(void)
     sqlite::sqlite_connection memory(":memory:");
     db::table_schema      schema;
 
-    memory.connect();
-    memory.attach_database(":memory:", "aux");
+    D_TESTS_DB_CORE_OK(memory.connect());
+    D_TESTS_DB_CORE_OK(memory.attach_database(":memory:", "aux"));
     schema.table_name = "notes";
     schema.columns    = { db::column_info("id",
                                           db::field_type::big_integer,
@@ -535,28 +533,29 @@ void d_tests_sqlite_core_tables(void)
     D_TESTS_DB_CORE_CHECK( (notes.get_attach_alias() == "aux") &&
                            (notes.qualified_table_name() ==
                             "\"aux\".\"notes\"") );
-    notes.create_table();
-    D_TESTS_DB_CORE_CHECK( (notes.exists()) &&
-                           (!memory.has_table("notes")) );
-    notes.insert_row({ db::value(), d_tests_db_core::text_value("hello") });
-    notes.commit();
+    D_TESTS_DB_CORE_OK(notes.create_table());
+    D_TESTS_DB_CORE_CHECK( (notes.exists() == true) &&
+                           (memory.has_table("notes") == false) );
+    D_TESTS_DB_CORE_OK(notes.insert_row(
+        { db::value(), d_tests_db_core::text_value("hello") }));
+    D_TESTS_DB_CORE_OK(notes.commit());
     D_TESTS_DB_CORE_CHECK( (notes.rows() == 1u) &&
                            (d_tests_db_core::scalar(
                                 memory,
                                 "SELECT COUNT(*) FROM aux.notes") == 1) );
-    notes.analyze_table();
-    notes.reindex_table();
+    D_TESTS_DB_CORE_OK(notes.analyze_table());
+    D_TESTS_DB_CORE_OK(notes.reindex_table());
 
     // the attached database vacuumed, from 3.15.0
     if (library >= 3015000)
     {
-        notes.vacuum_database();
+        D_TESTS_DB_CORE_OK(notes.vacuum_database());
     }
     else
     {
-        D_TESTS_DB_CORE_THROWS(notes.vacuum_database(),
-                               db::query_exception,
-                               D_DB_UNSUPPORTED);
+        D_TESTS_DB_CORE_FAILS(notes.vacuum_database(),
+                              query,
+                              D_DB_UNSUPPORTED);
     }
 
     // STRICT, from 3.37.0
@@ -573,15 +572,16 @@ void d_tests_sqlite_core_tables(void)
 
     if (library >= 3037000)
     {
-        strict.create_table();
-        strict.insert_row({ d_tests_db_core::text_value("not a number") });
-        D_TESTS_DB_CORE_THROWS_ANY(strict.commit(), db::query_exception);
+        D_TESTS_DB_CORE_OK(strict.create_table());
+        D_TESTS_DB_CORE_OK(strict.insert_row(
+            { d_tests_db_core::text_value("not a number") }));
+        D_TESTS_DB_CORE_FAILS_ANY(strict.commit(), query);
     }
     else
     {
-        D_TESTS_DB_CORE_THROWS(strict.create_table(),
-                               db::query_exception,
-                               D_DB_UNSUPPORTED);
+        D_TESTS_DB_CORE_FAILS(strict.create_table(),
+                              query,
+                              D_DB_UNSUPPORTED);
     }
 
     // WITHOUT ROWID, from 3.8.2
@@ -591,7 +591,7 @@ void d_tests_sqlite_core_tables(void)
 
     if (library >= 3008002)
     {
-        keyed.create_table();
+        D_TESTS_DB_CORE_OK(keyed.create_table());
         D_TESTS_DB_CORE_CHECK(d_tests_db_core::scalar(
                                   memory,
                                   "SELECT COUNT(*) FROM sqlite_master WHERE "
@@ -600,9 +600,9 @@ void d_tests_sqlite_core_tables(void)
     }
     else
     {
-        D_TESTS_DB_CORE_THROWS(keyed.create_table(),
-                               db::query_exception,
-                               D_DB_UNSUPPORTED);
+        D_TESTS_DB_CORE_FAILS(keyed.create_table(),
+                              query,
+                              D_DB_UNSUPPORTED);
     }
 
     // moved, with its options
@@ -654,12 +654,17 @@ void d_tests_sqlite_core_support(
 
     // the build's options, as the library lists them
     std::vector<std::string>                 options;
-    std::unique_ptr<db::buffered_result_set> rows =
-        _db.execute_query("PRAGMA compile_options");
+    db::buffered_result_set rows = D_TESTS_DB_CORE_MUST(
+        _db.execute_query("PRAGMA compile_options"));
 
-    while (rows->next())
+    while (rows.next())
     {
-        options.push_back(rows->get_string(0u).value_or(""));
+        const db::DResult<std::optional<std::string>> option =
+            rows.get_string(0u);
+
+        options.push_back( ( (option) &&
+                             (option->has_value()) ) ? **option
+                                                     : std::string() );
     }
 
     const auto built_with = [&options](const char* _option) -> bool
@@ -716,8 +721,8 @@ d_tests_sqlite_core_bytes
   - deserialize into a file connection's main: its rows there, is_in_memory
     until the next open, which finds the file as it was; read-only, which
     refuses writes (SQLITE_READONLY); "temp", SQLITE_ERROR
-  - where the library cannot, D_DB_UNSUPPORTED; before connecting,
-    connection_exception
+  - where the library cannot, D_DB_UNSUPPORTED; before connecting, a
+    connection failure
   - supports_extension_loading, which every build here has; a library that
     is not there, SQLITE_ERROR with SQLite's words; with the test extension
     (DJINTERP_TEST_SQLITE_EXTENSION), its function by the default entry
@@ -741,60 +746,63 @@ void d_tests_sqlite_core_bytes(
 
     D_TESTS_DB_CORE_CHECK(sqlite::sqlite_connection::supports_serialization() ==
                           (library >= 3036000));
-    D_TESTS_DB_CORE_THROWS_ANY((void)memory.serialize(),
-                               db::connection_exception);
-    memory.connect();
-    memory.execute("CREATE TABLE b (id INTEGER PRIMARY KEY, v TEXT)");
-    memory.execute("INSERT INTO b VALUES (1, 'one'), (2, 'two')");
+    D_TESTS_DB_CORE_FAILS_ANY(memory.serialize(), connection);
+    D_TESTS_DB_CORE_OK(memory.connect());
+    D_TESTS_DB_CORE_OK(
+        memory.execute("CREATE TABLE b (id INTEGER PRIMARY KEY, v TEXT)"));
+    D_TESTS_DB_CORE_OK(
+        memory.execute("INSERT INTO b VALUES (1, 'one'), (2, 'two')"));
     (void)std::remove(path.c_str());
-    file.connect();
-    file.execute("CREATE TABLE f (x)");
+    D_TESTS_DB_CORE_OK(file.connect());
+    D_TESTS_DB_CORE_OK(file.execute("CREATE TABLE f (x)"));
 
     // a library without it
     if (!sqlite::sqlite_connection::supports_serialization())
     {
-        D_TESTS_DB_CORE_THROWS((void)memory.serialize(),
-                               db::query_exception,
-                               D_DB_UNSUPPORTED);
-        D_TESTS_DB_CORE_THROWS(file.deserialize(
-                                   std::vector<re_std::uint8_t>(1u, 0u)),
-                               db::query_exception,
-                               D_DB_UNSUPPORTED);
+        D_TESTS_DB_CORE_FAILS(memory.serialize(),
+                              query,
+                              D_DB_UNSUPPORTED);
+        D_TESTS_DB_CORE_FAILS(
+            file.deserialize(std::vector<re_std::uint8_t>(1u, 0u)),
+            query,
+            D_DB_UNSUPPORTED);
     }
     else
     {
-        const std::vector<re_std::uint8_t> bytes = memory.serialize();
+        const std::vector<re_std::uint8_t> bytes =
+            D_TESTS_DB_CORE_MUST(memory.serialize());
 
         D_TESTS_DB_CORE_CHECK( (bytes.size() >= 512u) &&
                                (std::string(bytes.begin(),
                                             bytes.begin() + 15) ==
                                 "SQLite format 3") );
-        D_TESTS_DB_CORE_THROWS((void)memory.serialize("nope"),
-                               db::query_exception,
-                               D_DB_NOT_FOUND);
-        D_TESTS_DB_CORE_THROWS((void)memory.serialize(std::string("a\0", 2)),
-                               db::query_exception,
-                               D_DB_INVALID_ARGUMENT);
+        D_TESTS_DB_CORE_FAILS(memory.serialize("nope"),
+                              query,
+                              D_DB_NOT_FOUND);
+        D_TESTS_DB_CORE_FAILS(memory.serialize(std::string("a\0", 2)),
+                              query,
+                              D_DB_INVALID_ARGUMENT);
         D_TESTS_DB_CORE_CHECK(!file.is_in_memory());
-        file.deserialize(bytes);
+        D_TESTS_DB_CORE_OK(file.deserialize(bytes));
         D_TESTS_DB_CORE_CHECK( (file.is_in_memory()) &&
                                (d_tests_db_core::scalar(
                                     file,
                                     "SELECT id FROM b WHERE v = 'two'") ==
                                 2) );
-        file.execute("INSERT INTO b VALUES (3, 'three')");
-        D_TESTS_DB_CORE_THROWS(file.deserialize(bytes, "temp"),
-                               db::query_exception,
-                               RESULT_ERROR);
+        D_TESTS_DB_CORE_OK(
+            file.execute("INSERT INTO b VALUES (3, 'three')"));
+        D_TESTS_DB_CORE_FAILS(file.deserialize(bytes, "temp"),
+                              query,
+                              RESULT_ERROR);
         file.disconnect();
-        file.connect();
+        D_TESTS_DB_CORE_OK(file.connect());
         D_TESTS_DB_CORE_CHECK( (!file.is_in_memory()) &&
-                               (file.has_table("f")) &&
-                               (!file.has_table("b")) );
-        file.deserialize(bytes, "main", true);
-        D_TESTS_DB_CORE_THROWS(file.execute("INSERT INTO b VALUES (4, 'x')"),
-                               db::query_exception,
-                               RESULT_READONLY);
+                               (file.has_table("f") == true) &&
+                               (file.has_table("b") == false) );
+        D_TESTS_DB_CORE_OK(file.deserialize(bytes, "main", true));
+        D_TESTS_DB_CORE_FAILS(file.execute("INSERT INTO b VALUES (4, 'x')"),
+                              query,
+                              RESULT_READONLY);
     }
 
     file.close();
@@ -806,24 +814,19 @@ void d_tests_sqlite_core_bytes(
     // before 3.13.0 the C API needs loading on
     if (library < 3013000)
     {
-        D_TESTS_DB_CORE_THROWS(memory.load_extension("t_sqlite_nothing"),
-                               db::query_exception,
-                               RESULT_ERROR);
-        memory.enable_load_extension(true);
+        D_TESTS_DB_CORE_FAILS(memory.load_extension("t_sqlite_nothing"),
+                              query,
+                              RESULT_ERROR);
+        D_TESTS_DB_CORE_OK(memory.enable_load_extension(true));
     }
 
-    try
-    {
+    const db::DResult<void> missing =
         memory.load_extension("t_sqlite_no/such_lib");
-        D_TESTS_DB_CORE_CHECK(false);
-    }
-    catch (const db::query_exception& e)
-    {
-        D_TESTS_DB_CORE_CHECK( (e.error_code() == RESULT_ERROR) &&
-                               (std::string(e.what()).find(
-                                    "load_extension: ") !=
-                                std::string::npos) );
-    }
+
+    D_TESTS_DB_CORE_FAILS(missing, query, RESULT_ERROR);
+    D_TESTS_DB_CORE_CHECK( (!missing) &&
+                           (missing.error().m_message.find(
+                                "load_extension: ") != std::string::npos) );
 
     // the test extension, where it was built
     if (extension.empty())
@@ -833,14 +836,15 @@ void d_tests_sqlite_core_bytes(
         return;
     }
 
-    memory.load_extension(extension);
+    D_TESTS_DB_CORE_OK(memory.load_extension(extension));
     D_TESTS_DB_CORE_CHECK(d_tests_db_core::scalar(memory,
                                                   "SELECT d_tests_answer()") ==
                           42);
-    D_TESTS_DB_CORE_THROWS(memory.load_extension(extension, "d_tests_no_init"),
-                           db::query_exception,
-                           RESULT_ERROR);
-    memory.load_extension(extension, "d_tests_sqlite_extension_init");
+    D_TESTS_DB_CORE_FAILS(memory.load_extension(extension, "d_tests_no_init"),
+                          query,
+                          RESULT_ERROR);
+    D_TESTS_DB_CORE_OK(
+        memory.load_extension(extension, "d_tests_sqlite_extension_init"));
     D_TESTS_DB_CORE_CHECK(d_tests_db_core::scalar(memory,
                                                   "SELECT d_tests_named()") ==
                           7);
@@ -852,15 +856,15 @@ void d_tests_sqlite_core_bytes(
         const std::string     sql = "SELECT load_extension('" + extension +
                                     "')";
 
-        other.connect();
-        D_TESTS_DB_CORE_THROWS_ANY(other.execute(sql), db::query_exception);
-        other.enable_load_extension(true);
-        other.execute(sql);
+        D_TESTS_DB_CORE_OK(other.connect());
+        D_TESTS_DB_CORE_FAILS_ANY(other.execute(sql), query);
+        D_TESTS_DB_CORE_OK(other.enable_load_extension(true));
+        D_TESTS_DB_CORE_OK(other.execute(sql));
         D_TESTS_DB_CORE_CHECK(d_tests_db_core::scalar(
                                   other,
                                   "SELECT d_tests_answer()") == 42);
-        other.enable_load_extension(false);
-        D_TESTS_DB_CORE_THROWS_ANY(other.execute(sql), db::query_exception);
+        D_TESTS_DB_CORE_OK(other.enable_load_extension(false));
+        D_TESTS_DB_CORE_FAILS_ANY(other.execute(sql), query);
     }
 
     return;
@@ -870,7 +874,7 @@ void d_tests_sqlite_core_bytes(
 d_tests_sqlite_core_stubs
   Over a layer built without SQLite.
   Tests the following:
-  - connect throws connection_exception with D_DB_UNSUPPORTED, and leaves
+  - connect fails, a connection failure with D_DB_UNSUPPORTED, and leaves
     the connection in error
   - every operation then refuses, not connected, and so does a table's
   - there is no library to support anything
@@ -881,16 +885,12 @@ void d_tests_sqlite_core_stubs(void)
 
     sqlite::sqlite_connection memory(":memory:");
 
-    D_TESTS_DB_CORE_THROWS(memory.connect(),
-                           db::connection_exception,
-                           D_DB_UNSUPPORTED);
+    D_TESTS_DB_CORE_FAILS(memory.connect(), connection, D_DB_UNSUPPORTED);
     D_TESTS_DB_CORE_CHECK( (memory.get_state() ==
                             db::DConnectionState::error) &&
                            (!memory.is_connected()) );
-    D_TESTS_DB_CORE_THROWS_ANY(memory.execute("SELECT 1"),
-                               db::connection_exception);
-    D_TESTS_DB_CORE_THROWS_ANY((void)memory.prepare("SELECT 1"),
-                               db::connection_exception);
+    D_TESTS_DB_CORE_FAILS_ANY(memory.execute("SELECT 1"), connection);
+    D_TESTS_DB_CORE_FAILS_ANY(memory.prepare("SELECT 1"), connection);
     D_TESTS_DB_CORE_CHECK( (!sqlite::sqlite_connection::supports_wal()) &&
                            (!sqlite::sqlite_connection::supports_cte()) &&
                            (!sqlite_connection::supports_modern_sql()) &&
@@ -900,9 +900,8 @@ void d_tests_sqlite_core_stubs(void)
     sqlite::sqlite_table<> notes(memory, std::string("notes"));
 
     D_TESTS_DB_CORE_CHECK(!notes.is_connected());
-    D_TESTS_DB_CORE_THROWS_ANY(notes.refresh(), db::connection_exception);
-    D_TESTS_DB_CORE_THROWS_ANY(notes.create_table(),
-                               db::connection_exception);
+    D_TESTS_DB_CORE_FAILS_ANY(notes.refresh(), connection);
+    D_TESTS_DB_CORE_FAILS_ANY(notes.create_table(), connection);
 
     return;
 }
@@ -934,7 +933,7 @@ int main(
 
     sqlite::sqlite_connection memory(":memory:");
 
-    memory.connect();
+    D_TESTS_DB_CORE_MUST(memory.connect());
     d_tests_db_core::queries(memory, g_dialect);
     d_tests_db_core::statements(memory, g_dialect);
     d_tests_db_core::transactions(memory);

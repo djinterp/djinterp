@@ -5,8 +5,8 @@
 * namespace per vendor inside it - db::sqlite, db::postgres, db::mariadb and
 * the rest - and the faces in db::face.
 *   The C++17 layer reaches the two macros below through database.hpp and
-* database_async.hpp; the faces, which gen_db_face.py writes, spell their
-* namespaces out. C++98 or later; it declares nothing else.
+* database_async.hpp; the faces spell their namespaces out. C++98 or later;
+* it declares nothing else.
 *
 * HOW TO USE
 * ----------

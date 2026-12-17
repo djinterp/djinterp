@@ -2,7 +2,7 @@
 * djinterp [db]                                                   t_database.cpp
 *
 *   core/db's vocabulary and utilities, database.hpp's, which every vendor
-* shares and no server is needed for: the exceptions and the refusals, the
+* shares and no server is needed for: failures and the refusals, the
 * configuration's defaults, connection strings in each form, read and
 * written, quoting and escaping, values as text, names, and the connection
 * pool over stand-in connections. The vendors'
@@ -18,7 +18,7 @@
 * path:      /tests/unintegrated/cpp/db/t_database.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.10.26
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 // djinterp
 #include "../../../../inc/djinterp/env/env.h"  // D_ENV_LANG_IS_CPP17_OR_HIGHER
@@ -30,12 +30,14 @@
 // std
 #include <chrono>     // std::chrono::system_clock, milliseconds, seconds
 #include <cmath>      // std::isnan, std::isinf
+#include <cstdlib>    // std::exit
 #include <limits>     // std::numeric_limits
 #include <memory>     // std::unique_ptr, std::make_unique
-#include <stdexcept>  // std::runtime_error
+#include <stdexcept>  // std::out_of_range
 #include <string>     // std::string
 #include <thread>     // std::this_thread::sleep_for
-#include <variant>    // std::get, std::holds_alternative
+#include <utility>    // std::move
+#include <variant>    // std::get
 #include <vector>     // std::vector
 // djinterp
 #include "../../../../inc/djinterp/modules/db/cpp/database.hpp"  // under test
@@ -79,87 +81,174 @@ void d_tests_database_expect(
 #define D_TESTS_DATABASE_CHECK(_cond)                                         \
     d_tests_database_expect((_cond), #_cond, __LINE__)
 
-// D_TESTS_DATABASE_THROWS
-//   macro: records a check that a statement throws the exception named, with
-// the error code expected.
-#define D_TESTS_DATABASE_THROWS(_statement, _exception, _code)                \
-    do                                                                        \
-    {                                                                         \
-        bool thrown_ = false;                                                 \
-                                                                              \
-        try                                                                   \
-        {                                                                     \
-            _statement;                                                       \
-        }                                                                     \
-        catch (const _exception& e_)                                          \
-        {                                                                     \
-            thrown_ = (e_.error_code() == (_code));                           \
-        }                                                                     \
-                                                                              \
-        d_tests_database_expect(thrown_,                                      \
-                                #_statement " throws " #_exception,           \
-                                __LINE__);                                    \
-    } while (0)
+// D_TESTS_DATABASE_OK
+//   macro: records a check that an operation succeeded, the failure's message
+// printed where it did not.
+#define D_TESTS_DATABASE_OK(_result)                                          \
+    d_tests_database_succeeds((_result), #_result, __LINE__)
+
+// D_TESTS_DATABASE_FAILS
+//   macro: records a check that an operation failed with the kind and code
+// named.
+#define D_TESTS_DATABASE_FAILS(_result, _kind, _code)                         \
+    d_tests_database_fails((_result),                                         \
+                           ::djinterp::db::failure_kind::_kind,               \
+                           (_code),                                           \
+                           #_result " fails, " #_kind ", " #_code,            \
+                           __LINE__)
+
+// D_TESTS_DATABASE_MUST
+//   macro: the value of an operation the checks after it rest on; a failure
+// is counted and printed, and ends the test.
+#define D_TESTS_DATABASE_MUST(_result)                                        \
+    d_tests_database_must((_result), #_result, __LINE__)
 
 namespace
 {
 
 /*
-d_tests_database_exceptions
-  database.hpp's exceptions, and the refusals of text a NUL would cut short.
-  Tests the following:
-  - each exception keeps its message and its code, 0 by default, and is an
-    exception, and a std::runtime_error, as well as itself
-  - refuse_nul throws query_exception, and refuse_nul_setting
-    connection_exception, each with D_DB_INVALID_ARGUMENT, naming the
-    operation and what was refused; text without a NUL passes
+d_tests_database_succeeds
+  Counts one check that _result holds a value, and prints the failure where
+it does not.
 */
-void d_tests_database_exceptions(void)
+template<typename Type>
+void d_tests_database_succeeds(
+    const db::DResult<Type>& _result,
+    const char*              _what,
+    int                      _line
+)
 {
-    std::printf("exceptions and refusals\n");
+    d_tests_database_expect(static_cast<bool>(_result), _what, _line);
 
-    const db::query_exception      query("q", 42);
-    const db::connection_exception connection(std::string("c"));
+    // what failed, in the failure's words
+    if (!_result)
+    {
+        std::printf("    %s\n", _result.error().m_message.c_str());
+    }
 
-    D_TESTS_DATABASE_CHECK( (std::string(query.what()) == "q") &&
-                            (query.error_code() == 42) );
-    D_TESTS_DATABASE_CHECK(connection.error_code() == 0);
-    D_TESTS_DATABASE_CHECK(
-        (dynamic_cast<const db::exception*>(&query) != nullptr) &&
-        (dynamic_cast<const std::runtime_error*>(&connection) != nullptr));
+    return;
+}
+
+/*
+d_tests_database_fails
+  Counts one check that _result is a failure of _kind and _code.
+*/
+template<typename Type>
+void d_tests_database_fails(
+    const db::DResult<Type>& _result,
+    db::failure_kind         _kind,
+    int                      _code,
+    const char*              _what,
+    int                      _line
+)
+{
+    d_tests_database_expect( (!_result)                        &&
+                             (_result.error().m_kind == _kind) &&
+                             (_result.error().m_code == _code),
+                             _what,
+                             _line );
+
+    return;
+}
+
+/*
+d_tests_database_must
+  The value of _result, counted as one check; a failure is printed and ends
+the test, the checks after it resting on the value.
+*/
+template<typename Type>
+Type d_tests_database_must(
+    db::DResult<Type> _result,
+    const char*       _what,
+    int               _line
+)
+{
+    d_tests_database_expect(static_cast<bool>(_result), _what, _line);
+
+    // nothing after it can be checked
+    if (!_result)
+    {
+        std::printf("    %s\n%d checks, %d failed: stopped at line %d\n",
+                    _result.error().m_message.c_str(),
+                    g_checks,
+                    g_failures,
+                    _line);
+        std::exit(1);
+    }
+
+    return std::move(*_result);
+}
+
+/*
+d_tests_database_failures
+  db_failure.hpp's failure and its guard, and the refusals of text a NUL
+would cut short.
+  Tests the following:
+  - a failure keeps its kind, its code and its message; a DResult holds a
+    value or a failure, and compares to a value as std::expected does; two
+    failures are equal where their kinds, codes and messages are
+  - the guard throws the standard exception it names, with its words, where
+    exceptions are on
+  - refuse_nul fails with a query failure, and refuse_nul_setting with a
+    connection failure, each D_DB_INVALID_ARGUMENT, naming the operation and
+    what was refused; text without a NUL passes
+*/
+void d_tests_database_failures(void)
+{
+    std::printf("failures and refusals\n");
+
+    const db::DResult<int> held(42);
+    const db::DResult<int> failed =
+        db::internal::fail(db::failure_kind::query, 42, "q");
+    const db::DFailure     same{ db::failure_kind::query, 42, "q" };
+    const db::DFailure     other{ db::failure_kind::connection, 42, "q" };
+
+    D_TESTS_DATABASE_CHECK( (held)         &&
+                            (held == 42)   &&
+                            (held != 41) );
+    D_TESTS_DATABASE_CHECK( (!failed)                                     &&
+                            (failed.error().m_kind ==
+                             db::failure_kind::query)                     &&
+                            (failed.error().m_code == 42)                 &&
+                            (failed.error().m_message == "q")             &&
+                            (failed != 42) );
+    D_TESTS_DATABASE_CHECK( (failed.error() == same) &&
+                            (failed.error() != other) );
+
+#if (D_ENV_CPP98_HAS_EXCEPTION == 1)
+    bool guarded = false;
 
     try
     {
-        throw db::type_conversion_exception("t", D_DB_MISMATCH);
+        db::internal::broken_precondition(db::precondition::out_of_range,
+                                          "guard: past");
     }
-    catch (const db::exception& e)
+    catch (const std::out_of_range& e)
     {
-        D_TESTS_DATABASE_CHECK(e.error_code() == D_DB_MISMATCH);
+        guarded = (std::string(e.what()) == "guard: past");
     }
 
-    D_TESTS_DATABASE_THROWS(
+    D_TESTS_DATABASE_CHECK(guarded);
+#endif  // D_ENV_CPP98_HAS_EXCEPTION
+
+    D_TESTS_DATABASE_FAILS(
         db::internal::refuse_nul(std::string("a\0b", 3), "op", "the name"),
-        db::query_exception,
+        query,
         D_DB_INVALID_ARGUMENT);
-    D_TESTS_DATABASE_THROWS(
+    D_TESTS_DATABASE_FAILS(
         db::internal::refuse_nul_setting(std::string("\0", 1), "op", "host"),
-        db::connection_exception,
+        connection,
         D_DB_INVALID_ARGUMENT);
 
-    try
-    {
+    const db::DResult<void> refused =
         db::internal::refuse_nul(std::string("x\0", 2), "execute", "the SQL");
-        D_TESTS_DATABASE_CHECK(false);
-    }
-    catch (const db::query_exception& e)
-    {
-        D_TESTS_DATABASE_CHECK(std::string(e.what()) ==
-                               "execute: the SQL holds a NUL character");
-    }
 
-    db::internal::refuse_nul("plain", "op");
-    db::internal::refuse_nul_setting("plain", "op", "host");
-    D_TESTS_DATABASE_CHECK(true);
+    D_TESTS_DATABASE_CHECK( (!refused) &&
+                            (refused.error().m_message ==
+                             "execute: the SQL holds a NUL character") );
+    D_TESTS_DATABASE_OK(db::internal::refuse_nul("plain", "op"));
+    D_TESTS_DATABASE_OK(
+        db::internal::refuse_nul_setting("plain", "op", "host"));
 
     return;
 }
@@ -210,15 +299,17 @@ d_tests_database_uris
   - a host list kept whole, ports and all; an empty host
   - SQLite's file after `sqlite://`, `sqlite:` or `sqlite::memory:`
   - a URI without `//`, an unclosed bracket, a bad port, a pair without
-    `=` and a malformed escape, each D_DB_INVALID_ARGUMENT
+    `=` and a malformed escape, each a connection failure,
+    D_DB_INVALID_ARGUMENT
 */
 void d_tests_database_uris(void)
 {
     std::printf("connection strings: URIs\n");
 
-    const db::connection_config full = db::parse_connection_string(
-        "postgresql://me:p%40ss@[::1]:5433/app%20db?sslmode=require&"
-        "application_name=x");
+    const db::connection_config full = D_TESTS_DATABASE_MUST(
+        db::parse_connection_string(
+            "postgresql://me:p%40ss@[::1]:5433/app%20db?sslmode=require&"
+            "application_name=x"));
 
     D_TESTS_DATABASE_CHECK( (full.host == "::1")          &&
                             (full.port == 5433u)          &&
@@ -232,50 +323,50 @@ void d_tests_database_uris(void)
                             (full.custom_options.at("application_name") ==
                              "x") );
 
-    const db::connection_config listed = db::parse_connection_string(
-        "postgresql://h1:5432,h2:5433/db");
+    const db::connection_config listed = D_TESTS_DATABASE_MUST(
+        db::parse_connection_string("postgresql://h1:5432,h2:5433/db"));
 
     D_TESTS_DATABASE_CHECK( (listed.host == "h1:5432,h2:5433") &&
                             (listed.database == "db") );
 
-    const db::connection_config local = db::parse_connection_string(
-        "postgresql:///db");
+    const db::connection_config local = D_TESTS_DATABASE_MUST(
+        db::parse_connection_string("postgresql:///db"));
 
     D_TESTS_DATABASE_CHECK( (local.host.empty()) &&
                             (local.database == "db") );
 
-    const db::connection_config mysql = db::parse_connection_string(
-        "mysql://root@db.example");
+    const db::connection_config mysql = D_TESTS_DATABASE_MUST(
+        db::parse_connection_string("mysql://root@db.example"));
 
     D_TESTS_DATABASE_CHECK( (mysql.host == "db.example") &&
                             (mysql.port == 0u)           &&
                             (mysql.username == "root")   &&
                             (mysql.database.empty()) );
     D_TESTS_DATABASE_CHECK(
-        db::parse_connection_string("sqlite:///data/app.db").database ==
-        "/data/app.db");
+        D_TESTS_DATABASE_MUST(db::parse_connection_string(
+            "sqlite:///data/app.db")).database == "/data/app.db");
     D_TESTS_DATABASE_CHECK(
-        db::parse_connection_string("sqlite::memory:").database ==
-        ":memory:");
+        D_TESTS_DATABASE_MUST(db::parse_connection_string(
+            "sqlite::memory:")).database == ":memory:");
     D_TESTS_DATABASE_CHECK(
-        db::parse_connection_string("sqlite:relative.db").database ==
-        "relative.db");
+        D_TESTS_DATABASE_MUST(db::parse_connection_string(
+            "sqlite:relative.db")).database == "relative.db");
 
-    D_TESTS_DATABASE_THROWS(db::parse_connection_string("postgresql:db"),
-                            db::exception,
-                            D_DB_INVALID_ARGUMENT);
-    D_TESTS_DATABASE_THROWS(db::parse_connection_string("postgresql://[::1"),
-                            db::exception,
-                            D_DB_INVALID_ARGUMENT);
-    D_TESTS_DATABASE_THROWS(db::parse_connection_string("mysql://h:70000/"),
-                            db::exception,
-                            D_DB_INVALID_ARGUMENT);
-    D_TESTS_DATABASE_THROWS(db::parse_connection_string("mysql://h/d?x"),
-                            db::exception,
-                            D_DB_INVALID_ARGUMENT);
-    D_TESTS_DATABASE_THROWS(db::parse_connection_string("mysql://h/%zz"),
-                            db::exception,
-                            D_DB_INVALID_ARGUMENT);
+    D_TESTS_DATABASE_FAILS(db::parse_connection_string("postgresql:db"),
+                           connection,
+                           D_DB_INVALID_ARGUMENT);
+    D_TESTS_DATABASE_FAILS(db::parse_connection_string("postgresql://[::1"),
+                           connection,
+                           D_DB_INVALID_ARGUMENT);
+    D_TESTS_DATABASE_FAILS(db::parse_connection_string("mysql://h:70000/"),
+                           connection,
+                           D_DB_INVALID_ARGUMENT);
+    D_TESTS_DATABASE_FAILS(db::parse_connection_string("mysql://h/d?x"),
+                           connection,
+                           D_DB_INVALID_ARGUMENT);
+    D_TESTS_DATABASE_FAILS(db::parse_connection_string("mysql://h/%zz"),
+                           connection,
+                           D_DB_INVALID_ARGUMENT);
 
     return;
 }
@@ -290,7 +381,7 @@ d_tests_database_keywords
     and a key no field has kept as written
   - sslmode, the files, connect_timeout, charset and schema by every name
   - an unterminated quote, a pair without `=`, an unknown sslmode and a
-    port that is no number, each D_DB_INVALID_ARGUMENT
+    port that is no number, each a connection failure, D_DB_INVALID_ARGUMENT
   - a built string reads back as the same connection, quoting what needs
     it; the charset written as client_encoding; a default timeout left out
 */
@@ -298,10 +389,11 @@ void d_tests_database_keywords(void)
 {
     std::printf("connection strings: keywords\n");
 
-    const db::connection_config libpq = db::parse_connection_string(
-        "Host=db port=5432 dbname='my db' user=me password='it\\'s \\\\' "
-        "sslmode=verify-ca sslrootcert=/ca.pem connect_timeout=7 "
-        "client_encoding=UTF8 search_path=app");
+    const db::connection_config libpq = D_TESTS_DATABASE_MUST(
+        db::parse_connection_string(
+            "Host=db port=5432 dbname='my db' user=me password='it\\'s \\\\' "
+            "sslmode=verify-ca sslrootcert=/ca.pem connect_timeout=7 "
+            "client_encoding=UTF8 search_path=app"));
 
     D_TESTS_DATABASE_CHECK( (libpq.host == "db")             &&
                             (libpq.port == 5432u)            &&
@@ -315,8 +407,9 @@ void d_tests_database_keywords(void)
     D_TESTS_DATABASE_CHECK( (libpq.charset == std::string("UTF8")) &&
                             (libpq.schema == std::string("app")) );
 
-    const db::connection_config odbc = db::parse_connection_string(
-        "Server=db;Database=app;Uid=me;Pwd=secret;Port=1433;Driver=x");
+    const db::connection_config odbc = D_TESTS_DATABASE_MUST(
+        db::parse_connection_string(
+            "Server=db;Database=app;Uid=me;Pwd=secret;Port=1433;Driver=x"));
 
     D_TESTS_DATABASE_CHECK( (odbc.host == "db")         &&
                             (odbc.database == "app")    &&
@@ -325,18 +418,18 @@ void d_tests_database_keywords(void)
                             (odbc.port == 1433u) );
     D_TESTS_DATABASE_CHECK(odbc.custom_options.at("Driver") == "x");
 
-    D_TESTS_DATABASE_THROWS(db::parse_connection_string("host='db"),
-                            db::exception,
-                            D_DB_INVALID_ARGUMENT);
-    D_TESTS_DATABASE_THROWS(db::parse_connection_string("host=db port"),
-                            db::exception,
-                            D_DB_INVALID_ARGUMENT);
-    D_TESTS_DATABASE_THROWS(db::parse_connection_string("sslmode=sometimes"),
-                            db::exception,
-                            D_DB_INVALID_ARGUMENT);
-    D_TESTS_DATABASE_THROWS(db::parse_connection_string("port=x"),
-                            db::exception,
-                            D_DB_INVALID_ARGUMENT);
+    D_TESTS_DATABASE_FAILS(db::parse_connection_string("host='db"),
+                           connection,
+                           D_DB_INVALID_ARGUMENT);
+    D_TESTS_DATABASE_FAILS(db::parse_connection_string("host=db port"),
+                           connection,
+                           D_DB_INVALID_ARGUMENT);
+    D_TESTS_DATABASE_FAILS(db::parse_connection_string("sslmode=sometimes"),
+                           connection,
+                           D_DB_INVALID_ARGUMENT);
+    D_TESTS_DATABASE_FAILS(db::parse_connection_string("port=x"),
+                           connection,
+                           D_DB_INVALID_ARGUMENT);
 
     db::connection_config made;
 
@@ -351,7 +444,8 @@ void d_tests_database_keywords(void)
     made.custom_options["application_name"] = "t";
 
     const std::string           built = db::build_connection_string(made);
-    const db::connection_config again = db::parse_connection_string(built);
+    const db::connection_config again =
+        D_TESTS_DATABASE_MUST(db::parse_connection_string(built));
 
     D_TESTS_DATABASE_CHECK(built.find("client_encoding=LATIN1") !=
                            std::string::npos);
@@ -377,7 +471,7 @@ d_tests_database_quoting
   - a quote doubled in a literal; nothing else changed
   - backticks for MySQL and MariaDB, brackets for SQL Server, double quotes
     for PostgreSQL, SQLite and the rest, the quote inside doubled
-  - text or a name holding a NUL, D_DB_INVALID_ARGUMENT
+  - text or a name holding a NUL, a query failure, D_DB_INVALID_ARGUMENT
 */
 void d_tests_database_quoting(void)
 {
@@ -396,13 +490,13 @@ void d_tests_database_quoting(void)
         "\"a\"\"b\"");
     D_TESTS_DATABASE_CHECK(
         db::quote_identifier("t", db::database_type::sqlite) == "\"t\"");
-    D_TESTS_DATABASE_THROWS(db::escape_string(std::string("\0", 1)),
-                            db::exception,
-                            D_DB_INVALID_ARGUMENT);
-    D_TESTS_DATABASE_THROWS(
+    D_TESTS_DATABASE_FAILS(db::escape_string(std::string("\0", 1)),
+                           query,
+                           D_DB_INVALID_ARGUMENT);
+    D_TESTS_DATABASE_FAILS(
         db::quote_identifier(std::string("a\0", 2),
                              db::database_type::sqlite),
-        db::exception,
+        query,
         D_DB_INVALID_ARGUMENT);
 
     return;
@@ -419,7 +513,7 @@ d_tests_database_values
   - each type read back, booleans by PostgreSQL's words, bytes after `\x`
     or `0x`, a time with `T`, `Z` or an offset, a date alone its midnight
   - an integer too big for `integer` but not for `big_integer`; text that is
-    no value of the type, type_conversion_exception with D_DB_MISMATCH
+    no value of the type, a conversion failure with D_DB_MISMATCH
   - decimal text kept exactly
 */
 void d_tests_database_values(void)
@@ -453,58 +547,65 @@ void d_tests_database_values(void)
                            "2026-10-16 10:54:56.5");
 
     // reading back
-    D_TESTS_DATABASE_CHECK(std::holds_alternative<std::monostate>(
-        db::string_to_value("anything", db::field_type::null)));
-    D_TESTS_DATABASE_CHECK(std::get<bool>(db::string_to_value(
-                               "Yes", db::field_type::boolean)));
-    D_TESTS_DATABASE_CHECK(!std::get<bool>(db::string_to_value(
-                               "off", db::field_type::boolean)));
-    D_TESTS_DATABASE_CHECK(std::get<re_std::int32_t>(db::string_to_value(
-                               "-17", db::field_type::integer)) == -17);
-    D_TESTS_DATABASE_CHECK(std::get<re_std::int64_t>(db::string_to_value(
-                               "2147483648",
-                               db::field_type::big_integer)) == 2147483648LL);
-    D_TESTS_DATABASE_CHECK(std::isinf(std::get<double>(db::string_to_value(
-                               "Infinity", db::field_type::floating_point))));
-    D_TESTS_DATABASE_CHECK(std::get<std::vector<re_std::uint8_t>>(
+    D_TESTS_DATABASE_CHECK(
+        db::string_to_value("anything", db::field_type::null) ==
+        db::value());
+    D_TESTS_DATABASE_CHECK(
+        db::string_to_value("Yes", db::field_type::boolean) ==
+        db::value(true));
+    D_TESTS_DATABASE_CHECK(
+        db::string_to_value("off", db::field_type::boolean) ==
+        db::value(false));
+    D_TESTS_DATABASE_CHECK(
+        db::string_to_value("-17", db::field_type::integer) ==
+        db::value(static_cast<re_std::int32_t>(-17)));
+    D_TESTS_DATABASE_CHECK(
+        db::string_to_value("2147483648", db::field_type::big_integer) ==
+        db::value(static_cast<re_std::int64_t>(2147483648LL)));
+    D_TESTS_DATABASE_CHECK(std::isinf(std::get<double>(D_TESTS_DATABASE_MUST(
                                db::string_to_value(
-                                   "\\x00ff", db::field_type::binary))
-                               .size() == 2u);
-    D_TESTS_DATABASE_CHECK(std::get<std::vector<re_std::uint8_t>>(
-                               db::string_to_value(
-                                   "0xAB", db::field_type::binary))
-                               .at(0) == 0xABu);
-    D_TESTS_DATABASE_CHECK(std::get<clock::time_point>(db::string_to_value(
-                               "2026-10-16T12:54:56.5+02:00",
-                               db::field_type::timestamp)) == instant);
-    D_TESTS_DATABASE_CHECK(std::get<clock::time_point>(db::string_to_value(
-                               "2026-10-16 10:54:56.500Z",
-                               db::field_type::datetime)) == instant);
-    D_TESTS_DATABASE_CHECK(std::get<clock::time_point>(db::string_to_value(
-                               "2026-10-16 02:54:56.5-0800",
-                               db::field_type::timestamp)) == instant);
-    D_TESTS_DATABASE_CHECK(db::value_to_string(db::string_to_value(
-                               "2026-10-16", db::field_type::date)) ==
-                           "2026-10-16 00:00:00");
-    D_TESTS_DATABASE_CHECK(std::get<std::string>(db::string_to_value(
-                               "12.50", db::field_type::decimal)) ==
-                           "12.50");
+                                   "Infinity",
+                                   db::field_type::floating_point)))));
+    D_TESTS_DATABASE_CHECK(
+        db::string_to_value("\\x00ff", db::field_type::binary) ==
+        db::value(std::vector<re_std::uint8_t>{ 0x00u, 0xFFu }));
+    D_TESTS_DATABASE_CHECK(
+        db::string_to_value("0xAB", db::field_type::binary) ==
+        db::value(std::vector<re_std::uint8_t>{ 0xABu }));
+    D_TESTS_DATABASE_CHECK(
+        db::string_to_value("2026-10-16T12:54:56.5+02:00",
+                            db::field_type::timestamp) ==
+        db::value(instant));
+    D_TESTS_DATABASE_CHECK(
+        db::string_to_value("2026-10-16 10:54:56.500Z",
+                            db::field_type::datetime) ==
+        db::value(instant));
+    D_TESTS_DATABASE_CHECK(
+        db::string_to_value("2026-10-16 02:54:56.5-0800",
+                            db::field_type::timestamp) ==
+        db::value(instant));
+    D_TESTS_DATABASE_CHECK(
+        db::value_to_string(D_TESTS_DATABASE_MUST(db::string_to_value(
+            "2026-10-16", db::field_type::date))) == "2026-10-16 00:00:00");
+    D_TESTS_DATABASE_CHECK(
+        db::string_to_value("12.50", db::field_type::decimal) ==
+        db::value(std::string("12.50")));
 
-    D_TESTS_DATABASE_THROWS(
+    D_TESTS_DATABASE_FAILS(
         db::string_to_value("2147483648", db::field_type::integer),
-        db::type_conversion_exception,
+        conversion,
         D_DB_MISMATCH);
-    D_TESTS_DATABASE_THROWS(
+    D_TESTS_DATABASE_FAILS(
         db::string_to_value("ten", db::field_type::big_integer),
-        db::type_conversion_exception,
+        conversion,
         D_DB_MISMATCH);
-    D_TESTS_DATABASE_THROWS(
+    D_TESTS_DATABASE_FAILS(
         db::string_to_value("maybe", db::field_type::boolean),
-        db::type_conversion_exception,
+        conversion,
         D_DB_MISMATCH);
-    D_TESTS_DATABASE_THROWS(
+    D_TESTS_DATABASE_FAILS(
         db::string_to_value("2026-13-01", db::field_type::date),
-        db::type_conversion_exception,
+        conversion,
         D_DB_MISMATCH);
 
     return;
@@ -563,11 +664,11 @@ public:
           m_connected(false)
     {}
 
-    void connect()
+    db::DResult<void> connect()
     {
         m_connected = true;
 
-        return;
+        return db::DResult<void>();
     }
 
     bool ping()
@@ -607,7 +708,7 @@ public:
         : pool_conn(_counts)
     {}
 
-    bool execute(
+    db::DResult<void> execute(
         const std::string& _query
     )
     {
@@ -617,10 +718,10 @@ public:
         // a statement the counts say fails, fails as a connection's would
         if (m_counts->query_fails)
         {
-            throw db::query_exception("refused", 1);
+            return db::internal::fail(db::failure_kind::query, 1, "refused");
         }
 
-        return true;
+        return db::DResult<void>();
     }
 };
 
@@ -666,7 +767,7 @@ d_tests_database_pool
   Tests the following:
   - the minimum is made and connected up front; a lent connection goes back
     idle; the pool lends the one that came back last, and refuses to go
-    past its maximum, connection_exception; it never waits
+    past its maximum, a connection failure; it never waits
   - idle_timeout retires idle connections, the longest waiting first, down
     to the minimum, when the pool next lends; max_lifetime retires one when
     it comes back; durations of 0 retire nothing
@@ -688,25 +789,25 @@ void d_tests_database_pool(void)
         db::connection_pool<pool_conn> pool(pool_factory<pool_conn>(counts),
                                             pool_settings(2, 3, none, none));
 
+        D_TESTS_DATABASE_OK(pool.result());
         D_TESTS_DATABASE_CHECK( (counts.made == 2) &&
                                 (pool.idle_connections() == 2) &&
                                 (pool.active_connections() == 0) );
         {
-            auto a = pool.acquire();
-            auto b = pool.acquire();
-            auto c = pool.acquire();
+            auto a = D_TESTS_DATABASE_MUST(pool.acquire());
+            auto b = D_TESTS_DATABASE_MUST(pool.acquire());
+            auto c = D_TESTS_DATABASE_MUST(pool.acquire());
 
             D_TESTS_DATABASE_CHECK( (a->connected()) &&
                                     (pool.active_connections() == 3) &&
                                     (pool.idle_connections() == 0) &&
                                     (counts.made == 3) );
-            D_TESTS_DATABASE_THROWS(pool.acquire(),
-                                    db::connection_exception,
-                                    0);
+            D_TESTS_DATABASE_FAILS(pool.acquire(), connection, 0);
             D_TESTS_DATABASE_CHECK(pool.waiting_requests() == 0);
 
             b.release();
-            D_TESTS_DATABASE_CHECK(pool.acquire()->id() == 1);
+            D_TESTS_DATABASE_CHECK(
+                D_TESTS_DATABASE_MUST(pool.acquire())->id() == 1);
         }
 
         D_TESTS_DATABASE_CHECK( (pool.idle_connections() == 3) &&
@@ -720,9 +821,9 @@ void d_tests_database_pool(void)
             pool_factory<pool_conn>(counts),
             pool_settings(1, 3, instant, none));
         {
-            auto a = pool.acquire();
-            auto b = pool.acquire();
-            auto c = pool.acquire();
+            auto a = D_TESTS_DATABASE_MUST(pool.acquire());
+            auto b = D_TESTS_DATABASE_MUST(pool.acquire());
+            auto c = D_TESTS_DATABASE_MUST(pool.acquire());
 
             a.release();
             b.release();
@@ -730,7 +831,7 @@ void d_tests_database_pool(void)
         }
         std::this_thread::sleep_for(wait);
 
-        auto kept = pool.acquire();
+        auto kept = D_TESTS_DATABASE_MUST(pool.acquire());
 
         D_TESTS_DATABASE_CHECK( (kept->id() == 3) &&
                                 (pool.idle_connections() == 0) &&
@@ -745,13 +846,14 @@ void d_tests_database_pool(void)
             pool_factory<pool_conn>(counts),
             pool_settings(0, 2, none, instant));
         {
-            auto a = pool.acquire();
+            auto a = D_TESTS_DATABASE_MUST(pool.acquire());
 
             std::this_thread::sleep_for(wait);
         }
 
         D_TESTS_DATABASE_CHECK( (pool.total_connections() == 0) &&
-                                (pool.acquire()->id() == 2) );
+                                (D_TESTS_DATABASE_MUST(
+                                     pool.acquire())->id() == 2) );
     }
 
     // durations of 0: nothing retired, however long
@@ -761,12 +863,13 @@ void d_tests_database_pool(void)
             pool_factory<pool_conn>(counts),
             pool_settings(0, 2, none, none));
         {
-            auto a = pool.acquire();
-            auto b = pool.acquire();
+            auto a = D_TESTS_DATABASE_MUST(pool.acquire());
+            auto b = D_TESTS_DATABASE_MUST(pool.acquire());
         }
         std::this_thread::sleep_for(wait);
 
-        D_TESTS_DATABASE_CHECK( (pool.acquire()->id() == 1) &&
+        D_TESTS_DATABASE_CHECK( (D_TESTS_DATABASE_MUST(
+                                     pool.acquire())->id() == 1) &&
                                 (pool.idle_connections() == 1) );
     }
 
@@ -782,20 +885,23 @@ void d_tests_database_pool(void)
             pool_factory<pool_query_conn>(counts),
             config);
 
-        D_TESTS_DATABASE_CHECK( (pool.acquire()->id() == 1) &&
+        D_TESTS_DATABASE_CHECK( (D_TESTS_DATABASE_MUST(
+                                     pool.acquire())->id() == 1) &&
                                 (counts.queries == 1) &&
                                 (counts.last_query == "SELECT 1") &&
                                 (counts.pings == 0) );
 
         counts.query_fails = true;
-        D_TESTS_DATABASE_CHECK( (pool.acquire()->id() == 2) &&
+        D_TESTS_DATABASE_CHECK( (D_TESTS_DATABASE_MUST(
+                                     pool.acquire())->id() == 2) &&
                                 (counts.made == 2) );
 
         pool_counts                    pinged;
         db::connection_pool<pool_conn> plain(pool_factory<pool_conn>(pinged),
                                              config);
 
-        D_TESTS_DATABASE_CHECK( (plain.acquire()->id() == 1) &&
+        D_TESTS_DATABASE_CHECK( (D_TESTS_DATABASE_MUST(
+                                     plain.acquire())->id() == 1) &&
                                 (pinged.pings == 1) );
     }
 
@@ -810,7 +916,7 @@ main
 */
 int main(void)
 {
-    d_tests_database_exceptions();
+    d_tests_database_failures();
     d_tests_database_configuration();
     d_tests_database_uris();
     d_tests_database_keywords();

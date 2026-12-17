@@ -53,7 +53,7 @@
 // custom mode below.
 #ifndef D_CFG_ENV_DB_CUSTOM
     #define D_CFG_ENV_DB_CUSTOM 0
-#endif
+#endif  // D_CFG_ENV_DB_CUSTOM
 
 // auto-detection: check for pre-defined D_ENV_DB_DETECTED_* variables
 // and automatically enable custom mode

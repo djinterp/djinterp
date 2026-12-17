@@ -49,7 +49,7 @@ struct dj_internal_sqlite_feature_omit
     const char*           option;   // the option
 };
 
-// d_internal_sqlite_feature_needs
+// dj_internal_sqlite_feature_needs
 //   table: every feature, the release that introduced it, numbered as
 // SQLITE_VERSION_NUMBER numbers releases (3008000 is 3.8.0), and, for those a
 // build can leave out, the option that puts it in. JSON's row is its JSON1
@@ -57,7 +57,7 @@ struct dj_internal_sqlite_feature_omit
 // Encryption's row is a codec's option; SQLCipher, which may not report one,
 // is asked.
 static const struct dj_internal_sqlite_feature_need
-d_internal_sqlite_feature_needs[] =
+dj_internal_sqlite_feature_needs[] =
 {
     { D_SQLITE_FEATURE_PARTIAL_INDEX,     3008000, NULL                    },
     { D_SQLITE_FEATURE_WITHOUT_ROWID,     3008002, NULL                    },
@@ -82,10 +82,10 @@ d_internal_sqlite_feature_needs[] =
     { D_SQLITE_FEATURE_ENCRYPTION,        3007017, "HAS_CODEC"             }
 };
 
-// d_internal_sqlite_feature_omits
+// dj_internal_sqlite_feature_omits
 //   table: the features a build can take out, and the option that does.
 static const struct dj_internal_sqlite_feature_omit
-d_internal_sqlite_feature_omits[] =
+dj_internal_sqlite_feature_omits[] =
 {
     { D_SQLITE_FEATURE_WAL, "OMIT_WAL" }
 };
@@ -93,23 +93,23 @@ d_internal_sqlite_feature_omits[] =
 /*
 d_internal_sqlite_omitted
   Whether the loaded library was built without a feature, by an option of
-d_internal_sqlite_feature_omits.
+dj_internal_sqlite_feature_omits.
 */
 static bool
 d_internal_sqlite_omitted(
     enum dj_sqlite_feature _feature
 )
 {
-    const size_t count = sizeof(d_internal_sqlite_feature_omits) /
-                         sizeof(d_internal_sqlite_feature_omits[0]);
+    const size_t count = sizeof(dj_internal_sqlite_feature_omits) /
+                         sizeof(dj_internal_sqlite_feature_omits[0]);
 
     for (size_t i = 0; i < count; ++i)
     {
         // the feature's option decides
-        if (d_internal_sqlite_feature_omits[i].feature == _feature)
+        if (dj_internal_sqlite_feature_omits[i].feature == _feature)
         {
             return (sqlite3_compileoption_used(
-                        d_internal_sqlite_feature_omits[i].option) != 0);
+                        dj_internal_sqlite_feature_omits[i].option) != 0);
         }
     }
 
@@ -296,13 +296,13 @@ d_sqlite_supports(
         return (sqlite3_compileoption_used("OMIT_JSON") == 0);
     }
 
-    const size_t count = sizeof(d_internal_sqlite_feature_needs) /
-                         sizeof(d_internal_sqlite_feature_needs[0]);
+    const size_t count = sizeof(dj_internal_sqlite_feature_needs) /
+                         sizeof(dj_internal_sqlite_feature_needs[0]);
 
     for (size_t i = 0; i < count; ++i)
     {
         const struct dj_internal_sqlite_feature_need* const need =
-            &d_internal_sqlite_feature_needs[i];
+            &dj_internal_sqlite_feature_needs[i];
 
         // the feature's row decides
         if (need->feature == _feature)

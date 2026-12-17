@@ -118,6 +118,7 @@ int d_sqlite_prepare(
     struct sqlite3_stmt** _statement,
     const char*           _sql
 ) D_NOTHROW;
+
 /**
  * @brief Formats one SQL statement and compiles it, as d_sqlite_prepare.
  *
@@ -163,11 +164,13 @@ int d_sqlite_finalize(
 size_t d_sqlite_parameter_count(
     struct sqlite3_stmt* _statement
 ) D_NOTHROW;
+
 int d_sqlite_parameter_index(
     struct sqlite3_stmt* _statement,
     const char*          _name,
     size_t*              _index
 ) D_NOTHROW;
+
 struct sqlite3* d_sqlite_statement_connection(
     struct sqlite3_stmt* _statement
 ) D_NOTHROW;
@@ -192,26 +195,31 @@ int d_sqlite_bind_null(
     struct sqlite3_stmt* _statement,
     size_t               _index
 ) D_NOTHROW;
+
 int d_sqlite_bind_bool(
     struct sqlite3_stmt* _statement,
     size_t               _index,
     bool                 _value
 ) D_NOTHROW;
+
 int d_sqlite_bind_int64(
     struct sqlite3_stmt* _statement,
     size_t               _index,
     int64_t              _value
 ) D_NOTHROW;
+
 int d_sqlite_bind_double(
     struct sqlite3_stmt* _statement,
     size_t               _index,
     double               _value
 ) D_NOTHROW;
+
 int d_sqlite_bind_text(
     struct sqlite3_stmt* _statement,
     size_t               _index,
     const char*          _text
 ) D_NOTHROW;
+
 int d_sqlite_bind_blob(
     struct sqlite3_stmt* _statement,
     size_t               _index,
@@ -290,6 +298,7 @@ int d_sqlite_execute_query(
 int d_sqlite_open_cursor(
     struct sqlite3_stmt* _statement
 ) D_NOTHROW;
+
 /**
  * @brief Reads the next rows of the run d_sqlite_open_cursor began.
  *
@@ -310,6 +319,7 @@ int d_sqlite_fetch_rows(
     size_t               _max,
     struct dj_db_rows*   _rows
 ) D_NOTHROW;
+
 // ending a run - _close_cursor ends the run d_sqlite_open_cursor began,
 // whatever rows it had left, and resets the statement, its values kept:
 // SQLITE_OK, or SQLITE_MISUSE for NULL

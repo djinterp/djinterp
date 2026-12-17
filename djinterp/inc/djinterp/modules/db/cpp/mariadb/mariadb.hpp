@@ -975,7 +975,7 @@ struct mariadb_connect_config
 // MariaDB layer's face (mysql_common_connection, which holds it). Beside the
 // family's operations it says what the server connected has (supports_*),
 // maps types, and applies mariadb_connect_config's Galera and storage-engine
-// settings when it connects. Its members throw as the family's do. Not
+// settings when it connects. Its members fail as the family's do. Not
 // copyable; movable.
 //
 // Usage:
@@ -1135,13 +1135,13 @@ public:
 
     // hooks (mariadb.cpp), for mysql_common_connection's connect: MariaDB
     // adds wsrep_sync_wait and the default storage engine, where configured,
-    // as init commands - a connect the server refuses either of throws
-    // connection_exception, as does an engine's name that is no identifier -
+    // as init commands - a connect the server refuses either of fails with
+    // a connection failure, as does an engine's name that is no identifier -
     // and has nothing to run once connected
-    void add_settings_impl(
+    DResult<void> add_settings_impl(
         mysql::internal::mariadb_settings& _settings
     ) const;
-    void on_connected_impl(
+    DResult<void> on_connected_impl(
         face::mariadb& _db
     );
 

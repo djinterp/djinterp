@@ -33,36 +33,36 @@ namespace testing
         stmt_idx mock(&probe);
         statement<stmt_idx>& st = mock;
 
-        st.bind_null(0);
+        D_DB_OK(st.bind_null(0));
         D_DB_CHECK(probe.last_method == "null");
         D_DB_CHECK(probe.last_index == 0);
 
-        st.bind_bool(1, true);
+        D_DB_OK(st.bind_bool(1, true));
         D_DB_CHECK(probe.last_method == "bool");
         D_DB_CHECK(probe.last_index == 1);
         D_DB_CHECK(probe.v_bool == true);
 
-        st.bind_int(2, 42);
+        D_DB_OK(st.bind_int(2, 42));
         D_DB_CHECK(probe.last_method == "int");
         D_DB_CHECK(probe.last_index == 2);
         D_DB_CHECK(probe.v_int == 42);
 
-        st.bind_long(3, 9000000000LL);
+        D_DB_OK(st.bind_long(3, 9000000000LL));
         D_DB_CHECK(probe.last_method == "long");
         D_DB_CHECK(probe.last_index == 3);
         D_DB_CHECK(probe.v_long == 9000000000LL);
 
-        st.bind_double(4, 1.5);
+        D_DB_OK(st.bind_double(4, 1.5));
         D_DB_CHECK(probe.last_method == "double");
         D_DB_CHECK(probe.last_index == 4);
         D_DB_CHECK(probe.v_double == 1.5);
 
-        st.bind_string(5, "hello");
+        D_DB_OK(st.bind_string(5, "hello"));
         D_DB_CHECK(probe.last_method == "string");
         D_DB_CHECK(probe.last_index == 5);
         D_DB_CHECK(probe.v_string == "hello");
 
-        st.bind_binary(6, std::vector<re_std::uint8_t>{ 0xAB, 0xCD });
+        D_DB_OK(st.bind_binary(6, std::vector<re_std::uint8_t>{ 0xAB, 0xCD }));
         D_DB_CHECK(probe.last_method == "binary");
         D_DB_CHECK(probe.last_index == 6);
         D_DB_CHECK(probe.v_binary.size() == 2);
@@ -85,37 +85,37 @@ namespace testing
         stmt_name mock(&probe);
         statement<stmt_name>& st = mock;
 
-        st.bind_null(std::string("n0"));
+        D_DB_OK(st.bind_null(std::string("n0")));
         D_DB_CHECK(probe.last_method == "null");
         D_DB_CHECK(probe.last_name == "n0");
 
-        st.bind_bool(std::string("n1"), true);
+        D_DB_OK(st.bind_bool(std::string("n1"), true));
         D_DB_CHECK(probe.last_method == "bool");
         D_DB_CHECK(probe.last_name == "n1");
         D_DB_CHECK(probe.v_bool == true);
 
-        st.bind_int(std::string("n2"), 7);
+        D_DB_OK(st.bind_int(std::string("n2"), 7));
         D_DB_CHECK(probe.last_method == "int");
         D_DB_CHECK(probe.last_name == "n2");
         D_DB_CHECK(probe.v_int == 7);
 
-        st.bind_long(std::string("n3"), 123456789LL);
+        D_DB_OK(st.bind_long(std::string("n3"), 123456789LL));
         D_DB_CHECK(probe.last_method == "long");
         D_DB_CHECK(probe.last_name == "n3");
         D_DB_CHECK(probe.v_long == 123456789LL);
 
-        st.bind_double(std::string("n4"), 2.75);
+        D_DB_OK(st.bind_double(std::string("n4"), 2.75));
         D_DB_CHECK(probe.last_method == "double");
         D_DB_CHECK(probe.last_name == "n4");
         D_DB_CHECK(probe.v_double == 2.75);
 
-        st.bind_string(std::string("n5"), std::string("world"));
+        D_DB_OK(st.bind_string(std::string("n5"), std::string("world")));
         D_DB_CHECK(probe.last_method == "string");
         D_DB_CHECK(probe.last_name == "n5");
         D_DB_CHECK(probe.v_string == "world");
 
-        st.bind_binary(std::string("n6"),
-                       std::vector<re_std::uint8_t>{ 1, 2, 3, 4 });
+        D_DB_OK(st.bind_binary(std::string("n6"),
+                               std::vector<re_std::uint8_t>{ 1, 2, 3, 4 }));
         D_DB_CHECK(probe.last_method == "binary");
         D_DB_CHECK(probe.last_name == "n6");
         D_DB_CHECK(probe.v_binary.size() == 4);
@@ -158,7 +158,7 @@ namespace testing
 
         D_DB_CHECK(st.execute_query() == k_stmt_query_val);
         D_DB_CHECK(st.execute_update() == k_stmt_update_val);
-        D_DB_CHECK(st.execute() == true);
+        D_DB_OK(st.execute());
 
         D_DB_CHECK(probe.execute_query_calls == 1);
         D_DB_CHECK(probe.execute_update_calls == 1);
@@ -182,7 +182,7 @@ namespace testing
 
         D_DB_CHECK(st.parameter_count() == k_stmt_param_count);
 
-        st.clear_parameters();
+        D_DB_OK(st.clear_parameters());
         st.reset();
         st.close();
 
@@ -212,7 +212,7 @@ namespace testing
         stmt_idx a(&probe);
         stmt_idx b(std::move(a));
         statement<stmt_idx>& sb = b;
-        D_DB_CHECK(sb.execute() == true);
+        D_DB_OK(sb.execute());
         D_DB_CHECK(probe.execute_calls == 1);
 
         stmt_probe probe1;

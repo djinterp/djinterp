@@ -90,6 +90,7 @@ bool d_postgres_has_database(
     struct pg_conn* _db,
     const char*     _name
 ) D_NOTHROW;
+
 int d_postgres_has_database_s(
     struct pg_conn* _db,
     const char*     _name,
@@ -116,6 +117,7 @@ int d_postgres_create_database(
     const char*     _name,
     unsigned        _flags
 ) D_NOTHROW;
+
 /**
  * @brief Drops a database and everything in it.
  *
@@ -176,6 +178,7 @@ bool d_postgres_has_schema(
     struct pg_conn* _db,
     const char*     _name
 ) D_NOTHROW;
+
 int d_postgres_has_schema_s(
     struct pg_conn* _db,
     const char*     _name,
@@ -193,6 +196,7 @@ int d_postgres_create_schema(
     const char*     _name,
     unsigned        _flags
 ) D_NOTHROW;
+
 // dropping - DROP SCHEMA; D_DB_IF_EXISTS makes a missing one a success, and
 // D_POSTGRES_CASCADE drops what it holds with it, where without it a schema
 // that holds anything is refused (2BP01). 0, the SQLSTATE of a failure
@@ -246,6 +250,7 @@ bool d_postgres_has_extension(
     struct pg_conn* _db,
     const char*     _name
 ) D_NOTHROW;
+
 int d_postgres_has_extension_s(
     struct pg_conn* _db,
     const char*     _name,
@@ -276,6 +281,7 @@ int d_postgres_create_extension(
     const char*     _schema,
     unsigned        _flags
 ) D_NOTHROW;
+
 // dropping - DROP EXTENSION; D_DB_IF_EXISTS makes a missing one a success,
 // and D_POSTGRES_CASCADE drops what depends on it, such as a column of its
 // type. 0, the SQLSTATE of a failure (42704, not installed), or

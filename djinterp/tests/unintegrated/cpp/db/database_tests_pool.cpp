@@ -88,7 +88,7 @@ namespace testing
                                              make_config(2, 10));
 
         {
-            auto pc = pool.acquire();
+            D_DB_TAKE(pc, pool.acquire());
 
             D_DB_CHECK(pool.idle_connections() == 1);
             D_DB_CHECK(pool.active_connections() == 1);
@@ -119,7 +119,7 @@ namespace testing
                                              make_config(0, 5));
 
         {
-            auto pc = pool.acquire();
+            D_DB_TAKE(pc, pool.acquire());
 
             D_DB_CHECK(probe.created == 1);
             D_DB_CHECK(probe.connect_calls == 1);
@@ -135,9 +135,10 @@ namespace testing
 
     /*
     tests_pool_acquire_exhausted
-      Verifies acquiring when idle is empty and total is at capacity throws.
+      Verifies acquiring when idle is empty and total is at capacity fails.
       Tests the following:
-      - a second acquire at max capacity throws connection_exception
+      - a second acquire at max capacity is a connection failure, with no
+        result (0)
     */
     bool tests_pool_acquire_exhausted()
     {
@@ -146,10 +147,10 @@ namespace testing
                                              make_config(0, 1));
 
         {
-            auto pc1 = pool.acquire();   // total == 1 == max
+            D_DB_TAKE(pc1, pool.acquire());   // total == 1 == max
             D_DB_CHECK(pool.active_connections() == 1);
 
-            D_DB_CHECK_THROWS(pool.acquire(), connection_exception);
+            D_DB_FAILS(pool.acquire(), connection, 0);
         }
 
         return true;
@@ -172,7 +173,7 @@ namespace testing
             connection_pool<mock_pool_conn> pool(make_pool_factory(&probe),
                                                  make_config(1, 10, true, false));
 
-            auto pc = pool.acquire();
+            D_DB_TAKE(pc, pool.acquire());
             D_DB_CHECK(probe.ping_calls == 1);
             D_DB_CHECK(probe.created == 1);   // reused, not recreated
             D_DB_CHECK(pool.active_connections() == 1);
@@ -186,7 +187,7 @@ namespace testing
             connection_pool<mock_pool_conn> pool(make_pool_factory(&probe),
                                                  make_config(1, 10, true, false));
 
-            auto pc = pool.acquire();
+            D_DB_TAKE(pc, pool.acquire());
             D_DB_CHECK(probe.ping_calls == 1);
             D_DB_CHECK(probe.created == 2);   // original discarded, one created
             D_DB_CHECK(probe.connect_calls == 2);
@@ -210,7 +211,7 @@ namespace testing
         connection_pool<mock_pool_conn> pool(make_pool_factory(&probe),
                                              make_config(1, 10));
 
-        auto pc = pool.acquire();
+        D_DB_TAKE(pc, pool.acquire());
         D_DB_CHECK(pool.active_connections() == 1);
         D_DB_CHECK(pool.idle_connections() == 0);
 
@@ -312,7 +313,7 @@ namespace testing
                                              make_config(3, 10));
 
         {
-            auto pc = pool.acquire();   // 2 idle + 1 active
+            D_DB_TAKE(pc, pool.acquire());   // 2 idle + 1 active
             D_DB_CHECK(pool.total_connections() == 3);
 
             pool.clear();
@@ -341,11 +342,11 @@ namespace testing
                                              make_config(1, 10));
         D_DB_CHECK(pool.idle_connections() == 1);
 
-        pool.resize(4, 10);   // grow
+        D_DB_OK(pool.resize(4, 10));   // grow
         D_DB_CHECK(pool.idle_connections() == 4);
         D_DB_CHECK(probe.created == 4);
 
-        pool.resize(2, 2);    // shrink
+        D_DB_OK(pool.resize(2, 2));   // shrink
         D_DB_CHECK(pool.idle_connections() == 2);
         D_DB_CHECK(pool.get_config().min_connections == 2);
         D_DB_CHECK(pool.get_config().max_connections == 2);
@@ -374,7 +375,7 @@ namespace testing
         D_DB_CHECK(pool.waiting_requests() == 0);
 
         {
-            auto pc = pool.acquire();
+            D_DB_TAKE(pc, pool.acquire());
             D_DB_CHECK(pool.active_connections() == 1);
             D_DB_CHECK(pool.idle_connections() == 1);
             D_DB_CHECK(pool.total_connections() == 2);
@@ -391,9 +392,10 @@ namespace testing
 
     /*
     tests_pool_create_connection_failure
-      Verifies create_connection throws when the factory yields nullptr.
+      Verifies create_connection fails when the factory yields nullptr.
       Tests the following:
-      - acquiring while the factory returns null throws connection_exception
+      - acquiring while the factory returns null is a connection failure,
+        with no result (0)
     */
     bool tests_pool_create_connection_failure()
     {
@@ -402,19 +404,18 @@ namespace testing
                                              make_config(0, 5));
 
         probe.factory_null = true;   // factory now yields nullptr
-        D_DB_CHECK_THROWS(pool.acquire(), connection_exception);
+        D_DB_FAILS(pool.acquire(), connection, 0);
 
         return true;
     }
 
     /*
     tests_pool_validate_connection_branches
-      Verifies validate_connection across null, ping-true, ping-false, and
-      ping-throwing helpers (exercised via a testable subclass).
+      Verifies validate_connection across null, ping-true and ping-false
+      helpers (exercised via a testable subclass).
       Tests the following:
       - a null pointer validates false
       - ping true/false map to true/false
-      - a throwing ping is caught and validates false
     */
     bool tests_pool_validate_connection_branches()
     {
@@ -431,9 +432,6 @@ namespace testing
         D_DB_CHECK(pool.validate_connection(conn.get()) == true);
 
         probe.ping_mode = 1;   // ping -> false
-        D_DB_CHECK(pool.validate_connection(conn.get()) == false);
-
-        probe.ping_mode = 2;   // ping throws -> caught -> false
         D_DB_CHECK(pool.validate_connection(conn.get()) == false);
 
         return true;
@@ -472,7 +470,7 @@ namespace testing
         connection_pool<mock_pool_conn> pool(make_pool_factory(&probe),
                                              make_config(1, 10));
 
-        auto pc = pool.acquire();
+        D_DB_TAKE(pc, pool.acquire());
 
         D_DB_CHECK(pc.get() != nullptr);
         D_DB_CHECK(pc.operator->() == pc.get());
@@ -511,7 +509,7 @@ namespace testing
             connection_pool<mock_pool_conn> pool(make_pool_factory(&probe),
                                                  make_config(1, 10));
 
-            auto a = pool.acquire();
+            D_DB_TAKE(a, pool.acquire());
             mock_pool_conn* raw = a.get();
 
             pooled_connection<mock_pool_conn> b(std::move(a));
@@ -525,8 +523,8 @@ namespace testing
             connection_pool<mock_pool_conn> pool(make_pool_factory(&probe),
                                                  make_config(2, 10));
 
-            auto a = pool.acquire();
-            auto b = pool.acquire();
+            D_DB_TAKE(a, pool.acquire());
+            D_DB_TAKE(b, pool.acquire());
             mock_pool_conn* raw_a = a.get();
             D_DB_CHECK(pool.active_connections() == 2);
 
@@ -543,7 +541,7 @@ namespace testing
             connection_pool<mock_pool_conn> pool(make_pool_factory(&probe),
                                                  make_config(1, 10));
 
-            auto a = pool.acquire();
+            D_DB_TAKE(a, pool.acquire());
             mock_pool_conn* raw = a.get();
 
             move_assign(a, a);
@@ -568,7 +566,7 @@ namespace testing
         connection_pool<mock_pool_conn> pool(make_pool_factory(&probe),
                                              make_config(1, 10));
 
-        auto pc = pool.acquire();
+        D_DB_TAKE(pc, pool.acquire());
         D_DB_CHECK(pool.active_connections() == 1);
 
         pc.release();

@@ -1931,13 +1931,13 @@ struct dj_internal_db_sqlstate_kind
     enum dj_db_vendor_kind kind;      // the kind
 };
 
-// d_internal_db_sqlstate_conditions
+// dj_internal_db_sqlstate_conditions
 //   table: the conditions that sort apart from their class - class 42 is
 // both syntax and access rules, and holds every undefined and duplicate
 // object; MariaDB's own subclass of 42, 42S, names tables, columns and
 // indexes not found or already there.
 static const struct dj_internal_db_sqlstate_kind
-d_internal_db_sqlstate_conditions[] =
+dj_internal_db_sqlstate_conditions[] =
 {
     { "42501", D_DB_VENDOR_KIND_DENIED },       // insufficient privilege
     { "42P01", D_DB_VENDOR_KIND_NOT_FOUND },    // undefined table
@@ -1966,10 +1966,10 @@ d_internal_db_sqlstate_conditions[] =
     { "57014", D_DB_VENDOR_KIND_BUSY }          // query canceled
 };
 
-// d_internal_db_sqlstate_classes
+// dj_internal_db_sqlstate_classes
 //   table: each class, by its first two characters, and its kind.
 static const struct dj_internal_db_sqlstate_kind
-d_internal_db_sqlstate_classes[] =
+dj_internal_db_sqlstate_classes[] =
 {
     { "00", D_DB_VENDOR_KIND_NONE },         // success
     { "01", D_DB_VENDOR_KIND_NONE },         // warning
@@ -2015,8 +2015,8 @@ d_internal_db_sqlstate_classes[] =
 /*
 d_internal_db_kind_of_sqlstate
   The conditions first, where one sorts apart from its class
-(d_internal_db_sqlstate_conditions), then the class
-(d_internal_db_sqlstate_classes). Each table is searched in order; they are
+(dj_internal_db_sqlstate_conditions), then the class
+(dj_internal_db_sqlstate_classes). Each table is searched in order; they are
 short.
 */
 enum dj_db_vendor_kind
@@ -2024,10 +2024,10 @@ d_internal_db_kind_of_sqlstate(
     const char* _sqlstate
 )
 {
-    const size_t conditions = sizeof(d_internal_db_sqlstate_conditions) /
-                              sizeof(d_internal_db_sqlstate_conditions[0]);
-    const size_t classes    = sizeof(d_internal_db_sqlstate_classes) /
-                              sizeof(d_internal_db_sqlstate_classes[0]);
+    const size_t conditions = sizeof(dj_internal_db_sqlstate_conditions) /
+                              sizeof(dj_internal_db_sqlstate_conditions[0]);
+    const size_t classes    = sizeof(dj_internal_db_sqlstate_classes) /
+                              sizeof(dj_internal_db_sqlstate_classes[0]);
 
     // five characters, or none to sort
     if ( (!_sqlstate) ||
@@ -2039,20 +2039,20 @@ d_internal_db_kind_of_sqlstate(
     for (size_t i = 0u; i < conditions; ++i)
     {
         if (memcmp(_sqlstate,
-                   d_internal_db_sqlstate_conditions[i].state,
+                   dj_internal_db_sqlstate_conditions[i].state,
                    5u) == 0)
         {
-            return d_internal_db_sqlstate_conditions[i].kind;
+            return dj_internal_db_sqlstate_conditions[i].kind;
         }
     }
 
     for (size_t i = 0u; i < classes; ++i)
     {
         if (memcmp(_sqlstate,
-                   d_internal_db_sqlstate_classes[i].state,
+                   dj_internal_db_sqlstate_classes[i].state,
                    2u) == 0)
         {
-            return d_internal_db_sqlstate_classes[i].kind;
+            return dj_internal_db_sqlstate_classes[i].kind;
         }
     }
 

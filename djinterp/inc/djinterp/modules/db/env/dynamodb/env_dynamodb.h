@@ -420,91 +420,148 @@ TABLE OF CONTENTS
     #else
         #define D_ENV_DDB_OPT_NO_GSI 0
     #endif  // D_ENV_DYNAMODB_NO_GSI
+
+    // D_ENV_DDB_OPT_NO_LSI
+    //   constant: 1 if the integrator opted out of local secondary indexes.
     #ifdef D_ENV_DYNAMODB_NO_LSI
         #define D_ENV_DDB_OPT_NO_LSI 1
     #else
         #define D_ENV_DDB_OPT_NO_LSI 0
     #endif  // D_ENV_DYNAMODB_NO_LSI
+
+    // D_ENV_DDB_OPT_NO_PROVISIONED
+    //   constant: 1 if the integrator opted out of provisioned capacity.
     #ifdef D_ENV_DYNAMODB_NO_PROVISIONED
         #define D_ENV_DDB_OPT_NO_PROVISIONED 1
     #else
         #define D_ENV_DDB_OPT_NO_PROVISIONED 0
     #endif  // D_ENV_DYNAMODB_NO_PROVISIONED
+
+    // D_ENV_DDB_OPT_NO_ON_DEMAND
+    //   constant: 1 if the integrator opted out of on-demand capacity.
     #ifdef D_ENV_DYNAMODB_NO_ON_DEMAND
         #define D_ENV_DDB_OPT_NO_ON_DEMAND 1
     #else
         #define D_ENV_DDB_OPT_NO_ON_DEMAND 0
     #endif  // D_ENV_DYNAMODB_NO_ON_DEMAND
+
+    // D_ENV_DDB_OPT_NO_AUTO_SCALING
+    //   constant: 1 if the integrator opted out of auto scaling.
     #ifdef D_ENV_DYNAMODB_NO_AUTO_SCALING
         #define D_ENV_DDB_OPT_NO_AUTO_SCALING 1
     #else
         #define D_ENV_DDB_OPT_NO_AUTO_SCALING 0
     #endif  // D_ENV_DYNAMODB_NO_AUTO_SCALING
+
+    // D_ENV_DDB_OPT_NO_TABLE_CLASS_IA
+    //   constant: 1 if the integrator opted out of the Standard-Infrequent
+    // Access table class.
     #ifdef D_ENV_DYNAMODB_NO_TABLE_CLASS_IA
         #define D_ENV_DDB_OPT_NO_TABLE_CLASS_IA 1
     #else
         #define D_ENV_DDB_OPT_NO_TABLE_CLASS_IA 0
     #endif  // D_ENV_DYNAMODB_NO_TABLE_CLASS_IA
+
+    // D_ENV_DDB_OPT_NO_TRANSACTIONS
+    //   constant: 1 if the integrator opted out of transactions.
     #ifdef D_ENV_DYNAMODB_NO_TRANSACTIONS
         #define D_ENV_DDB_OPT_NO_TRANSACTIONS 1
     #else
         #define D_ENV_DDB_OPT_NO_TRANSACTIONS 0
     #endif  // D_ENV_DYNAMODB_NO_TRANSACTIONS
+
+    // D_ENV_DDB_OPT_NO_PARTIQL
+    //   constant: 1 if the integrator opted out of PartiQL.
     #ifdef D_ENV_DYNAMODB_NO_PARTIQL
         #define D_ENV_DDB_OPT_NO_PARTIQL 1
     #else
         #define D_ENV_DDB_OPT_NO_PARTIQL 0
     #endif  // D_ENV_DYNAMODB_NO_PARTIQL
+
+    // D_ENV_DDB_OPT_NO_STREAMS
+    //   constant: 1 if the integrator opted out of DynamoDB Streams.
     #ifdef D_ENV_DYNAMODB_NO_STREAMS
         #define D_ENV_DDB_OPT_NO_STREAMS 1
     #else
         #define D_ENV_DDB_OPT_NO_STREAMS 0
     #endif  // D_ENV_DYNAMODB_NO_STREAMS
+
+    // D_ENV_DDB_OPT_NO_KINESIS
+    //   constant: 1 if the integrator opted out of Kinesis Data Streams for
+    // DynamoDB.
     #ifdef D_ENV_DYNAMODB_NO_KINESIS
         #define D_ENV_DDB_OPT_NO_KINESIS 1
     #else
         #define D_ENV_DDB_OPT_NO_KINESIS 0
     #endif  // D_ENV_DYNAMODB_NO_KINESIS
+
+    // D_ENV_DDB_OPT_NO_GLOBAL_TABLES
+    //   constant: 1 if the integrator opted out of global tables.
     #ifdef D_ENV_DYNAMODB_NO_GLOBAL_TABLES
         #define D_ENV_DDB_OPT_NO_GLOBAL_TABLES 1
     #else
         #define D_ENV_DDB_OPT_NO_GLOBAL_TABLES 0
     #endif  // D_ENV_DYNAMODB_NO_GLOBAL_TABLES
+
+    // D_ENV_DDB_OPT_NO_PITR
+    //   constant: 1 if the integrator opted out of point-in-time recovery.
     #ifdef D_ENV_DYNAMODB_NO_PITR
         #define D_ENV_DDB_OPT_NO_PITR 1
     #else
         #define D_ENV_DDB_OPT_NO_PITR 0
     #endif  // D_ENV_DYNAMODB_NO_PITR
+
+    // D_ENV_DDB_OPT_NO_BACKUP
+    //   constant: 1 if the integrator opted out of on-demand backup.
     #ifdef D_ENV_DYNAMODB_NO_BACKUP
         #define D_ENV_DDB_OPT_NO_BACKUP 1
     #else
         #define D_ENV_DDB_OPT_NO_BACKUP 0
     #endif  // D_ENV_DYNAMODB_NO_BACKUP
+
+    // D_ENV_DDB_OPT_NO_TTL
+    //   constant: 1 if the integrator opted out of time to live.
     #ifdef D_ENV_DYNAMODB_NO_TTL
         #define D_ENV_DDB_OPT_NO_TTL 1
     #else
         #define D_ENV_DDB_OPT_NO_TTL 0
     #endif  // D_ENV_DYNAMODB_NO_TTL
+
+    // D_ENV_DDB_OPT_NO_EXPORT_S3
+    //   constant: 1 if the integrator opted out of export to Amazon S3.
     #ifdef D_ENV_DYNAMODB_NO_EXPORT_S3
         #define D_ENV_DDB_OPT_NO_EXPORT_S3 1
     #else
         #define D_ENV_DDB_OPT_NO_EXPORT_S3 0
     #endif  // D_ENV_DYNAMODB_NO_EXPORT_S3
+
+    // D_ENV_DDB_OPT_NO_CONTRIBUTOR_INSIGHTS
+    //   constant: 1 if the integrator opted out of CloudWatch Contributor
+    // Insights.
     #ifdef D_ENV_DYNAMODB_NO_CONTRIBUTOR_INSIGHTS
         #define D_ENV_DDB_OPT_NO_CONTRIBUTOR_INSIGHTS 1
     #else
         #define D_ENV_DDB_OPT_NO_CONTRIBUTOR_INSIGHTS 0
     #endif  // D_ENV_DYNAMODB_NO_CONTRIBUTOR_INSIGHTS
+
+    // D_ENV_DDB_OPT_NO_KMS_CMK
+    //   constant: 1 if the integrator opted out of customer managed KMS keys.
     #ifdef D_ENV_DYNAMODB_NO_KMS_CMK
         #define D_ENV_DDB_OPT_NO_KMS_CMK 1
     #else
         #define D_ENV_DDB_OPT_NO_KMS_CMK 0
     #endif  // D_ENV_DYNAMODB_NO_KMS_CMK
+
+    // D_ENV_DDB_OPT_NO_FINE_GRAINED_ACCESS
+    //   constant: 1 if the integrator opted out of fine-grained access control.
     #ifdef D_ENV_DYNAMODB_NO_FINE_GRAINED_ACCESS
         #define D_ENV_DDB_OPT_NO_FINE_GRAINED_ACCESS 1
     #else
         #define D_ENV_DDB_OPT_NO_FINE_GRAINED_ACCESS 0
     #endif  // D_ENV_DYNAMODB_NO_FINE_GRAINED_ACCESS
+
+    // D_ENV_DDB_OPT_NO_VPC_ENDPOINTS
+    //   constant: 1 if the integrator opted out of VPC endpoints.
     #ifdef D_ENV_DYNAMODB_NO_VPC_ENDPOINTS
         #define D_ENV_DDB_OPT_NO_VPC_ENDPOINTS 1
     #else
@@ -901,7 +958,9 @@ TABLE OF CONTENTS
     #ifndef D_ENV_DYNAMODB_DETECTED
         #define D_ENV_DYNAMODB_DETECTED 1
 
-        // SDK version
+        // D_ENV_DYNAMODB_SDK_VERSION_<PART>
+        //   macro: the AWS SDK for C++'s version, _ID, _MAJOR, _MINOR and
+        // _PATCH, or 0 without an SDK.
         #if D_ENV_DDB_SDK_DETECTED
             #define D_ENV_DYNAMODB_SDK_VERSION_ID    D_ENV_DDB_SDK_VERSION_ID
             #define D_ENV_DYNAMODB_SDK_VERSION_MAJOR D_ENV_DDB_SDK_MAJOR
@@ -913,6 +972,9 @@ TABLE OF CONTENTS
             #define D_ENV_DYNAMODB_SDK_VERSION_MINOR 0
             #define D_ENV_DYNAMODB_SDK_VERSION_PATCH 0
         #endif
+
+        // D_ENV_DYNAMODB_SDK_VERSION_STRING
+        //   macro: "unknown": the SDK's release is read as numbers alone.
         #define D_ENV_DYNAMODB_SDK_VERSION_STRING "unknown"
 
         // service API version
@@ -922,7 +984,9 @@ TABLE OF CONTENTS
             #define D_ENV_DYNAMODB_API_VERSION "2012-08-10"
         #endif  // D_ENV_DYNAMODB_API_VERSION
 
-        // request / query feature flags
+        // D_ENV_DYNAMODB_HAS_<REQUEST_FEATURE>
+        //   macro: conditional writes, transactions, PartiQL, and strongly
+        // consistent reads.
         #define D_ENV_DYNAMODB_HAS_CONDITIONAL_WRITES                          \
             D_ENV_DDB_HAS_CONDITIONAL_WRITES
         #define D_ENV_DYNAMODB_HAS_TRANSACTIONS                                \
@@ -932,33 +996,40 @@ TABLE OF CONTENTS
         #define D_ENV_DYNAMODB_HAS_STRONG_CONSISTENCY                          \
             D_ENV_DDB_HAS_STRONG_CONSISTENCY
 
-        // indexing
+        // D_ENV_DYNAMODB_HAS_GSI / D_ENV_DYNAMODB_HAS_LSI
+        //   macro: global and local secondary indexes.
         #define D_ENV_DYNAMODB_HAS_GSI D_ENV_DDB_HAS_GSI
         #define D_ENV_DYNAMODB_HAS_LSI D_ENV_DDB_HAS_LSI
 
-        // streams
+        // D_ENV_DYNAMODB_HAS_STREAMS
+        //   macro: DynamoDB Streams.
         #define D_ENV_DYNAMODB_HAS_STREAMS D_ENV_DDB_HAS_STREAMS
 
-        // capacity
+        // D_ENV_DYNAMODB_HAS_ON_DEMAND
+        //   macro: on-demand capacity.
         #define D_ENV_DYNAMODB_HAS_ON_DEMAND                                   \
             D_ENV_DDB_HAS_ON_DEMAND_CAPACITY
 
-        // lifecycle / resilience
+        // D_ENV_DYNAMODB_HAS_<LIFECYCLE_FEATURE>
+        //   macro: time to live, on-demand backup, point-in-time recovery, and
+        // global tables.
         #define D_ENV_DYNAMODB_HAS_TTL           D_ENV_DDB_HAS_TTL
         #define D_ENV_DYNAMODB_HAS_BACKUP        D_ENV_DDB_HAS_ON_DEMAND_BACKUP
         #define D_ENV_DYNAMODB_HAS_PITR          D_ENV_DDB_HAS_PITR
         #define D_ENV_DYNAMODB_HAS_GLOBAL_TABLES D_ENV_DDB_HAS_GLOBAL_TABLES
 
-        // caching
+        // D_ENV_DYNAMODB_HAS_DAX
+        //   macro: DynamoDB Accelerator (DAX).
         #define D_ENV_DYNAMODB_HAS_DAX D_ENV_DDB_HAS_DAX
 
-        // security
+        // D_ENV_DYNAMODB_HAS_ENCRYPTION
+        //   macro: encryption at rest.
         #define D_ENV_DYNAMODB_HAS_ENCRYPTION                                  \
             D_ENV_DDB_HAS_ENCRYPTION_AT_REST
 
-        // resource tagging
-        //   tagging is a control-plane capability of the managed service;
-        // expose it on cloud targets.
+        // D_ENV_DYNAMODB_HAS_TAGGING
+        //   macro: resource tagging, a control-plane capability of the managed
+        // service: 1 on cloud targets.
         #define D_ENV_DYNAMODB_HAS_TAGGING D_ENV_DDB_IS_CLOUD
 
     #endif  // D_ENV_DYNAMODB_DETECTED (compatibility layer)

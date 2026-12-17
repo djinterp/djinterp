@@ -461,6 +461,10 @@ TABLE OF CONTENTS
           (defined(OCI_MAJOR_VERSION)) )
         #define D_ENV_ORA_DETECTED             1
 
+        // D_ENV_ORA_VERSION_ID / D_ENV_ORA_VERSION_MINOR
+        //   detection: the version, encoded from OCI_MAJOR_VERSION and
+        // OCI_MINOR_VERSION, and its minor release; the minor release reads 0
+        // where oci.h gives none.
         #ifdef OCI_MINOR_VERSION
             #define D_ENV_ORA_VERSION_ID                                       \
                 D_ENV_ORA_ENCODE_VERSION(OCI_MAJOR_VERSION,                    \
@@ -472,15 +476,22 @@ TABLE OF CONTENTS
             #define D_ENV_ORA_VERSION_MINOR    0
         #endif  // OCI_MINOR_VERSION
 
+        // D_ENV_ORA_VERSION_MAJOR
+        //   detection: the major release, OCI_MAJOR_VERSION.
         #define D_ENV_ORA_VERSION_MAJOR        OCI_MAJOR_VERSION
 
-        // pre-18c used two-part feature versions (e.g. 12.2)
+        // D_ENV_ORA_IS_LEGACY_VERSIONING
+        //   detection: 1 before 18c, whose releases were numbered by feature
+        // in two parts (12.2), and 0 from 18c on.
         #if (OCI_MAJOR_VERSION < 18)
             #define D_ENV_ORA_IS_LEGACY_VERSIONING 1
         #else
             #define D_ENV_ORA_IS_LEGACY_VERSIONING 0
         #endif
 
+        // D_ENV_ORA_VERSION_STRING
+        //   detection: "OCI" where oci.h defines OCI_CLIENTVERSION, and
+        // "unknown" otherwise; the release itself is in _MAJOR and _MINOR.
         #ifdef OCI_CLIENTVERSION
             #define D_ENV_ORA_VERSION_STRING    "OCI"
         #else

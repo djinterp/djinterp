@@ -168,6 +168,7 @@ int d_postgres_copy_in_start(
     struct pg_conn* _db,
     const char*     _sql
 ) D_NOTHROW;
+
 /**
  * @brief Sends rows to the COPY in progress.
  *
@@ -185,6 +186,7 @@ int d_postgres_copy_in_data(
     const void*     _data,
     size_t          _size
 ) D_NOTHROW;
+
 /**
  * @brief Ends the COPY in progress, or abandons it.
  *
@@ -224,10 +226,12 @@ int d_postgres_listen(
     struct pg_conn* _db,
     const char*     _channel
 ) D_NOTHROW;
+
 int d_postgres_unlisten(
     struct pg_conn* _db,
     const char*     _channel
 ) D_NOTHROW;
+
 int d_postgres_notify(
     struct pg_conn* _db,
     const char*     _channel,
@@ -321,6 +325,7 @@ int d_postgres_next_result(
     struct dj_db_rows* _rows,
     int64_t*           _changes
 ) D_NOTHROW;
+
 // waiting - _consume_input reads what the server has sent, without waiting:
 // 0, 08006 when the connection is lost, or D_DB_INVALID_ARGUMENT for NULL.
 // _is_busy says whether the next result has yet to arrive, d_postgres_
@@ -334,6 +339,7 @@ int d_postgres_next_result(
 bool d_postgres_is_busy(
     struct pg_conn* _db
 ) D_NOTHROW;
+
 int d_postgres_consume_input(
     struct pg_conn* _db
 ) D_NOTHROW;
@@ -404,6 +410,7 @@ int d_postgres_send_query_start(
     const char*           _sql,
     struct dj_db_pending* _pending
 ) D_NOTHROW;
+
 /**
  * @brief Writes more of the SQL d_postgres_send_query_start began to send.
  *
@@ -419,6 +426,7 @@ int d_postgres_send_query_continue(
     unsigned              _events,
     struct dj_db_pending* _pending
 ) D_NOTHROW;
+
 /**
  * @brief Gives the next result of the SQL sent once it has arrived,
  *        without waiting for it.
@@ -439,6 +447,7 @@ int d_postgres_next_result_start(
     struct dj_db_rows*    _rows,
     int64_t*              _changes
 ) D_NOTHROW;
+
 /**
  * @brief Reads more of what d_postgres_next_result_start waited for, and
  *        gives the result once it has arrived.
@@ -504,6 +513,7 @@ enum dj_postgres_pipeline d_postgres_pipeline_status(
 int d_postgres_enter_pipeline(
     struct pg_conn* _db
 ) D_NOTHROW;
+
 int d_postgres_exit_pipeline(
     struct pg_conn* _db
 ) D_NOTHROW;
@@ -527,6 +537,7 @@ int d_postgres_exit_pipeline(
 int d_postgres_pipeline_sync(
     struct pg_conn* _db
 ) D_NOTHROW;
+
 /**
  * @brief Asks the server to send the results it has, without a
  *        synchronization point, and sends every statement queued.
@@ -583,6 +594,7 @@ int d_postgres_lo_import(
     const char*     _path,
     unsigned int*   _oid
 ) D_NOTHROW;
+
 /**
  * @brief Copies a large object into a file of the client's, made or
  *        emptied first.

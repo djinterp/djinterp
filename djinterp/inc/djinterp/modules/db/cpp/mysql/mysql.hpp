@@ -663,7 +663,7 @@ struct oracle_mysql_connect_config
 // MariaDB layer's face (mysql_common_connection, which holds it). Beside the
 // family's operations it says what the server connected has (supports_*),
 // sets query attributes, and applies oracle_mysql_connect_config's TLS mode
-// and connect attributes when it connects. Its members throw as the
+// and connect attributes when it connects. Its members fail as the
 // family's do. Not copyable; movable.
 class mysql_connection : public mysql_common_connection<mysql_connection,
                                                        database_type::mysql>
@@ -793,20 +793,20 @@ public:
      *
      * @param[in] _name   the attribute's name; not empty.
      * @param[in] _value  its value, sent as a string.
-     * @throws query_exception with D_DB_UNSUPPORTED where the server is
-     *         older than 8.0.23 or the client has no query attributes
-     *         (supports_query_attributes); with D_DB_INVALID_ARGUMENT for an
-     *         empty name, or a NUL in either; with the client's number when
-     *         it refuses, the attributes then as they were.
+     * @return nothing; a query failure, D_DB_UNSUPPORTED, where the server
+     *         is older than 8.0.23 or the client has no query attributes
+     *         (supports_query_attributes); D_DB_INVALID_ARGUMENT for an empty
+     *         name, or a NUL in either; the client's number when it refuses,
+     *         the attributes then as they were.
      */
-    void set_query_attribute(
+    D_NODISCARD DResult<void> set_query_attribute(
         const std::string& _name,
         const std::string& _value
     );
 
-    // clear_query_attributes - drops those set and not yet sent; throws
-    // only as every operation does, when the connection is not open
-    void clear_query_attributes();
+    // clear_query_attributes - drops those set and not yet sent; fails only
+    // as every operation does, when the connection is not open
+    D_NODISCARD DResult<void> clear_query_attributes();
 
     // configuration - MySQL's settings; setting them replaces the
     // family's and the generic configuration with theirs, for the next
@@ -818,12 +818,12 @@ public:
 
     // hooks (mysql.cpp), for mysql_common_connection's connect: MySQL's
     // settings (oracle_mysql_connect_config), and the refusal of those no
-    // client can apply, which throws connection_exception with
-    // D_DB_UNSUPPORTED; nothing to set once connected
-    void add_settings_impl(
+    // client can apply, a connection failure with D_DB_UNSUPPORTED; nothing
+    // to set once connected
+    DResult<void> add_settings_impl(
         internal::mariadb_settings& _settings
     ) const;
-    void on_connected_impl(
+    DResult<void> on_connected_impl(
         face::mariadb& _db
     );
 

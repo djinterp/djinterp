@@ -234,10 +234,10 @@ sqlstate
   A failure's SQLSTATE, spelled.
 */
 std::string sqlstate(
-    const db::exception& _failure
+    const db::DFailure& _failure
 )
 {
-    return db::face::postgres::result_sqlstate(_failure.error_code());
+    return db::face::postgres::result_sqlstate(_failure.m_code);
 }
 
 // g_dialect
@@ -347,27 +347,28 @@ void d_tests_postgres_core_configuring(
 
     postgres::pg_connection combined(both);
 
-    combined.connect();
+    D_TESTS_DB_CORE_OK(combined.connect());
     D_TESTS_DB_CORE_CHECK(combined.get_parameter_status("application_name") ==
                           "from_string");
-    D_TESTS_DB_CORE_CHECK(std::get<std::string>(*combined.execute_scalar(
-                              "SELECT current_database()")) ==
-                          both.base.database);
+    D_TESTS_DB_CORE_CHECK(
+        core::scalar_text(combined, "SELECT current_database()") ==
+        both.base.database);
 
     // a URI, and a host list
     const postgres::pg_connect_config base = server_config("");
     const std::string           authority =
         base.base.username + ":" + base.base.password + "@" +
         base.base.host + ":" + std::to_string(base.base.port);
-    db::connection_config       uri = db::parse_connection_string(
-        "postgresql://" + authority + "/" + base.base.database +
-        "?application_name=from_uri");
+    db::connection_config       uri = D_TESTS_DB_CORE_MUST(
+        db::parse_connection_string("postgresql://" + authority + "/" +
+                                    base.base.database +
+                                    "?application_name=from_uri"));
     postgres::pg_connection           from_uri(uri);
 
-    from_uri.connect();
+    D_TESTS_DB_CORE_OK(from_uri.connect());
     D_TESTS_DB_CORE_CHECK(from_uri.get_parameter_status("application_name") ==
                           "from_uri");
-    from_uri.connect(base.base);
+    D_TESTS_DB_CORE_OK(from_uri.connect(base.base));
     D_TESTS_DB_CORE_CHECK(
         from_uri.get_pg_config().base.custom_options.empty());
     uri.host = base.base.host + ":" + std::to_string(base.base.port) + "," +
@@ -375,7 +376,7 @@ void d_tests_postgres_core_configuring(
 
     postgres::pg_connection listed(uri);
 
-    listed.connect();
+    D_TESTS_DB_CORE_OK(listed.connect());
     D_TESTS_DB_CORE_CHECK(listed.is_connected());
 
     // the session's settings
@@ -388,11 +389,13 @@ void d_tests_postgres_core_configuring(
 
     postgres::pg_connection settled(session);
 
-    settled.connect();
-    D_TESTS_DB_CORE_CHECK(std::get<std::string>(*settled.execute_scalar(
-                              "SELECT current_schema()")) == _schema);
-    D_TESTS_DB_CORE_CHECK(std::get<std::string>(*settled.execute_scalar(
-                              "SHOW statement_timeout")) == "1min");
+    D_TESTS_DB_CORE_OK(settled.connect());
+    D_TESTS_DB_CORE_CHECK(
+        core::scalar_text(settled, "SELECT current_schema()") ==
+        _schema);
+    D_TESTS_DB_CORE_CHECK(
+        core::scalar_text(settled, "SHOW statement_timeout") ==
+        "1min");
     D_TESTS_DB_CORE_CHECK( (settled.get_parameter_status("client_encoding") ==
                             "LATIN1") &&
                            (settled.get_parameter_status("application_name") ==
@@ -404,9 +407,10 @@ void d_tests_postgres_core_configuring(
 
     postgres::pg_connection searching(listed_schema);
 
-    searching.connect();
-    D_TESTS_DB_CORE_CHECK(std::get<std::string>(*searching.execute_scalar(
-                              "SELECT current_schema()")) == _schema);
+    D_TESTS_DB_CORE_OK(searching.connect());
+    D_TESTS_DB_CORE_CHECK(
+        core::scalar_text(searching, "SELECT current_schema()") ==
+        _schema);
 
     // the same connected without waiting, the setup sent and read without
     // waiting too
@@ -417,15 +421,17 @@ void d_tests_postgres_core_configuring(
 
     core::drive(opening);
     core::drive(looking);
-    D_TESTS_DB_CORE_CHECK(std::get<std::string>(*settled_async.execute_scalar(
-                              "SELECT current_schema()")) == _schema);
-    D_TESTS_DB_CORE_CHECK(std::get<std::string>(*settled_async.execute_scalar(
-                              "SHOW statement_timeout")) == "1min");
+    D_TESTS_DB_CORE_CHECK(
+        core::scalar_text(settled_async, "SELECT current_schema()") ==
+        _schema);
+    D_TESTS_DB_CORE_CHECK(
+        core::scalar_text(settled_async, "SHOW statement_timeout") ==
+        "1min");
     D_TESTS_DB_CORE_CHECK(
         settled_async.get_parameter_status("client_encoding") == "LATIN1");
     D_TESTS_DB_CORE_CHECK(
-        std::get<std::string>(*searching_async.execute_scalar(
-            "SELECT current_schema()")) == _schema);
+        core::scalar_text(searching_async, "SELECT current_schema()") ==
+        _schema);
 
     // a search path holding a NUL, refused there as connect() refuses it,
     // the connection in error
@@ -436,44 +442,38 @@ void d_tests_postgres_core_configuring(
     postgres::pg_connection nul_async(nul_path);
     auto              refusing = nul_async.connect_async();
 
-    D_TESTS_DB_CORE_THROWS_ANY(core::drive(refusing),
-                               db::connection_exception);
+    D_TESTS_DB_CORE_FAILS_ANY(core::drive(refusing),
+                              connection);
     D_TESTS_DB_CORE_CHECK( (!nul_async.is_connected()) &&
                            (nul_async.get_state() ==
                             db::DConnectionState::error) );
-    D_TESTS_DB_CORE_THROWS_ANY(postgres::pg_connection(nul_path).connect(),
-                               db::connection_exception);
+    D_TESTS_DB_CORE_FAILS_ANY(postgres::pg_connection(nul_path).connect(),
+                              connection);
 
     // what is refused
     postgres::pg_connect_config unknown = server_config("");
 
     unknown.extra_params["no_such_option"] = "x";
 
-    try
-    {
+    const db::DResult<void> unknown_refused =
         postgres::pg_connection(unknown).connect();
-        D_TESTS_DB_CORE_CHECK(false);
-    }
-    catch (const db::connection_exception& e)
-    {
-        D_TESTS_DB_CORE_CHECK( (e.error_code() == D_DB_INVALID_ARGUMENT) &&
-                               (std::string(e.what()).find(
-                                    "no_such_option") != std::string::npos) );
-    }
+
+    D_TESTS_DB_CORE_FAILS(unknown_refused, connection, D_DB_INVALID_ARGUMENT);
+    D_TESTS_DB_CORE_CHECK( (!unknown_refused) &&
+                           (unknown_refused.error().m_message.find(
+                                "no_such_option") != std::string::npos) );
 
     postgres::pg_connect_config wrong = server_config("");
 
     wrong.base.password = "not the password";
 
-    try
-    {
+    const db::DResult<void> wrong_refused =
         postgres::pg_connection(wrong).connect();
-        D_TESTS_DB_CORE_CHECK(false);
-    }
-    catch (const db::connection_exception& e)
-    {
-        D_TESTS_DB_CORE_CHECK(sqlstate(e) == "08001");
-    }
+
+    D_TESTS_DB_CORE_CHECK( (!wrong_refused) &&
+                           (wrong_refused.error().m_kind ==
+                            db::failure_kind::connection) &&
+                           (sqlstate(wrong_refused.error()) == "08001") );
 
     return;
 }
@@ -484,9 +484,9 @@ d_tests_postgres_core_transactions
   Tests the following:
   - a statement that fails inside one leaves it failed: the state 'E', and
     every statement after it 25P02, until a rollback, which the guard makes
-  - a commit of a failed transaction rolls it back and throws, 25P02, the
+  - a commit of a failed transaction rolls it back and fails, 25P02, the
     transaction ended
-  - beginning inside a transaction, transaction_exception with 25001
+  - beginning inside a transaction, a transaction failure with 25001
   - the server's words for 25P02 and 3F000, which the layer gives on its own
     too, when the server gave them
   - READ COMMITTED by default; the session's level set, and returned to
@@ -503,53 +503,55 @@ void d_tests_postgres_core_transactions(
         db::transaction<postgres::pg_connection> work(_db);
 
         D_TESTS_DB_CORE_CHECK(_db.get_transaction_status() == 'T');
-        D_TESTS_DB_CORE_THROWS(_db.execute("SELECT 1 / 0"),
-                               db::query_exception,
-                               D_POSTGRES_SQLSTATE('2', '2', '0', '1', '2'));
+        D_TESTS_DB_CORE_FAILS(_db.execute("SELECT 1 / 0"),
+                              query,
+                              D_POSTGRES_SQLSTATE('2', '2', '0', '1', '2'));
         D_TESTS_DB_CORE_CHECK(_db.get_transaction_status() == 'E');
-        D_TESTS_DB_CORE_THROWS(_db.execute("SELECT 1"),
-                               db::query_exception,
-                               D_POSTGRES_SQLSTATE_IN_FAILED_SQL_TRANSACTION);
+        D_TESTS_DB_CORE_FAILS(_db.execute("SELECT 1"),
+                              query,
+                              D_POSTGRES_SQLSTATE_IN_FAILED_SQL_TRANSACTION);
         D_TESTS_DB_CORE_CHECK(_db.get_last_error().find("aborted") !=
                               std::string::npos);
     }
 
-    D_TESTS_DB_CORE_THROWS(_db.execute("CREATE TABLE d_tests_none.t "
-                                       "(a integer)"),
-                           db::query_exception,
-                           D_POSTGRES_SQLSTATE_INVALID_SCHEMA_NAME);
+    D_TESTS_DB_CORE_FAILS(_db.execute("CREATE TABLE d_tests_none.t "
+                          "(a integer)"),
+                          query,
+                          D_POSTGRES_SQLSTATE_INVALID_SCHEMA_NAME);
     D_TESTS_DB_CORE_CHECK(_db.get_last_error().find("d_tests_none") !=
                           std::string::npos);
 
     D_TESTS_DB_CORE_CHECK( (_db.get_transaction_status() == 'I') &&
                            (!_db.in_transaction()) );
-    _db.begin_transaction();
-    D_TESTS_DB_CORE_THROWS_ANY(_db.execute("SELECT 1 / 0"),
-                               db::query_exception);
-    D_TESTS_DB_CORE_THROWS(_db.commit(),
-                           db::transaction_exception,
-                           D_POSTGRES_SQLSTATE_IN_FAILED_SQL_TRANSACTION);
+    D_TESTS_DB_CORE_OK(_db.begin_transaction());
+    D_TESTS_DB_CORE_FAILS_ANY(_db.execute("SELECT 1 / 0"), query);
+    D_TESTS_DB_CORE_FAILS(_db.commit(),
+                          transaction,
+                          D_POSTGRES_SQLSTATE_IN_FAILED_SQL_TRANSACTION);
     D_TESTS_DB_CORE_CHECK(!_db.in_transaction());
-    _db.begin_transaction();
-    D_TESTS_DB_CORE_THROWS(_db.begin_transaction(),
-                           db::transaction_exception,
-                           D_POSTGRES_SQLSTATE_ACTIVE_SQL_TRANSACTION);
-    _db.rollback();
+    D_TESTS_DB_CORE_OK(_db.begin_transaction());
+    D_TESTS_DB_CORE_FAILS(_db.begin_transaction(),
+                          transaction,
+                          D_POSTGRES_SQLSTATE_ACTIVE_SQL_TRANSACTION);
+    D_TESTS_DB_CORE_OK(_db.rollback());
 
     // levels
     D_TESTS_DB_CORE_CHECK(_db.get_isolation_level() ==
                           db::isolation_level::read_committed);
-    _db.set_isolation_level(db::isolation_level::serializable);
+    D_TESTS_DB_CORE_OK(
+        _db.set_isolation_level(db::isolation_level::serializable));
     D_TESTS_DB_CORE_CHECK(_db.get_isolation_level() ==
                           db::isolation_level::serializable);
-    _db.set_isolation_level(db::isolation_level::default_level);
+    D_TESTS_DB_CORE_OK(
+        _db.set_isolation_level(db::isolation_level::default_level));
     D_TESTS_DB_CORE_CHECK(_db.get_isolation_level() ==
                           db::isolation_level::read_committed);
-    _db.begin_transaction(db::isolation_level::repeatable_read);
-    D_TESTS_DB_CORE_CHECK(std::get<std::string>(*_db.execute_scalar(
-                              "SHOW transaction_isolation")) ==
-                          "repeatable read");
-    _db.commit();
+    D_TESTS_DB_CORE_OK(
+        _db.begin_transaction(db::isolation_level::repeatable_read));
+    D_TESTS_DB_CORE_CHECK(
+        core::scalar_text(_db, "SHOW transaction_isolation") ==
+        "repeatable read");
+    D_TESTS_DB_CORE_OK(_db.commit());
     D_TESTS_DB_CORE_CHECK(
         (!djinterp::is_detected<db::internal::set_auto_commit_hook_t,
                           postgres::pg_connection>::value));
@@ -581,91 +583,93 @@ void d_tests_postgres_core_protocol(
     std::printf("the protocol\n");
 
     // SQL sent
-    D_TESTS_DB_CORE_CHECK(_db.send_query(
+    D_TESTS_DB_CORE_OK(_db.send_query(
         "SELECT 1; UPDATE core_t SET small = small + 0 WHERE id < 3"));
     D_TESTS_DB_CORE_CHECK(_db.get_transaction_status() == 'A');
     D_TESTS_DB_CORE_CHECK(_db.ping());
 
-    std::unique_ptr<db::buffered_result_set> first  = _db.get_result();
-    std::unique_ptr<db::buffered_result_set> second = _db.get_result();
+    std::unique_ptr<db::buffered_result_set> first =
+        D_TESTS_DB_CORE_MUST(_db.get_result());
+    std::unique_ptr<db::buffered_result_set> second =
+        D_TESTS_DB_CORE_MUST(_db.get_result());
 
     D_TESTS_DB_CORE_CHECK( (first) &&
                            (first->row_count() == 1) );
     D_TESTS_DB_CORE_CHECK( (second) &&
                            (second->column_count() == 0u) &&
                            (_db.get_affected_rows() == 2) );
-    D_TESTS_DB_CORE_CHECK(!_db.get_result());
+    D_TESTS_DB_CORE_CHECK(_db.get_result() == nullptr);
     D_TESTS_DB_CORE_CHECK( (_db.get_transaction_status() == 'I') &&
-                           (!_db.is_busy()) &&
-                           (_db.consume_input()) );
+                           (!_db.is_busy()) );
+    D_TESTS_DB_CORE_OK(_db.consume_input());
 
     // parameters
-    std::unique_ptr<db::buffered_result_set> computed = _db.exec_params(
+    db::buffered_result_set computed = D_TESTS_DB_CORE_MUST(_db.exec_params(
         "SELECT $1::int + 1, $2::text IS NULL",
         std::vector<std::optional<std::string>>{ std::string("41"),
-                                                 std::nullopt });
+                                                 std::nullopt }));
 
-    D_TESTS_DB_CORE_CHECK( (computed->next()) &&
-                           (computed->get_int(0u).value_or(0) == 42) &&
-                           (computed->get_bool(1u).value_or(false)) );
+    D_TESTS_DB_CORE_CHECK( (computed.next()) &&
+                           (computed.get_int(0u) == 42) &&
+                           (computed.get_bool(1u) == true) );
 
-    std::unique_ptr<db::buffered_result_set> named = _db.exec_params(
+    db::buffered_result_set named = D_TESTS_DB_CORE_MUST(_db.exec_params(
         "SELECT name FROM core_t WHERE id = $1",
-        std::vector<std::string>{ "2" });
+        std::vector<std::string>{ "2" }));
 
-    D_TESTS_DB_CORE_CHECK( (named->next()) &&
-                           (named->get_string(0u).value_or("") == "b") );
-    D_TESTS_DB_CORE_THROWS(
-        (void)_db.exec_params("SELECT $1",
-                              std::vector<std::string>{
-                                  std::string("a\0b", 3) }),
-        db::query_exception,
+    D_TESTS_DB_CORE_CHECK( (named.next()) &&
+                           (named.get_string(0u) == "b") );
+    D_TESTS_DB_CORE_FAILS(
+        _db.exec_params("SELECT $1",
+                        std::vector<std::string>{ std::string("a\0b", 3) }),
+        query,
         D_DB_INVALID_ARGUMENT);
 
     // COPY
     const char rows[] = "1\tx\n2\ty\n";
 
-    _db.execute("CREATE TABLE copied (a int, b text)");
-    _db.copy_in_start("COPY copied (a, b) FROM STDIN");
+    D_TESTS_DB_CORE_OK(_db.execute("CREATE TABLE copied (a int, b text)"));
+    D_TESTS_DB_CORE_OK(_db.copy_in_start("COPY copied (a, b) FROM STDIN"));
     D_TESTS_DB_CORE_CHECK(_db.get_transaction_status() == 'A');
-    _db.copy_data(rows, 4u);
-    _db.copy_data(rows + 4, sizeof(rows) - 5u);
+    D_TESTS_DB_CORE_OK(_db.copy_data(rows, 4u));
+    D_TESTS_DB_CORE_OK(_db.copy_data(rows + 4, sizeof(rows) - 5u));
     D_TESTS_DB_CORE_CHECK( (_db.copy_end() == 2) &&
                            (_db.get_affected_rows() == 2) );
-    _db.copy_in_start("COPY copied (a, b) FROM STDIN");
-    _db.copy_data("3\tz\n", 4u);
-    _db.copy_abort("changed our mind");
-    _db.copy_in_start("COPY copied (a, b) FROM STDIN");
-    _db.copy_data("x\ty\n", 4u);
-    D_TESTS_DB_CORE_THROWS(_db.copy_end(),
-                           db::query_exception,
-                           D_POSTGRES_SQLSTATE('2', '2', 'P', '0', '2'));
-    D_TESTS_DB_CORE_THROWS(_db.copy_data("4\tw\n", 4u),
-                           db::query_exception,
-                           D_POSTGRES_SQLSTATE_CONNECTION_EXCEPTION);
-    D_TESTS_DB_CORE_CHECK(std::get<re_std::int64_t>(*_db.execute_scalar(
-                              "SELECT count(*) FROM copied")) == 2);
+    D_TESTS_DB_CORE_OK(_db.copy_in_start("COPY copied (a, b) FROM STDIN"));
+    D_TESTS_DB_CORE_OK(_db.copy_data("3\tz\n", 4u));
+    D_TESTS_DB_CORE_OK(_db.copy_abort("changed our mind"));
+    D_TESTS_DB_CORE_OK(_db.copy_in_start("COPY copied (a, b) FROM STDIN"));
+    D_TESTS_DB_CORE_OK(_db.copy_data("x\ty\n", 4u));
+    D_TESTS_DB_CORE_FAILS(_db.copy_end(),
+                          query,
+                          D_POSTGRES_SQLSTATE('2', '2', 'P', '0', '2'));
+    D_TESTS_DB_CORE_FAILS(_db.copy_data("4\tw\n", 4u),
+                          query,
+                          D_POSTGRES_SQLSTATE_CONNECTION_EXCEPTION);
+    D_TESTS_DB_CORE_CHECK(core::scalar(_db, "SELECT count(*) FROM copied") ==
+                          2);
 
     // notifications
-    _db.listen("core_channel");
-    _db.notify("core_channel", "hello");
+    D_TESTS_DB_CORE_OK(_db.listen("core_channel"));
+    D_TESTS_DB_CORE_OK(_db.notify("core_channel", "hello"));
 
     const std::optional<postgres::pg_notification> arrived =
-        _db.get_notification();
+        D_TESTS_DB_CORE_MUST(_db.get_notification());
 
     D_TESTS_DB_CORE_CHECK( (arrived) &&
                            (arrived->channel == "core_channel") &&
                            (arrived->payload == "hello") &&
                            (arrived->backend_pid == _db.get_backend_pid()) );
-    D_TESTS_DB_CORE_CHECK(!_db.get_notification());
-    _db.unlisten("core_channel");
-    _db.unlisten_all();
-    D_TESTS_DB_CORE_THROWS(_db.unlisten(""),
-                           db::query_exception,
-                           D_DB_INVALID_ARGUMENT);
-    D_TESTS_DB_CORE_THROWS(_db.notify("core_channel", std::string(8000u, 'p')),
-                           db::query_exception,
-                           D_POSTGRES_SQLSTATE_INVALID_PARAMETER_VALUE);
+    D_TESTS_DB_CORE_CHECK(_db.get_notification() == std::nullopt);
+    D_TESTS_DB_CORE_OK(_db.unlisten("core_channel"));
+    D_TESTS_DB_CORE_OK(_db.unlisten_all());
+    D_TESTS_DB_CORE_FAILS(_db.unlisten(""),
+                          query,
+                          D_DB_INVALID_ARGUMENT);
+    D_TESTS_DB_CORE_FAILS(
+        _db.notify("core_channel", std::string(8000u, 'p')),
+        query,
+        D_POSTGRES_SQLSTATE_INVALID_PARAMETER_VALUE);
 
     // large objects
     const std::string in   = "d_tests_postgres_core_lo_in.bin";
@@ -683,9 +687,9 @@ void d_tests_postgres_core_protocol(
         file.write(data.data(), static_cast<std::streamsize>(data.size()));
     }
 
-    const unsigned int oid = _db.lo_import(in);
+    const unsigned int oid = D_TESTS_DB_CORE_MUST(_db.lo_import(in));
 
-    _db.lo_export(oid, out);
+    D_TESTS_DB_CORE_OK(_db.lo_export(oid, out));
 
     {
         std::ifstream     file(out, std::ios::binary);
@@ -695,16 +699,17 @@ void d_tests_postgres_core_protocol(
         D_TESTS_DB_CORE_CHECK( (oid != 0u) && (back == data) );
     }
 
-    D_TESTS_DB_CORE_THROWS(_db.lo_export(0u, out),
-                           db::query_exception,
-                           D_POSTGRES_SQLSTATE('4', '2', '7', '0', '4'));
-    D_TESTS_DB_CORE_THROWS((void)_db.lo_import("d_tests_no_such_file"),
-                           db::query_exception,
-                           D_DB_NOT_FOUND);
-    D_TESTS_DB_CORE_THROWS((void)_db.lo_import(std::string("a\0b", 3)),
-                           db::query_exception,
-                           D_DB_INVALID_ARGUMENT);
-    _db.execute("SELECT lo_unlink(" + std::to_string(oid) + ")");
+    D_TESTS_DB_CORE_FAILS(_db.lo_export(0u, out),
+                          query,
+                          D_POSTGRES_SQLSTATE('4', '2', '7', '0', '4'));
+    D_TESTS_DB_CORE_FAILS(_db.lo_import("d_tests_no_such_file"),
+                          query,
+                          D_DB_NOT_FOUND);
+    D_TESTS_DB_CORE_FAILS(_db.lo_import(std::string("a\0b", 3)),
+                          query,
+                          D_DB_INVALID_ARGUMENT);
+    D_TESTS_DB_CORE_OK(
+        _db.execute("SELECT lo_unlink(" + std::to_string(oid) + ")"));
     (void)std::remove(in.c_str());
     (void)std::remove(out.c_str());
     static_assert(postgres::has_pg_large_objects_v<postgres::pg_connection>,
@@ -746,38 +751,40 @@ void d_tests_postgres_core_pipelines(
     std::printf("rows a few at a time, pipelines\n");
 
     // the rows of a statement a row a result, then its end
-    D_TESTS_DB_CORE_CHECK(_db.send_query("SELECT generate_series(1, 2)"));
-    _db.set_chunked_rows_mode(1);
+    D_TESTS_DB_CORE_OK(_db.send_query("SELECT generate_series(1, 2)"));
+    D_TESTS_DB_CORE_OK(_db.set_chunked_rows_mode(1));
 
     for (int r = 0; r < 2; ++r)
     {
-        std::unique_ptr<db::buffered_result_set> row = _db.get_result();
+        std::unique_ptr<db::buffered_result_set> row =
+            D_TESTS_DB_CORE_MUST(_db.get_result());
 
         D_TESTS_DB_CORE_CHECK( (row) && (row->row_count() == 1) );
     }
 
-    std::unique_ptr<db::buffered_result_set> end = _db.get_result();
+    std::unique_ptr<db::buffered_result_set> end =
+        D_TESTS_DB_CORE_MUST(_db.get_result());
 
     D_TESTS_DB_CORE_CHECK( (end) &&
                            (end->row_count() == 0) &&
                            (end->column_count() == 1u) &&
                            (_db.get_affected_rows() == 2) );
-    D_TESTS_DB_CORE_CHECK(!_db.get_result());
-    D_TESTS_DB_CORE_THROWS(_db.set_chunked_rows_mode(1),
-                           db::query_exception,
-                           D_POSTGRES_SQLSTATE_CONNECTION_EXCEPTION);
-    D_TESTS_DB_CORE_THROWS(_db.set_chunked_rows_mode(0),
-                           db::query_exception,
-                           D_DB_INVALID_ARGUMENT);
+    D_TESTS_DB_CORE_CHECK(_db.get_result() == nullptr);
+    D_TESTS_DB_CORE_FAILS(_db.set_chunked_rows_mode(1),
+                          query,
+                          D_POSTGRES_SQLSTATE_CONNECTION_EXCEPTION);
+    D_TESTS_DB_CORE_FAILS(_db.set_chunked_rows_mode(0),
+                          query,
+                          D_DB_INVALID_ARGUMENT);
     D_TESTS_DB_CORE_CHECK(postgres::pg_connection::supports_chunked_rows() ==
                           (db::face::postgres::client_version_number() >=
                            170000));
 
     if (!postgres::pg_connection::supports_chunked_rows())
     {
-        D_TESTS_DB_CORE_THROWS(_db.set_chunked_rows_mode(2),
-                               db::query_exception,
-                               D_DB_UNSUPPORTED);
+        D_TESTS_DB_CORE_FAILS(_db.set_chunked_rows_mode(2),
+                              query,
+                              D_DB_UNSUPPORTED);
     }
 
     D_TESTS_DB_CORE_CHECK(_db.get_pipeline_status() ==
@@ -785,139 +792,146 @@ void d_tests_postgres_core_pipelines(
 
     if (postgres::pg_connection::supports_pipeline())
     {
-        _db.enter_pipeline();
+        D_TESTS_DB_CORE_OK(_db.enter_pipeline());
         D_TESTS_DB_CORE_CHECK(_db.get_pipeline_status() ==
                               postgres::pg_pipeline_status::on);
 
         // a batch with a failure, and one after it
-        _db.send_query("SELECT 1");
-        _db.send_query("SELECT * FROM no_table");
-        _db.send_query("SELECT 2");
-        _db.pipeline_sync();
-        _db.send_query("SELECT 3");
-        _db.pipeline_sync();
-        D_TESTS_DB_CORE_THROWS(_db.execute("SELECT 9"),
-                               db::query_exception,
-                               D_POSTGRES_SQLSTATE_CONNECTION_EXCEPTION);
-        D_TESTS_DB_CORE_CHECK(_db.get_result() != nullptr);
+        D_TESTS_DB_CORE_OK(_db.send_query("SELECT 1"));
+        D_TESTS_DB_CORE_OK(_db.send_query("SELECT * FROM no_table"));
+        D_TESTS_DB_CORE_OK(_db.send_query("SELECT 2"));
+        D_TESTS_DB_CORE_OK(_db.pipeline_sync());
+        D_TESTS_DB_CORE_OK(_db.send_query("SELECT 3"));
+        D_TESTS_DB_CORE_OK(_db.pipeline_sync());
+        D_TESTS_DB_CORE_FAILS(_db.execute("SELECT 9"),
+                              query,
+                              D_POSTGRES_SQLSTATE_CONNECTION_EXCEPTION);
+        D_TESTS_DB_CORE_CHECK(
+            D_TESTS_DB_CORE_MUST(_db.get_result()) != nullptr);
 
-        try
-        {
-            (void)_db.get_result();
-            D_TESTS_DB_CORE_CHECK(false);
-        }
-        catch (const db::query_exception& e)
-        {
-            D_TESTS_DB_CORE_CHECK( (e.error_code() ==
-                                    D_POSTGRES_SQLSTATE_UNDEFINED_TABLE) &&
-                                   (std::strstr(e.what(), "no_table") !=
-                                    nullptr) );
-        }
+        const db::DResult<std::unique_ptr<db::buffered_result_set>> missing =
+            _db.get_result();
+
+        D_TESTS_DB_CORE_FAILS(missing,
+                              query,
+                              D_POSTGRES_SQLSTATE_UNDEFINED_TABLE);
+        D_TESTS_DB_CORE_CHECK( (!missing) &&
+                               (missing.error().m_message.find(
+                                    "no_table") != std::string::npos) );
 
         D_TESTS_DB_CORE_CHECK(_db.get_pipeline_status() ==
                               postgres::pg_pipeline_status::aborted);
-        D_TESTS_DB_CORE_THROWS(
-            (void)_db.get_result(),
-            db::query_exception,
-            D_POSTGRES_SQLSTATE_IN_FAILED_SQL_TRANSACTION);
-        D_TESTS_DB_CORE_CHECK(!_db.get_result());
+        D_TESTS_DB_CORE_FAILS(_db.get_result(),
+                              query,
+                              D_POSTGRES_SQLSTATE_IN_FAILED_SQL_TRANSACTION);
+        D_TESTS_DB_CORE_CHECK(_db.get_result() == nullptr);
         D_TESTS_DB_CORE_CHECK(_db.get_pipeline_status() ==
                               postgres::pg_pipeline_status::on);
 
-        std::unique_ptr<db::buffered_result_set> third = _db.get_result();
+        std::unique_ptr<db::buffered_result_set> third =
+            D_TESTS_DB_CORE_MUST(_db.get_result());
 
         D_TESTS_DB_CORE_CHECK( (third) &&
                                (third->next()) &&
-                               (third->get_int(0u).value_or(0) == 3) );
-        D_TESTS_DB_CORE_CHECK(!_db.get_result());
-        D_TESTS_DB_CORE_CHECK(!_db.get_result());
+                               (third->get_int(0u) == 3) );
+        D_TESTS_DB_CORE_CHECK(_db.get_result() == nullptr);
+        D_TESTS_DB_CORE_CHECK(_db.get_result() == nullptr);
 
         // a row a result, for the statement asked for
-        _db.send_query("SELECT generate_series(1, 2)");
-        _db.send_query("SELECT generate_series(1, 2)");
-        _db.pipeline_sync();
-        _db.set_chunked_rows_mode(1);
+        D_TESTS_DB_CORE_OK(_db.send_query("SELECT generate_series(1, 2)"));
+        D_TESTS_DB_CORE_OK(_db.send_query("SELECT generate_series(1, 2)"));
+        D_TESTS_DB_CORE_OK(_db.pipeline_sync());
+        D_TESTS_DB_CORE_OK(_db.set_chunked_rows_mode(1));
 
-        std::unique_ptr<db::buffered_result_set> one = _db.get_result();
+        std::unique_ptr<db::buffered_result_set> one =
+            D_TESTS_DB_CORE_MUST(_db.get_result());
 
         D_TESTS_DB_CORE_CHECK( (one) && (one->row_count() == 1) );
-        D_TESTS_DB_CORE_CHECK(_db.get_result() != nullptr);
-        D_TESTS_DB_CORE_CHECK(_db.get_result() != nullptr);
+        D_TESTS_DB_CORE_CHECK(
+            D_TESTS_DB_CORE_MUST(_db.get_result()) != nullptr);
+        D_TESTS_DB_CORE_CHECK(
+            D_TESTS_DB_CORE_MUST(_db.get_result()) != nullptr);
 
-        std::unique_ptr<db::buffered_result_set> both = _db.get_result();
+        std::unique_ptr<db::buffered_result_set> both =
+            D_TESTS_DB_CORE_MUST(_db.get_result());
 
         D_TESTS_DB_CORE_CHECK( (both) && (both->row_count() == 2) );
-        D_TESTS_DB_CORE_CHECK(!_db.get_result());
+        D_TESTS_DB_CORE_CHECK(_db.get_result() == nullptr);
 
         // after the last synchronization point: waited for, then polled for
-        _db.send_query("SELECT 42");
+        D_TESTS_DB_CORE_OK(_db.send_query("SELECT 42"));
 
-        std::unique_ptr<db::buffered_result_set> waited = _db.get_result();
+        std::unique_ptr<db::buffered_result_set> waited =
+            D_TESTS_DB_CORE_MUST(_db.get_result());
 
         D_TESTS_DB_CORE_CHECK( (waited) &&
                                (waited->next()) &&
-                               (waited->get_int(0u).value_or(0) == 42) );
-        D_TESTS_DB_CORE_CHECK(!_db.get_result());
-        _db.send_query("SELECT 43");
-        _db.pipeline_flush();
+                               (waited->get_int(0u) == 42) );
+        D_TESTS_DB_CORE_CHECK(_db.get_result() == nullptr);
+        D_TESTS_DB_CORE_OK(_db.send_query("SELECT 43"));
+        D_TESTS_DB_CORE_OK(_db.pipeline_flush());
 
-        unsigned long waits = 0u;
+        unsigned long     waits = 0u;
+        db::DResult<void> consumed;
 
-        while ( (_db.is_busy()) &&
+        while ( (consumed)         &&
+                (_db.is_busy())    &&
                 (waits < 100000000u) )
         {
-            (void)_db.consume_input();
+            consumed = _db.consume_input();
             ++waits;
         }
 
-        std::unique_ptr<db::buffered_result_set> polled = _db.get_result();
+        D_TESTS_DB_CORE_OK(consumed);
+
+        std::unique_ptr<db::buffered_result_set> polled =
+            D_TESTS_DB_CORE_MUST(_db.get_result());
 
         D_TESTS_DB_CORE_CHECK( (polled) &&
                                (polled->next()) &&
-                               (polled->get_int(0u).value_or(0) == 43) );
-        _db.pipeline_sync();
-        D_TESTS_DB_CORE_CHECK(!_db.get_result());
+                               (polled->get_int(0u) == 43) );
+        D_TESTS_DB_CORE_OK(_db.pipeline_sync());
+        D_TESTS_DB_CORE_CHECK(_db.get_result() == nullptr);
 
-        _db.exit_pipeline();
+        D_TESTS_DB_CORE_OK(_db.exit_pipeline());
         D_TESTS_DB_CORE_CHECK(_db.get_pipeline_status() ==
                               postgres::pg_pipeline_status::off);
-        D_TESTS_DB_CORE_THROWS(_db.pipeline_sync(),
-                               db::query_exception,
-                               D_POSTGRES_SQLSTATE_CONNECTION_EXCEPTION);
-        D_TESTS_DB_CORE_THROWS(_db.pipeline_flush(),
-                               db::query_exception,
-                               D_POSTGRES_SQLSTATE_CONNECTION_EXCEPTION);
-        D_TESTS_DB_CORE_CHECK(std::get<re_std::int32_t>(
-                                  *_db.execute_scalar("SELECT 5")) == 5);
+        D_TESTS_DB_CORE_FAILS(_db.pipeline_sync(),
+                              query,
+                              D_POSTGRES_SQLSTATE_CONNECTION_EXCEPTION);
+        D_TESTS_DB_CORE_FAILS(_db.pipeline_flush(),
+                              query,
+                              D_POSTGRES_SQLSTATE_CONNECTION_EXCEPTION);
+        D_TESTS_DB_CORE_CHECK(core::scalar(_db, "SELECT 5") == 5);
     }
     else
     {
-        D_TESTS_DB_CORE_THROWS(_db.enter_pipeline(),
-                               db::query_exception,
-                               D_DB_UNSUPPORTED);
-        D_TESTS_DB_CORE_THROWS(_db.pipeline_sync(),
-                               db::query_exception,
-                               D_DB_UNSUPPORTED);
-        D_TESTS_DB_CORE_THROWS(_db.pipeline_flush(),
-                               db::query_exception,
-                               D_DB_UNSUPPORTED);
+        D_TESTS_DB_CORE_FAILS(_db.enter_pipeline(),
+                              query,
+                              D_DB_UNSUPPORTED);
+        D_TESTS_DB_CORE_FAILS(_db.pipeline_sync(),
+                              query,
+                              D_DB_UNSUPPORTED);
+        D_TESTS_DB_CORE_FAILS(_db.pipeline_flush(),
+                              query,
+                              D_DB_UNSUPPORTED);
         D_TESTS_DB_CORE_CHECK(_db.get_pipeline_status() ==
                               postgres::pg_pipeline_status::off);
     }
 
     // a statement PREPARE made, closed by its name
-    _db.execute("PREPARE core_named AS SELECT 1");
-    _db.close_prepared("core_named");
-    D_TESTS_DB_CORE_THROWS(_db.execute("EXECUTE core_named"),
-                           db::query_exception,
-                           D_POSTGRES_SQLSTATE('2', '6', '0', '0', '0'));
-    _db.close_prepared("core_named");
-    D_TESTS_DB_CORE_THROWS(_db.close_prepared(""),
-                           db::query_exception,
-                           D_DB_INVALID_ARGUMENT);
-    D_TESTS_DB_CORE_THROWS(_db.close_prepared(std::string("a\0b", 3)),
-                           db::query_exception,
-                           D_DB_INVALID_ARGUMENT);
+    D_TESTS_DB_CORE_OK(_db.execute("PREPARE core_named AS SELECT 1"));
+    D_TESTS_DB_CORE_OK(_db.close_prepared("core_named"));
+    D_TESTS_DB_CORE_FAILS(_db.execute("EXECUTE core_named"),
+                          query,
+                          D_POSTGRES_SQLSTATE('2', '6', '0', '0', '0'));
+    D_TESTS_DB_CORE_OK(_db.close_prepared("core_named"));
+    D_TESTS_DB_CORE_FAILS(_db.close_prepared(""),
+                          query,
+                          D_DB_INVALID_ARGUMENT);
+    D_TESTS_DB_CORE_FAILS(_db.close_prepared(std::string("a\0b", 3)),
+                          query,
+                          D_DB_INVALID_ARGUMENT);
 
     // the pipeline concepts
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
@@ -945,7 +959,7 @@ and a connection the server ends.
   - the backend's process id, the server's encoding and version
   - has_table and list_tables in the current schema
   - the last id: 0 in a session that has used no sequence
-  - a connection pg_terminate_backend ends: connection_exception, the
+  - a connection pg_terminate_backend ends: a connection failure, the
     connection in error and its state 'U' once disconnected; reconnect
 */
 void d_tests_postgres_core_session(
@@ -958,41 +972,40 @@ void d_tests_postgres_core_session(
     D_TESTS_DB_CORE_CHECK(_db.escape_literal("it's") == "'it''s'");
     D_TESTS_DB_CORE_CHECK(_db.escape_literal("a\\b") == " E'a\\\\b'");
     D_TESTS_DB_CORE_CHECK(_db.escape_identifier("a\"b") == "\"a\"\"b\"");
-    D_TESTS_DB_CORE_THROWS((void)_db.escape_literal(std::string("\0", 1)),
-                           db::query_exception,
-                           D_DB_INVALID_ARGUMENT);
+    D_TESTS_DB_CORE_FAILS(_db.escape_literal(std::string("\0", 1)),
+                          query,
+                          D_DB_INVALID_ARGUMENT);
     D_TESTS_DB_CORE_CHECK( (_db.get_backend_pid() > 0) &&
-                           (std::get<re_std::int32_t>(*_db.execute_scalar(
-                                "SELECT pg_backend_pid()")) ==
+                           (core::scalar(_db, "SELECT pg_backend_pid()") ==
                             _db.get_backend_pid()) );
     D_TESTS_DB_CORE_CHECK( (_db.get_parameter_status("server_encoding") ==
                             "UTF8") &&
                            (_db.get_parameter_status("no_such") == "") &&
                            (!_db.get_server_version().empty()) );
-    D_TESTS_DB_CORE_CHECK( (_db.has_table("core_t")) &&
-                           (!_db.has_table("nope")) );
+    D_TESTS_DB_CORE_CHECK( (_db.has_table("core_t") == true) &&
+                           (_db.has_table("nope") == false) );
     D_TESTS_DB_CORE_CHECK(_db.list_tables() ==
                           (std::vector<std::string>{ "copied", "core_t" }));
     D_TESTS_DB_CORE_CHECK(_db.get_native_handle() != nullptr);
 
     postgres::pg_connection fresh(server_config(_schema));
 
-    fresh.connect();
+    D_TESTS_DB_CORE_OK(fresh.connect());
     D_TESTS_DB_CORE_CHECK(fresh.get_last_insert_id() == 0);
 
     // ended by the server
     postgres::pg_connection killer(server_config(_schema));
 
-    killer.connect();
-    killer.execute("SELECT pg_terminate_backend(" +
-                   std::to_string(fresh.get_backend_pid()) + ")");
-    D_TESTS_DB_CORE_THROWS_ANY(fresh.execute("SELECT 1"),
-                               db::connection_exception);
+    D_TESTS_DB_CORE_OK(killer.connect());
+    D_TESTS_DB_CORE_OK(killer.execute(
+        "SELECT pg_terminate_backend(" +
+        std::to_string(fresh.get_backend_pid()) + ")"));
+    D_TESTS_DB_CORE_FAILS_ANY(fresh.execute("SELECT 1"), connection);
     D_TESTS_DB_CORE_CHECK(fresh.get_state() == db::DConnectionState::error);
     fresh.disconnect();
     D_TESTS_DB_CORE_CHECK( (fresh.get_transaction_status() == 'U') &&
                            (fresh.get_backend_pid() == 0) );
-    fresh.reconnect();
+    D_TESTS_DB_CORE_OK(fresh.reconnect());
     D_TESTS_DB_CORE_CHECK(fresh.is_connected());
 
     return;
@@ -1026,7 +1039,7 @@ void d_tests_postgres_core_tables(
     const std::string other = _schema + "_other";
     db::table_schema  schema;
 
-    _db.execute("CREATE SCHEMA " + other);
+    D_TESTS_DB_CORE_OK(_db.execute("CREATE SCHEMA " + other));
     schema.table_name = "events";
     schema.columns    = { db::column_info("id",
                                           db::field_type::big_integer,
@@ -1045,11 +1058,10 @@ void d_tests_postgres_core_tables(
     D_TESTS_DB_CORE_CHECK( (events.get_schema_name() == other) &&
                            (events.qualified_table_name() ==
                             "\"" + other + "\".\"events\"") );
-    events.create_table();
-    D_TESTS_DB_CORE_CHECK(events.exists());
-    D_TESTS_DB_CORE_THROWS_ANY((void)_db.execute_query(
-                                   "SELECT * FROM events"),
-                               db::query_exception);
+    D_TESTS_DB_CORE_OK(events.create_table());
+    D_TESTS_DB_CORE_CHECK(events.exists() == true);
+    D_TESTS_DB_CORE_FAILS_ANY(_db.execute_query("SELECT * FROM events"),
+                              query);
 
     // a commit by COPY
     const clock::time_point instant =
@@ -1058,16 +1070,17 @@ void d_tests_postgres_core_tables(
 
     events.set_use_copy_on_commit(true);
     D_TESTS_DB_CORE_CHECK(events.uses_copy_on_commit());
-    events.insert_row({ core::big_value(1),
-                        core::text_value("tab\there\nnew\\line"),
-                        db::value(std::vector<re_std::uint8_t>{ 0x00u, 0x5Cu,
-                                                                0xFFu }),
-                        db::value(instant),
-                        db::value(true),
-                        db::value(2.5) });
-    events.insert_row({ core::big_value(2), db::value(), db::value(),
-                        db::value(), db::value(), db::value() });
-    events.commit();
+    D_TESTS_DB_CORE_OK(events.insert_row(
+        { core::big_value(1),
+          core::text_value("tab\there\nnew\\line"),
+          db::value(std::vector<re_std::uint8_t>{ 0x00u, 0x5Cu, 0xFFu }),
+          db::value(instant),
+          db::value(true),
+          db::value(2.5) }));
+    D_TESTS_DB_CORE_OK(events.insert_row(
+        { core::big_value(2), db::value(), db::value(),
+          db::value(), db::value(), db::value() }));
+    D_TESTS_DB_CORE_OK(events.commit());
     D_TESTS_DB_CORE_CHECK( (!events.is_dirty()) &&
                            (events.row_count_remote() == 2) );
 
@@ -1088,21 +1101,22 @@ void d_tests_postgres_core_tables(
 
     // a row the server refuses - its key taken behind the table's back -
     // fails the whole COPY
-    _db.execute("INSERT INTO " + table + " (id) VALUES (5)");
-    events.insert_row({ core::big_value(3), core::text_value("ok"),
-                        db::value(), db::value(), db::value(),
-                        db::value() });
-    events.insert_row({ core::big_value(5), core::text_value("again"),
-                        db::value(), db::value(), db::value(),
-                        db::value() });
-    D_TESTS_DB_CORE_THROWS(events.commit(),
-                           db::query_exception,
-                           D_POSTGRES_SQLSTATE_UNIQUE_VIOLATION);
+    D_TESTS_DB_CORE_OK(
+        _db.execute("INSERT INTO " + table + " (id) VALUES (5)"));
+    D_TESTS_DB_CORE_OK(events.insert_row(
+        { core::big_value(3), core::text_value("ok"),
+          db::value(), db::value(), db::value(), db::value() }));
+    D_TESTS_DB_CORE_OK(events.insert_row(
+        { core::big_value(5), core::text_value("again"),
+          db::value(), db::value(), db::value(), db::value() }));
+    D_TESTS_DB_CORE_FAILS(events.commit(),
+                          query,
+                          D_POSTGRES_SQLSTATE_UNIQUE_VIOLATION);
     D_TESTS_DB_CORE_CHECK( (events.is_dirty()) &&
                            (events.row_count_remote() == 3) &&
                            (!_db.in_transaction()) &&
                            (_db.is_connected()) );
-    events.refresh();
+    D_TESTS_DB_CORE_OK(events.refresh());
     D_TESTS_DB_CORE_CHECK(events.rows() == 3u);
 
     // a key left to an identity: inserted, not copied
@@ -1118,70 +1132,76 @@ void d_tests_postgres_core_tables(
     postgres::postgres_table<> serials(_db, generated);
 
     serials.set_schema_name(other);
-    serials.create_table();
+    D_TESTS_DB_CORE_OK(serials.create_table());
     serials.set_use_copy_on_commit(true);
-    serials.insert_row({ db::value(), core::int_value(4) });
-    serials.commit();
+    D_TESTS_DB_CORE_OK(serials.insert_row({ db::value(), core::int_value(4) }));
+    D_TESTS_DB_CORE_OK(serials.commit());
     D_TESTS_DB_CORE_CHECK( (serials.rows() == 1u) &&
                            (core::number(serials.cell(0u, 0u)) == 1) );
 
     // upkeep through the layer
-    events.analyze_table();
-    events.vacuum_table();
-    events.vacuum_full_table();
-    events.reindex_table();
+    D_TESTS_DB_CORE_OK(events.analyze_table());
+    D_TESTS_DB_CORE_OK(events.vacuum_table());
+    D_TESTS_DB_CORE_OK(events.vacuum_full_table());
+    D_TESTS_DB_CORE_OK(events.reindex_table());
 
     if (_db.get_face().server_at_least(12u, 0u))
     {
-        events.reindex_table(true);
+        D_TESTS_DB_CORE_OK(events.reindex_table(true));
     }
     else
     {
-        D_TESTS_DB_CORE_THROWS(events.reindex_table(true),
-                               db::query_exception,
-                               D_DB_UNSUPPORTED);
+        D_TESTS_DB_CORE_FAILS(events.reindex_table(true),
+                              query,
+                              D_DB_UNSUPPORTED);
     }
 
-    _db.begin_transaction();
-    D_TESTS_DB_CORE_THROWS(events.vacuum_table(),
-                           db::query_exception,
-                           D_POSTGRES_SQLSTATE_ACTIVE_SQL_TRANSACTION);
-    _db.rollback();
-    _db.execute("DROP SCHEMA " + other + " CASCADE");
-    D_TESTS_DB_CORE_CHECK(!events.exists());
+    D_TESTS_DB_CORE_OK(_db.begin_transaction());
+    D_TESTS_DB_CORE_FAILS(events.vacuum_table(),
+                          query,
+                          D_POSTGRES_SQLSTATE_ACTIVE_SQL_TRANSACTION);
+    D_TESTS_DB_CORE_OK(_db.rollback());
+    D_TESTS_DB_CORE_OK(_db.execute("DROP SCHEMA " + other + " CASCADE"));
+    D_TESTS_DB_CORE_CHECK(events.exists() == false);
 
     // rows exchanging keys under a DEFERRABLE key, deferred for the
     // updates, in the program's transaction too (no foreign key can
     // reference a deferrable one)
-    _db.execute("CREATE TABLE swapped (id integer PRIMARY KEY DEFERRABLE, "
-                "name text)");
-    _db.execute("INSERT INTO swapped VALUES (1, 'one'), (2, 'two')");
+    D_TESTS_DB_CORE_OK(_db.execute("CREATE TABLE swapped (id integer "
+                                   "PRIMARY KEY DEFERRABLE, name text)"));
+    D_TESTS_DB_CORE_OK(
+        _db.execute("INSERT INTO swapped VALUES (1, 'one'), (2, 'two')"));
 
     postgres::postgres_table<> exchanged(_db, std::string("swapped"));
 
-    exchanged.fetch_schema();
+    D_TESTS_DB_CORE_OK(exchanged.fetch_schema());
     exchanged.set_order("id");
-    exchanged.refresh();
-    exchanged.update_cell(0u, "id", db::value(re_std::int32_t(2)));
-    exchanged.update_cell(1u, "id", db::value(re_std::int32_t(1)));
-    exchanged.commit();
-    D_TESTS_DB_CORE_CHECK(std::get<std::string>(*_db.execute_scalar(
-                              "SELECT name FROM swapped WHERE id = 2")) ==
-                          "one");
+    D_TESTS_DB_CORE_OK(exchanged.refresh());
+    D_TESTS_DB_CORE_OK(
+        exchanged.update_cell(0u, "id", db::value(re_std::int32_t(2))));
+    D_TESTS_DB_CORE_OK(
+        exchanged.update_cell(1u, "id", db::value(re_std::int32_t(1))));
+    D_TESTS_DB_CORE_OK(exchanged.commit());
+    D_TESTS_DB_CORE_CHECK(
+        core::scalar_text(_db, "SELECT name FROM swapped WHERE id = 2") ==
+        "one");
 
     {
         db::transaction<postgres::pg_connection> work(_db);
 
-        exchanged.update_cell(0u, "id", db::value(re_std::int32_t(1)));
-        exchanged.update_cell(1u, "id", db::value(re_std::int32_t(2)));
-        exchanged.commit();
-        work.commit();
+        D_TESTS_DB_CORE_OK(work.result());
+        D_TESTS_DB_CORE_OK(
+            exchanged.update_cell(0u, "id", db::value(re_std::int32_t(1))));
+        D_TESTS_DB_CORE_OK(
+            exchanged.update_cell(1u, "id", db::value(re_std::int32_t(2))));
+        D_TESTS_DB_CORE_OK(exchanged.commit());
+        D_TESTS_DB_CORE_OK(work.commit());
     }
 
-    D_TESTS_DB_CORE_CHECK(std::get<std::string>(*_db.execute_scalar(
-                              "SELECT name FROM swapped WHERE id = 1")) ==
-                          "one");
-    _db.execute("DROP TABLE swapped");
+    D_TESTS_DB_CORE_CHECK(
+        core::scalar_text(_db, "SELECT name FROM swapped WHERE id = 1") ==
+        "one");
+    D_TESTS_DB_CORE_OK(_db.execute("DROP TABLE swapped"));
 
     return;
 }
@@ -1212,7 +1232,7 @@ void d_tests_postgres_core_support(
     D_TESTS_DB_CORE_CHECK(postgres::pg_connection::supports_pipeline() ==
                           (db::face::postgres::client_version_number() >=
                            140000));
-    db.connect();
+    D_TESTS_DB_CORE_OK(db.connect());
 
     const auto at_least = [&db](unsigned _major) -> bool
     {
@@ -1263,7 +1283,7 @@ void d_tests_postgres_core_support(
 d_tests_postgres_core_stubs
   Over a layer built without libpq.
   Tests the following:
-  - connect throws connection_exception with D_DB_UNSUPPORTED, and leaves
+  - connect fails, a connection failure with D_DB_UNSUPPORTED, and leaves
     the connection in error; the state is 'U'
   - no libpq to support pipelines
 */
@@ -1273,13 +1293,10 @@ void d_tests_postgres_core_stubs(void)
 
     postgres::pg_connection db(server_config(""));
 
-    D_TESTS_DB_CORE_THROWS(db.connect(),
-                           db::connection_exception,
-                           D_DB_UNSUPPORTED);
+    D_TESTS_DB_CORE_FAILS(db.connect(), connection, D_DB_UNSUPPORTED);
     D_TESTS_DB_CORE_CHECK( (db.get_state() == db::DConnectionState::error) &&
                            (db.get_transaction_status() == 'U') );
-    D_TESTS_DB_CORE_THROWS_ANY(db.execute("SELECT 1"),
-                               db::connection_exception);
+    D_TESTS_DB_CORE_FAILS_ANY(db.execute("SELECT 1"), connection);
     D_TESTS_DB_CORE_CHECK( (!postgres::pg_connection::supports_pipeline()) &&
                            (!db.supports_jsonb()) );
 
@@ -1309,14 +1326,13 @@ int main(void)
 
     postgres::pg_connection setup(server_config(""));
 
+    const db::DResult<void> reached = setup.connect();
+
     // a server to reach, or nothing to run against
-    try
+    if (!reached)
     {
-        setup.connect();
-    }
-    catch (const db::connection_exception& e)
-    {
-        std::printf("  no server reached (%s)\n", e.what());
+        std::printf("  no server reached (%s)\n",
+                    reached.error().m_message.c_str());
         D_TESTS_DB_CORE_CHECK(!required);
 
         return core::summary("no server");
@@ -1326,13 +1342,14 @@ int main(void)
         std::chrono::system_clock::now().time_since_epoch().count() %
         100000000);
 
-    setup.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");
-    setup.execute("CREATE SCHEMA " + schema);
+    D_TESTS_DB_CORE_OK(
+        setup.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE"));
+    D_TESTS_DB_CORE_MUST(setup.execute("CREATE SCHEMA " + schema));
 
     {
         postgres::pg_connection db(server_config(schema));
 
-        db.connect();
+        D_TESTS_DB_CORE_MUST(db.connect());
         core::queries(db, g_dialect);
         core::statements(db, g_dialect);
         core::transactions(db);
@@ -1376,7 +1393,7 @@ int main(void)
         d_tests_postgres_core_tables(db, schema);
     }
 
-    setup.execute("DROP SCHEMA " + schema + " CASCADE");
+    D_TESTS_DB_CORE_OK(setup.execute("DROP SCHEMA " + schema + " CASCADE"));
 
     return core::summary("PostgreSQL " + setup.get_server_version() +
                          ", libpq " +

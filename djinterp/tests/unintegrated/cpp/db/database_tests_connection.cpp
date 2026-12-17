@@ -57,9 +57,9 @@ namespace testing
         mock_conn mock(&probe);
         connection<mock_conn>& conn = mock;
 
-        conn.connect();
+        D_DB_OK(conn.connect());
         conn.disconnect();
-        conn.reconnect();
+        D_DB_OK(conn.reconnect());
         D_DB_CHECK(probe.connect_calls == 1);
         D_DB_CHECK(probe.disconnect_calls == 1);
         D_DB_CHECK(probe.reconnect_calls == 1);
@@ -97,7 +97,7 @@ namespace testing
         D_DB_CHECK(conn.execute_update("q2") == k_conn_update_val);
         D_DB_CHECK(probe.last_query == "q2");
 
-        D_DB_CHECK(conn.execute("q3") == true);
+        D_DB_OK(conn.execute("q3"));
         D_DB_CHECK(probe.last_query == "q3");
 
         return true;
@@ -135,19 +135,19 @@ namespace testing
         mock_conn mock(&probe);
         connection<mock_conn>& conn = mock;
 
-        conn.begin_transaction();
+        D_DB_OK(conn.begin_transaction());
         D_DB_CHECK(probe.begin_calls == 1);
         D_DB_CHECK(conn.in_transaction() == true);
 
-        conn.commit();
+        D_DB_OK(conn.commit());
         D_DB_CHECK(probe.commit_calls == 1);
         D_DB_CHECK(conn.in_transaction() == false);
 
-        conn.begin_transaction();
+        D_DB_OK(conn.begin_transaction());
         D_DB_CHECK(probe.begin_calls == 2);
         D_DB_CHECK(conn.in_transaction() == true);
 
-        conn.rollback();
+        D_DB_OK(conn.rollback());
         D_DB_CHECK(probe.rollback_calls == 1);
         D_DB_CHECK(conn.in_transaction() == false);
 
@@ -176,7 +176,7 @@ namespace testing
         mock_conn mock(&probe);
         connection<mock_conn>& conn = mock;
 
-        conn.begin_transaction(isolation_level::serializable);
+        D_DB_OK(conn.begin_transaction(isolation_level::serializable));
         D_DB_CHECK(probe.begin_iso_calls == 1);
         D_DB_CHECK(probe.last_set_iso == isolation_level::serializable);
         D_DB_CHECK(conn.in_transaction() == true);
@@ -184,11 +184,11 @@ namespace testing
         D_DB_CHECK(conn.get_isolation_level() == isolation_level::repeatable_read);
         D_DB_CHECK(probe.get_iso_calls == 1);
 
-        conn.set_isolation_level(isolation_level::read_committed);
+        D_DB_OK(conn.set_isolation_level(isolation_level::read_committed));
         D_DB_CHECK(probe.set_iso_calls == 1);
         D_DB_CHECK(probe.last_set_iso == isolation_level::read_committed);
 
-        conn.commit();
+        D_DB_OK(conn.commit());
 
         return true;
     }
@@ -209,15 +209,15 @@ namespace testing
         mock_conn mock(&probe);
         connection<mock_conn>& conn = mock;
 
-        conn.create_savepoint("s1");
+        D_DB_OK(conn.create_savepoint("s1"));
         D_DB_CHECK(probe.savepoint_calls == 1);
         D_DB_CHECK(probe.last_savepoint == "s1");
 
-        conn.rollback_to_savepoint("s2");
+        D_DB_OK(conn.rollback_to_savepoint("s2"));
         D_DB_CHECK(probe.rollback_sp_calls == 1);
         D_DB_CHECK(probe.last_savepoint == "s2");
 
-        conn.release_savepoint("s3");
+        D_DB_OK(conn.release_savepoint("s3"));
         D_DB_CHECK(probe.release_sp_calls == 1);
         D_DB_CHECK(probe.last_savepoint == "s3");
 
@@ -263,12 +263,12 @@ namespace testing
         D_DB_CHECK(conn.get_config().host == "localhost");
         D_DB_CHECK(conn.get_auto_commit() == true);
 
-        conn.set_auto_commit(false);
+        D_DB_OK(conn.set_auto_commit(false));
         D_DB_CHECK(probe.set_autocommit_calls == 1);
         D_DB_CHECK(probe.last_autocommit == false);
         D_DB_CHECK(conn.get_auto_commit() == false);
 
-        conn.set_auto_commit(true);
+        D_DB_OK(conn.set_auto_commit(true));
         D_DB_CHECK(conn.get_auto_commit() == true);
 
         return true;
@@ -311,7 +311,7 @@ namespace testing
         mock_conn a(&probe);
         mock_conn b(std::move(a));
         connection<mock_conn>& cb = b;
-        cb.connect();
+        D_DB_OK(cb.connect());
         D_DB_CHECK(probe.connect_calls == 1);
 
         conn_probe probe1;
@@ -349,7 +349,7 @@ namespace testing
 
         mock_conn_minimal mock;
         connection<mock_conn_minimal>& conn = mock;
-        conn.begin_transaction();
+        D_DB_OK(conn.begin_transaction());
         D_DB_CHECK(conn.in_transaction() == true);
 
         return true;

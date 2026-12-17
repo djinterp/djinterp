@@ -99,6 +99,7 @@ int d_postgres_set_search_path(
     struct pg_conn* _db,
     const char*     _path
 ) D_NOTHROW;
+
 int d_postgres_get_search_path(
     struct pg_conn* _db,
     char**          _path
@@ -114,14 +115,17 @@ int d_postgres_set_statement_timeout(
     struct pg_conn* _db,
     unsigned        _milliseconds
 ) D_NOTHROW;
+
 int d_postgres_get_statement_timeout(
     struct pg_conn* _db,
     unsigned*       _milliseconds
 ) D_NOTHROW;
+
 int d_postgres_set_lock_timeout(
     struct pg_conn* _db,
     unsigned        _milliseconds
 ) D_NOTHROW;
+
 int d_postgres_get_lock_timeout(
     struct pg_conn* _db,
     unsigned*       _milliseconds
@@ -136,6 +140,7 @@ int d_postgres_set_isolation_level(
     struct pg_conn*            _db,
     enum dj_postgres_isolation _level
 ) D_NOTHROW;
+
 int d_postgres_get_isolation_level(
     struct pg_conn*             _db,
     enum dj_postgres_isolation* _level
@@ -151,14 +156,17 @@ int d_postgres_set_client_encoding(
     struct pg_conn* _db,
     const char*     _encoding
 ) D_NOTHROW;
+
 int d_postgres_get_client_encoding(
     struct pg_conn* _db,
     char**          _encoding
 ) D_NOTHROW;
+
 int d_postgres_set_time_zone(
     struct pg_conn* _db,
     const char*     _zone
 ) D_NOTHROW;
+
 int d_postgres_get_time_zone(
     struct pg_conn* _db,
     char**          _zone
@@ -176,6 +184,7 @@ int d_postgres_set_parameter(
     const char*     _name,
     const char*     _value
 ) D_NOTHROW;
+
 int d_postgres_get_parameter(
     struct pg_conn* _db,
     const char*     _name,

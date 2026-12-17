@@ -112,6 +112,7 @@ int d_mongodb_exec(
     const char*        _database,
     const char*        _command
 ) D_NOTHROW;
+
 int d_mongodb_execf(
     struct dj_mongodb* _db,
     const char*        _database,
@@ -133,6 +134,7 @@ int d_mongodb_exec_changes(
     int64_t*           _changes,
     const char*        _command
 ) D_NOTHROW;
+
 int d_mongodb_execf_changes(
     struct dj_mongodb* _db,
     const char*        _database,
@@ -164,6 +166,7 @@ int d_mongodb_command(
     char**             _reply,
     const char*        _command
 ) D_NOTHROW;
+
 /**
  * @brief Formats a command, runs it and hands back the reply, as
  *        d_mongodb_command.
@@ -208,6 +211,7 @@ int d_mongodb_query_rows(
     struct dj_db_rows* _rows,
     const char*        _command
 ) D_NOTHROW;
+
 /**
  * @brief Formats a command, runs it and returns its documents, as
  *        d_mongodb_query_rows.

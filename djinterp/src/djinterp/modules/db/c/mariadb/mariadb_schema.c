@@ -62,12 +62,12 @@ struct dj_internal_mariadb_spelling
     const char*    key;    // without one, on a key column; NULL: as plain
 };
 
-// d_internal_mariadb_spellings
+// dj_internal_mariadb_spellings
 //   table: mariadb_schema.h's mapping, but for DECIMAL's two numbers. A key
 // column cannot be LONGTEXT or LONGBLOB without a prefix length, so it takes
 // a bounded type instead.
 static const struct dj_internal_mariadb_spelling
-d_internal_mariadb_spellings[] =
+dj_internal_mariadb_spellings[] =
 {
     { D_DB_TYPE_BOOLEAN,        NULL, " BOOLEAN", NULL },
     { D_DB_TYPE_INTEGER,        NULL, " INT",     NULL },
@@ -84,19 +84,19 @@ d_internal_mariadb_spellings[] =
     { D_DB_TYPE_UUID,      NULL, " CHAR(36) CHARACTER SET ascii", NULL }
 };
 
-// d_internal_mariadb_sql_types
+// dj_internal_mariadb_sql_types
 //   table: the DATA_TYPE of each type whose default MySQL's information_schema
 // writes as SQL already: numbers, and bit values (b'101').
-static const char* const d_internal_mariadb_sql_types[] =
+static const char* const dj_internal_mariadb_sql_types[] =
 {
     "tinyint", "smallint", "mediumint", "int",    "bigint",
     "decimal", "float",    "double",    "bit",    "year"
 };
 
-// d_internal_mariadb_binary_types
+// dj_internal_mariadb_binary_types
 //   table: the DATA_TYPE of each binary string type, whose default MySQL 8.0
 // writes in hexadecimal (0x7879), which is SQL.
-static const char* const d_internal_mariadb_binary_types[] =
+static const char* const dj_internal_mariadb_binary_types[] =
 {
     "binary", "varbinary", "tinyblob", "blob", "mediumblob", "longblob"
 };
@@ -144,8 +144,8 @@ d_internal_mariadb_append_type(
 {
     const struct dj_internal_db_quoting quoting =
         d_internal_mariadb_quoting(_db);
-    const size_t count = sizeof(d_internal_mariadb_spellings) /
-                         sizeof(d_internal_mariadb_spellings[0]);
+    const size_t count = sizeof(dj_internal_mariadb_spellings) /
+                         sizeof(dj_internal_mariadb_spellings[0]);
 
     // the caller's own spelling wins
     if (_column->type_sql)
@@ -166,7 +166,7 @@ d_internal_mariadb_append_type(
     for (size_t i = 0u; i < count; ++i)
     {
         const struct dj_internal_mariadb_spelling* const spelling =
-            &d_internal_mariadb_spellings[i];
+            &dj_internal_mariadb_spellings[i];
 
         // the type's row: sized, plain, or as a key
         if (spelling->type == _column->type)
@@ -465,10 +465,10 @@ bool d_internal_mariadb_needs_quotes(
     const char*              _value
 )
 {
-    const size_t sql_types    = sizeof(d_internal_mariadb_sql_types) /
-                                sizeof(d_internal_mariadb_sql_types[0]);
-    const size_t binary_types = sizeof(d_internal_mariadb_binary_types) /
-                                sizeof(d_internal_mariadb_binary_types[0]);
+    const size_t sql_types    = sizeof(dj_internal_mariadb_sql_types) /
+                                sizeof(dj_internal_mariadb_sql_types[0]);
+    const size_t binary_types = sizeof(dj_internal_mariadb_binary_types) /
+                                sizeof(dj_internal_mariadb_binary_types[0]);
 
     // an expression, marked
     if ( (_extra) &&
@@ -489,12 +489,12 @@ bool d_internal_mariadb_needs_quotes(
     // numbers and bit values; binary values in hexadecimal from 8.0
     return !( (_type) &&
               ( (d_internal_mariadb_listed(_type,
-                                           d_internal_mariadb_sql_types,
+                                           dj_internal_mariadb_sql_types,
                                            sql_types)) ||
                 ( (_db->version >= 80000ul)                         &&
                   (strncmp(_value, "0x", 2u) == 0)                  &&
                   (d_internal_mariadb_listed(_type,
-                                             d_internal_mariadb_binary_types,
+                                             dj_internal_mariadb_binary_types,
                                              binary_types)) ) ) );
 }
 

@@ -65,7 +65,7 @@
 // FILE-LOCAL DEFINITIONS
 //==============================================================================
 
-// D_INTERNAL_MARIADB_FIRST_CAPACITY, D_INTERNAL_MARIADB_LEAST_CAPACITY
+// D_INTERNAL_MARIADB_FIRST_CAPACITY / D_INTERNAL_MARIADB_LEAST_CAPACITY
 //   constants: the bytes a column's buffer starts with, its terminator among
 // them, when rows are read as they arrive and no longest value is known: the
 // column's declared width, but no more than the first and no less than the
@@ -559,6 +559,16 @@ int d_internal_mariadb_take_row(
  * @brief Fetches the next row of a result into rows under construction, as
  *        d_internal_mariadb_take_row takes it.
  *
+ * @param[in]     _native   the statement, its result stored or arriving.
+ * @param[in]     _connection
+ *                          the client's connection, the statement's.
+ * @param[in]     _fields   the result's fields.
+ * @param[in]     _count    how many.
+ * @param[in,out] _columns  the buffers, as d_internal_mariadb_take_row
+ *                          grows them.
+ * @param[in,out] _binds    the binds, given to the client.
+ * @param[in,out] _rows     the builder, its columns described.
+ * @param[out]    _ended    receives whether the result has ended.
  * @return as d_internal_mariadb_take_row.
  */
 static
@@ -1242,8 +1252,7 @@ int d_internal_mariadb_prepare_text(
 
 #if (D_INTERNAL_MARIADB_ASYNC == 2)
 
-// D_INTERNAL_MARIADB_GIVES_NONE, D_INTERNAL_MARIADB_GIVES_COUNT,
-// D_INTERNAL_MARIADB_GIVES_ROWS
+// D_INTERNAL_MARIADB_GIVES_<NONE, COUNT, ROWS>
 //   constants: what a run that does not block gives, its record's `mode`:
 // nothing chosen yet, the count d_mariadb_execute_update gives, or the rows
 // d_mariadb_execute_query gives.

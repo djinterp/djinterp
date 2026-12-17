@@ -111,7 +111,7 @@ that refuses either failing the connect; a reset runs them again. An
 engine's name is an identifier, refused otherwise, since no connection is
 there yet to quote it.
 */
-void mariadb_connection::add_settings_impl(
+DResult<void> mariadb_connection::add_settings_impl(
     mysql::internal::mariadb_settings& _settings
 ) const
 {
@@ -137,10 +137,11 @@ void mariadb_connection::add_settings_impl(
 
             if (!word)
             {
-                throw connection_exception(
+                return db::internal::fail(
+                    failure_kind::connection,
+                    D_DB_INVALID_ARGUMENT,
                     "MariaDB connect: default_storage_engine '" + engine +
-                        "' is not an engine's name",
-                    D_DB_INVALID_ARGUMENT);
+                        "' is not an engine's name");
             }
         }
 
@@ -149,7 +150,7 @@ void mariadb_connection::add_settings_impl(
                                "'");
     }
 
-    return;
+    return DResult<void>();
 }
 
 /*
@@ -157,13 +158,13 @@ mariadb_connection::on_connected_impl
   Nothing: the leaf's session set-up runs within the connect, as init
 commands (add_settings_impl).
 */
-void mariadb_connection::on_connected_impl(
+DResult<void> mariadb_connection::on_connected_impl(
     face::mariadb& _db
 )
 {
     static_cast<void>(_db);
 
-    return;
+    return DResult<void>();
 }
 
 }  // namespace mariadb

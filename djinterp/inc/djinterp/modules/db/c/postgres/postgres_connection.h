@@ -136,6 +136,7 @@ int d_postgres_connect(
     struct pg_conn**                  _db,
     char**                            _message
 ) D_NOTHROW;
+
 /**
  * @brief Connects as a connection string says, and sets the connection up
  *        with the layer's defaults, where the string does not name them.
@@ -156,6 +157,7 @@ int d_postgres_connect_string(
     struct pg_conn** _db,
     char**           _message
 ) D_NOTHROW;
+
 /**
  * @brief Connects with libpq's keywords and values and a connection string
  *        beside them, and sets the connection up with the layer's defaults,
@@ -193,6 +195,7 @@ int d_postgres_connect_with(
     struct pg_conn**   _db,
     char**             _message
 ) D_NOTHROW;
+
 // closes a connection, as PQfinish does; NULL is accepted. Returns 0.
 int d_postgres_close(
     struct pg_conn* _db
@@ -208,6 +211,7 @@ int d_postgres_close(
 int d_postgres_ping(
     struct pg_conn* _db
 ) D_NOTHROW;
+
 // the process id of the server's backend for the connection, as
 // pg_backend_pid() and pg_terminate_backend() see it; 0 for NULL or a lost
 // connection
@@ -252,6 +256,7 @@ int d_postgres_connect_start(
     struct dj_db_pending*             _pending,
     char**                            _message
 ) D_NOTHROW;
+
 /**
  * @brief Starts a connection as d_postgres_connect_string makes one, without
  *        waiting.
@@ -271,6 +276,7 @@ int d_postgres_connect_string_start(
     struct dj_db_pending* _pending,
     char**                _message
 ) D_NOTHROW;
+
 /**
  * @brief Starts a connection as d_postgres_connect_with makes one, without
  *        waiting.
@@ -296,6 +302,7 @@ int d_postgres_connect_with_start(
     struct dj_db_pending* _pending,
     char**                _message
 ) D_NOTHROW;
+
 /**
  * @brief Continues a connection a start of 1.4 began.
  *
@@ -349,6 +356,7 @@ int d_postgres_connect_continue(
 int d_postgres_reconnect(
     struct pg_conn* _db
 ) D_NOTHROW;
+
 /**
  * @brief Closes the connection and starts making it again, without waiting.
  *
@@ -364,6 +372,7 @@ int d_postgres_reconnect_start(
     struct pg_conn*       _db,
     struct dj_db_pending* _pending
 ) D_NOTHROW;
+
 /**
  * @brief Continues a reconnect d_postgres_reconnect_start began.
  *
@@ -415,6 +424,7 @@ int d_postgres_cancel(
     struct pg_conn* _db,
     char**          _message
 ) D_NOTHROW;
+
 /**
  * @brief Starts sending a cancel request, without waiting.
  *
@@ -436,6 +446,7 @@ int d_postgres_cancel_start(
     struct dj_db_pending*   _pending,
     char**                  _message
 ) D_NOTHROW;
+
 /**
  * @brief Continues a cancel request d_postgres_cancel_start began.
  *
@@ -459,6 +470,7 @@ int d_postgres_cancel_continue(
     struct dj_db_pending*   _pending,
     char**                  _message
 ) D_NOTHROW;
+
 // abandons a cancel request under way, finishing its connection; NULL is
 // accepted. Returns 0
 int d_postgres_cancel_finish(

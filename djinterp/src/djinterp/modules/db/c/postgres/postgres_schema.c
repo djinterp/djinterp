@@ -72,10 +72,10 @@ struct dj_internal_postgres_spelling
     const char*    plain;  // without one
 };
 
-// d_internal_postgres_spellings
+// dj_internal_postgres_spellings
 //   table: postgres_schema.h's mapping, but for numeric's two numbers.
 static const struct dj_internal_postgres_spelling
-d_internal_postgres_spellings[] =
+dj_internal_postgres_spellings[] =
 {
     { D_DB_TYPE_BOOLEAN,        NULL,              " boolean"          },
     { D_DB_TYPE_INTEGER,        NULL,              " integer"          },
@@ -111,8 +111,8 @@ d_internal_postgres_append_type(
 {
     const struct dj_internal_db_quoting quoting =
         d_internal_postgres_quoting(_db);
-    const size_t count = sizeof(d_internal_postgres_spellings) /
-                         sizeof(d_internal_postgres_spellings[0]);
+    const size_t count = sizeof(dj_internal_postgres_spellings) /
+                         sizeof(dj_internal_postgres_spellings[0]);
 
     // the caller's own spelling wins
     if (_column->type_sql)
@@ -137,7 +137,7 @@ d_internal_postgres_append_type(
     for (size_t i = 0u; i < count; ++i)
     {
         const struct dj_internal_postgres_spelling* const spelling =
-            &d_internal_postgres_spellings[i];
+            &dj_internal_postgres_spellings[i];
 
         // the type's row: sized or plain
         if (spelling->type == _column->type)

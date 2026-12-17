@@ -150,6 +150,7 @@ int d_mariadb_set_autocommit(
     struct dj_mariadb* _db,
     bool               _enabled
 ) D_NOTHROW;
+
 int d_mariadb_get_autocommit(
     struct dj_mariadb* _db,
     bool*              _enabled
@@ -165,10 +166,12 @@ int d_mariadb_set_isolation_level(
     struct dj_mariadb*        _db,
     enum dj_mariadb_isolation _level
 ) D_NOTHROW;
+
 int d_mariadb_get_isolation_level(
     struct dj_mariadb*         _db,
     enum dj_mariadb_isolation* _level
 ) D_NOTHROW;
+
 int d_mariadb_set_next_isolation_level(
     struct dj_mariadb*        _db,
     enum dj_mariadb_isolation _level
@@ -183,6 +186,7 @@ int d_mariadb_set_lock_wait_timeout(
     struct dj_mariadb* _db,
     unsigned           _seconds
 ) D_NOTHROW;
+
 int d_mariadb_get_lock_wait_timeout(
     struct dj_mariadb* _db,
     unsigned*          _seconds
@@ -206,6 +210,7 @@ int d_mariadb_set_charset(
     struct dj_mariadb* _db,
     const char*        _charset
 ) D_NOTHROW;
+
 int d_mariadb_get_charset(
     struct dj_mariadb* _db,
     char**             _charset
@@ -219,6 +224,7 @@ int d_mariadb_set_time_zone(
     struct dj_mariadb* _db,
     const char*        _zone
 ) D_NOTHROW;
+
 int d_mariadb_get_time_zone(
     struct dj_mariadb* _db,
     char**             _zone
@@ -232,6 +238,7 @@ int d_mariadb_set_sql_mode(
     struct dj_mariadb* _db,
     const char*        _mode
 ) D_NOTHROW;
+
 int d_mariadb_get_sql_mode(
     struct dj_mariadb* _db,
     char**             _mode
@@ -262,6 +269,7 @@ int d_mariadb_set_variable(
     const char*        _name,
     const char*        _value
 ) D_NOTHROW;
+
 /**
  * @brief Reads a session variable, as text.
  *

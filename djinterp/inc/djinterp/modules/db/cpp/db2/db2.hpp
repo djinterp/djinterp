@@ -694,8 +694,7 @@ struct db2_connect_config
         , code_page(1208)
         , query_timeout_seconds(0)
         , connection_string(_conn_string)
-    {
-    }
+    {}
 };
 
 
@@ -728,25 +727,21 @@ public:
 
     db2_connection()
         : base_type()
-    {
-    }
+    {}
 
     explicit db2_connection(const connection_config& _config)
         : base_type(_config)
-    {
-    }
+    {}
 
     explicit db2_connection(const db2_connect_config& _config)
         : base_type(_config.base)
         , m_db2_config(_config)
-    {
-    }
+    {}
 
     explicit db2_connection(const std::string& _conn_string)
         : base_type()
         , m_db2_config(_conn_string)
-    {
-    }
+    {}
 
     ~db2_connection() = default;
 
@@ -776,11 +771,13 @@ public:
     auto exec_params(
         const std::string&              _query,
         const std::vector<std::string>& _params
-    ) -> std::unique_ptr<result_set<struct db2_result_set_impl>>
+    ) -> DResult<std::unique_ptr<result_set<struct db2_result_set_impl>>>
     {
-        this->ensure_connected();
-
-        return self().exec_params_impl(_query, _params);
+        return this->run_guarded(
+            [this, &_query, &_params]()
+            {
+                return self().exec_params_impl(_query, _params);
+            });
     }
 
     // -----------------------------------------------------------------
@@ -790,15 +787,16 @@ public:
     // prepare_named
     //   function: prepares _sql and associates it with _name for later
     // execution via execute_named().
-    void prepare_named(
+    D_NODISCARD DResult<void> prepare_named(
         const std::string& _name,
         const std::string& _sql
     )
     {
-        this->ensure_connected();
-        self().prepare_named_impl(_name, _sql);
-
-        return;
+        return this->run_guarded(
+            [this, &_name, &_sql]()
+            {
+                return self().prepare_named_impl(_name, _sql);
+            });
     }
 
     // execute_named
@@ -807,11 +805,13 @@ public:
     auto execute_named(
         const std::string&              _name,
         const std::vector<std::string>& _params
-    ) -> std::unique_ptr<result_set<struct db2_result_set_impl>>
+    ) -> DResult<std::unique_ptr<result_set<struct db2_result_set_impl>>>
     {
-        this->ensure_connected();
-
-        return self().execute_named_impl(_name, _params);
+        return this->run_guarded(
+            [this, &_name, &_params]()
+            {
+                return self().execute_named_impl(_name, _params);
+            });
     }
 
     // -----------------------------------------------------------------
@@ -821,32 +821,39 @@ public:
     // begin_compound
     //   function: begins a compound SQL block. When _atomic is set the
     // block commits or rolls back as a unit.
-    void begin_compound(
+    D_NODISCARD DResult<void> begin_compound(
         bool _atomic
     )
     {
-        this->ensure_connected();
-        self().begin_compound_impl(_atomic);
-
-        return;
+        return this->run_guarded(
+            [this, _atomic]()
+            {
+                return self().begin_compound_impl(_atomic);
+            });
     }
 
     // add_compound
     //   function: appends a statement to the pending compound block.
-    void add_compound(
+    D_NODISCARD DResult<void> add_compound(
         const std::string& _sql
     )
     {
-        self().add_compound_impl(_sql);
-
-        return;
+        return this->run_guarded(
+            [this, &_sql]()
+            {
+                return self().add_compound_impl(_sql);
+            });
     }
 
     // end_compound
     //   function: dispatches the pending compound block.
-    re_std::int64_t end_compound()
+    D_NODISCARD DResult<re_std::int64_t> end_compound()
     {
-        return self().end_compound_impl();
+        return this->run_guarded(
+            [this]()
+            {
+                return self().end_compound_impl();
+            });
     }
 
     // -----------------------------------------------------------------
@@ -855,26 +862,38 @@ public:
 
     // has_table
     //   function: returns true if the named table exists (SYSCAT.TABLES).
-    bool has_table(
+    D_NODISCARD DResult<bool> has_table(
         const std::string& _table_name
     ) const
     {
-        return self().has_table_impl(_table_name);
+        return this->ask_guarded(
+            [this, &_table_name]()
+            {
+                return self().has_table_impl(_table_name);
+            });
     }
 
     // list_tables
     //   function: returns the table names visible under the current
     // schema (SYSCAT.TABLES).
-    std::vector<std::string> list_tables() const
+    D_NODISCARD DResult<std::vector<std::string>> list_tables() const
     {
-        return self().list_tables_impl();
+        return this->ask_guarded(
+            [this]()
+            {
+                return self().list_tables_impl();
+            });
     }
 
     // list_schemas
     //   function: returns the schema names (SYSCAT.SCHEMATA).
-    std::vector<std::string> list_schemas() const
+    D_NODISCARD DResult<std::vector<std::string>> list_schemas() const
     {
-        return self().list_schemas_impl();
+        return this->ask_guarded(
+            [this]()
+            {
+                return self().list_schemas_impl();
+            });
     }
 
     // -----------------------------------------------------------------
@@ -884,21 +903,29 @@ public:
     // escape_literal
     //   function: escapes a string literal (doubles embedded single
     // quotes) and wraps it in single quotes.
-    std::string escape_literal(
+    D_NODISCARD DResult<std::string> escape_literal(
         const std::string& _input
     ) const
     {
-        return self().escape_literal_impl(_input);
+        return this->ask_guarded(
+            [this, &_input]()
+            {
+                return self().escape_literal_impl(_input);
+            });
     }
 
     // escape_identifier
     //   function: escapes an identifier (doubles embedded double
     // quotes) and wraps it in double quotes per SQL-standard quoting.
-    std::string escape_identifier(
+    D_NODISCARD DResult<std::string> escape_identifier(
         const std::string& _input
     ) const
     {
-        return self().escape_identifier_impl(_input);
+        return this->ask_guarded(
+            [this, &_input]()
+            {
+                return self().escape_identifier_impl(_input);
+            });
     }
 
     // -----------------------------------------------------------------
@@ -935,28 +962,32 @@ public:
     // lob_read
     //   function: reads up to _length bytes from the LOB identified by
     // _locator.
-    std::string lob_read(
+    D_NODISCARD DResult<std::string> lob_read(
         const std::string& _locator,
         std::size_t        _length
     )
     {
-        this->ensure_connected();
-
-        return self().lob_read_impl(_locator, _length);
+        return this->run_guarded(
+            [this, &_locator, _length]()
+            {
+                return self().lob_read_impl(_locator, _length);
+            });
     }
 
     // lob_write
     //   function: writes _length bytes to the LOB column identified by
     // _locator.
-    re_std::int64_t lob_write(
+    D_NODISCARD DResult<re_std::int64_t> lob_write(
         const std::string& _locator,
         const char*        _data,
         std::size_t        _length
     )
     {
-        this->ensure_connected();
-
-        return self().lob_write_impl(_locator, _data, _length);
+        return this->run_guarded(
+            [this, &_locator, _data, _length]()
+            {
+                return self().lob_write_impl(_locator, _data, _length);
+            });
     }
 
     // -----------------------------------------------------------------
@@ -966,14 +997,16 @@ public:
     // array_insert
     //   function: performs a row-set bound INSERT, binding _rows as a
     // column-wise parameter array. Returns the number of rows inserted.
-    re_std::int64_t array_insert(
+    D_NODISCARD DResult<re_std::int64_t> array_insert(
         const std::string&                           _insert_sql,
         const std::vector<std::vector<std::string>>& _rows
     )
     {
-        this->ensure_connected();
-
-        return self().array_insert_impl(_insert_sql, _rows);
+        return this->run_guarded(
+            [this, &_insert_sql, &_rows]()
+            {
+                return self().array_insert_impl(_insert_sql, _rows);
+            });
     }
 
     // -----------------------------------------------------------------
@@ -983,14 +1016,16 @@ public:
     // xml_insert
     //   function: inserts an XML document into an XML column via the
     // statement _insert_sql with a single XML parameter marker.
-    bool xml_insert(
+    D_NODISCARD DResult<bool> xml_insert(
         const std::string& _insert_sql,
         const std::string& _xml_document
     )
     {
-        this->ensure_connected();
-
-        return self().xml_insert_impl(_insert_sql, _xml_document);
+        return this->run_guarded(
+            [this, &_insert_sql, &_xml_document]()
+            {
+                return self().xml_insert_impl(_insert_sql, _xml_document);
+            });
     }
 
     // xquery
@@ -998,9 +1033,13 @@ public:
     // result set.
     auto xquery(
         const std::string& _xquery
-    ) const -> std::unique_ptr<result_set<struct db2_result_set_impl>>
+    ) const -> DResult<std::unique_ptr<result_set<struct db2_result_set_impl>>>
     {
-        return self().xquery_impl(_xquery);
+        return this->ask_guarded(
+            [this, &_xquery]()
+            {
+                return self().xquery_impl(_xquery);
+            });
     }
 
     // -----------------------------------------------------------------
@@ -1010,13 +1049,15 @@ public:
     // merge
     //   function: executes a MERGE INTO ... statement. Returns the
     // number of affected rows.
-    re_std::int64_t merge(
+    D_NODISCARD DResult<re_std::int64_t> merge(
         const std::string& _merge_sql
     )
     {
-        this->ensure_connected();
-
-        return self().merge_impl(_merge_sql);
+        return this->run_guarded(
+            [this, &_merge_sql]()
+            {
+                return self().merge_impl(_merge_sql);
+            });
     }
 
     // -----------------------------------------------------------------
@@ -1131,94 +1172,95 @@ public:
     // _impl methods (defined in db2.cpp)
     // -----------------------------------------------------------------
 
-    void connect_impl();
+    DResult<void> connect_impl();
     void disconnect_impl();
     bool is_connected_impl() const;
     bool ping_impl() const;
 
     auto execute_query_impl(
         const std::string& _query
-    ) -> std::unique_ptr< result_set<struct db2_result_set_impl>>;
-    re_std::int64_t execute_update_impl(
+    ) -> DResult<std::unique_ptr< result_set<struct db2_result_set_impl>>>;
+    DResult<re_std::int64_t> execute_update_impl(
         const std::string& _query
     );
-    bool execute_impl(
+    DResult<bool> execute_impl(
         const std::string& _query
     );
 
     auto prepare_impl(
         const std::string& _query
-    ) -> std::unique_ptr< statement<struct db2_statement_impl>>;
+    ) -> DResult<std::unique_ptr< statement<struct db2_statement_impl>>>;
 
     std::string get_server_version_impl() const;
     std::string get_last_error_impl() const;
     int get_last_error_code_impl() const;
-    re_std::int64_t get_last_insert_id_impl() const;
+    DResult<re_std::int64_t> get_last_insert_id_impl() const;
     re_std::int64_t get_affected_rows_impl() const;
 
     // Db2-specific _impl methods
     auto exec_params_impl(
         const std::string&              _query,
         const std::vector<std::string>& _params
-    ) -> std::unique_ptr< result_set<struct db2_result_set_impl>>;
-    void prepare_named_impl(
+    ) -> DResult<std::unique_ptr< result_set<struct db2_result_set_impl>>>;
+    DResult<void> prepare_named_impl(
         const std::string& _name,
         const std::string& _sql
     );
     auto execute_named_impl(
         const std::string&              _name,
         const std::vector<std::string>& _params
-    ) -> std::unique_ptr< result_set<struct db2_result_set_impl>>;
-    void begin_compound_impl(
+    ) -> DResult<std::unique_ptr< result_set<struct db2_result_set_impl>>>;
+    DResult<void> begin_compound_impl(
         bool _atomic
     );
-    void add_compound_impl(
+    DResult<void> add_compound_impl(
         const std::string& _sql
     );
-    re_std::int64_t end_compound_impl();
-    bool has_table_impl(
+    DResult<re_std::int64_t> end_compound_impl();
+    DResult<bool> has_table_impl(
         const std::string& _name
     ) const;
-    std::vector<std::string> list_tables_impl() const;
-    std::vector<std::string> list_schemas_impl() const;
-    std::string escape_literal_impl(
+    DResult<std::vector<std::string>> list_tables_impl() const;
+    DResult<std::vector<std::string>> list_schemas_impl() const;
+    DResult<std::string> escape_literal_impl(
         const std::string& _input
     ) const;
-    std::string escape_identifier_impl(
+    DResult<std::string> escape_identifier_impl(
         const std::string& _input
     ) const;
     int get_sqlcode_impl() const;
     std::string get_sqlstate_impl() const;
     std::string get_warning_impl() const;
-    std::string lob_read_impl(
+    DResult<std::string> lob_read_impl(
         const std::string& _locator,
         std::size_t        _length
     );
-    re_std::int64_t lob_write_impl(
+    DResult<re_std::int64_t> lob_write_impl(
         const std::string& _locator,
         const char*        _data,
         std::size_t        _length
     );
-    re_std::int64_t array_insert_impl(
+    DResult<re_std::int64_t> array_insert_impl(
         const std::string&                           _sql,
         const std::vector<std::vector<std::string>>& _rows
     );
-    bool xml_insert_impl(
+    DResult<bool> xml_insert_impl(
         const std::string& _insert_sql,
         const std::string& _xml_document
     );
     auto xquery_impl(
         const std::string& _xquery
-    ) const -> std::unique_ptr< result_set<struct db2_result_set_impl>>;
-    re_std::int64_t merge_impl(
+    ) const
+        -> DResult<std::unique_ptr<result_set<struct db2_result_set_impl>>>;
+    DResult<re_std::int64_t> merge_impl(
         const std::string& _merge_sql
     );
 
     // transaction _impl methods
-    void begin_transaction_impl();
-    void commit_impl();
-    void rollback_impl();
-    void set_isolation_impl(
+    DResult<void> begin_transaction_impl();
+    DResult<void> commit_impl();
+    DResult<void> rollback_impl();
+    DResult<void> set_isolation_impl(
         int _level
     );
 
@@ -1236,14 +1278,14 @@ public:
     auto query_as_of(
         const std::string& _table,
         const std::string& _timestamp
-    ) const -> std::unique_ptr<result_set<struct db2_result_set_impl>>;
+    ) const -> DResult<std::unique_ptr<result_set<struct db2_result_set_impl>>>;
     #endif
 
     #if D_ENV_DB2_HAS_COLUMN_ORGANIZED
     // create_column_organized
     //   function: CREATE TABLE ... ORGANIZE BY COLUMN (BLU
     // Acceleration). Available since Db2 10.5.
-    bool create_column_organized(
+    D_NODISCARD DResult<bool> create_column_organized(
         const std::string& _table,
         const std::string& _schema_spec
     );
@@ -1494,8 +1536,7 @@ using db2_merge_t = decltype(std::declval<T&>().merge(
 template<typename T>
 struct has_db2_params : djinterp::conjunction<
     is_detected<db2_exec_params_t, clean_t<T>>>
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename T>
@@ -1509,8 +1550,7 @@ template<typename T>
 struct has_db2_named_statements : djinterp::conjunction<
     is_detected<db2_prepare_named_t, clean_t<T>>,
     is_detected<db2_execute_named_t, clean_t<T>>>
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename T>
@@ -1526,8 +1566,7 @@ struct has_db2_compound : djinterp::conjunction<
     is_detected<db2_begin_compound_t, clean_t<T>>,
     is_detected<db2_add_compound_t, clean_t<T>>,
     is_detected<db2_end_compound_t, clean_t<T>>>
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename T>
@@ -1542,8 +1581,7 @@ struct has_db2_schema_query : djinterp::conjunction<
     is_detected<db2_has_table_t, clean_t<T>>,
     is_detected<db2_list_tables_t, clean_t<T>>,
     is_detected<db2_list_schemas_t, clean_t<T>>>
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename T>
@@ -1558,8 +1596,7 @@ template<typename T>
 struct has_db2_escape : djinterp::conjunction<
     is_detected<db2_escape_literal_t, clean_t<T>>,
     is_detected<db2_escape_identifier_t, clean_t<T>>>
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename T>
@@ -1574,8 +1611,7 @@ struct has_db2_diagnostics : djinterp::conjunction<
     is_detected<db2_sqlcode_t, clean_t<T>>,
     is_detected<db2_sqlstate_t, clean_t<T>>,
     is_detected<db2_get_warning_t, clean_t<T>>>
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename T>
@@ -1590,8 +1626,7 @@ template<typename T>
 struct has_db2_lob : djinterp::conjunction<
     is_detected<db2_lob_read_t, clean_t<T>>,
     is_detected<db2_lob_write_t, clean_t<T>>>
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename T>
@@ -1604,8 +1639,7 @@ struct has_db2_lob : djinterp::conjunction<
 template<typename T>
 struct has_db2_array_insert : djinterp::conjunction<
     is_detected<db2_array_insert_t, clean_t<T>>>
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename T>
@@ -1620,8 +1654,7 @@ template<typename T>
 struct has_db2_xml : djinterp::conjunction<
     is_detected<db2_xml_insert_t, clean_t<T>>,
     is_detected<db2_xquery_t, clean_t<T>>>
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename T>
@@ -1633,8 +1666,7 @@ struct has_db2_xml : djinterp::conjunction<
 template<typename T>
 struct has_db2_merge : djinterp::conjunction<
     is_detected<db2_merge_t, clean_t<T>>>
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename T>
@@ -1652,8 +1684,7 @@ struct is_db2_connection : djinterp::conjunction<
     has_db2_diagnostics<clean_t<T>>,
     has_db2_escape<clean_t<T>>,
     has_db2_schema_query<clean_t<T>>>
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename T>

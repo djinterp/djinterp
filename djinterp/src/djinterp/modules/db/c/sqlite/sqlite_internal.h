@@ -166,18 +166,23 @@ TABLE OF CONTENTS
 const char* d_internal_sqlite_schema(
     const char* _schema
 );
+
 const char* d_internal_sqlite_schema_table(
     const char* _schema
 );
+
 bool d_internal_sqlite_is_main(
     const char* _schema
 );
+
 bool d_internal_sqlite_name_ok(
     const char* _name
 );
+
 bool d_internal_sqlite_schema_ok(
     const char* _schema
 );
+
 bool d_internal_sqlite_runtime_at_least(
     int _version
 );
@@ -212,6 +217,7 @@ int d_internal_sqlite_vprepare(
     const char*    _format,
     va_list        _args
 );
+
 // as d_internal_sqlite_vprepare, taking the arguments directly
 int d_internal_sqlite_prepare(
     sqlite3*       _db,
@@ -219,6 +225,7 @@ int d_internal_sqlite_prepare(
     const char*    _format,
     ...
 );
+
 /**
  * @brief Prepares exactly one statement, as written.
  *
@@ -237,6 +244,7 @@ int d_internal_sqlite_prepare_one(
     sqlite3_stmt** _statement,
     const char*    _sql
 );
+
 // as d_internal_sqlite_prepare_one, the statement formatted first: SQLITE_NOMEM
 // when formatting ran out of memory, SQLITE_MISUSE for a shared-dialect format
 // it refuses
@@ -246,6 +254,7 @@ int d_internal_sqlite_vprepare_one(
     const char*    _format,
     va_list        _args
 );
+
 /**
  * @brief Formats one or more statements and runs them to completion.
  *
@@ -261,12 +270,14 @@ int d_internal_sqlite_vexecute(
     const char* _format,
     va_list     _args
 );
+
 // as d_internal_sqlite_vexecute, taking the arguments directly
 int d_internal_sqlite_execute(
     sqlite3*    _db,
     const char* _format,
     ...
 );
+
 /**
  * @brief Runs every statement in text, one at a time, and counts the rows
  *        the last one changed.
@@ -286,6 +297,7 @@ int d_internal_sqlite_execute_counted(
     int64_t*    _changes,
     const char* _sql
 );
+
 // as d_internal_sqlite_execute_counted, the statements formatted first:
 // SQLITE_NOMEM when formatting ran out of memory, SQLITE_MISUSE for a
 // shared-dialect format it refuses
@@ -295,6 +307,7 @@ int d_internal_sqlite_vexecute_counted(
     const char* _format,
     va_list     _args
 );
+
 /**
  * @brief Finalizes a statement and settles the result of using it.
  *
@@ -320,10 +333,12 @@ int d_internal_sqlite_step_int64(
     sqlite3_stmt* _statement,
     int64_t*      _value
 );
+
 int d_internal_sqlite_step_double(
     sqlite3_stmt* _statement,
     double*       _value
 );
+
 int d_internal_sqlite_step_text(
     sqlite3_stmt* _statement,
     char**        _value
@@ -359,10 +374,12 @@ int d_internal_sqlite_describe_columns(
     sqlite3_stmt*               _statement,
     struct dj_internal_db_rows* _builder
 );
+
 int d_internal_sqlite_keep_row(
     sqlite3_stmt*               _statement,
     struct dj_internal_db_rows* _builder
 );
+
 /**
  * @brief Runs a prepared statement from its beginning to its end, collecting
  *        its rows, and resets it.
@@ -378,6 +395,7 @@ int d_internal_sqlite_collect_rows(
     sqlite3_stmt*      _statement,
     struct dj_db_rows* _rows
 );
+
 /**
  * @brief Runs a prepared statement from its beginning to its end, discarding
  *        its rows, and resets it.
@@ -396,6 +414,7 @@ int d_internal_sqlite_run(
     sqlite3_stmt* _statement,
     int64_t*      _changes
 );
+
 // the type a declared type names, as sqlite_query.h tabulates; NULL, for an
 // expression's column, is D_DB_TYPE_NONE
 enum dj_db_type d_internal_sqlite_declared_type(

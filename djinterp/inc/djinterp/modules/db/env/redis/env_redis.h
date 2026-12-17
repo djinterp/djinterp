@@ -106,7 +106,7 @@ TABLE OF CONTENTS
          1.  D_ENV_REDIS_HAS_HIREDIS
          2.  D_ENV_REDIS_HAS_CLIENT_SSL
          3.  D_ENV_REDIS_HAS_CLIENT_ASYNC
-         4.  D_ENV_REDIS_HAS_CLIENT_REUSEADDR
+         4.  D_ENV_REDIS_HAS_CLIENT_KEEPALIVE
 9.  CORE DATA STRUCTURES
     --------------------
     1.  Data structures
@@ -187,7 +187,7 @@ TABLE OF CONTENTS
 18. CONSUMER COMPATIBILITY LAYER
     ----------------------------
     1.  Consumer vocabulary
-         1.  D_ENV_REDIS_VERSION_*
+         1.  D_ENV_REDIS_VERSION_<PART>
          2.  Consumer feature aliases
 */
 
@@ -359,6 +359,10 @@ TABLE OF CONTENTS
             D_ENV_REDIS_ENCODE_VERSION(HIREDIS_MAJOR,                          \
                                         HIREDIS_MINOR,                         \
                                         HIREDIS_PATCH)
+
+        // D_ENV_REDIS_CLIENT_SONAME
+        //   detection: HIREDIS_SONAME, the shared library's version, where
+        // hiredis.h defines it; undefined otherwise.
         #ifdef HIREDIS_SONAME
             #define D_ENV_REDIS_CLIENT_SONAME  HIREDIS_SONAME
         #endif  // HIREDIS_SONAME
@@ -668,7 +672,7 @@ TABLE OF CONTENTS
         D_ENV_REDIS_CLIENT_AT_LEAST(0, 11, 0)
 
     // 8.1.4
-    // D_ENV_REDIS_HAS_CLIENT_REUSEADDR
+    // D_ENV_REDIS_HAS_CLIENT_KEEPALIVE
     //   feature: reconnect / keepalive helpers on the sync context.
     // Present since hiredis 0.13.0.
     #define D_ENV_REDIS_HAS_CLIENT_KEEPALIVE                                   \
@@ -683,6 +687,7 @@ TABLE OF CONTENTS
 //------------------------------------------------------------------------------
     // 9.1.1
     // Foundational data-type flags
+    // D_ENV_REDIS_HAS_<TYPE>
     //   feature: D_ENV_REDIS_HAS_STRINGS, D_ENV_REDIS_HAS_LISTS,
     // D_ENV_REDIS_HAS_SETS, D_ENV_REDIS_HAS_HASHES and
     // D_ENV_REDIS_HAS_SORTED_SETS, the foundational data types. Present
@@ -1133,7 +1138,7 @@ TABLE OF CONTENTS
 // 18.1   Consumer vocabulary
 //------------------------------------------------------------------------------
     // 18.1.1
-    // D_ENV_REDIS_VERSION_*
+    // D_ENV_REDIS_VERSION_<PART>
     //   macro: the public version, D_ENV_REDIS_VERSION_ID, _MAJOR, _MINOR,
     // _PATCH and _STRING: the target server's when known, otherwise the
     // client's, otherwise 0; D_ENV_REDIS_VERSION_STRING is always "unknown".
@@ -1154,6 +1159,10 @@ TABLE OF CONTENTS
         #define D_ENV_REDIS_VERSION_MINOR 0
         #define D_ENV_REDIS_VERSION_PATCH 0
     #endif
+
+    // D_ENV_REDIS_VERSION_STRING
+    //   macro: "unknown": neither the server's settings nor hiredis give
+    // the release as text.
     #define D_ENV_REDIS_VERSION_STRING "unknown"
 
     // 18.1.2
@@ -1164,34 +1173,44 @@ TABLE OF CONTENTS
     // D_ENV_REDIS_HAS_PSYNC, D_ENV_REDIS_HAS_CLIENT_TRACKING,
     // D_ENV_REDIS_HAS_LAZY_EXPIRATION, D_ENV_REDIS_HAS_MODULES, and the module
     // names, D_ENV_REDIS_HAS_REJSON, _RSEARCH, _RTS and _RBLOOM, each an alias
-    // of a flag above; and D_ENV_REDIS_HAS_REDISGRAPH, 0 unless pre-defined.
-    // protocol
-    //   RESP2 is always available on any modern server; RESP3 (and thus the
-    // "modern protocol") arrived with Redis 6.0.
+    // of a flag above; and D_ENV_REDIS_HAS_RGRAPH, 0 unless pre-defined.
+
+    // D_ENV_REDIS_HAS_RESP2
+    // D_ENV_REDIS_HAS_MODERN_PROTOCOL
+    //   macro: RESP2, 1 on every server; and the modern protocol, RESP3,
+    // from Redis 6.0 (D_ENV_REDIS_HAS_RESP3).
     #define D_ENV_REDIS_HAS_RESP2          1
     #define D_ENV_REDIS_HAS_MODERN_PROTOCOL D_ENV_REDIS_HAS_RESP3
 
-    // scripting / concurrency aliases
+    // D_ENV_REDIS_HAS_LUA_SCRIPTING
+    // D_ENV_REDIS_HAS_OPTIMISTIC_LOCKING
+    //   macro: Lua scripting (D_ENV_REDIS_HAS_SCRIPTING), and optimistic
+    // locking with WATCH (D_ENV_REDIS_HAS_TRANSACTIONS).
     #define D_ENV_REDIS_HAS_LUA_SCRIPTING      D_ENV_REDIS_HAS_SCRIPTING
     #define D_ENV_REDIS_HAS_OPTIMISTIC_LOCKING D_ENV_REDIS_HAS_TRANSACTIONS
 
-    // replication / persistence aliases
-    //   PSYNC (partial resynchronization) is part of the replication
-    // protocol and is present wherever replication is.
+    // D_ENV_REDIS_HAS_PSYNC
+    //   macro: PSYNC, partial resynchronization, part of the replication
+    // protocol and present wherever replication is.
     #define D_ENV_REDIS_HAS_PSYNC          D_ENV_REDIS_HAS_REPLICATION
 
-    // caching / expiration aliases
+    // D_ENV_REDIS_HAS_CLIENT_TRACKING
+    // D_ENV_REDIS_HAS_LAZY_EXPIRATION
+    //   macro: client tracking, for client-side caching, and the lazy
+    // freeing of expired keys (D_ENV_REDIS_HAS_LAZY_FREE).
     #define D_ENV_REDIS_HAS_CLIENT_TRACKING D_ENV_REDIS_HAS_CLIENT_SIDE_CACHING
     #define D_ENV_REDIS_HAS_LAZY_EXPIRATION D_ENV_REDIS_HAS_LAZY_FREE
 
-    // key-space iteration
-    //   SCAN / HSCAN / SSCAN / ZSCAN cursors are available on every modern
-    // server; expose as always-on when detected.
+    // D_ENV_REDIS_HAS_SCAN
+    //   macro: 1: the SCAN, HSCAN, SSCAN and ZSCAN cursors, which every
+    // modern server has.
     #define D_ENV_REDIS_HAS_SCAN           1
 
-    // modules
-    //   The presence of loadable modules in general, and the bundled core
-    // data modules in particular, both follow HAS_CORE_MODULES_BUNDLED.
+    // D_ENV_REDIS_HAS_MODULES
+    // D_ENV_REDIS_HAS_<MODULE>
+    //   macro: loadable modules, D_ENV_REDIS_HAS_CORE_MODULES_BUNDLED; then
+    // the bundled data modules, ReJSON, RediSearch, RedisTimeSeries and
+    // RedisBloom, each the matching flag above.
     #define D_ENV_REDIS_HAS_MODULES        D_ENV_REDIS_HAS_CORE_MODULES_BUNDLED
     #define D_ENV_REDIS_HAS_REJSON         D_ENV_REDIS_HAS_JSON
     #define D_ENV_REDIS_HAS_RSEARCH        D_ENV_REDIS_HAS_SEARCH

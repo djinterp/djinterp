@@ -87,6 +87,7 @@ int d_mariadb_analyze_table(
     const char*        _schema,
     const char*        _table
 ) D_NOTHROW;
+
 int d_mariadb_optimize_table(
     struct dj_mariadb* _db,
     const char*        _schema,
@@ -104,6 +105,7 @@ int d_mariadb_check_table(
     const char*        _table,
     bool*              _ok
 ) D_NOTHROW;
+
 int d_mariadb_checksum_table(
     struct dj_mariadb* _db,
     const char*        _schema,

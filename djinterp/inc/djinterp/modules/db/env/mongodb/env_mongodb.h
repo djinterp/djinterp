@@ -447,6 +447,10 @@ TABLE OF CONTENTS
             D_ENV_MONGO_ENCODE_VERSION(MONGOC_MAJOR_VERSION,                   \
                                         MONGOC_MINOR_VERSION,                  \
                                         MONGOC_MICRO_VERSION)
+
+        // D_ENV_MONGO_DRIVER_VERSION_STRING
+        //   detection: MONGOC_VERSION_S, the driver's release as text, or
+        // "unknown" where mongoc gives only the numbers.
         #ifdef MONGOC_VERSION_S
             #define D_ENV_MONGO_DRIVER_VERSION_STRING MONGOC_VERSION_S
         #else
@@ -456,7 +460,10 @@ TABLE OF CONTENTS
         #define D_ENV_MONGO_DRIVER_DETECTED    0
     #endif
 
-    // libbson
+    // D_ENV_MONGO_BSON_DETECTED
+    //   detection: 1 where libbson's version macros are in scope, and then
+    // D_ENV_MONGO_BSON_MAJOR, _MINOR, _PATCH and _VERSION_ID describe it; 0
+    // otherwise.
     #if defined(BSON_MAJOR_VERSION)
         #define D_ENV_MONGO_BSON_DETECTED      1
         #define D_ENV_MONGO_BSON_MAJOR         BSON_MAJOR_VERSION
@@ -904,6 +911,8 @@ TABLE OF CONTENTS
         //   type: MinKey and MaxKey (comparison boundary values).
         #define D_ENV_MONGO_HAS_BSON_MINKEY_MAXKEY 1
     #else
+        // D_ENV_MONGO_HAS_BSON_<TYPE>
+        //   type: 0 for each type above, where libbson is not found.
         #define D_ENV_MONGO_HAS_BSON_DOUBLE        0
         #define D_ENV_MONGO_HAS_BSON_STRING        0
         #define D_ENV_MONGO_HAS_BSON_DOCUMENT      0
@@ -1677,11 +1686,11 @@ TABLE OF CONTENTS
     #define D_ENV_MONGO_DEPRECATED_TEXT_INDEX 0
 
 #else
-    // decision 92 of the register: without a driver or a server
-    // version, every macro sections 5 to 19 define is defined, as 0,
-    // the comparisons for any version among them, so that #if and
-    // code may read each whatever the build; a flag a build may
-    // pre-define keeps its value
+    // D_ENV_MONGO_<NAME>
+    //   macro: decision 92 of the register: without a driver or a server
+    // version, every macro sections 5 to 19 define is defined, as 0, the
+    // comparisons for any version among them, so that #if and code may read
+    // each whatever the build.
     #define D_ENV_MONGO_DRIVER_AT_LEAST(major, minor, patch) 0
     #define D_ENV_MONGO_SERVER_AT_LEAST(major, minor, patch) 0
     #define D_ENV_MONGO_SERVER_BELOW(major, minor, patch) 0
@@ -1696,21 +1705,12 @@ TABLE OF CONTENTS
     #define D_ENV_MONGO_IS_7_0 0
     #define D_ENV_MONGO_IS_8_0 0
     #define D_ENV_MONGO_IS_9_0 0
-    #ifndef D_ENV_MONGO_IS_ENTERPRISE
-        #define D_ENV_MONGO_IS_ENTERPRISE 0
-    #endif  // D_ENV_MONGO_IS_ENTERPRISE
     #define D_ENV_MONGO_IS_COMMUNITY 0
-    #ifndef D_ENV_MONGO_IS_ATLAS
-        #define D_ENV_MONGO_IS_ATLAS 0
-    #endif  // D_ENV_MONGO_IS_ATLAS
     #define D_ENV_MONGO_LICENSE_IS_SSPL 0
     #define D_ENV_MONGO_HAS_LIBMONGOC 0
     #define D_ENV_MONGO_HAS_LIBBSON 0
     #define D_ENV_MONGO_HAS_CONNECTION_POOL 0
     #define D_ENV_MONGO_HAS_URI_PARSING 0
-    #ifndef D_ENV_MONGO_HAS_SRV_DISCOVERY
-        #define D_ENV_MONGO_HAS_SRV_DISCOVERY 0
-    #endif  // D_ENV_MONGO_HAS_SRV_DISCOVERY
     #define D_ENV_MONGO_HAS_SESSION_API 0
     #define D_ENV_MONGO_HAS_CHANGE_STREAM_API 0
     #define D_ENV_MONGO_HAS_TRANSACTION_API 0
@@ -1834,6 +1834,17 @@ TABLE OF CONTENTS
     #define D_ENV_MONGO_DEPRECATED_COUNT 0
     #define D_ENV_MONGO_REMOVED_WIRE_PROTOCOL_OP_QUERY 0
     #define D_ENV_MONGO_DEPRECATED_TEXT_INDEX 0
+
+    // the flags a build may pre-define keep their value
+    #ifndef D_ENV_MONGO_IS_ENTERPRISE
+        #define D_ENV_MONGO_IS_ENTERPRISE 0
+    #endif  // D_ENV_MONGO_IS_ENTERPRISE
+    #ifndef D_ENV_MONGO_IS_ATLAS
+        #define D_ENV_MONGO_IS_ATLAS 0
+    #endif  // D_ENV_MONGO_IS_ATLAS
+    #ifndef D_ENV_MONGO_HAS_SRV_DISCOVERY
+        #define D_ENV_MONGO_HAS_SRV_DISCOVERY 0
+    #endif  // D_ENV_MONGO_HAS_SRV_DISCOVERY
 
 #endif  // D_ENV_MONGO_DETECTED
 

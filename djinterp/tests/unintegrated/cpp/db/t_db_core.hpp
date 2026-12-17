@@ -28,7 +28,7 @@
 #include <chrono>     // std::chrono's clocks, seconds, microseconds
 #include <climits>    // LLONG_MIN
 #include <cstdio>     // std::printf
-#include <cstdlib>    // std::free
+#include <cstdlib>    // std::exit, std::free
 #include <cstring>    // std::memset, std::strlen, std::strncmp, std::strstr
 #include <memory>     // std::unique_ptr
 #include <optional>   // std::optional
@@ -175,49 +175,265 @@ struct table_abilities
 #define D_TESTS_DB_CORE_CHECK(_cond)                                          \
     ::d_tests_db_core::expect((_cond), #_cond, __LINE__)
 
-// D_TESTS_DB_CORE_THROWS
-//   macro: records a check that a statement throws the exception named, with
-// the error code expected.
-#define D_TESTS_DB_CORE_THROWS(_statement, _exception, _code)                 \
-    do                                                                        \
-    {                                                                         \
-        bool thrown_ = false;                                                 \
-                                                                              \
-        try                                                                   \
-        {                                                                     \
-            _statement;                                                       \
-        }                                                                     \
-        catch (const _exception& e_)                                          \
-        {                                                                     \
-            thrown_ = (e_.error_code() == (_code));                           \
-        }                                                                     \
-                                                                              \
-        ::d_tests_db_core::expect(thrown_,                                    \
-                                  #_statement " throws " #_exception,         \
-                                  __LINE__);                                  \
-    } while (0)
+// D_TESTS_DB_CORE_OK
+//   macro: records a check that an operation succeeded, the failure's message
+// printed where it did not; answers whether it did.
+#define D_TESTS_DB_CORE_OK(_result)                                           \
+    ::d_tests_db_core::succeeds((_result), #_result, __LINE__)
+
+// D_TESTS_DB_CORE_FAILS
+//   macro: records a check that an operation failed with the kind and code
+// named.
+#define D_TESTS_DB_CORE_FAILS(_result, _kind, _code)                          \
+    ::d_tests_db_core::fails((_result),                                       \
+                             ::djinterp::db::failure_kind::_kind,             \
+                             (_code),                                         \
+                             true,                                            \
+                             #_result " fails, " #_kind ", " #_code,          \
+                             __LINE__)
+
+// D_TESTS_DB_CORE_FAILS_ANY
+//   macro: records a check that an operation failed with the kind named,
+// whatever its code.
+#define D_TESTS_DB_CORE_FAILS_ANY(_result, _kind)                             \
+    ::d_tests_db_core::fails((_result),                                       \
+                             ::djinterp::db::failure_kind::_kind,             \
+                             0,                                               \
+                             false,                                           \
+                             #_result " fails, " #_kind,                      \
+                             __LINE__)
+
+// D_TESTS_DB_CORE_FAILED
+//   macro: records a check that an operation failed, whatever its kind and
+// code.
+#define D_TESTS_DB_CORE_FAILED(_result)                                       \
+    ::d_tests_db_core::expect(!(_result), #_result " fails", __LINE__)
+
+// D_TESTS_DB_CORE_MOVE_FAILS
+//   macro: records a check that a stream's move answered false, its
+// last_failure() of the kind and code named.
+#define D_TESTS_DB_CORE_MOVE_FAILS(_stream, _move, _kind, _code)              \
+    ::d_tests_db_core::move_fails(*(_stream),                                 \
+                                  (_stream)->_move,                           \
+                                  ::djinterp::db::failure_kind::_kind,        \
+                                  (_code),                                    \
+                                  true,                                       \
+                                  #_move " fails, " #_kind ", " #_code,       \
+                                  __LINE__)
+
+// D_TESTS_DB_CORE_MOVE_FAILS_ANY
+//   macro: records a check that a stream's move answered false, its
+// last_failure() of the kind named, whatever its code.
+#define D_TESTS_DB_CORE_MOVE_FAILS_ANY(_stream, _move, _kind)                 \
+    ::d_tests_db_core::move_fails(*(_stream),                                 \
+                                  (_stream)->_move,                           \
+                                  ::djinterp::db::failure_kind::_kind,        \
+                                  0,                                          \
+                                  false,                                      \
+                                  #_move " fails, " #_kind,                   \
+                                  __LINE__)
+
+// D_TESTS_DB_CORE_MUST
+//   macro: the value of an operation the checks after it rest on; a failure
+// is counted and printed, and ends the harness.
+#define D_TESTS_DB_CORE_MUST(_result)                                         \
+    ::d_tests_db_core::must((_result), #_result, __LINE__)
 
 // D_TESTS_DB_CORE_THROWS_ANY
-//   macro: records a check that a statement throws the exception named,
-// whatever its code.
-#define D_TESTS_DB_CORE_THROWS_ANY(_statement, _exception)                    \
-    do                                                                        \
-    {                                                                         \
-        bool thrown_ = false;                                                 \
-                                                                              \
-        try                                                                   \
+//   macro: records a check that a statement breaking a precondition throws
+// the standard exception named. Where exceptions are off the guard ends the
+// program, so the statement is not run and nothing is checked.
+#if (D_ENV_CPP98_HAS_EXCEPTION == 1)
+    #define D_TESTS_DB_CORE_THROWS_ANY(_statement, _exception)                \
+        do                                                                    \
         {                                                                     \
-            _statement;                                                       \
-        }                                                                     \
-        catch (const _exception&)                                             \
-        {                                                                     \
-            thrown_ = true;                                                   \
-        }                                                                     \
+            bool thrown_ = false;                                             \
                                                                               \
-        ::d_tests_db_core::expect(thrown_,                                    \
-                                  #_statement " throws " #_exception,         \
-                                  __LINE__);                                  \
-    } while (0)
+            try                                                               \
+            {                                                                 \
+                _statement;                                                   \
+            }                                                                 \
+            catch (const _exception&)                                         \
+            {                                                                 \
+                thrown_ = true;                                               \
+            }                                                                 \
+                                                                              \
+            ::d_tests_db_core::expect(thrown_,                                \
+                                      #_statement " throws " #_exception,     \
+                                      __LINE__);                              \
+        } while (0)
+#else
+    #define D_TESTS_DB_CORE_THROWS_ANY(_statement, _exception)                \
+        do                                                                    \
+        {                                                                     \
+        } while (0)
+#endif  // D_ENV_CPP98_HAS_EXCEPTION
+
+namespace d_tests_db_core
+{
+
+/*
+reason
+  Prints a failure's message under the check that reported it.
+*/
+inline
+void reason(
+    const db::DFailure& _failure
+)
+{
+    std::printf("    %s\n", _failure.m_message.c_str());
+
+    return;
+}
+
+/*
+succeeds
+  Counts one check that _result holds a value, and prints the failure where
+it does not; answers whether it does.
+*/
+template<typename Type>
+bool succeeds(
+    const db::DResult<Type>& _result,
+    const char*              _what,
+    int                      _line
+)
+{
+    const bool ok = static_cast<bool>(_result);
+
+    expect(ok, _what, _line);
+
+    // what failed, in the failure's words
+    if (!ok)
+    {
+        reason(_result.error());
+    }
+
+    return ok;
+}
+
+/*
+fails
+  Counts one check that _result is a failure of _kind and, where _check_code
+says so, of _code; prints a failure of another kind or code.
+*/
+template<typename Type>
+bool fails(
+    const db::DResult<Type>& _result,
+    db::failure_kind         _kind,
+    int                      _code,
+    bool                     _check_code,
+    const char*              _what,
+    int                      _line
+)
+{
+    const bool ok = ( (!_result)                           &&
+                      (_result.error().m_kind == _kind)    &&
+                      ( (!_check_code) ||
+                        (_result.error().m_code == _code) ) );
+
+    expect(ok, _what, _line);
+
+    // the failure that came instead, with its code
+    if ( (!ok) &&
+         (!_result) )
+    {
+        std::printf("    code %d: ", _result.error().m_code);
+        reason(_result.error());
+    }
+
+    return ok;
+}
+
+/*
+move_fails
+  Counts one check that a stream's move answered false, _moved, with a
+failure of _kind and, where _check_code says so, of _code in the stream's
+last_failure().
+*/
+template<typename Stream>
+bool move_fails(
+    const Stream&    _stream,
+    bool             _moved,
+    db::failure_kind _kind,
+    int              _code,
+    bool             _check_code,
+    const char*      _what,
+    int              _line
+)
+{
+    const std::optional<db::DFailure>& failure = _stream.last_failure();
+    const bool ok = ( (!_moved)                  &&
+                      (failure.has_value())      &&
+                      (failure->m_kind == _kind) &&
+                      ( (!_check_code) ||
+                        (failure->m_code == _code) ) );
+
+    expect(ok, _what, _line);
+
+    return ok;
+}
+
+/*
+stop
+  Prints the failure an operation the harness rests on returned, and the
+counts so far, and ends the harness.
+*/
+D_NORETURN inline
+void stop(
+    const db::DFailure& _failure,
+    int                 _line
+)
+{
+    reason(_failure);
+    std::printf("%d checks, %d failed: stopped at line %d\n",
+                g_checks,
+                g_failures,
+                _line);
+    std::exit(1);
+}
+
+/*
+must
+  The value of _result, counted as one check; a failure is printed and ends
+the harness, the checks after it resting on the value.
+*/
+template<typename Type>
+Type must(
+    db::DResult<Type> _result,
+    const char*       _what,
+    int               _line
+)
+{
+    expect(static_cast<bool>(_result), _what, _line);
+
+    // nothing after it can be checked
+    if (!_result)
+    {
+        stop(_result.error(), _line);
+    }
+
+    return std::move(*_result);
+}
+
+inline
+void must(
+    db::DResult<void> _result,
+    const char*       _what,
+    int               _line
+)
+{
+    expect(static_cast<bool>(_result), _what, _line);
+
+    // nothing after it can be checked
+    if (!_result)
+    {
+        stop(_result.error(), _line);
+    }
+
+    return;
+}
+
+}  // namespace d_tests_db_core
 
 namespace d_tests_db_core
 {
@@ -231,12 +447,13 @@ re_std::int64_t count_rows(
     Connection& _db
 )
 {
-    const std::optional<db::value> found =
+    const db::DResult<std::optional<db::value>> found =
         _db.execute_scalar("SELECT COUNT(*) FROM core_t");
 
-    return ( (found) &&
-             (std::holds_alternative<re_std::int64_t>(*found)) )
-               ? std::get<re_std::int64_t>(*found)
+    return ( (found)              &&
+             (found->has_value()) &&
+             (std::holds_alternative<re_std::int64_t>(**found)) )
+               ? std::get<re_std::int64_t>(**found)
                : -1;
 }
 
@@ -254,7 +471,7 @@ queries
   - the cursor: before the first row, next and previous, first and last,
     absolute from either end, current_row and row_count
   - conversions: a number as text, an integer as a double, and what does
-    not convert exactly, type_conversion_exception with D_DB_MISMATCH
+    not convert exactly, a conversion failure, D_DB_MISMATCH
   - the current row by name, the rows after the cursor, a scalar and a
     single row; an empty result
 */
@@ -269,7 +486,7 @@ void queries(
     const std::string insert = "INSERT INTO core_t (name, flag, small, "
                                "real_value) VALUES ";
 
-    D_TESTS_DB_CORE_CHECK(_db.execute(_dialect.create_table));
+    D_TESTS_DB_CORE_OK(_db.execute(_dialect.create_table));
     D_TESTS_DB_CORE_CHECK(_db.execute_update(insert + "('a', " +
                                              _dialect.true_literal +
                                              ", 4, 1.5)") == 1);
@@ -287,98 +504,96 @@ void queries(
         "UPDATE core_t SET small = small + 1 WHERE id < 3") == 2);
     D_TESTS_DB_CORE_CHECK(_db.get_affected_rows() == 2);
 
-    std::unique_ptr<db::buffered_result_set> rows = _db.execute_query(
+    db::buffered_result_set rows = D_TESTS_DB_CORE_MUST(_db.execute_query(
         "SELECT id, name, flag, small, real_value, bytes, moment "
-        "FROM core_t ORDER BY id");
+        "FROM core_t ORDER BY id"));
 
-    D_TESTS_DB_CORE_CHECK( (rows->column_count() == 7u) &&
-                           (rows->row_count() == 3) );
-    D_TESTS_DB_CORE_CHECK( (rows->column_name(1u) == "name") &&
-                           (rows->column_index("SMALL") == 3u) );
-    D_TESTS_DB_CORE_CHECK(rows->column_type(0u) == _dialect.id_type);
-    D_TESTS_DB_CORE_CHECK(rows->column_type(2u) == db::field_type::boolean);
-    D_TESTS_DB_CORE_CHECK(rows->current_row() == -1);
-    D_TESTS_DB_CORE_THROWS_ANY((void)rows->get_value(0u), std::out_of_range);
+    D_TESTS_DB_CORE_CHECK( (rows.column_count() == 7u) &&
+                           (rows.row_count() == 3) );
+    D_TESTS_DB_CORE_CHECK( (rows.column_name(1u) == "name") &&
+                           (rows.column_index("SMALL") == 3u) );
+    D_TESTS_DB_CORE_CHECK(rows.column_type(0u) == _dialect.id_type);
+    D_TESTS_DB_CORE_CHECK(rows.column_type(2u) == db::field_type::boolean);
+    D_TESTS_DB_CORE_CHECK(rows.current_row() == -1);
+    D_TESTS_DB_CORE_THROWS_ANY((void)rows.get_value(0u), std::out_of_range);
 
     // the first row, value by value
-    D_TESTS_DB_CORE_CHECK(rows->next());
-    D_TESTS_DB_CORE_CHECK(rows->get_long(0u).value_or(0) == 1);
-    D_TESTS_DB_CORE_CHECK(std::get<std::string>(rows->get_value(1u)) == "a");
+    D_TESTS_DB_CORE_CHECK(rows.next());
+    D_TESTS_DB_CORE_CHECK(rows.get_long(0u) == 1);
+    D_TESTS_DB_CORE_CHECK(std::get<std::string>(rows.get_value(1u)) == "a");
     D_TESTS_DB_CORE_CHECK( (std::holds_alternative<bool>(
-                                rows->get_value(2u))) &&
-                           (std::get<bool>(rows->get_value(2u))) );
-    D_TESTS_DB_CORE_CHECK(rows->column_type(3u) == _dialect.small_type);
+                                rows.get_value(2u))) &&
+                           (std::get<bool>(rows.get_value(2u))) );
+    D_TESTS_DB_CORE_CHECK(rows.column_type(3u) == _dialect.small_type);
     D_TESTS_DB_CORE_CHECK(
         (_dialect.small_type == db::field_type::integer)
             ? ( (std::holds_alternative<re_std::int32_t>(
-                     rows->get_value(3u))) &&
-                (std::get<re_std::int32_t>(rows->get_value(3u)) == 5) )
+                     rows.get_value(3u))) &&
+                (std::get<re_std::int32_t>(rows.get_value(3u)) == 5) )
             : ( (std::holds_alternative<re_std::int64_t>(
-                     rows->get_value(3u))) &&
-                (std::get<re_std::int64_t>(rows->get_value(3u)) == 5) ));
-    D_TESTS_DB_CORE_CHECK(std::get<double>(rows->get_value(4u)) == 1.5);
-    D_TESTS_DB_CORE_CHECK( (rows->is_null(5u)) &&
+                     rows.get_value(3u))) &&
+                (std::get<re_std::int64_t>(rows.get_value(3u)) == 5) ));
+    D_TESTS_DB_CORE_CHECK(std::get<double>(rows.get_value(4u)) == 1.5);
+    D_TESTS_DB_CORE_CHECK( (rows.is_null(5u)) &&
                            (std::holds_alternative<std::monostate>(
-                                rows->get_value(6u))) );
-    D_TESTS_DB_CORE_CHECK(!rows->get_string(5u));
+                                rows.get_value(6u))) );
+    D_TESTS_DB_CORE_CHECK(rows.get_string(5u) == std::nullopt);
 
     // conversions, by index and by name
-    D_TESTS_DB_CORE_CHECK(rows->get_string("small").value_or("") == "5");
-    D_TESTS_DB_CORE_CHECK(rows->get_double(3u).value_or(0.0) == 5.0);
-    D_TESTS_DB_CORE_CHECK(rows->get_bool("flag").value_or(false));
-    D_TESTS_DB_CORE_THROWS((void)rows->get_int(1u),
-                           db::type_conversion_exception,
-                           D_DB_MISMATCH);
-    D_TESTS_DB_CORE_THROWS((void)rows->get_long(4u),
-                           db::type_conversion_exception,
-                           D_DB_MISMATCH);
+    D_TESTS_DB_CORE_CHECK(rows.get_string("small") == "5");
+    D_TESTS_DB_CORE_CHECK(rows.get_double(3u) == 5.0);
+    D_TESTS_DB_CORE_CHECK(rows.get_bool("flag") == true);
+    D_TESTS_DB_CORE_FAILS(rows.get_int(1u), conversion, D_DB_MISMATCH);
+    D_TESTS_DB_CORE_FAILS(rows.get_long(4u), conversion, D_DB_MISMATCH);
 
     // the cursor
-    D_TESTS_DB_CORE_CHECK(rows->next());
-    D_TESTS_DB_CORE_CHECK(rows->get_string(4u).value_or("") == "0.1");
-    D_TESTS_DB_CORE_CHECK(rows->next());
-    D_TESTS_DB_CORE_CHECK(rows->get_int(3u).value_or(0) == 2147483647);
-    D_TESTS_DB_CORE_CHECK(!rows->next());
-    D_TESTS_DB_CORE_CHECK(rows->previous());
-    D_TESTS_DB_CORE_CHECK( (rows->first()) &&
-                           (rows->current_row() == 0) );
-    D_TESTS_DB_CORE_CHECK( (rows->last()) &&
-                           (rows->current_row() == 2) );
-    D_TESTS_DB_CORE_CHECK( (rows->absolute(-3)) &&
-                           (rows->current_row() == 0) );
-    D_TESTS_DB_CORE_CHECK(!rows->absolute(3));
+    D_TESTS_DB_CORE_CHECK(rows.next());
+    D_TESTS_DB_CORE_CHECK(rows.get_string(4u) == "0.1");
+    D_TESTS_DB_CORE_CHECK(rows.next());
+    D_TESTS_DB_CORE_CHECK(rows.get_int(3u) == 2147483647);
+    D_TESTS_DB_CORE_CHECK(!rows.next());
+    D_TESTS_DB_CORE_CHECK(rows.previous());
+    D_TESTS_DB_CORE_CHECK( (rows.first()) &&
+                           (rows.current_row() == 0) );
+    D_TESTS_DB_CORE_CHECK( (rows.last()) &&
+                           (rows.current_row() == 2) );
+    D_TESTS_DB_CORE_CHECK( (rows.absolute(-3)) &&
+                           (rows.current_row() == 0) );
+    D_TESTS_DB_CORE_CHECK(!rows.absolute(3));
 
     // whole rows
-    D_TESTS_DB_CORE_CHECK(rows->absolute(1));
+    D_TESTS_DB_CORE_CHECK(rows.absolute(1));
 
-    const db::row current = rows->get_current_row();
+    const db::row current = rows.get_current_row();
 
     D_TESTS_DB_CORE_CHECK(std::get<std::string>(current.at("name")) == "b");
-    D_TESTS_DB_CORE_CHECK(rows->get_all_rows().size() == 1u);
-    D_TESTS_DB_CORE_CHECK( (!rows->next()) &&
-                           (rows->absolute(-4) == false) );
-    D_TESTS_DB_CORE_CHECK( (rows->first()) &&
-                           (rows->previous() == false) &&
-                           (rows->get_all_rows().size() == 3u) );
+    D_TESTS_DB_CORE_CHECK(D_TESTS_DB_CORE_MUST(rows.get_all_rows()).size() ==
+                          1u);
+    D_TESTS_DB_CORE_CHECK( (!rows.next()) &&
+                           (rows.absolute(-4) == false) );
+    D_TESTS_DB_CORE_CHECK( (rows.first()) &&
+                           (rows.previous() == false) &&
+                           (D_TESTS_DB_CORE_MUST(rows.get_all_rows()).size() ==
+                            3u) );
     D_TESTS_DB_CORE_CHECK(count_rows(_db) == 3);
 
-    const std::optional<db::row> second = _db.execute_single_row(
-        "SELECT name FROM core_t WHERE id = 2");
+    const std::optional<db::row> second = D_TESTS_DB_CORE_MUST(
+        _db.execute_single_row("SELECT name FROM core_t WHERE id = 2"));
 
     D_TESTS_DB_CORE_CHECK( (second) &&
                            (std::get<std::string>(second->at("name")) ==
                             "b") );
-    D_TESTS_DB_CORE_CHECK(!_db.execute_single_row(
-        "SELECT name FROM core_t WHERE id = 99"));
-    D_TESTS_DB_CORE_CHECK(!_db.execute_scalar(
+    D_TESTS_DB_CORE_CHECK(_db.execute_single_row(
+        "SELECT name FROM core_t WHERE id = 99") == std::nullopt);
+    D_TESTS_DB_CORE_CHECK(_db.execute_scalar(
+        "SELECT name FROM core_t WHERE id = 99") == std::nullopt);
+
+    db::buffered_result_set none = D_TESTS_DB_CORE_MUST(_db.execute_query(
         "SELECT name FROM core_t WHERE id = 99"));
 
-    std::unique_ptr<db::buffered_result_set> none = _db.execute_query(
-        "SELECT name FROM core_t WHERE id = 99");
-
-    D_TESTS_DB_CORE_CHECK( (none->row_count() == 0) &&
-                           (!none->next()) &&
-                           (none->column_count() == 1u) );
+    D_TESTS_DB_CORE_CHECK( (none.row_count() == 0) &&
+                           (!none.next()) &&
+                           (none.column_count() == 1u) );
 
     return;
 }
@@ -394,7 +609,7 @@ statements
     follow; execute answers true; a statement runs again with new values
   - clear_parameters leaves NULL; reset keeps the values
   - a statement's rows; text holding a NUL, and a parameter that is not
-    there, refused with query_exception
+    there, refused, a query failure
 */
 template<typename Connection>
 void statements(
@@ -406,7 +621,7 @@ void statements(
 
     std::printf("statements\n");
 
-    auto insert = _db.prepare(_dialect.insert);
+    auto insert = D_TESTS_DB_CORE_MUST(_db.prepare(_dialect.insert));
 
     D_TESTS_DB_CORE_CHECK(insert->parameter_count() == 6u);
 
@@ -414,74 +629,83 @@ void statements(
         clock::time_point(std::chrono::seconds(86400 * 365)) +
         std::chrono::microseconds(250000);
 
-    insert->bind_string(1u, "d");
-    insert->bind_bool(2u, true);
-    insert->bind_int(3u, -3);
-    insert->bind_double(4u, 2.25);
-    insert->bind_binary(5u, std::vector<re_std::uint8_t>{ 0x00u, 0xFFu });
-    insert->bind_value(6u, db::value(instant));
+    D_TESTS_DB_CORE_OK(insert->bind_string(1u, "d"));
+    D_TESTS_DB_CORE_OK(insert->bind_bool(2u, true));
+    D_TESTS_DB_CORE_OK(insert->bind_int(3u, -3));
+    D_TESTS_DB_CORE_OK(insert->bind_double(4u, 2.25));
+    D_TESTS_DB_CORE_OK(insert->bind_binary(
+        5u,
+        std::vector<re_std::uint8_t>{ 0x00u, 0xFFu }));
+    D_TESTS_DB_CORE_OK(insert->bind_value(6u, db::value(instant)));
     D_TESTS_DB_CORE_CHECK(insert->execute_update() == 1);
     D_TESTS_DB_CORE_CHECK(_db.get_affected_rows() == 1);
     D_TESTS_DB_CORE_CHECK(_db.get_last_insert_id() == 4);
 
     // each alternative, through bind_value
-    insert->bind_value(1u, db::value(std::string("e")));
-    insert->bind_value(2u, db::value(false));
-    insert->bind_value(3u, db::value(static_cast<re_std::int32_t>(9)));
-    insert->bind_value(4u, db::value(0.5));
-    insert->bind_value(5u, db::value(std::vector<re_std::uint8_t>()));
-    insert->bind_value(6u, db::value());
-    D_TESTS_DB_CORE_CHECK(insert->execute());
+    D_TESTS_DB_CORE_OK(insert->bind_value(1u, db::value(std::string("e"))));
+    D_TESTS_DB_CORE_OK(insert->bind_value(2u, db::value(false)));
+    D_TESTS_DB_CORE_OK(insert->bind_value(
+        3u,
+        db::value(static_cast<re_std::int32_t>(9))));
+    D_TESTS_DB_CORE_OK(insert->bind_value(4u, db::value(0.5)));
+    D_TESTS_DB_CORE_OK(insert->bind_value(
+        5u,
+        db::value(std::vector<re_std::uint8_t>())));
+    D_TESTS_DB_CORE_OK(insert->bind_value(6u, db::value()));
+    D_TESTS_DB_CORE_OK(insert->execute());
     D_TESTS_DB_CORE_CHECK(_db.get_last_insert_id() == 5);
-    insert->bind_value(3u, db::value(static_cast<re_std::int64_t>(11)));
-    insert->bind_null(1u);
+    D_TESTS_DB_CORE_OK(insert->bind_value(
+        3u,
+        db::value(static_cast<re_std::int64_t>(11))));
+    D_TESTS_DB_CORE_OK(insert->bind_null(1u));
     insert->reset();
     D_TESTS_DB_CORE_CHECK(insert->execute_update() == 1);
-    insert->clear_parameters();
+    D_TESTS_DB_CORE_OK(insert->clear_parameters());
     D_TESTS_DB_CORE_CHECK(insert->execute_update() == 1);
     D_TESTS_DB_CORE_CHECK(count_rows(_db) == 7);
 
-    std::unique_ptr<db::buffered_result_set> blank = _db.execute_query(
-        "SELECT name, small FROM core_t WHERE id = 7");
+    db::buffered_result_set blank = D_TESTS_DB_CORE_MUST(_db.execute_query(
+        "SELECT name, small FROM core_t WHERE id = 7"));
 
-    D_TESTS_DB_CORE_CHECK( (blank->next()) &&
-                           (blank->is_null(0u)) &&
-                           (blank->is_null(1u)) );
+    D_TESTS_DB_CORE_CHECK( (blank.next()) &&
+                           (blank.is_null(0u)) &&
+                           (blank.is_null(1u)) );
 
     // a statement's rows, the moment read back
-    auto select = _db.prepare(_dialect.select_by_id);
+    auto select = D_TESTS_DB_CORE_MUST(_db.prepare(_dialect.select_by_id));
 
-    select->bind_long(1u, 4);
+    D_TESTS_DB_CORE_OK(select->bind_long(1u, 4));
 
-    std::unique_ptr<db::buffered_result_set> found = select->execute_query();
+    db::buffered_result_set found =
+        D_TESTS_DB_CORE_MUST(select->execute_query());
 
-    D_TESTS_DB_CORE_CHECK( (found->next()) &&
-                           (found->get_string(0u).value_or("") == "d") &&
-                           (found->get_int(1u).value_or(0) == -3) );
+    D_TESTS_DB_CORE_CHECK( (found.next()) &&
+                           (found.get_string(0u) == "d") &&
+                           (found.get_int(1u) == -3) );
 
-    std::unique_ptr<db::buffered_result_set> binary = _db.execute_query(
-        "SELECT bytes FROM core_t WHERE id = 4");
+    db::buffered_result_set binary = D_TESTS_DB_CORE_MUST(_db.execute_query(
+        "SELECT bytes FROM core_t WHERE id = 4"));
 
-    D_TESTS_DB_CORE_CHECK( (binary->next()) &&
-                           (binary->get_binary(0u).value_or(
-                                std::vector<re_std::uint8_t>()).size() ==
-                            2u) );
+    D_TESTS_DB_CORE_CHECK( (binary.next()) &&
+                           (binary.get_binary(0u) ==
+                            std::vector<re_std::uint8_t>{ 0x00u, 0xFFu }) );
 
-    auto moment = _db.prepare(_dialect.moment_as_text);
+    auto moment = D_TESTS_DB_CORE_MUST(_db.prepare(_dialect.moment_as_text));
 
-    moment->bind_long(1u, 4);
+    D_TESTS_DB_CORE_OK(moment->bind_long(1u, 4));
 
-    std::unique_ptr<db::buffered_result_set> when = moment->execute_query();
+    db::buffered_result_set when =
+        D_TESTS_DB_CORE_MUST(moment->execute_query());
 
-    D_TESTS_DB_CORE_CHECK( (when->next()) &&
-                           (when->get_string(0u).value_or("") ==
+    D_TESTS_DB_CORE_CHECK( (when.next()) &&
+                           (when.get_string(0u) ==
                             _dialect.moment_expected) );
 
     // refusals
-    D_TESTS_DB_CORE_THROWS(insert->bind_string(1u, std::string("a\0b", 3)),
-                           db::query_exception,
-                           D_DB_INVALID_ARGUMENT);
-    D_TESTS_DB_CORE_THROWS_ANY(insert->bind_int(99u, 1), db::query_exception);
+    D_TESTS_DB_CORE_FAILS(insert->bind_string(1u, std::string("a\0b", 3)),
+                          query,
+                          D_DB_INVALID_ARGUMENT);
+    D_TESTS_DB_CORE_FAILS_ANY(insert->bind_int(99u, 1), query);
     D_TESTS_DB_CORE_CHECK(_db.is_connected());
 
     return;
@@ -507,10 +731,10 @@ void transactions(
     const re_std::int64_t before = count_rows(_db);
 
     D_TESTS_DB_CORE_CHECK(!_db.in_transaction());
-    _db.begin_transaction();
+    D_TESTS_DB_CORE_OK(_db.begin_transaction());
     D_TESTS_DB_CORE_CHECK(_db.in_transaction());
-    _db.execute("DELETE FROM core_t");
-    _db.rollback();
+    D_TESTS_DB_CORE_OK(_db.execute("DELETE FROM core_t"));
+    D_TESTS_DB_CORE_OK(_db.rollback());
     D_TESTS_DB_CORE_CHECK( (!_db.in_transaction()) &&
                            (count_rows(_db) == before) );
 
@@ -518,8 +742,9 @@ void transactions(
     {
         db::transaction<Connection> work(_db);
 
+        D_TESTS_DB_CORE_OK(work.result());
         D_TESTS_DB_CORE_CHECK(work.is_active());
-        _db.execute("DELETE FROM core_t WHERE id = 1");
+        D_TESTS_DB_CORE_OK(_db.execute("DELETE FROM core_t WHERE id = 1"));
     }
 
     D_TESTS_DB_CORE_CHECK(count_rows(_db) == before);
@@ -527,10 +752,12 @@ void transactions(
     {
         db::transaction<Connection> work(_db);
 
-        _db.execute("DELETE FROM core_t WHERE id = 7");
-        work.commit();
+        D_TESTS_DB_CORE_OK(_db.execute("DELETE FROM core_t WHERE id = 7"));
+        D_TESTS_DB_CORE_OK(work.commit());
         D_TESTS_DB_CORE_CHECK(!work.is_active());
-        D_TESTS_DB_CORE_THROWS_ANY(work.commit(), db::transaction_exception);
+        D_TESTS_DB_CORE_FAILS(work.commit(),
+                              transaction,
+                              D_DB_INVALID_ARGUMENT);
     }
 
     D_TESTS_DB_CORE_CHECK(count_rows(_db) == before - 1);
@@ -539,12 +766,12 @@ void transactions(
     {
         db::transaction<Connection> work(_db);
 
-        work.create_savepoint("core_s");
-        _db.execute("DELETE FROM core_t");
-        work.rollback_to_savepoint("core_s");
-        work.release_savepoint("core_s");
+        D_TESTS_DB_CORE_OK(work.create_savepoint("core_s"));
+        D_TESTS_DB_CORE_OK(_db.execute("DELETE FROM core_t"));
+        D_TESTS_DB_CORE_OK(work.rollback_to_savepoint("core_s"));
+        D_TESTS_DB_CORE_OK(work.release_savepoint("core_s"));
         D_TESTS_DB_CORE_CHECK(_db.in_transaction());
-        work.commit();
+        D_TESTS_DB_CORE_OK(work.commit());
     }
 
     D_TESTS_DB_CORE_CHECK(count_rows(_db) == before - 1);
@@ -555,11 +782,11 @@ void transactions(
                                          db::isolation_level::serializable);
 
         D_TESTS_DB_CORE_CHECK(_db.in_transaction());
-        work.rollback();
+        D_TESTS_DB_CORE_OK(work.rollback());
     }
 
     D_TESTS_DB_CORE_CHECK( (!_db.in_transaction()) &&
-                           (_db.get_auto_commit()) );
+                           (_db.get_auto_commit() == true) );
 
     return;
 }
@@ -568,7 +795,7 @@ void transactions(
 errors
   Failures, and what the connection keeps of them.
   Tests the following:
-  - a syntax error: query_exception with the vendor's code, its message
+  - a syntax error: a query failure with the vendor's code, its message
     beginning with the name of the server that answered, then the
     operation; get_last_error_code and has_error follow, clear_error
     forgets; the connection stays open
@@ -576,7 +803,7 @@ errors
     execute, execute_update, execute_query, execute_scalar and
     execute_single_row, though several run the same hook
   - a duplicate key, the vendor's code for it
-  - SQL, or a savepoint's name, holding a NUL: query_exception with
+  - SQL, or a savepoint's name, holding a NUL: a query failure,
     D_DB_INVALID_ARGUMENT, before the database sees it
 */
 template<typename Connection>
@@ -587,48 +814,36 @@ void errors(
 {
     std::printf("errors\n");
 
-    try
-    {
-        _db.execute("SELEC 1");
-        D_TESTS_DB_CORE_CHECK(false);
-    }
-    catch (const db::query_exception& e)
-    {
-        D_TESTS_DB_CORE_CHECK(e.error_code() == _dialect.syntax_error);
-        D_TESTS_DB_CORE_CHECK(std::strncmp(e.what(),
-                                           _dialect.vendor,
-                                           std::strlen(_dialect.vendor)) ==
-                              0);
-        D_TESTS_DB_CORE_CHECK(std::strstr(e.what(), " execute: ") !=
-                              nullptr);
-    }
+    const db::DResult<void> syntax = _db.execute("SELEC 1");
+
+    D_TESTS_DB_CORE_FAILS(syntax, query, _dialect.syntax_error);
+    D_TESTS_DB_CORE_CHECK( (!syntax) &&
+                           (syntax.error().m_message.compare(
+                                0,
+                                std::strlen(_dialect.vendor),
+                                _dialect.vendor) == 0) &&
+                           (syntax.error().m_message.find(" execute: ") !=
+                            std::string::npos) );
 
     // each operation under its own name, the hook it shares notwithstanding
-    const auto names = [&_db](auto&& _call, const char* _label) -> void
+    const auto names = [&_db](const auto& _result,
+                              const char* _label) -> void
     {
-        try
-        {
-            _call();
-            D_TESTS_DB_CORE_CHECK(false);
-        }
-        catch (const db::query_exception& e)
-        {
-            D_TESTS_DB_CORE_CHECK( (std::strstr(e.what(), _label) != nullptr) &&
-                                   (_db.get_last_error().find(_label) !=
-                                    std::string::npos) );
-        }
+        D_TESTS_DB_CORE_CHECK( (!_result) &&
+                               (_result.error().m_kind ==
+                                db::failure_kind::query) &&
+                               (_result.error().m_message.find(_label) !=
+                                std::string::npos) &&
+                               (_db.get_last_error().find(_label) !=
+                                std::string::npos) );
 
         return;
     };
 
-    names([&_db]() { (void)_db.execute_update("SELEC 1"); },
-          " execute_update: ");
-    names([&_db]() { (void)_db.execute_query("SELEC 1"); },
-          " execute_query: ");
-    names([&_db]() { (void)_db.execute_scalar("SELEC 1"); },
-          " execute_scalar: ");
-    names([&_db]() { (void)_db.execute_single_row("SELEC 1"); },
-          " execute_single_row: ");
+    names(_db.execute_update("SELEC 1"), " execute_update: ");
+    names(_db.execute_query("SELEC 1"), " execute_query: ");
+    names(_db.execute_scalar("SELEC 1"), " execute_scalar: ");
+    names(_db.execute_single_row("SELEC 1"), " execute_single_row: ");
 
     D_TESTS_DB_CORE_CHECK( (_db.has_error()) &&
                            (_db.get_last_error_code() ==
@@ -641,32 +856,29 @@ void errors(
                            (_db.get_state() ==
                             db::DConnectionState::connected) );
 
-    try
-    {
+    const db::DResult<void> duplicate =
         _db.execute("INSERT INTO core_t (id, name) VALUES (2, 'again')");
-        D_TESTS_DB_CORE_CHECK(false);
-    }
-    catch (const db::query_exception& e)
-    {
-        D_TESTS_DB_CORE_CHECK(_dialect.unique_violation(e.error_code()));
-    }
 
-    D_TESTS_DB_CORE_THROWS(
+    D_TESTS_DB_CORE_CHECK( (!duplicate) &&
+                           (duplicate.error().m_kind ==
+                            db::failure_kind::query) &&
+                           (_dialect.unique_violation(
+                                duplicate.error().m_code)) );
+    D_TESTS_DB_CORE_FAILS(
         _db.execute(std::string("DELETE FROM core_t\0 WHERE id = 2", 31)),
-        db::query_exception,
+        query,
         D_DB_INVALID_ARGUMENT);
-    D_TESTS_DB_CORE_THROWS(
-        (void)_db.execute_query(std::string("SELECT 1\0", 9)),
-        db::query_exception,
-        D_DB_INVALID_ARGUMENT);
-    D_TESTS_DB_CORE_THROWS((void)_db.prepare(std::string("SELECT\0 1", 9)),
-                           db::query_exception,
-                           D_DB_INVALID_ARGUMENT);
-    _db.begin_transaction();
-    D_TESTS_DB_CORE_THROWS(_db.create_savepoint(std::string("s\0", 2)),
-                           db::query_exception,
-                           D_DB_INVALID_ARGUMENT);
-    _db.rollback();
+    D_TESTS_DB_CORE_FAILS(_db.execute_query(std::string("SELECT 1\0", 9)),
+                          query,
+                          D_DB_INVALID_ARGUMENT);
+    D_TESTS_DB_CORE_FAILS(_db.prepare(std::string("SELECT\0 1", 9)),
+                          query,
+                          D_DB_INVALID_ARGUMENT);
+    D_TESTS_DB_CORE_OK(_db.begin_transaction());
+    D_TESTS_DB_CORE_FAILS(_db.create_savepoint(std::string("s\0", 2)),
+                          query,
+                          D_DB_INVALID_ARGUMENT);
+    D_TESTS_DB_CORE_OK(_db.rollback());
     D_TESTS_DB_CORE_CHECK(count_rows(_db) == 6);
     D_TESTS_DB_CORE_CHECK(_db.is_connected());
 
@@ -681,17 +893,17 @@ streams
     read before execute_stream returns - the columns known; row_count is -1
     until the last page, then every row; current_row counts across pages
   - while the run is open the connection's operations, a prepare, another
-    statement's run and another stream throw query_exception with the
-    layer's busy code where its runs hold the connection, and run where they
+    statement's run and another stream fail, a query failure with the
+    layer's busy code, where its runs hold the connection, and run where they
     do not (SQLite); the statement's own values cannot change, on every
     vendor; the run's end frees the connection
   - forward only: previous, first beyond the first page and absolute behind
-    throw D_DB_UNSUPPORTED; first within it, absolute ahead and last read on;
-    a negative absolute counts back within the last page; a page filled
-    exactly ends with an empty one
+    answer false, last_failure D_DB_UNSUPPORTED; first within it, absolute
+    ahead and last read on; a negative absolute counts back within the last
+    page; a page filled exactly ends with an empty one
   - running the statement again, closing the stream, destroying it, or the
     statement going, ends the run: the stream is closed, its next move
-    throws, and the connection is free; a page of no rows is refused
+    fails, and the connection is free; a page of no rows is refused
   - stream_query's stream holds a statement of its own
 */
 template<typename Connection>
@@ -707,24 +919,28 @@ void streams(
     const re_std::int64_t before = count_rows(_db);
     const std::string     query  = "SELECT name, small FROM core_t WHERE "
                                    "name = 'stream' ORDER BY small";
-    auto                  insert = _db.prepare(_dialect.insert);
+    auto                  insert =
+        D_TESTS_DB_CORE_MUST(_db.prepare(_dialect.insert));
 
     // seven rows to read, small 1 to 7
     for (re_std::int32_t i = 1; i <= 7; ++i)
     {
-        insert->clear_parameters();
-        insert->bind_string(1u, "stream");
-        insert->bind_int(3u, i);
-        (void)insert->execute_update();
+        D_TESTS_DB_CORE_OK(insert->clear_parameters());
+        D_TESTS_DB_CORE_OK(insert->bind_string(1u, "stream"));
+        D_TESTS_DB_CORE_OK(insert->bind_int(3u, i));
+        D_TESTS_DB_CORE_CHECK(insert->execute_update() == 1);
     }
 
-    std::unique_ptr<db::buffered_result_set> all = _db.execute_query(query);
-    auto select = _db.prepare(query);
-    auto other  = _db.prepare("SELECT COUNT(*) FROM core_t");
+    db::buffered_result_set all =
+        D_TESTS_DB_CORE_MUST(_db.execute_query(query));
+    auto select = D_TESTS_DB_CORE_MUST(_db.prepare(query));
+    auto other  =
+        D_TESTS_DB_CORE_MUST(_db.prepare("SELECT COUNT(*) FROM core_t"));
 
     // pages of three: the buffered run's rows
     {
-        auto            stream = select->execute_stream(3u);
+        auto            stream =
+            D_TESTS_DB_CORE_MUST(select->execute_stream(3u));
         re_std::int64_t read   = 0;
         bool            same   = true;
 
@@ -739,11 +955,11 @@ void streams(
         while (stream->next())
         {
             same = ( (same)                                         &&
-                     (all->next())                                  &&
+                     (all.next())                                  &&
                      (stream->current_row() == read)                &&
-                     (stream->get_long(1u) == all->get_long(1u))    &&
+                     (stream->get_long(1u) == all.get_long(1u))    &&
                      (stream->get_string("name") ==
-                      all->get_string("name")) );
+                      all.get_string("name")) );
             ++read;
         }
 
@@ -757,89 +973,95 @@ void streams(
 
     // while the run is open
     {
-        auto stream = select->execute_stream(3u);
+        auto stream = D_TESTS_DB_CORE_MUST(select->execute_stream(3u));
 
         D_TESTS_DB_CORE_CHECK(stream->next());
 
         // the connection is the run's where the layer's runs hold it
         if constexpr (layer_type::holds_connection)
         {
-            D_TESTS_DB_CORE_THROWS(_db.execute("SELECT 1"),
-                                   db::query_exception,
-                                   layer_type::busy_code);
-            D_TESTS_DB_CORE_THROWS((void)_db.prepare("SELECT 1"),
-                                   db::query_exception,
-                                   layer_type::busy_code);
-            D_TESTS_DB_CORE_THROWS((void)other->execute_query(),
-                                   db::query_exception,
-                                   layer_type::busy_code);
-            D_TESTS_DB_CORE_THROWS((void)other->execute_stream(),
-                                   db::query_exception,
-                                   layer_type::busy_code);
-            D_TESTS_DB_CORE_THROWS((void)_db.stream_query("SELECT 1"),
-                                   db::query_exception,
-                                   layer_type::busy_code);
+            D_TESTS_DB_CORE_FAILS(_db.execute("SELECT 1"),
+                                  query,
+                                  layer_type::busy_code);
+            D_TESTS_DB_CORE_FAILS(_db.prepare("SELECT 1"),
+                                  query,
+                                  layer_type::busy_code);
+            D_TESTS_DB_CORE_FAILS(other->execute_query(),
+                                  query,
+                                  layer_type::busy_code);
+            D_TESTS_DB_CORE_FAILS(other->execute_stream(),
+                                  query,
+                                  layer_type::busy_code);
+            D_TESTS_DB_CORE_FAILS(_db.stream_query("SELECT 1"),
+                                  query,
+                                  layer_type::busy_code);
             D_TESTS_DB_CORE_CHECK(_db.is_connected());
         }
         else
         {
             D_TESTS_DB_CORE_CHECK(count_rows(_db) == before + 7);
-            D_TESTS_DB_CORE_CHECK(other->execute_query()->next());
+            D_TESTS_DB_CORE_CHECK(
+                D_TESTS_DB_CORE_MUST(other->execute_query()).next());
         }
 
         // the statement's own values, on every vendor
-        D_TESTS_DB_CORE_THROWS(select->clear_parameters(),
-                               db::query_exception,
-                               D_DB_INVALID_ARGUMENT);
-        D_TESTS_DB_CORE_THROWS(select->bind_long(1u, 1),
-                               db::query_exception,
-                               D_DB_INVALID_ARGUMENT);
+        D_TESTS_DB_CORE_FAILS(select->clear_parameters(),
+                              query,
+                              D_DB_INVALID_ARGUMENT);
+        D_TESTS_DB_CORE_FAILS(select->bind_long(1u, 1),
+                              query,
+                              D_DB_INVALID_ARGUMENT);
 
         // the rest, and the connection free again
-        const db::result_rows rest = stream->get_all_rows();
+        const db::result_rows rest =
+            D_TESTS_DB_CORE_MUST(stream->get_all_rows());
 
         D_TESTS_DB_CORE_CHECK( (rest.size() == 6u) &&
                                (stream->is_ended()) );
         D_TESTS_DB_CORE_CHECK(count_rows(_db) == before + 7);
-        select->clear_parameters();
+        D_TESTS_DB_CORE_OK(select->clear_parameters());
     }
 
     // forward only
     {
-        auto stream = select->execute_stream(3u);
+        auto stream = D_TESTS_DB_CORE_MUST(select->execute_stream(3u));
 
         D_TESTS_DB_CORE_CHECK( (stream->next()) && (stream->next()) );
-        D_TESTS_DB_CORE_THROWS((void)stream->previous(),
-                               db::query_exception,
-                               D_DB_UNSUPPORTED);
+        D_TESTS_DB_CORE_MOVE_FAILS(stream,
+                                   previous(),
+                                   query,
+                                   D_DB_UNSUPPORTED);
         D_TESTS_DB_CORE_CHECK( (stream->first()) &&
                                (stream->current_row() == 0) );
         D_TESTS_DB_CORE_CHECK( (stream->absolute(4)) &&
-                               (stream->get_long(1u).value_or(0) == 5) );
-        D_TESTS_DB_CORE_THROWS((void)stream->first(),
-                               db::query_exception,
-                               D_DB_UNSUPPORTED);
-        D_TESTS_DB_CORE_THROWS((void)stream->absolute(2),
-                               db::query_exception,
-                               D_DB_UNSUPPORTED);
-        D_TESTS_DB_CORE_CHECK( (stream->absolute(-1))                    &&
-                               (stream->get_long(1u).value_or(0) == 7)  &&
+                               (stream->get_long(1u) == 5) );
+        D_TESTS_DB_CORE_MOVE_FAILS(stream,
+                                   first(),
+                                   query,
+                                   D_DB_UNSUPPORTED);
+        D_TESTS_DB_CORE_MOVE_FAILS(stream,
+                                   absolute(2),
+                                   query,
+                                   D_DB_UNSUPPORTED);
+        D_TESTS_DB_CORE_CHECK( (stream->absolute(-1))      &&
+                               (stream->get_long(1u) == 7) &&
                                (stream->row_count() == 7) );
-        D_TESTS_DB_CORE_THROWS((void)stream->absolute(-3),
-                               db::query_exception,
-                               D_DB_UNSUPPORTED);
+        D_TESTS_DB_CORE_MOVE_FAILS(stream,
+                                   absolute(-3),
+                                   query,
+                                   D_DB_UNSUPPORTED);
         D_TESTS_DB_CORE_CHECK( (!stream->absolute(9)) &&
                                (stream->current_row() == 7) );
     }
 
     // a page filled exactly, then an empty one; last over both
     {
-        auto stream = select->execute_stream(7u);
+        auto stream = D_TESTS_DB_CORE_MUST(select->execute_stream(7u));
 
-        D_TESTS_DB_CORE_CHECK( (!stream->is_ended())                    &&
-                               (stream->last())                         &&
-                               (stream->get_long(1u).value_or(0) == 7)  &&
-                               (stream->current_row() == 6)             &&
+        D_TESTS_DB_CORE_CHECK( (!stream->is_ended())        &&
+                               (stream->last())             &&
+                               (stream->get_long(1u) == 7)  &&
+                               (stream->current_row() == 6) &&
                                (stream->row_count() == 7) );
         D_TESTS_DB_CORE_CHECK( (!stream->next())           &&
                                (stream->column_count() == 2u) );
@@ -848,48 +1070,50 @@ void streams(
     // ending a run part-way: running again, closing, destroying, and the
     // statement going
     {
-        auto stream = select->execute_stream(2u);
+        auto stream = D_TESTS_DB_CORE_MUST(select->execute_stream(2u));
 
         D_TESTS_DB_CORE_CHECK(stream->next());
-        D_TESTS_DB_CORE_CHECK(select->execute_query()->row_count() == 7);
+        D_TESTS_DB_CORE_CHECK(
+            D_TESTS_DB_CORE_MUST(select->execute_query()).row_count() == 7);
         D_TESTS_DB_CORE_CHECK(!stream->is_open());
-        D_TESTS_DB_CORE_THROWS_ANY((void)stream->next(), db::query_exception);
+        D_TESTS_DB_CORE_MOVE_FAILS_ANY(stream, next(), query);
         D_TESTS_DB_CORE_CHECK(count_rows(_db) == before + 7);
 
-        stream = select->execute_stream(2u);
+        stream = D_TESTS_DB_CORE_MUST(select->execute_stream(2u));
         stream->close();
         D_TESTS_DB_CORE_CHECK( (!stream->is_open()) &&
                                (count_rows(_db) == before + 7) );
 
-        stream = select->execute_stream(2u);
+        stream = D_TESTS_DB_CORE_MUST(select->execute_stream(2u));
         stream.reset();
         D_TESTS_DB_CORE_CHECK(count_rows(_db) == before + 7);
 
-        auto brief = _db.prepare(query);
+        auto brief = D_TESTS_DB_CORE_MUST(_db.prepare(query));
 
-        stream = brief->execute_stream(2u);
+        stream = D_TESTS_DB_CORE_MUST(brief->execute_stream(2u));
         brief.reset();
         D_TESTS_DB_CORE_CHECK(!stream->is_open());
-        D_TESTS_DB_CORE_THROWS_ANY((void)stream->next(), db::query_exception);
+        D_TESTS_DB_CORE_MOVE_FAILS_ANY(stream, next(), query);
         D_TESTS_DB_CORE_CHECK(count_rows(_db) == before + 7);
 
-        D_TESTS_DB_CORE_THROWS((void)select->execute_stream(0u),
-                               db::query_exception,
-                               D_DB_INVALID_ARGUMENT);
+        D_TESTS_DB_CORE_FAILS(select->execute_stream(0u),
+                              query,
+                              D_DB_INVALID_ARGUMENT);
     }
 
     // the connection's own stream, over a statement of its own
     {
-        auto stream = _db.stream_query(query, 4u);
+        auto stream = D_TESTS_DB_CORE_MUST(_db.stream_query(query, 4u));
 
         D_TESTS_DB_CORE_CHECK( (stream->next()) &&
-                               (stream->get_string(0u).value_or("") ==
-                                "stream") );
-        D_TESTS_DB_CORE_CHECK(stream->get_all_rows().size() == 6u);
+                               (stream->get_string(0u) == "stream") );
+        D_TESTS_DB_CORE_CHECK(
+            D_TESTS_DB_CORE_MUST(stream->get_all_rows()).size() == 6u);
         D_TESTS_DB_CORE_CHECK(count_rows(_db) == before + 7);
     }
 
-    (void)_db.execute_update("DELETE FROM core_t WHERE name = 'stream'");
+    D_TESTS_DB_CORE_CHECK(
+        _db.execute_update("DELETE FROM core_t WHERE name = 'stream'") == 7);
     D_TESTS_DB_CORE_CHECK(count_rows(_db) == before);
 
     return;
@@ -920,41 +1144,42 @@ void lifetimes(
 
     Connection db = _make();
 
-    db.connect();
+    D_TESTS_DB_CORE_OK(db.connect());
 
-    auto kept = db.prepare("SELECT 1");
+    auto kept = D_TESTS_DB_CORE_MUST(db.prepare("SELECT 1"));
 
     db.disconnect();
     D_TESTS_DB_CORE_CHECK( (!kept->is_open()) &&
                            (db.get_state() ==
                             db::DConnectionState::disconnected) );
-    D_TESTS_DB_CORE_THROWS_ANY((void)kept->execute_query(),
-                               db::query_exception);
-    D_TESTS_DB_CORE_THROWS_ANY(db.execute("SELECT 1"),
-                               db::connection_exception);
-    db.reconnect();
+    D_TESTS_DB_CORE_FAILS_ANY(kept->execute_query(), query);
+    D_TESTS_DB_CORE_FAILS_ANY(db.execute("SELECT 1"), connection);
+    D_TESTS_DB_CORE_OK(db.reconnect());
     D_TESTS_DB_CORE_CHECK(db.is_connected());
 
     // a stream open as its connection disconnects
     {
-        auto stream = db.stream_query("SELECT 1 UNION ALL SELECT 2", 1u);
+        auto stream = D_TESTS_DB_CORE_MUST(
+            db.stream_query("SELECT 1 UNION ALL SELECT 2", 1u));
 
         D_TESTS_DB_CORE_CHECK(stream->next());
         db.disconnect();
         D_TESTS_DB_CORE_CHECK(!stream->is_open());
-        D_TESTS_DB_CORE_THROWS_ANY((void)stream->next(), db::query_exception);
-        db.reconnect();
-        D_TESTS_DB_CORE_CHECK(db.execute_scalar("SELECT 3").has_value());
+        D_TESTS_DB_CORE_MOVE_FAILS_ANY(stream, next(), query);
+        D_TESTS_DB_CORE_OK(db.reconnect());
+        D_TESTS_DB_CORE_CHECK(
+            D_TESTS_DB_CORE_MUST(db.execute_scalar("SELECT 3")).has_value());
     }
 
     // moves
-    auto follows = db.prepare("SELECT 1");
+    auto follows = D_TESTS_DB_CORE_MUST(db.prepare("SELECT 1"));
     Connection moved(std::move(db));
 
     D_TESTS_DB_CORE_CHECK( (moved.is_connected()) &&
                            (!db.is_connected()) );
     D_TESTS_DB_CORE_CHECK( (follows->is_open()) &&
-                           (follows->execute_query()->row_count() == 1) );
+                           (D_TESTS_DB_CORE_MUST(
+                                follows->execute_query()).row_count() == 1) );
 
     Connection assigned = _make();
 
@@ -967,8 +1192,8 @@ void lifetimes(
     {
         Connection brief = _make();
 
-        brief.connect();
-        kept = brief.prepare("SELECT 1");
+        D_TESTS_DB_CORE_OK(brief.connect());
+        kept = D_TESTS_DB_CORE_MUST(brief.prepare("SELECT 1"));
         D_TESTS_DB_CORE_CHECK(kept->is_open());
     }
 
@@ -978,17 +1203,17 @@ void lifetimes(
     db::connection_config config = assigned.get_config();
 
     config.auto_reconnect = true;
-    D_TESTS_DB_CORE_THROWS(_make().connect(config),
-                           db::connection_exception,
-                           D_DB_UNSUPPORTED);
+    D_TESTS_DB_CORE_FAILS(_make().connect(config),
+                          connection,
+                          D_DB_UNSUPPORTED);
     config.auto_reconnect = false;
     config.password       = std::string("pass\0word", 9);
 
     Connection refused = _make();
 
-    D_TESTS_DB_CORE_THROWS(refused.connect(config),
-                           db::connection_exception,
-                           D_DB_INVALID_ARGUMENT);
+    D_TESTS_DB_CORE_FAILS(refused.connect(config),
+                          connection,
+                          D_DB_INVALID_ARGUMENT);
     D_TESTS_DB_CORE_CHECK(refused.get_state() ==
                           db::DConnectionState::error);
 
@@ -1035,7 +1260,8 @@ std::string text(
 
 /*
 scalar
-  The first column of a query's first row, as an integer; LLONG_MIN for none.
+  The first column of a query's first row, as an integer; LLONG_MIN for none,
+and for a failure.
 */
 template<typename Connection>
 long long scalar(
@@ -1043,10 +1269,50 @@ long long scalar(
     const std::string& _query
 )
 {
-    const std::optional<db::value> found = _db.execute_scalar(_query);
+    const db::DResult<std::optional<db::value>> found =
+        _db.execute_scalar(_query);
 
-    return (found) ? number(*found)
-                   : LLONG_MIN;
+    return ( (found) &&
+             (found->has_value()) ) ? number(**found)
+                                    : LLONG_MIN;
+}
+
+/*
+scalar_text
+  The first column of a query's first row, as text; "" for none, for a value
+of another type, and for a failure.
+*/
+template<typename Connection>
+std::string scalar_text(
+    Connection&        _db,
+    const std::string& _query
+)
+{
+    const db::DResult<std::optional<db::value>> found =
+        _db.execute_scalar(_query);
+
+    return ( (found) &&
+             (found->has_value()) ) ? text(**found)
+                                    : std::string();
+}
+
+/*
+column_text
+  The current row's value at _column, as text; "" for NULL, and for a
+failure.
+*/
+template<typename Rows>
+std::string column_text(
+    Rows&       _rows,
+    std::size_t _column
+)
+{
+    const db::DResult<std::optional<std::string>> found =
+        _rows.get_string(_column);
+
+    return ( (found) &&
+             (found->has_value()) ) ? **found
+                                    : std::string();
 }
 
 /*
@@ -1142,12 +1408,13 @@ void tables(
 
     Table made(_db, schema);
 
-    made.drop_table();
-    D_TESTS_DB_CORE_CHECK(!made.exists());
-    made.create_table();
-    D_TESTS_DB_CORE_CHECK(made.exists());
-    made.create_table();
-    D_TESTS_DB_CORE_THROWS_ANY(made.create_table(false), db::query_exception);
+    D_TESTS_DB_CORE_OK(made.drop_table());
+    D_TESTS_DB_CORE_CHECK(made.exists() == false);
+    D_TESTS_DB_CORE_OK(made.create_table());
+    D_TESTS_DB_CORE_CHECK(made.exists() == true);
+    D_TESTS_DB_CORE_OK(made.create_table());
+    D_TESTS_DB_CORE_FAILS_ANY(made.create_table(false),
+                              query);
 
     // a composite key in the order primary_key_columns gives, not the
     // table's; a list naming a column twice, or one the schema lacks
@@ -1162,37 +1429,37 @@ void tables(
 
     Table ordered(_db, keyed);
 
-    ordered.drop_table();
-    ordered.create_table();
+    D_TESTS_DB_CORE_OK(ordered.drop_table());
+    D_TESTS_DB_CORE_OK(ordered.create_table());
 
     Table reread(_db, std::string("core_keyed"));
 
-    reread.fetch_schema();
+    D_TESTS_DB_CORE_OK(reread.fetch_schema());
     D_TESTS_DB_CORE_CHECK( (reread.get_schema().primary_key_columns ==
                             std::vector<std::string>{ "b", "a" }) &&
                            (reread.key_columns() ==
                             std::vector<std::size_t>{ 1u, 0u }) );
-    ordered.drop_table();
+    D_TESTS_DB_CORE_OK(ordered.drop_table());
     keyed.primary_key_columns = { "b", "b" };
 
     Table twice(_db, keyed);
 
-    D_TESTS_DB_CORE_THROWS(twice.create_table(),
-                           db::query_exception,
-                           D_DB_INVALID_ARGUMENT);
+    D_TESTS_DB_CORE_FAILS(twice.create_table(),
+                          query,
+                          D_DB_INVALID_ARGUMENT);
     keyed.primary_key_columns = { "b", "nope" };
 
     Table missing(_db, keyed);
 
-    D_TESTS_DB_CORE_THROWS(missing.create_table(),
-                           db::query_exception,
-                           D_DB_INVALID_ARGUMENT);
-    D_TESTS_DB_CORE_CHECK(!missing.exists());
+    D_TESTS_DB_CORE_FAILS(missing.create_table(),
+                          query,
+                          D_DB_INVALID_ARGUMENT);
+    D_TESTS_DB_CORE_CHECK(missing.exists() == false);
 
     // described by the database
     Table t(_db, std::string("core_tables"));
 
-    t.fetch_schema();
+    D_TESTS_DB_CORE_OK(t.fetch_schema());
     D_TESTS_DB_CORE_CHECK( (t.cols() == 4u) &&
                            (t.column_name(1u) == "name") &&
                            (t.key_columns() ==
@@ -1214,15 +1481,16 @@ void tables(
 
     // new rows, the keys the database chose read back
     t.set_order("id");
-    t.refresh();
+    D_TESTS_DB_CORE_OK(t.refresh());
     D_TESTS_DB_CORE_CHECK( (t.rows() == 0u) &&
                            (!t.is_dirty()) &&
                            (!t.is_stale()) );
-    t.insert_row({ db::value(), text_value("a"), int_value(1),
-                   db::value(0.5) });
-    t.insert_row({ db::value(), text_value("b"), int_value(2), db::value() });
+    D_TESTS_DB_CORE_OK(t.insert_row(
+        { db::value(), text_value("a"), int_value(1), db::value(0.5) }));
+    D_TESTS_DB_CORE_OK(t.insert_row(
+        { db::value(), text_value("b"), int_value(2), db::value() }));
     D_TESTS_DB_CORE_CHECK(t.is_dirty());
-    t.commit();
+    D_TESTS_DB_CORE_OK(t.commit());
     D_TESTS_DB_CORE_CHECK( (!t.is_dirty()) &&
                            (t.rows() == 2u) &&
                            (t.row_count_remote() == 2) );
@@ -1230,8 +1498,8 @@ void tables(
                            (number(t.cell(1u, 0u)) == 2) );
 
     // a changed row updated, and nothing else
-    t.update_cell(0u, "score", int_value(10));
-    t.commit();
+    D_TESTS_DB_CORE_OK(t.update_cell(0u, "score", int_value(10)));
+    D_TESTS_DB_CORE_OK(t.commit());
     D_TESTS_DB_CORE_CHECK(_db.get_affected_rows() == 1);
     D_TESTS_DB_CORE_CHECK( (scalar(_db, "SELECT score FROM core_tables "
                                         "WHERE id = 1") == 10) &&
@@ -1239,17 +1507,18 @@ void tables(
                                         "WHERE id = 2") == 2) );
 
     // a row removed, a key given, a NULL left to the default
-    t.remove_row(1u);
-    t.commit();
+    D_TESTS_DB_CORE_OK(t.remove_row(1u));
+    D_TESTS_DB_CORE_OK(t.commit());
     D_TESTS_DB_CORE_CHECK(t.row_count_remote() == 1);
-    t.insert_row({ big_value(10), text_value("c"), db::value(),
-                   db::value(1.25) });
-    t.commit();
+    D_TESTS_DB_CORE_OK(t.insert_row(
+        { big_value(10), text_value("c"), db::value(), db::value(1.25) }));
+    D_TESTS_DB_CORE_OK(t.commit());
     D_TESTS_DB_CORE_CHECK( (t.rows() == 2u) &&
                            (number(t.cell(1u, 0u)) == 10) &&
                            (t.row_count_remote() == 2) );
-    t.insert_row({ db::value(), db::value(), int_value(3), db::value() });
-    t.commit();
+    D_TESTS_DB_CORE_OK(t.insert_row(
+        { db::value(), db::value(), int_value(3), db::value() }));
+    D_TESTS_DB_CORE_OK(t.commit());
     D_TESTS_DB_CORE_CHECK( (t.rows() == 3u) &&
                            (!t.is_dirty()) );
     D_TESTS_DB_CORE_CHECK(scalar(_db, "SELECT COUNT(*) FROM core_tables "
@@ -1257,57 +1526,59 @@ void tables(
                                       "name = 'unnamed'") == 1);
 
     // two rows of one key, refused before anything is written
-    t.insert_row({ big_value(10), text_value("dup"), db::value(),
-                   db::value() });
-    D_TESTS_DB_CORE_THROWS(t.commit(),
-                           db::query_exception,
-                           D_DB_INVALID_ARGUMENT);
+    D_TESTS_DB_CORE_OK(t.insert_row(
+        { big_value(10), text_value("dup"), db::value(), db::value() }));
+    D_TESTS_DB_CORE_FAILS(t.commit(),
+                          query,
+                          D_DB_INVALID_ARGUMENT);
     D_TESTS_DB_CORE_CHECK( (t.is_dirty()) &&
                            (t.row_count_remote() == 3) );
-    t.refresh();
+    D_TESTS_DB_CORE_OK(t.refresh());
 
     // a failure rolled back: the update goes with the insert that clashed
     t.set_where("id = 1");
-    t.refresh();
+    D_TESTS_DB_CORE_OK(t.refresh());
     D_TESTS_DB_CORE_CHECK(t.rows() == 1u);
-    t.update_cell(0u, "score", int_value(11));
-    t.insert_row({ big_value(10), text_value("clash"), db::value(),
-                   db::value() });
-    D_TESTS_DB_CORE_THROWS_ANY(t.commit(), db::query_exception);
+    D_TESTS_DB_CORE_OK(t.update_cell(0u, "score", int_value(11)));
+    D_TESTS_DB_CORE_OK(t.insert_row(
+        { big_value(10), text_value("clash"), db::value(), db::value() }));
+    D_TESTS_DB_CORE_FAILS_ANY(t.commit(),
+                              query);
     D_TESTS_DB_CORE_CHECK( (t.is_dirty()) &&
                            (scalar(_db, "SELECT score FROM core_tables "
                                         "WHERE id = 1") == 10) );
 
     // inside the program's transaction, undone under a savepoint
-    _db.begin_transaction();
-    D_TESTS_DB_CORE_THROWS_ANY(t.commit(), db::query_exception);
+    D_TESTS_DB_CORE_OK(_db.begin_transaction());
+    D_TESTS_DB_CORE_FAILS_ANY(t.commit(),
+                              query);
     D_TESTS_DB_CORE_CHECK( (_db.in_transaction()) &&
                            (scalar(_db, "SELECT COUNT(*) FROM core_tables") ==
                             3) );
-    t.remove_row(1u);
-    t.commit();
+    D_TESTS_DB_CORE_OK(t.remove_row(1u));
+    D_TESTS_DB_CORE_OK(t.commit());
     D_TESTS_DB_CORE_CHECK(scalar(_db, "SELECT score FROM core_tables "
                                       "WHERE id = 1") == 11);
-    _db.rollback();
+    D_TESTS_DB_CORE_OK(_db.rollback());
     D_TESTS_DB_CORE_CHECK(scalar(_db, "SELECT score FROM core_tables "
                                       "WHERE id = 1") == 10);
     t.clear_where();
-    t.refresh();
+    D_TESTS_DB_CORE_OK(t.refresh());
 
     // a page, committed by its key; an offset alone
     t.set_limit(1u);
     t.set_offset(1u);
-    t.refresh();
+    D_TESTS_DB_CORE_OK(t.refresh());
     D_TESTS_DB_CORE_CHECK(t.rows() == 1u);
-    t.update_cell(0u, "score", int_value(20));
-    t.commit();
+    D_TESTS_DB_CORE_OK(t.update_cell(0u, "score", int_value(20)));
+    D_TESTS_DB_CORE_OK(t.commit());
     D_TESTS_DB_CORE_CHECK(scalar(_db, "SELECT COUNT(*) FROM core_tables "
                                       "WHERE score = 20") == 1);
     t.set_limit(std::nullopt);
-    t.refresh();
+    D_TESTS_DB_CORE_OK(t.refresh());
     D_TESTS_DB_CORE_CHECK(t.rows() == 2u);
     t.set_offset(std::nullopt);
-    t.refresh();
+    D_TESTS_DB_CORE_OK(t.refresh());
     D_TESTS_DB_CORE_CHECK(t.rows() == 3u);
 
     // without a key
@@ -1319,21 +1590,21 @@ void tables(
 
     Table plain(_db, plain_schema);
 
-    plain.drop_table();
-    plain.create_table();
-    plain.insert_row({ int_value(1), text_value("x") });
-    plain.insert_row({ int_value(2), text_value("y") });
-    plain.insert_row({ int_value(3), text_value("z") });
-    plain.commit();
+    D_TESTS_DB_CORE_OK(plain.drop_table());
+    D_TESTS_DB_CORE_OK(plain.create_table());
+    D_TESTS_DB_CORE_OK(plain.insert_row({ int_value(1), text_value("x") }));
+    D_TESTS_DB_CORE_OK(plain.insert_row({ int_value(2), text_value("y") }));
+    D_TESTS_DB_CORE_OK(plain.insert_row({ int_value(3), text_value("z") }));
+    D_TESTS_DB_CORE_OK(plain.commit());
     D_TESTS_DB_CORE_CHECK( (!plain.is_dirty()) &&
                            (plain.rows() == 3u) &&
                            (plain.row_count_remote() == 3) );
     plain.set_where("a >= 2");
     plain.set_order("a");
-    plain.refresh();
+    D_TESTS_DB_CORE_OK(plain.refresh());
     D_TESTS_DB_CORE_CHECK(plain.rows() == 2u);
-    plain.update_cell(0u, "b", text_value("Y"));
-    plain.commit();
+    D_TESTS_DB_CORE_OK(plain.update_cell(0u, "b", text_value("Y")));
+    D_TESTS_DB_CORE_OK(plain.commit());
     D_TESTS_DB_CORE_CHECK( (scalar(_db, "SELECT COUNT(*) FROM core_plain") ==
                             3) &&
                            (scalar(_db, "SELECT COUNT(*) FROM core_plain "
@@ -1342,41 +1613,44 @@ void tables(
                                         "WHERE b = 'Y'") == 1) );
     plain.clear_where();
     plain.set_limit(2u);
-    plain.refresh();
-    plain.update_cell(0u, "b", text_value("w"));
-    D_TESTS_DB_CORE_THROWS(plain.commit(),
-                           db::query_exception,
-                           D_DB_UNSUPPORTED);
+    D_TESTS_DB_CORE_OK(plain.refresh());
+    D_TESTS_DB_CORE_OK(plain.update_cell(0u, "b", text_value("w")));
+    D_TESTS_DB_CORE_FAILS(plain.commit(),
+                          query,
+                          D_DB_UNSUPPORTED);
     plain.set_limit(std::nullopt);
-    plain.refresh();
+    D_TESTS_DB_CORE_OK(plain.refresh());
 
     // a key changed in place: its child rows follow it, as ON UPDATE
     // CASCADE has them, where a delete and an insert would have taken them
     // with ON DELETE CASCADE
-    _db.execute("CREATE TABLE core_parent (id INTEGER NOT NULL, "
-                "name VARCHAR(20), PRIMARY KEY (id))");
-    _db.execute("CREATE TABLE core_child (id INTEGER NOT NULL, "
-                "parent INTEGER, PRIMARY KEY (id), FOREIGN KEY (parent) "
-                "REFERENCES core_parent (id) ON UPDATE CASCADE "
-                "ON DELETE CASCADE)");
-    _db.execute("INSERT INTO core_parent (id, name) VALUES (1, 'one'), "
-                "(2, 'two'), (3, 'three')");
-    _db.execute("INSERT INTO core_child (id, parent) VALUES (10, 1), "
-                "(20, 2), (30, 3)");
+    D_TESTS_DB_CORE_OK(_db.execute("CREATE TABLE core_parent (id INTEGER NOT "
+                                   "NULL, name VARCHAR(20), "
+                                   "PRIMARY KEY (id))"));
+    D_TESTS_DB_CORE_OK(_db.execute("CREATE TABLE core_child (id INTEGER NOT "
+                                   "NULL, parent INTEGER, PRIMARY KEY (id), "
+                                   "FOREIGN KEY (parent) REFERENCES "
+                                   "core_parent (id) ON UPDATE CASCADE "
+                                   "ON DELETE CASCADE)"));
+    D_TESTS_DB_CORE_OK(_db.execute("INSERT INTO core_parent (id, name) VALUES "
+                                   "(1, 'one'), (2, 'two'), (3, 'three')"));
+    D_TESTS_DB_CORE_OK(_db.execute("INSERT INTO core_child (id, parent) VALUES "
+                                   "(10, 1), (20, 2), (30, 3)"));
 
     Table parents(_db, std::string("core_parent"));
 
-    parents.fetch_schema();
+    D_TESTS_DB_CORE_OK(parents.fetch_schema());
     parents.set_order("id");
-    parents.refresh();
+    D_TESTS_DB_CORE_OK(parents.refresh());
 
     // a chain: each key the next one up, the last moved first
     for (std::size_t r = 0; r < 3u; ++r)
     {
-        parents.update_cell(r, "id", int_value(static_cast<int>(r) + 2));
+        D_TESTS_DB_CORE_OK(parents.update_cell(
+            r, "id", int_value(static_cast<int>(r) + 2)));
     }
 
-    parents.commit();
+    D_TESTS_DB_CORE_OK(parents.commit());
     D_TESTS_DB_CORE_CHECK( (scalar(_db, "SELECT COUNT(*) FROM core_child") ==
                             3) &&
                            (scalar(_db, "SELECT parent FROM core_child "
@@ -1386,68 +1660,69 @@ void tables(
 
     // an exchange, which no vendor writes row by row: refused, nothing
     // written, the cache kept
-    parents.update_cell(0u, "id", int_value(3));
-    parents.update_cell(1u, "id", int_value(2));
-    D_TESTS_DB_CORE_THROWS(parents.commit(),
-                           db::query_exception,
-                           D_DB_UNSUPPORTED);
+    D_TESTS_DB_CORE_OK(parents.update_cell(0u, "id", int_value(3)));
+    D_TESTS_DB_CORE_OK(parents.update_cell(1u, "id", int_value(2)));
+    D_TESTS_DB_CORE_FAILS(parents.commit(),
+                          query,
+                          D_DB_UNSUPPORTED);
     D_TESTS_DB_CORE_CHECK( (parents.is_dirty()) &&
                            (scalar(_db, "SELECT parent FROM core_child "
                                         "WHERE id = 10") == 2) );
-    parents.refresh();
+    D_TESTS_DB_CORE_OK(parents.refresh());
 
     // a cell changed through a reference is a change; rows reordered are not
     parents.cell(0u, 1u) = text_value("uno");
     D_TESTS_DB_CORE_CHECK(parents.is_dirty());
-    parents.commit();
+    D_TESTS_DB_CORE_OK(parents.commit());
     D_TESTS_DB_CORE_CHECK(scalar(_db, "SELECT COUNT(*) FROM core_parent "
                                       "WHERE name = 'uno'") == 1);
     std::reverse(parents.begin(), parents.end());
     D_TESTS_DB_CORE_CHECK(!parents.is_dirty());
 
     // a row sorted elsewhere keeps its row read: its key changed in place
-    parents.update_cell(0u, "id", int_value(9));
-    parents.commit();
+    D_TESTS_DB_CORE_OK(parents.update_cell(0u, "id", int_value(9)));
+    D_TESTS_DB_CORE_OK(parents.commit());
     D_TESTS_DB_CORE_CHECK( (scalar(_db, "SELECT parent FROM core_child "
                                         "WHERE id = 30") == 9) &&
                            (scalar(_db, "SELECT COUNT(*) FROM core_child") ==
                             3) );
-    _db.execute("DROP TABLE core_child");
-    parents.drop_table();
+    D_TESTS_DB_CORE_OK(_db.execute("DROP TABLE core_child"));
+    D_TESTS_DB_CORE_OK(parents.drop_table());
 
     // a generated column: read, never written, its values read again
     if (_can.generated_columns)
     {
-        _db.execute("CREATE TABLE core_gen (id INTEGER PRIMARY KEY, "
-                    "a INTEGER, b INTEGER GENERATED ALWAYS AS (a * 2) "
-                    "STORED)");
+        D_TESTS_DB_CORE_OK(_db.execute("CREATE TABLE core_gen (id INTEGER "
+                                       "PRIMARY KEY, a INTEGER, b INTEGER "
+                                       "GENERATED ALWAYS AS (a * 2) STORED)"));
 
         Table computed(_db, std::string("core_gen"));
 
-        computed.fetch_schema();
+        D_TESTS_DB_CORE_OK(computed.fetch_schema());
         const std::vector<db::column_info>& described_gen =
             computed.get_schema().columns;
 
         D_TESTS_DB_CORE_CHECK( (described_gen[2].is_generated) &&
                                (!described_gen[1].is_generated) );
-        computed.refresh();
-        computed.insert_row({ int_value(1), int_value(3), db::value() });
-        computed.commit();
+        D_TESTS_DB_CORE_OK(computed.refresh());
+        D_TESTS_DB_CORE_OK(computed.insert_row(
+            { int_value(1), int_value(3), db::value() }));
+        D_TESTS_DB_CORE_OK(computed.commit());
         D_TESTS_DB_CORE_CHECK( (computed.rows() == 1u) &&
                                (number(computed.cell(0u, 2u)) == 6) );
-        computed.update_cell(0u, "a", int_value(4));
-        computed.commit();
+        D_TESTS_DB_CORE_OK(computed.update_cell(0u, "a", int_value(4)));
+        D_TESTS_DB_CORE_OK(computed.commit());
         D_TESTS_DB_CORE_CHECK(number(computed.cell(0u, 2u)) == 8);
-        D_TESTS_DB_CORE_THROWS(computed.update_cell(0u, "b", int_value(99)),
-                               db::query_exception,
-                               D_DB_UNSUPPORTED);
+        D_TESTS_DB_CORE_FAILS(computed.update_cell(0u, "b", int_value(99)),
+                              query,
+                              D_DB_UNSUPPORTED);
         computed.cell(0u, 2u) = int_value(99);
         D_TESTS_DB_CORE_CHECK(computed.is_dirty());
-        D_TESTS_DB_CORE_THROWS(computed.commit(),
-                               db::query_exception,
-                               D_DB_UNSUPPORTED);
+        D_TESTS_DB_CORE_FAILS(computed.commit(),
+                              query,
+                              D_DB_UNSUPPORTED);
         D_TESTS_DB_CORE_CHECK(scalar(_db, "SELECT b FROM core_gen") == 8);
-        computed.refresh();
+        D_TESTS_DB_CORE_OK(computed.refresh());
 
         db::table_schema copy = computed.get_schema();
 
@@ -1455,28 +1730,28 @@ void tables(
 
         Table copied(_db, copy);
 
-        D_TESTS_DB_CORE_THROWS(copied.create_table(),
-                               db::query_exception,
-                               D_DB_UNSUPPORTED);
-        computed.drop_table();
+        D_TESTS_DB_CORE_FAILS(copied.create_table(),
+                              query,
+                              D_DB_UNSUPPORTED);
+        D_TESTS_DB_CORE_OK(computed.drop_table());
     }
 
     // the table's columns changed through the layer
     db::column_info extra("extra", db::field_type::integer);
 
     extra.default_value = "7";
-    t.alter_add_column(extra);
+    D_TESTS_DB_CORE_OK(t.alter_add_column(extra));
     D_TESTS_DB_CORE_CHECK( (t.cols() == 5u) &&
                            (number(t.cell(0u, 4u)) == 7) );
-    t.update_cell(0u, "extra", int_value(8));
-    D_TESTS_DB_CORE_THROWS(t.alter_drop_column("extra"),
-                           db::query_exception,
-                           D_DB_UNSUPPORTED);
-    t.commit();
+    D_TESTS_DB_CORE_OK(t.update_cell(0u, "extra", int_value(8)));
+    D_TESTS_DB_CORE_FAILS(t.alter_drop_column("extra"),
+                          query,
+                          D_DB_UNSUPPORTED);
+    D_TESTS_DB_CORE_OK(t.commit());
 
     if (_can.rename_column)
     {
-        t.alter_rename_column("extra", "more");
+        D_TESTS_DB_CORE_OK(t.alter_rename_column("extra", "more"));
         D_TESTS_DB_CORE_CHECK( (t.column_name(4u) == "more") &&
                                (scalar(_db, "SELECT COUNT(*) FROM "
                                             "core_tables WHERE more = 8") ==
@@ -1484,74 +1759,78 @@ void tables(
     }
     else
     {
-        D_TESTS_DB_CORE_THROWS(t.alter_rename_column("extra", "more"),
-                               db::query_exception,
-                               D_DB_UNSUPPORTED);
+        D_TESTS_DB_CORE_FAILS(t.alter_rename_column("extra", "more"),
+                              query,
+                              D_DB_UNSUPPORTED);
     }
 
     const std::string added = (_can.rename_column) ? "more" : "extra";
 
     if (_can.drop_column)
     {
-        t.alter_drop_column(added);
+        D_TESTS_DB_CORE_OK(t.alter_drop_column(added));
         D_TESTS_DB_CORE_CHECK( (t.cols() == 4u) &&
                                (t.rows() == 3u) &&
                                (t.get_row(0u).size() == 4u) );
     }
     else
     {
-        D_TESTS_DB_CORE_THROWS(t.alter_drop_column(added),
-                               db::query_exception,
-                               D_DB_UNSUPPORTED);
+        D_TESTS_DB_CORE_FAILS(t.alter_drop_column(added),
+                              query,
+                              D_DB_UNSUPPORTED);
     }
 
-    t.rename_table("core_tables2");
+    D_TESTS_DB_CORE_OK(t.rename_table("core_tables2"));
     D_TESTS_DB_CORE_CHECK( (t.table_name() == "core_tables2") &&
-                           (t.exists()) &&
+                           (t.exists() == true) &&
                            (t.row_count_remote() == 3) );
-    t.rename_table("core_tables");
+    D_TESTS_DB_CORE_OK(t.rename_table("core_tables"));
 
     // a view
-    _db.execute("CREATE VIEW core_v AS SELECT id, name FROM core_tables");
+    D_TESTS_DB_CORE_OK(
+        _db.execute("CREATE VIEW core_v AS SELECT id, name FROM core_tables"));
 
     Table view(_db, std::string("core_v"), db::table_kind::view);
 
-    D_TESTS_DB_CORE_CHECK(view.exists());
-    view.refresh();
+    D_TESTS_DB_CORE_CHECK(view.exists() == true);
+    D_TESTS_DB_CORE_OK(view.refresh());
     D_TESTS_DB_CORE_CHECK( (view.rows() == 3u) &&
                            (view.cols() == 2u) );
-    D_TESTS_DB_CORE_THROWS_ANY(view.add_row(), db::query_exception);
-    D_TESTS_DB_CORE_THROWS_ANY(view.drop_table(), db::query_exception);
-    _db.execute("DROP VIEW core_v");
-    D_TESTS_DB_CORE_CHECK(!view.exists());
+    D_TESTS_DB_CORE_FAILS_ANY(view.add_row(),
+                              query);
+    D_TESTS_DB_CORE_FAILS_ANY(view.drop_table(),
+                              query);
+    D_TESTS_DB_CORE_OK(_db.execute("DROP VIEW core_v"));
+    D_TESTS_DB_CORE_CHECK(view.exists() == false);
 
     // a temporary table
-    _db.execute("CREATE TEMPORARY TABLE core_tmp (a INT)");
+    D_TESTS_DB_CORE_OK(_db.execute("CREATE TEMPORARY TABLE core_tmp (a INT)"));
 
     Table temporary(_db, std::string("core_tmp"), db::table_kind::temporary);
 
-    D_TESTS_DB_CORE_CHECK(temporary.exists());
-    temporary.fetch_schema();
+    D_TESTS_DB_CORE_CHECK(temporary.exists() == true);
+    D_TESTS_DB_CORE_OK(temporary.fetch_schema());
     D_TESTS_DB_CORE_CHECK(temporary.cols() == 1u);
-    temporary.add_row();
-    temporary.update_cell(0u, 0u, int_value(5));
-    temporary.commit();
+    D_TESTS_DB_CORE_OK(temporary.add_row());
+    D_TESTS_DB_CORE_OK(temporary.update_cell(0u, 0u, int_value(5)));
+    D_TESTS_DB_CORE_OK(temporary.commit());
     D_TESTS_DB_CORE_CHECK( (scalar(_db, "SELECT a FROM core_tmp") == 5) &&
                            (temporary.rows() == 1u) );
-    _db.execute("DROP TABLE core_tmp");
-    D_TESTS_DB_CORE_CHECK(!temporary.exists());
+    D_TESTS_DB_CORE_OK(_db.execute("DROP TABLE core_tmp"));
+    D_TESTS_DB_CORE_CHECK(temporary.exists() == false);
 
     // sync: each change committed at once; a stale cache read on access
     db::sync_config at_once;
 
     at_once.auto_commit = true;
     t.set_sync_config(at_once);
-    t.update_cell(0u, "score", int_value(30));
+    D_TESTS_DB_CORE_OK(t.update_cell(0u, "score", int_value(30)));
     D_TESTS_DB_CORE_CHECK( (!t.is_dirty()) &&
                            (scalar(_db, "SELECT COUNT(*) FROM core_tables "
                                         "WHERE score = 30") == 1) );
     t.set_sync_config(db::sync_config(db::sync_policy::on_access));
-    _db.execute("UPDATE core_tables SET score = 31 WHERE id = 1");
+    D_TESTS_DB_CORE_OK(
+        _db.execute("UPDATE core_tables SET score = 31 WHERE id = 1"));
     t.invalidate();
     D_TESTS_DB_CORE_CHECK( (number(t.cell(0u, 2u)) == 31) &&
                            (!t.is_stale()) );
@@ -1575,47 +1854,49 @@ void tables(
                            (!seen.foreign_ref_of(1u).engaged) &&
                            (&seen.cell(0u, 1u) == &t.cell(0u, 1u)) &&
                            (&seen.table() == &t) );
-    t.update_cell(0u, "score", int_value(32));
-    db::store_table(_db, t);
+    D_TESTS_DB_CORE_OK(t.update_cell(0u, "score", int_value(32)));
+    D_TESTS_DB_CORE_OK(db::store_table(_db, t));
     D_TESTS_DB_CORE_CHECK( (!t.is_dirty()) &&
                            (scalar(_db, "SELECT score FROM core_tables "
                                         "WHERE id = 1") == 32) );
     t.invalidate();
-    db::load_table(_db, t);
+    D_TESTS_DB_CORE_OK(db::load_table(_db, t));
     D_TESTS_DB_CORE_CHECK(!t.is_stale());
 
     // a connection other than the table's is refused, nothing written
     Connection elsewhere;
 
-    t.update_cell(0u, "score", int_value(33));
-    D_TESTS_DB_CORE_THROWS(db::store_table(elsewhere, t),
-                           db::query_exception,
-                           D_DB_INVALID_ARGUMENT);
-    D_TESTS_DB_CORE_THROWS(db::load_table(elsewhere, t),
-                           db::query_exception,
-                           D_DB_INVALID_ARGUMENT);
+    D_TESTS_DB_CORE_OK(t.update_cell(0u, "score", int_value(33)));
+    D_TESTS_DB_CORE_FAILS(db::store_table(elsewhere, t),
+                          query,
+                          D_DB_INVALID_ARGUMENT);
+    D_TESTS_DB_CORE_FAILS(db::load_table(elsewhere, t),
+                          query,
+                          D_DB_INVALID_ARGUMENT);
     D_TESTS_DB_CORE_CHECK( (t.is_dirty()) &&
                            (number(t.cell(0u, 2u)) == 33) &&
                            (scalar(_db, "SELECT score FROM core_tables "
                                         "WHERE id = 1") == 32) );
-    t.refresh();
+    D_TESTS_DB_CORE_OK(t.refresh());
 
     // emptied, then dropped
-    t.truncate_table();
+    D_TESTS_DB_CORE_OK(t.truncate_table());
     D_TESTS_DB_CORE_CHECK( (t.rows() == 0u) &&
                            (t.row_count_remote() == 0) &&
                            (!t.is_dirty()) );
-    t.drop_table();
-    D_TESTS_DB_CORE_CHECK( (!t.exists()) &&
+    D_TESTS_DB_CORE_OK(t.drop_table());
+    D_TESTS_DB_CORE_CHECK( (t.exists() == false) &&
                            (t.rows() == 0u) );
-    t.drop_table();
-    D_TESTS_DB_CORE_THROWS_ANY(t.drop_table(false), db::query_exception);
-    D_TESTS_DB_CORE_THROWS_ANY(t.fetch_schema(), db::query_exception);
+    D_TESTS_DB_CORE_OK(t.drop_table());
+    D_TESTS_DB_CORE_FAILS_ANY(t.drop_table(false),
+                              query);
+    D_TESTS_DB_CORE_FAILS_ANY(t.fetch_schema(),
+                              query);
 
     // refusals
-    D_TESTS_DB_CORE_THROWS(t.rename_table(std::string("a\0b", 3)),
-                           db::query_exception,
-                           D_DB_INVALID_ARGUMENT);
+    D_TESTS_DB_CORE_FAILS(t.rename_table(std::string("a\0b", 3)),
+                          query,
+                          D_DB_INVALID_ARGUMENT);
 
     db::table_schema bad;
 
@@ -1627,19 +1908,20 @@ void tables(
     Table no_columns(_db, std::string("core_none"));
     Table unbound;
 
-    D_TESTS_DB_CORE_THROWS(refused.create_table(),
-                           db::query_exception,
-                           D_DB_INVALID_ARGUMENT);
-    D_TESTS_DB_CORE_THROWS(no_columns.create_table(),
-                           db::query_exception,
-                           D_DB_INVALID_ARGUMENT);
-    D_TESTS_DB_CORE_THROWS(plain.resize(1u, 9u),
-                           db::query_exception,
-                           D_DB_INVALID_ARGUMENT);
+    D_TESTS_DB_CORE_FAILS(refused.create_table(),
+                          query,
+                          D_DB_INVALID_ARGUMENT);
+    D_TESTS_DB_CORE_FAILS(no_columns.create_table(),
+                          query,
+                          D_DB_INVALID_ARGUMENT);
+    D_TESTS_DB_CORE_FAILS(plain.resize(1u, 9u),
+                          query,
+                          D_DB_INVALID_ARGUMENT);
     D_TESTS_DB_CORE_THROWS_ANY((void)plain.at(99u, 0u), std::out_of_range);
-    D_TESTS_DB_CORE_THROWS_ANY(unbound.refresh(), db::connection_exception);
-    D_TESTS_DB_CORE_THROWS_ANY((void)unbound.exists(),
-                               db::connection_exception);
+    D_TESTS_DB_CORE_FAILS_ANY(unbound.refresh(),
+                              connection);
+    D_TESTS_DB_CORE_FAILS_ANY(unbound.exists(),
+                              connection);
 
     // a table moved
     Table moved(std::move(plain));
@@ -1648,7 +1930,7 @@ void tables(
                            (plain.get_connection() == nullptr) &&
                            (moved.rows() == 3u) &&
                            (plain.rows() == 0u) );
-    moved.drop_table();
+    D_TESTS_DB_CORE_OK(moved.drop_table());
     D_TESTS_DB_CORE_CHECK(_db.is_connected());
 
     return;
@@ -1725,11 +2007,11 @@ unsigned wait(
 /*
 drive
   An operation started, where it was not, and driven to its end, as a
-program's loop would: its result, or its failure thrown. Without sockets -
-SQLite - every operation is done as it starts.
+program's loop would: its result, or its failure. Without sockets - SQLite -
+every operation is done as it starts.
 */
 template<typename Result>
-Result drive(
+db::DResult<Result> drive(
     db::async_operation<Result>& _operation
 )
 {
@@ -1767,10 +2049,26 @@ long long first_long(
         return LLONG_MIN;
     }
 
-    const std::optional<re_std::int64_t> value =
+    const db::DResult<std::optional<re_std::int64_t>> value =
         _rows.get_long(static_cast<std::size_t>(0));
 
-    return (value) ? static_cast<long long>(*value) : LLONG_MIN;
+    return ( (value) &&
+             (value->has_value()) ) ? static_cast<long long>(**value)
+                                    : LLONG_MIN;
+}
+
+/*
+first_long
+  The first value of the rows an operation gave, as an integer; LLONG_MIN for
+a failure too.
+*/
+inline
+long long first_long(
+    db::DResult<db::buffered_result_set> _rows
+)
+{
+    return (_rows) ? first_long(*_rows)
+                   : LLONG_MIN;
 }
 
 // has_thread_id, has_backend_pid
@@ -1849,29 +2147,23 @@ bool await_running(
                         _dialect.long_running,
                         session_id(_db));
 
-    try
-    {
-        Connection watcher = _make();
+    Connection watcher = _make();
 
-        watcher.connect();
-
-        for (int i = 0; i < 250; ++i)
-        {
-            std::unique_ptr<db::buffered_result_set> rows =
-                watcher.execute_query(sql);
-
-            if ( (rows) &&
-                 (first_long(*rows) == 1) )
-            {
-                return true;
-            }
-
-            std::this_thread::sleep_for(std::chrono::milliseconds(20));
-        }
-    }
-    catch (const std::exception&)
+    // no watcher, no answer
+    if (!watcher.connect())
     {
         return false;
+    }
+
+    for (int i = 0; i < 250; ++i)
+    {
+        // the statement under way, or the watcher's question failed
+        if (first_long(watcher.execute_query(sql)) == 1)
+        {
+            return true;
+        }
+
+        std::this_thread::sleep_for(std::chrono::milliseconds(20));
     }
 
     return false;
@@ -1960,7 +2252,7 @@ struct task
 
 /*
 awaited
-  The operations awaited: a query's rows, a count, a failure thrown by
+  The operations awaited: a query's rows, a count, a failure given by
 co_await; `_finished` once the coroutine reaches its end.
 */
 template<typename Connection>
@@ -1972,30 +2264,21 @@ task awaited(
 )
 {
     auto query = _db.execute_query_async("SELECT 41 + 1");
-    std::unique_ptr<db::buffered_result_set> rows = co_await query.on(_loop);
 
-    D_TESTS_DB_CORE_CHECK( (rows) && (first_long(*rows) == 42) );
+    D_TESTS_DB_CORE_CHECK(first_long(co_await query.on(_loop)) == 42);
 
-    auto                  update  = _db.execute_update_async(
-                                        "UPDATE core_t SET small = small "
-                                        "WHERE name = 'async'");
-    const re_std::int64_t changes = co_await update.on(_loop);
+    auto update = _db.execute_update_async("UPDATE core_t SET small = small "
+                                           "WHERE name = 'async'");
+    const db::DResult<re_std::int64_t> changes = co_await update.on(_loop);
 
-    D_TESTS_DB_CORE_CHECK(changes >= 0);
+    D_TESTS_DB_CORE_CHECK( (changes) &&
+                           (*changes >= 0) );
 
     auto failing = _db.execute_async("SELEC 1");
-    bool thrown  = false;
 
-    try
-    {
-        (void)co_await failing.on(_loop);
-    }
-    catch (const db::query_exception& e)
-    {
-        thrown = (e.error_code() == _dialect.syntax_error);
-    }
-
-    D_TESTS_DB_CORE_CHECK(thrown);
+    D_TESTS_DB_CORE_FAILS(co_await failing.on(_loop),
+                          query,
+                          _dialect.syntax_error);
 
     _finished = true;
 
@@ -2013,14 +2296,14 @@ database, and `_refused` one the database refuses, neither connected;
 false for libmysqlclient, whose are D_DB_UNSUPPORTED.
   Tests the following:
   - an operation does nothing before start(); resume() before it, result()
-    before done() or twice, and an empty operation's start() throw
-    std::logic_error
+    before done() or twice, and an empty operation's start() break a
+    precondition, std::logic_error
   - execute_update_async counts what it inserts, execute_query_async reads
-    rows as execute_query does, execute_async gives true; a failure is
-    result()'s to throw, with the vendor's code, the connection free after
+    rows as execute_query does, execute_async succeeds; a failure is
+    result()'s to give, with the vendor's code, the connection free after
   - SQL the server takes a while over is under way after start(): every
     other operation of the connection - SQL, a statement's run, another
-    operation, a bind on a statement under way - throws query_exception
+    operation, a bind on a statement under way - fails, a query failure
     with the busy code; done, the connection is free. SQLite's are done as
     they start
   - a prepared statement's operations give what its blocking runs give
@@ -2029,7 +2312,7 @@ false for libmysqlclient, whose are D_DB_UNSUPPORTED.
     server runs it, which a second connection watches for, since a cancel
     that comes before the server has begun the statement is lost
   - connect_async opens a connection as connect() does, and leaves an open
-    one open; one refused is connection_exception, the connection in error
+    one open; one refused is a connection failure, the connection in error
   - an operation destroyed under way leaves the connection lost, until
     reconnect()
   - from C++20, each awaited in a coroutine through a minimal loop
@@ -2051,7 +2334,7 @@ void async_operations(
 
     // the order of the calls
     {
-        db::async_operation<bool> empty;
+        db::async_operation<void> empty;
         auto                      unstarted = _db.execute_async("SELECT 1");
 
         D_TESTS_DB_CORE_THROWS_ANY(empty.start(), std::logic_error);
@@ -2062,7 +2345,7 @@ void async_operations(
         D_TESTS_DB_CORE_THROWS_ANY(unstarted.resume(0u), std::logic_error);
         D_TESTS_DB_CORE_THROWS_ANY((void)unstarted.result(),
                                    std::logic_error);
-        D_TESTS_DB_CORE_CHECK(drive(unstarted));
+        D_TESTS_DB_CORE_OK(drive(unstarted));
         D_TESTS_DB_CORE_THROWS_ANY((void)unstarted.result(),
                                    std::logic_error);
         D_TESTS_DB_CORE_THROWS_ANY(unstarted.start(), std::logic_error);
@@ -2081,109 +2364,105 @@ void async_operations(
         D_TESTS_DB_CORE_CHECK(drive(insert) == 3);
         D_TESTS_DB_CORE_CHECK(_db.get_affected_rows() == 3);
 
-        std::unique_ptr<db::buffered_result_set> rows = drive(select);
+        db::buffered_result_set rows = D_TESTS_DB_CORE_MUST(drive(select));
 
-        D_TESTS_DB_CORE_CHECK( (rows) && (rows->row_count() == 3) &&
-                               (first_long(*rows) == 1) );
-        D_TESTS_DB_CORE_THROWS((void)drive(failed),
-                               db::query_exception,
-                               _dialect.syntax_error);
-        D_TESTS_DB_CORE_CHECK(_db.execute("SELECT 1"));
+        D_TESTS_DB_CORE_CHECK( (rows.row_count() == 3) &&
+                               (first_long(rows) == 1) );
+        D_TESTS_DB_CORE_FAILS(drive(failed), query, _dialect.syntax_error);
+        D_TESTS_DB_CORE_OK(_db.execute("SELECT 1"));
     }
 
     // a prepared statement's, as its blocking runs
     {
-        auto select = _db.prepare("SELECT small FROM core_t WHERE name = "
-                                  "'async' ORDER BY small");
+        auto select = D_TESTS_DB_CORE_MUST(
+            _db.prepare("SELECT small FROM core_t WHERE name = "
+                        "'async' ORDER BY small"));
         auto query  = select->execute_query_async();
         auto count  = select->execute_update_async();
 
         // libmysqlclient runs none without waiting
         if (!_statements_wait)
         {
-            D_TESTS_DB_CORE_THROWS((void)drive(query),
-                                   db::query_exception,
-                                   D_DB_UNSUPPORTED);
+            D_TESTS_DB_CORE_FAILS(drive(query), query, D_DB_UNSUPPORTED);
         }
         else
         {
-            std::unique_ptr<db::buffered_result_set> rows = drive(query);
+            db::buffered_result_set rows =
+                D_TESTS_DB_CORE_MUST(drive(query));
 
-            D_TESTS_DB_CORE_CHECK( (rows) && (rows->row_count() == 3) &&
-                                   (first_long(*rows) == 1) );
+            D_TESTS_DB_CORE_CHECK( (rows.row_count() == 3) &&
+                                   (first_long(rows) == 1) );
             D_TESTS_DB_CORE_CHECK(drive(count) == 3);
         }
 
-        D_TESTS_DB_CORE_CHECK(select->execute_query()->row_count() == 3);
+        D_TESTS_DB_CORE_CHECK(
+            D_TESTS_DB_CORE_MUST(select->execute_query()).row_count() == 3);
     }
 
     // SQL the server takes a while over: under way, the connection held
     if constexpr (layer_type::holds_connection)
     {
         auto slow   = _db.execute_query_async(_dialect.slow_query);
-        auto other  = _db.prepare("SELECT 1");
+        auto other  = D_TESTS_DB_CORE_MUST(_db.prepare("SELECT 1"));
         auto second = _db.execute_update_async("SELECT 1");
 
         slow.start();
         D_TESTS_DB_CORE_CHECK( (slow.started()) && (!slow.done()) &&
                                (slow.pending().socket != D_DB_SOCKET_NONE) );
-        D_TESTS_DB_CORE_THROWS(_db.execute("SELECT 1"),
-                               db::query_exception,
-                               layer_type::busy_code);
-        D_TESTS_DB_CORE_THROWS((void)other->execute_update(),
-                               db::query_exception,
-                               layer_type::busy_code);
+        D_TESTS_DB_CORE_FAILS(_db.execute("SELECT 1"),
+                              query,
+                              layer_type::busy_code);
+        D_TESTS_DB_CORE_FAILS(other->execute_update(),
+                              query,
+                              layer_type::busy_code);
         second.start();
         D_TESTS_DB_CORE_CHECK(second.done());
-        D_TESTS_DB_CORE_THROWS((void)second.result(),
-                               db::query_exception,
-                               layer_type::busy_code);
-        D_TESTS_DB_CORE_CHECK(first_long(*drive(slow)) == 0);
-        D_TESTS_DB_CORE_CHECK(other->execute_update() >= 0);
+        D_TESTS_DB_CORE_FAILS(second.result(),
+                              query,
+                              layer_type::busy_code);
+        D_TESTS_DB_CORE_CHECK(first_long(drive(slow)) == 0);
+        D_TESTS_DB_CORE_OK(other->execute_update());
 
         // a statement's own operation holds its values
         if (_statements_wait)
         {
-            auto statement = _db.prepare(_dialect.slow_query);
+            auto statement =
+                D_TESTS_DB_CORE_MUST(_db.prepare(_dialect.slow_query));
             auto running   = statement->execute_query_async();
 
             running.start();
             D_TESTS_DB_CORE_CHECK(!running.done());
-            D_TESTS_DB_CORE_THROWS(statement->clear_parameters(),
-                                   db::query_exception,
-                                   layer_type::busy_code);
-            D_TESTS_DB_CORE_THROWS(_db.execute("SELECT 1"),
-                                   db::query_exception,
-                                   layer_type::busy_code);
-            D_TESTS_DB_CORE_CHECK(first_long(*drive(running)) == 0);
-            statement->clear_parameters();
+            D_TESTS_DB_CORE_FAILS(statement->clear_parameters(),
+                                  query,
+                                  layer_type::busy_code);
+            D_TESTS_DB_CORE_FAILS(_db.execute("SELECT 1"),
+                                  query,
+                                  layer_type::busy_code);
+            D_TESTS_DB_CORE_CHECK(first_long(drive(running)) == 0);
+            D_TESTS_DB_CORE_OK(statement->clear_parameters());
         }
 
         // cancelled, soon, once the server runs it (await_running)
         auto long_one = _db.execute_query_async(_dialect.long_query);
-        bool stopped  = false;
 
         long_one.start();
         D_TESTS_DB_CORE_CHECK(await_running(_db, _dialect, _make));
 
         const auto began = std::chrono::steady_clock::now();
 
-        long_one.cancel();
+        D_TESTS_DB_CORE_OK(long_one.cancel());
 
-        try
-        {
-            (void)drive(long_one);
-            stopped = true;
-        }
-        catch (const db::query_exception& e)
-        {
-            stopped = _dialect.cancelled(e.error_code());
-        }
+        // the server's refusal, or the rows where it finished first
+        const db::DResult<db::buffered_result_set> ended = drive(long_one);
 
-        D_TESTS_DB_CORE_CHECK(stopped);
+        D_TESTS_DB_CORE_CHECK( (ended) ||
+                               ( (ended.error().m_kind ==
+                                  db::failure_kind::query) &&
+                                 (_dialect.cancelled(
+                                      ended.error().m_code)) ) );
         D_TESTS_DB_CORE_CHECK(std::chrono::steady_clock::now() - began <
                               std::chrono::seconds(4));
-        D_TESTS_DB_CORE_CHECK(_db.execute("SELECT 1"));
+        D_TESTS_DB_CORE_OK(_db.execute("SELECT 1"));
     }
     else
     {
@@ -2191,7 +2470,8 @@ void async_operations(
 
         at_once.start();
         D_TESTS_DB_CORE_CHECK(at_once.done());
-        D_TESTS_DB_CORE_CHECK(at_once.result()->row_count() == 1);
+        D_TESTS_DB_CORE_CHECK(
+            D_TESTS_DB_CORE_MUST(at_once.result()).row_count() == 1);
     }
 
 #if D_INTERNAL_DB_ASYNC_AWAIT
@@ -2212,20 +2492,20 @@ void async_operations(
         Connection refused = _refused();
         auto       opening = fresh.connect_async();
 
-        drive(opening);
+        D_TESTS_DB_CORE_OK(drive(opening));
         D_TESTS_DB_CORE_CHECK( (fresh.is_connected()) &&
-                               (fresh.execute_query("SELECT 1")->row_count() ==
-                                1) );
+                               (D_TESTS_DB_CORE_MUST(fresh.execute_query(
+                                    "SELECT 1")).row_count() == 1) );
 
         auto again = fresh.connect_async();
 
         again.start();
         D_TESTS_DB_CORE_CHECK( (again.done()) && (fresh.is_connected()) );
-        again.result();
+        D_TESTS_DB_CORE_OK(again.result());
 
         auto failing = refused.connect_async();
 
-        D_TESTS_DB_CORE_THROWS_ANY(drive(failing), db::connection_exception);
+        D_TESTS_DB_CORE_FAILS_ANY(drive(failing), connection);
         D_TESTS_DB_CORE_CHECK(refused.get_state() ==
                               db::DConnectionState::error);
     }
@@ -2240,14 +2520,13 @@ void async_operations(
         }
 
         D_TESTS_DB_CORE_CHECK(_db.get_state() == db::DConnectionState::error);
-        D_TESTS_DB_CORE_THROWS_ANY(_db.execute("SELECT 1"),
-                                   db::connection_exception);
-        _db.reconnect();
-        D_TESTS_DB_CORE_CHECK( (_db.is_connected()) &&
-                               (_db.execute("SELECT 1")) );
+        D_TESTS_DB_CORE_FAILS_ANY(_db.execute("SELECT 1"), connection);
+        D_TESTS_DB_CORE_OK(_db.reconnect());
+        D_TESTS_DB_CORE_CHECK(_db.is_connected());
+        D_TESTS_DB_CORE_OK(_db.execute("SELECT 1"));
     }
 
-    _db.execute("DELETE FROM core_t WHERE name = 'async'");
+    D_TESTS_DB_CORE_OK(_db.execute("DELETE FROM core_t WHERE name = 'async'"));
 
     return;
 }

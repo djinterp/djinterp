@@ -176,6 +176,7 @@ bool d_postgres_has_table(
     const char*     _schema,
     const char*     _table
 ) D_NOTHROW;
+
 int d_postgres_has_table_s(
     struct pg_conn* _db,
     const char*     _schema,
@@ -218,6 +219,7 @@ int d_postgres_create_table(
     size_t                     _count,
     unsigned                   _flags
 ) D_NOTHROW;
+
 /**
  * @brief Creates a table from its definition, written as SQL.
  *
@@ -238,6 +240,7 @@ int d_postgres_create_table_sql(
     const char*     _definition,
     unsigned        _flags
 ) D_NOTHROW;
+
 // drops a table, with its indexes and triggers; D_DB_IF_EXISTS makes a
 // missing one a success, and D_POSTGRES_CASCADE drops the views and foreign
 // keys that depend on it, where without it the server refuses (2BP01). 0,
@@ -273,6 +276,7 @@ int d_postgres_truncate_table(
     const char*     _schema,
     const char*     _table
 ) D_NOTHROW;
+
 int d_postgres_count_rows(
     struct pg_conn* _db,
     const char*     _schema,
@@ -316,6 +320,7 @@ bool d_postgres_has_column(
     const char*     _table,
     const char*     _column
 ) D_NOTHROW;
+
 int d_postgres_has_column_s(
     struct pg_conn* _db,
     const char*     _schema,
@@ -336,12 +341,14 @@ int d_postgres_add_column(
     const char*                _table,
     const struct dj_db_column* _column
 ) D_NOTHROW;
+
 int d_postgres_add_column_sql(
     struct pg_conn* _db,
     const char*     _schema,
     const char*     _table,
     const char*     _definition
 ) D_NOTHROW;
+
 // renaming and dropping - 0, the SQLSTATE of a failure (42703, no such
 // column; 42701, the new name is taken; 2BP01, a view uses it), or
 // D_DB_INVALID_ARGUMENT. PostgreSQL lets a table lose its last column.
@@ -352,6 +359,7 @@ int d_postgres_rename_column(
     const char*     _column,
     const char*     _new_name
 ) D_NOTHROW;
+
 int d_postgres_drop_column(
     struct pg_conn* _db,
     const char*     _schema,
@@ -406,6 +414,7 @@ bool d_postgres_has_index(
     const char*     _schema,
     const char*     _index
 ) D_NOTHROW;
+
 int d_postgres_has_index_s(
     struct pg_conn* _db,
     const char*     _schema,
@@ -447,6 +456,7 @@ int d_postgres_create_index(
     const char*     _columns,
     unsigned        _flags
 ) D_NOTHROW;
+
 // drops an index; D_DB_IF_EXISTS makes a missing one a success,
 // D_POSTGRES_CONCURRENTLY drops it without blocking its table, and
 // D_POSTGRES_CASCADE drops what depends on it; the server refuses the last
@@ -487,6 +497,7 @@ bool d_postgres_has_view(
     const char*     _schema,
     const char*     _view
 ) D_NOTHROW;
+
 int d_postgres_has_view_s(
     struct pg_conn* _db,
     const char*     _schema,
@@ -511,6 +522,7 @@ int d_postgres_create_view(
     const char*     _select,
     unsigned        _flags
 ) D_NOTHROW;
+
 int d_postgres_drop_view(
     struct pg_conn* _db,
     const char*     _schema,
@@ -543,6 +555,7 @@ bool d_postgres_has_trigger(
     const char*     _trigger,
     const char*     _table
 ) D_NOTHROW;
+
 int d_postgres_has_trigger_s(
     struct pg_conn* _db,
     const char*     _schema,
@@ -582,6 +595,7 @@ int d_postgres_create_trigger(
     const char*     _definition,
     unsigned        _flags
 ) D_NOTHROW;
+
 // drops a table's trigger; D_DB_IF_EXISTS makes a missing one a success, and
 // D_POSTGRES_CASCADE drops what depends on it. 0, the SQLSTATE of a failure
 // (42704, no such trigger; 42P01, no such table, which D_DB_IF_EXISTS forgives
@@ -622,6 +636,7 @@ bool d_postgres_has_sequence(
     const char*     _schema,
     const char*     _sequence
 ) D_NOTHROW;
+
 int d_postgres_has_sequence_s(
     struct pg_conn* _db,
     const char*     _schema,
@@ -644,6 +659,7 @@ int d_postgres_create_sequence(
     const char*     _sequence,
     unsigned        _flags
 ) D_NOTHROW;
+
 int d_postgres_drop_sequence(
     struct pg_conn* _db,
     const char*     _schema,
@@ -675,6 +691,7 @@ int d_postgres_next_value(
     const char*     _sequence,
     int64_t*        _value
 ) D_NOTHROW;
+
 // the value nextval() last handed out in the session, from any sequence -
 // an identity or serial column's included - as lastval() reads it; written
 // only on success. 0; D_DB_NOT_FOUND before the session's first; the

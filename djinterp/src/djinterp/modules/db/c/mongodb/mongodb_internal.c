@@ -141,35 +141,35 @@ static const struct dj_internal_mongodb_code_name CODE_NAMES[] =
 static const char VALUE_PREFIX[] = "{ \"v\" : ";
 static const char VALUE_SUFFIX[] = " }";
 
-// d_internal_mongodb_log_once
+// dj_internal_mongodb_log_once
 //   once flag: the driver and the log's lock, initialized once.
-static dj_once_flag_t d_internal_mongodb_log_once = D_ONCE_FLAG_INIT;
+static dj_once_flag_t dj_internal_mongodb_log_once = D_ONCE_FLAG_INIT;
 
-// d_internal_mongodb_log_lock
+// dj_internal_mongodb_log_lock
 //   mutex: guards the three that follow.
-static dj_mutex_t d_internal_mongodb_log_lock;
+static dj_mutex_t dj_internal_mongodb_log_lock;
 
-// d_internal_mongodb_log_ready
+// dj_internal_mongodb_log_ready
 //   flag: the lock was made; without it, nothing below is touched.
-static bool d_internal_mongodb_log_ready = false;
+static bool dj_internal_mongodb_log_ready = false;
 
-// d_internal_mongodb_log_installed
+// dj_internal_mongodb_log_installed
 //   flag: the layer's handler was installed, by a handle or by a setter.
-static bool d_internal_mongodb_log_installed = false;
+static bool dj_internal_mongodb_log_installed = false;
 
-// d_internal_mongodb_log_level
+// dj_internal_mongodb_log_level
 //   value: the level installed, or the knob's while none is.
-static int d_internal_mongodb_log_level = D_INTERNAL_MONGODB_LOG_LEVEL;
+static int dj_internal_mongodb_log_level = D_INTERNAL_MONGODB_LOG_LEVEL;
 
-// d_internal_mongodb_log_levels
+// dj_internal_mongodb_log_levels
 //   table: each level a handler may pass, -1 first, which the handler is
 // given a pointer into as its user data and reads, so that it never takes
 // the lock the setter holds while the driver holds its own. Never written;
 // not const, since the driver's user data is a void*.
-static int d_internal_mongodb_log_levels[] = { -1, 0, 1, 2, 3, 4, 5, 6 };
+static int dj_internal_mongodb_log_levels[] = { -1, 0, 1, 2, 3, 4, 5, 6 };
 
-D_STATIC_ASSERT( (sizeof(d_internal_mongodb_log_levels) /
-                  sizeof(d_internal_mongodb_log_levels[0])) == 8u,
+D_STATIC_ASSERT( (sizeof(dj_internal_mongodb_log_levels) /
+                  sizeof(dj_internal_mongodb_log_levels[0])) == 8u,
                  "a level from -1 to 6 indexes the table at level + 1" );
 
 
@@ -558,7 +558,7 @@ int d_internal_mongodb_answer(
         return _result;
     }
 
-    char    text[D_INTERNAL_MONGODB_MESSAGE_SIZE];
+    char    text[D_INTERNAL_MONGODB_MESSAGE_SIZE];  // filled before it is read
     va_list args;
 
     va_start(args, _format);
@@ -2599,7 +2599,7 @@ void d_internal_mongodb_new_id(
  * @param[in] _domain     its domain.
  * @param[in] _message    its message.
  * @param[in] _user_data  the level passed: a pointer into
- *                        d_internal_mongodb_log_levels.
+ *                        dj_internal_mongodb_log_levels.
  *
  * The driver calls it holding its own lock; it reads only its user data,
  * which the setter replaces through the driver, under that lock.
@@ -2635,8 +2635,8 @@ static
 void d_internal_mongodb_initialize(void)
 {
     mongoc_init();
-    d_internal_mongodb_log_ready =
-        (d_mutex_init(&d_internal_mongodb_log_lock) == D_MUTEX_SUCCESS);
+    dj_internal_mongodb_log_ready =
+        (d_mutex_init(&dj_internal_mongodb_log_lock) == D_MUTEX_SUCCESS);
 
     return;
 }
@@ -2652,9 +2652,9 @@ void d_internal_mongodb_install(
 )
 {
     mongoc_log_set_handler(d_internal_mongodb_log_handler,
-                           &d_internal_mongodb_log_levels[_level + 1]);
-    d_internal_mongodb_log_level     = _level;
-    d_internal_mongodb_log_installed = true;
+                           &dj_internal_mongodb_log_levels[_level + 1]);
+    dj_internal_mongodb_log_level     = _level;
+    dj_internal_mongodb_log_installed = true;
 
     return;
 }
@@ -2666,19 +2666,19 @@ program's; a setter that ran first has the say.
 */
 void d_internal_mongodb_start(void)
 {
-    d_call_once(&d_internal_mongodb_log_once, d_internal_mongodb_initialize);
+    d_call_once(&dj_internal_mongodb_log_once, d_internal_mongodb_initialize);
 
     // the log, once, at the knob's level
-    if ( (d_internal_mongodb_log_ready) &&
-         (d_mutex_lock(&d_internal_mongodb_log_lock) == D_MUTEX_SUCCESS) )
+    if ( (dj_internal_mongodb_log_ready) &&
+         (d_mutex_lock(&dj_internal_mongodb_log_lock) == D_MUTEX_SUCCESS) )
     {
-        if ( (!d_internal_mongodb_log_installed) &&
+        if ( (!dj_internal_mongodb_log_installed) &&
              (D_INTERNAL_MONGODB_LOG_LEVEL >= 0) )
         {
             d_internal_mongodb_install(D_INTERNAL_MONGODB_LOG_LEVEL);
         }
 
-        (void)d_mutex_unlock(&d_internal_mongodb_log_lock);
+        (void)d_mutex_unlock(&dj_internal_mongodb_log_lock);
     }
 
     return;
@@ -2694,17 +2694,17 @@ bool d_internal_mongodb_log_set(
     int _level
 )
 {
-    d_call_once(&d_internal_mongodb_log_once, d_internal_mongodb_initialize);
+    d_call_once(&dj_internal_mongodb_log_once, d_internal_mongodb_initialize);
 
     // no lock, no change
-    if ( (!d_internal_mongodb_log_ready) ||
-         (d_mutex_lock(&d_internal_mongodb_log_lock) != D_MUTEX_SUCCESS) )
+    if ( (!dj_internal_mongodb_log_ready) ||
+         (d_mutex_lock(&dj_internal_mongodb_log_lock) != D_MUTEX_SUCCESS) )
     {
         return false;
     }
 
     d_internal_mongodb_install(_level);
-    (void)d_mutex_unlock(&d_internal_mongodb_log_lock);
+    (void)d_mutex_unlock(&dj_internal_mongodb_log_lock);
 
     return true;
 }
@@ -2715,18 +2715,18 @@ d_internal_mongodb_log_get
 */
 int d_internal_mongodb_log_get(void)
 {
-    d_call_once(&d_internal_mongodb_log_once, d_internal_mongodb_initialize);
+    d_call_once(&dj_internal_mongodb_log_once, d_internal_mongodb_initialize);
 
     // without the lock, nothing was installed: the knob's
-    if ( (!d_internal_mongodb_log_ready) ||
-         (d_mutex_lock(&d_internal_mongodb_log_lock) != D_MUTEX_SUCCESS) )
+    if ( (!dj_internal_mongodb_log_ready) ||
+         (d_mutex_lock(&dj_internal_mongodb_log_lock) != D_MUTEX_SUCCESS) )
     {
         return D_INTERNAL_MONGODB_LOG_LEVEL;
     }
 
-    const int level = d_internal_mongodb_log_level;
+    const int level = dj_internal_mongodb_log_level;
 
-    (void)d_mutex_unlock(&d_internal_mongodb_log_lock);
+    (void)d_mutex_unlock(&dj_internal_mongodb_log_lock);
 
     return level;
 }
@@ -3131,7 +3131,7 @@ int d_internal_mongodb_read_prefs(
     mongoc_read_prefs_t** _out
 )
 {
-    struct dj_internal_mongodb_prefs prefs;
+    struct dj_internal_mongodb_prefs prefs;  // filled before it is read
     bson_iter_t                     field;
 
     memset(&prefs, 0, sizeof(prefs));

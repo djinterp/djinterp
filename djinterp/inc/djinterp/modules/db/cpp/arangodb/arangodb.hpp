@@ -710,8 +710,7 @@ struct arango_connect_config
         , request_timeout_seconds(300)
         , use_vst(false)
         , verify_ssl(true)
-    {
-    }
+    {}
 
     explicit arango_connect_config(const std::string& _endpoint)
         : endpoint(_endpoint)
@@ -722,8 +721,7 @@ struct arango_connect_config
         , request_timeout_seconds(300)
         , use_vst(false)
         , verify_ssl(true)
-    {
-    }
+    {}
 
     // with_jwt
     //   function: factory for JWT-authenticated connection.
@@ -793,13 +791,11 @@ public:
 
     arango_connection()
         : base_type()
-    {
-    }
+    {}
 
     explicit arango_connection(const connection_config& _config)
         : base_type(_config)
-    {
-    }
+    {}
 
     explicit arango_connection(const arango_connect_config& _config)
         : base_type()
@@ -837,35 +833,43 @@ public:
     // execute_aql
     //   function: executes an AQL query and returns the result as a
     // JSON string (or VelocyPack if configured).
-    std::string execute_aql(
+    D_NODISCARD DResult<std::string> execute_aql(
         const std::string& _aql
     )
     {
-        this->ensure_connected();
-
-        return self().execute_aql_impl(_aql);
+        return this->run_guarded(
+            [this, &_aql]()
+            {
+                return self().execute_aql_impl(_aql);
+            });
     }
 
     // execute_aql (with bind variables)
     //   function: executes an AQL query with named bind variables.
-    std::string execute_aql(
+    D_NODISCARD DResult<std::string> execute_aql(
         const std::string&                        _aql,
         const std::map<std::string, std::string>& _bind_vars
     )
     {
-        this->ensure_connected();
-
-        return self().execute_aql_bind_impl(_aql, _bind_vars);
+        return this->run_guarded(
+            [this, &_aql, &_bind_vars]()
+            {
+                return self().execute_aql_bind_impl(_aql, _bind_vars);
+            });
     }
 
     // explain_aql
     //   function: returns the execution plan for an AQL query
     // without running it.
-    std::string explain_aql(
+    D_NODISCARD DResult<std::string> explain_aql(
         const std::string& _aql
     ) const
     {
-        return self().explain_aql_impl(_aql);
+        return this->ask_guarded(
+            [this, &_aql]()
+            {
+                return self().explain_aql_impl(_aql);
+            });
     }
 
     // -----------------------------------------------------------------
@@ -875,62 +879,79 @@ public:
     // insert_document
     //   function: inserts a JSON document into a collection.
     // returns the document key (_key).
-    std::string insert_document(
+    D_NODISCARD DResult<std::string> insert_document(
         const std::string& _collection,
         const std::string& _json_document
     )
     {
-        this->ensure_connected();
-
-        return self().insert_document_impl(_collection,
+        return this->run_guarded(
+            [this, &_collection, &_json_document]()
+            {
+                return self().insert_document_impl(_collection,
                                            _json_document);
+            });
     }
 
     // get_document
     //   function: retrieves a document by collection and key.
     // returns the document as a JSON string.
-    std::string get_document(
+    D_NODISCARD DResult<std::string> get_document(
         const std::string& _collection,
         const std::string& _key
     ) const
     {
-        return self().get_document_impl(_collection, _key);
+        return this->ask_guarded(
+            [this, &_collection, &_key]()
+            {
+                return self().get_document_impl(_collection, _key);
+            });
     }
 
     // update_document
     //   function: partially updates a document (merge patch).
-    void update_document(
+    D_NODISCARD DResult<void> update_document(
         const std::string& _collection,
         const std::string& _key,
         const std::string& _json_patch
     )
     {
-        this->ensure_connected();
-        self().update_document_impl(_collection, _key, _json_patch);
+        return this->run_guarded(
+            [this, &_collection, &_key, &_json_patch]()
+            {
+                return self().update_document_impl(_collection,
+                                                   _key,
+                                                   _json_patch);
+            });
     }
 
     // replace_document
     //   function: fully replaces a document.
-    void replace_document(
+    D_NODISCARD DResult<void> replace_document(
         const std::string& _collection,
         const std::string& _key,
         const std::string& _json_document
     )
     {
-        this->ensure_connected();
-        self().replace_document_impl(_collection, _key,
+        return this->run_guarded(
+            [this, &_collection, &_key, &_json_document]()
+            {
+                return self().replace_document_impl(_collection, _key,
                                      _json_document);
+            });
     }
 
     // remove_document
     //   function: removes a document by key.
-    void remove_document(
+    D_NODISCARD DResult<void> remove_document(
         const std::string& _collection,
         const std::string& _key
     )
     {
-        this->ensure_connected();
-        self().remove_document_impl(_collection, _key);
+        return this->run_guarded(
+            [this, &_collection, &_key]()
+            {
+                return self().remove_document_impl(_collection, _key);
+            });
     }
 
     // -----------------------------------------------------------------
@@ -939,41 +960,55 @@ public:
 
     // create_collection
     //   function: creates a new collection.
-    void create_collection(
+    D_NODISCARD DResult<void> create_collection(
         const std::string&     _name,
         arango_collection_type _type = arango_collection_type::document
     )
     {
-        this->ensure_connected();
-        self().create_collection_impl(_name,
+        return this->run_guarded(
+            [this, &_name, _type]()
+            {
+                return self().create_collection_impl(_name,
                                       static_cast<int>(_type));
+            });
     }
 
     // drop_collection
     //   function: drops a collection.
-    void drop_collection(
+    D_NODISCARD DResult<void> drop_collection(
         const std::string& _name
     )
     {
-        this->ensure_connected();
-        self().drop_collection_impl(_name);
+        return this->run_guarded(
+            [this, &_name]()
+            {
+                return self().drop_collection_impl(_name);
+            });
     }
 
     // has_collection
     //   function: tests whether a collection exists.
-    bool has_collection(
+    D_NODISCARD DResult<bool> has_collection(
         const std::string& _name
     ) const
     {
-        return self().has_collection_impl(_name);
+        return this->ask_guarded(
+            [this, &_name]()
+            {
+                return self().has_collection_impl(_name);
+            });
     }
 
     // list_collections
     //   function: returns all collection names in the current
     // database.
-    std::vector<std::string> list_collections() const
+    D_NODISCARD DResult<std::vector<std::string>> list_collections() const
     {
-        return self().list_collections_impl();
+        return this->ask_guarded(
+            [this]()
+            {
+                return self().list_collections_impl();
+            });
     }
 
     // -----------------------------------------------------------------
@@ -983,42 +1018,49 @@ public:
     // create_graph
     //   function: creates a named graph with the given edge
     // definition (provided as a JSON string).
-    void create_graph(
+    D_NODISCARD DResult<void> create_graph(
         const std::string& _name
     )
     {
-        this->ensure_connected();
-        self().create_graph_impl(_name);
+        return this->run_guarded(
+            [this, &_name]()
+            {
+                return self().create_graph_impl(_name);
+            });
     }
 
     // traverse
     //   function: performs a graph traversal from the given start
     // vertex, up to the given depth. Returns the result as JSON.
-    std::string traverse(
+    D_NODISCARD DResult<std::string> traverse(
         const std::string& _graph_name,
         const std::string& _start_vertex,
         int                _max_depth
     )
     {
-        this->ensure_connected();
-
-        return self().traverse_impl(_graph_name,
+        return this->run_guarded(
+            [this, &_graph_name, &_start_vertex, _max_depth]()
+            {
+                return self().traverse_impl(_graph_name,
                                      _start_vertex,
                                      _max_depth);
+            });
     }
 
     // shortest_path
     //   function: finds the shortest path between two vertices
     // in a named graph. Returns the result as JSON.
-    std::string shortest_path(
+    D_NODISCARD DResult<std::string> shortest_path(
         const std::string& _graph_name,
         const std::string& _from,
         const std::string& _to
     )
     {
-        this->ensure_connected();
-
-        return self().shortest_path_impl(_graph_name, _from, _to);
+        return this->run_guarded(
+            [this, &_graph_name, &_from, &_to]()
+            {
+                return self().shortest_path_impl(_graph_name, _from, _to);
+            });
     }
 
     // -----------------------------------------------------------------
@@ -1028,31 +1070,41 @@ public:
     // begin_stream_trx
     //   function: begins a streaming transaction over the listed
     // collections. Returns a transaction ID.
-    std::string begin_stream_trx(
+    D_NODISCARD DResult<std::string> begin_stream_trx(
         const std::vector<std::string>& _collections
     )
     {
-        this->ensure_connected();
-
-        return self().begin_stream_trx_impl(_collections);
+        return this->run_guarded(
+            [this, &_collections]()
+            {
+                return self().begin_stream_trx_impl(_collections);
+            });
     }
 
     // commit_trx
     //   function: commits a streaming transaction by ID.
-    void commit_trx(
+    D_NODISCARD DResult<void> commit_trx(
         const std::string& _trx_id
     )
     {
-        self().commit_trx_impl(_trx_id);
+        return this->run_guarded(
+            [this, &_trx_id]()
+            {
+                return self().commit_trx_impl(_trx_id);
+            });
     }
 
     // abort_trx
     //   function: aborts a streaming transaction by ID.
-    void abort_trx(
+    D_NODISCARD DResult<void> abort_trx(
         const std::string& _trx_id
     )
     {
-        self().abort_trx_impl(_trx_id);
+        return this->run_guarded(
+            [this, &_trx_id]()
+            {
+                return self().abort_trx_impl(_trx_id);
+            });
     }
 
     // -----------------------------------------------------------------
@@ -1062,23 +1114,29 @@ public:
     // create_cursor
     //   function: creates a server-side cursor for an AQL query.
     // Returns a cursor ID for batch iteration.
-    std::string create_cursor(
+    D_NODISCARD DResult<std::string> create_cursor(
         const std::string& _aql
     )
     {
-        this->ensure_connected();
-
-        return self().create_cursor_impl(_aql);
+        return this->run_guarded(
+            [this, &_aql]()
+            {
+                return self().create_cursor_impl(_aql);
+            });
     }
 
     // next_batch
     //   function: retrieves the next batch of results from a cursor.
     // Returns the batch as JSON.
-    std::string next_batch(
+    D_NODISCARD DResult<std::string> next_batch(
         const std::string& _cursor_id
     )
     {
-        return self().next_batch_impl(_cursor_id);
+        return this->run_guarded(
+            [this, &_cursor_id]()
+            {
+                return self().next_batch_impl(_cursor_id);
+            });
     }
 
     // -----------------------------------------------------------------
@@ -1088,22 +1146,29 @@ public:
     // create_index
     //   function: creates an index on a collection. The index
     // definition is provided as a JSON string.
-    void create_index(
+    D_NODISCARD DResult<void> create_index(
         const std::string& _collection,
         const std::string& _index_def_json
     )
     {
-        this->ensure_connected();
-        self().create_index_impl(_collection, _index_def_json);
+        return this->run_guarded(
+            [this, &_collection, &_index_def_json]()
+            {
+                return self().create_index_impl(_collection, _index_def_json);
+            });
     }
 
     // list_indexes
     //   function: returns the indexes on a collection as JSON.
-    std::string list_indexes(
+    D_NODISCARD DResult<std::string> list_indexes(
         const std::string& _collection
     ) const
     {
-        return self().list_indexes_impl(_collection);
+        return this->ask_guarded(
+            [this, &_collection]()
+            {
+                return self().list_indexes_impl(_collection);
+            });
     }
 
     // -----------------------------------------------------------------
@@ -1113,13 +1178,16 @@ public:
     // create_view
     //   function: creates an ArangoSearch View with the given
     // definition (JSON string).
-    void create_view(
+    D_NODISCARD DResult<void> create_view(
         const std::string& _name,
         const std::string& _view_def_json
     )
     {
-        this->ensure_connected();
-        self().create_view_impl(_name, _view_def_json);
+        return this->run_guarded(
+            [this, &_name, &_view_def_json]()
+            {
+                return self().create_view_impl(_name, _view_def_json);
+            });
     }
 
     // -----------------------------------------------------------------
@@ -1135,9 +1203,13 @@ public:
 
     // list_databases
     //   function: returns the names of all accessible databases.
-    std::vector<std::string> list_databases() const
+    D_NODISCARD DResult<std::vector<std::string>> list_databases() const
     {
-        return self().list_databases_impl();
+        return this->ask_guarded(
+            [this]()
+            {
+                return self().list_databases_impl();
+            });
     }
 
     // -----------------------------------------------------------------
@@ -1236,7 +1308,7 @@ public:
     // _impl methods (defined in arangodb.cpp)
     // -----------------------------------------------------------------
 
-    void connect_impl();
+    DResult<void> connect_impl();
     void disconnect_impl();
     bool is_connected_impl() const;
     bool ping_impl() const;
@@ -1244,110 +1316,110 @@ public:
     // generic execute_query/execute_update map to AQL
     auto execute_query_impl(
         const std::string& _query
-    ) -> std::unique_ptr< result_set<struct arango_result_set_impl>>;
-    re_std::int64_t execute_update_impl(
+    ) -> DResult<std::unique_ptr< result_set<struct arango_result_set_impl>>>;
+    DResult<re_std::int64_t> execute_update_impl(
         const std::string& _query
     );
-    bool execute_impl(
+    DResult<bool> execute_impl(
         const std::string& _query
     );
 
     std::string get_server_version_impl() const;
     std::string get_last_error_impl() const;
     int get_last_error_code_impl() const;
-    re_std::int64_t get_last_insert_id_impl() const;
+    DResult<re_std::int64_t> get_last_insert_id_impl() const;
     re_std::int64_t get_affected_rows_impl() const;
 
     // ArangoDB-specific _impl methods
-    std::string execute_aql_impl(
+    DResult<std::string> execute_aql_impl(
         const std::string& _aql
     );
-    std::string execute_aql_bind_impl(
+    DResult<std::string> execute_aql_bind_impl(
         const std::string&                        _aql,
         const std::map<std::string, std::string>& _bind_vars
     );
-    std::string explain_aql_impl(
+    DResult<std::string> explain_aql_impl(
         const std::string& _aql
     ) const;
-    std::string insert_document_impl(
+    DResult<std::string> insert_document_impl(
         const std::string& _collection,
         const std::string& _json
     );
-    std::string get_document_impl(
+    DResult<std::string> get_document_impl(
         const std::string& _collection,
         const std::string& _key
     ) const;
-    void update_document_impl(
+    DResult<void> update_document_impl(
         const std::string& _collection,
         const std::string& _key,
         const std::string& _json
     );
-    void replace_document_impl(
+    DResult<void> replace_document_impl(
         const std::string& _collection,
         const std::string& _key,
         const std::string& _json
     );
-    void remove_document_impl(
+    DResult<void> remove_document_impl(
         const std::string& _collection,
         const std::string& _key
     );
-    void create_collection_impl(
+    DResult<void> create_collection_impl(
         const std::string& _name,
         int                _type
     );
-    void drop_collection_impl(
+    DResult<void> drop_collection_impl(
         const std::string& _name
     );
-    bool has_collection_impl(
+    DResult<bool> has_collection_impl(
         const std::string& _name
     ) const;
-    std::vector<std::string> list_collections_impl() const;
-    void create_graph_impl(
+    DResult<std::vector<std::string>> list_collections_impl() const;
+    DResult<void> create_graph_impl(
         const std::string& _name
     );
-    std::string traverse_impl(
+    DResult<std::string> traverse_impl(
         const std::string& _graph,
         const std::string& _start,
         int                _depth
     );
-    std::string shortest_path_impl(
+    DResult<std::string> shortest_path_impl(
         const std::string& _graph,
         const std::string& _from,
         const std::string& _to
     );
-    std::string begin_stream_trx_impl(
+    DResult<std::string> begin_stream_trx_impl(
         const std::vector<std::string>& _collections
     );
-    void commit_trx_impl(
+    DResult<void> commit_trx_impl(
         const std::string& _trx_id
     );
-    void abort_trx_impl(
+    DResult<void> abort_trx_impl(
         const std::string& _trx_id
     );
-    std::string create_cursor_impl(
+    DResult<std::string> create_cursor_impl(
         const std::string& _aql
     );
-    std::string next_batch_impl(
+    DResult<std::string> next_batch_impl(
         const std::string& _cursor_id
     );
-    void create_index_impl(
+    DResult<void> create_index_impl(
         const std::string& _collection,
         const std::string& _index_def
     );
-    std::string list_indexes_impl(
+    DResult<std::string> list_indexes_impl(
         const std::string& _collection
     ) const;
-    void create_view_impl(
+    DResult<void> create_view_impl(
         const std::string& _name,
         const std::string& _view_def
     );
     std::string current_database_impl() const;
-    std::vector<std::string> list_databases_impl() const;
+    DResult<std::vector<std::string>> list_databases_impl() const;
 
     // transaction _impl (for the generic CRTP chain)
-    void begin_transaction_impl();
-    void commit_impl();
-    void rollback_impl();
+    DResult<void> begin_transaction_impl();
+    DResult<void> commit_impl();
+    DResult<void> rollback_impl();
 
     // version-gated methods
 
@@ -1356,7 +1428,7 @@ public:
     // set_collection_schema
     //   function: sets JSON Schema validation on a collection.
     // Available since ArangoDB 3.7.
-    void set_collection_schema(
+    D_NODISCARD DResult<void> set_collection_schema(
         const std::string& _collection,
         const std::string& _schema_json
     );
@@ -1366,7 +1438,7 @@ public:
     // set_computed_values
     //   function: configures computed values on a collection.
     // Available since ArangoDB 3.10.
-    void set_computed_values(
+    D_NODISCARD DResult<void> set_computed_values(
         const std::string& _collection,
         const std::string& _config_json
     );
@@ -1376,7 +1448,7 @@ public:
     // search_highlight
     //   function: executes an AQL SEARCH query with highlighting.
     // Available since ArangoDB 3.11.
-    std::string search_highlight(
+    D_NODISCARD DResult<std::string> search_highlight(
         const std::string& _aql
     );
     #endif
@@ -1385,7 +1457,7 @@ public:
     // create_mdi_prefixed_index
     //   function: creates a prefixed multi-dimensional index.
     // Available since ArangoDB 3.12.
-    void create_mdi_prefixed_index(
+    D_NODISCARD DResult<void> create_mdi_prefixed_index(
         const std::string& _collection,
         const std::string& _index_def
     );
@@ -1394,8 +1466,8 @@ public:
     #if D_ENV_ARANGO_HAS_HOT_BACKUP
     // create_hot_backup / restore_hot_backup
     //   functions: cluster-wide hot backup. Enterprise only, 3.5.1+.
-    std::string create_hot_backup();
-    void restore_hot_backup(
+    D_NODISCARD DResult<std::string> create_hot_backup();
+    D_NODISCARD DResult<void> restore_hot_backup(
         const std::string& _backup_id
     );
     #endif
@@ -1671,8 +1743,7 @@ template<typename Type>
 struct has_arango_aql : djinterp::conjunction<
     is_detected<arango_execute_aql_t, clean_t<Type>>,
     is_detected<arango_explain_aql_t, clean_t<Type>>>
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename Type>
@@ -1689,8 +1760,7 @@ struct has_arango_document_crud : djinterp::conjunction<
     is_detected<arango_update_document_t, clean_t<Type>>,
     is_detected<arango_replace_document_t, clean_t<Type>>,
     is_detected<arango_remove_document_t, clean_t<Type>>>
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename Type>
@@ -1706,8 +1776,7 @@ struct has_arango_collections : djinterp::conjunction<
     is_detected<arango_drop_collection_t, clean_t<Type>>,
     is_detected<arango_has_collection_t, clean_t<Type>>,
     is_detected<arango_list_collections_t, clean_t<Type>>>
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename Type>
@@ -1722,8 +1791,7 @@ struct has_arango_graph : djinterp::conjunction<
     is_detected<arango_create_graph_t, clean_t<Type>>,
     is_detected<arango_traverse_t, clean_t<Type>>,
     is_detected<arango_shortest_path_t, clean_t<Type>>>
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename Type>
@@ -1737,8 +1805,7 @@ struct has_arango_stream_trx : djinterp::conjunction<
     is_detected<arango_begin_stream_trx_t, clean_t<Type>>,
     is_detected<arango_commit_trx_t, clean_t<Type>>,
     is_detected<arango_abort_trx_t, clean_t<Type>>>
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename Type>
@@ -1752,8 +1819,7 @@ template<typename Type>
 struct has_arango_cursor : djinterp::conjunction<
     is_detected<arango_create_cursor_t, clean_t<Type>>,
     is_detected<arango_next_batch_t, clean_t<Type>>>
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename Type>
@@ -1767,8 +1833,7 @@ template<typename Type>
 struct has_arango_indexes : djinterp::conjunction<
     is_detected<arango_create_index_t, clean_t<Type>>,
     is_detected<arango_list_indexes_t, clean_t<Type>>>
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename Type>
@@ -1782,8 +1847,7 @@ template<typename Type>
 struct has_arango_database_ops : djinterp::conjunction<
     is_detected<arango_current_database_t, clean_t<Type>>,
     is_detected<arango_list_databases_t, clean_t<Type>>>
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename Type>
@@ -1795,8 +1859,7 @@ struct has_arango_database_ops : djinterp::conjunction<
 //   trait: checks if type Type supports view management.
 template<typename Type>
 struct has_arango_views : is_detected<arango_create_view_t, clean_t<Type>>
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename Type>
@@ -1816,8 +1879,7 @@ struct is_arango_connection : djinterp::conjunction<
     has_arango_document_crud<clean_t<Type>>,
     has_arango_collections<clean_t<Type>>,
     has_arango_cursor<clean_t<Type>>>
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename Type>

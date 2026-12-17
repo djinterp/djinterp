@@ -644,6 +644,7 @@ bool d_internal_mariadb_at_least(
     enum dj_mariadb_flavor   _flavor,
     unsigned long            _version
 );
+
 int d_internal_mariadb_case_rule(
     struct dj_mariadb* _db,
     int*               _rule
@@ -665,6 +666,7 @@ void d_internal_mariadb_replied(
     struct dj_mariadb* _db,
     bool               _ok
 );
+
 bool d_internal_mariadb_rows_end_ok(
     const struct dj_mariadb* _db
 );
@@ -679,6 +681,7 @@ bool d_internal_mariadb_rows_end_ok(
 void d_internal_mariadb_attributes_sent(
     struct dj_mariadb* _db
 );
+
 void d_internal_mariadb_attributes_release(
     struct dj_mariadb* _db
 );
@@ -699,9 +702,11 @@ void d_internal_mariadb_attributes_release(
 int d_internal_mariadb_idle(
     const struct dj_mariadb* _db
 );
+
 void d_internal_mariadb_close_retired(
     struct dj_mariadb* _db
 );
+
 void d_internal_mariadb_detach(
     struct dj_mariadb* _db,
     bool               _read_rest
@@ -734,34 +739,42 @@ void d_internal_mariadb_detach(
 struct dj_internal_mariadb_async* d_internal_mariadb_async_get(
     struct dj_mariadb* _db
 );
+
 void d_internal_mariadb_async_free(
     struct dj_mariadb* _db
 );
+
 bool d_internal_mariadb_busy(
     const struct dj_mariadb* _db
 );
+
 int d_internal_mariadb_begin(
     struct dj_mariadb*    _db,
     int (*_advance)( struct dj_mariadb*, struct dj_db_pending*),
     struct dj_db_pending* _pending
 );
+
 int d_internal_mariadb_drive(
     struct dj_mariadb*    _db,
     unsigned              _events,
     struct dj_db_pending* _pending
 );
+
 int d_internal_mariadb_step(
     struct dj_mariadb*            _db,
     enum dj_internal_mariadb_step _step,
     struct dj_db_pending*         _pending
 );
+
 void d_internal_mariadb_unpend(
     struct dj_db_pending* _pending
 );
+
 bool d_internal_mariadb_keep_text(
     char**      _to,
     const char* _text
 );
+
 // TLS a client cannot carry without blocking (d_mariadb_client_
 // nonblocking_tls false) - _tls_blocks answers whether the connection uses
 // TLS so, which every start but a connect's refuses with D_DB_UNSUPPORTED;
@@ -774,9 +787,11 @@ bool d_internal_mariadb_keep_text(
 bool d_internal_mariadb_tls_blocks(
     const struct dj_mariadb* _db
 );
+
 bool d_internal_mariadb_tls_blocks_connect(
     MYSQL* _native
 );
+
 // before an operation (mariadb_connection.c) - _tidy does what
 // d_internal_mariadb_ready does before a command, without blocking: 2014
 // while a run or an operation holds the connection, else 0, the statement
@@ -788,11 +803,13 @@ bool d_internal_mariadb_tls_blocks_connect(
 int d_internal_mariadb_tidy(
     struct dj_mariadb* _db
 );
+
 int d_internal_mariadb_mode_off(
     struct dj_mariadb*    _db,
     int                   _stage,
     struct dj_db_pending* _pending
 );
+
 /**
  * @brief Runs SQL as d_internal_mariadb_send does, without blocking: the
  *        record's text sent, then every result it produces read and freed.
@@ -827,9 +844,11 @@ int d_internal_mariadb_run_async(
 bool d_internal_mariadb_name_ok(
     const char* _name
 );
+
 bool d_internal_mariadb_schema_ok(
     const char* _schema
 );
+
 bool d_internal_mariadb_variable_ok(
     const char* _name
 );
@@ -847,11 +866,13 @@ bool d_internal_mariadb_quote_name(
     struct dj_internal_db_buffer* _out,
     const char*                   _name
 );
+
 bool d_internal_mariadb_quote_value(
     void*                         _context,
     struct dj_internal_db_buffer* _out,
     const char*                   _text
 );
+
 struct dj_internal_db_quoting d_internal_mariadb_quoting(
     struct dj_mariadb* _db
 );
@@ -874,6 +895,7 @@ struct dj_internal_db_quoting d_internal_mariadb_quoting(
 int d_internal_mariadb_format_result(
     enum dj_internal_db_format_status _status
 );
+
 /**
  * @brief Readies the connection for the layer's next statement, undoing what
  *        a failure left so that its error would still read: closes a
@@ -889,6 +911,7 @@ int d_internal_mariadb_format_result(
 int d_internal_mariadb_ready(
     struct dj_mariadb* _db
 );
+
 /**
  * @brief Sends SQL as written and reads every result it produces.
  *
@@ -911,6 +934,7 @@ int d_internal_mariadb_send(
     size_t             _length,
     MYSQL_RES**        _rows
 );
+
 /**
  * @brief Formats a statement and sends it, as d_internal_mariadb_send.
  *
@@ -926,6 +950,7 @@ int d_internal_mariadb_vrun(
     const char*        _format,
     va_list            _args
 );
+
 // as d_internal_mariadb_vrun, taking the arguments directly
 int d_internal_mariadb_run(
     struct dj_mariadb* _db,
@@ -950,24 +975,28 @@ int d_internal_mariadb_vquery(
     const char*        _format,
     va_list            _args
 );
+
 int d_internal_mariadb_query(
     struct dj_mariadb* _db,
     char**             _value,
     const char*        _format,
     ...
 );
+
 int d_internal_mariadb_vquery_int64(
     struct dj_mariadb* _db,
     int64_t*           _value,
     const char*        _format,
     va_list            _args
 );
+
 int d_internal_mariadb_query_int64(
     struct dj_mariadb* _db,
     int64_t*           _value,
     const char*        _format,
     ...
 );
+
 int d_internal_mariadb_vquery_double(
     struct dj_mariadb* _db,
     double*            _value,
@@ -985,20 +1014,24 @@ int d_internal_mariadb_vquery_double(
 enum dj_db_type d_internal_mariadb_field_type(
     const MYSQL_FIELD* _field
 );
+
 const char* d_internal_mariadb_field_type_name(
     const MYSQL_FIELD* _field
 );
+
 bool d_internal_mariadb_rows_columns(
     struct dj_internal_db_rows* _rows,
     const MYSQL_FIELD*          _fields,
     unsigned                    _count
 );
+
 bool d_internal_mariadb_rows_value(
     struct dj_internal_db_rows* _rows,
     const MYSQL_FIELD*          _field,
     const char*                 _text,
     unsigned long               _length
 );
+
 /**
  * @brief Reads every row of a result into rows, and frees the result.
  *
@@ -1075,6 +1108,7 @@ int d_internal_mariadb_has(
     const struct dj_internal_mariadb_path* _path,
     bool*                                  _exists
 );
+
 /**
  * @brief Lists the objects of a kind, sorted by their names' bytes.
  *
@@ -1093,6 +1127,7 @@ int d_internal_mariadb_list(
     const struct dj_internal_mariadb_path* _path,
     struct dj_db_name_list*                _names
 );
+
 /**
  * @brief Appends a condition matching a column to a database's or table's
  *        name, as the server matches it.

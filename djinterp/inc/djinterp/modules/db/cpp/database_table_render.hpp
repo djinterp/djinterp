@@ -103,7 +103,7 @@ TABLE OF CONTENTS
 #include <vector>       // std::vector
 // djinterp
 #include "../../../cpp/djinterp.hpp"  // framework root
-#include "./database.hpp"             // field_type, query_exception,
+#include "./database.hpp"             // field_type, DResult,
                                       // store_table, load_table
 #include "./database_table.hpp"       // database_table, table_schema,
                                       // column_info
@@ -178,7 +178,7 @@ inline constexpr bool is_database_table_v = is_database_table<Type>::value;
 //                  primary_key_columns(), or, where it names none, the
 //                  columns marked is_primary_key
 //     foreign-ref  foreign_ref_of(col), the reference the column notes
-// Each member throws as the table's own does.
+// Each member fails as the table's own does.
 //
 // Usage:
 //     sqlite_table<> scores(db, "scores");
@@ -306,13 +306,19 @@ public:
     }
 
     // primary_key_columns - the key's columns by name, in the key's order;
-    // throws as the table's key_columns(), with D_DB_MISMATCH for a key
-    // that names a column the table lacks
-    std::vector<std::string> primary_key_columns() const
+    // fails as the table's key_columns(), D_DB_MISMATCH for a key that names
+    // a column the table lacks
+    D_NODISCARD DResult<std::vector<std::string>> primary_key_columns() const
     {
-        std::vector<std::string> names;
+        DResult<std::vector<size_type>> keys = m_table->key_columns();
+        std::vector<std::string>        names;
 
-        for (const size_type column : m_table->key_columns())
+        if (!keys)
+        {
+            return internal::fail(std::move(keys.error()));
+        }
+
+        for (const size_type column : *keys)
         {
             names.push_back(m_table->get_schema().columns[column].name);
         }
@@ -397,12 +403,12 @@ relational_table_view<Table> make_relational_table_view(
 
 NS_INTERNAL
 
-    // refuse_other_store - query_exception, with D_DB_INVALID_ARGUMENT, for
-    // a table bound to a connection other than the one given; a connection
-    // of a kind the table cannot bind to does not compile
+    // refuse_other_store - a query failure, D_DB_INVALID_ARGUMENT, for a
+    // table bound to a connection other than the one given; a connection of
+    // a kind the table cannot bind to does not compile
     template<typename Connection,
              typename Table>
-    void refuse_other_store(
+    DResult<void> refuse_other_store(
         const Connection& _connection,
         const Table&      _table,
         const char*       _caller
@@ -419,13 +425,13 @@ NS_INTERNAL
         if ( (_table.get_connection() != nullptr) &&
              (_table.get_connection() != store) )
         {
-            throw query_exception(std::string(_caller) +
-                                  ": the table is bound to another "
-                                  "connection",
-                                  D_DB_INVALID_ARGUMENT);
+            return fail(failure_kind::query,
+                        D_DB_INVALID_ARGUMENT,
+                        std::string(_caller) + ": the table is bound to "
+                        "another connection");
         }
 
-        return;
+        return DResult<void>();
     }
 
 NS_END  // internal
@@ -448,7 +454,7 @@ NS_END  // internal
 //     store_table(db, scores);                   // scores.commit()
 template<typename Connection,
          typename RenderableTable>
-void store_table(
+DResult<void> store_table(
     Connection&       _connection,
     RenderableTable&& _table
 )
@@ -461,8 +467,17 @@ void store_table(
                       "store_table commits a database_table, which changes it: "
                       "pass it non-const");
 
-        internal::refuse_other_store(_connection, _table, "store_table");
-        _table.commit();
+        DResult<void> ours = internal::refuse_other_store(_connection,
+                                                          _table,
+                                                          "store_table");
+
+        // the table's own connection, then its commit
+        if (!ours)
+        {
+            return ours;
+        }
+
+        return _table.commit();
     }
     else
     {
@@ -472,9 +487,9 @@ void store_table(
                       "encoder, enc_T, which is not available; give "
                       "store_table a database_table bound to the "
                       "connection");
-    }
 
-    return;
+        return DResult<void>();
+    }
 }
 
 // 3.1.2
@@ -487,7 +502,7 @@ void store_table(
 // serial layer, and is refused at compile time.
 template<typename Connection,
          typename RenderableTable>
-void load_table(
+DResult<void> load_table(
     Connection&      _connection,
     RenderableTable& _table
 )
@@ -498,8 +513,17 @@ void load_table(
                       "load_table refreshes a database_table, which changes "
                       "it: pass it non-const");
 
-        internal::refuse_other_store(_connection, _table, "load_table");
-        _table.refresh();
+        DResult<void> ours = internal::refuse_other_store(_connection,
+                                                          _table,
+                                                          "load_table");
+
+        // the table's own connection, then its refresh
+        if (!ours)
+        {
+            return ours;
+        }
+
+        return _table.refresh();
     }
     else
     {
@@ -509,9 +533,9 @@ void load_table(
                       "decoder, the adjoint of enc_T, which is not "
                       "available; give load_table a database_table bound to "
                       "the connection");
-    }
 
-    return;
+        return DResult<void>();
+    }
 }
 
 

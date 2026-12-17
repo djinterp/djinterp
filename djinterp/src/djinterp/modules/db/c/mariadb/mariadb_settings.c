@@ -48,10 +48,10 @@
 // own ceiling is lower, and it clamps to it.
 #define D_INTERNAL_MARIADB_LOCK_WAIT_MAX 1073741824u
 
-// d_internal_mariadb_isolation_names
+// dj_internal_mariadb_isolation_names
 //   table: each dj_mariadb_isolation as the server spells its value, in the
 // enum's order.
-static const char* const d_internal_mariadb_isolation_names[] =
+static const char* const dj_internal_mariadb_isolation_names[] =
 {
     "READ-UNCOMMITTED",
     "READ-COMMITTED",
@@ -204,8 +204,8 @@ d_mariadb_get_isolation_level(
     enum dj_mariadb_isolation* _level
 )
 {
-    const size_t count = sizeof(d_internal_mariadb_isolation_names) /
-                         sizeof(d_internal_mariadb_isolation_names[0]);
+    const size_t count = sizeof(dj_internal_mariadb_isolation_names) /
+                         sizeof(dj_internal_mariadb_isolation_names[0]);
     char*        text  = NULL;
 
     // parameter validation
@@ -235,7 +235,7 @@ d_mariadb_get_isolation_level(
 
     for (size_t i = 0u; (text) && (i < count); ++i)
     {
-        if (strcmp(text, d_internal_mariadb_isolation_names[i]) == 0)
+        if (strcmp(text, dj_internal_mariadb_isolation_names[i]) == 0)
         {
             *_level = (enum dj_mariadb_isolation)i;
             result  = 0;

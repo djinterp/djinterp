@@ -167,6 +167,7 @@ int d_mongodb_insert_one(
     const char*        _document,
     char**             _id
 ) D_NOTHROW;
+
 // inserts the documents of a JSON array, in its order, as one command a
 // batch at a time; each without an _id gets an ObjectId. Stops at the first
 // that fails unless _flags has D_MONGODB_UNORDERED, and writes how many
@@ -207,6 +208,7 @@ int d_mongodb_find(
     const char*        _options,
     struct dj_db_rows* _rows
 ) D_NOTHROW;
+
 /**
  * @brief Finds the first document a filter matches, in the options' sort.
  *
@@ -229,6 +231,7 @@ int d_mongodb_find_one(
     const char*        _options,
     struct dj_db_rows* _rows
 ) D_NOTHROW;
+
 /**
  * @brief Finds the documents a filter matches, as d_mongodb_find does, each
  *        beside its _id as a filter: for writing a document read back by
@@ -279,6 +282,7 @@ int d_mongodb_update_one(
     const char*                     _options,
     struct dj_mongodb_write_counts* _counts
 ) D_NOTHROW;
+
 int d_mongodb_update_many(
     struct dj_mongodb*              _db,
     const char*                     _database,
@@ -288,6 +292,7 @@ int d_mongodb_update_many(
     const char*                     _options,
     struct dj_mongodb_write_counts* _counts
 ) D_NOTHROW;
+
 int d_mongodb_replace_one(
     struct dj_mongodb*              _db,
     const char*                     _database,
@@ -311,6 +316,7 @@ int d_mongodb_delete_one(
     const char*        _options,
     int64_t*           _deleted
 ) D_NOTHROW;
+
 int d_mongodb_delete_many(
     struct dj_mongodb* _db,
     const char*        _database,
@@ -338,6 +344,7 @@ int d_mongodb_count_documents(
     const char*        _options,
     int64_t*           _count
 ) D_NOTHROW;
+
 int d_mongodb_estimated_document_count(
     struct dj_mongodb* _db,
     const char*        _database,
@@ -345,6 +352,7 @@ int d_mongodb_estimated_document_count(
     const char*        _options,
     int64_t*           _count
 ) D_NOTHROW;
+
 /**
  * @brief Finds the distinct values of a field among the documents a filter
  *        matches.
@@ -427,6 +435,7 @@ int d_mongodb_find_one_and_update(
     const char*        _options,
     struct dj_db_rows* _rows
 ) D_NOTHROW;
+
 int d_mongodb_find_one_and_replace(
     struct dj_mongodb* _db,
     const char*        _database,
@@ -436,6 +445,7 @@ int d_mongodb_find_one_and_replace(
     const char*        _options,
     struct dj_db_rows* _rows
 ) D_NOTHROW;
+
 int d_mongodb_find_one_and_delete(
     struct dj_mongodb* _db,
     const char*        _database,
@@ -486,6 +496,7 @@ int d_mongodb_bulk_write(
     const char*                     _options,
     struct dj_mongodb_write_counts* _counts
 ) D_NOTHROW;
+
 /**
  * @brief Sends many writes, to any collections of any databases, as the
  *        server's one bulkWrite command.

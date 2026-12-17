@@ -284,21 +284,25 @@ int d_internal_mongodb_fail(
     const bson_error_t* _error,
     const bson_t*       _reply
 );
+
 int d_internal_mongodb_fail_outside(
     struct dj_mongodb*  _db,
     const bson_error_t* _error,
     const bson_t*       _reply
 );
+
 int d_internal_mongodb_fail_bson(
     struct dj_mongodb*  _db,
     const bson_error_t* _error
 );
+
 int d_internal_mongodb_answer(
     struct dj_mongodb* _db,
     int                _result,
     const char*        _format,
     ...
 );
+
 // the reply's first write error or write concern error, where a command or
 // a write that carried the open transaction's session returned true; 0
 // where there is none, or the result recorded
@@ -325,12 +329,14 @@ int d_internal_mongodb_read_document(
     bool               _required,
     bson_t*            _out
 );
+
 int d_internal_mongodb_read_array(
     struct dj_mongodb* _db,
     const char*        _json,
     bool               _required,
     bson_t*            _out
 );
+
 // a document or an array, whichever the text is - an update, which may be
 // either - `_array` saying which; NULL is D_DB_INVALID_ARGUMENT
 int d_internal_mongodb_read_either(
@@ -339,6 +345,7 @@ int d_internal_mongodb_read_either(
     bson_t*            _out,
     bool*              _array
 );
+
 // a single value as Extended JSON - an id, say - read into _holder, which
 // the caller destroys whatever the result, and found in it; _value is valid
 // while _holder is
@@ -358,10 +365,12 @@ char* d_internal_mongodb_json(
     const bson_t*                   _document,
     enum dj_mongodb_document_format _format
 );
+
 char* d_internal_mongodb_value_json(
     const bson_value_t*             _value,
     enum dj_mongodb_document_format _format
 );
+
 // a copy of a string, malloc's, for d_db_free; NULL for NULL, or no memory
 char* d_internal_mongodb_strdup(
     const char* _text
@@ -416,6 +425,7 @@ int d_internal_mongodb_options(
     unsigned           _what,
     bson_t*            _opts
 );
+
 // the open transaction's session added to _opts, which is initialized; 0, or
 // the driver's failure, recorded
 int d_internal_mongodb_session(
@@ -445,16 +455,19 @@ bool d_internal_mongodb_rows_column(
     struct dj_internal_db_rows* _rows,
     bool                        _values
 );
+
 bool d_internal_mongodb_rows_document(
     struct dj_internal_db_rows*     _rows,
     const bson_t*                   _document,
     enum dj_mongodb_document_format _format
 );
+
 bool d_internal_mongodb_rows_value(
     struct dj_internal_db_rows*     _rows,
     const bson_value_t*             _value,
     enum dj_mongodb_document_format _format
 );
+
 /**
  * @brief Reads a cursor's next documents into rows, up to `_max`.
  *
@@ -488,6 +501,7 @@ int d_internal_mongodb_kind_of(
     const char*                    _name,
     enum dj_internal_mongodb_kind* _kind
 );
+
 // the names a listCollections of a kind lists, into _names; 0, or the
 // failure, recorded
 int d_internal_mongodb_list_kind(
@@ -506,10 +520,12 @@ void d_internal_mongodb_counts(
     const bson_t*                   _reply,
     struct dj_mongodb_write_counts* _counts
 );
+
 void d_internal_mongodb_wrote(
     struct dj_mongodb*                    _db,
     const struct dj_mongodb_write_counts* _counts
 );
+
 void d_internal_mongodb_new_id(
     struct dj_mongodb*  _db,
     const bson_value_t* _id
@@ -525,9 +541,11 @@ void d_internal_mongodb_new_id(
 // lock it takes could not be made; _log_get answers the level installed, or
 // the knob's while none is. Each is safe from any thread
 void d_internal_mongodb_start(void);
+
 bool d_internal_mongodb_log_set(
     int _level
 );
+
 int d_internal_mongodb_log_get(void);
 
 // 5.8    Collections
@@ -558,16 +576,19 @@ int d_internal_mongodb_write_concern(
     const bson_t*            _document,
     mongoc_write_concern_t** _out
 );
+
 int d_internal_mongodb_read_concern(
     struct dj_mongodb*      _db,
     const bson_t*           _document,
     mongoc_read_concern_t** _out
 );
+
 int d_internal_mongodb_read_prefs(
     struct dj_mongodb*    _db,
     const bson_t*         _document,
     mongoc_read_prefs_t** _out
 );
+
 // a document's field that holds a document, as a document that reads its
 // bytes in place, valid while the first is; `false` where it has none
 bool d_internal_mongodb_subdocument(
@@ -575,6 +596,7 @@ bool d_internal_mongodb_subdocument(
     const char*   _field,
     bson_t*       _out
 );
+
 // a field that holds a document, likewise; `false` for one that does not
 bool d_internal_mongodb_field_document(
     const bson_iter_t* _field,
@@ -598,6 +620,7 @@ int d_internal_mongodb_open_find(
     bool               _one,
     mongoc_cursor_t**  _cursor
 );
+
 int d_internal_mongodb_open_aggregate(
     struct dj_mongodb* _db,
     const char*        _database,
@@ -606,6 +629,7 @@ int d_internal_mongodb_open_aggregate(
     const char*        _options,
     mongoc_cursor_t**  _cursor
 );
+
 /**
  * @brief Runs a command where its cursor's getMores can follow it, and
  *        opens the cursor its reply holds.
@@ -631,6 +655,7 @@ int d_internal_mongodb_run_cursor(
     mongoc_cursor_t**  _cursor,
     bson_t*            _reply
 );
+
 // ending - ends the cursors of a transaction that has just ended, as a
 // commit or a rollback leaves it: each driver's cursor is destroyed, which
 // asks the server to kill it outside any transaction, before a later one

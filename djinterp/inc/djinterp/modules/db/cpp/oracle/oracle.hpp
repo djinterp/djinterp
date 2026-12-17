@@ -773,8 +773,7 @@ struct ora_connect_config
         , use_statement_cache(true)
         , enable_events(false)
         , prelim_auth(false)
-    {
-    }
+    {}
 
     // easy_connect
     //   function: factory using Easy Connect syntax.
@@ -854,19 +853,16 @@ public:
 
     oracle_connection()
         : base_type()
-    {
-    }
+    {}
 
     explicit oracle_connection(const connection_config& _config)
         : base_type(_config)
-    {
-    }
+    {}
 
     explicit oracle_connection(const ora_connect_config& _config)
         : base_type(_config.base)
         , m_ora_config(_config)
-    {
-    }
+    {}
 
     ~oracle_connection() = default;
 
@@ -892,14 +888,18 @@ public:
 
     // enable_statement_cache
     //   function: enables OCI statement caching with the given size.
-    void enable_statement_cache(
+    D_NODISCARD DResult<void> enable_statement_cache(
         std::size_t _size
     )
     {
-        this->ensure_connected();
-        m_ora_config.statement_cache_size = _size;
-        m_ora_config.use_statement_cache  = true;
-        self().enable_statement_cache_impl(_size);
+        return this->run_guarded(
+            [this, _size]()
+            {
+                m_ora_config.statement_cache_size = _size;
+                m_ora_config.use_statement_cache  = true;
+
+                return self().enable_statement_cache_impl(_size);
+            });
     }
 
     // get_statement_cache_size
@@ -916,14 +916,16 @@ public:
     // execute_batch
     //   function: executes a statement with array bindings for the
     // given number of rows. wraps OCIStmtExecute with iters > 1.
-    re_std::int64_t execute_batch(
+    D_NODISCARD DResult<re_std::int64_t> execute_batch(
         const std::string& _query,
         std::size_t        _row_count
     )
     {
-        this->ensure_connected();
-
-        return self().execute_batch_impl(_query, _row_count);
+        return this->run_guarded(
+            [this, &_query, _row_count]()
+            {
+                return self().execute_batch_impl(_query, _row_count);
+            });
     }
 
     // -----------------------------------------------------------------
@@ -932,12 +934,15 @@ public:
 
     // execute_plsql
     //   function: executes an anonymous PL/SQL block.
-    void execute_plsql(
+    D_NODISCARD DResult<void> execute_plsql(
         const std::string& _plsql_block
     )
     {
-        this->ensure_connected();
-        self().execute_plsql_impl(_plsql_block);
+        return this->run_guarded(
+            [this, &_plsql_block]()
+            {
+                return self().execute_plsql_impl(_plsql_block);
+            });
     }
 
     // -----------------------------------------------------------------
@@ -946,19 +951,26 @@ public:
 
     // enable_server_output
     //   function: enables DBMS_OUTPUT and captures output lines.
-    void enable_server_output(
+    D_NODISCARD DResult<void> enable_server_output(
         bool _enabled
     )
     {
-        this->ensure_connected();
-        self().enable_server_output_impl(_enabled);
+        return this->run_guarded(
+            [this, _enabled]()
+            {
+                return self().enable_server_output_impl(_enabled);
+            });
     }
 
     // get_server_output
     //   function: retrieves captured DBMS_OUTPUT lines.
-    std::vector<std::string> get_server_output()
+    D_NODISCARD DResult<std::vector<std::string>> get_server_output()
     {
-        return self().get_server_output_impl();
+        return this->run_guarded(
+            [this]()
+            {
+                return self().get_server_output_impl();
+            });
     }
 
     // -----------------------------------------------------------------
@@ -967,22 +979,28 @@ public:
 
     // set_scn
     //   function: sets the System Change Number for flashback queries.
-    void set_scn(
+    D_NODISCARD DResult<void> set_scn(
         re_std::uint64_t _scn
     )
     {
-        this->ensure_connected();
-        self().set_scn_impl(_scn);
+        return this->run_guarded(
+            [this, _scn]()
+            {
+                return self().set_scn_impl(_scn);
+            });
     }
 
     // set_as_of_timestamp
     //   function: sets the AS OF TIMESTAMP for flashback queries.
-    void set_as_of_timestamp(
+    D_NODISCARD DResult<void> set_as_of_timestamp(
         const std::string& _timestamp
     )
     {
-        this->ensure_connected();
-        self().set_as_of_timestamp_impl(_timestamp);
+        return this->run_guarded(
+            [this, &_timestamp]()
+            {
+                return self().set_as_of_timestamp_impl(_timestamp);
+            });
     }
 
     // -----------------------------------------------------------------
@@ -991,12 +1009,15 @@ public:
 
     // set_edition
     //   function: sets the session edition for EBR.
-    void set_edition(
+    D_NODISCARD DResult<void> set_edition(
         const std::string& _edition
     )
     {
-        this->ensure_connected();
-        self().set_edition_impl(_edition);
+        return this->run_guarded(
+            [this, &_edition]()
+            {
+                return self().set_edition_impl(_edition);
+            });
     }
 
     // -----------------------------------------------------------------
@@ -1028,16 +1049,24 @@ public:
     // schema introspection
     // -----------------------------------------------------------------
 
-    bool has_table(
+    D_NODISCARD DResult<bool> has_table(
         const std::string& _table_name
     ) const
     {
-        return self().has_table_impl(_table_name);
+        return this->ask_guarded(
+            [this, &_table_name]()
+            {
+                return self().has_table_impl(_table_name);
+            });
     }
 
-    std::vector<std::string> list_tables() const
+    D_NODISCARD DResult<std::vector<std::string>> list_tables() const
     {
-        return self().list_tables_impl();
+        return this->ask_guarded(
+            [this]()
+            {
+                return self().list_tables_impl();
+            });
     }
 
     // -----------------------------------------------------------------
@@ -1145,67 +1174,67 @@ public:
     // _impl methods (defined in oracle.cpp)
     // -----------------------------------------------------------------
 
-    void connect_impl();
+    DResult<void> connect_impl();
     void disconnect_impl();
     bool is_connected_impl() const;
     bool ping_impl() const;
 
     auto execute_query_impl(
         const std::string& _query
-    ) -> std::unique_ptr< result_set<struct oracle_result_set_impl>>;
-    re_std::int64_t execute_update_impl(
+    ) -> DResult<std::unique_ptr< result_set<struct oracle_result_set_impl>>>;
+    DResult<re_std::int64_t> execute_update_impl(
         const std::string& _query
     );
-    bool execute_impl(
+    DResult<bool> execute_impl(
         const std::string& _query
     );
 
     auto prepare_impl(
         const std::string& _query
-    ) -> std::unique_ptr< statement<struct oracle_statement_impl>>;
+    ) -> DResult<std::unique_ptr< statement<struct oracle_statement_impl>>>;
 
     std::string get_server_version_impl() const;
     std::string get_last_error_impl() const;
     int get_last_error_code_impl() const;
-    re_std::int64_t get_last_insert_id_impl() const;
+    DResult<re_std::int64_t> get_last_insert_id_impl() const;
     re_std::int64_t get_affected_rows_impl() const;
 
     // Oracle-specific _impl methods
-    void enable_statement_cache_impl(
+    DResult<void> enable_statement_cache_impl(
         std::size_t _size
     );
-    re_std::int64_t execute_batch_impl(
+    DResult<re_std::int64_t> execute_batch_impl(
         const std::string& _query,
         std::size_t        _row_count
     );
-    void execute_plsql_impl(
+    DResult<void> execute_plsql_impl(
         const std::string& _plsql_block
     );
-    void enable_server_output_impl(
+    DResult<void> enable_server_output_impl(
         bool _enabled
     );
-    std::vector<std::string> get_server_output_impl();
-    void set_scn_impl(
+    DResult<std::vector<std::string>> get_server_output_impl();
+    DResult<void> set_scn_impl(
         re_std::uint64_t _scn
     );
-    void set_as_of_timestamp_impl(
+    DResult<void> set_as_of_timestamp_impl(
         const std::string& _timestamp
     );
-    void set_edition_impl(
+    DResult<void> set_edition_impl(
         const std::string& _edition
     );
     std::string get_instance_name_impl() const;
     std::string get_service_name_impl() const;
     re_std::int64_t get_session_id_impl() const;
-    bool has_table_impl(
+    DResult<bool> has_table_impl(
         const std::string& _name
     ) const;
-    std::vector<std::string> list_tables_impl() const;
+    DResult<std::vector<std::string>> list_tables_impl() const;
 
     // transaction _impl methods
-    void begin_transaction_impl();
-    void commit_impl();
-    void rollback_impl();
+    DResult<void> begin_transaction_impl();
+    DResult<void> commit_impl();
+    DResult<void> rollback_impl();
 
     // version-gated methods
 
@@ -1213,37 +1242,36 @@ public:
     #if D_ENV_ORA_HAS_OCI_SODA
     // soda_create_collection / soda_get_collection
     //   functions: SODA document access. Available since Oracle 18c.
-    void soda_create_collection(
+    D_NODISCARD DResult<void> soda_create_collection(
         const std::string& _name
     );
     auto soda_get_collection(
         const std::string& _name
-    ) -> std::optional<std::string>;
+    ) -> DResult<std::optional<std::string>>;
     #endif
 
     #if D_ENV_ORA_HAS_OCI_IMPLICIT_RESULTS
     // get_implicit_results
     //   function: retrieves implicit result sets from PL/SQL.
     // Available since Oracle 12.1.
-    auto get_implicit_results()
-        -> std::vector<
-               std::unique_ptr<result_set<struct oracle_result_set_impl>>>;
+    auto get_implicit_results() -> DResult<std::vector<
+               std::unique_ptr<result_set<struct oracle_result_set_impl>>>>;
     #endif
 
     #if D_ENV_ORA_HAS_OCI_CONTINUOUS_QUERY
     // subscribe / unsubscribe
     //   functions: continuous query notification.
-    void subscribe(
+    D_NODISCARD DResult<void> subscribe(
         const std::string& _query
     );
-    void unsubscribe();
+    D_NODISCARD DResult<void> unsubscribe();
     #endif
 
     #if D_ENV_ORA_HAS_EDITION_BASED_REDEFINITION
     // get_current_edition
     //   function: returns the current session edition name.
     // Available since Oracle 11gR2.
-    std::string get_current_edition() const;
+    D_NODISCARD DResult<std::string> get_current_edition() const;
     #endif
 #endif  // D_ENV_ORA_DETECTED
 
@@ -1502,8 +1530,7 @@ template<typename T>
 struct has_oci_statement_cache : djinterp::conjunction<
     is_detected<oci_enable_statement_cache_t, clean_t<T>>,
     is_detected<oci_get_statement_cache_size_t, clean_t<T>>>
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename T>
@@ -1515,8 +1542,7 @@ struct has_oci_statement_cache : djinterp::conjunction<
 //   trait: checks if type T supports array DML / batch execution.
 template<typename T>
 struct has_oci_batch_dml : is_detected<oci_execute_batch_t, clean_t<T>>
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename T>
@@ -1530,8 +1556,7 @@ template<typename T>
 struct has_oci_lob : djinterp::conjunction<
     is_detected<oci_read_lob_t, clean_t<T>>,
     is_detected<oci_write_lob_t, clean_t<T>>>
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename T>
@@ -1542,8 +1567,7 @@ struct has_oci_lob : djinterp::conjunction<
 //   trait: checks if type T exposes LOB length.
 template<typename T>
 struct has_oci_lob_length : is_detected<oci_lob_length_t, clean_t<T>>
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename T>
@@ -1556,8 +1580,7 @@ struct has_oci_lob_length : is_detected<oci_lob_length_t, clean_t<T>>
 template<typename T>
 struct has_oci_implicit_results
     : is_detected<oci_get_implicit_results_t, clean_t<T>>
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename T>
@@ -1571,8 +1594,7 @@ template<typename T>
 struct has_oci_session_pool : djinterp::conjunction<
     is_detected<oci_create_session_pool_t, clean_t<T>>,
     is_detected<oci_get_session_t, clean_t<T>>>
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename T>
@@ -1586,8 +1608,7 @@ template<typename T>
 struct has_oci_server_output : djinterp::conjunction<
     is_detected<oci_enable_server_output_t, clean_t<T>>,
     is_detected<oci_get_server_output_t, clean_t<T>>>
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename T>
@@ -1601,8 +1622,7 @@ template<typename T>
 struct has_oci_flashback : djinterp::conjunction<
     is_detected<oci_set_scn_t, clean_t<T>>,
     is_detected<oci_set_as_of_timestamp_t, clean_t<T>>>
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename T>
@@ -1613,8 +1633,7 @@ struct has_oci_flashback : djinterp::conjunction<
 //   trait: checks if type T supports edition-based redefinition.
 template<typename T>
 struct has_oci_edition : is_detected<oci_set_edition_t, clean_t<T>>
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename T>
@@ -1627,8 +1646,7 @@ template<typename T>
 struct has_oci_soda : djinterp::conjunction<
     is_detected<oci_soda_create_collection_t, clean_t<T>>,
     is_detected<oci_soda_get_collection_t, clean_t<T>>>
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename T>
@@ -1642,8 +1660,7 @@ struct has_oci_diagnostics : djinterp::conjunction<
     is_detected<oci_get_instance_name_t, clean_t<T>>,
     is_detected<oci_get_service_name_t, clean_t<T>>,
     is_detected<oci_get_session_id_t, clean_t<T>>>
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename T>
@@ -1657,8 +1674,7 @@ template<typename T>
 struct has_oci_schema_query : djinterp::conjunction<
     is_detected<oci_has_table_t, clean_t<T>>,
     is_detected<oci_list_tables_t, clean_t<T>>>
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename T>
@@ -1672,8 +1688,7 @@ template<typename T>
 struct has_oci_cqn : djinterp::conjunction<
     is_detected<oci_subscribe_t, clean_t<T>>,
     is_detected<oci_unsubscribe_t, clean_t<T>>>
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename T>
@@ -1691,8 +1706,7 @@ struct is_oci_connection : djinterp::conjunction<
     has_oci_schema_query<clean_t<T>>,
     has_oci_statement_cache<clean_t<T>>,
     is_detected<oci_execute_plsql_t, clean_t<T>>>
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename T>

@@ -2,7 +2,7 @@
 * djinterp [db]                                                 mysql_common.cpp
 *
 * Definitions for mysql_common.hpp that are not the template's: the MariaDB
-* layer's failures - described, then thrown - and its prepared statements'
+* layer's failures - described, then returned - and its prepared statements'
 * one instantiation.
 *   mysql_common_connection's own members are defined in its header and
 * instantiated by each leaf's source, mariadb.cpp and mysql.cpp, so that a
@@ -21,9 +21,11 @@
 // std
 #include <cstring>  // std::strcmp
 #include <string>   // std::string, std::to_string
+#include <utility>  // std::move
 // djinterp
 #include "../../../../../../inc/djinterp/modules/db/c/mariadb/mariadb.h"  // d_mariadb_*
-#include "../../../../../../inc/djinterp/modules/db/cpp/database_statement.hpp"  // prepared_statement, failure_kind
+#include "../../../../../../inc/djinterp/modules/db/cpp/database_statement.hpp"  // prepared_statement
+#include "../../../../../../inc/djinterp/modules/db/cpp/db_failure.hpp"  // DFailure, DResult, failure_kind
 
 
 NS_DJINTERP
@@ -135,34 +137,21 @@ std::string mariadb_layer::describe(
     return message;
 }
 
-void mariadb_layer::raise_as(
-    failure_kind       _kind,
-    const std::string& _message,
-    int                _result
+DFailure mariadb_layer::fail_as(
+    failure_kind _kind,
+    std::string  _message,
+    int          _result
 )
 {
     // a lost connection is the connection's failure, whatever was running
-    if (connection_lost(_result))
-    {
-        throw connection_exception(_message, _result);
-    }
-
-    switch (_kind)
-    {
-        case failure_kind::connection:
-            throw connection_exception(_message, _result);
-
-        case failure_kind::transaction:
-            throw transaction_exception(_message, _result);
-
-        case failure_kind::query:
-        default:
-            throw query_exception(_message, _result);
-    }
+    return DFailure{ (connection_lost(_result)) ? failure_kind::connection
+                                                : _kind,
+                     _result,
+                     std::move(_message) };
 }
 
 /*
-mariadb_layer::raise
+mariadb_layer::fail
   The failure is described before anything more is asked of the connection.
 A packet too large for the client (2020) is a statement's failure when the
 client refused to send a statement that large, which leaves the connection
@@ -171,20 +160,22 @@ client takes, which closes it; a TLS failure (2026) is the connection's when
 the server closed it under TLS, as Connector/C before 3.4 reports that: a
 ping, which a closed connection answers without the server, tells which.
 */
-void mariadb_layer::raise(
+DFailure mariadb_layer::fail(
     handle_type  _db,
     failure_kind _kind,
     const char*  _operation,
     int          _result
 )
 {
-    const std::string message = describe(_db, _operation, _result);
-    const bool        closed  = ( ( (_result == 2020) ||
-                                    (_result == 2026) ) &&
-                                  (_db)                 &&
-                                  (d_mariadb_ping(_db) != 0) );
+    std::string message = describe(_db, _operation, _result);
+    const bool  closed  = ( ( (_result == 2020) ||
+                              (_result == 2026) ) &&
+                            (_db)                 &&
+                            (d_mariadb_ping(_db) != 0) );
 
-    raise_as((closed) ? failure_kind::connection : _kind, message, _result);
+    return fail_as((closed) ? failure_kind::connection : _kind,
+                   std::move(message),
+                   _result);
 }
 
 /*
@@ -192,7 +183,7 @@ mariadb_layer::cancel
   The request's own connection is gone by the time it fails, so its reason
 is the only word on the failure.
 */
-void mariadb_layer::cancel(
+DResult<void> mariadb_layer::cancel(
     handle_type _db
 )
 {
@@ -202,17 +193,19 @@ void mariadb_layer::cancel(
     // made, or not, and why
     if (result != 0)
     {
-        const std::string message =
+        std::string message =
             std::string(server_name(_db)) + " cancel: " +
             ((reason) ? reason : d_mariadb_result_message(result)) + " (" +
             std::to_string(result) + ")";
 
         d_db_free(reason);
 
-        throw query_exception(message, result);
+        return db::internal::fail(failure_kind::query,
+                                  result,
+                                  std::move(message));
     }
 
-    return;
+    return DResult<void>();
 }
 
 }  // namespace mysql

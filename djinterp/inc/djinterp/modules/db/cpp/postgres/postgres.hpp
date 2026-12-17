@@ -4,13 +4,13 @@
 * djinterp PostgreSQL connection module:
 *   The PostgreSQL connection, pg_connection, over the PostgreSQL layer's C++
 * face (modules/db/cpp/postgres/postgres_face.hpp), whose libpq connection it
-* holds: every operation is the layer's, and core/db adds exceptions, result
-* sets that outlive their query, and prepared statements that close with the
-* connection. Beside the operations every connection has, it sends SQL without
-* waiting - in a pipeline, and its rows read a few at a time, if asked - runs
-* statements with parameters, copies rows in, listens for notifications, closes
-* statements by name, and quotes values and names. With it, PostgreSQL's types
-* and how they map to field_type - every built-in type has an OID, stable
+* holds: every operation is the layer's, and core/db adds failures as values,
+* result sets that outlive their query, and prepared statements that close with
+* the connection. Beside the operations every connection has, it sends SQL
+* without waiting - in a pipeline, and its rows read a few at a time, if asked -
+* runs statements with parameters, copies rows in, listens for notifications,
+* closes statements by name, and quotes values and names. With it, PostgreSQL's
+* types and how they map to field_type - every built-in type has an OID, stable
 * across versions, arrays their own - and what the server connected and libpq
 * have, asked at run time, beside what libpq's header has, at compile time from
 * env_postgres.h: the client's capabilities.
@@ -165,6 +165,7 @@ TABLE OF CONTENTS
 #include "./postgres_codes.hpp"                   // its enums' values
 #include "../../env/postgres/env_postgres.h"      // D_ENV_PG_*
 #include "../../../../cpp/meta/type_utility.hpp"  // clean_t
+#include "../db_failure.hpp"                      // DFailure, DResult
 #include "../database_connection.hpp"             // database_connection
 #include "../database_statement.hpp"              // prepared_statement,
                                                   // failure_kind,
@@ -1078,11 +1079,11 @@ struct postgres_layer
     }
 
     /**
-     * @brief Describes a failed call of the PostgreSQL layer, as raise does.
+     * @brief Describes a failed call of the PostgreSQL layer, as fail does.
      *
      * @note The connection's message describes its latest failure only until
      *       the next call on it, which is why an operation that must call
-     *       again before it throws describes the failure first.
+     *       again before it fails describes the failure first.
      *
      * @param[in] _db         the connection the call ran on; may be `NULL`.
      * @param[in] _operation  the operation's name.
@@ -1103,36 +1104,36 @@ struct postgres_layer
     );
 
     /**
-     * @brief Throws the exception for a failure already described.
+     * @brief The failure for a failed call already described.
      *
-     * @param[in] _kind     which exception to throw, unless `_result` means
-     *                      the connection was lost.
+     * @param[in] _kind     the failure's kind, unless `_result` means the
+     *                      connection was lost.
      * @param[in] _message  the failure, as describe gives it.
      * @param[in] _result   the call's result.
-     * @throws connection_exception for a lost connection, otherwise as
-     *         `_kind` says, with `_message` and `_result` as its error_code().
+     * @return a connection failure for a lost connection, otherwise one of
+     *         `_kind`, with `_message` and `_result` as its code.
      */
-    [[noreturn]] static
-    void raise_as(
-        failure_kind       _kind,
-        const std::string& _message,
-        int                _result
+    static
+    DFailure fail_as(
+        failure_kind _kind,
+        std::string  _message,
+        int          _result
     );
 
     /**
-     * @brief Throws the exception for a failed call of the PostgreSQL layer.
+     * @brief The failure for a failed call of the PostgreSQL layer.
      *
      * @param[in] _db         the connection the call ran on; may be `NULL`.
-     * @param[in] _kind       which exception to throw, unless `_result`
-     *                        means the connection was lost.
+     * @param[in] _kind       the failure's kind, unless `_result` means the
+     *                        connection was lost.
      * @param[in] _operation  the operation's name, for the message.
      * @param[in] _result     the call's result.
-     * @throws connection_exception for a lost connection, otherwise as
-     *         `_kind` says, with `_result` - the SQLSTATE packed, or a
-     *         negative D_DB_* - as its error_code().
+     * @return a connection failure for a lost connection, otherwise one of
+     *         `_kind`, with `_result` - the SQLSTATE packed, or a negative
+     *         D_DB_* - as its code, and describe's message.
      */
-    [[noreturn]] static
-    void raise(
+    static
+    DFailure fail(
         handle_type  _db,
         failure_kind _kind,
         const char*  _operation,
@@ -1145,11 +1146,11 @@ struct postgres_layer
      *        operation's cancel().
      *
      * @param[in] _db  the connection whose statement is to stop.
-     * @throws query_exception, with the layer's result and libpq's reason,
-     *         when the request cannot be made.
+     * @return nothing; a query failure, with the layer's result and libpq's
+     *         reason, when the request cannot be made.
      */
-    static
-    void cancel(
+    D_NODISCARD static
+    DResult<void> cancel(
         handle_type _db
     );
 };
@@ -1185,20 +1186,23 @@ namespace postgres {
 // read_uncommitted runs as READ COMMITTED, as PostgreSQL runs it. A
 // statement that fails inside a transaction leaves it failed, as in any
 // PostgreSQL client: everything but a rollback, whole or to a savepoint,
-// throws query_exception with 25P02 until then. There is no auto-commit
-// mode to turn off: outside a transaction every statement commits on its
-// own. The members the connection adds - statements sent without waiting,
-// in a pipeline or not, parameters, COPY, notifications, statements closed
-// by name, escaping, the server's parameters, the schema - throw as the
-// operations do (database_connection.hpp):
-// connection_exception when the connection is not open, or a failure lost
-// it, and otherwise the exception their contracts name, with the SQLSTATE
-// packed, or a negative D_DB_*, as its error_code(). Not copyable; movable.
+// fails as a query, 25P02, until then. There is no auto-commit mode to turn
+// off: outside a transaction every statement commits on its own. The
+// members the connection adds - statements sent without waiting, in a
+// pipeline or not, parameters, COPY, notifications, statements closed by
+// name, escaping, the server's parameters, the schema - fail as the
+// operations do (database_connection.hpp): a connection failure when the
+// connection is not open, or a failure lost it, and otherwise the failure
+// their contracts name, with the SQLSTATE packed, or a negative D_DB_*, as
+// its code. Not copyable; movable.
 //
 // Usage:
 //   pg_connection conn("host=localhost dbname=mydb");
-//   conn.connect();
-//   auto rs = conn.execute_query("SELECT 1");
+//   if (auto opened = conn.connect(); !opened)
+//   {
+//       // opened.error().m_kind, .m_code, .m_message
+//   }
+//   auto rs = conn.execute_query("SELECT 1");  // DResult<buffered_result_set>
 class pg_connection : public database_connection<pg_connection,
                                                  database_type::postgresql>
 {
@@ -1259,15 +1263,15 @@ public:
      *        semicolons - without waiting for it to run.
      *
      * @param[in] _query  the SQL.
-     * @return true; a failure throws.
-     * @throws query_exception with 08000 while SQL sent before still has
-     *         results to read, or a COPY is in progress; as every operation
+     * @return nothing; a query failure, 08000, while SQL sent before still
+     *         has results to read, or a COPY is in progress, and
+     *         D_DB_INVALID_ARGUMENT for SQL holding a NUL; as every operation
      *         when the connection is not open, or is lost.
      * @post Until get_result returns no result, nothing else can be sent;
      *       an operation that runs SQL first reads, and discards, the
      *       results still to come.
      */
-    bool send_query(
+    D_NODISCARD DResult<void> send_query(
         const std::string& _query
     );
 
@@ -1276,12 +1280,12 @@ public:
      *
      * @return the next statement's rows - none, and no columns, for a
      *         statement that returns none - whose count get_affected_rows()
-     *         then answers; nullptr once every result has been read.
-     * @throws query_exception with the SQLSTATE of a statement that failed,
+     *         then answers; nullptr once every result has been read. A
+     *         query failure with the SQLSTATE of a statement that failed,
      *         after which only nullptr follows; as every operation when the
      *         connection is not open, or is lost.
      */
-    std::unique_ptr<buffered_result_set> get_result();
+    D_NODISCARD DResult<std::unique_ptr<buffered_result_set>> get_result();
 
     // is_busy - whether the next result has yet to arrive, get_result then
     // waiting for it; false when nothing was sent or the connection is not
@@ -1307,12 +1311,12 @@ public:
      *       (supports_chunked_rows).
      *
      * @param[in] _chunk_size  the most rows a result holds; 1 or more.
-     * @throws query_exception with D_DB_INVALID_ARGUMENT for fewer than one
-     *         row; with D_DB_UNSUPPORTED for more than one with a libpq
-     *         before 17; with 08000 when it comes too late: no statement's
+     * @return nothing; a query failure, D_DB_INVALID_ARGUMENT, for fewer
+     *         than one row, D_DB_UNSUPPORTED for more than one with a libpq
+     *         before 17, and 08000 when it comes too late: no statement's
      *         results are still to come, or the next one's have begun.
      */
-    void set_chunked_rows_mode(
+    D_NODISCARD DResult<void> set_chunked_rows_mode(
         int _chunk_size
     );
 
@@ -1324,36 +1328,36 @@ public:
      * @note The server runs the statements between two synchronization
      *       points (pipeline_sync) as one transaction, unless one begins its
      *       own; a statement that fails has the server skip the rest, to the
-     *       next point. get_result returns each statement's rows, throws
-     *       query_exception for one that failed, with its SQLSTATE, and for
-     *       each one skipped, with 25P02, and answers nullptr at each
+     *       next point. get_result returns each statement's rows, a query
+     *       failure for one that failed, with its SQLSTATE, and for each
+     *       one skipped, with 25P02, and answers nullptr at each
      *       synchronization point, and once nothing is left to read. The
      *       server holds a result until a synchronization point or until
      *       asked for it - get_result asks before it waits, and
      *       pipeline_flush asks - so a statement queued after the last
      *       point has its results read all the same, though the transaction
      *       it is part of ends only at the next one. Every other operation
-     *       that runs SQL throws query_exception, 08000, until
-     *       exit_pipeline.
+     *       that runs SQL fails as a query, 08000, until exit_pipeline.
      *
-     * @throws query_exception with D_DB_UNSUPPORTED where libpq is older
-     *         than 14 (supports_pipeline); with 08000 while SQL sent before
-     *         has results to read, or a COPY is in progress.
+     * @return nothing; a query failure, D_DB_UNSUPPORTED, where libpq is
+     *         older than 14 (supports_pipeline), and 08000 while SQL sent
+     *         before has results to read, or a COPY is in progress.
      */
-    void enter_pipeline();
+    D_NODISCARD DResult<void> enter_pipeline();
 
     // leaving, synchronizing and flushing - exit_pipeline ends pipeline
     // mode, which needs every result read, up to the last synchronization
-    // point; pipeline_sync marks a synchronization point and sends what is
-    // queued; pipeline_flush sends what is queued and asks the server for
-    // the results it has, without a synchronization point. Each throws
-    // query_exception: 08000 while results are still to read, or outside
-    // pipeline mode; D_DB_UNSUPPORTED where libpq has no pipelines.
+    // point, and succeeds at once outside it; pipeline_sync marks a
+    // synchronization point and sends what is queued; pipeline_flush sends
+    // what is queued and asks the server for the results it has, without a
+    // synchronization point. Each fails as a query: 08000 while results are
+    // still to read, and, but for exit_pipeline, outside pipeline mode;
+    // D_DB_UNSUPPORTED where libpq has no pipelines.
     // get_pipeline_status says whether the connection is in the mode, a
     // failure having aborted it or not; off while the connection is not open
-    void exit_pipeline();
-    void pipeline_sync();
-    void pipeline_flush();
+    D_NODISCARD DResult<void> exit_pipeline();
+    D_NODISCARD DResult<void> pipeline_sync();
+    D_NODISCARD DResult<void> pipeline_flush();
     pg_pipeline_status get_pipeline_status() const noexcept;
 
     /**
@@ -1368,10 +1372,11 @@ public:
      *       digits, are theirs.
      *
      * @param[in] _stmt_name  the statement's name.
-     * @throws query_exception with D_DB_INVALID_ARGUMENT for an empty name or
-     *         one holding a NUL; with the server's SQLSTATE when it refuses.
+     * @return nothing; a query failure, D_DB_INVALID_ARGUMENT, for an empty
+     *         name or one holding a NUL, and the server's SQLSTATE when it
+     *         refuses.
      */
-    void close_prepared(
+    D_NODISCARD DResult<void> close_prepared(
         const std::string& _stmt_name
     );
 
@@ -1381,14 +1386,13 @@ public:
      *        is open.
      *
      * @param[in] _path  the file, as the client's C library names it.
-     * @return the large object's OID.
-     * @throws query_exception with D_DB_NOT_FOUND for a file that is not
-     *         there, 58030 for one that cannot be read, D_DB_INVALID_ARGUMENT
-     *         for a path holding a NUL, or the server's SQLSTATE;
-     *         transaction_exception is not thrown: a failed transaction is
-     *         query_exception, 25P02.
+     * @return the large object's OID; a query failure, D_DB_NOT_FOUND, for a
+     *         file that is not there, 58030 for one that cannot be read,
+     *         D_DB_INVALID_ARGUMENT for a path holding a NUL, or the server's
+     *         SQLSTATE. A failed transaction is a query failure too, 25P02,
+     *         not a transaction failure.
      */
-    unsigned int lo_import(
+    D_NODISCARD DResult<unsigned int> lo_import(
         const std::string& _path
     );
 
@@ -1398,11 +1402,11 @@ public:
      *
      * @param[in] _oid   the large object.
      * @param[in] _path  the file.
-     * @throws query_exception with 42704 for an OID no large object has,
-     *         58030 for a file that cannot be made or written, otherwise as
-     *         lo_import.
+     * @return nothing; a query failure, 42704, for an OID no large object
+     *         has, 58030 for a file that cannot be made or written, otherwise
+     *         as lo_import.
      */
-    void lo_export(
+    D_NODISCARD DResult<void> lo_export(
         unsigned int       _oid,
         const std::string& _path
     );
@@ -1410,11 +1414,10 @@ public:
     /**
      * @brief Reads what the server has sent, without waiting.
      *
-     * @return true; a failure throws.
-     * @throws as every operation when the connection is not open, or is
-     *         lost.
+     * @return nothing; as every operation when the connection is not open,
+     *         or is lost.
      */
-    bool consume_input();
+    D_NODISCARD DResult<void> consume_input();
 
     /**
      * @brief Runs one statement with values for its parameters, $1 the
@@ -1423,16 +1426,16 @@ public:
      * @param[in] _query   the statement.
      * @param[in] _params  the values, as text the parameters' types read;
      *                     in the second form std::nullopt for NULL.
-     * @return the rows, all of them, held apart from the connection.
-     * @throws query_exception with D_DB_INVALID_ARGUMENT for a value that
-     *         holds a NUL, and with the server's SQLSTATE when the statement
-     *         fails; as every operation when the connection is not open.
+     * @return the rows, all of them, held apart from the connection; a query
+     *         failure, D_DB_INVALID_ARGUMENT, for SQL or a value that holds a
+     *         NUL, and the server's SQLSTATE when the statement fails; as
+     *         every operation when the connection is not open.
      */
-    std::unique_ptr<buffered_result_set> exec_params(
+    D_NODISCARD DResult<buffered_result_set> exec_params(
         const std::string&              _query,
         const std::vector<std::string>& _params
     );
-    std::unique_ptr<buffered_result_set> exec_params(
+    D_NODISCARD DResult<buffered_result_set> exec_params(
         const std::string&                             _query,
         const std::vector<std::optional<std::string>>& _params
     );
@@ -1442,15 +1445,15 @@ public:
      *
      * @param[in] _copy_sql  the COPY, as written ("COPY t (a, b) FROM
      *                       STDIN", "COPY t FROM STDIN (FORMAT csv)").
-     * @throws query_exception with D_DB_INVALID_ARGUMENT for SQL that is no
-     *         COPY FROM STDIN - which has run, done what it does --, with
-     *         D_DB_UNSUPPORTED for a COPY to the client, and with the
-     *         server's SQLSTATE when it fails; as every operation when the
-     *         connection is not open.
+     * @return nothing; a query failure, D_DB_INVALID_ARGUMENT, for SQL that
+     *         is no COPY FROM STDIN - which has run, done what it does - or
+     *         that holds a NUL, D_DB_UNSUPPORTED for a COPY to the client,
+     *         and the server's SQLSTATE when it fails; as every operation
+     *         when the connection is not open.
      * @post The connection runs nothing but copy_data, copy_end and
      *       copy_abort until the second or the third ends the COPY.
      */
-    void copy_in_start(
+    D_NODISCARD DResult<void> copy_in_start(
         const std::string& _copy_sql
     );
 
@@ -1463,10 +1466,10 @@ public:
      *
      * @param[in] _data    the bytes.
      * @param[in] _length  how many.
-     * @throws query_exception with 08000 when no COPY is in progress; as
-     *         every operation when the connection is not open, or is lost.
+     * @return nothing; a query failure, 08000, when no COPY is in progress;
+     *         as every operation when the connection is not open, or is lost.
      */
-    void copy_data(
+    D_NODISCARD DResult<void> copy_data(
         const char* _data,
         std::size_t _length
     );
@@ -1475,21 +1478,21 @@ public:
      * @brief Ends the COPY in progress, keeping every row sent.
      *
      * @return how many rows the COPY took, which get_affected_rows() then
-     *         answers.
-     * @throws query_exception with the server's SQLSTATE for rows it
-     *         refused (22P02, 23505, ...), none of them kept; with 08000 when
+     *         answers; a query failure with the server's SQLSTATE for rows it
+     *         refused (22P02, 23505, ...), none of them kept, and 08000 when
      *         no COPY is in progress.
      */
-    re_std::int64_t copy_end();
+    D_NODISCARD DResult<re_std::int64_t> copy_end();
 
     /**
      * @brief Ends the COPY in progress, keeping none of its rows.
      *
      * @param[in] _reason  the server's message for it.
-     * @throws query_exception with 08000 when no COPY is in progress; as
-     *         every operation when the connection is not open, or is lost.
+     * @return nothing; a query failure, 08000, when no COPY is in progress,
+     *         and D_DB_INVALID_ARGUMENT for a reason holding a NUL; as every
+     *         operation when the connection is not open, or is lost.
      */
-    void copy_abort(
+    D_NODISCARD DResult<void> copy_abort(
         const std::string& _reason
     );
 
@@ -1497,17 +1500,17 @@ public:
     // ends that, unlisten_all every subscription; inside a transaction each
     // takes effect when it commits. notify sends a notification, with a
     // payload of up to 7999 bytes, to every connection listening, this one
-    // included. Each throws query_exception with D_DB_INVALID_ARGUMENT for
-    // an empty channel or text that holds a NUL, and with the server's
-    // SQLSTATE (22023 for a payload too long)
-    void listen(
+    // included. Each fails as a query, D_DB_INVALID_ARGUMENT, for an empty
+    // channel or text that holds a NUL, and with the server's SQLSTATE (22023
+    // for a payload too long)
+    D_NODISCARD DResult<void> listen(
         const std::string& _channel
     );
-    void unlisten(
+    D_NODISCARD DResult<void> unlisten(
         const std::string& _channel
     );
-    void unlisten_all();
-    void notify(
+    D_NODISCARD DResult<void> unlisten_all();
+    D_NODISCARD DResult<void> notify(
         const std::string& _channel,
         const std::string& _payload = ""
     );
@@ -1516,22 +1519,21 @@ public:
      * @brief Reads the next notification to have arrived, without waiting
      *        for one.
      *
-     * @return the notification; std::nullopt when none has arrived.
-     * @throws as every operation when the connection is not open, or is
-     *         lost.
+     * @return the notification; std::nullopt when none has arrived. As
+     *         every operation when the connection is not open, or is lost.
      */
-    std::optional<pg_notification> get_notification();
+    D_NODISCARD DResult<std::optional<pg_notification>> get_notification();
 
     /**
      * @brief Quotes text as a string literal, for the connection's encoding,
      *        the quotes included ('it''s').
      *
      * @param[in] _input  the text.
-     * @return the literal.
-     * @throws query_exception with D_DB_INVALID_ARGUMENT for text that holds
-     *         a NUL; as every operation when the connection is not open.
+     * @return the literal; a query failure, D_DB_INVALID_ARGUMENT, for text
+     *         that holds a NUL or that the connection's encoding cannot
+     *         quote; as every operation when the connection is not open.
      */
-    std::string escape_literal(
+    D_NODISCARD DResult<std::string> escape_literal(
         const std::string& _input
     ) const;
 
@@ -1540,11 +1542,10 @@ public:
      *        ("a""b"); it needs no connection.
      *
      * @param[in] _input  the name.
-     * @return the quoted name.
-     * @throws query_exception with D_DB_INVALID_ARGUMENT for a name that
-     *         holds a NUL.
+     * @return the quoted name; a query failure, D_DB_INVALID_ARGUMENT, for a
+     *         name that holds a NUL, and 53200 when memory runs out.
      */
-    std::string escape_identifier(
+    D_NODISCARD DResult<std::string> escape_identifier(
         const std::string& _input
     ) const;
 
@@ -1568,22 +1569,21 @@ public:
      *        of a name.
      *
      * @param[in] _table_name  the name.
-     * @return whether the table exists.
-     * @throws query_exception with D_DB_INVALID_ARGUMENT for a name holding a
-     *         NUL, and with the server's SQLSTATE when it cannot tell.
+     * @return whether the table exists; a query failure,
+     *         D_DB_INVALID_ARGUMENT, for a name holding a NUL, and the
+     *         server's SQLSTATE when it cannot tell.
      */
-    bool has_table(
+    D_NODISCARD DResult<bool> has_table(
         const std::string& _table_name
     ) const;
 
     /**
      * @brief Lists the current schema's tables.
      *
-     * @return the names, sorted.
-     * @throws query_exception with the server's SQLSTATE when it cannot
-     *         list them.
+     * @return the names, sorted; a query failure with the server's SQLSTATE
+     *         when it cannot list them.
      */
-    std::vector<std::string> list_tables() const;
+    D_NODISCARD DResult<std::vector<std::string>> list_tables() const;
 
     // feature queries - what the server connected has, by its release, from
     // libpq's copy of its version (d_postgres_supports, no round trip), and
@@ -1698,64 +1698,63 @@ public:
 
     // hooks (postgres.cpp) - database_connection calls these, programs the
     // operations they implement, whose contracts they keep
-    void connect_impl();
-    int connect_start_impl(
+    DResult<void> connect_impl();
+    DResult<int> connect_start_impl(
         dj_db_pending& _pending
     );
-    int connect_continue_impl(
+    DResult<int> connect_continue_impl(
         unsigned       _events,
         dj_db_pending& _pending
     );
-    void connect_finish_impl();
+    DResult<void> connect_finish_impl();
     void connect_abandon_impl() noexcept;
     void disconnect_impl() noexcept;
     bool is_connected_impl() const noexcept;
     bool ping_impl() const noexcept;
-    face::rows execute_query_impl(
+    DResult<face::rows> execute_query_impl(
         const std::string& _query
     );
-    re_std::int64_t execute_update_impl(
+    DResult<re_std::int64_t> execute_update_impl(
         const std::string& _query
     );
-    face::postgres_statement prepare_impl(
+    DResult<face::postgres_statement> prepare_impl(
         const std::string& _query
     );
     std::string get_server_version_impl() const;
-    re_std::int64_t get_last_insert_id_impl() const;
-    void begin_transaction_impl();
-    void begin_transaction_impl(
+    DResult<re_std::int64_t> get_last_insert_id_impl() const;
+    DResult<void> begin_transaction_impl();
+    DResult<void> begin_transaction_impl(
         isolation_level _isolation
     );
-    void commit_impl();
-    void rollback_impl();
+    DResult<void> commit_impl();
+    DResult<void> rollback_impl();
     bool in_transaction_impl() const noexcept;
-    isolation_level get_isolation_level_impl() const;
-    void set_isolation_level_impl(
+    DResult<isolation_level> get_isolation_level_impl() const;
+    DResult<void> set_isolation_level_impl(
         isolation_level _level
     );
-    void create_savepoint_impl(
+    DResult<void> create_savepoint_impl(
         const std::string& _name
     );
-    void release_savepoint_impl(
+    DResult<void> release_savepoint_impl(
         const std::string& _name
     );
-    void rollback_to_savepoint_impl(
+    DResult<void> rollback_to_savepoint_impl(
         const std::string& _name
     );
     struct ::pg_conn* native_handle_impl() const noexcept;
 
 private:
     /**
-     * @brief Raises a failure of the PostgreSQL layer, as
-     *        postgres_layer::raise does; a success returns.
+     * @brief Describes a failure of the PostgreSQL layer, as
+     *        postgres_layer::fail does.
      *
      * @param[in] _result     the call's result.
-     * @param[in] _kind       which exception a failure throws, unless it lost
-     *                        the connection.
+     * @param[in] _kind       a failure's kind, unless it lost the connection.
      * @param[in] _operation  the operation's name, for the message.
-     * @throws as postgres_layer::raise, unless `_result` is 0.
+     * @return nothing for 0; otherwise postgres_layer::fail's failure.
      */
-    void m_check(
+    DResult<void> m_check(
         int          _result,
         failure_kind _kind,
         const char*  _operation
@@ -1778,30 +1777,37 @@ private:
      *
      * @param[in] _query   the statement.
      * @param[in] _values  the values, as C strings; NULL for SQL NULL.
-     * @return the rows, all of them, held apart from the connection.
-     * @throws as exec_params.
+     * @return the rows, all of them, held apart from the connection; as
+     *         exec_params.
      */
-    std::unique_ptr<buffered_result_set> m_exec_params(
+    DResult<buffered_result_set> m_exec_params(
         const std::string&              _query,
         const std::vector<const char*>& _values
     );
 
     // m_finish_connect - the search path and the statement timeout set on
-    // a connection made, which the object then takes
-    void m_finish_connect(
+    // a connection made, which the object then takes; a connection failure
+    // leaves it to the caller, unchanged
+    DResult<void> m_finish_connect(
         face::postgres& _opened
     );
 
     // m_session_setup - the same two as one statement, for a connection
     // made without waiting; empty where neither is configured
-    std::string m_session_setup(
+    DResult<std::string> m_session_setup(
         face::postgres& _opened
     ) const;
 
     // m_setup_step - connect_async's setup on the connection being made,
     // after the handshake: the statement sent, then its results read, each
-    // without waiting; the layer's result, D_DB_WAIT while waiting
-    int m_setup_step(
+    // without waiting; the layer's result, D_DB_WAIT while waiting. A
+    // failure closes the connection being made. m_setup_advance takes the
+    // steps, m_setup_step the closing
+    DResult<int> m_setup_step(
+        unsigned       _events,
+        dj_db_pending& _pending
+    );
+    DResult<int> m_setup_advance(
         unsigned       _events,
         dj_db_pending& _pending
     );

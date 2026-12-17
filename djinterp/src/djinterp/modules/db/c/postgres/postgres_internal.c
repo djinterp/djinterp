@@ -65,12 +65,12 @@ struct dj_internal_postgres_kind
     const char* listing;  // one more condition when listing, or NULL
 };
 
-// d_internal_postgres_kinds
+// dj_internal_postgres_kinds
 //   table: each dj_internal_postgres_object's kind, in the enum's order.
 // relkind 'p' and 'I', a partitioned table and index, arrived with 10 and
 // 11, and are simply absent before. A listing leaves out the system's
 // schemas, and the indexes a primary key, UNIQUE or EXCLUDE constraint owns.
-static const struct dj_internal_postgres_kind d_internal_postgres_kinds[] =
+static const struct dj_internal_postgres_kind dj_internal_postgres_kinds[] =
 {
     { "SELECT d.datname FROM pg_catalog.pg_database d WHERE TRUE",
       "d.datname", false, NULL, NULL },
@@ -112,8 +112,8 @@ static const struct dj_internal_postgres_kind d_internal_postgres_kinds[] =
       "g.tgname", true, "t.relname", NULL }
 };
 
-D_STATIC_ASSERT( (sizeof(d_internal_postgres_kinds) /
-                  sizeof(d_internal_postgres_kinds[0])) ==
+D_STATIC_ASSERT( (sizeof(dj_internal_postgres_kinds) /
+                  sizeof(dj_internal_postgres_kinds[0])) ==
                  ((size_t)D_INTERNAL_POSTGRES_TRIGGER + 1u),
                  "every dj_internal_postgres_object has a kind" );
 
@@ -480,7 +480,7 @@ d_internal_postgres_place(
 )
 {
     const struct dj_internal_postgres_kind* const kind =
-        &d_internal_postgres_kinds[_object];
+        &dj_internal_postgres_kinds[_object];
     const struct dj_internal_db_quoting           quoting =
         d_internal_postgres_quoting(_db);
     enum dj_internal_db_format_status             status  =
@@ -538,7 +538,7 @@ d_internal_postgres_lookup(
 )
 {
     const struct dj_internal_postgres_kind* const kind =
-        &d_internal_postgres_kinds[_object];
+        &dj_internal_postgres_kinds[_object];
     const struct dj_internal_db_quoting           quoting =
         d_internal_postgres_quoting(_db);
     struct dj_internal_db_buffer                  sql     = { NULL, 0u, 0u };
@@ -672,6 +672,7 @@ int d_internal_postgres_result(
 #if defined(LIBPQ_HAS_CHUNK_MODE)
         case PGRES_TUPLES_CHUNK:
 #endif  // LIBPQ_HAS_CHUNK_MODE
+
             return 0;
 
         default:
@@ -760,11 +761,11 @@ d_internal_postgres_format_result(
 //------------------------------------------------------------------------------
 #if D_THREAD_LOCAL_AVAILABLE
 
-// d_internal_postgres_own_db, d_internal_postgres_own_result
+// dj_internal_postgres_own_db, dj_internal_postgres_own_result
 //   variables: the layer's latest answer of its own on this thread - the
 // connection, and the result - until libpq answers on that connection.
-static D_THREAD_LOCAL const PGconn* d_internal_postgres_own_db     = NULL;
-static D_THREAD_LOCAL int           d_internal_postgres_own_result = 0;
+static D_THREAD_LOCAL const PGconn* dj_internal_postgres_own_db     = NULL;
+static D_THREAD_LOCAL int           dj_internal_postgres_own_result = 0;
 
 /*
 d_internal_postgres_answer
@@ -776,34 +777,42 @@ int d_internal_postgres_answer(
     int           _result
 )
 {
-    d_internal_postgres_own_db     = _db;
-    d_internal_postgres_own_result = _result;
+    dj_internal_postgres_own_db     = _db;
+    dj_internal_postgres_own_result = _result;
 
     return _result;
 }
 
+/*
+d_internal_postgres_heard
+  The mark cleared, where it is this connection's.
+*/
 void d_internal_postgres_heard(
     const PGconn* _db
 )
 {
     // only this connection's mark is about an older call
-    if (d_internal_postgres_own_db == _db)
+    if (dj_internal_postgres_own_db == _db)
     {
-        d_internal_postgres_own_db     = NULL;
-        d_internal_postgres_own_result = 0;
+        dj_internal_postgres_own_db     = NULL;
+        dj_internal_postgres_own_result = 0;
     }
 
     return;
 }
 
+/*
+d_internal_postgres_answered
+  Whether the mark is this connection's, and this result's.
+*/
 bool d_internal_postgres_answered(
     const PGconn* _db,
     int           _result
 )
 {
-    return ( (_db)                                    &&
-             (d_internal_postgres_own_db == _db)       &&
-             (d_internal_postgres_own_result == _result) );
+    return ( (_db)                                        &&
+             (dj_internal_postgres_own_db == _db)         &&
+             (dj_internal_postgres_own_result == _result) );
 }
 
 #else
@@ -822,6 +831,10 @@ int d_internal_postgres_answer(
     return _result;
 }
 
+/*
+d_internal_postgres_heard
+  No mark to clear.
+*/
 void d_internal_postgres_heard(
     const PGconn* _db
 )

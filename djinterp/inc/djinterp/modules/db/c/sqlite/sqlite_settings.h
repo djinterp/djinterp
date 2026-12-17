@@ -129,6 +129,7 @@ int d_sqlite_set_foreign_keys(
     struct sqlite3* _db,
     bool            _enabled
 ) D_NOTHROW;
+
 /**
  * @brief Reports whether the connection enforces foreign keys.
  *
@@ -153,6 +154,7 @@ int d_sqlite_set_busy_timeout(
     struct sqlite3* _db,
     int             _milliseconds
 ) D_NOTHROW;
+
 int d_sqlite_get_busy_timeout(
     struct sqlite3* _db,
     int*            _milliseconds
@@ -178,6 +180,7 @@ int d_sqlite_set_journal_mode(
     const char*                 _schema,
     enum dj_sqlite_journal_mode _mode
 ) D_NOTHROW;
+
 int d_sqlite_get_journal_mode(
     struct sqlite3*              _db,
     const char*                  _schema,
@@ -194,6 +197,7 @@ int d_sqlite_set_synchronous(
     const char*                _schema,
     enum dj_sqlite_synchronous _value
 ) D_NOTHROW;
+
 int d_sqlite_get_synchronous(
     struct sqlite3*             _db,
     const char*                 _schema,
@@ -210,16 +214,19 @@ int d_sqlite_set_user_version(
     const char*     _schema,
     int32_t         _version
 ) D_NOTHROW;
+
 int d_sqlite_get_user_version(
     struct sqlite3* _db,
     const char*     _schema,
     int32_t*        _version
 ) D_NOTHROW;
+
 int d_sqlite_set_application_id(
     struct sqlite3* _db,
     const char*     _schema,
     int32_t         _id
 ) D_NOTHROW;
+
 int d_sqlite_get_application_id(
     struct sqlite3* _db,
     const char*     _schema,
@@ -254,6 +261,7 @@ int d_sqlite_set_pragma(
     const char*     _pragma,
     const char*     _value
 ) D_NOTHROW;
+
 /**
  * @brief Reads any PRAGMA: the first column of its first row, as text.
  *

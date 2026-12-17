@@ -1,233 +1,226 @@
 /*******************************************************************************
 * djinterp [db]                                    database_tests_exceptions.cpp
 *
+*   Tests for how core/db reports what fails (db_failure.hpp): the failure
+* value, DFailure, the DResult that carries it or a value, the helpers that
+* make one, the guard for a broken precondition, and the refusals of text a
+* NUL would cut short (database.hpp 1).
+*
 *
 * path:      /tests/unintegrated/cpp/db/database_tests_exceptions.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.10.26
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../inc/djinterp/env/env.h"  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <cstring>
-#include <stdexcept>
+#include <stdexcept>  // std::out_of_range, std::logic_error,
+                      // std::invalid_argument
+#include <string>     // std::string
 // djinterp
-// tests for db/database.hpp section III (exception hierarchy)
-#include "database_tests.hpp"
+#include "database_tests.hpp"  // the suite's checks and declarations
+
 
 NS_DJINTERP
 NS_DB
 namespace testing
 {
     /*
-    tests_exception_base
-      Verifies the base exception's two constructors and its std::
-      runtime_error lineage.
+    tests_failure_kinds
+      Verifies the four kinds of failure are distinct.
       Tests the following:
-      - the std::string constructor preserves the message
-      - the const char* constructor preserves the message
-      - exception is-a std::runtime_error (catchable as such)
+      - connection, query, transaction and conversion differ pairwise
     */
-    bool tests_exception_base()
+    bool tests_failure_kinds()
     {
-        exception from_string(std::string("string message"));
-        D_DB_CHECK(std::strcmp(from_string.what(), "string message") == 0);
+        const failure_kind kinds[] = { failure_kind::connection,
+                                       failure_kind::query,
+                                       failure_kind::transaction,
+                                       failure_kind::conversion };
 
-        exception from_cstr("cstr message");
-        D_DB_CHECK(std::strcmp(from_cstr.what(), "cstr message") == 0);
+        // each against every later one
+        for (std::size_t i = 0u; i < 4u; ++i)
+        {
+            for (std::size_t j = i + 1u; j < 4u; ++j)
+            {
+                D_DB_CHECK(kinds[i] != kinds[j]);
+            }
+        }
 
-        D_DB_CHECK((std::is_base_of<std::runtime_error, exception>::value));
+        return true;
+    }
 
-        bool caught = false;
+    /*
+    tests_failure_fields
+      Verifies a failure keeps what it was made with.
+      Tests the following:
+      - the kind, the code and the message, as given
+      - internal::fail makes the failure an expected is made from
+    */
+    bool tests_failure_fields()
+    {
+        const DFailure failure{ failure_kind::query, 42, "q" };
+
+        D_DB_CHECK(failure.m_kind == failure_kind::query);
+        D_DB_CHECK(failure.m_code == 42);
+        D_DB_CHECK(failure.m_message == "q");
+
+        const DResult<int> made = internal::fail(failure_kind::connection,
+                                                 D_DB_INVALID_ARGUMENT,
+                                                 "connect: refused");
+
+        D_DB_CHECK(!made.has_value());
+        D_DB_CHECK(made.error().m_kind == failure_kind::connection);
+        D_DB_CHECK(made.error().m_code == D_DB_INVALID_ARGUMENT);
+        D_DB_CHECK(made.error().m_message == "connect: refused");
+
+        const DResult<void> passed = internal::fail(failure);
+
+        D_DB_CHECK( (!passed.has_value()) &&
+                    (passed.error() == failure) );
+
+        return true;
+    }
+
+    /*
+    tests_failure_equality
+      Verifies two failures compare by their kinds, codes and messages.
+      Tests the following:
+      - equal where all three are
+      - unequal where any one differs
+    */
+    bool tests_failure_equality()
+    {
+        const DFailure failure{ failure_kind::transaction, 7, "commit" };
+
+        D_DB_CHECK(failure == (DFailure{ failure_kind::transaction, 7,
+                                         "commit" }));
+        D_DB_CHECK(failure != (DFailure{ failure_kind::query, 7, "commit" }));
+        D_DB_CHECK(failure != (DFailure{ failure_kind::transaction, 8,
+                                         "commit" }));
+        D_DB_CHECK(failure != (DFailure{ failure_kind::transaction, 7,
+                                         "rollback" }));
+
+        return true;
+    }
+
+    /*
+    tests_result_value
+      Verifies a DResult that holds a value.
+      Tests the following:
+      - it holds the value, and has no failure
+      - it compares to a value as std::expected does: equal to its value,
+        unequal to another; a failure equals no value
+      - two results compare by their values, or by their failures
+    */
+    bool tests_result_value()
+    {
+        const DResult<int> held(5);
+        const DResult<int> failed = internal::fail(failure_kind::query,
+                                                   1,
+                                                   "x");
+
+        D_DB_CHECK( (held.has_value()) &&
+                    (*held == 5) );
+        D_DB_CHECK( (held == 5) &&
+                    (held != 6) );
+        D_DB_CHECK( (failed != 5) &&
+                    (failed != 1) );
+        D_DB_CHECK(held == DResult<int>(5));
+        D_DB_CHECK(held != failed);
+        D_DB_CHECK(failed == DResult<int>(internal::fail(failure_kind::query,
+                                                         1,
+                                                         "x")));
+
+        const DResult<void> done;
+
+        D_DB_CHECK(done.has_value());
+
+        return true;
+    }
+
+    /*
+    tests_broken_precondition
+      Verifies the guard for a precondition a caller broke.
+      Tests the following:
+      - where exceptions are on, it throws the standard exception each kind
+        names, with the words given
+    */
+    bool tests_broken_precondition()
+    {
+#if (D_ENV_CPP98_HAS_EXCEPTION == 1)
+        bool past     = false;
+        bool order    = false;
+        bool argument = false;
 
         try
         {
-            throw exception("as runtime_error");
+            internal::broken_precondition(precondition::out_of_range,
+                                          "get: past");
         }
-        catch (const std::runtime_error& _e)
+        catch (const std::out_of_range& _e)
         {
-            caught = true;
-            D_DB_CHECK(std::strcmp(_e.what(), "as runtime_error") == 0);
+            past = (std::string(_e.what()) == "get: past");
         }
-
-        D_DB_CHECK(caught);
-
-        return true;
-    }
-
-    /*
-    tests_exception_what_and_code
-      Verifies what() and error_code() accessors on the base exception.
-      Tests the following:
-      - what() returns the stored message for both constructors
-      - error_code() defaults to 0
-      - what() is stable across repeated calls
-    */
-    bool tests_exception_what_and_code()
-    {
-        exception ex("payload");
-
-        D_DB_CHECK(std::strcmp(ex.what(), "payload") == 0);
-        D_DB_CHECK(ex.error_code() == 0);
-
-        // stable across calls (same backing string)
-        const char* first  = ex.what();
-        const char* second = ex.what();
-        D_DB_CHECK(std::strcmp(first, second) == 0);
-
-        exception empty("");
-        D_DB_CHECK(std::strcmp(empty.what(), "") == 0);
-        D_DB_CHECK(empty.error_code() == 0);
-
-        return true;
-    }
-
-    /*
-    tests_connection_exception
-      Verifies connection_exception inherits the base constructors and type.
-      Tests the following:
-      - constructs from a message and reports it via what()
-      - is-a exception and is-a std::runtime_error
-    */
-    bool tests_connection_exception()
-    {
-        connection_exception ex("connect failed");
-
-        D_DB_CHECK(std::strcmp(ex.what(), "connect failed") == 0);
-        D_DB_CHECK(ex.error_code() == 0);
-        D_DB_CHECK((std::is_base_of<exception, connection_exception>::value));
-
-        bool caught = false;
 
         try
         {
-            throw connection_exception("boom");
+            internal::broken_precondition(precondition::logic_error,
+                                          "start: twice");
         }
-        catch (const exception& _e)
+        catch (const std::logic_error& _e)
         {
-            caught = true;
-            D_DB_CHECK(std::strcmp(_e.what(), "boom") == 0);
+            order = (std::string(_e.what()) == "start: twice");
         }
-
-        D_DB_CHECK(caught);
-
-        return true;
-    }
-
-    /*
-    tests_query_exception
-      Verifies query_exception inherits the base constructors and type.
-      Tests the following:
-      - constructs from a message and reports it via what()
-      - is-a exception
-    */
-    bool tests_query_exception()
-    {
-        query_exception ex("syntax error");
-
-        D_DB_CHECK(std::strcmp(ex.what(), "syntax error") == 0);
-        D_DB_CHECK((std::is_base_of<exception, query_exception>::value));
-
-        bool caught = false;
 
         try
         {
-            throw query_exception("bad sql");
+            internal::broken_precondition(precondition::invalid_argument,
+                                          "key: short");
         }
-        catch (const exception& _e)
+        catch (const std::invalid_argument& _e)
         {
-            caught = true;
-            D_DB_CHECK(std::strcmp(_e.what(), "bad sql") == 0);
+            argument = (std::string(_e.what()) == "key: short");
         }
 
-        D_DB_CHECK(caught);
+        D_DB_CHECK(past);
+        D_DB_CHECK(order);
+        D_DB_CHECK(argument);
+#endif  // D_ENV_CPP98_HAS_EXCEPTION
 
         return true;
     }
 
     /*
-    tests_transaction_exception
-      Verifies transaction_exception inherits the base constructors and type.
+    tests_refuse_nul
+      Verifies the refusals of text a NUL would cut short.
       Tests the following:
-      - constructs from a message and reports it via what()
-      - is-a exception
+      - refuse_nul fails with a query failure, D_DB_INVALID_ARGUMENT, naming
+        the operation and what was refused
+      - refuse_nul_setting fails likewise, with a connection failure
+      - text without a NUL passes both
     */
-    bool tests_transaction_exception()
+    bool tests_refuse_nul()
     {
-        transaction_exception ex("txn aborted");
+        const DResult<void> text =
+            internal::refuse_nul(std::string("x\0", 2), "execute", "the SQL");
+        const DResult<void> setting =
+            internal::refuse_nul_setting(std::string("\0", 1), "op", "host");
 
-        D_DB_CHECK(std::strcmp(ex.what(), "txn aborted") == 0);
-        D_DB_CHECK((std::is_base_of<exception, transaction_exception>::value));
-
-        return true;
-    }
-
-    /*
-    tests_type_conversion_exception
-      Verifies type_conversion_exception inherits the base constructors/type.
-      Tests the following:
-      - constructs from a message and reports it via what()
-      - is-a exception
-    */
-    bool tests_type_conversion_exception()
-    {
-        type_conversion_exception ex("cannot convert");
-
-        D_DB_CHECK(std::strcmp(ex.what(), "cannot convert") == 0);
-        D_DB_CHECK((std::is_base_of<exception,
-                                    type_conversion_exception>::value));
-
-        return true;
-    }
-
-    /*
-    tests_exception_polymorphism
-      Verifies each derived exception is catchable as the common base and
-      that sibling types are not conflated.
-      Tests the following:
-      - every derived type is caught by a catch(const exception&)
-      - a connection_exception is not caught by catch(const query_exception&)
-    */
-    bool tests_exception_polymorphism()
-    {
-        int caught_as_base = 0;
-
-        try { throw connection_exception("a"); }
-        catch (const exception&) { ++caught_as_base; }
-
-        try { throw query_exception("b"); }
-        catch (const exception&) { ++caught_as_base; }
-
-        try { throw transaction_exception("c"); }
-        catch (const exception&) { ++caught_as_base; }
-
-        try { throw type_conversion_exception("d"); }
-        catch (const exception&) { ++caught_as_base; }
-
-        D_DB_CHECK(caught_as_base == 4);
-
-        // sibling types must remain distinct
-        bool wrong_sibling_caught = false;
-        bool right_base_caught    = false;
-
-        try
-        {
-            throw connection_exception("e");
-        }
-        catch (const query_exception&)
-        {
-            wrong_sibling_caught = true;
-        }
-        catch (const exception&)
-        {
-            right_base_caught = true;
-        }
-
-        D_DB_CHECK(!wrong_sibling_caught);
-        D_DB_CHECK(right_base_caught);
+        D_DB_CHECK( (!text.has_value()) &&
+                    (text.error().m_kind == failure_kind::query) &&
+                    (text.error().m_code == D_DB_INVALID_ARGUMENT) &&
+                    (text.error().m_message ==
+                     "execute: the SQL holds a NUL character") );
+        D_DB_CHECK( (!setting.has_value()) &&
+                    (setting.error().m_kind == failure_kind::connection) &&
+                    (setting.error().m_code == D_DB_INVALID_ARGUMENT) );
+        D_DB_CHECK(internal::refuse_nul("plain", "op").has_value());
+        D_DB_CHECK(
+            internal::refuse_nul_setting("plain", "op", "host").has_value());
 
         return true;
     }

@@ -204,6 +204,7 @@ TABLE OF CONTENTS
 15. PLATFORM
     --------
     1.  Platform
+         1.  Connection-method flags
 16. COMPOSITE CHECKS
     ----------------
     1.  Composite checks
@@ -303,6 +304,10 @@ TABLE OF CONTENTS
         #define D_ENV_MARIADB_VERSION_PATCH                                    \
             D_ENV_MYSQL_COMMON_DECODE_PATCH(MARIADB_VERSION_ID)
 
+        // D_ENV_MARIADB_VERSION_STRING
+        //   detection: the release as text: Connector/C's
+        // MARIADB_CLIENT_VERSION_STR, else the server's MARIADB_BASE_VERSION,
+        // else "unknown".
         #ifdef MARIADB_CLIENT_VERSION_STR
             #define D_ENV_MARIADB_VERSION_STRING                               \
                 MARIADB_CLIENT_VERSION_STR
@@ -729,6 +734,7 @@ TABLE OF CONTENTS
 //------------------------------------------------------------------------------
     // 7.1.1
     // Common engine flags
+    // D_ENV_MARIADB_HAS_<ENGINE>
     //   feature: D_ENV_MARIADB_HAS_INNODB, D_ENV_MARIADB_HAS_MYISAM,
     // D_ENV_MARIADB_HAS_MEMORY_ENGINE, D_ENV_MARIADB_HAS_ARCHIVE_ENGINE,
     // D_ENV_MARIADB_HAS_CSV_ENGINE and D_ENV_MARIADB_HAS_BLACKHOLE_ENGINE,
@@ -1285,6 +1291,11 @@ TABLE OF CONTENTS
 
 // 15.1   Platform
 //------------------------------------------------------------------------------
+    // 15.1.1
+    // Connection-method flags
+    // D_ENV_MARIADB_HAS_<CONNECTION>
+    //   feature: UNIX-socket, named-pipe and shared-memory connections,
+    // aliases of the matching D_ENV_MYSQL_COMMON_HAS_* flags.
     #define D_ENV_MARIADB_HAS_UNIX_SOCKET_CONN                                 \
         D_ENV_MYSQL_COMMON_HAS_UNIX_SOCKET
     #define D_ENV_MARIADB_HAS_NAMED_PIPE                                       \
@@ -1394,10 +1405,10 @@ TABLE OF CONTENTS
         D_ENV_MARIADB_VERSION_AT_LEAST(11, 0, 0)
 
 #else
-    // decision 92 of the register: without MariaDB, every macro sections
-    // 2 to 17 define is defined, as 0, the comparisons for any version among
-    // them, so that #if and code may read each whatever the build; a flag
-    // a build may pre-define keeps its value
+    // D_ENV_MARIADB_<NAME>
+    //   macro: decision 92 of the register: without MariaDB, every macro
+    // sections 2 to 17 define is defined, as 0, the comparisons for any version
+    // among them, so that #if and code may read each whatever the build.
     #define D_ENV_MARIADB_VERSION_AT_LEAST(major, minor, patch) 0
     #define D_ENV_MARIADB_VERSION_BELOW(major, minor, patch) 0
     #define D_ENV_MARIADB_VERSION_EXACT(major, minor, patch) 0
@@ -1423,22 +1434,10 @@ TABLE OF CONTENTS
     #define D_ENV_MARIADB_IS_12_3 0
     #define D_ENV_MARIADB_IS_LTS 0
     #define D_ENV_MARIADB_HAS_CLIENT_LIB 0
-    #ifndef D_ENV_MARIADB_HAS_CONNECTOR_C
-        #define D_ENV_MARIADB_HAS_CONNECTOR_C 0
-    #endif  // D_ENV_MARIADB_HAS_CONNECTOR_C
-    #ifndef D_ENV_MARIADB_HAS_EMBEDDED
-        #define D_ENV_MARIADB_HAS_EMBEDDED 0
-    #endif  // D_ENV_MARIADB_HAS_EMBEDDED
-    #ifndef D_ENV_MARIADB_HAS_ASYNC_API
-        #define D_ENV_MARIADB_HAS_ASYNC_API 0
-    #endif  // D_ENV_MARIADB_HAS_ASYNC_API
     #define D_ENV_MARIADB_HAS_RESET_CONNECTION 0
     #define D_ENV_MARIADB_HAS_SESSION_TRACK 0
     #define D_ENV_MARIADB_HAS_GET_OPTION 0
     #define D_ENV_MARIADB_HAS_STMT_NEXT_RESULT 0
-    #ifndef D_ENV_MARIADB_HAS_SSL
-        #define D_ENV_MARIADB_HAS_SSL 0
-    #endif  // D_ENV_MARIADB_HAS_SSL
     #define D_ENV_MARIADB_HAS_TLS_VERSION_OPTION 0
     #define D_ENV_MARIADB_HAS_REQUIRE_SECURE_TRANSPORT 0
     #define D_ENV_MARIADB_HAS_AUTH_NATIVE 0
@@ -1448,9 +1447,6 @@ TABLE OF CONTENTS
     #define D_ENV_MARIADB_HAS_AUTH_PAM 0
     #define D_ENV_MARIADB_HAS_AUTH_PAM_V2 0
     #define D_ENV_MARIADB_HAS_AUTH_GSSAPI 0
-    #ifndef D_ENV_MARIADB_HAS_UNIX_SOCKET_AUTH
-        #define D_ENV_MARIADB_HAS_UNIX_SOCKET_AUTH 0
-    #endif  // D_ENV_MARIADB_HAS_UNIX_SOCKET_AUTH
     #define D_ENV_MARIADB_UNIX_SOCKET_AUTH_IS_DEFAULT 0
     #define D_ENV_MARIADB_HAS_AUTH_HASHICORP 0
     #define D_ENV_MARIADB_HAS_INNODB 0
@@ -1460,9 +1456,6 @@ TABLE OF CONTENTS
     #define D_ENV_MARIADB_HAS_CSV_ENGINE 0
     #define D_ENV_MARIADB_HAS_BLACKHOLE_ENGINE 0
     #define D_ENV_MARIADB_HAS_ARIA 0
-    #ifndef D_ENV_MARIADB_HAS_COLUMNSTORE
-        #define D_ENV_MARIADB_HAS_COLUMNSTORE 0
-    #endif  // D_ENV_MARIADB_HAS_COLUMNSTORE
     #define D_ENV_MARIADB_HAS_SPIDER 0
     #define D_ENV_MARIADB_HAS_S3_ENGINE 0
     #define D_ENV_MARIADB_HAS_CONNECT_ENGINE 0
@@ -1545,6 +1538,26 @@ TABLE OF CONTENTS
     #define D_ENV_MARIADB_REMOVED_CASSANDRA_ENGINE 0
     #define D_ENV_MARIADB_DEPRECATED_QUERY_CACHE 0
     #define D_ENV_MARIADB_REMOVED_QUERY_CACHE 0
+
+    // the flags a build may pre-define keep their value
+    #ifndef D_ENV_MARIADB_HAS_CONNECTOR_C
+        #define D_ENV_MARIADB_HAS_CONNECTOR_C 0
+    #endif  // D_ENV_MARIADB_HAS_CONNECTOR_C
+    #ifndef D_ENV_MARIADB_HAS_EMBEDDED
+        #define D_ENV_MARIADB_HAS_EMBEDDED 0
+    #endif  // D_ENV_MARIADB_HAS_EMBEDDED
+    #ifndef D_ENV_MARIADB_HAS_ASYNC_API
+        #define D_ENV_MARIADB_HAS_ASYNC_API 0
+    #endif  // D_ENV_MARIADB_HAS_ASYNC_API
+    #ifndef D_ENV_MARIADB_HAS_SSL
+        #define D_ENV_MARIADB_HAS_SSL 0
+    #endif  // D_ENV_MARIADB_HAS_SSL
+    #ifndef D_ENV_MARIADB_HAS_UNIX_SOCKET_AUTH
+        #define D_ENV_MARIADB_HAS_UNIX_SOCKET_AUTH 0
+    #endif  // D_ENV_MARIADB_HAS_UNIX_SOCKET_AUTH
+    #ifndef D_ENV_MARIADB_HAS_COLUMNSTORE
+        #define D_ENV_MARIADB_HAS_COLUMNSTORE 0
+    #endif  // D_ENV_MARIADB_HAS_COLUMNSTORE
 #endif  // D_ENV_MARIADB_DETECTED
 
 #endif  // DJINTERP_ENV_DB_MARIADB_ENV_MARIADB_H

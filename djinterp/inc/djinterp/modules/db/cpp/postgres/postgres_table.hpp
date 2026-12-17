@@ -130,7 +130,7 @@ std::string double_quote(
 // inserts as one COPY ... FROM STDIN, rows of text, unless one of them
 // leaves a value to the database - a NULL a default or an identity fills,
 // a generated column's - which only an INSERT can: such a commit inserts
-// row by row. Each member throws as database_table's do. Not copyable;
+// row by row. Each member fails as database_table's do. Not copyable;
 // movable.
 //
 // Usage:
@@ -215,7 +215,7 @@ public:
     }
 
     // qualified_table_name - the table's name for SQL, as qualified_name()
-    std::string
+    D_NODISCARD DResult<std::string>
     qualified_table_name() const
     {
         return this->qualified_name();
@@ -243,27 +243,24 @@ public:
      *        commit does, the rows it inserts sent as one COPY where COPY is
      *        on and no row leaves a value to the database.
      *
-     * @throws as database_table's commit; a row the server refuses fails the
-     *         COPY, with its SQLSTATE, and the whole commit is rolled back.
+     * @return nothing; a failure as database_table's commit; a row the server
+     *         refuses fails the COPY, with its SQLSTATE, and the whole commit
+     *         is rolled back.
      */
-    void
+    D_NODISCARD DResult<void>
     commit()
     {
         // without COPY, as every table commits
         if (!m_use_copy_on_commit)
         {
-            base_type::commit();
-
-            return;
+            return base_type::commit();
         }
 
-        this->commit_with(
-            [this](const std::vector<const row_type*>& _rows) -> bool
+        return this->commit_with(
+            [this](const std::vector<const row_type*>& _rows) -> DResult<bool>
             {
                 return m_copy_rows(_rows);
             });
-
-        return;
     }
 
     // upkeep - through the layer: ANALYZE, for the planner's statistics;
@@ -271,47 +268,53 @@ public:
     // table under an exclusive lock, neither inside a transaction (25001);
     // REINDEX TABLE, CONCURRENTLY from PostgreSQL 12 (D_DB_UNSUPPORTED
     // before), without blocking writes, and then outside a transaction. Each
-    // throws as database_table's members do.
-    void
+    // fails as database_table's members do.
+    D_NODISCARD DResult<void>
     analyze_table()
     {
-        this->validate_connected("analyze_table");
+        DResult<void> ready = this->validate_connected("analyze_table");
 
-        this->m_connection->run_layer(
+        // an open connection
+        if (!ready)
+        {
+            return ready;
+        }
+
+        return this->m_connection->run_layer(
             "analyze",
             [this](face::postgres& _db) -> int
             {
                 return _db.analyze(this->layer_scope(),
                                    face::string_arg(this->table_name()));
             });
-
-        return;
     }
 
-    void
+    D_NODISCARD DResult<void>
     vacuum_table()
     {
-        m_vacuum("vacuum_table", 0u);
-
-        return;
+        return m_vacuum("vacuum_table", 0u);
     }
 
-    void
+    D_NODISCARD DResult<void>
     vacuum_full_table()
     {
-        m_vacuum("vacuum_full_table", D_POSTGRES_FULL);
-
-        return;
+        return m_vacuum("vacuum_full_table", D_POSTGRES_FULL);
     }
 
-    void
+    D_NODISCARD DResult<void>
     reindex_table(
         bool _concurrently = false
     )
     {
-        this->validate_connected("reindex_table");
+        DResult<void> ready = this->validate_connected("reindex_table");
 
-        this->m_connection->run_layer(
+        // an open connection
+        if (!ready)
+        {
+            return ready;
+        }
+
+        return this->m_connection->run_layer(
             "reindex",
             [this, _concurrently](face::postgres& _db) -> int
             {
@@ -320,8 +323,6 @@ public:
                                    (_concurrently) ? D_POSTGRES_CONCURRENTLY
                                                    : 0u);
             });
-
-        return;
     }
 
 protected:
@@ -329,15 +330,21 @@ protected:
 
 private:
     // m_vacuum - VACUUM of the table, with the layer's flags
-    void
+    DResult<void>
     m_vacuum(
         const char* _caller,
         unsigned    _flags
     )
     {
-        this->validate_connected(_caller);
+        DResult<void> ready = this->validate_connected(_caller);
 
-        this->m_connection->run_layer(
+        // an open connection
+        if (!ready)
+        {
+            return ready;
+        }
+
+        return this->m_connection->run_layer(
             "vacuum",
             [this, _flags](face::postgres& _db) -> int
             {
@@ -345,8 +352,6 @@ private:
                                   face::string_arg(this->table_name()),
                                   _flags);
             });
-
-        return;
     }
 
     /**
@@ -354,15 +359,41 @@ private:
      *        value to the database.
      *
      * @param[in] _rows  the rows.
-     * @return whether a value was left to the database.
-     * @throws what the COPY throws, after ending it.
+     * @return whether a value was left to the database; the COPY's failure,
+     *         after ending it.
      */
-    bool
+    DResult<bool>
     m_copy_rows(
         const std::vector<const row_type*>& _rows
     )
     {
-        const std::vector<size_type> keys = this->key_columns();
+        // aborter
+        //   struct: ends a COPY still waiting for rows as it goes, keeping
+        // none, unless dismissed: a failure - returned, or, where exceptions
+        // are on, std::bad_alloc passing through - leaves no COPY running;
+        // the first failure is the one reported.
+        struct aborter
+        {
+            pg_connection& m_db;
+            bool           m_armed;
+
+            ~aborter()
+            {
+                if (m_armed)
+                {
+                    static_cast<void>(m_db.copy_abort("the commit failed"));
+                }
+            }
+        };
+
+        DResult<std::vector<size_type>> listed = this->key_columns();
+
+        if (!listed)
+        {
+            return internal::fail(std::move(listed.error()));
+        }
+
+        const std::vector<size_type> keys = std::move(*listed);
 
         // a row that leaves a value to the database needs an INSERT, which
         // can leave a column out; COPY writes every column
@@ -377,8 +408,14 @@ private:
             }
         }
 
-        pg_connection& db      = *this->m_connection;
-        std::string    columns;
+        pg_connection&       db   = *this->m_connection;
+        DResult<std::string> name = this->qualified_name();
+        std::string          columns;
+
+        if (!name)
+        {
+            return internal::fail(std::move(name.error()));
+        }
 
         for (size_type c = 0; c < this->cols(); ++c)
         {
@@ -386,51 +423,59 @@ private:
             columns += double_quote(this->get_schema().columns[c].name);
         }
 
-        db.copy_in_start("COPY " + this->qualified_name() + " (" + columns +
-                         ") FROM STDIN");
+        DResult<void> copied = db.copy_in_start("COPY " + *name + " (" +
+                                                columns + ") FROM STDIN");
 
-        try
+        if (!copied)
         {
-            std::string chunk;
-
-            // rows of text, a tab between cells, sent in chunks
-            for (const row_type* record : _rows)
-            {
-                for (size_type c = 0; c < this->cols(); ++c)
-                {
-                    chunk += (c > 0) ? "\t" : "";
-                    m_append_copy_text(chunk, (*record)[c]);
-                }
-
-                chunk += '\n';
-
-                if (chunk.size() >= 65536u)
-                {
-                    db.copy_data(chunk.data(), chunk.size());
-                    chunk.clear();
-                }
-            }
-
-            if (!chunk.empty())
-            {
-                db.copy_data(chunk.data(), chunk.size());
-            }
-
-            (void)db.copy_end();
+            return internal::fail(std::move(copied.error()));
         }
-        catch (...)
+
+        aborter     aborting{ db, true };
+        std::string chunk;
+
+        // rows of text, a tab between cells, sent in chunks
+        for (const row_type* record : _rows)
         {
-            // a COPY still waiting for rows is ended, keeping none
-            try
+            for (size_type c = 0; c < this->cols(); ++c)
             {
-                db.copy_abort("the commit failed");
-            }
-            catch (...)
-            {
-                // the COPY ended already; the first failure is the one
+                chunk += (c > 0) ? "\t" : "";
+                m_append_copy_text(chunk, (*record)[c]);
             }
 
-            throw;
+            chunk += '\n';
+
+            if (chunk.size() >= 65536u)
+            {
+                copied = db.copy_data(chunk.data(), chunk.size());
+
+                if (!copied)
+                {
+                    return internal::fail(std::move(copied.error()));
+                }
+
+                chunk.clear();
+            }
+        }
+
+        if (!chunk.empty())
+        {
+            copied = db.copy_data(chunk.data(), chunk.size());
+
+            if (!copied)
+            {
+                return internal::fail(std::move(copied.error()));
+            }
+        }
+
+        DResult<re_std::int64_t> ended = db.copy_end();
+
+        // ended, kept or refused; nothing is left to abort
+        aborting.m_armed = false;
+
+        if (!ended)
+        {
+            return internal::fail(std::move(ended.error()));
         }
 
         return false;

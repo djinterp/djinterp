@@ -7,7 +7,7 @@
 * execute_async - made without waiting on the network: start() begins it,
 * pending() says what it waits for, as the C layers' dj_db_pending does, and
 * resume() goes on with what came, as dj_db_wait, until done(). result() then
-* gives what the blocking operation returns, or throws what it throws. The
+* gives what the blocking operation returns: its value, or its failure. The
 * program waits however it likes - poll(2), its own event loop - on the
 * socket and the deadline pending() names; the operation never waits.
 *   SQLite has no socket and nothing to wait for: its operations are done as
@@ -15,9 +15,9 @@
 * do not block, a prepared statement's operation fails, D_DB_UNSUPPORTED.
 *   While an operation is under way, from its start until it is done, it
 * holds its connection as a stream's run does: every other operation of the
-* connection, and of its statements, throws query_exception with the
-* layer's busy code. An operation destroyed while under way abandons it,
-* which leaves the connection lost: reconnect() makes another. cancel() asks
+* connection, and of its statements, fails with the layer's busy code. An
+* operation destroyed while under way abandons it, which leaves the
+* connection lost: reconnect() makes another. cancel() asks
 * the server to stop what the operation runs, from a connection of its own,
 * and the operation goes on to its end - the server's refusal, or its
 * result where it finished first.
@@ -38,7 +38,7 @@
 *         unsigned came = wait_for(op.pending());  // poll(2), or a loop
 *         op.resume(came);
 *     }
-*     re_std::int64_t changed = op.result();
+*     db::DResult<re_std::int64_t> changed = op.result();
 *
 *   From C++20, co_await op.on(loop) in a coroutine, with the program's own
 * event loop.
@@ -68,8 +68,7 @@ TABLE OF CONTENTS
     ----------
     1.  Their steps
          1.  internal::async_steps
-         2.  internal::async_value
-         3.  internal::at_once_steps
+         2.  internal::at_once_steps
     2.  The operation
          1.  async_operation
 2.  AWAITING
@@ -96,16 +95,15 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <exception>    // std::exception_ptr, std::current_exception
 #include <functional>   // std::function
 #include <memory>       // std::unique_ptr
 #include <optional>     // std::optional
 #include <stdexcept>    // std::logic_error
-#include <type_traits>  // std::is_void_v
 #include <utility>      // std::move
 // djinterp
 #include "../../../cpp/djinterp.hpp"  // framework root
 #include "db_common.hpp"              // NS_DB
+#include "db_failure.hpp"             // DFailure, DResult
 #include "../c/db_common.h"           // dj_db_pending, dj_db_wait, D_DB_*
 
 
@@ -149,11 +147,11 @@ NS_INTERNAL
     //   class template: what one kind of operation does, behind
     // async_operation: begun once, advanced with what came until it is done,
     // its result then taken once. begin and advance answer true once done,
-    // false while waiting - `_pending` then saying for what - and throw
-    // what the blocking operation throws for a failure, which the operation
-    // keeps for result(); ended lets the connection go, done or failed;
-    // cancel asks the server to stop it; abandon gives it up while it
-    // waits, as the operation is destroyed.
+    // false while waiting - `_pending` then saying for what - or the failure
+    // the blocking operation returns, which the operation keeps for
+    // result(); ended lets the connection go, done or failed; cancel asks
+    // the server to stop it; abandon gives it up while it waits, as the
+    // operation is destroyed.
     template<typename Result>
     class async_steps
     {
@@ -162,100 +160,52 @@ NS_INTERNAL
         ~async_steps() = default;
 
         virtual
-        bool begin(
+        DResult<bool> begin(
             dj_db_pending& _pending
         ) = 0;
         virtual
-        bool advance(
+        DResult<bool> advance(
             unsigned       _events,
             dj_db_pending& _pending
         ) = 0;
         virtual
-        Result take() = 0;
+        DResult<Result> take() = 0;
         virtual
         void ended() noexcept = 0;
         virtual
-        void cancel() = 0;
+        DResult<void> cancel() = 0;
         virtual
         void abandon() noexcept = 0;
     };
 
     // 1.1.2
-    // async_value
-    //   class template: the result an operation keeps from its end until
-    // result() hands it over; nothing for void.
-    template<typename Result>
-    class async_value
-    {
-    public:
-        void put(
-            Result&& _value
-        )
-        {
-            m_value.emplace(std::move(_value));
-
-            return;
-        }
-
-        Result take()
-        {
-            Result taken = std::move(*m_value);
-
-            m_value.reset();
-
-            return taken;
-        }
-
-    private:
-        std::optional<Result> m_value;
-    };
-
-    template<>
-    class async_value<void>
-    {
-    public:
-        void take() noexcept
-        {
-            return;
-        }
-    };
-
-    // 1.1.3
     // at_once_steps
     //   class template: an operation a vendor makes without waiting on
     // anything - SQLite's, which has no socket - done as it begins: the
-    // blocking operation run, its result kept.
+    // blocking operation run, its result or its failure kept.
     template<typename Result>
     class at_once_steps final : public async_steps<Result>
     {
     public:
         explicit at_once_steps(
-            std::function<Result()> _run
+            std::function<DResult<Result>()> _run
         )
             : m_run(std::move(_run)),
               m_value()
         {}
 
-        bool begin(
+        DResult<bool> begin(
             dj_db_pending& _pending
         ) override
         {
             static_cast<void>(_pending);
 
-            // the blocking operation, its result kept for take
-            if constexpr (std::is_void_v<Result>)
-            {
-                m_run();
-            }
-            else
-            {
-                m_value.put(m_run());
-            }
+            m_value.emplace(m_run());
 
             return true;
         }
 
-        bool advance(
+        DResult<bool> advance(
             unsigned       _events,
             dj_db_pending& _pending
         ) override
@@ -266,9 +216,13 @@ NS_INTERNAL
             return true;
         }
 
-        Result take() override
+        DResult<Result> take() override
         {
-            return m_value.take();
+            DResult<Result> taken = std::move(*m_value);
+
+            m_value.reset();
+
+            return taken;
         }
 
         void ended() noexcept override
@@ -276,9 +230,9 @@ NS_INTERNAL
             return;
         }
 
-        void cancel() override
+        DResult<void> cancel() override
         {
-            return;
+            return DResult<void>();
         }
 
         void abandon() noexcept override
@@ -287,8 +241,8 @@ NS_INTERNAL
         }
 
     private:
-        std::function<Result()> m_run;
-        async_value<Result>     m_value;
+        std::function<DResult<Result>()> m_run;
+        std::optional<DResult<Result>>    m_value;
     };
 
 NS_END  // internal
@@ -300,10 +254,12 @@ NS_END  // internal
 //   class template: one operation that does not block, as the banner
 // describes. Before start() it has done nothing; from then until done() it
 // is under way, holding its connection; once done, result() hands over its
-// result, or throws its failure, once. An operation made empty - default
+// result, or its failure, once. An operation made empty - default
 // constructed, or moved from - has nothing to start. Calling a member out
 // of that order - resume() before start() or after done(), result()
-// before done() or twice - throws std::logic_error. Not copyable; movable.
+// before done() or twice - breaks a precondition: std::logic_error where
+// exceptions are on, the program ended where they are off
+// (db_failure.hpp). Not copyable; movable.
 template<typename Result>
 class async_operation
 {
@@ -346,11 +302,11 @@ public:
     /**
      * @brief Begins the operation.
      *
-     * @note A failure is the operation's, kept for result(), which throws
-     *       it: start() does not throw it itself.
+     * @note A failure is the operation's, kept for result(), which hands it
+     *       over.
      *
-     * @throws std::logic_error for an empty operation, or one started
-     *         already.
+     * @pre The operation is not empty, and not started: otherwise a broken
+     *      precondition, std::logic_error.
      * @post The operation is under way, or done - SQLite's always, and any
      *       that needed nothing it had to wait for, or that failed.
      */
@@ -361,7 +317,8 @@ public:
      *
      * @param[in] _events  what came, as dj_db_wait: the socket readable,
      *                     writable, or the deadline passed.
-     * @throws std::logic_error unless the operation is under way.
+     * @pre The operation is under way: otherwise a broken precondition,
+     *      std::logic_error.
      * @post The operation is under way still, pending() saying for what, or
      *       done.
      */
@@ -378,12 +335,12 @@ public:
     /**
      * @brief Hands over the operation's result, once it is done.
      *
-     * @return what the blocking operation returns.
-     * @throws what the blocking operation throws for its failure;
-     *         std::logic_error unless the operation is done and its result
-     *         not yet handed over.
+     * @pre The operation is done, and its result not yet handed over:
+     *      otherwise a broken precondition, std::logic_error.
+     * @return what the blocking operation returns: its value, or its
+     *         failure.
      */
-    Result result();
+    D_NODISCARD DResult<Result> result();
 
     /**
      * @brief Asks the server to stop what the operation runs.
@@ -398,10 +355,10 @@ public:
      *       server runs it. A connect has nothing to stop; destroying it
      *       abandons it.
      *
-     * @throws query_exception when the request cannot be made; nothing for
-     *         an operation not under way.
+     * @return nothing; a query failure when the request cannot be made.
+     *         Nothing is asked of an operation not under way.
      */
-    void cancel();
+    D_NODISCARD DResult<void> cancel();
 
 #if D_INTERNAL_DB_ASYNC_AWAIT
     /**
@@ -410,8 +367,8 @@ public:
      *
      * @param[in] _loop  the loop, which outlives the awaiting.
      * @return the awaitable: co_await starts the operation if it has not
-     *         been, waits through `_loop` until it is done, and gives its
-     *         result, or throws its failure.
+     *         been, waits through `_loop` until it is done, and gives what
+     *         result() gives.
      */
     template<typename Loop>
     auto on(
@@ -422,9 +379,8 @@ public:
 private:
     // m_run - one step of the steps, its failure kept: done, the result
     // taken and the connection let go
-    template<typename Step>
     void m_run(
-        Step&& _step
+        DResult<bool> _stepped
     ) noexcept;
 
     // m_abandon - the steps given up while under way
@@ -436,8 +392,7 @@ private:
     std::unique_ptr<internal::async_steps<Result>> m_steps;
     dj_db_pending                                   m_pending;
     phase                                          m_phase;
-    std::exception_ptr                             m_failure;
-    internal::async_value<Result>                  m_value;
+    std::optional<DResult<Result>>                 m_result;
 };
 
 
@@ -519,15 +474,14 @@ public:
     ) noexcept
         : m_operation(&_operation),
           m_loop(&_loop),
-          m_handle(),
-          m_failure()
+          m_handle()
     {}
 
     bool await_ready();
     void await_suspend(
         std::coroutine_handle<> _handle
     );
-    Result await_resume();
+    DResult<Result> await_resume();
 
 private:
     // m_woken - the loop's wakeup: on with the operation, then the
@@ -541,7 +495,6 @@ private:
     async_operation<Result>* m_operation;
     Loop*                    m_loop;
     std::coroutine_handle<>  m_handle;
-    std::exception_ptr       m_failure;
 };
 
 #endif  // D_INTERNAL_DB_ASYNC_AWAIT
@@ -558,8 +511,7 @@ async_operation<Result>::async_operation() noexcept
     : m_steps(),
       m_pending(),
       m_phase(phase::idle),
-      m_failure(),
-      m_value()
+      m_result()
 {
     m_unpend();
 }
@@ -571,8 +523,7 @@ async_operation<Result>::async_operation(
     : m_steps(std::move(_steps)),
       m_pending(),
       m_phase(phase::idle),
-      m_failure(),
-      m_value()
+      m_result()
 {
     m_unpend();
 }
@@ -584,8 +535,7 @@ async_operation<Result>::async_operation(
     : m_steps(std::move(_other.m_steps)),
       m_pending(_other.m_pending),
       m_phase(_other.m_phase),
-      m_failure(std::move(_other.m_failure)),
-      m_value(std::move(_other.m_value))
+      m_result(std::move(_other.m_result))
 {
     _other.m_phase = phase::idle;
     _other.m_unpend();
@@ -605,8 +555,7 @@ async_operation<Result>::operator=(
         m_steps        = std::move(_other.m_steps);
         m_pending      = _other.m_pending;
         m_phase        = _other.m_phase;
-        m_failure      = std::move(_other.m_failure);
-        m_value        = std::move(_other.m_value);
+        m_result       = std::move(_other.m_result);
         _other.m_phase = phase::idle;
         _other.m_unpend();
     }
@@ -623,23 +572,24 @@ async_operation<Result>::~async_operation()
 template<typename Result>
 void async_operation<Result>::start()
 {
-    // something to start, once
+    // something to start
     if (!m_steps)
     {
-        throw std::logic_error("async_operation start: no operation");
+        internal::broken_precondition(
+            precondition::logic_error,
+            "async_operation start: no operation");
     }
 
+    // and once
     if (m_phase != phase::idle)
     {
-        throw std::logic_error("async_operation start: started already");
+        internal::broken_precondition(
+            precondition::logic_error,
+            "async_operation start: started already");
     }
 
     m_phase = phase::waiting;
-    m_run(
-        [this]() -> bool
-        {
-            return m_steps->begin(m_pending);
-        });
+    m_run(m_steps->begin(m_pending));
 
     return;
 }
@@ -652,14 +602,12 @@ void async_operation<Result>::resume(
     // only an operation under way goes on
     if (m_phase != phase::waiting)
     {
-        throw std::logic_error("async_operation resume: not under way");
+        internal::broken_precondition(
+            precondition::logic_error,
+            "async_operation resume: not under way");
     }
 
-    m_run(
-        [this, _events]() -> bool
-        {
-            return m_steps->advance(_events, m_pending);
-        });
+    m_run(m_steps->advance(_events, m_pending));
 
     return;
 }
@@ -684,38 +632,36 @@ const dj_db_pending& async_operation<Result>::pending() const noexcept
 }
 
 template<typename Result>
-Result async_operation<Result>::result()
+DResult<Result> async_operation<Result>::result()
 {
     // a result kept, not yet handed over
     if (m_phase != phase::finished)
     {
-        throw std::logic_error((m_phase == phase::handed)
-                                   ? "async_operation result: handed over "
-                                     "already"
-                                   : "async_operation result: not done");
+        internal::broken_precondition(
+            precondition::logic_error,
+            (m_phase == phase::handed)
+                ? "async_operation result: handed over already"
+                : "async_operation result: not done");
     }
+
+    DResult<Result> handed = std::move(*m_result);
 
     m_phase = phase::handed;
+    m_result.reset();
 
-    // the failure, or the result
-    if (m_failure)
-    {
-        std::rethrow_exception(m_failure);
-    }
-
-    return m_value.take();
+    return handed;
 }
 
 template<typename Result>
-void async_operation<Result>::cancel()
+DResult<void> async_operation<Result>::cancel()
 {
     // only what is under way can be stopped
     if (m_phase == phase::waiting)
     {
-        m_steps->cancel();
+        return m_steps->cancel();
     }
 
-    return;
+    return DResult<void>();
 }
 
 #if D_INTERNAL_DB_ASYNC_AWAIT
@@ -736,36 +682,30 @@ auto async_operation<Result>::on(
 
 /*
 async_operation::m_run
-  A failure is kept whatever it is, and ends the operation as success does;
-taking the result can fail too - for want of memory - and is kept the same
-way. The connection is let go either way.
+  A failure is kept, and ends the operation as success does; taking the
+result can fail too, and is kept the same way. The connection is let go
+either way.
 */
 template<typename Result>
-template<typename Step>
 void async_operation<Result>::m_run(
-    Step&& _step
+    DResult<bool> _stepped
 ) noexcept
 {
-    try
+    // waiting still: nothing more to do now
+    if ( (_stepped) &&
+         (!*_stepped) )
     {
-        // waiting still: nothing more to do now
-        if (!_step())
-        {
-            return;
-        }
-
-        if constexpr (std::is_void_v<Result>)
-        {
-            m_steps->take();
-        }
-        else
-        {
-            m_value.put(m_steps->take());
-        }
+        return;
     }
-    catch (...)
+
+    // done: its result taken, or its failure kept
+    if (_stepped)
     {
-        m_failure = std::current_exception();
+        m_result.emplace(m_steps->take());
+    }
+    else
+    {
+        m_result.emplace(internal::fail(std::move(_stepped.error())));
     }
 
     m_steps->ended();
@@ -842,22 +782,16 @@ void async_awaitable<Result, Loop>::await_suspend(
 
 template<typename Result,
          typename Loop>
-Result async_awaitable<Result, Loop>::await_resume()
+DResult<Result> async_awaitable<Result, Loop>::await_resume()
 {
-    // a loop that could not wait again
-    if (m_failure)
-    {
-        std::rethrow_exception(m_failure);
-    }
-
     return m_operation->result();
 }
 
 /*
 async_awaitable::m_woken
-  resume keeps any failure of the operation's for result(); a loop that
-cannot wait again ends the awaiting with its own failure, which await_resume
-throws.
+  resume keeps any failure of the operation's for result(). The loop's
+watch is called from a function that cannot pass a failure on, so a loop
+whose watch throws ends the program, as a noexcept function does.
 */
 template<typename Result,
          typename Loop>
@@ -868,22 +802,15 @@ void async_awaitable<Result, Loop>::m_woken(
 {
     async_awaitable* const self = static_cast<async_awaitable*>(_self);
 
-    try
-    {
-        self->m_operation->resume(_events);
+    self->m_operation->resume(_events);
 
-        // under way still: the loop waits again
-        if (!self->m_operation->done())
-        {
-            self->m_loop->watch(self->m_operation->pending(),
-                                db_wakeup(&m_woken, self));
-
-            return;
-        }
-    }
-    catch (...)
+    // under way still: the loop waits again
+    if (!self->m_operation->done())
     {
-        self->m_failure = std::current_exception();
+        self->m_loop->watch(self->m_operation->pending(),
+                            db_wakeup(&m_woken, self));
+
+        return;
     }
 
     self->m_handle.resume();

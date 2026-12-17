@@ -103,9 +103,9 @@ enum dj_internal_mongodb_modify_kind
 //   constant: the flags the functions that take flags read.
 #define D_INTERNAL_MONGODB_KNOWN_FLAGS  (D_MONGODB_UNORDERED)
 
-// d_internal_mongodb_empty_rows
+// dj_internal_mongodb_empty_rows
 //   constant: rows as nothing has written them.
-static const struct dj_db_rows d_internal_mongodb_empty_rows = { 0u, 0u,
+static const struct dj_db_rows dj_internal_mongodb_empty_rows = { 0u, 0u,
                                                                 NULL, NULL };
 
 
@@ -225,7 +225,7 @@ int d_internal_mongodb_drain(
     struct dj_db_rows* _rows
 )
 {
-    struct dj_db_rows rows   = d_internal_mongodb_empty_rows;
+    struct dj_db_rows rows   = dj_internal_mongodb_empty_rows;
     const int        result = d_internal_mongodb_cursor_rows(_db,
                                                              _cursor,
                                                              (size_t)-1,
@@ -721,7 +721,7 @@ int d_mongodb_find_one(
 )
 {
     mongoc_cursor_t* cursor = NULL;
-    struct dj_db_rows rows   = d_internal_mongodb_empty_rows;
+    struct dj_db_rows rows   = dj_internal_mongodb_empty_rows;
 
     // a handle, and somewhere for the row
     if ( (!_db) ||
@@ -3240,6 +3240,7 @@ int d_internal_mongodb_client_add(
                         : (update)                           ? "uach"
                         : (replace)                          ? "uchs"
                         : "ch";
+    // filled before it is read
     struct dj_internal_mongodb_model_options options;
     bson_iter_t                             ns;
     bson_t                                  filter;

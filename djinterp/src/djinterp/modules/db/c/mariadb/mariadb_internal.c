@@ -73,11 +73,11 @@ struct dj_internal_mariadb_kind
     enum dj_internal_mariadb_case name_case;  // how the server matches names
 };
 
-// d_internal_mariadb_kinds
+// dj_internal_mariadb_kinds
 //   table: each dj_internal_mariadb_object's kind, in the enum's order. A
 // table is a base table, which MariaDB's system-versioned tables are too;
 // STATISTICS has a row per key part, and its first stands for the index.
-static const struct dj_internal_mariadb_kind d_internal_mariadb_kinds[] =
+static const struct dj_internal_mariadb_kind dj_internal_mariadb_kinds[] =
 {
     { "SCHEMATA", NULL, NULL, "SCHEMA_NAME", NULL, NULL,
       D_INTERNAL_MARIADB_CASE_TABLE },
@@ -100,8 +100,8 @@ static const struct dj_internal_mariadb_kind d_internal_mariadb_kinds[] =
       D_INTERNAL_MARIADB_CASE_TRIGGER }
 };
 
-D_STATIC_ASSERT( (sizeof(d_internal_mariadb_kinds) /
-                  sizeof(d_internal_mariadb_kinds[0])) ==
+D_STATIC_ASSERT( (sizeof(dj_internal_mariadb_kinds) /
+                  sizeof(dj_internal_mariadb_kinds[0])) ==
                  ((size_t)D_INTERNAL_MARIADB_TRIGGER + 1u),
                  "every dj_internal_mariadb_object has a kind" );
 
@@ -593,7 +593,7 @@ d_internal_mariadb_lookup(
     result = d_internal_mariadb_format_result(
         d_internal_mariadb_lookup_sql(_db,
                                       &sql,
-                                      &d_internal_mariadb_kinds[_object],
+                                      &dj_internal_mariadb_kinds[_object],
                                       _path,
                                       rule));
 

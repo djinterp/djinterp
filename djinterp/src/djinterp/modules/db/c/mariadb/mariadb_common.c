@@ -44,11 +44,11 @@ struct dj_internal_mariadb_feature_need
     unsigned long          mariadb_since;  // MariaDB's, likewise
 };
 
-// d_internal_mariadb_feature_needs
+// dj_internal_mariadb_feature_needs
 //   table: every feature, and the releases, numbered MAJOR*10000 +
 // MINOR*100 + PATCH, that introduced it, as mariadb_common.h lists them.
 static const struct dj_internal_mariadb_feature_need
-d_internal_mariadb_feature_needs[] =
+dj_internal_mariadb_feature_needs[] =
 {
     { D_MARIADB_FEATURE_CTE,                 80001ul, 100202ul },
     { D_MARIADB_FEATURE_WINDOW_FUNCTIONS,    80002ul, 100200ul },
@@ -327,8 +327,8 @@ d_mariadb_supports(
     enum dj_mariadb_feature  _feature
 )
 {
-    const size_t count = sizeof(d_internal_mariadb_feature_needs) /
-                         sizeof(d_internal_mariadb_feature_needs[0]);
+    const size_t count = sizeof(dj_internal_mariadb_feature_needs) /
+                         sizeof(dj_internal_mariadb_feature_needs[0]);
 
     // no server, or no call, no feature
     if ( (!_db) ||
@@ -340,7 +340,7 @@ d_mariadb_supports(
     for (size_t i = 0u; i < count; ++i)
     {
         const struct dj_internal_mariadb_feature_need* const need =
-            &d_internal_mariadb_feature_needs[i];
+            &dj_internal_mariadb_feature_needs[i];
 
         // the feature's row decides
         if (need->feature == _feature)
@@ -688,10 +688,10 @@ struct dj_internal_mariadb_kind_number
     enum dj_db_vendor_kind kind;    // its kind
 };
 
-// d_internal_mariadb_kind_numbers
+// dj_internal_mariadb_kind_numbers
 //   table: the numbers d_mariadb_kind_default knows, by kind.
 static const struct dj_internal_mariadb_kind_number
-d_internal_mariadb_kind_numbers[] =
+dj_internal_mariadb_kind_numbers[] =
 {
     // a connection refused, lost or out of room
     { 1040, D_DB_VENDOR_KIND_CONNECTION },  // too many connections
@@ -818,8 +818,8 @@ d_mariadb_kind_default(
     void*       _user
 )
 {
-    const size_t count = sizeof(d_internal_mariadb_kind_numbers) /
-                         sizeof(d_internal_mariadb_kind_numbers[0]);
+    const size_t count = sizeof(dj_internal_mariadb_kind_numbers) /
+                         sizeof(dj_internal_mariadb_kind_numbers[0]);
 
     (void)_user;
 
@@ -830,9 +830,9 @@ d_mariadb_kind_default(
 
     for (size_t i = 0u; i < count; ++i)
     {
-        if (d_internal_mariadb_kind_numbers[i].number == _result)
+        if (dj_internal_mariadb_kind_numbers[i].number == _result)
         {
-            return d_internal_mariadb_kind_numbers[i].kind;
+            return dj_internal_mariadb_kind_numbers[i].kind;
         }
     }
 

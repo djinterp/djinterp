@@ -127,6 +127,7 @@ int d_mongodb_find_cursor(
     const char*                _options,
     struct dj_mongodb_cursor** _cursor
 ) D_NOTHROW;
+
 int d_mongodb_aggregate_cursor(
     struct dj_mongodb*         _db,
     const char*                _database,
@@ -135,6 +136,7 @@ int d_mongodb_aggregate_cursor(
     const char*                _options,
     struct dj_mongodb_cursor** _cursor
 ) D_NOTHROW;
+
 int d_mongodb_command_cursor(
     struct dj_mongodb*         _db,
     const char*                _database,
@@ -167,6 +169,7 @@ int d_mongodb_cursor_fetch(
     size_t                    _max,
     struct dj_db_rows*        _rows
 ) D_NOTHROW;
+
 // whether the cursor's documents are done - the server has sent its last
 // batch and every document of it has been read - or it failed, or its
 // transaction ended it; true for a NULL cursor
@@ -212,6 +215,7 @@ int d_mongodb_watch_collection(
     const char*                       _options,
     struct dj_mongodb_change_stream** _stream
 ) D_NOTHROW;
+
 int d_mongodb_watch_database(
     struct dj_mongodb*                _db,
     const char*                       _database,
@@ -219,6 +223,7 @@ int d_mongodb_watch_database(
     const char*                       _options,
     struct dj_mongodb_change_stream** _stream
 ) D_NOTHROW;
+
 int d_mongodb_watch_deployment(
     struct dj_mongodb*                _db,
     const char*                       _pipeline,
@@ -251,6 +256,7 @@ int d_mongodb_change_stream_fetch(
     size_t                           _max,
     struct dj_db_rows*               _rows
 ) D_NOTHROW;
+
 /**
  * @brief Hands back where the stream is: the resume token of the last
  *        event read, or of the latest batch the server sent.

@@ -50,18 +50,18 @@
 // FILE-LOCAL DEFINITIONS
 //==============================================================================
 
-// d_internal_mariadb_tls_reason
+// dj_internal_mariadb_tls_reason
 //   text: why a call that does not block was refused over TLS
 // (d_mariadb_client_nonblocking_tls), for the starts that give a reason.
-static const char d_internal_mariadb_tls_reason[] =
+static const char dj_internal_mariadb_tls_reason[] =
     "this client cannot make a call that does not block over TLS (Connector/C "
     "before 3.4.10 with Schannel, or before 3.0.4): connect with "
     "D_MARIADB_SSL_DISABLED to call so, or block";
 
-// d_internal_mariadb_plain
+// dj_internal_mariadb_plain
 //   setting: no TLS, for the second connection d_mariadb_cancel_start makes
 // where the client cannot carry TLS without blocking.
-static const struct dj_mariadb_setting d_internal_mariadb_plain =
+static const struct dj_mariadb_setting dj_internal_mariadb_plain =
 {
     D_MARIADB_SETTING_SSL_MODE,
     (unsigned long)D_MARIADB_SSL_DISABLED,
@@ -910,6 +910,7 @@ int d_internal_mariadb_restore_charset(
 {
     const char* const name   = mysql_character_set_name(_db->native);
     const size_t      length = (name) ? strlen(name) : 0u;
+    // filled before it is read
     char              current[D_INTERNAL_MARIADB_CHARSET_SIZE];
 
     // a character set the client can name, which the session may lack
@@ -1980,7 +1981,7 @@ int d_mariadb_connect_with_start(
         if (_message)
         {
             (void)d_internal_mariadb_keep_text(_message,
-                                               d_internal_mariadb_tls_reason);
+                                               dj_internal_mariadb_tls_reason);
         }
 
         return D_DB_UNSUPPORTED;
@@ -2790,7 +2791,7 @@ int d_mariadb_cancel_start(
         if (_message)
         {
             (void)d_internal_mariadb_keep_text(_message,
-                                               d_internal_mariadb_tls_reason);
+                                               dj_internal_mariadb_tls_reason);
         }
 
         return D_DB_UNSUPPORTED;
@@ -2803,7 +2804,7 @@ int d_mariadb_cancel_start(
         d_internal_mariadb_canceller_options(_db);
     const int                      setup   =
         d_internal_mariadb_connect_setup(&options,
-                                         (bare) ? &d_internal_mariadb_plain
+                                         (bare) ? &dj_internal_mariadb_plain
                                                 : NULL,
                                          (bare) ? 1u : 0u,
                                          &made,

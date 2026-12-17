@@ -114,6 +114,7 @@ bool d_internal_db_buffer_reserve(
     struct dj_internal_db_buffer* _buffer,
     size_t                        _count
 );
+
 /**
  * @brief Appends bytes to a buffer, growing it as needed.
  *
@@ -128,6 +129,7 @@ bool d_internal_db_buffer_append(
     const void*                   _bytes,
     size_t                        _count
 );
+
 /**
  * @brief Appends a string and its terminator, and reports where it starts.
  *
@@ -142,6 +144,7 @@ bool d_internal_db_buffer_add_text(
     const char*                   _text,
     size_t*                       _offset
 );
+
 // releases the buffer's memory and leaves it empty; NULL is accepted
 void d_internal_db_buffer_release(
     struct dj_internal_db_buffer* _buffer
@@ -178,6 +181,7 @@ bool d_internal_db_names_add(
     struct dj_internal_db_names* _names,
     const char*                  _name
 );
+
 /**
  * @brief Packs the names added into one allocation, as dj_db_name_list
  *        describes, and empties the builder.
@@ -192,6 +196,7 @@ bool d_internal_db_names_finish(
     struct dj_internal_db_names* _names,
     struct dj_db_name_list*      _list
 );
+
 // frees whatever the builder holds and leaves it empty; NULL is accepted
 void d_internal_db_names_release(
     struct dj_internal_db_names* _names
@@ -222,6 +227,7 @@ bool d_internal_db_columns_add(
     struct dj_internal_db_columns*  _columns,
     const struct dj_db_column_info* _column
 );
+
 /**
  * @brief Packs the columns added into one allocation, as dj_db_column_list
  *        describes, and empties the builder.
@@ -237,6 +243,7 @@ bool d_internal_db_columns_finish(
     struct dj_internal_db_columns* _columns,
     struct dj_db_column_list*      _list
 );
+
 // frees whatever the builder holds and leaves it empty; NULL is accepted
 void d_internal_db_columns_release(
     struct dj_internal_db_columns* _columns
@@ -275,6 +282,7 @@ bool d_internal_db_rows_column(
     enum dj_db_type             _type,
     const char*                 _type_name
 );
+
 // values - each adds the next value of the current row, which begins once
 // the row before it is whole: SQL NULL; an integer; a real number; text or
 // bytes, `_size` bytes copied, and a terminator after them. Each returns
@@ -282,24 +290,29 @@ bool d_internal_db_rows_column(
 bool d_internal_db_rows_null(
     struct dj_internal_db_rows* _rows
 );
+
 bool d_internal_db_rows_integer(
     struct dj_internal_db_rows* _rows,
     int64_t                     _value
 );
+
 bool d_internal_db_rows_real(
     struct dj_internal_db_rows* _rows,
     double                      _value
 );
+
 bool d_internal_db_rows_text(
     struct dj_internal_db_rows* _rows,
     const char*                 _text,
     size_t                      _size
 );
+
 bool d_internal_db_rows_blob(
     struct dj_internal_db_rows* _rows,
     const void*                 _bytes,
     size_t                      _size
 );
+
 /**
  * @brief Packs the rows built into one allocation, as dj_db_rows describes,
  *        and empties the builder.
@@ -314,6 +327,7 @@ bool d_internal_db_rows_finish(
     struct dj_internal_db_rows* _rows,
     struct dj_db_rows*          _out
 );
+
 // frees whatever the builder holds and leaves it empty; NULL is accepted
 void d_internal_db_rows_release(
     struct dj_internal_db_rows* _rows
@@ -420,6 +434,7 @@ enum dj_internal_db_format_status d_internal_db_vformat(
     const char*                          _format,
     va_list                              _args
 );
+
 // as d_internal_db_vformat, taking the arguments directly
 enum dj_internal_db_format_status d_internal_db_format(
     struct dj_internal_db_buffer*        _out,
@@ -427,6 +442,7 @@ enum dj_internal_db_format_status d_internal_db_format(
     const char*                          _format,
     ...
 );
+
 /**
  * @brief Formats text in a dialect, as d_internal_db_vformat formats SQL in
  *        SQL's.
@@ -468,6 +484,7 @@ bool d_internal_db_parse_integer(
     const char* _text,
     int64_t*    _value
 );
+
 bool d_internal_db_parse_real(
     const char* _text,
     double*     _value
@@ -490,6 +507,7 @@ bool d_internal_db_key_places_ok(
     const struct dj_db_column* _columns,
     size_t                     _count
 );
+
 size_t d_internal_db_key_column(
     const struct dj_db_column* _columns,
     size_t                     _count,

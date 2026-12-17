@@ -86,8 +86,8 @@ namespace mariadb {
 //   class template: a table of a MariaDB database, as the banner describes.
 // A refresh from the table's history reads rows that are not the table's
 // own, so a commit refuses them until a plain refresh() reads the table
-// again. Each member throws as database_table's do; one the server is too
-// old for, query_exception with D_DB_UNSUPPORTED. Not copyable; movable.
+// again. Each member fails as database_table's do; one the server is too
+// old for, a query failure, D_DB_UNSUPPORTED. Not copyable; movable.
 //
 // Usage:
 //     mariadb_table<> prices(db, "prices");
@@ -170,15 +170,20 @@ public:
      * @brief Describes the table's columns, as database_table's
      *        fetch_schema does, and finds out whether it is system-versioned.
      *
-     * @throws as database_table's fetch_schema.
+     * @return nothing; a failure as database_table's fetch_schema.
      */
-    void
+    D_NODISCARD DResult<void>
     fetch_schema()
     {
-        base_type::fetch_schema();
-        m_detect_system_versioning();
+        DResult<void> described = base_type::fetch_schema();
 
-        return;
+        // the columns, then whether the table keeps a history
+        if (!described)
+        {
+            return described;
+        }
+
+        return m_detect_system_versioning();
     }
 
     // is_system_versioned - whether the table keeps its rows' history, as
@@ -195,34 +200,30 @@ public:
      *        at a point in time, from the table's history.
      *
      * @param[in] _when  the point in time.
-     * @throws as refresh(); query_exception with D_DB_UNSUPPORTED for a table
-     *         that keeps no history.
+     * @return nothing; a failure as refresh()'s; a query failure,
+     *         D_DB_UNSUPPORTED, for a table that keeps no history.
      * @post As refresh(), but commit() refuses the cache until a plain
      *       refresh() reads the table again.
      */
-    void
+    D_NODISCARD DResult<void>
     refresh_as_of(
         std::chrono::system_clock::time_point _when
     )
     {
-        m_refresh_history("refresh_as_of",
-                          " FOR SYSTEM_TIME AS OF TIMESTAMP " +
-                              m_point_sql(_when));
-
-        return;
+        return m_refresh_history("refresh_as_of",
+                                 " FOR SYSTEM_TIME AS OF TIMESTAMP " +
+                                     m_point_sql(_when));
     }
 
     // refresh_as_of - as above, the point given as SQL: a TIMESTAMP literal,
     // an expression, or TRANSACTION and a transaction's id, as written
-    void
+    D_NODISCARD DResult<void>
     refresh_as_of(
         const std::string& _point_sql
     )
     {
-        m_refresh_history("refresh_as_of",
-                          " FOR SYSTEM_TIME AS OF " + _point_sql);
-
-        return;
+        return m_refresh_history("refresh_as_of",
+                                 " FOR SYSTEM_TIME AS OF " + _point_sql);
     }
 
     /**
@@ -232,45 +233,40 @@ public:
      *
      * @param[in] _from  the first point in time.
      * @param[in] _to    the last.
-     * @throws as refresh_as_of.
+     * @return nothing; a failure as refresh_as_of's.
      * @post As refresh_as_of.
      */
-    void
+    D_NODISCARD DResult<void>
     refresh_between(
         std::chrono::system_clock::time_point _from,
         std::chrono::system_clock::time_point _to
     )
     {
-        m_refresh_history("refresh_between",
-                          " FOR SYSTEM_TIME BETWEEN TIMESTAMP " +
-                              m_point_sql(_from) + " AND TIMESTAMP " +
-                              m_point_sql(_to));
-
-        return;
+        return m_refresh_history("refresh_between",
+                                 " FOR SYSTEM_TIME BETWEEN TIMESTAMP " +
+                                     m_point_sql(_from) + " AND TIMESTAMP " +
+                                     m_point_sql(_to));
     }
 
     // refresh_between - as above, the points given as SQL, as written
-    void
+    D_NODISCARD DResult<void>
     refresh_between(
         const std::string& _from_sql,
         const std::string& _to_sql
     )
     {
-        m_refresh_history("refresh_between",
-                          " FOR SYSTEM_TIME BETWEEN " + _from_sql + " AND " +
-                              _to_sql);
-
-        return;
+        return m_refresh_history("refresh_between",
+                                 " FOR SYSTEM_TIME BETWEEN " + _from_sql +
+                                     " AND " + _to_sql);
     }
 
     // refresh_all_versions - every version of the rows the query selects,
     // current and past; as refresh_as_of
-    void
+    D_NODISCARD DResult<void>
     refresh_all_versions()
     {
-        m_refresh_history("refresh_all_versions", " FOR SYSTEM_TIME ALL");
-
-        return;
+        return m_refresh_history("refresh_all_versions",
+                                 " FOR SYSTEM_TIME ALL");
     }
 
     /**
@@ -284,29 +280,55 @@ public:
      *       lose changes for.
      *
      * @param[in] _row  the row, a cell for each column.
-     * @return the row as the table holds it.
-     * @throws as commit(); query_exception with D_DB_UNSUPPORTED before
-     *         MariaDB 10.5.0, and while a cache without a key that was read
-     *         holds changes not yet committed.
+     * @return the row as the table holds it; a failure as commit()'s; a
+     *         query failure, D_DB_UNSUPPORTED, before MariaDB 10.5.0, and
+     *         while a cache without a key that was read holds changes not
+     *         yet committed.
      */
-    row_type
+    D_NODISCARD DResult<row_type>
     insert_row_returning(
         const row_type& _row
     )
     {
-        this->validate_connected("insert_row_returning");
-        this->validate_mutable("insert_row_returning");
-        this->check_row_width(_row, "insert_row_returning");
-        m_require_returning("insert_row_returning");
+        DResult<void> ready = this->m_changeable("insert_row_returning");
 
-        const std::vector<size_type> keys = this->key_columns();
+        // an open connection, a table that changes, a row of its width, and
+        // a server with RETURNING
+        if (ready)
+        {
+            ready = this->check_row_width(_row, "insert_row_returning");
+        }
+
+        if (ready)
+        {
+            ready = m_require_returning("insert_row_returning");
+        }
+
+        if (!ready)
+        {
+            return db::internal::fail(std::move(ready.error()));
+        }
+
+        DResult<std::vector<size_type>> listed = this->key_columns();
+
+        if (!listed)
+        {
+            return db::internal::fail(std::move(listed.error()));
+        }
+
+        const std::vector<size_type> keys = std::move(*listed);
 
         // a cache without a key is read again after, so it must hold nothing
         // to lose
         if ( (keys.empty()) &&
              (this->m_loaded) )
         {
-            this->validate_clean("insert_row_returning");
+            ready = this->validate_clean("insert_row_returning");
+
+            if (!ready)
+            {
+                return db::internal::fail(std::move(ready.error()));
+            }
         }
 
         std::vector<bool> written(this->cols());
@@ -317,20 +339,42 @@ public:
             written[c] = !this->left_to_database(_row[c], c, keys);
         }
 
-        auto statement = this->m_connection->prepare(
-            this->insert_sql(written) + " RETURNING " + m_column_list());
+        DResult<std::string> sql = this->insert_sql(written);
 
-        for (size_type c = 0; c < this->cols(); ++c)
+        if (!sql)
+        {
+            return db::internal::fail(std::move(sql.error()));
+        }
+
+        auto statement = this->m_connection->prepare(*sql + " RETURNING " +
+                                                     m_column_list());
+
+        if (!statement)
+        {
+            return db::internal::fail(std::move(statement.error()));
+        }
+
+        for (size_type c = 0; (ready) && (c < this->cols()); ++c)
         {
             if (written[c])
             {
-                this->bind_value(*statement, ++number, _row[c]);
+                ready = this->bind_value(**statement, ++number, _row[c]);
             }
         }
 
-        std::unique_ptr<buffered_result_set> returned =
-            statement->execute_query();
-        row_type                             result;
+        if (!ready)
+        {
+            return db::internal::fail(std::move(ready.error()));
+        }
+
+        DResult<buffered_result_set> returned =
+            (*statement)->execute_query();
+        row_type                     result;
+
+        if (!returned)
+        {
+            return db::internal::fail(std::move(returned.error()));
+        }
 
         // the row the table holds, cell by cell
         if (returned->next())
@@ -343,15 +387,20 @@ public:
             }
         }
 
-        m_after_write(keys,
-                      [this, &result]() -> void
-                      {
-                          base_type::adopt_read_row(result);
-                          this->m_data.push_back(result);
-                          this->m_original.push_back(result);
+        ready = m_after_write(keys,
+                              [this, &result]() -> void
+                              {
+                                  base_type::adopt_read_row(result);
+                                  this->m_data.push_back(result);
+                                  this->m_original.push_back(result);
 
-                          return;
-                      });
+                                  return;
+                              });
+
+        if (!ready)
+        {
+            return db::internal::fail(std::move(ready.error()));
+        }
 
         return result;
     }
@@ -366,31 +415,65 @@ public:
      *
      * @param[in] _where  the condition, SQL as a WHERE clause's, without the
      *                    keyword.
-     * @return the rows deleted.
-     * @throws as insert_row_returning.
+     * @return the rows deleted; a failure as insert_row_returning's.
      */
-    std::vector<row_type>
+    D_NODISCARD DResult<std::vector<row_type>>
     delete_returning(
         const std::string& _where
     )
     {
-        this->validate_connected("delete_returning");
-        this->validate_mutable("delete_returning");
-        m_require_returning("delete_returning");
+        DResult<void> ready = this->m_changeable("delete_returning");
 
-        const std::vector<size_type> keys = this->key_columns();
+        // an open connection, a table that changes, and a server with
+        // RETURNING
+        if (ready)
+        {
+            ready = m_require_returning("delete_returning");
+        }
+
+        if (!ready)
+        {
+            return db::internal::fail(std::move(ready.error()));
+        }
+
+        DResult<std::vector<size_type>> listed = this->key_columns();
+
+        if (!listed)
+        {
+            return db::internal::fail(std::move(listed.error()));
+        }
+
+        const std::vector<size_type> keys = std::move(*listed);
 
         if ( (keys.empty()) &&
              (this->m_loaded) )
         {
-            this->validate_clean("delete_returning");
+            ready = this->validate_clean("delete_returning");
+
+            if (!ready)
+            {
+                return db::internal::fail(std::move(ready.error()));
+            }
         }
 
-        std::unique_ptr<buffered_result_set> returned =
-            this->m_connection->execute_query(
-                "DELETE FROM " + this->qualified_name() + " WHERE " + _where +
-                " RETURNING " + m_column_list());
-        std::vector<row_type>                deleted;
+        DResult<std::string> name = this->qualified_name();
+
+        if (!name)
+        {
+            return db::internal::fail(std::move(name.error()));
+        }
+
+        DResult<buffered_result_set> returned =
+            this->m_connection->execute_query("DELETE FROM " + *name +
+                                              " WHERE " + _where +
+                                              " RETURNING " +
+                                              m_column_list());
+        std::vector<row_type>        deleted;
+
+        if (!returned)
+        {
+            return db::internal::fail(std::move(returned.error()));
+        }
 
         while (returned->next())
         {
@@ -406,13 +489,18 @@ public:
             deleted.push_back(std::move(record));
         }
 
-        m_after_write(keys,
-                      [this, &deleted, &keys]() -> void
-                      {
-                          m_forget_keys(deleted, keys);
+        ready = m_after_write(keys,
+                              [this, &deleted, &keys]() -> void
+                              {
+                                  m_forget_keys(deleted, keys);
 
-                          return;
-                      });
+                                  return;
+                              });
+
+        if (!ready)
+        {
+            return db::internal::fail(std::move(ready.error()));
+        }
 
         return deleted;
     }
@@ -442,19 +530,20 @@ public:
      *        commit does, then, where Galera's causal reads are asked for,
      *        turns them on for the session.
      *
-     * @throws as database_table's commit; and what setting wsrep_sync_wait
-     *         throws, but for its absence (1193).
+     * @return nothing; a failure as database_table's commit; and the
+     *         failure of setting wsrep_sync_wait, but for its absence (1193).
      */
-    void
+    D_NODISCARD DResult<void>
     commit()
     {
-        base_type::commit();
+        DResult<void> committed = base_type::commit();
 
         // causal reads, where the server has Galera
-        if ( (m_galera_sync_on_commit) &&
+        if ( (committed) &&
+             (m_galera_sync_on_commit) &&
              (this->is_connected()) )
         {
-            this->m_connection->run_layer(
+            committed = this->m_connection->run_layer(
                 "commit",
                 [](face::mariadb& _db) -> int
                 {
@@ -465,7 +554,7 @@ public:
                 });
         }
 
-        return;
+        return committed;
     }
 
     // support - what the connected server can do, as its version says:
@@ -517,84 +606,107 @@ private:
                  (this->m_connection->get_face().supports(_feature)) );
     }
 
-    // m_require_returning - query_exception with D_DB_UNSUPPORTED before
+    // m_require_returning - a query failure, D_DB_UNSUPPORTED, before
     // MariaDB 10.5.0
-    void
+    DResult<void>
     m_require_returning(
         const char* _caller
     ) const
     {
         if (!has_returning_support())
         {
-            throw query_exception(std::string("mariadb_table::") + _caller +
-                                      ": RETURNING needs MariaDB 10.5.0 or "
-                                      "later",
-                                  D_DB_UNSUPPORTED);
+            return db::internal::fail(failure_kind::query,
+                                      D_DB_UNSUPPORTED,
+                                      std::string("mariadb_table::") +
+                                          _caller + ": RETURNING needs "
+                                          "MariaDB 10.5.0 or later");
         }
 
-        return;
+        return DResult<void>();
     }
 
     // m_detect_system_versioning - whether the table keeps its rows'
     // history, by asking for it: a table that keeps none, or a server too old
-    // for the clause, refuses
-    void
+    // for the clause, refuses the query; a failure of another kind is
+    // returned, the answer still unknown
+    DResult<void>
     m_detect_system_versioning()
     {
-        try
+        DResult<std::string> name = this->qualified_name();
+
+        if (!name)
         {
-            (void)this->m_connection->execute_query(
-                "SELECT 1 FROM " + this->qualified_name() +
-                " FOR SYSTEM_TIME ALL WHERE 1=0");
-            m_system_versioned = true;
-        }
-        catch (const query_exception&)
-        {
-            m_system_versioned = false;
+            return db::internal::fail(std::move(name.error()));
         }
 
-        return;
+        DResult<buffered_result_set> asked =
+            this->m_connection->execute_query("SELECT 1 FROM " + *name +
+                                              " FOR SYSTEM_TIME ALL "
+                                              "WHERE 1=0");
+
+        // the query's refusal is the answer
+        if ( (!asked) &&
+             (asked.error().m_kind != failure_kind::query) )
+        {
+            return db::internal::fail(std::move(asked.error()));
+        }
+
+        m_system_versioned = asked.has_value();
+
+        return DResult<void>();
     }
 
     // m_refresh_history - a refresh from the table's history, through the
-    // clause after its name
-    void
+    // clause after its name, which the table forgets as the call ends
+    DResult<void>
     m_refresh_history(
         const char*        _caller,
         const std::string& _clause
     )
     {
-        this->validate_connected(_caller);
-
-        // whether the table keeps a history, asked once
-        if (!m_system_versioned.has_value())
+        // forgetter
+        //   struct: clears the clause after the table's name as it goes - a
+        // failure returned, or, where exceptions are on, std::bad_alloc
+        // passing through, among the ways out.
+        struct forgetter
         {
-            m_detect_system_versioning();
+            std::string& m_suffix;
+
+            ~forgetter()
+            {
+                m_suffix.clear();
+            }
+        };
+
+        DResult<void> ready = this->validate_connected(_caller);
+
+        // an open connection, and whether the table keeps a history, asked
+        // once
+        if ( (ready) &&
+             (!m_system_versioned.has_value()) )
+        {
+            ready = m_detect_system_versioning();
+        }
+
+        if (!ready)
+        {
+            return ready;
         }
 
         if (!m_system_versioned.value_or(false))
         {
-            throw query_exception(std::string("mariadb_table::") + _caller +
-                                      ": the table is not system-versioned",
-                                  D_DB_UNSUPPORTED);
+            return db::internal::fail(failure_kind::query,
+                                      D_DB_UNSUPPORTED,
+                                      std::string("mariadb_table::") +
+                                          _caller + ": the table is not "
+                                          "system-versioned");
         }
 
         this->m_table_suffix = _clause;
 
-        try
-        {
-            this->refresh();
-        }
-        catch (...)
-        {
-            this->m_table_suffix.clear();
+        const forgetter forgetting{ this->m_table_suffix };
 
-            throw;
-        }
-
-        this->m_table_suffix.clear();
-
-        return;
+        return this->refresh();
     }
 
     // m_point_sql - a point in time as the session reads one: the moment
@@ -640,9 +752,10 @@ private:
 
     // m_after_write - the cache after a row was written at once: changed by
     // the key where the cache stands for the table's rows, read again
-    // without one, and left as it is where it was never read
+    // without one, and left as it is where it was never read; refresh()'s
+    // failure
     template<typename Function>
-    void
+    DResult<void>
     m_after_write(
         const std::vector<size_type>& _keys,
         Function&&                    _by_key
@@ -651,19 +764,17 @@ private:
         // a cache the table was not read for stands for nothing written
         if (!this->m_loaded)
         {
-            return;
+            return DResult<void>();
         }
 
         if (_keys.empty())
         {
-            this->refresh();
-        }
-        else
-        {
-            _by_key();
+            return this->refresh();
         }
 
-        return;
+        _by_key();
+
+        return DResult<void>();
     }
 
     // m_forget_keys - the cache's rows of the keys given, and the rows read

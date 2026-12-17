@@ -233,6 +233,9 @@ TABLE OF CONTENTS
         #define D_ENV_MYSQL_VERSION_PATCH                                      \
             D_ENV_MYSQL_COMMON_DECODE_PATCH(MYSQL_VERSION_ID)
 
+        // D_ENV_MYSQL_VERSION_STRING
+        //   detection: MYSQL_SERVER_VERSION, the release as text, or
+        // "unknown" where the client's header gives only the number.
         #ifdef MYSQL_SERVER_VERSION
             #define D_ENV_MYSQL_VERSION_STRING  MYSQL_SERVER_VERSION
         #else
@@ -604,6 +607,7 @@ TABLE OF CONTENTS
 
     // 6.1.2
     // TLS option flags
+    // D_ENV_MYSQL_HAS_<TLS_OPTION>
     //   feature: TLS options, each 1 from the MySQL release its definition
     // names: the ssl-mode setting, TLS version selection, TLS 1.3 cipher
     // suites, and the session-reuse query. D_ENV_MYSQL_HAS_SSL_FIPS_MODE is 1
@@ -623,6 +627,8 @@ TABLE OF CONTENTS
         #endif
     #endif  // D_ENV_MYSQL_HAS_SSL_FIPS_MODE
 
+    // D_ENV_MYSQL_HAS_GET_SSL_SESSION_REUSED
+    //   feature: mysql_get_ssl_session_reused, from MySQL 8.0.29.
     #define D_ENV_MYSQL_HAS_GET_SSL_SESSION_REUSED                             \
         D_ENV_MYSQL_VERSION_AT_LEAST(8, 0, 29)
 
@@ -635,6 +641,7 @@ TABLE OF CONTENTS
 //------------------------------------------------------------------------------
     // 7.1.1
     // Authentication flags
+    // D_ENV_MYSQL_HAS_AUTH_<PLUGIN>
     //   feature: authentication plugins and policies, each 1 from the MySQL
     // release its definition names: mysql_native_password, an alias of the
     // common flag, and D_ENV_MYSQL_AUTH_NATIVE_DEPRECATED, its deprecation;
@@ -648,7 +655,6 @@ TABLE OF CONTENTS
         D_ENV_MYSQL_VERSION_AT_LEAST(8, 0, 34)
     #define D_ENV_MYSQL_HAS_PLUGGABLE_AUTH                                     \
         D_ENV_MYSQL_COMMON_HAS_PLUGGABLE_AUTH
-
     #define D_ENV_MYSQL_HAS_AUTH_SHA256                                        \
         D_ENV_MYSQL_VERSION_AT_LEAST(5, 6, 6)
     #define D_ENV_MYSQL_HAS_AUTH_CACHING_SHA2                                  \
@@ -677,6 +683,7 @@ TABLE OF CONTENTS
 //------------------------------------------------------------------------------
     // 8.1.1
     // Data-type flags
+    // D_ENV_MYSQL_HAS_<TYPE_FEATURE>
     //   feature: data types and related features, each 1 from the MySQL release
     // its definition names: the JSON type, JSON_TABLE, JSON schema validation,
     // JSON_VALUE and JSON_ARRAYAGG; multi-valued, functional and descending
@@ -720,6 +727,7 @@ TABLE OF CONTENTS
 //------------------------------------------------------------------------------
     // 9.1.1
     // Storage-engine flags
+    // D_ENV_MYSQL_HAS_<ENGINE>
     //   feature: InnoDB, MyISAM, MEMORY, NDB Cluster, ARCHIVE, CSV, BLACKHOLE
     // and FEDERATED, aliases of the matching D_ENV_MYSQL_COMMON_HAS_* flags;
     // and D_ENV_MYSQL_SYSTEM_TABLES_USE_INNODB, 1 from MySQL 8.0, where the
@@ -746,6 +754,7 @@ TABLE OF CONTENTS
 //------------------------------------------------------------------------------
     // 10.1.1
     // InnoDB flags
+    // D_ENV_MYSQL_HAS_INNODB_<FEATURE>
     //   feature: InnoDB features, each 1 from the MySQL release its definition
     // names: full-text and spatial indexes, online and instant DDL, tablespace
     // encryption, redo-log management, undo-tablespace truncation, and
@@ -776,6 +785,7 @@ TABLE OF CONTENTS
 //------------------------------------------------------------------------------
     // 11.1.1
     // Replication flags
+    // D_ENV_MYSQL_HAS_<REPLICATION_FEATURE>
     //   feature: replication and high availability, each 1 from the MySQL
     // release its definition names: GTIDs, semi-synchronous and multi-source
     // replication, Group Replication, InnoDB Cluster, ClusterSet and
@@ -811,6 +821,7 @@ TABLE OF CONTENTS
 //------------------------------------------------------------------------------
     // 12.1.1
     // X Protocol flags
+    // D_ENV_MYSQL_HAS_X_<FEATURE>
     //   feature: D_ENV_MYSQL_HAS_X_PROTOCOL and D_ENV_MYSQL_HAS_X_DEVAPI, each
     // 1 from the MySQL release its definition names; and
     // D_ENV_MYSQL_HAS_MYSQLX_PLUGIN, 1 when MYSQLX_VERSION or
@@ -840,6 +851,7 @@ TABLE OF CONTENTS
 //------------------------------------------------------------------------------
     // 13.1.1
     // Character-set flags
+    // D_ENV_MYSQL_HAS_UTF8MB4
     //   feature: utf8mb4, D_ENV_MYSQL_DEFAULT_CHARSET_IS_UTF8MB4 (its becoming
     // the default) and the utf8mb4_0900 collations, each 1 from the MySQL
     // release its definition names; and D_ENV_MYSQL_UTF8_IS_UTF8MB3, an alias
@@ -862,6 +874,7 @@ TABLE OF CONTENTS
 //------------------------------------------------------------------------------
     // 14.1.1
     // Optimizer flags
+    // D_ENV_MYSQL_HAS_<OPTIMIZER_FEATURE>
     //   feature: optimizer and performance features, each 1 from the MySQL
     // release its definition names: the transactional data dictionary, resource
     // groups, window functions, CTEs, lateral derived tables, hash joins,
@@ -901,6 +914,7 @@ TABLE OF CONTENTS
 //------------------------------------------------------------------------------
     // 15.1.1
     // Security flags
+    // D_ENV_MYSQL_HAS_<SECURITY_FEATURE>
     //   feature: security and administration, each 1 from the MySQL release its
     // definition names: roles, partial revokes, the audit log and data masking,
     // password history, dual and random passwords, and atomic DDL.
@@ -930,6 +944,7 @@ TABLE OF CONTENTS
 //------------------------------------------------------------------------------
     // 16.1.1
     // Connection-method flags
+    // D_ENV_MYSQL_HAS_<CONNECTION>
     //   feature: UNIX-socket, named-pipe and shared-memory connections, aliases
     // of the matching D_ENV_MYSQL_COMMON_HAS_* flags; and
     // D_ENV_MYSQL_HAS_UNIX_SOCKET_AUTH, 1 from MySQL 5.5.10 where UNIX sockets
@@ -962,43 +977,63 @@ TABLE OF CONTENTS
     //   feature: 1 when every flag a composite combines is 1:
     // D_ENV_MYSQL_HAS_MODERN_AUTH, _MODERN_JSON, _MODERN_DDL, _MODERN_SQL,
     // _MODERN_SECURITY and _MODERN_OPTIMIZER, D_ENV_MYSQL_HAS_HA_SUITE, and
-    // D_ENV_MYSQL_IS_FULLY_MODERN, which combines the others.
+    // D_ENV_MYSQL_IS_FULLY_MODERN, which combines five of them.
+
+    // D_ENV_MYSQL_HAS_MODERN_AUTH
+    //   feature: caching_sha2_password and pluggable authentication.
     #define D_ENV_MYSQL_HAS_MODERN_AUTH                                        \
         ( (D_ENV_MYSQL_HAS_AUTH_CACHING_SHA2) &&                               \
           (D_ENV_MYSQL_HAS_PLUGGABLE_AUTH) )
 
+    // D_ENV_MYSQL_HAS_MODERN_JSON
+    //   feature: the JSON type, JSON_TABLE, JSON_VALUE and multi-valued
+    // indexes.
     #define D_ENV_MYSQL_HAS_MODERN_JSON                                        \
         ( (D_ENV_MYSQL_HAS_JSON_TYPE)  &&                                      \
           (D_ENV_MYSQL_HAS_JSON_TABLE) &&                                      \
           (D_ENV_MYSQL_HAS_JSON_VALUE) &&                                      \
           (D_ENV_MYSQL_HAS_MULTI_VALUE_INDEX) )
 
+    // D_ENV_MYSQL_HAS_MODERN_DDL
+    //   feature: atomic DDL, InnoDB instant DDL and the data dictionary.
     #define D_ENV_MYSQL_HAS_MODERN_DDL                                         \
         ( (D_ENV_MYSQL_HAS_ATOMIC_DDL)         &&                              \
           (D_ENV_MYSQL_HAS_INNODB_INSTANT_DDL) &&                              \
           (D_ENV_MYSQL_HAS_DATA_DICTIONARY) )
 
+    // D_ENV_MYSQL_HAS_MODERN_SQL
+    //   feature: window functions, CTEs and lateral derived tables.
     #define D_ENV_MYSQL_HAS_MODERN_SQL                                         \
         ( (D_ENV_MYSQL_HAS_WINDOW_FUNCTIONS) &&                                \
           (D_ENV_MYSQL_HAS_CTE)              &&                                \
           (D_ENV_MYSQL_HAS_LATERAL_DERIVED) )
 
+    // D_ENV_MYSQL_HAS_HA_SUITE
+    //   feature: Group Replication, InnoDB Cluster and the clone plugin.
     #define D_ENV_MYSQL_HAS_HA_SUITE                                           \
         ( (D_ENV_MYSQL_HAS_GROUP_REPLICATION) &&                               \
           (D_ENV_MYSQL_HAS_INNODB_CLUSTER)    &&                               \
           (D_ENV_MYSQL_HAS_CLONE_PLUGIN) )
 
+    // D_ENV_MYSQL_HAS_MODERN_SECURITY
+    //   feature: roles, partial revokes, password history and dual
+    // passwords.
     #define D_ENV_MYSQL_HAS_MODERN_SECURITY                                    \
         ( (D_ENV_MYSQL_HAS_ROLES)            &&                                \
           (D_ENV_MYSQL_HAS_PARTIAL_REVOKE)   &&                                \
           (D_ENV_MYSQL_HAS_PASSWORD_HISTORY) &&                                \
           (D_ENV_MYSQL_HAS_DUAL_PASSWORDS) )
 
+    // D_ENV_MYSQL_HAS_MODERN_OPTIMIZER
+    //   feature: hash joins, histograms and EXPLAIN ANALYZE.
     #define D_ENV_MYSQL_HAS_MODERN_OPTIMIZER                                   \
         ( (D_ENV_MYSQL_HAS_HASH_JOIN)  &&                                      \
           (D_ENV_MYSQL_HAS_HISTOGRAMS) &&                                      \
           (D_ENV_MYSQL_HAS_EXPLAIN_ANALYZE) )
 
+    // D_ENV_MYSQL_IS_FULLY_MODERN
+    //   feature: modern authentication, DDL, SQL, security and optimizer:
+    // every composite above but the JSON one and the HA suite.
     #define D_ENV_MYSQL_IS_FULLY_MODERN                                        \
         ( (D_ENV_MYSQL_HAS_MODERN_AUTH)     &&                                 \
           (D_ENV_MYSQL_HAS_MODERN_DDL)      &&                                 \
@@ -1015,6 +1050,8 @@ TABLE OF CONTENTS
 //------------------------------------------------------------------------------
     // 18.1.1
     // Removal and deprecation flags
+    // D_ENV_MYSQL_REMOVED_<FEATURE>
+    // D_ENV_MYSQL_DEPRECATED_<FEATURE>
     //   status: 1 from the MySQL release that removed or deprecated the feature
     // named: D_ENV_MYSQL_REMOVED_QUERY_CACHE,
     // D_ENV_MYSQL_REMOVED_PARTITION_ENGINE,
@@ -1038,10 +1075,11 @@ TABLE OF CONTENTS
         D_ENV_MYSQL_VERSION_AT_LEAST(8, 0, 34)
 
 #else
-    // decision 92 of the register: without Oracle MySQL, every macro sections
-    // 3 to 18 define is defined, as 0, the comparisons for any version among
-    // them, so that #if and code may read each whatever the build; a flag
-    // a build may pre-define keeps its value
+    // D_ENV_MYSQL_<NAME>
+    //   macro: decision 92 of the register: without Oracle MySQL, every
+    // macro sections 3 to 18 define is defined, as 0, the comparisons for any
+    // version among them, so that #if and code may read each whatever the
+    // build.
     #define D_ENV_MYSQL_VERSION_AT_LEAST(major, minor, patch) 0
     #define D_ENV_MYSQL_VERSION_BELOW(major, minor, patch) 0
     #define D_ENV_MYSQL_VERSION_EXACT(major, minor, patch) 0
@@ -1061,49 +1099,10 @@ TABLE OF CONTENTS
     #define D_ENV_MYSQL_IS_LTS 0
     #define D_ENV_MYSQL_IS_INNOVATION 0
     #define D_ENV_MYSQL_HAS_CLIENT_LIB 0
-    #ifndef D_ENV_MYSQL_HAS_CONNECTOR_C
-        #define D_ENV_MYSQL_HAS_CONNECTOR_C 0
-    #endif  // D_ENV_MYSQL_HAS_CONNECTOR_C
-    #ifndef D_ENV_MYSQL_HAS_LIBMYSQLCLIENT
-        #define D_ENV_MYSQL_HAS_LIBMYSQLCLIENT 0
-    #endif  // D_ENV_MYSQL_HAS_LIBMYSQLCLIENT
     #define D_ENV_MYSQL_HAS_EMBEDDED 0
-    #ifndef D_ENV_MYSQL_HAS_MYSQL_REAL_CONNECT_NONBLOCKING
-        #define D_ENV_MYSQL_HAS_MYSQL_REAL_CONNECT_NONBLOCKING 0
-    #endif  // D_ENV_MYSQL_HAS_MYSQL_REAL_CONNECT_NONBLOCKING
-    #ifndef D_ENV_MYSQL_HAS_ASYNC_API
-        #define D_ENV_MYSQL_HAS_ASYNC_API 0
-    #endif  // D_ENV_MYSQL_HAS_ASYNC_API
-    #ifndef D_ENV_MYSQL_HAS_RESET_CONNECTION
-        #define D_ENV_MYSQL_HAS_RESET_CONNECTION 0
-    #endif  // D_ENV_MYSQL_HAS_RESET_CONNECTION
-    #ifndef D_ENV_MYSQL_HAS_SESSION_TRACK
-        #define D_ENV_MYSQL_HAS_SESSION_TRACK 0
-    #endif  // D_ENV_MYSQL_HAS_SESSION_TRACK
-    #ifndef D_ENV_MYSQL_HAS_GET_OPTION
-        #define D_ENV_MYSQL_HAS_GET_OPTION 0
-    #endif  // D_ENV_MYSQL_HAS_GET_OPTION
-    #ifndef D_ENV_MYSQL_HAS_STMT_NEXT_RESULT
-        #define D_ENV_MYSQL_HAS_STMT_NEXT_RESULT 0
-    #endif  // D_ENV_MYSQL_HAS_STMT_NEXT_RESULT
-    #ifndef D_ENV_MYSQL_HAS_ZSTD_COMPRESSION
-        #define D_ENV_MYSQL_HAS_ZSTD_COMPRESSION 0
-    #endif  // D_ENV_MYSQL_HAS_ZSTD_COMPRESSION
-    #ifndef D_ENV_MYSQL_HAS_OPTIONAL_RESULT_METADATA
-        #define D_ENV_MYSQL_HAS_OPTIONAL_RESULT_METADATA 0
-    #endif  // D_ENV_MYSQL_HAS_OPTIONAL_RESULT_METADATA
-    #ifndef D_ENV_MYSQL_HAS_QUERY_ATTRS
-        #define D_ENV_MYSQL_HAS_QUERY_ATTRS 0
-    #endif  // D_ENV_MYSQL_HAS_QUERY_ATTRS
-    #ifndef D_ENV_MYSQL_HAS_SSL
-        #define D_ENV_MYSQL_HAS_SSL 0
-    #endif  // D_ENV_MYSQL_HAS_SSL
     #define D_ENV_MYSQL_HAS_SSL_MODE 0
     #define D_ENV_MYSQL_HAS_TLS_VERSION_OPTION 0
     #define D_ENV_MYSQL_HAS_TLS_CIPHERSUITES 0
-    #ifndef D_ENV_MYSQL_HAS_SSL_FIPS_MODE
-        #define D_ENV_MYSQL_HAS_SSL_FIPS_MODE 0
-    #endif  // D_ENV_MYSQL_HAS_SSL_FIPS_MODE
     #define D_ENV_MYSQL_HAS_GET_SSL_SESSION_REUSED 0
     #define D_ENV_MYSQL_HAS_AUTH_NATIVE 0
     #define D_ENV_MYSQL_AUTH_NATIVE_DEPRECATED 0
@@ -1160,9 +1159,6 @@ TABLE OF CONTENTS
     #define D_ENV_MYSQL_HAS_REPL_PRIVILEGE_CHECKS 0
     #define D_ENV_MYSQL_HAS_X_PROTOCOL 0
     #define D_ENV_MYSQL_HAS_X_DEVAPI 0
-    #ifndef D_ENV_MYSQL_HAS_MYSQLX_PLUGIN
-        #define D_ENV_MYSQL_HAS_MYSQLX_PLUGIN 0
-    #endif  // D_ENV_MYSQL_HAS_MYSQLX_PLUGIN
     #define D_ENV_MYSQL_HAS_UTF8MB4 0
     #define D_ENV_MYSQL_DEFAULT_CHARSET_IS_UTF8MB4 0
     #define D_ENV_MYSQL_HAS_UTF8MB4_0900 0
@@ -1190,9 +1186,6 @@ TABLE OF CONTENTS
     #define D_ENV_MYSQL_HAS_UNIX_SOCKET_CONN 0
     #define D_ENV_MYSQL_HAS_NAMED_PIPE 0
     #define D_ENV_MYSQL_HAS_SHARED_MEMORY 0
-    #ifndef D_ENV_MYSQL_HAS_UNIX_SOCKET_AUTH
-        #define D_ENV_MYSQL_HAS_UNIX_SOCKET_AUTH 0
-    #endif  // D_ENV_MYSQL_HAS_UNIX_SOCKET_AUTH
     #define D_ENV_MYSQL_HAS_MODERN_AUTH 0
     #define D_ENV_MYSQL_HAS_MODERN_JSON 0
     #define D_ENV_MYSQL_HAS_MODERN_DDL 0
@@ -1208,6 +1201,53 @@ TABLE OF CONTENTS
     #define D_ENV_MYSQL_REMOVED_FRM_FILES 0
     #define D_ENV_MYSQL_DEPRECATED_UTF8MB3_ALIAS 0
     #define D_ENV_MYSQL_DEPRECATED_MYSQL_NATIVE_PASSWORD 0
+
+    // the flags a build may pre-define keep their value
+    #ifndef D_ENV_MYSQL_HAS_CONNECTOR_C
+        #define D_ENV_MYSQL_HAS_CONNECTOR_C 0
+    #endif  // D_ENV_MYSQL_HAS_CONNECTOR_C
+    #ifndef D_ENV_MYSQL_HAS_LIBMYSQLCLIENT
+        #define D_ENV_MYSQL_HAS_LIBMYSQLCLIENT 0
+    #endif  // D_ENV_MYSQL_HAS_LIBMYSQLCLIENT
+    #ifndef D_ENV_MYSQL_HAS_MYSQL_REAL_CONNECT_NONBLOCKING
+        #define D_ENV_MYSQL_HAS_MYSQL_REAL_CONNECT_NONBLOCKING 0
+    #endif  // D_ENV_MYSQL_HAS_MYSQL_REAL_CONNECT_NONBLOCKING
+    #ifndef D_ENV_MYSQL_HAS_ASYNC_API
+        #define D_ENV_MYSQL_HAS_ASYNC_API 0
+    #endif  // D_ENV_MYSQL_HAS_ASYNC_API
+    #ifndef D_ENV_MYSQL_HAS_RESET_CONNECTION
+        #define D_ENV_MYSQL_HAS_RESET_CONNECTION 0
+    #endif  // D_ENV_MYSQL_HAS_RESET_CONNECTION
+    #ifndef D_ENV_MYSQL_HAS_SESSION_TRACK
+        #define D_ENV_MYSQL_HAS_SESSION_TRACK 0
+    #endif  // D_ENV_MYSQL_HAS_SESSION_TRACK
+    #ifndef D_ENV_MYSQL_HAS_GET_OPTION
+        #define D_ENV_MYSQL_HAS_GET_OPTION 0
+    #endif  // D_ENV_MYSQL_HAS_GET_OPTION
+    #ifndef D_ENV_MYSQL_HAS_STMT_NEXT_RESULT
+        #define D_ENV_MYSQL_HAS_STMT_NEXT_RESULT 0
+    #endif  // D_ENV_MYSQL_HAS_STMT_NEXT_RESULT
+    #ifndef D_ENV_MYSQL_HAS_ZSTD_COMPRESSION
+        #define D_ENV_MYSQL_HAS_ZSTD_COMPRESSION 0
+    #endif  // D_ENV_MYSQL_HAS_ZSTD_COMPRESSION
+    #ifndef D_ENV_MYSQL_HAS_OPTIONAL_RESULT_METADATA
+        #define D_ENV_MYSQL_HAS_OPTIONAL_RESULT_METADATA 0
+    #endif  // D_ENV_MYSQL_HAS_OPTIONAL_RESULT_METADATA
+    #ifndef D_ENV_MYSQL_HAS_QUERY_ATTRS
+        #define D_ENV_MYSQL_HAS_QUERY_ATTRS 0
+    #endif  // D_ENV_MYSQL_HAS_QUERY_ATTRS
+    #ifndef D_ENV_MYSQL_HAS_SSL
+        #define D_ENV_MYSQL_HAS_SSL 0
+    #endif  // D_ENV_MYSQL_HAS_SSL
+    #ifndef D_ENV_MYSQL_HAS_SSL_FIPS_MODE
+        #define D_ENV_MYSQL_HAS_SSL_FIPS_MODE 0
+    #endif  // D_ENV_MYSQL_HAS_SSL_FIPS_MODE
+    #ifndef D_ENV_MYSQL_HAS_MYSQLX_PLUGIN
+        #define D_ENV_MYSQL_HAS_MYSQLX_PLUGIN 0
+    #endif  // D_ENV_MYSQL_HAS_MYSQLX_PLUGIN
+    #ifndef D_ENV_MYSQL_HAS_UNIX_SOCKET_AUTH
+        #define D_ENV_MYSQL_HAS_UNIX_SOCKET_AUTH 0
+    #endif  // D_ENV_MYSQL_HAS_UNIX_SOCKET_AUTH
 #endif  // D_ENV_MYSQL_DETECTED
 
 #endif  // DJINTERP_ENV_DB_MYSQL_ENV_MYSQL_H

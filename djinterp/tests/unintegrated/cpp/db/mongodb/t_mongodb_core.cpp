@@ -321,27 +321,36 @@ bool contains(
     return found;
 }
 
-/*
-throws_client
-  Whether a call throws Exception with a failure of the driver's, libbson's
-or the layer's, packed above the server's codes.
-*/
-template<typename Exception,
-         typename Function>
-bool throws_client(
-    Function&& _function
+bool contains(
+    const db::DResult<std::string>& _text,
+    const std::string&              _part
 )
 {
-    try
+    // a failure holds nothing
+    if (!_text)
     {
-        _function();
-    }
-    catch (const Exception& e)
-    {
-        return db::face::mongodb::result_is_client(e.error_code());
+        std::printf("    failed: %s\n", _text.error().m_message.c_str());
+
+        return false;
     }
 
-    return false;
+    return contains(*_text, _part);
+}
+
+/*
+client_failure
+  Whether a call failed, with _kind, with a failure of the driver's, libbson's
+or the layer's, packed above the server's codes.
+*/
+template<typename Type>
+bool client_failure(
+    const db::DResult<Type>& _result,
+    db::failure_kind         _kind
+)
+{
+    return ( (!_result)                        &&
+             (_result.error().m_kind == _kind) &&
+             (db::face::mongodb::result_is_client(_result.error().m_code)) );
 }
 
 /*
@@ -363,21 +372,28 @@ mongodb::mongo_connect_config config(
 
 /*
 first_text
-  The first row's first column of a result set, as text; "" for none.
+  The first row's first column of a result set, as text; "" for none, and
+for a failure.
 */
 std::string first_text(
     db::buffered_result_set& _rows
 )
 {
-    return (_rows.next())
-               ? _rows.get_string(static_cast<std::size_t>(0))
-                     .value_or(std::string())
-               : std::string();
+    return (_rows.next()) ? core::column_text(_rows, 0u)
+                          : std::string();
+}
+
+std::string first_text(
+    db::DResult<db::buffered_result_set> _rows
+)
+{
+    return (_rows) ? first_text(*_rows)
+                   : std::string();
 }
 
 /*
 all_text
-  Every row's first column, joined by newlines.
+  Every row's first column, joined by newlines; "" for a failure.
 */
 std::string all_text(
     db::buffered_result_set& _rows
@@ -388,12 +404,19 @@ std::string all_text(
     // each row's document
     while (_rows.next())
     {
-        text += _rows.get_string(static_cast<std::size_t>(0))
-                    .value_or(std::string());
+        text += core::column_text(_rows, 0u);
         text += "\n";
     }
 
     return text;
+}
+
+std::string all_text(
+    db::DResult<db::buffered_result_set> _rows
+)
+{
+    return (_rows) ? all_text(*_rows)
+                   : std::string();
 }
 
 
@@ -408,7 +431,7 @@ d_tests_mongodb_core_connecting
   - a connection string alone, its database the configuration's after;
     base's database replaces the string's
   - a host and a port without a string; a wrong password and a server not
-    there are connection_exception, the connection then in error
+    there are connection failures, the connection then in error
   - a key apart from the certificate is refused, D_DB_UNSUPPORTED
   - text holding a NUL is refused before the layer sees it
   - reconnect() connects again; disconnect() closes
@@ -423,14 +446,14 @@ void d_tests_mongodb_core_connecting(void)
     {
         mongo_connection conn(config());
 
-        conn.connect();
+        D_TESTS_DB_CORE_OK(conn.connect());
         D_TESTS_DB_CORE_CHECK(conn.is_connected());
         D_TESTS_DB_CORE_CHECK(conn.get_database_name() == g_database);
         D_TESTS_DB_CORE_CHECK(conn.ping());
         D_TESTS_DB_CORE_CHECK(!conn.get_server_version().empty());
         D_TESTS_DB_CORE_CHECK(conn.get_native_handle() != nullptr);
         D_TESTS_DB_CORE_CHECK(conn.get_native_client() != nullptr);
-        conn.reconnect();
+        D_TESTS_DB_CORE_OK(conn.reconnect());
         D_TESTS_DB_CORE_CHECK(conn.is_connected());
         conn.disconnect();
         D_TESTS_DB_CORE_CHECK( (!conn.is_connected()) &&
@@ -448,8 +471,7 @@ void d_tests_mongodb_core_connecting(void)
 
         mongo_connection refused(wrong);
 
-        D_TESTS_DB_CORE_THROWS_ANY(refused.connect(),
-                                   db::connection_exception);
+        D_TESTS_DB_CORE_FAILS_ANY(refused.connect(), connection);
         D_TESTS_DB_CORE_CHECK(refused.get_state() ==
                               db::DConnectionState::error);
         D_TESTS_DB_CORE_CHECK(refused.get_last_error_code() != 0);
@@ -460,19 +482,14 @@ void d_tests_mongodb_core_connecting(void)
 
         nowhere.server_selection_timeout_ms = 300;
 
-        mongo_connection absent(nowhere);
-        int              code = 0;
+        mongo_connection        absent(nowhere);
+        const db::DResult<void> reached = absent.connect();
 
-        try
-        {
-            absent.connect();
-        }
-        catch (const db::connection_exception& e)
-        {
-            code = e.error_code();
-        }
-
-        D_TESTS_DB_CORE_CHECK(mongodb::mongodb_layer::connection_lost(code));
+        D_TESTS_DB_CORE_CHECK( (!reached) &&
+                               (reached.error().m_kind ==
+                                db::failure_kind::connection) &&
+                               (mongodb::mongodb_layer::connection_lost(
+                                    reached.error().m_code)) );
         D_TESTS_DB_CORE_CHECK(contains(absent.get_last_error(),
                                        "MongoDB connect"));
     }
@@ -487,8 +504,7 @@ void d_tests_mongodb_core_connecting(void)
 
         mongo_connection absent(parts);
 
-        D_TESTS_DB_CORE_THROWS_ANY(absent.connect(),
-                                   db::connection_exception);
+        D_TESTS_DB_CORE_FAILS_ANY(absent.connect(), connection);
     }
 
     // refusals before the layer: a key apart, a NUL
@@ -500,9 +516,9 @@ void d_tests_mongodb_core_connecting(void)
 
         mongo_connection refused(keyed);
 
-        D_TESTS_DB_CORE_THROWS(refused.connect(),
-                               db::connection_exception,
-                               D_DB_UNSUPPORTED);
+        D_TESTS_DB_CORE_FAILS(refused.connect(),
+                              connection,
+                              D_DB_UNSUPPORTED);
     }
 
     {
@@ -512,9 +528,9 @@ void d_tests_mongodb_core_connecting(void)
 
         mongo_connection refused(nul);
 
-        D_TESTS_DB_CORE_THROWS(refused.connect(),
-                               db::connection_exception,
-                               D_DB_INVALID_ARGUMENT);
+        D_TESTS_DB_CORE_FAILS(refused.connect(),
+                              connection,
+                              D_DB_INVALID_ARGUMENT);
     }
 
     // adopting a client
@@ -522,18 +538,18 @@ void d_tests_mongodb_core_connecting(void)
         mongo_connection maker(config());
         mongo_connection taker(config());
 
-        maker.connect();
-        D_TESTS_DB_CORE_THROWS(taker.adopt(nullptr, false),
-                               db::connection_exception,
-                               D_DB_INVALID_ARGUMENT);
-        taker.adopt(maker.get_native_client(), false);
+        D_TESTS_DB_CORE_OK(maker.connect());
+        D_TESTS_DB_CORE_FAILS(taker.adopt(nullptr, false),
+                              connection,
+                              D_DB_INVALID_ARGUMENT);
+        D_TESTS_DB_CORE_OK(taker.adopt(maker.get_native_client(), false));
         D_TESTS_DB_CORE_CHECK(taker.is_connected());
         D_TESTS_DB_CORE_CHECK(taker.ping());
-        taker.use_database(g_database);
-        (void)taker.insert_one("adopted", "{\"by\": \"taker\"}");
+        D_TESTS_DB_CORE_OK(taker.use_database(g_database));
+        D_TESTS_DB_CORE_OK(taker.insert_one("adopted", "{\"by\": \"taker\"}"));
         taker.disconnect();
         D_TESTS_DB_CORE_CHECK(maker.count_documents("adopted") == 1);
-        maker.drop_collection("adopted");
+        D_TESTS_DB_CORE_OK(maker.drop_collection("adopted"));
     }
 
     return;
@@ -549,7 +565,7 @@ execute_single_row and run_command, with a command document.
   - execute_update counts what a command wrote, which get_affected_rows()
     then answers
   - text that is not JSON is libbson's, packed; a command of no such name is
-    the server's 59, and its name; both query_exception
+    the server's 59, and its name; both query failures
   - a NUL is refused, D_DB_INVALID_ARGUMENT
 */
 void d_tests_mongodb_core_commands(
@@ -558,39 +574,39 @@ void d_tests_mongodb_core_commands(
 {
     std::printf("commands\n");
 
-    std::unique_ptr<db::buffered_result_set> reply =
-        _db.execute_query("{\"ping\": 1}");
+    db::buffered_result_set reply = D_TESTS_DB_CORE_MUST(
+        _db.execute_query("{\"ping\": 1}"));
 
-    D_TESTS_DB_CORE_CHECK( (reply->column_count() == 1u) &&
-                           (reply->column_name(0u) == "document") &&
-                           (reply->column_type(0u) == db::field_type::json) );
-    D_TESTS_DB_CORE_CHECK(contains(first_text(*reply), "\"ok\""));
+    D_TESTS_DB_CORE_CHECK( (reply.column_count() == 1u) &&
+                           (reply.column_name(0u) == "document") &&
+                           (reply.column_type(0u) == db::field_type::json) );
+    D_TESTS_DB_CORE_CHECK(contains(first_text(reply), "\"ok\""));
 
     // writes, counted
     D_TESTS_DB_CORE_CHECK(_db.execute_update(
                               "{\"insert\": \"cmd\", \"documents\": "
                               "[{\"_id\": 1}, {\"_id\": 2}]}") == 2);
     D_TESTS_DB_CORE_CHECK(_db.get_affected_rows() == 2);
-    D_TESTS_DB_CORE_CHECK(_db.execute("{\"update\": \"cmd\", \"updates\": "
-                                      "[{\"q\": {\"_id\": 1}, \"u\": "
-                                      "{\"$set\": {\"n\": 5}}}]}"));
+    D_TESTS_DB_CORE_OK(_db.execute("{\"update\": \"cmd\", \"updates\": "
+                                   "[{\"q\": {\"_id\": 1}, \"u\": "
+                                   "{\"$set\": {\"n\": 5}}}]}"));
     D_TESTS_DB_CORE_CHECK(_db.get_affected_rows() == 1);
 
     // a find's documents, and the first of them
-    std::unique_ptr<db::buffered_result_set> found =
-        _db.execute_query("{\"find\": \"cmd\", \"sort\": {\"_id\": 1}}");
+    db::buffered_result_set found = D_TESTS_DB_CORE_MUST(
+        _db.execute_query("{\"find\": \"cmd\", \"sort\": {\"_id\": 1}}"));
 
-    D_TESTS_DB_CORE_CHECK(found->row_count() == 2);
+    D_TESTS_DB_CORE_CHECK(found.row_count() == 2);
 
-    const std::optional<db::value> scalar =
-        _db.execute_scalar("{\"find\": \"cmd\", \"filter\": {\"_id\": 1}}");
+    const std::optional<db::value> scalar = D_TESTS_DB_CORE_MUST(
+        _db.execute_scalar("{\"find\": \"cmd\", \"filter\": {\"_id\": 1}}"));
 
     D_TESTS_DB_CORE_CHECK( (scalar.has_value()) &&
                            (contains(db::value_to_string(*scalar),
                                      "\"n\"")) );
     D_TESTS_DB_CORE_CHECK(_db.execute_single_row(
                               "{\"find\": \"cmd\", \"filter\": "
-                              "{\"_id\": 3}}").has_value() == false);
+                              "{\"_id\": 3}}") == std::nullopt);
 
     // run_command's reply, on another database
     D_TESTS_DB_CORE_CHECK(contains(_db.run_command("{\"buildInfo\": 1}",
@@ -598,34 +614,31 @@ void d_tests_mongodb_core_commands(
                                    "\"version\""));
 
     // failures
-    int bad_json = 0;
+    const db::DResult<db::buffered_result_set> unread =
+        _db.execute_query("{\"ping\": 1");
+    const int bad_json = (unread) ? 0
+                                  : unread.error().m_code;
 
-    try
-    {
-        (void)_db.execute_query("{\"ping\": 1");
-    }
-    catch (const db::query_exception& e)
-    {
-        bad_json = e.error_code();
-    }
-
-    D_TESTS_DB_CORE_CHECK( (db::face::mongodb::result_is_client(bad_json)) &&
+    D_TESTS_DB_CORE_CHECK( (!unread) &&
+                           (unread.error().m_kind ==
+                            db::failure_kind::query) &&
+                           (db::face::mongodb::result_is_client(bad_json)) &&
                            (db::face::mongodb::result_domain(bad_json) >=
                             D_MONGODB_DOMAIN_BSON) );
-    D_TESTS_DB_CORE_THROWS(_db.execute_update("{\"dtmNoSuchCommand\": 1}"),
-                           db::query_exception,
-                           D_MONGODB_ERROR_COMMAND_NOT_FOUND);
+    D_TESTS_DB_CORE_FAILS(_db.execute_update("{\"dtmNoSuchCommand\": 1}"),
+                          query,
+                          D_MONGODB_ERROR_COMMAND_NOT_FOUND);
     D_TESTS_DB_CORE_CHECK(_db.get_error_name() == "CommandNotFound");
     D_TESTS_DB_CORE_CHECK(contains(_db.get_last_error(),
                                    "server 59, CommandNotFound"));
-    D_TESTS_DB_CORE_THROWS(_db.execute_query(std::string("{\"ping\":\0 1}",
-                                                         12)),
-                           db::query_exception,
-                           D_DB_INVALID_ARGUMENT);
-    D_TESTS_DB_CORE_THROWS(_db.run_command(std::string("{\0}", 3)),
-                           db::query_exception,
-                           D_DB_INVALID_ARGUMENT);
-    _db.drop_collection("cmd");
+    D_TESTS_DB_CORE_FAILS(_db.execute_query(std::string("{\"ping\":\0 1}",
+                          12)),
+                          query,
+                          D_DB_INVALID_ARGUMENT);
+    D_TESTS_DB_CORE_FAILS(_db.run_command(std::string("{\0}", 3)),
+                          query,
+                          D_DB_INVALID_ARGUMENT);
+    D_TESTS_DB_CORE_OK(_db.drop_collection("cmd"));
 
     return;
 }
@@ -656,14 +669,14 @@ void d_tests_mongodb_core_documents(
 {
     std::printf("documents\n");
 
-    const std::string made = _db.insert_one("docs", "{\"n\": 1}");
+    const std::string made =
+        D_TESTS_DB_CORE_MUST(_db.insert_one("docs", "{\"n\": 1}"));
 
     D_TESTS_DB_CORE_CHECK(contains(made, "$oid"));
-    D_TESTS_DB_CORE_CHECK( (_db.get_last_inserted_id().has_value()) &&
-                           (*_db.get_last_inserted_id() == made) );
-    D_TESTS_DB_CORE_THROWS(_db.get_last_insert_id(),
-                           db::query_exception,
-                           D_DB_MISMATCH);
+    D_TESTS_DB_CORE_CHECK(_db.get_last_inserted_id() == made);
+    D_TESTS_DB_CORE_FAILS(_db.get_last_insert_id(),
+                          query,
+                          D_DB_MISMATCH);
     D_TESTS_DB_CORE_CHECK(contains(_db.insert_one("docs",
                                                   "{\"_id\": 42, \"n\": 2}"),
                                    "42"));
@@ -674,62 +687,68 @@ void d_tests_mongodb_core_documents(
                                           "{\"n\": 5}]") == 3);
     D_TESTS_DB_CORE_CHECK(_db.get_affected_rows() == 3);
 
-    // a duplicate, unordered: the others go in, the first failure thrown
-    D_TESTS_DB_CORE_THROWS(_db.insert_many("docs",
-                                           "[{\"_id\": 42}, {\"n\": 6}]",
-                                           false),
-                           db::query_exception,
-                           D_MONGODB_ERROR_DUPLICATE_KEY);
+    // a duplicate, unordered: the others go in, the first failure returned
+    D_TESTS_DB_CORE_FAILS(
+        _db.insert_many("docs", "[{\"_id\": 42}, {\"n\": 6}]", false),
+        query,
+        D_MONGODB_ERROR_DUPLICATE_KEY);
     D_TESTS_DB_CORE_CHECK(_db.get_affected_rows() == 1);
     D_TESTS_DB_CORE_CHECK(_db.get_error_name() == "DuplicateKey");
-    D_TESTS_DB_CORE_CHECK( (_db.get_error_reply().has_value()) &&
-                           (contains(*_db.get_error_reply(), "writeErrors")) );
+    const std::optional<std::string> reply =
+        D_TESTS_DB_CORE_MUST(_db.get_error_reply());
+
+    D_TESTS_DB_CORE_CHECK( (reply.has_value()) &&
+                           (contains(*reply, "writeErrors")) );
 
     // finding
-    std::unique_ptr<db::buffered_result_set> found =
+    db::buffered_result_set found = D_TESTS_DB_CORE_MUST(
         _db.find("docs", "{\"n\": {\"$gte\": 3}}",
-                 "{\"sort\": {\"n\": -1}, \"projection\": {\"_id\": 0}}");
+                 "{\"sort\": {\"n\": -1}, \"projection\": {\"_id\": 0}}"));
 
-    D_TESTS_DB_CORE_CHECK(found->row_count() == 4);
-    D_TESTS_DB_CORE_CHECK(contains(first_text(*found), "6"));
-    D_TESTS_DB_CORE_CHECK(_db.find("docs")->row_count() == 6);
-    D_TESTS_DB_CORE_CHECK(_db.find_one("docs", "{\"_id\": 42}").has_value());
-    D_TESTS_DB_CORE_CHECK(!_db.find_one("docs", "{\"_id\": 43}").has_value());
+    D_TESTS_DB_CORE_CHECK(found.row_count() == 4);
+    D_TESTS_DB_CORE_CHECK(contains(first_text(found), "6"));
+    D_TESTS_DB_CORE_CHECK(D_TESTS_DB_CORE_MUST(_db.find("docs")).row_count() ==
+                          6);
+    D_TESTS_DB_CORE_CHECK(D_TESTS_DB_CORE_MUST(
+                              _db.find_one("docs", "{\"_id\": 42}"))
+                              .has_value());
+    D_TESTS_DB_CORE_CHECK(_db.find_one("docs", "{\"_id\": 43}") ==
+                          std::nullopt);
 
-    std::unique_ptr<db::buffered_result_set> keyed =
-        _db.find_keyed("docs", "{\"_id\": 42}");
+    db::buffered_result_set keyed = D_TESTS_DB_CORE_MUST(
+        _db.find_keyed("docs", "{\"_id\": 42}"));
 
-    D_TESTS_DB_CORE_CHECK( (keyed->column_count() == 2u) &&
-                           (keyed->column_name(0u) == "_id") &&
-                           (keyed->next()) &&
-                           (keyed->get_string(static_cast<std::size_t>(0))
+    D_TESTS_DB_CORE_CHECK( (keyed.column_count() == 2u) &&
+                           (keyed.column_name(0u) == "_id") &&
+                           (keyed.next()) &&
+                           (keyed.get_string(static_cast<std::size_t>(0))
                                 == std::string("{ \"_id\" : { \"$numberInt\" "
                                                ": \"42\" } }")) );
 
     // changing
-    mongodb::mongo_write_result written =
-        _db.update_one("docs", "{\"_id\": 42}", "{\"$set\": {\"n\": 20}}");
+    mongodb::mongo_write_result written = D_TESTS_DB_CORE_MUST(
+        _db.update_one("docs", "{\"_id\": 42}", "{\"$set\": {\"n\": 20}}"));
 
     D_TESTS_DB_CORE_CHECK( (written.matched == 1) &&
                            (written.modified == 1) );
-    written = _db.update_many("docs", "{\"n\": {\"$lt\": 6}}",
-                              "{\"$inc\": {\"n\": 100}}");
+    written = D_TESTS_DB_CORE_MUST(
+        _db.update_many("docs", "{\"n\": {\"$lt\": 6}}",
+                        "{\"$inc\": {\"n\": 100}}"));
     D_TESTS_DB_CORE_CHECK( (written.matched == 4) &&
                            (written.modified == 4) &&
                            (_db.get_affected_rows() == 4) );
-    written = _db.update_one("docs", "{\"_id\": 77}",
-                             "{\"$set\": {\"n\": 77}}",
-                             "{\"upsert\": true}");
+    written = D_TESTS_DB_CORE_MUST(
+        _db.update_one("docs", "{\"_id\": 77}",
+                       "{\"$set\": {\"n\": 77}}",
+                       "{\"upsert\": true}"));
     D_TESTS_DB_CORE_CHECK( (written.upserted == 1) &&
                            (_db.get_last_insert_id() == 77) );
-    written = _db.replace_one("docs", "{\"_id\": 77}", "{\"n\": 78}");
+    written = D_TESTS_DB_CORE_MUST(
+        _db.replace_one("docs", "{\"_id\": 77}", "{\"n\": 78}"));
     D_TESTS_DB_CORE_CHECK(written.modified == 1);
-    D_TESTS_DB_CORE_CHECK(throws_client<db::query_exception>(
-        [&_db]()
-        {
-            (void)_db.replace_one("docs", "{\"_id\": 77}",
-                                  "{\"$set\": {\"n\": 1}}");
-        }));
+    D_TESTS_DB_CORE_CHECK(client_failure(
+        _db.replace_one("docs", "{\"_id\": 77}", "{\"$set\": {\"n\": 1}}"),
+        db::failure_kind::query));
     D_TESTS_DB_CORE_CHECK(_db.delete_one("docs", "{\"_id\": 77}") == 1);
     D_TESTS_DB_CORE_CHECK(_db.delete_one("docs", "{\"_id\": 77}") == 0);
 
@@ -740,42 +759,45 @@ void d_tests_mongodb_core_documents(
                           4);
     D_TESTS_DB_CORE_CHECK(_db.count_documents("nothing") == 0);
     D_TESTS_DB_CORE_CHECK(_db.estimated_document_count("docs") == 6);
-    D_TESTS_DB_CORE_CHECK(_db.distinct("docs", "n")->row_count() == 6);
+    D_TESTS_DB_CORE_CHECK(
+        D_TESTS_DB_CORE_MUST(_db.distinct("docs", "n")).row_count() == 6);
     D_TESTS_DB_CORE_CHECK(contains(
-        first_text(*_db.aggregate("docs",
+        first_text(_db.aggregate("docs",
                                   "[{\"$group\": {\"_id\": null, "
                                   "\"total\": {\"$sum\": 1}}}]")),
         "6"));
 
     // finding and modifying
-    const std::optional<std::string> before =
+    const std::optional<std::string> before = D_TESTS_DB_CORE_MUST(
         _db.find_one_and_update("docs", "{\"_id\": 42}",
-                                "{\"$set\": {\"n\": 21}}");
+                                "{\"$set\": {\"n\": 21}}"));
 
     D_TESTS_DB_CORE_CHECK( (before.has_value()) &&
                            (contains(*before, "20")) );
     D_TESTS_DB_CORE_CHECK(contains(
-        _db.find_one_and_replace("docs", "{\"_id\": 42}", "{\"n\": 22}",
-                                 "{\"returnDocument\": \"after\"}")
-            .value_or(""),
+        D_TESTS_DB_CORE_MUST(_db.find_one_and_replace(
+            "docs", "{\"_id\": 42}", "{\"n\": 22}",
+            "{\"returnDocument\": \"after\"}")).value_or(""),
         "22"));
-    D_TESTS_DB_CORE_CHECK(!_db.find_one_and_delete("docs", "{\"_id\": 99}")
-                               .has_value());
-    D_TESTS_DB_CORE_CHECK(_db.find_one_and_delete("docs", "{\"_id\": 42}")
+    D_TESTS_DB_CORE_CHECK(_db.find_one_and_delete("docs", "{\"_id\": 99}") ==
+                          std::nullopt);
+    D_TESTS_DB_CORE_CHECK(D_TESTS_DB_CORE_MUST(
+                              _db.find_one_and_delete("docs", "{\"_id\": 42}"))
                               .has_value());
 
     // many writes at once
-    written = _db.bulk_write("docs",
-                             "[{\"insertOne\": {\"document\": "
-                             "{\"_id\": 500}}}, {\"deleteMany\": "
-                             "{\"filter\": {\"n\": {\"$gt\": 100}}}}]");
+    written = D_TESTS_DB_CORE_MUST(
+        _db.bulk_write("docs",
+                       "[{\"insertOne\": {\"document\": "
+                       "{\"_id\": 500}}}, {\"deleteMany\": "
+                       "{\"filter\": {\"n\": {\"$gt\": 100}}}}]"));
     D_TESTS_DB_CORE_CHECK( (written.inserted == 1) &&
                            (written.deleted == 4) );
-    D_TESTS_DB_CORE_THROWS(_db.bulk_write("docs",
-                                          "[{\"insertOne\": {\"document\": "
-                                          "{\"_id\": 500}}}]"),
-                           db::query_exception,
-                           D_MONGODB_ERROR_DUPLICATE_KEY);
+    D_TESTS_DB_CORE_FAILS(
+        _db.bulk_write("docs",
+                       "[{\"insertOne\": {\"document\": {\"_id\": 500}}}]"),
+        query,
+        D_MONGODB_ERROR_DUPLICATE_KEY);
 
     // across collections, from 8.0
     const std::string models = "[{\"insertOne\": {\"namespace\": \"" +
@@ -784,27 +806,30 @@ void d_tests_mongodb_core_documents(
 
     if (_db.supports_bulk_write())
     {
-        D_TESTS_DB_CORE_CHECK(_db.client_bulk_write(models).inserted == 1);
+        D_TESTS_DB_CORE_CHECK(
+            D_TESTS_DB_CORE_MUST(_db.client_bulk_write(models)).inserted ==
+            1);
     }
     else
     {
-        D_TESTS_DB_CORE_THROWS(_db.client_bulk_write(models),
-                               db::query_exception,
-                               D_DB_UNSUPPORTED);
+        D_TESTS_DB_CORE_FAILS(_db.client_bulk_write(models),
+                              query,
+                              D_DB_UNSUPPORTED);
     }
 
     // refusals
-    D_TESTS_DB_CORE_THROWS(_db.insert_one("docs",
-                                          std::string("{\"a\": \"\0\"}", 11)),
-                           db::query_exception,
-                           D_DB_INVALID_ARGUMENT);
-    D_TESTS_DB_CORE_THROWS(_db.find(std::string("do\0cs", 5)),
-                           db::query_exception,
-                           D_DB_INVALID_ARGUMENT);
-    D_TESTS_DB_CORE_CHECK(throws_client<db::query_exception>(
-        [&_db]() { (void)_db.update_one("docs", "{}", "{\"n\": 1}"); }));
-    _db.drop_collection("docs");
-    _db.drop_collection("other");
+    D_TESTS_DB_CORE_FAILS(
+        _db.insert_one("docs", std::string("{\"a\": \"\0\"}", 11)),
+        query,
+        D_DB_INVALID_ARGUMENT);
+    D_TESTS_DB_CORE_FAILS(_db.find(std::string("do\0cs", 5)),
+                          query,
+                          D_DB_INVALID_ARGUMENT);
+    D_TESTS_DB_CORE_CHECK(
+        client_failure(_db.update_one("docs", "{}", "{\"n\": 1}"),
+                       db::failure_kind::query));
+    D_TESTS_DB_CORE_OK(_db.drop_collection("docs"));
+    D_TESTS_DB_CORE_OK(_db.drop_collection("other"));
 
     return;
 }
@@ -837,70 +862,72 @@ void d_tests_mongodb_core_cursors(
     }
 
     documents += "]";
-    (void)_db.insert_many("cur", documents);
+    D_TESTS_DB_CORE_CHECK(_db.insert_many("cur", documents) == 5);
 
-    std::unique_ptr<mongodb::mongo_cursor> cursor =
+    std::unique_ptr<mongodb::mongo_cursor> cursor = D_TESTS_DB_CORE_MUST(
         _db.find_cursor("cur", "", "{\"sort\": {\"_id\": 1}, "
-                                   "\"batchSize\": 2}");
+                                   "\"batchSize\": 2}"));
 
     D_TESTS_DB_CORE_CHECK( (cursor->is_open()) &&
                            (!cursor->is_done()) );
-    D_TESTS_DB_CORE_CHECK(cursor->fetch(3u)->row_count() == 3);
-    D_TESTS_DB_CORE_CHECK(cursor->fetch(3u)->row_count() == 2);
+    D_TESTS_DB_CORE_CHECK(
+        D_TESTS_DB_CORE_MUST(cursor->fetch(3u)).row_count() == 3);
+    D_TESTS_DB_CORE_CHECK(
+        D_TESTS_DB_CORE_MUST(cursor->fetch(3u)).row_count() == 2);
     D_TESTS_DB_CORE_CHECK(cursor->is_done());
-    D_TESTS_DB_CORE_CHECK(cursor->fetch(3u)->row_count() == 0);
+    D_TESTS_DB_CORE_CHECK(
+        D_TESTS_DB_CORE_MUST(cursor->fetch(3u)).row_count() == 0);
     cursor->close();
-    D_TESTS_DB_CORE_THROWS(cursor->fetch(1u),
-                           db::query_exception,
-                           D_DB_INVALID_ARGUMENT);
+    D_TESTS_DB_CORE_FAILS(cursor->fetch(1u), query, D_DB_INVALID_ARGUMENT);
 
-    cursor = _db.find_cursor("cur");
-    D_TESTS_DB_CORE_THROWS(cursor->fetch(0u),
-                           db::query_exception,
-                           D_DB_INVALID_ARGUMENT);
-    cursor = _db.aggregate_cursor("cur", "[{\"$match\": {\"_id\": "
-                                         "{\"$gte\": 3}}}]");
-    D_TESTS_DB_CORE_CHECK(cursor->fetch(10u)->row_count() == 2);
-    cursor = _db.command_cursor("{\"listCollections\": 1, "
-                                "\"nameOnly\": true}");
-    D_TESTS_DB_CORE_CHECK(cursor->fetch(100u)->row_count() >= 1);
+    cursor = D_TESTS_DB_CORE_MUST(_db.find_cursor("cur"));
+    D_TESTS_DB_CORE_FAILS(cursor->fetch(0u), query, D_DB_INVALID_ARGUMENT);
+    cursor = D_TESTS_DB_CORE_MUST(
+        _db.aggregate_cursor("cur", "[{\"$match\": {\"_id\": "
+                                    "{\"$gte\": 3}}}]"));
+    D_TESTS_DB_CORE_CHECK(
+        D_TESTS_DB_CORE_MUST(cursor->fetch(10u)).row_count() == 2);
+    cursor = D_TESTS_DB_CORE_MUST(
+        _db.command_cursor("{\"listCollections\": 1, \"nameOnly\": true}"));
+    D_TESTS_DB_CORE_CHECK(
+        D_TESTS_DB_CORE_MUST(cursor->fetch(100u)).row_count() >= 1);
 
     // the connection closes what it handed out
     {
         mongo_connection other(config());
 
-        other.connect();
-        cursor = other.find_cursor("cur");
+        D_TESTS_DB_CORE_OK(other.connect());
+        cursor = D_TESTS_DB_CORE_MUST(other.find_cursor("cur"));
         other.disconnect();
         D_TESTS_DB_CORE_CHECK(!cursor->is_open());
-        D_TESTS_DB_CORE_THROWS(cursor->fetch(1u),
-                               db::query_exception,
-                               D_DB_INVALID_ARGUMENT);
-        other.connect();
-        cursor = other.find_cursor("cur");
+        D_TESTS_DB_CORE_FAILS(cursor->fetch(1u),
+                              query,
+                              D_DB_INVALID_ARGUMENT);
+        D_TESTS_DB_CORE_OK(other.connect());
+        cursor = D_TESTS_DB_CORE_MUST(other.find_cursor("cur"));
     }
 
     D_TESTS_DB_CORE_CHECK(!cursor->is_open());
-    D_TESTS_DB_CORE_THROWS(cursor->fetch(1u),
-                           db::query_exception,
-                           D_DB_INVALID_ARGUMENT);
+    D_TESTS_DB_CORE_FAILS(cursor->fetch(1u), query, D_DB_INVALID_ARGUMENT);
     cursor.reset();
 
     // a transaction's cursor, read after it ends
     if (_db.supports_transactions())
     {
-        _db.begin_transaction();
-        cursor = _db.find_cursor("cur", "", "{\"batchSize\": 1}");
-        D_TESTS_DB_CORE_CHECK(cursor->fetch(1u)->row_count() == 1);
-        _db.commit();
-        D_TESTS_DB_CORE_THROWS(cursor->fetch(1u),
-                               db::query_exception,
-                               D_MONGODB_ERROR_TRANSACTION_CURSOR);
+        D_TESTS_DB_CORE_OK(_db.begin_transaction());
+        cursor = D_TESTS_DB_CORE_MUST(
+            _db.find_cursor("cur", "", "{\"batchSize\": 1}"));
+        D_TESTS_DB_CORE_CHECK(
+            D_TESTS_DB_CORE_MUST(cursor->fetch(1u)).row_count() == 1);
+        D_TESTS_DB_CORE_OK(_db.commit());
+        D_TESTS_DB_CORE_FAILS(cursor->fetch(1u),
+                              query,
+                              D_MONGODB_ERROR_TRANSACTION_CURSOR);
         cursor.reset();
         D_TESTS_DB_CORE_CHECK(_db.count_documents("cur") == 5);
     }
 
-    _db.drop_collection("cur");
+    D_TESTS_DB_CORE_OK(_db.drop_collection("cur"));
 
     return;
 }
@@ -924,19 +951,20 @@ void d_tests_mongodb_core_streams(
     // a deployment without them
     if (!_db.supports_change_streams())
     {
-        D_TESTS_DB_CORE_THROWS(_db.watch_collection("events"),
-                               db::query_exception,
-                               D_DB_UNSUPPORTED);
+        D_TESTS_DB_CORE_FAILS(_db.watch_collection("events"),
+                              query,
+                              D_DB_UNSUPPORTED);
 
         return;
     }
 
-    _db.create_collection("events");
+    D_TESTS_DB_CORE_OK(_db.create_collection("events"));
 
     std::unique_ptr<mongodb::mongo_change_stream> stream =
-        _db.watch_collection("events", "", "{\"maxAwaitTimeMS\": 200}");
+        D_TESTS_DB_CORE_MUST(_db.watch_collection(
+            "events", "", "{\"maxAwaitTimeMS\": 200}"));
 
-    (void)_db.insert_one("events", "{\"_id\": 1}");
+    D_TESTS_DB_CORE_OK(_db.insert_one("events", "{\"_id\": 1}"));
 
     std::string seen;
 
@@ -944,29 +972,32 @@ void d_tests_mongodb_core_streams(
     for (int tries = 0; ( (tries < 20) &&
                           (seen.empty()) ); ++tries)
     {
-        seen = all_text(*stream->fetch(10u));
+        seen = all_text(stream->fetch(10u));
     }
 
     D_TESTS_DB_CORE_CHECK(contains(seen, "\"insert\""));
 
-    const std::optional<std::string> token = stream->resume_token();
+    const std::optional<std::string> token =
+        D_TESTS_DB_CORE_MUST(stream->resume_token());
 
     D_TESTS_DB_CORE_CHECK( (token.has_value()) &&
                            (contains(*token, "_data")) );
 
-    (void)_db.insert_one("events", "{\"_id\": 2}");
+    D_TESTS_DB_CORE_OK(_db.insert_one("events", "{\"_id\": 2}"));
 
     std::unique_ptr<mongodb::mongo_change_stream> after =
-        _db.watch_collection("events", "",
-                             "{\"maxAwaitTimeMS\": 200, \"resumeAfter\": " +
-                                 token.value_or("{}") + "}");
+        D_TESTS_DB_CORE_MUST(_db.watch_collection(
+            "events",
+            "",
+            "{\"maxAwaitTimeMS\": 200, \"resumeAfter\": " +
+                token.value_or("{}") + "}"));
 
     seen.clear();
 
     for (int tries = 0; ( (tries < 20) &&
                           (seen.empty()) ); ++tries)
     {
-        seen = all_text(*after->fetch(10u));
+        seen = all_text(after->fetch(10u));
     }
 
     D_TESTS_DB_CORE_CHECK( (contains(seen, "2")) &&
@@ -974,28 +1005,27 @@ void d_tests_mongodb_core_streams(
                                       "\"1\" }") == std::string::npos) );
 
     // the other two, open; closed ones refuse
-    D_TESTS_DB_CORE_CHECK(_db.watch_database()->is_open());
-    D_TESTS_DB_CORE_CHECK(_db.watch_deployment("[{\"$match\": "
-                                               "{\"ns.db\": \"" +
-                                               g_database + "\"}}]")
-                              ->is_open());
+    D_TESTS_DB_CORE_CHECK(
+        D_TESTS_DB_CORE_MUST(_db.watch_database())->is_open());
+    D_TESTS_DB_CORE_CHECK(
+        D_TESTS_DB_CORE_MUST(_db.watch_deployment(
+            "[{\"$match\": {\"ns.db\": \"" + g_database + "\"}}]"))
+            ->is_open());
     stream->close();
-    D_TESTS_DB_CORE_THROWS(stream->fetch(1u),
-                           db::query_exception,
-                           D_DB_INVALID_ARGUMENT);
-    D_TESTS_DB_CORE_THROWS(stream->resume_token(),
-                           db::query_exception,
-                           D_DB_INVALID_ARGUMENT);
+    D_TESTS_DB_CORE_FAILS(stream->fetch(1u), query, D_DB_INVALID_ARGUMENT);
+    D_TESTS_DB_CORE_FAILS(stream->resume_token(),
+                          query,
+                          D_DB_INVALID_ARGUMENT);
 
     {
         mongo_connection other(config());
 
-        other.connect();
-        stream = other.watch_collection("events");
+        D_TESTS_DB_CORE_OK(other.connect());
+        stream = D_TESTS_DB_CORE_MUST(other.watch_collection("events"));
     }
 
     D_TESTS_DB_CORE_CHECK(!stream->is_open());
-    _db.drop_collection("events");
+    D_TESTS_DB_CORE_OK(_db.drop_collection("events"));
 
     return;
 }
@@ -1023,50 +1053,54 @@ void d_tests_mongodb_core_schema(
     // databases
     const std::string elsewhere = g_database + "_b";
 
-    _db.use_database(elsewhere);
+    D_TESTS_DB_CORE_OK(_db.use_database(elsewhere));
     D_TESTS_DB_CORE_CHECK(_db.get_database_name() == elsewhere);
-    (void)_db.insert_one("c", "{}");
-    D_TESTS_DB_CORE_CHECK(_db.has_database(elsewhere));
+    D_TESTS_DB_CORE_OK(_db.insert_one("c", "{}"));
+    D_TESTS_DB_CORE_CHECK(_db.has_database(elsewhere) == true);
 
-    const std::vector<std::string> databases = _db.list_databases();
+    const std::vector<std::string> databases =
+        D_TESTS_DB_CORE_MUST(_db.list_databases());
 
     D_TESTS_DB_CORE_CHECK(std::find(databases.begin(),
                                     databases.end(),
                                     elsewhere) != databases.end());
-    _db.use_database(g_database);
-    _db.drop_database(elsewhere);
-    D_TESTS_DB_CORE_CHECK(!_db.has_database(elsewhere));
-    _db.drop_database(elsewhere);
-    D_TESTS_DB_CORE_THROWS(_db.use_database("no/such"),
-                           db::query_exception,
-                           D_MONGODB_ERROR_INVALID_NAMESPACE);
+    D_TESTS_DB_CORE_OK(_db.use_database(g_database));
+    D_TESTS_DB_CORE_OK(_db.drop_database(elsewhere));
+    D_TESTS_DB_CORE_CHECK(_db.has_database(elsewhere) == false);
+    D_TESTS_DB_CORE_OK(_db.drop_database(elsewhere));
+    D_TESTS_DB_CORE_FAILS(_db.use_database("no/such"),
+                          query,
+                          D_MONGODB_ERROR_INVALID_NAMESPACE);
 
     // collections
-    _db.create_collection("capped", "{\"capped\": true, \"size\": 4096}");
-    _db.create_collection("capped");
-    D_TESTS_DB_CORE_THROWS(_db.create_collection("capped", "", false),
-                           db::query_exception,
-                           D_MONGODB_ERROR_NAMESPACE_EXISTS);
-    D_TESTS_DB_CORE_CHECK(_db.has_collection("capped"));
+    D_TESTS_DB_CORE_OK(
+        _db.create_collection("capped", "{\"capped\": true, \"size\": 4096}"));
+    D_TESTS_DB_CORE_OK(_db.create_collection("capped"));
+    D_TESTS_DB_CORE_FAILS(_db.create_collection("capped", "", false),
+                          query,
+                          D_MONGODB_ERROR_NAMESPACE_EXISTS);
+    D_TESTS_DB_CORE_CHECK(_db.has_collection("capped") == true);
     D_TESTS_DB_CORE_CHECK(contains(_db.get_collection_info("capped"),
                                    "\"capped\" : true"));
-    _db.create_collection("other");
-    _db.rename_collection("capped", "renamed");
-    D_TESTS_DB_CORE_THROWS(_db.rename_collection("renamed", "other"),
-                           db::query_exception,
-                           D_MONGODB_ERROR_NAMESPACE_EXISTS);
-    _db.rename_collection("renamed", "other", true);
-    D_TESTS_DB_CORE_CHECK( (_db.has_collection("other")) &&
-                           (!_db.has_collection("renamed")) );
+    D_TESTS_DB_CORE_OK(_db.create_collection("other"));
+    D_TESTS_DB_CORE_OK(_db.rename_collection("capped", "renamed"));
+    D_TESTS_DB_CORE_FAILS(_db.rename_collection("renamed", "other"),
+                          query,
+                          D_MONGODB_ERROR_NAMESPACE_EXISTS);
+    D_TESTS_DB_CORE_OK(_db.rename_collection("renamed", "other", true));
+    D_TESTS_DB_CORE_CHECK( (_db.has_collection("other") == true) &&
+                           (_db.has_collection("renamed") == false) );
 
     // views
-    _db.create_view("view", "other", "[{\"$match\": {}}]");
-    D_TESTS_DB_CORE_CHECK( (_db.has_view("view")) &&
-                           (!_db.has_collection("view")) );
+    D_TESTS_DB_CORE_OK(
+        _db.create_view("view", "other", "[{\"$match\": {}}]"));
+    D_TESTS_DB_CORE_CHECK( (_db.has_view("view") == true) &&
+                           (_db.has_collection("view") == false) );
     D_TESTS_DB_CORE_CHECK(_db.list_views() ==
                           std::vector<std::string>{ "view" });
 
-    const std::vector<std::string> collections = _db.list_collections();
+    const std::vector<std::string> collections =
+        D_TESTS_DB_CORE_MUST(_db.list_collections());
 
     D_TESTS_DB_CORE_CHECK( (std::find(collections.begin(),
                                       collections.end(),
@@ -1074,38 +1108,39 @@ void d_tests_mongodb_core_schema(
                            (std::find(collections.begin(),
                                       collections.end(),
                                       "view") == collections.end()) );
-    _db.drop_view("view");
-    D_TESTS_DB_CORE_CHECK(!_db.has_view("view"));
+    D_TESTS_DB_CORE_OK(_db.drop_view("view"));
+    D_TESTS_DB_CORE_CHECK(_db.has_view("view") == false);
 
     // indexes
-    _db.create_index("indexed", "by_n", "{\"n\": 1}", true);
-    _db.create_index("indexed", "by_n", "{\"m\": 1}");
-    D_TESTS_DB_CORE_THROWS(_db.create_index("indexed", "by_n", "{\"n\": 1}",
-                                            false, "", false),
-                           db::query_exception,
-                           D_DB_EXISTS);
-    D_TESTS_DB_CORE_CHECK(_db.has_index("indexed", "by_n"));
+    D_TESTS_DB_CORE_OK(
+        _db.create_index("indexed", "by_n", "{\"n\": 1}", true));
+    D_TESTS_DB_CORE_OK(_db.create_index("indexed", "by_n", "{\"m\": 1}"));
+    D_TESTS_DB_CORE_FAILS(_db.create_index("indexed", "by_n", "{\"n\": 1}",
+                                           false, "", false),
+                          query,
+                          D_DB_EXISTS);
+    D_TESTS_DB_CORE_CHECK(_db.has_index("indexed", "by_n") == true);
     D_TESTS_DB_CORE_CHECK(_db.list_indexes("indexed") ==
                           (std::vector<std::string>{ "_id_", "by_n" }));
-    D_TESTS_DB_CORE_CHECK(contains(all_text(*_db.describe_indexes("indexed")),
+    D_TESTS_DB_CORE_CHECK(contains(all_text(_db.describe_indexes("indexed")),
                                    "\"unique\" : true"));
-    (void)_db.insert_one("indexed", "{\"n\": 1}");
-    D_TESTS_DB_CORE_THROWS(_db.insert_one("indexed", "{\"n\": 1}"),
-                           db::query_exception,
-                           D_MONGODB_ERROR_DUPLICATE_KEY);
-    _db.drop_index("indexed", "by_n");
-    _db.drop_index("indexed", "by_n");
-    D_TESTS_DB_CORE_THROWS(_db.drop_index("indexed", "by_n", false),
-                           db::query_exception,
-                           D_MONGODB_ERROR_INDEX_NOT_FOUND);
+    D_TESTS_DB_CORE_OK(_db.insert_one("indexed", "{\"n\": 1}"));
+    D_TESTS_DB_CORE_FAILS(_db.insert_one("indexed", "{\"n\": 1}"),
+                          query,
+                          D_MONGODB_ERROR_DUPLICATE_KEY);
+    D_TESTS_DB_CORE_OK(_db.drop_index("indexed", "by_n"));
+    D_TESTS_DB_CORE_OK(_db.drop_index("indexed", "by_n"));
+    D_TESTS_DB_CORE_FAILS(_db.drop_index("indexed", "by_n", false),
+                          query,
+                          D_MONGODB_ERROR_INDEX_NOT_FOUND);
 
     // dropping
-    _db.drop_collection("other");
-    _db.drop_collection("indexed");
-    _db.drop_collection("other");
-    D_TESTS_DB_CORE_THROWS(_db.drop_collection("other", false),
-                           db::query_exception,
-                           D_MONGODB_ERROR_NAMESPACE_NOT_FOUND);
+    D_TESTS_DB_CORE_OK(_db.drop_collection("other"));
+    D_TESTS_DB_CORE_OK(_db.drop_collection("indexed"));
+    D_TESTS_DB_CORE_OK(_db.drop_collection("other"));
+    D_TESTS_DB_CORE_FAILS(_db.drop_collection("other", false),
+                          query,
+                          D_MONGODB_ERROR_NAMESPACE_NOT_FOUND);
 
     return;
 }
@@ -1116,7 +1151,7 @@ d_tests_mongodb_core_transactions
   Tests the following:
   - begin_transaction, in_transaction, commit, rollback, what each left
   - begin_transaction with options; the guard, its rollback and commit
-  - one already open is transaction_exception, the driver's code, the open
+  - one already open is a transaction failure, the driver's code, the open
     one left as it was
   - a write that fails fails the transaction on the server:
     in_failed_transaction, until the rollback
@@ -1131,36 +1166,38 @@ void d_tests_mongodb_core_transactions(
     // a deployment without them
     if (!_db.supports_transactions())
     {
-        D_TESTS_DB_CORE_THROWS(_db.begin_transaction(),
-                               db::transaction_exception,
-                               D_DB_UNSUPPORTED);
+        D_TESTS_DB_CORE_FAILS(_db.begin_transaction(),
+                              transaction,
+                              D_DB_UNSUPPORTED);
 
         return;
     }
 
-    _db.create_collection("tx");
+    D_TESTS_DB_CORE_OK(_db.create_collection("tx"));
     D_TESTS_DB_CORE_CHECK( (!_db.in_transaction()) &&
-                           (_db.get_auto_commit()) );
-    _db.begin_transaction();
+                           (_db.get_auto_commit() == true) );
+    D_TESTS_DB_CORE_OK(_db.begin_transaction());
     D_TESTS_DB_CORE_CHECK( (_db.in_transaction()) &&
-                           (!_db.get_auto_commit()) );
-    (void)_db.insert_one("tx", "{\"_id\": 1}");
-    _db.rollback();
+                           (_db.get_auto_commit() == false) );
+    D_TESTS_DB_CORE_OK(_db.insert_one("tx", "{\"_id\": 1}"));
+    D_TESTS_DB_CORE_OK(_db.rollback());
     D_TESTS_DB_CORE_CHECK(_db.count_documents("tx") == 0);
-    _db.begin_transaction("{\"writeConcern\": {\"w\": \"majority\"}, "
-                          "\"maxCommitTimeMS\": 5000}");
-    (void)_db.insert_one("tx", "{\"_id\": 2}");
-    D_TESTS_DB_CORE_CHECK(throws_client<db::transaction_exception>(
-        [&_db]() { _db.begin_transaction(); }));
+    D_TESTS_DB_CORE_OK(_db.begin_transaction(
+        "{\"writeConcern\": {\"w\": \"majority\"}, "
+        "\"maxCommitTimeMS\": 5000}"));
+    D_TESTS_DB_CORE_OK(_db.insert_one("tx", "{\"_id\": 2}"));
+    D_TESTS_DB_CORE_CHECK(client_failure(_db.begin_transaction(),
+                                         db::failure_kind::transaction));
     D_TESTS_DB_CORE_CHECK(_db.in_transaction());
-    _db.commit();
+    D_TESTS_DB_CORE_OK(_db.commit());
     D_TESTS_DB_CORE_CHECK(_db.count_documents("tx") == 1);
 
     // the guard
     {
         db::transaction<mongo_connection> work(_db);
 
-        (void)_db.insert_one("tx", "{\"_id\": 3}");
+        D_TESTS_DB_CORE_OK(work.result());
+        D_TESTS_DB_CORE_OK(_db.insert_one("tx", "{\"_id\": 3}"));
     }
 
     D_TESTS_DB_CORE_CHECK(_db.count_documents("tx") == 1);
@@ -1168,22 +1205,22 @@ void d_tests_mongodb_core_transactions(
     {
         db::transaction<mongo_connection> work(_db);
 
-        (void)_db.insert_one("tx", "{\"_id\": 4}");
-        work.commit();
+        D_TESTS_DB_CORE_OK(_db.insert_one("tx", "{\"_id\": 4}"));
+        D_TESTS_DB_CORE_OK(work.commit());
     }
 
     D_TESTS_DB_CORE_CHECK(_db.count_documents("tx") == 2);
 
     // a failure fails the transaction
-    _db.begin_transaction();
-    D_TESTS_DB_CORE_THROWS(_db.insert_one("tx", "{\"_id\": 2}"),
-                           db::query_exception,
-                           D_MONGODB_ERROR_DUPLICATE_KEY);
+    D_TESTS_DB_CORE_OK(_db.begin_transaction());
+    D_TESTS_DB_CORE_FAILS(_db.insert_one("tx", "{\"_id\": 2}"),
+                          query,
+                          D_MONGODB_ERROR_DUPLICATE_KEY);
     D_TESTS_DB_CORE_CHECK(_db.in_failed_transaction());
-    _db.rollback();
+    D_TESTS_DB_CORE_OK(_db.rollback());
     D_TESTS_DB_CORE_CHECK( (!_db.in_transaction()) &&
                            (!_db.in_failed_transaction()) );
-    _db.drop_collection("tx");
+    D_TESTS_DB_CORE_OK(_db.drop_collection("tx"));
 
     return;
 }
@@ -1204,22 +1241,24 @@ void d_tests_mongodb_core_gridfs(
     std::printf("gridfs\n");
 
     const std::vector<re_std::uint8_t> bytes = { 0u, 1u, 2u, 0u, 255u };
-    const std::string                  id    =
-        _db.gridfs_upload("a.bin", bytes, "{\"kind\": \"test\"}");
+    const std::string                  id    = D_TESTS_DB_CORE_MUST(
+        _db.gridfs_upload("a.bin", bytes, "{\"kind\": \"test\"}"));
 
     D_TESTS_DB_CORE_CHECK(_db.gridfs_download(id) == bytes);
-    D_TESTS_DB_CORE_CHECK(_db.gridfs_find_id("a.bin").value_or("") == id);
-    D_TESTS_DB_CORE_CHECK(!_db.gridfs_find_id("none.bin").has_value());
-    D_TESTS_DB_CORE_CHECK(contains(all_text(*_db.gridfs_find(
+    D_TESTS_DB_CORE_CHECK(_db.gridfs_find_id("a.bin") == id);
+    D_TESTS_DB_CORE_CHECK(_db.gridfs_find_id("none.bin") == std::nullopt);
+    D_TESTS_DB_CORE_CHECK(contains(all_text(_db.gridfs_find(
                                        "{\"filename\": \"a.bin\"}")),
                                    "\"kind\" : \"test\""));
 
-    const std::string empty = _db.gridfs_upload("empty.bin", {}, "", "own");
+    const std::string empty = D_TESTS_DB_CORE_MUST(
+        _db.gridfs_upload("empty.bin", {}, "", "own"));
 
-    D_TESTS_DB_CORE_CHECK(_db.gridfs_download(empty, "own").empty());
-    D_TESTS_DB_CORE_THROWS(_db.gridfs_download(empty),
-                           db::query_exception,
-                           D_DB_NOT_FOUND);
+    D_TESTS_DB_CORE_CHECK(_db.gridfs_download(empty, "own") ==
+                          std::vector<re_std::uint8_t>());
+    D_TESTS_DB_CORE_FAILS(_db.gridfs_download(empty),
+                          query,
+                          D_DB_NOT_FOUND);
 
     // files of the client's
     const std::string in  = "t_mongodb_core_in.bin";
@@ -1231,22 +1270,21 @@ void d_tests_mongodb_core_gridfs(
         (void)std::fwrite("file", 1u, 4u, file);
         (void)d_file_close_stream(file);
 
-        const std::string from = _db.gridfs_upload_file("f.txt", in);
+        const std::string from =
+            D_TESTS_DB_CORE_MUST(_db.gridfs_upload_file("f.txt", in));
 
-        _db.gridfs_download_file(from, out);
-        D_TESTS_DB_CORE_CHECK(_db.gridfs_download(from).size() == 4u);
+        D_TESTS_DB_CORE_OK(_db.gridfs_download_file(from, out));
+        D_TESTS_DB_CORE_CHECK(_db.gridfs_download(from) ==
+                              (std::vector<re_std::uint8_t>{ 'f', 'i', 'l',
+                                                             'e' }));
         (void)d_file_remove(in.c_str());
         (void)d_file_remove(out.c_str());
     }
 
     // deleting
-    _db.gridfs_delete(id);
-    D_TESTS_DB_CORE_THROWS(_db.gridfs_delete(id),
-                           db::query_exception,
-                           D_DB_NOT_FOUND);
-    D_TESTS_DB_CORE_THROWS(_db.gridfs_download(id),
-                           db::query_exception,
-                           D_DB_NOT_FOUND);
+    D_TESTS_DB_CORE_OK(_db.gridfs_delete(id));
+    D_TESTS_DB_CORE_FAILS(_db.gridfs_delete(id), query, D_DB_NOT_FOUND);
+    D_TESTS_DB_CORE_FAILS(_db.gridfs_download(id), query, D_DB_NOT_FOUND);
 
     return;
 }
@@ -1265,17 +1303,21 @@ void d_tests_mongodb_core_upkeep(
 {
     std::printf("upkeep\n");
 
-    (void)_db.insert_one("kept", "{\"x\": \"some text to take room\"}");
-    D_TESTS_DB_CORE_CHECK(_db.get_collection_size("kept") > 0);
-    D_TESTS_DB_CORE_CHECK(_db.get_database_size() > 0);
-    _db.compact("kept");
+    D_TESTS_DB_CORE_OK(
+        _db.insert_one("kept", "{\"x\": \"some text to take room\"}"));
+    D_TESTS_DB_CORE_CHECK(
+        D_TESTS_DB_CORE_MUST(_db.get_collection_size("kept")) > 0);
+    D_TESTS_DB_CORE_CHECK(D_TESTS_DB_CORE_MUST(_db.get_database_size()) > 0);
+    D_TESTS_DB_CORE_OK(_db.compact("kept"));
 
-    const mongodb::mongo_validation checked = _db.validate("kept");
+    const mongodb::mongo_validation checked =
+        D_TESTS_DB_CORE_MUST(_db.validate("kept"));
 
     D_TESTS_DB_CORE_CHECK( (checked.valid) &&
                            (contains(checked.report, "\"valid\" : true")) );
-    D_TESTS_DB_CORE_CHECK(_db.validate("kept", true).valid);
-    _db.drop_collection("kept");
+    D_TESTS_DB_CORE_CHECK(D_TESTS_DB_CORE_MUST(_db.validate("kept", true))
+                              .valid);
+    D_TESTS_DB_CORE_OK(_db.drop_collection("kept"));
 
     return;
 }
@@ -1297,50 +1339,58 @@ void d_tests_mongodb_core_settings(
 {
     std::printf("settings\n");
 
-    _db.set_read_concern(mongodb::mongo_read_concern::majority);
+    D_TESTS_DB_CORE_OK(
+        _db.set_read_concern(mongodb::mongo_read_concern::majority));
     D_TESTS_DB_CORE_CHECK(contains(_db.get_read_concern(), "majority"));
-    _db.set_read_concern("");
+    D_TESTS_DB_CORE_OK(_db.set_read_concern(""));
     D_TESTS_DB_CORE_CHECK(_db.get_read_concern() == "{ }");
-    _db.set_write_concern(mongodb::mongo_write_concern::majority);
+    D_TESTS_DB_CORE_OK(
+        _db.set_write_concern(mongodb::mongo_write_concern::majority));
     D_TESTS_DB_CORE_CHECK(contains(_db.get_write_concern(), "majority"));
-    _db.set_write_concern("{\"w\": 1, \"j\": true}");
+    D_TESTS_DB_CORE_OK(_db.set_write_concern("{\"w\": 1, \"j\": true}"));
     D_TESTS_DB_CORE_CHECK(contains(_db.get_write_concern(), "\"j\" : true"));
-    D_TESTS_DB_CORE_THROWS(_db.set_write_concern("{\"w\": 0}"),
-                           db::query_exception,
-                           D_DB_INVALID_ARGUMENT);
-    _db.set_write_concern("");
-    _db.set_read_preference(mongodb::mongo_read_preference::primary_preferred);
+    D_TESTS_DB_CORE_FAILS(_db.set_write_concern("{\"w\": 0}"),
+                          query,
+                          D_DB_INVALID_ARGUMENT);
+    D_TESTS_DB_CORE_OK(_db.set_write_concern(""));
+    D_TESTS_DB_CORE_OK(_db.set_read_preference(
+        mongodb::mongo_read_preference::primary_preferred));
     D_TESTS_DB_CORE_CHECK(contains(_db.get_read_preference(),
                                    "primaryPreferred"));
-    _db.set_read_preference("");
+    D_TESTS_DB_CORE_OK(_db.set_read_preference(""));
 
     // the formats
-    (void)_db.insert_one("fmt", "{\"_id\": 1, \"n\": {\"$numberLong\": "
-                                "\"5\"}}");
+    D_TESTS_DB_CORE_OK(_db.insert_one("fmt", "{\"_id\": 1, \"n\": "
+                                             "{\"$numberLong\": \"5\"}}"));
     D_TESTS_DB_CORE_CHECK(_db.get_document_format() ==
                           mongodb::mongo_document_format::canonical);
-    D_TESTS_DB_CORE_CHECK(contains(_db.find_one("fmt").value_or(""),
-                                   "$numberLong"));
-    _db.set_document_format(mongodb::mongo_document_format::relaxed);
-    D_TESTS_DB_CORE_CHECK(_db.find_one("fmt").value_or("").find("$number") ==
-                          std::string::npos);
-    _db.set_document_format(mongodb::mongo_document_format::bson);
+    D_TESTS_DB_CORE_CHECK(
+        contains(D_TESTS_DB_CORE_MUST(_db.find_one("fmt")).value_or(""),
+                 "$numberLong"));
+    D_TESTS_DB_CORE_OK(
+        _db.set_document_format(mongodb::mongo_document_format::relaxed));
+    D_TESTS_DB_CORE_CHECK(
+        D_TESTS_DB_CORE_MUST(_db.find_one("fmt")).value_or("").find(
+            "$number") == std::string::npos);
+    D_TESTS_DB_CORE_OK(
+        _db.set_document_format(mongodb::mongo_document_format::bson));
 
-    std::unique_ptr<db::buffered_result_set> bson = _db.find("fmt");
+    db::buffered_result_set bson = D_TESTS_DB_CORE_MUST(_db.find("fmt"));
 
-    D_TESTS_DB_CORE_CHECK( (bson->next()) &&
-                           (bson->get_binary(static_cast<std::size_t>(0))
-                                .has_value()) );
-    _db.set_document_format(mongodb::mongo_document_format::canonical);
+    D_TESTS_DB_CORE_CHECK( (bson.next()) &&
+                           (D_TESTS_DB_CORE_MUST(bson.get_binary(
+                                static_cast<std::size_t>(0))).has_value()) );
+    D_TESTS_DB_CORE_OK(
+        _db.set_document_format(mongodb::mongo_document_format::canonical));
 
     // the time limit
-    _db.set_max_time_ms(5000);
+    D_TESTS_DB_CORE_OK(_db.set_max_time_ms(5000));
     D_TESTS_DB_CORE_CHECK(_db.get_max_time_ms() == 5000);
-    _db.set_max_time_ms(0);
-    D_TESTS_DB_CORE_THROWS(_db.set_max_time_ms(-1),
-                           db::query_exception,
-                           D_DB_INVALID_ARGUMENT);
-    _db.drop_collection("fmt");
+    D_TESTS_DB_CORE_OK(_db.set_max_time_ms(0));
+    D_TESTS_DB_CORE_FAILS(_db.set_max_time_ms(-1),
+                          query,
+                          D_DB_INVALID_ARGUMENT);
+    D_TESTS_DB_CORE_OK(_db.drop_collection("fmt"));
 
     return;
 }
@@ -1398,31 +1448,34 @@ void d_tests_mongodb_core_server(
 
     const int level = mongo_connection::get_log_level();
 
-    mongo_connection::set_log_level(-1);
+    D_TESTS_DB_CORE_OK(mongo_connection::set_log_level(-1));
     D_TESTS_DB_CORE_CHECK(mongo_connection::get_log_level() == -1);
-    D_TESTS_DB_CORE_THROWS(mongo_connection::set_log_level(7),
-                           db::query_exception,
-                           D_DB_INVALID_ARGUMENT);
-    mongo_connection::set_log_level(level);
+    D_TESTS_DB_CORE_FAILS(mongo_connection::set_log_level(7),
+                          query,
+                          D_DB_INVALID_ARGUMENT);
+    D_TESTS_DB_CORE_OK(mongo_connection::set_log_level(level));
 
     // a write conflict between two transactions, labelled transient
     mongo_connection other(config());
 
-    other.connect();
-    (void)_db.insert_one("conflict", "{\"_id\": 1, \"n\": 0}");
-    _db.begin_transaction();
-    other.begin_transaction();
-    (void)_db.update_one("conflict", "{\"_id\": 1}", "{\"$set\": {\"n\": 1}}");
-    D_TESTS_DB_CORE_THROWS(other.update_one("conflict", "{\"_id\": 1}",
-                                            "{\"$set\": {\"n\": 2}}"),
-                           db::query_exception,
-                           D_MONGODB_ERROR_WRITE_CONFLICT);
+    D_TESTS_DB_CORE_OK(other.connect());
+    D_TESTS_DB_CORE_OK(
+        _db.insert_one("conflict", "{\"_id\": 1, \"n\": 0}"));
+    D_TESTS_DB_CORE_OK(_db.begin_transaction());
+    D_TESTS_DB_CORE_OK(other.begin_transaction());
+    D_TESTS_DB_CORE_OK(_db.update_one("conflict",
+                                      "{\"_id\": 1}",
+                                      "{\"$set\": {\"n\": 1}}"));
+    D_TESTS_DB_CORE_FAILS(other.update_one("conflict", "{\"_id\": 1}",
+                          "{\"$set\": {\"n\": 2}}"),
+                          query,
+                          D_MONGODB_ERROR_WRITE_CONFLICT);
     D_TESTS_DB_CORE_CHECK( (other.has_error_label(
-                                "TransientTransactionError")) &&
-                           (!other.has_error_label("NoSuchLabel")) );
-    other.rollback();
-    _db.commit();
-    _db.drop_collection("conflict");
+                                "TransientTransactionError") == true) &&
+                           (other.has_error_label("NoSuchLabel") == false) );
+    D_TESTS_DB_CORE_OK(other.rollback());
+    D_TESTS_DB_CORE_OK(_db.commit());
+    D_TESTS_DB_CORE_OK(_db.drop_collection("conflict"));
 
     return;
 }
@@ -1431,11 +1484,11 @@ void d_tests_mongodb_core_server(
 d_tests_mongodb_core_async
   The operations that do not block, refused (ruling 11.26.6).
   Tests the following:
-  - connect_async's result throws connection_exception, D_DB_UNSUPPORTED,
-    the connection as it was
-  - execute_query_async, execute_update_async and execute_async throw
-    query_exception, D_DB_UNSUPPORTED, nothing run; the latest failure is
-    the refusal
+  - connect_async's result is a connection failure, D_DB_UNSUPPORTED, the
+    connection as it was
+  - execute_query_async, execute_update_async and execute_async give a
+    query failure, D_DB_UNSUPPORTED, nothing run; the latest failure is the
+    refusal
 */
 void d_tests_mongodb_core_async(
     mongo_connection& _db
@@ -1449,9 +1502,9 @@ void d_tests_mongodb_core_async(
 
         connecting.start();
         D_TESTS_DB_CORE_CHECK(connecting.done());
-        D_TESTS_DB_CORE_THROWS(connecting.result(),
-                               db::connection_exception,
-                               D_DB_UNSUPPORTED);
+        D_TESTS_DB_CORE_FAILS(connecting.result(),
+                              connection,
+                              D_DB_UNSUPPORTED);
         D_TESTS_DB_CORE_CHECK(fresh.get_state() ==
                               db::DConnectionState::disconnected);
     }
@@ -1459,25 +1512,25 @@ void d_tests_mongodb_core_async(
     auto query = _db.execute_query_async("{\"ping\": 1}");
 
     query.start();
-    D_TESTS_DB_CORE_THROWS(query.result(),
-                           db::query_exception,
-                           D_DB_UNSUPPORTED);
+    D_TESTS_DB_CORE_FAILS(query.result(),
+                          query,
+                          D_DB_UNSUPPORTED);
     D_TESTS_DB_CORE_CHECK(_db.get_last_error_code() == D_DB_UNSUPPORTED);
 
     auto update = _db.execute_update_async("{\"insert\": \"async\", "
                                            "\"documents\": [{}]}");
 
     update.start();
-    D_TESTS_DB_CORE_THROWS(update.result(),
-                           db::query_exception,
-                           D_DB_UNSUPPORTED);
+    D_TESTS_DB_CORE_FAILS(update.result(),
+                          query,
+                          D_DB_UNSUPPORTED);
 
     auto run = _db.execute_async("{\"ping\": 1}");
 
     run.start();
-    D_TESTS_DB_CORE_THROWS(run.result(),
-                           db::query_exception,
-                           D_DB_UNSUPPORTED);
+    D_TESTS_DB_CORE_FAILS(run.result(),
+                          query,
+                          D_DB_UNSUPPORTED);
     D_TESTS_DB_CORE_CHECK(_db.count_documents("async") == 0);
     D_TESTS_DB_CORE_CHECK(_db.is_connected());
 
@@ -1488,7 +1541,7 @@ void d_tests_mongodb_core_async(
 d_tests_mongodb_core_closed
   A connection that is not open.
   Tests the following:
-  - every kind of member throws connection_exception
+  - every kind of member fails with a connection failure
   - the answers that need no round trip are their empty ones
 */
 void d_tests_mongodb_core_closed(void)
@@ -1497,18 +1550,18 @@ void d_tests_mongodb_core_closed(void)
 
     mongo_connection closed(config());
 
-    D_TESTS_DB_CORE_THROWS_ANY(closed.execute_query("{\"ping\": 1}"),
-                               db::connection_exception);
-    D_TESTS_DB_CORE_THROWS_ANY((void)closed.insert_one("c", "{}"),
-                               db::connection_exception);
-    D_TESTS_DB_CORE_THROWS_ANY((void)closed.count_documents("c"),
-                               db::connection_exception);
-    D_TESTS_DB_CORE_THROWS_ANY((void)closed.find_cursor("c"),
-                               db::connection_exception);
-    D_TESTS_DB_CORE_THROWS_ANY(closed.begin_transaction(),
-                               db::connection_exception);
-    D_TESTS_DB_CORE_THROWS_ANY(closed.use_database("x"),
-                               db::connection_exception);
+    D_TESTS_DB_CORE_FAILS_ANY(closed.execute_query("{\"ping\": 1}"),
+                              connection);
+    D_TESTS_DB_CORE_FAILS_ANY(closed.insert_one("c", "{}"),
+                              connection);
+    D_TESTS_DB_CORE_FAILS_ANY(closed.count_documents("c"),
+                              connection);
+    D_TESTS_DB_CORE_FAILS_ANY(closed.find_cursor("c"),
+                              connection);
+    D_TESTS_DB_CORE_FAILS_ANY(closed.begin_transaction(),
+                              connection);
+    D_TESTS_DB_CORE_FAILS_ANY(closed.use_database("x"),
+                              connection);
     D_TESTS_DB_CORE_CHECK( (!closed.ping()) &&
                            (!closed.in_transaction()) &&
                            (!closed.in_failed_transaction()) &&
@@ -1518,12 +1571,12 @@ void d_tests_mongodb_core_closed(void)
                             mongodb::mongo_topology::unknown) &&
                            (closed.get_replica_set_name().empty()) &&
                            (closed.get_error_name().empty()) &&
-                           (!closed.get_error_reply().has_value()) &&
+                           (closed.get_error_reply() == std::nullopt) &&
                            (closed.get_document_format() ==
                             mongodb::mongo_document_format::canonical) &&
                            (closed.get_max_time_ms() == 0) &&
                            (closed.get_native_client() == nullptr) &&
-                           (closed.get_auto_commit()) );
+                           (closed.get_auto_commit() == true) );
 
     return;
 }
@@ -1543,7 +1596,7 @@ d_tests_mongodb_core_table
   - inside the program's transaction, a commit is part of it
   - row_count_remote, rename_table, truncate_table, drop_table
   - a table moved from holds nothing and no connection; an unbound one
-    refuses, connection_exception
+    refuses, a connection failure
 */
 void d_tests_mongodb_core_table(
     mongo_connection& _db
@@ -1553,13 +1606,15 @@ void d_tests_mongodb_core_table(
 
     mongodb::mongo_table<> table(_db, "tbl");
 
-    table.create_table();
-    D_TESTS_DB_CORE_CHECK(table.exists());
-    (void)_db.insert_many("tbl",
-                          "[{\"_id\": 1, \"n\": {\"$numberLong\": \"1\"}}, "
-                          "{\"_id\": 2, \"n\": 2}, {\"_id\": 3, \"n\": 3}]");
+    D_TESTS_DB_CORE_OK(table.create_table());
+    D_TESTS_DB_CORE_CHECK(table.exists() == true);
+    D_TESTS_DB_CORE_CHECK(
+        _db.insert_many("tbl",
+                        "[{\"_id\": 1, \"n\": {\"$numberLong\": \"1\"}}, "
+                        "{\"_id\": 2, \"n\": 2}, {\"_id\": 3, \"n\": 3}]") ==
+        3);
     table.set_sort("{\"_id\": 1}");
-    table.refresh();
+    D_TESTS_DB_CORE_OK(table.refresh());
     D_TESTS_DB_CORE_CHECK( (table.size() == 3u) &&
                            (!table.is_dirty()) &&
                            (!table.is_stale()) );
@@ -1575,29 +1630,30 @@ void d_tests_mongodb_core_table(
     table.remove_document(1);
     (void)table.add_document("{\"_id\": 4, \"n\": 4}");
     D_TESTS_DB_CORE_CHECK(table.is_dirty());
-    table.commit();
+    D_TESTS_DB_CORE_OK(table.commit());
     D_TESTS_DB_CORE_CHECK( (!table.is_dirty()) &&
                            (table.size() == 3u) &&
                            (_db.count_documents("tbl") == 3) &&
-                           (!_db.find_one("tbl", "{\"_id\": 2}")
-                                 .has_value()) &&
+                           (_db.find_one("tbl", "{\"_id\": 2}") ==
+                            std::nullopt) &&
                            (_db.count_documents("tbl", "{\"m\": 9}") == 1) );
-    D_TESTS_DB_CORE_CHECK(contains(_db.find_one("tbl", "{\"_id\": 1}")
+    D_TESTS_DB_CORE_CHECK(contains(D_TESTS_DB_CORE_MUST(
+                                       _db.find_one("tbl", "{\"_id\": 1}"))
                                        .value_or(""),
                                    "\"$numberLong\" : \"1\""));
-    table.commit();
+    D_TESTS_DB_CORE_OK(table.commit());
 
     // a new document whose _id is taken: the server's 11000, and the
     // replacement before it rolled back with it
     mongodb::mongo_table<> dup(_db, "tbl");
 
     dup.set_sort("{\"_id\": 1}");
-    dup.refresh();
+    D_TESTS_DB_CORE_OK(dup.refresh());
     dup.set_document(0, "{\"_id\": 1, \"m\": 10}");
     (void)dup.add_document("{\"_id\": 3}");
-    D_TESTS_DB_CORE_THROWS(dup.commit(),
-                           db::query_exception,
-                           D_MONGODB_ERROR_DUPLICATE_KEY);
+    D_TESTS_DB_CORE_FAILS(dup.commit(),
+                          query,
+                          D_MONGODB_ERROR_DUPLICATE_KEY);
     D_TESTS_DB_CORE_CHECK( (_db.count_documents("tbl") == 3) &&
                            (_db.count_documents("tbl", "{\"m\": 10}") ==
                             0) &&
@@ -1607,23 +1663,23 @@ void d_tests_mongodb_core_table(
     mongodb::mongo_table<> stale(_db, "tbl");
 
     stale.set_filter("{\"_id\": 4}");
-    stale.refresh();
-    (void)_db.delete_one("tbl", "{\"_id\": 4}");
+    D_TESTS_DB_CORE_OK(stale.refresh());
+    D_TESTS_DB_CORE_CHECK(_db.delete_one("tbl", "{\"_id\": 4}") == 1);
     stale.set_document(0, "{\"_id\": 4, \"n\": 40}");
-    D_TESTS_DB_CORE_THROWS(stale.commit(),
-                           db::query_exception,
-                           D_DB_NOT_FOUND);
+    D_TESTS_DB_CORE_FAILS(stale.commit(),
+                          query,
+                          D_DB_NOT_FOUND);
     D_TESTS_DB_CORE_CHECK(_db.count_documents("tbl") == 2);
 
     // inside the program's transaction
     mongodb::mongo_table<> inner(_db, "tbl");
 
-    inner.refresh();
-    _db.begin_transaction();
+    D_TESTS_DB_CORE_OK(inner.refresh());
+    D_TESTS_DB_CORE_OK(_db.begin_transaction());
     (void)inner.add_document("{\"_id\": 5}");
-    inner.commit();
+    D_TESTS_DB_CORE_OK(inner.commit());
     D_TESTS_DB_CORE_CHECK(_db.in_transaction());
-    _db.rollback();
+    D_TESTS_DB_CORE_OK(_db.rollback());
     D_TESTS_DB_CORE_CHECK(_db.count_documents("tbl") == 2);
 
     // the query, and the collection
@@ -1631,20 +1687,20 @@ void d_tests_mongodb_core_table(
     inner.set_limit(1u);
     inner.set_offset(1u);
     D_TESTS_DB_CORE_CHECK(inner.is_stale());
-    inner.refresh();
+    D_TESTS_DB_CORE_OK(inner.refresh());
     D_TESTS_DB_CORE_CHECK(inner.size() == 1u);
     inner.set_limit(0u);
-    inner.refresh();
+    D_TESTS_DB_CORE_OK(inner.refresh());
     D_TESTS_DB_CORE_CHECK(inner.empty());
     D_TESTS_DB_CORE_CHECK(inner.row_count_remote() == 2);
-    inner.rename_table("tbl2");
+    D_TESTS_DB_CORE_OK(inner.rename_table("tbl2"));
     D_TESTS_DB_CORE_CHECK( (inner.table_name() == "tbl2") &&
-                           (inner.exists()) &&
-                           (!_db.has_collection("tbl")) );
-    inner.truncate_table();
+                           (inner.exists() == true) &&
+                           (_db.has_collection("tbl") == false) );
+    D_TESTS_DB_CORE_OK(inner.truncate_table());
     D_TESTS_DB_CORE_CHECK(_db.count_documents("tbl2") == 0);
-    inner.drop_table();
-    D_TESTS_DB_CORE_CHECK(!inner.exists());
+    D_TESTS_DB_CORE_OK(inner.drop_table());
+    D_TESTS_DB_CORE_CHECK(inner.exists() == false);
 
     // moved, and unbound
     mongodb::mongo_table<> moved(std::move(inner));
@@ -1652,9 +1708,10 @@ void d_tests_mongodb_core_table(
     D_TESTS_DB_CORE_CHECK( (inner.get_connection() == nullptr) &&
                            (inner.empty()) &&
                            (moved.get_connection() == &_db) );
-    D_TESTS_DB_CORE_THROWS_ANY(inner.refresh(), db::connection_exception);
+    D_TESTS_DB_CORE_FAILS_ANY(inner.refresh(),
+                              connection);
     D_TESTS_DB_CORE_THROWS_ANY((void)table.at(99u), std::out_of_range);
-    table.drop_table();
+    D_TESTS_DB_CORE_OK(table.drop_table());
 
     return;
 }
@@ -1685,27 +1742,27 @@ void d_tests_mongodb_core_standalone(void)
 
     mongo_connection db_alone(alone);
 
-    db_alone.connect();
+    D_TESTS_DB_CORE_OK(db_alone.connect());
     D_TESTS_DB_CORE_CHECK(db_alone.get_server_topology() ==
                           mongodb::mongo_topology::standalone);
-    D_TESTS_DB_CORE_THROWS(db_alone.begin_transaction(),
-                           db::transaction_exception,
-                           D_DB_UNSUPPORTED);
-    D_TESTS_DB_CORE_THROWS(db_alone.watch_collection("c"),
-                           db::query_exception,
-                           D_DB_UNSUPPORTED);
+    D_TESTS_DB_CORE_FAILS(db_alone.begin_transaction(),
+                          transaction,
+                          D_DB_UNSUPPORTED);
+    D_TESTS_DB_CORE_FAILS(db_alone.watch_collection("c"),
+                          query,
+                          D_DB_UNSUPPORTED);
 
     mongodb::mongo_table<> table(db_alone, "c");
 
-    table.refresh();
+    D_TESTS_DB_CORE_OK(table.refresh());
     (void)table.add_document("{\"_id\": 1}");
-    D_TESTS_DB_CORE_THROWS(table.commit(),
-                           db::query_exception,
-                           D_DB_UNSUPPORTED);
+    D_TESTS_DB_CORE_FAILS(table.commit(),
+                          query,
+                          D_DB_UNSUPPORTED);
     table.set_atomic(false);
-    table.commit();
+    D_TESTS_DB_CORE_OK(table.commit());
     D_TESTS_DB_CORE_CHECK(db_alone.count_documents("c") == 1);
-    db_alone.drop_database(g_database);
+    D_TESTS_DB_CORE_OK(db_alone.drop_database(g_database));
 
     return;
 }
@@ -1714,7 +1771,7 @@ void d_tests_mongodb_core_standalone(void)
 d_tests_mongodb_core_stubs
   Over a layer built without the driver.
   Tests the following:
-  - connect throws connection_exception with D_DB_UNSUPPORTED, and leaves
+  - connect fails, a connection failure with D_DB_UNSUPPORTED, and leaves
     the connection in error; nothing runs
   - the driver's versions are "" and 0; setting the log level is
     D_DB_UNSUPPORTED
@@ -1725,18 +1782,18 @@ void d_tests_mongodb_core_stubs(void)
 
     mongo_connection conn("mongodb://127.0.0.1/");
 
-    D_TESTS_DB_CORE_THROWS(conn.connect(),
-                           db::connection_exception,
-                           D_DB_UNSUPPORTED);
+    D_TESTS_DB_CORE_FAILS(conn.connect(),
+                          connection,
+                          D_DB_UNSUPPORTED);
     D_TESTS_DB_CORE_CHECK(conn.get_state() == db::DConnectionState::error);
-    D_TESTS_DB_CORE_THROWS_ANY(conn.execute("{\"ping\": 1}"),
-                               db::connection_exception);
+    D_TESTS_DB_CORE_FAILS_ANY(conn.execute("{\"ping\": 1}"),
+                              connection);
     D_TESTS_DB_CORE_CHECK( (mongo_connection::get_client_version().empty()) &&
                            (mongo_connection::get_client_version_number() ==
                             0ul) );
-    D_TESTS_DB_CORE_THROWS(mongo_connection::set_log_level(1),
-                           db::query_exception,
-                           D_DB_UNSUPPORTED);
+    D_TESTS_DB_CORE_FAILS(mongo_connection::set_log_level(1),
+                          query,
+                          D_DB_UNSUPPORTED);
 
     return;
 }
@@ -1773,27 +1830,26 @@ int main(void)
     mongo_connection setup(config());
 
     // the driver's log kept quiet: the checks provoke what it reports
-    mongo_connection::set_log_level(-1);
+    D_TESTS_DB_CORE_OK(mongo_connection::set_log_level(-1));
+
+    const db::DResult<void> reached = setup.connect();
 
     // a deployment to reach, or nothing to run against
-    try
+    if (!reached)
     {
-        setup.connect();
-    }
-    catch (const db::connection_exception& e)
-    {
-        std::printf("  no deployment reached (%s)\n", e.what());
+        std::printf("  no deployment reached (%s)\n",
+                    reached.error().m_message.c_str());
         D_TESTS_DB_CORE_CHECK(!required);
 
         return core::summary("no deployment");
     }
 
-    setup.drop_database(g_database);
+    D_TESTS_DB_CORE_OK(setup.drop_database(g_database));
 
     {
         mongo_connection db(config());
 
-        db.connect();
+        D_TESTS_DB_CORE_MUST(db.connect());
         d_tests_mongodb_core_connecting();
         d_tests_mongodb_core_commands(db);
         d_tests_mongodb_core_documents(db);
@@ -1811,7 +1867,7 @@ int main(void)
         d_tests_mongodb_core_standalone();
     }
 
-    setup.drop_database(g_database);
+    D_TESTS_DB_CORE_OK(setup.drop_database(g_database));
 
     return core::summary("MongoDB " + setup.get_server_version() +
                          ", driver " +

@@ -5,8 +5,9 @@
 *   The MongoDB connection, mongo_connection, over the MongoDB layer's C++
 * face (modules/db/cpp/mongodb/mongodb_face.hpp), whose handle - the layer's
 * struct dj_mongodb, around the driver's client - it holds: every operation is
-* the layer's, and core/db adds exceptions, result sets that outlive their
-* query, and cursors and change streams that close with the connection.
+* the layer's, and core/db adds failures as values, result sets that outlive
+* their query, and cursors and change streams that close with the
+* connection.
 *   MongoDB has no query language: execute_query, execute_update and execute
 * take a command, a document in Extended JSON ({"find": "orders", "filter":
 * {...}}, {"serverStatus": 1}), and a document comes back as a row of one
@@ -179,6 +180,7 @@ TABLE OF CONTENTS
 #include "./mongodb_codes.hpp"                    // its enums' values
 #include "../../env/mongodb/env_mongodb.h"        // D_ENV_MONGO_*
 #include "../../../../cpp/meta/type_utility.hpp"  // clean_t
+#include "../db_failure.hpp"                      // DFailure, DResult
 #include "../database_connection.hpp"             // database_connection;
                                                   // through database.hpp,
                                                   // has_connect, can_connect
@@ -1147,7 +1149,7 @@ struct mongodb_layer
     }
 
     /**
-     * @brief Describes a failed call of the MongoDB layer, as raise does.
+     * @brief Describes a failed call of the MongoDB layer, as fail does.
      *
      * @note The handle keeps the message of its latest failure, until the
      *       next; a failure the handle did not record - one before there
@@ -1171,37 +1173,37 @@ struct mongodb_layer
     );
 
     /**
-     * @brief Throws the exception for a failure already described.
+     * @brief The failure for a failed call already described.
      *
-     * @param[in] _kind     which exception to throw, unless `_result` means
-     *                      the connection was lost.
+     * @param[in] _kind     the failure's kind, unless `_result` means the
+     *                      connection was lost.
      * @param[in] _message  the failure, as describe gives it.
      * @param[in] _result   the call's result.
-     * @throws connection_exception for a lost connection, otherwise as
-     *         `_kind` says, with `_message` and `_result` as its error_code().
+     * @return a connection failure for a lost connection, otherwise one of
+     *         `_kind`, with `_message` and `_result` as its code.
      */
-    [[noreturn]] static
-    void raise_as(
-        failure_kind       _kind,
-        const std::string& _message,
-        int                _result
+    static
+    DFailure fail_as(
+        failure_kind _kind,
+        std::string  _message,
+        int          _result
     );
 
     /**
-     * @brief Throws the exception for a failed call of the MongoDB layer.
+     * @brief The failure for a failed call of the MongoDB layer.
      *
      * @param[in] _db         the handle the call ran on; may be `NULL`.
-     * @param[in] _kind       which exception to throw, unless `_result`
-     *                        means the connection was lost.
+     * @param[in] _kind       the failure's kind, unless `_result` means the
+     *                        connection was lost.
      * @param[in] _operation  the operation's name, for the message.
      * @param[in] _result     the call's result.
-     * @throws connection_exception for a lost connection, otherwise as
-     *         `_kind` says, with `_result` - the server's code, the
-     *         driver's, libbson's or the layer's packed, or a negative D_DB_*
-     *         - as its error_code().
+     * @return a connection failure for a lost connection, otherwise one of
+     *         `_kind`, with `_result` - the server's code, the driver's,
+     *         libbson's or the layer's packed, or a negative D_DB_* - as its
+     *         code, and describe's message.
      */
-    [[noreturn]] static
-    void raise(
+    static
+    DFailure fail(
         handle_type  _db,
         failure_kind _kind,
         const char*  _operation,
@@ -1222,13 +1224,13 @@ class mongo_connection;
 // buffered_result_set of documents, one column, "document"; a page shorter
 // than the size asked for, none possibly, says the documents are done. A
 // cursor opened in a transaction belongs to it: once the transaction ends,
-// a read of it throws query_exception with
-// D_MONGODB_ERROR_TRANSACTION_CURSOR. It belongs to its connection's
-// session: closing the connection closes it, and a closed cursor throws
-// query_exception, D_DB_INVALID_ARGUMENT, on a read. A failure throws as
-// the connection's operations do, a lost connection marking the
-// connection lost. Not copyable or movable: the session knows it by its
-// address, and the connection hands it out as std::unique_ptr.
+// a read of it fails as a query, D_MONGODB_ERROR_TRANSACTION_CURSOR. It
+// belongs to its connection's session: closing the connection closes it,
+// and a read of a closed cursor fails as a query, D_DB_INVALID_ARGUMENT. A
+// failure is described as the connection's operations describe theirs, a
+// lost connection marking the connection lost. Not copyable or movable: the
+// session knows it by its address, and the connection hands it out as
+// std::unique_ptr.
 class mongo_cursor
 {
 public:
@@ -1255,13 +1257,13 @@ public:
      *
      * @param[in] _max  the most documents the page holds; 1 or more.
      * @return the page, held apart from the cursor: `_max` documents, or
-     *         fewer at the end, none once the cursor is done.
-     * @throws query_exception with D_DB_INVALID_ARGUMENT for a closed cursor
-     *         or a `_max` of 0; with the server's code for a batch it could
-     *         not send, which ends the cursor; connection_exception where
-     *         the deployment cannot be reached.
+     *         fewer at the end, none once the cursor is done. A query
+     *         failure, D_DB_INVALID_ARGUMENT, for a closed cursor or a `_max`
+     *         of 0, and the server's code for a batch it could not send,
+     *         which ends the cursor; a connection failure where the
+     *         deployment cannot be reached.
      */
-    std::unique_ptr<buffered_result_set> fetch(
+    D_NODISCARD DResult<buffered_result_set> fetch(
         std::size_t _max
     );
 
@@ -1273,7 +1275,7 @@ public:
     /**
      * @brief Closes the cursor, which the server then forgets.
      *
-     * @post The cursor is closed: a read throws query_exception.
+     * @post The cursor is closed: a read fails as a query.
      */
     void close() noexcept;
 
@@ -1309,7 +1311,7 @@ private:
 // The stream resumes by itself after a failure the driver can resume from;
 // its resume token says where it is, for a stream opened later to start
 // after ("resumeAfter" or "startAfter" among its options). It belongs to its
-// connection's session as a cursor does, and throws as a cursor does. Not
+// connection's session as a cursor does, and fails as a cursor does. Not
 // copyable or movable.
 class mongo_change_stream
 {
@@ -1337,13 +1339,13 @@ public:
      *
      * @param[in] _max  the most events to read; 1 or more.
      * @return the events, held apart from the stream; none when none
-     *         arrived in the wait.
-     * @throws query_exception with D_DB_INVALID_ARGUMENT for a closed stream
-     *         or a `_max` of 0; with the server's code, or the driver's, for
-     *         a failure the stream could not resume from, which ends it;
-     *         connection_exception where the deployment cannot be reached.
+     *         arrived in the wait. A query failure, D_DB_INVALID_ARGUMENT,
+     *         for a closed stream or a `_max` of 0, and the server's code,
+     *         or the driver's, for a failure the stream could not resume
+     *         from, which ends it; a connection failure where the deployment
+     *         cannot be reached.
      */
-    std::unique_ptr<buffered_result_set> fetch(
+    D_NODISCARD DResult<buffered_result_set> fetch(
         std::size_t _max
     );
 
@@ -1352,11 +1354,10 @@ public:
      *        read, or of the latest batch the server sent.
      *
      * @return the token, a document, as canonical Extended JSON;
-     *         std::nullopt before the stream has one.
-     * @throws query_exception with D_DB_INVALID_ARGUMENT for a closed
-     *         stream.
+     *         std::nullopt before the stream has one. A query failure,
+     *         D_DB_INVALID_ARGUMENT, for a closed stream.
      */
-    std::optional<std::string> resume_token() const;
+    D_NODISCARD DResult<std::optional<std::string>> resume_token() const;
 
     // is_open - whether the stream is open
     bool is_open() const noexcept;
@@ -1364,7 +1365,7 @@ public:
     /**
      * @brief Closes the stream.
      *
-     * @post The stream is closed: a read throws query_exception.
+     * @post The stream is closed: a read fails as a query.
      */
     void close() noexcept;
 
@@ -1414,20 +1415,23 @@ private:
 // sharded cluster or a load balancer: begin_transaction, commit and
 // rollback, and begin_transaction with options - readConcern,
 // writeConcern, readPreference, maxCommitTimeMS. A failure inside one
-// fails it on the server: everything but a rollback then throws,
+// fails it on the server: everything but a rollback then fails,
 // in_failed_transaction() saying so. There is no auto-commit mode to turn
 // off: outside a transaction every write stands on its own.
-//   A member throws as the operations do (database_connection.hpp):
-// connection_exception when the connection is not open, or a failure lost
-// it, and otherwise the exception its contract names, with the layer's
-// result - the server's code as it sent it, the driver's, libbson's or the
-// layer's packed above every code a server uses, or a negative D_DB_* - as
-// its error_code(); text holding a NUL is refused first, with
+//   A member fails as the operations do (database_connection.hpp): a
+// connection failure when the connection is not open, or a failure lost it,
+// and otherwise the failure its contract names, with the layer's result -
+// the server's code as it sent it, the driver's, libbson's or the layer's
+// packed above every code a server uses, or a negative D_DB_* - as its code;
+// text holding a NUL is refused first, a query failure,
 // D_DB_INVALID_ARGUMENT. Not copyable; movable.
 //
 // Usage:
 //   mongo_connection conn("mongodb://db.example/shop?replicaSet=rs0");
-//   conn.connect();
+//   if (auto opened = conn.connect(); !opened)
+//   {
+//       // opened.error().m_kind, .m_code, .m_message
+//   }
 //   conn.insert_one("orders", R"({"item": "pen", "qty": 3})");
 //   auto found = conn.find("orders", R"({"qty": {"$gt": 1}})");
 class mongo_connection
@@ -1498,13 +1502,13 @@ public:
      * @param[in] _native  the mongoc_client_t*.
      * @param[in] _owned   whether closing the connection destroys the client
      *                     as well.
-     * @throws connection_exception with D_DB_INVALID_ARGUMENT for a NULL
-     *         client, or one set to the first error API; with the server's
-     *         or the driver's code when the server cannot be reached; as
-     *         connect() otherwise. On failure the client is the program's,
-     *         whatever `_owned` said.
+     * @return nothing; a connection failure, D_DB_INVALID_ARGUMENT, for a
+     *         NULL client, or one set to the first error API, and the
+     *         server's or the driver's code when the server cannot be
+     *         reached; as connect() otherwise. On failure the client is the
+     *         program's, whatever `_owned` said.
      */
-    void adopt(
+    D_NODISCARD DResult<void> adopt(
         void* _native,
         bool  _owned
     );
@@ -1514,22 +1518,22 @@ public:
      *
      * @param[in] _command   the command, as Extended JSON.
      * @param[in] _database  the database; "" for the current one.
-     * @return the reply, as the document format writes it.
-     * @throws query_exception with the server's code when it refuses the
-     *         command, or the reply reports a write's failure; with
-     *         libbson's code, packed, for text that is not JSON.
+     * @return the reply, as the document format writes it; a query failure
+     *         with the server's code when it refuses the command, or the
+     *         reply reports a write's failure, and libbson's code, packed,
+     *         for text that is not JSON.
      */
-    std::string run_command(
+    D_NODISCARD DResult<std::string> run_command(
         const std::string& _command,
         const std::string& _database = ""
     );
 
     // 6.4.1.1  Documents
-    //   mongodb_document.h, on the current database. Each throws
-    //   query_exception with the server's code for a write or a read it
-    //   refuses (11000 for a duplicate key, 121 for a document its validator
-    //   refuses), libbson's for text that is not JSON, and
-    //   D_DB_INVALID_ARGUMENT for JSON of the wrong shape or no collection.
+    //   mongodb_document.h, on the current database. Each fails as a query
+    //   with the server's code for a write or a read it refuses (11000 for a
+    //   duplicate key, 121 for a document its validator refuses), libbson's
+    //   for text that is not JSON, and D_DB_INVALID_ARGUMENT for JSON of the
+    //   wrong shape or no collection.
 
     /**
      * @brief Inserts a document, given an ObjectId as its _id where it has
@@ -1538,10 +1542,9 @@ public:
      * @param[in] _collection  the collection, made if it is not there.
      * @param[in] _document    the document.
      * @return the document's _id, as Extended JSON: {"$oid": "..."} for one
-     *         the layer made.
-     * @throws as the section says.
+     *         the layer made; a failure as the section says.
      */
-    std::string insert_one(
+    D_NODISCARD DResult<std::string> insert_one(
         const std::string& _collection,
         const std::string& _document
     );
@@ -1553,11 +1556,11 @@ public:
      * @param[in] _documents   the documents, a JSON array.
      * @param[in] _ordered     whether to stop at the first that fails;
      *                         otherwise every one is tried, and the first
-     *                         failure thrown.
-     * @return how many went in.
-     * @throws as the section says, after those before the failure went in.
+     *                         failure returned.
+     * @return how many went in; a failure as the section says, after those
+     *         before it went in, which get_affected_rows() then counts.
      */
-    re_std::int64_t insert_many(
+    D_NODISCARD DResult<re_std::int64_t> insert_many(
         const std::string& _collection,
         const std::string& _documents,
         bool               _ordered = true
@@ -1568,17 +1571,17 @@ public:
     // a row each; the first in the options' sort, std::nullopt for none; and
     // every one beside its _id, as d_mongodb_find_keyed returns them, both
     // canonical whatever the document format
-    std::unique_ptr<buffered_result_set> find(
+    D_NODISCARD DResult<buffered_result_set> find(
         const std::string& _collection,
         const std::string& _filter = "",
         const std::string& _options = ""
     );
-    std::optional<std::string> find_one(
+    D_NODISCARD DResult<std::optional<std::string>> find_one(
         const std::string& _collection,
         const std::string& _filter = "",
         const std::string& _options = ""
     );
-    std::unique_ptr<buffered_result_set> find_keyed(
+    D_NODISCARD DResult<buffered_result_set> find_keyed(
         const std::string& _collection,
         const std::string& _filter = "",
         const std::string& _options = ""
@@ -1589,19 +1592,19 @@ public:
     // first replaced by a document without operators; the options an
     // update's (upsert, arrayFilters, collation, hint, let, comment). Each
     // returns what it did
-    mongo_write_result update_one(
+    D_NODISCARD DResult<mongo_write_result> update_one(
         const std::string& _collection,
         const std::string& _filter,
         const std::string& _update,
         const std::string& _options = ""
     );
-    mongo_write_result update_many(
+    D_NODISCARD DResult<mongo_write_result> update_many(
         const std::string& _collection,
         const std::string& _filter,
         const std::string& _update,
         const std::string& _options = ""
     );
-    mongo_write_result replace_one(
+    D_NODISCARD DResult<mongo_write_result> replace_one(
         const std::string& _collection,
         const std::string& _filter,
         const std::string& _replacement,
@@ -1610,12 +1613,12 @@ public:
 
     // deleting - the first document the filter matches, or every one; the
     // options a delete's. Each returns how many it deleted
-    re_std::int64_t delete_one(
+    D_NODISCARD DResult<re_std::int64_t> delete_one(
         const std::string& _collection,
         const std::string& _filter,
         const std::string& _options = ""
     );
-    re_std::int64_t delete_many(
+    D_NODISCARD DResult<re_std::int64_t> delete_many(
         const std::string& _collection,
         const std::string& _filter,
         const std::string& _options = ""
@@ -1625,12 +1628,12 @@ public:
     // hint, collation among the options); and the collection's documents
     // as its metadata counts them, quickly, which a transaction refuses
     // (D_DB_UNSUPPORTED). A collection that is not there has none
-    re_std::int64_t count_documents(
+    D_NODISCARD DResult<re_std::int64_t> count_documents(
         const std::string& _collection,
         const std::string& _filter = "",
         const std::string& _options = ""
     ) const;
-    re_std::int64_t estimated_document_count(
+    D_NODISCARD DResult<re_std::int64_t> estimated_document_count(
         const std::string& _collection,
         const std::string& _options = ""
     ) const;
@@ -1639,13 +1642,13 @@ public:
     // filter matches, a row each, one column, "value"; and a pipeline's
     // documents, the pipeline a JSON array of stages, on a collection, or
     // on the database for a collection of "" ($currentOp, $documents)
-    std::unique_ptr<buffered_result_set> distinct(
+    D_NODISCARD DResult<buffered_result_set> distinct(
         const std::string& _collection,
         const std::string& _field,
         const std::string& _filter = "",
         const std::string& _options = ""
     );
-    std::unique_ptr<buffered_result_set> aggregate(
+    D_NODISCARD DResult<buffered_result_set> aggregate(
         const std::string& _collection,
         const std::string& _pipeline,
         const std::string& _options = ""
@@ -1655,19 +1658,19 @@ public:
     // updated, replaced or deleted in one step, and returned as it was, or
     // as it became with "returnDocument": "after" among the options;
     // std::nullopt where none matched and none was upserted
-    std::optional<std::string> find_one_and_update(
+    D_NODISCARD DResult<std::optional<std::string>> find_one_and_update(
         const std::string& _collection,
         const std::string& _filter,
         const std::string& _update,
         const std::string& _options = ""
     );
-    std::optional<std::string> find_one_and_replace(
+    D_NODISCARD DResult<std::optional<std::string>> find_one_and_replace(
         const std::string& _collection,
         const std::string& _filter,
         const std::string& _replacement,
         const std::string& _options = ""
     );
-    std::optional<std::string> find_one_and_delete(
+    D_NODISCARD DResult<std::optional<std::string>> find_one_and_delete(
         const std::string& _collection,
         const std::string& _filter,
         const std::string& _options = ""
@@ -1687,12 +1690,12 @@ public:
      * @param[in] _ordered     whether to stop at the first that fails.
      * @param[in] _options     bypassDocumentValidation, comment, let,
      *                         writeConcern; or "".
-     * @return what the writes did.
-     * @throws as the section says, with the first write error's code, after
-     *         the writes before it were made; the server's whole reply then
-     *         holds every error (get_error_reply).
+     * @return what the writes did; a failure as the section says, with the
+     *         first write error's code, after the writes before it were made;
+     *         the server's whole reply then holds every error
+     *         (get_error_reply).
      */
-    mongo_write_result bulk_write(
+    D_NODISCARD DResult<mongo_write_result> bulk_write(
         const std::string& _collection,
         const std::string& _operations,
         bool               _ordered = true,
@@ -1708,11 +1711,11 @@ public:
      *                         fields.
      * @param[in] _ordered     whether to stop at the first that fails.
      * @param[in] _options     as bulk_write's; or "".
-     * @return what the writes did.
-     * @throws as bulk_write; with D_DB_UNSUPPORTED before server 8.0 or
-     *         driver 1.28 (supports_bulk_write).
+     * @return what the writes did; a failure as bulk_write's, and
+     *         D_DB_UNSUPPORTED before server 8.0 or driver 1.28
+     *         (supports_bulk_write).
      */
-    mongo_write_result client_bulk_write(
+    D_NODISCARD DResult<mongo_write_result> client_bulk_write(
         const std::string& _operations,
         bool               _ordered = true,
         const std::string& _options = ""
@@ -1722,21 +1725,21 @@ public:
     //   mongodb_cursor.h. Each returns what it opened, which belongs to the
     //   connection's session (mongo_cursor); a change stream needs a
     //   replica set or a sharded cluster (supports_change_streams), and
-    //   throws query_exception with D_DB_UNSUPPORTED on a standalone server.
+    //   fails as a query, D_DB_UNSUPPORTED, on a standalone server.
 
     // cursors - a find, an aggregation, or any command whose reply holds a
     // cursor, read a page at a time
-    std::unique_ptr<mongo_cursor> find_cursor(
+    D_NODISCARD DResult<std::unique_ptr<mongo_cursor>> find_cursor(
         const std::string& _collection,
         const std::string& _filter = "",
         const std::string& _options = ""
     );
-    std::unique_ptr<mongo_cursor> aggregate_cursor(
+    D_NODISCARD DResult<std::unique_ptr<mongo_cursor>> aggregate_cursor(
         const std::string& _collection,
         const std::string& _pipeline,
         const std::string& _options = ""
     );
-    std::unique_ptr<mongo_cursor> command_cursor(
+    D_NODISCARD DResult<std::unique_ptr<mongo_cursor>> command_cursor(
         const std::string& _command
     );
 
@@ -1745,40 +1748,40 @@ public:
     // filtering them, and the options a stream's (fullDocument,
     // resumeAfter, startAfter, startAtOperationTime, maxAwaitTimeMS,
     // batchSize)
-    std::unique_ptr<mongo_change_stream> watch_collection(
+    D_NODISCARD DResult<std::unique_ptr<mongo_change_stream>> watch_collection(
         const std::string& _collection,
         const std::string& _pipeline = "",
         const std::string& _options = ""
     );
-    std::unique_ptr<mongo_change_stream> watch_database(
+    D_NODISCARD DResult<std::unique_ptr<mongo_change_stream>> watch_database(
         const std::string& _pipeline = "",
         const std::string& _options = ""
     );
-    std::unique_ptr<mongo_change_stream> watch_deployment(
+    D_NODISCARD DResult<std::unique_ptr<mongo_change_stream>> watch_deployment(
         const std::string& _pipeline = "",
         const std::string& _options = ""
     );
 
     // 6.4.1.3  Databases, collections, views and indexes
     //   mongodb_database.h and mongodb_schema.h; a name is the database's,
-    //   the collection's, the view's or the index's own. Each throws
-    //   query_exception with the server's code when it refuses (48 for a
-    //   collection there already, 26 for one that is not), and with
-    //   D_DB_INVALID_ARGUMENT for an empty name.
+    //   the collection's, the view's or the index's own. Each fails as a
+    //   query with the server's code when it refuses (48 for a collection
+    //   there already, 26 for one that is not), and D_DB_INVALID_ARGUMENT for
+    //   an empty name.
 
     // databases - whether the deployment has one of the name (MongoDB has
     // no empty database: one exists from its first collection); dropping
     // one, a database not there a success with _if_exists; the names; and
     // making one current, which the configuration then names
-    bool has_database(
+    D_NODISCARD DResult<bool> has_database(
         const std::string& _name
     ) const;
-    void drop_database(
+    D_NODISCARD DResult<void> drop_database(
         const std::string& _name,
         bool               _if_exists = true
     );
-    std::vector<std::string> list_databases() const;
-    void use_database(
+    D_NODISCARD DResult<std::vector<std::string>> list_databases() const;
+    D_NODISCARD DResult<void> use_database(
         const std::string& _name
     );
 
@@ -1790,25 +1793,25 @@ public:
     // collection there under the new name dropped first with _drop_target;
     // the names, views left out; and what listCollections says of one (its
     // type, options, info and _id index), canonical
-    bool has_collection(
+    D_NODISCARD DResult<bool> has_collection(
         const std::string& _name
     ) const;
-    void create_collection(
+    D_NODISCARD DResult<void> create_collection(
         const std::string& _name,
         const std::string& _options = "",
         bool               _if_not_exists = true
     );
-    void drop_collection(
+    D_NODISCARD DResult<void> drop_collection(
         const std::string& _name,
         bool               _if_exists = true
     );
-    void rename_collection(
+    D_NODISCARD DResult<void> rename_collection(
         const std::string& _from,
         const std::string& _to,
         bool               _drop_target = false
     );
-    std::vector<std::string> list_collections() const;
-    std::string get_collection_info(
+    D_NODISCARD DResult<std::vector<std::string>> list_collections() const;
+    D_NODISCARD DResult<std::string> get_collection_info(
         const std::string& _name
     ) const;
 
@@ -1816,32 +1819,32 @@ public:
     // or a view, over a pipeline, with a collation among the options; one
     // there a success with _if_not_exists; dropping one, never a
     // collection; and the names
-    bool has_view(
+    D_NODISCARD DResult<bool> has_view(
         const std::string& _name
     ) const;
-    void create_view(
+    D_NODISCARD DResult<void> create_view(
         const std::string& _name,
         const std::string& _source,
         const std::string& _pipeline,
         const std::string& _options = "",
         bool               _if_not_exists = true
     );
-    void drop_view(
+    D_NODISCARD DResult<void> drop_view(
         const std::string& _name,
         bool               _if_exists = true
     );
-    std::vector<std::string> list_views() const;
+    D_NODISCARD DResult<std::vector<std::string>> list_views() const;
 
     // indexes - whether a collection has one of the name; building one
     // over keys ({"qty": 1}), unique or not, with createIndexes' options,
     // the collection made if it is not there, one of the name there a
     // success with _if_not_exists (whatever its keys); dropping one; the
     // names, "_id_" first; and each one's description, a row each
-    bool has_index(
+    D_NODISCARD DResult<bool> has_index(
         const std::string& _collection,
         const std::string& _name
     ) const;
-    void create_index(
+    D_NODISCARD DResult<void> create_index(
         const std::string& _collection,
         const std::string& _name,
         const std::string& _keys,
@@ -1849,15 +1852,15 @@ public:
         const std::string& _options = "",
         bool               _if_not_exists = true
     );
-    void drop_index(
+    D_NODISCARD DResult<void> drop_index(
         const std::string& _collection,
         const std::string& _name,
         bool               _if_exists = true
     );
-    std::vector<std::string> list_indexes(
+    D_NODISCARD DResult<std::vector<std::string>> list_indexes(
         const std::string& _collection
     ) const;
-    std::unique_ptr<buffered_result_set> describe_indexes(
+    D_NODISCARD DResult<buffered_result_set> describe_indexes(
         const std::string& _collection
     ) const;
 
@@ -1868,12 +1871,12 @@ public:
      * @param[in] _options  readConcern, writeConcern, readPreference,
      *                      maxCommitTimeMS, as JSON; "" for the connection's
      *                      concerns and preference.
-     * @throws transaction_exception with D_DB_UNSUPPORTED where the
-     *         deployment has no transactions, with the layer's result for
-     *         one already open or options it cannot read; as every
-     *         operation when the connection is not open.
+     * @return nothing; a transaction failure, D_DB_UNSUPPORTED, where the
+     *         deployment has no transactions, and the layer's result for one
+     *         already open or options it cannot read; as every operation
+     *         when the connection is not open.
      */
-    void begin_transaction(
+    D_NODISCARD DResult<void> begin_transaction(
         const std::string& _options
     );
 
@@ -1884,19 +1887,19 @@ public:
     // 6.4.1.5  GridFS
     //   mongodb_gridfs.h: files kept as chunks in a bucket, "fs" for a
     //   bucket of "", of the current database. An _id is Extended JSON, as
-    //   an upload returns it. Each throws query_exception with
-    //   D_DB_NOT_FOUND for no file of the _id, and with the server's or the
-    //   driver's code otherwise.
+    //   an upload returns it. Each fails as a query, D_DB_NOT_FOUND, for no
+    //   file of the _id, and with the server's or the driver's code
+    //   otherwise.
 
     // uploading - bytes, or a file of the client's, under a file name, with
     // metadata, as JSON; each returns the file's _id
-    std::string gridfs_upload(
+    D_NODISCARD DResult<std::string> gridfs_upload(
         const std::string&                  _filename,
         const std::vector<re_std::uint8_t>& _data,
         const std::string&                  _metadata = "",
         const std::string&                  _bucket = ""
     );
-    std::string gridfs_upload_file(
+    D_NODISCARD DResult<std::string> gridfs_upload_file(
         const std::string& _filename,
         const std::string& _path,
         const std::string& _metadata = "",
@@ -1905,27 +1908,27 @@ public:
 
     // downloading and deleting - a file's bytes, or into a file of the
     // client's; and the file, its chunks with it
-    std::vector<re_std::uint8_t> gridfs_download(
+    D_NODISCARD DResult<std::vector<re_std::uint8_t>> gridfs_download(
         const std::string& _id,
         const std::string& _bucket = ""
     );
-    void gridfs_download_file(
+    D_NODISCARD DResult<void> gridfs_download_file(
         const std::string& _id,
         const std::string& _path,
         const std::string& _bucket = ""
     );
-    void gridfs_delete(
+    D_NODISCARD DResult<void> gridfs_delete(
         const std::string& _id,
         const std::string& _bucket = ""
     );
 
     // finding - the newest file of a name, std::nullopt for none; and the
     // files' descriptions a filter matches, a row each
-    std::optional<std::string> gridfs_find_id(
+    D_NODISCARD DResult<std::optional<std::string>> gridfs_find_id(
         const std::string& _filename,
         const std::string& _bucket = ""
     );
-    std::unique_ptr<buffered_result_set> gridfs_find(
+    D_NODISCARD DResult<buffered_result_set> gridfs_find(
         const std::string& _filter = "",
         const std::string& _options = "",
         const std::string& _bucket = ""
@@ -1937,14 +1940,14 @@ public:
     //   collection, which a replica set's primary runs only when forced, as
     //   the layer forces it; and validating one, the full checks with
     //   _full
-    re_std::int64_t get_collection_size(
+    D_NODISCARD DResult<re_std::int64_t> get_collection_size(
         const std::string& _collection
     ) const;
-    re_std::int64_t get_database_size() const;
-    void compact(
+    D_NODISCARD DResult<re_std::int64_t> get_database_size() const;
+    D_NODISCARD DResult<void> compact(
         const std::string& _collection
     );
-    mongo_validation validate(
+    D_NODISCARD DResult<mongo_validation> validate(
         const std::string& _collection,
         bool               _full = false
     ) const;
@@ -1957,40 +1960,40 @@ public:
     //   {"level": "majority"}, {"w": "majority", "j": true}, {"mode":
     //   "secondaryPreferred", "maxStalenessSeconds": 120} - "" setting the
     //   deployment's own default, which reads back as "{}" (a read
-    //   preference as primary's); or as its enum. Each throws
-    //   query_exception with D_DB_INVALID_ARGUMENT for JSON that is not the
-    //   setting, a level, a mode or a w of no such name, and a w of 0
-    void set_read_concern(
+    //   preference as primary's); or as its enum. Each fails as a query,
+    //   D_DB_INVALID_ARGUMENT, for JSON that is not the setting, a level, a
+    //   mode or a w of no such name, and a w of 0
+    D_NODISCARD DResult<void> set_read_concern(
         const std::string& _concern
     );
-    void set_read_concern(
+    D_NODISCARD DResult<void> set_read_concern(
         mongo_read_concern _level
     );
-    std::string get_read_concern() const;
-    void set_write_concern(
+    D_NODISCARD DResult<std::string> get_read_concern() const;
+    D_NODISCARD DResult<void> set_write_concern(
         const std::string& _concern
     );
-    void set_write_concern(
+    D_NODISCARD DResult<void> set_write_concern(
         mongo_write_concern _concern
     );
-    std::string get_write_concern() const;
-    void set_read_preference(
+    D_NODISCARD DResult<std::string> get_write_concern() const;
+    D_NODISCARD DResult<void> set_read_preference(
         const std::string& _preference
     );
-    void set_read_preference(
+    D_NODISCARD DResult<void> set_read_preference(
         mongo_read_preference _mode
     );
-    std::string get_read_preference() const;
+    D_NODISCARD DResult<std::string> get_read_preference() const;
 
     // document format and time limit - how the documents returned are
     // written, canonical until set; and the maxTimeMS each read whose options
     // name none is given, 0 for none, a negative one refused. Read back while
     // the connection is not open, canonical and 0
-    void set_document_format(
+    D_NODISCARD DResult<void> set_document_format(
         mongo_document_format _format
     );
     mongo_document_format get_document_format() const noexcept;
-    void set_max_time_ms(
+    D_NODISCARD DResult<void> set_max_time_ms(
         re_std::int64_t _milliseconds
     );
     re_std::int64_t get_max_time_ms() const noexcept;
@@ -2048,11 +2051,12 @@ public:
      *        passes on, for the whole process (d_mongodb_set_log_level).
      *
      * @param[in] _level  0 (errors) to 6 (traces), or -1 for nothing.
-     * @throws query_exception with D_DB_INVALID_ARGUMENT for a level outside
-     *         -1 to 6; with D_DB_UNSUPPORTED in a build without the driver.
+     * @return nothing; a query failure, D_DB_INVALID_ARGUMENT, for a level
+     *         outside -1 to 6, and D_DB_UNSUPPORTED in a build without the
+     *         driver.
      */
-    static
-    void set_log_level(
+    D_NODISCARD static
+    DResult<void> set_log_level(
         int _level
     );
     static
@@ -2065,13 +2069,14 @@ public:
     // again; and the server's whole reply to the request, which holds each
     // write error of a bulk write and the key a duplicate repeated,
     // std::nullopt where there was none. Each reads the handle's latest
-    // failure, whichever member raised it; "", false and std::nullopt while
-    // the connection is not open
+    // failure, whichever member met it; "", false and std::nullopt while the
+    // connection is not open. A label holding a NUL is a query failure,
+    // D_DB_INVALID_ARGUMENT, and the reply fails only where memory runs out
     std::string get_error_name() const;
-    bool has_error_label(
+    D_NODISCARD DResult<bool> has_error_label(
         const std::string& _label
     ) const;
-    std::optional<std::string> get_error_reply() const;
+    D_NODISCARD DResult<std::optional<std::string>> get_error_reply() const;
 
     /**
      * @brief Hands back the _id of the document the latest insert_one gave
@@ -2080,10 +2085,11 @@ public:
      * @return the _id as Extended JSON; std::nullopt where no insert has
      *         happened on the connection, or the latest wrote no new
      *         document. get_last_insert_id() answers the same as a number,
-     *         where it is an integer.
-     * @throws as every operation when the connection is not open.
+     *         where it is an integer. As every operation when the connection
+     *         is not open.
      */
-    std::optional<std::string> get_last_inserted_id() const;
+    D_NODISCARD DResult<std::optional<std::string>>
+    get_last_inserted_id() const;
 
     // native_client - the driver's mongoc_client_t*, for its own calls,
     // nullptr while the connection is not open: cast it where mongoc.h is
@@ -2128,21 +2134,21 @@ public:
 
     // hooks (mongodb.cpp) - database_connection calls these, programs the
     // operations they implement, whose contracts they keep
-    void connect_impl();
+    DResult<void> connect_impl();
     void disconnect_impl() noexcept;
     bool is_connected_impl() const noexcept;
     bool ping_impl() const noexcept;
-    face::rows execute_query_impl(
+    DResult<face::rows> execute_query_impl(
         const std::string& _command
     );
-    re_std::int64_t execute_update_impl(
+    DResult<re_std::int64_t> execute_update_impl(
         const std::string& _command
     );
     std::string get_server_version_impl() const;
-    re_std::int64_t get_last_insert_id_impl() const;
-    void begin_transaction_impl();
-    void commit_impl();
-    void rollback_impl();
+    DResult<re_std::int64_t> get_last_insert_id_impl() const;
+    DResult<void> begin_transaction_impl();
+    DResult<void> commit_impl();
+    DResult<void> rollback_impl();
     bool in_transaction_impl() const noexcept;
     struct ::dj_mongodb* native_handle_impl() const noexcept;
 
@@ -2157,16 +2163,15 @@ private:
     };
 
     /**
-     * @brief Raises a failure of the MongoDB layer, as mongodb_layer::raise
-     *        does; a success returns.
+     * @brief Describes a failure of the MongoDB layer, as mongodb_layer::fail
+     *        does.
      *
      * @param[in] _result     the call's result.
-     * @param[in] _kind       which exception a failure throws, unless it lost
-     *                        the connection.
+     * @param[in] _kind       a failure's kind, unless it lost the connection.
      * @param[in] _operation  the operation's name, for the message.
-     * @throws as mongodb_layer::raise, unless `_result` is 0.
+     * @return nothing for 0; otherwise mongodb_layer::fail's failure.
      */
-    void m_check(
+    DResult<void> m_check(
         int          _result,
         failure_kind _kind,
         const char*  _operation
@@ -2195,19 +2200,13 @@ private:
      * @param[in] _result     the call's result.
      * @param[in] _found      the rows it wrote.
      * @param[in] _operation  the operation's name, for a failure.
-     * @return the document; std::nullopt for none.
-     * @throws as m_check, unless `_result` is 0 or D_DB_NOT_FOUND.
+     * @return the document; std::nullopt for none. m_check's failure,
+     *         unless `_result` is 0 or D_DB_NOT_FOUND.
      */
-    std::optional<std::string> m_modified(
+    DResult<std::optional<std::string>> m_modified(
         int               _result,
         const face::rows& _found,
         const char*       _operation
-    );
-
-    // m_rows - rows a call wrote, as a result set
-    static
-    std::unique_ptr<buffered_result_set> m_rows(
-        face::rows&& _rows
     );
 
     // m_cursor, m_stream - what a call opened, enrolled in the session
@@ -2219,8 +2218,8 @@ private:
     );
 
     // m_connect - the handle the configuration names, opened into
-    // `_opened`; connection_exception on failure
-    void m_connect(
+    // `_opened`; a connection failure where it cannot be
+    DResult<void> m_connect(
         face::mongodb& _opened
     );
 

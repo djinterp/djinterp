@@ -319,7 +319,9 @@ TABLE OF CONTENTS
 // D_ENV_SQLITE_VERSION_<MAJOR>_<MINOR>_<PATCH>
 //   constant: encoded IDs of the releases that gate features below, each with
 // what it introduced, as SQLite's release log has it; and of the releases
-// since, which manual detection (3.2.1) can name. 3.52.0 was withdrawn for a
+// since, which manual detection (3.2.1) can name. 3.25.0 also added RENAME
+// COLUMN, 3.28.0 the EXCLUDE clause, 3.35.0 the math functions and several ON
+// CONFLICT clauses, and 3.46.0 digit separators. 3.52.0 was withdrawn for a
 // WAL-reset bug and re-released, fixed, as 3.53.0.
 #define D_ENV_SQLITE_VERSION_3_6_8      3006008  // SAVEPOINT, RELEASE
 #define D_ENV_SQLITE_VERSION_3_6_11     3006011  // online backup API
@@ -343,18 +345,14 @@ TABLE OF CONTENTS
 #define D_ENV_SQLITE_VERSION_3_20_0     3020000  // pointer passing iface
 #define D_ENV_SQLITE_VERSION_3_22_0     3022000
 #define D_ENV_SQLITE_VERSION_3_24_0     3024000  // UPSERT
-#define D_ENV_SQLITE_VERSION_3_25_0     3025000  // window functions,
-                                                 // RENAME COLUMN
+#define D_ENV_SQLITE_VERSION_3_25_0     3025000  // window functions
 #define D_ENV_SQLITE_VERSION_3_26_0     3026000  // SQLITE_DBCONFIG_DEFENSIVE
-#define D_ENV_SQLITE_VERSION_3_28_0     3028000  // window frames: GROUPS,
-                                                 // EXCLUDE
+#define D_ENV_SQLITE_VERSION_3_28_0     3028000  // window frames: GROUPS
 #define D_ENV_SQLITE_VERSION_3_30_0     3030000  // FILTER clause
 #define D_ENV_SQLITE_VERSION_3_31_0     3031000  // generated columns
 #define D_ENV_SQLITE_VERSION_3_33_0     3033000  // UPDATE FROM
 #define D_ENV_SQLITE_VERSION_3_34_0     3034000  // multiple recursive CTE
-#define D_ENV_SQLITE_VERSION_3_35_0     3035000  // RETURNING, DROP COLUMN,
-                                                 // math functions, several
-                                                 // ON CONFLICT clauses
+#define D_ENV_SQLITE_VERSION_3_35_0     3035000  // RETURNING, DROP COLUMN
 #define D_ENV_SQLITE_VERSION_3_36_0     3036000  // serialize built in
 #define D_ENV_SQLITE_VERSION_3_37_0     3037000  // STRICT tables
 #define D_ENV_SQLITE_VERSION_3_38_0     3038000  // JSON built in, -> ->>
@@ -365,8 +363,7 @@ TABLE OF CONTENTS
 #define D_ENV_SQLITE_VERSION_3_43_0     3043000  // contentless-delete FTS5
 #define D_ENV_SQLITE_VERSION_3_44_0     3044000
 #define D_ENV_SQLITE_VERSION_3_45_0     3045000  // JSONB
-#define D_ENV_SQLITE_VERSION_3_46_0     3046000  // json_pretty, digit
-                                                 // separators
+#define D_ENV_SQLITE_VERSION_3_46_0     3046000  // json_pretty
 #define D_ENV_SQLITE_VERSION_3_47_0     3047000  // sqlite3_rsync
 #define D_ENV_SQLITE_VERSION_3_48_0     3048000  // autosetup build
 #define D_ENV_SQLITE_VERSION_3_49_0     3049000
@@ -401,12 +398,18 @@ TABLE OF CONTENTS
         #define D_ENV_SQLITE_VERSION_PATCH                                     \
             D_ENV_SQLITE_DECODE_PATCH(SQLITE_VERSION_NUMBER)
 
+        // D_ENV_SQLITE_VERSION_STRING
+        //   detection: SQLITE_VERSION, the release as text, or "unknown"
+        // where sqlite3.h gives only the number.
         #ifdef SQLITE_VERSION
             #define D_ENV_SQLITE_VERSION_STRING SQLITE_VERSION
         #else
             #define D_ENV_SQLITE_VERSION_STRING "unknown"
         #endif  // SQLITE_VERSION
 
+        // D_ENV_SQLITE_SOURCE_ID
+        //   detection: SQLITE_SOURCE_ID, the check-in's date and hash, where
+        // sqlite3.h defines it; undefined otherwise.
         #ifdef SQLITE_SOURCE_ID
             #define D_ENV_SQLITE_SOURCE_ID     SQLITE_SOURCE_ID
         #endif  // SQLITE_SOURCE_ID
@@ -620,7 +623,6 @@ TABLE OF CONTENTS
 
 // 4.1    Comparisons
 //------------------------------------------------------------------------------
-
     // 4.1.1
     // D_ENV_SQLITE_VERSION_AT_LEAST
     //   macro: 1 if SQLite version >= specified version.
@@ -1815,10 +1817,10 @@ TABLE OF CONTENTS
           (D_ENV_SQLITE_HAS_WAL) )
 
 #else
-    // decision 92 of the register: without SQLite, every macro sections
-    // 4 to 19 define is defined, as 0, the comparisons for any version among
-    // them, so that #if and code may read each whatever the build; a flag
-    // a build may pre-define keeps its value
+    // D_ENV_SQLITE_<NAME>
+    //   macro: decision 92 of the register: without SQLite, every macro
+    // sections 4 to 19 define is defined, as 0, the comparisons for any version
+    // among them, so that #if and code may read each whatever the build.
     #define D_ENV_SQLITE_VERSION_AT_LEAST(major, minor, patch) 0
     #define D_ENV_SQLITE_VERSION_BELOW(major, minor, patch) 0
     #define D_ENV_SQLITE_VERSION_EXACT(major, minor, patch) 0
@@ -1834,6 +1836,41 @@ TABLE OF CONTENTS
     #define D_ENV_SQLITE_IS_SERIALIZED 0
     #define D_ENV_SQLITE_HAS_THREAD_SAFETY 0
     #define D_ENV_SQLITE_HAS_MUTEX 0
+    #define D_ENV_SQLITE_HAS_ANY_FTS 0
+    #define D_ENV_SQLITE_JSON_IS_BUILTIN 0
+    #define D_ENV_SQLITE_HAS_JSON_OPERATORS 0
+    #define D_ENV_SQLITE_HAS_JSONB 0
+    #define D_ENV_SQLITE_HAS_JSON5 0
+    #define D_ENV_SQLITE_HAS_CTE 0
+    #define D_ENV_SQLITE_HAS_CTE_RECURSIVE 0
+    #define D_ENV_SQLITE_HAS_CTE_MATERIALIZED 0
+    #define D_ENV_SQLITE_HAS_PARTIAL_INDEX 0
+    #define D_ENV_SQLITE_HAS_UPSERT 0
+    #define D_ENV_SQLITE_HAS_WINDOW_FUNCTIONS 0
+    #define D_ENV_SQLITE_HAS_FILTER_CLAUSE 0
+    #define D_ENV_SQLITE_HAS_GENERATED_COLUMNS 0
+    #define D_ENV_SQLITE_HAS_UPDATE_FROM 0
+    #define D_ENV_SQLITE_HAS_DROP_COLUMN 0
+    #define D_ENV_SQLITE_HAS_RENAME_COLUMN 0
+    #define D_ENV_SQLITE_HAS_RETURNING 0
+    #define D_ENV_SQLITE_HAS_STRICT_TABLES 0
+    #define D_ENV_SQLITE_HAS_ROW_VALUES 0
+    #define D_ENV_SQLITE_HAS_MULTI_INSERT_VALUES 0
+    #define D_ENV_SQLITE_HAS_VALUES_CLAUSE 0
+    #define D_ENV_SQLITE_HAS_WAL 0
+    #define D_ENV_SQLITE_HAS_CHECKPOINT 0
+    #define D_ENV_SQLITE_HAS_MMAP 0
+    #define D_ENV_SQLITE_HAS_BACKUP_API 0
+    #define D_ENV_SQLITE_HAS_DEFENSIVE_MODE 0
+    #define D_ENV_SQLITE_HAS_TRUSTED_SCHEMA 0
+    #define D_ENV_SQLITE_HAS_MODERN_SQL 0
+    #define D_ENV_SQLITE_HAS_MODERN_JSON 0
+    #define D_ENV_SQLITE_HAS_MODERN_DDL 0
+    #define D_ENV_SQLITE_HAS_FULL_SEARCH 0
+    #define D_ENV_SQLITE_HAS_STRICT_MODE 0
+    #define D_ENV_SQLITE_IS_FULLY_MODERN 0
+
+    // the flags a build may pre-define keep their value
     #ifndef D_ENV_SQLITE_HAS_FTS3
         #define D_ENV_SQLITE_HAS_FTS3 0
     #endif  // D_ENV_SQLITE_HAS_FTS3
@@ -1849,14 +1886,9 @@ TABLE OF CONTENTS
     #ifndef D_ENV_SQLITE_HAS_FTS5
         #define D_ENV_SQLITE_HAS_FTS5 0
     #endif  // D_ENV_SQLITE_HAS_FTS5
-    #define D_ENV_SQLITE_HAS_ANY_FTS 0
     #ifndef D_ENV_SQLITE_HAS_JSON
         #define D_ENV_SQLITE_HAS_JSON 0
     #endif  // D_ENV_SQLITE_HAS_JSON
-    #define D_ENV_SQLITE_JSON_IS_BUILTIN 0
-    #define D_ENV_SQLITE_HAS_JSON_OPERATORS 0
-    #define D_ENV_SQLITE_HAS_JSONB 0
-    #define D_ENV_SQLITE_HAS_JSON5 0
     #ifndef D_ENV_SQLITE_HAS_RTREE
         #define D_ENV_SQLITE_HAS_RTREE 0
     #endif  // D_ENV_SQLITE_HAS_RTREE
@@ -1878,22 +1910,6 @@ TABLE OF CONTENTS
     #ifndef D_ENV_SQLITE_HAS_BYTECODE_VTAB
         #define D_ENV_SQLITE_HAS_BYTECODE_VTAB 0
     #endif  // D_ENV_SQLITE_HAS_BYTECODE_VTAB
-    #define D_ENV_SQLITE_HAS_CTE 0
-    #define D_ENV_SQLITE_HAS_CTE_RECURSIVE 0
-    #define D_ENV_SQLITE_HAS_CTE_MATERIALIZED 0
-    #define D_ENV_SQLITE_HAS_PARTIAL_INDEX 0
-    #define D_ENV_SQLITE_HAS_UPSERT 0
-    #define D_ENV_SQLITE_HAS_WINDOW_FUNCTIONS 0
-    #define D_ENV_SQLITE_HAS_FILTER_CLAUSE 0
-    #define D_ENV_SQLITE_HAS_GENERATED_COLUMNS 0
-    #define D_ENV_SQLITE_HAS_UPDATE_FROM 0
-    #define D_ENV_SQLITE_HAS_DROP_COLUMN 0
-    #define D_ENV_SQLITE_HAS_RENAME_COLUMN 0
-    #define D_ENV_SQLITE_HAS_RETURNING 0
-    #define D_ENV_SQLITE_HAS_STRICT_TABLES 0
-    #define D_ENV_SQLITE_HAS_ROW_VALUES 0
-    #define D_ENV_SQLITE_HAS_MULTI_INSERT_VALUES 0
-    #define D_ENV_SQLITE_HAS_VALUES_CLAUSE 0
     #ifndef D_ENV_SQLITE_HAS_MATH_FUNCTIONS
         #define D_ENV_SQLITE_HAS_MATH_FUNCTIONS 0
     #endif  // D_ENV_SQLITE_HAS_MATH_FUNCTIONS
@@ -1906,14 +1922,12 @@ TABLE OF CONTENTS
     #ifndef D_ENV_SQLITE_HAS_DQS_CONTROL
         #define D_ENV_SQLITE_HAS_DQS_CONTROL 0
     #endif  // D_ENV_SQLITE_HAS_DQS_CONTROL
-    #define D_ENV_SQLITE_HAS_WAL 0
     #ifndef D_ENV_SQLITE_HAS_WAL2
         #define D_ENV_SQLITE_HAS_WAL2 0
     #endif  // D_ENV_SQLITE_HAS_WAL2
     #ifndef D_ENV_SQLITE_WAL_IS_DEFAULT
         #define D_ENV_SQLITE_WAL_IS_DEFAULT 0
     #endif  // D_ENV_SQLITE_WAL_IS_DEFAULT
-    #define D_ENV_SQLITE_HAS_CHECKPOINT 0
     #ifndef D_ENV_SQLITE_HAS_SNAPSHOT
         #define D_ENV_SQLITE_HAS_SNAPSHOT 0
     #endif  // D_ENV_SQLITE_HAS_SNAPSHOT
@@ -1929,11 +1943,9 @@ TABLE OF CONTENTS
     #ifndef D_ENV_SQLITE_HAS_MEMSTATUS
         #define D_ENV_SQLITE_HAS_MEMSTATUS 0
     #endif  // D_ENV_SQLITE_HAS_MEMSTATUS
-    #define D_ENV_SQLITE_HAS_MMAP 0
     #ifndef D_ENV_SQLITE_ZERO_MALLOC
         #define D_ENV_SQLITE_ZERO_MALLOC 0
     #endif  // D_ENV_SQLITE_ZERO_MALLOC
-    #define D_ENV_SQLITE_HAS_BACKUP_API 0
     #ifndef D_ENV_SQLITE_HAS_SERIALIZE
         #define D_ENV_SQLITE_HAS_SERIALIZE 0
     #endif  // D_ENV_SQLITE_HAS_SERIALIZE
@@ -1961,8 +1973,6 @@ TABLE OF CONTENTS
     #ifndef D_ENV_SQLITE_HAS_URI_FILENAMES
         #define D_ENV_SQLITE_HAS_URI_FILENAMES 0
     #endif  // D_ENV_SQLITE_HAS_URI_FILENAMES
-    #define D_ENV_SQLITE_HAS_DEFENSIVE_MODE 0
-    #define D_ENV_SQLITE_HAS_TRUSTED_SCHEMA 0
     #ifndef D_ENV_SQLITE_HAS_LOAD_EXTENSION
         #define D_ENV_SQLITE_HAS_LOAD_EXTENSION 0
     #endif  // D_ENV_SQLITE_HAS_LOAD_EXTENSION
@@ -2053,12 +2063,6 @@ TABLE OF CONTENTS
     #ifndef D_ENV_SQLITE_HAS_COMPLETE
         #define D_ENV_SQLITE_HAS_COMPLETE 0
     #endif  // D_ENV_SQLITE_HAS_COMPLETE
-    #define D_ENV_SQLITE_HAS_MODERN_SQL 0
-    #define D_ENV_SQLITE_HAS_MODERN_JSON 0
-    #define D_ENV_SQLITE_HAS_MODERN_DDL 0
-    #define D_ENV_SQLITE_HAS_FULL_SEARCH 0
-    #define D_ENV_SQLITE_HAS_STRICT_MODE 0
-    #define D_ENV_SQLITE_IS_FULLY_MODERN 0
 #endif  // D_ENV_SQLITE_DETECTED
 
 #endif  // DJINTERP_ENV_DB_SQLITE_ENV_SQLITE_H

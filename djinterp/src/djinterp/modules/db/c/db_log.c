@@ -11,7 +11,7 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.19
 *                                                            revised: 2026.12.09
 *******************************************************************************/
-#include "../../../../../inc/djinterp/modules/db/c/db_log.h"  // its header
+#include "../../../../../inc/djinterp/modules/db/c/db_log.h"  // corresponding header
 
 // std
 #include <string.h>  // strcmp, strlen, memcpy
@@ -71,7 +71,6 @@ d_db_log_vendor_message(
 
 // 2.2    A vendor's status code
 //------------------------------------------------------------------------------
-
 /*
 d_internal_db_log_system_is
   1 when the product is the one named.
@@ -97,7 +96,7 @@ d_internal_db_log_decimal(
     char    _digits[12]
 )
 {
-    char     reversed[10];
+    char     reversed[10];  // filled before it is read
     uint32_t magnitude = (_code < 0) ? (0u - (uint32_t)_code)
                                      : (uint32_t)_code;
     size_t   count     = 0u;
@@ -139,7 +138,7 @@ d_db_log_status_code(
     size_t      _size
 )
 {
-    char         digits[12];
+    char         digits[12];  // filled before it is read
     const size_t count    = d_internal_db_log_decimal(_code, digits);
     const int    state    = ( (_sqlstate != NULL) &&
                               (strlen(_sqlstate) == 5u) ) ? 1 : 0;

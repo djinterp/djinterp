@@ -88,6 +88,7 @@ int d_sqlite_vacuum(
     struct sqlite3* _db,
     const char*     _schema
 ) D_NOTHROW;
+
 int d_sqlite_vacuum_into(
     struct sqlite3* _db,
     const char*     _schema,
@@ -103,6 +104,7 @@ int d_sqlite_analyze(
     struct sqlite3* _db,
     const char*     _schema
 ) D_NOTHROW;
+
 int d_sqlite_optimize(
     struct sqlite3* _db,
     const char*     _schema
@@ -118,6 +120,7 @@ int d_sqlite_integrity_check(
     const char*     _schema,
     bool*           _ok
 ) D_NOTHROW;
+
 int d_sqlite_quick_check(
     struct sqlite3* _db,
     const char*     _schema,
@@ -191,6 +194,7 @@ int d_sqlite_copy_database(
     struct sqlite3* _destination,
     const char*     _destination_schema
 ) D_NOTHROW;
+
 /**
  * @brief Backs a database up to a file, which is created or overwritten.
  *
@@ -205,6 +209,7 @@ int d_sqlite_backup_to_file(
     const char*     _schema,
     const char*     _path
 ) D_NOTHROW;
+
 /**
  * @brief Replaces a database with the contents of a database file.
  *

@@ -5,9 +5,9 @@
 * interfaces each one presents.
 *   A value is a std::variant - NULL, a boolean, a 32- or 64-bit integer, a
 * double, text, bytes or a point in time - and a row maps column names to
-* values. A failure throws: exception, or one of the four kinds derived from
-* it, each carrying error_code(), the result of the layer call that failed,
-* so that nothing the database said is lost on the way.
+* values. A member that can fail returns db::DResult: its value, or a
+* DFailure (db_failure.hpp) carrying its kind and the result of the layer
+* call that failed, so that nothing the database said is lost on the way.
 *   The interfaces are CRTP bases - connection, statement, result_set - each
 * forwarding to the class that derives from it, so code written against
 * connection<Derived> runs on any vendor's connection with no virtual call.
@@ -34,19 +34,32 @@
 *     #include "djinterp/modules/db/cpp/sqlite/sqlite.hpp"
 *     using namespace djinterp::db;
 *     sqlite::sqlite_connection db("app.db");
-*     db.connect();
+*     DResult<void> opened = db.connect();
+*     if (!opened)
 *     {
-*         transaction tx(db);
-*         db.execute_update("INSERT INTO t (x) VALUES (1)");
-*         tx.commit();
+*         std::cerr << opened.error().m_message << '\n';
+*         return 1;
 *     }
-*     auto rows = db.execute_query("SELECT x FROM t");
-*     while (rows->next())
-*         std::cout << rows->get_long(0).value_or(0) << '\n';
+*     {
+*         transaction<sqlite::sqlite_connection> tx(db);
+*         if ( (tx.result()) &&
+*              (db.execute_update("INSERT INTO t (x) VALUES (1)") == 1) )
+*         {
+*             DResult<void> committed = tx.commit();
+*         }
+*     }
+*     DResult<buffered_result_set> rows = db.execute_query("SELECT x FROM t");
+*     while ( (rows) &&
+*             (rows->next()) )
+*     {
+*         DResult<std::optional<std::int64_t>> x = rows->get_long(0u);
+*         std::cout << ((x) ? x->value_or(0) : -1) << '\n';
+*     }
 *
 *   A program includes a vendor's header, which brings this one; code written
-* against connection<Derived> runs on any vendor's connection. Link
-* database.cpp.
+* against connection<Derived> runs on any vendor's connection. Each member
+* that can fail says so in its result, which the program checks; a guard
+* not committed rolls back as it goes. Link database.cpp.
 *
 * OPTIONS
 * -------
@@ -81,15 +94,9 @@ TABLE OF CONTENTS
          2.  parameter_map
          3.  row
          4.  result_rows
-2.  EXCEPTIONS
-    ----------
-    1.  Exceptions
-         1.  exception
-         2.  connection_exception
-         3.  query_exception
-         4.  transaction_exception
-         5.  type_conversion_exception
-    2.  Refusals
+2.  FAILURES
+    --------
+    1.  Refusals
          1.  internal::refuse_nul
          2.  internal::refuse_nul_setting
          3.  internal::relabel
@@ -156,7 +163,7 @@ TABLE OF CONTENTS
 #include <map>          // std::map
 #include <memory>       // std::unique_ptr
 #include <optional>     // std::optional
-#include <stdexcept>    // std::runtime_error
+#include <stdexcept>    // std::out_of_range, std::logic_error
 #include <string>       // std::string
 #include <type_traits>  // std::enable_if_t, std::is_same_v
 #include <utility>      // std::declval, std::move
@@ -165,6 +172,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../cpp/djinterp.hpp"          // framework root
 #include "db_common.hpp"                      // NS_DB
+#include "db_failure.hpp"                     // DFailure, DResult
 #include "../c/db_common.h"                   // D_DB_INVALID_ARGUMENT,
                                               // the D_DB_* codes
 #include "../../../cpp/meta/type_traits.hpp"  // is_detected, conjunction,
@@ -300,90 +308,13 @@ using result_rows = std::vector<row>;
 
 
 //==============================================================================
-// 2.  EXCEPTIONS
+// 2.  FAILURES
 //==============================================================================
-// core/db throws what fails, as the faces return it: each exception carries
-// the result of the layer call that failed - an SQLite result code, a MySQL
-// client's error number, a PostgreSQL SQLSTATE packed as the layer packs it,
-// or a negative D_DB_* (db_common.h) - beside a message that says what
-// failed and why, in the database's words where it gave some. A refusal of
-// core/db's own carries the D_DB_* code that names it, D_DB_INVALID_ARGUMENT
-// for an argument that cannot be right, or 0 where none does.
+// What fails is returned, as a failure in an expected (db_failure.hpp), with
+// the result of the layer call that failed beside a message that says what
+// failed and why.
 
-// 2.1    Exceptions
-//------------------------------------------------------------------------------
-// 2.1.1
-// exception
-//   class: what every core/db failure throws, or derives from: a message,
-// what(), and error_code(), the result of the call that failed.
-class exception : public std::runtime_error
-{
-public:
-    /**
-     * @brief Makes an exception from a message and the result that failed.
-     *
-     * @param[in] _message     what failed, and why.
-     * @param[in] _error_code  the layer's result, or a D_DB_* code; 0 for
-     *                         none.
-     */
-    explicit
-    exception(
-        const std::string& _message,
-        int                _error_code = 0
-    );
-    explicit
-    exception(
-        const char* _message,
-        int         _error_code = 0
-    );
-
-    // error_code - the result of the call that failed, or 0 for none
-    int error_code() const noexcept;
-
-private:
-    int m_error_code;
-};
-
-// 2.1.2
-// connection_exception
-//   class: a connection that could not be made, or that the database
-// dropped; the connection is then in DConnectionState::error.
-class connection_exception : public exception
-{
-public:
-    using exception::exception;
-};
-
-// 2.1.3
-// query_exception
-//   class: a statement that could not be prepared, bound or run.
-class query_exception : public exception
-{
-public:
-    using exception::exception;
-};
-
-// 2.1.4
-// transaction_exception
-//   class: a transaction that could not begin, commit or roll back, or a
-// savepoint that could not be made, released or returned to.
-class transaction_exception : public exception
-{
-public:
-    using exception::exception;
-};
-
-// 2.1.5
-// type_conversion_exception
-//   class: a value read as a type it neither is nor converts to exactly;
-// error_code() is D_DB_MISMATCH.
-class type_conversion_exception : public exception
-{
-public:
-    using exception::exception;
-};
-
-// 2.2    Refusals
+// 2.1    Refusals
 //------------------------------------------------------------------------------
 // Every layer takes text as a C string, which a NUL character would end
 // early: a statement would run cut short, a file or a name other than the
@@ -391,12 +322,13 @@ public:
 // sees it, with D_DB_INVALID_ARGUMENT.
 NS_INTERNAL
 
-    // 2.2.1
+    // 2.1.1
     // refuse_nul
-    //   function: throws query_exception with D_DB_INVALID_ARGUMENT, naming
-    // the operation and what was refused, when the text holds a NUL.
-    inline
-    void refuse_nul(
+    //   function: a query failure with D_DB_INVALID_ARGUMENT, naming the
+    // operation and what was refused, when the text holds a NUL; nothing
+    // otherwise.
+    D_NODISCARD inline DResult<void>
+    refuse_nul(
         const std::string& _text,
         const char*        _operation,
         const char*        _what = "the text"
@@ -405,20 +337,21 @@ NS_INTERNAL
         // a C string ends at its first NUL
         if (_text.find('\0') != std::string::npos)
         {
-            throw query_exception(std::string(_operation) + ": " + _what +
-                                      " holds a NUL character",
-                                  D_DB_INVALID_ARGUMENT);
+            return fail(failure_kind::query,
+                        D_DB_INVALID_ARGUMENT,
+                        std::string(_operation) + ": " + _what +
+                            " holds a NUL character");
         }
 
-        return;
+        return DResult<void>();
     }
 
-    // 2.2.2
+    // 2.1.2
     // refuse_nul_setting
-    //   function: refuse_nul for a setting a connect passes on, which throws
-    // connection_exception, as a connect does.
-    inline
-    void refuse_nul_setting(
+    //   function: refuse_nul for a setting a connect passes on, which fails
+    // as a connect does, with a connection failure.
+    D_NODISCARD inline DResult<void>
+    refuse_nul_setting(
         const std::string& _text,
         const char*        _operation,
         const char*        _what
@@ -427,37 +360,36 @@ NS_INTERNAL
         // a C string ends at its first NUL
         if (_text.find('\0') != std::string::npos)
         {
-            throw connection_exception(std::string(_operation) + ": " +
-                                           _what + " holds a NUL character",
-                                       D_DB_INVALID_ARGUMENT);
+            return fail(failure_kind::connection,
+                        D_DB_INVALID_ARGUMENT,
+                        std::string(_operation) + ": " + _what +
+                            " holds a NUL character");
         }
 
-        return;
+        return DResult<void>();
     }
 
-    // 2.2.3
+    // 2.1.3
     // relabel
     /**
-     * @brief Throws a core/db exception again, under the name of the
-     *        operation that ran another's hook, so that what fails names
-     *        the operation the program called.
+     * @brief A failure as it is, under the name of the operation that ran
+     *        another's hook, so that what fails names the operation the
+     *        program called.
      *
      * @note The message's label is its start, or the word after the
      *       vendor's name, before ": ". Where it is `_from` it becomes `_to`;
-     *       anything else is thrown again as it is.
+     *       anything else is returned as it is.
      *
-     * @param[in] _e     the exception.
-     * @param[in] _from  the label it carries.
-     * @param[in] _to    the label it is to carry.
-     * @throws an exception of `_e`'s type, connection_exception,
-     *         query_exception, transaction_exception or
-     *         type_conversion_exception, with `_e`'s error_code().
+     * @param[in] _failure  the failure.
+     * @param[in] _from     the label it carries.
+     * @param[in] _to       the label it is to carry.
+     * @return the failure, its kind and code as they were.
      */
-    [[noreturn]]
-    void relabel(
-        const exception& _e,
-        const char*      _from,
-        const char*      _to
+    D_NODISCARD DFailure
+    relabel(
+        DFailure    _failure,
+        const char* _from,
+        const char* _to
     );
 
 NS_END  // internal
@@ -1274,7 +1206,7 @@ public:
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    std::size_t
+    D_NODISCARD DResult<std::size_t>
     column_index(
         const std::string& _name
     ) const
@@ -1346,7 +1278,7 @@ public:
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    std::optional<bool>
+    D_NODISCARD DResult<std::optional<bool>>
     get_bool(
         std::size_t _index
     ) const
@@ -1361,7 +1293,7 @@ public:
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    std::optional<re_std::int32_t>
+    D_NODISCARD DResult<std::optional<re_std::int32_t>>
     get_int(
         std::size_t _index
     ) const
@@ -1376,7 +1308,7 @@ public:
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    std::optional<re_std::int64_t>
+    D_NODISCARD DResult<std::optional<re_std::int64_t>>
     get_long(
         std::size_t _index
     ) const
@@ -1391,7 +1323,7 @@ public:
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    std::optional<double>
+    D_NODISCARD DResult<std::optional<double>>
     get_double(
         std::size_t _index
     ) const
@@ -1406,7 +1338,7 @@ public:
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    std::optional<std::string>
+    D_NODISCARD DResult<std::optional<std::string>>
     get_string(
         std::size_t _index
     ) const
@@ -1421,7 +1353,7 @@ public:
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    std::optional<std::vector<re_std::uint8_t>>
+    D_NODISCARD DResult<std::optional<std::vector<re_std::uint8_t>>>
     get_binary(
         std::size_t _index
     ) const
@@ -1467,7 +1399,7 @@ public:
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    std::optional<bool>
+    D_NODISCARD DResult<std::optional<bool>>
     get_bool(
         const std::string& _name
     ) const
@@ -1482,7 +1414,7 @@ public:
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    std::optional<re_std::int32_t>
+    D_NODISCARD DResult<std::optional<re_std::int32_t>>
     get_int(
         const std::string& _name
     ) const
@@ -1497,7 +1429,7 @@ public:
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    std::optional<re_std::int64_t>
+    D_NODISCARD DResult<std::optional<re_std::int64_t>>
     get_long(
         const std::string& _name
     ) const
@@ -1512,7 +1444,7 @@ public:
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    std::optional<double>
+    D_NODISCARD DResult<std::optional<double>>
     get_double(
         const std::string& _name
     ) const
@@ -1527,7 +1459,7 @@ public:
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    std::optional<std::string>
+    D_NODISCARD DResult<std::optional<std::string>>
     get_string(
         const std::string& _name
     ) const
@@ -1542,7 +1474,7 @@ public:
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    std::optional<std::vector<re_std::uint8_t>>
+    D_NODISCARD DResult<std::optional<std::vector<re_std::uint8_t>>>
     get_binary(
         const std::string& _name
     ) const
@@ -1571,7 +1503,7 @@ public:
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    result_rows
+    D_NODISCARD DResult<result_rows>
     get_all_rows()
     {
         static_assert(
@@ -1644,7 +1576,7 @@ class statement
 public:
     // binding by index - the parameter, from 1, and its value
     template<typename Probe = internal::DInterfaceProbe>
-    void
+    D_NODISCARD DResult<void>
     bind_null(
         std::size_t _index
     )
@@ -1655,13 +1587,11 @@ public:
             "statement<Derived>::bind_null forwards to "
             "Derived, which declares no member of the name");
 
-        impl().bind_null(_index);
-
-        return;
+        return impl().bind_null(_index);
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    void
+    D_NODISCARD DResult<void>
     bind_bool(
         std::size_t _index,
         bool        _value
@@ -1673,13 +1603,11 @@ public:
             "statement<Derived>::bind_bool forwards to "
             "Derived, which declares no member of the name");
 
-        impl().bind_bool(_index, _value);
-
-        return;
+        return impl().bind_bool(_index, _value);
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    void
+    D_NODISCARD DResult<void>
     bind_int(
         std::size_t     _index,
         re_std::int32_t _value
@@ -1691,13 +1619,11 @@ public:
             "statement<Derived>::bind_int forwards to "
             "Derived, which declares no member of the name");
 
-        impl().bind_int(_index, _value);
-
-        return;
+        return impl().bind_int(_index, _value);
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    void
+    D_NODISCARD DResult<void>
     bind_long(
         std::size_t     _index,
         re_std::int64_t _value
@@ -1709,13 +1635,11 @@ public:
             "statement<Derived>::bind_long forwards to "
             "Derived, which declares no member of the name");
 
-        impl().bind_long(_index, _value);
-
-        return;
+        return impl().bind_long(_index, _value);
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    void
+    D_NODISCARD DResult<void>
     bind_double(
         std::size_t _index,
         double      _value
@@ -1727,13 +1651,11 @@ public:
             "statement<Derived>::bind_double forwards to "
             "Derived, which declares no member of the name");
 
-        impl().bind_double(_index, _value);
-
-        return;
+        return impl().bind_double(_index, _value);
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    void
+    D_NODISCARD DResult<void>
     bind_string(
         std::size_t        _index,
         const std::string& _value
@@ -1745,13 +1667,11 @@ public:
             "statement<Derived>::bind_string forwards to "
             "Derived, which declares no member of the name");
 
-        impl().bind_string(_index, _value);
-
-        return;
+        return impl().bind_string(_index, _value);
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    void
+    D_NODISCARD DResult<void>
     bind_binary(
         std::size_t                         _index,
         const std::vector<re_std::uint8_t>& _value
@@ -1763,15 +1683,13 @@ public:
             "statement<Derived>::bind_binary forwards to "
             "Derived, which declares no member of the name");
 
-        impl().bind_binary(_index, _value);
-
-        return;
+        return impl().bind_binary(_index, _value);
     }
 
     template<typename Probe = internal::DInterfaceProbe,
              typename Type  = Derived,
              typename       = internal::statement_bind_value_gate_t<Type>>
-    void
+    D_NODISCARD DResult<void>
     bind_value(
         std::size_t  _index,
         const value& _value
@@ -1783,16 +1701,14 @@ public:
             "statement<Derived>::bind_value forwards to "
             "Derived, which declares no member of the name");
 
-        impl().bind_value(_index, _value);
-
-        return;
+        return impl().bind_value(_index, _value);
     }
 
     // binding by name - where the database names parameters
     template<typename Probe = internal::DInterfaceProbe,
              typename Type  = Derived,
              typename       = internal::statement_named_gate_t<Type>>
-    void
+    D_NODISCARD DResult<void>
     bind_null(
         const std::string& _name
     )
@@ -1803,15 +1719,13 @@ public:
             "statement<Derived>::bind_null forwards to "
             "Derived, which declares no member of the name");
 
-        impl().bind_null(_name);
-
-        return;
+        return impl().bind_null(_name);
     }
 
     template<typename Probe = internal::DInterfaceProbe,
              typename Type  = Derived,
              typename       = internal::statement_named_gate_t<Type>>
-    void
+    D_NODISCARD DResult<void>
     bind_bool(
         const std::string& _name,
         bool               _value
@@ -1823,15 +1737,13 @@ public:
             "statement<Derived>::bind_bool forwards to "
             "Derived, which declares no member of the name");
 
-        impl().bind_bool(_name, _value);
-
-        return;
+        return impl().bind_bool(_name, _value);
     }
 
     template<typename Probe = internal::DInterfaceProbe,
              typename Type  = Derived,
              typename       = internal::statement_named_gate_t<Type>>
-    void
+    D_NODISCARD DResult<void>
     bind_int(
         const std::string& _name,
         re_std::int32_t    _value
@@ -1843,15 +1755,13 @@ public:
             "statement<Derived>::bind_int forwards to "
             "Derived, which declares no member of the name");
 
-        impl().bind_int(_name, _value);
-
-        return;
+        return impl().bind_int(_name, _value);
     }
 
     template<typename Probe = internal::DInterfaceProbe,
              typename Type  = Derived,
              typename       = internal::statement_named_gate_t<Type>>
-    void
+    D_NODISCARD DResult<void>
     bind_long(
         const std::string& _name,
         re_std::int64_t    _value
@@ -1863,15 +1773,13 @@ public:
             "statement<Derived>::bind_long forwards to "
             "Derived, which declares no member of the name");
 
-        impl().bind_long(_name, _value);
-
-        return;
+        return impl().bind_long(_name, _value);
     }
 
     template<typename Probe = internal::DInterfaceProbe,
              typename Type  = Derived,
              typename       = internal::statement_named_gate_t<Type>>
-    void
+    D_NODISCARD DResult<void>
     bind_double(
         const std::string& _name,
         double             _value
@@ -1883,15 +1791,13 @@ public:
             "statement<Derived>::bind_double forwards to "
             "Derived, which declares no member of the name");
 
-        impl().bind_double(_name, _value);
-
-        return;
+        return impl().bind_double(_name, _value);
     }
 
     template<typename Probe = internal::DInterfaceProbe,
              typename Type  = Derived,
              typename       = internal::statement_named_gate_t<Type>>
-    void
+    D_NODISCARD DResult<void>
     bind_string(
         const std::string& _name,
         const std::string& _value
@@ -1903,15 +1809,13 @@ public:
             "statement<Derived>::bind_string forwards to "
             "Derived, which declares no member of the name");
 
-        impl().bind_string(_name, _value);
-
-        return;
+        return impl().bind_string(_name, _value);
     }
 
     template<typename Probe = internal::DInterfaceProbe,
              typename Type  = Derived,
              typename       = internal::statement_named_gate_t<Type>>
-    void
+    D_NODISCARD DResult<void>
     bind_binary(
         const std::string&                  _name,
         const std::vector<re_std::uint8_t>& _value
@@ -1923,14 +1827,12 @@ public:
             "statement<Derived>::bind_binary forwards to "
             "Derived, which declares no member of the name");
 
-        impl().bind_binary(_name, _value);
-
-        return;
+        return impl().bind_binary(_name, _value);
     }
 
     // execution - run the statement with the values bound
     template<typename Probe = internal::DInterfaceProbe>
-    auto
+    D_NODISCARD auto
     execute_query()
     {
         static_assert(
@@ -1943,7 +1845,7 @@ public:
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    re_std::int64_t
+    D_NODISCARD DResult<re_std::int64_t>
     execute_update()
     {
         static_assert(
@@ -1956,7 +1858,7 @@ public:
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    bool
+    D_NODISCARD DResult<void>
     execute()
     {
         static_assert(
@@ -1970,7 +1872,7 @@ public:
 
     // metadata and lifetime - the parameters, and releasing the statement
     template<typename Probe = internal::DInterfaceProbe>
-    std::size_t
+    D_NODISCARD DResult<std::size_t>
     parameter_count() const
     {
         static_assert(
@@ -1983,7 +1885,7 @@ public:
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    void
+    D_NODISCARD DResult<void>
     clear_parameters()
     {
         static_assert(
@@ -1992,9 +1894,7 @@ public:
             "statement<Derived>::clear_parameters forwards to "
             "Derived, which declares no member of the name");
 
-        impl().clear_parameters();
-
-        return;
+        return impl().clear_parameters();
     }
 
     template<typename Probe = internal::DInterfaceProbe>
@@ -2063,11 +1963,13 @@ private:
 // transaction
 //   class template: begins a transaction on a connection when made, and rolls
 // it back when it goes unless commit or rollback ended it first; a rollback
-// that fails then is swallowed, since a destructor cannot throw. Connection
-// is any connection with begin_transaction, commit, rollback and
-// in_transaction, as face::transaction asks of a face; the level and the
-// savepoints need the members of the same names. Not copyable; movable, the
-// object moved from ending nothing.
+// that fails then is the connection's to record, since a destructor cannot
+// hand back a failure. result() is what beginning returned: a guard whose
+// beginning failed is not active, and ends nothing. Connection is any
+// connection with begin_transaction, commit, rollback and in_transaction, as
+// face::transaction asks of a face; the level and the savepoints need the
+// members of the same names. Not copyable; movable, the object moved from
+// ending nothing.
 template<typename Connection>
 class transaction
 {
@@ -2076,19 +1978,17 @@ public:
      * @brief Begins a transaction at the connection's default level.
      *
      * @param[in,out] _conn  the connection; it must outlive the guard.
-     * @throws transaction_exception, or connection_exception, when the
-     *         transaction cannot begin; nothing is then to be rolled back.
+     * @post result() is what beginning returned; the guard is active when it
+     *       holds no failure.
      */
     explicit transaction(
         Connection& _conn
     )
         : m_connection(&_conn),
           m_isolation_level(isolation_level::default_level),
-          m_active(false)
-    {
-        m_connection->begin_transaction();
-        m_active = true;
-    }
+          m_result(_conn.begin_transaction()),
+          m_active(m_result.has_value())
+    {}
 
     /**
      * @brief Begins a transaction at an isolation level.
@@ -2096,7 +1996,7 @@ public:
      * @param[in,out] _conn       the connection; it must outlive the guard.
      * @param[in]     _isolation  the level, as the connection's
      *                            begin_transaction(isolation_level) takes it.
-     * @throws as the constructor above.
+     * @post As for the constructor above.
      */
     transaction(
         Connection&     _conn,
@@ -2104,11 +2004,9 @@ public:
     )
         : m_connection(&_conn),
           m_isolation_level(_isolation),
-          m_active(false)
-    {
-        m_connection->begin_transaction(_isolation);
-        m_active = true;
-    }
+          m_result(_conn.begin_transaction(_isolation)),
+          m_active(m_result.has_value())
+    {}
 
     ~transaction()
     {
@@ -2127,6 +2025,7 @@ public:
     ) noexcept
         : m_connection(_other.m_connection),
           m_isolation_level(_other.m_isolation_level),
+          m_result(std::move(_other.m_result)),
           m_active(_other.m_active)
     {
         _other.m_connection = nullptr;
@@ -2145,6 +2044,7 @@ public:
 
             m_connection      = _other.m_connection;
             m_isolation_level = _other.m_isolation_level;
+            m_result          = std::move(_other.m_result);
             m_active          = _other.m_active;
 
             _other.m_connection = nullptr;
@@ -2157,81 +2057,91 @@ public:
     /**
      * @brief Commits the transaction.
      *
-     * @throws transaction_exception when the guard is not active; and what
-     *         the connection's commit throws.
+     * @return nothing; a transaction failure, D_DB_INVALID_ARGUMENT, when
+     *         the guard is not active; and what the connection's commit
+     *         returns.
      * @post The guard is not active, unless the commit failed and left the
      *       transaction open, as SQLite's busy commit does: then it stays
      *       active, to retry, or to roll back when it goes.
      */
-    void commit()
+    D_NODISCARD DResult<void> commit()
     {
-        m_end(true);
-
-        return;
+        return m_end(true);
     }
 
     /**
      * @brief Rolls the transaction back.
      *
-     * @throws transaction_exception when the guard is not active; and what
-     *         the connection's rollback throws.
+     * @return as commit's, from the connection's rollback.
      * @post As for commit.
      */
-    void rollback()
+    D_NODISCARD DResult<void> rollback()
     {
-        m_end(false);
-
-        return;
+        return m_end(false);
     }
 
-    // savepoints - inside the active transaction, by name; each throws
-    // transaction_exception when the guard is not active, or when the
-    // connection's own call fails
+    // savepoints - inside the active transaction, by name; each fails as a
+    // transaction does, D_DB_INVALID_ARGUMENT, when the guard is not active,
+    // and otherwise as the connection's own call
     template<typename Type = Connection,
              typename      = decltype(std::declval<Type&>().create_savepoint(
                                  std::declval<const std::string&>()))>
-    void
+    D_NODISCARD DResult<void>
     create_savepoint(
         const std::string& _name
     )
     {
-        m_require_active();
-        m_connection->create_savepoint(_name);
+        // only an active guard has a transaction to act on
+        if (!m_active)
+        {
+            return m_inactive("create_savepoint");
+        }
 
-        return;
+        return m_connection->create_savepoint(_name);
     }
 
     template<typename Type = Connection,
              typename      = decltype(
                                  std::declval<Type&>().rollback_to_savepoint(
                                      std::declval<const std::string&>()))>
-    void
+    D_NODISCARD DResult<void>
     rollback_to_savepoint(
         const std::string& _name
     )
     {
-        m_require_active();
-        m_connection->rollback_to_savepoint(_name);
+        // only an active guard has a transaction to act on
+        if (!m_active)
+        {
+            return m_inactive("rollback_to_savepoint");
+        }
 
-        return;
+        return m_connection->rollback_to_savepoint(_name);
     }
 
     template<typename Type = Connection,
              typename      = decltype(std::declval<Type&>().release_savepoint(
                                  std::declval<const std::string&>()))>
-    void
+    D_NODISCARD DResult<void>
     release_savepoint(
         const std::string& _name
     )
     {
-        m_require_active();
-        m_connection->release_savepoint(_name);
+        // only an active guard has a transaction to act on
+        if (!m_active)
+        {
+            return m_inactive("release_savepoint");
+        }
 
-        return;
+        return m_connection->release_savepoint(_name);
     }
 
-    // state - whether the guard still has a transaction to end, and the
-    // level it asked for
+    // state - what beginning returned, whether the guard still has a
+    // transaction to end, and the level it asked for
+    const DResult<void>& result() const noexcept
+    {
+        return m_result;
+    }
+
     bool is_active() const noexcept
     {
         return m_active;
@@ -2243,64 +2153,48 @@ public:
     }
 
 private:
-    void m_require_active() const
+    // m_inactive - the failure of a call on a guard with no transaction
+    static
+    re_std::unexpected<DFailure>
+    m_inactive(
+        const char* _operation
+    )
     {
-        // only an active guard has a transaction to act on
-        if (!m_active)
-        {
-            throw transaction_exception("transaction is not active");
-        }
-
-        return;
+        return internal::fail(failure_kind::transaction,
+                              D_DB_INVALID_ARGUMENT,
+                              std::string("transaction ") + _operation +
+                                  ": the transaction is not active");
     }
 
     // m_end - commits or rolls back; the guard stays active only while the
     // connection is still in the transaction it began
-    void m_end(
+    DResult<void> m_end(
         bool _commit
     )
     {
-        m_require_active();
-
-        try
+        // only an active guard has a transaction to end
+        if (!m_active)
         {
-            // the connection ends the transaction, or says why not
-            if (_commit)
-            {
-                m_connection->commit();
-            }
-            else
-            {
-                m_connection->rollback();
-            }
-        }
-        catch (...)
-        {
-            m_active = m_connection->in_transaction();
-
-            throw;
+            return m_inactive((_commit) ? "commit" : "rollback");
         }
 
-        m_active = false;
+        DResult<void> ended = (_commit) ? m_connection->commit()
+                                         : m_connection->rollback();
 
-        return;
+        m_active = (ended) ? false
+                           : m_connection->in_transaction();
+
+        return ended;
     }
 
     void m_end_quietly() noexcept
     {
-        // what was neither committed nor rolled back goes back
+        // what was neither committed nor rolled back goes back; a failure is
+        // the connection's to record
         if (m_active)
         {
             m_active = false;
-
-            try
-            {
-                m_connection->rollback();
-            }
-            catch (...)
-            {
-                // a destructor cannot throw; the connection keeps the error
-            }
+            (void)m_connection->rollback();
         }
 
         return;
@@ -2308,6 +2202,7 @@ private:
 
     Connection*     m_connection;
     isolation_level m_isolation_level;
+    DResult<void>   m_result;
     bool            m_active;
 };
 
@@ -2327,7 +2222,7 @@ class connection
 public:
     // management - open, close and test the connection
     template<typename Probe = internal::DInterfaceProbe>
-    void
+    D_NODISCARD DResult<void>
     connect()
     {
         static_assert(
@@ -2336,9 +2231,7 @@ public:
             "connection<Derived>::connect forwards to "
             "Derived, which declares no member of the name");
 
-        impl().connect();
-
-        return;
+        return impl().connect();
     }
 
     template<typename Probe = internal::DInterfaceProbe>
@@ -2357,7 +2250,7 @@ public:
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    void
+    D_NODISCARD DResult<void>
     reconnect()
     {
         static_assert(
@@ -2366,9 +2259,7 @@ public:
             "connection<Derived>::reconnect forwards to "
             "Derived, which declares no member of the name");
 
-        impl().reconnect();
-
-        return;
+        return impl().reconnect();
     }
 
     template<typename Probe = internal::DInterfaceProbe>
@@ -2415,7 +2306,7 @@ public:
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    re_std::int64_t
+    D_NODISCARD DResult<re_std::int64_t>
     execute_update(
         const std::string& _query
     )
@@ -2430,7 +2321,7 @@ public:
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    bool
+    D_NODISCARD DResult<void>
     execute(
         const std::string& _query
     )
@@ -2463,7 +2354,7 @@ public:
     // the savepoints are gated; the others forward to Derived's, which
     // database_connection gates by their hooks (B6)
     template<typename Probe = internal::DInterfaceProbe>
-    void
+    D_NODISCARD DResult<void>
     begin_transaction()
     {
         static_assert(
@@ -2472,15 +2363,13 @@ public:
             "connection<Derived>::begin_transaction forwards to "
             "Derived, which declares no member of the name");
 
-        impl().begin_transaction();
-
-        return;
+        return impl().begin_transaction();
     }
 
     template<typename Probe = internal::DInterfaceProbe,
              typename Type  = Derived,
              typename       = internal::begin_transaction_level_hook_t<Type>>
-    void
+    D_NODISCARD DResult<void>
     begin_transaction(
         isolation_level _isolation
     )
@@ -2491,13 +2380,11 @@ public:
             "connection<Derived>::begin_transaction forwards to "
             "Derived, which declares no member of the name");
 
-        impl().begin_transaction(_isolation);
-
-        return;
+        return impl().begin_transaction(_isolation);
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    void
+    D_NODISCARD DResult<void>
     commit()
     {
         static_assert(
@@ -2506,13 +2393,11 @@ public:
             "connection<Derived>::commit forwards to "
             "Derived, which declares no member of the name");
 
-        impl().commit();
-
-        return;
+        return impl().commit();
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    void
+    D_NODISCARD DResult<void>
     rollback()
     {
         static_assert(
@@ -2521,9 +2406,7 @@ public:
             "connection<Derived>::rollback forwards to "
             "Derived, which declares no member of the name");
 
-        impl().rollback();
-
-        return;
+        return impl().rollback();
     }
 
     template<typename Probe = internal::DInterfaceProbe>
@@ -2542,7 +2425,7 @@ public:
     template<typename Probe = internal::DInterfaceProbe,
              typename Type  = Derived,
              typename       = internal::get_isolation_level_hook_t<Type>>
-    isolation_level
+    D_NODISCARD DResult<isolation_level>
     get_isolation_level() const
     {
         static_assert(
@@ -2557,7 +2440,7 @@ public:
     template<typename Probe = internal::DInterfaceProbe,
              typename Type  = Derived,
              typename       = internal::set_isolation_level_hook_t<Type>>
-    void
+    D_NODISCARD DResult<void>
     set_isolation_level(
         isolation_level _level
     )
@@ -2568,15 +2451,13 @@ public:
             "connection<Derived>::set_isolation_level forwards to "
             "Derived, which declares no member of the name");
 
-        impl().set_isolation_level(_level);
-
-        return;
+        return impl().set_isolation_level(_level);
     }
 
     template<typename Probe = internal::DInterfaceProbe,
              typename Type  = Derived,
              typename       = internal::create_savepoint_hook_t<Type>>
-    void
+    D_NODISCARD DResult<void>
     create_savepoint(
         const std::string& _name
     )
@@ -2587,15 +2468,13 @@ public:
             "connection<Derived>::create_savepoint forwards to "
             "Derived, which declares no member of the name");
 
-        impl().create_savepoint(_name);
-
-        return;
+        return impl().create_savepoint(_name);
     }
 
     template<typename Probe = internal::DInterfaceProbe,
              typename Type  = Derived,
              typename       = internal::rollback_to_savepoint_hook_t<Type>>
-    void
+    D_NODISCARD DResult<void>
     rollback_to_savepoint(
         const std::string& _name
     )
@@ -2606,15 +2485,13 @@ public:
             "connection<Derived>::rollback_to_savepoint forwards to "
             "Derived, which declares no member of the name");
 
-        impl().rollback_to_savepoint(_name);
-
-        return;
+        return impl().rollback_to_savepoint(_name);
     }
 
     template<typename Probe = internal::DInterfaceProbe,
              typename Type  = Derived,
              typename       = internal::release_savepoint_hook_t<Type>>
-    void
+    D_NODISCARD DResult<void>
     release_savepoint(
         const std::string& _name
     )
@@ -2625,9 +2502,7 @@ public:
             "connection<Derived>::release_savepoint forwards to "
             "Derived, which declares no member of the name");
 
-        impl().release_savepoint(_name);
-
-        return;
+        return impl().release_savepoint(_name);
     }
 
     // metadata - the vendor, the database, the server, and what the latest
@@ -2685,7 +2560,7 @@ public:
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    re_std::int64_t
+    D_NODISCARD DResult<re_std::int64_t>
     get_last_insert_id() const
     {
         static_assert(
@@ -2719,7 +2594,7 @@ public:
     template<typename Probe = internal::DInterfaceProbe,
              typename Type  = Derived,
              typename       = internal::set_auto_commit_hook_t<Type>>
-    void
+    D_NODISCARD DResult<void>
     set_auto_commit(
         bool _enabled
     )
@@ -2730,13 +2605,11 @@ public:
             "connection<Derived>::set_auto_commit forwards to "
             "Derived, which declares no member of the name");
 
-        impl().set_auto_commit(_enabled);
-
-        return;
+        return impl().set_auto_commit(_enabled);
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    bool
+    D_NODISCARD DResult<bool>
     get_auto_commit() const
     {
         static_assert(
@@ -2748,7 +2621,7 @@ public:
         return impl().get_auto_commit();
     }
 
-    // errors - the latest failure an operation threw
+    // errors - the latest failure an operation returned
     template<typename Probe = internal::DInterfaceProbe>
     std::string
     get_last_error() const
@@ -2942,13 +2815,15 @@ private:
 // 4.6.2
 // connection_pool
 //   class template: connections made by a factory, connected, and lent out
-// as pooled_connection. Connection is any type with connect() and ping();
-// one with execute(const std::string&) is checked by the configuration's
-// validation_query, where it has one. The pool retires what waited idle or
-// lived too long (pool_config's idle_timeout and max_lifetime) when it lends
-// and when it takes back, never while a connection is lent. Not
-// thread-safe: a program that shares a pool between threads guards it, and
-// so the pool never waits for a connection. Not copyable or movable.
+// as pooled_connection. Connection is any type with connect(), whose result
+// tests true once connected, and ping(); one with execute(const
+// std::string&) is checked by the configuration's validation_query, where
+// it has one. The pool retires what waited idle or lived too long
+// (pool_config's idle_timeout and max_lifetime) when it lends and when it
+// takes back, never while a connection is lent. result() is what making
+// the minimum returned. Not thread-safe: a program that shares a pool
+// between threads guards it, and so the pool never waits for a connection.
+// Not copyable or movable.
 template<typename Connection>
 class connection_pool
 {
@@ -2986,22 +2861,19 @@ public:
      *
      * @param[in] _factory  makes each connection.
      * @param[in] _config   the pool's sizes, durations and checks.
-     * @throws connection_exception when the factory makes no connection, and
-     *         whatever a connection's connect() throws.
+     * @post result() is what making the minimum returned: nothing, or the
+     *       first failure - a connection failure when the factory makes no
+     *       connection, or what a connection's connect() returned - the
+     *       connections made before it kept.
      */
     connection_pool(
         connection_factory _factory,
         const pool_config& _config
     )
         : m_factory(std::move(_factory)),
-          m_config(_config)
-    {
-        // the minimum, made and connected up front
-        for (std::size_t i = 0; i < m_config.min_connections; ++i)
-        {
-            m_idle_connections.push_back(m_make_slot());
-        }
-    }
+          m_config(_config),
+          m_result(m_fill(_config.min_connections))
+    {}
 
     ~connection_pool()
     {
@@ -3021,13 +2893,17 @@ public:
      *        configuration says so, or a new one while the pool is below its
      *        maximum.
      *
-     * @return the connection, which goes back when the object does.
-     * @throws connection_exception when the pool is at its maximum, and
-     *         whatever making a connection throws.
+     * @return the connection, which goes back when the object does; a
+     *         connection failure, with no result (0), when the pool is at
+     *         its maximum; and what making a connection returns.
      */
-    pooled_connection<Connection> acquire()
+    D_NODISCARD DResult<pooled_connection<Connection>> acquire()
     {
         cleanup_idle_connections();
+
+        // room for every connection to come back idle, so that release()
+        // never needs memory
+        m_idle_connections.reserve(m_config.max_connections);
 
         DIdleSlot slot;
 
@@ -3041,16 +2917,38 @@ public:
             if ( (m_config.validate_on_acquire) &&
                  (!validate_connection(slot.connection.get())) )
             {
-                slot = m_make_slot();
+                DResult<DIdleSlot> made = m_make_slot();
+
+                // the replacement could not be made
+                if (!made)
+                {
+                    return internal::fail(std::move(made.error()));
+                }
+
+                slot = std::move(*made);
             }
         }
         else if (total_connections() < m_config.max_connections)
         {
-            slot = m_make_slot();
+            DResult<DIdleSlot> made = m_make_slot();
+
+            // the connection could not be made
+            if (!made)
+            {
+                return internal::fail(std::move(made.error()));
+            }
+
+            slot = std::move(*made);
         }
         else
         {
-            throw connection_exception("connection pool exhausted");
+            return internal::fail(failure_kind::connection,
+                                  0,
+                                  "connection_pool acquire: every one of "
+                                  "the pool's " +
+                                      std::to_string(
+                                          m_config.max_connections) +
+                                      " connections is lent out");
         }
 
         m_active_connections.push_back(
@@ -3103,18 +3001,12 @@ public:
             return;
         }
 
-        // idle again while there is room, dropped otherwise
+        // idle again while there is room, dropped otherwise; acquire made
+        // the room, so this needs no memory
         if (m_idle_connections.size() < m_config.max_connections)
         {
-            try
-            {
-                m_idle_connections.push_back(
-                    DIdleSlot{std::move(_conn), created, now});
-            }
-            catch (...)
-            {
-                // no room for the slot: the connection is dropped
-            }
+            m_idle_connections.push_back(
+                DIdleSlot{std::move(_conn), created, now});
         }
 
         return;
@@ -3129,7 +3021,10 @@ public:
         return;
     }
 
-    void resize(
+    // resize - the new sizes, the idle connections made up to the new
+    // minimum and dropped down to the new maximum; nothing, or the first
+    // failure making one, the connections made before it kept
+    D_NODISCARD DResult<void> resize(
         std::size_t _min,
         std::size_t _max
     )
@@ -3137,19 +3032,13 @@ public:
         m_config.min_connections = _min;
         m_config.max_connections = _max;
 
-        // up to the new minimum
-        while (m_idle_connections.size() < _min)
-        {
-            m_idle_connections.push_back(m_make_slot());
-        }
-
         // down to the new maximum
         while (m_idle_connections.size() > _max)
         {
             m_idle_connections.pop_back();
         }
 
-        return;
+        return m_fill(_min);
     }
 
     // counts - connections lent out, idle, both, and requests waiting,
@@ -3174,10 +3063,15 @@ public:
         return 0;
     }
 
-    // configuration
+    // configuration, and what making the minimum returned
     const pool_config& get_config() const noexcept
     {
         return m_config;
+    }
+
+    const DResult<void>& result() const noexcept
+    {
+        return m_result;
     }
 
     void set_config(
@@ -3190,19 +3084,29 @@ public:
     }
 
 protected:
-    // create_connection - one from the factory, connected; throws as
-    // acquire does
-    std::unique_ptr<Connection> create_connection()
+    // create_connection - one from the factory, connected; a connection
+    // failure, with no result (0), when the factory makes none, and what its
+    // connect() returns
+    DResult<std::unique_ptr<Connection>> create_connection()
     {
         std::unique_ptr<Connection> conn = m_factory();
 
         // the factory made nothing
         if (!conn)
         {
-            throw connection_exception("failed to create connection");
+            return internal::fail(failure_kind::connection,
+                                  0,
+                                  "connection_pool: the factory made no "
+                                  "connection");
         }
 
-        conn->connect();
+        auto connected = conn->connect();
+
+        // the connection made, but not connected
+        if (!connected)
+        {
+            return internal::fail(std::move(connected.error()));
+        }
 
         return conn;
     }
@@ -3220,27 +3124,19 @@ protected:
             return false;
         }
 
-        try
+        // the query, where both the configuration and the connection have
+        // what it takes
+        if constexpr (is_detected<internal::pool_execute_t,
+                                  Connection>::value)
         {
-            // the query, where both the configuration and the connection
-            // have what it takes
-            if constexpr (is_detected<internal::pool_execute_t,
-                                      Connection>::value)
+            if (!m_config.validation_query.empty())
             {
-                if (!m_config.validation_query.empty())
-                {
-                    _conn->execute(m_config.validation_query);
-
-                    return true;
-                }
+                return static_cast<bool>(
+                    _conn->execute(m_config.validation_query));
             }
+        }
 
-            return _conn->ping();
-        }
-        catch (...)
-        {
-            return false;
-        }
+        return _conn->ping();
     }
 
     // cleanup_idle_connections - retires the idle connections that lived
@@ -3284,11 +3180,42 @@ protected:
 
 private:
     // m_make_slot - a new connection, connected, as an idle slot made now
-    DIdleSlot m_make_slot()
+    DResult<DIdleSlot> m_make_slot()
     {
         const clock::time_point now = clock::now();
 
-        return DIdleSlot{create_connection(), now, now};
+        DResult<std::unique_ptr<Connection>> made = create_connection();
+
+        // the connection could not be made
+        if (!made)
+        {
+            return internal::fail(std::move(made.error()));
+        }
+
+        return DIdleSlot{std::move(*made), now, now};
+    }
+
+    // m_fill - idle connections made until the pool holds `_count`: nothing,
+    // or the first failure, the connections made before it kept
+    DResult<void> m_fill(
+        std::size_t _count
+    )
+    {
+        // one connection at a time, up to the count
+        while (m_idle_connections.size() < _count)
+        {
+            DResult<DIdleSlot> made = m_make_slot();
+
+            // the first failure ends the filling
+            if (!made)
+            {
+                return internal::fail(std::move(made.error()));
+            }
+
+            m_idle_connections.push_back(std::move(*made));
+        }
+
+        return DResult<void>();
     }
 
     // m_lived_too_long - whether a connection made at _created is past
@@ -3319,6 +3246,7 @@ private:
     pool_config            m_config;
     std::vector<DIdleSlot> m_idle_connections;
     std::vector<DLentSlot> m_active_connections;
+    DResult<void>          m_result;
 };
 
 
@@ -3464,12 +3392,12 @@ inline constexpr bool can_execute_query = has_execute_query<Type>::value;
  *
  * @param[in] _connection_string  the string.
  * @return the configuration, every field the string does not set left as
- *         connection_config() leaves it.
- * @throws exception with D_DB_INVALID_ARGUMENT for a string that is neither
- *         form: an unterminated quote, a pair without `=`, a port that is no
- *         number from 1 to 65535, a malformed percent escape.
+ *         connection_config() leaves it; a connection failure,
+ *         D_DB_INVALID_ARGUMENT, for a string that is neither form: an
+ *         unterminated quote, a pair without `=`, a port that is no number
+ *         from 1 to 65535, a malformed percent escape.
  */
-connection_config parse_connection_string(
+D_NODISCARD DResult<connection_config> parse_connection_string(
     const std::string& _connection_string
 );
 
@@ -3485,6 +3413,10 @@ connection_config parse_connection_string(
  *       a quote or a backslash is quoted. libpq reads the string as well
  *       where it names no schema and no custom option libpq does not know,
  *       "scheme" among them.
+ *
+ * @pre Every custom option's key is one the keyword form can write: not
+ *      empty, and holding no white space, `=`, `'`, `;` or `\`; otherwise a
+ *      broken precondition, std::invalid_argument.
  *
  * @param[in] _config  the configuration.
  * @return the string.
@@ -3506,11 +3438,10 @@ std::string build_connection_string(
  *       bound parameter suits every database.
  *
  * @param[in] _input  the text.
- * @return the escaped text.
- * @throws exception with D_DB_INVALID_ARGUMENT for text that holds a NUL,
- *         which no SQL string literal can.
+ * @return the escaped text; a query failure, D_DB_INVALID_ARGUMENT, for text
+ *         that holds a NUL, which no SQL string literal can.
  */
-std::string escape_string(
+D_NODISCARD DResult<std::string> escape_string(
     const std::string& _input
 );
 
@@ -3526,10 +3457,10 @@ std::string escape_string(
  *
  * @param[in] _identifier     the name.
  * @param[in] _database_type  the vendor.
- * @return the quoted name.
- * @throws exception with D_DB_INVALID_ARGUMENT for a name that holds a NUL.
+ * @return the quoted name; a query failure, D_DB_INVALID_ARGUMENT, for a
+ *         name that holds a NUL.
  */
-std::string quote_identifier(
+D_NODISCARD DResult<std::string> quote_identifier(
     const std::string& _identifier,
     database_type      _database_type
 );
@@ -3571,11 +3502,10 @@ std::string value_to_string(
  *
  * @param[in] _str   the text.
  * @param[in] _type  the column type it is read as.
- * @return the value.
- * @throws type_conversion_exception with D_DB_MISMATCH for text that is not
- *         a value of the type, or an integer out of the type's range.
+ * @return the value; a conversion failure, D_DB_MISMATCH, for text that is
+ *         not a value of the type, or an integer out of the type's range.
  */
-value string_to_value(
+D_NODISCARD DResult<value> string_to_value(
     const std::string& _str,
     field_type         _type
 );
@@ -3630,10 +3560,11 @@ enum class DStoreDirection
 //   function template: renders a table-shaped container into the store
 // behind a connection, through Theta - a database_table bound to that
 // connection by its commit(), which changes it, so it is taken by a
-// forwarding reference; defined in database_table_render.hpp.
+// forwarding reference; defined in database_table_render.hpp. Nothing, or
+// what the commit returned.
 template<typename Connection,
          typename RenderableTable>
-void store_table(
+D_NODISCARD DResult<void> store_table(
     Connection&       _connection,
     RenderableTable&& _table
 );
@@ -3643,9 +3574,10 @@ void store_table(
 //   function template: the adjoint direction, a table-shaped container
 // filled from the store behind a connection - a database_table bound to
 // that connection by its refresh(); defined in database_table_render.hpp.
+// Nothing, or what the refresh returned.
 template<typename Connection,
          typename RenderableTable>
-void load_table(
+D_NODISCARD DResult<void> load_table(
     Connection&      _connection,
     RenderableTable& _table
 );

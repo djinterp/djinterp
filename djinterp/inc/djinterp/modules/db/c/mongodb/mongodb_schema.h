@@ -133,6 +133,7 @@ bool d_mongodb_has_collection(
     const char*        _database,
     const char*        _name
 ) D_NOTHROW;
+
 int d_mongodb_has_collection_s(
     struct dj_mongodb* _db,
     const char*        _database,
@@ -156,6 +157,7 @@ int d_mongodb_create_collection(
     const char*        _options,
     unsigned           _flags
 ) D_NOTHROW;
+
 int d_mongodb_drop_collection(
     struct dj_mongodb* _db,
     const char*        _database,
@@ -234,6 +236,7 @@ bool d_mongodb_has_view(
     const char*        _database,
     const char*        _name
 ) D_NOTHROW;
+
 int d_mongodb_has_view_s(
     struct dj_mongodb* _db,
     const char*        _database,
@@ -259,6 +262,7 @@ int d_mongodb_create_view(
     const char*        _options,
     unsigned           _flags
 ) D_NOTHROW;
+
 int d_mongodb_drop_view(
     struct dj_mongodb* _db,
     const char*        _database,
@@ -299,6 +303,7 @@ bool d_mongodb_has_index(
     const char*        _collection,
     const char*        _name
 ) D_NOTHROW;
+
 int d_mongodb_has_index_s(
     struct dj_mongodb* _db,
     const char*        _database,
@@ -328,6 +333,7 @@ int d_mongodb_create_index(
     const char*        _options,
     unsigned           _flags
 ) D_NOTHROW;
+
 int d_mongodb_drop_index(
     struct dj_mongodb* _db,
     const char*        _database,

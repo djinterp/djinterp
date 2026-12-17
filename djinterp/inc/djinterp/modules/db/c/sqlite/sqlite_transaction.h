@@ -95,6 +95,7 @@ int d_sqlite_begin_transaction(
     struct sqlite3*                 _db,
     enum dj_sqlite_transaction_mode _mode
 ) D_NOTHROW;
+
 /**
  * @brief Commits the transaction.
  *
@@ -106,6 +107,7 @@ int d_sqlite_begin_transaction(
 int d_sqlite_commit(
     struct sqlite3* _db
 ) D_NOTHROW;
+
 /**
  * @brief Rolls the transaction back.
  *
@@ -142,10 +144,12 @@ int d_sqlite_create_savepoint(
     struct sqlite3* _db,
     const char*     _name
 ) D_NOTHROW;
+
 int d_sqlite_release_savepoint(
     struct sqlite3* _db,
     const char*     _name
 ) D_NOTHROW;
+
 int d_sqlite_rollback_to_savepoint(
     struct sqlite3* _db,
     const char*     _name

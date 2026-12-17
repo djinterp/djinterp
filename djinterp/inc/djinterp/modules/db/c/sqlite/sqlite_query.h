@@ -130,6 +130,7 @@ int d_sqlite_exec(
     struct sqlite3* _db,
     const char*     _sql
 ) D_NOTHROW;
+
 /**
  * @brief Formats SQL and runs it, as d_sqlite_exec.
  *
@@ -159,6 +160,7 @@ int d_sqlite_exec_changes(
     int64_t*        _changes,
     const char*     _sql
 ) D_NOTHROW;
+
 int d_sqlite_execf_changes(
     struct sqlite3* _db,
     int64_t*        _changes,
@@ -180,28 +182,33 @@ int d_sqlite_query_int64(
     int64_t*        _value,
     const char*     _sql
 ) D_NOTHROW;
+
 int d_sqlite_query_int64f(
     struct sqlite3* _db,
     int64_t*        _value,
     const char*     _format,
     ...
 ) D_NOTHROW;
+
 int d_sqlite_query_double(
     struct sqlite3* _db,
     double*         _value,
     const char*     _sql
 ) D_NOTHROW;
+
 int d_sqlite_query_doublef(
     struct sqlite3* _db,
     double*         _value,
     const char*     _format,
     ...
 ) D_NOTHROW;
+
 int d_sqlite_query_text(
     struct sqlite3* _db,
     char**          _value,
     const char*     _sql
 ) D_NOTHROW;
+
 int d_sqlite_query_textf(
     struct sqlite3* _db,
     char**          _value,
@@ -231,6 +238,7 @@ int d_sqlite_query_rows(
     struct dj_db_rows* _rows,
     const char*        _sql
 ) D_NOTHROW;
+
 /**
  * @brief Formats a statement, runs it, and returns every row it produced, as
  *        d_sqlite_query_rows.
@@ -263,6 +271,7 @@ int d_sqlite_query_rowsf(
 char* d_sqlite_quote_identifier(
     const char* _name
 ) D_NOTHROW;
+
 /**
  * @brief Quotes text as an SQL string literal: 'text', with any single quote
  *        in it doubled.

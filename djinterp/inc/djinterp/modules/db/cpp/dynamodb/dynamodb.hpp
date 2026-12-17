@@ -723,19 +723,16 @@ public:
 
     dynamodb_connection()
         : base_type()
-    {
-    }
+    {}
 
     explicit dynamodb_connection(const connection_config& _config)
         : base_type(_config)
-    {
-    }
+    {}
 
     explicit dynamodb_connection(const dynamodb_connect_config& _config)
         : base_type(_config.base),
           m_dynamodb_config(_config)
-    {
-    }
+    {}
 
     ~dynamodb_connection() = default;
 
@@ -761,49 +758,59 @@ public:
 
     // put_item
     //   function: PutItem — writes (or replaces) a single item.
-    bool put_item(
+    D_NODISCARD DResult<bool> put_item(
         const std::string&   _table,
         const dynamodb_item& _item
     )
     {
-        this->ensure_connected();
-
-        return self().put_item_impl(_table, _item);
+        return this->run_guarded(
+            [this, &_table, _item]()
+            {
+                return self().put_item_impl(_table, _item);
+            });
     }
 
     // get_item
     //   function: GetItem — reads a single item by primary key.
-    std::optional<dynamodb_item> get_item(
+    D_NODISCARD DResult<std::optional<dynamodb_item>> get_item(
         const std::string&  _table,
         const dynamodb_key& _key
     ) const
     {
-        return self().get_item_impl(_table, _key);
+        return this->ask_guarded(
+            [this, &_table, _key]()
+            {
+                return self().get_item_impl(_table, _key);
+            });
     }
 
     // update_item
     //   function: UpdateItem — mutates attributes of an existing item.
-    bool update_item(
+    D_NODISCARD DResult<bool> update_item(
         const std::string&   _table,
         const dynamodb_key&  _key,
         const dynamodb_item& _updates
     )
     {
-        this->ensure_connected();
-
-        return self().update_item_impl(_table, _key, _updates);
+        return this->run_guarded(
+            [this, &_table, _key, &_updates]()
+            {
+                return self().update_item_impl(_table, _key, _updates);
+            });
     }
 
     // delete_item
     //   function: DeleteItem — removes a single item by primary key.
-    bool delete_item(
+    D_NODISCARD DResult<bool> delete_item(
         const std::string&  _table,
         const dynamodb_key& _key
     )
     {
-        this->ensure_connected();
-
-        return self().delete_item_impl(_table, _key);
+        return this->run_guarded(
+            [this, &_table, _key]()
+            {
+                return self().delete_item_impl(_table, _key);
+            });
     }
 
     // -----------------------------------------------------------------
@@ -812,24 +819,30 @@ public:
 
     // batch_get_item
     //   function: BatchGetItem — reads up to 100 items in one call.
-    std::vector<dynamodb_item> batch_get_item(
+    D_NODISCARD DResult<std::vector<dynamodb_item>> batch_get_item(
         const std::string&               _table,
         const std::vector<dynamodb_key>& _keys
     ) const
     {
-        return self().batch_get_item_impl(_table, _keys);
+        return this->ask_guarded(
+            [this, &_table, &_keys]()
+            {
+                return self().batch_get_item_impl(_table, _keys);
+            });
     }
 
     // batch_write_item
     //   function: BatchWriteItem — writes up to 25 items in one call.
-    bool batch_write_item(
+    D_NODISCARD DResult<bool> batch_write_item(
         const std::string&                _table,
         const std::vector<dynamodb_item>& _items
     )
     {
-        this->ensure_connected();
-
-        return self().batch_write_item_impl(_table, _items);
+        return this->run_guarded(
+            [this, &_table, &_items]()
+            {
+                return self().batch_write_item_impl(_table, _items);
+            });
     }
 
     // -----------------------------------------------------------------
@@ -840,22 +853,30 @@ public:
     //   function: Query — partition-key-bounded retrieval with an
     // optional sort-key condition expression. Returns one page plus a
     // continuation cursor.
-    result_page query(
+    D_NODISCARD DResult<result_page> query(
         const std::string& _table,
         const std::string& _key_condition
     ) const
     {
-        return self().query_impl(_table, _key_condition);
+        return this->ask_guarded(
+            [this, &_table, &_key_condition]()
+            {
+                return self().query_impl(_table, _key_condition);
+            });
     }
 
     // scan
     //   function: Scan — full-table sequential read. Returns one page
     // plus a continuation cursor. Expensive; prefer query().
-    result_page scan(
+    D_NODISCARD DResult<result_page> scan(
         const std::string& _table
     ) const
     {
-        return self().scan_impl(_table);
+        return this->ask_guarded(
+            [this, &_table]()
+            {
+                return self().scan_impl(_table);
+            });
     }
 
     // -----------------------------------------------------------------
@@ -865,23 +886,29 @@ public:
     // transact_write_items
     //   function: TransactWriteItems — all-or-nothing write of up to
     // 100 items.
-    bool transact_write_items(
+    D_NODISCARD DResult<bool> transact_write_items(
         const std::vector<dynamodb_item>& _items
     )
     {
-        this->ensure_connected();
-
-        return self().transact_write_items_impl(_items);
+        return this->run_guarded(
+            [this, &_items]()
+            {
+                return self().transact_write_items_impl(_items);
+            });
     }
 
     // transact_get_items
     //   function: TransactGetItems — consistent snapshot read of up to
     // 100 items.
-    std::vector<dynamodb_item> transact_get_items(
+    D_NODISCARD DResult<std::vector<dynamodb_item>> transact_get_items(
         const std::vector<dynamodb_key>& _keys
     ) const
     {
-        return self().transact_get_items_impl(_keys);
+        return this->ask_guarded(
+            [this, &_keys]()
+            {
+                return self().transact_get_items_impl(_keys);
+            });
     }
 
     // -----------------------------------------------------------------
@@ -894,9 +921,11 @@ public:
         const std::string& _statement
     )
     {
-        this->ensure_connected();
-
-        return self().execute_statement_impl(_statement);
+        return this->run_guarded(
+            [this, &_statement]()
+            {
+                return self().execute_statement_impl(_statement);
+            });
     }
 
     // batch_execute_statement
@@ -905,9 +934,11 @@ public:
         const std::vector<std::string>& _statements
     )
     {
-        this->ensure_connected();
-
-        return self().batch_execute_statement_impl(_statements);
+        return this->run_guarded(
+            [this, &_statements]()
+            {
+                return self().batch_execute_statement_impl(_statements);
+            });
     }
 
     // execute_transaction
@@ -916,9 +947,11 @@ public:
         const std::vector<std::string>& _statements
     )
     {
-        this->ensure_connected();
-
-        return self().execute_transaction_impl(_statements);
+        return this->run_guarded(
+            [this, &_statements]()
+            {
+                return self().execute_transaction_impl(_statements);
+            });
     }
 
     // -----------------------------------------------------------------
@@ -928,33 +961,37 @@ public:
     // put_item_conditional
     //   function: PutItem with a ConditionExpression. Returns false if
     // the condition fails (ConditionalCheckFailed).
-    bool put_item_conditional(
+    D_NODISCARD DResult<bool> put_item_conditional(
         const std::string&   _table,
         const dynamodb_item& _item,
         const std::string&   _condition
     )
     {
-        this->ensure_connected();
-
-        return self().put_item_conditional_impl(_table,
+        return this->run_guarded(
+            [this, &_table, _item, &_condition]()
+            {
+                return self().put_item_conditional_impl(_table,
                                                 _item,
                                                 _condition);
+            });
     }
 
     // delete_item_conditional
     //   function: DeleteItem with a ConditionExpression. Returns false
     // if the condition fails.
-    bool delete_item_conditional(
+    D_NODISCARD DResult<bool> delete_item_conditional(
         const std::string&  _table,
         const dynamodb_key& _key,
         const std::string&  _condition
     )
     {
-        this->ensure_connected();
-
-        return self().delete_item_conditional_impl(_table,
+        return this->run_guarded(
+            [this, &_table, _key, &_condition]()
+            {
+                return self().delete_item_conditional_impl(_table,
                                                    _key,
                                                    _condition);
+            });
     }
 
     // -----------------------------------------------------------------
@@ -964,58 +1001,72 @@ public:
     // create_table
     //   function: CreateTable. An empty _sort_key denotes a simple
     // (partition-only) key schema.
-    bool create_table(
+    D_NODISCARD DResult<bool> create_table(
         const std::string& _table,
         const std::string& _partition_key,
         const std::string& _sort_key
     )
     {
-        this->ensure_connected();
-
-        return self().create_table_impl(_table,
+        return this->run_guarded(
+            [this, &_table, &_partition_key, &_sort_key]()
+            {
+                return self().create_table_impl(_table,
                                         _partition_key,
                                         _sort_key);
+            });
     }
 
     // drop_table
     //   function: DeleteTable.
-    bool drop_table(
+    D_NODISCARD DResult<bool> drop_table(
         const std::string& _table
     )
     {
-        this->ensure_connected();
-
-        return self().drop_table_impl(_table);
+        return this->run_guarded(
+            [this, &_table]()
+            {
+                return self().drop_table_impl(_table);
+            });
     }
 
     // describe_table
     //   function: DescribeTable — returns the table description block.
-    std::string describe_table(
+    D_NODISCARD DResult<std::string> describe_table(
         const std::string& _table
     ) const
     {
-        return self().describe_table_impl(_table);
+        return this->ask_guarded(
+            [this, &_table]()
+            {
+                return self().describe_table_impl(_table);
+            });
     }
 
     // update_table
     //   function: UpdateTable — throughput / billing / index changes
     // expressed as a JSON spec string.
-    bool update_table(
+    D_NODISCARD DResult<bool> update_table(
         const std::string& _table,
         const std::string& _spec
     )
     {
-        this->ensure_connected();
-
-        return self().update_table_impl(_table, _spec);
+        return this->run_guarded(
+            [this, &_table, &_spec]()
+            {
+                return self().update_table_impl(_table, _spec);
+            });
     }
 
     // list_tables
     //   function: ListTables — returns the table names in the account
     // and region.
-    std::vector<std::string> list_tables() const
+    D_NODISCARD DResult<std::vector<std::string>> list_tables() const
     {
-        return self().list_tables_impl();
+        return this->ask_guarded(
+            [this]()
+            {
+                return self().list_tables_impl();
+            });
     }
 
     // -----------------------------------------------------------------
@@ -1024,42 +1075,50 @@ public:
 
     // create_global_secondary_index
     //   function: UpdateTable with a GSI create action.
-    bool create_global_secondary_index(
+    D_NODISCARD DResult<bool> create_global_secondary_index(
         const std::string& _table,
         const std::string& _index,
         const std::string& _partition_key
     )
     {
-        this->ensure_connected();
-
-        return self().create_global_secondary_index_impl(_table,
+        return this->run_guarded(
+            [this, &_table, &_index, &_partition_key]()
+            {
+                return self().create_global_secondary_index_impl(_table,
                                                          _index,
                                                          _partition_key);
+            });
     }
 
     // delete_global_secondary_index
     //   function: UpdateTable with a GSI delete action.
-    bool delete_global_secondary_index(
+    D_NODISCARD DResult<bool> delete_global_secondary_index(
         const std::string& _table,
         const std::string& _index
     )
     {
-        this->ensure_connected();
-
-        return self().delete_global_secondary_index_impl(_table,
+        return this->run_guarded(
+            [this, &_table, &_index]()
+            {
+                return self().delete_global_secondary_index_impl(_table,
                                                         _index);
+            });
     }
 
     // query_index
     //   function: Query against a secondary index. Returns one page
     // plus a continuation cursor.
-    result_page query_index(
+    D_NODISCARD DResult<result_page> query_index(
         const std::string& _table,
         const std::string& _index,
         const std::string& _key_condition
     ) const
     {
-        return self().query_index_impl(_table, _index, _key_condition);
+        return this->ask_guarded(
+            [this, &_table, &_index, &_key_condition]()
+            {
+                return self().query_index_impl(_table, _index, _key_condition);
+            });
     }
 
     // -----------------------------------------------------------------
@@ -1068,40 +1127,56 @@ public:
 
     // describe_stream
     //   function: DescribeStream.
-    std::string describe_stream(
+    D_NODISCARD DResult<std::string> describe_stream(
         const std::string& _stream_arn
     ) const
     {
-        return self().describe_stream_impl(_stream_arn);
+        return this->ask_guarded(
+            [this, &_stream_arn]()
+            {
+                return self().describe_stream_impl(_stream_arn);
+            });
     }
 
     // get_shard_iterator
     //   function: GetShardIterator.
-    std::string get_shard_iterator(
+    D_NODISCARD DResult<std::string> get_shard_iterator(
         const std::string& _stream_arn,
         const std::string& _shard_id
     ) const
     {
-        return self().get_shard_iterator_impl(_stream_arn, _shard_id);
+        return this->ask_guarded(
+            [this, &_stream_arn, &_shard_id]()
+            {
+                return self().get_shard_iterator_impl(_stream_arn, _shard_id);
+            });
     }
 
     // get_records
     //   function: GetRecords — reads stream records for a shard
     // iterator.
-    std::vector<dynamodb_item> get_records(
+    D_NODISCARD DResult<std::vector<dynamodb_item>> get_records(
         const std::string& _shard_iterator
     ) const
     {
-        return self().get_records_impl(_shard_iterator);
+        return this->ask_guarded(
+            [this, &_shard_iterator]()
+            {
+                return self().get_records_impl(_shard_iterator);
+            });
     }
 
     // list_streams
     //   function: ListStreams — stream ARNs for a table.
-    std::vector<std::string> list_streams(
+    D_NODISCARD DResult<std::vector<std::string>> list_streams(
         const std::string& _table
     ) const
     {
-        return self().list_streams_impl(_table);
+        return this->ask_guarded(
+            [this, &_table]()
+            {
+                return self().list_streams_impl(_table);
+            });
     }
 
     // -----------------------------------------------------------------
@@ -1110,26 +1185,32 @@ public:
 
     // update_time_to_live
     //   function: UpdateTimeToLive — enables/disables a TTL attribute.
-    bool update_time_to_live(
+    D_NODISCARD DResult<bool> update_time_to_live(
         const std::string& _table,
         const std::string& _attribute,
         bool               _enabled
     )
     {
-        this->ensure_connected();
-
-        return self().update_time_to_live_impl(_table,
+        return this->run_guarded(
+            [this, &_table, &_attribute, _enabled]()
+            {
+                return self().update_time_to_live_impl(_table,
                                               _attribute,
                                               _enabled);
+            });
     }
 
     // describe_time_to_live
     //   function: DescribeTimeToLive — TTL configuration status.
-    std::string describe_time_to_live(
+    D_NODISCARD DResult<std::string> describe_time_to_live(
         const std::string& _table
     ) const
     {
-        return self().describe_time_to_live_impl(_table);
+        return this->ask_guarded(
+            [this, &_table]()
+            {
+                return self().describe_time_to_live_impl(_table);
+            });
     }
 
     // -----------------------------------------------------------------
@@ -1139,36 +1220,44 @@ public:
     // create_backup
     //   function: CreateBackup — on-demand backup; returns the backup
     // ARN.
-    std::string create_backup(
+    D_NODISCARD DResult<std::string> create_backup(
         const std::string& _table,
         const std::string& _backup_name
     )
     {
-        this->ensure_connected();
-
-        return self().create_backup_impl(_table, _backup_name);
+        return this->run_guarded(
+            [this, &_table, &_backup_name]()
+            {
+                return self().create_backup_impl(_table, _backup_name);
+            });
     }
 
     // restore_table_from_backup
     //   function: RestoreTableFromBackup.
-    bool restore_table_from_backup(
+    D_NODISCARD DResult<bool> restore_table_from_backup(
         const std::string& _table,
         const std::string& _backup_arn
     )
     {
-        this->ensure_connected();
-
-        return self().restore_table_from_backup_impl(_table,
+        return this->run_guarded(
+            [this, &_table, &_backup_arn]()
+            {
+                return self().restore_table_from_backup_impl(_table,
                                                     _backup_arn);
+            });
     }
 
     // describe_continuous_backups
     //   function: DescribeContinuousBackups — PITR status.
-    std::string describe_continuous_backups(
+    D_NODISCARD DResult<std::string> describe_continuous_backups(
         const std::string& _table
     ) const
     {
-        return self().describe_continuous_backups_impl(_table);
+        return this->ask_guarded(
+            [this, &_table]()
+            {
+                return self().describe_continuous_backups_impl(_table);
+            });
     }
 
     // -----------------------------------------------------------------
@@ -1177,26 +1266,38 @@ public:
 
     // describe_limits
     //   function: DescribeLimits — account/table capacity limits.
-    std::string describe_limits() const
+    D_NODISCARD DResult<std::string> describe_limits() const
     {
-        return self().describe_limits_impl();
+        return this->ask_guarded(
+            [this]()
+            {
+                return self().describe_limits_impl();
+            });
     }
 
     // describe_endpoints
     //   function: DescribeEndpoints — regional endpoint discovery.
-    std::string describe_endpoints() const
+    D_NODISCARD DResult<std::string> describe_endpoints() const
     {
-        return self().describe_endpoints_impl();
+        return this->ask_guarded(
+            [this]()
+            {
+                return self().describe_endpoints_impl();
+            });
     }
 
     // table_status
     //   function: convenience accessor over DescribeTable returning the
     // table state (CREATING / ACTIVE / UPDATING / DELETING).
-    std::string table_status(
+    D_NODISCARD DResult<std::string> table_status(
         const std::string& _table
     ) const
     {
-        return self().table_status_impl(_table);
+        return this->ask_guarded(
+            [this, &_table]()
+            {
+                return self().table_status_impl(_table);
+            });
     }
 
     // -----------------------------------------------------------------
@@ -1205,35 +1306,43 @@ public:
 
     // create_global_table
     //   function: CreateGlobalTable — multi-region replication.
-    bool create_global_table(
+    D_NODISCARD DResult<bool> create_global_table(
         const std::string&              _table,
         const std::vector<std::string>& _regions
     )
     {
-        this->ensure_connected();
-
-        return self().create_global_table_impl(_table, _regions);
+        return this->run_guarded(
+            [this, &_table, &_regions]()
+            {
+                return self().create_global_table_impl(_table, _regions);
+            });
     }
 
     // describe_global_table
     //   function: DescribeGlobalTable.
-    std::string describe_global_table(
+    D_NODISCARD DResult<std::string> describe_global_table(
         const std::string& _table
     ) const
     {
-        return self().describe_global_table_impl(_table);
+        return this->ask_guarded(
+            [this, &_table]()
+            {
+                return self().describe_global_table_impl(_table);
+            });
     }
 
     // update_global_table
     //   function: UpdateGlobalTable — add/remove replica regions.
-    bool update_global_table(
+    D_NODISCARD DResult<bool> update_global_table(
         const std::string&              _table,
         const std::vector<std::string>& _regions
     )
     {
-        this->ensure_connected();
-
-        return self().update_global_table_impl(_table, _regions);
+        return this->run_guarded(
+            [this, &_table, &_regions]()
+            {
+                return self().update_global_table_impl(_table, _regions);
+            });
     }
 
     // -----------------------------------------------------------------
@@ -1242,35 +1351,44 @@ public:
 
     // tag_resource
     //   function: TagResource.
-    bool tag_resource(
+    D_NODISCARD DResult<bool> tag_resource(
         const std::string&                        _arn,
         const std::map<std::string, std::string>& _tags
     )
     {
-        this->ensure_connected();
-
-        return self().tag_resource_impl(_arn, _tags);
+        return this->run_guarded(
+            [this, &_arn, &_tags]()
+            {
+                return self().tag_resource_impl(_arn, _tags);
+            });
     }
 
     // untag_resource
     //   function: UntagResource.
-    bool untag_resource(
+    D_NODISCARD DResult<bool> untag_resource(
         const std::string&              _arn,
         const std::vector<std::string>& _keys
     )
     {
-        this->ensure_connected();
-
-        return self().untag_resource_impl(_arn, _keys);
+        return this->run_guarded(
+            [this, &_arn, &_keys]()
+            {
+                return self().untag_resource_impl(_arn, _keys);
+            });
     }
 
     // list_tags_of_resource
     //   function: ListTagsOfResource.
-    std::map<std::string, std::string> list_tags_of_resource(
+    D_NODISCARD DResult<std::map<std::string, std::string>>
+    list_tags_of_resource(
         const std::string& _arn
     ) const
     {
-        return self().list_tags_of_resource_impl(_arn);
+        return this->ask_guarded(
+            [this, &_arn]()
+            {
+                return self().list_tags_of_resource_impl(_arn);
+            });
     }
 
     // -----------------------------------------------------------------
@@ -1407,7 +1525,7 @@ public:
     // _impl methods (defined in dynamodb.cpp)
     // -----------------------------------------------------------------
 
-    void connect_impl();
+    DResult<void> connect_impl();
     void disconnect_impl();
     bool is_connected_impl() const;
     bool ping_impl() const;
@@ -1416,176 +1534,176 @@ public:
     int get_last_error_code_impl() const;
 
     // item operations
-    bool put_item_impl(
+    DResult<bool> put_item_impl(
         const std::string&   _table,
         const dynamodb_item& _item
     );
-    std::optional<dynamodb_item> get_item_impl(
+    DResult<std::optional<dynamodb_item>> get_item_impl(
         const std::string&  _table,
         const dynamodb_key& _key
     ) const;
-    bool update_item_impl(
+    DResult<bool> update_item_impl(
         const std::string&   _table,
         const dynamodb_key&  _key,
         const dynamodb_item& _updates
     );
-    bool delete_item_impl(
+    DResult<bool> delete_item_impl(
         const std::string&  _table,
         const dynamodb_key& _key
     );
 
     // batch operations
-    std::vector<dynamodb_item> batch_get_item_impl(
+    DResult<std::vector<dynamodb_item>> batch_get_item_impl(
         const std::string&               _table,
         const std::vector<dynamodb_key>& _keys
     ) const;
-    bool batch_write_item_impl(
+    DResult<bool> batch_write_item_impl(
         const std::string&                _table,
         const std::vector<dynamodb_item>& _items
     );
 
     // query and scan
-    result_page query_impl(
+    DResult<result_page> query_impl(
         const std::string& _table,
         const std::string& _key_condition
     ) const;
-    result_page scan_impl(
+    DResult<result_page> scan_impl(
         const std::string& _table
     ) const;
 
     // transactions
-    bool transact_write_items_impl(
+    DResult<bool> transact_write_items_impl(
         const std::vector<dynamodb_item>& _items
     );
-    std::vector<dynamodb_item> transact_get_items_impl(
+    DResult<std::vector<dynamodb_item>> transact_get_items_impl(
         const std::vector<dynamodb_key>& _keys
     ) const;
 
     // PartiQL
     auto execute_statement_impl(
         const std::string& _statement
-    ) -> std::unique_ptr< result_set<struct dynamodb_result_set_impl>>;
+    ) -> DResult<std::unique_ptr< result_set<struct dynamodb_result_set_impl>>>;
     auto batch_execute_statement_impl(
         const std::vector<std::string>& _statements
-    ) -> std::unique_ptr< result_set<struct dynamodb_result_set_impl>>;
+    ) -> DResult<std::unique_ptr< result_set<struct dynamodb_result_set_impl>>>;
     auto execute_transaction_impl(
         const std::vector<std::string>& _statements
-    ) -> std::unique_ptr< result_set<struct dynamodb_result_set_impl>>;
+    ) -> DResult<std::unique_ptr< result_set<struct dynamodb_result_set_impl>>>;
 
     // conditional writes
-    bool put_item_conditional_impl(
+    DResult<bool> put_item_conditional_impl(
         const std::string&   _table,
         const dynamodb_item& _item,
         const std::string&   _condition
     );
-    bool delete_item_conditional_impl(
+    DResult<bool> delete_item_conditional_impl(
         const std::string&  _table,
         const dynamodb_key& _key,
         const std::string&  _condition
     );
 
     // table management
-    bool create_table_impl(
+    DResult<bool> create_table_impl(
         const std::string& _table,
         const std::string& _partition_key,
         const std::string& _sort_key
     );
-    bool drop_table_impl(
+    DResult<bool> drop_table_impl(
         const std::string& _table
     );
-    std::string describe_table_impl(
+    DResult<std::string> describe_table_impl(
         const std::string& _table
     ) const;
-    bool update_table_impl(
+    DResult<bool> update_table_impl(
         const std::string& _table,
         const std::string& _spec
     );
-    std::vector<std::string> list_tables_impl() const;
+    DResult<std::vector<std::string>> list_tables_impl() const;
 
     // secondary indexes
-    bool create_global_secondary_index_impl(
+    DResult<bool> create_global_secondary_index_impl(
         const std::string& _table,
         const std::string& _index,
         const std::string& _partition_key
     );
-    bool delete_global_secondary_index_impl(
+    DResult<bool> delete_global_secondary_index_impl(
         const std::string& _table,
         const std::string& _index
     );
-    result_page query_index_impl(
+    DResult<result_page> query_index_impl(
         const std::string& _table,
         const std::string& _index,
         const std::string& _key_condition
     ) const;
 
     // streams
-    std::string describe_stream_impl(
+    DResult<std::string> describe_stream_impl(
         const std::string& _stream_arn
     ) const;
-    std::string get_shard_iterator_impl(
+    DResult<std::string> get_shard_iterator_impl(
         const std::string& _stream_arn,
         const std::string& _shard_id
     ) const;
-    std::vector<dynamodb_item> get_records_impl(
+    DResult<std::vector<dynamodb_item>> get_records_impl(
         const std::string& _shard_iterator
     ) const;
-    std::vector<std::string> list_streams_impl(
+    DResult<std::vector<std::string>> list_streams_impl(
         const std::string& _table
     ) const;
 
     // TTL management
-    bool update_time_to_live_impl(
+    DResult<bool> update_time_to_live_impl(
         const std::string& _table,
         const std::string& _attribute,
         bool               _enabled
     );
-    std::string describe_time_to_live_impl(
+    DResult<std::string> describe_time_to_live_impl(
         const std::string& _table
     ) const;
 
     // backup / PITR
-    std::string create_backup_impl(
+    DResult<std::string> create_backup_impl(
         const std::string& _table,
         const std::string& _backup_name
     );
-    bool restore_table_from_backup_impl(
+    DResult<bool> restore_table_from_backup_impl(
         const std::string& _table,
         const std::string& _backup_arn
     );
-    std::string describe_continuous_backups_impl(
+    DResult<std::string> describe_continuous_backups_impl(
         const std::string& _table
     ) const;
 
     // diagnostics
-    std::string describe_limits_impl() const;
-    std::string describe_endpoints_impl() const;
-    std::string table_status_impl(
+    DResult<std::string> describe_limits_impl() const;
+    DResult<std::string> describe_endpoints_impl() const;
+    DResult<std::string> table_status_impl(
         const std::string& _table
     ) const;
 
     // global tables
-    bool create_global_table_impl(
+    DResult<bool> create_global_table_impl(
         const std::string&              _table,
         const std::vector<std::string>& _regions
     );
-    std::string describe_global_table_impl(
+    DResult<std::string> describe_global_table_impl(
         const std::string& _table
     ) const;
-    bool update_global_table_impl(
+    DResult<bool> update_global_table_impl(
         const std::string&              _table,
         const std::vector<std::string>& _regions
     );
 
     // tagging
-    bool tag_resource_impl(
+    DResult<bool> tag_resource_impl(
         const std::string&                        _arn,
         const std::map<std::string, std::string>& _tags
     );
-    bool untag_resource_impl(
+    DResult<bool> untag_resource_impl(
         const std::string&              _arn,
         const std::vector<std::string>& _keys
     );
-    std::map<std::string, std::string> list_tags_of_resource_impl(
+    DResult<std::map<std::string, std::string>> list_tags_of_resource_impl(
         const std::string& _arn
     ) const;
 
@@ -1599,7 +1717,7 @@ public:
     // set_billing_mode
     //   function: switches a table between provisioned and on-demand
     // capacity. Requires on-demand capacity support.
-    bool set_billing_mode(
+    D_NODISCARD DResult<bool> set_billing_mode(
         const std::string&     _table,
         dynamodb_capacity_mode _mode
     );
@@ -1609,7 +1727,7 @@ public:
     // enable_encryption
     //   function: enables server-side encryption at rest with an
     // optional KMS key ARN (empty -> AWS-owned key).
-    bool enable_encryption(
+    D_NODISCARD DResult<bool> enable_encryption(
         const std::string& _table,
         const std::string& _kms_key_arn
     );
@@ -2100,8 +2218,7 @@ struct has_dynamodb_item_ops : djinterp::conjunction<
     is_detected<dynamodb_get_item_t, clean_t<Type>>,
     is_detected<dynamodb_update_item_t, clean_t<Type>>,
     is_detected<dynamodb_delete_item_t, clean_t<Type>>>
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename Type>
@@ -2116,8 +2233,7 @@ template<typename Type>
 struct has_dynamodb_batch_ops : djinterp::conjunction<
     is_detected<dynamodb_batch_get_item_t, clean_t<Type>>,
     is_detected<dynamodb_batch_write_item_t, clean_t<Type>>>
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename Type>
@@ -2132,8 +2248,7 @@ template<typename Type>
 struct has_dynamodb_query_scan : djinterp::conjunction<
     is_detected<dynamodb_query_t, clean_t<Type>>,
     is_detected<dynamodb_scan_t, clean_t<Type>>>
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename Type>
@@ -2148,8 +2263,7 @@ template<typename Type>
 struct has_dynamodb_transactions : djinterp::conjunction<
     is_detected<dynamodb_transact_write_items_t, clean_t<Type>>,
     is_detected<dynamodb_transact_get_items_t, clean_t<Type>>>
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename Type>
@@ -2165,8 +2279,7 @@ struct has_dynamodb_partiql : djinterp::conjunction<
     is_detected<dynamodb_execute_statement_t, clean_t<Type>>,
     is_detected<dynamodb_batch_execute_statement_t, clean_t<Type>>,
     is_detected<dynamodb_execute_transaction_t, clean_t<Type>>>
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename Type>
@@ -2181,8 +2294,7 @@ template<typename Type>
 struct has_dynamodb_conditional_writes : djinterp::conjunction<
     is_detected<dynamodb_put_item_conditional_t, clean_t<Type>>,
     is_detected<dynamodb_delete_item_conditional_t, clean_t<Type>>>
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename Type>
@@ -2201,8 +2313,7 @@ struct has_dynamodb_table_management : djinterp::conjunction<
     is_detected<dynamodb_describe_table_t, clean_t<Type>>,
     is_detected<dynamodb_update_table_t, clean_t<Type>>,
     is_detected<dynamodb_list_tables_t, clean_t<Type>>>
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename Type>
@@ -2218,8 +2329,7 @@ struct has_dynamodb_secondary_indexes : djinterp::conjunction<
     is_detected<dynamodb_create_gsi_t, clean_t<Type>>,
     is_detected<dynamodb_delete_gsi_t, clean_t<Type>>,
     is_detected<dynamodb_query_index_t, clean_t<Type>>>
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename Type>
@@ -2236,8 +2346,7 @@ struct has_dynamodb_streams : djinterp::conjunction<
     is_detected<dynamodb_get_shard_iterator_t, clean_t<Type>>,
     is_detected<dynamodb_get_records_t, clean_t<Type>>,
     is_detected<dynamodb_list_streams_t, clean_t<Type>>>
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename Type>
@@ -2252,8 +2361,7 @@ template<typename Type>
 struct has_dynamodb_ttl_management : djinterp::conjunction<
     is_detected<dynamodb_update_ttl_t, clean_t<Type>>,
     is_detected<dynamodb_describe_ttl_t, clean_t<Type>>>
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename Type>
@@ -2269,8 +2377,7 @@ struct has_dynamodb_backup : djinterp::conjunction<
     is_detected<dynamodb_create_backup_t, clean_t<Type>>,
     is_detected<dynamodb_restore_from_backup_t, clean_t<Type>>,
     is_detected<dynamodb_describe_continuous_backups_t, clean_t<Type>>>
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename Type>
@@ -2286,8 +2393,7 @@ struct has_dynamodb_diagnostics : djinterp::conjunction<
     is_detected<dynamodb_describe_limits_t, clean_t<Type>>,
     is_detected<dynamodb_describe_endpoints_t, clean_t<Type>>,
     is_detected<dynamodb_table_status_t, clean_t<Type>>>
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename Type>
@@ -2303,8 +2409,7 @@ struct has_dynamodb_global_tables : djinterp::conjunction<
     is_detected<dynamodb_create_global_table_t, clean_t<Type>>,
     is_detected<dynamodb_describe_global_table_t, clean_t<Type>>,
     is_detected<dynamodb_update_global_table_t, clean_t<Type>>>
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename Type>
@@ -2320,8 +2425,7 @@ struct has_dynamodb_tagging : djinterp::conjunction<
     is_detected<dynamodb_tag_resource_t, clean_t<Type>>,
     is_detected<dynamodb_untag_resource_t, clean_t<Type>>,
     is_detected<dynamodb_list_tags_of_resource_t, clean_t<Type>>>
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename Type>
@@ -2339,8 +2443,7 @@ struct is_dynamodb_connection : djinterp::conjunction<
     has_dynamodb_query_scan<clean_t<Type>>,
     has_dynamodb_table_management<clean_t<Type>>,
     has_dynamodb_diagnostics<clean_t<Type>>>
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename Type>

@@ -10,7 +10,7 @@
 * path:      /build/cmake/config/testing/djinterp/modules/db/cpp/database/database_tests_runner.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.21
-*                                                            revised: 2026.11.19
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 // std
 #include <cstdio>  // std::printf
@@ -53,14 +53,13 @@ int main()
     D_DB_RUN(tests_value_variant);
     D_DB_RUN(tests_type_aliases);
 
-    // - exception hierarchy ----------------------------------------------
-    D_DB_RUN(tests_exception_base);
-    D_DB_RUN(tests_exception_what_and_code);
-    D_DB_RUN(tests_connection_exception);
-    D_DB_RUN(tests_query_exception);
-    D_DB_RUN(tests_transaction_exception);
-    D_DB_RUN(tests_type_conversion_exception);
-    D_DB_RUN(tests_exception_polymorphism);
+    // - failures ---------------------------------------------------------
+    D_DB_RUN(tests_failure_kinds);
+    D_DB_RUN(tests_failure_fields);
+    D_DB_RUN(tests_failure_equality);
+    D_DB_RUN(tests_result_value);
+    D_DB_RUN(tests_broken_precondition);
+    D_DB_RUN(tests_refuse_nul);
 
     // - configuration structs --------------------------------------------
     D_DB_RUN(tests_connection_config_defaults);
@@ -96,7 +95,7 @@ int main()
     D_DB_RUN(tests_transaction_begin_isolation);
     D_DB_RUN(tests_transaction_rollback);
     D_DB_RUN(tests_transaction_dtor_rollback);
-    D_DB_RUN(tests_transaction_inactive_throws);
+    D_DB_RUN(tests_transaction_inactive_fails);
     D_DB_RUN(tests_transaction_move_ctor);
     D_DB_RUN(tests_transaction_move_assign);
     D_DB_RUN(tests_transaction_savepoints);

@@ -177,7 +177,7 @@ TABLE OF CONTENTS
          3.  D_ENV_PG_HAS_DEFAULT_PARTITION
          4.  D_ENV_PG_HAS_PARTITION_PRUNING
          5.  D_ENV_PG_HAS_PARTITION_FOREIGN_KEY
-         6.  D_ENV_PG_HAS_ATTACH_PARTITION_CONCURRENTLY
+         6.  D_ENV_PG_HAS_DETACH_PARTITION_CONCURRENTLY
 11. REPLICATION AND HIGH AVAILABILITY
     ---------------------------------
     1.  Replication and high availability
@@ -468,8 +468,12 @@ TABLE OF CONTENTS
         #define D_ENV_PG_VERSION_MAJOR                                         \
             D_ENV_PG_DECODE_MAJOR(PG_VERSION_NUM)
 
-        // post-10: "minor" in old sense does not exist; the second
-        // component is the patch release.
+        // D_ENV_PG_VERSION_RELEASE
+        // D_ENV_PG_VERSION_MINOR_LEGACY
+        // D_ENV_PG_IS_LEGACY_VERSIONING
+        //   detection: the release within the major version, PG_VERSION_NUM's
+        // last part; before 10, whose versions had three parts (9.6.24), the
+        // old minor version too, and 1 for legacy versioning.
         #if (PG_VERSION_NUM >= D_ENV_PG_VERSION_10)
             #define D_ENV_PG_VERSION_RELEASE                                   \
                 D_ENV_PG_DECODE_PATCH(PG_VERSION_NUM)
@@ -482,6 +486,9 @@ TABLE OF CONTENTS
             #define D_ENV_PG_IS_LEGACY_VERSIONING 1
         #endif
 
+        // D_ENV_PG_VERSION_STRING
+        //   detection: PG_VERSION, the release as text, or "unknown" where
+        // pg_config.h gives only the number.
         #ifdef PG_VERSION
             #define D_ENV_PG_VERSION_STRING    PG_VERSION
         #else
@@ -492,6 +499,11 @@ TABLE OF CONTENTS
         // libpq's header alone: the release its feature macros reach
         #define D_ENV_PG_DETECTED              1
         #define D_ENV_PG_VERSION_IS_LOWER_BOUND 1
+
+        // D_ENV_PG_VERSION_ID
+        // D_ENV_PG_VERSION_STRING
+        //   detection: the lowest release the header's LIBPQ_HAS_* macros
+        // reach, encoded and as text.
         #if defined(LIBPQ_HAS_GET_THREAD_LOCK)
             #define D_ENV_PG_VERSION_ID        D_ENV_PG_VERSION_19
             #define D_ENV_PG_VERSION_STRING    "19 or later"
@@ -508,6 +520,10 @@ TABLE OF CONTENTS
             #define D_ENV_PG_VERSION_ID        D_ENV_PG_VERSION_14
             #define D_ENV_PG_VERSION_STRING    "14 or later"
         #endif
+
+        // D_ENV_PG_VERSION_MAJOR
+        //   detection: that release's major version; _RELEASE reads 0, and
+        // _IS_LEGACY_VERSIONING 0, since the header is 14's or later.
         #define D_ENV_PG_VERSION_MAJOR                                         \
             D_ENV_PG_DECODE_MAJOR(D_ENV_PG_VERSION_ID)
         #define D_ENV_PG_VERSION_RELEASE       0
@@ -658,7 +674,6 @@ TABLE OF CONTENTS
 
 // 4.1    Comparisons
 //------------------------------------------------------------------------------
-
     // 4.1.1
     // D_ENV_PG_VERSION_AT_LEAST_NUM
     //   macro: 1 if the detected version is at least ver_num, a raw
@@ -1304,10 +1319,9 @@ TABLE OF CONTENTS
         D_ENV_PG_AT_LEAST(12)
 
     // 10.1.6
-    // D_ENV_PG_HAS_ATTACH_PARTITION_CONCURRENTLY
-    //   feature: ALTER TABLE ... ATTACH PARTITION ... CONCURRENTLY.
-    // Note: not yet available as of PostgreSQL 17; detach concurrently
-    // was introduced in 14.
+    // D_ENV_PG_HAS_DETACH_PARTITION_CONCURRENTLY
+    //   feature: ALTER TABLE ... DETACH PARTITION ... CONCURRENTLY, from
+    // PostgreSQL 14. ATTACH PARTITION has no CONCURRENTLY form.
     #define D_ENV_PG_HAS_DETACH_PARTITION_CONCURRENTLY                         \
         D_ENV_PG_AT_LEAST(14)
 
@@ -1859,10 +1873,10 @@ TABLE OF CONTENTS
           (D_ENV_PG_HAS_MODERN_AUTH) )
 
 #else
-    // decision 92 of the register: without PostgreSQL, every macro sections
-    // 4 to 20 define is defined, as 0, the comparisons for any version among
-    // them, so that #if and code may read each whatever the build; a flag
-    // a build may pre-define keeps its value
+    // D_ENV_PG_<NAME>
+    //   macro: decision 92 of the register: without PostgreSQL, every macro
+    // sections 4 to 20 define is defined, as 0, the comparisons for any version
+    // among them, so that #if and code may read each whatever the build.
     #define D_ENV_PG_VERSION_AT_LEAST_NUM(ver_num) 0
     #define D_ENV_PG_VERSION_BELOW_NUM(ver_num) 0
     #define D_ENV_PG_VERSION_IN_RANGE_NUM(min_ver, max_ver) 0
@@ -1893,24 +1907,12 @@ TABLE OF CONTENTS
     #define D_ENV_PG_HAS_LIBPQ_PREPARE 0
     #define D_ENV_PG_HAS_LIBPQ_NOTICE_RECEIVER 0
     #define D_ENV_PG_HAS_LIBPQ_COPY_BOTH 0
-    #ifndef D_ENV_PG_HAS_SSL
-        #define D_ENV_PG_HAS_SSL 0
-    #endif  // D_ENV_PG_HAS_SSL
     #define D_ENV_PG_HAS_SCRAM_SHA_256 0
     #define D_ENV_PG_DEFAULT_AUTH_IS_SCRAM 0
     #define D_ENV_PG_HAS_AUTH_PEER 0
     #define D_ENV_PG_HAS_AUTH_CERT 0
-    #ifndef D_ENV_PG_HAS_AUTH_GSS
-        #define D_ENV_PG_HAS_AUTH_GSS 0
-    #endif  // D_ENV_PG_HAS_AUTH_GSS
     #define D_ENV_PG_HAS_GSS_ENC 0
-    #ifndef D_ENV_PG_HAS_AUTH_LDAP
-        #define D_ENV_PG_HAS_AUTH_LDAP 0
-    #endif  // D_ENV_PG_HAS_AUTH_LDAP
     #define D_ENV_PG_HAS_AUTH_RADIUS 0
-    #ifndef D_ENV_PG_HAS_AUTH_PAM
-        #define D_ENV_PG_HAS_AUTH_PAM 0
-    #endif  // D_ENV_PG_HAS_AUTH_PAM
     #define D_ENV_PG_HAS_CHANNEL_BINDING 0
     #define D_ENV_PG_HAS_CLIENTCERT_OPTION 0
     #define D_ENV_PG_HAS_JSON 0
@@ -1986,6 +1988,50 @@ TABLE OF CONTENTS
     #define D_ENV_PG_HAS_FDW_AGG_PUSH 0
     #define D_ENV_PG_HAS_PLPGSQL 0
     #define D_ENV_PG_HAS_EVENT_TRIGGERS 0
+    #define D_ENV_PG_HAS_VACUUM_FULL_CONCURRENT 0
+    #define D_ENV_PG_HAS_AUTOVACUUM 0
+    #define D_ENV_PG_HAS_TOAST 0
+    #define D_ENV_PG_HAS_HEAP_TABLE_AM 0
+    #define D_ENV_PG_HAS_WAL_COMPRESSION 0
+    #define D_ENV_PG_HAS_WAL_COMPRESSION_LZ4 0
+    #define D_ENV_PG_HAS_WAL_SUMMARIZER 0
+    #define D_ENV_PG_HAS_JIT 0
+    #define D_ENV_PG_HAS_EXTENDED_STATISTICS 0
+    #define D_ENV_PG_HAS_EXTENDED_STATISTICS_EXPRESSIONS 0
+    #define D_ENV_PG_HAS_MEMOIZE 0
+    #define D_ENV_PG_HAS_INCREMENTAL_SORT 0
+    #define D_ENV_PG_HAS_ASYNC_APPEND 0
+    #define D_ENV_PG_HAS_EXPLAIN_WAL 0
+    #define D_ENV_PG_HAS_ROLES 0
+    #define D_ENV_PG_HAS_DEFAULT_ROLES 0
+    #define D_ENV_PG_HAS_PREDEFINED_ROLES_EXPANDED 0
+    #define D_ENV_PG_HAS_PG_STAT_PROGRESS 0
+    #define D_ENV_PG_HAS_PG_STAT_WAL 0
+    #define D_ENV_PG_HAS_SECURITY_INVOKER_VIEWS 0
+    #define D_ENV_PG_HAS_LARGE_OBJECT 0
+    #define D_ENV_PG_HAS_LISTEN_NOTIFY 0
+    #define D_ENV_PG_HAS_ADVISORY_LOCKS 0
+    #define D_ENV_PG_HAS_MODERN_SQL 0
+    #define D_ENV_PG_HAS_MODERN_JSON 0
+    #define D_ENV_PG_HAS_MODERN_PARTITIONING 0
+    #define D_ENV_PG_HAS_MODERN_REPLICATION 0
+    #define D_ENV_PG_HAS_MODERN_OPTIMIZER 0
+    #define D_ENV_PG_HAS_MODERN_AUTH 0
+    #define D_ENV_PG_IS_FULLY_MODERN 0
+
+    // the flags a build may pre-define keep their value
+    #ifndef D_ENV_PG_HAS_SSL
+        #define D_ENV_PG_HAS_SSL 0
+    #endif  // D_ENV_PG_HAS_SSL
+    #ifndef D_ENV_PG_HAS_AUTH_GSS
+        #define D_ENV_PG_HAS_AUTH_GSS 0
+    #endif  // D_ENV_PG_HAS_AUTH_GSS
+    #ifndef D_ENV_PG_HAS_AUTH_LDAP
+        #define D_ENV_PG_HAS_AUTH_LDAP 0
+    #endif  // D_ENV_PG_HAS_AUTH_LDAP
+    #ifndef D_ENV_PG_HAS_AUTH_PAM
+        #define D_ENV_PG_HAS_AUTH_PAM 0
+    #endif  // D_ENV_PG_HAS_AUTH_PAM
     #ifndef D_ENV_PG_HAS_HSTORE
         #define D_ENV_PG_HAS_HSTORE 0
     #endif  // D_ENV_PG_HAS_HSTORE
@@ -2016,39 +2062,9 @@ TABLE OF CONTENTS
     #ifndef D_ENV_PG_HAS_TIMESCALEDB
         #define D_ENV_PG_HAS_TIMESCALEDB 0
     #endif  // D_ENV_PG_HAS_TIMESCALEDB
-    #define D_ENV_PG_HAS_VACUUM_FULL_CONCURRENT 0
-    #define D_ENV_PG_HAS_AUTOVACUUM 0
-    #define D_ENV_PG_HAS_TOAST 0
-    #define D_ENV_PG_HAS_HEAP_TABLE_AM 0
-    #define D_ENV_PG_HAS_WAL_COMPRESSION 0
-    #define D_ENV_PG_HAS_WAL_COMPRESSION_LZ4 0
-    #define D_ENV_PG_HAS_WAL_SUMMARIZER 0
-    #define D_ENV_PG_HAS_JIT 0
-    #define D_ENV_PG_HAS_EXTENDED_STATISTICS 0
-    #define D_ENV_PG_HAS_EXTENDED_STATISTICS_EXPRESSIONS 0
-    #define D_ENV_PG_HAS_MEMOIZE 0
-    #define D_ENV_PG_HAS_INCREMENTAL_SORT 0
-    #define D_ENV_PG_HAS_ASYNC_APPEND 0
-    #define D_ENV_PG_HAS_EXPLAIN_WAL 0
-    #define D_ENV_PG_HAS_ROLES 0
-    #define D_ENV_PG_HAS_DEFAULT_ROLES 0
-    #define D_ENV_PG_HAS_PREDEFINED_ROLES_EXPANDED 0
-    #define D_ENV_PG_HAS_PG_STAT_PROGRESS 0
-    #define D_ENV_PG_HAS_PG_STAT_WAL 0
-    #define D_ENV_PG_HAS_SECURITY_INVOKER_VIEWS 0
     #ifndef D_ENV_PG_HAS_UNIX_SOCKET
         #define D_ENV_PG_HAS_UNIX_SOCKET 0
     #endif  // D_ENV_PG_HAS_UNIX_SOCKET
-    #define D_ENV_PG_HAS_LARGE_OBJECT 0
-    #define D_ENV_PG_HAS_LISTEN_NOTIFY 0
-    #define D_ENV_PG_HAS_ADVISORY_LOCKS 0
-    #define D_ENV_PG_HAS_MODERN_SQL 0
-    #define D_ENV_PG_HAS_MODERN_JSON 0
-    #define D_ENV_PG_HAS_MODERN_PARTITIONING 0
-    #define D_ENV_PG_HAS_MODERN_REPLICATION 0
-    #define D_ENV_PG_HAS_MODERN_OPTIMIZER 0
-    #define D_ENV_PG_HAS_MODERN_AUTH 0
-    #define D_ENV_PG_IS_FULLY_MODERN 0
 #endif  // D_ENV_PG_DETECTED
 
 #endif  // DJINTERP_ENV_DB_POSTGRES_ENV_POSTGRES_H

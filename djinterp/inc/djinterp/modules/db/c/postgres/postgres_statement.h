@@ -142,6 +142,7 @@ int d_postgres_prepare(
     struct dj_postgres_statement** _statement,
     const char*                    _sql
 ) D_NOTHROW;
+
 /**
  * @brief Formats one SQL statement and has the server prepare it, as
  *        d_postgres_prepare.
@@ -183,6 +184,7 @@ int d_postgres_preparef(
 int d_postgres_finalize(
     struct dj_postgres_statement* _statement
 ) D_NOTHROW;
+
 /**
  * @brief Closes a statement the session has prepared, by its name: one
  *        PREPARE made, or a program's own libpq call.
@@ -213,6 +215,7 @@ int d_postgres_close_prepared(
 size_t d_postgres_parameter_count(
     const struct dj_postgres_statement* _statement
 ) D_NOTHROW;
+
 struct pg_conn* d_postgres_statement_connection(
     const struct dj_postgres_statement* _statement
 ) D_NOTHROW;
@@ -251,6 +254,7 @@ int d_postgres_prepare_start(
     const char*                    _sql,
     struct dj_db_pending*          _pending
 ) D_NOTHROW;
+
 /**
  * @brief Continues the prepare d_postgres_prepare_start began.
  *
@@ -288,26 +292,31 @@ int d_postgres_bind_null(
     struct dj_postgres_statement* _statement,
     size_t                        _index
 ) D_NOTHROW;
+
 int d_postgres_bind_bool(
     struct dj_postgres_statement* _statement,
     size_t                        _index,
     bool                          _value
 ) D_NOTHROW;
+
 int d_postgres_bind_int64(
     struct dj_postgres_statement* _statement,
     size_t                        _index,
     int64_t                       _value
 ) D_NOTHROW;
+
 int d_postgres_bind_double(
     struct dj_postgres_statement* _statement,
     size_t                        _index,
     double                        _value
 ) D_NOTHROW;
+
 int d_postgres_bind_text(
     struct dj_postgres_statement* _statement,
     size_t                        _index,
     const char*                   _text
 ) D_NOTHROW;
+
 int d_postgres_bind_blob(
     struct dj_postgres_statement* _statement,
     size_t                        _index,
@@ -384,6 +393,7 @@ int d_postgres_execute_query(
 int d_postgres_open_cursor(
     struct dj_postgres_statement* _statement
 ) D_NOTHROW;
+
 /**
  * @brief Reads the next rows of the run d_postgres_open_cursor began.
  *
@@ -408,6 +418,7 @@ int d_postgres_fetch_rows(
     size_t                        _max,
     struct dj_db_rows*            _rows
 ) D_NOTHROW;
+
 // ending a run - _close_cursor ends the run d_postgres_open_cursor began,
 // reading away whatever rows it had left, so that the connection is free
 // again: 0, or the SQLSTATE, packed, of a failure the server reported among
@@ -451,6 +462,7 @@ int d_postgres_execute_start(
     struct dj_postgres_statement* _statement,
     struct dj_db_pending*         _pending
 ) D_NOTHROW;
+
 /**
  * @brief Reads the result of the run d_postgres_execute_start sent, once it
  *        has arrived, counting the rows it changed.
@@ -471,6 +483,7 @@ int d_postgres_execute_update_continue(
     struct dj_db_pending*         _pending,
     int64_t*                      _changes
 ) D_NOTHROW;
+
 /**
  * @brief Reads the result of the run d_postgres_execute_start sent, once it
  *        has arrived, returning its rows.
@@ -490,6 +503,7 @@ int d_postgres_execute_query_continue(
     struct dj_db_pending*         _pending,
     struct dj_db_rows*            _rows
 ) D_NOTHROW;
+
 /**
  * @brief Opens a run as d_postgres_open_cursor does, without waiting for
  *        the socket.
@@ -505,6 +519,7 @@ int d_postgres_open_cursor_start(
     struct dj_postgres_statement* _statement,
     struct dj_db_pending*         _pending
 ) D_NOTHROW;
+
 /**
  * @brief Writes more of the run d_postgres_open_cursor_start opened.
  *
@@ -520,6 +535,7 @@ int d_postgres_open_cursor_continue(
     unsigned                      _events,
     struct dj_db_pending*         _pending
 ) D_NOTHROW;
+
 /**
  * @brief Begins reading the next page of the open run, without waiting.
  *
@@ -540,6 +556,7 @@ int d_postgres_fetch_rows_start(
     struct dj_db_pending*         _pending,
     struct dj_db_rows*            _rows
 ) D_NOTHROW;
+
 /**
  * @brief Reads more of the page d_postgres_fetch_rows_start began, giving
  *        it once it is whole.

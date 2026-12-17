@@ -108,6 +108,7 @@ int d_mongodb_gridfs_upload(
     const char*        _metadata,
     char**             _id
 ) D_NOTHROW;
+
 // uploads a local file's bytes, as d_mongodb_gridfs_upload, the file at
 // _path read whole
 int d_mongodb_gridfs_upload_file(
@@ -145,6 +146,7 @@ int d_mongodb_gridfs_download(
     void**             _data,
     size_t*            _size
 ) D_NOTHROW;
+
 // downloads a file's bytes into a local file at _path, created or replaced;
 // a failure part-way leaves what was written
 int d_mongodb_gridfs_download_file(

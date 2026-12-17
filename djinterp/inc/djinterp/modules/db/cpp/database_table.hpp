@@ -124,6 +124,8 @@ TABLE OF CONTENTS
                                               // face::column_list,
                                               // dj_db_column, the D_DB_* codes
 #include "../../../cpp/meta/type_traits.hpp"  // is_detected
+#include "./db_failure.hpp"                   // DFailure, DResult,
+                                              // broken_precondition
 #include "./database.hpp"                     // value, field_type,
                                               // database_type,
                                               // quote_identifier, transaction
@@ -619,14 +621,14 @@ NS_INTERNAL
      * @param[in] _operation  the operation's name, for a refusal's message.
      * @param[in] _key_place  its place in a composite key, from 1; 0 for the
      *                        columns' order.
-     * @return the description.
-     * @throws query_exception with D_DB_INVALID_ARGUMENT for text holding a
-     *         NUL, which the layer would read cut short, or a length or scale
-     *         past what the layer's `unsigned` holds; with D_DB_UNSUPPORTED
-     *         for a generated column, which the layers do not make.
+     * @return the description; a query failure, D_DB_INVALID_ARGUMENT, for
+     *         text holding a NUL, which the layer would read cut short, or a
+     *         length or scale past what the layer's `unsigned` holds, and
+     *         D_DB_UNSUPPORTED for a generated column, which the layers do
+     *         not make.
      */
     inline
-    dj_db_column to_layer_column(
+    DResult<dj_db_column> to_layer_column(
         const column_info& _column,
         bool               _key,
         const char*        _operation,
@@ -640,29 +642,46 @@ NS_INTERNAL
         // a column the database computes, which no layer makes
         if (_column.is_generated)
         {
-            throw query_exception(std::string(_operation) + ": column '" +
-                                      _column.name + "' is generated, which "
-                                      "the layer does not make",
-                                  D_DB_UNSUPPORTED);
+            return fail(failure_kind::query,
+                        D_DB_UNSUPPORTED,
+                        std::string(_operation) + ": column '" +
+                            _column.name + "' is generated, which the "
+                            "layer does not make");
         }
 
         // text the layer reads as C strings
-        refuse_nul(_column.name, _operation, "a column's name");
-        refuse_nul(_column.default_value.value_or(std::string()),
-                   _operation,
-                   "a column's default");
-        refuse_nul(_column.sql_type.value_or(std::string()),
-                   _operation,
-                   "a column's type");
+        DResult<void> clean = refuse_nul(_column.name,
+                                         _operation,
+                                         "a column's name");
+
+        if (clean)
+        {
+            clean = refuse_nul(_column.default_value.value_or(std::string()),
+                               _operation,
+                               "a column's default");
+        }
+
+        if (clean)
+        {
+            clean = refuse_nul(_column.sql_type.value_or(std::string()),
+                               _operation,
+                               "a column's type");
+        }
+
+        if (!clean)
+        {
+            return fail(std::move(clean.error()));
+        }
 
         // numbers the layer reads as unsigned
         if ( (_column.max_length.value_or(0u) > most) ||
              (_column.scale.value_or(0u) > most) )
         {
-            throw query_exception(std::string(_operation) + ": column '" +
-                                      _column.name + "' has a length or a "
-                                      "scale too large",
-                                  D_DB_INVALID_ARGUMENT);
+            return fail(failure_kind::query,
+                        D_DB_INVALID_ARGUMENT,
+                        std::string(_operation) + ": column '" +
+                            _column.name + "' has a length or a scale too "
+                            "large");
         }
 
         flags |= (_key) ? D_DB_COLUMN_PRIMARY_KEY : 0u;
@@ -702,13 +721,13 @@ NS_INTERNAL
      * @return the descriptions, in the schema's order; a column is a key
      *         column when it is marked so or primary_key_columns names it,
      *         and the key's order is primary_key_columns', then the order of
-     *         the columns marked so that it leaves out.
-     * @throws as to_layer_column; and query_exception with
-     *         D_DB_INVALID_ARGUMENT when primary_key_columns names a column
-     *         the schema does not describe, or one twice.
+     *         the columns marked so that it leaves out. A failure as
+     *         to_layer_column's, and a query failure, D_DB_INVALID_ARGUMENT,
+     *         when primary_key_columns names a column the schema does not
+     *         describe, or one twice.
      */
     inline
-    std::vector<dj_db_column> to_layer_columns(
+    DResult<std::vector<dj_db_column>> to_layer_columns(
         const table_schema& _schema,
         const char*         _operation
     )
@@ -728,11 +747,12 @@ NS_INTERNAL
                             listed[i]) !=
                   listed.begin() + static_cast<std::ptrdiff_t>(i)) )
             {
-                throw query_exception(std::string(_operation) +
-                                          ": primary_key_columns names '" +
-                                          listed[i] + "' twice, or a column "
-                                          "the schema does not describe",
-                                      D_DB_INVALID_ARGUMENT);
+                return fail(failure_kind::query,
+                            D_DB_INVALID_ARGUMENT,
+                            std::string(_operation) +
+                                ": primary_key_columns names '" + listed[i] +
+                                "' twice, or a column the schema does not "
+                                "describe");
             }
         }
 
@@ -752,10 +772,17 @@ NS_INTERNAL
                     : ( (key) && (!listed.empty()) ) ? ++next
                                                      : 0u;
 
-            described.push_back(to_layer_column(column,
-                                                 key,
-                                                 _operation,
-                                                 place));
+            DResult<dj_db_column> one = to_layer_column(column,
+                                                        key,
+                                                        _operation,
+                                                        place);
+
+            if (!one)
+            {
+                return fail(std::move(one.error()));
+            }
+
+            described.push_back(*one);
         }
 
         return described;
@@ -787,18 +814,25 @@ NS_END  // internal
 // order and compare its values for a keyed commit. Config is carried for
 // what builds on the table (config_type), and read by nothing here.
 //   Element access is unchecked through cell() and operator[], checked
-// through at() and the members by name, which throw std::out_of_range.
-// Every member that reaches the database throws as the connection's
-// operations do (database_connection.hpp), and connection_exception when
-// the table has no open connection; changing a view's cache throws
-// query_exception. Not copyable; movable, the table moved from bound to no
-// connection and holding nothing.
+// through at() and the members by name: a row, a column or a name the table
+// lacks breaks a precondition, std::out_of_range where exceptions are on,
+// the program ended where they are off (db_failure.hpp). Every member that
+// reaches the database returns its failure as the connection's operations
+// do (database_connection.hpp), a connection failure when the table has no
+// open connection; a change to a view's cache is a query failure. Element
+// access that reads a stale cache again, as the policy says, has no result
+// to carry a failure: last_failure() holds it, and the cache stays as it
+// was. Not copyable; movable, the table moved from bound to no connection
+// and holding nothing.
 //
 // Usage:
 //     pg_connection                 db(config);
 //     database_table<pg_connection> people(db, "people");
 //
-//     db.connect();
+//     if (DResult<void> opened = db.connect(); !opened)
+//     {
+//         // opened.error().m_kind, .m_code, .m_message
+//     }
 //     people.fetch_schema();             // columns, and the key
 //     people.set_where("age >= 18");
 //     people.refresh();                  // the rows the filter selects
@@ -930,7 +964,8 @@ public:
           m_limit(_other.m_limit),
           m_offset(_other.m_offset),
           m_select_hint(std::move(_other.m_select_hint)),
-          m_table_suffix(std::move(_other.m_table_suffix))
+          m_table_suffix(std::move(_other.m_table_suffix)),
+          m_sync_failure(std::move(_other.m_sync_failure))
     {
         _other.m_reset_moved();
     }
@@ -963,6 +998,7 @@ public:
             m_offset        = _other.m_offset;
             m_select_hint   = std::move(_other.m_select_hint);
             m_table_suffix  = std::move(_other.m_table_suffix);
+            m_sync_failure  = std::move(_other.m_sync_failure);
 
             _other.m_reset_moved();
         }
@@ -1005,7 +1041,8 @@ public:
     }
 
     // cell, operator[] - unchecked access by row and column, or to a row;
-    // the non-const forms read a stale cache again first, as the policy says
+    // the non-const forms read a stale cache again first, as the policy
+    // says, a failure to read it kept in last_failure()
     reference
     cell(
         size_type _row,
@@ -1044,8 +1081,9 @@ public:
         return m_data[_row];
     }
 
-    // at, cell_by_name - checked access, by index or by the column's name;
-    // std::out_of_range for a row, a column or a name the table lacks
+    // at, cell_by_name - checked access, by index or by the column's name; a
+    // row, a column or a name the table lacks breaks a precondition,
+    // std::out_of_range
     reference
     at(
         size_type _row,
@@ -1155,140 +1193,189 @@ public:
      * @brief Appends a row to the cache.
      *
      * @param[in] _row  the row, a cell for each column, in the schema's order.
-     * @throws query_exception for a view, or a row of another width; and,
-     *         where the change commits at once, what commit() throws, the
-     *         row then in the cache and the cache still dirty.
+     * @return nothing; a query failure for a view, or a row of another width;
+     *         and, where the change commits at once, what commit() returns,
+     *         the row then in the cache and the cache still dirty.
      */
-    void
+    D_NODISCARD DResult<void>
     insert_row(
         const row_type& _row
     )
     {
-        validate_mutable("insert_row");
-        check_row_width(_row, "insert_row");
+        DResult<void> ready = validate_mutable("insert_row");
+
+        // a table that changes, and a row of its width
+        if (ready)
+        {
+            ready = check_row_width(_row, "insert_row");
+        }
+
+        if (!ready)
+        {
+            return ready;
+        }
 
         m_data.push_back(_row);
-        mark_dirty(modify_action::insert_row);
 
-        return;
+        return mark_dirty(modify_action::insert_row);
     }
 
-    void
+    D_NODISCARD DResult<void>
     insert_row(
         row_type&& _row
     )
     {
-        validate_mutable("insert_row");
-        check_row_width(_row, "insert_row");
+        DResult<void> ready = validate_mutable("insert_row");
+
+        // a table that changes, and a row of its width
+        if (ready)
+        {
+            ready = check_row_width(_row, "insert_row");
+        }
+
+        if (!ready)
+        {
+            return ready;
+        }
 
         m_data.push_back(std::move(_row));
-        mark_dirty(modify_action::insert_row);
 
-        return;
+        return mark_dirty(modify_action::insert_row);
     }
 
     // insert_rows - appends rows, every width checked before any is added;
-    // throws as insert_row
-    void
+    // fails as insert_row
+    D_NODISCARD DResult<void>
     insert_rows(
         const std::vector<row_type>& _rows
     )
     {
-        validate_mutable("insert_rows");
+        DResult<void> ready = validate_mutable("insert_rows");
 
         // every width before any row goes in
         for (const row_type& record : _rows)
         {
-            check_row_width(record, "insert_rows");
+            if (!ready)
+            {
+                break;
+            }
+
+            ready = check_row_width(record, "insert_rows");
+        }
+
+        if (!ready)
+        {
+            return ready;
         }
 
         m_data.insert(m_data.end(), _rows.begin(), _rows.end());
-        mark_dirty(modify_action::bulk_insert);
 
-        return;
+        return mark_dirty(modify_action::bulk_insert);
     }
 
-    // remove_row - removes a row from the cache; std::out_of_range for a row
-    // it lacks, otherwise throws as insert_row
-    void
+    // remove_row - removes a row from the cache; a row it lacks breaks a
+    // precondition, std::out_of_range; otherwise fails as insert_row
+    D_NODISCARD DResult<void>
     remove_row(
         size_type _row
     )
     {
-        validate_mutable("remove_row");
+        DResult<void> ready = validate_mutable("remove_row");
+
+        // a table that changes
+        if (!ready)
+        {
+            return ready;
+        }
+
         check_row(_row, "remove_row");
-
         m_data.erase(m_data.begin() + static_cast<difference_type>(_row));
-        mark_dirty(modify_action::remove_row);
 
-        return;
+        return mark_dirty(modify_action::remove_row);
     }
 
-    // add_row - appends a row of NULLs, a cell for each column; throws as
+    // add_row - appends a row of NULLs, a cell for each column; fails as
     // insert_row
-    void
+    D_NODISCARD DResult<void>
     add_row()
     {
-        validate_mutable("add_row");
+        DResult<void> ready = validate_mutable("add_row");
+
+        // a table that changes
+        if (!ready)
+        {
+            return ready;
+        }
 
         m_data.emplace_back(cols());
-        mark_dirty(modify_action::insert_row);
 
-        return;
+        return mark_dirty(modify_action::insert_row);
     }
 
     // clear - removes every row from the cache, which commit() then removes
-    // from the table; throws as insert_row
-    void
+    // from the table; fails as insert_row
+    D_NODISCARD DResult<void>
     clear()
     {
-        validate_mutable("clear");
+        DResult<void> ready = validate_mutable("clear");
+
+        // a table that changes
+        if (!ready)
+        {
+            return ready;
+        }
 
         m_data.clear();
-        mark_dirty(modify_action::clear_all);
 
-        return;
+        return mark_dirty(modify_action::clear_all);
     }
 
-    // update_cell - sets a cell, by index or by the column's name;
-    // std::out_of_range for a cell the table lacks, query_exception with
-    // D_DB_UNSUPPORTED for a generated column's, which the database
-    // computes, otherwise throws as insert_row
-    void
+    // update_cell - sets a cell, by index or by the column's name; a cell
+    // the table lacks breaks a precondition, std::out_of_range; a generated
+    // column's, which the database computes, is a query failure,
+    // D_DB_UNSUPPORTED; otherwise fails as insert_row
+    D_NODISCARD DResult<void>
     update_cell(
         size_type         _row,
         size_type         _col,
         const value_type& _value
     )
     {
-        validate_mutable("update_cell");
+        DResult<void> ready = validate_mutable("update_cell");
+
+        // a table that changes
+        if (!ready)
+        {
+            return ready;
+        }
+
         check_bounds(_row, _col, "update_cell");
 
         // a column the database computes takes nothing written
         if (m_schema.columns[_col].is_generated)
         {
-            throw query_exception("database_table::update_cell: column '" +
+            return internal::fail(failure_kind::query,
+                                  D_DB_UNSUPPORTED,
+                                  "database_table::update_cell: column '" +
                                       m_schema.columns[_col].name + "' is "
-                                      "generated; the database computes it",
-                                  D_DB_UNSUPPORTED);
+                                      "generated; the database computes it");
         }
 
         m_data[_row][_col] = _value;
-        mark_dirty(modify_action::update_cell);
 
-        return;
+        return mark_dirty(modify_action::update_cell);
     }
 
-    void
+    D_NODISCARD DResult<void>
     update_cell(
         size_type         _row,
         std::string_view  _column_name,
         const value_type& _value
     )
     {
-        update_cell(_row, resolve_column(_column_name, "update_cell"), _value);
-
-        return;
+        return update_cell(_row,
+                           resolve_column(_column_name, "update_cell"),
+                           _value);
     }
 
     /**
@@ -1297,58 +1384,69 @@ public:
      *        changes it).
      *
      * @param[in] _col_info  the column.
-     * @throws as insert_row.
+     * @return nothing; a failure as insert_row's.
      */
-    void
+    D_NODISCARD DResult<void>
     add_column(
         const column_info& _col_info
     )
     {
-        validate_mutable("add_column");
+        DResult<void> ready = validate_mutable("add_column");
+
+        // a table that changes
+        if (!ready)
+        {
+            return ready;
+        }
 
         m_append_column(_col_info);
-        mark_dirty(modify_action::add_column);
 
-        return;
+        return mark_dirty(modify_action::add_column);
     }
 
-    void
+    D_NODISCARD DResult<void>
     add_column(
         std::string _name,
         field_type  _type = field_type::string
     )
     {
-        add_column(column_info(std::move(_name), _type));
-
-        return;
+        return add_column(column_info(std::move(_name), _type));
     }
 
     // remove_column - removes a column from the schema and from every cached
     // row, by index or by name, leaving the table in the database as it is
-    // (alter_drop_column changes it); std::out_of_range for a column the
-    // table lacks, otherwise throws as insert_row
-    void
+    // (alter_drop_column changes it); a column the table lacks breaks a
+    // precondition, std::out_of_range; otherwise fails as insert_row
+    D_NODISCARD DResult<void>
     remove_column(
         size_type _col
     )
     {
-        validate_mutable("remove_column");
+        DResult<void> ready = validate_mutable("remove_column");
+
+        // a table that changes
+        if (!ready)
+        {
+            return ready;
+        }
+
         check_col(_col, "remove_column");
+        ready = m_erase_column(_col);
 
-        m_erase_column(_col);
-        mark_dirty(modify_action::remove_column);
+        if (!ready)
+        {
+            return ready;
+        }
 
-        return;
+        return mark_dirty(modify_action::remove_column);
     }
 
-    void
+    D_NODISCARD DResult<void>
     remove_column(
         std::string_view _column_name
     )
     {
-        remove_column(resolve_column(_column_name, "remove_column"));
-
-        return;
+        return remove_column(resolve_column(_column_name, "remove_column"));
     }
 
     /**
@@ -1356,19 +1454,24 @@ public:
      *        rows of NULLs.
      *
      * @param[in] _rows  the number of rows.
-     * @throws as insert_row.
+     * @return nothing; a failure as insert_row's.
      */
-    void
+    D_NODISCARD DResult<void>
     resize(
         size_type _rows
     )
     {
-        validate_mutable("resize");
+        DResult<void> ready = validate_mutable("resize");
+
+        // a table that changes
+        if (!ready)
+        {
+            return ready;
+        }
 
         m_data.resize(_rows, row_type(cols()));
-        mark_dirty(modify_action::clear_all);
 
-        return;
+        return mark_dirty(modify_action::clear_all);
     }
 
     /**
@@ -1378,10 +1481,10 @@ public:
      * @param[in] _cols  the number of columns, which must be cols(): a
      *                   table's columns are its schema's, which add_column
      *                   and remove_column change.
-     * @throws query_exception with D_DB_INVALID_ARGUMENT for another number
-     *         of columns; and as insert_row.
+     * @return nothing; a query failure, D_DB_INVALID_ARGUMENT, for another
+     *         number of columns; and a failure as insert_row's.
      */
-    void
+    D_NODISCARD DResult<void>
     resize(
         size_type _rows,
         size_type _cols
@@ -1390,22 +1493,21 @@ public:
         // the columns are the schema's
         if (_cols != cols())
         {
-            throw query_exception("database_table::resize: a table has its "
+            return internal::fail(failure_kind::query,
+                                  D_DB_INVALID_ARGUMENT,
+                                  "database_table::resize: a table has its "
                                   "schema's " + std::to_string(cols()) +
                                       " columns; add_column and remove_column "
-                                      "change them",
-                                  D_DB_INVALID_ARGUMENT);
+                                      "change them");
         }
 
-        resize(_rows);
-
-        return;
+        return resize(_rows);
     }
 
     // schema - the description; a column's name and type, checked as at()
     // is; the number of columns; and the indexes of the primary key's
-    // columns, in the key's order (key_columns throws query_exception with
-    // D_DB_MISMATCH for a key column the schema does not describe)
+    // columns, in the key's order (key_columns a query failure,
+    // D_DB_MISMATCH, for a key column the schema does not describe)
     const table_schema&
     get_schema() const noexcept
     {
@@ -1438,7 +1540,7 @@ public:
         return cols();
     }
 
-    std::vector<size_type>
+    D_NODISCARD DResult<std::vector<size_type>>
     key_columns() const
     {
         std::vector<size_type> keys;
@@ -1451,10 +1553,11 @@ public:
 
             if (!index.has_value())
             {
-                throw query_exception("database_table: the primary key's "
+                return internal::fail(failure_kind::query,
+                                      D_DB_MISMATCH,
+                                      "database_table: the primary key's "
                                       "column '" + name + "' is not one of "
-                                      "the table's columns",
-                                      D_DB_MISMATCH);
+                                      "the table's columns");
             }
 
             keys.push_back(index.value());
@@ -1541,26 +1644,41 @@ public:
      * @brief The table's name for SQL: quoted as the vendor quotes names, and
      *        qualified by its schema when it has one.
      *
-     * @return the name.
-     * @throws connection_exception when the table has no connection, whose
-     *         vendor decides the quoting; exception with D_DB_INVALID_ARGUMENT
-     *         for a name holding a NUL.
+     * @return the name; a connection failure when the table has no
+     *         connection, whose vendor decides the quoting; a query failure,
+     *         D_DB_INVALID_ARGUMENT, for a name holding a NUL.
      */
-    std::string
+    D_NODISCARD DResult<std::string>
     qualified_name() const
     {
-        validate_bound("qualified_name");
+        DResult<void> bound = validate_bound("qualified_name");
 
-        const database_type type   = m_connection->get_database_type();
-        std::string         quoted;
-
-        // the schema first, where there is one
-        if (!m_schema.schema_name.empty())
+        // a connection, whose vendor quotes
+        if (!bound)
         {
-            quoted = quote_identifier(m_schema.schema_name, type) + ".";
+            return internal::fail(std::move(bound.error()));
         }
 
-        return quoted + quote_identifier(m_schema.table_name, type);
+        const database_type  type  = m_connection->get_database_type();
+        DResult<std::string> table = quote_identifier(m_schema.table_name,
+                                                      type);
+
+        // the schema first, where there is one
+        if ( (!table) ||
+             (m_schema.schema_name.empty()) )
+        {
+            return table;
+        }
+
+        DResult<std::string> schema = quote_identifier(m_schema.schema_name,
+                                                       type);
+
+        if (!schema)
+        {
+            return schema;
+        }
+
+        return *schema + "." + *table;
     }
 
     table_kind
@@ -1646,6 +1764,15 @@ public:
     last_refresh() const noexcept
     {
         return m_last_refresh;
+    }
+
+    // last_failure - the failure of the latest read element access made of
+    // a stale cache, as the policy says, which has no result of its own to
+    // carry it; nothing once one succeeds, or refresh() does
+    const std::optional<DFailure>&
+    last_failure() const noexcept
+    {
+        return m_sync_failure;
     }
 
     // query - what refresh() reads: the filter, written as a WHERE clause's
@@ -1749,20 +1876,32 @@ public:
      * @note A MariaDB or MySQL temporary table, which no catalog lists, is
      *       described by the query alone.
      *
-     * @throws connection_exception when the table has no open connection;
-     *         query_exception, with the layer's result, when the table
-     *         cannot be read (a missing table among the reasons).
+     * @return nothing; a connection failure when the table has no open
+     *         connection; a query failure, with the layer's result, when the
+     *         table cannot be read (a missing table among the reasons).
      * @post The schema's columns and key are the database's. Where their
      *       names changed, the cache no longer holds any row, and is stale.
      */
-    void
+    D_NODISCARD DResult<void>
     fetch_schema()
     {
-        validate_connected("fetch_schema");
+        DResult<std::string> name = m_connected_name("fetch_schema");
 
-        std::unique_ptr<buffered_result_set> probe =
-            m_connection->execute_query("SELECT * FROM " + qualified_name() +
+        // an open connection, and a name for the table
+        if (!name)
+        {
+            return internal::fail(std::move(name.error()));
+        }
+
+        DResult<buffered_result_set> probe =
+            m_connection->execute_query("SELECT * FROM " + *name +
                                         " WHERE 1=0");
+
+        if (!probe)
+        {
+            return internal::fail(std::move(probe.error()));
+        }
+
         std::vector<column_info> columns;
         std::vector<std::string> keys;
 
@@ -1787,13 +1926,18 @@ public:
             if ( (m_kind != table_kind::temporary) ||
                  (!is_mysql_family()) )
             {
-                m_describe(columns, keys);
+                DResult<void> described = m_describe(columns, keys);
+
+                if (!described)
+                {
+                    return described;
+                }
             }
         }
 
         m_install_columns(std::move(columns), std::move(keys));
 
-        return;
+        return DResult<void>();
     }
 
     /**
@@ -1805,24 +1949,41 @@ public:
      *       has, by name and type, as fetch_schema() would without the
      *       layer's description.
      *
-     * @throws connection_exception when the table has no open connection;
-     *         query_exception, with the layer's result, when the query fails
-     *         (a filter in error, a column the table lacks).
+     * @return nothing; a connection failure when the table has no open
+     *         connection; a query failure, with the layer's result, when the
+     *         query fails (a filter in error, a column the table lacks).
      * @post On success the cache holds the rows, is neither dirty nor stale,
-     *       and is what commit() compares with; on failure it is as it was.
+     *       and is what commit() compares with, and last_failure() holds
+     *       nothing; on failure it is as it was.
      */
-    void
+    D_NODISCARD DResult<void>
     refresh()
     {
-        validate_connected("refresh");
+        DResult<void> ready = validate_connected("refresh");
+
+        // an open connection to read through
+        if (!ready)
+        {
+            return ready;
+        }
 
         storage_type             rows;
         std::vector<column_info> adopted;
 
-        m_read(rows, adopted);
-        m_take(std::move(rows), std::move(adopted));
+        ready = m_read(rows, adopted);
 
-        return;
+        if (ready)
+        {
+            ready = m_take(std::move(rows), std::move(adopted));
+        }
+
+        // the cache read again: no access's failure stands
+        if (ready)
+        {
+            m_sync_failure.reset();
+        }
+
+        return ready;
     }
 
     /**
@@ -1835,35 +1996,33 @@ public:
      *       taken; rows exchanging keys are written only under a key the
      *       database can defer (PostgreSQL's DEFERRABLE).
      *
-     * @throws connection_exception when the table has no open connection;
-     *         query_exception for a view's cache; with D_DB_UNSUPPORTED
-     *         without a primary key for rows read a page at a time, for rows
-     *         read from the table's history (mariadb_table), for a changed
-     *         generated column's cell, for rows exchanging keys under a key
-     *         the database cannot defer, and for a changed or removed row
-     *         read with a NULL in its key; with D_DB_MISMATCH when the key is
-     *         not the one the rows were read with; with D_DB_INVALID_ARGUMENT
-     *         when two rows hold the same key; with D_DB_NOT_FOUND for a row
-     *         whose key changed that another session deleted; and what the
-     *         statements throw, the layer's result with it, after the unit is
-     *         rolled back; transaction_exception when the unit cannot begin
-     *         or end. Every refusal but the last three comes before anything
-     *         is written.
+     * @return nothing; a connection failure when the table has no open
+     *         connection; a query failure for a view's cache;
+     *         D_DB_UNSUPPORTED without a primary key for rows read a page at
+     *         a time, for rows read from the table's history (mariadb_table),
+     *         for a changed generated column's cell, for rows exchanging keys
+     *         under a key the database cannot defer, and for a changed or
+     *         removed row read with a NULL in its key; D_DB_MISMATCH when the
+     *         key is not the one the rows were read with;
+     *         D_DB_INVALID_ARGUMENT when two rows hold the same key;
+     *         D_DB_NOT_FOUND for a row whose key changed that another session
+     *         deleted; and the statements' failure, the layer's result with
+     *         it, after the unit is rolled back; a transaction failure when
+     *         the unit cannot begin or end. Every refusal but the last three
+     *         comes before anything is written.
      * @post On success the cache is not dirty, and is what the next commit()
      *       compares with; a cache that left values to the database, or held
      *       rows the table had not been read for, is read again. On failure
      *       the database is as it was, and the cache as it was.
      */
-    void
+    D_NODISCARD DResult<void>
     commit()
     {
-        commit_with(
-            [this](const std::vector<const row_type*>& _rows) -> bool
+        return commit_with(
+            [this](const std::vector<const row_type*>& _rows) -> DResult<bool>
             {
                 return insert_cached_rows(_rows);
             });
-
-        return;
     }
 
     /**
@@ -1871,15 +2030,21 @@ public:
      *        or, for the other kinds, anything the layer can describe by the
      *        name, in the table's schema.
      *
-     * @return whether it is there.
-     * @throws connection_exception when the table has no open connection;
-     *         query_exception, with the layer's result, when the database
-     *         cannot tell. Asking never fails a transaction.
+     * @return whether it is there; a connection failure when the table has
+     *         no open connection; a query failure, with the layer's result,
+     *         when the database cannot tell. Asking never fails a
+     *         transaction.
      */
-    bool
+    D_NODISCARD DResult<bool>
     exists() const
     {
-        validate_connected("exists");
+        DResult<void> ready = validate_connected("exists");
+
+        // an open connection to ask
+        if (!ready)
+        {
+            return internal::fail(std::move(ready.error()));
+        }
 
         // the layer's question, where there is a layer
         if constexpr (is_detected<internal::face_hook_t, Connection>::value)
@@ -1891,9 +2056,8 @@ public:
                 return m_probe_mysql_temporary();
             }
 
-            bool found = false;
-
-            m_connection->ask_layer(
+            bool          found = false;
+            DResult<void> asked = m_connection->ask_layer(
                 "exists",
                 [this, &found](const auto& _db) -> int
                 {
@@ -1922,23 +2086,35 @@ public:
                     }
                 });
 
+            if (!asked)
+            {
+                return internal::fail(std::move(asked.error()));
+            }
+
             return found;
         }
         else
         {
-            // otherwise a query that reads nothing, failing for no table
-            try
+            DResult<std::string> name = qualified_name();
+
+            if (!name)
             {
-                (void)m_connection->execute_query("SELECT 1 FROM " +
-                                                  qualified_name() +
-                                                  " WHERE 1=0");
-            }
-            catch (const query_exception&)
-            {
-                return false;
+                return internal::fail(std::move(name.error()));
             }
 
-            return true;
+            // otherwise a query that reads nothing, failing for no table
+            DResult<buffered_result_set> probed =
+                m_connection->execute_query("SELECT 1 FROM " + *name +
+                                            " WHERE 1=0");
+
+            // a query's failure says no table; a connection's, nothing
+            if ( (!probed) &&
+                 (probed.error().m_kind != failure_kind::query) )
+            {
+                return internal::fail(std::move(probed.error()));
+            }
+
+            return probed.has_value();
         }
     }
 
@@ -1946,34 +2122,51 @@ public:
      * @brief Counts the table's rows in the database, those the filter
      *        selects where there is one, without reading them.
      *
-     * @return the count.
-     * @throws connection_exception when the table has no open connection;
-     *         query_exception, with the layer's result, when the query fails.
+     * @return the count; a connection failure when the table has no open
+     *         connection; a query failure, with the layer's result, when the
+     *         query fails; a conversion failure, D_DB_MISMATCH, for a count
+     *         no int64_t holds.
      */
-    re_std::int64_t
+    D_NODISCARD DResult<re_std::int64_t>
     row_count_remote() const
     {
-        validate_connected("row_count_remote");
+        DResult<std::string> name = m_connected_name("row_count_remote");
 
-        std::string query = "SELECT COUNT(*) FROM " + qualified_name();
+        // an open connection, and a name for the table
+        if (!name)
+        {
+            return internal::fail(std::move(name.error()));
+        }
+
+        std::string query = "SELECT COUNT(*) FROM " + *name;
 
         if (!m_where_clause.empty())
         {
             query += " WHERE " + m_where_clause;
         }
 
-        std::unique_ptr<buffered_result_set> counted =
+        DResult<buffered_result_set> counted =
             m_connection->execute_query(query);
+
+        if (!counted)
+        {
+            return internal::fail(std::move(counted.error()));
+        }
 
         // the one row's one number
         if (counted->next())
         {
-            const std::optional<re_std::int64_t> count =
+            DResult<std::optional<re_std::int64_t>> count =
                 counted->get_long(static_cast<std::size_t>(0));
 
-            if (count.has_value())
+            if (!count)
             {
-                return count.value();
+                return internal::fail(std::move(count.error()));
+            }
+
+            if (count->has_value())
+            {
+                return **count;
             }
         }
 
@@ -1990,40 +2183,44 @@ public:
      *       open transaction before it.
      *
      * @param[in] _if_not_exists  whether a table already there is a success.
-     * @throws connection_exception when the table has no open connection;
-     *         query_exception for a view; with D_DB_INVALID_ARGUMENT for a
-     *         schema of no columns, or text holding a NUL; with
+     * @return nothing; a connection failure when the table has no open
+     *         connection; a query failure for a view; D_DB_INVALID_ARGUMENT
+     *         for a schema of no columns, or text holding a NUL;
      *         D_DB_UNSUPPORTED for a temporary table on MariaDB or MySQL,
-     *         whose layer creates none; and with the layer's result when the
+     *         whose layer creates none; and the layer's result when the
      *         database refuses (the table exists, a column the layer
      *         refuses).
      */
-    void
+    D_NODISCARD DResult<void>
     create_table(
         bool _if_not_exists = true
     )
     {
-        create_table_with((_if_not_exists) ? D_DB_IF_NOT_EXISTS : 0u);
-
-        return;
+        return create_table_with((_if_not_exists) ? D_DB_IF_NOT_EXISTS : 0u);
     }
 
     /**
      * @brief Drops the table, its indexes and triggers with it.
      *
      * @param[in] _if_exists  whether a table not there is a success.
-     * @throws as create_table, without its refusals of the schema.
+     * @return nothing; a failure as create_table's, without its refusals of
+     *         the schema.
      * @post The cache holds no row, and no rows read.
      */
-    void
+    D_NODISCARD DResult<void>
     drop_table(
         bool _if_exists = true
     )
     {
-        validate_connected("drop_table");
-        validate_mutable("drop_table");
+        DResult<void> done = m_changeable("drop_table");
 
-        m_connection->run_layer(
+        // an open connection, and a table that changes
+        if (!done)
+        {
+            return done;
+        }
+
+        done = m_connection->run_layer(
             "drop_table",
             [this, _if_exists](auto& _db) -> int
             {
@@ -2032,33 +2229,48 @@ public:
                                       (_if_exists) ? D_DB_IF_EXISTS : 0u);
             });
 
+        if (!done)
+        {
+            return done;
+        }
+
         m_data.clear();
         m_forget_read();
         m_dirty = false;
 
-        return;
+        return DResult<void>();
     }
 
     /**
      * @brief Renames the table, within its schema.
      *
      * @param[in] _new_name  the new name.
-     * @throws as drop_table; query_exception with D_DB_INVALID_ARGUMENT for a
-     *         name holding a NUL.
+     * @return nothing; a failure as drop_table's; a query failure,
+     *         D_DB_INVALID_ARGUMENT, for a name holding a NUL.
      * @post The table and its cache go by the new name.
      */
-    void
+    D_NODISCARD DResult<void>
     rename_table(
         const std::string& _new_name
     )
     {
-        validate_connected("rename_table");
-        validate_mutable("rename_table");
-        internal::refuse_nul(_new_name,
-                             "database_table::rename_table",
-                             "the name");
+        DResult<void> done = m_changeable("rename_table");
 
-        m_connection->run_layer(
+        // an open connection, a table that changes, and a name the layer
+        // reads whole
+        if (done)
+        {
+            done = internal::refuse_nul(_new_name,
+                                        "database_table::rename_table",
+                                        "the name");
+        }
+
+        if (!done)
+        {
+            return done;
+        }
+
+        done = m_connection->run_layer(
             "rename_table",
             [this, &_new_name](auto& _db) -> int
             {
@@ -2067,9 +2279,14 @@ public:
                                         face::string_arg(_new_name));
             });
 
+        if (!done)
+        {
+            return done;
+        }
+
         m_schema.table_name = _new_name;
 
-        return;
+        return DResult<void>();
     }
 
     /**
@@ -2078,16 +2295,21 @@ public:
      * @note SQLite's layer restarts the table's AUTOINCREMENT; MariaDB,
      *       MySQL and PostgreSQL do as their TRUNCATE does.
      *
-     * @throws as drop_table.
+     * @return nothing; a failure as drop_table's, and key_columns'.
      * @post The cache holds no row, and stands for the empty table.
      */
-    void
+    D_NODISCARD DResult<void>
     truncate_table()
     {
-        validate_connected("truncate_table");
-        validate_mutable("truncate_table");
+        DResult<void> done = m_changeable("truncate_table");
 
-        m_connection->run_layer(
+        // an open connection, and a table that changes
+        if (!done)
+        {
+            return done;
+        }
+
+        done = m_connection->run_layer(
             "truncate_table",
             [this](auto& _db) -> int
             {
@@ -2096,16 +2318,30 @@ public:
                     face::string_arg(m_schema.table_name));
             });
 
+        if (!done)
+        {
+            return done;
+        }
+
+        DResult<std::vector<size_type>> keys = key_columns();
+
         m_data.clear();
         m_original.clear();
-        m_original_keys = key_columns();
+        m_original_keys = (keys) ? std::move(*keys)
+                                 : std::vector<size_type>();
         m_loaded        = true;
         m_from_table    = true;
         m_read_paged    = false;
         m_read_where.clear();
         m_dirty         = false;
 
-        return;
+        // the empty table's, its key refused where the schema cannot say it
+        if (!keys)
+        {
+            return internal::fail(std::move(keys.error()));
+        }
+
+        return DResult<void>();
     }
 
     /**
@@ -2115,31 +2351,52 @@ public:
      *
      * @param[in] _column  the column; a key column only on a table without a
      *                     key.
-     * @throws as create_table; query_exception with D_DB_UNSUPPORTED while
-     *         the cache holds changes not yet committed.
+     * @return nothing; a failure as create_table's; a query failure,
+     *         D_DB_UNSUPPORTED, while the cache holds changes not yet
+     *         committed; and refresh()'s, the column added.
      */
-    void
+    D_NODISCARD DResult<void>
     alter_add_column(
         const column_info& _column
     )
     {
-        validate_connected("alter_add_column");
-        validate_mutable("alter_add_column");
-        validate_clean("alter_add_column");
+        DResult<void> done = m_changeable("alter_add_column");
 
-        const dj_db_column described =
+        // an open connection, a table that changes, and nothing in the cache
+        // that reading it again would lose
+        if (done)
+        {
+            done = validate_clean("alter_add_column");
+        }
+
+        if (!done)
+        {
+            return done;
+        }
+
+        DResult<dj_db_column> described =
             internal::to_layer_column(_column,
                                       _column.is_primary_key,
                                       "database_table::alter_add_column");
 
-        m_connection->run_layer(
+        if (!described)
+        {
+            return internal::fail(std::move(described.error()));
+        }
+
+        done = m_connection->run_layer(
             "add_column",
             [this, &described](auto& _db) -> int
             {
                 return _db.add_column(layer_scope(),
                                       face::string_arg(m_schema.table_name),
-                                      described);
+                                      *described);
             });
+
+        if (!done)
+        {
+            return done;
+        }
 
         m_append_column(_column);
 
@@ -2152,10 +2409,10 @@ public:
         // what the database gave the rows it had
         if (m_loaded)
         {
-            refresh();
+            return refresh();
         }
 
-        return;
+        return DResult<void>();
     }
 
     /**
@@ -2163,22 +2420,32 @@ public:
      *        from the schema and the cache.
      *
      * @param[in] _name  the column's name.
-     * @throws as alter_add_column; std::out_of_range for a column the schema
-     *         lacks.
+     * @return nothing; a failure as alter_add_column's. A column the schema
+     *         lacks breaks a precondition, std::out_of_range.
      */
-    void
+    D_NODISCARD DResult<void>
     alter_drop_column(
         std::string_view _name
     )
     {
-        validate_connected("alter_drop_column");
-        validate_mutable("alter_drop_column");
-        validate_clean("alter_drop_column");
+        DResult<void> done = m_changeable("alter_drop_column");
+
+        // an open connection, a table that changes, and nothing in the cache
+        // that changing its columns would lose
+        if (done)
+        {
+            done = validate_clean("alter_drop_column");
+        }
+
+        if (!done)
+        {
+            return done;
+        }
 
         const size_type   col  = resolve_column(_name, "alter_drop_column");
         const std::string name = m_schema.columns[col].name;
 
-        m_connection->run_layer(
+        done = m_connection->run_layer(
             "drop_column",
             [this, &name](auto& _db) -> int
             {
@@ -2187,9 +2454,12 @@ public:
                                        face::string_arg(name));
             });
 
-        m_erase_column(col);
+        if (!done)
+        {
+            return done;
+        }
 
-        return;
+        return m_erase_column(col);
     }
 
     /**
@@ -2198,25 +2468,35 @@ public:
      *
      * @param[in] _name      the column's name.
      * @param[in] _new_name  its new name.
-     * @throws as alter_drop_column; query_exception with
-     *         D_DB_INVALID_ARGUMENT for a name holding a NUL.
+     * @return nothing; a failure as alter_drop_column's; a query failure,
+     *         D_DB_INVALID_ARGUMENT, for a name holding a NUL.
      */
-    void
+    D_NODISCARD DResult<void>
     alter_rename_column(
         std::string_view   _name,
         const std::string& _new_name
     )
     {
-        validate_connected("alter_rename_column");
-        validate_mutable("alter_rename_column");
-        internal::refuse_nul(_new_name,
-                             "database_table::alter_rename_column",
-                             "the name");
+        DResult<void> done = m_changeable("alter_rename_column");
+
+        // an open connection, a table that changes, and a name the layer
+        // reads whole
+        if (done)
+        {
+            done = internal::refuse_nul(_new_name,
+                                        "database_table::alter_rename_column",
+                                        "the name");
+        }
+
+        if (!done)
+        {
+            return done;
+        }
 
         const size_type   col  = resolve_column(_name, "alter_rename_column");
         const std::string name = m_schema.columns[col].name;
 
-        m_connection->run_layer(
+        done = m_connection->run_layer(
             "rename_column",
             [this, &name, &_new_name](auto& _db) -> int
             {
@@ -2226,6 +2506,11 @@ public:
                     face::string_arg(name),
                     face::string_arg(_new_name));
             });
+
+        if (!done)
+        {
+            return done;
+        }
 
         m_schema.columns[col].name = _new_name;
 
@@ -2238,7 +2523,7 @@ public:
             }
         }
 
-        return;
+        return DResult<void>();
     }
 
     // comparison - two tables are equal when they have the same name and
@@ -2294,74 +2579,114 @@ protected:
         return;
     }
 
-    // validate_bound, validate_connected - connection_exception unless the
+    // validate_bound, validate_connected - a connection failure unless the
     // table has a connection, an open one
-    void
+    DResult<void>
     validate_bound(
         const char* _caller
     ) const
     {
         if (m_connection == nullptr)
         {
-            throw connection_exception(std::string("database_table::") +
-                                       _caller +
-                                       ": the table has no connection");
+            return internal::fail(failure_kind::connection,
+                                  0,
+                                  std::string("database_table::") + _caller +
+                                      ": the table has no connection");
         }
 
-        return;
+        return DResult<void>();
     }
 
-    void
+    DResult<void>
     validate_connected(
         const char* _caller
     ) const
     {
         if (!is_connected())
         {
-            throw connection_exception(std::string("database_table::") +
-                                       _caller + ": no active connection");
+            return internal::fail(failure_kind::connection,
+                                  0,
+                                  std::string("database_table::") + _caller +
+                                      ": no active connection");
         }
 
-        return;
+        return DResult<void>();
     }
 
-    // validate_mutable - query_exception unless the table's kind can be
+    // validate_mutable - a query failure unless the table's kind can be
     // changed
-    void
+    DResult<void>
     validate_mutable(
         const char* _caller
     ) const
     {
         if (!is_mutable())
         {
-            throw query_exception(std::string("database_table::") + _caller +
-                                  ": a view cannot be changed");
+            return internal::fail(failure_kind::query,
+                                  0,
+                                  std::string("database_table::") + _caller +
+                                      ": a view cannot be changed");
         }
 
-        return;
+        return DResult<void>();
     }
 
-    // validate_clean - query_exception with D_DB_UNSUPPORTED while the cache
+    // validate_clean - a query failure, D_DB_UNSUPPORTED, while the cache
     // holds changes not yet committed, which reading it again would lose
-    void
+    DResult<void>
     validate_clean(
         const char* _caller
     ) const
     {
         if (is_dirty())
         {
-            throw query_exception(std::string("database_table::") + _caller +
+            return internal::fail(failure_kind::query,
+                                  D_DB_UNSUPPORTED,
+                                  std::string("database_table::") + _caller +
                                       ": the cache holds changes not yet "
                                       "committed; commit() or refresh() "
-                                      "first",
-                                  D_DB_UNSUPPORTED);
+                                      "first");
         }
 
-        return;
+        return DResult<void>();
     }
 
-    // check_row, check_col, check_bounds - std::out_of_range for a row, a
-    // column or a cell the table lacks
+    // m_changeable - validate_connected, then validate_mutable: what the
+    // members that change the table in the database need first
+    DResult<void>
+    m_changeable(
+        const char* _caller
+    ) const
+    {
+        DResult<void> ready = validate_connected(_caller);
+
+        if (ready)
+        {
+            ready = validate_mutable(_caller);
+        }
+
+        return ready;
+    }
+
+    // m_connected_name - validate_connected, then qualified_name(): what the
+    // members that query the table need first
+    DResult<std::string>
+    m_connected_name(
+        const char* _caller
+    ) const
+    {
+        DResult<void> ready = validate_connected(_caller);
+
+        if (!ready)
+        {
+            return internal::fail(std::move(ready.error()));
+        }
+
+        return qualified_name();
+    }
+
+    // check_row, check_col, check_bounds - a row, a column or a cell the
+    // table lacks breaks a precondition, std::out_of_range
     void
     check_row(
         size_type   _row,
@@ -2370,8 +2695,10 @@ protected:
     {
         if (_row >= rows())
         {
-            throw std::out_of_range(std::string("database_table::") +
-                                    _caller + ": row index out of range");
+            internal::broken_precondition(
+                precondition::out_of_range,
+                std::string("database_table::") + _caller +
+                ": row index out of range");
         }
 
         return;
@@ -2385,8 +2712,10 @@ protected:
     {
         if (_col >= cols())
         {
-            throw std::out_of_range(std::string("database_table::") +
-                                    _caller + ": column index out of range");
+            internal::broken_precondition(
+                precondition::out_of_range,
+                std::string("database_table::") + _caller +
+                ": column index out of range");
         }
 
         return;
@@ -2405,9 +2734,9 @@ protected:
         return;
     }
 
-    // check_row_width - query_exception for a row of another width than the
+    // check_row_width - a query failure for a row of another width than the
     // table's
-    void
+    DResult<void>
     check_row_width(
         const row_type& _row,
         const char*     _caller
@@ -2415,18 +2744,20 @@ protected:
     {
         if (_row.size() != cols())
         {
-            throw query_exception(std::string("database_table::") + _caller +
-                                  ": the row has " +
-                                  std::to_string(_row.size()) +
-                                  " cells for " + std::to_string(cols()) +
-                                  " columns");
+            return internal::fail(failure_kind::query,
+                                  0,
+                                  std::string("database_table::") + _caller +
+                                      ": the row has " +
+                                      std::to_string(_row.size()) +
+                                      " cells for " + std::to_string(cols()) +
+                                      " columns");
         }
 
-        return;
+        return DResult<void>();
     }
 
-    // resolve_column - a column's index by name; std::out_of_range for a
-    // name the schema lacks
+    // resolve_column - a column's index by name; a name the schema lacks
+    // breaks a precondition, std::out_of_range
     size_type
     resolve_column(
         std::string_view _name,
@@ -2437,17 +2768,19 @@ protected:
 
         if (!index.has_value())
         {
-            throw std::out_of_range(std::string("database_table::") +
-                                    _caller + ": unknown column '" +
-                                    std::string(_name) + "'");
+            internal::broken_precondition(
+                precondition::out_of_range,
+                std::string("database_table::") + _caller +
+                ": unknown column '" + std::string(_name) + "'");
         }
 
-        return index.value();
+        return *index;
     }
 
     // mark_dirty - the cache changed; committed at once where the policy or
-    // auto_commit says so for a change of that kind
-    void
+    // auto_commit says so for a change of that kind, the commit's failure
+    // returned
+    DResult<void>
     mark_dirty(
         modify_action _action
     )
@@ -2459,14 +2792,15 @@ protected:
              (m_sync.tracks_action(_action)) &&
              (is_connected()) )
         {
-            commit();
+            return commit();
         }
 
-        return;
+        return DResult<void>();
     }
 
     // ensure_fresh - reads a stale cache again where the policy says so,
-    // unless it holds changes not yet committed
+    // unless it holds changes not yet committed; a failure is kept in
+    // last_failure(), the cache as it was
     void
     ensure_fresh()
     {
@@ -2476,7 +2810,12 @@ protected:
              (is_connected())                               &&
              (!is_dirty()) )
         {
-            refresh();
+            DResult<void> read = refresh();
+
+            if (!read)
+            {
+                m_sync_failure = std::move(read.error());
+            }
         }
 
         return;
@@ -2485,8 +2824,8 @@ protected:
     // build_select_query - refresh()'s query: the schema's columns, or every
     // column while none is known; the hint a vendor writes after SELECT and
     // the clause after the table's name; then the filter, the order and the
-    // page
-    std::string
+    // page. A name holding a NUL is a query failure, D_DB_INVALID_ARGUMENT
+    DResult<std::string>
     build_select_query() const
     {
         const database_type type  = m_connection->get_database_type();
@@ -2506,12 +2845,27 @@ protected:
         {
             for (size_type c = 0; c < cols(); ++c)
             {
+                DResult<std::string> column =
+                    quote_identifier(m_schema.columns[c].name, type);
+
+                if (!column)
+                {
+                    return column;
+                }
+
                 query += (c > 0) ? ", " : "";
-                query += quote_identifier(m_schema.columns[c].name, type);
+                query += *column;
             }
         }
 
-        query += " FROM " + qualified_name() + m_table_suffix;
+        DResult<std::string> name = qualified_name();
+
+        if (!name)
+        {
+            return name;
+        }
+
+        query += " FROM " + *name + m_table_suffix;
 
         if (!m_where_clause.empty())
         {
@@ -2533,50 +2887,60 @@ protected:
      *        shared ones and the vendor's own (sqlite_table's STRICT, ...).
      *
      * @param[in] _flags  the flags.
-     * @throws as create_table.
+     * @return nothing; a failure as create_table's.
      */
-    void
+    DResult<void>
     create_table_with(
         unsigned _flags
     )
     {
-        validate_connected("create_table");
-        validate_mutable("create_table");
+        DResult<void> ready = m_changeable("create_table");
+
+        // an open connection, and a table that changes
+        if (!ready)
+        {
+            return ready;
+        }
 
         // a table needs a column
         if (m_schema.columns.empty())
         {
-            throw query_exception("database_table::create_table: the schema "
-                                  "describes no columns",
-                                  D_DB_INVALID_ARGUMENT);
+            return internal::fail(failure_kind::query,
+                                  D_DB_INVALID_ARGUMENT,
+                                  "database_table::create_table: the schema "
+                                  "describes no columns");
         }
 
         // MariaDB's layer creates no temporary table
         if ( (m_kind == table_kind::temporary) &&
              (is_mysql_family()) )
         {
-            throw query_exception("database_table::create_table: the MariaDB "
+            return internal::fail(failure_kind::query,
+                                  D_DB_UNSUPPORTED,
+                                  "database_table::create_table: the MariaDB "
                                   "layer creates no temporary table; execute "
-                                  "CREATE TEMPORARY TABLE",
-                                  D_DB_UNSUPPORTED);
+                                  "CREATE TEMPORARY TABLE");
         }
 
-        const std::vector<dj_db_column> columns =
+        DResult<std::vector<dj_db_column>> columns =
             internal::to_layer_columns(m_schema,
                                        "database_table::create_table");
 
-        m_connection->run_layer(
+        if (!columns)
+        {
+            return internal::fail(std::move(columns.error()));
+        }
+
+        return m_connection->run_layer(
             "create_table",
             [this, &columns, _flags](auto& _db) -> int
             {
                 return _db.create_table(layer_scope(),
                                         face::string_arg(m_schema.table_name),
-                                        columns.data(),
-                                        columns.size(),
+                                        columns->data(),
+                                        columns->size(),
                                         _flags);
             });
-
-        return;
     }
 
     /**
@@ -2585,43 +2949,58 @@ protected:
      *
      * @param[in] _insert  called at most once, inside the unit, with the rows
      *                     to insert, in the cache's order; inserts them, and
-     *                     returns whether it left a value to the database.
-     * @throws as commit().
+     *                     returns whether it left a value to the database,
+     *                     or its failure.
+     * @return nothing; a failure as commit()'s.
      */
     template<typename Inserter>
-    void
+    DResult<void>
     commit_with(
         Inserter&& _insert
     )
     {
-        validate_connected("commit");
-        validate_mutable("commit");
+        DResult<void> ready = m_changeable("commit");
+
+        // an open connection, and a table that changes
+        if (!ready)
+        {
+            return ready;
+        }
 
         // nothing changed, nothing to write
         if (!is_dirty())
         {
-            return;
+            return DResult<void>();
         }
 
         // rows read from elsewhere than the table itself
         if (!m_from_table)
         {
-            throw query_exception("database_table::commit: the cache holds "
+            return internal::fail(failure_kind::query,
+                                  D_DB_UNSUPPORTED,
+                                  "database_table::commit: the cache holds "
                                   "rows read from the table's history; "
-                                  "refresh() reads the table",
-                                  D_DB_UNSUPPORTED);
+                                  "refresh() reads the table");
         }
 
         // rows of no columns
         if ( (m_schema.columns.empty()) &&
              (!m_data.empty()) )
         {
-            throw query_exception("database_table::commit: the schema "
-                                  "describes no columns",
-                                  D_DB_INVALID_ARGUMENT);
+            return internal::fail(failure_kind::query,
+                                  D_DB_INVALID_ARGUMENT,
+                                  "database_table::commit: the schema "
+                                  "describes no columns");
         }
 
-        const std::vector<size_type> keys       = key_columns();
+        DResult<std::vector<size_type>> listed = key_columns();
+
+        if (!listed)
+        {
+            return internal::fail(std::move(listed.error()));
+        }
+
+        const std::vector<size_type> keys       = std::move(*listed);
         const bool                   was_loaded = m_loaded;
 
         // without a key, rows read a page at a time cannot be replaced
@@ -2629,11 +3008,12 @@ protected:
              (was_loaded) &&
              (m_read_paged) )
         {
-            throw query_exception("database_table::commit: without a primary "
+            return internal::fail(failure_kind::query,
+                                  D_DB_UNSUPPORTED,
+                                  "database_table::commit: without a primary "
                                   "key, commit replaces the rows refresh() "
                                   "read, which a limit or an offset leaves "
-                                  "unnamed",
-                                  D_DB_UNSUPPORTED);
+                                  "unnamed");
         }
 
         // with one, the rows are matched by the key they were read with
@@ -2641,58 +3021,78 @@ protected:
              (was_loaded) &&
              (keys != m_original_keys) )
         {
-            throw query_exception("database_table::commit: the primary key is "
+            return internal::fail(failure_kind::query,
+                                  D_DB_MISMATCH,
+                                  "database_table::commit: the primary key is "
                                   "not the one the rows were read with; "
-                                  "refresh() reads them again",
-                                  D_DB_MISMATCH);
+                                  "refresh() reads them again");
         }
 
         // what the commit writes, settled and checked before anything is
         // written, so that a refusal leaves the database and the cache as
         // they were
-        m_refuse_generated_changes();
+        ready = m_refuse_generated_changes();
 
-        const commit_plan        plan = (keys.empty())
-                                            ? commit_plan()
-                                            : m_plan(keys, was_loaded);
+        if (!ready)
+        {
+            return ready;
+        }
+
+        DResult<commit_plan> plan = (keys.empty())
+                                        ? DResult<commit_plan>(commit_plan())
+                                        : m_plan(keys, was_loaded);
+
+        if (!plan)
+        {
+            return internal::fail(std::move(plan.error()));
+        }
+
         storage_type             reread;
         std::vector<column_info> adopted;
         bool                     read_again = false;
 
-        m_in_unit(
-            [&]() -> void
+        ready = m_in_unit(
+            [&]() -> DResult<void>
             {
-                const bool left = (keys.empty())
-                                      ? m_replace(was_loaded, _insert)
-                                      : m_differ(plan, keys, _insert);
+                DResult<bool> left = (keys.empty())
+                                         ? m_replace(was_loaded, _insert)
+                                         : m_differ(*plan, keys, _insert);
+
+                if (!left)
+                {
+                    return internal::fail(std::move(left.error()));
+                }
 
                 // what the database chose, or the rows a replace needs
-                read_again = ( (left) ||
+                read_again = ( (*left) ||
                                ( (keys.empty()) &&
                                  (!was_loaded) ) );
 
                 if (read_again)
                 {
-                    m_read(reread, adopted);
+                    return m_read(reread, adopted);
                 }
 
-                return;
+                return DResult<void>();
             });
+
+        if (!ready)
+        {
+            return ready;
+        }
 
         // the cache as the database now holds it
         if (read_again)
         {
-            m_take(std::move(reread), std::move(adopted));
-        }
-        else
-        {
-            m_mark_read();
-            m_original_keys = keys;
-            m_loaded        = true;
-            m_dirty         = false;
+            return m_take(std::move(reread), std::move(adopted));
         }
 
-        return;
+        m_mark_read();
+        m_original_keys = keys;
+        m_loaded        = true;
+        m_dirty         = false;
+
+        return DResult<void>();
     }
 
     /**
@@ -2700,19 +3100,27 @@ protected:
      *
      * @param[in] _rows  the rows.
      * @return whether a cell was left to the database: a generated column's,
-     *         or a NULL in a column that refuses NULL, or in a key.
-     * @throws what the statements throw.
+     *         or a NULL in a column that refuses NULL, or in a key; the
+     *         statements' failure.
      */
-    bool
+    DResult<bool>
     insert_cached_rows(
         const std::vector<const row_type*>& _rows
     )
     {
-        using statement_ptr =
+        using prepared_type =
             decltype(std::declval<Connection&>().prepare(
                 std::declval<const std::string&>()));
+        using statement_ptr = typename prepared_type::value_type;
 
-        const std::vector<size_type>              keys = key_columns();
+        DResult<std::vector<size_type>> listed = key_columns();
+
+        if (!listed)
+        {
+            return internal::fail(std::move(listed.error()));
+        }
+
+        const std::vector<size_type>               keys = std::move(*listed);
         std::map<std::vector<bool>, statement_ptr> statements;
         bool                                       left = false;
 
@@ -2734,25 +3142,47 @@ protected:
             // one statement for each set of columns
             if (found == statements.end())
             {
-                found = statements.emplace(
-                    written,
-                    m_connection->prepare(insert_sql(written))).first;
+                DResult<std::string> sql = insert_sql(written);
+
+                if (!sql)
+                {
+                    return internal::fail(std::move(sql.error()));
+                }
+
+                prepared_type prepared = m_connection->prepare(*sql);
+
+                if (!prepared)
+                {
+                    return internal::fail(std::move(prepared.error()));
+                }
+
+                found = statements.emplace(written,
+                                           std::move(*prepared)).first;
             }
 
-            auto&     statement = *found->second;
-            size_type number    = 0;
+            auto&         statement = *found->second;
+            size_type     number    = 0;
+            DResult<void> bound     = statement.clear_parameters();
 
-            statement.clear_parameters();
-
-            for (size_type c = 0; c < cols(); ++c)
+            for (size_type c = 0; (bound) && (c < cols()); ++c)
             {
                 if (written[c])
                 {
-                    bind_value(statement, ++number, (*record)[c]);
+                    bound = bind_value(statement, ++number, (*record)[c]);
                 }
             }
 
-            (void)statement.execute_update();
+            if (!bound)
+            {
+                return internal::fail(std::move(bound.error()));
+            }
+
+            DResult<re_std::int64_t> ran = statement.execute_update();
+
+            if (!ran)
+            {
+                return internal::fail(std::move(ran.error()));
+            }
         }
 
         return left;
@@ -2798,26 +3228,41 @@ protected:
      * @param[in] _written  for each column, whether its cell is written.
      * @return the statement, a parameter for each cell written; with none,
      *         a row of defaults. PostgreSQL's overrides an identity that
-     *         would refuse a value given (GENERATED ALWAYS).
+     *         would refuse a value given (GENERATED ALWAYS). A name holding a
+     *         NUL is a query failure, D_DB_INVALID_ARGUMENT.
      */
-    std::string
+    DResult<std::string>
     insert_sql(
         const std::vector<bool>& _written
     ) const
     {
-        const database_type type    = m_connection->get_database_type();
-        std::string         columns;
-        std::string         values;
-        size_type           number  = 0;
+        const database_type  type    = m_connection->get_database_type();
+        DResult<std::string> name    = qualified_name();
+        std::string          columns;
+        std::string          values;
+        size_type            number  = 0;
+
+        if (!name)
+        {
+            return name;
+        }
 
         // the columns written, each with its parameter
         for (size_type c = 0; c < cols(); ++c)
         {
             if (_written[c])
             {
+                DResult<std::string> column =
+                    quote_identifier(m_schema.columns[c].name, type);
+
+                if (!column)
+                {
+                    return column;
+                }
+
                 columns += (number > 0) ? ", " : "";
                 values  += (number > 0) ? ", " : "";
-                columns += quote_identifier(m_schema.columns[c].name, type);
+                columns += *column;
                 values  += internal::dialect_placeholder(type, ++number);
             }
         }
@@ -2825,12 +3270,12 @@ protected:
         // no column written: a row of defaults
         if (number == 0)
         {
-            return "INSERT INTO " + qualified_name() +
+            return "INSERT INTO " + *name +
                    ((is_mysql_family()) ? " () VALUES ()"
                                           : " DEFAULT VALUES");
         }
 
-        return "INSERT INTO " + qualified_name() + " (" + columns + ")" +
+        return "INSERT INTO " + *name + " (" + columns + ")" +
                ((type == database_type::postgresql)
                     ? " OVERRIDING SYSTEM VALUE"
                     : "") +
@@ -2840,9 +3285,9 @@ protected:
     // bind_value - binds one cell, the index from 1: a `value` through a
     // statement's own bind_value, which binds a point in time as its vendor
     // reads one; otherwise each alternative through its bind method, a point
-    // in time as UTC text
+    // in time as UTC text. The statement's failure is returned
     template<typename Statement>
-    static void
+    static DResult<void>
     bind_value(
         Statement&        _stmt,
         std::size_t       _index,
@@ -2856,59 +3301,57 @@ protected:
                             internal::statement_bind_value_t,
                             Statement>::value) )
         {
-            _stmt.bind_value(_index, _v);
+            return _stmt.bind_value(_index, _v);
         }
         else
         {
-            bind_each(_stmt, _index, _v);
+            return bind_each(_stmt, _index, _v);
         }
-
-        return;
     }
 
     // bind_each - bind_value's way for a statement without bind_value
     template<typename Statement>
-    static void
+    static DResult<void>
     bind_each(
         Statement&        _stmt,
         std::size_t       _index,
         const value_type& _v
     )
     {
-        std::visit(
-            [&_stmt, _index](const auto& _arg) -> void
+        return std::visit(
+            [&_stmt, _index](const auto& _arg) -> DResult<void>
             {
                 using arg_t = std::decay_t<decltype(_arg)>;
 
                 if constexpr (std::is_same_v<arg_t, std::monostate>)
                 {
-                    _stmt.bind_null(_index);
+                    return _stmt.bind_null(_index);
                 }
                 else if constexpr (std::is_same_v<arg_t, bool>)
                 {
-                    _stmt.bind_bool(_index, _arg);
+                    return _stmt.bind_bool(_index, _arg);
                 }
                 else if constexpr (std::is_same_v<arg_t, re_std::int32_t>)
                 {
-                    _stmt.bind_int(_index, _arg);
+                    return _stmt.bind_int(_index, _arg);
                 }
                 else if constexpr (std::is_same_v<arg_t, re_std::int64_t>)
                 {
-                    _stmt.bind_long(_index, _arg);
+                    return _stmt.bind_long(_index, _arg);
                 }
                 else if constexpr (std::is_same_v<arg_t, double>)
                 {
-                    _stmt.bind_double(_index, _arg);
+                    return _stmt.bind_double(_index, _arg);
                 }
                 else if constexpr (std::is_same_v<arg_t, std::string>)
                 {
-                    _stmt.bind_string(_index, _arg);
+                    return _stmt.bind_string(_index, _arg);
                 }
                 else if constexpr (std::is_same_v<
                                        arg_t,
                                        std::vector<re_std::uint8_t>>)
                 {
-                    _stmt.bind_binary(_index, _arg);
+                    return _stmt.bind_binary(_index, _arg);
                 }
                 else if constexpr (std::is_same_v<
                                        arg_t,
@@ -2916,7 +3359,8 @@ protected:
                 {
                     // a point in time, as its UTC date and time: never NULL,
                     // which would lose it
-                    _stmt.bind_string(_index, value_to_string(value(_arg)));
+                    return _stmt.bind_string(_index,
+                                             value_to_string(value(_arg)));
                 }
                 else
                 {
@@ -2925,12 +3369,8 @@ protected:
                                   "djinterp::value; this value_type holds "
                                   "another");
                 }
-
-                return;
             },
             _v);
-
-        return;
     }
 
     // key_of - a row's key, its integers widened so that the same number
@@ -3042,6 +3482,10 @@ protected:
     // are not the table's own, and commit() refuses them
     std::string m_table_suffix;
 
+    // m_sync_failure - last_failure()'s: what the latest read element access
+    // made of a stale cache failed with
+    std::optional<DFailure> m_sync_failure;
+
 private:
     // m_reset_moved - the table moved from: bound to nothing, holding
     // nothing
@@ -3097,8 +3541,9 @@ private:
     }
 
     // m_erase_column - a column removed from the schema, the key's list,
-    // every row and the rows read; the key read with follows
-    void
+    // every row and the rows read; the key read with follows, a failure of
+    // key_columns returned, the column gone all the same
+    DResult<void>
     m_erase_column(
         size_type _col
     )
@@ -3129,10 +3574,19 @@ private:
         // the rows read are now matched by what is left of the key
         if (!m_original_keys.empty())
         {
-            m_original_keys = key_columns();
+            DResult<std::vector<size_type>> keys = key_columns();
+
+            if (!keys)
+            {
+                m_original_keys.clear();
+
+                return internal::fail(std::move(keys.error()));
+            }
+
+            m_original_keys = std::move(*keys);
         }
 
-        return;
+        return DResult<void>();
     }
 
     // m_install_columns - fetch_schema's columns and key, the cache emptied
@@ -3166,16 +3620,16 @@ private:
     }
 
     // m_describe - what the layer adds to a query's description of the
-    // columns; nothing for a table it cannot see
-    void
+    // columns; nothing for a table it cannot see; the layer's failure
+    DResult<void>
     m_describe(
         std::vector<column_info>& _columns,
         std::vector<std::string>& _keys
     ) const
     {
         std::vector<std::pair<int, std::string>> places;
-
-        m_connection->ask_layer(
+        DResult<void>                            asked =
+            m_connection->ask_layer(
             "fetch_schema",
             [this, &_columns, &places](const auto& _db) -> int
             {
@@ -3234,6 +3688,11 @@ private:
                 return 0;
             });
 
+        if (!asked)
+        {
+            return asked;
+        }
+
         std::sort(places.begin(), places.end());
 
         for (const std::pair<int, std::string>& place : places)
@@ -3241,19 +3700,34 @@ private:
             _keys.push_back(place.second);
         }
 
-        return;
+        return DResult<void>();
     }
 
     // m_read - the rows refresh()'s query selects, and the columns a table
-    // not yet described takes; nothing else changes
-    void
+    // not yet described takes; nothing else changes. The query's failure,
+    // and a query failure, D_DB_MISMATCH, for a width the schema does not
+    // describe
+    DResult<void>
     m_read(
         storage_type&             _rows,
         std::vector<column_info>& _adopted
     ) const
     {
-        std::unique_ptr<buffered_result_set> found =
-            m_connection->execute_query(build_select_query());
+        DResult<std::string> query = build_select_query();
+
+        if (!query)
+        {
+            return internal::fail(std::move(query.error()));
+        }
+
+        DResult<buffered_result_set> found =
+            m_connection->execute_query(*query);
+
+        if (!found)
+        {
+            return internal::fail(std::move(found.error()));
+        }
+
         const size_type width = found->column_count();
 
         // a table not yet described takes the result's columns
@@ -3271,11 +3745,12 @@ private:
         }
         else if (width != cols())
         {
-            throw query_exception("database_table::refresh: the query read " +
+            return internal::fail(failure_kind::query,
+                                  D_DB_MISMATCH,
+                                  "database_table::refresh: the query read " +
                                       std::to_string(width) + " columns, the "
                                       "schema describes " +
-                                      std::to_string(cols()),
-                                  D_DB_MISMATCH);
+                                      std::to_string(cols()));
         }
 
         // each row, each cell as the database typed it
@@ -3293,11 +3768,12 @@ private:
             _rows.push_back(std::move(record));
         }
 
-        return;
+        return DResult<void>();
     }
 
-    // m_take - rows m_read read, as the cache and as the rows read
-    void
+    // m_take - rows m_read read, as the cache and as the rows read; a
+    // failure of key_columns leaves the rows as they were
+    DResult<void>
     m_take(
         storage_type&&             _rows,
         std::vector<column_info>&& _adopted
@@ -3310,11 +3786,16 @@ private:
         }
 
         // the key, which can refuse, before the rows change
-        std::vector<size_type> keys = key_columns();
+        DResult<std::vector<size_type>> keys = key_columns();
+
+        if (!keys)
+        {
+            return internal::fail(std::move(keys.error()));
+        }
 
         m_data          = std::move(_rows);
         m_mark_read();
-        m_original_keys = std::move(keys);
+        m_original_keys = std::move(*keys);
         m_loaded        = true;
         m_from_table    = m_table_suffix.empty();
         m_read_paged    = ( (m_limit.has_value()) ||
@@ -3324,19 +3805,19 @@ private:
         m_dirty         = false;
         m_last_refresh  = std::chrono::steady_clock::now();
 
-        return;
+        return DResult<void>();
     }
 
     /**
      * @brief Runs a commit's statements as one unit: in a transaction of its
      *        own, or under a savepoint inside the program's.
      *
-     * @param[in] _work  the statements; called once.
-     * @throws what `_work` throws, the unit rolled back first; and what the
-     *         transaction or the savepoint throws.
+     * @param[in] _work  the statements; called once; returns DResult<void>.
+     * @return nothing; `_work`'s failure, the unit rolled back first; and
+     *         the transaction's or the savepoint's.
      */
     template<typename Function>
-    void
+    DResult<void>
     m_in_unit(
         Function&& _work
     )
@@ -3347,53 +3828,86 @@ private:
             if constexpr (is_detected<internal::table_savepoint_t,
                                       Connection>::value)
             {
-                const std::string name = "djinterp_table_commit";
-
-                m_connection->create_savepoint(name);
-
-                try
+                // undoer
+                //   struct: rolls the unit's statements back to the savepoint
+                // and releases it as it goes, unless dismissed, so that a
+                // failure - returned, or, where exceptions are on,
+                // std::bad_alloc passing through - leaves the program's
+                // transaction usable; the first failure is the one reported.
+                struct undoer
                 {
-                    _work();
-                }
-                catch (...)
+                    Connection&        m_connection;
+                    const std::string& m_name;
+                    bool               m_armed;
+
+                    ~undoer()
+                    {
+                        if (m_armed)
+                        {
+                            DResult<void> undone =
+                                m_connection.rollback_to_savepoint(m_name);
+
+                            if (undone)
+                            {
+                                undone = m_connection.release_savepoint(
+                                             m_name);
+                            }
+
+                            static_cast<void>(undone);
+                        }
+                    }
+                };
+
+                const std::string name  = "djinterp_table_commit";
+                DResult<void>     begun = m_connection->create_savepoint(name);
+
+                if (!begun)
                 {
-                    // the statements undone, the transaction kept usable
-                    try
-                    {
-                        m_connection->rollback_to_savepoint(name);
-                        m_connection->release_savepoint(name);
-                    }
-                    catch (...)
-                    {
-                        // the first failure is the one to report
-                    }
-
-                    throw;
+                    return begun;
                 }
 
-                m_connection->release_savepoint(name);
+                undoer        undoing{ *m_connection, name, true };
+                DResult<void> done = _work();
+
+                if (!done)
+                {
+                    return done;
+                }
+
+                undoing.m_armed = false;
+
+                return m_connection->release_savepoint(name);
             }
             else
             {
-                _work();
+                return _work();
             }
-
-            return;
         }
 
         transaction<Connection> unit(*m_connection);
 
-        _work();
-        unit.commit();
+        // a unit begun, or the failure to begin one
+        if (!unit.result())
+        {
+            return unit.result();
+        }
 
-        return;
+        DResult<void> done = _work();
+
+        // the statements undone as the guard goes, uncommitted
+        if (!done)
+        {
+            return done;
+        }
+
+        return unit.commit();
     }
 
     // m_replace - a commit without a key: the rows read deleted, those the
     // filter selected, then every cached row inserted; whether a value was
-    // left to the database
+    // left to the database, or the statements' failure
     template<typename Inserter>
-    bool
+    DResult<bool>
     m_replace(
         bool       _was_loaded,
         Inserter&& _insert
@@ -3402,14 +3916,27 @@ private:
         // the rows the cache was read for, where it was read
         if (_was_loaded)
         {
-            std::string sql = "DELETE FROM " + qualified_name();
+            DResult<std::string> name = qualified_name();
+
+            if (!name)
+            {
+                return internal::fail(std::move(name.error()));
+            }
+
+            std::string sql = "DELETE FROM " + *name;
 
             if (!m_read_where.empty())
             {
                 sql += " WHERE " + m_read_where;
             }
 
-            (void)m_connection->execute_update(sql);
+            DResult<re_std::int64_t> deleted =
+                m_connection->execute_update(sql);
+
+            if (!deleted)
+            {
+                return internal::fail(std::move(deleted.error()));
+            }
         }
 
         std::vector<const row_type*> rows;
@@ -3421,40 +3948,66 @@ private:
             rows.push_back(&record);
         }
 
-        return (rows.empty()) ? false
-                              : _insert(rows);
+        // nothing to insert, nothing left to the database
+        if (rows.empty())
+        {
+            return false;
+        }
+
+        return _insert(rows);
     }
 
     // m_differ - a commit by the key, as the plan settled it: the rows read
     // that the cache no longer holds deleted, those whose key changed
     // updated in place, the other changed rows updated, the new rows
     // inserted; whether a value was left to the database, a generated
-    // column's that an update changed among them
+    // column's that an update changed among them; or the statements' failure
     template<typename Inserter>
-    bool
+    DResult<bool>
     m_differ(
         const commit_plan&            _plan,
         const std::vector<size_type>& _keys,
         Inserter&&                    _insert
     )
     {
-        m_delete_rows(_plan.gone, _keys);
-        m_rekey_rows(_plan, _keys);
-        m_update_rows(_plan.changed, _keys);
+        DResult<void> written = m_delete_rows(_plan.gone, _keys);
+
+        // gone, then moved, then changed, each after the one before
+        if (written)
+        {
+            written = m_rekey_rows(_plan, _keys);
+        }
+
+        if (written)
+        {
+            written = m_update_rows(_plan.changed, _keys);
+        }
+
+        if (!written)
+        {
+            return internal::fail(std::move(written.error()));
+        }
 
         // a row updated changes what a generated column computes
-        const bool recomputed = ( ( (!_plan.changed.empty()) ||
-                                    (!_plan.rekeyed.empty()) ) &&
-                                  (m_has_generated()) );
-        const bool left       = (_plan.fresh.empty()) ? false
-                                                      : _insert(_plan.fresh);
+        const bool    recomputed = ( ( (!_plan.changed.empty()) ||
+                                       (!_plan.rekeyed.empty()) ) &&
+                                     (m_has_generated()) );
+        DResult<bool> left       = (_plan.fresh.empty())
+                                       ? DResult<bool>(false)
+                                       : _insert(_plan.fresh);
 
-        return ( (left) ||
+        if (!left)
+        {
+            return left;
+        }
+
+        return ( (*left) ||
                  (recomputed) );
     }
 
-    // m_delete_rows - each row deleted by its key, as it was read
-    void
+    // m_delete_rows - each row deleted by its key, as it was read; the
+    // statements' failure
+    DResult<void>
     m_delete_rows(
         const std::vector<const row_type*>& _rows,
         const std::vector<size_type>&       _keys
@@ -3463,33 +4016,65 @@ private:
         // nothing gone, nothing prepared
         if (_rows.empty())
         {
-            return;
+            return DResult<void>();
         }
 
-        auto statement = m_connection->prepare("DELETE FROM " +
-                                               qualified_name() +
-                                               m_key_condition(_keys, 0));
+        DResult<std::string> name      = qualified_name();
+        DResult<std::string> condition = m_key_condition(_keys, 0);
+
+        if (!name)
+        {
+            return internal::fail(std::move(name.error()));
+        }
+
+        if (!condition)
+        {
+            return internal::fail(std::move(condition.error()));
+        }
+
+        auto statement = m_connection->prepare("DELETE FROM " + *name +
+                                               *condition);
+
+        if (!statement)
+        {
+            return internal::fail(std::move(statement.error()));
+        }
 
         for (const row_type* record : _rows)
         {
-            size_type number = 0;
-
-            statement->clear_parameters();
+            size_type     number = 0;
+            DResult<void> bound  = (*statement)->clear_parameters();
 
             for (const size_type key : _keys)
             {
-                bind_value(*statement, ++number, (*record)[key]);
+                if (!bound)
+                {
+                    break;
+                }
+
+                bound = bind_value(**statement, ++number, (*record)[key]);
             }
 
-            (void)statement->execute_update();
+            if (!bound)
+            {
+                return bound;
+            }
+
+            DResult<re_std::int64_t> deleted = (*statement)->execute_update();
+
+            if (!deleted)
+            {
+                return internal::fail(std::move(deleted.error()));
+            }
         }
 
-        return;
+        return DResult<void>();
     }
 
     // m_update_rows - each changed row's other columns set, but those the
-    // database computes, the row found by its key as it was read
-    void
+    // database computes, the row found by its key as it was read; the
+    // statements' failure
+    DResult<void>
     m_update_rows(
         const std::vector<std::pair<const row_type*, const row_type*>>& _rows,
         const std::vector<size_type>&                                   _keys
@@ -3506,9 +4091,16 @@ private:
             if ( (std::find(_keys.begin(), _keys.end(), c) == _keys.end()) &&
                  (!m_schema.columns[c].is_generated) )
             {
+                DResult<std::string> column =
+                    quote_identifier(m_schema.columns[c].name, type);
+
+                if (!column)
+                {
+                    return internal::fail(std::move(column.error()));
+                }
+
                 sets += (others.empty()) ? "" : ", ";
-                sets += quote_identifier(m_schema.columns[c].name, type) +
-                        " = " +
+                sets += *column + " = " +
                         internal::dialect_placeholder(type,
                                                       others.size() + 1u);
                 others.push_back(c);
@@ -3519,38 +4111,78 @@ private:
         if ( (_rows.empty()) ||
              (others.empty()) )
         {
-            return;
+            return DResult<void>();
         }
 
-        auto statement = m_connection->prepare(
-            "UPDATE " + qualified_name() + " SET " + sets +
-            m_key_condition(_keys, others.size()));
+        DResult<std::string> name      = qualified_name();
+        DResult<std::string> condition = m_key_condition(_keys,
+                                                         others.size());
+
+        if (!name)
+        {
+            return internal::fail(std::move(name.error()));
+        }
+
+        if (!condition)
+        {
+            return internal::fail(std::move(condition.error()));
+        }
+
+        auto statement = m_connection->prepare("UPDATE " + *name + " SET " +
+                                               sets + *condition);
+
+        if (!statement)
+        {
+            return internal::fail(std::move(statement.error()));
+        }
 
         for (const std::pair<const row_type*, const row_type*>& entry : _rows)
         {
-            size_type number = 0;
-
-            statement->clear_parameters();
+            size_type     number = 0;
+            DResult<void> bound  = (*statement)->clear_parameters();
 
             for (const size_type c : others)
             {
-                bind_value(*statement, ++number, (*entry.first)[c]);
+                if (!bound)
+                {
+                    break;
+                }
+
+                bound = bind_value(**statement, ++number, (*entry.first)[c]);
             }
 
             for (const size_type key : _keys)
             {
-                bind_value(*statement, ++number, (*entry.second)[key]);
+                if (!bound)
+                {
+                    break;
+                }
+
+                bound = bind_value(**statement,
+                                   ++number,
+                                   (*entry.second)[key]);
             }
 
-            (void)statement->execute_update();
+            if (!bound)
+            {
+                return bound;
+            }
+
+            DResult<re_std::int64_t> updated = (*statement)->execute_update();
+
+            if (!updated)
+            {
+                return internal::fail(std::move(updated.error()));
+            }
         }
 
-        return;
+        return DResult<void>();
     }
 
     // m_key_condition - " WHERE k1 = ... AND k2 = ...", the parameters
-    // numbered after the `_before` that precede them
-    std::string
+    // numbered after the `_before` that precede them; a name holding a NUL
+    // a query failure, D_DB_INVALID_ARGUMENT
+    DResult<std::string>
     m_key_condition(
         const std::vector<size_type>& _keys,
         size_type                     _before
@@ -3562,9 +4194,16 @@ private:
 
         for (const size_type key : _keys)
         {
+            DResult<std::string> column =
+                quote_identifier(m_schema.columns[key].name, type);
+
+            if (!column)
+            {
+                return column;
+            }
+
             condition += (number > _before) ? " AND " : "";
-            condition += quote_identifier(m_schema.columns[key].name, type) +
-                         " = " +
+            condition += *column + " = " +
                          internal::dialect_placeholder(type, ++number);
         }
 
@@ -3690,17 +4329,17 @@ private:
         return false;
     }
 
-    // m_refuse_generated_changes - query_exception with D_DB_UNSUPPORTED
-    // when a cached row changed a generated column's cell of the row read it
-    // stands for: the database computes it, and nothing would write it
-    void
+    // m_refuse_generated_changes - a query failure, D_DB_UNSUPPORTED, when a
+    // cached row changed a generated column's cell of the row read it stands
+    // for: the database computes it, and nothing would write it
+    DResult<void>
     m_refuse_generated_changes() const
     {
         // only rows read have a generated cell to change, where there is one
         if ( (!m_loaded) ||
              (!m_has_generated()) )
         {
-            return;
+            return DResult<void>();
         }
 
         const auto        origins = m_origins();
@@ -3716,24 +4355,25 @@ private:
                      (!(m_widened(record[c]) ==
                         m_widened(m_original[read][c]))) )
                 {
-                    throw query_exception("database_table::commit: the cache "
-                                              "changed generated column '" +
-                                              m_schema.columns[c].name +
-                                              "'; the database computes it",
-                                          D_DB_UNSUPPORTED);
+                    return internal::fail(
+                        failure_kind::query,
+                        D_DB_UNSUPPORTED,
+                        "database_table::commit: the cache changed generated "
+                        "column '" + m_schema.columns[c].name + "'; the "
+                        "database computes it");
                 }
             }
         }
 
-        return;
+        return DResult<void>();
     }
 
-    // m_plan - a keyed commit's plan, every refusal thrown before anything
+    // m_plan - a keyed commit's plan, every refusal returned before anything
     // is written: two cached rows of one key, D_DB_INVALID_ARGUMENT; a row
     // read with a NULL in its key that the cache changed or removed, which
     // no key can find, and rows exchanging keys where the key cannot be
-    // deferred, D_DB_UNSUPPORTED
-    commit_plan
+    // deferred, D_DB_UNSUPPORTED; each a query failure
+    DResult<commit_plan>
     m_plan(
         const std::vector<size_type>& _keys,
         bool                          _was_loaded
@@ -3755,9 +4395,10 @@ private:
             if ( (keyed) &&
                  (!held.insert(key).second) )
             {
-                throw query_exception("database_table::commit: two rows hold "
-                                      "the same primary key",
-                                      D_DB_INVALID_ARGUMENT);
+                return internal::fail(failure_kind::query,
+                                      D_DB_INVALID_ARGUMENT,
+                                      "database_table::commit: two rows hold "
+                                      "the same primary key");
             }
 
             const size_type read = (_was_loaded)
@@ -3771,13 +4412,18 @@ private:
             }
             else
             {
-                m_plan_row(plan,
-                           rekeyed,
-                           record,
-                           m_original[read],
-                           _keys,
-                           key,
-                           keyed);
+                DResult<void> planned = m_plan_row(plan,
+                                                   rekeyed,
+                                                   record,
+                                                   m_original[read],
+                                                   _keys,
+                                                   key,
+                                                   keyed);
+
+                if (!planned)
+                {
+                    return internal::fail(std::move(planned.error()));
+                }
             }
         }
 
@@ -3786,12 +4432,26 @@ private:
         {
             if (!claimed[r])
             {
-                m_require_found(m_original[r], _keys);
+                DResult<void> found = m_require_found(m_original[r], _keys);
+
+                if (!found)
+                {
+                    return internal::fail(std::move(found.error()));
+                }
+
                 plan.gone.push_back(&m_original[r]);
             }
         }
 
-        plan.rekeyed = m_order_rekeyed(std::move(rekeyed), _keys, plan);
+        DResult<std::vector<typename commit_plan::pair_type>> ordered =
+            m_order_rekeyed(std::move(rekeyed), _keys, plan);
+
+        if (!ordered)
+        {
+            return internal::fail(std::move(ordered.error()));
+        }
+
+        plan.rekeyed = std::move(*ordered);
 
         return plan;
     }
@@ -3799,8 +4459,8 @@ private:
     // m_plan_row - a cached row standing for a row read: unchanged, changed
     // under its key, given a new key, or given a NULL in its key, which
     // deletes the row read and inserts the cached one, for the database to
-    // fill the key
-    void
+    // fill the key; m_require_found's failure
+    DResult<void>
     m_plan_row(
         commit_plan&                         _plan,
         std::vector<typename commit_plan::pair_type>& _rekeyed,
@@ -3816,12 +4476,9 @@ private:
         // a row read with a NULL in its key, which no key can find
         if (!key_of(_read, _keys, old))
         {
-            if (!m_same_row(_record, _read))
-            {
-                m_require_found(_read, _keys);
-            }
-
-            return;
+            return (m_same_row(_record, _read)) ? DResult<void>()
+                                                : m_require_found(_read,
+                                                                  _keys);
         }
 
         if (!_keyed)
@@ -3841,12 +4498,12 @@ private:
             _rekeyed.emplace_back(&_record, &_read);
         }
 
-        return;
+        return DResult<void>();
     }
 
-    // m_require_found - query_exception with D_DB_UNSUPPORTED for a row
-    // read with a NULL in its key (SQLite allows one), which no key finds
-    void
+    // m_require_found - a query failure, D_DB_UNSUPPORTED, for a row read
+    // with a NULL in its key (SQLite allows one), which no key finds
+    DResult<void>
     m_require_found(
         const row_type&               _read,
         const std::vector<size_type>& _keys
@@ -3856,13 +4513,14 @@ private:
 
         if (!key_of(_read, _keys, key))
         {
-            throw query_exception("database_table::commit: a row read with a "
+            return internal::fail(failure_kind::query,
+                                  D_DB_UNSUPPORTED,
+                                  "database_table::commit: a row read with a "
                                   "NULL in its primary key cannot be found "
-                                  "by it, to update or delete",
-                                  D_DB_UNSUPPORTED);
+                                  "by it, to update or delete");
         }
 
-        return;
+        return DResult<void>();
     }
 
     /**
@@ -3874,11 +4532,11 @@ private:
      * @param[in]     _keys     the key's columns.
      * @param[in,out] _plan     receives the key constraint to defer, where
      *                          rows exchange keys.
-     * @return the rows, in the order to update them.
-     * @throws query_exception with D_DB_UNSUPPORTED where rows exchange keys
-     *         and the database cannot defer the key.
+     * @return the rows, in the order to update them; a query failure,
+     *         D_DB_UNSUPPORTED, where rows exchange keys and the database
+     *         cannot defer the key, and the failure of asking it.
      */
-    std::vector<typename commit_plan::pair_type>
+    DResult<std::vector<typename commit_plan::pair_type>>
     m_order_rekeyed(
         std::vector<typename commit_plan::pair_type>&& _rekeyed,
         const std::vector<size_type>&                  _keys,
@@ -3940,17 +4598,26 @@ private:
         // rows exchanging keys, under the key deferred, or refused
         if (cycle)
         {
-            _plan.deferred = m_deferrable_key(_plan.initially_deferred);
+            DResult<std::string> deferrable =
+                m_deferrable_key(_plan.initially_deferred);
+
+            if (!deferrable)
+            {
+                return internal::fail(std::move(deferrable.error()));
+            }
+
+            _plan.deferred = std::move(*deferrable);
 
             if (_plan.deferred.empty())
             {
-                throw query_exception("database_table::commit: rows exchange "
+                return internal::fail(failure_kind::query,
+                                      D_DB_UNSUPPORTED,
+                                      "database_table::commit: rows exchange "
                                       "their primary keys, which the "
                                       "database checks row by row; remove "
                                       "the rows and insert them again, or, "
                                       "on PostgreSQL, make the key "
-                                      "DEFERRABLE",
-                                      D_DB_UNSUPPORTED);
+                                      "DEFERRABLE");
             }
         }
 
@@ -3959,8 +4626,9 @@ private:
 
     // m_deferrable_key - PostgreSQL's DEFERRABLE primary key constraint on
     // the table, schema-qualified and quoted, and whether it is initially
-    // deferred; "" for none, and on every other vendor, which defers none
-    std::string
+    // deferred; "" for none, and on every other vendor, which defers none;
+    // the failure of asking
+    DResult<std::string>
     m_deferrable_key(
         bool& _initially_deferred
     ) const
@@ -3973,6 +4641,13 @@ private:
             return std::string();
         }
 
+        DResult<std::string> name = qualified_name();
+
+        if (!name)
+        {
+            return name;
+        }
+
         auto statement = m_connection->prepare(
             "SELECT n.nspname, c.conname, c.condeferred "
             "FROM pg_catalog.pg_constraint c "
@@ -3980,10 +4655,24 @@ private:
             "WHERE c.conrelid = $1::regclass AND c.contype = 'p' "
             "AND c.condeferrable");
 
-        statement->bind_string(1u, qualified_name());
+        if (!statement)
+        {
+            return internal::fail(std::move(statement.error()));
+        }
 
-        std::unique_ptr<buffered_result_set> found =
-            statement->execute_query();
+        DResult<void> bound = (*statement)->bind_string(1u, *name);
+
+        if (!bound)
+        {
+            return internal::fail(std::move(bound.error()));
+        }
+
+        DResult<buffered_result_set> found = (*statement)->execute_query();
+
+        if (!found)
+        {
+            return internal::fail(std::move(found.error()));
+        }
 
         // no such constraint, or not deferrable
         if (!found->next())
@@ -3991,24 +4680,54 @@ private:
             return std::string();
         }
 
-        _initially_deferred =
-            found->get_bool(static_cast<std::size_t>(2)).value_or(false);
+        DResult<std::optional<bool>>        initially =
+            found->get_bool(static_cast<std::size_t>(2));
+        DResult<std::optional<std::string>> schema    =
+            found->get_string(static_cast<std::size_t>(0));
+        DResult<std::optional<std::string>> key       =
+            found->get_string(static_cast<std::size_t>(1));
 
-        return quote_identifier(
-                   found->get_string(static_cast<std::size_t>(0)).value_or(""),
-                   database_type::postgresql) +
-               "." +
-               quote_identifier(
-                   found->get_string(static_cast<std::size_t>(1)).value_or(""),
-                   database_type::postgresql);
+        if (!initially)
+        {
+            return internal::fail(std::move(initially.error()));
+        }
+
+        if (!schema)
+        {
+            return internal::fail(std::move(schema.error()));
+        }
+
+        if (!key)
+        {
+            return internal::fail(std::move(key.error()));
+        }
+
+        _initially_deferred = initially->value_or(false);
+
+        DResult<std::string> quoted_schema =
+            quote_identifier(schema->value_or(""), database_type::postgresql);
+        DResult<std::string> quoted_key    =
+            quote_identifier(key->value_or(""), database_type::postgresql);
+
+        if (!quoted_schema)
+        {
+            return quoted_schema;
+        }
+
+        if (!quoted_key)
+        {
+            return quoted_key;
+        }
+
+        return *quoted_schema + "." + *quoted_key;
     }
 
     // m_rekey_rows - each row whose key changed updated in place, its key
     // and every other column the database does not compute, in the plan's
     // order: found by the key it was read with, or, under a deferred key,
     // where keys repeat until the last update, by its place in the table,
-    // taken before any row moves (m_locate_rows)
-    void
+    // taken before any row moves (m_locate_rows); the statements' failure
+    DResult<void>
     m_rekey_rows(
         const commit_plan&            _plan,
         const std::vector<size_type>& _keys
@@ -4017,7 +4736,7 @@ private:
         // nothing to move, nothing prepared
         if (_plan.rekeyed.empty())
         {
-            return;
+            return DResult<void>();
         }
 
         const database_type    type = m_connection->get_database_type();
@@ -4037,103 +4756,218 @@ private:
 
         for (size_type w = 0; w < written.size(); ++w)
         {
+            DResult<std::string> column =
+                quote_identifier(m_schema.columns[written[w]].name, type);
+
+            if (!column)
+            {
+                return internal::fail(std::move(column.error()));
+            }
+
             sets += (w > 0) ? ", " : "";
-            sets += quote_identifier(m_schema.columns[written[w]].name, type) +
-                    " = " + internal::dialect_placeholder(type, w + 1u);
+            sets += *column + " = " +
+                    internal::dialect_placeholder(type, w + 1u);
         }
 
-        const bool deferred = !_plan.deferred.empty();
-        const auto places   = (deferred) ? m_locate_rows(_plan, _keys)
-                                         : std::vector<std::string>();
-        auto       statement = m_connection->prepare(
-            "UPDATE " + qualified_name() + " SET " + sets +
-            ( (deferred)
-                  ? " WHERE tableoid = " +
-                        internal::dialect_placeholder(type,
-                                                      written.size() + 1u) +
-                        "::oid AND ctid = " +
-                        internal::dialect_placeholder(type,
-                                                      written.size() + 2u) +
-                        "::tid"
-                  : m_key_condition(_keys, written.size()) ));
+        const bool               deferred = !_plan.deferred.empty();
+        std::vector<std::string> places;
+        DResult<std::string>     name     = qualified_name();
+        DResult<std::string>     where    =
+            (deferred)
+                ? DResult<std::string>(
+                      " WHERE tableoid = " +
+                      internal::dialect_placeholder(type,
+                                                    written.size() + 1u) +
+                      "::oid AND ctid = " +
+                      internal::dialect_placeholder(type,
+                                                    written.size() + 2u) +
+                      "::tid")
+                : m_key_condition(_keys, written.size());
 
-        m_defer_key(_plan, true);
+        if (!name)
+        {
+            return internal::fail(std::move(name.error()));
+        }
 
-        for (size_type e = 0; e < _plan.rekeyed.size(); ++e)
+        if (!where)
+        {
+            return internal::fail(std::move(where.error()));
+        }
+
+        // each row's place, before any row moves
+        if (deferred)
+        {
+            DResult<std::vector<std::string>> located =
+                m_locate_rows(_plan, _keys);
+
+            if (!located)
+            {
+                return internal::fail(std::move(located.error()));
+            }
+
+            places = std::move(*located);
+        }
+
+        auto statement = m_connection->prepare("UPDATE " + *name + " SET " +
+                                               sets + *where);
+
+        if (!statement)
+        {
+            return internal::fail(std::move(statement.error()));
+        }
+
+        DResult<void> moved = m_defer_key(_plan, true);
+
+        for (size_type e = 0; (moved) && (e < _plan.rekeyed.size()); ++e)
         {
             const typename commit_plan::pair_type& entry  = _plan.rekeyed[e];
             size_type                              number = 0;
 
-            statement->clear_parameters();
+            moved = (*statement)->clear_parameters();
 
             for (const size_type c : written)
             {
-                bind_value(*statement, ++number, (*entry.first)[c]);
+                if (!moved)
+                {
+                    break;
+                }
+
+                moved = bind_value(**statement, ++number, (*entry.first)[c]);
             }
 
             if (deferred)
             {
-                statement->bind_string(++number, places[2u * e]);
-                statement->bind_string(++number, places[2u * e + 1u]);
+                if (moved)
+                {
+                    moved = (*statement)->bind_string(++number,
+                                                      places[2u * e]);
+                }
+
+                if (moved)
+                {
+                    moved = (*statement)->bind_string(++number,
+                                                      places[2u * e + 1u]);
+                }
             }
             else
             {
                 for (const size_type key : _keys)
                 {
-                    bind_value(*statement, ++number, (*entry.second)[key]);
+                    if (!moved)
+                    {
+                        break;
+                    }
+
+                    moved = bind_value(**statement,
+                                       ++number,
+                                       (*entry.second)[key]);
                 }
             }
 
-            (void)statement->execute_update();
+            if (moved)
+            {
+                DResult<re_std::int64_t> updated =
+                    (*statement)->execute_update();
+
+                if (!updated)
+                {
+                    moved = internal::fail(std::move(updated.error()));
+                }
+            }
         }
 
-        m_defer_key(_plan, false);
+        if (!moved)
+        {
+            return moved;
+        }
 
-        return;
+        return m_defer_key(_plan, false);
     }
 
     // m_locate_rows - PostgreSQL's place of each row the plan moves, found
     // by the key it was read with and locked until the unit ends, so that it
     // stays where it was found: its tableoid and ctid, as text, two strings
-    // a row; query_exception with D_DB_NOT_FOUND for a row no longer there
-    std::vector<std::string>
+    // a row; a query failure, D_DB_NOT_FOUND, for a row no longer there, and
+    // the statement's failure
+    DResult<std::vector<std::string>>
     m_locate_rows(
         const commit_plan&            _plan,
         const std::vector<size_type>& _keys
     )
     {
         std::vector<std::string> places;
-        auto                     locate = m_connection->prepare(
-            "SELECT tableoid::text, ctid::text FROM " + qualified_name() +
-            m_key_condition(_keys, 0) + " FOR UPDATE");
+        DResult<std::string>     name      = qualified_name();
+        DResult<std::string>     condition = m_key_condition(_keys, 0);
+
+        if (!name)
+        {
+            return internal::fail(std::move(name.error()));
+        }
+
+        if (!condition)
+        {
+            return internal::fail(std::move(condition.error()));
+        }
+
+        auto locate = m_connection->prepare(
+            "SELECT tableoid::text, ctid::text FROM " + *name + *condition +
+            " FOR UPDATE");
+
+        if (!locate)
+        {
+            return internal::fail(std::move(locate.error()));
+        }
 
         places.reserve(2u * _plan.rekeyed.size());
 
         for (const typename commit_plan::pair_type& entry : _plan.rekeyed)
         {
-            size_type number = 0;
-
-            locate->clear_parameters();
+            size_type     number = 0;
+            DResult<void> bound  = (*locate)->clear_parameters();
 
             for (const size_type key : _keys)
             {
-                bind_value(*locate, ++number, (*entry.second)[key]);
+                if (!bound)
+                {
+                    break;
+                }
+
+                bound = bind_value(**locate, ++number, (*entry.second)[key]);
             }
 
-            std::unique_ptr<buffered_result_set> found =
-                locate->execute_query();
+            if (!bound)
+            {
+                return internal::fail(std::move(bound.error()));
+            }
+
+            DResult<buffered_result_set> found = (*locate)->execute_query();
+
+            if (!found)
+            {
+                return internal::fail(std::move(found.error()));
+            }
 
             // a row another session deleted since it was read
             if (!found->next())
             {
-                throw query_exception("database_table::commit: a row whose "
-                                      "key changed is no longer in the table",
-                                      D_DB_NOT_FOUND);
+                return internal::fail(failure_kind::query,
+                                      D_DB_NOT_FOUND,
+                                      "database_table::commit: a row whose "
+                                      "key changed is no longer in the "
+                                      "table");
             }
 
             for (std::size_t c = 0; c < 2u; ++c)
             {
-                places.push_back(found->get_string(c).value_or(""));
+                DResult<std::optional<std::string>> place =
+                    found->get_string(c);
+
+                if (!place)
+                {
+                    return internal::fail(std::move(place.error()));
+                }
+
+                places.push_back(place->value_or(""));
             }
         }
 
@@ -4142,8 +4976,9 @@ private:
 
     // m_defer_key - the plan's deferred key constraint, deferred before the
     // updates, and after them checked at once, then returned to deferred
-    // where it starts so; nothing where the plan defers none
-    void
+    // where it starts so; nothing where the plan defers none; the
+    // statements' failure
+    DResult<void>
     m_defer_key(
         const commit_plan& _plan,
         bool               _before
@@ -4151,27 +4986,27 @@ private:
     {
         if (_plan.deferred.empty())
         {
-            return;
+            return DResult<void>();
         }
 
         if (_before)
         {
-            (void)m_connection->execute_update("SET CONSTRAINTS " +
-                                               _plan.deferred + " DEFERRED");
-
-            return;
+            return m_connection->execute("SET CONSTRAINTS " +
+                                         _plan.deferred + " DEFERRED");
         }
 
-        (void)m_connection->execute_update("SET CONSTRAINTS " +
-                                           _plan.deferred + " IMMEDIATE");
+        DResult<void> checked = m_connection->execute("SET CONSTRAINTS " +
+                                                      _plan.deferred +
+                                                      " IMMEDIATE");
 
-        if (_plan.initially_deferred)
+        if ( (checked) &&
+             (_plan.initially_deferred) )
         {
-            (void)m_connection->execute_update("SET CONSTRAINTS " +
-                                               _plan.deferred + " DEFERRED");
+            checked = m_connection->execute("SET CONSTRAINTS " +
+                                            _plan.deferred + " DEFERRED");
         }
 
-        return;
+        return checked;
     }
 
     // m_same_cells - whether two rows hold the same values in every cell,
@@ -4252,24 +5087,32 @@ private:
     }
 
     // m_probe_mysql_temporary - whether a MariaDB or MySQL temporary table
-    // is there, asked of the server itself: 1146 is no such table
-    bool
+    // is there, asked of the server itself: 1146 is no such table; any other
+    // failure is returned
+    DResult<bool>
     m_probe_mysql_temporary() const
     {
-        try
-        {
-            (void)m_connection->execute_query("SELECT 1 FROM " +
-                                              qualified_name() +
-                                              " WHERE 1=0");
-        }
-        catch (const query_exception& _e)
-        {
-            if (_e.error_code() == 1146)
-            {
-                return false;
-            }
+        DResult<std::string> name = qualified_name();
 
-            throw;
+        if (!name)
+        {
+            return internal::fail(std::move(name.error()));
+        }
+
+        DResult<buffered_result_set> probed =
+            m_connection->execute_query("SELECT 1 FROM " + *name +
+                                        " WHERE 1=0");
+
+        // no such table
+        if ( (!probed) &&
+             (probed.error().m_code == 1146) )
+        {
+            return false;
+        }
+
+        if (!probed)
+        {
+            return internal::fail(std::move(probed.error()));
         }
 
         return true;

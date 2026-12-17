@@ -1069,7 +1069,7 @@ int d_postgres_connect(
     char**                            _message
 )
 {
-    struct dj_internal_postgres_plan plan;
+    struct dj_internal_postgres_plan plan;  // filled before it is read
 
     // nothing yet, whatever follows
     if (_message)
@@ -1129,7 +1129,7 @@ int d_postgres_connect_with(
     char**             _message
 )
 {
-    struct dj_internal_postgres_plan plan;
+    struct dj_internal_postgres_plan plan;  // filled before it is read
 
     // nothing yet, whatever follows
     if (_message)
@@ -1242,7 +1242,7 @@ int d_postgres_connect_start(
     char**                            _message
 )
 {
-    struct dj_internal_postgres_plan plan;
+    struct dj_internal_postgres_plan plan;  // filled before it is read
 
     // parameter validation
     if (!d_internal_postgres_starting(_db, _pending, _message))
@@ -1299,7 +1299,7 @@ int d_postgres_connect_with_start(
     char**                _message
 )
 {
-    struct dj_internal_postgres_plan plan;
+    struct dj_internal_postgres_plan plan;  // filled before it is read
 
     // parameter validation
     if ( (!d_internal_postgres_starting(_db, _pending, _message)) ||

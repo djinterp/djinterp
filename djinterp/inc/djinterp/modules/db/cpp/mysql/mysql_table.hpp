@@ -76,7 +76,7 @@ namespace mysql {
 // 1.1.1
 // mysql_table
 //   class template: a table of an Oracle MySQL database, as the banner
-// describes. Each member throws as database_table's do. Not copyable;
+// describes. Each member fails as database_table's do. Not copyable;
 // movable.
 //
 // Usage:
@@ -176,11 +176,12 @@ public:
      *
      * @param[in] _hint  the hint, without the comment's marks, which it must
      *                   not hold.
-     * @throws query_exception with D_DB_INVALID_ARGUMENT for a hint holding
-     *         the comment's end, which would end it early.
+     * @return nothing; a query failure, D_DB_INVALID_ARGUMENT, for a hint
+     *         holding the comment's end, which would end it early, the hint
+     *         then as it was.
      * @post The cache is stale.
      */
-    void
+    D_NODISCARD DResult<void>
     set_optimizer_hint(
         std::string _hint
     )
@@ -188,9 +189,11 @@ public:
         // a hint that would close its comment
         if (_hint.find("*/") != std::string::npos)
         {
-            throw query_exception("mysql_table::set_optimizer_hint: the hint "
-                                  "holds */, which ends its comment",
-                                  D_DB_INVALID_ARGUMENT);
+            return db::internal::fail(failure_kind::query,
+                                      D_DB_INVALID_ARGUMENT,
+                                      "mysql_table::set_optimizer_hint: the "
+                                      "hint holds */, which ends its "
+                                      "comment");
         }
 
         m_optimizer_hint    = std::move(_hint);
@@ -199,7 +202,7 @@ public:
                                   : "/*+ " + m_optimizer_hint + " */";
         this->invalidate();
 
-        return;
+        return DResult<void>();
     }
 
     void
@@ -220,30 +223,40 @@ public:
 
     // upkeep - through the layer: ANALYZE TABLE, for the optimizer's key
     // distribution; OPTIMIZE TABLE, which rebuilds the table; CHECK TABLE,
-    // which says whether it is sound. Each throws as database_table's
+    // which says whether it is sound. Each fails as database_table's
     // members do, D_DB_NOT_FOUND for a table not there.
-    void
+    D_NODISCARD DResult<void>
     analyze_table()
     {
-        this->validate_connected("analyze_table");
+        DResult<void> ready = this->validate_connected("analyze_table");
 
-        this->m_connection->run_layer(
+        // an open connection
+        if (!ready)
+        {
+            return ready;
+        }
+
+        return this->m_connection->run_layer(
             "analyze_table",
             [this](face::mariadb& _db) -> int
             {
                 return _db.analyze_table(this->layer_scope(),
                                          face::string_arg(this->table_name()));
             });
-
-        return;
     }
 
-    void
+    D_NODISCARD DResult<void>
     optimize_table()
     {
-        this->validate_connected("optimize_table");
+        DResult<void> ready = this->validate_connected("optimize_table");
 
-        this->m_connection->run_layer(
+        // an open connection
+        if (!ready)
+        {
+            return ready;
+        }
+
+        return this->m_connection->run_layer(
             "optimize_table",
             [this](face::mariadb& _db) -> int
             {
@@ -251,18 +264,22 @@ public:
                     this->layer_scope(),
                     face::string_arg(this->table_name()));
             });
-
-        return;
     }
 
-    bool
+    D_NODISCARD DResult<bool>
     check_table() const
     {
-        this->validate_connected("check_table");
+        DResult<void> ready = this->validate_connected("check_table");
+
+        // an open connection
+        if (!ready)
+        {
+            return db::internal::fail(std::move(ready.error()));
+        }
 
         bool sound = false;
 
-        this->m_connection->ask_layer(
+        ready = this->m_connection->ask_layer(
             "check_table",
             [this, &sound](const face::mariadb& _db) -> int
             {
@@ -270,6 +287,11 @@ public:
                                        face::string_arg(this->table_name()),
                                        sound);
             });
+
+        if (!ready)
+        {
+            return db::internal::fail(std::move(ready.error()));
+        }
 
         return sound;
     }

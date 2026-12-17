@@ -308,7 +308,7 @@ int d_internal_mongodb_after(
 )
 {
     struct dj_mongodb_write_counts      counts = { 0, 0, 0, 0, 0 };
-    struct dj_internal_mongodb_found_id id;
+    struct dj_internal_mongodb_found_id id;  // filled before it is read
     const bool                         writes =
         d_internal_mongodb_command_counts(_command, _reply, &counts, &id);
 

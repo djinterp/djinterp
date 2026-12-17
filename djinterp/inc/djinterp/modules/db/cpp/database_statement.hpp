@@ -17,8 +17,8 @@
 * prepared statement, for the layer Layer names. It belongs to its
 * connection's session, which closes it when the connection closes, so that
 * no statement outlives the connection it runs on; a closed statement then
-* refuses to run, with query_exception. A failure throws, as the connection's
-* do, with the layer's result.
+* refuses to run, with a query failure. A failure is returned, as the
+* connection's are, with the layer's result (db_failure.hpp).
 *   A layer is described to the templates by a class of its own - sqlite_layer
 * in sqlite.hpp, mariadb_layer in mysql_common.hpp, postgres_layer in
 * postgres.hpp - that names:
@@ -30,11 +30,11 @@
 *                       a UTC date and time as it is
 *     connection_lost   static, noexcept: whether a result means the database
 *                       dropped the connection
-*     raise             static, never returning: throws the exception for a
-*                       failed call, given the handle, the failure_kind, the
-*                       operation's name and the result - connection_exception
-*                       for a lost connection, which it may learn of from the
-*                       handle where the result alone cannot say
+*     fail              static: the failure for a failed call, given the
+*                       handle, the failure_kind, the operation's name and
+*                       the result - a connection failure for a lost
+*                       connection, which it may learn of from the handle
+*                       where the result alone cannot say
 *     holds_connection  static constexpr bool: whether a statement's run,
 *                       read a page at a time, holds the connection until it
 *                       ends - false for SQLite, which steps a statement while
@@ -44,9 +44,8 @@
 *                       2014 for MariaDB and MySQL, 08000 packed for
 *                       PostgreSQL
 *     cancel            static, where holds_connection: asks the server to
-*                       stop what a connection runs, throwing
-*                       query_exception when it cannot - for the
-*                       operations that do not block
+*                       stop what a connection runs, a query failure when
+*                       it cannot - for the operations that do not block
 *   prepared_statement's execute_query_async, execute_update_async and
 * execute_async are its operations that do not block (database_async.hpp):
 * over the face's execute_start and its continuations where it has them -
@@ -58,14 +57,18 @@
 *
 * HOW TO USE
 * ----------
-*     auto st = db.prepare("SELECT name FROM t WHERE id = ?");
-*     st->bind_long(1, 7);
-*     auto rows = st->execute_query();
-*     if (rows->next())
-*         std::cout << rows->get_string(0).value_or("") << '\n';
+*     auto prepared = db.prepare("SELECT name FROM t WHERE id = ?");
+*     if (prepared && (*prepared)->bind_long(1, 7))
+*     {
+*         auto rows = (*prepared)->execute_query();
+*         if (rows && rows->next())
+*             std::cout << rows->get_string(0)->value_or("") << '\n';
+*     }
 *
 *   A buffered result set holds every row, and outlives the connection; a
-* streaming one, from a connection's stream_query, reads a page at a time.
+* streaming one, from a connection's stream_query, reads a page at a time,
+* its cursor's moves answering false at a failure that last_failure() then
+* holds.
 *
 * OPTIONS
 * -------
@@ -86,21 +89,17 @@
 /*
 TABLE OF CONTENTS
 =================
-1.  FAILURES
-    --------
-    1.  Kinds
-         1.  failure_kind
-2.  SESSIONS
+1.  SESSIONS
     --------
     1.  The session
          1.  internal::session
-3.  RESULT SETS
+2.  RESULT SETS
     -----------
     1.  Buffered result sets
          1.  buffered_result_set
     2.  Streaming result sets
          1.  streaming_result_set
-4.  STATEMENTS
+3.  STATEMENTS
     ----------
     1.  Prepared statements
          1.  prepared_statement
@@ -133,7 +132,7 @@ TABLE OF CONTENTS
 #include "db_face.hpp"                        // face::rows, face::string_arg,
                                               // d_db_*
 #include "./database.hpp"                     // value, result_set, statement,
-                                              // the exceptions
+                                              // DFailure, DResult
 #include "./database_async.hpp"               // async_operation
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int32_t,
@@ -145,30 +144,12 @@ NS_DB
 
 
 //==============================================================================
-// 1.  FAILURES
+// 1.  SESSIONS
 //==============================================================================
 
-// 1.1    Kinds
+// 1.1    The session
 //------------------------------------------------------------------------------
 // 1.1.1
-// failure_kind
-//   enum: which exception a failed call raises, unless its result means the
-// connection was lost, which always raises connection_exception.
-enum class failure_kind
-{
-    connection,   // connection_exception: opening, closing, settings
-    query,        // query_exception: preparing, binding, running
-    transaction   // transaction_exception: transactions and savepoints
-};
-
-
-//==============================================================================
-// 2.  SESSIONS
-//==============================================================================
-
-// 2.1    The session
-//------------------------------------------------------------------------------
-// 2.1.1
 // internal::session
 //   class: what a connection shares with the statements prepared on it: the
 // statements still open, which close_all() closes before the connection
@@ -262,12 +243,12 @@ NS_END  // internal
 
 
 //==============================================================================
-// 3.  RESULT SETS
+// 2.  RESULT SETS
 //==============================================================================
 
-// 3.1    Buffered result sets
+// 2.1    Buffered result sets
 //------------------------------------------------------------------------------
-// 3.1.1
+// 2.1.1
 // buffered_result_set
 //   class: the rows a query returned, all of them, read through a cursor. The
 // cursor starts before the first row (current_row() -1) and stops after the
@@ -278,12 +259,15 @@ NS_END  // internal
 // boolean in a boolean column, as re_std::int32_t in an integer column whose
 // value fits, otherwise re_std::int64_t; a real number; text; bytes. get_bool,
 // get_int, get_long and get_double read a value as their type where it is one
-// or converts to it exactly, as db_common.h's conversions say, and throw
-// type_conversion_exception, D_DB_MISMATCH, where it does not; get_string
-// reads text, bytes, and a number written as value_to_string writes it;
+// or converts to it exactly, as db_common.h's conversions say, and return a
+// conversion failure, D_DB_MISMATCH, where it does not; get_string reads
+// text, bytes, and a number written as value_to_string writes it;
 // get_binary reads bytes, and text as its bytes. Each answers std::nullopt
-// for NULL. A value read with no current row, a column index past the last
-// and a name no column has throw std::out_of_range. Not copyable; movable.
+// for NULL. column_index answers a query failure, D_DB_NOT_FOUND, for a name
+// no column has. A value read with no current row, a column index past the
+// last and a name no column has break a precondition: std::out_of_range
+// where exceptions are on, the program ended where they are off
+// (db_failure.hpp). Not copyable; movable.
 class buffered_result_set : public result_set<buffered_result_set>
 {
 public:
@@ -312,9 +296,9 @@ public:
         re_std::int64_t _row
     ) noexcept;
 
-    // metadata - column_name, column_type and column_index throw
-    // std::out_of_range for a column that is not there; column_index finds a
-    // name exactly, or failing that without ASCII case
+    // metadata - column_name and column_type break a precondition for a
+    // column that is not there; column_index finds a name exactly, or
+    // failing that without ASCII case, or answers D_DB_NOT_FOUND
     std::size_t column_count() const noexcept;
     std::string column_name(
         std::size_t _index
@@ -322,7 +306,7 @@ public:
     field_type column_type(
         std::size_t _index
     ) const;
-    std::size_t column_index(
+    D_NODISCARD DResult<std::size_t> column_index(
         const std::string& _name
     ) const;
     re_std::int64_t row_count() const noexcept;
@@ -335,22 +319,22 @@ public:
     bool is_null(
         std::size_t _index
     ) const;
-    std::optional<bool> get_bool(
+    D_NODISCARD DResult<std::optional<bool>> get_bool(
         std::size_t _index
     ) const;
-    std::optional<re_std::int32_t> get_int(
+    D_NODISCARD DResult<std::optional<re_std::int32_t>> get_int(
         std::size_t _index
     ) const;
-    std::optional<re_std::int64_t> get_long(
+    D_NODISCARD DResult<std::optional<re_std::int64_t>> get_long(
         std::size_t _index
     ) const;
-    std::optional<double> get_double(
+    D_NODISCARD DResult<std::optional<double>> get_double(
         std::size_t _index
     ) const;
-    std::optional<std::string> get_string(
+    D_NODISCARD DResult<std::optional<std::string>> get_string(
         std::size_t _index
     ) const;
-    std::optional<std::vector<re_std::uint8_t>> get_binary(
+    D_NODISCARD DResult<std::optional<std::vector<re_std::uint8_t>>> get_binary(
         std::size_t _index
     ) const;
 
@@ -361,30 +345,31 @@ public:
     bool is_null(
         const std::string& _name
     ) const;
-    std::optional<bool> get_bool(
+    D_NODISCARD DResult<std::optional<bool>> get_bool(
         const std::string& _name
     ) const;
-    std::optional<re_std::int32_t> get_int(
+    D_NODISCARD DResult<std::optional<re_std::int32_t>> get_int(
         const std::string& _name
     ) const;
-    std::optional<re_std::int64_t> get_long(
+    D_NODISCARD DResult<std::optional<re_std::int64_t>> get_long(
         const std::string& _name
     ) const;
-    std::optional<double> get_double(
+    D_NODISCARD DResult<std::optional<double>> get_double(
         const std::string& _name
     ) const;
-    std::optional<std::string> get_string(
+    D_NODISCARD DResult<std::optional<std::string>> get_string(
         const std::string& _name
     ) const;
-    std::optional<std::vector<re_std::uint8_t>> get_binary(
+    D_NODISCARD DResult<std::optional<std::vector<re_std::uint8_t>>> get_binary(
         const std::string& _name
     ) const;
 
     /**
      * @brief Reads the current row as values by column name.
      *
+     * @pre The cursor is on a row: otherwise a broken precondition,
+     *      std::out_of_range.
      * @return the row; where two columns share a name, the first's value.
-     * @throws std::out_of_range when the cursor is on no row.
      */
     row get_current_row() const;
 
@@ -393,9 +378,10 @@ public:
      *        and moves the cursor after the last: every row, for a result set
      *        no one has moved through.
      *
-     * @return the rows, in order.
+     * @return the rows, in order; a buffered result set never fails, but
+     *         answers as a stream does.
      */
-    result_rows get_all_rows();
+    D_NODISCARD DResult<result_rows> get_all_rows();
 
     /**
      * @brief Releases the rows.
@@ -410,8 +396,10 @@ public:
     const face::rows& rows() const noexcept;
 
 private:
-    // m_require_row, m_value - std::out_of_range unless the cursor is on a
-    // row; and the current row's value in a column, or std::out_of_range
+    // m_require_row, m_value, m_index - a broken precondition unless the
+    // cursor is on a row; the current row's value in a column, the column
+    // past the last a broken precondition; and a name's column, a name no
+    // column has a broken precondition
     void m_require_row(
         const char* _caller
     ) const;
@@ -419,19 +407,23 @@ private:
         std::size_t _index,
         const char* _caller
     ) const;
+    std::size_t m_index(
+        const std::string& _name,
+        const char*        _caller
+    ) const;
 
     face::rows      m_rows;
     re_std::int64_t m_cursor;
 };
 
-// 3.2    Streaming result sets
+// 2.2    Streaming result sets
 //------------------------------------------------------------------------------
-// prepared_statement, declared for the streams that run over it (4.1.1)
+// prepared_statement, declared for the streams that run over it (3.1.1)
 template<typename Layer>
 class prepared_statement;
 
 // internal::statement_steps, declared for the statements whose operations
-// it makes (4.4.1)
+// it makes (3.4.1)
 NS_INTERNAL
 
     template<typename Layer,
@@ -446,33 +438,34 @@ NS_END  // internal
 // stream_query).
 inline constexpr std::size_t stream_page_size = 256u;
 
-// 3.2.1
+// 2.2.1
 // streaming_result_set
 //   class template: the rows of a statement's run, read a page at a time as
 // the cursor reaches them (prepared_statement::execute_stream; a
 // connection's stream_query), one page held. The cursor moves forward: next()
 // moves one row on, reading the next page when the one held is spent; last()
 // and absolute() to a later row read ahead, keeping the page they land in;
-// previous(), and first() or absolute() to a row before the cursor, throw
-// query_exception, D_DB_UNSUPPORTED - first() excepted while the first page
-// is the one held, and a negative absolute(), which reads to the end and
-// counts back, where the row is in the last page. row_count() is -1 until
-// the last page has been read; current_row() counts from 0 across pages.
+// previous(), and first() or absolute() to a row before the cursor, fail
+// with a query failure, D_DB_UNSUPPORTED - first() excepted while the first
+// page is the one held, and a negative absolute(), which reads to the end
+// and counts back, where the row is in the last page. A move that fails
+// answers false, and last_failure() holds its failure until the next move.
+// row_count() is -1 until the last page has been read; current_row() counts
+// from 0 across pages.
 // Values, the columns and get_current_row() read the current page as
 // buffered_result_set reads its rows; the columns come with every page, the
 // last too, though it be empty.
 //   On MariaDB, MySQL and PostgreSQL the run holds the connection until it
 // ends (Layer::holds_connection): every other operation of the connection,
-// and every other statement's run, throws query_exception with
-// Layer::busy_code without calling the layer. On every vendor the
+// and every other statement's run, fails with a query failure,
+// Layer::busy_code, without calling the layer. On every vendor the
 // statement's own values cannot change meanwhile: binding or clearing them
-// throws query_exception, D_DB_INVALID_ARGUMENT. The run ends with its last
-// page - one shorter than the page size --, a failure, close() or the
-// destructor; running the statement again, closing it, or closing the
-// connection ends it too, and closes the stream, whose next move throws
-// query_exception. A failure reading a page throws, with the layer's result,
-// and ends the run. Not copyable or movable: its statement knows it by its
-// address.
+// fails, D_DB_INVALID_ARGUMENT. The run ends with its last page - one
+// shorter than the page size -, a failure, close() or the destructor;
+// running the statement again, closing it, or closing the connection ends
+// it too, and closes the stream, whose next move fails. A failure reading a
+// page is the move's, with the layer's result, and ends the run. Not
+// copyable or movable: its statement knows it by its address.
 template<typename Layer>
 class streaming_result_set : public result_set<streaming_result_set<Layer>>
 {
@@ -497,9 +490,9 @@ public:
         streaming_result_set&&
     ) = delete;
 
-    // navigation - each answers whether the cursor is on a row; each throws
-    // query_exception on a closed stream, and as the class describes for a
-    // move backward or a page that fails
+    // navigation - each answers whether the cursor is on a row; false, its
+    // failure in last_failure(), on a closed stream, and as the class
+    // describes for a move backward or a page that fails
     bool next();
     bool previous();
     bool first();
@@ -519,7 +512,7 @@ public:
     field_type column_type(
         std::size_t _index
     ) const;
-    std::size_t column_index(
+    D_NODISCARD DResult<std::size_t> column_index(
         const std::string& _name
     ) const;
     re_std::int64_t row_count() const noexcept;
@@ -533,22 +526,22 @@ public:
     bool is_null(
         std::size_t _index
     ) const;
-    std::optional<bool> get_bool(
+    D_NODISCARD DResult<std::optional<bool>> get_bool(
         std::size_t _index
     ) const;
-    std::optional<re_std::int32_t> get_int(
+    D_NODISCARD DResult<std::optional<re_std::int32_t>> get_int(
         std::size_t _index
     ) const;
-    std::optional<re_std::int64_t> get_long(
+    D_NODISCARD DResult<std::optional<re_std::int64_t>> get_long(
         std::size_t _index
     ) const;
-    std::optional<double> get_double(
+    D_NODISCARD DResult<std::optional<double>> get_double(
         std::size_t _index
     ) const;
-    std::optional<std::string> get_string(
+    D_NODISCARD DResult<std::optional<std::string>> get_string(
         std::size_t _index
     ) const;
-    std::optional<std::vector<re_std::uint8_t>> get_binary(
+    D_NODISCARD DResult<std::optional<std::vector<re_std::uint8_t>>> get_binary(
         std::size_t _index
     ) const;
     value get_value(
@@ -557,22 +550,22 @@ public:
     bool is_null(
         const std::string& _name
     ) const;
-    std::optional<bool> get_bool(
+    D_NODISCARD DResult<std::optional<bool>> get_bool(
         const std::string& _name
     ) const;
-    std::optional<re_std::int32_t> get_int(
+    D_NODISCARD DResult<std::optional<re_std::int32_t>> get_int(
         const std::string& _name
     ) const;
-    std::optional<re_std::int64_t> get_long(
+    D_NODISCARD DResult<std::optional<re_std::int64_t>> get_long(
         const std::string& _name
     ) const;
-    std::optional<double> get_double(
+    D_NODISCARD DResult<std::optional<double>> get_double(
         const std::string& _name
     ) const;
-    std::optional<std::string> get_string(
+    D_NODISCARD DResult<std::optional<std::string>> get_string(
         const std::string& _name
     ) const;
-    std::optional<std::vector<re_std::uint8_t>> get_binary(
+    D_NODISCARD DResult<std::optional<std::vector<re_std::uint8_t>>> get_binary(
         const std::string& _name
     ) const;
 
@@ -580,22 +573,24 @@ public:
     // every row after the cursor, read to the run's end, the cursor after
     // the last
     row get_current_row() const;
-    result_rows get_all_rows();
+    D_NODISCARD DResult<result_rows> get_all_rows();
 
     /**
      * @brief Ends the run, reading away whatever rows it had left, and
      *        releases the page.
      *
-     * @post The stream is closed: a move throws query_exception, and the
-     *       connection is free of it.
+     * @post The stream is closed: a move fails, and the connection is free
+     *       of it.
      */
     void close() noexcept;
 
     // state - whether the stream is open, and whether its run has ended
-    // (the last page read, or a failure); the page held, for reading values
-    // exactly as the layer holds them
+    // (the last page read, or a failure); the latest move's failure, if it
+    // failed; the page held, for reading values exactly as the layer holds
+    // them
     bool is_open() const noexcept;
     bool is_ended() const noexcept;
+    const std::optional<DFailure>& last_failure() const noexcept;
     const buffered_result_set& page() const noexcept;
 
 private:
@@ -608,8 +603,8 @@ private:
     ) noexcept;
 
     // m_fetch - the next page, the run ended with a short one; a failure
-    // ends the run and throws, naming `_operation`
-    buffered_result_set m_fetch(
+    // ends the run, and names `_operation`
+    DResult<buffered_result_set> m_fetch(
         const char* _operation
     );
 
@@ -619,15 +614,19 @@ private:
     // m_detach - the statement ending the stream: closed, its page released
     void m_detach() noexcept;
 
-    // m_require_open, m_backward - query_exception for a closed stream, and
-    // D_DB_UNSUPPORTED for a move to a row the stream no longer holds
-    void m_require_open(
+    // m_begin_move - a move begun: the latest failure forgotten, and false,
+    // the failure kept, for a closed stream; m_backward and m_failed - false,
+    // D_DB_UNSUPPORTED kept for a move to a row the stream no longer holds,
+    // and a failure kept
+    bool m_begin_move(
         const char* _operation
-    ) const;
-    [[noreturn]]
-    void m_backward(
+    );
+    bool m_backward(
         const char* _operation
-    ) const;
+    );
+    bool m_failed(
+        DFailure _failure
+    ) noexcept;
 
     prepared_statement<Layer>*                 m_statement;
     std::unique_ptr<prepared_statement<Layer>> m_owned;
@@ -636,16 +635,17 @@ private:
     re_std::int64_t                            m_base;
     bool                                       m_ended;
     bool                                       m_open;
+    std::optional<DFailure>                    m_failure;
 };
 
 
 //==============================================================================
-// 4.  STATEMENTS
+// 3.  STATEMENTS
 //==============================================================================
 
-// 4.1    Prepared statements
+// 3.1    Prepared statements
 //------------------------------------------------------------------------------
-// 4.1.1
+// 3.1.1
 // prepared_statement
 //   class template: a statement a connection prepared, for the layer Layer
 // describes (the header's description says what it names). Parameters are
@@ -655,10 +655,10 @@ private:
 // or clear_parameters() clears them, across runs. Each run starts from the
 // beginning and leaves the statement ready for the next. Binding by name
 // exists where the layer names parameters (SQLite: `:name`, `@name`,
-// `$name`, the prefix included). Every member that runs or binds throws when
-// the statement is closed, and, with the layer's result, when the call
-// fails. Not copyable or movable: the session knows it by its address, and a
-// connection hands it out as std::unique_ptr.
+// `$name`, the prefix included). Every member that runs or binds returns a
+// query failure when the statement is closed, and, with the layer's result,
+// when the call fails. Not copyable or movable: the session knows it by its
+// address, and a connection hands it out as std::unique_ptr.
 template<typename Layer>
 class prepared_statement : public statement<prepared_statement<Layer>>
 {
@@ -699,34 +699,34 @@ public:
         prepared_statement&&
     ) = delete;
 
-    // binding by index - each throws query_exception for a parameter the
+    // binding by index - each returns a query failure for a parameter the
     // statement does not have, with the layer's result; bind_string also
     // for text that holds a NUL, D_DB_INVALID_ARGUMENT, which bind_binary
     // binds instead
-    void bind_null(
+    D_NODISCARD DResult<void> bind_null(
         std::size_t _index
     );
-    void bind_bool(
+    D_NODISCARD DResult<void> bind_bool(
         std::size_t _index,
         bool        _value
     );
-    void bind_int(
+    D_NODISCARD DResult<void> bind_int(
         std::size_t     _index,
         re_std::int32_t _value
     );
-    void bind_long(
+    D_NODISCARD DResult<void> bind_long(
         std::size_t     _index,
         re_std::int64_t _value
     );
-    void bind_double(
+    D_NODISCARD DResult<void> bind_double(
         std::size_t _index,
         double      _value
     );
-    void bind_string(
+    D_NODISCARD DResult<void> bind_string(
         std::size_t        _index,
         const std::string& _value
     );
-    void bind_binary(
+    D_NODISCARD DResult<void> bind_binary(
         std::size_t                         _index,
         const std::vector<re_std::uint8_t>& _value
     );
@@ -744,22 +744,22 @@ public:
      *
      * @param[in] _index  the parameter, from 1.
      * @param[in] _value  the value.
-     * @throws as the bind member for the value's type throws.
+     * @return as the bind member for the value's type returns.
      */
-    void bind_value(
+    D_NODISCARD DResult<void> bind_value(
         std::size_t  _index,
         const value& _value
     );
 
-    // binding by name - where the layer names parameters; each throws
-    // query_exception, D_DB_NOT_FOUND, for a name no parameter has, and
+    // binding by name - where the layer names parameters; each returns a
+    // query failure, D_DB_NOT_FOUND, for a name no parameter has, and
     // otherwise as binding by index
     template<typename Face = statement_face,
              typename      = decltype(std::declval<const Face&>().
                                  parameter_index(
                                      std::declval<face::string_arg>(),
                                      std::declval<std::size_t&>()))>
-    std::size_t parameter_index(
+    D_NODISCARD DResult<std::size_t> parameter_index(
         const std::string& _name
     ) const;
 
@@ -768,7 +768,7 @@ public:
                                  parameter_index(
                                      std::declval<face::string_arg>(),
                                      std::declval<std::size_t&>()))>
-    void bind_null(
+    D_NODISCARD DResult<void> bind_null(
         const std::string& _name
     );
 
@@ -777,7 +777,7 @@ public:
                                  parameter_index(
                                      std::declval<face::string_arg>(),
                                      std::declval<std::size_t&>()))>
-    void bind_bool(
+    D_NODISCARD DResult<void> bind_bool(
         const std::string& _name,
         bool               _value
     );
@@ -787,7 +787,7 @@ public:
                                  parameter_index(
                                      std::declval<face::string_arg>(),
                                      std::declval<std::size_t&>()))>
-    void bind_int(
+    D_NODISCARD DResult<void> bind_int(
         const std::string& _name,
         re_std::int32_t    _value
     );
@@ -797,7 +797,7 @@ public:
                                  parameter_index(
                                      std::declval<face::string_arg>(),
                                      std::declval<std::size_t&>()))>
-    void bind_long(
+    D_NODISCARD DResult<void> bind_long(
         const std::string& _name,
         re_std::int64_t    _value
     );
@@ -807,7 +807,7 @@ public:
                                  parameter_index(
                                      std::declval<face::string_arg>(),
                                      std::declval<std::size_t&>()))>
-    void bind_double(
+    D_NODISCARD DResult<void> bind_double(
         const std::string& _name,
         double             _value
     );
@@ -817,7 +817,7 @@ public:
                                  parameter_index(
                                      std::declval<face::string_arg>(),
                                      std::declval<std::size_t&>()))>
-    void bind_string(
+    D_NODISCARD DResult<void> bind_string(
         const std::string& _name,
         const std::string& _value
     );
@@ -827,7 +827,7 @@ public:
                                  parameter_index(
                                      std::declval<face::string_arg>(),
                                      std::declval<std::size_t&>()))>
-    void bind_binary(
+    D_NODISCARD DResult<void> bind_binary(
         const std::string&                  _name,
         const std::vector<re_std::uint8_t>& _value
     );
@@ -837,7 +837,7 @@ public:
                                  parameter_index(
                                      std::declval<face::string_arg>(),
                                      std::declval<std::size_t&>()))>
-    void bind_value(
+    D_NODISCARD DResult<void> bind_value(
         const std::string& _name,
         const value&       _value
     );
@@ -846,11 +846,11 @@ public:
      * @brief Runs the statement, and returns its rows.
      *
      * @return the rows, all of them, held apart from the statement and the
-     *         connection.
-     * @throws query_exception when the statement is closed or the run fails;
-     *         connection_exception when the database dropped the connection.
+     *         connection; a query failure when the statement is closed or
+     *         the run fails; a connection failure when the database dropped
+     *         the connection.
      */
-    std::unique_ptr<buffered_result_set> execute_query();
+    D_NODISCARD DResult<buffered_result_set> execute_query();
 
     /**
      * @brief Runs the statement, and counts the rows it changed.
@@ -858,17 +858,16 @@ public:
      * @return the rows it inserted, updated or deleted, or returned for a
      *         statement that returns rows, as the layer counts them; the
      *         connection's get_affected_rows() answers the same until another
-     *         statement runs.
-     * @throws as execute_query.
+     *         statement runs; or a failure, as execute_query's.
      */
-    re_std::int64_t execute_update();
+    D_NODISCARD DResult<re_std::int64_t> execute_update();
 
     /**
      * @brief Runs the statement, as execute_update does.
      *
-     * @return true; a failure throws, as execute_update's does.
+     * @return nothing; or a failure, as execute_update's.
      */
-    bool execute();
+    D_NODISCARD DResult<void> execute();
 
     /**
      * @brief Runs the statement, and returns its rows, as execute_query
@@ -876,21 +875,20 @@ public:
      *        (database_async.hpp).
      *
      * @note The statement must outlive the operation. While it is under
-     *       way, binding and clearing throw query_exception with
-     *       Layer::busy_code, as everything else on the connection does.
+     *       way, binding and clearing fail with Layer::busy_code, as
+     *       everything else on the connection does.
      *
-     * @return the operation; its result() is execute_query's, or throws
-     *         what execute_query throws - D_DB_UNSUPPORTED with
-     *         libmysqlclient.
+     * @return the operation; its result() is what execute_query returns -
+     *         D_DB_UNSUPPORTED with libmysqlclient.
      */
-    async_operation<std::unique_ptr<buffered_result_set>> execute_query_async();
+    async_operation<buffered_result_set> execute_query_async();
 
     // the counts that do not block - execute_update_async and
     // execute_async run the statement as execute_update and execute do,
     // as execute_query_async runs it: operations whose result() is the
-    // count, and true
+    // count, and nothing
     async_operation<re_std::int64_t> execute_update_async();
-    async_operation<bool> execute_async();
+    async_operation<void> execute_async();
 
     /**
      * @brief Runs the statement, its rows to be read a page at a time as the
@@ -905,13 +903,15 @@ public:
      *
      * @param[in] _page_size  the most rows a page holds; 1 or more.
      * @return the stream, which reads through this statement: it must not
-     *         outlive it, and running the statement again closes it.
-     * @throws query_exception when the statement is closed, for a page size
+     *         outlive it, and running the statement again closes it. A
+     *         query failure when the statement is closed, for a page size
      *         of 0 (D_DB_INVALID_ARGUMENT), while another statement's stream
-     *         holds the connection (Layer::busy_code), or when the run fails;
-     *         connection_exception when the database dropped the connection.
+     *         holds the connection (Layer::busy_code), or when the run
+     *         fails; a connection failure when the database dropped the
+     *         connection.
      */
-    std::unique_ptr<streaming_result_set<Layer>> execute_stream(
+    D_NODISCARD DResult<std::unique_ptr<streaming_result_set<Layer>>>
+    execute_stream(
         std::size_t _page_size = stream_page_size
     );
 
@@ -922,29 +922,29 @@ public:
      *
      * @param[in] _statement  the statement; taken.
      * @param[in] _page_size  as execute_stream's.
-     * @return the stream, holding the statement.
-     * @throws as execute_stream; the statement is closed then.
+     * @return the stream, holding the statement; or a failure, as
+     *         execute_stream's, the statement then closed.
      */
-    static
-    std::unique_ptr<streaming_result_set<Layer>> stream(
+    D_NODISCARD static
+    DResult<std::unique_ptr<streaming_result_set<Layer>>> stream(
         std::unique_ptr<prepared_statement> _statement,
         std::size_t                         _page_size
     );
 
-    // describing - the number of the highest parameter; throws
-    // query_exception when the statement is closed
-    std::size_t parameter_count() const;
+    // describing - the number of the highest parameter; a query failure
+    // when the statement is closed
+    D_NODISCARD DResult<std::size_t> parameter_count() const;
 
     // clearing, resetting - clear_parameters makes every parameter NULL
-    // again, and throws as binding does; reset does nothing, every run
+    // again, and fails as binding does; reset does nothing, every run
     // starting from the beginning and leaving the statement ready
-    void clear_parameters();
+    D_NODISCARD DResult<void> clear_parameters();
     void reset() noexcept;
 
     /**
      * @brief Finalizes the statement, and leaves the session.
      *
-     * @post The statement is closed: every member that runs or binds throws.
+     * @post The statement is closed: every member that runs or binds fails.
      */
     void close() noexcept;
 
@@ -960,21 +960,25 @@ private:
              typename Result>
     friend class internal::statement_steps;
 
-    // m_require_open - query_exception for a closed statement
-    void m_require_open(
+    // m_require_open - a query failure for a closed statement
+    DResult<void> m_require_open(
         const char* _operation
     ) const;
 
-    // m_require_free - query_exception, Layer's busy_code, while another
+    // m_require_free - a query failure, Layer's busy_code, while another
     // statement's stream, or an operation that does not block, holds the
-    // connection; m_require_unstreamed - query_exception,
+    // connection; m_require_unstreamed - a query failure,
     // D_DB_INVALID_ARGUMENT, while the statement's own stream's run is open,
     // and Layer's busy_code while an operation of its own is under way, for
-    // a call that would change its values
-    void m_require_free(
+    // a call that would change its values; m_require_bindable - both
+    // m_require_open and m_require_unstreamed, for a binding
+    DResult<void> m_require_free(
         const char* _operation
     ) const;
-    void m_require_unstreamed(
+    DResult<void> m_require_unstreamed(
+        const char* _operation
+    ) const;
+    DResult<void> m_require_bindable(
         const char* _operation
     ) const;
 
@@ -982,9 +986,9 @@ private:
     // read away, the connection freed, the stream closed
     void m_end_stream() noexcept;
 
-    // m_check - nothing for 0; for any other result, marks a lost connection
-    // in the session, then throws what the layer raises
-    void m_check(
+    // m_check - nothing for 0; for any other result, the failure the layer
+    // makes of it, a lost connection marked in the session
+    DResult<void> m_check(
         int         _result,
         const char* _operation
     ) const;
@@ -1001,7 +1005,7 @@ private:
     const void*                        m_operation;
 };
 
-// 4.2    Definitions
+// 3.2    Definitions
 //------------------------------------------------------------------------------
 // prepared_statement's members, which every vendor instantiates for its
 // layer; each vendor's source instantiates its own explicitly, and its
@@ -1039,67 +1043,87 @@ prepared_statement<Layer>::~prepared_statement()
 }
 
 template<typename Layer>
-void prepared_statement<Layer>::bind_null(
+DResult<void> prepared_statement<Layer>::bind_null(
     std::size_t _index
 )
 {
-    m_require_open("bind_null");
-    m_require_unstreamed("bind_null");
-    m_check(m_statement.bind_null(_index), "bind_null");
+    DResult<void> ready = m_require_bindable("bind_null");
 
-    return;
+    // a statement that cannot take a value says why
+    if (!ready)
+    {
+        return ready;
+    }
+
+    return m_check(m_statement.bind_null(_index), "bind_null");
 }
 
 template<typename Layer>
-void prepared_statement<Layer>::bind_bool(
+DResult<void> prepared_statement<Layer>::bind_bool(
     std::size_t _index,
     bool        _value
 )
 {
-    m_require_open("bind_bool");
-    m_require_unstreamed("bind_bool");
-    m_check(m_statement.bind_bool(_index, _value), "bind_bool");
+    DResult<void> ready = m_require_bindable("bind_bool");
 
-    return;
+    // a statement that cannot take a value says why
+    if (!ready)
+    {
+        return ready;
+    }
+
+    return m_check(m_statement.bind_bool(_index, _value), "bind_bool");
 }
 
 template<typename Layer>
-void prepared_statement<Layer>::bind_int(
+DResult<void> prepared_statement<Layer>::bind_int(
     std::size_t     _index,
     re_std::int32_t _value
 )
 {
-    m_require_open("bind_int");
-    m_require_unstreamed("bind_int");
-    m_check(m_statement.bind_int64(_index, _value), "bind_int");
+    DResult<void> ready = m_require_bindable("bind_int");
 
-    return;
+    // a statement that cannot take a value says why
+    if (!ready)
+    {
+        return ready;
+    }
+
+    return m_check(m_statement.bind_int64(_index, _value), "bind_int");
 }
 
 template<typename Layer>
-void prepared_statement<Layer>::bind_long(
+DResult<void> prepared_statement<Layer>::bind_long(
     std::size_t     _index,
     re_std::int64_t _value
 )
 {
-    m_require_open("bind_long");
-    m_require_unstreamed("bind_long");
-    m_check(m_statement.bind_int64(_index, _value), "bind_long");
+    DResult<void> ready = m_require_bindable("bind_long");
 
-    return;
+    // a statement that cannot take a value says why
+    if (!ready)
+    {
+        return ready;
+    }
+
+    return m_check(m_statement.bind_int64(_index, _value), "bind_long");
 }
 
 template<typename Layer>
-void prepared_statement<Layer>::bind_double(
+DResult<void> prepared_statement<Layer>::bind_double(
     std::size_t _index,
     double      _value
 )
 {
-    m_require_open("bind_double");
-    m_require_unstreamed("bind_double");
-    m_check(m_statement.bind_double(_index, _value), "bind_double");
+    DResult<void> ready = m_require_bindable("bind_double");
 
-    return;
+    // a statement that cannot take a value says why
+    if (!ready)
+    {
+        return ready;
+    }
+
+    return m_check(m_statement.bind_double(_index, _value), "bind_double");
 }
 
 /*
@@ -1109,25 +1133,30 @@ bind less than the caller gave; the text is refused instead, the way to bind
 such bytes named in the message.
 */
 template<typename Layer>
-void prepared_statement<Layer>::bind_string(
+DResult<void> prepared_statement<Layer>::bind_string(
     std::size_t        _index,
     const std::string& _value
 )
 {
-    m_require_open("bind_string");
-    m_require_unstreamed("bind_string");
+    DResult<void> ready = m_require_bindable("bind_string");
+
+    // a statement that cannot take a value says why
+    if (!ready)
+    {
+        return ready;
+    }
 
     // text with a NUL inside cannot cross as a C string
     if (_value.find('\0') != std::string::npos)
     {
-        throw query_exception("bind_string: the text holds a NUL character, "
-                              "which only bind_binary can bind",
-                              D_DB_INVALID_ARGUMENT);
+        return internal::fail(failure_kind::query,
+                              D_DB_INVALID_ARGUMENT,
+                              "bind_string: the text holds a NUL character, "
+                              "which only bind_binary can bind");
     }
 
-    m_check(m_statement.bind_text(_index, _value.c_str()), "bind_string");
-
-    return;
+    return m_check(m_statement.bind_text(_index, _value.c_str()),
+                   "bind_string");
 }
 
 /*
@@ -1136,21 +1165,26 @@ prepared_statement::bind_binary
 an empty BLOB needs a pointer to no bytes, so one is supplied.
 */
 template<typename Layer>
-void prepared_statement<Layer>::bind_binary(
+DResult<void> prepared_statement<Layer>::bind_binary(
     std::size_t                         _index,
     const std::vector<re_std::uint8_t>& _value
 )
 {
     static const re_std::uint8_t none = 0u;
 
-    m_require_open("bind_binary");
-    m_require_unstreamed("bind_binary");
-    m_check(m_statement.bind_blob(_index,
-                                  (_value.empty()) ? &none : _value.data(),
-                                  _value.size()),
-            "bind_binary");
+    DResult<void> ready = m_require_bindable("bind_binary");
 
-    return;
+    // a statement that cannot take a value says why
+    if (!ready)
+    {
+        return ready;
+    }
+
+    return m_check(m_statement.bind_blob(_index,
+                                         (_value.empty()) ? &none
+                                                          : _value.data(),
+                                         _value.size()),
+                   "bind_binary");
 }
 
 /*
@@ -1159,81 +1193,90 @@ prepared_statement::bind_value
 so that what is bound is what the utilities write and read back.
 */
 template<typename Layer>
-void prepared_statement<Layer>::bind_value(
+DResult<void> prepared_statement<Layer>::bind_value(
     std::size_t  _index,
     const value& _value
 )
 {
-    std::visit(
-        [this, _index, &_value](const auto& _held) -> void
+    return std::visit(
+        [this, _index, &_value](const auto& _held) -> DResult<void>
         {
             using held_type = std::decay_t<decltype(_held)>;
 
             // each alternative to the bind for its type
             if constexpr (std::is_same_v<held_type, std::monostate>)
             {
-                bind_null(_index);
+                return bind_null(_index);
             }
             else if constexpr (std::is_same_v<held_type, bool>)
             {
-                bind_bool(_index, _held);
+                return bind_bool(_index, _held);
             }
             else if constexpr (std::is_same_v<held_type, re_std::int32_t>)
             {
-                bind_int(_index, _held);
+                return bind_int(_index, _held);
             }
             else if constexpr (std::is_same_v<held_type, re_std::int64_t>)
             {
-                bind_long(_index, _held);
+                return bind_long(_index, _held);
             }
             else if constexpr (std::is_same_v<held_type, double>)
             {
-                bind_double(_index, _held);
+                return bind_double(_index, _held);
             }
             else if constexpr (std::is_same_v<held_type, std::string>)
             {
-                bind_string(_index, _held);
+                return bind_string(_index, _held);
             }
             else if constexpr (std::is_same_v<held_type,
                                               std::vector<re_std::uint8_t>>)
             {
-                bind_binary(_index, _held);
+                return bind_binary(_index, _held);
             }
             else
             {
-                bind_string(_index,
-                            value_to_string(_value) + Layer::utc_offset);
+                return bind_string(_index,
+                                   value_to_string(_value) +
+                                       Layer::utc_offset);
             }
-
-            return;
         },
         _value);
-
-    return;
 }
 
 template<typename Layer>
 template<typename Face,
          typename>
-std::size_t prepared_statement<Layer>::parameter_index(
+DResult<std::size_t> prepared_statement<Layer>::parameter_index(
     const std::string& _name
 ) const
 {
-    std::size_t index = 0u;
+    std::size_t    index  = 0u;
+    DResult<void> opened = m_require_open("parameter_index");
 
-    m_require_open("parameter_index");
+    // a closed statement has no parameters to name
+    if (!opened)
+    {
+        return internal::fail(std::move(opened.error()));
+    }
 
     const int result = m_statement.parameter_index(_name.c_str(), index);
 
     // a name no parameter has is the caller's to hear of by name
     if (result == D_DB_NOT_FOUND)
     {
-        throw query_exception("parameter_index: the statement has no "
-                              "parameter named " + _name,
-                              D_DB_NOT_FOUND);
+        return internal::fail(failure_kind::query,
+                              D_DB_NOT_FOUND,
+                              "parameter_index: the statement has no "
+                              "parameter named " + _name);
     }
 
-    m_check(result, "parameter_index");
+    DResult<void> checked = m_check(result, "parameter_index");
+
+    // any other result is the layer's failure
+    if (!checked)
+    {
+        return internal::fail(std::move(checked.error()));
+    }
 
     return index;
 }
@@ -1241,117 +1284,189 @@ std::size_t prepared_statement<Layer>::parameter_index(
 template<typename Layer>
 template<typename Face,
          typename>
-void prepared_statement<Layer>::bind_null(
+DResult<void> prepared_statement<Layer>::bind_null(
     const std::string& _name
 )
 {
-    bind_null(parameter_index(_name));
+    DResult<std::size_t> index = parameter_index(_name);
 
-    return;
+    // a name no parameter has binds nothing
+    if (!index)
+    {
+        return internal::fail(std::move(index.error()));
+    }
+
+    return bind_null(*index);
 }
 
 template<typename Layer>
 template<typename Face,
          typename>
-void prepared_statement<Layer>::bind_bool(
+DResult<void> prepared_statement<Layer>::bind_bool(
     const std::string& _name,
     bool               _value
 )
 {
-    bind_bool(parameter_index(_name), _value);
+    DResult<std::size_t> index = parameter_index(_name);
 
-    return;
+    // a name no parameter has binds nothing
+    if (!index)
+    {
+        return internal::fail(std::move(index.error()));
+    }
+
+    return bind_bool(*index, _value);
 }
 
 template<typename Layer>
 template<typename Face,
          typename>
-void prepared_statement<Layer>::bind_int(
+DResult<void> prepared_statement<Layer>::bind_int(
     const std::string& _name,
     re_std::int32_t    _value
 )
 {
-    bind_int(parameter_index(_name), _value);
+    DResult<std::size_t> index = parameter_index(_name);
 
-    return;
+    // a name no parameter has binds nothing
+    if (!index)
+    {
+        return internal::fail(std::move(index.error()));
+    }
+
+    return bind_int(*index, _value);
 }
 
 template<typename Layer>
 template<typename Face,
          typename>
-void prepared_statement<Layer>::bind_long(
+DResult<void> prepared_statement<Layer>::bind_long(
     const std::string& _name,
     re_std::int64_t    _value
 )
 {
-    bind_long(parameter_index(_name), _value);
+    DResult<std::size_t> index = parameter_index(_name);
 
-    return;
+    // a name no parameter has binds nothing
+    if (!index)
+    {
+        return internal::fail(std::move(index.error()));
+    }
+
+    return bind_long(*index, _value);
 }
 
 template<typename Layer>
 template<typename Face,
          typename>
-void prepared_statement<Layer>::bind_double(
+DResult<void> prepared_statement<Layer>::bind_double(
     const std::string& _name,
     double             _value
 )
 {
-    bind_double(parameter_index(_name), _value);
+    DResult<std::size_t> index = parameter_index(_name);
 
-    return;
+    // a name no parameter has binds nothing
+    if (!index)
+    {
+        return internal::fail(std::move(index.error()));
+    }
+
+    return bind_double(*index, _value);
 }
 
 template<typename Layer>
 template<typename Face,
          typename>
-void prepared_statement<Layer>::bind_string(
+DResult<void> prepared_statement<Layer>::bind_string(
     const std::string& _name,
     const std::string& _value
 )
 {
-    bind_string(parameter_index(_name), _value);
+    DResult<std::size_t> index = parameter_index(_name);
 
-    return;
+    // a name no parameter has binds nothing
+    if (!index)
+    {
+        return internal::fail(std::move(index.error()));
+    }
+
+    return bind_string(*index, _value);
 }
 
 template<typename Layer>
 template<typename Face,
          typename>
-void prepared_statement<Layer>::bind_binary(
+DResult<void> prepared_statement<Layer>::bind_binary(
     const std::string&                  _name,
     const std::vector<re_std::uint8_t>& _value
 )
 {
-    bind_binary(parameter_index(_name), _value);
+    DResult<std::size_t> index = parameter_index(_name);
 
-    return;
+    // a name no parameter has binds nothing
+    if (!index)
+    {
+        return internal::fail(std::move(index.error()));
+    }
+
+    return bind_binary(*index, _value);
 }
 
 template<typename Layer>
 template<typename Face,
          typename>
-void prepared_statement<Layer>::bind_value(
+DResult<void> prepared_statement<Layer>::bind_value(
     const std::string& _name,
     const value&       _value
 )
 {
-    bind_value(parameter_index(_name), _value);
+    DResult<std::size_t> index = parameter_index(_name);
 
-    return;
+    // a name no parameter has binds nothing
+    if (!index)
+    {
+        return internal::fail(std::move(index.error()));
+    }
+
+    return bind_value(*index, _value);
 }
 
+/*
+prepared_statement::execute_query
+  Its own stream ends before the run, and the connection must be free of any
+other's; the rows are read whole.
+*/
 template<typename Layer>
-std::unique_ptr<buffered_result_set> prepared_statement<Layer>::execute_query()
+DResult<buffered_result_set> prepared_statement<Layer>::execute_query()
 {
-    face::rows found;
+    face::rows     found;
+    DResult<void> ready = m_require_open("execute_query");
 
-    m_require_open("execute_query");
+    // a closed statement runs nothing
+    if (!ready)
+    {
+        return internal::fail(std::move(ready.error()));
+    }
+
     m_end_stream();
-    m_require_free("execute_query");
-    m_check(m_statement.execute_query(found), "execute_query");
+    ready = m_require_free("execute_query");
 
-    return std::make_unique<buffered_result_set>(std::move(found));
+    // another's run holds the connection
+    if (!ready)
+    {
+        return internal::fail(std::move(ready.error()));
+    }
+
+    ready = m_check(m_statement.execute_query(found), "execute_query");
+
+    // the run failed
+    if (!ready)
+    {
+        return internal::fail(std::move(ready.error()));
+    }
+
+    return buffered_result_set(std::move(found));
 }
 
 /*
@@ -1361,57 +1476,116 @@ get_affected_rows() answers for the latest statement run on it, however it
 ran.
 */
 template<typename Layer>
-re_std::int64_t prepared_statement<Layer>::execute_update()
+DResult<re_std::int64_t> prepared_statement<Layer>::execute_update()
 {
     re_std::int64_t changes = 0;
+    DResult<void>   ready   = m_require_open("execute_update");
 
-    m_require_open("execute_update");
+    // a closed statement runs nothing
+    if (!ready)
+    {
+        return internal::fail(std::move(ready.error()));
+    }
+
     m_end_stream();
-    m_require_free("execute_update");
-    m_check(m_statement.execute_update(changes), "execute_update");
+    ready = m_require_free("execute_update");
+
+    // another's run holds the connection
+    if (!ready)
+    {
+        return internal::fail(std::move(ready.error()));
+    }
+
+    ready = m_check(m_statement.execute_update(changes), "execute_update");
+
+    // the run failed
+    if (!ready)
+    {
+        return internal::fail(std::move(ready.error()));
+    }
+
     m_session->record(changes);
 
     return changes;
 }
 
 template<typename Layer>
-bool prepared_statement<Layer>::execute()
+DResult<void> prepared_statement<Layer>::execute()
 {
     re_std::int64_t changes = 0;
+    DResult<void>   ready   = m_require_open("execute");
 
-    m_require_open("execute");
+    // a closed statement runs nothing
+    if (!ready)
+    {
+        return ready;
+    }
+
     m_end_stream();
-    m_require_free("execute");
-    m_check(m_statement.execute_update(changes), "execute");
-    m_session->record(changes);
+    ready = m_require_free("execute");
 
-    return true;
+    // another's run holds the connection
+    if (!ready)
+    {
+        return ready;
+    }
+
+    ready = m_check(m_statement.execute_update(changes), "execute");
+
+    // the run, counted where it ran
+    if (ready)
+    {
+        m_session->record(changes);
+    }
+
+    return ready;
 }
 
 /*
 prepared_statement::execute_stream
   The run begins in the layer before the stream exists, and the stream holds
 the connection from then on; its first page is read last, so that a failure
-there unwinds through the stream's destructor, which ends the run.
+there goes with the stream, whose destructor ends the run.
 */
 template<typename Layer>
-std::unique_ptr<streaming_result_set<Layer>>
+DResult<std::unique_ptr<streaming_result_set<Layer>>>
 prepared_statement<Layer>::execute_stream(
     std::size_t _page_size
 )
 {
-    m_require_open("execute_stream");
+    DResult<void> ready = m_require_open("execute_stream");
+
+    // a closed statement runs nothing
+    if (!ready)
+    {
+        return internal::fail(std::move(ready.error()));
+    }
 
     // a page holds at least one row
     if (_page_size == 0u)
     {
-        throw query_exception("execute_stream: a page holds at least one row",
-                              D_DB_INVALID_ARGUMENT);
+        return internal::fail(failure_kind::query,
+                              D_DB_INVALID_ARGUMENT,
+                              "execute_stream: a page holds at least one "
+                              "row");
     }
 
     m_end_stream();
-    m_require_free("execute_stream");
-    m_check(m_statement.open_cursor(), "execute_stream");
+    ready = m_require_free("execute_stream");
+
+    // another's run holds the connection
+    if (!ready)
+    {
+        return internal::fail(std::move(ready.error()));
+    }
+
+    ready = m_check(m_statement.open_cursor(), "execute_stream");
+
+    // the run could not begin
+    if (!ready)
+    {
+        return internal::fail(std::move(ready.error()));
+    }
 
     std::unique_ptr<streaming_result_set<Layer>> made(
         new streaming_result_set<Layer>(*this, _page_size));
@@ -1424,7 +1598,15 @@ prepared_statement<Layer>::execute_stream(
         m_session->hold(m_stream, Layer::busy_code);
     }
 
-    made->m_page = made->m_fetch("execute_stream");
+    DResult<buffered_result_set> first = made->m_fetch("execute_stream");
+
+    // the first page failed: the stream goes, ending the run
+    if (!first)
+    {
+        return internal::fail(std::move(first.error()));
+    }
+
+    made->m_page = std::move(*first);
 
     return made;
 }
@@ -1435,35 +1617,50 @@ prepared_statement::stream
 then a failure leaves it with the caller's unique_ptr, which closes it.
 */
 template<typename Layer>
-std::unique_ptr<streaming_result_set<Layer>> prepared_statement<Layer>::stream(
+DResult<std::unique_ptr<streaming_result_set<Layer>>>
+prepared_statement<Layer>::stream(
     std::unique_ptr<prepared_statement> _statement,
     std::size_t                         _page_size
 )
 {
-    std::unique_ptr<streaming_result_set<Layer>> made =
+    DResult<std::unique_ptr<streaming_result_set<Layer>>> made =
         _statement->execute_stream(_page_size);
 
-    made->m_owned = std::move(_statement);
+    // a stream made takes its statement
+    if (made)
+    {
+        (*made)->m_owned = std::move(_statement);
+    }
 
     return made;
 }
 
 template<typename Layer>
-std::size_t prepared_statement<Layer>::parameter_count() const
+DResult<std::size_t> prepared_statement<Layer>::parameter_count() const
 {
-    m_require_open("parameter_count");
+    DResult<void> opened = m_require_open("parameter_count");
+
+    // a closed statement has no parameters to count
+    if (!opened)
+    {
+        return internal::fail(std::move(opened.error()));
+    }
 
     return m_statement.parameter_count();
 }
 
 template<typename Layer>
-void prepared_statement<Layer>::clear_parameters()
+DResult<void> prepared_statement<Layer>::clear_parameters()
 {
-    m_require_open("clear_parameters");
-    m_require_unstreamed("clear_parameters");
-    m_check(m_statement.clear_bindings(), "clear_parameters");
+    DResult<void> ready = m_require_bindable("clear_parameters");
 
-    return;
+    // a statement whose values cannot change says why
+    if (!ready)
+    {
+        return ready;
+    }
+
+    return m_check(m_statement.clear_bindings(), "clear_parameters");
 }
 
 template<typename Layer>
@@ -1495,18 +1692,20 @@ auto prepared_statement<Layer>::get_native_handle() const noexcept
 }
 
 template<typename Layer>
-void prepared_statement<Layer>::m_require_open(
+DResult<void> prepared_statement<Layer>::m_require_open(
     const char* _operation
 ) const
 {
     // a statement the session or close() finalized runs nothing
     if (!m_statement.is_prepared())
     {
-        throw query_exception(std::string(_operation) +
-                              ": the statement is closed");
+        return internal::fail(failure_kind::query,
+                              0,
+                              std::string(_operation) +
+                                  ": the statement is closed");
     }
 
-    return;
+    return DResult<void>();
 }
 
 /*
@@ -1514,13 +1713,13 @@ prepared_statement::m_check
   A statement cannot reach its connection object, which may have moved; the
 session is what they share, so a lost connection is marked there, and the
 connection reads it before its next operation. A result that means a lost
-connection marks it at once; a layer that learns more as it raises - the
-MariaDB layer's 2020, a statement's failure or the connection's - says so
-by the exception it throws, a connection_exception for a statement's
-failure being only ever a lost connection's.
+connection marks it; so does a failure the layer makes a connection's -
+the MariaDB layer learns more from the handle than the result says, and a
+statement's failure the layer calls a connection's is only ever a lost
+connection.
 */
 template<typename Layer>
-void prepared_statement<Layer>::m_check(
+DResult<void> prepared_statement<Layer>::m_check(
     int         _result,
     const char* _operation
 ) const
@@ -1528,30 +1727,22 @@ void prepared_statement<Layer>::m_check(
     // success needs nothing
     if (_result == 0)
     {
-        return;
+        return DResult<void>();
     }
+
+    DFailure failed = Layer::fail(m_statement.statement_connection(),
+                                 failure_kind::query,
+                                 _operation,
+                                 _result);
 
     // a dropped connection is the connection's to hear of too
-    if (Layer::connection_lost(_result))
+    if ( (Layer::connection_lost(_result)) ||
+         (failed.m_kind == failure_kind::connection) )
     {
         m_session->mark_lost();
     }
 
-    try
-    {
-        Layer::raise(m_statement.statement_connection(),
-                     failure_kind::query,
-                     _operation,
-                     _result);
-    }
-    catch (const connection_exception&)
-    {
-        m_session->mark_lost();
-
-        throw;
-    }
-
-    return;
+    return internal::fail(std::move(failed));
 }
 
 /*
@@ -1560,7 +1751,7 @@ prepared_statement::m_require_free
 own was ended before this is asked.
 */
 template<typename Layer>
-void prepared_statement<Layer>::m_require_free(
+DResult<void> prepared_statement<Layer>::m_require_free(
     const char* _operation
 ) const
 {
@@ -1568,17 +1759,18 @@ void prepared_statement<Layer>::m_require_free(
     if ( (m_session->holder() != nullptr) &&
          (m_session->holder() != m_stream) )
     {
-        throw query_exception(std::string(_operation) +
-                              ": a stream's run, or an operation not yet "
-                              "done, holds the connection",
-                              m_session->busy_code());
+        return internal::fail(failure_kind::query,
+                              m_session->busy_code(),
+                              std::string(_operation) +
+                                  ": a stream's run, or an operation not "
+                                  "yet done, holds the connection");
     }
 
-    return;
+    return DResult<void>();
 }
 
 template<typename Layer>
-void prepared_statement<Layer>::m_require_unstreamed(
+DResult<void> prepared_statement<Layer>::m_require_unstreamed(
     const char* _operation
 ) const
 {
@@ -1586,10 +1778,11 @@ void prepared_statement<Layer>::m_require_unstreamed(
     if ( (m_stream != nullptr) &&
          (!m_stream->m_ended) )
     {
-        throw query_exception(std::string(_operation) +
-                              ": the statement's stream is open; its values "
-                              "cannot change until the run ends",
-                              D_DB_INVALID_ARGUMENT);
+        return internal::fail(failure_kind::query,
+                              D_DB_INVALID_ARGUMENT,
+                              std::string(_operation) +
+                                  ": the statement's stream is open; its "
+                                  "values cannot change until the run ends");
     }
 
     // and an operation of its own sends them, where the layer has any
@@ -1597,15 +1790,32 @@ void prepared_statement<Layer>::m_require_unstreamed(
     {
         if (m_operation != nullptr)
         {
-            throw query_exception(std::string(_operation) +
-                                  ": an operation of the statement's is "
-                                  "under way; its values cannot change "
-                                  "until it is done",
-                                  Layer::busy_code);
+            return internal::fail(failure_kind::query,
+                                  Layer::busy_code,
+                                  std::string(_operation) +
+                                      ": an operation of the statement's "
+                                      "is under way; its values cannot "
+                                      "change until it is done");
         }
     }
 
-    return;
+    return DResult<void>();
+}
+
+template<typename Layer>
+DResult<void> prepared_statement<Layer>::m_require_bindable(
+    const char* _operation
+) const
+{
+    DResult<void> opened = m_require_open(_operation);
+
+    // a closed statement takes no value
+    if (!opened)
+    {
+        return opened;
+    }
+
+    return m_require_unstreamed(_operation);
 }
 
 /*
@@ -1646,7 +1856,7 @@ void prepared_statement<Layer>::m_close_from_session(
     return;
 }
 
-// 4.3    Streams' definitions
+// 3.3    Streams' definitions
 //------------------------------------------------------------------------------
 // streaming_result_set's members, instantiated with prepared_statement's.
 
@@ -1661,7 +1871,8 @@ streaming_result_set<Layer>::streaming_result_set(
       m_page_size(_page_size),
       m_base(0),
       m_ended(false),
-      m_open(true)
+      m_open(true),
+      m_failure()
 {}
 
 /*
@@ -1682,7 +1893,11 @@ after the page's. An empty last page is held all the same, for its columns.
 template<typename Layer>
 bool streaming_result_set<Layer>::next()
 {
-    m_require_open("next");
+    // a closed stream moves nowhere
+    if (!m_begin_move("next"))
+    {
+        return false;
+    }
 
     // a row of the page held, or the end of the run
     if ( (m_page.next()) ||
@@ -1691,10 +1906,16 @@ bool streaming_result_set<Layer>::next()
         return (m_page.current_row() < m_page.row_count());
     }
 
-    buffered_result_set more = m_fetch("next");
+    DResult<buffered_result_set> more = m_fetch("next");
+
+    // the page could not be read
+    if (!more)
+    {
+        return m_failed(std::move(more.error()));
+    }
 
     m_base += m_page.row_count();
-    m_page  = std::move(more);
+    m_page  = std::move(*more);
 
     return m_page.next();
 }
@@ -1702,10 +1923,13 @@ bool streaming_result_set<Layer>::next()
 template<typename Layer>
 bool streaming_result_set<Layer>::previous()
 {
-    m_require_open("previous");
-    m_backward("previous");
+    // a closed stream moves nowhere
+    if (!m_begin_move("previous"))
+    {
+        return false;
+    }
 
-    return false;
+    return m_backward("previous");
 }
 
 /*
@@ -1715,12 +1939,16 @@ streaming_result_set::first
 template<typename Layer>
 bool streaming_result_set<Layer>::first()
 {
-    m_require_open("first");
+    // a closed stream moves nowhere
+    if (!m_begin_move("first"))
+    {
+        return false;
+    }
 
     // the first page gone
     if (m_base != 0)
     {
-        m_backward("first");
+        return m_backward("first");
     }
 
     return m_page.first();
@@ -1734,17 +1962,28 @@ run is over, leaves the page before it held, whose last row is the run's.
 template<typename Layer>
 bool streaming_result_set<Layer>::last()
 {
-    m_require_open("last");
+    // a closed stream moves nowhere
+    if (!m_begin_move("last"))
+    {
+        return false;
+    }
 
     // every page to the end, keeping the last that has rows
     while (!m_ended)
     {
-        buffered_result_set more = m_fetch("last");
+        DResult<buffered_result_set> more = m_fetch("last");
 
-        if (more.row_count() > 0)
+        // a page that could not be read ends the move
+        if (!more)
+        {
+            return m_failed(std::move(more.error()));
+        }
+
+        // an empty page only says the run is over
+        if (more->row_count() > 0)
         {
             m_base += m_page.row_count();
-            m_page  = std::move(more);
+            m_page  = std::move(*more);
         }
     }
 
@@ -1762,12 +2001,21 @@ bool streaming_result_set<Layer>::absolute(
     re_std::int64_t _row
 )
 {
-    m_require_open("absolute");
+    // a closed stream moves nowhere
+    if (!m_begin_move("absolute"))
+    {
+        return false;
+    }
 
     // from the end: the length first, then the row within the last page
     if (_row < 0)
     {
-        (void)last();
+        // the end could not be reached
+        if ( (!last()) &&
+             (m_failure) )
+        {
+            return false;
+        }
 
         const re_std::int64_t target = row_count() + _row;
 
@@ -1777,7 +2025,7 @@ bool streaming_result_set<Layer>::absolute(
         {
             if (m_base != 0)
             {
-                m_backward("absolute");
+                return m_backward("absolute");
             }
 
             return m_page.absolute(-(m_page.row_count() + 1));
@@ -1789,17 +2037,23 @@ bool streaming_result_set<Layer>::absolute(
     // a row behind the cursor
     if (_row < current_row())
     {
-        m_backward("absolute");
+        return m_backward("absolute");
     }
 
     // pages read until the row's, or the end
     while ( (_row >= (m_base + m_page.row_count())) &&
             (!m_ended) )
     {
-        buffered_result_set more = m_fetch("absolute");
+        DResult<buffered_result_set> more = m_fetch("absolute");
+
+        // a page that could not be read ends the move
+        if (!more)
+        {
+            return m_failed(std::move(more.error()));
+        }
 
         m_base += m_page.row_count();
-        m_page  = std::move(more);
+        m_page  = std::move(*more);
     }
 
     return m_page.absolute(_row - m_base);
@@ -1828,7 +2082,7 @@ field_type streaming_result_set<Layer>::column_type(
 }
 
 template<typename Layer>
-std::size_t streaming_result_set<Layer>::column_index(
+DResult<std::size_t> streaming_result_set<Layer>::column_index(
     const std::string& _name
 ) const
 {
@@ -1870,7 +2124,7 @@ bool streaming_result_set<Layer>::is_null(
 }
 
 template<typename Layer>
-std::optional<bool> streaming_result_set<Layer>::get_bool(
+DResult<std::optional<bool>> streaming_result_set<Layer>::get_bool(
     std::size_t _index
 ) const
 {
@@ -1878,7 +2132,8 @@ std::optional<bool> streaming_result_set<Layer>::get_bool(
 }
 
 template<typename Layer>
-std::optional<re_std::int32_t> streaming_result_set<Layer>::get_int(
+DResult<std::optional<re_std::int32_t>>
+streaming_result_set<Layer>::get_int(
     std::size_t _index
 ) const
 {
@@ -1886,7 +2141,8 @@ std::optional<re_std::int32_t> streaming_result_set<Layer>::get_int(
 }
 
 template<typename Layer>
-std::optional<re_std::int64_t> streaming_result_set<Layer>::get_long(
+DResult<std::optional<re_std::int64_t>>
+streaming_result_set<Layer>::get_long(
     std::size_t _index
 ) const
 {
@@ -1894,7 +2150,7 @@ std::optional<re_std::int64_t> streaming_result_set<Layer>::get_long(
 }
 
 template<typename Layer>
-std::optional<double> streaming_result_set<Layer>::get_double(
+DResult<std::optional<double>> streaming_result_set<Layer>::get_double(
     std::size_t _index
 ) const
 {
@@ -1902,7 +2158,8 @@ std::optional<double> streaming_result_set<Layer>::get_double(
 }
 
 template<typename Layer>
-std::optional<std::string> streaming_result_set<Layer>::get_string(
+DResult<std::optional<std::string>>
+streaming_result_set<Layer>::get_string(
     std::size_t _index
 ) const
 {
@@ -1910,7 +2167,7 @@ std::optional<std::string> streaming_result_set<Layer>::get_string(
 }
 
 template<typename Layer>
-std::optional<std::vector<re_std::uint8_t>>
+DResult<std::optional<std::vector<re_std::uint8_t>>>
 streaming_result_set<Layer>::get_binary(
     std::size_t _index
 ) const
@@ -1935,7 +2192,7 @@ bool streaming_result_set<Layer>::is_null(
 }
 
 template<typename Layer>
-std::optional<bool> streaming_result_set<Layer>::get_bool(
+DResult<std::optional<bool>> streaming_result_set<Layer>::get_bool(
     const std::string& _name
 ) const
 {
@@ -1943,7 +2200,8 @@ std::optional<bool> streaming_result_set<Layer>::get_bool(
 }
 
 template<typename Layer>
-std::optional<re_std::int32_t> streaming_result_set<Layer>::get_int(
+DResult<std::optional<re_std::int32_t>>
+streaming_result_set<Layer>::get_int(
     const std::string& _name
 ) const
 {
@@ -1951,7 +2209,8 @@ std::optional<re_std::int32_t> streaming_result_set<Layer>::get_int(
 }
 
 template<typename Layer>
-std::optional<re_std::int64_t> streaming_result_set<Layer>::get_long(
+DResult<std::optional<re_std::int64_t>>
+streaming_result_set<Layer>::get_long(
     const std::string& _name
 ) const
 {
@@ -1959,7 +2218,7 @@ std::optional<re_std::int64_t> streaming_result_set<Layer>::get_long(
 }
 
 template<typename Layer>
-std::optional<double> streaming_result_set<Layer>::get_double(
+DResult<std::optional<double>> streaming_result_set<Layer>::get_double(
     const std::string& _name
 ) const
 {
@@ -1967,7 +2226,8 @@ std::optional<double> streaming_result_set<Layer>::get_double(
 }
 
 template<typename Layer>
-std::optional<std::string> streaming_result_set<Layer>::get_string(
+DResult<std::optional<std::string>>
+streaming_result_set<Layer>::get_string(
     const std::string& _name
 ) const
 {
@@ -1975,7 +2235,7 @@ std::optional<std::string> streaming_result_set<Layer>::get_string(
 }
 
 template<typename Layer>
-std::optional<std::vector<re_std::uint8_t>>
+DResult<std::optional<std::vector<re_std::uint8_t>>>
 streaming_result_set<Layer>::get_binary(
     const std::string& _name
 ) const
@@ -1989,8 +2249,12 @@ row streaming_result_set<Layer>::get_current_row() const
     return m_page.get_current_row();
 }
 
+/*
+streaming_result_set::get_all_rows
+  The rows read before a page fails are not handed over: the failure is.
+*/
 template<typename Layer>
-result_rows streaming_result_set<Layer>::get_all_rows()
+DResult<result_rows> streaming_result_set<Layer>::get_all_rows()
 {
     result_rows all;
 
@@ -1998,6 +2262,12 @@ result_rows streaming_result_set<Layer>::get_all_rows()
     while (next())
     {
         all.push_back(m_page.get_current_row());
+    }
+
+    // the run ended by a failure, or a closed stream
+    if (m_failure)
+    {
+        return internal::fail(*m_failure);
     }
 
     return all;
@@ -2035,6 +2305,13 @@ bool streaming_result_set<Layer>::is_ended() const noexcept
 }
 
 template<typename Layer>
+const std::optional<DFailure>&
+streaming_result_set<Layer>::last_failure() const noexcept
+{
+    return m_failure;
+}
+
+template<typename Layer>
 const buffered_result_set& streaming_result_set<Layer>::page() const noexcept
 {
     return m_page;
@@ -2043,11 +2320,11 @@ const buffered_result_set& streaming_result_set<Layer>::page() const noexcept
 /*
 streaming_result_set::m_fetch
   The layer ends the run itself on a failure and on a short page; the
-connection is freed before the failure is raised, so that the program's
+connection is freed before the failure is returned, so that the program's
 next operation runs.
 */
 template<typename Layer>
-buffered_result_set streaming_result_set<Layer>::m_fetch(
+DResult<buffered_result_set> streaming_result_set<Layer>::m_fetch(
     const char* _operation
 )
 {
@@ -2059,7 +2336,10 @@ buffered_result_set streaming_result_set<Layer>::m_fetch(
     if (result != 0)
     {
         m_end_run();
-        m_statement->m_check(result, _operation);
+
+        DResult<void> checked = m_statement->m_check(result, _operation);
+
+        return internal::fail(std::move(checked.error()));
     }
 
     buffered_result_set page(std::move(found));
@@ -2099,32 +2379,47 @@ void streaming_result_set<Layer>::m_detach() noexcept
 }
 
 template<typename Layer>
-void streaming_result_set<Layer>::m_require_open(
+bool streaming_result_set<Layer>::m_begin_move(
     const char* _operation
-) const
+)
 {
+    m_failure.reset();
+
     // a stream its statement or close() ended reads nothing more
     if (!m_open)
     {
-        throw query_exception(std::string(_operation) +
-                              ": the stream is closed");
+        return m_failed(DFailure{ failure_kind::query,
+                                 0,
+                                 std::string(_operation) +
+                                     ": the stream is closed" });
     }
 
-    return;
+    return true;
 }
 
 template<typename Layer>
-void streaming_result_set<Layer>::m_backward(
+bool streaming_result_set<Layer>::m_backward(
     const char* _operation
-) const
+)
 {
-    throw query_exception(std::string(_operation) +
-                          ": a stream moves forward; the row is no longer "
-                          "held",
-                          D_DB_UNSUPPORTED);
+    return m_failed(DFailure{ failure_kind::query,
+                             D_DB_UNSUPPORTED,
+                             std::string(_operation) +
+                                 ": a stream moves forward; the row is no "
+                                 "longer held" });
 }
 
-// 4.4    Operations that do not block
+template<typename Layer>
+bool streaming_result_set<Layer>::m_failed(
+    DFailure _failure
+) noexcept
+{
+    m_failure.emplace(std::move(_failure));
+
+    return false;
+}
+
+// 3.4    Operations that do not block
 //------------------------------------------------------------------------------
 NS_INTERNAL
 
@@ -2135,13 +2430,13 @@ NS_INTERNAL
         decltype(std::declval<Face&>().execute_start(
             std::declval<dj_db_pending&>()));
 
-    // 4.4.1
+    // 3.4.1
     // statement_steps
     //   class template: a statement run without waiting - its values sent
     // by the face's execute_start, its results read by the continuation for
     // what Result is: the rows of the first, for execute_query_async; the
-    // count, for execute_update_async; true, for execute_async. A failure is
-    // the statement's m_check's, which marks a lost connection.
+    // count, for execute_update_async; nothing, for execute_async. A failure
+    // is the statement's m_check's, which marks a lost connection.
     template<typename Layer,
              typename Result>
     class statement_steps final : public async_steps<Result>
@@ -2160,22 +2455,22 @@ NS_INTERNAL
               m_changes(0)
         {}
 
-        bool begin(
+        D_NODISCARD DResult<bool> begin(
             dj_db_pending& _pending
         ) override;
-        bool advance(
+        D_NODISCARD DResult<bool> advance(
             unsigned       _events,
             dj_db_pending& _pending
         ) override;
-        Result take() override;
+        D_NODISCARD DResult<Result> take() override;
         void ended() noexcept override;
-        void cancel() override;
+        D_NODISCARD DResult<void> cancel() override;
         void abandon() noexcept override;
 
     private:
         // m_answer - a continuation's answer: false while waiting, true once
-        // read, a failure thrown
-        bool m_answer(
+        // read, or the failure
+        DResult<bool> m_answer(
             int _result
         );
 
@@ -2193,15 +2488,28 @@ NS_INTERNAL
     */
     template<typename Layer,
              typename Result>
-    bool statement_steps<Layer, Result>::begin(
+    DResult<bool> statement_steps<Layer, Result>::begin(
         dj_db_pending& _pending
     )
     {
         statement_type& statement = *m_statement;
+        DResult<void>   ready     = statement.m_require_open(m_operation);
 
-        statement.m_require_open(m_operation);
+        // a closed statement runs nothing
+        if (!ready)
+        {
+            return internal::fail(std::move(ready.error()));
+        }
+
         statement.m_end_stream();
-        statement.m_require_free(m_operation);
+        ready = statement.m_require_free(m_operation);
+
+        // another's run holds the connection
+        if (!ready)
+        {
+            return internal::fail(std::move(ready.error()));
+        }
+
         statement.m_session->hold(this, Layer::busy_code);
         statement.m_operation = this;
 
@@ -2213,14 +2521,20 @@ NS_INTERNAL
             return false;
         }
 
-        statement.m_check(started, m_operation);
+        ready = statement.m_check(started, m_operation);
+
+        // nothing was sent
+        if (!ready)
+        {
+            return internal::fail(std::move(ready.error()));
+        }
 
         return advance(0u, _pending);
     }
 
     template<typename Layer,
              typename Result>
-    bool statement_steps<Layer, Result>::advance(
+    DResult<bool> statement_steps<Layer, Result>::advance(
         unsigned       _events,
         dj_db_pending& _pending
     )
@@ -2228,8 +2542,7 @@ NS_INTERNAL
         auto& face = m_statement->m_statement;
 
         // the rows, or the count
-        if constexpr (std::is_same_v<Result,
-                                     std::unique_ptr<buffered_result_set>>)
+        if constexpr (std::is_same_v<Result, buffered_result_set>)
         {
             return m_answer(face.execute_query_continue(_events,
                                                         _pending,
@@ -2249,21 +2562,20 @@ NS_INTERNAL
     */
     template<typename Layer,
              typename Result>
-    Result statement_steps<Layer, Result>::take()
+    DResult<Result> statement_steps<Layer, Result>::take()
     {
-        // the rows, or the count, or true
-        if constexpr (std::is_same_v<Result,
-                                     std::unique_ptr<buffered_result_set>>)
+        // the rows, or the count, or nothing
+        if constexpr (std::is_same_v<Result, buffered_result_set>)
         {
-            return std::make_unique<buffered_result_set>(std::move(m_rows));
+            return buffered_result_set(std::move(m_rows));
         }
         else
         {
             m_statement->m_session->record(m_changes);
 
-            if constexpr (std::is_same_v<Result, bool>)
+            if constexpr (std::is_void_v<Result>)
             {
-                return true;
+                return DResult<void>();
             }
             else
             {
@@ -2284,11 +2596,9 @@ NS_INTERNAL
 
     template<typename Layer,
              typename Result>
-    void statement_steps<Layer, Result>::cancel()
+    DResult<void> statement_steps<Layer, Result>::cancel()
     {
-        Layer::cancel(m_statement->m_statement.statement_connection());
-
-        return;
+        return Layer::cancel(m_statement->m_statement.statement_connection());
     }
 
     /*
@@ -2309,7 +2619,7 @@ NS_INTERNAL
 
     template<typename Layer,
              typename Result>
-    bool statement_steps<Layer, Result>::m_answer(
+    DResult<bool> statement_steps<Layer, Result>::m_answer(
         int _result
     )
     {
@@ -2319,7 +2629,13 @@ NS_INTERNAL
             return false;
         }
 
-        m_statement->m_check(_result, m_operation);
+        DResult<void> checked = m_statement->m_check(_result, m_operation);
+
+        // read, or failed
+        if (!checked)
+        {
+            return internal::fail(std::move(checked.error()));
+        }
 
         return true;
     }
@@ -2328,10 +2644,10 @@ NS_END  // internal
 
 // prepared_statement's members that do not block, over the steps
 template<typename Layer>
-async_operation<std::unique_ptr<buffered_result_set>>
+async_operation<buffered_result_set>
 prepared_statement<Layer>::execute_query_async()
 {
-    using result_type = std::unique_ptr<buffered_result_set>;
+    using result_type = buffered_result_set;
 
     // the face's run without waiting, or the run made as it starts
     if constexpr (is_detected_v<internal::execute_start_t, statement_face>)
@@ -2345,7 +2661,7 @@ prepared_statement<Layer>::execute_query_async()
     {
         return async_operation<result_type>(
             std::make_unique<internal::at_once_steps<result_type>>(
-                [this]() -> result_type
+                [this]() -> DResult<result_type>
                 {
                     return execute_query();
                 }));
@@ -2369,7 +2685,7 @@ prepared_statement<Layer>::execute_update_async()
     {
         return async_operation<re_std::int64_t>(
             std::make_unique<internal::at_once_steps<re_std::int64_t>>(
-                [this]() -> re_std::int64_t
+                [this]() -> DResult<re_std::int64_t>
                 {
                     return execute_update();
                 }));
@@ -2377,21 +2693,21 @@ prepared_statement<Layer>::execute_update_async()
 }
 
 template<typename Layer>
-async_operation<bool> prepared_statement<Layer>::execute_async()
+async_operation<void> prepared_statement<Layer>::execute_async()
 {
     // the face's run without waiting, or the run made as it starts
     if constexpr (is_detected_v<internal::execute_start_t, statement_face>)
     {
-        return async_operation<bool>(
-            std::make_unique<internal::statement_steps<Layer, bool>>(
+        return async_operation<void>(
+            std::make_unique<internal::statement_steps<Layer, void>>(
                 *this,
                 "execute"));
     }
     else
     {
-        return async_operation<bool>(
-            std::make_unique<internal::at_once_steps<bool>>(
-                [this]() -> bool
+        return async_operation<void>(
+            std::make_unique<internal::at_once_steps<void>>(
+                [this]() -> DResult<void>
                 {
                     return execute();
                 }));

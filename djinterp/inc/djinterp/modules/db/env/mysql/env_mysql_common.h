@@ -900,8 +900,7 @@ TABLE OF CONTENTS
     #ifndef D_ENV_MYSQL_COMMON_HAS_UNIX_SOCKET
         #if D_ENV_IS_OS_POSIX_LIKE(D_ENV_OS_ID)
             #define D_ENV_MYSQL_COMMON_HAS_UNIX_SOCKET 1
-
-#else  // !D_ENV_MYSQL_COMMON_HAS_CLIENT_LIB
+        #else
             #define D_ENV_MYSQL_COMMON_HAS_UNIX_SOCKET 0
         #endif
     #endif  // D_ENV_MYSQL_COMMON_HAS_UNIX_SOCKET
@@ -911,7 +910,7 @@ TABLE OF CONTENTS
     #ifndef D_ENV_MYSQL_COMMON_HAS_NAMED_PIPE
         #if D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)
             #define D_ENV_MYSQL_COMMON_HAS_NAMED_PIPE 1
-#else  // !D_ENV_MYSQL_COMMON_HAS_CLIENT_LIB
+        #else
             #define D_ENV_MYSQL_COMMON_HAS_NAMED_PIPE 0
         #endif
     #endif  // D_ENV_MYSQL_COMMON_HAS_NAMED_PIPE
@@ -921,15 +920,15 @@ TABLE OF CONTENTS
     #ifndef D_ENV_MYSQL_COMMON_HAS_SHARED_MEMORY
         #if D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)
             #define D_ENV_MYSQL_COMMON_HAS_SHARED_MEMORY 1
-#else  // !D_ENV_MYSQL_COMMON_HAS_CLIENT_LIB
+        #else
             #define D_ENV_MYSQL_COMMON_HAS_SHARED_MEMORY 0
         #endif
     #endif  // D_ENV_MYSQL_COMMON_HAS_SHARED_MEMORY
 
 #else  // !D_ENV_MYSQL_COMMON_HAS_CLIENT_LIB
-    // no MySQL-compatible client library detected - zero everything
-
-    // C API
+    // D_ENV_MYSQL_COMMON_<NAME>
+    //   macro: without a MySQL-compatible client library, every flag
+    // above is defined as 0.
     #define D_ENV_MYSQL_COMMON_HAS_REAL_CONNECT        0
     #define D_ENV_MYSQL_COMMON_HAS_CHANGE_USER         0
     #define D_ENV_MYSQL_COMMON_HAS_PING                0
@@ -971,22 +970,29 @@ TABLE OF CONTENTS
     #define D_ENV_MYSQL_COMMON_HAS_LIBRARY_INIT        0
     #define D_ENV_MYSQL_COMMON_HAS_AUTH_NATIVE         0
     #define D_ENV_MYSQL_COMMON_HAS_PLUGGABLE_AUTH      0
-
-    // storage engines
     #define D_ENV_MYSQL_COMMON_HAS_INNODB              0
     #define D_ENV_MYSQL_COMMON_HAS_MYISAM              0
     #define D_ENV_MYSQL_COMMON_HAS_MEMORY_ENGINE       0
     #define D_ENV_MYSQL_COMMON_HAS_ARCHIVE_ENGINE      0
     #define D_ENV_MYSQL_COMMON_HAS_CSV_ENGINE          0
     #define D_ENV_MYSQL_COMMON_HAS_BLACKHOLE_ENGINE    0
+    #define D_ENV_MYSQL_COMMON_HAS_ANY_SSL             0
+    #define D_ENV_MYSQL_COMMON_HAS_GEOMETRY_TYPES      0
+    #define D_ENV_MYSQL_COMMON_HAS_BLOB_TYPES          0
+    #define D_ENV_MYSQL_COMMON_HAS_BIT_TYPE            0
+    #define D_ENV_MYSQL_COMMON_HAS_ENUM_TYPE           0
+    #define D_ENV_MYSQL_COMMON_HAS_SET_TYPE            0
+    #define D_ENV_MYSQL_COMMON_HAS_UTF8MB3             0
+    #define D_ENV_MYSQL_COMMON_UTF8_IS_UTF8MB3         0
+    #define D_ENV_MYSQL_COMMON_HAS_TCP_IP              0
+
+    // the flags a build may pre-define keep their value
     #ifndef D_ENV_MYSQL_COMMON_HAS_NDB_CLUSTER
         #define D_ENV_MYSQL_COMMON_HAS_NDB_CLUSTER     0
     #endif  // D_ENV_MYSQL_COMMON_HAS_NDB_CLUSTER
     #ifndef D_ENV_MYSQL_COMMON_HAS_FEDERATED_ENGINE
         #define D_ENV_MYSQL_COMMON_HAS_FEDERATED_ENGINE 0
     #endif  // D_ENV_MYSQL_COMMON_HAS_FEDERATED_ENGINE
-
-    // SSL
     #ifndef D_ENV_MYSQL_COMMON_HAS_OPENSSL
         #define D_ENV_MYSQL_COMMON_HAS_OPENSSL         0
     #endif  // D_ENV_MYSQL_COMMON_HAS_OPENSSL
@@ -996,21 +1002,6 @@ TABLE OF CONTENTS
     #ifndef D_ENV_MYSQL_COMMON_HAS_YASSL
         #define D_ENV_MYSQL_COMMON_HAS_YASSL           0
     #endif  // D_ENV_MYSQL_COMMON_HAS_YASSL
-    #define D_ENV_MYSQL_COMMON_HAS_ANY_SSL             0
-
-    // data types
-    #define D_ENV_MYSQL_COMMON_HAS_GEOMETRY_TYPES      0
-    #define D_ENV_MYSQL_COMMON_HAS_BLOB_TYPES          0
-    #define D_ENV_MYSQL_COMMON_HAS_BIT_TYPE            0
-    #define D_ENV_MYSQL_COMMON_HAS_ENUM_TYPE           0
-    #define D_ENV_MYSQL_COMMON_HAS_SET_TYPE            0
-
-    // character sets
-    #define D_ENV_MYSQL_COMMON_HAS_UTF8MB3             0
-    #define D_ENV_MYSQL_COMMON_UTF8_IS_UTF8MB3         0
-
-    // platform
-    #define D_ENV_MYSQL_COMMON_HAS_TCP_IP              0
     #ifndef D_ENV_MYSQL_COMMON_HAS_UNIX_SOCKET
         #define D_ENV_MYSQL_COMMON_HAS_UNIX_SOCKET     0
     #endif  // D_ENV_MYSQL_COMMON_HAS_UNIX_SOCKET

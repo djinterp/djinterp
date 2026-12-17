@@ -388,6 +388,9 @@ TABLE OF CONTENTS
                                          ARANGODB_VERSION_MINOR,               \
                                          ARANGODB_VERSION_PATCH)
 
+        // D_ENV_ARANGO_VERSION_STRING
+        //   detection: ARANGODB_VERSION, the release as text, or "unknown"
+        // where the header gives only the numbers.
         #ifdef ARANGODB_VERSION
             #define D_ENV_ARANGO_VERSION_STRING ARANGODB_VERSION
         #else

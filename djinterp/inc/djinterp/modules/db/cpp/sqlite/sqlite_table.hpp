@@ -126,7 +126,7 @@ std::string sqlite_quote(
 // The attached database is the table's schema (set_schema_name), "main" or
 // "" for the database the connection opened, "temp" for its temporary one.
 // STRICT and WITHOUT ROWID apply to the next create_table; a library older
-// than either refuses it, with D_DB_UNSUPPORTED. Each member throws as
+// than either refuses it, with D_DB_UNSUPPORTED. Each member fails as
 // database_table's do. Not copyable; movable.
 //
 // Usage:
@@ -221,7 +221,7 @@ public:
     }
 
     // qualified_table_name - the table's name for SQL, as qualified_name()
-    std::string
+    D_NODISCARD DResult<std::string>
     qualified_table_name() const
     {
         return this->qualified_name();
@@ -267,62 +267,71 @@ public:
      *        create_table does, STRICT and WITHOUT ROWID as set.
      *
      * @param[in] _if_not_exists  whether a table already there is a success.
-     * @throws as database_table's create_table; query_exception with
-     *         D_DB_UNSUPPORTED for an option the library is too old for.
+     * @return nothing; a failure as database_table's create_table, and a
+     *         query failure, D_DB_UNSUPPORTED, for an option the library is
+     *         too old for.
      */
-    void
+    D_NODISCARD DResult<void>
     create_table(
         bool _if_not_exists = true
     )
     {
-        this->create_table_with(((_if_not_exists) ? D_DB_IF_NOT_EXISTS : 0u) |
-                                ((m_strict) ? D_SQLITE_STRICT : 0u) |
-                                ((m_without_rowid) ? D_SQLITE_WITHOUT_ROWID
-                                                   : 0u));
-
-        return;
+        return this->create_table_with(
+            ((_if_not_exists) ? D_DB_IF_NOT_EXISTS : 0u) |
+            ((m_strict) ? D_SQLITE_STRICT : 0u) |
+            ((m_without_rowid) ? D_SQLITE_WITHOUT_ROWID : 0u));
     }
 
     // upkeep - ANALYZE of the table, for the query planner's statistics;
     // VACUUM of the database it lives in, which rebuilds the file and cannot
     // run inside a transaction (the layer refuses a schema's VACUUM before
     // SQLite 3.15.0, D_DB_UNSUPPORTED); REINDEX of the table's indexes. Each
-    // throws as database_table's members do.
-    void
+    // fails as database_table's members do.
+    D_NODISCARD DResult<void>
     analyze_table()
     {
-        this->validate_connected("analyze_table");
+        DResult<std::string> name = this->m_connected_name("analyze_table");
 
-        (void)this->m_connection->execute_update("ANALYZE " +
-                                                 this->qualified_name());
+        // an open connection, and a name for the table
+        if (!name)
+        {
+            return internal::fail(std::move(name.error()));
+        }
 
-        return;
+        return this->m_connection->execute("ANALYZE " + *name);
     }
 
-    void
+    D_NODISCARD DResult<void>
     vacuum_database()
     {
-        this->validate_connected("vacuum_database");
+        DResult<void> ready = this->validate_connected("vacuum_database");
 
-        this->m_connection->run_layer(
+        // an open connection
+        if (!ready)
+        {
+            return ready;
+        }
+
+        return this->m_connection->run_layer(
             "vacuum",
             [this](face::sqlite& _db) -> int
             {
                 return _db.vacuum(this->layer_scope());
             });
-
-        return;
     }
 
-    void
+    D_NODISCARD DResult<void>
     reindex_table()
     {
-        this->validate_connected("reindex_table");
+        DResult<std::string> name = this->m_connected_name("reindex_table");
 
-        (void)this->m_connection->execute_update("REINDEX " +
-                                                 this->qualified_name());
+        // an open connection, and a name for the table
+        if (!name)
+        {
+            return internal::fail(std::move(name.error()));
+        }
 
-        return;
+        return this->m_connection->execute("REINDEX " + *name);
     }
 
 protected:
