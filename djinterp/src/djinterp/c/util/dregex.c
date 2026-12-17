@@ -19,7 +19,7 @@
 * path:      /src/djinterp/c/util/dregex.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/util/dregex.h"  // corresponding header
 // std
@@ -1255,12 +1255,13 @@ d_internal_parse_concat(
     return result;
 }
 
-/**
- * @brief Parses one or more concatenations separated by `|`.
- *
- * @param[in,out] _parser  the parser positioned at the start of the expression.
- * @return The index of the resulting node, or -1 on failure.
- */
+/*
+d_internal_parse_alternation
+  Folds the branches to the left, a|b|c as ALT(ALT(a, b), c), so the earlier
+branch is always the left child, the one the compiled split tries first. A
+group's body is parsed by this function again, through the atom parser, so it
+recurses once for each level of parentheses.
+*/
 static
 int
 d_internal_parse_alternation(
@@ -1929,14 +1930,13 @@ d_internal_compile_alternation(
     return true;
 }
 
-/**
- * @brief Lowers one parse-tree node and its children into the program.
- *
- * @param[in] _emitter  the emitter to extend.
- * @param[in] _nodes    the parse-tree pool.
- * @param[in] _index    the index of the node to lower.
- * @return true if the node lowered successfully; false otherwise.
- */
+/*
+d_internal_compile_node
+  A dispatch on the node's kind: a concatenation lowers its left side, then its
+right, and the default is D_INTERNAL_NODE_REP, the one kind not named, which
+d_internal_compile_repeat lowers. A new kind of node needs its case here, or it
+is taken for a repetition.
+*/
 static
 bool
 d_internal_compile_node(

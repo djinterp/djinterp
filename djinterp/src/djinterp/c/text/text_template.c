@@ -53,8 +53,7 @@ d_internal_template_free_binding(
 );
 
 /**
- * @brief Internal function to find a binding by key name using d_strequals from
- *        string_fn.h for length-aware comparison.
+ * @brief Internal function to find a binding by key name.
  *
  * @param[in] _template  the template to search.
  * @param[in] _key       the key name to find (null-terminated).
@@ -68,11 +67,8 @@ d_internal_template_find_binding(
 );
 
 /**
- * @brief Ensures the binding array has room for at least one more binding. If
- *        the array is full (binding_count == binding_capacity), doubles the
- *        capacity by allocating a new array via malloc, copying existing
- *        bindings with d_memcpy from dmemory.h, zeroing new slots with
- *        d_memset, and freeing the old array.
+ * @brief Ensures the binding array has room for at least one more binding,
+ *        growing it when it is full; on failure the array is left as it was.
  *
  * @param[in,out] _template  the template whose binding array to grow if needed.
  * @return D_TEXT_TEMPLATE_SUCCESS on success, or
@@ -87,8 +83,8 @@ d_internal_template_ensure_capacity(
 
 /**
  * @brief Resolves a binding to its final string value. For string bindings,
- *        duplicates and returns the value. For template bindings, recursively
- *        renders the nested template. For function bindings, invokes the user
+ *        duplicates and returns the value. For template bindings, returns the
+ *        empty string for now. For function bindings, invokes the user
  *        callback. For list bindings, iterates and concatenates rendered items
  *        with optional separators. Tracks nesting depth against the template's
  *        max_nesting_depth to prevent infinite recursion.
@@ -282,6 +278,14 @@ d_text_template_new_with_markers(
     return tmpl;
 }
 
+/*
+d_internal_template_free_binding
+  Each pointer it frees is set to NULL, and the binding is marked a string
+binding with no key; the rest of its value is not cleared, so a slot is reused
+only by filling its value again. The list's separator and empty text are const
+in the options' type, but the binding copied them, so the casts for free drop a
+const that never applied to them.
+*/
 static
 void
 d_internal_template_free_binding(
@@ -549,6 +553,13 @@ d_text_template_get_max_depth(
 // 5.  INTERNAL: BINDING ARRAY CAPACITY MANAGEMENT
 //==============================================================================
 
+/*
+d_internal_template_ensure_capacity
+  Doubles the capacity, or raises it to the default capacity if that is more;
+the doubling and the new array's size in bytes are each checked for overflow
+before anything is allocated. The bindings are copied into the new array, its
+other slots zeroed, and the old array freed last.
+*/
 static
 enum dj_text_template_error
 d_internal_template_ensure_capacity(
@@ -622,6 +633,12 @@ d_internal_template_ensure_capacity(
 // 6.  INTERNAL: BINDING LOOKUP
 //==============================================================================
 
+/*
+d_internal_template_find_binding
+  A linear search in binding order, each key compared by its length and its
+bytes with d_strequals; the key sought is measured with d_strnlen, at most 4096
+bytes.
+*/
 static
 int
 d_internal_template_find_binding(
@@ -1233,6 +1250,11 @@ d_text_template_binding_count(
 // 8.  INTERNAL: NUMBER FORMATTING HELPERS
 //==============================================================================
 
+/*
+d_internal_template_digit_count
+  Divides by ten until nothing is left; zero, which the loop would count as no
+digits, is one.
+*/
 static
 size_t
 d_internal_template_digit_count(
@@ -1256,6 +1278,13 @@ d_internal_template_digit_count(
     return digits;
 }
 
+/*
+d_internal_template_format_padded
+  Writes from the right: the terminator at the width, then the digits, lowest
+first, then the padding. A width the buffer cannot hold is cut to the buffer's,
+and the digits cut are the highest, so the number comes out whole only when the
+buffer holds its width.
+*/
 static
 void
 d_internal_template_format_padded(
@@ -1807,6 +1836,12 @@ d_internal_template_resolve_list(
     return D_TEXT_TEMPLATE_SUCCESS;
 }
 
+/*
+d_internal_template_resolve_value
+  A dispatch on the binding's type to the resolve helpers above, the depth
+checked once, here, before any of them runs. A nested template has no format of
+its own to render, so it resolves to the empty string until it stores one.
+*/
 static
 enum dj_text_template_error
 d_internal_template_resolve_value(
@@ -1865,6 +1900,14 @@ d_internal_template_resolve_value(
 // 10. INTERNAL: INTERP CONTEXT BUILDER
 //==============================================================================
 
+/*
+d_internal_template_build_interp_context
+  For each binding in order, the key wrapped in the markers is built in a buffer
+of its own and the value resolved one level deeper; d_str_interp_add_specifier_n
+copies both, and both buffers are freed before the next binding. A failure stops
+at its binding, and what was added before it stays in the context, which the
+caller frees.
+*/
 static
 enum dj_text_template_error
 d_internal_template_build_interp_context(

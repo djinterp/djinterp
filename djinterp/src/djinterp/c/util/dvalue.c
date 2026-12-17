@@ -19,7 +19,7 @@
 * path:      /src/djinterp/c/util/dvalue.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/util/dvalue.h"  // corresponding header
 // std
@@ -40,10 +40,13 @@
 // 1.  THE CONTAINERS
 //==============================================================================
 
-// a slot of a table's index that once held an entry
+// D_VALUE_INTERNAL_DEAD
+//   constant: a slot of a table's index that once held an entry.
 #define D_VALUE_INTERNAL_DEAD  SIZE_MAX
 
-// the frames a comparison keeps in its own frame before it takes the heap's
+// D_VALUE_INTERNAL_FRAMES
+//   constant: the frames a comparison keeps in its own frame before it takes
+// the heap's.
 #define D_VALUE_INTERNAL_FRAMES  32u
 
 /*

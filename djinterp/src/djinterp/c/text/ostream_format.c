@@ -9,7 +9,7 @@
 * path:      /src/djinterp/c/text/ostream_format.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/text/ostream_format.h"  // corresponding header
 // std
@@ -1517,7 +1517,7 @@ d_internal_grouping_named(
     const char*                 _name
 )
 {
-    char          saved[256];
+    char          saved[256];  // filled before it is read
     int32_t       status = ENOENT;
     const int     config = _configthreadlocale(_ENABLE_PER_THREAD_LOCALE);
     const char*   now    = (config == -1) ? NULL : setlocale(LC_NUMERIC,
