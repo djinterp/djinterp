@@ -48,7 +48,7 @@
 * path:      /inc/djinterp/cpp/filesys/file_dir.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.18
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 /*
@@ -100,6 +100,9 @@ TABLE OF CONTENTS
 
 
 NS_DJINTERP
+
+// forward declarations
+class DDirectory;  // defined in 3; the iterator points at one
 
 
 //==============================================================================
@@ -313,11 +316,6 @@ private:
 //==============================================================================
 // 2.  DIRECTORY ITERATOR
 //==============================================================================
-
-// DDirectory
-//   class: forward declaration; defined in section 3. The iterator points at
-// one.
-class DDirectory;
 
 // DDirectoryIterator
 //   class: a single-pass input cursor over a directory. NON-OWNING - it holds

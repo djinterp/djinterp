@@ -21,7 +21,7 @@
 * path:      /tests/djinterp/modules/test/cpp/test_event_tests_node.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 // std
@@ -44,7 +44,9 @@
 // ---------------------------------------------------------------------------
 namespace
 {
-    struct incomplete_probe;          // declared, deliberately never defined
+    // incomplete_probe
+    //   struct: declared, and deliberately never defined.
+    struct incomplete_probe;
 }
 
 D_EVENT(DOnIncompleteProbe, "t.test.event.incomplete_probe",

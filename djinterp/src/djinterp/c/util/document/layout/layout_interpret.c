@@ -10,7 +10,7 @@
 * path:      /src/djinterp/c/util/document/layout/layout_interpret.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.11
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 #include "../../../../../../inc/djinterp/c/util/document/layout/layout_interpret.h"  // corresponding header
@@ -102,6 +102,22 @@ d_internal_layout_text_copy(
 // 2.  INTERNAL: NUMBERING
 //==============================================================================
 
+// forward declarations
+/**
+ * @brief Numbers one node into a copy: a leaf as it is, a numbered
+ *        construct with the next number of its run, and any other construct
+ *        passing its run's number and depth to its children.
+ *
+ * @param[in]     _node       the node read.
+ * @param[in]     _prefix     the run's prefix, or "".
+ * @param[in]     _depth      the run's depth.
+ * @param[in,out] _counter    the run's count.
+ * @param[in]     _signature  the signature.
+ * @param[out]    _out        the copy.
+ *
+ * @return 1, or 0 when memory could not be had, in which case the copy is
+ *         zeroed.
+ */
 static int32_t
 d_internal_layout_renumber_node(
     const struct dj_layout_node*      _node,
@@ -219,21 +235,6 @@ d_internal_layout_number_bag(
     return done;
 }
 
-/**
- * @brief Numbers one node into a copy: a leaf as it is, a numbered
- *        construct with the next number of its run, and any other construct
- *        passing its run's number and depth to its children.
- *
- * @param[in]     _node       the node read.
- * @param[in]     _prefix     the run's prefix, or "".
- * @param[in]     _depth      the run's depth.
- * @param[in,out] _counter    the run's count.
- * @param[in]     _signature  the signature.
- * @param[out]    _out        the copy.
- *
- * @return 1, or 0 when memory could not be had, in which case the copy is
- *         zeroed.
- */
 static int32_t
 d_internal_layout_renumber_node(
     const struct dj_layout_node*      _node,

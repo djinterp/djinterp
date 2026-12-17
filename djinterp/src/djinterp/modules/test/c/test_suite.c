@@ -2325,6 +2325,7 @@ d_internal_test_suite_out_putc(
     return;
 }
 
+// forward declarations
 /**
  * @brief Writes printf-formatted text to a report's destination.
  *

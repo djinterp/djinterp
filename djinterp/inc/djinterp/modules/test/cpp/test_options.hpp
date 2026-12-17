@@ -84,7 +84,7 @@
 * path:      /inc/djinterp/modules/test/cpp/test_options.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.19
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 /*
@@ -152,6 +152,9 @@ TABLE OF CONTENTS
 
 NS_DJINTERP
 NS_TEST
+
+// forward declarations
+struct DTestOptionSet;  // defined in 2.2
 
 
 //==============================================================================
@@ -1067,8 +1070,6 @@ enum class DTestOption
 
 // 2.2    DTestOptionSet
 //------------------------------------------------------------------------------
-struct DTestOptionSet;
-
 // DTestOstreamPtr
 //   type: the ostream slot's value, a pointer to c/util/ostream's stream,
 // named so that a `const` read of the slot qualifies the pointer.

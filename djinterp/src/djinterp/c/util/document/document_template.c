@@ -11,7 +11,7 @@
 * path:      /src/djinterp/c/util/document/document_template.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.10
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/document/document_template.h"  // corresponding header
 // std
@@ -428,6 +428,16 @@ d_internal_doc_sequenced(
 // 3.  INTERNAL: RENDERING
 //==============================================================================
 
+// forward declarations
+/**
+ * @brief render_elements: each element in order.
+ *
+ * @param[in,out] _run       the run.
+ * @param[in]     _elements  the elements.
+ * @param[in]     _env       the bindings in force.
+ *
+ * @return 1, or 0 when a call failed.
+ */
 static int32_t
 d_internal_doc_render(
     struct dj_internal_doc_run*       _run,
@@ -822,15 +832,6 @@ d_internal_doc_simple(
     }
 }
 
-/**
- * @brief render_elements: each element in order.
- *
- * @param[in,out] _run       the run.
- * @param[in]     _elements  the elements.
- * @param[in]     _env       the bindings in force.
- *
- * @return 1, or 0 when a call failed.
- */
 static int32_t
 d_internal_doc_render(
     struct dj_internal_doc_run*       _run,

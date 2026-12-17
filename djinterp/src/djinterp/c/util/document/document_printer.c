@@ -9,7 +9,7 @@
 * path:      /src/djinterp/c/util/document/document_printer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.11
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 #include "../../../../../inc/djinterp/c/util/document/document_printer.h"  // corresponding header
@@ -490,6 +490,16 @@ d_internal_doc_close(
                               ">");
 }
 
+// forward declarations
+/**
+ * @brief m_print: a node by its kind.
+ *
+ * @param[in] _printer  the print.
+ * @param[in] _index    the node's index.
+ * @param[in] _depth    its depth.
+ *
+ * @return 1, or 0 when a write failed.
+ */
 static int32_t
 d_internal_doc_print_node(
     const struct dj_internal_doc_printer* _printer,
@@ -619,15 +629,6 @@ d_internal_doc_element(
            d_internal_doc_newline(_printer);
 }
 
-/**
- * @brief m_print: a node by its kind.
- *
- * @param[in] _printer  the print.
- * @param[in] _index    the node's index.
- * @param[in] _depth    its depth.
- *
- * @return 1, or 0 when a write failed.
- */
 static int32_t
 d_internal_doc_print_node(
     const struct dj_internal_doc_printer* _printer,

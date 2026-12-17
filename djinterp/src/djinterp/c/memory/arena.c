@@ -198,6 +198,7 @@ d_internal_arena_clear_chain(
     return;
 }
 
+// forward declarations
 /**
  * @brief Links a new, empty region in just after the cursor, and moves the
  *        cursor to it.

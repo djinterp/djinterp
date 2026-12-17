@@ -69,7 +69,7 @@
 * path:      /inc/djinterp/c/memory/pool.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 /*
@@ -119,6 +119,10 @@ TABLE OF CONTENTS
 
 
 D_EXTERN_C_BEGIN
+
+// forward declarations
+struct dj_option_env;      // option_env's; 9.1's schema names them in a
+struct dj_option_env_var;  // machine build
 
 
 //==============================================================================
@@ -905,10 +909,6 @@ d_pool_align_for(
 // 9.1    The pool's schema
 //------------------------------------------------------------------------------
 #if (D_INTERNAL_POOL_MACHINE == 1)
-
-// forward declarations: option_env's, which only a machine build includes
-struct dj_option_env;
-struct dj_option_env_var;
 
 // D_POOL_ENV_VAR_COUNT
 //   constant: the rows of d_pool_env_vars: double_release.
