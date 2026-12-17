@@ -49,6 +49,7 @@ TABLE OF CONTENTS
 #include "../../djinterp.h"  // framework root
 #include "./color_common.h"  // D_COLOR_NS_OPEN, D_COLOR_FN, D_COLOR_LITERAL
 
+
 D_COLOR_NS_OPEN
 
 // dj_color_hsl

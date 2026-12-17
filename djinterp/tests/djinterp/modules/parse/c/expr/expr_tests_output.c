@@ -15,6 +15,7 @@
 #if ( (D_INTERNAL_PARSE_EXPR_HEAP == 1) && \
       (D_INTERNAL_PARSE_EXPR_RENDER == 1) )
 
+
 /**
  * @brief A leaf is its span's text, an empty span nothing, and a span the text
  *        does not hold its value (the review of 11-06: awk's empty block read

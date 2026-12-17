@@ -19,6 +19,7 @@
 #if ( (D_INTERNAL_PARSE_EXPR_SCAN == 1) && \
       (D_INTERNAL_PARSE_EXPR_HEAP == 1) )
 
+
 // the longest random text, in bytes
 // D_INTERNAL_STRESS_TEXT_MAX
 //   constant: the longest random text, in bytes.

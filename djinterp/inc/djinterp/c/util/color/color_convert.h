@@ -82,6 +82,7 @@ TABLE OF CONTENTS
 #include "./color_lab.h"     // dj_color_xyz, d_color_xyz_make, dj_color_lab
 #include "./color_ycbcr.h"   // dj_color_ycbcr, d_color_ycbcr_make
 
+
 D_COLOR_NS_OPEN
 
 

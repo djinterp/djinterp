@@ -44,6 +44,7 @@
     // std
     #include <exception>  // exception
 
+
 namespace re_std
 {
     // rethrow_if_nested

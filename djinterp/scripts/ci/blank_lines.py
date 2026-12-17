@@ -69,6 +69,10 @@ def include_end(lines):
     seen = False
     for i, line in enumerate(lines):
         text = line.strip()
+        if (last == i - 1) and lines[i - 1].rstrip().endswith('\\'):
+            # a directive's line continued, as a long #if's condition is
+            last = i
+            continue
         if INCLUDE.match(line):
             seen = True
             last = i

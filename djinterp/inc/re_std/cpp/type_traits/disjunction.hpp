@@ -57,6 +57,7 @@ TABLE OF CONTENTS
 #if ( RE_STD_LANG_HAS_ALIAS_TEMPLATES &&                               \
       RE_STD_LANG_HAS_VARIADIC_TEMPLATES )
 
+
 namespace re_std
 {
 

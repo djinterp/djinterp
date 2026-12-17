@@ -48,6 +48,7 @@
 #include "../functional/hash.hpp"          // hash
 #include "./type_index.hpp"                // type_index
 
+
 namespace re_std
 {
 

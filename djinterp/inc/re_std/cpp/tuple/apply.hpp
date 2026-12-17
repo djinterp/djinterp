@@ -76,6 +76,7 @@ TABLE OF CONTENTS
 #include "../utility/make_integer_sequence.hpp"  // make_index_sequence
 #include "../functional/invoke.hpp"              // invoke
 
+
 namespace re_std
 {
 

@@ -42,6 +42,7 @@
     // std
     #include <exception>  // exception
 
+
 namespace re_std
 {
     // make_exception_ptr

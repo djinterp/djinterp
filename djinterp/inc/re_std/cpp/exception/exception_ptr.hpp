@@ -44,6 +44,7 @@
     // std
     #include <exception>  // exception_ptr, current_exception, rethrow_exception
 
+
 namespace re_std
 {
     // exception_ptr

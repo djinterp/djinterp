@@ -16,6 +16,7 @@
 #if ( (D_INTERNAL_PARSE_EXPR_RENDER == 1) && \
       (D_INTERNAL_PARSE_EXPR_HEAP == 1) )
 
+
 // the terms a round trip names before it stops naming them
 // D_INTERNAL_STRESS_SHOWN
 //   constant: the texts a test names before it stops naming them.

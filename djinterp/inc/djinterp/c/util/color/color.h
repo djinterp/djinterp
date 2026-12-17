@@ -73,6 +73,7 @@ TABLE OF CONTENTS
 #include "./color_ycbcr.h"    // struct dj_color_ycbcr
 #include "./color_convert.h"  // d_color_convert_*
 
+
 D_COLOR_NS_OPEN
 
 

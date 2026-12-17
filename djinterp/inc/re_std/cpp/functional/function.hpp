@@ -93,6 +93,7 @@
     #include <typeinfo>  // type_info, typeid
 #endif
 
+
 namespace re_std
 {
 
