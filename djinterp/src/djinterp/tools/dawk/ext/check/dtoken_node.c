@@ -16,7 +16,7 @@
 * path:      /src/djinterp/tools/dawk/ext/check/dtoken_node.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/check/dtoken_node.h"  // corresponding header
 // std
@@ -905,7 +905,7 @@ d_internal_comment_line_is(
 
             // a piece that is the name, on a line with more than one
             if ( (stop - piece == _length)       &&
-                 (stop - first != last - first)  &&
+                 (stop - piece != last - first)  &&
                  (memcmp(text + piece,
                          _name,
                          _length) == 0) )
