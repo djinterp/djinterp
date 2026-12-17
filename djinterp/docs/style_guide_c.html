@@ -718,7 +718,12 @@ macro's and a function's:</p>
 project's prefix: <code>dj_</code></li>
 <li><strong>File-local variables</strong> (<code>static</code> at file
 scope, a table among them): <code>dj_internal_</code>; file-local
-functions keep <code>d_internal_</code></li>
+functions, those with internal linkage (<code>static</code>,
+<code>D_STATIC</code> or <code>D_STATIC_INLINE</code> at file scope),
+keep <code>d_internal_</code>. A function a module's sources share
+through its internal header has external linkage and keeps its module's
+word, <code>d_&lt;module&gt;_internal_&lt;name&gt;</code>, so that two
+modules' names never meet when one library links them both</li>
 <li><strong>Functions</strong>: prefixed with <code>d_</code></li>
 <li><strong>Macros</strong>: prefixed with <code>D_</code>, with the
 rest in ALL CAPS</li>
@@ -2101,12 +2106,13 @@ require, grouped by origin</li>
 <li>Function definitions</li>
 </ol>
 <ul>
-<li>After the last <code>#include</code>, use exactly two empty lines
-before the first function comment.</li>
+<li>After the last <code>#include</code>, or after the <code>#endif</code>
+of a conditional that holds it, use exactly two empty lines before the
+first function comment.</li>
 <li>Two consecutive empty lines appear in three places only, in every
 file: the two empty <code>*</code> lines before the banner's
-<code>path:</code> line, the two after the last <code>#include</code>,
-and the two before a section's opening
+<code>path:</code> line, the two after the last <code>#include</code>
+(or its conditional's <code>#endif</code>), and the two before a section's opening
 <code>//==============================================================================</code>
 delimiter. Everywhere else, use at most one empty line between logical
 units, before a namespace's or a linkage block's close as well.</li>

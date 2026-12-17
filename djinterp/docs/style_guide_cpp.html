@@ -2333,12 +2333,13 @@ source-file header, followed by any further headers the definitions
 require</p></li>
 <li><p>Follow the same general source structure as C source
 files</p></li>
-<li><p>After the last <code>#include</code>, use exactly two empty lines
-before the first function comment.</p></li>
+<li><p>After the last <code>#include</code>, or after the
+<code>#endif</code> of a conditional that holds it, use exactly two empty
+lines before the first function comment.</p></li>
 <li><p>Two consecutive empty lines appear in three places only, in every
 file: the two empty <code>*</code> lines before the banner's
-<code>path:</code> line, the two after the last <code>#include</code>,
-and the two before a section's opening
+<code>path:</code> line, the two after the last <code>#include</code>
+(or its conditional's <code>#endif</code>), and the two before a section's opening
 <code>//==============================================================================</code>
 delimiter. Everywhere else, use at most one empty line between logical
 units, before <code>NS_END</code> and a namespace's close as well.</p></li>
