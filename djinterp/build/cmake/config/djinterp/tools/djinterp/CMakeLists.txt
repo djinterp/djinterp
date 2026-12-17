@@ -633,6 +633,55 @@ if(DJINTERP_PROGRAM_BUILD_TESTS)
         djinterp_program_test(djinterp_desc_sheet_not_zip plain
             COMMAND desc form "--sheet=${_answers}/desc_form_box.txt" STATUS 2
             MATCHES "^djinterp: error: desc form: .*desc_form_box[.]txt: not a zip archive this build reads")
+
+        # a Sheet's settled lines into a tree (DS74 A): a Sheet whose third
+        # verb, stash, no core has; a tree whose core.lex has carry with
+        # another line, left as it was without --replace, then each line put
+        # in its place with it, and the file read; the run again, every line
+        # the same; and a tree whose domain's file has stash, left to it
+        set(_sheet_trees "${CMAKE_CURRENT_BINARY_DIR}/sheet_trees")
+        set(_make_tree "${_answers}/tree/make_tree.cmake")
+
+        add_test(NAME djinterp_desc_sheet_tree_make
+                 COMMAND "${CMAKE_COMMAND}" "-DOUT=${_sheets}/tree.xlsx"
+                         -DVERBS=TREE -P "${_make_sheet}")
+        add_test(NAME djinterp_desc_sheet_tree_one
+                 COMMAND "${CMAKE_COMMAND}" "-DOUT=${_sheet_trees}/one"
+                         -P "${_make_tree}")
+        add_test(NAME djinterp_desc_sheet_tree_stacked
+                 COMMAND "${CMAKE_COMMAND}" "-DOUT=${_sheet_trees}/stacked"
+                         -DSTASH=stack -P "${_make_tree}")
+        set_tests_properties(djinterp_desc_sheet_tree_make
+                             djinterp_desc_sheet_tree_one
+                             djinterp_desc_sheet_tree_stacked PROPERTIES
+            FIXTURES_SETUP djinterp_desc_sheet_trees)
+        djinterp_program_test(djinterp_desc_sheet_tree_kept plain
+            COMMAND desc form "--sheet=${_sheets}/tree.xlsx"
+                    "--tree=${_sheet_trees}/one" STATUS 2
+            NEEDS djinterp_desc_sheet_trees SETUP djinterp_desc_sheet_tree_k
+            MATCHES "^verbs: 3, 2 settled, 1 waiting for answers [(]their Next[)]\nrefused, by the settled verbs: since 2\ndjinterp: error: desc form: [^\n]*core[.]lex has 1 of the settled words with another line, so it is left as it was; --replace puts each settled line in its place: carry\n$")
+        djinterp_program_test(djinterp_desc_sheet_tree_replace plain
+            COMMAND desc form "--sheet=${_sheets}/tree.xlsx"
+                    "--tree=${_sheet_trees}/one" --replace STATUS 1
+            NEEDS djinterp_desc_sheet_tree_k SETUP djinterp_desc_sheet_tree_r
+            MATCHES "\n# tree\n[^\n]*core[.]lex: 1 written, 1 replaced, 0 the same\n$")
+        add_test(NAME djinterp_desc_sheet_tree_file
+                 COMMAND "${CMAKE_COMMAND}" -E cat
+                         "${_sheet_trees}/one/res/desc/en/core.lex")
+        set_tests_properties(djinterp_desc_sheet_tree_file PROPERTIES
+            FIXTURES_REQUIRED djinterp_desc_sheet_tree_r
+            FIXTURES_SETUP    djinterp_desc_sheet_tree_f
+            PASS_REGULAR_EXPRESSION "\r?\n# ---- doings\r?\nverb carry frame=obj[?] refuses=since gloss=\"hold while moving\"\r?\nverb stash frame=obj[?] refuses=since gloss=\"put away to keep\"\r?\n\r?\n# ==== djinterp")
+        djinterp_program_test(djinterp_desc_sheet_tree_same plain
+            COMMAND desc form "--sheet=${_sheets}/tree.xlsx"
+                    "--tree=${_sheet_trees}/one" STATUS 1
+            NEEDS djinterp_desc_sheet_tree_f SETUP djinterp_desc_sheet_tree_s
+            MATCHES "\n# tree\n[^\n]*core[.]lex: 0 written, 0 replaced, 2 the same\n$")
+        djinterp_program_test(djinterp_desc_sheet_tree_left plain
+            COMMAND desc form "--sheet=${_sheets}/tree.xlsx"
+                    "--tree=${_sheet_trees}/stacked" --replace STATUS 1
+            NEEDS djinterp_desc_sheet_tree_s
+            MATCHES "\n# tree\n[^\n]*core[.]lex: 0 written, 1 replaced, 0 the same\nleft, another of the tree's [.]lex files has them: stash\n$")
     endif()
 
     # its word added to a tree at run time (DS51 B): a tree made from the
@@ -708,7 +757,7 @@ if(DJINTERP_PROGRAM_BUILD_TESTS)
     djinterp_program_test(djinterp_desc_tree_alone plain
         COMMAND desc form blicket --category=noun --domain=container.stack
         STATUS 2
-        MATCHES "^djinterp: error: desc form: --domain and --replace say where a word asked about goes: with --tree, and not --sheet\n$")
+        MATCHES "^djinterp: error: desc form: --domain and --replace say where settled lines go: with --tree\n$")
     djinterp_program_test(djinterp_desc_tree_domain_name plain
         COMMAND desc form blicket --category=noun "--tree=${_trees}/one"
                 --domain=../core

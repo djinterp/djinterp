@@ -5,14 +5,16 @@
 # parts beside this script, kept as text, since the tree keeps no archive:
 # the parts copied under their names into a folder of their own, and zipped
 # as an .xlsx file. With VERBS on, the Sheet has a Verbs tab already, with
-# the answers of a verb that settles and of one that does not.
+# the answers of a verb that settles and of one that does not; with VERBS
+# set to TREE, a third row too, a verb no core has that settles, for the
+# runs that write a Sheet's lines into a tree (DS74 A).
 #
-#     cmake -DOUT=<file.xlsx> [-DVERBS=ON] -P make_sheet.cmake
+#     cmake -DOUT=<file.xlsx> [-DVERBS=ON|TREE] -P make_sheet.cmake
 #
 # path:      /tests/djinterp/tools/djinterp/sheet/make_sheet.cmake
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.10
-#                                                            revised: 2026.12.10
+#                                                            revised: 2026.12.17
 #*******************************************************************************
 get_filename_component(_parts "${CMAKE_CURRENT_LIST_FILE}" DIRECTORY)
 set(_folder "${OUT}.parts")
@@ -37,7 +39,10 @@ configure_file("${_parts}/strings.txt" "${_folder}/xl/sharedStrings.xml"
 configure_file("${_parts}/words.txt" "${_folder}/xl/worksheets/sheet1.xml"
                COPYONLY)
 
-if(VERBS)
+if(VERBS STREQUAL "TREE")
+    configure_file("${_parts}/verbs_tree.txt"
+                   "${_folder}/xl/worksheets/sheet2.xml" COPYONLY)
+elseif(VERBS)
     configure_file("${_parts}/verbs.txt"
                    "${_folder}/xl/worksheets/sheet2.xml" COPYONLY)
 endif()

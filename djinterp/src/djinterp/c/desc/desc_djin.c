@@ -13,9 +13,12 @@
 * desc.tree), the session reads its res/desc/<tag>/ lexicons over the
 * built-in ones (DS51 B): its core.lex, and the words of its other .lex files
 * that no core has; and with --tree, the settled line is written into the
-* tree's core.lex, or the --domain's .lex file, in its place. Every lexicon it
-* reads from a file, and the file it writes read back, takes as many phrases
-* a frame as desc.frame_phrases lets (DS67 A).
+* tree's core.lex, or the --domain's .lex file, in its place. With --sheet
+* and --tree, so is each settled row's line (DS74 A): one the file has as it
+* is stays, a word another of the tree's files has is left to it, and while
+* the file has a word with another line and no --replace, the file is not
+* written. Every lexicon it reads from a file, and the file it writes read
+* back, takes as many phrases a frame as desc.frame_phrases lets (DS67 A).
 *
 *
 * path:      /src/djinterp/c/desc/desc_djin.c
@@ -286,6 +289,27 @@ struct dj_internal_desc_djin_tree
     char                    dir[D_INTERNAL_DESC_DJIN_PATH];
     struct dj_desc_lexicon* core;
     struct dj_desc_lexicon* domains;
+};
+
+// dj_internal_desc_djin_args
+//   struct: what `form` was given: its word and the name of its category;
+// the Sheet; the tree it reads, --tree's or else desc.tree's, and whether
+// --tree named it, so that the settled line, or the Sheet's settled lines,
+// go there (DS51 B, DS74 A); the domain whose .lex file takes them; and
+// whether a line replaces its word's own.
+struct dj_internal_desc_djin_args
+{
+    char                              word[D_DESC_ELICIT_NAME];
+    char                              named[D_DESC_ELICIT_NAME];
+    char                              sheet[D_INTERNAL_DESC_DJIN_PATH];
+    char                              domain[D_DESC_ELICIT_NAME];
+    int                               has_word;
+    int                               has_named;
+    int                               has_sheet;
+    int                               has_tree;
+    int                               has_domain;
+    int                               replace;
+    struct dj_internal_desc_djin_tree tree;
 };
 
 #if D_CFG_DESC_ENGLISH
@@ -1698,32 +1722,732 @@ d_internal_desc_djin_report(
                                           : held;
 }
 
+// D_INTERNAL_DESC_DJIN_NAMED
+//   constant: the most bytes of the words a batch run lists of its writing
+// into a tree: those it left, and those it would not put in place.
+#define D_INTERNAL_DESC_DJIN_NAMED  1024u
+
+// dj_internal_desc_djin_into
+//   struct: a batch run's settled lines written into a tree (DS74 A): the
+// file's text as each line is placed, and whether it is still the text
+// d_cli_read_file gave; how many lines were written as new words, put in
+// place of their word's line, and found as they are; and the words left,
+// since another of the tree's files has them, and those the file has with
+// another line, kept for want of --replace.
+struct dj_internal_desc_djin_into
+{
+    char*  text;
+    size_t size;
+    int    read;
+    size_t written;
+    size_t replaced;
+    size_t same;
+    size_t left;
+    size_t kept;
+    char   left_names[D_INTERNAL_DESC_DJIN_NAMED];
+    char   kept_names[D_INTERNAL_DESC_DJIN_NAMED];
+};
+
+/**
+ * @brief Adds a word to a list of words, one space apart; a list with no
+ *        room left for it ends with " ..." once.
+ *
+ * @param[in,out] _names  the list, NUL-ended.
+ * @param[in]     _cap    its size in bytes.
+ * @param[in]     _name   the word.
+ */
+static
+void
+d_internal_desc_djin_name_add(
+    char*       _names,
+    size_t      _cap,
+    const char* _name
+)
+{
+    const size_t used = strlen(_names);
+    const size_t need = strlen(_name) + ((used > 0u) ? 1u : 0u);
+
+    // room for the word, and for " ..." after it
+    if (used + need + 5u <= _cap)
+    {
+        (void)snprintf(_names + used,
+                       _cap - used,
+                       "%s%s",
+                       (used > 0u) ? " " : "",
+                       _name);
+    }
+    else if ( (used < 4u) ||
+              (strcmp(_names + used - 4u,
+                      " ...") != 0) )
+    {
+        (void)snprintf(_names + used,
+                       _cap - used,
+                       " ...");
+    }
+
+    return;
+}
+
+/**
+ * @brief A line of a text: where it starts, and how long it is without its
+ *        break.
+ *
+ * @param[in]  _text   the text.
+ * @param[in]  _size   its size in bytes.
+ * @param[in]  _n      the line, from 1.
+ * @param[out] _start  where it starts.
+ * @return its length; 0 for a line past the text's end.
+ */
+static
+size_t
+d_internal_desc_djin_line_at(
+    const char* _text,
+    size_t      _size,
+    size_t      _n,
+    size_t*     _start
+)
+{
+    size_t at   = 0u;
+    size_t line = 1u;
+    size_t end  = 0u;
+
+    // to the line's start
+    while ( (at < _size) &&
+            (line < _n) )
+    {
+        line += (_text[at] == '\n') ? 1u : 0u;
+        ++at;
+    }
+
+    *_start = at;
+    end     = at;
+
+    // to its end
+    while ( (end < _size) &&
+            (_text[end] != '\n') )
+    {
+        ++end;
+    }
+
+    end -= ( (end > at) &&
+             (_text[end - 1u] == '\r') ) ? 1u : 0u;
+
+    return end - at;
+}
+
+/**
+ * @brief The domain a .lex text's entries are in at one of its lines: the
+ *        last "@domain NAME" line before it, else the core.
+ *
+ * @param[in]  _text  the text.
+ * @param[in]  _size  its size in bytes.
+ * @param[in]  _n     the line, from 1.
+ * @param[out] _out   the domain's name.
+ * @param[in]  _cap   _out's size.
+ */
+static
+void
+d_internal_desc_djin_domain_at(
+    const char* _text,
+    size_t      _size,
+    size_t      _n,
+    char*       _out,
+    size_t      _cap
+)
+{
+    size_t at   = 0u;
+    size_t line = 1u;
+
+    (void)snprintf(_out,
+                   _cap,
+                   "core");
+
+    // each line before it
+    while ( (at < _size) &&
+            (line < _n) )
+    {
+        const char* const brk    = (const char*)memchr(_text + at,
+                                                       '\n',
+                                                       _size - at);
+        const size_t      end    = (brk != NULL) ? (size_t)(brk - _text)
+                                                 : _size;
+        size_t            length = 0u;
+
+        // an @domain line names the domain of the entries after it
+        if ( (end - at > 8u) &&
+             (memcmp(_text + at,
+                     "@domain ",
+                     8u) == 0) )
+        {
+            length = strcspn(_text + at + 8u,
+                             " \t\r\n");
+            length = (at + 8u + length > end) ? end - at - 8u : length;
+            (void)snprintf(_out,
+                           _cap,
+                           "%.*s",
+                           (int)length,
+                           _text + at + 8u);
+        }
+
+        at = (brk != NULL) ? end + 1u : end;
+        ++line;
+    }
+
+    return;
+}
+
+/**
+ * @brief Drops a line's " domain=NAME" where NAME is the domain its place
+ *        gives it already, so that it reads as the file's own lines do.
+ *
+ * @param[in,out] _line    the line.
+ * @param[in]     _domain  the domain at its place.
+ */
+static
+void
+d_internal_desc_djin_undomain(
+    char*       _line,
+    const char* _domain
+)
+{
+    char* const  at     = strstr(_line,
+                                 " domain=");
+    const size_t length = (at != NULL) ? strcspn(at + 8,
+                                                 " ")
+                                       : 0u;
+
+    // the field, where its value is the place's domain
+    if ( (at != NULL) &&
+         (length == strlen(_domain)) &&
+         (strncmp(at + 8,
+                  _domain,
+                  length) == 0) )
+    {
+        memmove(at,
+                at + 8 + length,
+                strlen(at + 8 + length) + 1u);
+    }
+
+    return;
+}
+
+/**
+ * @brief Takes a new text for the tree's file, the old one freed as it was
+ *        made.
+ *
+ * @param[in,out] _into  the writing.
+ * @param[in]     _text  the new text, malloc'd.
+ * @param[in]     _size  its size in bytes.
+ */
+static
+void
+d_internal_desc_djin_into_text(
+    struct dj_internal_desc_djin_into* _into,
+    char*                              _text,
+    size_t                             _size
+)
+{
+    // the text the file gave, or one made here
+    if (_into->read != 0)
+    {
+        d_cli_free(_into->text);
+    }
+    else
+    {
+        free(_into->text);
+    }
+
+    _into->text = _text;
+    _into->size = _size;
+    _into->read = 0;
+
+    return;
+}
+
+/**
+ * @brief Places a settled line whose word the tree's file has: found as it
+ *        is, once a domain= its place gives is dropped; put in place of the
+ *        word's line with --replace; else kept, and its word listed.
+ *
+ * @param[in,out] _into  the writing.
+ * @param[in]     _args  what `form` was given.
+ * @param[in]     _word  the row's verb.
+ * @param[in,out] _line  its settled line, its domain= dropped here.
+ * @param[in]     _at    the line, from 1, the file has the word on.
+ * @param[out]    _why   why not.
+ * @param[in]     _cap   _why's size.
+ * @return 0; -1 for a line not placed, or no memory, said in _why.
+ */
+static
+int
+d_internal_desc_djin_into_has(
+    struct dj_internal_desc_djin_into*       _into,
+    const struct dj_internal_desc_djin_args* _args,
+    const char*                              _word,
+    char*                                    _line,
+    size_t                                   _at,
+    char*                                    _why,
+    size_t                                   _cap
+)
+{
+    char   domain[D_DESC_ELICIT_NAME] = { 0 };
+    char*  out                        = NULL;
+    size_t out_size                   = 0u;
+    size_t at                         = 0u;
+    size_t start                      = 0u;
+    size_t length                     = 0u;
+    int    placed                     = 0;
+
+    d_internal_desc_djin_domain_at(_into->text,
+                                   _into->size,
+                                   _at,
+                                   domain,
+                                   sizeof(domain));
+    d_internal_desc_djin_undomain(_line,
+                                  domain);
+    length = d_internal_desc_djin_line_at(_into->text,
+                                          _into->size,
+                                          _at,
+                                          &start);
+
+    // the file's line, as the settled one is
+    if ( (length == strlen(_line)) &&
+         (memcmp(_into->text + start,
+                 _line,
+                 length) == 0) )
+    {
+        ++_into->same;
+
+        return 0;
+    }
+
+    // another line, and no --replace: kept, and the file left as it is
+    if (_args->replace == 0)
+    {
+        ++_into->kept;
+        d_internal_desc_djin_name_add(_into->kept_names,
+                                      sizeof(_into->kept_names),
+                                      _word);
+
+        return 0;
+    }
+
+    placed = d_desc_lexicon_place(_into->text,
+                                  _into->size,
+                                  _line,
+                                  (_args->has_domain != 0)
+                                      ? NULL
+                                      : D_INTERNAL_DESC_DJIN_PART,
+                                  D_DESC_PLACE_REPLACE,
+                                  &out,
+                                  &out_size,
+                                  &at,
+                                  _why,
+                                  _cap);
+
+    // the word's line, replaced
+    if (placed == 0)
+    {
+        ++_into->replaced;
+        d_internal_desc_djin_into_text(_into,
+                                       out,
+                                       out_size);
+    }
+
+    return (placed == 0) ? 0 : -1;
+}
+
+/**
+ * @brief Places one settled line in the text of the tree's file: where the
+ *        file lacks the word, written in its place, or, with no --domain,
+ *        left where another of the tree's files has the word; where the file
+ *        has it, as d_internal_desc_djin_into_has says.
+ *
+ * @param[in,out] _into  the writing.
+ * @param[in]     _args  what `form` was given.
+ * @param[in]     _word  the row's verb.
+ * @param[in]     _line  its settled line.
+ * @param[out]    _why   why not.
+ * @param[in]     _cap   _why's size.
+ * @return 0; -1 for a line not placed, or no memory, said in _why.
+ */
+static
+int
+d_internal_desc_djin_into_row(
+    struct dj_internal_desc_djin_into*       _into,
+    const struct dj_internal_desc_djin_args* _args,
+    const char*                              _word,
+    const char*                              _line,
+    char*                                    _why,
+    size_t                                   _cap
+)
+{
+    char* const line      = d_internal_desc_djin_copy(_line);
+    char*       out       = NULL;
+    size_t      out_size  = 0u;
+    size_t      at        = 0u;
+    int         placed    = (line != NULL)
+        ? d_desc_lexicon_place(_into->text,
+                               _into->size,
+                               line,
+                               (_args->has_domain != 0)
+                                   ? NULL
+                                   : D_INTERNAL_DESC_DJIN_PART,
+                               D_DESC_PLACE_ADD,
+                               &out,
+                               &out_size,
+                               &at,
+                               _why,
+                               _cap)
+        : -1;
+    const int   elsewhere = ( (placed == 0) &&
+                              (_args->has_domain == 0) &&
+                              (_args->tree.domains != NULL) &&
+                              (d_desc_lexicon_find(_args->tree.domains,
+                                                   _word,
+                                                   D_DESC_CATEGORY_VERB) !=
+                               NULL) ) ? 1 : 0;
+
+    // a word another of the tree's files has: left; a new one: written; one
+    // the file has: as it is, replaced or kept
+    if (elsewhere != 0)
+    {
+        ++_into->left;
+        d_internal_desc_djin_name_add(_into->left_names,
+                                      sizeof(_into->left_names),
+                                      _word);
+        free(out);
+    }
+    else if (placed == 0)
+    {
+        ++_into->written;
+        d_internal_desc_djin_into_text(_into,
+                                       out,
+                                       out_size);
+    }
+    else if (placed == 1)
+    {
+        placed = d_internal_desc_djin_into_has(_into,
+                                               _args,
+                                               _word,
+                                               line,
+                                               at,
+                                               _why,
+                                               _cap);
+    }
+
+    free(line);
+
+    return (placed >= 0) ? 0 : -1;
+}
+
+/**
+ * @brief Whether a Verbs row is settled: a word, a Line, and no Next.
+ *
+ * @param[in] _batch  the run.
+ * @param[in] _row    the row.
+ * @return 1 for a settled row, else 0.
+ */
+static
+int
+d_internal_desc_djin_is_settled(
+    const struct dj_internal_desc_djin_batch* _batch,
+    size_t                                    _row
+)
+{
+    return ( (d_desc_tab_cell(_batch->verbs,
+                              _row,
+                              _batch->verb)[0] != '\0') &&
+             (d_desc_tab_cell(_batch->verbs,
+                              _row,
+                              _batch->line)[0] != '\0') &&
+             (d_desc_tab_cell(_batch->verbs,
+                              _row,
+                              _batch->next)[0] == '\0') ) ? 1 : 0;
+}
+
+/**
+ * @brief Places each settled row's line in the text of the tree's file,
+ *        then reads the text back whole: every word placed in it must be
+ *        there.
+ *
+ * @param[in]     _batch  the run.
+ * @param[in]     _args   what `form` was given.
+ * @param[in,out] _into   the writing, its text the file's.
+ * @param[out]    _why    why not.
+ * @param[in]     _cap    _why's size.
+ * @return 0; -1 for a line not placed, a text that does not read back with
+ *         its words, or no memory, said in _why.
+ */
+static
+int
+d_internal_desc_djin_into_rows(
+    const struct dj_internal_desc_djin_batch* _batch,
+    const struct dj_internal_desc_djin_args*  _args,
+    struct dj_internal_desc_djin_into*        _into,
+    char*                                     _why,
+    size_t                                    _cap
+)
+{
+    struct dj_desc_lexicon* check = NULL;
+    size_t                  found = 0u;
+    int                     held  = 0;
+
+    // each settled row's line, placed
+    for (size_t r = 1u;
+         ( (held == 0) &&
+           (r < d_desc_tab_rows(_batch->verbs)) );
+         ++r)
+    {
+        held = (d_internal_desc_djin_is_settled(_batch,
+                                                r) != 0)
+            ? d_internal_desc_djin_into_row(_into,
+                                            _args,
+                                            d_desc_tab_cell(_batch->verbs,
+                                                            r,
+                                                            _batch->verb),
+                                            d_desc_tab_cell(_batch->verbs,
+                                                            r,
+                                                            _batch->line),
+                                            _why,
+                                            _cap)
+            : 0;
+    }
+
+    check = ( (held == 0) &&
+              (_into->kept == 0u) )
+        ? d_desc_lexicon_new(_batch->session->language,
+                             "check")
+        : NULL;
+    held  = ( (check != NULL) &&
+              (d_desc_lexicon_set_frame_phrases(
+                   check,
+                   d_desc_option_frame_phrases()) == 0) &&
+              (d_desc_lexicon_load(check,
+                                   _into->text,
+                                   _into->size,
+                                   _why,
+                                   _cap) == 0) ) ? 0
+          : (_into->kept != 0u)                   ? held
+                                                  : -1;
+
+    // each settled row's word, read back from the new text
+    for (size_t r = 1u;
+         ( (check != NULL) &&
+           (held == 0) &&
+           (r < d_desc_tab_rows(_batch->verbs)) );
+         ++r)
+    {
+        found += ( (d_internal_desc_djin_is_settled(_batch,
+                                                    r) != 0) &&
+                   (d_desc_lexicon_find(check,
+                                        d_desc_tab_cell(_batch->verbs,
+                                                        r,
+                                                        _batch->verb),
+                                        D_DESC_CATEGORY_VERB) != NULL) )
+            ? 1u : 0u;
+    }
+
+    d_desc_lexicon_free(check);
+
+    // a word placed that does not read back
+    if ( (check != NULL) &&
+         (held == 0) &&
+         (found != _into->written + _into->replaced + _into->same) )
+    {
+        (void)snprintf(_why,
+                       _cap,
+                       "a settled word did not read back from the new text");
+        held = -1;
+    }
+
+    return held;
+}
+
+/**
+ * @brief Says what came of a batch run's writing into a tree: the words kept
+ *        for want of --replace, a fault, or the lines written, replaced and
+ *        found the same, and the words left.
+ *
+ * @param[in] _call   the call.
+ * @param[in] _path   the tree's file.
+ * @param[in] _into   the writing.
+ * @param[in] _error  0, or the errno the file's reading or writing gave.
+ * @param[in] _held   0 where the file is as the lines say, else -1.
+ * @param[in] _why    why not.
+ * @return D_CLI_EXIT_OK where all was said and the file is as the lines say;
+ *         else D_CLI_EXIT_TROUBLE.
+ */
+static
+int
+d_internal_desc_djin_into_said(
+    const struct dj_djin_call*               _call,
+    const char*                              _path,
+    const struct dj_internal_desc_djin_into* _into,
+    int                                      _error,
+    int                                      _held,
+    const char*                              _why
+)
+{
+    char said[D_INTERNAL_DESC_DJIN_PATH + D_INTERNAL_DESC_DJIN_NAMED] = { 0 };
+    int  put  = 0;
+
+    // words with other lines, and no --replace; a fault; else the counts
+    if ( (_error == 0) &&
+         (_into->kept > 0u) )
+    {
+        d_cli_report(_call->program,
+                     D_CLI_SEVERITY_ERROR,
+                     "desc form: %s has %lu of the settled words with "
+                     "another line, so it is left as it was; --replace puts "
+                     "each settled line in its place: %s",
+                     _path,
+                     (unsigned long)_into->kept,
+                     _into->kept_names);
+    }
+    else if (_held != 0)
+    {
+        d_cli_report(_call->program,
+                     D_CLI_SEVERITY_ERROR,
+                     "desc form: %s: %s",
+                     _path,
+                     (_error != 0)       ? strerror(_error)
+                     : (_why[0] != '\0') ? _why
+                                         : "no memory");
+    }
+    else
+    {
+        (void)snprintf(said,
+                       sizeof(said),
+                       "# tree\n%s: %lu written, %lu replaced, %lu the "
+                       "same\n%s%s%s",
+                       _path,
+                       (unsigned long)_into->written,
+                       (unsigned long)_into->replaced,
+                       (unsigned long)_into->same,
+                       (_into->left > 0u)
+                           ? "left, another of the tree's .lex files has "
+                             "them: "
+                           : "",
+                       _into->left_names,
+                       (_into->left > 0u) ? "\n" : "");
+        put = d_internal_desc_djin_put(_call,
+                                       said);
+    }
+
+    return (put == 1) ? D_CLI_EXIT_OK : D_CLI_EXIT_TROUBLE;
+}
+
+/**
+ * @brief Writes a batch run's settled lines into the tree --tree named
+ *        (DS74 A), as one word's form writes its line (DS51 B): into its
+ *        core.lex, or the --domain's .lex file, each in its place. The file
+ *        is written whole over itself once its new text reads back, and not
+ *        at all while it has a settled word with another line and no
+ *        --replace; then the run says what came of it.
+ *
+ * @param[in] _call   the call.
+ * @param[in] _batch  the run, its rows asked.
+ * @param[in] _args   what `form` was given.
+ * @return D_CLI_EXIT_OK once written, or found as the lines say, and said;
+ *         D_CLI_EXIT_TROUBLE for words kept for want of --replace, a file not
+ *         read or written, a line not placed or read back, or no memory,
+ *         said.
+ */
+static
+int
+d_internal_desc_djin_sheet_tree(
+    const struct dj_djin_call*                _call,
+    const struct dj_internal_desc_djin_batch* _batch,
+    const struct dj_internal_desc_djin_args*  _args
+)
+{
+    char                              path[D_INTERNAL_DESC_DJIN_PATH] = { 0 };
+    char                              name[D_DESC_ELICIT_NAME + 8u]   = { 0 };
+    char                              why[D_INTERNAL_DESC_DJIN_WHY]   = { 0 };
+    struct dj_internal_desc_djin_into into                            = { 0 };
+    int                               error                           = 0;
+    int                               held                            = 0;
+    int                               status                          = 0;
+
+    (void)snprintf(name,
+                   sizeof(name),
+                   "%s.lex",
+                   (_args->has_domain != 0) ? _args->domain : "core");
+    into.read = 1;
+    error     = (d_internal_desc_djin_path(path,
+                                           sizeof(path),
+                                           _args->tree.dir,
+                                           _batch->session->language->tag,
+                                           name) != 0)
+        ? ENAMETOOLONG
+        : d_cli_read_file(path,
+                          &into.text,
+                          &into.size);
+    held      = ( (error == 0) &&
+                  (d_internal_desc_djin_into_rows(_batch,
+                                                  _args,
+                                                  &into,
+                                                  why,
+                                                  sizeof(why)) == 0) &&
+                  (into.kept == 0u) ) ? 0 : -1;
+    error     = ( (held == 0) &&
+                  (into.written + into.replaced > 0u) )
+        ? d_cli_write_file(path,
+                           into.text,
+                           into.size)
+        : error;
+    held      = (error != 0) ? -1 : held;
+    status    = d_internal_desc_djin_into_said(_call,
+                                               path,
+                                               &into,
+                                               error,
+                                               held,
+                                               why);
+
+    // the text, freed as it was made
+    if (into.read != 0)
+    {
+        d_cli_free(into.text);
+    }
+    else
+    {
+        free(into.text);
+    }
+
+    return status;
+}
+
 /**
  * @brief The batch run over the review Sheet (DS34 A): the Sheet read, set up
  *        (the Verbs tab, its columns and rows), each verb asked from its row,
- *        and the Sheet written whole over itself.
+ *        and the Sheet written whole over itself; with --tree, the settled
+ *        lines written into the tree (DS74 A).
  *
  * @param[in]     _call  the call.
- * @param[in]     _path  the Sheet's file.
- * @param[in,out] _tree  the tree the session reads, "" for none (DS51 B).
+ * @param[in,out] _args  what `form` was given: the Sheet's file, and the tree
+ *                       the session reads, "" for none (DS51 B); the tree's
+ *                       lexicons freed.
  * @return D_CLI_EXIT_OK when every verb is settled; D_CLI_EXIT_NO when some
  *         wait for answers; D_CLI_EXIT_TROUBLE for a Sheet that could not be
- *         read, set up or written, a tree not read, or no memory, said.
+ *         read, set up or written, a tree not read or not written, or no
+ *         memory, said.
  */
 static
 int
 d_internal_desc_djin_sheet(
     const struct dj_djin_call*         _call,
-    const char*                        _path,
-    struct dj_internal_desc_djin_tree* _tree
+    struct dj_internal_desc_djin_args* _args
 )
 {
+    const char* const                  path  = _args->sheet;
+    struct dj_internal_desc_djin_tree* tree  = &_args->tree;
     struct dj_internal_desc_djin_batch batch = { 0 };
     char   why[D_INTERNAL_DESC_DJIN_WHY]     = { 0 };
     char*  bytes = NULL;
     size_t size  = 0u;
     void*  out   = NULL;
-    int    error = d_cli_read_file(_path,
+    int    error = d_cli_read_file(path,
                                    &bytes,
                                    &size);
     int    held  = (error == 0) ? 0 : -1;
@@ -1737,7 +2461,7 @@ d_internal_desc_djin_sheet(
                                                    why,
                                                    sizeof(why)) : NULL;
     batch.session = (batch.book != NULL)
-        ? d_internal_desc_djin_session(_tree,
+        ? d_internal_desc_djin_session(tree,
                                        why,
                                        sizeof(why))
         : NULL;
@@ -1752,7 +2476,7 @@ d_internal_desc_djin_sheet(
                                &size,
                                why,
                                sizeof(why)) == 0) ) ? 0 : -1;
-    error = (held == 0) ? d_cli_write_file(_path,
+    error = (held == 0) ? d_cli_write_file(path,
                                            out,
                                            size) : 0;
     held  = (error != 0) ? -1 : held;
@@ -1762,7 +2486,7 @@ d_internal_desc_djin_sheet(
         d_cli_report(_call->program,
                      D_CLI_SEVERITY_ERROR,
                      "desc form: %s: %s",
-                     _path,
+                     path,
                      (error != 0)
                          ? strerror(error)
                          : (why[0] != '\0') ? why : "no memory");
@@ -1771,9 +2495,17 @@ d_internal_desc_djin_sheet(
     held = ( (held == 0) &&
              (d_internal_desc_djin_report(_call,
                                           &batch) == 0) ) ? -1 : held;
+
+    // with --tree, the settled lines into the tree (DS74 A)
+    held = ( (held == 0) &&
+             (_args->has_tree != 0) &&
+             (d_internal_desc_djin_sheet_tree(_call,
+                                              &batch,
+                                              _args) != D_CLI_EXIT_OK) ) ? -1
+                                                                         : held;
     free(out);
     d_desc_free(batch.session);
-    d_internal_desc_djin_tree_free(_tree);
+    d_internal_desc_djin_tree_free(tree);
     d_desc_book_free(batch.book);
 
     return (held != 0) ? D_CLI_EXIT_TROUBLE
@@ -1788,30 +2520,11 @@ d_internal_desc_djin_sheet(
 // 5.  THE COMMAND
 //==============================================================================
 
-// dj_internal_desc_djin_args
-//   struct: what `form` was given: its word and the name of its category;
-// the Sheet; the tree it reads, --tree's or else desc.tree's, and whether
-// --tree named it, so that the settled line goes there; the domain whose
-// .lex file takes the line; and whether the line replaces the word's own.
-struct dj_internal_desc_djin_args
-{
-    char                              word[D_DESC_ELICIT_NAME];
-    char                              named[D_DESC_ELICIT_NAME];
-    char                              sheet[D_INTERNAL_DESC_DJIN_PATH];
-    char                              domain[D_DESC_ELICIT_NAME];
-    int                               has_word;
-    int                               has_named;
-    int                               has_sheet;
-    int                               has_tree;
-    int                               has_domain;
-    int                               replace;
-    struct dj_internal_desc_djin_tree tree;
-};
-
 /**
  * @brief `form`'s define: its word, an operand; its category and the Sheet;
- *        and where a settled word goes: the tree, the domain, and whether it
- *        replaces the word's line (DS51 B).
+ *        and where a settled line goes, or the Sheet's settled lines: the
+ *        tree, the domain, and whether a line replaces its word's (DS51 B,
+ *        DS74 A).
  *
  * @param[in]     _program  the program; unused.
  * @param[in,out] _command  the command.
@@ -1846,18 +2559,19 @@ d_internal_desc_djin_form_define(
                                  D_DESC_DJIN_TREE,
                                  "a tree, the folder holding res/desc/: read "
                                  "its lexicons over the built-in ones, and "
-                                 "write the settled line into its core.lex "
-                                 "in its place");
+                                 "write the settled line, or with --sheet "
+                                 "each settled row's, into its core.lex in "
+                                 "its place");
     struct dj_arg_option* const domain   =
         d_arg_command_add_option(_command,
                                  D_DESC_DJIN_DOMAIN,
                                  "with --tree, the domain whose .lex file "
-                                 "takes the line, not core.lex: "
+                                 "takes the lines, not core.lex: "
                                  "container.stack");
     struct dj_arg_option* const replace  =
         d_arg_command_add_flag(_command,
                                D_DESC_DJIN_REPLACE,
-                               "with --tree, put the line in place of the "
+                               "with --tree, put a line in place of its "
                                "word's own, where the file has one");
 
     (void)_program;
@@ -1935,7 +2649,7 @@ d_internal_desc_djin_domain_named(
 /**
  * @brief Reads what `form` was given (dj_internal_desc_djin_args), the tree
  *        --tree's or else desc.tree's, and refuses what does not go
- *        together: --domain or --replace without --tree or with --sheet, and
+ *        together: --domain or --replace without --tree, and
  *        a domain that names no .lex file.
  *
  * @param[in]  _call  the call.
@@ -1986,10 +2700,9 @@ d_internal_desc_djin_args(
     const char* const why =
         ( ( (_args->has_domain != 0) ||
             (_args->replace != 0) ) &&
-          ( (_args->has_tree == 0) ||
-            (_args->has_sheet != 0) ) )
-            ? "--domain and --replace say where a word asked about goes: "
-              "with --tree, and not --sheet"
+          (_args->has_tree == 0) )
+            ? "--domain and --replace say where settled lines go: with "
+              "--tree"
         : ( (_args->has_domain != 0) &&
             (d_internal_desc_djin_domain_named(_args->domain) == 0) )
             ? "--domain takes a domain's name, as a .lex file's @domain "
@@ -2380,8 +3093,7 @@ d_internal_desc_djin_sheet_run(
 
 #if D_CFG_DESC_ENGLISH
     return d_internal_desc_djin_sheet(_call,
-                                      _args->sheet,
-                                      &_args->tree);
+                                      _args);
 #else
     d_cli_report(_call->program,
                  D_CLI_SEVERITY_ERROR,
