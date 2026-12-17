@@ -43,7 +43,7 @@
 * path:      /src/djinterp/tools/djinterp/djinterp_commands.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.16
 *******************************************************************************/
 #include "./djinterp_commands.h"  // corresponding header
 // std
@@ -2451,7 +2451,8 @@ d_internal_djinterp_err(
 
 /**
  * @brief The work of each djin command: fills the call record (DESIGN.html
- *        6.2) and calls the command's run.
+ *        6.2), with no blocks, since no interpreter runs a command given on
+ *        the command line, and calls the command's run.
  *
  * @param[in,out] _program  the program.
  * @param[in]     _command  the parse's command: the options and operands the
@@ -2502,7 +2503,10 @@ d_internal_djinterp_route(
                                   &watch),
             { d_internal_djinterp_err, NULL },
             NULL,
-            &output
+            &output,
+            NULL,
+            0u,
+            NULL
         };
 
         status = route->command->run(&call);
