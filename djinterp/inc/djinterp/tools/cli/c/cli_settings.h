@@ -139,6 +139,7 @@ TABLE OF CONTENTS
 #include "../../../../re_std/c/cstdint/dstdint.h"  // int32_t
 
 
+// forward declarations
 struct dj_option_env;
 
 D_EXTERN_C_BEGIN

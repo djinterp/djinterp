@@ -156,6 +156,12 @@ TABLE OF CONTENTS
 #include "../../../../re_std/c/cstdint/dstdint.h"          // uint32_t
 
 
+// forward declarations
+struct dj_cli_json;         // the description's writer (cli_help.h)
+struct dj_cli_plugin_host;  // a plugin's host (cli_plugin.h)
+struct dj_cli_program;      // the program (2.3)
+
+
 //==============================================================================
 // 1.  VOCABULARY
 //==============================================================================
@@ -256,8 +262,6 @@ enum dj_cli_severity
 // returns the status the program exits with - D_CLI_EXIT_OK, D_CLI_EXIT_NO
 // or D_CLI_EXIT_TROUBLE - having said what went wrong, if anything, through
 // the reports of section 7.
-struct dj_cli_program;
-
 typedef int (*dj_cli_command_fn)(struct dj_cli_program* _program,
                                 struct dj_arg_command* _command,
                                 void*                 _context);
@@ -268,8 +272,6 @@ typedef int (*dj_cli_command_fn)(struct dj_cli_program* _program,
 // it was set with, the program, and the writer, in the description's object,
 // where it writes members of the program's own after the kit's. It returns
 // D_ARG_OK, or a status that ends the description with it.
-struct dj_cli_json;
-
 typedef int (*dj_cli_help_json_fn)(void*                        _context,
                                    const struct dj_cli_program* _program,
                                    struct dj_cli_json*          _json);
@@ -420,8 +422,6 @@ struct dj_cli_build
 
 // 2.3    The program
 //------------------------------------------------------------------------------
-struct dj_cli_plugin_host;
-
 // 2.3.1
 // dj_cli_program
 //   struct: a program over a parser it does not own. `name` is the program's

@@ -101,6 +101,7 @@ TABLE OF CONTENTS
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t
 
 
+// forward declarations
 struct dj_parse_expr_term;
 
 NS_DJINTERP
@@ -202,6 +203,10 @@ struct DDiagnostic
 class DScript
 {
 private:
+    // DHeld
+    //   struct: what a script holds - its tokens, its text, its errors and
+    // the term with its root - laid out where the script is defined
+    // (language.cpp), so that no reader of this header depends on it.
     struct DHeld;
 
 public:

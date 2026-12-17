@@ -104,7 +104,8 @@ TABLE OF CONTENTS
 #include "../../modules/parse/cpp/cli/arg_parser/arg_parser.hpp"  // DArgParser,
                                                                   // DCommand,
                                                                   // DCString,
-                                                                  // DText, guard
+                                                                  // DText,
+                                                                  // guard
 #include "./c/cli_plugin.h"                           // dj_cli_plugin_host,
                                                       // the plugin calls
 #include "./c/cli_program.h"                          // dj_cli_program,

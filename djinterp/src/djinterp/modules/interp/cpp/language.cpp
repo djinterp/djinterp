@@ -41,7 +41,7 @@ NS_INTERP
 // 1.  THE SCRIPT
 //==============================================================================
 
-// script::held
+// DScript::DHeld
 //   struct: what a script holds: its tokens, its text, its errors, and the
 // term with its root.
 struct DScript::DHeld

@@ -562,11 +562,15 @@ d_internal_cli_settings_reason(
     return checked.reason;
 }
 
-/*
-d_internal_cli_settings_choice_of
-  A choice of the kit's djin, by name: `_fallback`, its knob, before the
-settings are started or where the djin has no such row.
-*/
+// forward declarations
+/**
+ * @brief Reads a choice of the kit's djin, by name.
+ *
+ * @param[in] _name      the setting's name within the kit's djin.
+ * @param[in] _fallback  its knob: the value before the settings are started,
+ *                       or where the djin has no such row.
+ * @return the binding in force, or `_fallback`.
+ */
 static
 int64_t
 d_internal_cli_settings_choice_of(
@@ -574,11 +578,14 @@ d_internal_cli_settings_choice_of(
     int64_t     _fallback
 );
 
-/*
-d_internal_cli_settings_flag
-  A bool of the kit's djin, by name: `_fallback`, its knob, before the
-settings are started or where the djin has no such row.
-*/
+/**
+ * @brief Reads a bool of the kit's djin, by name.
+ *
+ * @param[in] _name      the setting's name within the kit's djin.
+ * @param[in] _fallback  its knob: the value before the settings are started,
+ *                       or where the djin has no such row.
+ * @return the binding in force, or `_fallback`.
+ */
 static
 bool
 d_internal_cli_settings_flag(

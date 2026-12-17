@@ -431,6 +431,7 @@ struct dj_cli_internal_shape
     bool                        pointer;
 };
 
+// forward declarations
 /**
  * @brief Appends to a room of its own, cut at the room's end; asks for no
  *        memory.
@@ -788,6 +789,7 @@ d_internal_cli_spare(
            : D_ARG_OK;
 }
 
+// forward declarations
 /**
  * @brief d_internal_cli_spare with its arguments given.
  *
