@@ -56,36 +56,36 @@ struct dj_cli_internal_edit_option
 };
 
 // A's operand, written back; B's, written to standard output
-static const char* const dj_cli_internal_edit_back =
+static const char* const dj_internal_cli_edit_back =
     ", written back where it was read; - for standard input, written to "
     "standard output";
-static const char* const dj_cli_internal_edit_output =
+static const char* const dj_internal_cli_edit_output =
     ", written to standard output, or with -i back where it was read; - for "
     "standard input";
 
 // A's `-o`; B's `-o`, `-i`; and `-n`, which names nothing
-static const struct dj_cli_internal_edit_option dj_cli_internal_edit_out_a =
+static const struct dj_cli_internal_edit_option dj_internal_cli_edit_out_a =
 {
     "-o,--out",
     "write ",
     " to FILE, - for standard output, and leave the one read as it was",
     "FILE"
 };
-static const struct dj_cli_internal_edit_option dj_cli_internal_edit_out_b =
+static const struct dj_cli_internal_edit_option dj_internal_cli_edit_out_b =
 {
     "-o,--out",
     "write ",
     " to FILE, and leave the one read as it was",
     "FILE"
 };
-static const struct dj_cli_internal_edit_option dj_cli_internal_edit_in_place =
+static const struct dj_cli_internal_edit_option dj_internal_cli_edit_in_place =
 {
     "-i,--in-place",
     "write ",
     " back where it was read",
     NULL
 };
-static const struct dj_cli_internal_edit_option dj_cli_internal_edit_dry =
+static const struct dj_cli_internal_edit_option dj_internal_cli_edit_dry =
 {
     "-n,--dry-run",
     "write nothing; say what would change",
@@ -105,7 +105,7 @@ static const struct dj_cli_internal_edit_option dj_cli_internal_edit_dry =
  */
 static
 char*
-d_cli_internal_edit_words(
+d_internal_cli_edit_words(
     const char* _before,
     const char* _what,
     const char* _after
@@ -150,7 +150,7 @@ d_cli_internal_edit_words(
  */
 static
 int
-d_cli_internal_edit_refused(
+d_internal_cli_edit_refused(
     struct dj_cli_program* _program
 )
 {
@@ -180,12 +180,12 @@ d_cli_internal_edit_refused(
  * @param[in]     _what     what the command changes.
  * @param[out]    _made     receives the option once added; untouched when
  *                          it was not.
- * @return D_ARG_OK, or why not, kept as d_cli_internal_edit_refused keeps
+ * @return D_ARG_OK, or why not, kept as d_internal_cli_edit_refused keeps
  *         it.
  */
 static
 int
-d_cli_internal_edit_add(
+d_internal_cli_edit_add(
     struct dj_cli_program*                    _program,
     struct dj_arg_command*                    _command,
     const struct dj_cli_internal_edit_option* _option,
@@ -193,7 +193,7 @@ d_cli_internal_edit_add(
     struct dj_arg_option**                    _made
 )
 {
-    char* const           words = d_cli_internal_edit_words(_option->before,
+    char* const           words = d_internal_cli_edit_words(_option->before,
                                                             _what,
                                                             _option->after);
     struct dj_arg_option* made  = NULL;
@@ -215,7 +215,7 @@ d_cli_internal_edit_add(
     // the flag refused
     if (!made)
     {
-        return d_cli_internal_edit_refused(_program);
+        return d_internal_cli_edit_refused(_program);
     }
 
     *_made = made;
@@ -225,7 +225,7 @@ d_cli_internal_edit_add(
          (d_arg_option_set_type_name(made,
                                      _option->type_name) != D_ARG_OK) )
     {
-        return d_cli_internal_edit_refused(_program);
+        return d_internal_cli_edit_refused(_program);
     }
 
     return D_ARG_OK;
@@ -260,11 +260,11 @@ d_cli_edit_add_operand(
     const bool to_output = ( (_program->flags &
                               D_CLI_PROGRAM_EDITS_TO_OUTPUT) != 0u );
     char* const words =
-        d_cli_internal_edit_words(_what,
+        d_internal_cli_edit_words(_what,
                                   "",
                                   (to_output)
-                                  ? dj_cli_internal_edit_output
-                                  : dj_cli_internal_edit_back);
+                                  ? dj_internal_cli_edit_output
+                                  : dj_internal_cli_edit_back);
     struct dj_arg_option* const operand =
         (words != NULL)
         ? d_arg_command_add_option(_command,
@@ -277,7 +277,7 @@ d_cli_edit_add_operand(
     // the operand refused
     if (!operand)
     {
-        (void)d_cli_internal_edit_refused(_program);
+        (void)d_internal_cli_edit_refused(_program);
 
         return NULL;
     }
@@ -314,10 +314,10 @@ d_cli_edit_add_options(
     const bool to_output = ( (_program->flags &
                               D_CLI_PROGRAM_EDITS_TO_OUTPUT) != 0u );
     int        status    = (to_output)
-                           ? d_cli_internal_edit_add(
+                           ? d_internal_cli_edit_add(
                                  _program,
                                  _command,
-                                 &dj_cli_internal_edit_in_place,
+                                 &dj_internal_cli_edit_in_place,
                                  _what,
                                  &_edit->in_place)
                            : D_ARG_OK;
@@ -325,11 +325,11 @@ d_cli_edit_add_options(
     // the first flag added: the second
     if (status == D_ARG_OK)
     {
-        status = d_cli_internal_edit_add(_program,
+        status = d_internal_cli_edit_add(_program,
                                          _command,
                                          (to_output)
-                                         ? &dj_cli_internal_edit_out_b
-                                         : &dj_cli_internal_edit_out_a,
+                                         ? &dj_internal_cli_edit_out_b
+                                         : &dj_internal_cli_edit_out_a,
                                          _what,
                                          &_edit->out);
     }
@@ -340,13 +340,13 @@ d_cli_edit_add_options(
          (d_arg_option_excludes(_edit->out,
                                 _edit->in_place) != D_ARG_OK) )
     {
-        status = d_cli_internal_edit_refused(_program);
+        status = d_internal_cli_edit_refused(_program);
     }
 
     return (status == D_ARG_OK)
-           ? d_cli_internal_edit_add(_program,
+           ? d_internal_cli_edit_add(_program,
                                      _command,
-                                     &dj_cli_internal_edit_dry,
+                                     &dj_internal_cli_edit_dry,
                                      _what,
                                      &_edit->dry_run)
            : status;
@@ -368,7 +368,7 @@ d_cli_edit_add_options(
  */
 static
 bool
-d_cli_internal_edit_value(
+d_internal_cli_edit_value(
     const struct dj_arg_option* _option,
     struct dj_pack_text*        _value
 )
@@ -397,14 +397,14 @@ d_cli_internal_edit_value(
  */
 static
 bool
-d_cli_internal_edit_on(
+d_internal_cli_edit_on(
     const struct dj_arg_option* _flag
 )
 {
     struct dj_pack_text value = D_PACK_TEXT_NONE;
     bool                on    = false;
 
-    return ( (d_cli_internal_edit_value(_flag,
+    return ( (d_internal_cli_edit_value(_flag,
                                         &value)) &&
              (d_arg_parse_bool(value,
                                _flag->integer_rule,
@@ -420,7 +420,7 @@ d_cli_internal_edit_on(
  */
 static
 bool
-d_cli_internal_edit_standard(
+d_internal_cli_edit_standard(
     struct dj_pack_text _name
 )
 {
@@ -451,24 +451,24 @@ d_cli_edit_target(
     struct dj_pack_text name = D_PACK_TEXT_NONE;
 
     // -o: a file, or standard output
-    if (d_cli_internal_edit_value(_edit->out,
+    if (d_internal_cli_edit_value(_edit->out,
                                   &name))
     {
-        return (d_cli_internal_edit_standard(name))
+        return (d_internal_cli_edit_standard(name))
                ? (int)D_CLI_EDIT_OUTPUT
                : (int)D_CLI_EDIT_OUT;
     }
 
     // B, without -i
     if ( ( (_program->flags & D_CLI_PROGRAM_EDITS_TO_OUTPUT) != 0u ) &&
-         (!d_cli_internal_edit_on(_edit->in_place)) )
+         (!d_internal_cli_edit_on(_edit->in_place)) )
     {
         return (int)D_CLI_EDIT_OUTPUT;
     }
 
-    return ( (d_cli_internal_edit_value(_edit->operand,
+    return ( (d_internal_cli_edit_value(_edit->operand,
                                         &name)) &&
-             (d_cli_internal_edit_standard(name)) )
+             (d_internal_cli_edit_standard(name)) )
            ? (int)D_CLI_EDIT_OUTPUT
            : (int)D_CLI_EDIT_BACK;
 }
@@ -483,7 +483,7 @@ d_cli_edit_dry_run(
 )
 {
     return ( (_edit != NULL) &&
-             (d_cli_internal_edit_on(_edit->dry_run)) );
+             (d_internal_cli_edit_on(_edit->dry_run)) );
 }
 
 // 2.3    Writing it
@@ -500,7 +500,7 @@ d_cli_edit_dry_run(
  */
 static
 int
-d_cli_internal_edit_output_write(
+d_internal_cli_edit_output_write(
     const struct dj_cli_program* _program,
     const void*                  _data,
     size_t                       _length
@@ -538,7 +538,7 @@ d_cli_internal_edit_output_write(
  */
 static
 int
-d_cli_internal_edit_file_write(
+d_internal_cli_edit_file_write(
     const struct dj_cli_program* _program,
     struct dj_pack_text          _name,
     const void*                  _data,
@@ -617,19 +617,19 @@ d_cli_edit_write(
     // to the output, where the edit goes there
     if (place == (int)D_CLI_EDIT_OUTPUT)
     {
-        return d_cli_internal_edit_output_write(_program,
+        return d_internal_cli_edit_output_write(_program,
                                                 _data,
                                                 _length);
     }
 
     struct dj_pack_text name = D_PACK_TEXT_NONE;
 
-    (void)d_cli_internal_edit_value((place == (int)D_CLI_EDIT_OUT)
+    (void)d_internal_cli_edit_value((place == (int)D_CLI_EDIT_OUT)
                                     ? _edit->out
                                     : _edit->operand,
                                     &name);
 
-    return d_cli_internal_edit_file_write(_program,
+    return d_internal_cli_edit_file_write(_program,
                                           name,
                                           _data,
                                           _length);

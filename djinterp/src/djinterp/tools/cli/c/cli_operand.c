@@ -46,7 +46,7 @@
  */
 static
 bool
-d_cli_internal_operand_prefix(
+d_internal_cli_operand_prefix(
     const char* _prefix
 )
 {
@@ -80,7 +80,7 @@ d_cli_internal_operand_prefix(
  */
 static
 int
-d_cli_internal_operand_file(
+d_internal_cli_operand_file(
     const struct dj_cli_program* _program,
     const char*                  _word,
     const char*                  _what
@@ -149,7 +149,7 @@ d_cli_named_operand(
          (!_prefix)  ||
          (!_what)    ||
          (!_name)    ||
-         (!d_cli_internal_operand_prefix(_prefix)) )
+         (!d_internal_cli_operand_prefix(_prefix)) )
     {
         return D_ARG_ERROR_BAD_ARGUMENT;
     }
@@ -168,7 +168,7 @@ d_cli_named_operand(
 
     *_name = _word + length + 1u;
 
-    return d_cli_internal_operand_file(_program,
+    return d_internal_cli_operand_file(_program,
                                        _word,
                                        _what);
 }
