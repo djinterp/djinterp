@@ -7,9 +7,12 @@
 #     ask NAME KIND "PROMPT"  a question; KIND judge, pick, one or type
 #     choice NAME "TEXT"      a choice of the question above it
 #     pattern "TEXT"          the sentence each of its choices is made from
+#     pattern perfect "TEXT"  the same, for a phrase said in the perfect
 #     role NAME "TEXT"        what a phrase in that role says, in plain words
 #     mark PREP ROLE...       the roles a preposition may mark besides its own
-#     phrase PREP "TEXT"      what follows a preposition in its sentences
+#     phrase PREP "TEXT"      what follows a preposition in its sentences,
+#                             "perfect" after it where they are said in the
+#                             perfect ("you have pushed it since the start")
 #     group NAME PREP...      phrases any verb may take, asked about together
 # A question's name is its category's (verb, noun, adj or adv), a dot, and
 # what it asks; the form asks a category's questions, and refuses questions
@@ -52,6 +55,7 @@ choice obj+as "you {base} it as the top"
 # list of phrases any verb may take (core.gram's adjunct lines), nor "as"
 ask verb.preps pick "Which of these can you say?"
 pattern "{subject} {base} {object?} {prep} {phrase}"
+pattern perfect "{subject} have {part} {object?} {prep} {phrase}"
 
 # the role a phrase it takes marks, where its preposition may mark another
 ask verb.role one "In “{sentence}”, what does “{prep} {phrase}” say?"
@@ -60,6 +64,7 @@ ask verb.role one "In “{sentence}”, what does “{prep} {phrase}” say?"
 # one on core.gram's list, and one (other) for those on it in no group
 ask verb.adjuncts pick "Which of these can you say?"
 pattern "{subject} {base} {object?} {prep} {phrase}"
+pattern perfect "{subject} have {part} {object?} {prep} {phrase}"
 group where at in on near inside outside behind beside under above below
 group apart between among around
 group when during after before until since within
@@ -236,7 +241,10 @@ phrase out "the box"
 phrase outside "the box"
 phrase over "the box"
 phrase past "the box"
-phrase since "the start"
+# since says how long something has gone on, which English says in the
+# perfect: "you have pushed it since the start", not "you push it since the
+# start" (DS68 A)
+phrase since "the start" perfect
 phrase through "the list"
 phrase to "the box"
 phrase toward "the box"

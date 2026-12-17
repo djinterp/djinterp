@@ -18,18 +18,23 @@
 ;     ask NAME KIND "PROMPT"   a question; KIND judge, pick, one or type
 ;     choice NAME "TEXT"       a choice of the last question before it
 ;     pattern "TEXT"           what the last question's choices are made from
+;     pattern perfect "TEXT"   the same, for a phrase said in the perfect
 ;     role NAME "TEXT"         what a phrase in that role says
 ;     mark PREP ROLE...        the roles a preposition may mark besides its own
 ;     phrase PREP "TEXT"       what follows a preposition in its sentences
+;     phrase PREP "TEXT" perfect  the same, its sentences in the perfect
 ;     group NAME PREP...       phrases any verb may take, asked about together
-; So a choice and a pattern come after a question. A question's name is
+; So a choice and a pattern come after a question. A phrase line that ends in
+; perfect has its sentences made from a question's pattern in the perfect
+; ("you have pushed it since the start", DS68 A). A question's name is
 ; names joined by dots (verb.takes), a choice's by "+" (obj+that). A text is
 ; quoted, and holds no quote, no backslash and no control character; a brace
 ; in it opens a slot, a name and "?" or not, that a brace closes: {base},
 ; {object?}.
 ;   What ABNF does not say: which questions a category's form needs, of which
 ; kinds, and the choices of its forms question (desc_elicit.c says, and
-; refuses questions that lack one); that a slot names a form, a part of what
+; refuses questions that lack one), and that where a phrase is in the
+; perfect each question about prepositions has a pattern in the perfect; that a slot names a form, a part of what
 ; a sentence is filled with, or a word line.
 ;   Where the reader takes more: desc_gen joins a quoted text a line break
 ; splits. Where it takes less, by limits it counts: 64 lines of a kind, 40
@@ -39,7 +44,7 @@
 ; path:      /res/abnf/desc/desc_elicit.abnf
 ; link(s):   TBA
 ; author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-;                                                            revised: 2026.12.11
+;                                                            revised: 2026.12.16
 ;*******************************************************************************
 
 elicit-file  = *( skip-line / el-free ) *( el-asked *( skip-line / el-free /
@@ -54,10 +59,10 @@ el-word      = %s"word" fsp el-name fsp el-text
 el-ask       = %s"ask" fsp el-ask-name fsp el-kind fsp el-text
 el-kind      = %s"judge" / %s"pick" / %s"one" / %s"type"
 el-choice    = %s"choice" fsp el-choice-name fsp el-text
-el-pattern   = %s"pattern" fsp el-text
+el-pattern   = %s"pattern" [ fsp %s"perfect" ] fsp el-text
 el-role      = %s"role" fsp el-name fsp el-text
 el-mark      = %s"mark" fsp el-prep 1*( fsp el-name )
-el-phrase    = %s"phrase" fsp el-prep fsp el-text
+el-phrase    = %s"phrase" fsp el-prep fsp el-text [ fsp %s"perfect" ]
 el-group     = %s"group" fsp el-name 1*( fsp el-prep )
 
 ; ---- names, words and texts ------------------------------------------------

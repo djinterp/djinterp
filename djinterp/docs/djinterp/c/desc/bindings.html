@@ -1079,9 +1079,11 @@ form on its new words (S3) instead of writing their lines by hand.
 ask NAME KIND &quot;PROMPT&quot;  ; a question; KIND judge, pick, one or type
 choice NAME &quot;TEXT&quot;      ; a choice of the question above it
 pattern &quot;TEXT&quot;          ; what a question about prepositions is made of
+pattern perfect &quot;TEXT&quot;  ; the same, for a phrase said in the perfect
 role NAME &quot;TEXT&quot;        ; what a phrase in that role says
 mark PREP ROLE...       ; the roles a preposition may mark besides its own
 phrase PREP &quot;TEXT&quot;      ; what follows a preposition in its sentences
+phrase PREP &quot;TEXT&quot; perfect  ; the same, its sentences in the perfect
 group NAME PREP...      ; phrases any verb may take, asked about together</code></pre>
 <ul>
 <li><strong>Q1.</strong> A question's name is its category's
@@ -1093,6 +1095,12 @@ every language: a language's file gives only the words. Facts no
 <code>.lex</code> field holds yet go to the review row only (DS36 C).</li>
 <li><strong>Q3.</strong> A gloss typed in uses only words a lexicon has
 (L23 A).</li>
+<li><strong>Q4.</strong> A phrase line that ends in <code>perfect</code>
+has its sentences said in the perfect, from a question's
+<code>pattern perfect</code>: English's <em>since</em>, &quot;you have
+pushed it since the start&quot; (DS68 A). Where a phrase is in the
+perfect, each question about prepositions has a pattern in the perfect,
+or the form refuses the questions.</li>
 </ul>
 <hr />
 <h2 id="7-procedure">7. Procedure</h2>

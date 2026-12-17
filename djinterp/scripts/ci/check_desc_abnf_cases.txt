@@ -556,6 +556,11 @@ mark on onto
 mark at to toward
 phrase onto "the box"
 group where at in on near
+=== elicit ok: a phrase and a pattern in the perfect (DS68 A)
+ask verb.adjuncts pick "Which of these can you say?"
+pattern "{subject} {base} {object?} {prep} {phrase}"
+pattern perfect "{subject} have {part} {object?} {prep} {phrase}"
+phrase since "the start" perfect
 === elicit ok: a question's line carried on to the next, a comment between
 ask noun.name judge   # whether it is a name
     # the prompt
@@ -687,6 +692,16 @@ word Subject "you"
 choice 2obj "you {base} it"
 === elicit no: a quote run into a word
 word subject "you"r
+=== elicit no: a phrase in an aspect a form has not
+phrase since "the start" progressive
+=== elicit no: perfect before a phrase's text, where a pattern has it
+phrase since perfect "the start"
+=== elicit no: perfect after a pattern's text, where a phrase has it
+ask verb.adjuncts pick "Which of these can you say?"
+pattern "{subject} have {part} {object?} {prep} {phrase}" perfect
+=== elicit no: a pattern in the perfect with no text
+ask verb.adjuncts pick "Which of these can you say?"
+pattern perfect
 === elicit no: a mark with no roles
 mark on
 === elicit no: a group's preposition with a digit

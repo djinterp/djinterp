@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/c/desc/desc_session_tests_elicit.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.16
 *******************************************************************************/
 #include "./desc_session_tests.h"  // corresponding header
 // std
@@ -798,6 +798,152 @@ d_tests_desc_elicit_roles(
                  (strstr(line,
                          "at>") == NULL));
     d_desc_elicit_free(form);
+    d_desc_free(session);
+
+    return;
+}
+
+
+/**
+ * @brief Drives a form by a script until it asks the question named, and
+ *        gives that question.
+ *
+ * @param[in,out] _form    the form.
+ * @param[in]     _script  the script, "NAME=answer" lines, NULL-ended.
+ * @param[in]     _name    the question's name.
+ * @param[out]    _q       the question.
+ * @return 1 when it asked it; else 0.
+ */
+static int
+d_tests_desc_elicit_until(
+    struct dj_desc_elicit*          _form,
+    const char* const*              _script,
+    const char*                     _name,
+    struct dj_desc_elicit_question* _q
+)
+{
+    struct dj_tests_desc_elicit_run run   = { 0 };
+    size_t                          steps = 0u;
+
+    // each question before the one named, answered from the script
+    while ( (steps++ < D_TESTS_DESC_ELICIT_STEPS) &&
+            (d_desc_elicit_next(_form,
+                                _q) == 1) )
+    {
+        // the one named: given
+        if (strcmp(_q->name,
+                   _name) == 0)
+        {
+            return 1;
+        }
+
+        (void)d_desc_elicit_answer(_form,
+                                   d_tests_desc_elicit_answer(_script,
+                                                              _q,
+                                                              &run),
+                                   NULL,
+                                   0u);
+    }
+
+    return 0;
+}
+
+/**
+ * @brief Whether a question has a choice of the text given.
+ *
+ * @param[in] _q     the question.
+ * @param[in] _text  the text.
+ * @return 1 when it has; else 0.
+ */
+static int
+d_tests_desc_elicit_offers(
+    const struct dj_desc_elicit_question* _q,
+    const char*                           _text
+)
+{
+    // each choice, for the text
+    for (size_t c = 0u; c < _q->count; ++c)
+    {
+        if (strcmp(_q->choices[c],
+                   _text) == 0)
+        {
+            return 1;
+        }
+    }
+
+    return 0;
+}
+
+/*
+d_tests_desc_elicit_perfect
+  A phrase whose sentences are said in the perfect (DS68 A): since.
+  Tests the following:
+  - the when group's since in the perfect, its other phrases as before
+  - English's questions without their patterns in the perfect refused, since
+    is in the perfect
+*/
+static void
+d_tests_desc_elicit_perfect(
+    struct dj_test_suite* _suite
+)
+{
+    struct dj_desc*                session = d_desc_new(&dj_desc_en);
+    struct dj_desc_elicit*         form    =
+        d_desc_elicit_new(session,
+                          dj_desc_en_elicit,
+                          D_DESC_CATEGORY_VERB,
+                          "push",
+                          NULL,
+                          0u);
+    struct dj_desc_elicit_question q        = { 0 };
+    const char*                    plain[256] = { NULL };
+    size_t                         n        = 0u;
+    char                           why[256] = { 0 };
+
+    (void)d_test_suite_test(_suite,
+                            "since asked in the perfect, the when group's "
+                            "other phrases as before");
+    D_TEST_CHECK(_suite,
+                 d_tests_desc_elicit_until(form,
+                                           dj_internal_tests_desc_elicit_push,
+                                           "verb.adjuncts.when",
+                                           &q) &&
+                 d_tests_desc_elicit_offers(&q,
+                                            "you have pushed it since the "
+                                            "start") &&
+                 d_tests_desc_elicit_offers(&q,
+                                            "you push it during the night") &&
+                 !d_tests_desc_elicit_offers(&q,
+                                             "you push it since the start"));
+    d_desc_elicit_free(form);
+
+    // English's lines but its patterns in the perfect
+    for (size_t i = 0u;
+         (dj_desc_en_elicit[i] != NULL) &&
+         (n < 255u);
+         ++i)
+    {
+        if (strncmp(dj_desc_en_elicit[i],
+                    "pattern perfect",
+                    15u) != 0)
+        {
+            plain[n++] = dj_desc_en_elicit[i];
+        }
+    }
+
+    (void)d_test_suite_test(_suite,
+                            "a phrase in the perfect, and no pattern in the "
+                            "perfect to ask it with, refused");
+    D_TEST_CHECK(_suite,
+                 (n < 255u) &&
+                 (d_desc_elicit_new(session,
+                                    plain,
+                                    D_DESC_CATEGORY_VERB,
+                                    "push",
+                                    why,
+                                    sizeof(why)) == NULL) &&
+                 (strstr(why,
+                         "no pattern in the perfect") != NULL));
     d_desc_free(session);
 
     return;
@@ -1613,6 +1759,7 @@ d_tests_desc_elicit
   - d_tests_desc_elicit_frames
   - d_tests_desc_elicit_forms
   - d_tests_desc_elicit_roles
+  - d_tests_desc_elicit_perfect
   - d_tests_desc_elicit_nouns
   - d_tests_desc_elicit_sense
   - d_tests_desc_elicit_adj_adv
@@ -1632,6 +1779,7 @@ d_tests_desc_elicit(
     d_tests_desc_elicit_frames(_suite);
     d_tests_desc_elicit_forms(_suite);
     d_tests_desc_elicit_roles(_suite);
+    d_tests_desc_elicit_perfect(_suite);
     d_tests_desc_elicit_nouns(_suite);
     d_tests_desc_elicit_sense(_suite);
     d_tests_desc_elicit_adj_adv(_suite);

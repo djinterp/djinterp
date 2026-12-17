@@ -91,15 +91,19 @@ struct dj_internal_desc_slice
 // dj_internal_desc_pair
 //   struct: a question line: a word's, a role's, a phrase's or a group's name
 // (a phrase's and a mark's: its preposition), and its text (a mark's: its
-// roles, a group's: its prepositions, one space apart); an ask's name and
-// prompt, with its kind, its pattern and its choices; a choice's name and
-// text.
+// roles, a group's: its prepositions, one space apart), and whether a phrase's
+// sentences are said in the perfect; an ask's name and prompt, with its kind,
+// its patterns and its choices; a choice's name and text.
 struct dj_internal_desc_pair
 {
     struct dj_internal_desc_slice name;
     struct dj_internal_desc_slice text;
     struct dj_internal_desc_slice pattern;  // an ask's
+    struct dj_internal_desc_slice perfect;  // an ask's pattern in the perfect
+                                            // (DS68 A)
     unsigned                      kind;     // an ask's: D_DESC_ELICIT_*
+    unsigned                      in_perfect;  // a phrase's, or a pattern
+                                               // line's: 1 in the perfect
     size_t                        first;    // an ask's first choice
     size_t                        count;    // its choices
 };
@@ -978,11 +982,45 @@ d_internal_desc_elicit_list(
 }
 
 /**
+ * @brief Reads the word "perfect" where a line may have it (DS68 A), before a
+ *        pattern's text or after a phrase's; a token that is not it is left
+ *        to be read.
+ *
+ * @param[in,out] _at  where to read from: past the word, where it is there.
+ * @param[out]    _p   the fields: in_perfect set to 1 where it is.
+ */
+static
+void
+d_internal_desc_elicit_perfect(
+    const char**                  _at,
+    struct dj_internal_desc_pair* _p
+)
+{
+    struct dj_internal_desc_slice w    = { NULL, 0u };
+    const char*                   from = *_at;
+
+    // the word, and nothing else, taken
+    if ( (d_internal_desc_elicit_token(_at,
+                                       &w) == 1) &&
+         d_internal_desc_elicit_is(w,
+                                   "perfect") )
+    {
+        _p->in_perfect = 1u;
+
+        return;
+    }
+
+    *_at = from;
+
+    return;
+}
+
+/**
  * @brief Reads a line's fields past its kind, as its kind has them: a word's,
  *        a role's or a choice's name and text; an ask's name, kind and text;
- *        a pattern's text; a phrase's preposition and text; a mark's
- *        preposition and roles; a group's name and prepositions; then the
- *        line's end.
+ *        a pattern's text, "perfect" before it or not; a phrase's preposition
+ *        and text, "perfect" after it or not; a mark's preposition and roles;
+ *        a group's name and prepositions; then the line's end.
  *
  * @param[in]  _kind  the line's kind.
  * @param[in]  _at    the line past its kind.
@@ -1047,6 +1085,13 @@ d_internal_desc_elicit_fields(
                                            &_p->text);
     }
 
+    // a pattern in the perfect says so before its text
+    if (_kind == D_INTERNAL_DESC_ELICIT_PATTERN)
+    {
+        d_internal_desc_elicit_perfect(&_at,
+                                       _p);
+    }
+
     // else its quoted text
     if ((bad = d_internal_desc_elicit_text(&_at,
                                            &_p->text)) != NULL)
@@ -1054,10 +1099,44 @@ d_internal_desc_elicit_fields(
         return bad;
     }
 
+    // a phrase in the perfect says so after its text
+    if (_kind == D_INTERNAL_DESC_ELICIT_PHRASE)
+    {
+        d_internal_desc_elicit_perfect(&_at,
+                                       _p);
+    }
+
     return (d_internal_desc_elicit_token(&_at,
                                          &end) != 0)
            ? "more on a line than its kind has"
            : NULL;
+}
+
+/**
+ * @brief Gives an ask the pattern a pattern line holds: its pattern in the
+ *        perfect where the line says "perfect" (DS68 A), else its plain one.
+ *
+ * @param[in,out] _ask   the ask before the line.
+ * @param[in]     _line  the pattern line's fields.
+ */
+static
+void
+d_internal_desc_elicit_pattern(
+    struct dj_internal_desc_pair*       _ask,
+    const struct dj_internal_desc_pair* _line
+)
+{
+    // in the perfect, or plain
+    if (_line->in_perfect != 0u)
+    {
+        _ask->perfect = _line->text;
+    }
+    else
+    {
+        _ask->pattern = _line->text;
+    }
+
+    return;
 }
 
 /**
@@ -1124,10 +1203,12 @@ d_internal_desc_elicit_line(
         return bad;
     }
 
-    // a pattern: the last ask's
+    // a pattern: the last ask's, plain or in the perfect
     if (kind == D_INTERNAL_DESC_ELICIT_PATTERN)
     {
-        _q->tables[D_INTERNAL_DESC_ELICIT_ASK][asks - 1u].pattern = p.text;
+        d_internal_desc_elicit_pattern(
+            &_q->tables[D_INTERNAL_DESC_ELICIT_ASK][asks - 1u],
+            &p);
 
         return NULL;
     }
@@ -1330,11 +1411,39 @@ d_internal_desc_elicit_choice(
 }
 
 /**
+ * @brief Whether a phrase line of the form's questions is said in the perfect
+ *        (DS68 A).
+ *
+ * @param[in] _form  the form, its questions read.
+ * @return 1 when one is, else 0.
+ */
+static
+int
+d_internal_desc_elicit_any_perfect(
+    const struct dj_desc_elicit* _form
+)
+{
+    const struct dj_internal_desc_questions* q = &_form->q;
+
+    // each phrase line, for one in the perfect
+    for (size_t i = 0; i < q->counts[D_INTERNAL_DESC_ELICIT_PHRASE]; ++i)
+    {
+        if (q->tables[D_INTERNAL_DESC_ELICIT_PHRASE][i].in_perfect != 0u)
+        {
+            return 1;
+        }
+    }
+
+    return 0;
+}
+
+/**
  * @brief Holds a language's questions to what the form's category asks: each
  *        ask it needs, of its kind; a choice of the forms question for each of
  *        the category's forms; a takes choice for each set of complements,
  *        each name one d_internal_desc_elicit_combo reads; and a pattern for
- *        each question about prepositions.
+ *        each question about prepositions, and one in the perfect where a
+ *        phrase is said in it (DS68 A).
  *
  * @param[in] _form  the form, its questions read.
  * @return NULL when they hold, else why not.
@@ -1404,6 +1513,19 @@ d_internal_desc_elicit_complete(
                                        "adjuncts")->pattern.n == 0u) ) )
     {
         return "a question about prepositions has no pattern";
+    }
+
+    // a verb's phrase in the perfect, and a question about prepositions with
+    // no pattern in the perfect to say it with
+    if ( (_form->kind->category == D_DESC_CATEGORY_VERB) &&
+         d_internal_desc_elicit_any_perfect(_form) &&
+         ( (d_internal_desc_elicit_own(_form,
+                                       "preps")->perfect.n == 0u) ||
+           (d_internal_desc_elicit_own(_form,
+                                       "adjuncts")->perfect.n == 0u) ) )
+    {
+        return "a phrase in the perfect, and a question about prepositions "
+               "with no pattern in the perfect";
     }
 
     return NULL;
@@ -2715,7 +2837,9 @@ d_internal_desc_elicit_fill(
 
 /**
  * @brief A choice's sentence: its own text, or its ask's pattern filled with
- *        its preposition and what follows it.
+ *        its preposition and what follows it, the ask's pattern in the perfect
+ *        where the preposition's phrase line says its sentences are in it
+ *        (DS68 A): "you have pushed it since the start".
  *
  * @param[in,out] _form      the form.
  * @param[in]     _ask       the ask.
@@ -2780,7 +2904,11 @@ d_internal_desc_elicit_sentence(
     fill.phrase = phrase;
 
     return d_internal_desc_elicit_fill(_form,
-                                       _ask->pattern,
+                                       ( (ph != NULL) &&
+                                         (ph->in_perfect != 0u) &&
+                                         (_ask->perfect.n != 0u) )
+                                           ? _ask->perfect
+                                           : _ask->pattern,
                                        &fill,
                                        _out,
                                        _capacity);
