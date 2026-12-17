@@ -30,7 +30,7 @@
 * path:      /src/djinterp/c/desc/desc_elicit.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.16
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/desc/desc_elicit.h"  // corresponding header
 // std
@@ -77,9 +77,6 @@
 //   constant: the most entries of a noun's spelling the form tells apart.
 #define D_INTERNAL_DESC_ELICIT_SENSES   8u
 
-// D_INTERNAL_DESC_ELICIT_LINE
-//   constant: the bytes of a settled lexicon's text.
-#define D_INTERNAL_DESC_ELICIT_LINE     1024u
 
 // 1.2    The questions as read
 //------------------------------------------------------------------------------
@@ -5100,8 +5097,9 @@ d_internal_desc_elicit_frame(
  *        phrases taken (d_internal_desc_elicit_frame).
  *
  * @param[in]  _form      the form.
- * @param[out] _out       where to write.
+ * @param[out] _out       where to write, or NULL to count alone.
  * @param[in]  _capacity  _out's size in bytes.
+ * @param[out] _size      the bytes the frames take, their end not counted.
  * @return how many frames, 0 for none.
  */
 static
@@ -5109,7 +5107,8 @@ size_t
 d_internal_desc_elicit_frames(
     const struct dj_desc_elicit* _form,
     char*                        _out,
-    size_t                       _capacity
+    size_t                       _capacity,
+    size_t*                      _size
 )
 {
     unsigned     need[16] = { 0 };
@@ -5120,7 +5119,12 @@ d_internal_desc_elicit_frames(
                                      need,
                                      may);
 
-    _out[0] = '\0';
+    // an empty text first, where there is a buffer
+    if ( (_out != NULL) &&
+         (_capacity != 0u) )
+    {
+        _out[0] = '\0';
+    }
 
     // each frame, a field
     for (size_t f = 0; f < n; ++f)
@@ -5136,6 +5140,8 @@ d_internal_desc_elicit_frames(
                                      _capacity,
                                      &at);
     }
+
+    *_size = at;
 
     return n;
 }
@@ -5190,10 +5196,14 @@ d_internal_desc_elicit_refused(
  *        (d_internal_desc_elicit_entry), a verb's frames and refuses=, and
  *        the gloss typed.
  *
+ * @note A verb's frames are as long as the phrases it takes make them, held
+ *       on the heap; the lexicon refuses frames past its limit (DS67 A).
+ *
  * @param[in,out] _form      the form.
  * @param[out]    _out       where to write; NULL for none.
  * @param[in]     _capacity  _out's size in bytes.
- * @return the lexicon, the caller's to free, or NULL for no memory.
+ * @return the lexicon, the caller's to free, or NULL for no memory or frames
+ *         the lexicon refuses.
  */
 static
 struct dj_desc_lexicon*
@@ -5203,7 +5213,9 @@ d_internal_desc_elicit_settle(
     size_t                 _capacity
 )
 {
-    char                        frames[D_DESC_FRAME_TEXT * 4u] = { 0 };
+    char*                       frames                         = NULL;
+    size_t                      size                           = 0u;
+    size_t                      framed                         = 0u;
     char                        refused[D_DESC_ELICIT_TEXT]    = { 0 };
     const struct dj_desc_entry* had                            =
         d_internal_desc_elicit_entry(_form);
@@ -5226,16 +5238,33 @@ d_internal_desc_elicit_settle(
 
     e = *had;
 
-    // a verb: its frames
-    if (_form->kind->category == D_DESC_CATEGORY_VERB)
+    framed = (_form->kind->category == D_DESC_CATEGORY_VERB)
+        ? d_internal_desc_elicit_frames(_form,
+                                        NULL,
+                                        0u,
+                                        &size)
+        : 0u;
+
+    // a verb's frames, counted, then written as long as they are
+    if (framed != 0u)
     {
-        if (d_internal_desc_elicit_frames(_form,
-                                          frames,
-                                          sizeof(frames)) != 0u)
+        frames = (char*)malloc(size + 1u);
+
+        // the frames written, where there is memory for them
+        if (frames != NULL)
         {
-            e.frames = frames;
+            (void)d_internal_desc_elicit_frames(_form,
+                                                frames,
+                                                size + 1u,
+                                                &size);
         }
 
+        e.frames = frames;
+    }
+
+    // a verb: its refuses=
+    if (_form->kind->category == D_DESC_CATEGORY_VERB)
+    {
         d_internal_desc_elicit_refused(_form,
                                        refused,
                                        sizeof(refused));
@@ -5244,15 +5273,21 @@ d_internal_desc_elicit_settle(
 
     e.gloss = (gloss != NULL) ? gloss : had->gloss;
 
-    // an entry the lexicon refused
-    if (d_desc_lexicon_add(one,
-                           &e,
-                           D_DESC_POLICY_REPLACE) < 0)
+    // no memory for the frames, or an entry the lexicon refused; the frames,
+    // copied into the lexicon, freed either way
+    if ( ( (framed != 0u) &&
+           (frames == NULL) ) ||
+         (d_desc_lexicon_add(one,
+                             &e,
+                             D_DESC_POLICY_REPLACE) < 0) )
     {
+        free(frames);
         d_desc_lexicon_free(one);
 
         return NULL;
     }
+
+    free(frames);
 
     // the line, where asked
     if (_out != NULL)
@@ -6182,8 +6217,10 @@ d_desc_elicit_answer(
 /*
 d_desc_elicit_line
   The settled lexicon's text (d_internal_desc_elicit_settle), its line's end
-left out. Settling makes the entry again in the form's scratch lexicon, which
-is the form's own cache, so the form is taken as not const there.
+left out, written whole however long it is: its length asked of the lexicon,
+then the text written on the heap. Settling makes the entry again in the form's
+scratch lexicon, which is the form's own cache, so the form is taken as not
+const there.
 */
 size_t
 d_desc_elicit_line(
@@ -6192,9 +6229,10 @@ d_desc_elicit_line(
     size_t                       _capacity
 )
 {
-    char                    text[D_INTERNAL_DESC_ELICIT_LINE] = { 0 };
-    struct dj_desc_lexicon* one                               = NULL;
-    size_t                  at                                = 0u;
+    struct dj_desc_lexicon* one  = NULL;
+    char*                   text = NULL;
+    size_t                  size = 0u;
+    size_t                  at   = 0u;
 
     // an empty line first
     if ( (_out != NULL) &&
@@ -6209,16 +6247,30 @@ d_desc_elicit_line(
         return 0u;
     }
 
-    one = d_internal_desc_elicit_settle((struct dj_desc_elicit*)_form,
-                                        text,
-                                        sizeof(text));
+    one  = d_internal_desc_elicit_settle((struct dj_desc_elicit*)_form,
+                                         NULL,
+                                         0u);
+    size = d_desc_lexicon_write(one,
+                                NULL,
+                                0u);
+    text = (one != NULL) ? (char*)malloc(size + 1u) : NULL;
+
+    // the line, where it settled and there is memory for it
+    if (text != NULL)
+    {
+        (void)d_desc_lexicon_write(one,
+                                   text,
+                                   size + 1u);
+        d_internal_desc_elicit_put(_out,
+                                   _capacity,
+                                   &at,
+                                   text,
+                                   strcspn(text,
+                                           "\n"));
+    }
+
+    free(text);
     d_desc_lexicon_free(one);
-    d_internal_desc_elicit_put(_out,
-                               _capacity,
-                               &at,
-                               text,
-                               strcspn(text,
-                                       "\n"));
 
     return at;
 }
@@ -6285,8 +6337,9 @@ d_desc_elicit_row(
     size_t                       _capacity
 )
 {
-    char   line[D_INTERNAL_DESC_ELICIT_LINE] = { 0 };
-    size_t at                                = 0u;
+    size_t length = 0u;
+    char*  line   = NULL;
+    size_t at     = 0u;
 
     // an empty row first
     if ( (_out != NULL) &&
@@ -6322,9 +6375,19 @@ d_desc_elicit_row(
                                     "\n");
     }
 
-    (void)d_desc_elicit_line(_form,
-                             line,
-                             sizeof(line));
+    length = d_desc_elicit_line(_form,
+                                NULL,
+                                0u);
+    line   = (char*)malloc(length + 1u);
+
+    // the line, where there is memory for it
+    if (line != NULL)
+    {
+        (void)d_desc_elicit_line(_form,
+                                 line,
+                                 length + 1u);
+    }
+
     d_internal_desc_elicit_puts(_out,
                                 _capacity,
                                 &at,
@@ -6332,7 +6395,8 @@ d_desc_elicit_row(
     d_internal_desc_elicit_puts(_out,
                                 _capacity,
                                 &at,
-                                line);
+                                (line != NULL) ? line : "");
+    free(line);
     d_internal_desc_elicit_puts(_out,
                                 _capacity,
                                 &at,

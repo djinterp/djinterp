@@ -11,7 +11,7 @@
 * path:      /src/djinterp/c/desc/desc_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.16
 *******************************************************************************/
 
 /*
@@ -550,6 +550,10 @@ struct dj_desc_lexicon
     const struct dj_desc_source*     source;         // live words, or NULL
     size_t                           framed;         // entries added with
                                                      // frames (4.8)
+    uint8_t                          frame_phrases;  // the most phrases a
+                                                     // frame may list, and
+                                                     // words refuses= may
+                                                     // name (DS67 A)
 };
 
 // D_DESC_NO_ITEM
@@ -1205,12 +1209,14 @@ d_desc_grammar_scoped(
 #define D_DESC_FRAME_AS            0x08u
 
 // D_DESC_FRAME_MARKS
-//   constant: the most phrases one frame lists.
-#define D_DESC_FRAME_MARKS         16u
+//   constant: the most phrases one frame lists, D_CFG_DESC_FRAME_PHRASES
+// (DS67 A): the room every frame read has; a lexicon may take fewer.
+#define D_DESC_FRAME_MARKS         ((unsigned)D_CFG_DESC_FRAME_PHRASES)
 
 // D_DESC_FRAME_TEXT
-//   constant: the longest a frame's text may be, in bytes.
-#define D_DESC_FRAME_TEXT          255u
+//   constant: the longest a frame's text may be, in bytes,
+// D_CFG_DESC_FRAME_TEXT.
+#define D_DESC_FRAME_TEXT          ((size_t)D_CFG_DESC_FRAME_TEXT)
 
 // D_DESC_CLAUSE_RELATIVE
 //   constant: a construction's clause is a relative clause's, (rel ...), its
@@ -1311,11 +1317,16 @@ struct dj_desc_refusal
  *
  * @note A frame may be empty: the verb takes nothing. One that names a
  *       complement twice, a preposition twice, or more than D_DESC_FRAME_MARKS
- *       phrases is refused.
+ *       phrases, or is longer than D_DESC_FRAME_TEXT, is refused. A lexicon
+ *       holds its frames to its own limit as it reads them
+ *       (d_desc_frame_phrases).
  *
  * @param[in]  _text   the frame.
  * @param[in]  _size   its size in bytes.
- * @param[out] _frame  the frame; its marks point into _text.
+ * @param[out] _frame  the frame: what it needs and may take, how many
+ *                     phrases, and their marks, which point into _text; a
+ *                     mark past its count is left as it was, and on -1 the
+ *                     frame is not to be read.
  * @return 0, or -1 when it is no frame.
  */
 int
@@ -1323,6 +1334,21 @@ d_desc_frame_read(
     const char*           _text,
     size_t                _size,
     struct dj_desc_frame* _frame
+);
+
+/**
+ * @brief How many phrases a frame's text lists, its items with a '>' in them,
+ *        whether or not the frame reads: so that a frame past a limit is
+ *        refused for that, as it lists it.
+ *
+ * @param[in] _text  the frame.
+ * @param[in] _size  its size in bytes.
+ * @return the count.
+ */
+size_t
+d_desc_frame_phrases(
+    const char* _text,
+    size_t      _size
 );
 
 /**

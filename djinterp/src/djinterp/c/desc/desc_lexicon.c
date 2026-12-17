@@ -15,7 +15,7 @@
 * path:      /src/djinterp/c/desc/desc_lexicon.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.16
 *******************************************************************************/
 #include "./desc_internal.h"  // corresponding header
 // std
@@ -551,8 +551,9 @@ d_desc_features_write(
 /*
 d_desc_lexicon_new
   A lexicon for the language, its own arena holding its texts, its name copied
-there, and an index of 64 buckets, all empty. Memory that cannot be had frees
-what was made: `NULL`.
+there, and an index of 64 buckets, all empty; its frames may list as many
+phrases as D_CFG_DESC_FRAME_PHRASES. Memory that cannot be had frees what was
+made: `NULL`.
 */
 struct dj_desc_lexicon*
 d_desc_lexicon_new(
@@ -579,8 +580,9 @@ d_desc_lexicon_new(
     memset(lexicon,
            0,
            sizeof(*lexicon));
-    lexicon->object.meta = &dj_desc_lexicon_meta;
-    lexicon->language    = _language;
+    lexicon->object.meta   = &dj_desc_lexicon_meta;
+    lexicon->language      = _language;
+    lexicon->frame_phrases = (uint8_t)D_DESC_FRAME_MARKS;
     (void)d_arena_init(&lexicon->arena,
                        NULL);
     lexicon->name = d_desc_arena_text(&lexicon->arena,
@@ -1083,13 +1085,86 @@ d_internal_desc_index_forms(
     return 0;
 }
 
+/**
+ * @brief How many words a list holds, one space or more apart.
+ *
+ * @param[in] _list  the list, or NULL.
+ * @param[in] _size  its size in bytes.
+ * @return the count; 0 for none.
+ */
+static size_t
+d_internal_desc_words_in(
+    const char* _list,
+    size_t      _size
+)
+{
+    size_t count = 0u;
+
+    // each byte that starts a word
+    for (size_t at = 0u; at < _size; ++at)
+    {
+        count += ( (_list[at] != ' ') &&
+                   ( (at == 0u) ||
+                     (_list[at - 1u] == ' ') ) ) ? 1u : 0u;
+    }
+
+    return count;
+}
+
+/**
+ * @brief Whether an entry's frames and refuses= are within its lexicon's
+ *        limit (DS67 A): each frame reads, and lists no more phrases than the
+ *        lexicon takes, and refuses= names no more words.
+ *
+ * @param[in] _lexicon  the lexicon: its limit.
+ * @param[in] _frames   the frames, "|" between, or NULL for none.
+ * @param[in] _refuses  the words refused, or NULL for none.
+ * @return 1 when they are, else 0.
+ */
+static int
+d_internal_desc_frames_within(
+    const struct dj_desc_lexicon* _lexicon,
+    const char*                   _frames,
+    const char*                   _refuses
+)
+{
+    struct dj_desc_frame frame;  // filled before it is read
+    int                  within = 1;
+
+    // each frame, between bars, while those before it are within
+    for (const char* at = _frames;
+         (at != NULL) &&
+         within;
+         )
+    {
+        const char*  bar  = strchr(at,
+                                   '|');
+        const size_t size = (bar != NULL) ? (size_t)(bar - at) : strlen(at);
+
+        within = (d_desc_frame_phrases(at,
+                                       size) <= _lexicon->frame_phrases) &&
+                 (d_desc_frame_read(at,
+                                    size,
+                                    &frame) == 0);
+        at     = (bar != NULL) ? bar + 1 : NULL;
+    }
+
+    return within &&
+           ( (_refuses == NULL) ||
+             (d_internal_desc_words_in(_refuses,
+                                       strlen(_refuses)) <=
+              _lexicon->frame_phrases) );
+}
+
 /*
 d_desc_lexicon_add
-  An entry whose lemma and category the lexicon holds already is kept (1), or
-replaced under D_DESC_POLICY_REPLACE: the old one is marked dead, not moved. The
-new one is copied in (d_internal_desc_lexicon_grow), its texts into the
-lexicon's arena, and every form its category has, the entry's own or the
-rule's, is indexed (d_internal_desc_index_forms).
+  An entry whose frames or refuses= are past the lexicon's limit, or whose
+frames do not read, is refused (d_internal_desc_frames_within). One whose lemma
+and category the lexicon holds already is kept (1), or replaced under
+D_DESC_POLICY_REPLACE: the old one is marked dead, not moved. The new one is
+copied in (d_internal_desc_lexicon_grow), its texts into the lexicon's arena,
+and every form its category has, the entry's own or the rule's, is indexed
+(d_internal_desc_index_forms).
 */
 int
 d_desc_lexicon_add(
@@ -1100,13 +1175,17 @@ d_desc_lexicon_add(
 {
     int                     failed = 0;
 
-    // a lexicon, and an entry with a lemma and a category
+    // a lexicon, and an entry with a lemma and a category, its frames within
+    // the lexicon's limit
     if ( (_lexicon == NULL) ||
          (_entry == NULL) ||
          (_entry->lemma == NULL) ||
          (_entry->lemma[0] == '\0') ||
          (_entry->category == 0u) ||
-         (_entry->category >= D_DESC_CATEGORIES) )
+         (_entry->category >= D_DESC_CATEGORIES) ||
+         !d_internal_desc_frames_within(_lexicon,
+                                        _entry->frames,
+                                        _entry->refuses) )
     {
         return -1;
     }
@@ -1178,6 +1257,60 @@ d_desc_lexicon_add(
 
     return d_internal_desc_index_forms(_lexicon,
                                        index);
+}
+
+/*
+d_desc_lexicon_set_frame_phrases
+  0 is D_DESC_FRAME_MARKS, the knob's. A limit past it is refused, since no
+frame read has room for more; so is one that an entry the lexicon holds is
+past (d_internal_desc_frames_within), the limit then left as it was.
+*/
+int
+d_desc_lexicon_set_frame_phrases(
+    struct dj_desc_lexicon* _lexicon,
+    unsigned                _phrases
+)
+{
+    const unsigned phrases = (_phrases != 0u) ? _phrases : D_DESC_FRAME_MARKS;
+
+    // a lexicon, and a limit the frames read have room for
+    if ( (_lexicon == NULL) ||
+         (phrases > D_DESC_FRAME_MARKS) )
+    {
+        return -1;
+    }
+
+    const uint8_t was = _lexicon->frame_phrases;
+
+    _lexicon->frame_phrases = (uint8_t)phrases;
+
+    // each live entry held to the new limit; one past it keeps the old
+    for (size_t i = 0; i < _lexicon->count; ++i)
+    {
+        if ( (_lexicon->dead[i] == 0u) &&
+             !d_internal_desc_frames_within(_lexicon,
+                                            _lexicon->entries[i].frames,
+                                            _lexicon->entries[i].refuses) )
+        {
+            _lexicon->frame_phrases = was;
+
+            return -1;
+        }
+    }
+
+    return 0;
+}
+
+/*
+d_desc_lexicon_frame_phrases
+  The limit the lexicon keeps; 0 for none.
+*/
+unsigned
+d_desc_lexicon_frame_phrases(
+    const struct dj_desc_lexicon* _lexicon
+)
+{
+    return (_lexicon != NULL) ? (unsigned)_lexicon->frame_phrases : 0u;
 }
 
 /*
@@ -1450,6 +1583,49 @@ d_internal_desc_why(
 }
 
 /**
+ * @brief Says why a frame or a refuses= is refused for listing more than its
+ *        lexicon takes (DS67 A): how many it lists, and how many it may.
+ *
+ * @param[out] _why       the reason; `NULL` writes none.
+ * @param[in]  _capacity  its size in bytes.
+ * @param[in]  _head      what lists them: "a frame", "refuses=".
+ * @param[in]  _items     what it lists: "phrases", "prepositions".
+ * @param[in]  _listed    how many it lists.
+ * @param[in]  _most      how many the lexicon takes.
+ * @param[in]  _text      the text.
+ * @param[in]  _size      its size in bytes.
+ * @return -1.
+ */
+static int
+d_internal_desc_past_limit(
+    char*       _why,
+    size_t      _capacity,
+    const char* _head,
+    const char* _items,
+    size_t      _listed,
+    unsigned    _most,
+    const char* _text,
+    size_t      _size
+)
+{
+    char what[96] = { 0 };
+
+    (void)snprintf(what,
+                   sizeof(what),
+                   "%s of %lu %s, more than the %u this lexicon takes",
+                   _head,
+                   (unsigned long)_listed,
+                   _items,
+                   _most);
+
+    return d_internal_desc_why(_why,
+                               _capacity,
+                               what,
+                               _text,
+                               _size);
+}
+
+/**
  * @brief A decimal number, all digits and at most _most.
  *
  * @param[in]  _text  the digits.
@@ -1573,7 +1749,8 @@ d_internal_desc_flagged(
 /**
  * @brief A verb's frame= field (DS26 A): its value, its quotes off, read as a
  *        frame (d_desc_frame_read) and kept after the entry's others, "|"
- *        between.
+ *        between; one listing more phrases than the lexicon takes, or longer
+ *        than D_DESC_FRAME_TEXT, refused with how many (DS67 A).
  *
  * @param[in,out] _lexicon       the lexicon: its arena keeps the frames.
  * @param[in,out] _entry         the entry being read.
@@ -1594,12 +1771,15 @@ d_internal_desc_frame_field(
     size_t                  _why_capacity
 )
 {
-    struct dj_desc_frame frame = { 0 };
+    struct dj_desc_frame frame;  // filled before it is read
     const int            quoted = (_size >= 2u) &&
                                   (_text[0] == '"') &&
                                   (_text[_size - 1u] == '"');
-    const char*          value = quoted ? _text + 1 : _text;
-    const size_t         size  = quoted ? _size - 2u : _size;
+    const char*          value  = quoted ? _text + 1 : _text;
+    const size_t         size   = quoted ? _size - 2u : _size;
+    const size_t         listed = d_desc_frame_phrases(value,
+                                                       size);
+    char                 what[96] = { 0 };
 
     // only a verb has frames
     if (_entry->category != D_DESC_CATEGORY_VERB)
@@ -1607,6 +1787,36 @@ d_internal_desc_frame_field(
         return d_internal_desc_why(_why,
                                    _why_capacity,
                                    "a frame is a verb's",
+                                   _text,
+                                   _size);
+    }
+
+    // more phrases than the lexicon takes (DS67 A): said with how many
+    if (listed > _lexicon->frame_phrases)
+    {
+        return d_internal_desc_past_limit(_why,
+                                          _why_capacity,
+                                          "a frame",
+                                          "phrases",
+                                          listed,
+                                          _lexicon->frame_phrases,
+                                          _text,
+                                          _size);
+    }
+
+    // more bytes than a frame may have: said with how many
+    if (size > D_DESC_FRAME_TEXT)
+    {
+        (void)snprintf(what,
+                       sizeof(what),
+                       "a frame of %lu bytes, more than the %lu a frame may "
+                       "have",
+                       (unsigned long)size,
+                       (unsigned long)D_DESC_FRAME_TEXT);
+
+        return d_internal_desc_why(_why,
+                                   _why_capacity,
+                                   what,
                                    _text,
                                    _size);
     }
@@ -1738,12 +1948,80 @@ d_internal_desc_refused_twice(
 }
 
 /**
+ * @brief Keeps the words of a refuses= field one space apart, each checked as
+ *        it is kept: written as a preposition is, and not twice.
+ *
+ * @param[in]  _value  the field's value, its quotes off.
+ * @param[in]  _size   its size in bytes.
+ * @param[out] _kept   the words, room for _size bytes and an end.
+ * @return the bytes kept, their end written; (size_t)-1 for a word not
+ *         written as one, or one twice.
+ */
+static size_t
+d_internal_desc_refused_keep(
+    const char* _value,
+    size_t      _size,
+    char*       _kept
+)
+{
+    size_t n = 0u;
+
+    // each word refused
+    for (size_t at = 0u; at < _size; )
+    {
+        size_t end = at;
+
+        // a space between words
+        if (_value[at] == ' ')
+        {
+            ++at;
+
+            continue;
+        }
+
+        while ( (end < _size) &&
+                (_value[end] != ' ') )
+        {
+            ++end;
+        }
+
+        // a word not written as one, or one twice
+        if ( !d_internal_desc_refused_word(_value + at,
+                                           end - at) ||
+             d_internal_desc_refused_twice(_kept,
+                                           n,
+                                           _value + at,
+                                           end - at) )
+        {
+            return (size_t)-1;
+        }
+
+        // a space between words kept
+        if (n != 0u)
+        {
+            _kept[n++] = ' ';
+        }
+
+        memcpy(_kept + n,
+               _value + at,
+               end - at);
+        n  += end - at;
+        at  = end;
+    }
+
+    _kept[n] = '\0';
+
+    return n;
+}
+
+/**
  * @brief A verb's refuses= field (DS37 A): the phrases any verb may take that
  *        this one does not, by their prepositions, kept one space apart.
  *
  * @note One field an entry; a word or more, each a preposition's spelling,
- *       none twice, no more than D_DESC_FRAME_MARKS. Whether each is on the
- *       language's list is the grammar's to know, not the lexicon's.
+ *       none twice, no more than the lexicon's frames may list (DS67 A).
+ *       Whether each is on the language's list is the grammar's to know, not
+ *       the lexicon's.
  *
  * @param[in,out] _lexicon       the lexicon: its arena keeps the list.
  * @param[in,out] _entry         the entry being read.
@@ -1769,9 +2047,9 @@ d_internal_desc_refuses_field(
                           (_text[_size - 1u] == '"');
     const char*  value  = quoted ? _text + 1 : _text;
     const size_t size   = quoted ? _size - 2u : _size;
+    const size_t words  = d_internal_desc_words_in(value,
+                                                   size);
     char*        kept   = NULL;
-    size_t       n      = 0u;
-    unsigned     words  = 0u;
 
     // only a verb refuses words
     if (_entry->category != D_DESC_CATEGORY_VERB)
@@ -1783,6 +2061,7 @@ d_internal_desc_refuses_field(
                                    _size);
     }
 
+    // a second refuses= on the line
     if (_entry->refuses != NULL)
     {
         return d_internal_desc_why(_why,
@@ -1790,6 +2069,19 @@ d_internal_desc_refuses_field(
                                    "refuses= is given once",
                                    _text,
                                    _size);
+    }
+
+    // more prepositions than the lexicon takes (DS67 A), said with how many
+    if (words > _lexicon->frame_phrases)
+    {
+        return d_internal_desc_past_limit(_why,
+                                          _why_capacity,
+                                          "refuses=",
+                                          "prepositions",
+                                          words,
+                                          _lexicon->frame_phrases,
+                                          _text,
+                                          _size);
     }
 
     kept = (char*)d_desc_arena_get(&_lexicon->arena,
@@ -1801,55 +2093,11 @@ d_internal_desc_refuses_field(
         return -1;
     }
 
-    // each word refused
-    for (size_t at = 0u; at < size; )
-    {
-        size_t end = at;
-
-        // a space between words
-        if (value[at] == ' ')
-        {
-            ++at;
-
-            continue;
-        }
-
-        while ( (end < size) &&
-                (value[end] != ' ') )
-        {
-            ++end;
-        }
-
-        // a word not written as one, or one twice
-        if ( !d_internal_desc_refused_word(value + at,
-                                           end - at) ||
-             d_internal_desc_refused_twice(kept,
-                                           n,
-                                           value + at,
-                                           end - at) ||
-             (++words > D_DESC_FRAME_MARKS) )
-        {
-            return d_internal_desc_why(_why,
-                                       _why_capacity,
-                                       "not a list of prepositions",
-                                       _text,
-                                       _size);
-        }
-
-        // a space between words kept
-        if (n != 0u)
-        {
-            kept[n++] = ' ';
-        }
-
-        memcpy(kept + n,
-               value + at,
-               end - at);
-        n  += end - at;
-        at  = end;
-    }
-
-    if (words == 0u)
+    // no word at all, or a word not written as one or given twice
+    if ( (words == 0u) ||
+         (d_internal_desc_refused_keep(value,
+                                       size,
+                                       kept) == (size_t)-1) )
     {
         return d_internal_desc_why(_why,
                                    _why_capacity,
@@ -1858,7 +2106,6 @@ d_internal_desc_refuses_field(
                                    _size);
     }
 
-    kept[n]         = '\0';
     _entry->refuses = kept;
 
     return 0;
@@ -2450,7 +2697,7 @@ d_desc_lexicon_merge(
                                          &_from->entries[i],
                                          _policy);
 
-        // no memory
+        // no memory, or an entry _into refuses
         if (r < 0)
         {
             return -1;
@@ -2537,7 +2784,7 @@ d_desc_lexicon_split(
                                          &_from->entries[i],
                                          D_DESC_POLICY_REPLACE);
 
-        // no memory
+        // no memory, or an entry _into refuses
         if (r < 0)
         {
             return -1;

@@ -10,7 +10,7 @@
 * path:      /src/djinterp/c/desc/desc_options.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.16
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/desc/desc_options.h"  // corresponding header
 // std
@@ -255,7 +255,14 @@ static const struct dj_option_env_var dj_internal_desc_schema[D_DESC_VARS] =
                            D_CFG_DESC_TREE,
                            "the tree whose res/desc/<tag>/ lexicons desc's "
                            "sessions read over the built-in ones; none by "
-                           "default")
+                           "default"),
+    D_OPTION_ENV_INT_RANGE_KNOB("frame_phrases",
+                                D_CFG_DESC_FRAME_PHRASES,
+                                1,
+                                D_CFG_DESC_FRAME_PHRASES,
+                                "the most phrases a verb's frame may list in "
+                                "the lexicons read from files, a tree's and "
+                                "the form's line; the build's most by default")
 };
 
 
@@ -330,7 +337,8 @@ static struct dj_internal_desc_djin_state dj_internal_desc_djin =
             &dj_internal_desc_schema[D_DESC_VAR_TIES],
             &dj_internal_desc_schema[D_DESC_VAR_TIE_RULES],
             &dj_internal_desc_schema[D_DESC_VAR_TIE_OFFER],
-            &dj_internal_desc_schema[D_DESC_VAR_TREE]
+            &dj_internal_desc_schema[D_DESC_VAR_TREE],
+            &dj_internal_desc_schema[D_DESC_VAR_FRAME_PHRASES]
         }
     }
 };
@@ -706,6 +714,27 @@ d_desc_option_tree(void)
     return (text != NULL) ? text : D_CFG_DESC_TREE;
 }
 
+/*
+d_desc_option_frame_phrases
+  desc.frame_phrases, in the global scope; D_CFG_DESC_FRAME_PHRASES for a value
+outside 1 to it, which its row does not let be set.
+*/
+uint32_t
+d_desc_option_frame_phrases(void)
+{
+    const struct dj_option_env* frame = &dj_internal_desc_djin.frame;
+    const int64_t               value =
+        d_option_env_int(frame,
+                         D_OPTION_ENV_GLOBAL,
+                         D_OPTION_ENV_ID(frame->depth,
+                                         D_DESC_VAR_FRAME_PHRASES));
+
+    return ( (value >= 1) &&
+             (value <= (int64_t)D_CFG_DESC_FRAME_PHRASES) )
+               ? (uint32_t)value
+               : (uint32_t)D_CFG_DESC_FRAME_PHRASES;
+}
+
 #else  // !D_DESC_OPTIONS_BUILT: the knobs decide alone
 
 /*
@@ -876,6 +905,16 @@ uint32_t
 d_desc_option_tie_offer(void)
 {
     return (uint32_t)D_CFG_DESC_TIE_OFFER;
+}
+
+/*
+d_desc_option_frame_phrases
+  Without desc's djin: D_CFG_DESC_FRAME_PHRASES.
+*/
+uint32_t
+d_desc_option_frame_phrases(void)
+{
+    return (uint32_t)D_CFG_DESC_FRAME_PHRASES;
 }
 
 /*

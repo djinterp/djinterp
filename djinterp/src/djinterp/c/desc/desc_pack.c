@@ -12,7 +12,7 @@
 * path:      /src/djinterp/c/desc/desc_pack.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.07
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.16
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/desc/desc_pack.h"  // corresponding header
 // djinterp
@@ -260,6 +260,7 @@ d_desc_pack_limits_default(
     _limits->constructions = (size_t)D_CFG_DESC_PACK_CONSTRUCTIONS;
     _limits->messages      = (size_t)D_CFG_DESC_PACK_MESSAGES;
     _limits->sentences     = (size_t)D_CFG_DESC_PACK_SENTENCES;
+    _limits->frame_phrases = (size_t)D_CFG_DESC_FRAME_PHRASES;
 
     return;
 }
@@ -1534,13 +1535,45 @@ d_internal_desc_part_count(
 }
 
 /**
+ * @brief A pack's lexicon, empty, its frames held to the limits' phrases
+ *        before any line is read (DS67 A): the knob's where they say 0, or
+ *        more than it.
+ *
+ * @param[in]     _session  the session, for its language.
+ * @param[in,out] _pack     the pack: its words made.
+ * @param[in]     _limits   the limits: frame_phrases.
+ * @return 0, or -1 for no memory.
+ */
+static int
+d_internal_desc_pack_lexicon(
+    const struct dj_desc*             _session,
+    struct dj_desc_pack*              _pack,
+    const struct dj_desc_pack_limits* _limits
+)
+{
+    const size_t phrases = _limits->frame_phrases;
+
+    _pack->words = d_desc_lexicon_new(_session->language,
+                                      _pack->name);
+
+    // a lexicon, which while empty takes any limit the knob lets
+    return ( (_pack->words != NULL) &&
+             (d_desc_lexicon_set_frame_phrases(
+                  _pack->words,
+                  (phrases <= (size_t)D_CFG_DESC_FRAME_PHRASES)
+                      ? (unsigned)phrases
+                      : 0u) == 0) ) ? 0 : -1;
+}
+
+/**
  * @brief The pack's lexicon, from its lexicon part, or none: every entry of its
  *        domain, the pack's name - an "@domain" line naming another is refused
- *        - and at most _most of them.
+ *        - at most as many as the limits' entries, and no frame listing more
+ *        phrases than their frame_phrases (DS67 A).
  *
  * @param[in,out] _session       the session, for its language.
  * @param[in,out] _pack          the pack: its words.
- * @param[in]     _most          the most entries it may have.
+ * @param[in]     _limits        the limits: entries and frame_phrases.
  * @param[out]    _why           why it is refused.
  * @param[in]     _why_capacity  _why's size in bytes.
  * @return D_DESC_OK, D_DESC_BAD_TEXT or D_DESC_REFUSED with why,
@@ -1548,11 +1581,11 @@ d_internal_desc_part_count(
  */
 static int
 d_internal_desc_pack_words(
-    struct dj_desc*      _session,
-    struct dj_desc_pack* _pack,
-    size_t               _most,
-    char*                _why,
-    size_t               _why_capacity
+    struct dj_desc*                   _session,
+    struct dj_desc_pack*              _pack,
+    const struct dj_desc_pack_limits* _limits,
+    char*                             _why,
+    size_t                            _why_capacity
 )
 {
     const struct dj_internal_desc_part* p =
@@ -1561,11 +1594,10 @@ d_internal_desc_pack_words(
     char          words[D_CFG_DESC_LINE] = { 0 };
     size_t        at   = 0;
 
-    _pack->words = d_desc_lexicon_new(_session->language,
-                                      _pack->name);
-
     // no memory for the words
-    if (_pack->words == NULL)
+    if (d_internal_desc_pack_lexicon(_session,
+                                     _pack,
+                                     _limits) != 0)
     {
         return D_DESC_NO_MEMORY;
     }
@@ -1641,7 +1673,7 @@ d_internal_desc_pack_words(
         return D_DESC_BAD_TEXT;
     }
 
-    return (d_desc_lexicon_count(_pack->words) <= _most)
+    return (d_desc_lexicon_count(_pack->words) <= _limits->entries)
                ? D_DESC_OK
                : d_internal_desc_pack_why(_why,
                                           _why_capacity,
@@ -1674,7 +1706,7 @@ d_internal_desc_pack_parts(
 {
     int status = d_internal_desc_pack_words(_session,
                                             _pack,
-                                            _limits->entries,
+                                            _limits,
                                             _why,
                                             _why_capacity);
 

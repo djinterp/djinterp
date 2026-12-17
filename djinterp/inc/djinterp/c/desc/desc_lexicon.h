@@ -30,20 +30,27 @@
 * line into a .lex text where a person would put it, keeping every other line
 * as it was, comments and line breaks too: how a word the form settles joins
 * a tree's lexicon (DS51 B).
+*   A verb's frames (frame=) list the phrases it takes, and its refuses= the
+* ones it does not; a lexicon takes as many in each as
+* d_desc_lexicon_set_frame_phrases lets, D_CFG_DESC_FRAME_PHRASES by default,
+* and refuses a line or an entry with more, saying how many it lists (DS67 A).
 *
 * OPTIONS
 * -------
-*   None.
+*   None here: desc's djin sets desc.frame_phrases on the lexicons a program
+* reads from files (desc_options.h).
 *
 * CONFIGURATION
 * -------------
-*   None.
+*   D_CFG_DESC_FRAME_PHRASES, the most phrases a frame may list and the most
+* a lexicon may be set to take, and D_CFG_DESC_FRAME_TEXT, the longest a
+* frame may be (cfg_desc_session.h).
 *
 *
 * path:      /inc/djinterp/c/desc/desc_lexicon.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.16
 *******************************************************************************/
 
 /*
@@ -440,7 +447,8 @@ d_desc_lexicon_free(
  * @param[in]     _policy   what to do when the lexicon has its lemma and
  *                          category: D_DESC_POLICY_*.
  * @return 0 when added; 1 when kept out or refused by the policy; -1 for a bad
- *         entry, no lexicon or no memory.
+ *         entry (no lemma, no category, frames that do not read, or frames or
+ *         a refuses= past the lexicon's limit), no lexicon or no memory.
  */
 int
 d_desc_lexicon_add(
@@ -488,6 +496,34 @@ d_desc_lexicon_load_lines(
     size_t                  _why_capacity
 );
 
+/**
+ * @brief Sets the most phrases a frame the lexicon holds may list, and the
+ *        most words its refuses= may name (DS67 A): a line or an entry with
+ *        more is refused as it is read or added from then on.
+ *
+ * @param[in,out] _lexicon  the lexicon.
+ * @param[in]     _phrases  1 to D_CFG_DESC_FRAME_PHRASES; 0 for
+ *                          D_CFG_DESC_FRAME_PHRASES, a new lexicon's.
+ * @return 0; -1 for no lexicon, a limit past D_CFG_DESC_FRAME_PHRASES, or one
+ *         that an entry the lexicon holds is past, the limit left as it was.
+ */
+int
+d_desc_lexicon_set_frame_phrases(
+    struct dj_desc_lexicon* _lexicon,
+    unsigned                _phrases
+);
+
+/**
+ * @brief The most phrases a frame the lexicon holds may list.
+ *
+ * @param[in] _lexicon  the lexicon.
+ * @return the limit; 0 for no lexicon.
+ */
+unsigned
+d_desc_lexicon_frame_phrases(
+    const struct dj_desc_lexicon* _lexicon
+);
+
 // 2.4    Merging and splitting
 //------------------------------------------------------------------------------
 /**
@@ -497,7 +533,8 @@ d_desc_lexicon_load_lines(
  * @param[in]     _from    the lexicon added from.
  * @param[in]     _policy  D_DESC_POLICY_*.
  * @return how many entries the policy kept out, or -1 for a missing lexicon,
- *         lexicons of two languages, or no memory.
+ *         lexicons of two languages, an entry _into refuses (frames past its
+ *         limit: d_desc_lexicon_add), or no memory.
  */
 int
 d_desc_lexicon_merge(
@@ -514,7 +551,8 @@ d_desc_lexicon_merge(
  * @param[in]     _from    the lexicon added from.
  * @param[in]     _domain  the domain, or `NULL` for the core's entries alone.
  * @return how many were added, or -1 for a missing lexicon, lexicons of two
- *         languages, or no memory.
+ *         languages, an entry _into refuses (frames past its limit:
+ *         d_desc_lexicon_add), or no memory.
  */
 int
 d_desc_lexicon_split(

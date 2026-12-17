@@ -13,13 +13,15 @@
 * desc.tree), the session reads its res/desc/<tag>/ lexicons over the
 * built-in ones (DS51 B): its core.lex, and the words of its other .lex files
 * that no core has; and with --tree, the settled line is written into the
-* tree's core.lex, or the --domain's .lex file, in its place.
+* tree's core.lex, or the --domain's .lex file, in its place. Every lexicon it
+* reads from a file, and the file it writes read back, takes as many phrases
+* a frame as desc.frame_phrases lets (DS67 A).
 *
 *
 * path:      /src/djinterp/c/desc/desc_djin.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.10
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.16
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/desc/desc_djin.h"  // corresponding header
 // std
@@ -338,9 +340,10 @@ d_internal_desc_djin_path(
 }
 
 /**
- * @brief Reads a .lex file into a lexicon.
+ * @brief Reads a .lex file into a lexicon, its frames held to
+ *        desc.frame_phrases (DS67 A).
  *
- * @param[in,out] _lexicon  the lexicon.
+ * @param[in,out] _lexicon  the lexicon, empty.
  * @param[in]     _path     the file.
  * @param[out]    _why      why not.
  * @param[in]     _cap      _why's size.
@@ -356,19 +359,25 @@ d_internal_desc_djin_load(
     size_t                  _cap
 )
 {
-    char      bad[D_INTERNAL_DESC_DJIN_WHY] = { 0 };
-    char*     text                          = NULL;
-    size_t    size                          = 0u;
-    const int error                         = d_cli_read_file(_path,
-                                                              &text,
-                                                              &size);
-    const int line                          = (error == 0)
-        ? d_desc_lexicon_load(_lexicon,
-                              text,
-                              size,
-                              bad,
-                              sizeof(bad))
-        : 0;
+    char   bad[D_INTERNAL_DESC_DJIN_WHY] = { 0 };
+    char*  text                          = NULL;
+    size_t size                          = 0u;
+    int    error                         = 0;
+    int    line                          = 0;
+
+    // the run's limit set before any line is read; an empty lexicon takes
+    // any limit desc.frame_phrases lets
+    (void)d_desc_lexicon_set_frame_phrases(_lexicon,
+                                           d_desc_option_frame_phrases());
+    error = d_cli_read_file(_path,
+                            &text,
+                            &size);
+    line  = (error == 0) ? d_desc_lexicon_load(_lexicon,
+                                               text,
+                                               size,
+                                               bad,
+                                               sizeof(bad))
+                         : 0;
 
     d_cli_free(text);
 
@@ -576,6 +585,9 @@ d_internal_desc_djin_domains(
     _tree->domains = d_desc_lexicon_new(_session->language,
                                         "tree's domains");
     held           = ( (_tree->domains != NULL) &&
+                       (d_desc_lexicon_set_frame_phrases(
+                            _tree->domains,
+                            d_desc_option_frame_phrases()) == 0) &&
                        (d_internal_desc_djin_path(folder,
                                                   sizeof(folder),
                                                   _tree->dir,
@@ -2062,7 +2074,10 @@ d_internal_desc_djin_place(
         : NULL;
 
     if ( (check != NULL) &&
-         ( (d_desc_lexicon_load(check,
+         ( (d_desc_lexicon_set_frame_phrases(
+                check,
+                d_desc_option_frame_phrases()) != 0) ||
+           (d_desc_lexicon_load(check,
                                 *_out,
                                 *_out_size,
                                 _why,

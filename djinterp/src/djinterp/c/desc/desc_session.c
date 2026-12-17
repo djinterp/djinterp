@@ -18,7 +18,7 @@
 * path:      /src/djinterp/c/desc/desc_session.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.16
 *******************************************************************************/
 #include "./desc_internal.h"  // corresponding header
 // std
@@ -1215,13 +1215,133 @@ d_internal_desc_first_unknown(
     return _upto;
 }
 
-// D_INTERNAL_DESC_REFUSED_MARKS
-//   constant: the most prepositions a message lists that a verb takes.
-#define D_INTERNAL_DESC_REFUSED_MARKS 16u
+/**
+ * @brief Whether a phrase's preposition is the first of its spelling in a
+ *        verb's frames: no phrase of a frame before it, or before it in its
+ *        own, is marked by the same.
+ *
+ * @param[in] _frames  the verb's frames, "|" between.
+ * @param[in] _marker  the preposition, a part of _frames.
+ * @param[in] _size    its size in bytes.
+ * @return 1 when it is the first, else 0.
+ */
+static int
+d_internal_desc_refused_first(
+    const char* _frames,
+    const char* _marker,
+    size_t      _size
+)
+{
+    const char* at = _frames;
+
+    // each item before the preposition's, for one marked by the same
+    while ( (at < _marker) &&
+            (*at != '\0') )
+    {
+        const size_t item = strcspn(at,
+                                    " |");
+
+        // an item that is that preposition's phrase
+        if ( (item > _size) &&
+             (at[_size] == '>') &&
+             (memcmp(at,
+                     _marker,
+                     _size) == 0) )
+        {
+            return 0;
+        }
+
+        at += item + ((at[item] != '\0') ? 1u : 0u);
+    }
+
+    return 1;
+}
+
+/**
+ * @brief The prepositions a verb's frames list, each once, in order: counted,
+ *        or written after _out's text as a message lists them
+ *        (d_internal_desc_before), all of them however many.
+ *
+ * @param[in]     _session   the session: its language.
+ * @param[in]     _frames    the verb's frames, "|" between.
+ * @param[in]     _total     how many there are, to write them; 0 to count.
+ * @param[in,out] _out       the message so far, terminated; written only when
+ *                           _total is not 0.
+ * @param[in]     _capacity  its size in bytes.
+ * @return how many it counted or wrote.
+ */
+static size_t
+d_internal_desc_refused_list(
+    const struct dj_desc* _session,
+    const char*           _frames,
+    size_t                _total,
+    char*                 _out,
+    size_t                _capacity
+)
+{
+    struct dj_desc_frame   frame;  // filled before it is read
+    size_t                 n = 0u;
+    char                   word[D_DESC_REPORT_TEXT] = { 0 };
+    char                   serial[64] = { 0 };
+
+    // each frame of the verb
+    for (const char* at = _frames; at != NULL; )
+    {
+        const char*    bar    = strchr(at,
+                                       '|');
+        const size_t   span   = (bar != NULL) ? (size_t)(bar - at)
+                                              : strlen(at);
+        const unsigned listed = (d_desc_frame_read(at,
+                                                   span,
+                                                   &frame) == 0)
+                                    ? frame.count
+                                    : 0u;
+
+        // each marker the frame lists, if it reads: the first of each
+        // spelling counted, and written where asked
+        for (unsigned m = 0; m < listed; ++m)
+        {
+            if (!d_internal_desc_refused_first(_frames,
+                                               frame.marks[m].marker,
+                                               frame.marks[m].marker_size))
+            {
+                continue;
+            }
+
+            // written, where the count is known
+            if (_total != 0u)
+            {
+                const size_t end = strlen(_out);
+
+                d_desc_message_fill(_session,
+                                    D_DESC_MESSAGE_WORD,
+                                    frame.marks[m].marker,
+                                    frame.marks[m].marker_size,
+                                    word,
+                                    sizeof(word));
+                (void)snprintf(_out + end,
+                               _capacity - end,
+                               "%s%s",
+                               d_internal_desc_before(_session,
+                                                      n,
+                                                      _total,
+                                                      serial),
+                               word);
+            }
+
+            ++n;
+        }
+
+        at = (bar != NULL) ? bar + 1 : NULL;
+    }
+
+    return n;
+}
 
 /**
  * @brief The prepositions a verb's frames list, each once, in order, after
- *        _out's text, as a message lists them (d_internal_desc_before).
+ *        _out's text, as a message lists them (d_internal_desc_before): every
+ *        one, however many the frames list (DS67 A).
  *
  * @param[in]     _session   the session: its language.
  * @param[in]     _frames    the verb's frames, "|" between.
@@ -1237,78 +1357,19 @@ d_internal_desc_refused_marks(
     size_t                _capacity
 )
 {
-    struct dj_desc_frame   frame = { 0 };
-    const char*            marks[D_INTERNAL_DESC_REFUSED_MARKS] = { 0 };
-    size_t                 sizes[D_INTERNAL_DESC_REFUSED_MARKS] = { 0 };
-    size_t                 n = 0u;
-    char                   word[D_DESC_REPORT_TEXT] = { 0 };
-    char                   serial[64] = { 0 };
+    const size_t total = d_internal_desc_refused_list(_session,
+                                                      _frames,
+                                                      0u,
+                                                      _out,
+                                                      _capacity);
 
-    // each frame of the verb
-    for (const char* at = _frames; at != NULL; )
-    {
-        const char*  bar  = strchr(at,
-                                   '|');
-        const size_t span = (bar != NULL) ? (size_t)(bar - at) : strlen(at);
-
-        // a frame that reads: its markers
-        if (d_desc_frame_read(at,
-                              span,
-                              &frame) == 0)
-        {
-            // each marker, kept once
-            for (unsigned m = 0;
-                 (m < frame.count) &&
-                 (n < D_INTERNAL_DESC_REFUSED_MARKS);
-                 ++m)
-            {
-                size_t k = 0u;
-
-                // each preposition once
-                while ( (k < n) &&
-                        ( (sizes[k] != frame.marks[m].marker_size) ||
-                          (memcmp(marks[k],
-                                  frame.marks[m].marker,
-                                  sizes[k]) != 0) ) )
-                {
-                    ++k;
-                }
-
-                // a marker not kept yet
-                if (k == n)
-                {
-                    marks[n] = frame.marks[m].marker;
-                    sizes[n] = frame.marks[m].marker_size;
-                    ++n;
-                }
-            }
-        }
-
-        at = (bar != NULL) ? bar + 1 : NULL;
-    }
-
-    // each marker, written
-    for (size_t i = 0; i < n; ++i)
-    {
-        const size_t at = strlen(_out);
-
-        d_desc_message_fill(_session,
-                            D_DESC_MESSAGE_WORD,
-                            marks[i],
-                            sizes[i],
-                            word,
-                            sizeof(word));
-        (void)snprintf(_out + at,
-                       _capacity - at,
-                       "%s%s",
-                       d_internal_desc_before(_session,
-                                              i,
-                                              n,
-                                              serial),
-                       word);
-    }
-
-    return n;
+    // each written, now that there are known to be so many
+    return (total != 0u) ? d_internal_desc_refused_list(_session,
+                                                        _frames,
+                                                        total,
+                                                        _out,
+                                                        _capacity)
+                         : 0u;
 }
 
 /**

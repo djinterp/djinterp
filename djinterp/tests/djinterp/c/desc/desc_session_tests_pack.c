@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/c/desc/desc_session_tests_pack.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.08
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.16
 *******************************************************************************/
 #include "./desc_session_tests.h"  // corresponding header
 // std
@@ -76,6 +76,15 @@ static const char dj_internal_tests_desc_kettle[] =
     "S     cmd.label : {=label.base} {OBJ} {LABEL} => "
     "(command (clause label (obj $1) (as $2)))\n"
     "LABEL labeled   : {name.new} => $1\n";
+
+// a pack whose verb's frame lists three phrases (DS67 A)
+static const char dj_internal_tests_desc_rover[] =
+    "pack test.rover\n"
+    "version 1\n"
+    "language en\n"
+    "ir 0\n"
+    "== lexicon\n"
+    "verb rove frame=\"obj? along>along across>across over>over\"\n";
 
 // two packs that give "push" senses of their own, and words of their own;
 // "bank" is no word of the core's, and the sled's joins the git's
@@ -637,6 +646,68 @@ d_tests_desc_pack_limits(
     return;
 }
 
+/*
+d_tests_desc_pack_frame_phrases
+  A pack's limit on its lexicon's frames (DS67 A).
+  Tests the following:
+  - the knob's by default, and 0 or past the knob the knob's
+  - a frame past the limit: the line refused, saying how many it lists
+  - a frame at the limit loads
+*/
+static void
+d_tests_desc_pack_frame_phrases(
+    struct dj_test_suite* _suite
+)
+{
+    struct dj_desc_pack_limits limits = { 0 };
+    struct dj_desc_pack*       pack   = NULL;
+    char                       why[512] = { 0 };
+    const size_t               size   = strlen(dj_internal_tests_desc_rover);
+    const size_t               tries[4] =
+    {
+        0u, (size_t)D_CFG_DESC_FRAME_PHRASES + 1u, 3u, 2u
+    };
+    int                        loads[4] = { 0 };
+
+    (void)d_test_suite_test(_suite,
+                            "a pack's limit on its lexicon's frames");
+    d_desc_pack_limits_default(&limits);
+    D_TEST_CHECK(_suite,
+                 limits.frame_phrases == (size_t)D_CFG_DESC_FRAME_PHRASES);
+
+    // each limit: 0 and past the knob the knob's, then 3, then 2
+    for (size_t i = 0; i < 4u; ++i)
+    {
+        struct dj_desc* session = d_desc_new(&dj_desc_en);
+
+        limits.frame_phrases = tries[i];
+        pack                 = NULL;
+        why[0]               = '\0';
+        loads[i]             = (session != NULL)
+            ? d_desc_pack_load(session,
+                               dj_internal_tests_desc_rover,
+                               size,
+                               0u,
+                               &limits,
+                               &pack,
+                               why,
+                               sizeof(why))
+            : -1;
+        d_desc_free(session);
+    }
+
+    D_TEST_CHECK(_suite,
+                 (loads[0] == D_DESC_OK) &&
+                 (loads[1] == D_DESC_OK) &&
+                 (loads[2] == D_DESC_OK) &&
+                 (loads[3] == D_DESC_BAD_TEXT) &&
+                 (strstr(why,
+                         "a frame of 3 phrases, more than the 2 this "
+                         "lexicon takes") != NULL));
+
+    return;
+}
+
 
 //==============================================================================
 // 4.  STAMPS AND CHECKS
@@ -1059,6 +1130,7 @@ d_tests_desc_packs(
     d_tests_desc_pack_order(_suite);
     d_tests_desc_pack_refused(_suite);
     d_tests_desc_pack_limits(_suite);
+    d_tests_desc_pack_frame_phrases(_suite);
     d_tests_desc_pack_stamp(_suite);
     d_tests_desc_pack_check(_suite);
     d_tests_desc_pack_senses(_suite);

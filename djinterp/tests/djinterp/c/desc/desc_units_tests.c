@@ -11,11 +11,12 @@
 * path:      /tests/djinterp/c/desc/desc_units_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.16
 *******************************************************************************/
 #include "./desc_tests.h"  // corresponding header
 
 // std
+#include <stdio.h>   // snprintf
 #include <string.h>  // memset, strcmp, strncmp, strstr
 // djinterp
 #include "../../../../inc/djinterp/c/desc/desc_units.h"    // the engine
@@ -1272,6 +1273,53 @@ d_tests_desc_units_tree_option(
 }
 
 /*
+d_tests_desc_units_frame_option
+  desc.frame_phrases, the most phrases a frame may list in the lexicons a
+program reads from files (DS67 A).
+  Tests the following:
+  - the knob's by default
+  - set within 1 and the knob; 0 and past the knob refused, the value before
+    kept; cleared, the knob's again
+*/
+static
+void
+d_tests_desc_units_frame_option(
+    struct dj_test_suite* _suite
+)
+{
+    (void)d_test_suite_test(_suite,
+                            "desc's djin holds how many phrases a frame may "
+                            "list");
+    D_TEST_CHECK(_suite,
+                 d_desc_option_frame_phrases() ==
+                 (uint32_t)D_CFG_DESC_FRAME_PHRASES);
+#if D_DESC_OPTIONS_BUILT
+    char past[48] = { 0 };
+
+    (void)snprintf(past,
+                   sizeof(past),
+                   "frame_phrases=%d",
+                   D_CFG_DESC_FRAME_PHRASES + 1);
+    D_TEST_CHECK(_suite,
+                 d_option_env_put(d_desc_djin(),
+                                  "frame_phrases=1").is_ok &&
+                 (d_desc_option_frame_phrases() == 1u));
+    D_TEST_CHECK(_suite,
+                 !d_option_env_put(d_desc_djin(),
+                                   "frame_phrases=0").is_ok &&
+                 !d_option_env_put(d_desc_djin(),
+                                   past).is_ok &&
+                 (d_desc_option_frame_phrases() == 1u));
+    d_option_env_clear(d_desc_djin());
+    D_TEST_CHECK(_suite,
+                 d_desc_option_frame_phrases() ==
+                 (uint32_t)D_CFG_DESC_FRAME_PHRASES);
+#endif
+
+    return;
+}
+
+/*
 d_tests_desc_units_say_options
   Describing as the options say.
   Tests the following:
@@ -1419,6 +1467,7 @@ d_tests_desc_units(
     d_tests_desc_units_options(_suite);
     d_tests_desc_units_tie_options(_suite);
     d_tests_desc_units_tree_option(_suite);
+    d_tests_desc_units_frame_option(_suite);
     d_tests_desc_units_say_options(_suite);
     d_tests_desc_units_macro(_suite);
 

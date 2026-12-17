@@ -7,17 +7,19 @@
 * frame's role, an adjunct at its cost, a complement taken or needed, and why
 * a sentence nothing reads did not; a relative clause's verb and its phrases;
 * roles written as frames mark them, and read back; the lookups a session
-* keeps, dropped once a layer changes; and the stack's frames.
+* keeps, dropped once a layer changes; the stack's frames; and how many
+* phrases a frame may list, as the knob and a lexicon's own limit say (DS67 A).
 *
 *
 * path:      /tests/djinterp/c/desc/desc_session_tests_frames.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.16
 *******************************************************************************/
 #include "./desc_session_tests.h"  // corresponding header
 // std
-#include <string.h>  // strcmp, strlen, strstr
+#include <stdio.h>   // snprintf
+#include <string.h>  // memset, strcmp, strlen, strstr
 // djinterp
 #include "../../../../inc/djinterp/c/desc/desc_session.h"  // the engine
 #include "../../../../inc/djinterp/c/desc/desc_pack.h"     // packs
@@ -99,6 +101,105 @@ d_tests_desc_frames_read(
                             _capacity);
 
     return D_DESC_OK;
+}
+
+/**
+ * @brief Writes a lexicon line of a verb, drop, whose frame lists _n phrases,
+ *        or whose refuses= names _n prepositions, each a distinct pair of
+ *        letters: frame="aa>aa ab>ab ...", refuses="aa ab ..." (DS67 A).
+ *
+ * @param[out] _out       the line, its end written.
+ * @param[in]  _capacity  _out's size, in bytes.
+ * @param[in]  _n         how many, to 676.
+ * @param[in]  _refuses   1 for refuses=, 0 for frame=.
+ * @return the line's length; _capacity or more where it was cut.
+ */
+static size_t
+d_tests_desc_frames_wide(
+    char*    _out,
+    size_t   _capacity,
+    unsigned _n,
+    int      _refuses
+)
+{
+    size_t at = (size_t)snprintf(_out,
+                                 _capacity,
+                                 "verb drop %s=\"",
+                                 (_refuses != 0) ? "refuses" : "frame");
+
+    // each pair of letters, a phrase or a word
+    for (unsigned i = 0u;
+         (i < _n) &&
+         (at < _capacity);
+         ++i)
+    {
+        const char a = (char)('a' + (char)(i / 26u));
+        const char b = (char)('a' + (char)(i % 26u));
+
+        at += (size_t)snprintf(_out + at,
+                               _capacity - at,
+                               (_refuses != 0) ? "%s%c%c" : "%s%c%c>%c%c",
+                               (i != 0u) ? " " : "",
+                               a,
+                               b,
+                               a,
+                               b);
+    }
+
+    // its closing quote, where there is room
+    if (at < _capacity)
+    {
+        at += (size_t)snprintf(_out + at,
+                               _capacity - at,
+                               "\"\n");
+    }
+
+    return at;
+}
+
+/**
+ * @brief Whether a lexicon line loads into a new lexicon whose frames may list
+ *        _limit phrases; where it does not, whether the reason holds _why.
+ *
+ * @param[in] _line   the line.
+ * @param[in] _limit  the lexicon's limit; 0 for the knob.
+ * @param[in] _why    a part of the reason a line refused must give, or NULL
+ *                    for a line that must load.
+ * @return 1 when it does as it must, else 0.
+ */
+static int
+d_tests_desc_frames_loads(
+    const char* _line,
+    unsigned    _limit,
+    const char* _why
+)
+{
+    struct dj_desc_lexicon* lexicon = d_desc_lexicon_new(&dj_desc_en,
+                                                         "limit");
+    char                    why[256] = { 0 };
+    int                     line = -1;
+
+    // a limit the lexicon takes, and the line read
+    if (d_desc_lexicon_set_frame_phrases(lexicon,
+                                         _limit) == 0)
+    {
+        line = d_desc_lexicon_load(lexicon,
+                                   _line,
+                                   strlen(_line),
+                                   why,
+                                   sizeof(why));
+    }
+
+    const size_t count = d_desc_lexicon_count(lexicon);
+
+    d_desc_lexicon_free(lexicon);
+
+    return (_why == NULL) ? ( (line == 0) &&
+                              (count == 1u) )
+                          : ( (line == 1) &&
+                              (count == 0u) &&
+                              (strstr(why,
+                                      _why) != NULL) );
 }
 
 /**
@@ -215,9 +316,10 @@ struct dj_tests_desc_frame_refusal
 // dj_internal_tests_desc_frame_refusals
 //   constant: frame= fields a lexicon refuses: on a word that is no verb, an
 // empty value unquoted, a complement twice, a preposition twice, "|" (which a
-// lexicon keeps between frames), 17 phrases, and an item no frame has; and
-// refuses= fields (DS37 A): on a word that is no verb, twice on a line, a
-// preposition twice, none, one not lower case, and 17.
+// lexicon keeps between frames), and an item no frame has; and refuses=
+// fields (DS37 A): on a word that is no verb, twice on a line, a preposition
+// twice, none, and one not lower case. Lines past a limit are the knob's
+// tests' (d_tests_desc_frames_limit).
 static const struct dj_tests_desc_frame_refusal
     dj_internal_tests_desc_frame_refusals[] =
 {
@@ -226,17 +328,13 @@ static const struct dj_tests_desc_frame_refusal
     { "verb drop frame=\"obj obj\"",              "not a frame" },
     { "verb drop frame=\"on>onto on>upon\"",      "not a frame" },
     { "verb drop frame=\"obj|that\"",             "not a frame" },
-    { "verb drop frame=\"a>a b>b c>c d>d e>e f>f g>g h>h i>i j>j k>k l>l "
-      "m>m n>n o>o p>p q>q\"",                    "not a frame" },
     { "verb drop frame=what",                     "not a frame" },
     { "noun box refuses=at",                      "refuses= is a verb's" },
     { "verb drop refuses=at refuses=in",          "refuses= is given once" },
     { "verb drop refuses=\"at at\"",              "not a list of prep" },
     { "verb drop refuses=\"\"",                   "not a list of prep" },
     { "verb drop refuses=\" \"",                  "not a list of prep" },
-    { "verb drop refuses=At",                     "not a list of prep" },
-    { "verb drop refuses=\"a b c d e f g h i j k l m n o p q\"",
-                                                  "not a list of prep" }
+    { "verb drop refuses=At",                     "not a list of prep" }
 };
 
 /*
@@ -246,7 +344,6 @@ d_tests_desc_frames_lexicon
   - frame= and refuses= read, kept, and written back as they were
   - refuses= kept one space apart, however it was spaced
   - frame= and refuses= refused, saying why, and nothing added
-  - 16 phrases a frame may list, and 16 a verb may refuse
 */
 static void
 d_tests_desc_frames_lexicon(
@@ -367,32 +464,6 @@ d_tests_desc_frames_lexicon(
 
     D_TEST_CHECK(_suite,
                  all);
-
-    (void)d_test_suite_test(_suite,
-                            "16 phrases a frame may list, and 16 a verb may "
-                            "refuse");
-
-    static const char* const sixteen =
-        "verb drop frame=\"a>a b>b c>c d>d e>e f>f g>g h>h i>i j>j k>k l>l "
-        "m>m n>n o>o p>p\"\n";
-
-    static const char* const refused =
-        "verb drop refuses=\"a b c d e f g h i j k l m n o p\"\n";
-
-    lexicon = d_desc_lexicon_new(&dj_desc_en,
-                                 "sixteen");
-    D_TEST_CHECK(_suite,
-                 (d_desc_lexicon_load(lexicon,
-                                      sixteen,
-                                      strlen(sixteen),
-                                      NULL,
-                                      0) == 0) &&
-                 (d_desc_lexicon_load(lexicon,
-                                      refused,
-                                      strlen(refused),
-                                      NULL,
-                                      0) == 0));
-    d_desc_lexicon_free(lexicon);
 
     return;
 }
@@ -1142,7 +1213,337 @@ d_tests_desc_frames_stack(
 
 
 //==============================================================================
-// 9.  THE SECTION
+// 9.  HOW MANY PHRASES A FRAME LISTS
+//==============================================================================
+
+/*
+d_tests_desc_frames_knob
+  As many phrases as the knob in a frame, and words in a refuses= (DS67 A).
+  Tests the following:
+  - the knob's in each loads, where its frame's text is no longer than the
+    knob's bytes; one more is refused, saying how many
+*/
+static void
+d_tests_desc_frames_knob(
+    struct dj_test_suite* _suite
+)
+{
+    const unsigned most = (unsigned)D_CFG_DESC_FRAME_PHRASES;
+    char           line[2048] = { 0 };
+    char           why[96] = { 0 };
+
+    (void)d_test_suite_test(_suite,
+                            "as many phrases as the knob a frame may list, "
+                            "and words a refuses= may name; one more "
+                            "refused, saying how many");
+
+    // the knob's phrases, six bytes each but the last's space, where a frame
+    // may be as long
+    if ((size_t)most * 6u - 1u <= (size_t)D_CFG_DESC_FRAME_TEXT)
+    {
+        (void)d_tests_desc_frames_wide(line,
+                                       sizeof(line),
+                                       most,
+                                       0);
+        D_TEST_CHECK(_suite,
+                     d_tests_desc_frames_loads(line,
+                                               0u,
+                                               NULL));
+    }
+
+    (void)d_tests_desc_frames_wide(line,
+                                   sizeof(line),
+                                   most + 1u,
+                                   0);
+    (void)snprintf(why,
+                   sizeof(why),
+                   "a frame of %u phrases, more than the %u this lexicon "
+                   "takes",
+                   most + 1u,
+                   most);
+    D_TEST_CHECK(_suite,
+                 d_tests_desc_frames_loads(line,
+                                           0u,
+                                           why));
+    (void)d_tests_desc_frames_wide(line,
+                                   sizeof(line),
+                                   most,
+                                   1);
+    D_TEST_CHECK(_suite,
+                 d_tests_desc_frames_loads(line,
+                                           0u,
+                                           NULL));
+    (void)d_tests_desc_frames_wide(line,
+                                   sizeof(line),
+                                   most + 1u,
+                                   1);
+    (void)snprintf(why,
+                   sizeof(why),
+                   "refuses= of %u prepositions, more than the %u this "
+                   "lexicon takes",
+                   most + 1u,
+                   most);
+    D_TEST_CHECK(_suite,
+                 d_tests_desc_frames_loads(line,
+                                           0u,
+                                           why));
+
+    return;
+}
+
+/*
+d_tests_desc_frames_own_limit
+  A lexicon's own limit on its frames (DS67 A).
+  Tests the following:
+  - one past it refused, saying so, in a frame and in a refuses=
+  - set and read back; 0 the knob's again; past the knob refused
+*/
+static void
+d_tests_desc_frames_own_limit(
+    struct dj_test_suite* _suite
+)
+{
+    const unsigned          most    = (unsigned)D_CFG_DESC_FRAME_PHRASES;
+    struct dj_desc_lexicon* lexicon = d_desc_lexicon_new(&dj_desc_en,
+                                                         "limit");
+
+    (void)d_test_suite_test(_suite,
+                            "a lexicon's own limit: one past it refused, "
+                            "saying so; 0 the knob's again; past the knob "
+                            "refused");
+    D_TEST_CHECK(_suite,
+                 d_tests_desc_frames_loads(
+                     "verb drop frame=\"obj? aa>aa ab>ab ac>ac\"\n",
+                     3u,
+                     NULL) &&
+                 d_tests_desc_frames_loads(
+                     "verb drop frame=\"obj? aa>aa ab>ab ac>ac ad>ad\"\n",
+                     3u,
+                     "a frame of 4 phrases, more than the 3 this lexicon "
+                     "takes") &&
+                 d_tests_desc_frames_loads(
+                     "verb drop refuses=\"aa ab ac ad\"\n",
+                     3u,
+                     "refuses= of 4 prepositions, more than the 3 this "
+                     "lexicon takes"));
+    D_TEST_CHECK(_suite,
+                 (d_desc_lexicon_frame_phrases(lexicon) == most) &&
+                 (d_desc_lexicon_set_frame_phrases(lexicon,
+                                                   3u) == 0) &&
+                 (d_desc_lexicon_frame_phrases(lexicon) == 3u) &&
+                 (d_desc_lexicon_set_frame_phrases(lexicon,
+                                                   0u) == 0) &&
+                 (d_desc_lexicon_frame_phrases(lexicon) == most) &&
+                 (d_desc_lexicon_set_frame_phrases(lexicon,
+                                                   most + 1u) == -1) &&
+                 (d_desc_lexicon_frame_phrases(lexicon) == most) &&
+                 (d_desc_lexicon_set_frame_phrases(NULL,
+                                                   3u) == -1) &&
+                 (d_desc_lexicon_frame_phrases(NULL) == 0u));
+    d_desc_lexicon_free(lexicon);
+
+    return;
+}
+
+/*
+d_tests_desc_frames_held_limit
+  A lexicon's limit against what it holds and what is added (DS67 A).
+  Tests the following:
+  - a limit an entry held is past refused, the limit kept
+  - an entry added with a frame or a refuses= past it refused; one within
+    it added
+*/
+static void
+d_tests_desc_frames_held_limit(
+    struct dj_test_suite* _suite
+)
+{
+    static const char* const held =
+        "verb drop frame=\"obj? aa>aa ab>ab ac>ac\"\n";
+    const unsigned           most    = (unsigned)D_CFG_DESC_FRAME_PHRASES;
+    struct dj_desc_lexicon*  lexicon = d_desc_lexicon_new(&dj_desc_en,
+                                                          "held");
+    struct dj_desc_entry     entry   = { 0 };
+
+    (void)d_test_suite_test(_suite,
+                            "a limit an entry held is past refused, the limit "
+                            "kept; an entry added past it refused");
+    D_TEST_CHECK(_suite,
+                 (d_desc_lexicon_load(lexicon,
+                                      held,
+                                      strlen(held),
+                                      NULL,
+                                      0u) == 0) &&
+                 (d_desc_lexicon_set_frame_phrases(lexicon,
+                                                   2u) == -1) &&
+                 (d_desc_lexicon_frame_phrases(lexicon) == most) &&
+                 (d_desc_lexicon_set_frame_phrases(lexicon,
+                                                   3u) == 0));
+    entry.lemma    = "roll";
+    entry.category = D_DESC_CATEGORY_VERB;
+    entry.frames   = "obj aa>aa|obj? aa>aa ab>ab ac>ac ad>ad";
+    D_TEST_CHECK(_suite,
+                 (d_desc_lexicon_add(lexicon,
+                                     &entry,
+                                     D_DESC_POLICY_REPLACE) == -1) &&
+                 (d_desc_lexicon_count(lexicon) == 1u));
+    entry.frames  = "obj aa>aa";
+    entry.refuses = "aa ab ac ad";
+    D_TEST_CHECK(_suite,
+                 (d_desc_lexicon_add(lexicon,
+                                     &entry,
+                                     D_DESC_POLICY_REPLACE) == -1) &&
+                 (d_desc_lexicon_count(lexicon) == 1u));
+    entry.refuses = "aa ab ac";
+    D_TEST_CHECK(_suite,
+                 (d_desc_lexicon_add(lexicon,
+                                     &entry,
+                                     D_DESC_POLICY_REPLACE) == 0) &&
+                 (d_desc_lexicon_count(lexicon) == 2u));
+    d_desc_lexicon_free(lexicon);
+
+    return;
+}
+
+/*
+d_tests_desc_frames_too_long
+  A frame longer than D_CFG_DESC_FRAME_TEXT (DS67 A).
+  Tests the following:
+  - refused, saying how long, though it lists one phrase
+*/
+static void
+d_tests_desc_frames_too_long(
+    struct dj_test_suite* _suite
+)
+{
+    const size_t word = (size_t)D_CFG_DESC_FRAME_TEXT / 2u;
+    char         line[2 * D_CFG_DESC_FRAME_TEXT + 32] = { 0 };
+    char         why[96] = { 0 };
+    size_t       at = (size_t)snprintf(line,
+                                       sizeof(line),
+                                       "verb drop frame=\"");
+
+    (void)d_test_suite_test(_suite,
+                            "a frame longer than the knob's bytes refused, "
+                            "saying how long");
+
+    // one phrase, its preposition half the bytes and its role one more
+    memset(line + at,
+           'a',
+           word);
+    line[at + word] = '>';
+    memset(line + at + word + 1u,
+           'b',
+           word + 1u);
+    at += 2u * word + 2u;
+    (void)snprintf(line + at,
+                   sizeof(line) - at,
+                   "\"\n");
+    (void)snprintf(why,
+                   sizeof(why),
+                   "a frame of %lu bytes, more than the %lu a frame may "
+                   "have",
+                   (unsigned long)(2u * word + 2u),
+                   (unsigned long)D_CFG_DESC_FRAME_TEXT);
+    D_TEST_CHECK(_suite,
+                 d_tests_desc_frames_loads(line,
+                                           0u,
+                                           why));
+
+    return;
+}
+
+// dj_internal_tests_desc_frames_roam
+//   constant: a verb whose one frame lists 20 phrases, more than desc took
+// before DS67 A, and the noun it is said with.
+static const char* const dj_internal_tests_desc_frames_roam =
+    "verb roam frame=\"obj? across>across along>along among>among "
+    "around>around behind>behind below>below beside>beside between>between "
+    "beyond>beyond down>down inside>inside into>into near>near off>off "
+    "onto>onto out>out outside>outside over>over past>past toward>toward\"\n"
+    "noun shelf plural=shelves\n";
+
+/*
+d_tests_desc_frames_wide_verb
+  A verb whose frame lists 20 phrases (DS67 A).
+  Tests the following:
+  - it reads through each of them, the last too, in its role
+  - a phrase it does not take refused, every one it takes said
+*/
+static void
+d_tests_desc_frames_wide_verb(
+    struct dj_test_suite* _suite
+)
+{
+    struct dj_desc*         session = d_desc_new(&dj_desc_en);
+    struct dj_desc_lexicon* words   = d_desc_lexicon_new(&dj_desc_en,
+                                                         "roam");
+    char                    out[1024] = { 0 };
+    unsigned                penalty = 0u;
+    int                     ready = 0;
+
+    ready = (session != NULL) &&
+            (words != NULL) &&
+            (d_desc_lexicon_load(words,
+                                 dj_internal_tests_desc_frames_roam,
+                                 strlen(dj_internal_tests_desc_frames_roam),
+                                 NULL,
+                                 0u) == 0) &&
+            (d_desc_use(session,
+                        words) == D_DESC_OK);
+
+    (void)d_test_suite_test(_suite,
+                            "a verb of 20 phrases reads through each, the "
+                            "last too, in its role");
+    D_TEST_CHECK(_suite,
+                 ready &&
+                 (d_tests_desc_frames_read(session,
+                                           "roam toward the shelf",
+                                           out,
+                                           sizeof(out),
+                                           &penalty) == D_DESC_OK) &&
+                 (strstr(out,
+                         "(clause roam (toward (np shelf") != NULL) &&
+                 (penalty == 0u));
+    D_TEST_CHECK(_suite,
+                 ready &&
+                 (d_tests_desc_frames_read(session,
+                                           "roam across the shelf",
+                                           out,
+                                           sizeof(out),
+                                           &penalty) == D_DESC_OK) &&
+                 (strstr(out,
+                         "(clause roam (across (np shelf") != NULL));
+
+    (void)d_test_suite_test(_suite,
+                            "a phrase it does not take refused, every one it "
+                            "takes said");
+    D_TEST_CHECK_TEXT(_suite,
+                      "roam from the shelf",
+                      d_test_text_cstr(
+                          ( ready &&
+                            (d_tests_desc_frames_read(session,
+                                                      "roam from the shelf",
+                                                      out,
+                                                      sizeof(out),
+                                                      &penalty) !=
+                             D_DESC_OK) ) ? out : ""),
+                      d_test_text_cstr(
+                          "'roam' does not take 'from'; it takes 'across', "
+                          "'along', 'among', 'around', 'behind', 'below', "
+                          "'beside', 'between', 'beyond', 'down', 'inside', "
+                          "'into', 'near', 'off', 'onto', 'out', 'outside', "
+                          "'over', 'past', or 'toward'."));
+
+    d_desc_free(session);
+    d_desc_lexicon_free(words);
+
+    return;
+}
+
+
+//==============================================================================
+// 10.  THE SECTION
 //==============================================================================
 
 /*
@@ -1155,6 +1556,11 @@ d_tests_desc_frames
   - d_tests_desc_frames_writing
   - d_tests_desc_frames_kept
   - d_tests_desc_frames_stack
+  - d_tests_desc_frames_knob
+  - d_tests_desc_frames_own_limit
+  - d_tests_desc_frames_held_limit
+  - d_tests_desc_frames_too_long
+  - d_tests_desc_frames_wide_verb
 */
 void
 d_tests_desc_frames(
@@ -1170,6 +1576,11 @@ d_tests_desc_frames(
     d_tests_desc_frames_writing(_suite);
     d_tests_desc_frames_kept(_suite);
     d_tests_desc_frames_stack(_suite);
+    d_tests_desc_frames_knob(_suite);
+    d_tests_desc_frames_own_limit(_suite);
+    d_tests_desc_frames_held_limit(_suite);
+    d_tests_desc_frames_too_long(_suite);
+    d_tests_desc_frames_wide_verb(_suite);
 
     return;
 }

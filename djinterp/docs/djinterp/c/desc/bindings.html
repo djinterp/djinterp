@@ -821,7 +821,12 @@ writes each role with the preposition its verb's frames mark it with
 (L59 B). A verb with no frame reads as it did (L31 A). The reader
 refuses a frame on another category, an empty one unquoted, one that
 names a complement or a preposition twice, one with <code>|</code>,
-and one of more than 16 phrases (<code>D_DESC_FRAME_MARKS</code>).
+one of more phrases than the lexicon takes, and one longer than
+<code>D_CFG_DESC_FRAME_TEXT</code> (511 bytes), saying how many: a
+lexicon takes <code>D_CFG_DESC_FRAME_PHRASES</code> (32), or fewer as
+<code>d_desc_lexicon_set_frame_phrases</code>, a pack's
+<code>frame_phrases</code> limit or the djin's
+<code>desc.frame_phrases</code> sets it (DS67 A).
 Frames are a lexicon line's: a word a live source gives takes none and
 hides none. Where a verb's frames let nothing read, the session says
 what the verb does not take, or needs: &quot;'push' does not take 'from';
@@ -835,7 +840,8 @@ door&quot; not with <em>stay</em>: such a phrase goes with the noun
 before it, or is not read, as one no list names. A passive's agent (a
 <code>passive</code> line, DS32 A) is read even where <em>by</em> is
 refused. One <code>refuses=</code> a line; the reader refuses it on
-another category, a preposition twice, none, and more than 16. The word
+another category, a preposition twice, none, and more than its lexicon's
+frames may list. The word
 form writes it from people's answers, and the list's own lines change by
 the answers over every verb.</li>
 <li><strong>L10.</strong> <code>op</code> is a word of a sum

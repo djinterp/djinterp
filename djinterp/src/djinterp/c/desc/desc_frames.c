@@ -25,7 +25,7 @@
 * path:      /src/djinterp/c/desc/desc_frames.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.16
 *******************************************************************************/
 #include "./desc_internal.h"  // the engine
 // std
@@ -213,7 +213,9 @@ d_internal_desc_frame_item(
 /*
 d_desc_frame_read
   Item by item, as runs of anything but a space; an empty frame, or one of
-spaces, takes nothing. A frame longer than D_DESC_FRAME_TEXT is refused.
+spaces, takes nothing. A frame longer than D_DESC_FRAME_TEXT is refused. Only
+what it needs and may take and its count are cleared first, not its marks:
+none is read past the count, and a frame is read each time a verb is fitted.
 */
 int
 d_desc_frame_read(
@@ -233,9 +235,9 @@ d_desc_frame_read(
         return -1;
     }
 
-    memset(_frame,
-           0,
-           sizeof(*_frame));
+    _frame->need  = 0u;
+    _frame->may   = 0u;
+    _frame->count = 0u;
 
     // each item between spaces
     while (at < _size)
@@ -268,6 +270,38 @@ d_desc_frame_read(
     }
 
     return 0;
+}
+
+/*
+d_desc_frame_phrases
+  The items between spaces that hold a '>', counted without reading them.
+*/
+size_t
+d_desc_frame_phrases(
+    const char* _text,
+    size_t      _size
+)
+{
+    size_t count = 0u;
+    int    arrow = 0;
+
+    // each byte: an item ends at a space, or at the text's end
+    for (size_t at = 0u; at <= _size; ++at)
+    {
+        // an item's end: counted where it held an arrow
+        if ( (at == _size) ||
+             (_text[at] == ' ') )
+        {
+            count += (arrow != 0) ? 1u : 0u;
+            arrow  = 0;
+        }
+        else
+        {
+            arrow |= (_text[at] == '>');
+        }
+    }
+
+    return count;
 }
 
 
@@ -482,10 +516,10 @@ d_desc_frames_plan(
 // 3.  A CLAUSE HELD TO ITS VERB'S FRAMES
 //==============================================================================
 
-// D_INTERNAL_DESC_FRAME_PHRASES
-//   constant: the most phrases a clause held to frames may have; one with more
-// is not read so.
-#define D_INTERNAL_DESC_FRAME_PHRASES 16u
+// D_INTERNAL_DESC_CLAUSE_PHRASES
+//   constant: the most phrases a clause held to frames may have,
+// D_CFG_DESC_CLAUSE_PHRASES; one with more is not read so.
+#define D_INTERNAL_DESC_CLAUSE_PHRASES ((unsigned)D_CFG_DESC_CLAUSE_PHRASES)
 
 // dj_internal_desc_phrase
 //   struct: a phrase of a clause a frame governs: where it is among the
@@ -512,7 +546,7 @@ struct dj_internal_desc_clause
     int                              passive;  // a passive clause's
     const char*                      refuses;  // its verb's refuses=, or
                                                // NULL (DS37 A)
-    struct dj_internal_desc_phrase   phrases[D_INTERNAL_DESC_FRAME_PHRASES];
+    struct dj_internal_desc_phrase   phrases[D_INTERNAL_DESC_CLAUSE_PHRASES];
 };
 
 // D_INTERNAL_DESC_FRAMES_MIX
@@ -692,7 +726,7 @@ d_internal_desc_frames_phrase(
     }
 
     // too many phrases for one clause: the clause is not fitted
-    if (_c->count >= D_INTERNAL_DESC_FRAME_PHRASES)
+    if (_c->count >= D_INTERNAL_DESC_CLAUSE_PHRASES)
     {
         return -1;
     }
@@ -1039,7 +1073,7 @@ d_internal_desc_frames_best(
     unsigned*                       _cost
 )
 {
-    struct dj_desc_frame            frame = { 0 };
+    struct dj_desc_frame            frame;  // filled before it is read
     struct dj_internal_desc_clause  best = { 0 };
     unsigned                        cost = 0u;
     int                             found = 0;
@@ -1202,7 +1236,7 @@ d_internal_desc_frames_blame(
     struct dj_desc_refusal*               _why
 )
 {
-    struct dj_desc_frame   frame = { 0 };
+    struct dj_desc_frame   frame;  // filled before it is read
     unsigned               takes = 0u;
     unsigned               needs = 0xFFu;
     uint16_t               listed = 0u;
@@ -1404,22 +1438,24 @@ d_internal_desc_frames_marker(
                                                             _role);
     const size_t                  size = strlen(role);
     const struct dj_desc_grammar* g = &_session->grammar;
-    struct dj_desc_frame          frame = { 0 };
+    struct dj_desc_frame          frame;  // filled before it is read
     uint32_t                      first = 0u;
 
     // each of the verb's frames, between bars, for the role's marker
     for (const char* at = _frames; at != NULL; )
     {
-        const char*  bar  = strchr(at,
-                                   '|');
-        const size_t span = (bar != NULL) ? (size_t)(bar - at) : strlen(at);
+        const char*    bar    = strchr(at,
+                                       '|');
+        const size_t   span   = (bar != NULL) ? (size_t)(bar - at)
+                                              : strlen(at);
+        const unsigned listed = (d_desc_frame_read(at,
+                                                   span,
+                                                   &frame) == 0)
+                                    ? frame.count
+                                    : 0u;
 
-        for (unsigned m = 0;
-             (d_desc_frame_read(at,
-                                span,
-                                &frame) == 0) &&
-             (m < frame.count);
-             ++m)
+        // each phrase the frame lists, if it reads, for the role
+        for (unsigned m = 0; m < listed; ++m)
         {
             if ( (frame.marks[m].role_size != size) ||
                  (memcmp(frame.marks[m].role,

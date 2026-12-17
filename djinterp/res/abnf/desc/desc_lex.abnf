@@ -21,11 +21,14 @@
 ; and the phrases it takes, PREPOSITION>ROLE: frame="obj? onto>onto on>onto".
 ; A verb may have more than one; a frame may be empty, frame="". The reader
 ; also refuses a frame on another category, one that names a complement or a
-; preposition twice, one of more than 16 phrases, and one over 255 bytes.
+; preposition twice, one of more phrases than its lexicon takes
+; (D_CFG_DESC_FRAME_PHRASES, 32, or fewer as the lexicon is set: DS67 A), and
+; one over D_CFG_DESC_FRAME_TEXT bytes (511).
 ;   A verb's refuses= (DS37 A) names the phrases any verb may take (the
 ; grammar's adjunct lines) that this verb does not, by their prepositions:
 ; refuses="at during". The reader also refuses it on another category, a
-; second refuses= on one line, a preposition twice and more than 16.
+; second refuses= on one line, a preposition twice and more than its
+; lexicon's frames may list.
 ;   Where the reader takes more. It also reads: a quote that opens or closes
 ; in the middle of a field; a @domain that is any word; and the same key
 ; twice, the last one kept, but for frame=, of which a line has any number,
@@ -38,7 +41,7 @@
 ; path:      /res/abnf/desc/desc_lex.abnf
 ; link(s):   TBA
 ; author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.30
-;                                                            revised: 2026.12.12
+;                                                            revised: 2026.12.16
 ;*******************************************************************************
 
 ; ---- the file ----------------------------------------------------------------

@@ -23,7 +23,10 @@
 * at the best cost (DS5 A). `tree` names a tree, a folder holding
 * res/desc/<tag>/, whose lexicons the sessions desc's djin makes read over
 * the built-in ones (DS51 B): `djinterp desc form` reads them, and adds a
-* word to them with --tree.
+* word to them with --tree. `frame_phrases` is the most phrases a verb's frame
+* may list in the lexicons a program reads from files, a tree's and the line
+* the form writes into one (DS67 A): 1 to D_CFG_DESC_FRAME_PHRASES, which it
+* is by default.
 *
 * HOW TO USE
 * ----------
@@ -36,20 +39,21 @@
 *   desc.ring, desc.layers, desc.style, desc.form, desc.format, desc.text,
 * desc.json_integers, desc.json_nonfinite and desc.json_utf8, each also
 * desc.<type>.<name> for a declared type; desc.ties, desc.tie_rules,
-* desc.tie_offer and desc.tree, for the run alone.
+* desc.tie_offer, desc.tree and desc.frame_phrases, for the run alone.
 *
 * CONFIGURATION
 * -------------
 *   D_CFG_DESC_OPTIONS (cfg_desc.h): whether the djin is built;
 * D_CFG_DESC_SCOPES: how many types it can declare; each variable's knob; and
 * D_CFG_DESC_TIE_TEXT and D_CFG_DESC_TREE_TEXT, the room it keeps for its
-* texts (cfg_desc_session.h).
+* texts, and D_CFG_DESC_FRAME_PHRASES, desc.frame_phrases' default and most
+* (cfg_desc_session.h).
 *
 *
 * path:      /inc/djinterp/c/desc/desc_options.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.16
 *******************************************************************************/
 
 /*
@@ -73,7 +77,8 @@ TABLE OF CONTENTS
               11. D_DESC_VAR_TIE_RULES
               12. D_DESC_VAR_TIE_OFFER
               13. D_DESC_VAR_TREE
-              14. D_DESC_VARS
+              14. D_DESC_VAR_FRAME_PHRASES
+              15. D_DESC_VARS
     2.  Registering
 2.  THE TIES
     --------
@@ -83,6 +88,9 @@ TABLE OF CONTENTS
 3.  THE TREE
     --------
     1.  d_desc_option_tree
+4.  THE FRAMES
+    ----------
+    1.  d_desc_option_frame_phrases
 */
 
 #ifndef DJINTERP_C_DESC_OPTIONS_H
@@ -185,9 +193,14 @@ D_EXTERN_C_BEGIN
 #define D_DESC_VAR_TREE       12u
 
 // 1.1.2.14
+// D_DESC_VAR_FRAME_PHRASES
+//   constant: desc.frame_phrases's place among the djin's declarations.
+#define D_DESC_VAR_FRAME_PHRASES  13u
+
+// 1.1.2.15
 // D_DESC_VARS
 //   constant: how many variables the djin declares.
-#define D_DESC_VARS           13u
+#define D_DESC_VARS           14u
 
 /**
  * @brief desc's djin: its frame, static, ready before the program runs.
@@ -273,6 +286,24 @@ d_desc_option_tie_offer(void);
  */
 const char*
 d_desc_option_tree(void);
+
+
+//==============================================================================
+// 4.  THE FRAMES
+//==============================================================================
+
+// 4.1    d_desc_option_frame_phrases
+//------------------------------------------------------------------------------
+/**
+ * @brief The most phrases a verb's frame may list in a lexicon a program reads
+ *        from a file, as the djin holds it: desc.frame_phrases, else
+ *        D_CFG_DESC_FRAME_PHRASES (DS67 A). A program gives it to
+ *        d_desc_lexicon_set_frame_phrases.
+ *
+ * @return 1 to D_CFG_DESC_FRAME_PHRASES.
+ */
+uint32_t
+d_desc_option_frame_phrases(void);
 
 D_EXTERN_C_END  // D_DESC_OPTIONS_BUILT
 

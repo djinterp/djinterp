@@ -58,13 +58,14 @@
 * CONFIGURATION
 * -------------
 *   D_CFG_DESC_PACKS, the most packs a session holds; D_CFG_DESC_PACK_*, the
-* default limits (cfg_desc_session.h).
+* default limits, and D_CFG_DESC_FRAME_PHRASES, the most phrases a frame of a
+* pack's lexicon may list unless its limits say fewer (cfg_desc_session.h).
 *
 *
 * path:      /inc/djinterp/c/desc/desc_pack.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.07
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.16
 *******************************************************************************/
 
 /*
@@ -113,7 +114,9 @@ D_EXTERN_C_BEGIN
 // 1.2    Limits
 //------------------------------------------------------------------------------
 // dj_desc_pack_limits
-//   struct: what a pack may hold. A pack past one is refused, TOO_LONG.
+//   struct: what a pack may hold. A pack past one is refused, TOO_LONG; a
+// frame of its lexicon's past frame_phrases is a line its lexicon refuses,
+// BAD_TEXT, said with how many phrases it lists (DS67 A).
 struct dj_desc_pack_limits
 {
     size_t   bytes;           // its text
@@ -122,6 +125,10 @@ struct dj_desc_pack_limits
     size_t   constructions;   // its grammar's constructions and expect lines
     size_t   messages;        // its messages
     size_t   sentences;       // its corpus's sentences
+    size_t   frame_phrases;   // the most phrases a frame of its lexicon's may
+                              // list, and words its refuses= may name: 0, or
+                              // more than D_CFG_DESC_FRAME_PHRASES, for that
+                              // knob (DS67 A)
 };
 
 // 1.3    The pack

@@ -21,8 +21,10 @@
 * forms, the serial comma, echo) is a session's style, in desc_style.h,
 * whose defaults are the knobs of section 1.4; and how a session parts a tie
 * (desc_session.h, section 3.7; desc's djin, desc_options.h), whose defaults
-* are the knobs of section 1.5. Every limit and every default desc has is a
-* knob here (L61 A); types and widths are knobs only.
+* are the knobs of section 1.5; and how many phrases a verb's frame may list,
+* which a lexicon, a pack and desc's djin may lower (section 1.2.20). Every
+* limit and every default desc has is a knob here (L61 A); types and widths
+* are knobs only.
 *
 * CONFIGURATION
 * -------------
@@ -39,20 +41,22 @@
 * (1,024), D_CFG_DESC_PACKS (8), D_CFG_DESC_PARSERS (4) and a pack's limits,
 * D_CFG_DESC_PACK_BYTES (1 MiB), D_CFG_DESC_PACK_LINES (16,384),
 * D_CFG_DESC_PACK_ENTRIES (4,096), D_CFG_DESC_PACK_CONSTRUCTIONS (512),
-* D_CFG_DESC_PACK_MESSAGES (256) and D_CFG_DESC_PACK_SENTENCES (1,024). The
-* width: D_CFG_DESC_FEATURE_BITS (32 or 64, by default the narrowest the built
-* languages need). The style's defaults: D_CFG_DESC_STYLE_*. The ties'
-* defaults: D_CFG_DESC_TIES (1), D_CFG_DESC_TIE_RULES ("rank,near") and
-* D_CFG_DESC_TIE_OFFER (1); and D_CFG_DESC_TIE_TEXT (256), the room desc's
-* djin keeps for the rules' text. The tree's: D_CFG_DESC_TREE ("", none), the
-* tree whose lexicons the djin's sessions read over the built-in ones (DS51
-* B), and D_CFG_DESC_TREE_TEXT (2,048), the room the djin keeps for its path.
+* D_CFG_DESC_PACK_MESSAGES (256) and D_CFG_DESC_PACK_SENTENCES (1,024). A
+* verb's frames: D_CFG_DESC_FRAME_PHRASES (32), D_CFG_DESC_FRAME_TEXT (511)
+* and D_CFG_DESC_CLAUSE_PHRASES (16). The width: D_CFG_DESC_FEATURE_BITS (32
+* or 64, by default the narrowest the built languages need). The style's
+* defaults: D_CFG_DESC_STYLE_*. The ties' defaults: D_CFG_DESC_TIES (1),
+* D_CFG_DESC_TIE_RULES ("rank,near") and D_CFG_DESC_TIE_OFFER (1); and
+* D_CFG_DESC_TIE_TEXT (256), the room desc's djin keeps for the rules' text.
+* The tree's: D_CFG_DESC_TREE ("", none), the tree whose lexicons the djin's
+* sessions read over the built-in ones (DS51 B), and D_CFG_DESC_TREE_TEXT
+* (2,048), the room the djin keeps for its path.
 *
 *
 * path:      /inc/djinterp/config/c/desc/cfg_desc_session.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.16
 *******************************************************************************/
 
 /*
@@ -86,6 +90,9 @@ TABLE OF CONTENTS
         17.  D_CFG_DESC_PACKS
         18.  D_CFG_DESC_PACK_*
         19.  D_CFG_DESC_PARSERS
+        20.  D_CFG_DESC_FRAME_PHRASES
+        21.  D_CFG_DESC_FRAME_TEXT
+        22.  D_CFG_DESC_CLAUSE_PHRASES
     3.  The width
          1.  D_CFG_DESC_FEATURE_BITS
     4.  The style's defaults
@@ -376,6 +383,40 @@ TABLE OF CONTENTS
     #define D_CFG_DESC_PARSERS 4
 #endif  // D_CFG_DESC_PARSERS
 
+// 1.2.20
+// D_CFG_DESC_FRAME_PHRASES
+//   configuration: the most phrases one frame of a verb's may list (DS26 A,
+// DS67 A), and the most prepositions its refuses= may name: a lexicon line
+// with more is refused as it is read, saying how many it lists. It sizes
+// every frame desc reads, 24 bytes a phrase; a lexicon, a pack and desc's
+// djin may each take fewer at run time (d_desc_lexicon_set_frame_phrases,
+// dj_desc_pack_limits, desc.frame_phrases), never more. 1 to 255; 32 by
+// default: English's core lists 17 at most (move, go and throw).
+#ifndef D_CFG_DESC_FRAME_PHRASES
+    #define D_CFG_DESC_FRAME_PHRASES 32
+#endif  // D_CFG_DESC_FRAME_PHRASES
+
+// 1.2.21
+// D_CFG_DESC_FRAME_TEXT
+//   configuration: the most bytes one frame's text may have; a longer frame
+// is refused as it is read. At least 4 bytes a phrase of
+// D_CFG_DESC_FRAME_PHRASES' ("a>b" and a space), and at most 4,095, since a
+// lexicon written keeps one frame on the stack. 511 by default: 32 of
+// English's longest prepositions, each marking itself, take 441.
+#ifndef D_CFG_DESC_FRAME_TEXT
+    #define D_CFG_DESC_FRAME_TEXT 511
+#endif  // D_CFG_DESC_FRAME_TEXT
+
+// 1.2.22
+// D_CFG_DESC_CLAUSE_PHRASES
+//   configuration: the most phrases one clause of a sentence may have and
+// still be held to its verb's frames; a clause with more is not read so.
+// About 48 bytes a phrase, twice over, while a clause is fitted. 1 to 255;
+// 16 by default.
+#ifndef D_CFG_DESC_CLAUSE_PHRASES
+    #define D_CFG_DESC_CLAUSE_PHRASES 16
+#endif  // D_CFG_DESC_CLAUSE_PHRASES
+
 // 1.3    The width
 //------------------------------------------------------------------------------
 // 1.3.1
@@ -615,6 +656,16 @@ TABLE OF CONTENTS
 #endif
 #if (D_CFG_DESC_PARSERS < 1) || (D_CFG_DESC_PARSERS > 16)
     #error "D_CFG_DESC_PARSERS must be 1 to 16"
+#endif
+#if (D_CFG_DESC_FRAME_PHRASES < 1) || (D_CFG_DESC_FRAME_PHRASES > 255)
+    #error "D_CFG_DESC_FRAME_PHRASES must be 1 to 255"
+#endif
+#if (D_CFG_DESC_FRAME_TEXT < 4 * D_CFG_DESC_FRAME_PHRASES) ||               \
+    (D_CFG_DESC_FRAME_TEXT > 4095)
+    #error "D_CFG_DESC_FRAME_TEXT must be 4 * D_CFG_DESC_FRAME_PHRASES to 4095"
+#endif
+#if (D_CFG_DESC_CLAUSE_PHRASES < 1) || (D_CFG_DESC_CLAUSE_PHRASES > 255)
+    #error "D_CFG_DESC_CLAUSE_PHRASES must be 1 to 255"
 #endif
 #if (D_CFG_DESC_PACK_BYTES < 1024) || (D_CFG_DESC_PACK_LINES < 16)       \
     || (D_CFG_DESC_PACK_ENTRIES < 1) || (D_CFG_DESC_PACK_CONSTRUCTIONS < 1) \
