@@ -12,7 +12,7 @@
 * path:      /src/djinterp/modules/parse/c/lex/lex_unicode.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.22
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/parse/c/lex/lex_unicode.h"  // corresponding header
 // std
@@ -666,8 +666,8 @@ d_lex_unicode_is_nfc(
 
 /*
 d_lex_unicode_version
-  D_INTERNAL_UNICODE_VERSION, which tools/gen_unicode.py writes into the tables'
-header along with them.
+  D_INTERNAL_UNICODE_VERSION, which scripts/gen_unicode.py writes into the
+tables' header along with them.
 */
 const char*
 d_lex_unicode_version(void)
