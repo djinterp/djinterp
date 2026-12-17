@@ -13,7 +13,7 @@
 * path:      /src/djinterp/c/dio.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.05.19
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 #include "../../../inc/djinterp/c/dio.h"  // corresponding header
 // std
@@ -1703,8 +1703,10 @@ d_sprintf_s(
 d_vsprintf_s
   vsprintf_s where D_ENV_C_HAS_SCANF_S is set; otherwise vsnprintf, which
 truncates where vsprintf_s would report the overflow. vsprintf_s is never
-given a NULL buffer or a size of 0: its invalid-parameter handler would end
-the program, so -1 is returned instead.
+given a call its invalid-parameter handler would end the program over: a
+NULL buffer or a size of 0 returns -1, and the output is measured first, on
+a copy of the arguments, so that output that would not fit, or that cannot
+be formatted, returns -1 with the buffer emptied, as vsprintf_s leaves it.
 */
 int
 d_vsprintf_s(
@@ -1720,6 +1722,29 @@ d_vsprintf_s(
     if ( (_buffer == NULL) ||
          (_size == 0) )
     {
+        return -1;
+    }
+
+    // the output's length, measured on a copy so that _argptr stays unread
+    va_list measure;
+
+    va_copy(measure,
+            _argptr);
+
+    const int needed = vsnprintf(NULL,
+                                 0,
+                                 _format,
+                                 measure);
+
+    va_end(measure);
+
+    // too long for the buffer, or not formattable: fail here too, the
+    // buffer left empty as a failed vsprintf_s leaves it
+    if ( (needed < 0) ||
+         ((size_t)needed >= _size) )
+    {
+        _buffer[0] = '\0';
+
         return -1;
     }
 

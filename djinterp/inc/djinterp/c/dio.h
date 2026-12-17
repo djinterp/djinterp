@@ -31,7 +31,7 @@
 * path:      /inc/djinterp/c/dio.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.05.19
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 /*
@@ -251,10 +251,11 @@ d_sprintf_s(
  * @param[in]  _format  the format.
  * @param[in]  _argptr  the values to format.
  * @return with vsprintf_s, the number of characters written, excluding the
- *         terminator, or a negative value on failure (-1 for a NULL
- *         `_buffer` or a `_size` of 0, which vsprintf_s is never given);
- *         with the vsnprintf fallback, the length the full output would
- *         have had.
+ *         terminator, or -1 on failure: for a NULL `_buffer` or a `_size`
+ *         of 0, and, with `_buffer` emptied, for output longer than
+ *         `_size` - 1 characters or that cannot be formatted (vsprintf_s
+ *         is given none of these); with the vsnprintf fallback, the length
+ *         the full output would have had.
  */
 int
 d_vsprintf_s(
