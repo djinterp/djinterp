@@ -1214,6 +1214,8 @@ d_tests_option_env_locale(void)
     return;
 }
 
+#if (D_CFG_OPTION_THREADSAFE == 0)
+
 /*
 d_tests_option_env_arena
   The text arena and its compaction.
@@ -1359,6 +1361,117 @@ d_tests_option_env_arena(void)
 
     return;
 }
+
+#else
+
+/*
+d_tests_option_env_arena
+  The text arena under D_CFG_OPTION_THREADSAFE 1 or 2, where a reader may
+  hold any text a frame gives it: nothing in the arena moves.
+  Tests the following:
+  - rebinding appends: a pointer read before a rebinding still reads the
+    text it was given
+  - once the arena is full, text is refused with BUFFER_TOO_SMALL, and the
+    binding it would have replaced is kept
+  - a clear does not rewind the arena: a pointer read before it still reads
+    its text, and the full arena still refuses
+  - d_option_env_init starts the arena again
+*/
+static
+void
+d_tests_option_env_arena(void)
+{
+    struct dj_tests_root_storage  root_storage  = D_OPTION_ENV_STORAGE_INIT;
+    struct dj_tests_child_storage child_storage = D_OPTION_ENV_STORAGE_INIT;
+    struct dj_option_env          root = { 0 };
+    struct dj_option_env          child = { 0 };
+    struct dj_option_result       bound = { 0 };
+    char                          text[64] = { 0 };
+    const char*                   first = NULL;
+    int                           refused = 0;
+
+    printf("  the text arena, under a lock\n");
+
+    d_internal_option_env_root(&root,
+                               &root_storage);
+    (void)D_OPTION_ENV_VIEW(&child,
+                            child_storage);
+    (void)d_option_env_set_parent(&child,
+                                  &root);
+
+    // the first title, and what a reader holds of it
+    D_TESTS_OPTION_ENV_CHECK(d_option_env_set_text_copy(&child,
+                                                        0u,
+                                                        D_TESTS_TITLE,
+                                                        "title number 0",
+                                                        14u).is_ok);
+    first = d_option_env_text(&child,
+                              0u,
+                              D_TESTS_TITLE);
+    D_TESTS_OPTION_ENV_CHECK( (first != NULL) &&
+                              (strcmp(first,
+                                      "title number 0") == 0) );
+
+    // 96 bytes of arena: rebound until it is full
+    for (int i = 1; (i < 500) && (refused == 0); ++i)
+    {
+        const int length = snprintf(text,
+                                    sizeof(text),
+                                    "title number %d",
+                                    i);
+
+        bound = d_option_env_set_text_copy(&child,
+                                           0u,
+                                           D_TESTS_TITLE,
+                                           text,
+                                           (size_t)length);
+
+        // refused: the arena is full
+        if (!bound.is_ok)
+        {
+            refused = i;
+            D_TESTS_OPTION_ENV_CHECK(bound.payload.error ==
+                                     (int32_t)D_OPTION_STATUS_BUFFER_TOO_SMALL);
+        }
+    }
+
+    D_TESTS_OPTION_ENV_CHECK(refused > 1);
+    D_TESTS_OPTION_ENV_CHECK(strcmp(first,
+                                    "title number 0") == 0);
+    (void)snprintf(text,
+                   sizeof(text),
+                   "title number %d",
+                   refused - 1);
+    D_TESTS_OPTION_ENV_CHECK(strcmp(d_option_env_text(&child,
+                                                      0u,
+                                                      D_TESTS_TITLE),
+                                    text) == 0);
+
+    // a clear leaves the arena as it is
+    d_option_env_clear(&child);
+    D_TESTS_OPTION_ENV_CHECK(strcmp(first,
+                                    "title number 0") == 0);
+    D_TESTS_OPTION_ENV_CHECK(!d_option_env_set_text_copy(&child,
+                                                         0u,
+                                                         D_TESTS_TITLE,
+                                                         text,
+                                                         strlen(text)).is_ok);
+
+    // init starts the arena again
+    (void)D_OPTION_ENV_VIEW(&child,
+                            child_storage);
+    (void)d_option_env_set_parent(&child,
+                                  &root);
+    D_TESTS_OPTION_ENV_CHECK(d_option_env_set_text_copy(&child,
+                                                        0u,
+                                                        D_TESTS_TITLE,
+                                                        text,
+                                                        strlen(text)).is_ok);
+
+    return;
+}
+
+#endif  // D_CFG_OPTION_THREADSAFE == 0
 
 // dj_tests_option_env_slot
 //   struct: one binding in the model - whether it is bound, and to what.

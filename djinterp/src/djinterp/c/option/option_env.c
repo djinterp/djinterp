@@ -33,7 +33,7 @@
 * path:      /src/djinterp/c/option/option_env.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/option/option_env.h"  // corresponding header
 // std
@@ -52,6 +52,12 @@
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, uint64_t,
                                                        // uintptr_t, INT64_MAX
+// the threads' lock, where a build asks for it
+#if D_CFG_OPTION_THREADSAFE
+    #include "../../../../inc/djinterp/c/sync/datomic.h"  // the sequence
+    #include "../../../../inc/djinterp/c/sync/dmutex.h"   // the mutex, a yield
+    #include "../../../../inc/djinterp/env/c/env_vendor_attributes.h"  // D_THREAD_LOCAL
+#endif  // D_CFG_OPTION_THREADSAFE
 
 
 // the build's reader (cfg_option_env.h), declared whatever it names
@@ -580,6 +586,361 @@ d_internal_option_env_source_ok(
              (_source < D_OPTION_ENV_SOURCES) ) ? 1 : 0;
 }
 
+// the threads' lock (D_CFG_OPTION_THREADSAFE)
+//------------------------------------------------------------------------------
+// D_INTERNAL_OPTION_ENV_LOCK
+//   constant: the lock built: 0 none, 1 the sequence lock, 2 the mutex.
+// D_CFG_OPTION_THREADSAFE, but 1 builds as 2 where the platform has no
+// atomics: none of datomic.h's backends, or only its __sync one without GCC's
+// builtins.
+#if ( (D_CFG_OPTION_THREADSAFE == 1) &&                                       \
+      (!D_ATOMIC_USE_STDATOMIC) && (!D_ATOMIC_USE_GNU) &&                      \
+      (!D_ATOMIC_USE_WINDOWS) &&                                               \
+      ( (!D_ATOMIC_USE_SYNC) || (!defined(__GNUC__)) ) )
+    #define D_INTERNAL_OPTION_ENV_LOCK 2
+    #pragma message("D_CFG_OPTION_THREADSAFE 1 builds as 2: no atomics")
+#else
+    #define D_INTERNAL_OPTION_ENV_LOCK D_CFG_OPTION_THREADSAFE
+#endif
+
+#if ( (D_INTERNAL_OPTION_ENV_LOCK != 0) && (!D_THREAD_LOCAL_AVAILABLE) )
+    #error "D_CFG_OPTION_THREADSAFE needs thread-local storage"
+#endif
+
+#if ( (D_INTERNAL_OPTION_ENV_LOCK == 2) &&                                    \
+      (!D_MUTEX_HAS_C11_THREADS) && (!D_MUTEX_HAS_PTHREAD) &&                  \
+      (!D_MUTEX_HAS_WINDOWS_THREADS) )
+    #error "D_CFG_OPTION_THREADSAFE 2 needs a mutex: no threads here"
+#endif
+
+// D_INTERNAL_OPTION_ENV_TSAN
+//   feature: true in a build under ThreadSanitizer, which is told that a
+// read under the sequence lock reads what a change may be writing: the read
+// is thrown away and run again when it did.
+#if defined(__SANITIZE_THREAD__)
+    #define D_INTERNAL_OPTION_ENV_TSAN 1
+#elif defined(__has_feature)
+    #if __has_feature(thread_sanitizer)
+        #define D_INTERNAL_OPTION_ENV_TSAN 1
+    #endif
+#endif
+
+#ifndef D_INTERNAL_OPTION_ENV_TSAN
+    #define D_INTERNAL_OPTION_ENV_TSAN 0
+#endif
+
+#if ( (D_INTERNAL_OPTION_ENV_LOCK == 1) && D_INTERNAL_OPTION_ENV_TSAN )
+
+// ThreadSanitizer's annotations, from its runtime: the reads between the two
+// ignore the race a sequence lock's reader runs by design
+void
+AnnotateIgnoreReadsBegin(
+    const char* _file,
+    int         _line
+);
+
+void
+AnnotateIgnoreReadsEnd(
+    const char* _file,
+    int         _line
+);
+
+    #define D_INTERNAL_OPTION_ENV_RACY_BEGIN()                                 \
+        AnnotateIgnoreReadsBegin(__FILE__,                                     \
+                                 __LINE__)
+    #define D_INTERNAL_OPTION_ENV_RACY_END()                                   \
+        AnnotateIgnoreReadsEnd(__FILE__,                                       \
+                               __LINE__)
+#else
+    #define D_INTERNAL_OPTION_ENV_RACY_BEGIN()  ((void)0)
+    #define D_INTERNAL_OPTION_ENV_RACY_END()    ((void)0)
+#endif  // D_INTERNAL_OPTION_ENV_LOCK == 1 && D_INTERNAL_OPTION_ENV_TSAN
+
+#if (D_INTERNAL_OPTION_ENV_LOCK != 0)
+
+// dj_internal_option_env_held
+//   variable: this thread's holds on the lock, so that a call made under it
+// (a read inside a change, a change inside a change, or with the mutex
+// anything inside anything) holds it again without waiting for itself.
+static D_THREAD_LOCAL uint32_t dj_internal_option_env_held = 0u;
+
+#endif  // D_INTERNAL_OPTION_ENV_LOCK != 0
+
+#if (D_INTERNAL_OPTION_ENV_LOCK == 1)
+
+// dj_internal_option_env_sequence
+//   variable: the sequence, one for every frame: odd while a change runs,
+// moved on by two by each change.
+static dj_atomic_uint32 dj_internal_option_env_sequence;
+
+/*
+d_internal_option_env_write_begin
+  A change begins: it waits for an even sequence and makes it odd in one
+step, so changes take turns; then a fence, so a reader that sees anything
+the change writes sees the odd sequence too.
+*/
+static
+void
+d_internal_option_env_write_begin(void)
+{
+    uint32_t seen = 0u;
+    bool     taken = false;
+
+    // a change inside a change holds the lock it has
+    if (dj_internal_option_env_held++ != 0u)
+    {
+        return;
+    }
+
+    // until the sequence is even and this thread makes it odd
+    while (!taken)
+    {
+        seen  = d_atomic_load_uint32_explicit(&dj_internal_option_env_sequence,
+                                              D_MEMORY_ORDER_RELAXED);
+        taken = ( ((seen & 1u) == 0u) &&
+                  (d_atomic_compare_exchange_weak_uint32_explicit(
+                       &dj_internal_option_env_sequence,
+                       &seen,
+                       seen + 1u,
+                       D_MEMORY_ORDER_ACQUIRE,
+                       D_MEMORY_ORDER_RELAXED)) );
+
+        // another change runs: give it the processor
+        if (!taken)
+        {
+            d_thread_yield();
+        }
+    }
+
+    d_atomic_thread_fence(D_MEMORY_ORDER_RELEASE);
+
+    return;
+}
+
+/*
+d_internal_option_env_write_end
+  A change ends: its last hold makes the sequence even again, publishing
+what it wrote.
+*/
+static
+void
+d_internal_option_env_write_end(void)
+{
+    // the outermost hold lets the lock go
+    if (--dj_internal_option_env_held == 0u)
+    {
+        (void)d_atomic_fetch_add_uint32_explicit(
+                  &dj_internal_option_env_sequence,
+                  1u,
+                  D_MEMORY_ORDER_RELEASE);
+    }
+
+    return;
+}
+
+/*
+d_internal_option_env_read_begin
+  A read begins: it waits for an even sequence, no change running, and
+gives it back for d_internal_option_env_read_end. Inside a change, the
+change's own frames are read as they stand.
+*/
+static
+uint32_t
+d_internal_option_env_read_begin(void)
+{
+    uint32_t seen = 0u;
+
+    // a read inside a change needs no lock of its own
+    if (dj_internal_option_env_held != 0u)
+    {
+        return 0u;
+    }
+
+    seen = d_atomic_load_uint32_explicit(&dj_internal_option_env_sequence,
+                                         D_MEMORY_ORDER_ACQUIRE);
+
+    // odd: a change runs, so wait for it
+    while ((seen & 1u) != 0u)
+    {
+        d_thread_yield();
+        seen = d_atomic_load_uint32_explicit(&dj_internal_option_env_sequence,
+                                             D_MEMORY_ORDER_ACQUIRE);
+    }
+
+    D_INTERNAL_OPTION_ENV_RACY_BEGIN();
+
+    return seen;
+}
+
+/*
+d_internal_option_env_read_end
+  Whether a read stands: the sequence is still the one it began with, so no
+change ran across it. A read that does not stand is thrown away and run
+again.
+*/
+static
+bool
+d_internal_option_env_read_end(
+    uint32_t _seen
+)
+{
+    uint32_t now = 0u;
+
+    // a read inside a change always stands
+    if (dj_internal_option_env_held != 0u)
+    {
+        return true;
+    }
+
+    d_atomic_thread_fence(D_MEMORY_ORDER_ACQUIRE);
+    now = d_atomic_load_uint32_explicit(&dj_internal_option_env_sequence,
+                                        D_MEMORY_ORDER_RELAXED);
+    D_INTERNAL_OPTION_ENV_RACY_END();
+
+    return (now == _seen);
+}
+
+#elif (D_INTERNAL_OPTION_ENV_LOCK == 2)
+
+// dj_internal_option_env_mutex
+//   variable: the mutex, one for every frame, made on first use.
+static dj_mutex_t dj_internal_option_env_mutex;
+
+// dj_internal_option_env_once
+//   variable: whether the mutex is made.
+static dj_once_flag_t dj_internal_option_env_once = D_ONCE_FLAG_INIT;
+
+/*
+d_internal_option_env_mutex_make
+  Makes the mutex, once.
+*/
+static
+void
+d_internal_option_env_mutex_make(void)
+{
+    (void)d_mutex_init(&dj_internal_option_env_mutex);
+
+    return;
+}
+
+/*
+d_internal_option_env_write_begin
+  A change, or a read, begins: the mutex is locked, unless this thread holds
+it already.
+*/
+static
+void
+d_internal_option_env_write_begin(void)
+{
+    // the outermost hold takes the mutex
+    if (dj_internal_option_env_held++ == 0u)
+    {
+        d_call_once(&dj_internal_option_env_once,
+                    d_internal_option_env_mutex_make);
+        (void)d_mutex_lock(&dj_internal_option_env_mutex);
+    }
+
+    return;
+}
+
+/*
+d_internal_option_env_write_end
+  A change, or a read, ends: the last hold unlocks the mutex.
+*/
+static
+void
+d_internal_option_env_write_end(void)
+{
+    // the outermost hold lets the mutex go
+    if (--dj_internal_option_env_held == 0u)
+    {
+        (void)d_mutex_unlock(&dj_internal_option_env_mutex);
+    }
+
+    return;
+}
+
+/*
+d_internal_option_env_read_begin
+  A read begins: under the mutex, as a change does.
+*/
+static
+uint32_t
+d_internal_option_env_read_begin(void)
+{
+    d_internal_option_env_write_begin();
+
+    return 0u;
+}
+
+/*
+d_internal_option_env_read_end
+  A read ends, and always stands: nothing changed across it.
+*/
+static
+bool
+d_internal_option_env_read_end(
+    uint32_t _seen
+)
+{
+    (void)_seen;
+    d_internal_option_env_write_end();
+
+    return true;
+}
+
+#else
+
+/*
+d_internal_option_env_write_begin
+  Without a lock, nothing: configure, then run.
+*/
+static
+void
+d_internal_option_env_write_begin(void)
+{
+    return;
+}
+
+/*
+d_internal_option_env_write_end
+  Without a lock, nothing.
+*/
+static
+void
+d_internal_option_env_write_end(void)
+{
+    return;
+}
+
+/*
+d_internal_option_env_read_begin
+  Without a lock, nothing to wait for.
+*/
+static
+uint32_t
+d_internal_option_env_read_begin(void)
+{
+    return 0u;
+}
+
+/*
+d_internal_option_env_read_end
+  Without a lock, every read stands.
+*/
+static
+bool
+d_internal_option_env_read_end(
+    uint32_t _seen
+)
+{
+    (void)_seen;
+
+    return true;
+}
+
+#endif  // D_INTERNAL_OPTION_ENV_LOCK
+
 
 //==============================================================================
 // 2.  THE TEXT ARENA
@@ -722,8 +1083,12 @@ d_internal_option_env_alloc(
     // no room: compact the texts first
     if (_env->text_capacity - _env->text_used <= _size)
     {
-        d_internal_option_env_compact_text(_env,
-                                           _track);
+        // under a lock a reader may hold any text, so nothing moves
+        if (D_INTERNAL_OPTION_ENV_LOCK == 0)
+        {
+            d_internal_option_env_compact_text(_env,
+                                               _track);
+        }
 
         // still no room
         if (_env->text_capacity - _env->text_used <= _size)
@@ -745,12 +1110,12 @@ d_internal_option_env_alloc(
 //==============================================================================
 
 /*
-d_option_env_init
-  The bindings are an option set over the caller's two blocks; nothing else
-needs more than zeroing.
+d_internal_option_env_init_unlocked
+  The work of d_option_env_init, without the lock.
 */
+static
 struct dj_option_result
-d_option_env_init(
+d_internal_option_env_init_unlocked(
     struct dj_option_env*            _env,
     struct dj_option*                _options,
     unsigned char*                   _values,
@@ -797,6 +1162,41 @@ d_option_env_init(
     _env->reader_context = NULL;
 
     return d_option_ok(0u);
+}
+
+/*
+d_option_env_init
+  The bindings are an option set over the caller's two blocks; nothing else
+needs more than zeroing.
+*/
+struct dj_option_result
+d_option_env_init(
+    struct dj_option_env*            _env,
+    struct dj_option*                _options,
+    unsigned char*                   _values,
+    uint32_t                         _binding_capacity,
+    uint32_t                         _value_capacity,
+    const struct dj_option_env_var** _vars,
+    uint32_t                         _var_capacity,
+    char*                            _text,
+    size_t                           _text_capacity
+)
+{
+    struct dj_option_result result = { 0 };
+
+    d_internal_option_env_write_begin();
+    result = d_internal_option_env_init_unlocked(_env,
+                                                 _options,
+                                                 _values,
+                                                 _binding_capacity,
+                                                 _value_capacity,
+                                                 _vars,
+                                                 _var_capacity,
+                                                 _text,
+                                                 _text_capacity);
+    d_internal_option_env_write_end();
+
+    return result;
 }
 
 /**
@@ -1310,13 +1710,12 @@ d_internal_option_env_declares(
 }
 
 /*
-d_option_env_declare
-  A declaration is checked whole before it is kept, and its default against
-itself: a default the row would refuse is a declaration's bug, found here
-rather than at the first read.
+d_internal_option_env_declare_unlocked
+  The work of d_option_env_declare, without the lock.
 */
+static
 struct dj_option_result
-d_option_env_declare(
+d_internal_option_env_declare_unlocked(
     struct dj_option_env*           _env,
     const struct dj_option_env_var* _var
 )
@@ -1361,11 +1760,34 @@ d_option_env_declare(
 }
 
 /*
-d_option_env_declare_all
-  Row by row, stopping at the first refusal.
+d_option_env_declare
+  A declaration is checked whole before it is kept, and its default against
+itself: a default the row would refuse is a declaration's bug, found here
+rather than at the first read.
 */
 struct dj_option_result
-d_option_env_declare_all(
+d_option_env_declare(
+    struct dj_option_env*           _env,
+    const struct dj_option_env_var* _var
+)
+{
+    struct dj_option_result result = { 0 };
+
+    d_internal_option_env_write_begin();
+    result = d_internal_option_env_declare_unlocked(_env,
+                                                    _var);
+    d_internal_option_env_write_end();
+
+    return result;
+}
+
+/*
+d_internal_option_env_declare_all_unlocked
+  The work of d_option_env_declare_all, without the lock.
+*/
+static
+struct dj_option_result
+d_internal_option_env_declare_all_unlocked(
     struct dj_option_env*           _env,
     const struct dj_option_env_var* _schema,
     uint32_t                        _count
@@ -1397,6 +1819,28 @@ d_option_env_declare_all(
     }
 
     return d_option_ok(first);
+}
+
+/*
+d_option_env_declare_all
+  Row by row, stopping at the first refusal.
+*/
+struct dj_option_result
+d_option_env_declare_all(
+    struct dj_option_env*           _env,
+    const struct dj_option_env_var* _schema,
+    uint32_t                        _count
+)
+{
+    struct dj_option_result result = { 0 };
+
+    d_internal_option_env_write_begin();
+    result = d_internal_option_env_declare_all_unlocked(_env,
+                                                        _schema,
+                                                        _count);
+    d_internal_option_env_write_end();
+
+    return result;
 }
 
 /**
@@ -1447,12 +1891,12 @@ d_internal_option_env_twice(
 }
 
 /*
-d_option_env_verify
-  The frame's own rows, then its scopes, then the names an import would
-make: what declaring each row and naming the scopes would have refused.
+d_internal_option_env_verify_unlocked
+  The work of d_option_env_verify, without the lock.
 */
+static
 struct dj_option_result
-d_option_env_verify(
+d_internal_option_env_verify_unlocked(
     const struct dj_option_env* _env
 )
 {
@@ -1508,13 +1952,36 @@ d_option_env_verify(
 }
 
 /*
-d_option_env_set_scopes
-  Borrowed, and checked for the frame and the count, and, with scoped
-imports, for a name two settings would make: then the scopes are as they
-were. A scope's name is matched as it is written.
+d_option_env_verify
+  The frame's own rows, then its scopes, then the names an import would
+make: what declaring each row and naming the scopes would have refused.
 */
 struct dj_option_result
-d_option_env_set_scopes(
+d_option_env_verify(
+    const struct dj_option_env* _env
+)
+{
+    struct dj_option_result result = { 0 };
+    uint32_t                seen = 0u;
+
+    // read again while a change ran across the read
+    do
+    {
+        seen = d_internal_option_env_read_begin();
+        result = d_internal_option_env_verify_unlocked(_env);
+    }
+    while (!d_internal_option_env_read_end(seen));
+
+    return result;
+}
+
+/*
+d_internal_option_env_set_scopes_unlocked
+  The work of d_option_env_set_scopes, without the lock.
+*/
+static
+struct dj_option_result
+d_internal_option_env_set_scopes_unlocked(
     struct dj_option_env* _env,
     const char* const*    _names,
     uint32_t              _count
@@ -1551,14 +2018,36 @@ d_option_env_set_scopes(
 }
 
 /*
-d_option_env_set_parent
-  A frame with children is refused: their ids are built on its depth. The
-frame's own bindings go - their ids may name the old chain's variables -
-and its generation is set above the old chain's sum, so every sum read from
-the new chain is above any a cache could hold.
+d_option_env_set_scopes
+  Borrowed, and checked for the frame and the count, and, with scoped
+imports, for a name two settings would make: then the scopes are as they
+were. A scope's name is matched as it is written.
 */
 struct dj_option_result
-d_option_env_set_parent(
+d_option_env_set_scopes(
+    struct dj_option_env* _env,
+    const char* const*    _names,
+    uint32_t              _count
+)
+{
+    struct dj_option_result result = { 0 };
+
+    d_internal_option_env_write_begin();
+    result = d_internal_option_env_set_scopes_unlocked(_env,
+                                                       _names,
+                                                       _count);
+    d_internal_option_env_write_end();
+
+    return result;
+}
+
+/*
+d_internal_option_env_set_parent_unlocked
+  The work of d_option_env_set_parent, without the lock.
+*/
+static
+struct dj_option_result
+d_internal_option_env_set_parent_unlocked(
     struct dj_option_env* _env,
     struct dj_option_env* _parent
 )
@@ -1601,7 +2090,8 @@ d_option_env_set_parent(
     }
 
     d_option_set_clear(&_env->set);
-    _env->text_used  = 0u;
+    _env->text_used  = (D_INTERNAL_OPTION_ENV_LOCK == 0) ? 0u
+                                                         : _env->text_used;
     _env->parent     = _parent;
     _env->depth      = (_parent != NULL) ? (_parent->depth + 1u) : 0u;
     _env->generation = before + 1u;
@@ -1610,12 +2100,35 @@ d_option_env_set_parent(
 }
 
 /*
-d_option_env_set_name
-  Borrowed; an identifier, so a full name - "djin.variable" - can be read
-back.
+d_option_env_set_parent
+  A frame with children is refused: their ids are built on its depth. The
+frame's own bindings go - their ids may name the old chain's variables -
+and its generation is set above the old chain's sum, so every sum read from
+the new chain is above any a cache could hold.
 */
 struct dj_option_result
-d_option_env_set_name(
+d_option_env_set_parent(
+    struct dj_option_env* _env,
+    struct dj_option_env* _parent
+)
+{
+    struct dj_option_result result = { 0 };
+
+    d_internal_option_env_write_begin();
+    result = d_internal_option_env_set_parent_unlocked(_env,
+                                                       _parent);
+    d_internal_option_env_write_end();
+
+    return result;
+}
+
+/*
+d_internal_option_env_set_name_unlocked
+  The work of d_option_env_set_name, without the lock.
+*/
+static
+struct dj_option_result
+d_internal_option_env_set_name_unlocked(
     struct dj_option_env* _env,
     const char*           _name
 )
@@ -1635,6 +2148,54 @@ d_option_env_set_name(
 }
 
 /*
+d_option_env_set_name
+  Borrowed; an identifier, so a full name - "djin.variable" - can be read
+back.
+*/
+struct dj_option_result
+d_option_env_set_name(
+    struct dj_option_env* _env,
+    const char*           _name
+)
+{
+    struct dj_option_result result = { 0 };
+
+    d_internal_option_env_write_begin();
+    result = d_internal_option_env_set_name_unlocked(_env,
+                                                     _name);
+    d_internal_option_env_write_end();
+
+    return result;
+}
+
+/*
+d_internal_option_env_clear_unlocked
+  The work of d_option_env_clear, without the lock.
+*/
+static
+void
+d_internal_option_env_clear_unlocked(
+    struct dj_option_env* _env
+)
+{
+    // a frame given is cleared
+    if (_env != NULL)
+    {
+        d_option_set_clear(&_env->set);
+
+        // under a lock a reader may hold text, so the arena is not rewound
+        if (D_INTERNAL_OPTION_ENV_LOCK == 0)
+        {
+            _env->text_used = 0u;
+        }
+
+        ++_env->generation;
+    }
+
+    return;
+}
+
+/*
 d_option_env_clear
   The bindings and the arena both: nothing in the arena is live without a
 binding.
@@ -1644,23 +2205,20 @@ d_option_env_clear(
     struct dj_option_env* _env
 )
 {
-    // a frame given is cleared
-    if (_env != NULL)
-    {
-        d_option_set_clear(&_env->set);
-        _env->text_used = 0u;
-        ++_env->generation;
-    }
+    d_internal_option_env_write_begin();
+    d_internal_option_env_clear_unlocked(_env);
+    d_internal_option_env_write_end();
 
     return;
 }
 
 /*
-d_option_env_detach
-  set_parent with no parent; a frame with children of its own stays.
+d_internal_option_env_detach_unlocked
+  The work of d_option_env_detach, without the lock.
 */
+static
 void
-d_option_env_detach(
+d_internal_option_env_detach_unlocked(
     struct dj_option_env* _env
 )
 {
@@ -1676,12 +2234,28 @@ d_option_env_detach(
 }
 
 /*
-d_option_env_generation
-  The sum along the chain: any frame's change moves it, and sums of counters
-that only rise never come back to a value they had.
+d_option_env_detach
+  set_parent with no parent; a frame with children of its own stays.
 */
+void
+d_option_env_detach(
+    struct dj_option_env* _env
+)
+{
+    d_internal_option_env_write_begin();
+    d_internal_option_env_detach_unlocked(_env);
+    d_internal_option_env_write_end();
+
+    return;
+}
+
+/*
+d_internal_option_env_generation_unlocked
+  The work of d_option_env_generation, without the lock.
+*/
+static
 uint32_t
-d_option_env_generation(
+d_internal_option_env_generation_unlocked(
     const struct dj_option_env* _env
 )
 {
@@ -1697,11 +2271,36 @@ d_option_env_generation(
 }
 
 /*
-d_option_env_root
-  The frame with no parent.
+d_option_env_generation
+  The sum along the chain: any frame's change moves it, and sums of counters
+that only rise never come back to a value they had.
 */
+uint32_t
+d_option_env_generation(
+    const struct dj_option_env* _env
+)
+{
+    uint32_t result = 0u;
+    uint32_t seen = 0u;
+
+    // read again while a change ran across the read
+    do
+    {
+        seen = d_internal_option_env_read_begin();
+        result = d_internal_option_env_generation_unlocked(_env);
+    }
+    while (!d_internal_option_env_read_end(seen));
+
+    return result;
+}
+
+/*
+d_internal_option_env_root_unlocked
+  The work of d_option_env_root, without the lock.
+*/
+static
 const struct dj_option_env*
-d_option_env_root(
+d_internal_option_env_root_unlocked(
     const struct dj_option_env* _env
 )
 {
@@ -1718,6 +2317,29 @@ d_option_env_root(
     }
 
     return _env;
+}
+
+/*
+d_option_env_root
+  The frame with no parent.
+*/
+const struct dj_option_env*
+d_option_env_root(
+    const struct dj_option_env* _env
+)
+{
+    const struct dj_option_env* result = NULL;
+    uint32_t                    seen = 0u;
+
+    // read again while a change ran across the read
+    do
+    {
+        seen = d_internal_option_env_read_begin();
+        result = d_internal_option_env_root_unlocked(_env);
+    }
+    while (!d_internal_option_env_read_end(seen));
+
+    return result;
 }
 
 /*
@@ -1764,11 +2386,12 @@ d_option_env_source_name(
 //==============================================================================
 
 /*
-d_option_env_var_count
-  Every frame's own count, along the chain.
+d_internal_option_env_var_count_unlocked
+  The work of d_option_env_var_count, without the lock.
 */
+static
 uint32_t
-d_option_env_var_count(
+d_internal_option_env_var_count_unlocked(
     const struct dj_option_env* _env
 )
 {
@@ -1784,12 +2407,35 @@ d_option_env_var_count(
 }
 
 /*
-d_option_env_var_id
-  Counted from the root down, found from the frame up: each frame's own
-variables are the last of those it can see.
+d_option_env_var_count
+  Every frame's own count, along the chain.
 */
 uint32_t
-d_option_env_var_id(
+d_option_env_var_count(
+    const struct dj_option_env* _env
+)
+{
+    uint32_t result = 0u;
+    uint32_t seen = 0u;
+
+    // read again while a change ran across the read
+    do
+    {
+        seen = d_internal_option_env_read_begin();
+        result = d_internal_option_env_var_count_unlocked(_env);
+    }
+    while (!d_internal_option_env_read_end(seen));
+
+    return result;
+}
+
+/*
+d_internal_option_env_var_id_unlocked
+  The work of d_option_env_var_id, without the lock.
+*/
+static
+uint32_t
+d_internal_option_env_var_id_unlocked(
     const struct dj_option_env* _env,
     uint32_t                    _index
 )
@@ -1821,11 +2467,38 @@ d_option_env_var_id(
 }
 
 /*
-d_option_env_var_index
-  The declaring frame's own index, after every variable its ancestors have.
+d_option_env_var_id
+  Counted from the root down, found from the frame up: each frame's own
+variables are the last of those it can see.
 */
 uint32_t
-d_option_env_var_index(
+d_option_env_var_id(
+    const struct dj_option_env* _env,
+    uint32_t                    _index
+)
+{
+    uint32_t result = 0u;
+    uint32_t seen = 0u;
+
+    // read again while a change ran across the read
+    do
+    {
+        seen = d_internal_option_env_read_begin();
+        result = d_internal_option_env_var_id_unlocked(_env,
+                                                       _index);
+    }
+    while (!d_internal_option_env_read_end(seen));
+
+    return result;
+}
+
+/*
+d_internal_option_env_var_index_unlocked
+  The work of d_option_env_var_index, without the lock.
+*/
+static
+uint32_t
+d_internal_option_env_var_index_unlocked(
     const struct dj_option_env* _env,
     uint32_t                    _var
 )
@@ -1848,11 +2521,37 @@ d_option_env_var_index(
 }
 
 /*
-d_option_env_var_at
-  The declaring frame's row.
+d_option_env_var_index
+  The declaring frame's own index, after every variable its ancestors have.
 */
+uint32_t
+d_option_env_var_index(
+    const struct dj_option_env* _env,
+    uint32_t                    _var
+)
+{
+    uint32_t result = 0u;
+    uint32_t seen = 0u;
+
+    // read again while a change ran across the read
+    do
+    {
+        seen = d_internal_option_env_read_begin();
+        result = d_internal_option_env_var_index_unlocked(_env,
+                                                          _var);
+    }
+    while (!d_internal_option_env_read_end(seen));
+
+    return result;
+}
+
+/*
+d_internal_option_env_var_at_unlocked
+  The work of d_option_env_var_at, without the lock.
+*/
+static
 const struct dj_option_env_var*
-d_option_env_var_at(
+d_internal_option_env_var_at_unlocked(
     const struct dj_option_env* _env,
     uint32_t                    _var
 )
@@ -1862,11 +2561,37 @@ d_option_env_var_at(
 }
 
 /*
-d_option_env_var_frame
-  The ancestor at the id's depth, once the id is known to be good.
+d_option_env_var_at
+  The declaring frame's row.
 */
+const struct dj_option_env_var*
+d_option_env_var_at(
+    const struct dj_option_env* _env,
+    uint32_t                    _var
+)
+{
+    const struct dj_option_env_var* result = NULL;
+    uint32_t                        seen = 0u;
+
+    // read again while a change ran across the read
+    do
+    {
+        seen = d_internal_option_env_read_begin();
+        result = d_internal_option_env_var_at_unlocked(_env,
+                                                       _var);
+    }
+    while (!d_internal_option_env_read_end(seen));
+
+    return result;
+}
+
+/*
+d_internal_option_env_var_frame_unlocked
+  The work of d_option_env_var_frame, without the lock.
+*/
+static
 const struct dj_option_env*
-d_option_env_var_frame(
+d_internal_option_env_var_frame_unlocked(
     const struct dj_option_env* _env,
     uint32_t                    _var
 )
@@ -1884,11 +2609,37 @@ d_option_env_var_frame(
 }
 
 /*
-d_option_env_scope_name
-  The declaring frame's name for it.
+d_option_env_var_frame
+  The ancestor at the id's depth, once the id is known to be good.
 */
+const struct dj_option_env*
+d_option_env_var_frame(
+    const struct dj_option_env* _env,
+    uint32_t                    _var
+)
+{
+    const struct dj_option_env* result = NULL;
+    uint32_t                    seen = 0u;
+
+    // read again while a change ran across the read
+    do
+    {
+        seen = d_internal_option_env_read_begin();
+        result = d_internal_option_env_var_frame_unlocked(_env,
+                                                          _var);
+    }
+    while (!d_internal_option_env_read_end(seen));
+
+    return result;
+}
+
+/*
+d_internal_option_env_scope_name_unlocked
+  The work of d_option_env_scope_name, without the lock.
+*/
+static
 const char*
-d_option_env_scope_name(
+d_internal_option_env_scope_name_unlocked(
     const struct dj_option_env* _env,
     uint32_t                    _scope
 )
@@ -1911,13 +2662,37 @@ d_option_env_scope_name(
 }
 
 /*
-d_option_env_find
-  Innermost frame first, by exact name, then alias: a frame's own name hides
-an ancestor's. A linear search: names are found when text is read, not when
-values are.
+d_option_env_scope_name
+  The declaring frame's name for it.
 */
+const char*
+d_option_env_scope_name(
+    const struct dj_option_env* _env,
+    uint32_t                    _scope
+)
+{
+    const char* result = NULL;
+    uint32_t    seen = 0u;
+
+    // read again while a change ran across the read
+    do
+    {
+        seen = d_internal_option_env_read_begin();
+        result = d_internal_option_env_scope_name_unlocked(_env,
+                                                           _scope);
+    }
+    while (!d_internal_option_env_read_end(seen));
+
+    return result;
+}
+
+/*
+d_internal_option_env_find_unlocked
+  The work of d_option_env_find, without the lock.
+*/
+static
 struct dj_option_result
-d_option_env_find(
+d_internal_option_env_find_unlocked(
     const struct dj_option_env* _env,
     const char*                 _name,
     size_t                      _size
@@ -1955,11 +2730,41 @@ d_option_env_find(
 }
 
 /*
-d_option_env_find_scope
-  As d_option_env_find, over the frames' scope names.
+d_option_env_find
+  Innermost frame first, by exact name, then alias: a frame's own name hides
+an ancestor's. A linear search: names are found when text is read, not when
+values are.
 */
 struct dj_option_result
-d_option_env_find_scope(
+d_option_env_find(
+    const struct dj_option_env* _env,
+    const char*                 _name,
+    size_t                      _size
+)
+{
+    struct dj_option_result result = { 0 };
+    uint32_t                seen = 0u;
+
+    // read again while a change ran across the read
+    do
+    {
+        seen = d_internal_option_env_read_begin();
+        result = d_internal_option_env_find_unlocked(_env,
+                                                     _name,
+                                                     _size);
+    }
+    while (!d_internal_option_env_read_end(seen));
+
+    return result;
+}
+
+/*
+d_internal_option_env_find_scope_unlocked
+  The work of d_option_env_find_scope, without the lock.
+*/
+static
+struct dj_option_result
+d_internal_option_env_find_scope_unlocked(
     const struct dj_option_env* _env,
     const char*                 _name,
     size_t                      _size
@@ -1989,6 +2794,33 @@ d_option_env_find_scope(
     }
 
     return d_option_fail((int32_t)D_OPTION_STATUS_KEY_ABSENT);
+}
+
+/*
+d_option_env_find_scope
+  As d_option_env_find, over the frames' scope names.
+*/
+struct dj_option_result
+d_option_env_find_scope(
+    const struct dj_option_env* _env,
+    const char*                 _name,
+    size_t                      _size
+)
+{
+    struct dj_option_result result = { 0 };
+    uint32_t                seen = 0u;
+
+    // read again while a change ran across the read
+    do
+    {
+        seen = d_internal_option_env_read_begin();
+        result = d_internal_option_env_find_scope_unlocked(_env,
+                                                           _name,
+                                                           _size);
+    }
+    while (!d_internal_option_env_read_end(seen));
+
+    return result;
 }
 
 /**
@@ -2025,11 +2857,12 @@ d_internal_option_env_unqualify(
 }
 
 /*
-d_option_env_resolve
-  A frame's own name may lead; then a scope's, before the last '.'.
+d_internal_option_env_resolve_unlocked
+  The work of d_option_env_resolve, without the lock.
 */
+static
 struct dj_option_result
-d_option_env_resolve(
+d_internal_option_env_resolve_unlocked(
     const struct dj_option_env* _env,
     const char*                 _name,
     size_t                      _size,
@@ -2077,6 +2910,35 @@ d_option_env_resolve(
     return d_option_env_find(_env,
                              dot + 1,
                              _size - (size_t)(dot - _name) - 1u);
+}
+
+/*
+d_option_env_resolve
+  A frame's own name may lead; then a scope's, before the last '.'.
+*/
+struct dj_option_result
+d_option_env_resolve(
+    const struct dj_option_env* _env,
+    const char*                 _name,
+    size_t                      _size,
+    uint32_t*                   _scope
+)
+{
+    struct dj_option_result result = { 0 };
+    uint32_t                seen = 0u;
+
+    // read again while a change ran across the read
+    do
+    {
+        seen = d_internal_option_env_read_begin();
+        result = d_internal_option_env_resolve_unlocked(_env,
+                                                        _name,
+                                                        _size,
+                                                        _scope);
+    }
+    while (!d_internal_option_env_read_end(seen));
+
+    return result;
 }
 
 /**
@@ -2232,12 +3094,12 @@ d_option_env_distance(
 }
 
 /*
-d_option_env_suggest
-  The part of the name that fails is the one measured: the scope before a
-'.', when it is unknown, else the variable.
+d_internal_option_env_suggest_unlocked
+  The work of d_option_env_suggest, without the lock.
 */
+static
 const char*
-d_option_env_suggest(
+d_internal_option_env_suggest_unlocked(
     const struct dj_option_env* _env,
     const char*                 _name,
     size_t                      _size
@@ -2281,6 +3143,34 @@ d_option_env_suggest(
                                          _name,
                                          _size,
                                          0);
+}
+
+/*
+d_option_env_suggest
+  The part of the name that fails is the one measured: the scope before a
+'.', when it is unknown, else the variable.
+*/
+const char*
+d_option_env_suggest(
+    const struct dj_option_env* _env,
+    const char*                 _name,
+    size_t                      _size
+)
+{
+    const char* result = NULL;
+    uint32_t    seen = 0u;
+
+    // read again while a change ran across the read
+    do
+    {
+        seen = d_internal_option_env_read_begin();
+        result = d_internal_option_env_suggest_unlocked(_env,
+                                                        _name,
+                                                        _size);
+    }
+    while (!d_internal_option_env_read_end(seen));
+
+    return result;
 }
 
 
@@ -2514,13 +3404,12 @@ d_internal_option_env_name_value(
 }
 
 /*
-d_option_env_get
-  The binding in force, read by the declaration's kind; the default when
-there is none. A choice's text is its name, found here so every reader has
-it.
+d_internal_option_env_get_unlocked
+  The work of d_option_env_get, without the lock.
 */
+static
 struct dj_option_result
-d_option_env_get(
+d_internal_option_env_get_unlocked(
     const struct dj_option_env* _env,
     uint32_t                    _scope,
     uint32_t                    _var,
@@ -2571,11 +3460,43 @@ d_option_env_get(
 }
 
 /*
-d_option_env_bool
-  As d_option_env_get, one member.
+d_option_env_get
+  The binding in force, read by the declaration's kind; the default when
+there is none. A choice's text is its name, found here so every reader has
+it.
 */
+struct dj_option_result
+d_option_env_get(
+    const struct dj_option_env* _env,
+    uint32_t                    _scope,
+    uint32_t                    _var,
+    struct dj_option_env_value* _value
+)
+{
+    struct dj_option_result result = { 0 };
+    uint32_t                seen = 0u;
+
+    // read again while a change ran across the read
+    do
+    {
+        seen = d_internal_option_env_read_begin();
+        result = d_internal_option_env_get_unlocked(_env,
+                                                    _scope,
+                                                    _var,
+                                                    _value);
+    }
+    while (!d_internal_option_env_read_end(seen));
+
+    return result;
+}
+
+/*
+d_internal_option_env_bool_unlocked
+  The work of d_option_env_bool, without the lock.
+*/
+static
 bool
-d_option_env_bool(
+d_internal_option_env_bool_unlocked(
     const struct dj_option_env* _env,
     uint32_t                    _scope,
     uint32_t                    _var
@@ -2592,11 +3513,39 @@ d_option_env_bool(
 }
 
 /*
-d_option_env_int
-  As d_option_env_get, one member; 0 for REAL, TEXT and BOOL.
+d_option_env_bool
+  As d_option_env_get, one member.
 */
+bool
+d_option_env_bool(
+    const struct dj_option_env* _env,
+    uint32_t                    _scope,
+    uint32_t                    _var
+)
+{
+    bool     result = false;
+    uint32_t seen = 0u;
+
+    // read again while a change ran across the read
+    do
+    {
+        seen = d_internal_option_env_read_begin();
+        result = d_internal_option_env_bool_unlocked(_env,
+                                                     _scope,
+                                                     _var);
+    }
+    while (!d_internal_option_env_read_end(seen));
+
+    return result;
+}
+
+/*
+d_internal_option_env_int_unlocked
+  The work of d_option_env_int, without the lock.
+*/
+static
 int64_t
-d_option_env_int(
+d_internal_option_env_int_unlocked(
     const struct dj_option_env* _env,
     uint32_t                    _scope,
     uint32_t                    _var
@@ -2619,11 +3568,39 @@ d_option_env_int(
 }
 
 /*
-d_option_env_real
-  As d_option_env_get, one member; 0 for the other kinds.
+d_option_env_int
+  As d_option_env_get, one member; 0 for REAL, TEXT and BOOL.
 */
+int64_t
+d_option_env_int(
+    const struct dj_option_env* _env,
+    uint32_t                    _scope,
+    uint32_t                    _var
+)
+{
+    int64_t  result = 0;
+    uint32_t seen = 0u;
+
+    // read again while a change ran across the read
+    do
+    {
+        seen = d_internal_option_env_read_begin();
+        result = d_internal_option_env_int_unlocked(_env,
+                                                    _scope,
+                                                    _var);
+    }
+    while (!d_internal_option_env_read_end(seen));
+
+    return result;
+}
+
+/*
+d_internal_option_env_real_unlocked
+  The work of d_option_env_real, without the lock.
+*/
+static
 double
-d_option_env_real(
+d_internal_option_env_real_unlocked(
     const struct dj_option_env* _env,
     uint32_t                    _scope,
     uint32_t                    _var
@@ -2641,12 +3618,39 @@ d_option_env_real(
 }
 
 /*
-d_option_env_text
-  As d_option_env_get, one member; a choice's name, or an int's where its
-  value has one; null for the rest.
+d_option_env_real
+  As d_option_env_get, one member; 0 for the other kinds.
 */
+double
+d_option_env_real(
+    const struct dj_option_env* _env,
+    uint32_t                    _scope,
+    uint32_t                    _var
+)
+{
+    double   result = 0.0;
+    uint32_t seen = 0u;
+
+    // read again while a change ran across the read
+    do
+    {
+        seen = d_internal_option_env_read_begin();
+        result = d_internal_option_env_real_unlocked(_env,
+                                                     _scope,
+                                                     _var);
+    }
+    while (!d_internal_option_env_read_end(seen));
+
+    return result;
+}
+
+/*
+d_internal_option_env_text_unlocked
+  The work of d_option_env_text, without the lock.
+*/
+static
 const char*
-d_option_env_text(
+d_internal_option_env_text_unlocked(
     const struct dj_option_env* _env,
     uint32_t                    _scope,
     uint32_t                    _var
@@ -2666,11 +3670,40 @@ d_option_env_text(
 }
 
 /*
-d_option_env_source
-  As d_option_env_get, the source alone.
+d_option_env_text
+  As d_option_env_get, one member; a choice's name, or an int's where its
+  value has one; null for the rest.
 */
+const char*
+d_option_env_text(
+    const struct dj_option_env* _env,
+    uint32_t                    _scope,
+    uint32_t                    _var
+)
+{
+    const char* result = NULL;
+    uint32_t    seen = 0u;
+
+    // read again while a change ran across the read
+    do
+    {
+        seen = d_internal_option_env_read_begin();
+        result = d_internal_option_env_text_unlocked(_env,
+                                                     _scope,
+                                                     _var);
+    }
+    while (!d_internal_option_env_read_end(seen));
+
+    return result;
+}
+
+/*
+d_internal_option_env_source_unlocked
+  The work of d_option_env_source, without the lock.
+*/
+static
 int32_t
-d_option_env_source(
+d_internal_option_env_source_unlocked(
     const struct dj_option_env* _env,
     uint32_t                    _scope,
     uint32_t                    _var
@@ -2686,11 +3719,39 @@ d_option_env_source(
 }
 
 /*
-d_option_env_is_bound
-  This frame's cells for the exact scope, any source.
+d_option_env_source
+  As d_option_env_get, the source alone.
 */
+int32_t
+d_option_env_source(
+    const struct dj_option_env* _env,
+    uint32_t                    _scope,
+    uint32_t                    _var
+)
+{
+    int32_t  result = 0;
+    uint32_t seen = 0u;
+
+    // read again while a change ran across the read
+    do
+    {
+        seen = d_internal_option_env_read_begin();
+        result = d_internal_option_env_source_unlocked(_env,
+                                                       _scope,
+                                                       _var);
+    }
+    while (!d_internal_option_env_read_end(seen));
+
+    return result;
+}
+
+/*
+d_internal_option_env_is_bound_unlocked
+  The work of d_option_env_is_bound, without the lock.
+*/
+static
 bool
-d_option_env_is_bound(
+d_internal_option_env_is_bound_unlocked(
     const struct dj_option_env* _env,
     uint32_t                    _scope,
     uint32_t                    _var
@@ -2724,12 +3785,39 @@ d_option_env_is_bound(
 }
 
 /*
-d_option_env_scope_is_bound
-  The scope is the high half of every key, so this is a scan of each frame's
-cells; scope 0 is bound wherever anything is.
+d_option_env_is_bound
+  This frame's cells for the exact scope, any source.
 */
 bool
-d_option_env_scope_is_bound(
+d_option_env_is_bound(
+    const struct dj_option_env* _env,
+    uint32_t                    _scope,
+    uint32_t                    _var
+)
+{
+    bool     result = false;
+    uint32_t seen = 0u;
+
+    // read again while a change ran across the read
+    do
+    {
+        seen = d_internal_option_env_read_begin();
+        result = d_internal_option_env_is_bound_unlocked(_env,
+                                                         _scope,
+                                                         _var);
+    }
+    while (!d_internal_option_env_read_end(seen));
+
+    return result;
+}
+
+/*
+d_internal_option_env_scope_is_bound_unlocked
+  The work of d_option_env_scope_is_bound, without the lock.
+*/
+static
+bool
+d_internal_option_env_scope_is_bound_unlocked(
     const struct dj_option_env* _env,
     uint32_t                    _scope
 )
@@ -2749,6 +3837,32 @@ d_option_env_scope_is_bound(
     }
 
     return false;
+}
+
+/*
+d_option_env_scope_is_bound
+  The scope is the high half of every key, so this is a scan of each frame's
+cells; scope 0 is bound wherever anything is.
+*/
+bool
+d_option_env_scope_is_bound(
+    const struct dj_option_env* _env,
+    uint32_t                    _scope
+)
+{
+    bool     result = false;
+    uint32_t seen = 0u;
+
+    // read again while a change ran across the read
+    do
+    {
+        seen = d_internal_option_env_read_begin();
+        result = d_internal_option_env_scope_is_bound_unlocked(_env,
+                                                               _scope);
+    }
+    while (!d_internal_option_env_read_end(seen));
+
+    return result;
 }
 
 /**
@@ -2808,16 +3922,12 @@ d_internal_option_env_insert_layer(
 }
 
 /*
-d_option_env_layers
-  Every bearing cell of the chain, put in rank order as it is found; the
-ranking is the one d_option_env_get applies, so the first is the one in
-force. The cells of the listed layers are kept beside them, on the stack, so
-ranks are compared exactly; past 64 layers the list keeps the top 64. The
-default comes last, below every binding, so a variable nothing binds has one
-layer, and it is the one in force.
+d_internal_option_env_layers_unlocked
+  The work of d_option_env_layers, without the lock.
 */
+static
 size_t
-d_option_env_layers(
+d_internal_option_env_layers_unlocked(
     const struct dj_option_env* _env,
     uint32_t                    _scope,
     uint32_t                    _var,
@@ -2903,6 +4013,42 @@ d_option_env_layers(
     }
 
     return count;
+}
+
+/*
+d_option_env_layers
+  Every bearing cell of the chain, put in rank order as it is found; the
+ranking is the one d_option_env_get applies, so the first is the one in
+force. The cells of the listed layers are kept beside them, on the stack, so
+ranks are compared exactly; past 64 layers the list keeps the top 64. The
+default comes last, below every binding, so a variable nothing binds has one
+layer, and it is the one in force.
+*/
+size_t
+d_option_env_layers(
+    const struct dj_option_env* _env,
+    uint32_t                    _scope,
+    uint32_t                    _var,
+    struct dj_option_env_layer* _layers,
+    size_t                      _capacity
+)
+{
+    size_t   result = 0u;
+    uint32_t seen = 0u;
+
+    // read again while a change ran across the read
+    do
+    {
+        seen = d_internal_option_env_read_begin();
+        result = d_internal_option_env_layers_unlocked(_env,
+                                                       _scope,
+                                                       _var,
+                                                       _layers,
+                                                       _capacity);
+    }
+    while (!d_internal_option_env_read_end(seen));
+
+    return result;
 }
 
 
@@ -3245,11 +4391,12 @@ d_internal_option_env_bind_int(
 }
 
 /*
-d_option_env_set_bool
-  bool's own bytes, from the program.
+d_internal_option_env_set_bool_unlocked
+  The work of d_option_env_set_bool, without the lock.
 */
+static
 struct dj_option_result
-d_option_env_set_bool(
+d_internal_option_env_set_bool_unlocked(
     struct dj_option_env* _env,
     uint32_t              _scope,
     uint32_t              _var,
@@ -3265,12 +4412,36 @@ d_option_env_set_bool(
 }
 
 /*
-d_option_env_set_int
-  A choice must be one of its values, flags only bits its names have, and an
-int in its range.
+d_option_env_set_bool
+  bool's own bytes, from the program.
 */
 struct dj_option_result
-d_option_env_set_int(
+d_option_env_set_bool(
+    struct dj_option_env* _env,
+    uint32_t              _scope,
+    uint32_t              _var,
+    bool                  _value
+)
+{
+    struct dj_option_result result = { 0 };
+
+    d_internal_option_env_write_begin();
+    result = d_internal_option_env_set_bool_unlocked(_env,
+                                                     _scope,
+                                                     _var,
+                                                     _value);
+    d_internal_option_env_write_end();
+
+    return result;
+}
+
+/*
+d_internal_option_env_set_int_unlocked
+  The work of d_option_env_set_int, without the lock.
+*/
+static
+struct dj_option_result
+d_internal_option_env_set_int_unlocked(
     struct dj_option_env* _env,
     uint32_t              _scope,
     uint32_t              _var,
@@ -3285,11 +4456,37 @@ d_option_env_set_int(
 }
 
 /*
-d_option_env_set_real
-  double's own bytes, from the program.
+d_option_env_set_int
+  A choice must be one of its values, flags only bits its names have, and an
+int in its range.
 */
 struct dj_option_result
-d_option_env_set_real(
+d_option_env_set_int(
+    struct dj_option_env* _env,
+    uint32_t              _scope,
+    uint32_t              _var,
+    int64_t               _value
+)
+{
+    struct dj_option_result result = { 0 };
+
+    d_internal_option_env_write_begin();
+    result = d_internal_option_env_set_int_unlocked(_env,
+                                                    _scope,
+                                                    _var,
+                                                    _value);
+    d_internal_option_env_write_end();
+
+    return result;
+}
+
+/*
+d_internal_option_env_set_real_unlocked
+  The work of d_option_env_set_real, without the lock.
+*/
+static
+struct dj_option_result
+d_internal_option_env_set_real_unlocked(
     struct dj_option_env* _env,
     uint32_t              _scope,
     uint32_t              _var,
@@ -3305,11 +4502,36 @@ d_option_env_set_real(
 }
 
 /*
-d_option_env_set_text
-  The pointer is the binding; the text is the caller's.
+d_option_env_set_real
+  double's own bytes, from the program.
 */
 struct dj_option_result
-d_option_env_set_text(
+d_option_env_set_real(
+    struct dj_option_env* _env,
+    uint32_t              _scope,
+    uint32_t              _var,
+    double                _value
+)
+{
+    struct dj_option_result result = { 0 };
+
+    d_internal_option_env_write_begin();
+    result = d_internal_option_env_set_real_unlocked(_env,
+                                                     _scope,
+                                                     _var,
+                                                     _value);
+    d_internal_option_env_write_end();
+
+    return result;
+}
+
+/*
+d_internal_option_env_set_text_unlocked
+  The work of d_option_env_set_text, without the lock.
+*/
+static
+struct dj_option_result
+d_internal_option_env_set_text_unlocked(
     struct dj_option_env* _env,
     uint32_t              _scope,
     uint32_t              _var,
@@ -3325,12 +4547,36 @@ d_option_env_set_text(
 }
 
 /*
-d_option_env_set_value
-  The value's own kind decides which member is bound; INT goes through the
-same acceptance as d_option_env_set_int.
+d_option_env_set_text
+  The pointer is the binding; the text is the caller's.
 */
 struct dj_option_result
-d_option_env_set_value(
+d_option_env_set_text(
+    struct dj_option_env* _env,
+    uint32_t              _scope,
+    uint32_t              _var,
+    const char*           _value
+)
+{
+    struct dj_option_result result = { 0 };
+
+    d_internal_option_env_write_begin();
+    result = d_internal_option_env_set_text_unlocked(_env,
+                                                     _scope,
+                                                     _var,
+                                                     _value);
+    d_internal_option_env_write_end();
+
+    return result;
+}
+
+/*
+d_internal_option_env_set_value_unlocked
+  The work of d_option_env_set_value, without the lock.
+*/
+static
+struct dj_option_result
+d_internal_option_env_set_value_unlocked(
     struct dj_option_env*             _env,
     uint32_t                          _scope,
     uint32_t                          _var,
@@ -3383,6 +4629,33 @@ d_option_env_set_value(
         default:
             return d_option_fail((int32_t)D_OPTION_STATUS_VALUE_TYPE_MISMATCH);
     }
+}
+
+/*
+d_option_env_set_value
+  The value's own kind decides which member is bound; INT goes through the
+same acceptance as d_option_env_set_int.
+*/
+struct dj_option_result
+d_option_env_set_value(
+    struct dj_option_env*             _env,
+    uint32_t                          _scope,
+    uint32_t                          _var,
+    int32_t                           _source,
+    const struct dj_option_env_value* _value
+)
+{
+    struct dj_option_result result = { 0 };
+
+    d_internal_option_env_write_begin();
+    result = d_internal_option_env_set_value_unlocked(_env,
+                                                      _scope,
+                                                      _var,
+                                                      _source,
+                                                      _value);
+    d_internal_option_env_write_end();
+
+    return result;
 }
 
 /**
@@ -3469,11 +4742,12 @@ d_internal_option_env_text_copy(
 }
 
 /*
-d_option_env_set_text_copy
-  From the program.
+d_internal_option_env_set_text_copy_unlocked
+  The work of d_option_env_set_text_copy, without the lock.
 */
+static
 struct dj_option_result
-d_option_env_set_text_copy(
+d_internal_option_env_set_text_copy_unlocked(
     struct dj_option_env* _env,
     uint32_t              _scope,
     uint32_t              _var,
@@ -3490,12 +4764,38 @@ d_option_env_set_text_copy(
 }
 
 /*
-d_option_env_unset
-  Each source's cell for the scope and the variable, removed in order by the
-core, which moves no value; the holes wait for a compaction.
+d_option_env_set_text_copy
+  From the program.
 */
 struct dj_option_result
-d_option_env_unset(
+d_option_env_set_text_copy(
+    struct dj_option_env* _env,
+    uint32_t              _scope,
+    uint32_t              _var,
+    const char*           _value,
+    size_t                _size
+)
+{
+    struct dj_option_result result = { 0 };
+
+    d_internal_option_env_write_begin();
+    result = d_internal_option_env_set_text_copy_unlocked(_env,
+                                                          _scope,
+                                                          _var,
+                                                          _value,
+                                                          _size);
+    d_internal_option_env_write_end();
+
+    return result;
+}
+
+/*
+d_internal_option_env_unset_unlocked
+  The work of d_option_env_unset, without the lock.
+*/
+static
+struct dj_option_result
+d_internal_option_env_unset_unlocked(
     struct dj_option_env* _env,
     uint32_t              _scope,
     uint32_t              _var
@@ -3536,11 +4836,35 @@ d_option_env_unset(
 }
 
 /*
-d_option_env_unset_from
-  One source's cell.
+d_option_env_unset
+  Each source's cell for the scope and the variable, removed in order by the
+core, which moves no value; the holes wait for a compaction.
 */
 struct dj_option_result
-d_option_env_unset_from(
+d_option_env_unset(
+    struct dj_option_env* _env,
+    uint32_t              _scope,
+    uint32_t              _var
+)
+{
+    struct dj_option_result result = { 0 };
+
+    d_internal_option_env_write_begin();
+    result = d_internal_option_env_unset_unlocked(_env,
+                                                  _scope,
+                                                  _var);
+    d_internal_option_env_write_end();
+
+    return result;
+}
+
+/*
+d_internal_option_env_unset_from_unlocked
+  The work of d_option_env_unset_from, without the lock.
+*/
+static
+struct dj_option_result
+d_internal_option_env_unset_from_unlocked(
     struct dj_option_env* _env,
     uint32_t              _scope,
     uint32_t              _var,
@@ -3576,6 +4900,30 @@ d_option_env_unset_from(
     }
 
     return d_option_ok(_var);
+}
+
+/*
+d_option_env_unset_from
+  One source's cell.
+*/
+struct dj_option_result
+d_option_env_unset_from(
+    struct dj_option_env* _env,
+    uint32_t              _scope,
+    uint32_t              _var,
+    int32_t               _source
+)
+{
+    struct dj_option_result result = { 0 };
+
+    d_internal_option_env_write_begin();
+    result = d_internal_option_env_unset_from_unlocked(_env,
+                                                       _scope,
+                                                       _var,
+                                                       _source);
+    d_internal_option_env_write_end();
+
+    return result;
 }
 
 
@@ -4223,11 +5571,12 @@ d_internal_option_env_assign(
 }
 
 /*
-d_option_env_assign_from
-  The name, with its scope, then the kind's reader.
+d_internal_option_env_assign_from_unlocked
+  The work of d_option_env_assign_from, without the lock.
 */
+static
 struct dj_option_result
-d_option_env_assign_from(
+d_internal_option_env_assign_from_unlocked(
     struct dj_option_env* _env,
     const char*           _name,
     size_t                _name_size,
@@ -4269,11 +5618,40 @@ d_option_env_assign_from(
 }
 
 /*
-d_option_env_assign
-  From the program.
+d_option_env_assign_from
+  The name, with its scope, then the kind's reader.
 */
 struct dj_option_result
-d_option_env_assign(
+d_option_env_assign_from(
+    struct dj_option_env* _env,
+    const char*           _name,
+    size_t                _name_size,
+    const char*           _value,
+    size_t                _value_size,
+    int32_t               _source
+)
+{
+    struct dj_option_result result = { 0 };
+
+    d_internal_option_env_write_begin();
+    result = d_internal_option_env_assign_from_unlocked(_env,
+                                                        _name,
+                                                        _name_size,
+                                                        _value,
+                                                        _value_size,
+                                                        _source);
+    d_internal_option_env_write_end();
+
+    return result;
+}
+
+/*
+d_internal_option_env_assign_unlocked
+  The work of d_option_env_assign, without the lock.
+*/
+static
+struct dj_option_result
+d_internal_option_env_assign_unlocked(
     struct dj_option_env* _env,
     const char*           _name,
     size_t                _name_size,
@@ -4287,6 +5665,32 @@ d_option_env_assign(
                                     _value,
                                     _value_size,
                                     D_OPTION_ENV_SOURCE_PROGRAM);
+}
+
+/*
+d_option_env_assign
+  From the program.
+*/
+struct dj_option_result
+d_option_env_assign(
+    struct dj_option_env* _env,
+    const char*           _name,
+    size_t                _name_size,
+    const char*           _value,
+    size_t                _value_size
+)
+{
+    struct dj_option_result result = { 0 };
+
+    d_internal_option_env_write_begin();
+    result = d_internal_option_env_assign_unlocked(_env,
+                                                   _name,
+                                                   _name_size,
+                                                   _value,
+                                                   _value_size);
+    d_internal_option_env_write_end();
+
+    return result;
 }
 
 
@@ -4675,11 +6079,12 @@ d_internal_option_env_statement(
 }
 
 /*
-d_option_env_put_from
-  One statement: the whole string.
+d_internal_option_env_put_from_unlocked
+  The work of d_option_env_put_from, without the lock.
 */
+static
 struct dj_option_result
-d_option_env_put_from(
+d_internal_option_env_put_from_unlocked(
     struct dj_option_env* _env,
     const char*           _statement,
     int32_t               _source
@@ -4700,11 +6105,34 @@ d_option_env_put_from(
 }
 
 /*
-d_option_env_put
-  From the program.
+d_option_env_put_from
+  One statement: the whole string.
 */
 struct dj_option_result
-d_option_env_put(
+d_option_env_put_from(
+    struct dj_option_env* _env,
+    const char*           _statement,
+    int32_t               _source
+)
+{
+    struct dj_option_result result = { 0 };
+
+    d_internal_option_env_write_begin();
+    result = d_internal_option_env_put_from_unlocked(_env,
+                                                     _statement,
+                                                     _source);
+    d_internal_option_env_write_end();
+
+    return result;
+}
+
+/*
+d_internal_option_env_put_unlocked
+  The work of d_option_env_put, without the lock.
+*/
+static
+struct dj_option_result
+d_internal_option_env_put_unlocked(
     struct dj_option_env* _env,
     const char*           _statement
 )
@@ -4715,11 +6143,32 @@ d_option_env_put(
 }
 
 /*
-d_option_env_put_n_from
-  A counted statement: the same parser, given the length.
+d_option_env_put
+  From the program.
 */
 struct dj_option_result
-d_option_env_put_n_from(
+d_option_env_put(
+    struct dj_option_env* _env,
+    const char*           _statement
+)
+{
+    struct dj_option_result result = { 0 };
+
+    d_internal_option_env_write_begin();
+    result = d_internal_option_env_put_unlocked(_env,
+                                                _statement);
+    d_internal_option_env_write_end();
+
+    return result;
+}
+
+/*
+d_internal_option_env_put_n_from_unlocked
+  The work of d_option_env_put_n_from, without the lock.
+*/
+static
+struct dj_option_result
+d_internal_option_env_put_n_from_unlocked(
     struct dj_option_env* _env,
     const char*           _statement,
     size_t                _size,
@@ -4743,12 +6192,36 @@ d_option_env_put_n_from(
 }
 
 /*
-d_option_env_statement_end
-  A backslash inside quotes escapes the next character, so an escaped quote
-does not end the quoted text.
+d_option_env_put_n_from
+  A counted statement: the same parser, given the length.
 */
+struct dj_option_result
+d_option_env_put_n_from(
+    struct dj_option_env* _env,
+    const char*           _statement,
+    size_t                _size,
+    int32_t               _source
+)
+{
+    struct dj_option_result result = { 0 };
+
+    d_internal_option_env_write_begin();
+    result = d_internal_option_env_put_n_from_unlocked(_env,
+                                                       _statement,
+                                                       _size,
+                                                       _source);
+    d_internal_option_env_write_end();
+
+    return result;
+}
+
+/*
+d_internal_option_env_statement_end_unlocked
+  The work of d_option_env_statement_end, without the lock.
+*/
+static
 size_t
-d_option_env_statement_end(
+d_internal_option_env_statement_end_unlocked(
     const char* _script,
     size_t      _at
 )
@@ -4788,12 +6261,33 @@ d_option_env_statement_end(
 }
 
 /*
-d_option_env_load_from
-  A statement ends at ';', a line break or '#' outside quotes; a comment
-runs to its line's end. Empty statements are skipped.
+d_option_env_statement_end
+  A backslash inside quotes escapes the next character, so an escaped quote
+does not end the quoted text.
 */
+size_t
+d_option_env_statement_end(
+    const char* _script,
+    size_t      _at
+)
+{
+    size_t result = 0u;
+
+    d_internal_option_env_write_begin();
+    result = d_internal_option_env_statement_end_unlocked(_script,
+                                                          _at);
+    d_internal_option_env_write_end();
+
+    return result;
+}
+
+/*
+d_internal_option_env_load_from_unlocked
+  The work of d_option_env_load_from, without the lock.
+*/
+static
 struct dj_option_result
-d_option_env_load_from(
+d_internal_option_env_load_from_unlocked(
     struct dj_option_env* _env,
     const char*           _script,
     int32_t               _source,
@@ -4870,6 +6364,49 @@ d_option_env_load_from(
 }
 
 /*
+d_option_env_load_from
+  A statement ends at ';', a line break or '#' outside quotes; a comment
+runs to its line's end. Empty statements are skipped.
+*/
+struct dj_option_result
+d_option_env_load_from(
+    struct dj_option_env* _env,
+    const char*           _script,
+    int32_t               _source,
+    size_t*               _error_offset
+)
+{
+    struct dj_option_result result = { 0 };
+
+    d_internal_option_env_write_begin();
+    result = d_internal_option_env_load_from_unlocked(_env,
+                                                      _script,
+                                                      _source,
+                                                      _error_offset);
+    d_internal_option_env_write_end();
+
+    return result;
+}
+
+/*
+d_internal_option_env_load_unlocked
+  The work of d_option_env_load, without the lock.
+*/
+static
+struct dj_option_result
+d_internal_option_env_load_unlocked(
+    struct dj_option_env* _env,
+    const char*           _script,
+    size_t*               _error_offset
+)
+{
+    return d_option_env_load_from(_env,
+                                  _script,
+                                  D_OPTION_ENV_SOURCE_PROGRAM,
+                                  _error_offset);
+}
+
+/*
 d_option_env_load
   From the program.
 */
@@ -4880,10 +6417,15 @@ d_option_env_load(
     size_t*               _error_offset
 )
 {
-    return d_option_env_load_from(_env,
-                                  _script,
-                                  D_OPTION_ENV_SOURCE_PROGRAM,
-                                  _error_offset);
+    struct dj_option_result result = { 0 };
+
+    d_internal_option_env_write_begin();
+    result = d_internal_option_env_load_unlocked(_env,
+                                                 _script,
+                                                 _error_offset);
+    d_internal_option_env_write_end();
+
+    return result;
 }
 
 /**
@@ -5047,11 +6589,12 @@ d_option_env_getenv_c(
 }
 
 /*
-d_option_env_set_getenv
-  Kept as given; a frame beneath sees it through its chain.
+d_internal_option_env_set_getenv_unlocked
+  The work of d_option_env_set_getenv, without the lock.
 */
+static
 struct dj_option_result
-d_option_env_set_getenv(
+d_internal_option_env_set_getenv_unlocked(
     struct dj_option_env* _env,
     fn_option_env_getenv  _reader,
     void*                 _context
@@ -5070,14 +6613,34 @@ d_option_env_set_getenv(
 }
 
 /*
-d_option_env_reason_of
-  The status narrows the rule: a name, a kind and room have one each. A
-refused source and an unbuilt value share POLICY_REJECTED, told apart by the
-row's refused bits; INVALID_ARGUMENT is the kind's reader or the values it
-accepts, told apart by reading the text again.
+d_option_env_set_getenv
+  Kept as given; a frame beneath sees it through its chain.
 */
+struct dj_option_result
+d_option_env_set_getenv(
+    struct dj_option_env* _env,
+    fn_option_env_getenv  _reader,
+    void*                 _context
+)
+{
+    struct dj_option_result result = { 0 };
+
+    d_internal_option_env_write_begin();
+    result = d_internal_option_env_set_getenv_unlocked(_env,
+                                                       _reader,
+                                                       _context);
+    d_internal_option_env_write_end();
+
+    return result;
+}
+
+/*
+d_internal_option_env_reason_of_unlocked
+  The work of d_option_env_reason_of, without the lock.
+*/
+static
 int32_t
-d_option_env_reason_of(
+d_internal_option_env_reason_of_unlocked(
     const struct dj_option_env* _env,
     uint32_t                    _scope,
     uint32_t                    _var,
@@ -5159,6 +6722,44 @@ d_option_env_reason_of(
                : (int32_t)D_OPTION_ENV_REASON_TEXT;
 }
 
+/*
+d_option_env_reason_of
+  The status narrows the rule: a name, a kind and room have one each. A
+refused source and an unbuilt value share POLICY_REJECTED, told apart by the
+row's refused bits; INVALID_ARGUMENT is the kind's reader or the values it
+accepts, told apart by reading the text again.
+*/
+int32_t
+d_option_env_reason_of(
+    const struct dj_option_env* _env,
+    uint32_t                    _scope,
+    uint32_t                    _var,
+    int32_t                     _source,
+    const char*                 _value,
+    size_t                      _size,
+    int32_t                     _status
+)
+{
+    int32_t  result = 0;
+    uint32_t seen = 0u;
+
+    // read again while a change ran across the read
+    do
+    {
+        seen = d_internal_option_env_read_begin();
+        result = d_internal_option_env_reason_of_unlocked(_env,
+                                                          _scope,
+                                                          _var,
+                                                          _source,
+                                                          _value,
+                                                          _size,
+                                                          _status);
+    }
+    while (!d_internal_option_env_read_end(seen));
+
+    return result;
+}
+
 // dj_internal_option_env_reason_names
 //   variable: each reason's stock words, by number.
 static const char* const dj_internal_option_env_reason_names[] =
@@ -5195,11 +6796,12 @@ d_option_env_reason_name(
 }
 
 /*
-d_option_env_refuses
-  The row as binding finds it, then its bit for the source.
+d_internal_option_env_refuses_unlocked
+  The work of d_option_env_refuses, without the lock.
 */
+static
 int
-d_option_env_refuses(
+d_internal_option_env_refuses_unlocked(
     const struct dj_option_env* _env,
     uint32_t                    _scope,
     uint32_t                    _var,
@@ -5220,6 +6822,35 @@ d_option_env_refuses(
     }
 
     return ((decl->refused & D_OPTION_ENV_REFUSES(_source)) != 0u) ? 1 : 0;
+}
+
+/*
+d_option_env_refuses
+  The row as binding finds it, then its bit for the source.
+*/
+int
+d_option_env_refuses(
+    const struct dj_option_env* _env,
+    uint32_t                    _scope,
+    uint32_t                    _var,
+    int32_t                     _source
+)
+{
+    int      result = 0;
+    uint32_t seen = 0u;
+
+    // read again while a change ran across the read
+    do
+    {
+        seen = d_internal_option_env_read_begin();
+        result = d_internal_option_env_refuses_unlocked(_env,
+                                                        _scope,
+                                                        _var,
+                                                        _source);
+    }
+    while (!d_internal_option_env_read_end(seen));
+
+    return result;
 }
 
 /**
@@ -5518,15 +7149,12 @@ d_internal_option_env_import_scoped(
 #endif  // D_CFG_OPTION_ENV_SCOPED_IMPORT
 
 /*
-d_option_env_import_each
-  One read per visible variable that its name reaches - a name an inner
-declaration hides is the inner one's - and one for its alias when the name
-is unset; then, with D_CFG_OPTION_ENV_SCOPED_IMPORT, the same in each scope
-the frame sees. Every variable is tried; each refusal goes to the report,
-under the name that was read, and the first is the one returned.
+d_internal_option_env_import_each_unlocked
+  The work of d_option_env_import_each, without the lock.
 */
+static
 struct dj_option_result
-d_option_env_import_each(
+d_internal_option_env_import_each_unlocked(
     struct dj_option_env* _env,
     const char*           _prefix,
     fn_option_env_report  _report,
@@ -5571,6 +7199,51 @@ d_option_env_import_each(
 }
 
 /*
+d_option_env_import_each
+  One read per visible variable that its name reaches - a name an inner
+declaration hides is the inner one's - and one for its alias when the name
+is unset; then, with D_CFG_OPTION_ENV_SCOPED_IMPORT, the same in each scope
+the frame sees. Every variable is tried; each refusal goes to the report,
+under the name that was read, and the first is the one returned.
+*/
+struct dj_option_result
+d_option_env_import_each(
+    struct dj_option_env* _env,
+    const char*           _prefix,
+    fn_option_env_report  _report,
+    void*                 _context
+)
+{
+    struct dj_option_result result = { 0 };
+
+    d_internal_option_env_write_begin();
+    result = d_internal_option_env_import_each_unlocked(_env,
+                                                        _prefix,
+                                                        _report,
+                                                        _context);
+    d_internal_option_env_write_end();
+
+    return result;
+}
+
+/*
+d_internal_option_env_import_unlocked
+  The work of d_option_env_import, without the lock.
+*/
+static
+struct dj_option_result
+d_internal_option_env_import_unlocked(
+    struct dj_option_env* _env,
+    const char*           _prefix
+)
+{
+    return d_option_env_import_each(_env,
+                                    _prefix,
+                                    D_INTERNAL_OPTION_ENV_STOCK_REPORT,
+                                    NULL);
+}
+
+/*
 d_option_env_import
   Every failure but the first unreported, or each to the stock report, as
 D_CFG_OPTION_ENV_IMPORT_REPORT says.
@@ -5581,10 +7254,14 @@ d_option_env_import(
     const char*           _prefix
 )
 {
-    return d_option_env_import_each(_env,
-                                    _prefix,
-                                    D_INTERNAL_OPTION_ENV_STOCK_REPORT,
-                                    NULL);
+    struct dj_option_result result = { 0 };
+
+    d_internal_option_env_write_begin();
+    result = d_internal_option_env_import_unlocked(_env,
+                                                   _prefix);
+    d_internal_option_env_write_end();
+
+    return result;
 }
 
 
@@ -6155,11 +7832,12 @@ d_internal_option_env_format_value(
 }
 
 /*
-d_option_env_format
-  The value in force, as d_internal_option_env_format_value writes it.
+d_internal_option_env_format_unlocked
+  The work of d_option_env_format, without the lock.
 */
+static
 size_t
-d_option_env_format(
+d_internal_option_env_format_unlocked(
     const struct dj_option_env* _env,
     uint32_t                    _scope,
     uint32_t                    _var,
@@ -6190,11 +7868,43 @@ d_option_env_format(
 }
 
 /*
-d_option_env_format_quoted
-  d_option_env_format's text, but a TEXT value in quotes when it needs them.
+d_option_env_format
+  The value in force, as d_internal_option_env_format_value writes it.
 */
 size_t
-d_option_env_format_quoted(
+d_option_env_format(
+    const struct dj_option_env* _env,
+    uint32_t                    _scope,
+    uint32_t                    _var,
+    char*                       _buffer,
+    size_t                      _capacity
+)
+{
+    size_t   result = 0u;
+    uint32_t seen = 0u;
+
+    // read again while a change ran across the read
+    do
+    {
+        seen = d_internal_option_env_read_begin();
+        result = d_internal_option_env_format_unlocked(_env,
+                                                       _scope,
+                                                       _var,
+                                                       _buffer,
+                                                       _capacity);
+    }
+    while (!d_internal_option_env_read_end(seen));
+
+    return result;
+}
+
+/*
+d_internal_option_env_format_quoted_unlocked
+  The work of d_option_env_format_quoted, without the lock.
+*/
+static
+size_t
+d_internal_option_env_format_quoted_unlocked(
     const struct dj_option_env* _env,
     uint32_t                    _scope,
     uint32_t                    _var,
@@ -6222,6 +7932,37 @@ d_option_env_format_quoted(
                                               1,
                                               _buffer,
                                               _capacity);
+}
+
+/*
+d_option_env_format_quoted
+  d_option_env_format's text, but a TEXT value in quotes when it needs them.
+*/
+size_t
+d_option_env_format_quoted(
+    const struct dj_option_env* _env,
+    uint32_t                    _scope,
+    uint32_t                    _var,
+    char*                       _buffer,
+    size_t                      _capacity
+)
+{
+    size_t   result = 0u;
+    uint32_t seen = 0u;
+
+    // read again while a change ran across the read
+    do
+    {
+        seen = d_internal_option_env_read_begin();
+        result = d_internal_option_env_format_quoted_unlocked(_env,
+                                                              _scope,
+                                                              _var,
+                                                              _buffer,
+                                                              _capacity);
+    }
+    while (!d_internal_option_env_read_end(seen));
+
+    return result;
 }
 
 /**
@@ -6340,13 +8081,12 @@ d_internal_option_env_check_read(
 }
 
 /*
-d_option_env_check_from
-  assign_from's resolving and reading, and binding's admission, with the
-value written where assign_from would bind it: nothing is bound and nothing
-is copied, so the frame is as it was.
+d_internal_option_env_check_from_unlocked
+  The work of d_option_env_check_from, without the lock.
 */
+static
 size_t
-d_option_env_check_from(
+d_internal_option_env_check_from_unlocked(
     const struct dj_option_env*   _env,
     const char*                   _name,
     size_t                        _name_size,
@@ -6447,19 +8187,61 @@ d_option_env_check_from(
                                               _capacity);
 }
 
+/*
+d_option_env_check_from
+  assign_from's resolving and reading, and binding's admission, with the
+value written where assign_from would bind it: nothing is bound and nothing
+is copied, so the frame is as it was.
+*/
+size_t
+d_option_env_check_from(
+    const struct dj_option_env*   _env,
+    const char*                   _name,
+    size_t                        _name_size,
+    const char*                   _value,
+    size_t                        _value_size,
+    int32_t                       _source,
+    char*                         _buffer,
+    size_t                        _capacity,
+    struct dj_option_result*      _result,
+    struct dj_option_env_checked* _checked
+)
+{
+    size_t   result = 0u;
+    uint32_t seen = 0u;
+
+    // read again while a change ran across the read
+    do
+    {
+        seen = d_internal_option_env_read_begin();
+        result = d_internal_option_env_check_from_unlocked(_env,
+                                                           _name,
+                                                           _name_size,
+                                                           _value,
+                                                           _value_size,
+                                                           _source,
+                                                           _buffer,
+                                                           _capacity,
+                                                           _result,
+                                                           _checked);
+    }
+    while (!d_internal_option_env_read_end(seen));
+
+    return result;
+}
+
 
 //==============================================================================
 // 10.  READING ON A HOT PATH
 //==============================================================================
 
 /*
-d_option_env_cached
-  One walk of the chain's counters; the read itself only when they moved. A
-variable that does not exist leaves the value at kind 0, cached like any
-other answer until the generation moves.
+d_internal_option_env_cached_unlocked
+  The work of d_option_env_cached, without the lock.
 */
+static
 const struct dj_option_env_value*
-d_option_env_cached(
+d_internal_option_env_cached_unlocked(
     const struct dj_option_env* _env,
     uint32_t                    _scope,
     uint32_t                    _var,
@@ -6494,6 +8276,37 @@ d_option_env_cached(
     }
 
     return &_cache->value;
+}
+
+/*
+d_option_env_cached
+  One walk of the chain's counters; the read itself only when they moved. A
+variable that does not exist leaves the value at kind 0, cached like any
+other answer until the generation moves.
+*/
+const struct dj_option_env_value*
+d_option_env_cached(
+    const struct dj_option_env* _env,
+    uint32_t                    _scope,
+    uint32_t                    _var,
+    struct dj_option_env_cache* _cache
+)
+{
+    const struct dj_option_env_value* result = NULL;
+    uint32_t                          seen = 0u;
+
+    // read again while a change ran across the read
+    do
+    {
+        seen = d_internal_option_env_read_begin();
+        result = d_internal_option_env_cached_unlocked(_env,
+                                                       _scope,
+                                                       _var,
+                                                       _cache);
+    }
+    while (!d_internal_option_env_read_end(seen));
+
+    return result;
 }
 
 #endif  // RE_STD_HAS_INT64
