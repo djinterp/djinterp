@@ -76,7 +76,7 @@
 * path:      /inc/djinterp/c/util/compress/compress.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.29
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -479,7 +479,7 @@ d_internal_codec_identity(
 // Array, not a pointer and a length, so the capacity comes from the array's own
 // type and cannot drift out of step with the declaration.
 //
-//   D_ARRAY_STATIC_SIZE is djinterp.h's, and it is used rather than a local
+//   D_ARRAY_COUNT is djinterp.h's, and it is used rather than a local
 // sizeof division so that passing a pointer where an array was meant is caught
 // by the existing macro instead of silently computing a capacity of 1.
 
@@ -493,7 +493,7 @@ d_internal_codec_identity(
                (_in_size),                                                     \
                NULL,                                                           \
                (_arr),                                                         \
-               D_ARRAY_STATIC_SIZE(_arr),                                      \
+               D_ARRAY_COUNT(_arr),                                            \
                (_out_size))
 
 // D_DECOMPRESS_TO_ARRAY
@@ -503,7 +503,7 @@ d_internal_codec_identity(
                  (_in),                                                        \
                  (_in_size),                                                   \
                  (_arr),                                                       \
-                 D_ARRAY_STATIC_SIZE(_arr),                                    \
+                 D_ARRAY_COUNT(_arr),                                          \
                  (_out_size))
 
 // D_COMPRESS_TO_ARRAY_TUNED
@@ -520,7 +520,7 @@ d_internal_codec_identity(
                (_in_size),                                                     \
                &(_opt),                                                        \
                (_arr),                                                         \
-               D_ARRAY_STATIC_SIZE(_arr),                                      \
+               D_ARRAY_COUNT(_arr),                                            \
                (_out_size))
 
 

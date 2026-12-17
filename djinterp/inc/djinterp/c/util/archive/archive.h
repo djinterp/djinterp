@@ -74,7 +74,7 @@
 * path:      /inc/djinterp/c/util/archive/archive.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.29
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -221,10 +221,10 @@ TABLE OF CONTENTS
 // D_BYTES_ARRAY
 //   macro: a dj_pack_bytes over the whole of array _arr, size taken from its
 // own declaration.  Passing a pointer where an array was meant is caught by
-// D_ARRAY_STATIC_SIZE rather than silently yielding a size of 1.
+// D_ARRAY_COUNT rather than silently yielding a size of 1.
 #define D_BYTES_ARRAY(_arr)                                                    \
     d_pack_bytes_from_span((_arr),                                             \
-                           D_ARRAY_STATIC_SIZE(_arr))
+                           D_ARRAY_COUNT(_arr))
 
 
 //==============================================================================
@@ -597,7 +597,7 @@ d_internal_format_from_any(
 #define D_ARCHIVE_CREATE_LIST(_fmt, _list, _out, _cap, _out_size)              \
     d_archive_create(D_FORMAT(_fmt),                                           \
                      (_list),                                                  \
-                     D_ARRAY_STATIC_SIZE(_list),                               \
+                     D_ARRAY_COUNT(_list),                                     \
                      NULL,                                                     \
                      (_out),                                                   \
                      (_cap),                                                   \
@@ -610,10 +610,10 @@ d_internal_format_from_any(
 #define D_ARCHIVE_CREATE_TO_ARRAY(_fmt, _list, _arr, _out_size)                \
     d_archive_create(D_FORMAT(_fmt),                                           \
                      (_list),                                                  \
-                     D_ARRAY_STATIC_SIZE(_list),                               \
+                     D_ARRAY_COUNT(_list),                                     \
                      NULL,                                                     \
                      (_arr),                                                   \
-                     D_ARRAY_STATIC_SIZE(_arr),                                \
+                     D_ARRAY_COUNT(_arr),                                      \
                      (_out_size))
 
 
@@ -645,12 +645,12 @@ d_internal_format_from_any(
 #define D_ARCHIVE_CREATE_TAR_GZ(_list, _stage, _out, _out_size)                \
     d_archive_create_staged(D_FORMAT_ID_TAR_GZ,                                \
                             (_list),                                           \
-                            D_ARRAY_STATIC_SIZE(_list),                        \
+                            D_ARRAY_COUNT(_list),                              \
                             NULL,                                              \
                             (_stage),                                          \
-                            D_ARRAY_STATIC_SIZE(_stage),                       \
+                            D_ARRAY_COUNT(_stage),                             \
                             (_out),                                            \
-                            D_ARRAY_STATIC_SIZE(_out),                         \
+                            D_ARRAY_COUNT(_out),                               \
                             (_out_size))
 
 // D_ARCHIVE_MEASURE_TAR_GZ
@@ -659,7 +659,7 @@ d_internal_format_from_any(
 #define D_ARCHIVE_MEASURE_TAR_GZ(_list, _out_size)                             \
     d_archive_stage_size(D_FORMAT_ID_TAR_GZ,                                   \
                          (_list),                                              \
-                         D_ARRAY_STATIC_SIZE(_list),                           \
+                         D_ARRAY_COUNT(_list),                                 \
                          NULL,                                                 \
                          (_out_size))
 
@@ -698,9 +698,9 @@ d_internal_format_from_any(
                       (_in_size),                                              \
                       NULL,                                                    \
                       (_entry_arr),                                            \
-                      D_ARRAY_STATIC_SIZE(_entry_arr),                         \
+                      D_ARRAY_COUNT(_entry_arr),                               \
                       (_arena_arr),                                            \
-                      D_ARRAY_STATIC_SIZE(_arena_arr),                         \
+                      D_ARRAY_COUNT(_arena_arr),                               \
                       (_used))
 
 // D_ARCHIVE_READ_ONE

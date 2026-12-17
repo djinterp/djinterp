@@ -571,7 +571,7 @@ d_internal_utf8_next(
 )
 {
     const size_t                            rows  =
-        D_ARRAY_STATIC_SIZE(dj_internal_utf8_rows);
+        D_ARRAY_COUNT(dj_internal_utf8_rows);
     const struct dj_imap_internal_utf8_row* row   = NULL;
     uint32_t                                value = 0;
 
@@ -773,7 +773,7 @@ static const char* const dj_internal_backend_names[] =
     "none", "native", "libcurl", "libetpan", "GNU Mailutils", "VMime"
 };
 
-D_STATIC_ASSERT(D_ARRAY_STATIC_SIZE(dj_internal_backend_names) ==
+D_STATIC_ASSERT(D_ARRAY_COUNT(dj_internal_backend_names) ==
                     D_IMAP_BACKEND_COUNT,
                 "one name per backend");
 
@@ -790,7 +790,7 @@ static const bool dj_internal_backend_available[] =
     (D_ENV_IMAP_VMIME_AVAILABLE != 0)
 };
 
-D_STATIC_ASSERT(D_ARRAY_STATIC_SIZE(dj_internal_backend_available) ==
+D_STATIC_ASSERT(D_ARRAY_COUNT(dj_internal_backend_available) ==
                     D_IMAP_BACKEND_COUNT,
                 "one availability answer per backend");
 
@@ -853,7 +853,7 @@ static const char* const dj_internal_error_names[] =
     "out_of_memory", "unknown"
 };
 
-D_STATIC_ASSERT(D_ARRAY_STATIC_SIZE(dj_internal_error_names) ==
+D_STATIC_ASSERT(D_ARRAY_COUNT(dj_internal_error_names) ==
                     D_IMAP_ERROR_COUNT,
                 "one name per error");
 
@@ -888,7 +888,7 @@ static const char* const dj_internal_error_messages[] =
     "internal error"
 };
 
-D_STATIC_ASSERT(D_ARRAY_STATIC_SIZE(dj_internal_error_messages) ==
+D_STATIC_ASSERT(D_ARRAY_COUNT(dj_internal_error_messages) ==
                     D_IMAP_ERROR_COUNT,
                 "one message per error");
 
@@ -1012,7 +1012,7 @@ static const char* const dj_internal_state_names[] =
     "disconnected", "not authenticated", "authenticated", "selected", "logout"
 };
 
-D_STATIC_ASSERT(D_ARRAY_STATIC_SIZE(dj_internal_state_names) ==
+D_STATIC_ASSERT(D_ARRAY_COUNT(dj_internal_state_names) ==
                     D_IMAP_STATE_COUNT,
                 "one name per state");
 
@@ -1030,7 +1030,7 @@ static const char* const dj_internal_command_names[] =
     "COPY", "MOVE", "UID", "SORT", "THREAD"
 };
 
-D_STATIC_ASSERT(D_ARRAY_STATIC_SIZE(dj_internal_command_names) ==
+D_STATIC_ASSERT(D_ARRAY_COUNT(dj_internal_command_names) ==
                     D_IMAP_COMMAND_COUNT,
                 "one keyword per command");
 
@@ -1291,7 +1291,7 @@ static const char* const dj_internal_security_names[] =
     "tls", "starttls", "opportunistic", "none"
 };
 
-D_STATIC_ASSERT(D_ARRAY_STATIC_SIZE(dj_internal_security_names) ==
+D_STATIC_ASSERT(D_ARRAY_COUNT(dj_internal_security_names) ==
                     D_IMAP_SECURITY_COUNT,
                 "one name per security mode");
 
@@ -1305,7 +1305,7 @@ static const char* const dj_internal_auth_names[] =
     "XOAUTH2", "OAUTHBEARER", "GSSAPI", "EXTERNAL", "NTLM", "ANONYMOUS"
 };
 
-D_STATIC_ASSERT(D_ARRAY_STATIC_SIZE(dj_internal_auth_names) ==
+D_STATIC_ASSERT(D_ARRAY_COUNT(dj_internal_auth_names) ==
                     D_IMAP_AUTH_COUNT,
                 "one name per mechanism");
 
@@ -1414,7 +1414,7 @@ static const char* const dj_internal_capability_names[] =
     "UNAUTHENTICATE", "LIST-MYRIGHTS", "REPLACE"
 };
 
-D_STATIC_ASSERT(D_ARRAY_STATIC_SIZE(dj_internal_capability_names) ==
+D_STATIC_ASSERT(D_ARRAY_COUNT(dj_internal_capability_names) ==
                     D_IMAP_CAPABILITY_COUNT,
                 "one wire name per capability");
 
@@ -1652,7 +1652,7 @@ static const enum dj_imap_auth_mechanism dj_internal_auth_preference[] =
     D_IMAP_AUTH_ANONYMOUS
 };
 
-D_STATIC_ASSERT(D_ARRAY_STATIC_SIZE(dj_internal_auth_preference) ==
+D_STATIC_ASSERT(D_ARRAY_COUNT(dj_internal_auth_preference) ==
                     D_IMAP_AUTH_COUNT,
                 "every mechanism has exactly one rank");
 
@@ -1980,7 +1980,7 @@ static const char* const dj_internal_flag_names[] =
     "\\*", "$Forwarded", "$MDNSent", "$Junk", "$NotJunk", "$Phishing"
 };
 
-D_STATIC_ASSERT(D_ARRAY_STATIC_SIZE(dj_internal_flag_names) ==
+D_STATIC_ASSERT(D_ARRAY_COUNT(dj_internal_flag_names) ==
                     D_IMAP_FLAG_COUNT,
                 "one name per flag");
 
@@ -1994,7 +1994,7 @@ static const char* const dj_internal_mailbox_attribute_names[] =
     "\\Important"
 };
 
-D_STATIC_ASSERT(D_ARRAY_STATIC_SIZE(dj_internal_mailbox_attribute_names) ==
+D_STATIC_ASSERT(D_ARRAY_COUNT(dj_internal_mailbox_attribute_names) ==
                     D_IMAP_MAILBOX_ATTRIBUTE_COUNT,
                 "one name per mailbox attribute");
 
@@ -2006,7 +2006,7 @@ static const char* const dj_internal_status_item_names[] =
     "SIZE", "HIGHESTMODSEQ"
 };
 
-D_STATIC_ASSERT(D_ARRAY_STATIC_SIZE(dj_internal_status_item_names) ==
+D_STATIC_ASSERT(D_ARRAY_COUNT(dj_internal_status_item_names) ==
                     D_IMAP_STATUS_ITEM_COUNT,
                 "one keyword per STATUS item");
 
@@ -4133,7 +4133,7 @@ static const char* const dj_internal_months[] =
     "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
 };
 
-D_STATIC_ASSERT(D_ARRAY_STATIC_SIZE(dj_internal_months) == 12,
+D_STATIC_ASSERT(D_ARRAY_COUNT(dj_internal_months) == 12,
                 "one abbreviation per month");
 
 // dj_internal_unix_min, dj_internal_unix_max
@@ -4875,7 +4875,7 @@ static const char* const dj_internal_condition_names[] =
     "", "OK", "NO", "BAD", "PREAUTH", "BYE"
 };
 
-D_STATIC_ASSERT(D_ARRAY_STATIC_SIZE(dj_internal_condition_names) ==
+D_STATIC_ASSERT(D_ARRAY_COUNT(dj_internal_condition_names) ==
                     D_IMAP_CONDITION_COUNT,
                 "one keyword per condition");
 
@@ -4898,7 +4898,7 @@ static const char* const dj_internal_code_names[] =
     "USEATTR", "MAILBOXID"
 };
 
-D_STATIC_ASSERT(D_ARRAY_STATIC_SIZE(dj_internal_code_names) ==
+D_STATIC_ASSERT(D_ARRAY_COUNT(dj_internal_code_names) ==
                     D_IMAP_CODE_COUNT,
                 "one atom per response code");
 

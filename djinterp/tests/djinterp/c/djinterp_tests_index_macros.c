@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/c/djinterp_tests_index_macros.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.04.19
-*                                                            revised: 2026.11.06
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 // djinterp
 #include "./djinterp_tests.h"
@@ -404,123 +404,6 @@ bool d_tests_djinterp_macro_is_valid_index(
 }
 
 /******************************************************************************
- * D_INDEX_IN_BOUNDS TESTS
- *****************************************************************************/
-
-bool d_tests_djinterp_macro_index_in_bounds(
-    struct dj_test_suite* _suite
-)
-{
-    d_test_suite_test(_suite, "macro_index_in_bounds");
-
-    bool   all_assertions_passed = true;
-
-    // Test alias consistency with D_IS_VALID_INDEX_N
-    bool result1 = D_INDEX_IN_BOUNDS(0, 5);
-    bool result2 = D_IS_VALID_INDEX_N(0, 5);
-    if (!D_TEST_CHECK_MSG(_suite,
-                          "D_INDEX_IN_BOUNDS(0,5) == D_IS_VALID_INDEX_N(0,5)",
-                          result1 == result2,
-                          "Aliases should agree"))
-    {
-        all_assertions_passed = false;
-    }
-
-    result1 = D_INDEX_IN_BOUNDS(-1, 5);
-    result2 = D_IS_VALID_INDEX_N(-1, 5);
-    if (!D_TEST_CHECK_MSG(_suite,
-                          "D_INDEX_IN_BOUNDS(-1,5) == D_IS_VALID_INDEX_N(-1,5)",
-                          result1 == result2,
-                          "Aliases should agree"))
-    {
-        all_assertions_passed = false;
-    }
-
-    result1 = D_INDEX_IN_BOUNDS(5, 5);
-    result2 = D_IS_VALID_INDEX_N(5, 5);
-    if (!D_TEST_CHECK_MSG(_suite,
-                          "D_INDEX_IN_BOUNDS(5,5) == D_IS_VALID_INDEX_N(5,5)",
-                          result1 == result2,
-                          "Aliases should agree on invalid index"))
-    {
-        all_assertions_passed = false;
-    }
-
-    return all_assertions_passed;
-}
-
-/******************************************************************************
- * D_IS_VALID_INDEX_N TESTS
- *****************************************************************************/
-
-bool d_tests_djinterp_macro_is_valid_index_n(
-    struct dj_test_suite* _suite
-)
-{
-    d_test_suite_test(_suite, "macro_is_valid_index_n");
-
-    bool   all_assertions_passed = true;
-    bool   result;
-
-    // Valid range: [-SIZE, SIZE)
-    result = D_IS_VALID_INDEX_N(0, 5);
-    if (!D_TEST_CHECK_MSG(_suite,
-                          "D_IS_VALID_INDEX_N(0, 5) is valid",
-                          result == true,
-                          "Index 0 should be valid"))
-    {
-        all_assertions_passed = false;
-    }
-
-    result = D_IS_VALID_INDEX_N(4, 5);
-    if (!D_TEST_CHECK_MSG(_suite,
-                          "D_IS_VALID_INDEX_N(4, 5) is valid",
-                          result == true,
-                          "Index 4 should be valid"))
-    {
-        all_assertions_passed = false;
-    }
-
-    result = D_IS_VALID_INDEX_N(-1, 5);
-    if (!D_TEST_CHECK_MSG(_suite,
-                          "D_IS_VALID_INDEX_N(-1, 5) is valid",
-                          result == true,
-                          "Index -1 should be valid"))
-    {
-        all_assertions_passed = false;
-    }
-
-    result = D_IS_VALID_INDEX_N(-5, 5);
-    if (!D_TEST_CHECK_MSG(_suite,
-                          "D_IS_VALID_INDEX_N(-5, 5) is valid",
-                          result == true,
-                          "Index -5 should be valid"))
-    {
-        all_assertions_passed = false;
-    }
-
-    result = D_IS_VALID_INDEX_N(5, 5);
-    if (!D_TEST_CHECK_MSG(_suite,
-                          "D_IS_VALID_INDEX_N(5, 5) is invalid",
-                          result == false,
-                          "Index 5 should be invalid"))
-    {
-        all_assertions_passed = false;
-    }
-
-    result = D_IS_VALID_INDEX_N(-6, 5);
-    if (!D_TEST_CHECK_MSG(_suite,
-                          "D_IS_VALID_INDEX_N(-6, 5) is invalid",
-                          result == false,
-                          "Index -6 should be invalid"))
-    {
-        all_assertions_passed = false;
-    }
-
-    return all_assertions_passed;
-}
-
-/******************************************************************************
  * D_NEG_IDX TESTS
  *****************************************************************************/
 
@@ -652,11 +535,11 @@ bool d_tests_djinterp_macro_function_consistency(
         all_assertions_passed = false;
     }
 
-    // D_IS_VALID_INDEX_N should match d_index_is_valid behavior
-    bool macro_valid = D_IS_VALID_INDEX_N(2, 5);
+    // D_IS_VALID_INDEX should match d_index_is_valid behavior
+    bool macro_valid = D_IS_VALID_INDEX(2, 5);
     bool func_valid = d_index_is_valid(2, 5);
     if (!D_TEST_CHECK_MSG(_suite,
-                          "D_IS_VALID_INDEX_N(2, 5) matches d_index_is_valid(2, 5)",
+                          "D_IS_VALID_INDEX(2, 5) matches d_index_is_valid(2, 5)",
                           macro_valid == func_valid,
                           "Macro and function should agree"))
     {
@@ -677,10 +560,8 @@ bool d_tests_djinterp_index_macros_all(
     d_test_suite_block(_suite, "index_macros_all");
 
     d_tests_djinterp_macro_clamp_index(_suite);
-    d_tests_djinterp_macro_index_in_bounds(_suite);
     d_tests_djinterp_macro_safe_arr_idx(_suite);
     d_tests_djinterp_macro_is_valid_index(_suite);
-    d_tests_djinterp_macro_is_valid_index_n(_suite);
     d_tests_djinterp_macro_neg_idx(_suite);
     d_tests_djinterp_macro_arr_idx(_suite);
     d_tests_djinterp_macro_function_consistency(_suite);
