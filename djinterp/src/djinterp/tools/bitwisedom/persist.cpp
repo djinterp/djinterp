@@ -59,32 +59,34 @@ struct DWords
     int                      first = 0;
 };
 
-const DWords row_kinds  = { { "group", "symbol" }, 0 };
-const DWords def_kinds  = { { "bit", "range", "field_value", "literal",
-                              "expression", "macro" }, 0 };
-const DWords encodings  = { { "unsigned", "twos_complement", "ones_complement",
-                              "sign_magnitude", "offset_binary" }, 0 };
-const DWords radixes    = { { "inherit", "hex", "dec", "oct", "bin",
-                              "shift" }, -1 };
-const DWords suffixes   = { { "inherit", "none", "u", "ul", "ull" }, -1 };
-const DWords numberings = { { "lsb0", "msb0" }, 0 };
-const DWords orders     = { { "little", "big" }, 0 };
-const DWords styles     = { { "solid", "dashed", "dotted" }, 0 };
-const DWords collapses  = { { "hex", "dots", "count", "blank" }, 0 };
-const DWords modes      = { { "row", "group", "kind", "accent" }, 0 };
-const DWords fills      = { { "cells", "names", "none" }, 0 };
-const DWords value_forms = { { "written", "hex", "dec", "bin", "shift",
-                               "bits" }, 0 };
-const DWords sort_keys  = { { "sheet", "symbol", "name", "short_name", "value",
-                              "lowest", "width", "kind", "note" }, 0 };
-const DWords languages  = { { "c", "cpp" }, 0 };
-const DWords forms      = { { "macros", "constants" }, 0 };
-const DWords gen_styles = { { "djinterp", "plain" }, 0 };
-const DWords standards  = { { "c99", "c11", "c17", "c23", "cpp98", "cpp11",
-                              "cpp14", "cpp17", "cpp20", "cpp23" }, 0 };
-const DWords models     = { { "lp64", "llp64", "ilp32" }, 0 };
-const DWords special_words   = { { "probe", "usage" }, 0 };
-const DWords places     = { { "bottom", "top", "tree" }, 0 };
+const DWords row_kinds     = { { "group", "symbol" }, 0 };
+const DWords def_kinds     = { { "bit", "range", "field_value", "literal",
+                                 "expression", "macro" }, 0 };
+const DWords encodings     = { { "unsigned", "twos_complement",
+                                 "ones_complement", "sign_magnitude",
+                                 "offset_binary" }, 0 };
+const DWords radixes       = { { "inherit", "hex", "dec", "oct", "bin",
+                                 "shift" }, -1 };
+const DWords suffixes      = { { "inherit", "none", "u", "ul", "ull" }, -1 };
+const DWords numberings    = { { "lsb0", "msb0" }, 0 };
+const DWords orders        = { { "little", "big" }, 0 };
+const DWords styles        = { { "solid", "dashed", "dotted" }, 0 };
+const DWords collapses     = { { "hex", "dots", "count", "blank" }, 0 };
+const DWords modes         = { { "row", "group", "kind", "accent" }, 0 };
+const DWords fills         = { { "cells", "names", "none" }, 0 };
+const DWords value_forms   = { { "written", "hex", "dec", "bin", "shift",
+                                 "bits" }, 0 };
+const DWords sort_keys     = { { "sheet", "symbol", "name", "short_name",
+                                 "value", "lowest", "width", "kind",
+                                 "note" }, 0 };
+const DWords languages     = { { "c", "cpp" }, 0 };
+const DWords forms         = { { "macros", "constants" }, 0 };
+const DWords gen_styles    = { { "djinterp", "plain" }, 0 };
+const DWords standards     = { { "c99", "c11", "c17", "c23", "cpp98", "cpp11",
+                                 "cpp14", "cpp17", "cpp20", "cpp23" }, 0 };
+const DWords models        = { { "lp64", "llp64", "ilp32" }, 0 };
+const DWords special_words = { { "probe", "usage" }, 0 };
+const DWords places        = { { "bottom", "top", "tree" }, 0 };
 
 /**
  * @brief Writes an enumeration's value as its word.

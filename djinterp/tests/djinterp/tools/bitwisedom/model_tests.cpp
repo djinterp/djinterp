@@ -21,28 +21,35 @@
 *                                                            revised: 2026.12.07
 *******************************************************************************/
 // std
-#include <cmath>   // std::fabs
-#include <string>  // std::string
-#include <vector>  // std::vector
+#include <cmath>    // std::fabs
+#include <cstddef>  // std::size_t
+#include <string>   // std::string
+#include <vector>   // std::vector
 // bitwisedom
-#include <djinterp/tools/bitwisedom/bits.hpp>      // masks, encodings, parsing
-#include <djinterp/tools/bitwisedom/cenv.hpp>      // DCEnv, run_directives
-#include <djinterp/tools/bitwisedom/cimport.hpp>   // import_code, merge_rows
-#include <djinterp/tools/bitwisedom/codegen.hpp>   // generate
-#include <djinterp/tools/bitwisedom/edit.hpp>      // try_insert, try_change
-#include <djinterp/tools/bitwisedom/examples.hpp>  // make_example
-#include <djinterp/tools/bitwisedom/exchange.hpp>  // read_json_sheet, write_export
-#include <djinterp/tools/bitwisedom/expr.hpp>      // parse_expression, evaluate
-#include <djinterp/tools/bitwisedom/history.hpp>   // DHistory
-#include <djinterp/tools/bitwisedom/json.hpp>      // parse_json
-#include <djinterp/tools/bitwisedom/ops.hpp>       // apply_op, preview_op
-#include <djinterp/tools/bitwisedom/persist.hpp>   // save_sheet, load_sheet
-#include <djinterp/tools/bitwisedom/rename.hpp>    // rename_row
-#include <djinterp/tools/bitwisedom/resolve.hpp>   // resolve
-#include <djinterp/tools/bitwisedom/selftest.hpp>  // self_test
-#include <djinterp/tools/bitwisedom/settings.hpp>  // sheet_settings
+#include "../../../../inc/djinterp/tools/bitwisedom/bits.hpp"      // masks,
+                                                                   // encodings,
+                                                                   // parsing
+#include "../../../../inc/djinterp/tools/bitwisedom/cenv.hpp"  // DCEnv,
+                                                               // run_directives
+#include "../../../../inc/djinterp/tools/bitwisedom/cimport.hpp"  // import_code, merge_rows
+#include "../../../../inc/djinterp/tools/bitwisedom/codegen.hpp"   // generate
+#include "../../../../inc/djinterp/tools/bitwisedom/edit.hpp"  // try_insert,
+                                                               // try_change
+#include "../../../../inc/djinterp/tools/bitwisedom/examples.hpp"  // make_example
+#include "../../../../inc/djinterp/tools/bitwisedom/exchange.hpp"  // read_json_sheet, write_export
+#include "../../../../inc/djinterp/tools/bitwisedom/expr.hpp"  // parse_expression, evaluate
+#include "../../../../inc/djinterp/tools/bitwisedom/history.hpp"   // DHistory
+#include "../../../../inc/djinterp/tools/bitwisedom/json.hpp"      // parse_json
+#include "../../../../inc/djinterp/tools/bitwisedom/ops.hpp"       // apply_op,
+                                                                   // preview_op
+#include "../../../../inc/djinterp/tools/bitwisedom/persist.hpp"  // save_sheet,
+                                                                  // load_sheet
+#include "../../../../inc/djinterp/tools/bitwisedom/rename.hpp"    // rename_row
+#include "../../../../inc/djinterp/tools/bitwisedom/resolve.hpp"   // resolve
+#include "../../../../inc/djinterp/tools/bitwisedom/selftest.hpp"  // self_test
+#include "../../../../inc/djinterp/tools/bitwisedom/settings.hpp"  // sheet_settings
 // djinterp
-#include <djinterp/modules/test/c/test_suite.h>  // DTest's C face
+#include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 
 
 namespace
@@ -4845,10 +4852,10 @@ settings_by_path()
     D_BM_CHECK(same == static_cast<int>(sheet_settings().size()),
                "every setting written back as its text says it");
 
-    const DSheetSetting* level = find_sheet_setting("gen.level");
-    const DSheetSetting* lines = find_sheet_setting("grid.lines");
-    const DSheetSetting* every = find_sheet_setting("grid.major_every");
-    DSheet               s     = original;
+    const DSheetSetting* const level = find_sheet_setting("gen.level");
+    const DSheetSetting* const lines = find_sheet_setting("grid.lines");
+    const DSheetSetting* const every = find_sheet_setting("grid.major_every");
+    DSheet                     s     = original;
 
     D_BM_CHECK(( (level != nullptr) &&
                  (lines != nullptr) &&
@@ -4856,7 +4863,7 @@ settings_by_path()
                  (find_sheet_setting("no.such") == nullptr) ),
                "settings found by path, and only those");
     D_BM_CHECK(( (set_setting(s,
-                            *level,
+                              *level,
                               "cpp17",
                               error)) &&
                  (s.gen.level == DStandard::cpp17) ),

@@ -50,10 +50,9 @@
 #include <stdlib.h>   // calloc, malloc, free
 #include <string.h>   // memcmp, strcmp, strlen
 // djinterp
-#include "../../../../inc/djinterp/c/filesys/file_dir.h"  // d_dir_remove_all,
-                                                          // d_dir_create_parents
-#include "../../../../inc/djinterp/c/filesys/file_io.h"  // d_file_read_all,
-                                                         // d_file_write_all
+#include "../../../../inc/djinterp/c/filesys/file_dir.h"   // work directories
+#include "../../../../inc/djinterp/c/filesys/file_io.h"    // d_file_read_all,
+                                                           // d_file_write_all
 #include "../../../../inc/djinterp/c/filesys/file_path.h"  // d_path_dirname
 
 

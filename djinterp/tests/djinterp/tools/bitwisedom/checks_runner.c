@@ -20,7 +20,7 @@
 #include <string.h>  // strcmp
 // djinterp
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
-#include "./checks.h"  // the checks
+#include "./checks.h"                                            // the checks
 
 
 // dj_internal_tests_bitwisedom_checks

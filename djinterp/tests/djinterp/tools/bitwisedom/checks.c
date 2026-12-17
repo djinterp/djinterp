@@ -21,9 +21,9 @@
 // djinterp
 #include "../../../../inc/djinterp/c/filesys/file_desc.h"  // d_file_open,
                                                            // d_file_dup2_fd
-#include "../../../../inc/djinterp/c/filesys/file_dir.h"  // d_dir_set_current
-#include "../../../../inc/djinterp/c/filesys/file_io.h"  // d_file_read_all
-#include "../../../../inc/djinterp/c/string_fn.h"  // d_strerror_r
+#include "../../../../inc/djinterp/c/filesys/file_dir.h"   // d_dir_set_current
+#include "../../../../inc/djinterp/c/filesys/file_io.h"    // d_file_read_all
+#include "../../../../inc/djinterp/c/string_fn.h"          // d_strerror_r
 
 #if D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)
     #include <wchar.h>    // wchar_t, wcslen

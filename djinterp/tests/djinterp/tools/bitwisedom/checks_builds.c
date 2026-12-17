@@ -32,7 +32,7 @@
 #include <string.h>   // strcmp, strchr, strlen
 // djinterp
 #include "../../../../inc/djinterp/c/filesys/file_dir.h"  // d_dir_create_parents
-#include "../../../../inc/djinterp/c/filesys/file_io.h"  // d_file_read_all
+#include "../../../../inc/djinterp/c/filesys/file_io.h"    // d_file_read_all
 #include "../../../../inc/djinterp/c/filesys/file_path.h"  // d_path_basename
 
 
