@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/c/filesys/file_tests_ops.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.11.06
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 // std
@@ -29,7 +29,7 @@
  *****************************************************************************/
 
 /*
-d_fs_file_has
+d_internal_tests_fs_file_has
   True iff the file at _path holds exactly the bytes of the NUL-terminated
 _want (compared by length and content, independent of the code under test's
 own readers where possible).
@@ -41,7 +41,7 @@ Return:
   true on an exact match, false otherwise.
 */
 static
-bool d_fs_file_has(
+bool d_internal_tests_fs_file_has(
     const char* _path,
     const char* _want
 )
@@ -71,7 +71,7 @@ bool d_fs_file_has(
  *****************************************************************************/
 
 static
-void d_fs_tests_ops_remove(
+void d_internal_tests_fs_ops_remove(
     struct dj_test_suite* _suite
 )
 {
@@ -108,7 +108,7 @@ void d_fs_tests_ops_remove(
  *****************************************************************************/
 
 static
-void d_fs_tests_ops_unlink(
+void d_internal_tests_fs_ops_unlink(
     struct dj_test_suite* _suite
 )
 {
@@ -139,7 +139,7 @@ void d_fs_tests_ops_unlink(
  *****************************************************************************/
 
 static
-void d_fs_tests_ops_rename(
+void d_internal_tests_fs_ops_rename(
     struct dj_test_suite* _suite
 )
 {
@@ -156,7 +156,7 @@ void d_fs_tests_ops_rename(
     d_file_remove(dst);
     D_FS_CHECK(_suite, d_file_rename(src, dst, 0) == 0);
     D_FS_CHECK(_suite, !d_file_exists(src));
-    D_FS_CHECK(_suite, d_fs_file_has(dst, "payload"));
+    D_FS_CHECK(_suite, d_internal_tests_fs_file_has(dst, "payload"));
 
     d_test_suite_test(_suite,
                       "without overwrite an existing destination -> -1, "
@@ -173,7 +173,7 @@ void d_fs_tests_ops_rename(
                       "with overwrite the destination is replaced -> 0");
     D_FS_CHECK(_suite, d_file_rename(src, dst, 1) == 0);
     D_FS_CHECK(_suite, !d_file_exists(src));
-    D_FS_CHECK(_suite, d_fs_file_has(dst, "again"));
+    D_FS_CHECK(_suite, d_internal_tests_fs_file_has(dst, "again"));
 
     d_file_remove(dst);
 
@@ -197,7 +197,7 @@ void d_fs_tests_ops_rename(
  *****************************************************************************/
 
 static
-void d_fs_tests_ops_copy_file(
+void d_internal_tests_fs_ops_copy_file(
     struct dj_test_suite* _suite
 )
 {
@@ -214,14 +214,14 @@ void d_fs_tests_ops_copy_file(
     d_fs_test_write(src, "copy me exactly", 15);
     d_file_remove(dst);
     D_FS_CHECK(_suite, d_file_copy(src, dst) == 0);
-    D_FS_CHECK(_suite, d_fs_file_has(dst, "copy me exactly"));
+    D_FS_CHECK(_suite, d_internal_tests_fs_file_has(dst, "copy me exactly"));
     // the source is left in place
     D_FS_CHECK(_suite, d_file_exists(src));
 
     d_test_suite_test(_suite, "replaces an existing destination by default");
     d_fs_test_write(dst, "stale", 5);
     D_FS_CHECK(_suite, d_file_copy(src, dst) == 0);
-    D_FS_CHECK(_suite, d_fs_file_has(dst, "copy me exactly"));
+    D_FS_CHECK(_suite, d_internal_tests_fs_file_has(dst, "copy me exactly"));
 
     d_file_remove(src);
     d_file_remove(dst);
@@ -269,10 +269,10 @@ void d_fs_tests_ops(
 {
     d_test_suite_module(_suite, "XI. file_ops");
 
-    d_fs_tests_ops_remove(_suite);
-    d_fs_tests_ops_unlink(_suite);
-    d_fs_tests_ops_rename(_suite);
-    d_fs_tests_ops_copy_file(_suite);
+    d_internal_tests_fs_ops_remove(_suite);
+    d_internal_tests_fs_ops_unlink(_suite);
+    d_internal_tests_fs_ops_rename(_suite);
+    d_internal_tests_fs_ops_copy_file(_suite);
 
     return;
 }
@@ -286,11 +286,11 @@ void d_fs_tests_ops(
  *****************************************************************************/
 
 /*
-d_tests_file_remove_unlink
+d_internal_tests_file_remove_unlink
   Tests d_file_remove and d_file_unlink, and the one thing that distinguishes them.
 */
 static
-bool d_tests_file_remove_unlink(struct dj_test_suite* _suite)
+bool d_internal_tests_file_remove_unlink(struct dj_test_suite* _suite)
 {
     char                  path[D_TEST_FILE_PATH_BUF];
     char                  dir[D_TEST_FILE_PATH_BUF];
@@ -356,11 +356,11 @@ bool d_tests_file_remove_unlink(struct dj_test_suite* _suite)
 }
 
 /*
-d_tests_file_rename
+d_internal_tests_file_rename
   Tests d_file_rename.
 */
 static
-bool d_tests_file_rename(struct dj_test_suite* _suite)
+bool d_internal_tests_file_rename(struct dj_test_suite* _suite)
 {
     char                  src[D_TEST_FILE_PATH_BUF];
     char                  dst[D_TEST_FILE_PATH_BUF];
@@ -436,11 +436,11 @@ bool d_tests_file_rename(struct dj_test_suite* _suite)
 }
 
 /*
-d_tests_file_copy
+d_internal_tests_file_copy
   Tests d_file_copy.
 */
 static
-bool d_tests_file_copy(struct dj_test_suite* _suite)
+bool d_internal_tests_file_copy(struct dj_test_suite* _suite)
 {
     struct dj_stat_t       st;
     char                  src[D_TEST_FILE_PATH_BUF];
@@ -530,9 +530,9 @@ bool d_tests_file_ops_all(struct dj_test_suite* _suite)
 {
     d_test_suite_block(_suite, "XI. file_ops");
 
-    d_tests_file_remove_unlink(_suite);
-    d_tests_file_rename(_suite);
-    d_tests_file_copy(_suite);
+    d_internal_tests_file_remove_unlink(_suite);
+    d_internal_tests_file_rename(_suite);
+    d_internal_tests_file_copy(_suite);
 
     return true;
 }

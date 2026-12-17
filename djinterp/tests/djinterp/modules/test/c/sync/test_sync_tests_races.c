@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/modules/test/c/sync/test_sync_tests_races.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 #include "./test_sync_tests.h"  // corresponding header
@@ -22,10 +22,10 @@
 #include "../../../../../../inc/djinterp/c/sync/datomic.h"  // dj_atomic_int
 
 
-// d_tests_sync_probe
+// dj_internal_tests_sync_probe
 //   struct: a probe's context: the count the threads add to, the runs
 // begun, and which runs' invariant is made to fail.
-struct d_tests_sync_probe
+struct dj_internal_tests_sync_probe
 {
     dj_atomic_int count;     // added to by every operation
     int           runs;      // runs begun
@@ -35,15 +35,16 @@ struct d_tests_sync_probe
 };
 
 /*
-d_tests_sync_probe_setup
+d_internal_tests_sync_probe_setup
   A run begins: the count back to 0.
 */
 static void
-d_tests_sync_probe_setup(
+d_internal_tests_sync_probe_setup(
     void* _probe
 )
 {
-    struct d_tests_sync_probe* p = (struct d_tests_sync_probe*)_probe;
+    struct dj_internal_tests_sync_probe*
+    p = (struct dj_internal_tests_sync_probe*)_probe;
 
     d_atomic_store_int(&p->count,
                        0);
@@ -53,17 +54,18 @@ d_tests_sync_probe_setup(
 }
 
 /*
-d_tests_sync_probe_op
+d_internal_tests_sync_probe_op
   Adds one; fails when the probe says every operation fails.
 */
 static bool
-d_tests_sync_probe_op(
+d_internal_tests_sync_probe_op(
     size_t _id,
     size_t _iteration,
     void*  _probe
 )
 {
-    struct d_tests_sync_probe* p = (struct d_tests_sync_probe*)_probe;
+    struct dj_internal_tests_sync_probe*
+    p = (struct dj_internal_tests_sync_probe*)_probe;
 
     (void)_id;
     (void)_iteration;
@@ -74,15 +76,16 @@ d_tests_sync_probe_op(
 }
 
 /*
-d_tests_sync_probe_invariant
+d_internal_tests_sync_probe_invariant
   The count is exact (two threads, 500 each), except in the planted runs.
 */
 static bool
-d_tests_sync_probe_invariant(
+d_internal_tests_sync_probe_invariant(
     void* _probe
 )
 {
-    struct d_tests_sync_probe* p = (struct d_tests_sync_probe*)_probe;
+    struct dj_internal_tests_sync_probe*
+    p = (struct dj_internal_tests_sync_probe*)_probe;
 
     // a planted break
     if ( (p->runs == p->break_a) ||
@@ -95,12 +98,12 @@ d_tests_sync_probe_invariant(
 }
 
 /*
-d_tests_sync_every_third
+d_internal_tests_sync_every_third
   A look that sees a forbidden state every third time, counted across every
 observer.
 */
 static bool
-d_tests_sync_every_third(
+d_internal_tests_sync_every_third(
     void* _looks
 )
 {
@@ -111,12 +114,12 @@ d_tests_sync_every_third(
 }
 
 /*
-d_tests_sync_logger
+d_internal_tests_sync_logger
   Fifty operations, each begun and ended in the log, its arguments in a
 buffer overwritten after.
 */
 static bool
-d_tests_sync_logger(
+d_internal_tests_sync_logger(
     size_t _id,
     void*  _log
 )
@@ -164,9 +167,9 @@ d_tests_test_sync_race_probe
 bool
 d_tests_test_sync_race_probe(void)
 {
-    struct dj_test_race_probe_options o = D_TEST_RACE_PROBE_OPTIONS_INIT;
-    struct dj_test_race_probe_report  r = D_TEST_RACE_PROBE_REPORT_INIT;
-    struct d_tests_sync_probe         p;
+    struct dj_test_race_probe_options   o = D_TEST_RACE_PROBE_OPTIONS_INIT;
+    struct dj_test_race_probe_report    r = D_TEST_RACE_PROBE_REPORT_INIT;
+    struct dj_internal_tests_sync_probe p;
 
     d_atomic_init_int(&p.count,
                       0);
@@ -176,9 +179,9 @@ d_tests_test_sync_race_probe(void)
     p.fail_op = false;
 
     o.iterations      = 500u;
-    o.setup           = d_tests_sync_probe_setup;
-    o.operation       = d_tests_sync_probe_op;
-    o.invariant       = d_tests_sync_probe_invariant;
+    o.setup           = d_internal_tests_sync_probe_setup;
+    o.operation       = d_internal_tests_sync_probe_op;
+    o.invariant       = d_internal_tests_sync_probe_invariant;
     o.context         = &p;
     o.join_timeout_ns = 10000000000u;
 
@@ -240,7 +243,7 @@ d_tests_test_sync_race_observer(void)
     d_atomic_init_int(&looks,
                       0);
     o.observations    = 300u;
-    o.look            = d_tests_sync_every_third;
+    o.look            = d_internal_tests_sync_every_third;
     o.context         = (void*)&looks;
     o.join_timeout_ns = 10000000000u;
 
@@ -278,11 +281,12 @@ d_tests_test_sync_race_log(void)
     size_t                           i      = 0;
 
     D_TEST_REQUIRE(d_test_lin_log_init(&log));
-    D_TEST_REQUIRE(d_test_concurrent_run_simultaneous(4u,
-                                                      d_tests_sync_logger,
-                                                      &log,
-                                                      10000000000u,
-                                                      &r));
+    D_TEST_REQUIRE(d_test_concurrent_run_simultaneous(
+                       4u,
+                       d_internal_tests_sync_logger,
+                       &log,
+                       10000000000u,
+                       &r));
     D_TEST_EXPECT(d_test_concurrent_report_success(&r));
     d_test_concurrent_report_free(&r);
     D_TEST_EXPECT(d_test_lin_log_size(&log) == 200u);
@@ -411,11 +415,12 @@ d_tests_test_sync_race_consistency(void)
     struct dj_test_lin_log            log;
 
     D_TEST_REQUIRE(d_test_lin_log_init(&log));
-    D_TEST_REQUIRE(d_test_concurrent_run_simultaneous(4u,
-                                                      d_tests_sync_logger,
-                                                      &log,
-                                                      10000000000u,
-                                                      &r));
+    D_TEST_REQUIRE(d_test_concurrent_run_simultaneous(
+                       4u,
+                       d_internal_tests_sync_logger,
+                       &log,
+                       10000000000u,
+                       &r));
     d_test_concurrent_report_free(&r);
     D_TEST_REQUIRE(d_test_consistency_check(&log,
                                             &c));

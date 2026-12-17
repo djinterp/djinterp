@@ -24,7 +24,7 @@
 * path:      /src/djinterp/c/memory/test/t_arena.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 // std
 #include <stdio.h>   // printf
@@ -40,9 +40,9 @@
 // condition does not hold. A macro, so that the text and the line are the
 // caller's.
 #define D_TESTS_ARENA_CHECK(_condition)                                       \
-    d_tests_arena_check((_condition) ? true : false,                          \
+    d_internal_tests_arena_check((_condition) ? true : false,                 \
                         #_condition,                                          \
-                        __LINE__)
+                                 __LINE__)
 
 // D_TESTS_ARENA_KIB
 //   constant: a kibibyte, as a dj_mem_size.
@@ -53,8 +53,8 @@
 #define D_TESTS_ARENA_MIB ((dj_mem_size)(1024u * 1024u))
 
 // the checks that failed, and the sections a configuration skipped
-static int d_tests_arena_fails   = 0;
-static int d_tests_arena_skipped = 0;
+static int dj_internal_tests_arena_fails   = 0;
+static int dj_internal_tests_arena_skipped = 0;
 
 
 //==============================================================================
@@ -70,7 +70,7 @@ static int d_tests_arena_skipped = 0;
  */
 static
 void
-d_tests_arena_check(
+d_internal_tests_arena_check(
     bool        _holds,
     const char* _condition,
     int         _line
@@ -83,7 +83,7 @@ d_tests_arena_check(
                _line,
                _condition);
 
-        d_tests_arena_fails++;
+        dj_internal_tests_arena_fails++;
     }
 
     return;
@@ -97,7 +97,7 @@ d_tests_arena_check(
  */
 static
 bool
-d_tests_arena_heap_available(void)
+d_internal_tests_arena_heap_available(void)
 {
     struct dj_mem_source source = d_mem_source_default();
     void* const          block  = d_mem_source_allocate(&source,
@@ -128,7 +128,7 @@ d_tests_arena_heap_available(void)
  */
 static
 bool
-d_tests_arena_holds(
+d_internal_tests_arena_holds(
     const unsigned char* _bytes,
     size_t               _count,
     unsigned char        _value
@@ -175,7 +175,7 @@ struct dj_tests_arena_counter
  */
 static
 void*
-d_tests_arena_counter_allocate(
+d_internal_tests_arena_counter_allocate(
     void*       _context,
     dj_mem_size _bytes,
     dj_mem_size _align
@@ -201,7 +201,7 @@ d_tests_arena_counter_allocate(
  */
 static
 void
-d_tests_arena_counter_release(
+d_internal_tests_arena_counter_release(
     void*       _context,
     void*       _ptr,
     dj_mem_size _bytes,
@@ -219,12 +219,13 @@ d_tests_arena_counter_release(
     return;
 }
 
-// d_tests_arena_counter_vtable
+// dj_internal_tests_arena_counter_vtable
 //   constant: the counting source's operations; it declares no ceiling.
-static const struct dj_mem_source_vtable d_tests_arena_counter_vtable =
+static const struct dj_mem_source_vtable
+dj_internal_tests_arena_counter_vtable =
 {
-    d_tests_arena_counter_allocate,
-    d_tests_arena_counter_release
+    d_internal_tests_arena_counter_allocate,
+    d_internal_tests_arena_counter_release
 #if (D_INTERNAL_MEM_SOURCE_REALLOC == 1)
     , NULL
 #endif  // D_INTERNAL_MEM_SOURCE_REALLOC
@@ -248,7 +249,7 @@ static const struct dj_mem_source_vtable d_tests_arena_counter_vtable =
  */
 static
 bool
-d_tests_arena_open_counted(
+d_internal_tests_arena_open_counted(
     struct dj_arena*               _arena,
     struct dj_tests_arena_counter* _counter,
     dj_mem_size                    _max_bytes,
@@ -260,7 +261,7 @@ d_tests_arena_open_counted(
     _counter->upstream = d_mem_source_default();
     _counter->allocs   = 0;
 
-    config.source.vtable  = &d_tests_arena_counter_vtable;
+    config.source.vtable  = &dj_internal_tests_arena_counter_vtable;
     config.source.context = (void*)_counter;
     config.max_bytes      = _max_bytes;
     config.growth         = _growth;
@@ -279,7 +280,7 @@ d_tests_arena_open_counted(
  */
 static
 bool
-d_tests_arena_fill(
+d_internal_tests_arena_fill(
     struct dj_arena* _arena,
     int              _count,
     dj_mem_size      _bytes
@@ -308,7 +309,7 @@ d_tests_arena_fill(
 //==============================================================================
 
 /*
-d_tests_arena_exercise_bytes
+d_internal_tests_arena_exercise_bytes
   The first half of what every arena must do, whatever supplies its
 regions: run over a heap-backed arena and a buffer-backed one.
   Tests the following:
@@ -319,7 +320,7 @@ regions: run over a heap-backed arena and a buffer-backed one.
 */
 static
 void
-d_tests_arena_exercise_bytes(
+d_internal_tests_arena_exercise_bytes(
     struct dj_arena* _arena
 )
 {
@@ -373,7 +374,7 @@ d_tests_arena_exercise_bytes(
 }
 
 /*
-d_tests_arena_exercise_marks
+d_internal_tests_arena_exercise_marks
   The second half of what every arena must do: marks, and a reset.
   Tests the following:
   - a mark restores the cursor exactly; a foreign mark is refused where
@@ -382,7 +383,7 @@ d_tests_arena_exercise_marks
 */
 static
 void
-d_tests_arena_exercise_marks(
+d_internal_tests_arena_exercise_marks(
     struct dj_arena* _arena,
     bool             _can_grow
 )
@@ -399,7 +400,7 @@ d_tests_arena_exercise_marks(
                                          128,
                                          8) == taken);
 #else
-    d_tests_arena_skipped++;
+    dj_internal_tests_arena_skipped++;
 #endif  // D_INTERNAL_ARENA_MARKS
 
 #if (D_INTERNAL_ARENA_VALIDATE_MARKS == 1)
@@ -413,7 +414,7 @@ d_tests_arena_exercise_marks(
     D_TESTS_ARENA_CHECK(d_arena_rewind(_arena,
                                        bogus) == D_MEM_ERR_FOREIGN);
 #else
-    d_tests_arena_skipped++;
+    dj_internal_tests_arena_skipped++;
 #endif  // D_INTERNAL_ARENA_VALIDATE_MARKS
 
     d_arena_reset(_arena);
@@ -434,7 +435,7 @@ d_tests_arena_exercise_marks(
 //==============================================================================
 
 /*
-d_tests_arena_buffer
+d_internal_tests_arena_buffer
   An arena over memory the caller owns, which works in every build.
   Tests the following:
   - it holds one region, inside the buffer, and passes the common checks
@@ -445,7 +446,7 @@ d_tests_arena_buffer
 */
 static
 void
-d_tests_arena_buffer(void)
+d_internal_tests_arena_buffer(void)
 {
     static unsigned char buffer[65536] = { 0 };
     static unsigned char small[512]    = { 0 };
@@ -463,9 +464,9 @@ d_tests_arena_buffer(void)
     D_TESTS_ARENA_CHECK(d_arena_capacity(&arena) <
                         (dj_mem_size)sizeof(buffer));
 
-    d_tests_arena_exercise_bytes(&arena);
-    d_tests_arena_exercise_marks(&arena,
-                                 false);
+    d_internal_tests_arena_exercise_bytes(&arena);
+    d_internal_tests_arena_exercise_marks(&arena,
+                                          false);
     d_arena_release(&arena);
 
     D_TESTS_ARENA_CHECK(d_arena_capacity(&arena) == 0);
@@ -506,9 +507,9 @@ d_tests_arena_buffer(void)
     D_TESTS_ARENA_CHECK(handed > 0);
     D_TESTS_ARENA_CHECK(status == D_MEM_ERR_EXHAUSTED);
     D_TESTS_ARENA_CHECK( (first != NULL) &&
-                         (d_tests_arena_holds(first,
-                                              32,
-                                              0x5A)) );
+                         (d_internal_tests_arena_holds(first,
+                                                       32,
+                                                       0x5A)) );
 
     d_arena_release(&arena);
 
@@ -516,7 +517,7 @@ d_tests_arena_buffer(void)
 }
 
 /*
-d_tests_arena_refused
+d_internal_tests_arena_refused
   A configuration the arena refuses leaves an arena that allocates nothing
 and is safe to release, which a face whose constructor cannot return the
 status relies on.
@@ -528,7 +529,7 @@ status relies on.
 */
 static
 void
-d_tests_arena_refused(void)
+d_internal_tests_arena_refused(void)
 {
     static unsigned char   tiny[8] = { 0 };
     struct dj_arena        arena   = { 0 };
@@ -560,9 +561,9 @@ d_tests_arena_refused(void)
 
     d_arena_release(&arena);
 
-    D_TESTS_ARENA_CHECK(d_tests_arena_holds(tiny,
-                                            sizeof(tiny),
-                                            0x6B));
+    D_TESTS_ARENA_CHECK(d_internal_tests_arena_holds(tiny,
+                                                     sizeof(tiny),
+                                                     0x6B));
 
     return;
 }
@@ -575,7 +576,7 @@ d_tests_arena_refused(void)
 #if (D_INTERNAL_ARENA_CHAIN == 1)
 
 /*
-d_tests_arena_growth
+d_internal_tests_arena_growth
   Growth across many regions, which needs a chain.
   Tests the following:
   - enough blocks to take several regions are all served
@@ -584,7 +585,7 @@ d_tests_arena_growth
 */
 static
 void
-d_tests_arena_growth(
+d_internal_tests_arena_growth(
     struct dj_arena* _arena
 )
 {
@@ -612,9 +613,10 @@ d_tests_arena_growth(
     for (int at = 0; at < 64; ++at)
     {
         D_TESTS_ARENA_CHECK( (!kept[at]) ||
-                             (d_tests_arena_holds(kept[at],
-                                                  8192,
-                                                  (unsigned char)at)) );
+                             (d_internal_tests_arena_holds(
+                                  kept[at],
+                                  8192,
+                                  (unsigned char)at)) );
     }
 
     D_TESTS_ARENA_CHECK(d_arena_region_count(_arena) > 1);
@@ -629,7 +631,7 @@ d_tests_arena_growth(
 #endif  // D_INTERNAL_ARENA_CHAIN
 
 /*
-d_tests_arena_heap
+d_internal_tests_arena_heap
   The ordinary arena, over the default source.
   Tests the following:
   - it obtains nothing until asked, then passes the common checks
@@ -639,7 +641,7 @@ d_tests_arena_heap
 */
 static
 void
-d_tests_arena_heap(void)
+d_internal_tests_arena_heap(void)
 {
     struct dj_arena     arena = { 0 };
     struct dj_mem_stats stats = { 0 };
@@ -648,14 +650,14 @@ d_tests_arena_heap(void)
                                      NULL) == D_MEM_OK);
     D_TESTS_ARENA_CHECK(d_arena_region_count(&arena) == 0);
 
-    d_tests_arena_exercise_bytes(&arena);
-    d_tests_arena_exercise_marks(&arena,
-                                 (D_INTERNAL_ARENA_CHAIN == 1));
+    d_internal_tests_arena_exercise_bytes(&arena);
+    d_internal_tests_arena_exercise_marks(&arena,
+                                          (D_INTERNAL_ARENA_CHAIN == 1));
 
 #if (D_INTERNAL_ARENA_CHAIN == 1)
-    d_tests_arena_growth(&arena);
+    d_internal_tests_arena_growth(&arena);
 #else
-    d_tests_arena_skipped++;
+    dj_internal_tests_arena_skipped++;
 #endif  // D_INTERNAL_ARENA_CHAIN
 
     // the accounting saw it all, where it is built
@@ -667,7 +669,7 @@ d_tests_arena_heap(void)
     }
     else
     {
-        d_tests_arena_skipped++;
+        dj_internal_tests_arena_skipped++;
     }
 
     d_arena_release(&arena);
@@ -678,7 +680,7 @@ d_tests_arena_heap(void)
 }
 
 /*
-d_tests_arena_budget
+d_internal_tests_arena_budget
   A total budget is a hard ceiling.
   Tests the following:
   - a request within the budget is served
@@ -687,7 +689,7 @@ d_tests_arena_budget
 */
 static
 void
-d_tests_arena_budget(void)
+d_internal_tests_arena_budget(void)
 {
     struct dj_arena        arena  = { 0 };
     struct dj_arena_config config = d_arena_config_default();
@@ -713,7 +715,7 @@ d_tests_arena_budget(void)
 }
 
 /*
-d_tests_arena_nested
+d_internal_tests_arena_nested
   An arena drawing its regions from another, where the as-source form and
 d_arena_owns are built.
   Tests the following:
@@ -722,7 +724,7 @@ d_arena_owns are built.
 */
 static
 void
-d_tests_arena_nested(void)
+d_internal_tests_arena_nested(void)
 {
 #if ( (D_INTERNAL_ARENA_AS_SOURCE == 1) && \
       (D_INTERNAL_ARENA_OWNS == 1) )
@@ -752,14 +754,14 @@ d_tests_arena_nested(void)
     d_arena_release(&inner);
     d_arena_release(&outer);
 #else
-    d_tests_arena_skipped++;
+    dj_internal_tests_arena_skipped++;
 #endif  // D_INTERNAL_ARENA_AS_SOURCE, D_INTERNAL_ARENA_OWNS
 
     return;
 }
 
 /*
-d_tests_arena_counting
+d_internal_tests_arena_counting
   The memory module's counting source measures what an arena costs its own
 source, where the counting source is built.
   Tests the following:
@@ -768,7 +770,7 @@ source, where the counting source is built.
 */
 static
 void
-d_tests_arena_counting(void)
+d_internal_tests_arena_counting(void)
 {
 #if (D_INTERNAL_MEM_SOURCE_COUNTER == 1)
     struct dj_mem_counting_source counter = { { NULL, NULL }, { 0 } };
@@ -798,7 +800,7 @@ d_tests_arena_counting(void)
                                                     &stats) == D_MEM_OK);
     D_TESTS_ARENA_CHECK(stats.bytes_live == 0);
 #else
-    d_tests_arena_skipped++;
+    dj_internal_tests_arena_skipped++;
 #endif  // D_INTERNAL_MEM_SOURCE_COUNTER
 
     return;
@@ -807,7 +809,7 @@ d_tests_arena_counting(void)
 #if (D_INTERNAL_ARENA_LAST_ALLOC == 1)
 
 /*
-d_tests_arena_pop_wide
+d_internal_tests_arena_pop_wide
   Popping an allocation in an arena whose regions are aligned wider than the
 allocation: with guard bands, the leading guard of the region alignment is
 wider than the allocation's own, and going back by it reached into the
@@ -819,7 +821,7 @@ allocation before.
 */
 static
 void
-d_tests_arena_pop_wide(void)
+d_internal_tests_arena_pop_wide(void)
 {
     struct dj_arena        arena  = { 0 };
     struct dj_arena_config config = d_arena_config_default();
@@ -865,9 +867,9 @@ d_tests_arena_pop_wide(void)
                    200);
         }
 
-        D_TESTS_ARENA_CHECK(d_tests_arena_holds(kept,
-                                                100,
-                                                0x3C));
+        D_TESTS_ARENA_CHECK(d_internal_tests_arena_holds(kept,
+                                                         100,
+                                                         0x3C));
         D_TESTS_ARENA_CHECK( (D_INTERNAL_MEM_REDZONE != 1) ||
                              (d_mem_redzone_verify(kept,
                                                    100)) );
@@ -897,7 +899,7 @@ d_tests_arena_pop_wide(void)
  */
 static
 bool
-d_tests_arena_chain_sound(
+d_internal_tests_arena_chain_sound(
     const struct dj_arena* _arena
 )
 {
@@ -939,7 +941,7 @@ d_tests_arena_chain_sound(
 }
 
 /*
-d_tests_arena_reuse_reset
+d_internal_tests_arena_reuse_reset
   The regions a reset keeps serve the cycles after it: parsegen's loop.
   Tests the following:
   - twelve cycles of 64 blocks of 64 KiB, each followed by a reset, ask the
@@ -949,7 +951,7 @@ d_tests_arena_reuse_reset
 */
 static
 void
-d_tests_arena_reuse_reset(void)
+d_internal_tests_arena_reuse_reset(void)
 {
     struct dj_tests_arena_counter counter  = { { NULL, NULL }, 0 };
     struct dj_arena               arena    = { 0 };
@@ -957,18 +959,20 @@ d_tests_arena_reuse_reset(void)
     dj_mem_size                   regions  = 0;
     dj_mem_size                   capacity = 0;
 
-    D_TESTS_ARENA_CHECK(d_tests_arena_open_counted(&arena,
-                                                   &counter,
-                                                   0,
-                                                   D_ARENA_GROWTH_EXPONENTIAL));
+    D_TESTS_ARENA_CHECK(d_internal_tests_arena_open_counted(
+                            &arena,
+                            &counter,
+                            0,
+                            D_ARENA_GROWTH_EXPONENTIAL));
 
     // the same work in each cycle, and a reset after it
     for (int cycle = 0; cycle < 12; ++cycle)
     {
-        D_TESTS_ARENA_CHECK(d_tests_arena_fill(&arena,
-                                               64,
-                                               64 * D_TESTS_ARENA_KIB));
-        D_TESTS_ARENA_CHECK(d_tests_arena_chain_sound(&arena));
+        D_TESTS_ARENA_CHECK(d_internal_tests_arena_fill(
+                                &arena,
+                                64,
+                                64 * D_TESTS_ARENA_KIB));
+        D_TESTS_ARENA_CHECK(d_internal_tests_arena_chain_sound(&arena));
 
         // the first cycle sets what every later one must match
         if (cycle == 0)
@@ -991,7 +995,7 @@ d_tests_arena_reuse_reset(void)
 }
 
 /*
-d_tests_arena_reuse_budget
+d_internal_tests_arena_reuse_budget
   A budget that holds one cycle holds every cycle.
   Tests the following:
   - twelve cycles of 4 MiB of work, each followed by a reset, are served
@@ -1001,22 +1005,23 @@ d_tests_arena_reuse_budget
 */
 static
 void
-d_tests_arena_reuse_budget(void)
+d_internal_tests_arena_reuse_budget(void)
 {
     struct dj_tests_arena_counter counter = { { NULL, NULL }, 0 };
     struct dj_arena               arena   = { 0 };
     int                           served  = 0;
 
-    D_TESTS_ARENA_CHECK(d_tests_arena_open_counted(&arena,
-                                                   &counter,
-                                                   12 * D_TESTS_ARENA_MIB,
-                                                   D_ARENA_GROWTH_EXPONENTIAL));
+    D_TESTS_ARENA_CHECK(d_internal_tests_arena_open_counted(
+                            &arena,
+                            &counter,
+                            12 * D_TESTS_ARENA_MIB,
+                            D_ARENA_GROWTH_EXPONENTIAL));
 
     // the cycles, while each is served in full
     while ( (served < 12) &&
-            (d_tests_arena_fill(&arena,
-                                64,
-                                64 * D_TESTS_ARENA_KIB)) )
+            (d_internal_tests_arena_fill(&arena,
+                                         64,
+                                         64 * D_TESTS_ARENA_KIB)) )
     {
         d_arena_reset(&arena);
 
@@ -1032,7 +1037,7 @@ d_tests_arena_reuse_budget(void)
 }
 
 /*
-d_tests_arena_reuse_oversized
+d_internal_tests_arena_reuse_oversized
   A request larger than every kept region takes one new region, and the kept
 regions still serve the requests after it.
   Tests the following:
@@ -1043,16 +1048,17 @@ regions still serve the requests after it.
 */
 static
 void
-d_tests_arena_reuse_oversized(void)
+d_internal_tests_arena_reuse_oversized(void)
 {
     struct dj_tests_arena_counter counter = { { NULL, NULL }, 0 };
     struct dj_arena               arena   = { 0 };
     unsigned long                 calls[3] = { 0, 0, 0 };
 
-    D_TESTS_ARENA_CHECK(d_tests_arena_open_counted(&arena,
-                                                   &counter,
-                                                   0,
-                                                   D_ARENA_GROWTH_EXPONENTIAL));
+    D_TESTS_ARENA_CHECK(d_internal_tests_arena_open_counted(
+                            &arena,
+                            &counter,
+                            0,
+                            D_ARENA_GROWTH_EXPONENTIAL));
 
     // the first cycle without the large request, the next two with it
     for (int cycle = 0; cycle < 3; ++cycle)
@@ -1063,10 +1069,11 @@ d_tests_arena_reuse_oversized(void)
                              (d_arena_allocate(&arena,
                                                20 * D_TESTS_ARENA_MIB,
                                                0) != NULL) );
-        D_TESTS_ARENA_CHECK(d_tests_arena_fill(&arena,
-                                               64,
-                                               64 * D_TESTS_ARENA_KIB));
-        D_TESTS_ARENA_CHECK(d_tests_arena_chain_sound(&arena));
+        D_TESTS_ARENA_CHECK(d_internal_tests_arena_fill(
+                                &arena,
+                                64,
+                                64 * D_TESTS_ARENA_KIB));
+        D_TESTS_ARENA_CHECK(d_internal_tests_arena_chain_sound(&arena));
 
         calls[cycle] = counter.allocs - before;
 
@@ -1082,7 +1089,7 @@ d_tests_arena_reuse_oversized(void)
 }
 
 /*
-d_tests_arena_reuse_fixed
+d_internal_tests_arena_reuse_fixed
   A fixed policy's regions are the configured size, however large one had to
 be for a request, where the policy is a field of each arena.
   Tests the following:
@@ -1091,16 +1098,17 @@ be for a request, where the policy is a field of each arena.
 */
 static
 void
-d_tests_arena_reuse_fixed(void)
+d_internal_tests_arena_reuse_fixed(void)
 {
 #if (D_INTERNAL_ARENA_GROWTH_RUNTIME == 1)
     struct dj_tests_arena_counter counter = { { NULL, NULL }, 0 };
     struct dj_arena               arena   = { 0 };
 
-    D_TESTS_ARENA_CHECK(d_tests_arena_open_counted(&arena,
-                                                   &counter,
-                                                   0,
-                                                   D_ARENA_GROWTH_FIXED));
+    D_TESTS_ARENA_CHECK(d_internal_tests_arena_open_counted(
+                            &arena,
+                            &counter,
+                            0,
+                            D_ARENA_GROWTH_FIXED));
 
     arena.next_bytes = 4096;
 
@@ -1119,14 +1127,14 @@ d_tests_arena_reuse_fixed(void)
 
     d_arena_release(&arena);
 #else
-    d_tests_arena_skipped++;
+    dj_internal_tests_arena_skipped++;
 #endif  // D_INTERNAL_ARENA_GROWTH_RUNTIME
 
     return;
 }
 
 /*
-d_tests_arena_reuse_remaining
+d_internal_tests_arena_reuse_remaining
   What the arena reports about the next allocation stays an upper bound once
 kept regions serve allocations: d_arena_remaining, and the as-source
 max_size where it is built, for an arena with budget left that is smaller
@@ -1138,19 +1146,20 @@ than its kept regions.
 */
 static
 void
-d_tests_arena_reuse_remaining(void)
+d_internal_tests_arena_reuse_remaining(void)
 {
     struct dj_tests_arena_counter counter = { { NULL, NULL }, 0 };
     struct dj_arena               arena   = { 0 };
     dj_mem_size                   served  = 0;
 
-    D_TESTS_ARENA_CHECK(d_tests_arena_open_counted(&arena,
-                                                   &counter,
-                                                   9 * D_TESTS_ARENA_MIB,
-                                                   D_ARENA_GROWTH_EXPONENTIAL));
-    D_TESTS_ARENA_CHECK(d_tests_arena_fill(&arena,
-                                           64,
-                                           64 * D_TESTS_ARENA_KIB));
+    D_TESTS_ARENA_CHECK(d_internal_tests_arena_open_counted(
+                            &arena,
+                            &counter,
+                            9 * D_TESTS_ARENA_MIB,
+                            D_ARENA_GROWTH_EXPONENTIAL));
+    D_TESTS_ARENA_CHECK(d_internal_tests_arena_fill(&arena,
+                                                    64,
+                                                    64 * D_TESTS_ARENA_KIB));
 
     d_arena_reset(&arena);
 
@@ -1198,7 +1207,7 @@ d_tests_arena_reuse_remaining(void)
 #if (D_INTERNAL_ARENA_MARKS == 1)
 
 /*
-d_tests_arena_reuse_rewind
+d_internal_tests_arena_reuse_rewind
   The regions a rewind keeps serve the bursts after it: what lr_tables.c's
 counterexample loop and C++'s DArenaScope do.
   Tests the following:
@@ -1209,16 +1218,17 @@ counterexample loop and C++'s DArenaScope do.
 */
 static
 void
-d_tests_arena_reuse_rewind(void)
+d_internal_tests_arena_reuse_rewind(void)
 {
     struct dj_tests_arena_counter counter = { { NULL, NULL }, 0 };
     struct dj_arena               arena   = { 0 };
     unsigned long                 allocs  = 0;
 
-    D_TESTS_ARENA_CHECK(d_tests_arena_open_counted(&arena,
-                                                   &counter,
-                                                   0,
-                                                   D_ARENA_GROWTH_EXPONENTIAL));
+    D_TESTS_ARENA_CHECK(d_internal_tests_arena_open_counted(
+                            &arena,
+                            &counter,
+                            0,
+                            D_ARENA_GROWTH_EXPONENTIAL));
 
     unsigned char* const       kept = (unsigned char*)d_arena_allocate(&arena,
                                                                        1000,
@@ -1238,10 +1248,11 @@ d_tests_arena_reuse_rewind(void)
     // the same burst each time, and a rewind after it
     for (int burst = 0; burst < 12; ++burst)
     {
-        D_TESTS_ARENA_CHECK(d_tests_arena_fill(&arena,
-                                               64,
-                                               64 * D_TESTS_ARENA_KIB));
-        D_TESTS_ARENA_CHECK(d_tests_arena_chain_sound(&arena));
+        D_TESTS_ARENA_CHECK(d_internal_tests_arena_fill(
+                                &arena,
+                                64,
+                                64 * D_TESTS_ARENA_KIB));
+        D_TESTS_ARENA_CHECK(d_internal_tests_arena_chain_sound(&arena));
 
         // the first burst sets the count every later one must match
         if (burst == 0)
@@ -1252,9 +1263,9 @@ d_tests_arena_reuse_rewind(void)
         D_TESTS_ARENA_CHECK(d_arena_rewind(&arena,
                                            mark) == D_MEM_OK);
         D_TESTS_ARENA_CHECK( (!kept) ||
-                             (d_tests_arena_holds(kept,
-                                                  1000,
-                                                  0x5A)) );
+                             (d_internal_tests_arena_holds(kept,
+                                                           1000,
+                                                           0x5A)) );
     }
 
     D_TESTS_ARENA_CHECK(counter.allocs == allocs);
@@ -1275,7 +1286,7 @@ d_tests_arena_reuse_rewind(void)
  */
 static
 bool
-d_tests_arena_nested_cycle(
+d_internal_tests_arena_nested_cycle(
     struct dj_arena* _arena
 )
 {
@@ -1319,23 +1330,24 @@ d_tests_arena_nested_cycle(
                                    0) != NULL)                         &&
                  (d_arena_rewind(_arena,
                                  second) == D_MEM_OK)                  &&
-                 (d_tests_arena_holds(inner,
-                                      (size_t)(700 * D_TESTS_ARENA_KIB),
-                                      0x22))                           &&
-                 (d_tests_arena_chain_sound(_arena)) );
+                 (d_internal_tests_arena_holds(
+                      inner,
+                      (size_t)(700 * D_TESTS_ARENA_KIB),
+                      0x22))                           &&
+                 (d_internal_tests_arena_chain_sound(_arena)) );
     }
 
     return ( (held)                                                 &&
              (d_arena_rewind(_arena,
                              first) == D_MEM_OK)                    &&
-             (d_tests_arena_holds(outer,
-                                  (size_t)(300 * D_TESTS_ARENA_KIB),
-                                  0x11))                            &&
-             (d_tests_arena_chain_sound(_arena)) );
+             (d_internal_tests_arena_holds(outer,
+                                           (size_t)(300 * D_TESTS_ARENA_KIB),
+                                           0x11))                            &&
+             (d_internal_tests_arena_chain_sound(_arena)) );
 }
 
 /*
-d_tests_arena_reuse_nested
+d_internal_tests_arena_reuse_nested
   Marks two deep inside a reset loop.
   Tests the following:
   - every allocation made before a mark keeps its bytes through the rewinds
@@ -1344,21 +1356,22 @@ d_tests_arena_reuse_nested
 */
 static
 void
-d_tests_arena_reuse_nested(void)
+d_internal_tests_arena_reuse_nested(void)
 {
     struct dj_tests_arena_counter counter = { { NULL, NULL }, 0 };
     struct dj_arena               arena   = { 0 };
     unsigned long                 allocs  = 0;
 
-    D_TESTS_ARENA_CHECK(d_tests_arena_open_counted(&arena,
-                                                   &counter,
-                                                   0,
-                                                   D_ARENA_GROWTH_EXPONENTIAL));
+    D_TESTS_ARENA_CHECK(d_internal_tests_arena_open_counted(
+                            &arena,
+                            &counter,
+                            0,
+                            D_ARENA_GROWTH_EXPONENTIAL));
 
     // eight cycles, a reset after each
     for (int cycle = 0; cycle < 8; ++cycle)
     {
-        D_TESTS_ARENA_CHECK(d_tests_arena_nested_cycle(&arena));
+        D_TESTS_ARENA_CHECK(d_internal_tests_arena_nested_cycle(&arena));
 
         // the first cycle sets the count every later one must match
         if (cycle == 0)
@@ -1381,7 +1394,7 @@ d_tests_arena_reuse_nested(void)
 #if (D_INTERNAL_ARENA_LAST_ALLOC == 1)
 
 /*
-d_tests_arena_reuse_last
+d_internal_tests_arena_reuse_last
   Extending in place and popping work in a region the cursor reached after a
 reset.
   Tests the following:
@@ -1391,24 +1404,25 @@ reset.
 */
 static
 void
-d_tests_arena_reuse_last(void)
+d_internal_tests_arena_reuse_last(void)
 {
     struct dj_tests_arena_counter counter = { { NULL, NULL }, 0 };
     struct dj_arena               arena   = { 0 };
 
-    D_TESTS_ARENA_CHECK(d_tests_arena_open_counted(&arena,
-                                                   &counter,
-                                                   0,
-                                                   D_ARENA_GROWTH_EXPONENTIAL));
-    D_TESTS_ARENA_CHECK(d_tests_arena_fill(&arena,
-                                           64,
-                                           64 * D_TESTS_ARENA_KIB));
+    D_TESTS_ARENA_CHECK(d_internal_tests_arena_open_counted(
+                            &arena,
+                            &counter,
+                            0,
+                            D_ARENA_GROWTH_EXPONENTIAL));
+    D_TESTS_ARENA_CHECK(d_internal_tests_arena_fill(&arena,
+                                                    64,
+                                                    64 * D_TESTS_ARENA_KIB));
 
     d_arena_reset(&arena);
 
-    D_TESTS_ARENA_CHECK(d_tests_arena_fill(&arena,
-                                           4,
-                                           64 * D_TESTS_ARENA_KIB));
+    D_TESTS_ARENA_CHECK(d_internal_tests_arena_fill(&arena,
+                                                    4,
+                                                    64 * D_TESTS_ARENA_KIB));
 
     void* const block = d_arena_allocate(&arena,
                                          4096,
@@ -1424,7 +1438,7 @@ d_tests_arena_reuse_last(void)
     D_TESTS_ARENA_CHECK(d_arena_pop_last(&arena,
                                          block,
                                          8192));
-    D_TESTS_ARENA_CHECK(d_tests_arena_chain_sound(&arena));
+    D_TESTS_ARENA_CHECK(d_internal_tests_arena_chain_sound(&arena));
 
     d_arena_release(&arena);
 
@@ -1475,7 +1489,7 @@ struct dj_tests_arena_random
  */
 static
 unsigned long
-d_tests_arena_random_next(
+d_internal_tests_arena_random_next(
     struct dj_tests_arena_random* _random
 )
 {
@@ -1496,13 +1510,14 @@ d_tests_arena_random_next(
  */
 static
 bool
-d_tests_arena_random_allocate(
+d_internal_tests_arena_random_allocate(
     struct dj_tests_arena_random* _random,
     struct dj_arena*              _arena
 )
 {
-    const unsigned long kind  = d_tests_arena_random_next(_random) % 1000u;
-    const unsigned long noise = d_tests_arena_random_next(_random);
+    const unsigned long kind  =
+        d_internal_tests_arena_random_next(_random) % 1000u;
+    const unsigned long noise = d_internal_tests_arena_random_next(_random);
     const size_t        count = (kind < 700u)
         ? (size_t)(1u + (noise % 256u))
         : (kind < 990u)
@@ -1546,7 +1561,7 @@ d_tests_arena_random_allocate(
  */
 static
 bool
-d_tests_arena_random_intact(
+d_internal_tests_arena_random_intact(
     const struct dj_tests_arena_random* _random
 )
 {
@@ -1554,9 +1569,9 @@ d_tests_arena_random_intact(
     for (int at = 0; at < _random->live_count; ++at)
     {
         // another allocation overwrote this one
-        if (!d_tests_arena_holds(_random->live[at].bytes,
-                                 _random->live[at].count,
-                                 _random->live[at].tag))
+        if (!d_internal_tests_arena_holds(_random->live[at].bytes,
+                                          _random->live[at].count,
+                                          _random->live[at].tag))
         {
             return false;
         }
@@ -1575,19 +1590,20 @@ d_tests_arena_random_intact(
  */
 static
 bool
-d_tests_arena_random_step(
+d_internal_tests_arena_random_step(
     struct dj_tests_arena_random* _random,
     struct dj_arena*              _arena
 )
 {
-    const unsigned long choice = d_tests_arena_random_next(_random) % 1000u;
+    const unsigned long choice =
+        d_internal_tests_arena_random_next(_random) % 1000u;
 
     // mostly allocations, while there is room to remember them
     if ( (choice < 900u) &&
          (_random->live_count < 4096) )
     {
-        return d_tests_arena_random_allocate(_random,
-                                             _arena);
+        return d_internal_tests_arena_random_allocate(_random,
+                                                      _arena);
     }
 
     // sometimes a mark, while there is room to hold it
@@ -1622,7 +1638,7 @@ d_tests_arena_random_step(
 }
 
 /*
-d_tests_arena_random
+d_internal_tests_arena_random
   A random workload of allocations, marks, rewinds and resets, with a fixed
 seed, so every run is the same run.
   Tests the following:
@@ -1634,7 +1650,7 @@ seed, so every run is the same run.
 */
 static
 void
-d_tests_arena_random(void)
+d_internal_tests_arena_random(void)
 {
     static struct dj_tests_arena_random workload = { 0 };
     struct dj_tests_arena_counter       counter  = { { NULL, NULL }, 0 };
@@ -1648,23 +1664,24 @@ d_tests_arena_random(void)
 
     workload.state = 0x9e3779b97f4a7c15ull;
 
-    D_TESTS_ARENA_CHECK(d_tests_arena_open_counted(&arena,
-                                                   &counter,
-                                                   0,
-                                                   D_ARENA_GROWTH_EXPONENTIAL));
+    D_TESTS_ARENA_CHECK(d_internal_tests_arena_open_counted(
+                            &arena,
+                            &counter,
+                            0,
+                            D_ARENA_GROWTH_EXPONENTIAL));
 
     // the steps, while each holds; every 64th looks at everything
     for (int step = 0; (held) && (step < 20000); ++step)
     {
-        held = d_tests_arena_random_step(&workload,
-                                         &arena);
+        held = d_internal_tests_arena_random_step(&workload,
+                                                  &arena);
 
         // the periodic look
         if ( (held) &&
              ((step % 64) == 0) )
         {
-            held = ( (d_tests_arena_random_intact(&workload)) &&
-                     (d_tests_arena_chain_sound(&arena)) );
+            held = ( (d_internal_tests_arena_random_intact(&workload)) &&
+                     (d_internal_tests_arena_chain_sound(&arena)) );
         }
 
         // the capacity half way, to compare the end with
@@ -1690,7 +1707,7 @@ d_tests_arena_random(void)
 //==============================================================================
 
 /*
-d_tests_arena_reuse
+d_internal_tests_arena_reuse
   The reuse of the regions a reset or a rewind keeps: every section that
 needs a chain, and the capabilities it uses where they are built.
   Tests the following:
@@ -1703,32 +1720,32 @@ needs a chain, and the capabilities it uses where they are built.
 */
 static
 void
-d_tests_arena_reuse(void)
+d_internal_tests_arena_reuse(void)
 {
 #if (D_INTERNAL_ARENA_CHAIN == 1)
-    d_tests_arena_reuse_reset();
-    d_tests_arena_reuse_budget();
-    d_tests_arena_reuse_oversized();
-    d_tests_arena_reuse_fixed();
-    d_tests_arena_reuse_remaining();
+    d_internal_tests_arena_reuse_reset();
+    d_internal_tests_arena_reuse_budget();
+    d_internal_tests_arena_reuse_oversized();
+    d_internal_tests_arena_reuse_fixed();
+    d_internal_tests_arena_reuse_remaining();
 #else
-    d_tests_arena_skipped++;
+    dj_internal_tests_arena_skipped++;
 #endif  // D_INTERNAL_ARENA_CHAIN
 
 #if ( (D_INTERNAL_ARENA_CHAIN == 1) && \
       (D_INTERNAL_ARENA_MARKS == 1) )
-    d_tests_arena_reuse_rewind();
-    d_tests_arena_reuse_nested();
-    d_tests_arena_random();
+    d_internal_tests_arena_reuse_rewind();
+    d_internal_tests_arena_reuse_nested();
+    d_internal_tests_arena_random();
 #else
-    d_tests_arena_skipped++;
+    dj_internal_tests_arena_skipped++;
 #endif  // D_INTERNAL_ARENA_CHAIN, D_INTERNAL_ARENA_MARKS
 
 #if ( (D_INTERNAL_ARENA_CHAIN == 1) && \
       (D_INTERNAL_ARENA_LAST_ALLOC == 1) )
-    d_tests_arena_reuse_last();
+    d_internal_tests_arena_reuse_last();
 #else
-    d_tests_arena_skipped++;
+    dj_internal_tests_arena_skipped++;
 #endif  // D_INTERNAL_ARENA_CHAIN, D_INTERNAL_ARENA_LAST_ALLOC
 
     return;
@@ -1742,7 +1759,7 @@ it needs no heap, and reports.
 int
 main(void)
 {
-    const bool heap = d_tests_arena_heap_available();
+    const bool heap = d_internal_tests_arena_heap_available();
 
     printf("arena harness: heap=%s  chain=%d  marks=%d  last=%d  stats=%d  "
            "redzone=%d  size_bits=%d\n",
@@ -1754,22 +1771,22 @@ main(void)
            (int)D_INTERNAL_MEM_REDZONE,
            (int)D_INTERNAL_MEM_SIZE_BITS);
 
-    d_tests_arena_buffer();
-    d_tests_arena_refused();
+    d_internal_tests_arena_buffer();
+    d_internal_tests_arena_refused();
 
     // the rest needs a heap
     if (heap)
     {
-        d_tests_arena_heap();
-        d_tests_arena_budget();
-        d_tests_arena_nested();
-        d_tests_arena_counting();
-        d_tests_arena_reuse();
+        d_internal_tests_arena_heap();
+        d_internal_tests_arena_budget();
+        d_internal_tests_arena_nested();
+        d_internal_tests_arena_counting();
+        d_internal_tests_arena_reuse();
 
 #if (D_INTERNAL_ARENA_LAST_ALLOC == 1)
-        d_tests_arena_pop_wide();
+        d_internal_tests_arena_pop_wide();
 #else
-        d_tests_arena_skipped++;
+        dj_internal_tests_arena_skipped++;
 #endif  // D_INTERNAL_ARENA_LAST_ALLOC
     }
     else
@@ -1779,13 +1796,13 @@ main(void)
     }
 
     printf("arena harness: %d section(s) skipped by configuration\n",
-           d_tests_arena_skipped);
+           dj_internal_tests_arena_skipped);
 
     // a failure is counted in the report and in the exit status
-    if (d_tests_arena_fails != 0)
+    if (dj_internal_tests_arena_fails != 0)
     {
         printf("ARENA: %d FAILURE(S)\n",
-               d_tests_arena_fails);
+               dj_internal_tests_arena_fails);
 
         return 1;
     }

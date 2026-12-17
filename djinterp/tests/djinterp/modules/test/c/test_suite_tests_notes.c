@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/modules/test/c/test_suite_tests_notes.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.07
-*                                                            revised: 2026.11.08
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 #include "./test_suite_tests.h"  // corresponding header
 
@@ -23,12 +23,12 @@
 //==============================================================================
 
 /*
-d_tests_test_suite_note_via
+d_internal_tests_test_suite_note_via
   Passes its arguments on to d_test_suite_vnote, as a helper with a format of
 its own would.
 */
 static bool
-d_tests_test_suite_note_via(
+d_internal_tests_test_suite_note_via(
     struct dj_test_suite* _suite,
     const char*           _format,
     ...
@@ -351,10 +351,10 @@ d_tests_test_suite_note_format(void)
     D_TEST_REQUIRE(d_test_suite_note(suite,
                                      "[%s]",
                                      wide));
-    D_TEST_REQUIRE(d_tests_test_suite_note_via(suite,
-                                               "via %s %d",
-                                               "va",
-                                               9));
+    D_TEST_REQUIRE(d_internal_tests_test_suite_note_via(suite,
+                                                        "via %s %d",
+                                                        "va",
+                                                        9));
 
     int code = 0;
 
@@ -378,11 +378,11 @@ d_tests_test_suite_note_format(void)
 }
 
 /*
-d_tests_test_suite_note_spec_case
+d_internal_tests_test_suite_note_spec_case
   The inner spec test of d_tests_test_suite_note_spec: notes, then fails.
 */
 static bool
-d_tests_test_suite_note_spec_case(void)
+d_internal_tests_test_suite_note_spec_case(void)
 {
     D_TEST_REQUIRE(D_TEST_NOTE("from the spec test, %d",
                                42));
@@ -403,7 +403,8 @@ d_tests_test_suite_note_spec(void)
 {
     static const struct dj_test_case_spec  rows[1] =
     {
-        { "noted", "notes, then fails", d_tests_test_suite_note_spec_case }
+        { "noted", "notes, then fails",
+          d_internal_tests_test_suite_note_spec_case }
     };
 
     static const struct dj_test_block_spec blocks[1] =

@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/test/c/test_suite_tests_lifecycle.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.03
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 #include "./test_suite_tests.h"  // corresponding header
 
@@ -56,7 +56,7 @@ struct dj_tests_test_suite_recorder
     int         verdict;
 };
 
-// g_d_tests_test_suite_life
+// dj_internal_tests_test_suite_life
 //   variable: the hooks' and tests' counts, and what the hooks answer.
 static struct
 {
@@ -69,90 +69,90 @@ static struct
     bool teardown_ok;
     bool before_ok;
     bool after_ok;
-} g_d_tests_test_suite_life;
+} dj_internal_tests_test_suite_life;
 
 /**
  * @brief Resets the hooks' counts, every hook to hold.
  */
 static void
-d_tests_test_suite_life_reset(void)
+d_internal_tests_test_suite_life_reset(void)
 {
-    memset(&g_d_tests_test_suite_life,
+    memset(&dj_internal_tests_test_suite_life,
            0,
-           sizeof(g_d_tests_test_suite_life));
-    g_d_tests_test_suite_life.setup_ok    = true;
-    g_d_tests_test_suite_life.teardown_ok = true;
-    g_d_tests_test_suite_life.before_ok   = true;
-    g_d_tests_test_suite_life.after_ok    = true;
+           sizeof(dj_internal_tests_test_suite_life));
+    dj_internal_tests_test_suite_life.setup_ok    = true;
+    dj_internal_tests_test_suite_life.teardown_ok = true;
+    dj_internal_tests_test_suite_life.before_ok   = true;
+    dj_internal_tests_test_suite_life.after_ok    = true;
 
     return;
 }
 
 // the hooks: each counts its calls and answers as told
 static bool
-d_tests_test_suite_life_setup(void)
+d_internal_tests_test_suite_life_setup(void)
 {
-    g_d_tests_test_suite_life.setups++;
+    dj_internal_tests_test_suite_life.setups++;
 
-    return g_d_tests_test_suite_life.setup_ok;
+    return dj_internal_tests_test_suite_life.setup_ok;
 }
 
 static bool
-d_tests_test_suite_life_teardown(void)
+d_internal_tests_test_suite_life_teardown(void)
 {
-    g_d_tests_test_suite_life.teardowns++;
+    dj_internal_tests_test_suite_life.teardowns++;
 
-    return g_d_tests_test_suite_life.teardown_ok;
+    return dj_internal_tests_test_suite_life.teardown_ok;
 }
 
 static bool
-d_tests_test_suite_life_before(void)
+d_internal_tests_test_suite_life_before(void)
 {
-    g_d_tests_test_suite_life.befores++;
+    dj_internal_tests_test_suite_life.befores++;
 
-    return g_d_tests_test_suite_life.before_ok;
+    return dj_internal_tests_test_suite_life.before_ok;
 }
 
 static bool
-d_tests_test_suite_life_after(void)
+d_internal_tests_test_suite_life_after(void)
 {
-    g_d_tests_test_suite_life.afters++;
+    dj_internal_tests_test_suite_life.afters++;
 
-    return g_d_tests_test_suite_life.after_ok;
+    return dj_internal_tests_test_suite_life.after_ok;
 }
 
 // the inner tests: one passes, one fails, one skips, one pauses the run
 static bool
-d_tests_test_suite_life_pass(void)
+d_internal_tests_test_suite_life_pass(void)
 {
-    g_d_tests_test_suite_life.ran++;
+    dj_internal_tests_test_suite_life.ran++;
     D_TEST_REQUIRE(1 + 1 == 2);
 
     return true;
 }
 
 static bool
-d_tests_test_suite_life_fail(void)
+d_internal_tests_test_suite_life_fail(void)
 {
-    g_d_tests_test_suite_life.ran++;
+    dj_internal_tests_test_suite_life.ran++;
     D_TEST_EXPECT(1 + 1 == 3);
 
     return true;
 }
 
 static bool
-d_tests_test_suite_life_skip(void)
+d_internal_tests_test_suite_life_skip(void)
 {
-    g_d_tests_test_suite_life.ran++;
+    dj_internal_tests_test_suite_life.ran++;
     D_TEST_SKIP("not today");
 
     return true;
 }
 
 static bool
-d_tests_test_suite_life_pause(void)
+d_internal_tests_test_suite_life_pause(void)
 {
-    g_d_tests_test_suite_life.ran++;
+    dj_internal_tests_test_suite_life.ran++;
     d_test_suite_pause(NULL);
     D_TEST_REQUIRE(d_test_suite_paused(NULL));
 
@@ -160,11 +160,11 @@ d_tests_test_suite_life_pause(void)
 }
 
 static bool
-d_tests_test_suite_life_slow(void)
+d_internal_tests_test_suite_life_slow(void)
 {
     const uint64_t started = d_clock_ns();
 
-    g_d_tests_test_suite_life.ran++;
+    dj_internal_tests_test_suite_life.ran++;
 
     // thirty milliseconds, by the clock, wherever the test runs
     while (d_clock_ns() - started < 30000000u)
@@ -184,7 +184,7 @@ d_tests_test_suite_life_slow(void)
  * @return the recorder's verdict.
  */
 static int
-d_tests_test_suite_life_hear(
+d_internal_tests_test_suite_life_hear(
     void*                               _context,
     const struct dj_test_event_payload* _payload
 )
@@ -255,7 +255,7 @@ d_tests_test_suite_life_hear(
  * @return `true` when every kind was bound.
  */
 static bool
-d_tests_test_suite_life_listen(
+d_internal_tests_test_suite_life_listen(
     struct dj_test_suite*                _suite,
     struct dj_tests_test_suite_recorder* _rec
 )
@@ -264,7 +264,7 @@ d_tests_test_suite_life_listen(
     {
         if (d_test_suite_on(_suite,
                             kind,
-                            d_tests_test_suite_life_hear,
+                            d_internal_tests_test_suite_life_hear,
                             _rec) == 0)
         {
             return false;
@@ -283,7 +283,7 @@ d_tests_test_suite_life_listen(
  * @return its place, or the recorder's count when it did not.
  */
 static size_t
-d_tests_test_suite_life_find(
+d_internal_tests_test_suite_life_find(
     const struct dj_tests_test_suite_recorder* _rec,
     int                                        _kind,
     size_t                                     _from
@@ -309,7 +309,7 @@ d_tests_test_suite_life_find(
  * @return the suite, or `NULL`.
  */
 static struct dj_test_suite*
-d_tests_test_suite_life_suite(
+d_internal_tests_test_suite_life_suite(
     struct dj_test_suite_options* _options,
     FILE**                        _stream
 )
@@ -350,9 +350,9 @@ d_tests_test_suite_life_events(void)
 {
     static const struct dj_test_case_spec rows[] =
     {
-        D_TEST_CASE(d_tests_test_suite_life_pass, "passes"),
-        D_TEST_CASE(d_tests_test_suite_life_fail, "fails"),
-        D_TEST_CASE(d_tests_test_suite_life_skip, "skips")
+        D_TEST_CASE(d_internal_tests_test_suite_life_pass, "passes"),
+        D_TEST_CASE(d_internal_tests_test_suite_life_fail, "fails"),
+        D_TEST_CASE(d_internal_tests_test_suite_life_skip, "skips")
     };
     static const struct dj_test_block_spec blocks[] =
     {
@@ -371,22 +371,23 @@ d_tests_test_suite_life_events(void)
     char*                               report  = NULL;
     size_t                              at      = 0;
 
-    d_tests_test_suite_life_reset();
+    d_internal_tests_test_suite_life_reset();
     d_test_suite_options_init(&options);
 
-    struct dj_test_suite* suite = d_tests_test_suite_life_suite(&options,
-                                                                &stream);
+    struct dj_test_suite* suite = d_internal_tests_test_suite_life_suite(
+                                      &options,
+                                      &stream);
 
     D_TEST_REQUIRE(suite != NULL);
-    D_TEST_REQUIRE(d_tests_test_suite_life_listen(suite,
-                                                  &first));
+    D_TEST_REQUIRE(d_internal_tests_test_suite_life_listen(suite,
+                                                           &first));
     D_TEST_REQUIRE(d_test_suite_on(suite,
                                    D_TEST_EVENT_KIND_COUNT,
-                                   d_tests_test_suite_life_hear,
+                                   d_internal_tests_test_suite_life_hear,
                                    &first) == 0);
     D_TEST_REQUIRE(d_test_suite_on(suite,
                                    -1,
-                                   d_tests_test_suite_life_hear,
+                                   d_internal_tests_test_suite_life_hear,
                                    &first) == 0);
     D_TEST_REQUIRE(d_test_suite_add_module(suite,
                                            &module));
@@ -422,9 +423,9 @@ d_tests_test_suite_life_events(void)
                     (first.ids[4] == first.ids[5]) );
 
     // the failing test: its check told inside it
-    at = d_tests_test_suite_life_find(&first,
-                                      D_TEST_EVENT_CHECK_FAILED,
-                                      0);
+    at = d_internal_tests_test_suite_life_find(&first,
+                                               D_TEST_EVENT_CHECK_FAILED,
+                                               0);
     D_TEST_REQUIRE(at == 7);
     D_TEST_REQUIRE( (first.kinds[6] == D_TEST_EVENT_TEST_START) &&
                     (first.kinds[8] == D_TEST_EVENT_TEST_FAILED) &&
@@ -437,9 +438,10 @@ d_tests_test_suite_life_events(void)
     D_TEST_REQUIRE( (first.kinds[10] == D_TEST_EVENT_MODULE_END) &&
                     (first.ids[10] == first.ids[2]) );
     D_TEST_REQUIRE(first.kinds[11] == D_TEST_EVENT_MODULE_START);
-    D_TEST_REQUIRE(d_tests_test_suite_life_find(&first,
-                                                D_TEST_EVENT_TEST_SKIPPED,
-                                                0) == 13);
+    D_TEST_REQUIRE(d_internal_tests_test_suite_life_find(
+                       &first,
+                       D_TEST_EVENT_TEST_SKIPPED,
+                       0) == 13);
 
     // the second block, then the module, end
     D_TEST_REQUIRE( (first.kinds[first.count - 3] ==
@@ -456,19 +458,19 @@ d_tests_test_suite_life_events(void)
            0,
            sizeof(first));
     first.verdict = D_TEST_VERDICT_CONSUME;
-    suite         = d_tests_test_suite_life_suite(&options,
-                                                  &stream);
+    suite         = d_internal_tests_test_suite_life_suite(&options,
+                                                           &stream);
     D_TEST_REQUIRE(suite != NULL);
 
     const size_t handle = d_test_suite_on(suite,
                                           D_TEST_EVENT_TEST_START,
-                                          d_tests_test_suite_life_hear,
+                                          d_internal_tests_test_suite_life_hear,
                                           &first);
 
     D_TEST_REQUIRE(handle != 0);
     D_TEST_REQUIRE(d_test_suite_on(suite,
                                    D_TEST_EVENT_TEST_START,
-                                   d_tests_test_suite_life_hear,
+                                   d_internal_tests_test_suite_life_hear,
                                    &second) != 0);
     D_TEST_REQUIRE(d_test_suite_add_module(suite,
                                            &module));
@@ -489,11 +491,11 @@ d_tests_test_suite_life_events(void)
            0,
            sizeof(first));
     options.listeners = false;
-    suite             = d_tests_test_suite_life_suite(&options,
-                                                      &stream);
+    suite             = d_internal_tests_test_suite_life_suite(&options,
+                                                               &stream);
     D_TEST_REQUIRE(suite != NULL);
-    D_TEST_REQUIRE(d_tests_test_suite_life_listen(suite,
-                                                  &first));
+    D_TEST_REQUIRE(d_internal_tests_test_suite_life_listen(suite,
+                                                           &first));
     D_TEST_REQUIRE(d_test_suite_add_module(suite,
                                            &module));
     report = d_tests_test_suite_report(suite,
@@ -515,24 +517,24 @@ d_tests_test_suite_life_events(void)
  * @return the report, the caller's to free.
  */
 static char*
-d_tests_test_suite_life_hooked(
+d_internal_tests_test_suite_life_hooked(
     int                     _policy,
     struct dj_test_summary* _summary
 )
 {
     static const struct dj_test_case_spec rows[] =
     {
-        D_TEST_CASE(d_tests_test_suite_life_pass, "passes"),
-        D_TEST_CASE(d_tests_test_suite_life_pass, "passes again"),
-        D_TEST_CASE(d_tests_test_suite_life_pass, "and again")
+        D_TEST_CASE(d_internal_tests_test_suite_life_pass, "passes"),
+        D_TEST_CASE(d_internal_tests_test_suite_life_pass, "passes again"),
+        D_TEST_CASE(d_internal_tests_test_suite_life_pass, "and again")
     };
     static const struct dj_test_block_spec blocks[] =
     {
         { "hooked", "every hook", rows, 3,
-          d_tests_test_suite_life_setup,
-          d_tests_test_suite_life_teardown,
-          d_tests_test_suite_life_before,
-          d_tests_test_suite_life_after }
+          d_internal_tests_test_suite_life_setup,
+          d_internal_tests_test_suite_life_teardown,
+          d_internal_tests_test_suite_life_before,
+          d_internal_tests_test_suite_life_after }
     };
     static const struct dj_test_module_spec module =
     {
@@ -546,8 +548,8 @@ d_tests_test_suite_life_hooked(
     options.hook_failure = _policy;
 
     struct dj_test_suite* const suite =
-        d_tests_test_suite_life_suite(&options,
-                                      &stream);
+        d_internal_tests_test_suite_life_suite(&options,
+                                               &stream);
 
     if (!suite)
     {
@@ -580,89 +582,89 @@ d_tests_test_suite_life_hooks(void)
     char*                  report  = NULL;
 
     // every hook, each holding
-    d_tests_test_suite_life_reset();
-    report = d_tests_test_suite_life_hooked(D_TEST_SUITE_HOOK_SKIP,
-                                            &summary);
+    d_internal_tests_test_suite_life_reset();
+    report = d_internal_tests_test_suite_life_hooked(D_TEST_SUITE_HOOK_SKIP,
+                                                     &summary);
     D_TEST_REQUIRE(report != NULL);
     free(report);
-    D_TEST_REQUIRE( (g_d_tests_test_suite_life.setups == 1)    &&
-                    (g_d_tests_test_suite_life.teardowns == 1) &&
-                    (g_d_tests_test_suite_life.befores == 3)   &&
-                    (g_d_tests_test_suite_life.afters == 3)    &&
-                    (g_d_tests_test_suite_life.ran == 3) );
+    D_TEST_REQUIRE( (dj_internal_tests_test_suite_life.setups == 1)    &&
+                    (dj_internal_tests_test_suite_life.teardowns == 1) &&
+                    (dj_internal_tests_test_suite_life.befores == 3)   &&
+                    (dj_internal_tests_test_suite_life.afters == 3)    &&
+                    (dj_internal_tests_test_suite_life.ran == 3) );
     D_TEST_REQUIRE(summary.tests_failed == 0);
 
     // a failed setup: skipped, naming it; no teardown
-    d_tests_test_suite_life_reset();
-    g_d_tests_test_suite_life.setup_ok = false;
-    report = d_tests_test_suite_life_hooked(D_TEST_SUITE_HOOK_SKIP,
-                                            &summary);
+    d_internal_tests_test_suite_life_reset();
+    dj_internal_tests_test_suite_life.setup_ok = false;
+    report = d_internal_tests_test_suite_life_hooked(D_TEST_SUITE_HOOK_SKIP,
+                                                     &summary);
     D_TEST_REQUIRE(report != NULL);
     D_TEST_EXPECT(d_tests_test_suite_contains(report,
                                               "setup of block hooked "
                                               "failed"));
     free(report);
-    D_TEST_REQUIRE( (g_d_tests_test_suite_life.ran == 0) &&
-                    (g_d_tests_test_suite_life.teardowns == 0) &&
+    D_TEST_REQUIRE( (dj_internal_tests_test_suite_life.ran == 0) &&
+                    (dj_internal_tests_test_suite_life.teardowns == 0) &&
                     (summary.tests_skipped == 3) );
 
     // with fail, failed; with stop, not run
-    d_tests_test_suite_life_reset();
-    g_d_tests_test_suite_life.setup_ok = false;
-    free(d_tests_test_suite_life_hooked(D_TEST_SUITE_HOOK_FAIL,
-                                        &summary));
-    D_TEST_REQUIRE( (g_d_tests_test_suite_life.ran == 0) &&
+    d_internal_tests_test_suite_life_reset();
+    dj_internal_tests_test_suite_life.setup_ok = false;
+    free(d_internal_tests_test_suite_life_hooked(D_TEST_SUITE_HOOK_FAIL,
+                                                 &summary));
+    D_TEST_REQUIRE( (dj_internal_tests_test_suite_life.ran == 0) &&
                     (summary.tests_failed == 3) );
 
-    d_tests_test_suite_life_reset();
-    g_d_tests_test_suite_life.setup_ok = false;
-    free(d_tests_test_suite_life_hooked(D_TEST_SUITE_HOOK_STOP,
-                                        &summary));
-    D_TEST_REQUIRE( (g_d_tests_test_suite_life.ran == 0) &&
+    d_internal_tests_test_suite_life_reset();
+    dj_internal_tests_test_suite_life.setup_ok = false;
+    free(d_internal_tests_test_suite_life_hooked(D_TEST_SUITE_HOOK_STOP,
+                                                 &summary));
+    D_TEST_REQUIRE( (dj_internal_tests_test_suite_life.ran == 0) &&
                     (summary.tests_not_run == 3) );
 
     // a failed before_each: skipped; failed; or failed, and the run ends
-    d_tests_test_suite_life_reset();
-    g_d_tests_test_suite_life.before_ok = false;
-    report = d_tests_test_suite_life_hooked(D_TEST_SUITE_HOOK_SKIP,
-                                            &summary);
+    d_internal_tests_test_suite_life_reset();
+    dj_internal_tests_test_suite_life.before_ok = false;
+    report = d_internal_tests_test_suite_life_hooked(D_TEST_SUITE_HOOK_SKIP,
+                                                     &summary);
     D_TEST_EXPECT(d_tests_test_suite_contains(report,
                                               "before_each of block hooked "
                                               "failed"));
     free(report);
-    D_TEST_REQUIRE( (g_d_tests_test_suite_life.ran == 0) &&
-                    (g_d_tests_test_suite_life.afters == 0) &&
+    D_TEST_REQUIRE( (dj_internal_tests_test_suite_life.ran == 0) &&
+                    (dj_internal_tests_test_suite_life.afters == 0) &&
                     (summary.tests_skipped == 3) );
 
-    d_tests_test_suite_life_reset();
-    g_d_tests_test_suite_life.before_ok = false;
-    free(d_tests_test_suite_life_hooked(D_TEST_SUITE_HOOK_FAIL,
-                                        &summary));
+    d_internal_tests_test_suite_life_reset();
+    dj_internal_tests_test_suite_life.before_ok = false;
+    free(d_internal_tests_test_suite_life_hooked(D_TEST_SUITE_HOOK_FAIL,
+                                                 &summary));
     D_TEST_REQUIRE(summary.tests_failed == 3);
 
-    d_tests_test_suite_life_reset();
-    g_d_tests_test_suite_life.before_ok = false;
-    free(d_tests_test_suite_life_hooked(D_TEST_SUITE_HOOK_STOP,
-                                        &summary));
+    d_internal_tests_test_suite_life_reset();
+    dj_internal_tests_test_suite_life.before_ok = false;
+    free(d_internal_tests_test_suite_life_hooked(D_TEST_SUITE_HOOK_STOP,
+                                                 &summary));
     D_TEST_REQUIRE( (summary.tests_failed == 1) &&
                     (summary.tests_not_run == 2) );
 
     // a failed after_each fails its test; a failed teardown, the last
-    d_tests_test_suite_life_reset();
-    g_d_tests_test_suite_life.after_ok = false;
-    report = d_tests_test_suite_life_hooked(D_TEST_SUITE_HOOK_SKIP,
-                                            &summary);
+    d_internal_tests_test_suite_life_reset();
+    dj_internal_tests_test_suite_life.after_ok = false;
+    report = d_internal_tests_test_suite_life_hooked(D_TEST_SUITE_HOOK_SKIP,
+                                                     &summary);
     D_TEST_EXPECT(d_tests_test_suite_contains(report,
                                               "after_each of block hooked "
                                               "failed"));
     free(report);
-    D_TEST_REQUIRE( (g_d_tests_test_suite_life.ran == 3) &&
+    D_TEST_REQUIRE( (dj_internal_tests_test_suite_life.ran == 3) &&
                     (summary.tests_failed == 3) );
 
-    d_tests_test_suite_life_reset();
-    g_d_tests_test_suite_life.teardown_ok = false;
-    report = d_tests_test_suite_life_hooked(D_TEST_SUITE_HOOK_SKIP,
-                                            &summary);
+    d_internal_tests_test_suite_life_reset();
+    dj_internal_tests_test_suite_life.teardown_ok = false;
+    report = d_internal_tests_test_suite_life_hooked(D_TEST_SUITE_HOOK_SKIP,
+                                                     &summary);
     D_TEST_EXPECT(d_tests_test_suite_contains(report,
                                               "teardown of block hooked "
                                               "failed"));
@@ -687,28 +689,28 @@ d_tests_test_suite_life_module_hooks(void)
 {
     static const struct dj_test_case_spec rows[] =
     {
-        D_TEST_CASE(d_tests_test_suite_life_pass, "passes"),
-        D_TEST_CASE(d_tests_test_suite_life_fail, "fails")
+        D_TEST_CASE(d_internal_tests_test_suite_life_pass, "passes"),
+        D_TEST_CASE(d_internal_tests_test_suite_life_fail, "fails")
     };
     static const struct dj_test_block_spec blocks[] =
     {
         { "one", "a test", rows, 1,
-          d_tests_test_suite_life_before, NULL, NULL, NULL },
+          d_internal_tests_test_suite_life_before, NULL, NULL, NULL },
         { "two", "a test", rows, 1,
-          d_tests_test_suite_life_before, NULL, NULL, NULL }
+          d_internal_tests_test_suite_life_before, NULL, NULL, NULL }
     };
     static const struct dj_test_module_spec module =
     {
         "set", "a module's hooks", blocks, 2,
-        d_tests_test_suite_life_setup,
-        d_tests_test_suite_life_teardown
+        d_internal_tests_test_suite_life_setup,
+        d_internal_tests_test_suite_life_teardown
     };
     static const struct dj_test_block_spec stopping[] =
     {
         { "fails", "stops", rows + 1, 1, NULL, NULL, NULL, NULL },
         { "later", "set up only if run", rows, 1,
-          d_tests_test_suite_life_setup,
-          d_tests_test_suite_life_teardown, NULL, NULL }
+          d_internal_tests_test_suite_life_setup,
+          d_internal_tests_test_suite_life_teardown, NULL, NULL }
     };
     static const struct dj_test_module_spec stopped =
     {
@@ -722,10 +724,10 @@ d_tests_test_suite_life_module_hooks(void)
     struct dj_test_suite*        suite   = NULL;
 
     // the module's, once each; the blocks' setups (before here) twice
-    d_tests_test_suite_life_reset();
+    d_internal_tests_test_suite_life_reset();
     d_test_suite_options_init(&options);
-    suite = d_tests_test_suite_life_suite(&options,
-                                          &stream);
+    suite = d_internal_tests_test_suite_life_suite(&options,
+                                                   &stream);
     D_TEST_REQUIRE(suite != NULL);
     D_TEST_REQUIRE(d_test_suite_add_module(suite,
                                            &module));
@@ -733,16 +735,16 @@ d_tests_test_suite_life_module_hooks(void)
                                    stream,
                                    NULL,
                                    &summary));
-    D_TEST_REQUIRE( (g_d_tests_test_suite_life.setups == 1) &&
-                    (g_d_tests_test_suite_life.teardowns == 1) &&
-                    (g_d_tests_test_suite_life.befores == 2) &&
-                    (g_d_tests_test_suite_life.ran == 2) );
+    D_TEST_REQUIRE( (dj_internal_tests_test_suite_life.setups == 1) &&
+                    (dj_internal_tests_test_suite_life.teardowns == 1) &&
+                    (dj_internal_tests_test_suite_life.befores == 2) &&
+                    (dj_internal_tests_test_suite_life.ran == 2) );
 
     // a failed module setup guards every block
-    d_tests_test_suite_life_reset();
-    g_d_tests_test_suite_life.setup_ok = false;
-    suite = d_tests_test_suite_life_suite(&options,
-                                          &stream);
+    d_internal_tests_test_suite_life_reset();
+    dj_internal_tests_test_suite_life.setup_ok = false;
+    suite = d_internal_tests_test_suite_life_suite(&options,
+                                                   &stream);
     D_TEST_REQUIRE(suite != NULL);
     D_TEST_REQUIRE(d_test_suite_add_module(suite,
                                            &module));
@@ -750,17 +752,17 @@ d_tests_test_suite_life_module_hooks(void)
                                    stream,
                                    NULL,
                                    &summary));
-    D_TEST_REQUIRE( (g_d_tests_test_suite_life.ran == 0) &&
-                    (g_d_tests_test_suite_life.befores == 0) &&
-                    (g_d_tests_test_suite_life.teardowns == 0) &&
+    D_TEST_REQUIRE( (dj_internal_tests_test_suite_life.ran == 0) &&
+                    (dj_internal_tests_test_suite_life.befores == 0) &&
+                    (dj_internal_tests_test_suite_life.teardowns == 0) &&
                     (summary.tests_skipped == 2) );
 
     // an imperative suite's next block
-    d_tests_test_suite_life_reset();
-    hooks.before_each = d_tests_test_suite_life_before;
-    hooks.after_each  = d_tests_test_suite_life_after;
-    suite = d_tests_test_suite_life_suite(&options,
-                                          &stream);
+    d_internal_tests_test_suite_life_reset();
+    hooks.before_each = d_internal_tests_test_suite_life_before;
+    hooks.after_each  = d_internal_tests_test_suite_life_after;
+    suite = d_internal_tests_test_suite_life_suite(&options,
+                                                   &stream);
     D_TEST_REQUIRE(suite != NULL);
     D_TEST_REQUIRE(d_test_suite_module(suite,
                                        "imperative"));
@@ -782,14 +784,14 @@ d_tests_test_suite_life_module_hooks(void)
                                    stream,
                                    NULL,
                                    &summary));
-    D_TEST_REQUIRE( (g_d_tests_test_suite_life.befores == 2) &&
-                    (g_d_tests_test_suite_life.afters == 2) );
+    D_TEST_REQUIRE( (dj_internal_tests_test_suite_life.befores == 2) &&
+                    (dj_internal_tests_test_suite_life.afters == 2) );
 
     // stopped before a block: it is not set up, nor torn down
-    d_tests_test_suite_life_reset();
+    d_internal_tests_test_suite_life_reset();
     options.stop_on_failure = true;
-    suite = d_tests_test_suite_life_suite(&options,
-                                          &stream);
+    suite = d_internal_tests_test_suite_life_suite(&options,
+                                                   &stream);
     D_TEST_REQUIRE(suite != NULL);
     D_TEST_REQUIRE(d_test_suite_add_module(suite,
                                            &stopped));
@@ -797,8 +799,8 @@ d_tests_test_suite_life_module_hooks(void)
                                    stream,
                                    NULL,
                                    &summary));
-    D_TEST_REQUIRE( (g_d_tests_test_suite_life.setups == 0) &&
-                    (g_d_tests_test_suite_life.teardowns == 0) &&
+    D_TEST_REQUIRE( (dj_internal_tests_test_suite_life.setups == 0) &&
+                    (dj_internal_tests_test_suite_life.teardowns == 0) &&
                     (summary.tests_not_run == 1) );
 
     return true;
@@ -812,7 +814,7 @@ d_tests_test_suite_life_module_hooks(void)
  * @return D_TEST_VERDICT_PASS.
  */
 static int
-d_tests_test_suite_life_resume(
+d_internal_tests_test_suite_life_resume(
     void*                               _context,
     const struct dj_test_event_payload* _payload
 )
@@ -843,9 +845,9 @@ d_tests_test_suite_life_pausing(void)
 {
     static const struct dj_test_case_spec rows[] =
     {
-        D_TEST_CASE(d_tests_test_suite_life_pause, "pauses"),
-        D_TEST_CASE(d_tests_test_suite_life_pass, "paused"),
-        D_TEST_CASE(d_tests_test_suite_life_pass, "resumed")
+        D_TEST_CASE(d_internal_tests_test_suite_life_pause, "pauses"),
+        D_TEST_CASE(d_internal_tests_test_suite_life_pass, "paused"),
+        D_TEST_CASE(d_internal_tests_test_suite_life_pass, "resumed")
     };
     static const struct dj_test_block_spec blocks[] =
     {
@@ -864,15 +866,15 @@ d_tests_test_suite_life_pausing(void)
     char*                        report  = NULL;
 
     // reported: skipped, "paused", until a block start resumes the run
-    d_tests_test_suite_life_reset();
+    d_internal_tests_test_suite_life_reset();
     d_test_suite_options_init(&options);
-    suite = d_tests_test_suite_life_suite(&options,
-                                          &stream);
+    suite = d_internal_tests_test_suite_life_suite(&options,
+                                                   &stream);
     D_TEST_REQUIRE(suite != NULL);
     D_TEST_REQUIRE(!d_test_suite_paused(suite));
     D_TEST_REQUIRE(d_test_suite_on(suite,
                                    D_TEST_EVENT_MODULE_START,
-                                   d_tests_test_suite_life_resume,
+                                   d_internal_tests_test_suite_life_resume,
                                    suite) != 0);
     D_TEST_REQUIRE(d_test_suite_add_module(suite,
                                            &module));
@@ -884,19 +886,19 @@ d_tests_test_suite_life_pausing(void)
     D_TEST_EXPECT(d_tests_test_suite_contains(report,
                                               "paused"));
     free(report);
-    D_TEST_REQUIRE( (g_d_tests_test_suite_life.ran == 2) &&
+    D_TEST_REQUIRE( (dj_internal_tests_test_suite_life.ran == 2) &&
                     (summary.tests == 3) &&
                     (summary.tests_skipped == 1) );
 
     // omitted: neither listed nor counted
-    d_tests_test_suite_life_reset();
+    d_internal_tests_test_suite_life_reset();
     options.paused_tests = D_TEST_SUITE_PAUSED_OMIT;
-    suite = d_tests_test_suite_life_suite(&options,
-                                          &stream);
+    suite = d_internal_tests_test_suite_life_suite(&options,
+                                                   &stream);
     D_TEST_REQUIRE(suite != NULL);
     D_TEST_REQUIRE(d_test_suite_on(suite,
                                    D_TEST_EVENT_MODULE_START,
-                                   d_tests_test_suite_life_resume,
+                                   d_internal_tests_test_suite_life_resume,
                                    suite) != 0);
     D_TEST_REQUIRE(d_test_suite_add_module(suite,
                                            &module));
@@ -904,7 +906,7 @@ d_tests_test_suite_life_pausing(void)
                                    stream,
                                    NULL,
                                    &summary));
-    D_TEST_REQUIRE( (g_d_tests_test_suite_life.ran == 2) &&
+    D_TEST_REQUIRE( (dj_internal_tests_test_suite_life.ran == 2) &&
                     (summary.tests == 2) &&
                     (summary.tests_skipped == 0) );
 
@@ -925,15 +927,17 @@ d_tests_test_suite_life_limit(void)
 {
     static const struct dj_test_case_spec over[] =
     {
-        D_TEST_CASE_TIMEOUT(d_tests_test_suite_life_slow, "too slow", 5)
+        D_TEST_CASE_TIMEOUT(
+            d_internal_tests_test_suite_life_slow, "too slow", 5)
     };
     static const struct dj_test_case_spec within[] =
     {
-        D_TEST_CASE_TIMEOUT(d_tests_test_suite_life_slow, "in time", 60000)
+        D_TEST_CASE_TIMEOUT(
+            d_internal_tests_test_suite_life_slow, "in time", 60000)
     };
     static const struct dj_test_case_spec unlimited[] =
     {
-        D_TEST_CASE(d_tests_test_suite_life_slow, "the options' limit")
+        D_TEST_CASE(d_internal_tests_test_suite_life_slow, "the options' limit")
     };
     static const struct dj_test_block_spec blocks[] =
     {
@@ -956,8 +960,8 @@ d_tests_test_suite_life_limit(void)
     d_test_suite_options_init(&options);
     options.timeout_mode = D_TEST_SUITE_TIMEOUT_AFTER;
     options.timeout_ms   = 0;
-    suite = d_tests_test_suite_life_suite(&options,
-                                          &stream);
+    suite = d_internal_tests_test_suite_life_suite(&options,
+                                                   &stream);
     D_TEST_REQUIRE(suite != NULL);
     D_TEST_REQUIRE(d_test_suite_add_module(suite,
                                            &module));
@@ -973,8 +977,8 @@ d_tests_test_suite_life_limit(void)
 
     // the run's limit for the row without one; the rows' own still win
     options.timeout_ms = 10;
-    suite = d_tests_test_suite_life_suite(&options,
-                                          &stream);
+    suite = d_internal_tests_test_suite_life_suite(&options,
+                                                   &stream);
     D_TEST_REQUIRE(suite != NULL);
     D_TEST_REQUIRE(d_test_suite_add_module(suite,
                                            &module));
@@ -990,25 +994,25 @@ d_tests_test_suite_life_limit(void)
     return true;
 }
 
-// d_tests_test_suite_life_pair
+// dj_internal_tests_test_suite_life_pair
 //   struct: an element compared by a comparator of its own: only `key`
 // counts.
-struct d_tests_test_suite_life_pair
+struct dj_internal_tests_test_suite_life_pair
 {
     int key;
     int noise;
 };
 
 static int
-d_tests_test_suite_life_by_key(
+d_internal_tests_test_suite_life_by_key(
     const void* _a,
     const void* _b
 )
 {
-    const struct d_tests_test_suite_life_pair* const a =
-        (const struct d_tests_test_suite_life_pair*)_a;
-    const struct d_tests_test_suite_life_pair* const b =
-        (const struct d_tests_test_suite_life_pair*)_b;
+    const struct dj_internal_tests_test_suite_life_pair* const a =
+        (const struct dj_internal_tests_test_suite_life_pair*)_a;
+    const struct dj_internal_tests_test_suite_life_pair* const b =
+        (const struct dj_internal_tests_test_suite_life_pair*)_b;
 
     return (a->key > b->key) - (a->key < b->key);
 }
@@ -1029,8 +1033,10 @@ d_tests_test_suite_life_arrays(void)
     const int a[5] = { 1, 2, 3, 4, 5 };
     const int b[5] = { 1, 2, 3, 4, 5 };
     const int c[5] = { 1, 9, 3, 9, 9 };
-    const struct d_tests_test_suite_life_pair p[2] = { { 1, 7 }, { 2, 8 } };
-    const struct d_tests_test_suite_life_pair q[2] = { { 1, 0 }, { 2, 0 } };
+    const struct dj_internal_tests_test_suite_life_pair
+    p[2] = { { 1, 7 }, { 2, 8 } };
+    const struct dj_internal_tests_test_suite_life_pair
+    q[2] = { { 1, 0 }, { 2, 0 } };
 
     struct dj_test_suite_options options = {0};
     FILE*                        stream  = NULL;
@@ -1040,8 +1046,8 @@ d_tests_test_suite_life_arrays(void)
     d_test_suite_options_init(&options);
     options.show        = D_TEST_SUITE_SHOW_CHECKS;
     options.array_diffs = 2;
-    suite = d_tests_test_suite_life_suite(&options,
-                                          &stream);
+    suite = d_internal_tests_test_suite_life_suite(&options,
+                                                   &stream);
     D_TEST_REQUIRE(suite != NULL);
     D_TEST_REQUIRE(d_test_suite_test(suite,
                                      "arrays"));
@@ -1049,11 +1055,12 @@ d_tests_test_suite_life_arrays(void)
                                          a,
                                          b,
                                          5));
-    D_TEST_REQUIRE(D_TEST_CHECK_ARRAY_EQ_CMP(suite,
-                                             p,
-                                             q,
-                                             2,
-                                             d_tests_test_suite_life_by_key));
+    D_TEST_REQUIRE(D_TEST_CHECK_ARRAY_EQ_CMP(
+                       suite,
+                       p,
+                       q,
+                       2,
+                       d_internal_tests_test_suite_life_by_key));
     D_TEST_REQUIRE(!D_TEST_CHECK_ARRAY_EQ(suite,
                                           p,
                                           q,
@@ -1116,7 +1123,7 @@ d_tests_test_suite_life_arrays(void)
  * @return `true` when it fit.
  */
 static bool
-d_tests_test_suite_life_path(
+d_internal_tests_test_suite_life_path(
     char*       _path,
     size_t      _size,
     const char* _name
@@ -1133,7 +1140,7 @@ d_tests_test_suite_life_path(
 }
 
 static bool
-d_tests_test_suite_life_odd_name(void)
+d_internal_tests_test_suite_life_odd_name(void)
 {
     D_TEST_REQUIRE(1 < 2);
 
@@ -1156,10 +1163,11 @@ d_tests_test_suite_life_junit(void)
 {
     static const struct dj_test_case_spec rows[] =
     {
-        D_TEST_CASE(d_tests_test_suite_life_pass, "passes"),
-        D_TEST_CASE(d_tests_test_suite_life_fail, "fails"),
-        D_TEST_CASE(d_tests_test_suite_life_skip, "skips"),
-        { "a<b & \"c\"", "escaped", d_tests_test_suite_life_odd_name, 0u }
+        D_TEST_CASE(d_internal_tests_test_suite_life_pass, "passes"),
+        D_TEST_CASE(d_internal_tests_test_suite_life_fail, "fails"),
+        D_TEST_CASE(d_internal_tests_test_suite_life_skip, "skips"),
+        { "a<b & \"c\"", "escaped",
+          d_internal_tests_test_suite_life_odd_name, 0u }
     };
     static const struct dj_test_block_spec blocks[] =
     {
@@ -1176,16 +1184,16 @@ d_tests_test_suite_life_junit(void)
     char                         path[512] = {0};
     char*                        xml     = NULL;
 
-    D_TEST_REQUIRE(d_tests_test_suite_life_path(path,
-                                                sizeof(path),
-                                                "dtest_junit.xml"));
+    D_TEST_REQUIRE(d_internal_tests_test_suite_life_path(path,
+                                                         sizeof(path),
+                                                         "dtest_junit.xml"));
     (void)remove(path);
 
-    d_tests_test_suite_life_reset();
+    d_internal_tests_test_suite_life_reset();
     d_test_suite_options_init(&options);
     options.listeners = false;
-    suite = d_tests_test_suite_life_suite(&options,
-                                          &stream);
+    suite = d_internal_tests_test_suite_life_suite(&options,
+                                                   &stream);
     D_TEST_REQUIRE(suite != NULL);
     D_TEST_REQUIRE(d_test_suite_report_junit(suite,
                                              path));
@@ -1209,7 +1217,8 @@ d_tests_test_suite_life_junit(void)
     D_TEST_EXPECT(d_tests_test_suite_contains(
                       xml,
                       "<testcase classname=\"junit.block\" "
-                      "name=\"d_tests_test_suite_life_pass\" time=\""));
+                      "name=\"d_internal_tests_test_suite_life_pass\" "
+                      "time=\""));
     D_TEST_EXPECT(d_tests_test_suite_contains(xml,
                                               "<failure message=\"1 + 1 == 3"));
     D_TEST_EXPECT(d_tests_test_suite_contains(xml,

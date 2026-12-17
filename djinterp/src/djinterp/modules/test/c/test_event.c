@@ -8,7 +8,7 @@
 * path:      /src/djinterp/modules/test/c/test_event.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.31
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/test/c/test_event.h"  // corresponding header
 // std
@@ -85,14 +85,15 @@ struct dj_test_event_signature
 };
 
 // D_INTERNAL_TEST_EVENT_ROW
-//   macro: one row of EVENT_SIGNATURES, from test_event_names.h's list, the
-// table the C++ tags read too, so a row's name is its tag's name(). The list
-// is in kind order; the parity test checks every row against its enumerator.
+//   macro: one row of dj_internal_event_signatures, from test_event_names.h's
+// list, the table the C++ tags read too, so a row's name is its tag's name().
+// The list is in kind order; the parity test checks every row against its
+// enumerator.
 #define D_INTERNAL_TEST_EVENT_ROW(_kind, _name)                               \
     { _name, D_TEST_EVENT_ARITY_##_kind },
 
 static const struct dj_test_event_signature
-EVENT_SIGNATURES[D_TEST_EVENT_KIND_COUNT] =
+dj_internal_event_signatures[D_TEST_EVENT_KIND_COUNT] =
 {
     D_TEST_EVENT_NAMES(D_INTERNAL_TEST_EVENT_ROW)
 };
@@ -125,7 +126,7 @@ d_test_event_kind_name(
         return "custom";
     }
 
-    return EVENT_SIGNATURES[(int)_kind].name;
+    return dj_internal_event_signatures[(int)_kind].name;
 }
 
 /*
@@ -142,7 +143,7 @@ d_test_event_arity(
         return -1;
     }
 
-    return EVENT_SIGNATURES[(int)_kind].arity;
+    return dj_internal_event_signatures[(int)_kind].arity;
 }
 
 /*

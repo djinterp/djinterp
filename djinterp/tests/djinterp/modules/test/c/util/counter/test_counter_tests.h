@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/test/c/util/counter/test_counter_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.11
-*                                                            revised: 2026.11.11
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 /*
@@ -153,9 +153,10 @@ d_tests_test_counter_event_null(void);
 //------------------------------------------------------------------------------
 #ifdef DTEST_SPEC_MODE
 
-// d_tests_test_counter_counter_rows
+// dj_internal_tests_test_counter_counter_rows
 //   constant: the test counter block's rows.
-static const struct dj_test_case_spec d_tests_test_counter_counter_rows[] =
+static const struct dj_test_case_spec
+dj_internal_tests_test_counter_counter_rows[] =
 {
     { "d_tests_test_counter_options_init",
       "the options start at the knobs: the step, the floor, the capacity",
@@ -174,9 +175,10 @@ static const struct dj_test_case_spec d_tests_test_counter_counter_rows[] =
       d_tests_test_counter_null }
 };
 
-// d_tests_test_counter_tally_rows
+// dj_internal_tests_test_counter_tally_rows
 //   constant: the tally block's rows.
-static const struct dj_test_case_spec d_tests_test_counter_tally_rows[] =
+static const struct dj_test_case_spec
+dj_internal_tests_test_counter_tally_rows[] =
 {
     { "d_tests_test_counter_tally_zero",
       "a zero-filled tally is usable, on the knobs' options",
@@ -201,9 +203,10 @@ static const struct dj_test_case_spec d_tests_test_counter_tally_rows[] =
       d_tests_test_counter_tally_null }
 };
 
-// d_tests_test_counter_event_rows
+// dj_internal_tests_test_counter_event_rows
 //   constant: the events block's rows.
-static const struct dj_test_case_spec d_tests_test_counter_event_rows[] =
+static const struct dj_test_case_spec
+dj_internal_tests_test_counter_event_rows[] =
 {
     { "d_tests_test_counter_event_tally",
       "a tally binding records its key once per firing of its event",
@@ -219,36 +222,36 @@ static const struct dj_test_case_spec d_tests_test_counter_event_rows[] =
       d_tests_test_counter_event_null }
 };
 
-// d_tests_test_counter_blocks
+// dj_internal_tests_test_counter_blocks
 //   constant: the module's blocks.
-static const struct dj_test_block_spec d_tests_test_counter_blocks[] =
+static const struct dj_test_block_spec dj_internal_tests_test_counter_blocks[] =
 {
     { "counter",
       "the test counter: a counter and its step",
-      d_tests_test_counter_counter_rows,
-      sizeof(d_tests_test_counter_counter_rows) /
-          sizeof(d_tests_test_counter_counter_rows[0]) },
+      dj_internal_tests_test_counter_counter_rows,
+      sizeof(dj_internal_tests_test_counter_counter_rows) /
+          sizeof(dj_internal_tests_test_counter_counter_rows[0]) },
     { "tally",
       "test counters kept by key",
-      d_tests_test_counter_tally_rows,
-      sizeof(d_tests_test_counter_tally_rows) /
-          sizeof(d_tests_test_counter_tally_rows[0]) },
+      dj_internal_tests_test_counter_tally_rows,
+      sizeof(dj_internal_tests_test_counter_tally_rows) /
+          sizeof(dj_internal_tests_test_counter_tally_rows[0]) },
     { "event",
       "test_counter_event.h's bindings, on the event core",
-      d_tests_test_counter_event_rows,
-      sizeof(d_tests_test_counter_event_rows) /
-          sizeof(d_tests_test_counter_event_rows[0]) }
+      dj_internal_tests_test_counter_event_rows,
+      sizeof(dj_internal_tests_test_counter_event_rows) /
+          sizeof(dj_internal_tests_test_counter_event_rows[0]) }
 };
 
-// d_tests_test_counter_module
+// dj_internal_tests_test_counter_module
 //   constant: the module spec.
-static const struct dj_test_module_spec d_tests_test_counter_module =
+static const struct dj_test_module_spec dj_internal_tests_test_counter_module =
 {
     "test_counter",
     "modules/test/c: DTest's test counter, its tally, and their events",
-    d_tests_test_counter_blocks,
-    sizeof(d_tests_test_counter_blocks) /
-        sizeof(d_tests_test_counter_blocks[0])
+    dj_internal_tests_test_counter_blocks,
+    sizeof(dj_internal_tests_test_counter_blocks) /
+        sizeof(dj_internal_tests_test_counter_blocks[0])
 };
 
 // d_tests_test_counter_spec
@@ -257,7 +260,7 @@ D_STATIC_INLINE
 const struct dj_test_module_spec*
 d_tests_test_counter_spec(void)
 {
-    return &d_tests_test_counter_module;
+    return &dj_internal_tests_test_counter_module;
 }
 
 #endif  // DTEST_SPEC_MODE

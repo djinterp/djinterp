@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/c/util/timer/timer_tests_mutex.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 #include "./timer_tests.h"  // corresponding header
@@ -354,7 +354,7 @@ struct dj_tests_timer_mutex_shared
  */
 static
 dj_thread_result_t
-d_tests_timer_mutex_worker(
+d_internal_tests_timer_mutex_worker(
     void* _shared
 )
 {
@@ -407,8 +407,9 @@ d_tests_timer_mutex_threads(void)
     d_counter_atomic_u32_init(&shared.stops,
                               0u);
 
-    D_TEST_REQUIRE(d_tests_timer_run_threads(d_tests_timer_mutex_worker,
-                                             &shared));
+    D_TEST_REQUIRE(d_tests_timer_run_threads(
+                       d_internal_tests_timer_mutex_worker,
+                       &shared));
 
     D_TEST_REQUIRE(d_timer_mutex_ns64_elapsed(&shared.sum) ==
                    (uint64_t)D_TESTS_TIMER_THREADS *

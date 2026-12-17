@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/c/filesys/t_file_wasi.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.19
-*                                                            revised: 2026.10.19
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 // std
 #include <errno.h>   // errno, ENOSYS
@@ -30,19 +30,19 @@
 #include "../../../../inc/djinterp/c/filesys/dfile.h"  // unit under test
 
 
-static int g_checks   = 0;
-static int g_failures = 0;
+static int dj_internal_tests_checks   = 0;
+static int dj_internal_tests_failures = 0;
 
 // CHECK
 //   macro: count a check, and report it when it fails.
 #define CHECK(_cond, _what)                                                    \
     do                                                                         \
     {                                                                          \
-        ++g_checks;                                                            \
+        ++dj_internal_tests_checks;                                            \
                                                                                \
         if (!(_cond))                                                          \
         {                                                                      \
-            ++g_failures;                                                      \
+            ++dj_internal_tests_failures;                                      \
             printf("FAIL %s (line %d, errno %d)\n",                            \
                    (_what),                                                    \
                    __LINE__,                                                   \
@@ -60,11 +60,11 @@ static int g_failures = 0;
 #endif
 
 /*
-t_wasi_gates
+d_internal_tests_wasi_gates
   The build is on the ISO C backend, and knows what WASI's libc lacks.
 */
 static
-void t_wasi_gates(void)
+void d_internal_tests_wasi_gates(void)
 {
     CHECK(D_FILE_BACKEND_IS_STDC,
           "WASI builds on the ISO C backend");
@@ -77,11 +77,11 @@ void t_wasi_gates(void)
 }
 
 /*
-t_wasi_temporaries
+d_internal_tests_wasi_temporaries
   No anonymous temporary, said with ENOSYS.
 */
 static
-void t_wasi_temporaries(void)
+void d_internal_tests_wasi_temporaries(void)
 {
     FILE* stream = stdout;  // anything but NULL, to see it cleared
 
@@ -99,11 +99,11 @@ void t_wasi_temporaries(void)
 #if (D_INTERNAL_FILE_TEMP_TMPNAM == 1)
 
 /*
-t_wasi_name
+d_internal_tests_wasi_name
   A temporary name, made without the clock.
 */
 static
-void t_wasi_name(void)
+void d_internal_tests_wasi_name(void)
 {
     char name[256] = {0};
 
@@ -117,11 +117,11 @@ void t_wasi_name(void)
 #else
 
 /*
-t_wasi_name
+d_internal_tests_wasi_name
   This build makes no racy names (D_CFG_FILE_TEMP_TMPNAM).
 */
 static
-void t_wasi_name(void)
+void d_internal_tests_wasi_name(void)
 {
     return;
 }
@@ -129,11 +129,11 @@ void t_wasi_name(void)
 #endif  // D_INTERNAL_FILE_TEMP_TMPNAM
 
 /*
-t_wasi_streams
+d_internal_tests_wasi_streams
   A file written, read back and removed.
 */
 static
-void t_wasi_streams(void)
+void d_internal_tests_wasi_streams(void)
 {
     size_t length = 0;
     char*  data   = NULL;
@@ -155,14 +155,14 @@ void t_wasi_streams(void)
 
 int main(void)
 {
-    t_wasi_gates();
-    t_wasi_temporaries();
-    t_wasi_name();
-    t_wasi_streams();
+    d_internal_tests_wasi_gates();
+    d_internal_tests_wasi_temporaries();
+    d_internal_tests_wasi_name();
+    d_internal_tests_wasi_streams();
 
     printf("t_file_wasi: %d checks, %d failed\n",
-           g_checks,
-           g_failures);
+           dj_internal_tests_checks,
+           dj_internal_tests_failures);
 
-    return (g_failures == 0) ? 0 : 1;
+    return (dj_internal_tests_failures == 0) ? 0 : 1;
 }

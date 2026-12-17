@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/c/filesys/file_tests_lock.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.11.06
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 // std
@@ -27,7 +27,7 @@
  *****************************************************************************/
 
 static
-void d_fs_tests_lock_flock(
+void d_internal_tests_fs_lock_flock(
     struct dj_test_suite* _suite
 )
 {
@@ -113,7 +113,7 @@ void d_fs_tests_lock_flock(
  *****************************************************************************/
 
 static
-void d_fs_tests_lock_flock_stream(
+void d_internal_tests_fs_lock_flock_stream(
     struct dj_test_suite* _suite
 )
 {
@@ -165,8 +165,8 @@ void d_fs_tests_lock(
 {
     d_test_suite_module(_suite, "VII. file_lock");
 
-    d_fs_tests_lock_flock(_suite);
-    d_fs_tests_lock_flock_stream(_suite);
+    d_internal_tests_fs_lock_flock(_suite);
+    d_internal_tests_fs_lock_flock_stream(_suite);
 
     return;
 }
@@ -185,11 +185,11 @@ void d_fs_tests_lock(
  *****************************************************************************/
 
 /*
-d_tests_file_flock
+d_internal_tests_file_flock
   Tests d_file_lock_fd.
 */
 static
-bool d_tests_file_flock(struct dj_test_suite* _suite)
+bool d_internal_tests_file_flock(struct dj_test_suite* _suite)
 {
     char                  path[D_TEST_FILE_PATH_BUF];
     int                   fd;
@@ -254,11 +254,11 @@ bool d_tests_file_flock(struct dj_test_suite* _suite)
 }
 
 /*
-d_tests_file_flock_stream
+d_internal_tests_file_flock_stream
   Tests d_file_lock_stream.
 */
 static
-bool d_tests_file_flock_stream(struct dj_test_suite* _suite)
+bool d_internal_tests_file_flock_stream(struct dj_test_suite* _suite)
 {
     char                  path[D_TEST_FILE_PATH_BUF];
     FILE*                 file;
@@ -300,8 +300,8 @@ bool d_tests_file_lock_all(struct dj_test_suite* _suite)
 {
     d_test_suite_block(_suite, "VII. file_lock");
 
-    d_tests_file_flock(_suite);
-    d_tests_file_flock_stream(_suite);
+    d_internal_tests_file_flock(_suite);
+    d_internal_tests_file_flock_stream(_suite);
 
     return true;
 }

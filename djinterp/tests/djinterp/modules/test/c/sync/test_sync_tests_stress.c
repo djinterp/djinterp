@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/modules/test/c/sync/test_sync_tests_stress.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 #include "./test_sync_tests.h"  // corresponding header
@@ -17,9 +17,9 @@
 #include "../../../../../../inc/djinterp/c/sync/datomic.h"  // dj_atomic_int
 
 
-// d_tests_sync_stop
+// dj_internal_tests_sync_stop
 //   struct: an operation's context that fails one thread at one iteration.
-struct d_tests_sync_stop
+struct dj_internal_tests_sync_stop
 {
     dj_atomic_int count;      // operations that succeeded
     size_t        thread;     // the thread that fails
@@ -27,11 +27,11 @@ struct d_tests_sync_stop
 };
 
 /*
-d_tests_sync_stress_bump
+d_internal_tests_sync_stress_bump
   Adds one to the shared count.
 */
 static bool
-d_tests_sync_stress_bump(
+d_internal_tests_sync_stress_bump(
     size_t _id,
     size_t _iteration,
     void*  _count
@@ -46,17 +46,18 @@ d_tests_sync_stress_bump(
 }
 
 /*
-d_tests_sync_stress_stop
+d_internal_tests_sync_stress_stop
   Adds one, except on the failing thread at the failing iteration.
 */
 static bool
-d_tests_sync_stress_stop(
+d_internal_tests_sync_stress_stop(
     size_t _id,
     size_t _iteration,
     void*  _stop
 )
 {
-    struct d_tests_sync_stop* s = (struct d_tests_sync_stop*)_stop;
+    struct dj_internal_tests_sync_stop*
+    s = (struct dj_internal_tests_sync_stop*)_stop;
 
     // the failure
     if ( (_id == s->thread) &&
@@ -72,11 +73,11 @@ d_tests_sync_stress_stop(
 }
 
 /*
-d_tests_sync_stress_nothing
+d_internal_tests_sync_stress_nothing
   Does nothing, and succeeds.
 */
 static bool
-d_tests_sync_stress_nothing(
+d_internal_tests_sync_stress_nothing(
     size_t _id,
     size_t _iteration,
     void*  _context
@@ -110,7 +111,7 @@ d_tests_test_sync_stress_fixed(void)
                       0);
     o.thread_count    = 4u;
     o.iterations      = 1000u;
-    o.operation       = d_tests_sync_stress_bump;
+    o.operation       = d_internal_tests_sync_stress_bump;
     o.context         = (void*)&count;
     o.join_timeout_ns = 10000000000u;
 
@@ -145,9 +146,9 @@ d_tests_test_sync_stress_failure
 bool
 d_tests_test_sync_stress_failure(void)
 {
-    struct dj_test_stress_options o = D_TEST_STRESS_OPTIONS_INIT;
-    struct dj_test_stress_report  r = D_TEST_STRESS_REPORT_INIT;
-    struct d_tests_sync_stop      stop;
+    struct dj_test_stress_options      o = D_TEST_STRESS_OPTIONS_INIT;
+    struct dj_test_stress_report       r = D_TEST_STRESS_REPORT_INIT;
+    struct dj_internal_tests_sync_stop stop;
 
     d_atomic_init_int(&stop.count,
                       0);
@@ -156,7 +157,7 @@ d_tests_test_sync_stress_failure(void)
 
     o.thread_count    = 3u;
     o.iterations      = 100u;
-    o.operation       = d_tests_sync_stress_stop;
+    o.operation       = d_internal_tests_sync_stress_stop;
     o.context         = &stop;
     o.join_timeout_ns = 10000000000u;
 
@@ -193,7 +194,7 @@ d_tests_test_sync_stress_timed(void)
                       0);
     o.thread_count  = 2u;
     o.duration_ns   = 30000000u;
-    o.operation     = d_tests_sync_stress_bump;
+    o.operation     = d_internal_tests_sync_stress_bump;
     o.context       = (void*)&count;
     o.join_grace_ns = 10000000000u;
 
@@ -226,9 +227,9 @@ d_tests_test_sync_stress_chaos(void)
     struct dj_test_stress_report r       = D_TEST_STRESS_REPORT_INIT;
     struct dj_test_stress_report again   = D_TEST_STRESS_REPORT_INIT;
     struct dj_test_stress_op     ops[3]  =
-        { { "heavy", 3u, d_tests_sync_stress_nothing, NULL },
-          { "light", 1u, d_tests_sync_stress_nothing, NULL },
-          { "zero",  0u, d_tests_sync_stress_nothing, NULL } };
+        { { "heavy", 3u, d_internal_tests_sync_stress_nothing, NULL },
+          { "light", 1u, d_internal_tests_sync_stress_nothing, NULL },
+          { "zero",  0u, d_internal_tests_sync_stress_nothing, NULL } };
     size_t                       sum     = 0u;
     size_t                       i       = 0;
     bool                         same    = true;
@@ -289,11 +290,11 @@ d_tests_test_sync_stress_chaos(void)
 }
 
 /*
-d_tests_sync_stress_release
+d_internal_tests_sync_stress_release
   Counts a release of an owned context: a dj_atomic_int.
 */
 static void
-d_tests_sync_stress_release(
+d_internal_tests_sync_stress_release(
     void* _releases
 )
 {
@@ -317,7 +318,7 @@ d_tests_test_sync_stress_refused(void)
     struct dj_test_chaos_options  c      = D_TEST_CHAOS_OPTIONS_INIT;
     struct dj_test_stress_report  r      = D_TEST_STRESS_REPORT_INIT;
     struct dj_test_stress_op      ops[2] =
-        { { "fine", 1u, d_tests_sync_stress_nothing, NULL },
+        { { "fine", 1u, d_internal_tests_sync_stress_nothing, NULL },
           { "none", 1u, NULL, NULL } };
 
     D_TEST_EXPECT(!d_test_stress_run(&o,
@@ -325,7 +326,7 @@ d_tests_test_sync_stress_refused(void)
     D_TEST_EXPECT(r.ops_per_thread == NULL);
     D_TEST_EXPECT(r.run.outcome == D_TEST_CONCURRENT_NOT_STARTED);
 
-    o.operation    = d_tests_sync_stress_nothing;
+    o.operation    = d_internal_tests_sync_stress_nothing;
     o.thread_count = 0u;
     D_TEST_EXPECT(!d_test_stress_run(&o,
                                      &r));
@@ -365,7 +366,7 @@ d_tests_test_sync_stress_owned(void)
     struct dj_test_chaos_options        c      = D_TEST_CHAOS_OPTIONS_INIT;
     struct dj_test_stress_report        r      = D_TEST_STRESS_REPORT_INIT;
     struct dj_test_stress_op            ops[2] =
-        { { "fine", 1u, d_tests_sync_stress_nothing, NULL },
+        { { "fine", 1u, d_internal_tests_sync_stress_nothing, NULL },
           { "none", 1u, NULL, NULL } };
     dj_atomic_int                       releases;
 
@@ -374,9 +375,9 @@ d_tests_test_sync_stress_owned(void)
 
     // the fixed run: refused, then run
     o.thread_count = 0u;
-    o.operation    = d_tests_sync_stress_nothing;
+    o.operation    = d_internal_tests_sync_stress_nothing;
     o.context      = (void*)&releases;
-    o.release      = d_tests_sync_stress_release;
+    o.release      = d_internal_tests_sync_stress_release;
     D_TEST_EXPECT(!d_test_stress_run(&o,
                                      &r));
     D_TEST_EXPECT(d_atomic_load_int(&releases) == 1);
@@ -392,12 +393,12 @@ d_tests_test_sync_stress_owned(void)
     t.thread_count = 2u;
     t.duration_ns  = 1000000u;
     t.context      = (void*)&releases;
-    t.release      = d_tests_sync_stress_release;
+    t.release      = d_internal_tests_sync_stress_release;
     D_TEST_EXPECT(!d_test_stress_run_timed(&t,
                                            &r));
     D_TEST_EXPECT(d_atomic_load_int(&releases) == 3);
 
-    t.operation = d_tests_sync_stress_nothing;
+    t.operation = d_internal_tests_sync_stress_nothing;
     D_TEST_REQUIRE(d_test_stress_run_timed(&t,
                                            &r));
     D_TEST_EXPECT(d_atomic_load_int(&releases) == 4);
@@ -407,7 +408,7 @@ d_tests_test_sync_stress_owned(void)
     c.ops      = ops;
     c.op_count = 2u;
     c.owned    = (void*)&releases;
-    c.release  = d_tests_sync_stress_release;
+    c.release  = d_internal_tests_sync_stress_release;
     D_TEST_EXPECT(!d_test_stress_run_chaos(&c,
                                            &r));
     D_TEST_EXPECT(d_atomic_load_int(&releases) == 5);

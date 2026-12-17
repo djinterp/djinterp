@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/c/sync/dmutex_tests_cond.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.11.06
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 // djinterp
 #include "dmutex_tests.h"
@@ -26,7 +26,7 @@ struct dj_test_cond_signal_data
 
 // helper: waiter thread that blocks until ready is set
 static
-dj_thread_result_t d_test_cond_waiter(
+dj_thread_result_t d_internal_tests_cond_waiter(
     void* _arg
 )
 {
@@ -59,7 +59,7 @@ struct dj_test_cond_broadcast_data
 
 // helper: broadcast waiter thread
 static
-dj_thread_result_t d_test_cond_broadcast_waiter(
+dj_thread_result_t d_internal_tests_cond_broadcast_waiter(
     void* _arg
 )
 {
@@ -83,7 +83,7 @@ dj_thread_result_t d_test_cond_broadcast_waiter(
 
 // helper: signaler thread for timedwait test
 static
-dj_thread_result_t d_test_cond_timedwait_signaler(
+dj_thread_result_t d_internal_tests_cond_timedwait_signaler(
     void* _arg
 )
 {
@@ -220,7 +220,7 @@ bool d_tests_cond_signal(
     shared.ready = false;
     shared.value = 0;
 
-    rc = d_thread_create(&thd, d_test_cond_waiter, &shared);
+    rc = d_thread_create(&thd, d_internal_tests_cond_waiter, &shared);
 
     if (rc == D_MUTEX_SUCCESS)
     {
@@ -308,7 +308,7 @@ bool d_tests_cond_broadcast(
     for (i = 0; i < 4; i++)
     {
         rc = d_thread_create(&threads[i],
-                                 d_test_cond_broadcast_waiter,
+                                 d_internal_tests_cond_broadcast_waiter,
                              &shared);
 
         if (rc == D_MUTEX_SUCCESS)
@@ -399,7 +399,7 @@ bool d_tests_cond_wait(
     shared.ready = false;
     shared.value = 0;
 
-    rc = d_thread_create(&thd, d_test_cond_waiter, &shared);
+    rc = d_thread_create(&thd, d_internal_tests_cond_waiter, &shared);
 
     if (rc == D_MUTEX_SUCCESS)
     {
@@ -501,7 +501,7 @@ bool d_tests_cond_timedwait(
         shared.value = 0;
 
         rc = d_thread_create(&thd,
-                                 d_test_cond_timedwait_signaler,
+                                 d_internal_tests_cond_timedwait_signaler,
                              &shared);
 
         if (rc == D_MUTEX_SUCCESS)

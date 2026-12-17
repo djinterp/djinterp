@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/test/c/util/timer/test_timer_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.11
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 /*
@@ -84,9 +84,10 @@ d_tests_test_timer_event_null(void);
 //------------------------------------------------------------------------------
 #ifdef DTEST_SPEC_MODE
 
-// d_tests_test_timer_timer_rows
+// dj_internal_tests_test_timer_timer_rows
 //   constant: the test timer block's rows.
-static const struct dj_test_case_spec d_tests_test_timer_timer_rows[] =
+static const struct dj_test_case_spec
+dj_internal_tests_test_timer_timer_rows[] =
 {
     { "d_tests_test_timer_init",
       "init and D_TEST_TIMER_INIT: stopped, at zero",
@@ -105,9 +106,10 @@ static const struct dj_test_case_spec d_tests_test_timer_timer_rows[] =
       d_tests_test_timer_null }
 };
 
-// d_tests_test_timer_event_rows
+// dj_internal_tests_test_timer_event_rows
 //   constant: the events block's rows.
-static const struct dj_test_case_spec d_tests_test_timer_event_rows[] =
+static const struct dj_test_case_spec
+dj_internal_tests_test_timer_event_rows[] =
 {
     { "d_tests_test_timer_event_init",
       "init aims a start and a stop binding at the test timer",
@@ -123,30 +125,31 @@ static const struct dj_test_case_spec d_tests_test_timer_event_rows[] =
       d_tests_test_timer_event_null }
 };
 
-// d_tests_test_timer_blocks
+// dj_internal_tests_test_timer_blocks
 //   constant: the module's blocks.
-static const struct dj_test_block_spec d_tests_test_timer_blocks[] =
+static const struct dj_test_block_spec dj_internal_tests_test_timer_blocks[] =
 {
     { "timer",
       "the test timer: timer.h's timer, as DTest's",
-      d_tests_test_timer_timer_rows,
-      sizeof(d_tests_test_timer_timer_rows) /
-          sizeof(d_tests_test_timer_timer_rows[0]) },
+      dj_internal_tests_test_timer_timer_rows,
+      sizeof(dj_internal_tests_test_timer_timer_rows) /
+          sizeof(dj_internal_tests_test_timer_timer_rows[0]) },
     { "event",
       "test_timer_event.h's span bindings, on the event core",
-      d_tests_test_timer_event_rows,
-      sizeof(d_tests_test_timer_event_rows) /
-          sizeof(d_tests_test_timer_event_rows[0]) }
+      dj_internal_tests_test_timer_event_rows,
+      sizeof(dj_internal_tests_test_timer_event_rows) /
+          sizeof(dj_internal_tests_test_timer_event_rows[0]) }
 };
 
-// d_tests_test_timer_module
+// dj_internal_tests_test_timer_module
 //   constant: the module spec.
-static const struct dj_test_module_spec d_tests_test_timer_module =
+static const struct dj_test_module_spec dj_internal_tests_test_timer_module =
 {
     "test_timer",
     "modules/test/c: DTest's test timer and its events",
-    d_tests_test_timer_blocks,
-    sizeof(d_tests_test_timer_blocks) / sizeof(d_tests_test_timer_blocks[0])
+    dj_internal_tests_test_timer_blocks,
+    sizeof(dj_internal_tests_test_timer_blocks) /
+    sizeof(dj_internal_tests_test_timer_blocks[0])
 };
 
 // d_tests_test_timer_spec
@@ -155,7 +158,7 @@ D_STATIC_INLINE
 const struct dj_test_module_spec*
 d_tests_test_timer_spec(void)
 {
-    return &d_tests_test_timer_module;
+    return &dj_internal_tests_test_timer_module;
 }
 
 #endif  // DTEST_SPEC_MODE

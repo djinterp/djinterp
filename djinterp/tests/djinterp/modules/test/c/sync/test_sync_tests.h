@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/modules/test/c/sync/test_sync_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 /*
@@ -188,9 +188,10 @@ d_tests_test_sync_deadlock_report(void);
 
 #ifdef DTEST_SPEC_MODE
 
-// d_tests_test_sync_thread_rows
+// dj_internal_tests_test_sync_thread_rows
 //   constant: the threads block's rows.
-static const struct dj_test_case_spec d_tests_test_sync_thread_rows[] =
+static const struct dj_test_case_spec
+dj_internal_tests_test_sync_thread_rows[] =
 {
     { "d_tests_test_sync_thread_life",
       "idle, started, joined, completed; times recorded; no second start",
@@ -212,9 +213,9 @@ static const struct dj_test_case_spec d_tests_test_sync_thread_rows[] =
       d_tests_test_sync_group_timed_join }
 };
 
-// d_tests_test_sync_run_rows
+// dj_internal_tests_test_sync_run_rows
 //   constant: the runs block's rows.
-static const struct dj_test_case_spec d_tests_test_sync_run_rows[] =
+static const struct dj_test_case_spec dj_internal_tests_test_sync_run_rows[] =
 {
     { "d_tests_test_sync_run_counts",
       "eight threads, one worker each; the counts and records agree",
@@ -245,9 +246,10 @@ static const struct dj_test_case_spec d_tests_test_sync_run_rows[] =
       d_tests_test_sync_pipeline_owned }
 };
 
-// d_tests_test_sync_stress_rows
+// dj_internal_tests_test_sync_stress_rows
 //   constant: the stress block's rows.
-static const struct dj_test_case_spec d_tests_test_sync_stress_rows[] =
+static const struct dj_test_case_spec
+dj_internal_tests_test_sync_stress_rows[] =
 {
     { "d_tests_test_sync_stress_fixed",
       "four threads, a thousand each: every count agrees",
@@ -269,9 +271,9 @@ static const struct dj_test_case_spec d_tests_test_sync_stress_rows[] =
       d_tests_test_sync_stress_owned }
 };
 
-// d_tests_test_sync_race_rows
+// dj_internal_tests_test_sync_race_rows
 //   constant: the races block's rows.
-static const struct dj_test_case_spec d_tests_test_sync_race_rows[] =
+static const struct dj_test_case_spec dj_internal_tests_test_sync_race_rows[] =
 {
     { "d_tests_test_sync_race_probe",
       "clean runs find nothing; a broken invariant or a failure is evidence",
@@ -290,9 +292,10 @@ static const struct dj_test_case_spec d_tests_test_sync_race_rows[] =
       d_tests_test_sync_race_consistency }
 };
 
-// d_tests_test_sync_invariant_rows
+// dj_internal_tests_test_sync_invariant_rows
 //   constant: the invariants block's rows.
-static const struct dj_test_case_spec d_tests_test_sync_invariant_rows[] =
+static const struct dj_test_case_spec
+dj_internal_tests_test_sync_invariant_rows[] =
 {
     { "d_tests_test_sync_invariant_monitor",
       "a monitor polls while running, and a scope holds throughout",
@@ -314,9 +317,10 @@ static const struct dj_test_case_spec d_tests_test_sync_invariant_rows[] =
       d_tests_test_sync_invariant_bounded }
 };
 
-// d_tests_test_sync_deadlock_rows
+// dj_internal_tests_test_sync_deadlock_rows
 //   constant: the deadlocks block's rows.
-static const struct dj_test_case_spec d_tests_test_sync_deadlock_rows[] =
+static const struct dj_test_case_spec
+dj_internal_tests_test_sync_deadlock_rows[] =
 {
     { "d_tests_test_sync_deadlock_disarmed",
       "a watchdog disarmed in time is quiet, and disarms at once",
@@ -335,51 +339,51 @@ static const struct dj_test_case_spec d_tests_test_sync_deadlock_rows[] =
       d_tests_test_sync_deadlock_report }
 };
 
-// d_tests_test_sync_blocks
+// dj_internal_tests_test_sync_blocks
 //   constant: the suite's blocks.
-static const struct dj_test_block_spec d_tests_test_sync_blocks[] =
+static const struct dj_test_block_spec dj_internal_tests_test_sync_blocks[] =
 {
     { "threads",
       "the managed thread and the group",
-      d_tests_test_sync_thread_rows,
-      sizeof(d_tests_test_sync_thread_rows) /
-          sizeof(d_tests_test_sync_thread_rows[0]) },
+      dj_internal_tests_test_sync_thread_rows,
+      sizeof(dj_internal_tests_test_sync_thread_rows) /
+          sizeof(dj_internal_tests_test_sync_thread_rows[0]) },
     { "runs",
       "the concurrent run, its patterns and the pipeline",
-      d_tests_test_sync_run_rows,
-      sizeof(d_tests_test_sync_run_rows) /
-          sizeof(d_tests_test_sync_run_rows[0]) },
+      dj_internal_tests_test_sync_run_rows,
+      sizeof(dj_internal_tests_test_sync_run_rows) /
+          sizeof(dj_internal_tests_test_sync_run_rows[0]) },
     { "stress",
       "fixed, timed and mixed stress runs",
-      d_tests_test_sync_stress_rows,
-      sizeof(d_tests_test_sync_stress_rows) /
-          sizeof(d_tests_test_sync_stress_rows[0]) },
+      dj_internal_tests_test_sync_stress_rows,
+      sizeof(dj_internal_tests_test_sync_stress_rows) /
+          sizeof(dj_internal_tests_test_sync_stress_rows[0]) },
     { "races",
       "the probe, the observer, the log and the consistency check",
-      d_tests_test_sync_race_rows,
-      sizeof(d_tests_test_sync_race_rows) /
-          sizeof(d_tests_test_sync_race_rows[0]) },
+      dj_internal_tests_test_sync_race_rows,
+      sizeof(dj_internal_tests_test_sync_race_rows) /
+          sizeof(dj_internal_tests_test_sync_race_rows[0]) },
     { "invariants",
       "the monitor, its scope, and the two guards",
-      d_tests_test_sync_invariant_rows,
-      sizeof(d_tests_test_sync_invariant_rows) /
-          sizeof(d_tests_test_sync_invariant_rows[0]) },
+      dj_internal_tests_test_sync_invariant_rows,
+      sizeof(dj_internal_tests_test_sync_invariant_rows) /
+          sizeof(dj_internal_tests_test_sync_invariant_rows[0]) },
     { "deadlocks",
       "the watchdog, its scope, and the lock-order tracker",
-      d_tests_test_sync_deadlock_rows,
-      sizeof(d_tests_test_sync_deadlock_rows) /
-          sizeof(d_tests_test_sync_deadlock_rows[0]) }
+      dj_internal_tests_test_sync_deadlock_rows,
+      sizeof(dj_internal_tests_test_sync_deadlock_rows) /
+          sizeof(dj_internal_tests_test_sync_deadlock_rows[0]) }
 };
 
-// d_tests_test_sync_module
+// dj_internal_tests_test_sync_module
 //   constant: the suite.
-static const struct dj_test_module_spec d_tests_test_sync_module =
+static const struct dj_test_module_spec dj_internal_tests_test_sync_module =
 {
     "test_sync",
     "modules/test/c/sync: DTest's C sync helpers",
-    d_tests_test_sync_blocks,
-    sizeof(d_tests_test_sync_blocks) /
-        sizeof(d_tests_test_sync_blocks[0])
+    dj_internal_tests_test_sync_blocks,
+    sizeof(dj_internal_tests_test_sync_blocks) /
+        sizeof(dj_internal_tests_test_sync_blocks[0])
 };
 
 // d_tests_test_sync_spec
@@ -388,7 +392,7 @@ D_STATIC_INLINE
 const struct dj_test_module_spec*
 d_tests_test_sync_spec(void)
 {
-    return &d_tests_test_sync_module;
+    return &dj_internal_tests_test_sync_module;
 }
 
 #endif  // DTEST_SPEC_MODE

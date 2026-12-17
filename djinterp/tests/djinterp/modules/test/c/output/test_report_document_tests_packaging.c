@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/modules/test/c/output/test_report_document_tests_packaging.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.13
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 #include "./test_report_document_tests.h"  // corresponding header
@@ -26,11 +26,11 @@
 //==============================================================================
 
 /*
-d_tests_report_doc_produce
+d_internal_tests_report_doc_produce
   A producer of a fixed text, the context's.
 */
 static int32_t
-d_tests_report_doc_produce(
+d_internal_tests_report_doc_produce(
     void*             _context,
     struct dj_string* _out
 )
@@ -40,11 +40,11 @@ d_tests_report_doc_produce(
 }
 
 /*
-d_tests_report_doc_file_is
+d_internal_tests_report_doc_file_is
   Whether the file at `_path` holds exactly `_text`.
 */
 static bool
-d_tests_report_doc_file_is(
+d_internal_tests_report_doc_file_is(
     const char* _path,
     const char* _text
 )
@@ -74,11 +74,11 @@ d_tests_report_doc_file_is(
 }
 
 /*
-d_tests_report_doc_file_head
+d_internal_tests_report_doc_file_head
   Whether the file at `_path` starts with `_head`; at most 16 bytes.
 */
 static bool
-d_tests_report_doc_file_head(
+d_internal_tests_report_doc_file_head(
     const char* _path,
     const char* _head
 )
@@ -156,10 +156,10 @@ d_tests_test_report_document_bundle(void)
     struct dj_doc_bundle                  bundle;
 
     docs[0].format  = (int32_t)D_DOC_FORMAT_PDF;
-    docs[0].produce = &d_tests_report_doc_produce;
+    docs[0].produce = &d_internal_tests_report_doc_produce;
     docs[0].context = (void*)"pdf bytes";
     docs[1].format  = (int32_t)D_DOC_FORMAT_HTML;
-    docs[1].produce = &d_tests_report_doc_produce;
+    docs[1].produce = &d_internal_tests_report_doc_produce;
     docs[1].context = (void*)"html bytes";
 
     D_TEST_REQUIRE(d_test_report_bundle("nightly",
@@ -217,10 +217,10 @@ d_tests_test_report_document_emit(void)
     struct dj_string                      out = { 0u, NULL, 0u };
 
     docs[0].format  = (int32_t)D_DOC_FORMAT_PDF;
-    docs[0].produce = &d_tests_report_doc_produce;
+    docs[0].produce = &d_internal_tests_report_doc_produce;
     docs[0].context = (void*)"one";
     docs[1].format  = (int32_t)D_DOC_FORMAT_TEXT;
-    docs[1].produce = &d_tests_report_doc_produce;
+    docs[1].produce = &d_internal_tests_report_doc_produce;
     docs[1].context = (void*)"two";
 
     // loose
@@ -269,10 +269,10 @@ d_tests_test_report_document_emit(void)
                                               D_FORMAT_ID_ZIP,
                                               NULL,
                                               NULL));
-    D_TEST_REQUIRE(d_tests_report_doc_file_is("dtest_doc_emit_0.pdf",
-                                              "one"));
-    D_TEST_REQUIRE(d_tests_report_doc_file_is("dtest_doc_emit_1.txt",
-                                              "two"));
+    D_TEST_REQUIRE(d_internal_tests_report_doc_file_is("dtest_doc_emit_0.pdf",
+                                                       "one"));
+    D_TEST_REQUIRE(d_internal_tests_report_doc_file_is("dtest_doc_emit_1.txt",
+                                                       "two"));
     (void)remove("dtest_doc_emit_0.pdf");
     (void)remove("dtest_doc_emit_1.txt");
 
@@ -285,8 +285,8 @@ d_tests_test_report_document_emit(void)
                                               D_FORMAT_ID_ZIP,
                                               NULL,
                                               NULL));
-    D_TEST_REQUIRE(d_tests_report_doc_file_head("dtest_doc_box.zip",
-                                                "PK"));
+    D_TEST_REQUIRE(d_internal_tests_report_doc_file_head("dtest_doc_box.zip",
+                                                         "PK"));
     (void)remove("dtest_doc_box.zip");
 
     // NULL

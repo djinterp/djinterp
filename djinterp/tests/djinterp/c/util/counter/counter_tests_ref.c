@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/c/util/counter/counter_tests_ref.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 #include "./counter_tests.h"  // corresponding header
@@ -146,7 +146,7 @@ d_tests_counter_ref_make(void)
  */
 static
 bool
-d_tests_counter_ref_sequence(
+d_internal_tests_counter_ref_sequence(
     struct dj_counter_ref _ref
 )
 {
@@ -205,16 +205,17 @@ d_tests_counter_ref_operations(void)
                                                     0,
                                                     100));
 
-    D_TEST_REQUIRE(d_tests_counter_ref_sequence(d_counter_i16_ref(&plain)));
-    D_TEST_REQUIRE(d_tests_counter_ref_sequence(
+    D_TEST_REQUIRE(
+        d_internal_tests_counter_ref_sequence(d_counter_i16_ref(&plain)));
+    D_TEST_REQUIRE(d_internal_tests_counter_ref_sequence(
                        d_counter_i16_bounded_ref(&held)));
-    D_TEST_REQUIRE(d_tests_counter_ref_sequence(
+    D_TEST_REQUIRE(d_internal_tests_counter_ref_sequence(
                        d_counter_atomic_i16_ref(&shared)));
-    D_TEST_REQUIRE(d_tests_counter_ref_sequence(
+    D_TEST_REQUIRE(d_internal_tests_counter_ref_sequence(
                        d_counter_atomic_i16_bounded_ref(&shared_held)));
-    D_TEST_REQUIRE(d_tests_counter_ref_sequence(
+    D_TEST_REQUIRE(d_internal_tests_counter_ref_sequence(
                        d_counter_mutex_i16_ref(&guarded)));
-    D_TEST_REQUIRE(d_tests_counter_ref_sequence(
+    D_TEST_REQUIRE(d_internal_tests_counter_ref_sequence(
                        d_counter_mutex_i16_bounded_ref(&guarded_held)));
 
     // the bounds hold through a reference

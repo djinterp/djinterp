@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/modules/test/c/util/timer/test_timer_tests_event.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.11
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 #include "./test_timer_tests.h"  // corresponding header
 
@@ -29,7 +29,7 @@
  * @return `true` when the dispatcher was set up and both were bound.
  */
 static bool
-d_tests_test_timer_event_bind(
+d_internal_tests_test_timer_event_bind(
     struct dj_event_dispatcher* _dispatcher,
     struct dj_timer_event*      _start,
     struct dj_timer_event*      _stop
@@ -105,9 +105,9 @@ d_tests_test_timer_event_span(void)
     d_test_timer_event_init(&start,
                             &stop,
                             &timer);
-    D_TEST_REQUIRE(d_tests_test_timer_event_bind(&dispatcher,
-                                                 &start,
-                                                 &stop));
+    D_TEST_REQUIRE(d_internal_tests_test_timer_event_bind(&dispatcher,
+                                                          &start,
+                                                          &stop));
 
     (void)d_event_dispatcher_fire(&dispatcher,
                                   D_TESTS_TEST_TIMER_EVENT_BEGIN,
@@ -158,9 +158,9 @@ d_tests_test_timer_event_twice(void)
     d_test_timer_event_init(&start,
                             &stop,
                             &timer);
-    D_TEST_REQUIRE(d_tests_test_timer_event_bind(&dispatcher,
-                                                 &start,
-                                                 &stop));
+    D_TEST_REQUIRE(d_internal_tests_test_timer_event_bind(&dispatcher,
+                                                          &start,
+                                                          &stop));
 
     now = 10;
     (void)d_event_dispatcher_fire(&dispatcher,

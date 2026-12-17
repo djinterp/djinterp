@@ -27,7 +27,7 @@
 * path:      /tests/djinterp/modules/test/c/test_suite_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 /*
@@ -269,9 +269,10 @@ bool d_tests_test_suite_life_junit(void);
 //------------------------------------------------------------------------------
 #ifdef DTEST_SPEC_MODE
 
-// d_tests_test_suite_build_rows
+// dj_internal_tests_test_suite_build_rows
 //   constant: the building block's rows.
-static const struct dj_test_case_spec d_tests_test_suite_build_rows[] =
+static const struct dj_test_case_spec
+dj_internal_tests_test_suite_build_rows[] =
 {
     { "d_tests_test_suite_new_and_free",
       "a new suite is empty and frees cleanly, NULL included",
@@ -301,9 +302,9 @@ static const struct dj_test_case_spec d_tests_test_suite_build_rows[] =
                 "the first check to open a test notes it, once a suite")
 };
 
-// d_tests_test_suite_spec_rows
+// dj_internal_tests_test_suite_spec_rows
 //   constant: the spec block's rows.
-static const struct dj_test_case_spec d_tests_test_suite_spec_rows[] =
+static const struct dj_test_case_spec dj_internal_tests_test_suite_spec_rows[] =
 {
     { "d_tests_test_suite_spec_runs_once",
       "adding a spec runs each test function exactly once",
@@ -336,9 +337,10 @@ static const struct dj_test_case_spec d_tests_test_suite_spec_rows[] =
                 "a check sink takes the checks; a spec run hides it")
 };
 
-// d_tests_test_suite_report_rows
+// dj_internal_tests_test_suite_report_rows
 //   constant: the report block's rows.
-static const struct dj_test_case_spec d_tests_test_suite_report_rows[] =
+static const struct dj_test_case_spec
+dj_internal_tests_test_suite_report_rows[] =
 {
     { "d_tests_test_suite_exit_codes",
       "the run returns 0, 1 or 2 for passed, failed and error",
@@ -369,9 +371,9 @@ static const struct dj_test_case_spec d_tests_test_suite_report_rows[] =
       d_tests_test_suite_str_equal }
 };
 
-// d_tests_test_suite_note_rows
+// dj_internal_tests_test_suite_note_rows
 //   constant: the notes block's rows.
-static const struct dj_test_case_spec d_tests_test_suite_note_rows[] =
+static const struct dj_test_case_spec dj_internal_tests_test_suite_note_rows[] =
 {
     { "d_tests_test_suite_note_attaches",
       "a note goes to the node opened last, and is not a check",
@@ -393,9 +395,9 @@ static const struct dj_test_case_spec d_tests_test_suite_note_rows[] =
       d_tests_test_suite_note_spec }
 };
 
-// d_tests_test_suite_text_rows
+// dj_internal_tests_test_suite_text_rows
 //   constant: the text block's rows.
-static const struct dj_test_case_spec d_tests_test_suite_text_rows[] =
+static const struct dj_test_case_spec dj_internal_tests_test_suite_text_rows[] =
 {
     D_TEST_CASE(d_tests_test_suite_text_makers,
                 "the makers: a buffer, a string, a file; NULL is no text"),
@@ -423,9 +425,10 @@ static const struct dj_test_case_spec d_tests_test_suite_text_rows[] =
                 "two suites' local compares, through the helper")
 };
 
-// d_tests_test_suite_output_rows
+// dj_internal_tests_test_suite_output_rows
 //   constant: the output block's rows.
-static const struct dj_test_case_spec d_tests_test_suite_output_rows[] =
+static const struct dj_test_case_spec
+dj_internal_tests_test_suite_output_rows[] =
 {
     D_TEST_CASE(d_tests_test_suite_output_ostream,
                 "an ostream takes the report, over the stream beside it"),
@@ -443,9 +446,10 @@ static const struct dj_test_case_spec d_tests_test_suite_output_rows[] =
                 "the results table pads by columns, so its bars line up")
 };
 
-// d_tests_test_suite_settings_rows
+// dj_internal_tests_test_suite_settings_rows
 //   constant: the settings block's rows.
-static const struct dj_test_case_spec d_tests_test_suite_settings_rows[] =
+static const struct dj_test_case_spec
+dj_internal_tests_test_suite_settings_rows[] =
 {
     D_TEST_CASE(d_tests_test_suite_settings_knobs,
                 "each option starts from its knob"),
@@ -465,9 +469,9 @@ static const struct dj_test_case_spec d_tests_test_suite_settings_rows[] =
                 "with a sink and no suite, updates and stops still count")
 };
 
-// d_tests_test_suite_life_rows
+// dj_internal_tests_test_suite_life_rows
 //   constant: the lifecycle block's rows.
-static const struct dj_test_case_spec d_tests_test_suite_life_rows[] =
+static const struct dj_test_case_spec dj_internal_tests_test_suite_life_rows[] =
 {
     D_TEST_CASE(d_tests_test_suite_life_events,
                 "listeners hear the session, modules, blocks, tests, checks"),
@@ -485,60 +489,61 @@ static const struct dj_test_case_spec d_tests_test_suite_life_rows[] =
                 "the JUnit report: a case per test, failures, skips, escapes")
 };
 
-// d_tests_test_suite_blocks
+// dj_internal_tests_test_suite_blocks
 //   constant: the module's blocks, one per section translation unit.
-static const struct dj_test_block_spec d_tests_test_suite_blocks[] =
+static const struct dj_test_block_spec dj_internal_tests_test_suite_blocks[] =
 {
     { "building",
       "opening nodes, counting checks, describing and skipping",
-      d_tests_test_suite_build_rows,
-      sizeof(d_tests_test_suite_build_rows) /
-          sizeof(d_tests_test_suite_build_rows[0]) },
+      dj_internal_tests_test_suite_build_rows,
+      sizeof(dj_internal_tests_test_suite_build_rows) /
+          sizeof(dj_internal_tests_test_suite_build_rows[0]) },
     { "specs",
       "running declarative module specs",
-      d_tests_test_suite_spec_rows,
-      sizeof(d_tests_test_suite_spec_rows) /
-          sizeof(d_tests_test_suite_spec_rows[0]) },
+      dj_internal_tests_test_suite_spec_rows,
+      sizeof(dj_internal_tests_test_suite_spec_rows) /
+          sizeof(dj_internal_tests_test_suite_spec_rows[0]) },
     { "report",
       "exit codes, the results table, report detail and options",
-      d_tests_test_suite_report_rows,
-      sizeof(d_tests_test_suite_report_rows) /
-          sizeof(d_tests_test_suite_report_rows[0]) },
+      dj_internal_tests_test_suite_report_rows,
+      sizeof(dj_internal_tests_test_suite_report_rows) /
+          sizeof(dj_internal_tests_test_suite_report_rows[0]) },
     { "notes",
       "notes: where they attach, when they print, how they read",
-      d_tests_test_suite_note_rows,
-      sizeof(d_tests_test_suite_note_rows) /
-          sizeof(d_tests_test_suite_note_rows[0]) },
+      dj_internal_tests_test_suite_note_rows,
+      sizeof(dj_internal_tests_test_suite_note_rows) /
+          sizeof(dj_internal_tests_test_suite_note_rows[0]) },
     { "text",
       "comparing texts: what is the same, and what a difference notes",
-      d_tests_test_suite_text_rows,
-      sizeof(d_tests_test_suite_text_rows) /
-          sizeof(d_tests_test_suite_text_rows[0]) },
+      dj_internal_tests_test_suite_text_rows,
+      sizeof(dj_internal_tests_test_suite_text_rows) /
+          sizeof(dj_internal_tests_test_suite_text_rows[0]) },
     { "output",
       "where the report goes, and the columns a cell takes",
-      d_tests_test_suite_output_rows,
-      sizeof(d_tests_test_suite_output_rows) /
-          sizeof(d_tests_test_suite_output_rows[0]) },
+      dj_internal_tests_test_suite_output_rows,
+      sizeof(dj_internal_tests_test_suite_output_rows) /
+          sizeof(dj_internal_tests_test_suite_output_rows[0]) },
     { "settings",
       "colour, timing, stopping early, repeating and updating",
-      d_tests_test_suite_settings_rows,
-      sizeof(d_tests_test_suite_settings_rows) /
-          sizeof(d_tests_test_suite_settings_rows[0]) },
+      dj_internal_tests_test_suite_settings_rows,
+      sizeof(dj_internal_tests_test_suite_settings_rows) /
+          sizeof(dj_internal_tests_test_suite_settings_rows[0]) },
     { "lifecycle",
       "listeners, hooks, pausing, time limits, arrays and JUnit",
-      d_tests_test_suite_life_rows,
-      sizeof(d_tests_test_suite_life_rows) /
-          sizeof(d_tests_test_suite_life_rows[0]) }
+      dj_internal_tests_test_suite_life_rows,
+      sizeof(dj_internal_tests_test_suite_life_rows) /
+          sizeof(dj_internal_tests_test_suite_life_rows[0]) }
 };
 
-// d_tests_test_suite_module
+// dj_internal_tests_test_suite_module
 //   constant: the module spec.
-static const struct dj_test_module_spec d_tests_test_suite_module =
+static const struct dj_test_module_spec dj_internal_tests_test_suite_module =
 {
     "test_suite",
     "DTest's C face: building, running and reporting a suite",
-    d_tests_test_suite_blocks,
-    sizeof(d_tests_test_suite_blocks) / sizeof(d_tests_test_suite_blocks[0])
+    dj_internal_tests_test_suite_blocks,
+    sizeof(dj_internal_tests_test_suite_blocks) /
+    sizeof(dj_internal_tests_test_suite_blocks[0])
 };
 
 // d_tests_test_suite_spec
@@ -547,7 +552,7 @@ D_STATIC_INLINE
 const struct dj_test_module_spec*
 d_tests_test_suite_spec(void)
 {
-    return &d_tests_test_suite_module;
+    return &dj_internal_tests_test_suite_module;
 }
 
 #endif  // DTEST_SPEC_MODE

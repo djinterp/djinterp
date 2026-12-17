@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/test/c/test_suite_tests_specs.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.11.22
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 #include "./test_suite_tests.h"  // corresponding header
 
@@ -21,29 +21,29 @@
 #include <string.h>  // strcmp
 
 
-// d_tests_test_suite_calls
+// dj_internal_tests_test_suite_calls
 //   variable: how many times the counting inner test has run.
-static int d_tests_test_suite_calls = 0;
+static int dj_internal_tests_test_suite_calls = 0;
 
 /*
-d_tests_test_suite_inner_counting
+d_internal_tests_test_suite_inner_counting
   An inner test that counts its runs and passes.
 */
 static bool
-d_tests_test_suite_inner_counting(void)
+d_internal_tests_test_suite_inner_counting(void)
 {
-    d_tests_test_suite_calls++;
-    D_TEST_REQUIRE(d_tests_test_suite_calls > 0);
+    dj_internal_tests_test_suite_calls++;
+    D_TEST_REQUIRE(dj_internal_tests_test_suite_calls > 0);
 
     return true;
 }
 
 /*
-d_tests_test_suite_inner_second_fails
+d_internal_tests_test_suite_inner_second_fails
   An inner test whose second of three requires fails.
 */
 static bool
-d_tests_test_suite_inner_second_fails(void)
+d_internal_tests_test_suite_inner_second_fails(void)
 {
     D_TEST_REQUIRE(1 == 1);
     D_TEST_REQUIRE(1 == 2);
@@ -53,11 +53,11 @@ d_tests_test_suite_inner_second_fails(void)
 }
 
 /*
-d_tests_test_suite_inner_returns_false
+d_internal_tests_test_suite_inner_returns_false
   An inner test whose requires hold and which returns false.
 */
 static bool
-d_tests_test_suite_inner_returns_false(void)
+d_internal_tests_test_suite_inner_returns_false(void)
 {
     D_TEST_REQUIRE(true);
 
@@ -65,21 +65,21 @@ d_tests_test_suite_inner_returns_false(void)
 }
 
 /*
-d_tests_test_suite_inner_skips
+d_internal_tests_test_suite_inner_skips
   An inner test that skips itself.
 */
 static bool
-d_tests_test_suite_inner_skips(void)
+d_internal_tests_test_suite_inner_skips(void)
 {
     D_TEST_SKIP("needs a feature this build lacks");
 }
 
 /*
-d_tests_test_suite_inner_bare
+d_internal_tests_test_suite_inner_bare
   An inner test with no require, which returns true: one check, of its return.
 */
 static bool
-d_tests_test_suite_inner_bare(void)
+d_internal_tests_test_suite_inner_bare(void)
 {
     return true;
 }
@@ -94,10 +94,11 @@ d_tests_test_suite_spec_runs_once
 bool
 d_tests_test_suite_spec_runs_once(void)
 {
-    struct dj_test_case_spec row = { "counting", "counts its runs",
-                                     d_tests_test_suite_inner_counting };
+    struct dj_test_case_spec row = {
+        "counting", "counts its runs",
+        d_internal_tests_test_suite_inner_counting };
 
-    d_tests_test_suite_calls = 0;
+    dj_internal_tests_test_suite_calls = 0;
 
     struct dj_test_summary summary = {0};
     int                    code    = 0;
@@ -108,7 +109,7 @@ d_tests_test_suite_spec_runs_once(void)
                                               &code);
 
     D_TEST_REQUIRE(report != NULL);
-    D_TEST_REQUIRE(d_tests_test_suite_calls == 1);
+    D_TEST_REQUIRE(dj_internal_tests_test_suite_calls == 1);
     D_TEST_REQUIRE(summary.modules == 1);
     D_TEST_REQUIRE(summary.tests == 1);
     D_TEST_REQUIRE(summary.checks == 1);
@@ -128,8 +129,9 @@ d_tests_test_suite_spec_require
 bool
 d_tests_test_suite_spec_require(void)
 {
-    struct dj_test_case_spec row = { "second_fails", "fails its second",
-                                     d_tests_test_suite_inner_second_fails };
+    struct dj_test_case_spec row = {
+        "second_fails", "fails its second",
+        d_internal_tests_test_suite_inner_second_fails };
 
     struct dj_test_summary summary = {0};
     int                    code    = 0;
@@ -164,10 +166,12 @@ require counts its return as one check.
 bool
 d_tests_test_suite_spec_false_return(void)
 {
-    struct dj_test_case_spec row  = { "returns_false", "returns false",
-                                      d_tests_test_suite_inner_returns_false };
-    struct dj_test_case_spec bare = { "bare", "returns true, checks nothing",
-                                      d_tests_test_suite_inner_bare };
+    struct dj_test_case_spec row  = {
+        "returns_false", "returns false",
+        d_internal_tests_test_suite_inner_returns_false };
+    struct dj_test_case_spec bare = {
+        "bare", "returns true, checks nothing",
+        d_internal_tests_test_suite_inner_bare };
 
     struct dj_test_summary summary = {0};
     int                    code    = 0;
@@ -236,7 +240,7 @@ bool
 d_tests_test_suite_spec_skip(void)
 {
     struct dj_test_case_spec row = { "skips", "skips itself",
-                                     d_tests_test_suite_inner_skips };
+                                     d_internal_tests_test_suite_inner_skips };
 
     struct dj_test_summary summary = {0};
     int                    code    = 0;
@@ -268,10 +272,11 @@ d_tests_test_suite_spec_filter
 bool
 d_tests_test_suite_spec_filter(void)
 {
-    struct dj_test_case_spec row = { "counting", "counts its runs",
-                                     d_tests_test_suite_inner_counting };
+    struct dj_test_case_spec row = {
+        "counting", "counts its runs",
+        d_internal_tests_test_suite_inner_counting };
 
-    d_tests_test_suite_calls = 0;
+    dj_internal_tests_test_suite_calls = 0;
 
     struct dj_test_summary summary = {0};
     int                    code    = 0;
@@ -282,7 +287,7 @@ d_tests_test_suite_spec_filter(void)
                                               &code);
 
     D_TEST_REQUIRE(report != NULL);
-    D_TEST_REQUIRE(d_tests_test_suite_calls == 1);
+    D_TEST_REQUIRE(dj_internal_tests_test_suite_calls == 1);
     D_TEST_REQUIRE(summary.tests == 1);
     free(report);
 
@@ -291,7 +296,7 @@ d_tests_test_suite_spec_filter(void)
                                         &summary,
                                         &code);
     D_TEST_REQUIRE(report != NULL);
-    D_TEST_REQUIRE(d_tests_test_suite_calls == 1);
+    D_TEST_REQUIRE(dj_internal_tests_test_suite_calls == 1);
     D_TEST_REQUIRE(summary.modules == 0);
     D_TEST_REQUIRE(summary.tests == 0);
     D_TEST_REQUIRE(code == D_TEST_SUITE_EXIT_FAILED);
@@ -302,20 +307,20 @@ d_tests_test_suite_spec_filter(void)
     return true;
 }
 
-// d_tests_test_suite_middle_checks
+// dj_internal_tests_test_suite_middle_checks
 //   variable: the checks the middle suite counted, read by the nesting test.
-static size_t d_tests_test_suite_middle_checks = 0;
+static size_t dj_internal_tests_test_suite_middle_checks = 0;
 
 /*
-d_tests_test_suite_inner_middle
+d_internal_tests_test_suite_inner_middle
   A middle test that runs an inner spec of its own, then requires twice: the
 two must reach the middle suite, not the inner one and not stderr.
 */
 static bool
-d_tests_test_suite_inner_middle(void)
+d_internal_tests_test_suite_inner_middle(void)
 {
     struct dj_test_case_spec row = { "bare", "returns true",
-                                     d_tests_test_suite_inner_bare };
+                                     d_internal_tests_test_suite_inner_bare };
 
     struct dj_test_summary summary = {0};
     int                    code    = 0;
@@ -343,7 +348,7 @@ bool
 d_tests_test_suite_spec_nesting(void)
 {
     struct dj_test_case_spec row = { "middle", "runs an inner spec",
-                                     d_tests_test_suite_inner_middle };
+                                     d_internal_tests_test_suite_inner_middle };
 
     struct dj_test_summary summary = {0};
     int                    code    = 0;
@@ -354,40 +359,40 @@ d_tests_test_suite_spec_nesting(void)
                                               &code);
 
     D_TEST_REQUIRE(report != NULL);
-    d_tests_test_suite_middle_checks = summary.checks;
-    D_TEST_REQUIRE(d_tests_test_suite_middle_checks == 2);
+    dj_internal_tests_test_suite_middle_checks = summary.checks;
+    D_TEST_REQUIRE(dj_internal_tests_test_suite_middle_checks == 2);
     D_TEST_REQUIRE(code == D_TEST_SUITE_EXIT_PASSED);
     free(report);
 
     return true;
 }
 
-// d_tests_test_suite_expected
+// dj_internal_tests_test_suite_expected
 //   variable: how many of the expecting inner test's four checks it reached.
-static int d_tests_test_suite_expected = 0;
+static int dj_internal_tests_test_suite_expected = 0;
 
 /*
-d_tests_test_suite_inner_expects
+d_internal_tests_test_suite_inner_expects
   An inner test whose second of four expectations fails; it goes on to the
 end and returns true, and records what each D_TEST_EXPECT gave.
 */
 static bool
-d_tests_test_suite_inner_expects(void)
+d_internal_tests_test_suite_inner_expects(void)
 {
     const bool first  = D_TEST_EXPECT(1 == 1);
     const bool second = D_TEST_EXPECT(1 == 2);
 
-    d_tests_test_suite_expected = 2;
+    dj_internal_tests_test_suite_expected = 2;
 
     // the values the two gave: true, then false
     if ( (first) &&
          (!second) )
     {
-        d_tests_test_suite_expected++;
+        dj_internal_tests_test_suite_expected++;
     }
 
     (void)D_TEST_EXPECT(2 == 2);
-    d_tests_test_suite_expected++;
+    dj_internal_tests_test_suite_expected++;
 
     return true;
 }
@@ -404,13 +409,14 @@ d_tests_test_suite_spec_expect
 bool
 d_tests_test_suite_spec_expect(void)
 {
-    struct dj_test_case_spec row = { "expects", "four expectations",
-                                     d_tests_test_suite_inner_expects };
+    struct dj_test_case_spec row = {
+        "expects", "four expectations",
+        d_internal_tests_test_suite_inner_expects };
 
     struct dj_test_summary summary = {0};
     int                    code    = 0;
 
-    d_tests_test_suite_expected = 0;
+    dj_internal_tests_test_suite_expected = 0;
 
     char* report = d_tests_test_suite_run_row(&row,
                                               NULL,
@@ -418,7 +424,7 @@ d_tests_test_suite_spec_expect(void)
                                               &code);
 
     D_TEST_REQUIRE(report != NULL);
-    D_TEST_REQUIRE(d_tests_test_suite_expected == 4);
+    D_TEST_REQUIRE(dj_internal_tests_test_suite_expected == 4);
     D_TEST_REQUIRE(summary.checks == 3);
     D_TEST_REQUIRE(summary.checks_failed == 1);
     D_TEST_REQUIRE(summary.tests_failed == 1);
@@ -443,13 +449,13 @@ struct dj_tests_test_suite_point
 };
 
 /*
-d_tests_test_suite_inner_variadic
+d_internal_tests_test_suite_inner_variadic
   An inner test whose requires hold a comma no parenthesis protects: a
 compound literal's, which C's preprocessor splits as it splits a C++
 template's arguments.
 */
 static bool
-d_tests_test_suite_inner_variadic(void)
+d_internal_tests_test_suite_inner_variadic(void)
 {
     D_TEST_REQUIRE((struct dj_tests_test_suite_point){ 1, 2 }.y == 2);
     D_TEST_REQUIRE((struct dj_tests_test_suite_point){ 3, 4 }.x == 4);
@@ -467,8 +473,9 @@ d_tests_test_suite_spec_variadic
 bool
 d_tests_test_suite_spec_variadic(void)
 {
-    struct dj_test_case_spec row = { "variadic", "two bare commas",
-                                     d_tests_test_suite_inner_variadic };
+    struct dj_test_case_spec row = {
+        "variadic", "two bare commas",
+        d_internal_tests_test_suite_inner_variadic };
 
     struct dj_test_summary summary = {0};
     int                    code    = 0;
@@ -490,13 +497,13 @@ d_tests_test_suite_spec_variadic(void)
     return true;
 }
 
-// d_tests_test_suite_case_rows
+// dj_internal_tests_test_suite_case_rows
 //   constant: two rows written by D_TEST_CASE.
-static const struct dj_test_case_spec d_tests_test_suite_case_rows[] =
+static const struct dj_test_case_spec dj_internal_tests_test_suite_case_rows[] =
 {
-    D_TEST_CASE(d_tests_test_suite_inner_bare,
+    D_TEST_CASE(d_internal_tests_test_suite_inner_bare,
                 "returns true"),
-    D_TEST_CASE(d_tests_test_suite_inner_returns_false,
+    D_TEST_CASE(d_internal_tests_test_suite_inner_returns_false,
                 "returns false")
 };
 
@@ -511,16 +518,19 @@ d_tests_test_suite_spec_case
 bool
 d_tests_test_suite_spec_case(void)
 {
-    const struct dj_test_case_spec* const rows = d_tests_test_suite_case_rows;
+    const struct dj_test_case_spec* const rows =
+        dj_internal_tests_test_suite_case_rows;
 
     D_TEST_REQUIRE(strcmp(rows[0].name,
-                          "d_tests_test_suite_inner_bare") == 0);
+                          "d_internal_tests_test_suite_inner_bare") == 0);
     D_TEST_REQUIRE(strcmp(rows[0].descriptor,
                           "returns true") == 0);
-    D_TEST_REQUIRE(rows[0].fn == d_tests_test_suite_inner_bare);
-    D_TEST_REQUIRE(strcmp(rows[1].name,
-                          "d_tests_test_suite_inner_returns_false") == 0);
-    D_TEST_REQUIRE(rows[1].fn == d_tests_test_suite_inner_returns_false);
+    D_TEST_REQUIRE(rows[0].fn == d_internal_tests_test_suite_inner_bare);
+    D_TEST_REQUIRE(strcmp(
+                       rows[1].name,
+                       "d_internal_tests_test_suite_inner_returns_false") == 0);
+    D_TEST_REQUIRE(
+        rows[1].fn == d_internal_tests_test_suite_inner_returns_false);
 
     struct dj_test_summary summary = {0};
     int                    code    = 0;
@@ -533,8 +543,8 @@ d_tests_test_suite_spec_case(void)
     D_TEST_REQUIRE(report != NULL);
     D_TEST_REQUIRE(code == D_TEST_SUITE_EXIT_PASSED);
     D_TEST_REQUIRE(d_tests_test_suite_contains(report,
-                                               "[PASS] d_tests_test_suite_"
-                                               "inner_bare\n"));
+                                               "[PASS] d_internal_tests_"
+                                               "test_suite_inner_bare\n"));
     free(report);
     report = d_tests_test_suite_run_row(&rows[1],
                                         NULL,
@@ -542,17 +552,18 @@ d_tests_test_suite_spec_case(void)
                                         &code);
     D_TEST_REQUIRE(report != NULL);
     D_TEST_REQUIRE(code == D_TEST_SUITE_EXIT_FAILED);
-    D_TEST_REQUIRE(d_tests_test_suite_contains(report,
-                                               "[FAIL] d_tests_test_suite_"
-                                               "inner_returns_false\n"));
+    D_TEST_REQUIRE(d_tests_test_suite_contains(
+                       report,
+                       "[FAIL] d_internal_tests_test_suite_"
+                       "inner_returns_false\n"));
     free(report);
 
     return true;
 }
 
-// d_tests_test_suite_sink_tally
+// dj_internal_tests_test_suite_sink_tally
 //   struct: what the sink's test's sink was given.
-struct d_tests_test_suite_sink_tally
+struct dj_internal_tests_test_suite_sink_tally
 {
     int  checks;
     int  failed;
@@ -567,12 +578,12 @@ struct d_tests_test_suite_sink_tally
 };
 
 /*
-d_tests_test_suite_sink_check
+d_internal_tests_test_suite_sink_check
   The sink's check function: counts the check, and keeps what the first
 failed one said.
 */
 static void
-d_tests_test_suite_sink_check(
+d_internal_tests_test_suite_sink_check(
     void*       _context,
     bool        _result,
     const char* _text,
@@ -581,7 +592,7 @@ d_tests_test_suite_sink_check(
     int         _line
 )
 {
-    struct d_tests_test_suite_sink_tally* tally = _context;
+    struct dj_internal_tests_test_suite_sink_tally* tally = _context;
 
     (void)_message;
     tally->checks++;
@@ -601,16 +612,16 @@ d_tests_test_suite_sink_check(
 }
 
 /*
-d_tests_test_suite_sink_skip
+d_internal_tests_test_suite_sink_skip
   The sink's skip function.
 */
 static void
-d_tests_test_suite_sink_skip(
+d_internal_tests_test_suite_sink_skip(
     void*       _context,
     const char* _reason
 )
 {
-    struct d_tests_test_suite_sink_tally* tally = _context;
+    struct dj_internal_tests_test_suite_sink_tally* tally = _context;
 
     tally->skips++;
     tally->reason_kept = ( (_reason) &&
@@ -621,16 +632,16 @@ d_tests_test_suite_sink_skip(
 }
 
 /*
-d_tests_test_suite_sink_note
+d_internal_tests_test_suite_sink_note
   The sink's note function: a formatted note, or a text check's.
 */
 static void
-d_tests_test_suite_sink_note(
+d_internal_tests_test_suite_sink_note(
     void*       _context,
     const char* _text
 )
 {
-    struct d_tests_test_suite_sink_tally* tally = _context;
+    struct dj_internal_tests_test_suite_sink_tally* tally = _context;
 
     tally->notes++;
 
@@ -652,12 +663,12 @@ d_tests_test_suite_sink_note(
 }
 
 /*
-d_tests_test_suite_inner_sink_checks
+d_internal_tests_test_suite_inner_sink_checks
   An inner test, run by a C suite while the sink's test has its sink
 installed, whose require fails: the inner suite counts it, not the sink.
 */
 static bool
-d_tests_test_suite_inner_sink_checks(void)
+d_internal_tests_test_suite_inner_sink_checks(void)
 {
     D_TEST_REQUIRE(1 == 2);
 
@@ -683,14 +694,16 @@ a text check with no suite go to it; a spec run hides it, and gives it back.
 bool
 d_tests_test_suite_spec_sink(void)
 {
-    struct d_tests_test_suite_sink_tally tally = {0};
-    const struct dj_test_check_sink      sink  = {d_tests_test_suite_sink_check,
-                                                  d_tests_test_suite_sink_skip,
-                                                  d_tests_test_suite_sink_note,
-                                                    &tally };
+    struct dj_internal_tests_test_suite_sink_tally tally = {0};
+    const struct dj_test_check_sink                sink  = {
+        d_internal_tests_test_suite_sink_check,
+        d_internal_tests_test_suite_sink_skip,
+        d_internal_tests_test_suite_sink_note,
+        &tally };
     const struct dj_test_check_sink      silent = { NULL, NULL, NULL, NULL };
     struct dj_test_case_spec             row    = {
-        "inner", "fails a require", d_tests_test_suite_inner_sink_checks };
+        "inner", "fails a require",
+        d_internal_tests_test_suite_inner_sink_checks };
     struct dj_test_summary               summary = {0};
     int                                  code    = 0;
     int                                  line    = 0;

@@ -15,7 +15,7 @@
 * path:      /src/djinterp/c/filesys/file_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/filesys/file_common.h"  // corresponding header
 // std
@@ -80,7 +80,7 @@
     #define D_INTERNAL_COMMON_CREATE_FILE CreateFileA
 #endif  // D_INTERNAL_FILE_WIDE == 1
 
-// d_internal_file_notify_handler
+// dj_internal_file_notify_handler
 //   variable: the active notification handler, or NULL for none.
 //   Set-once-at-startup is the contract: this is a plain pointer, not an
 // atomic, because the alternative is to make every filesys module depend on
@@ -88,15 +88,15 @@
 // mid-call) that no sane program needs. A build with notifications compiled
 // out keeps it too, never read, so that each call below is one definition.
 #if D_CFG_IS_ON(D_CFG_FILE_NOTIFY_DEFAULT_HANDLER)
-    static fn_file_notify d_internal_file_notify_handler =
+    static fn_file_notify dj_internal_file_notify_handler =
         d_file_notify_default_handler;
 #else
-    static fn_file_notify d_internal_file_notify_handler = NULL;
+    static fn_file_notify dj_internal_file_notify_handler = NULL;
 #endif  // D_CFG_FILE_NOTIFY_DEFAULT_HANDLER
 
-// d_internal_file_notify_context
+// dj_internal_file_notify_context
 //   variable: opaque cookie handed back to the active handler.
-static void* d_internal_file_notify_context = NULL;
+static void* dj_internal_file_notify_context = NULL;
 
 
 //==============================================================================
@@ -114,8 +114,8 @@ d_file_notify_set_handler(
     void*          _context
 )
 {
-    d_internal_file_notify_handler = _handler;
-    d_internal_file_notify_context = _context;
+    dj_internal_file_notify_handler = _handler;
+    dj_internal_file_notify_context = _context;
 
     return;
 }
@@ -134,12 +134,12 @@ d_file_notify_get_handler(
     if (_context)
     {
         *_context = (D_INTERNAL_COMMON_NOTIFY_ON)
-                        ? d_internal_file_notify_context
+                        ? dj_internal_file_notify_context
                         : NULL;
     }
 
     return (D_INTERNAL_COMMON_NOTIFY_ON)
-               ? d_internal_file_notify_handler
+               ? dj_internal_file_notify_handler
                : NULL;
 }
 
@@ -267,7 +267,7 @@ d_internal_file_notify_emit(
 )
 {
     const fn_file_notify handler = (D_INTERNAL_COMMON_NOTIFY_ON)
-                                       ? d_internal_file_notify_handler
+                                       ? dj_internal_file_notify_handler
                                        : NULL;
 
     // no handler is the common case; do not build a record nobody reads
@@ -283,7 +283,7 @@ d_internal_file_notify_emit(
                                           _message };
 
     handler(&notice,
-            d_internal_file_notify_context);
+            dj_internal_file_notify_context);
 
     return;
 }
@@ -447,10 +447,10 @@ struct dj_internal_file_errno_pair
     int   code;   // the errno that names it
 };
 
-// d_internal_file_errno_pairs
+// dj_internal_file_errno_pairs
 //   constant: the reasons a caller can act on, each with its errno. Any other
 // reason is an I/O failure, which is what it looks like from outside.
-static const struct dj_internal_file_errno_pair d_internal_file_errno_pairs[] =
+static const struct dj_internal_file_errno_pair dj_internal_file_errno_pairs[] =
 {
     { ERROR_FILE_NOT_FOUND,        ENOENT       },
     { ERROR_PATH_NOT_FOUND,        ENOENT       },
@@ -489,7 +489,7 @@ d_internal_file_errno_win32
   One table for every module that calls Win32 directly - a search, a move, a
 handle query - so a reason reads the same whichever call met it. Only the
 reasons a caller can act on get a name of their own
-(d_internal_file_errno_pairs); the rest are I/O failures. A failure is no hot
+(dj_internal_file_errno_pairs); the rest are I/O failures. A failure is no hot
 path, so the table is searched in order.
 */
 int
@@ -497,15 +497,15 @@ d_internal_file_errno_win32(
     DWORD _error
 )
 {
-    const size_t count = sizeof(d_internal_file_errno_pairs) /
-                         sizeof(d_internal_file_errno_pairs[0]);
+    const size_t count = sizeof(dj_internal_file_errno_pairs) /
+                         sizeof(dj_internal_file_errno_pairs[0]);
 
     // the reasons a caller can act on
     for (size_t index = 0u; index < count; index++)
     {
-        if (d_internal_file_errno_pairs[index].error == _error)
+        if (dj_internal_file_errno_pairs[index].error == _error)
         {
-            return d_internal_file_errno_pairs[index].code;
+            return dj_internal_file_errno_pairs[index].code;
         }
     }
 

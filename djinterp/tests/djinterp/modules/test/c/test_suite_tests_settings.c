@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/test/c/test_suite_tests_settings.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 #include "./test_suite_tests.h"  // corresponding header
 
@@ -37,7 +37,7 @@
  * @return the suite, or `NULL`.
  */
 static struct dj_test_suite*
-d_tests_test_suite_set_suite(
+d_internal_tests_test_suite_set_suite(
     struct dj_test_suite_options* _options,
     FILE**                        _stream
 )
@@ -68,7 +68,7 @@ d_tests_test_suite_set_suite(
  * @return `true` if it fit.
  */
 static bool
-d_tests_test_suite_set_path(
+d_internal_tests_test_suite_set_path(
     char*       _path,
     size_t      _size,
     const char* _name
@@ -92,7 +92,7 @@ d_tests_test_suite_set_path(
  * @return `true` if written.
  */
 static bool
-d_tests_test_suite_set_write(
+d_internal_tests_test_suite_set_write(
     const char* _path,
     const char* _text
 )
@@ -126,27 +126,27 @@ d_tests_test_suite_set_write(
 }
 
 // the inner spec tests the stop and repeat cases run
-static bool d_tests_test_suite_set_passes(void) { return true; }
-static bool d_tests_test_suite_set_fails(void)  { return false; }
+static bool d_internal_tests_test_suite_set_passes(void) { return true; }
+static bool d_internal_tests_test_suite_set_fails(void)  { return false; }
 
-// d_tests_test_suite_set_pfp
+// dj_internal_tests_test_suite_set_pfp
 //   constant: pass, fail, pass.
-static const struct dj_test_case_spec d_tests_test_suite_set_pfp[] =
+static const struct dj_test_case_spec dj_internal_tests_test_suite_set_pfp[] =
 {
-    { "first",  "passes", d_tests_test_suite_set_passes },
-    { "second", "fails",  d_tests_test_suite_set_fails },
-    { "third",  "passes", d_tests_test_suite_set_passes }
+    { "first",  "passes", d_internal_tests_test_suite_set_passes },
+    { "second", "fails",  d_internal_tests_test_suite_set_fails },
+    { "third",  "passes", d_internal_tests_test_suite_set_passes }
 };
 
-// d_tests_test_suite_set_ffff
+// dj_internal_tests_test_suite_set_ffff
 //   constant: fail four times, then pass.
-static const struct dj_test_case_spec d_tests_test_suite_set_ffff[] =
+static const struct dj_test_case_spec dj_internal_tests_test_suite_set_ffff[] =
 {
-    { "one",   "fails",  d_tests_test_suite_set_fails },
-    { "two",   "fails",  d_tests_test_suite_set_fails },
-    { "three", "fails",  d_tests_test_suite_set_fails },
-    { "four",  "fails",  d_tests_test_suite_set_fails },
-    { "five",  "passes", d_tests_test_suite_set_passes }
+    { "one",   "fails",  d_internal_tests_test_suite_set_fails },
+    { "two",   "fails",  d_internal_tests_test_suite_set_fails },
+    { "three", "fails",  d_internal_tests_test_suite_set_fails },
+    { "four",  "fails",  d_internal_tests_test_suite_set_fails },
+    { "five",  "passes", d_internal_tests_test_suite_set_passes }
 };
 
 /**
@@ -160,7 +160,7 @@ static const struct dj_test_case_spec d_tests_test_suite_set_ffff[] =
  * @return the report, the caller's to free; or `NULL`.
  */
 static char*
-d_tests_test_suite_set_run(
+d_internal_tests_test_suite_set_run(
     const struct dj_test_case_spec* _rows,
     size_t                          _count,
     struct dj_test_suite_options*   _options,
@@ -182,8 +182,8 @@ d_tests_test_suite_set_run(
     module.count      = 1;
 
     struct dj_test_suite* const suite =
-        d_tests_test_suite_set_suite(_options,
-                                     &stream);
+        d_internal_tests_test_suite_set_suite(_options,
+                                              &stream);
 
     // no suite
     if (!suite)
@@ -335,11 +335,12 @@ d_tests_test_suite_settings_color(void)
     d_test_suite_options_init(&options);
     options.color = D_TEST_SUITE_COLOR_ALWAYS;
 
-    char* report = d_tests_test_suite_set_run(d_tests_test_suite_set_pfp,
-                                              3,
-                                              &options,
-                                              &summary,
-                                              &code);
+    char* report = d_internal_tests_test_suite_set_run(
+                       dj_internal_tests_test_suite_set_pfp,
+                       3,
+                       &options,
+                       &summary,
+                       &code);
 
     D_TEST_REQUIRE(report != NULL);
     D_TEST_EXPECT(d_tests_test_suite_contains(report,
@@ -363,11 +364,12 @@ d_tests_test_suite_settings_color(void)
     {
         d_test_suite_options_init(&options);
         options.color = color;
-        report        = d_tests_test_suite_set_run(d_tests_test_suite_set_pfp,
-                                                   3,
-                                                   &options,
-                                                   &summary,
-                                                   &code);
+        report        = d_internal_tests_test_suite_set_run(
+                            dj_internal_tests_test_suite_set_pfp,
+                            3,
+                            &options,
+                            &summary,
+                            &code);
         D_TEST_REQUIRE(report != NULL);
         D_TEST_EXPECT(!d_tests_test_suite_contains(report,
                                                    "\033["));
@@ -417,11 +419,12 @@ d_tests_test_suite_settings_timing(void)
     options.timing    = true;
     options.time_unit = D_TEST_SUITE_TIME_NS;
 
-    char* report = d_tests_test_suite_set_run(d_tests_test_suite_set_pfp,
-                                              3,
-                                              &options,
-                                              &summary,
-                                              &code);
+    char* report = d_internal_tests_test_suite_set_run(
+                       dj_internal_tests_test_suite_set_pfp,
+                       3,
+                       &options,
+                       &summary,
+                       &code);
 
     D_TEST_REQUIRE(report != NULL);
     D_TEST_EXPECT(d_tests_test_suite_contains(report,
@@ -439,11 +442,12 @@ d_tests_test_suite_settings_timing(void)
 
     d_test_suite_options_init(&options);
     options.timing = false;
-    report         = d_tests_test_suite_set_run(d_tests_test_suite_set_pfp,
-                                                3,
-                                                &options,
-                                                &summary,
-                                                &code);
+    report         = d_internal_tests_test_suite_set_run(
+                         dj_internal_tests_test_suite_set_pfp,
+                         3,
+                         &options,
+                         &summary,
+                         &code);
     D_TEST_REQUIRE(report != NULL);
     D_TEST_EXPECT(!d_tests_test_suite_contains(report,
                                                "  time:"));
@@ -502,11 +506,12 @@ d_tests_test_suite_settings_stop(void)
     d_test_suite_options_init(&options);
     options.stop_on_failure = true;
 
-    char* report = d_tests_test_suite_set_run(d_tests_test_suite_set_pfp,
-                                              3,
-                                              &options,
-                                              &summary,
-                                              &code);
+    char* report = d_internal_tests_test_suite_set_run(
+                       dj_internal_tests_test_suite_set_pfp,
+                       3,
+                       &options,
+                       &summary,
+                       &code);
 
     D_TEST_REQUIRE(report != NULL);
     D_TEST_EXPECT(code == D_TEST_SUITE_EXIT_FAILED);
@@ -527,8 +532,8 @@ d_tests_test_suite_settings_stop(void)
     d_test_suite_options_init(&options);
     options.max_failures = 2;
     options.show         = D_TEST_SUITE_SHOW_FAILURES;
-    report               = d_tests_test_suite_set_run(
-                               d_tests_test_suite_set_ffff,
+    report               = d_internal_tests_test_suite_set_run(
+                               dj_internal_tests_test_suite_set_ffff,
                                5,
                                &options,
                                &summary,
@@ -544,8 +549,8 @@ d_tests_test_suite_settings_stop(void)
     d_test_suite_options_init(&options);
 
     struct dj_test_suite* const suite =
-        d_tests_test_suite_set_suite(&options,
-                                     &stream);
+        d_internal_tests_test_suite_set_suite(&options,
+                                              &stream);
 
     D_TEST_REQUIRE(suite != NULL);
     D_TEST_REQUIRE( (d_test_suite_module(suite,
@@ -597,14 +602,14 @@ d_tests_test_suite_settings_repeat(void)
     {
         "set_block",
         "passes",
-        d_tests_test_suite_set_pfp,
+        dj_internal_tests_test_suite_set_pfp,
         1
     };
     static const struct dj_test_block_spec fail_block =
     {
         "set_block",
         "fails",
-        d_tests_test_suite_set_pfp,
+        dj_internal_tests_test_suite_set_pfp,
         2
     };
     static const struct dj_test_module_spec pass_module =
@@ -621,9 +626,9 @@ d_tests_test_suite_settings_repeat(void)
     char path[512]   = {0};
     char output[600] = {0};
 
-    D_TEST_REQUIRE(d_tests_test_suite_set_path(path,
-                                               sizeof(path),
-                                               "dtest_repeat.txt"));
+    D_TEST_REQUIRE(d_internal_tests_test_suite_set_path(path,
+                                                        sizeof(path),
+                                                        "dtest_repeat.txt"));
     (void)snprintf(output,
                    sizeof(output),
                    "--output=%s",
@@ -691,17 +696,18 @@ d_tests_test_suite_settings_update(void)
     FILE*                        stream   = NULL;
     char                         path[512] = {0};
 
-    D_TEST_REQUIRE(d_tests_test_suite_set_path(path,
-                                               sizeof(path),
-                                               "dtest_update.txt"));
-    D_TEST_REQUIRE(d_tests_test_suite_set_write(path,
-                                                "old\n"));
+    D_TEST_REQUIRE(d_internal_tests_test_suite_set_path(path,
+                                                        sizeof(path),
+                                                        "dtest_update.txt"));
+    D_TEST_REQUIRE(d_internal_tests_test_suite_set_write(path,
+                                                         "old\n"));
 
     // the mode off: the file stays
     d_test_suite_options_init(&options);
 
-    struct dj_test_suite* suite = d_tests_test_suite_set_suite(&options,
-                                                               &stream);
+    struct dj_test_suite* suite = d_internal_tests_test_suite_set_suite(
+                                      &options,
+                                      &stream);
 
     D_TEST_REQUIRE(suite != NULL);
     D_TEST_EXPECT(!d_test_suite_updating(suite));
@@ -728,8 +734,8 @@ d_tests_test_suite_settings_update(void)
     // the mode on: rewritten, failed and counted
     d_test_suite_options_init(&options);
     options.update = true;
-    suite          = d_tests_test_suite_set_suite(&options,
-                                                  &stream);
+    suite          = d_internal_tests_test_suite_set_suite(&options,
+                                                           &stream);
     D_TEST_REQUIRE(suite != NULL);
     D_TEST_EXPECT(d_test_suite_updating(suite));
     D_TEST_REQUIRE(d_test_suite_test(suite,
@@ -767,8 +773,8 @@ d_tests_test_suite_settings_update(void)
 
     // a missing expected file is written
     (void)remove(path);
-    suite = d_tests_test_suite_set_suite(&options,
-                                         &stream);
+    suite = d_internal_tests_test_suite_set_suite(&options,
+                                                  &stream);
     D_TEST_REQUIRE(suite != NULL);
     D_TEST_REQUIRE(d_test_suite_test(suite,
                                      "missing"));
@@ -795,10 +801,10 @@ d_tests_test_suite_settings_update(void)
 }
 
 // the sink the sinkless case installs: it counts what reaches it
-static size_t g_d_tests_test_suite_set_failed = 0;
+static size_t dj_internal_tests_test_suite_set_failed = 0;
 
 static void
-d_tests_test_suite_set_check(
+d_internal_tests_test_suite_set_check(
     void*       _context,
     bool        _result,
     const char* _text,
@@ -816,7 +822,7 @@ d_tests_test_suite_set_check(
     // a failure is counted
     if (!_result)
     {
-        g_d_tests_test_suite_set_failed++;
+        dj_internal_tests_test_suite_set_failed++;
     }
 
     return;
@@ -835,13 +841,11 @@ d_tests_test_suite_settings_sinkless
 bool
 d_tests_test_suite_settings_sinkless(void)
 {
-    const struct dj_test_check_sink sink   = { d_tests_test_suite_set_check,
-                                               NULL,
-                                               NULL,
-                                               NULL };
+    const struct dj_test_check_sink sink   = {
+        d_internal_tests_test_suite_set_check, NULL, NULL, NULL };
     const size_t                    before = d_test_suite_updated_count();
 
-    g_d_tests_test_suite_set_failed = 0;
+    dj_internal_tests_test_suite_set_failed = 0;
 
     const struct dj_test_check_sink* const outer =
         d_test_suite_set_check_sink(&sink);
@@ -867,7 +871,7 @@ d_tests_test_suite_settings_sinkless(void)
     D_TEST_EXPECT(!counted);
     D_TEST_EXPECT(back);
     D_TEST_EXPECT(reset == was);
-    D_TEST_EXPECT(g_d_tests_test_suite_set_failed == 1);
+    D_TEST_EXPECT(dj_internal_tests_test_suite_set_failed == 1);
     D_TEST_EXPECT(d_test_suite_updated_count() == before + 1);
     D_TEST_EXPECT(taken);
     D_TEST_EXPECT(!again);

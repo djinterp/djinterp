@@ -18,7 +18,7 @@
 * path:      /src/djinterp/c/memory/arena.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/memory/arena.h"  // corresponding header
 // std
@@ -2174,9 +2174,9 @@ d_internal_arena_source_max_size(
 
 #endif  // D_INTERNAL_MEM_SOURCE_MAX_SIZE
 
-// d_internal_arena_source_vtable
+// dj_internal_arena_source_vtable
 //   constant: the operation table that presents an arena as a byte source.
-static const struct dj_mem_source_vtable d_internal_arena_source_vtable =
+static const struct dj_mem_source_vtable dj_internal_arena_source_vtable =
 {
     d_internal_arena_source_allocate,
     d_internal_arena_source_release
@@ -2205,8 +2205,8 @@ d_arena_as_source(
 {
     const struct dj_mem_source source =
     {
-        (_arena) ? &d_internal_arena_source_vtable : NULL,  // vtable
-        (void*)_arena                                       // context
+        (_arena) ? &dj_internal_arena_source_vtable : NULL,  // vtable
+        (void*)_arena                                        // context
     };
 
     return source;

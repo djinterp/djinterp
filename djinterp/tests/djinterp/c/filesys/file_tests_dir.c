@@ -18,7 +18,7 @@
 * path:      /tests/djinterp/c/filesys/file_tests_dir.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.11.06
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 // std
@@ -34,7 +34,7 @@
  *****************************************************************************/
 
 static
-void d_fs_tests_dir_mkdir(
+void d_internal_tests_fs_dir_mkdir(
     struct dj_test_suite* _suite
 )
 {
@@ -68,7 +68,7 @@ void d_fs_tests_dir_mkdir(
  *****************************************************************************/
 
 static
-void d_fs_tests_dir_mkdir_p(
+void d_internal_tests_fs_dir_mkdir_p(
     struct dj_test_suite* _suite
 )
 {
@@ -120,7 +120,7 @@ void d_fs_tests_dir_mkdir_p(
  *****************************************************************************/
 
 static
-void d_fs_tests_dir_rmdir(
+void d_internal_tests_fs_dir_rmdir(
     struct dj_test_suite* _suite
 )
 {
@@ -150,7 +150,7 @@ void d_fs_tests_dir_rmdir(
  *****************************************************************************/
 
 static
-void d_fs_tests_dir_traversal(
+void d_internal_tests_fs_dir_traversal(
     struct dj_test_suite* _suite
 )
 {
@@ -238,7 +238,7 @@ void d_fs_tests_dir_traversal(
  *****************************************************************************/
 
 static
-void d_fs_tests_dir_getcwd(
+void d_internal_tests_fs_dir_getcwd(
     struct dj_test_suite* _suite
 )
 {
@@ -268,7 +268,7 @@ void d_fs_tests_dir_getcwd(
  *****************************************************************************/
 
 static
-void d_fs_tests_dir_chdir(
+void d_internal_tests_fs_dir_chdir(
     struct dj_test_suite* _suite
 )
 {
@@ -320,7 +320,7 @@ void d_fs_tests_dir_chdir(
  *****************************************************************************/
 
 static
-void d_fs_tests_dir_realpath(
+void d_internal_tests_fs_dir_realpath(
     struct dj_test_suite* _suite
 )
 {
@@ -380,13 +380,13 @@ void d_fs_tests_dir(
 {
     d_test_suite_module(_suite, "X. file_dir");
 
-    d_fs_tests_dir_mkdir(_suite);
-    d_fs_tests_dir_mkdir_p(_suite);
-    d_fs_tests_dir_rmdir(_suite);
-    d_fs_tests_dir_traversal(_suite);
-    d_fs_tests_dir_getcwd(_suite);
-    d_fs_tests_dir_chdir(_suite);
-    d_fs_tests_dir_realpath(_suite);
+    d_internal_tests_fs_dir_mkdir(_suite);
+    d_internal_tests_fs_dir_mkdir_p(_suite);
+    d_internal_tests_fs_dir_rmdir(_suite);
+    d_internal_tests_fs_dir_traversal(_suite);
+    d_internal_tests_fs_dir_getcwd(_suite);
+    d_internal_tests_fs_dir_chdir(_suite);
+    d_internal_tests_fs_dir_realpath(_suite);
 
     return;
 }
@@ -400,11 +400,11 @@ void d_fs_tests_dir(
  *****************************************************************************/
 
 /*
-d_tests_file_mkdir
+d_internal_tests_file_mkdir
   Tests d_dir_create and d_dir_create_parents.
 */
 static
-bool d_tests_file_mkdir(struct dj_test_suite* _suite)
+bool d_internal_tests_file_mkdir(struct dj_test_suite* _suite)
 {
     char                  dir[D_TEST_FILE_PATH_BUF];
     char                  nested[D_TEST_FILE_PATH_BUF];
@@ -487,11 +487,11 @@ bool d_tests_file_mkdir(struct dj_test_suite* _suite)
 }
 
 /*
-d_tests_file_rmdir
+d_internal_tests_file_rmdir
   Tests d_dir_remove.
 */
 static
-bool d_tests_file_rmdir(struct dj_test_suite* _suite)
+bool d_internal_tests_file_rmdir(struct dj_test_suite* _suite)
 {
     char                  dir[D_TEST_FILE_PATH_BUF];
 
@@ -526,11 +526,11 @@ bool d_tests_file_rmdir(struct dj_test_suite* _suite)
 }
 
 /*
-d_tests_file_traversal
+d_internal_tests_file_traversal
   Tests d_dir_open / d_dir_read / d_dir_rewind / d_dir_close.
 */
 static
-bool d_tests_file_traversal(struct dj_test_suite* _suite)
+bool d_internal_tests_file_traversal(struct dj_test_suite* _suite)
 {
     struct dj_dir_t*       dir;
     struct dj_dirent_t*    entry;
@@ -679,11 +679,11 @@ bool d_tests_file_traversal(struct dj_test_suite* _suite)
 }
 
 /*
-d_tests_file_cwd
+d_internal_tests_file_cwd
   Tests d_dir_get_current / d_dir_set_current / d_path_resolve.
 */
 static
-bool d_tests_file_cwd(struct dj_test_suite* _suite)
+bool d_internal_tests_file_cwd(struct dj_test_suite* _suite)
 {
     char                  saved[D_FILE_PATH_MAX];
     char                  buf[D_FILE_PATH_MAX];
@@ -784,10 +784,10 @@ bool d_tests_file_dir_all(struct dj_test_suite* _suite)
 {
     d_test_suite_block(_suite, "X. file_dir");
 
-    d_tests_file_mkdir(_suite);
-    d_tests_file_rmdir(_suite);
-    d_tests_file_traversal(_suite);
-    d_tests_file_cwd(_suite);
+    d_internal_tests_file_mkdir(_suite);
+    d_internal_tests_file_rmdir(_suite);
+    d_internal_tests_file_traversal(_suite);
+    d_internal_tests_file_cwd(_suite);
 
     return true;
 }

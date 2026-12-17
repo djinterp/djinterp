@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/c/filesys/file_tests_space.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.11.06
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 // std
@@ -88,7 +88,7 @@ the gap was 233 GiB - 249 free against 10 available. A program sizing a write
 off `free` would have overcommitted by that much.
 */
 static
-bool d_tests_file_space_query(struct dj_test_suite* _suite)
+bool d_internal_tests_file_space_query(struct dj_test_suite* _suite)
 {
     struct dj_space_t      sp;
 
@@ -149,7 +149,7 @@ bool d_tests_file_space_all(struct dj_test_suite* _suite)
 {
     d_test_suite_block(_suite, "XV. file_space");
 
-    d_tests_file_space_query(_suite);
+    d_internal_tests_file_space_query(_suite);
 
     return true;
 }

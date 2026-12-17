@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/test/c/test_suite_tests_text.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.15
-*                                                            revised: 2026.12.01
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 #include "./test_suite_tests.h"  // corresponding header
 
@@ -52,7 +52,7 @@
  * @return the inner report, which the caller frees, or `NULL`.
  */
 static char*
-d_tests_test_suite_text_run(
+d_internal_tests_test_suite_text_run(
     struct dj_test_text _got,
     struct dj_test_text _want,
     int                 _show,
@@ -95,16 +95,17 @@ d_tests_test_suite_text_run(
  * @return `true` if the check held and the report says nothing more.
  */
 static bool
-d_tests_test_suite_text_holds(
+d_internal_tests_test_suite_text_holds(
     struct dj_test_text _got,
     struct dj_test_text _want
 )
 {
     bool        held   = false;
-    char* const report = d_tests_test_suite_text_run(_got,
-                                                     _want,
-                                                     D_TEST_SUITE_SHOW_CHECKS,
-                                                     &held);
+    char* const report = d_internal_tests_test_suite_text_run(
+                             _got,
+                             _want,
+                             D_TEST_SUITE_SHOW_CHECKS,
+                             &held);
     const bool  quiet  = ( (report) &&
                            (!d_tests_test_suite_contains(report,
                                                          "note ")) );
@@ -128,17 +129,18 @@ d_tests_test_suite_text_holds(
  * report that came instead.
  */
 static bool
-d_tests_test_suite_text_notes(
+d_internal_tests_test_suite_text_notes(
     struct dj_test_text _got,
     struct dj_test_text _want,
     const char*         _note
 )
 {
     bool        held   = true;
-    char* const report = d_tests_test_suite_text_run(_got,
-                                                     _want,
-                                                     D_TEST_SUITE_SHOW_TESTS,
-                                                     &held);
+    char* const report = d_internal_tests_test_suite_text_run(
+                             _got,
+                             _want,
+                             D_TEST_SUITE_SHOW_TESTS,
+                             &held);
     const bool  noted  = ( (!held) &&
                            (d_tests_test_suite_contains(report,
                                                         _note)) );
@@ -167,7 +169,7 @@ d_tests_test_suite_text_notes(
  * @return `true` if the whole file was written.
  */
 static bool
-d_tests_test_suite_text_write(
+d_internal_tests_test_suite_text_write(
     char*       _path,
     size_t      _size,
     const char* _name,
@@ -281,29 +283,29 @@ d_tests_test_suite_text_same(void)
 {
     static const char sink[] = "frame  2  shell\nNOT WRITTEN";
 
-    D_TEST_REQUIRE(d_tests_test_suite_text_holds(
+    D_TEST_REQUIRE(d_internal_tests_test_suite_text_holds(
                        d_test_text_buffer("ab\ncd\n",
                                           6),
                        d_test_text_cstr("ab\ncd\n")));
-    D_TEST_REQUIRE(d_tests_test_suite_text_holds(
+    D_TEST_REQUIRE(d_internal_tests_test_suite_text_holds(
                        d_test_text_buffer(NULL,
                                           0),
                        d_test_text_cstr("")));
-    D_TEST_REQUIRE(d_tests_test_suite_text_holds(
+    D_TEST_REQUIRE(d_internal_tests_test_suite_text_holds(
                        d_test_text_cstr("ab\r\ncd\r\n"),
                        d_test_text_cstr("ab\ncd\n")));
-    D_TEST_REQUIRE(d_tests_test_suite_text_holds(
+    D_TEST_REQUIRE(d_internal_tests_test_suite_text_holds(
                        d_test_text_cstr("ab\ncd\n"),
                        d_test_text_cstr("ab\r\ncd\r\n")));
-    D_TEST_REQUIRE(d_tests_test_suite_text_holds(
+    D_TEST_REQUIRE(d_internal_tests_test_suite_text_holds(
                        d_test_text_cstr("ab\r\ncd"),
                        d_test_text_cstr("ab\ncd")));
-    D_TEST_REQUIRE(d_tests_test_suite_text_holds(
+    D_TEST_REQUIRE(d_internal_tests_test_suite_text_holds(
                        d_test_text_buffer("a\0b\n",
                                           4),
                        d_test_text_buffer("a\0b\n",
                                           4)));
-    D_TEST_REQUIRE(d_tests_test_suite_text_notes(
+    D_TEST_REQUIRE(d_internal_tests_test_suite_text_notes(
                        d_test_text_buffer("a\0b\n",
                                           4),
                        d_test_text_buffer("a\0c\n",
@@ -311,7 +313,7 @@ d_tests_test_suite_text_same(void)
                        "note text: line 1 differs, at column 3"
                        D_TESTS_TEST_SUITE_MORE "got:  \"a\\x00b\""
                        D_TESTS_TEST_SUITE_MORE "want: \"a\\x00c\"\n"));
-    D_TEST_REQUIRE(d_tests_test_suite_text_holds(
+    D_TEST_REQUIRE(d_internal_tests_test_suite_text_holds(
                        d_test_text_buffer(sink,
                                           16),
                        d_test_text_cstr("frame  2  shell\n")));
@@ -331,31 +333,31 @@ d_tests_test_suite_text_line
 bool
 d_tests_test_suite_text_line(void)
 {
-    D_TEST_REQUIRE(d_tests_test_suite_text_notes(
+    D_TEST_REQUIRE(d_internal_tests_test_suite_text_notes(
                        d_test_text_cstr("a\nb\nc\nframe   2  shell\n"),
                        d_test_text_cstr("a\nb\nc\nframe  2  shell\n"),
                        "note text: line 4 differs, at column 8"
                        D_TESTS_TEST_SUITE_MORE "got:  \"frame   2  shell\""
                        D_TESTS_TEST_SUITE_MORE "want: \"frame  2  shell\"\n"));
-    D_TEST_REQUIRE(d_tests_test_suite_text_notes(
+    D_TEST_REQUIRE(d_internal_tests_test_suite_text_notes(
                        d_test_text_cstr("x\n"),
                        d_test_text_cstr("y\n"),
                        "note text: line 1 differs, at column 1"
                        D_TESTS_TEST_SUITE_MORE "got:  \"x\""
                        D_TESTS_TEST_SUITE_MORE "want: \"y\"\n"));
-    D_TEST_REQUIRE(d_tests_test_suite_text_notes(
+    D_TEST_REQUIRE(d_internal_tests_test_suite_text_notes(
                        d_test_text_cstr("abc\n"),
                        d_test_text_cstr("abcdef\n"),
                        "note text: line 1 differs, at column 4"
                        D_TESTS_TEST_SUITE_MORE "got:  \"abc\""
                        D_TESTS_TEST_SUITE_MORE "want: \"abcdef\"\n"));
-    D_TEST_REQUIRE(d_tests_test_suite_text_notes(
+    D_TEST_REQUIRE(d_internal_tests_test_suite_text_notes(
                        d_test_text_cstr("abcdef\n"),
                        d_test_text_cstr("abc\n"),
                        "note text: line 1 differs, at column 4"
                        D_TESTS_TEST_SUITE_MORE "got:  \"abcdef\""
                        D_TESTS_TEST_SUITE_MORE "want: \"abc\"\n"));
-    D_TEST_REQUIRE(d_tests_test_suite_text_notes(
+    D_TEST_REQUIRE(d_internal_tests_test_suite_text_notes(
                        d_test_text_cstr("one\r\ntwo\r\nthree\r\n"),
                        d_test_text_cstr("one\ntwo\nthre\n"),
                        "note text: line 3 differs, at column 5"
@@ -377,25 +379,25 @@ d_tests_test_suite_text_escapes
 bool
 d_tests_test_suite_text_escapes(void)
 {
-    D_TEST_REQUIRE(d_tests_test_suite_text_notes(
+    D_TEST_REQUIRE(d_internal_tests_test_suite_text_notes(
                        d_test_text_cstr("\tx\n"),
                        d_test_text_cstr("\ty\n"),
                        "note text: line 1 differs, at column 2"
                        D_TESTS_TEST_SUITE_MORE "got:  \"\\tx\""
                        D_TESTS_TEST_SUITE_MORE "want: \"\\ty\"\n"));
-    D_TEST_REQUIRE(d_tests_test_suite_text_notes(
+    D_TEST_REQUIRE(d_internal_tests_test_suite_text_notes(
                        d_test_text_cstr("a\rb\n"),
                        d_test_text_cstr("a b\n"),
                        "note text: line 1 differs, at column 2"
                        D_TESTS_TEST_SUITE_MORE "got:  \"a\\rb\""
                        D_TESTS_TEST_SUITE_MORE "want: \"a b\"\n"));
-    D_TEST_REQUIRE(d_tests_test_suite_text_notes(
+    D_TEST_REQUIRE(d_internal_tests_test_suite_text_notes(
                        d_test_text_cstr("a\r\r\n"),
                        d_test_text_cstr("a\n"),
                        "note text: line 1 differs, at column 2"
                        D_TESTS_TEST_SUITE_MORE "got:  \"a\\r\""
                        D_TESTS_TEST_SUITE_MORE "want: \"a\"\n"));
-    D_TEST_REQUIRE(d_tests_test_suite_text_notes(
+    D_TEST_REQUIRE(d_internal_tests_test_suite_text_notes(
                        d_test_text_cstr("\"q\\\x01\x1b\x7f\n"),
                        d_test_text_cstr("\"q\\\x01\x1b\x7e\n"),
                        "note text: line 1 differs, at column 6"
@@ -403,7 +405,7 @@ d_tests_test_suite_text_escapes(void)
                        "got:  \"\\\"q\\\\\\x01\\x1b\\x7f\""
                        D_TESTS_TEST_SUITE_MORE
                        "want: \"\\\"q\\\\\\x01\\x1b~\"\n"));
-    D_TEST_REQUIRE(d_tests_test_suite_text_notes(
+    D_TEST_REQUIRE(d_internal_tests_test_suite_text_notes(
                        d_test_text_cstr("caf\xc3\xa9\n"),
                        d_test_text_cstr("caf\xc3\xa8\n"),
                        "note text: line 1 differs, at column 5"
@@ -427,7 +429,7 @@ d_tests_test_suite_text_escapes(void)
  * @param[in]  _byte    that byte.
  */
 static void
-d_tests_test_suite_text_window_line(
+d_internal_tests_test_suite_text_window_line(
     char*       _out,
     const char* _label,
     size_t      _from,
@@ -489,7 +491,7 @@ d_tests_test_suite_text_window_line(
  * @return `true` if the check failed with exactly that note.
  */
 static bool
-d_tests_test_suite_text_windowed(
+d_internal_tests_test_suite_text_windowed(
     size_t _got,
     size_t _want,
     size_t _mark,
@@ -523,22 +525,24 @@ d_tests_test_suite_text_windowed(
             want[_mark] = 'B';
         }
 
-        d_tests_test_suite_text_window_line(line[0],
-                                            "got:  ",
-                                            _from,
-                                            ((_got - _from) < width)
-                                                ? (_got - _from) : width,
-                                            _got,
-                                            _got,
-                                            'a');
-        d_tests_test_suite_text_window_line(line[1],
-                                            "want: ",
-                                            _from,
-                                            ((_want - _from) < width)
-                                                ? (_want - _from) : width,
-                                            _want,
-                                            _mark,
-                                            'B');
+        d_internal_tests_test_suite_text_window_line(
+            line[0],
+            "got:  ",
+            _from,
+            ((_got - _from) < width)
+                ? (_got - _from) : width,
+            _got,
+            _got,
+            'a');
+        d_internal_tests_test_suite_text_window_line(
+            line[1],
+            "want: ",
+            _from,
+            ((_want - _from) < width)
+                ? (_want - _from) : width,
+            _want,
+            _mark,
+            'B');
         snprintf(note,
                  512,
                  "note text: line 1 differs, at column %lu%s%s%s%s\n",
@@ -547,7 +551,7 @@ d_tests_test_suite_text_windowed(
                  line[0],
                  D_TESTS_TEST_SUITE_MORE,
                  line[1]);
-        noted = d_tests_test_suite_text_notes(
+        noted = d_internal_tests_test_suite_text_notes(
                     d_test_text_buffer(got,
                                        _got),
                     d_test_text_buffer(want,
@@ -574,31 +578,31 @@ d_tests_test_suite_text_window
 bool
 d_tests_test_suite_text_window(void)
 {
-    D_TEST_REQUIRE(d_tests_test_suite_text_windowed(120,
-                                                    120,
-                                                    119,
-                                                    120,
-                                                    0));
-    D_TEST_REQUIRE(d_tests_test_suite_text_windowed(121,
-                                                    121,
-                                                    9,
-                                                    10,
-                                                    0));
-    D_TEST_REQUIRE(d_tests_test_suite_text_windowed(300,
-                                                    300,
-                                                    199,
-                                                    200,
-                                                    139));
-    D_TEST_REQUIRE(d_tests_test_suite_text_windowed(300,
-                                                    300,
-                                                    294,
-                                                    295,
-                                                    180));
-    D_TEST_REQUIRE(d_tests_test_suite_text_windowed(100,
-                                                    200,
-                                                    200,
-                                                    101,
-                                                    40));
+    D_TEST_REQUIRE(d_internal_tests_test_suite_text_windowed(120,
+                                                             120,
+                                                             119,
+                                                             120,
+                                                             0));
+    D_TEST_REQUIRE(d_internal_tests_test_suite_text_windowed(121,
+                                                             121,
+                                                             9,
+                                                             10,
+                                                             0));
+    D_TEST_REQUIRE(d_internal_tests_test_suite_text_windowed(300,
+                                                             300,
+                                                             199,
+                                                             200,
+                                                             139));
+    D_TEST_REQUIRE(d_internal_tests_test_suite_text_windowed(300,
+                                                             300,
+                                                             294,
+                                                             295,
+                                                             180));
+    D_TEST_REQUIRE(d_internal_tests_test_suite_text_windowed(100,
+                                                             200,
+                                                             200,
+                                                             101,
+                                                             40));
 
     return true;
 }
@@ -616,30 +620,30 @@ d_tests_test_suite_text_runs_out(void)
 {
     char long_line[202] = {0};
 
-    D_TEST_REQUIRE(d_tests_test_suite_text_notes(
+    D_TEST_REQUIRE(d_internal_tests_test_suite_text_notes(
                        d_test_text_cstr("a\nb\n"),
                        d_test_text_cstr("a\nb\nc\nd\n"),
                        "note text: got ends after line 2, want has 2 more "
                        "lines"
                        D_TESTS_TEST_SUITE_MORE "want: \"c\"\n"));
-    D_TEST_REQUIRE(d_tests_test_suite_text_notes(
+    D_TEST_REQUIRE(d_internal_tests_test_suite_text_notes(
                        d_test_text_cstr("a\nb\nc\n"),
                        d_test_text_cstr("a\n"),
                        "note text: want ends after line 1, got has 2 more "
                        "lines"
                        D_TESTS_TEST_SUITE_MORE "got:  \"b\"\n"));
-    D_TEST_REQUIRE(d_tests_test_suite_text_notes(
+    D_TEST_REQUIRE(d_internal_tests_test_suite_text_notes(
                        d_test_text_cstr("a\nb\n"),
                        d_test_text_cstr("a\nb\nc\n"),
                        "note text: got ends after line 2, want has 1 more "
                        "line"
                        D_TESTS_TEST_SUITE_MORE "want: \"c\"\n"));
-    D_TEST_REQUIRE(d_tests_test_suite_text_notes(
+    D_TEST_REQUIRE(d_internal_tests_test_suite_text_notes(
                        d_test_text_cstr(""),
                        d_test_text_cstr("x\n"),
                        "note text: got is empty, want has 1 line"
                        D_TESTS_TEST_SUITE_MORE "want: \"x\"\n"));
-    D_TEST_REQUIRE(d_tests_test_suite_text_notes(
+    D_TEST_REQUIRE(d_internal_tests_test_suite_text_notes(
                        d_test_text_cstr("x\ny\n"),
                        d_test_text_cstr(""),
                        "note text: want is empty, got has 2 lines"
@@ -649,7 +653,7 @@ d_tests_test_suite_text_runs_out(void)
            'z',
            200);
     long_line[200] = '\n';
-    D_TEST_REQUIRE(d_tests_test_suite_text_notes(
+    D_TEST_REQUIRE(d_internal_tests_test_suite_text_notes(
                        d_test_text_cstr(""),
                        d_test_text_cstr(long_line),
                        "note text: got is empty, want has 1 line"
@@ -673,19 +677,19 @@ d_tests_test_suite_text_newline
 bool
 d_tests_test_suite_text_newline(void)
 {
-    D_TEST_REQUIRE(d_tests_test_suite_text_notes(
+    D_TEST_REQUIRE(d_internal_tests_test_suite_text_notes(
                        d_test_text_cstr("a\nb"),
                        d_test_text_cstr("a\nb\n"),
                        "note text: only the final newline differs"
                        D_TESTS_TEST_SUITE_MORE
                        "got:  ends without a final newline\n"));
-    D_TEST_REQUIRE(d_tests_test_suite_text_notes(
+    D_TEST_REQUIRE(d_internal_tests_test_suite_text_notes(
                        d_test_text_cstr("a\r\n"),
                        d_test_text_cstr("a"),
                        "note text: only the final newline differs"
                        D_TESTS_TEST_SUITE_MORE
                        "want: ends without a final newline\n"));
-    D_TEST_REQUIRE(d_tests_test_suite_text_notes(
+    D_TEST_REQUIRE(d_internal_tests_test_suite_text_notes(
                        d_test_text_cstr("a\nX"),
                        d_test_text_cstr("a\nb\n"),
                        "note text: line 2 differs, at column 1"
@@ -693,7 +697,7 @@ d_tests_test_suite_text_newline(void)
                        D_TESTS_TEST_SUITE_MORE "want: \"b\""
                        D_TESTS_TEST_SUITE_MORE
                        "got:  ends without a final newline\n"));
-    D_TEST_REQUIRE(d_tests_test_suite_text_notes(
+    D_TEST_REQUIRE(d_internal_tests_test_suite_text_notes(
                        d_test_text_cstr("a"),
                        d_test_text_cstr("a\nb\n"),
                        "note text: got ends after line 1, want has 1 more "
@@ -701,7 +705,7 @@ d_tests_test_suite_text_newline(void)
                        D_TESTS_TEST_SUITE_MORE "want: \"b\""
                        D_TESTS_TEST_SUITE_MORE
                        "got:  ends without a final newline\n"));
-    D_TEST_REQUIRE(d_tests_test_suite_text_notes(
+    D_TEST_REQUIRE(d_internal_tests_test_suite_text_notes(
                        d_test_text_cstr("a\r"),
                        d_test_text_cstr("a\n"),
                        "note text: line 1 differs, at column 2"
@@ -709,8 +713,9 @@ d_tests_test_suite_text_newline(void)
                        D_TESTS_TEST_SUITE_MORE "want: \"a\""
                        D_TESTS_TEST_SUITE_MORE
                        "got:  ends without a final newline\n"));
-    D_TEST_REQUIRE(d_tests_test_suite_text_holds(d_test_text_cstr("a\nb"),
-                                                 d_test_text_cstr("a\nb")));
+    D_TEST_REQUIRE(d_internal_tests_test_suite_text_holds(
+                       d_test_text_cstr("a\nb"),
+                       d_test_text_cstr("a\nb")));
 
     return true;
 }
@@ -742,43 +747,47 @@ d_tests_test_suite_text_files(void)
     big[9999] = '\n';
 
     const bool written =
-        ( (d_tests_test_suite_text_write(path[0],
-                                         sizeof(path[0]),
-                                         "test_suite_text_crlf.txt",
-                                         crlf,
-                                         sizeof(crlf) - 1)) &&
-          (d_tests_test_suite_text_write(path[1],
-                                         sizeof(path[1]),
-                                         "test_suite_text_lf.txt",
-                                         lf,
-                                         sizeof(lf) - 1))   &&
-          (d_tests_test_suite_text_write(path[2],
-                                         sizeof(path[2]),
-                                         "test_suite_text_odd.bin",
-                                         odd,
-                                         sizeof(odd)))      &&
-          (d_tests_test_suite_text_write(path[3],
-                                         sizeof(path[3]),
-                                         "test_suite_text_big.txt",
-                                         big,
-                                         10000)) );
+        ( (d_internal_tests_test_suite_text_write(path[0],
+                                                  sizeof(path[0]),
+                                                  "test_suite_text_crlf.txt",
+                                                  crlf,
+                                                  sizeof(crlf) - 1)) &&
+          (d_internal_tests_test_suite_text_write(path[1],
+                                                  sizeof(path[1]),
+                                                  "test_suite_text_lf.txt",
+                                                  lf,
+                                                  sizeof(lf) - 1))   &&
+          (d_internal_tests_test_suite_text_write(path[2],
+                                                  sizeof(path[2]),
+                                                  "test_suite_text_odd.bin",
+                                                  odd,
+                                                  sizeof(odd)))      &&
+          (d_internal_tests_test_suite_text_write(path[3],
+                                                  sizeof(path[3]),
+                                                  "test_suite_text_big.txt",
+                                                  big,
+                                                  10000)) );
     const bool same =
         ( (written) &&
-          (d_tests_test_suite_text_holds(d_test_text_file(path[0]),
-                                         d_test_text_cstr(lf)))       &&
-          (d_tests_test_suite_text_holds(d_test_text_cstr(lf),
-                                         d_test_text_file(path[0])))  &&
-          (d_tests_test_suite_text_holds(d_test_text_file(path[0]),
-                                         d_test_text_file(path[1])))  &&
-          (d_tests_test_suite_text_holds(d_test_text_file(path[2]),
-                                         d_test_text_buffer(odd,
-                                                            6)))      &&
-          (d_tests_test_suite_text_holds(d_test_text_file(path[3]),
-                                         d_test_text_buffer(big,
-                                                            10000))) );
+          (d_internal_tests_test_suite_text_holds(
+               d_test_text_file(path[0]),
+               d_test_text_cstr(lf)))       &&
+          (d_internal_tests_test_suite_text_holds(
+               d_test_text_cstr(lf),
+               d_test_text_file(path[0])))  &&
+          (d_internal_tests_test_suite_text_holds(
+               d_test_text_file(path[0]),
+               d_test_text_file(path[1])))  &&
+          (d_internal_tests_test_suite_text_holds(d_test_text_file(path[2]),
+                                                  d_test_text_buffer(
+                                                      odd,
+                                                      6)))      &&
+          (d_internal_tests_test_suite_text_holds(d_test_text_file(path[3]),
+                                                  d_test_text_buffer(big,
+                                                                     10000))) );
     const bool differs =
         ( (written) &&
-          (d_tests_test_suite_text_notes(
+          (d_internal_tests_test_suite_text_notes(
                d_test_text_file(path[1]),
                d_test_text_cstr("one\nto\n"),
                "note text: line 2 differs, at column 2"
@@ -798,14 +807,16 @@ d_tests_test_suite_text_files(void)
     D_TEST_REQUIRE(differs);
 
     // an empty file, made and gone
-    D_TEST_REQUIRE(d_tests_test_suite_text_write(path[0],
-                                                 sizeof(path[0]),
-                                                 "test_suite_text_empty.txt",
-                                                 "",
-                                                 0));
+    D_TEST_REQUIRE(d_internal_tests_test_suite_text_write(
+                       path[0],
+                       sizeof(path[0]),
+                       "test_suite_text_empty.txt",
+                       "",
+                       0));
 
-    const bool empty = d_tests_test_suite_text_holds(d_test_text_file(path[0]),
-                                                     d_test_text_cstr(""));
+    const bool empty = d_internal_tests_test_suite_text_holds(
+                           d_test_text_file(path[0]),
+                           d_test_text_cstr(""));
 
     (void)remove(path[0]);
     D_TEST_REQUIRE(empty);
@@ -857,26 +868,27 @@ d_tests_test_suite_text_unread(void)
     memcpy(note + at,
            "\": ",
            4);
-    D_TEST_REQUIRE(d_tests_test_suite_text_notes(d_test_text_cstr("a\n"),
-                                                 d_test_text_file(path),
-                                                 note));
-    D_TEST_REQUIRE(d_tests_test_suite_text_notes(
+    D_TEST_REQUIRE(d_internal_tests_test_suite_text_notes(
+                       d_test_text_cstr("a\n"),
+                       d_test_text_file(path),
+                       note));
+    D_TEST_REQUIRE(d_internal_tests_test_suite_text_notes(
                        d_test_text_file(D_TESTS_TEST_SUITE_DIR),
                        d_test_text_cstr(""),
                        "note text: could not compare"
                        D_TESTS_TEST_SUITE_MORE "got:  cannot read \""));
-    D_TEST_REQUIRE(d_tests_test_suite_text_notes(
+    D_TEST_REQUIRE(d_internal_tests_test_suite_text_notes(
                        d_test_text_cstr(NULL),
                        d_test_text_cstr("a\n"),
                        "note text: could not compare"
                        D_TESTS_TEST_SUITE_MORE "got:  no text (NULL)\n"));
-    D_TEST_REQUIRE(d_tests_test_suite_text_notes(
+    D_TEST_REQUIRE(d_internal_tests_test_suite_text_notes(
                        d_test_text_cstr("a\n"),
                        d_test_text_buffer(NULL,
                                           3),
                        "note text: could not compare"
                        D_TESTS_TEST_SUITE_MORE "want: no text (NULL)\n"));
-    D_TEST_REQUIRE(d_tests_test_suite_text_notes(
+    D_TEST_REQUIRE(d_internal_tests_test_suite_text_notes(
                        d_test_text_file(NULL),
                        d_test_text_cstr(NULL),
                        "note text: could not compare"
@@ -887,11 +899,11 @@ d_tests_test_suite_text_unread(void)
 }
 
 /*
-d_tests_test_suite_inner_text_require
+d_internal_tests_test_suite_inner_text_require
   An inner test whose first text requirement fails: the second is never made.
 */
 static bool
-d_tests_test_suite_inner_text_require(void)
+d_internal_tests_test_suite_inner_text_require(void)
 {
     const struct dj_test_text got  = d_test_text_cstr("ab\n");
     const struct dj_test_text want = d_test_text_cstr("ac\n");
@@ -905,12 +917,12 @@ d_tests_test_suite_inner_text_require(void)
 }
 
 /*
-d_tests_test_suite_inner_text_expect
+d_internal_tests_test_suite_inner_text_expect
   An inner test whose first text expectation fails, and which goes on to a
 second that holds; it returns what the two gave, false then true.
 */
 static bool
-d_tests_test_suite_inner_text_expect(void)
+d_internal_tests_test_suite_inner_text_expect(void)
 {
     const struct dj_test_text got  = d_test_text_cstr("ab\n");
     const struct dj_test_text want = d_test_text_cstr("ac\n");
@@ -937,8 +949,9 @@ d_tests_test_suite_text_spec
 bool
 d_tests_test_suite_text_spec(void)
 {
-    struct dj_test_case_spec row = { "require", "stops",
-                                     d_tests_test_suite_inner_text_require };
+    struct dj_test_case_spec row = {
+        "require", "stops",
+        d_internal_tests_test_suite_inner_text_require };
 
     struct dj_test_summary summary = {0};
     int                    code    = 0;
@@ -960,7 +973,7 @@ d_tests_test_suite_text_spec(void)
     free(report);
 
     row.name = "expect";
-    row.fn   = d_tests_test_suite_inner_text_expect;
+    row.fn   = d_internal_tests_test_suite_inner_text_expect;
     report   = d_tests_test_suite_run_row(&row,
                                           NULL,
                                           &summary,
@@ -977,11 +990,11 @@ d_tests_test_suite_text_spec(void)
 }
 
 /*
-d_tests_test_suite_inner_text_current
+d_internal_tests_test_suite_inner_text_current
   An inner test that checks text with a NULL suite, once the same, once not.
 */
 static bool
-d_tests_test_suite_inner_text_current(void)
+d_internal_tests_test_suite_inner_text_current(void)
 {
     (void)d_test_suite_check_text(NULL,
                                   "same",
@@ -1005,8 +1018,9 @@ d_tests_test_suite_text_current
 bool
 d_tests_test_suite_text_current(void)
 {
-    struct dj_test_case_spec row = { "current", "a NULL suite",
-                                     d_tests_test_suite_inner_text_current };
+    struct dj_test_case_spec row = {
+        "current", "a NULL suite",
+        d_internal_tests_test_suite_inner_text_current };
 
     struct dj_test_summary summary = {0};
     int                    code    = 0;
@@ -1056,11 +1070,11 @@ d_tests_test_suite_text_local_compares(void)
     memcpy(sink,
            expected,
            sizeof(expected) - 1);
-    D_TEST_REQUIRE(d_tests_test_suite_text_holds(
+    D_TEST_REQUIRE(d_internal_tests_test_suite_text_holds(
                        d_test_text_buffer(sink,
                                           sizeof(expected) - 1),
                        d_test_text_cstr(expected)));
-    D_TEST_REQUIRE(d_tests_test_suite_text_notes(
+    D_TEST_REQUIRE(d_internal_tests_test_suite_text_notes(
                        d_test_text_buffer(wrote,
                                           sizeof(wrote) - 1),
                        d_test_text_cstr(expected),
@@ -1069,14 +1083,14 @@ d_tests_test_suite_text_local_compares(void)
                        "got:  \"bare      1      nothing\""
                        D_TESTS_TEST_SUITE_MORE
                        "want: \"bare     1      nothing\"\n"));
-    D_TEST_REQUIRE(d_tests_test_suite_text_notes(
+    D_TEST_REQUIRE(d_internal_tests_test_suite_text_notes(
                        d_test_text_buffer(NULL,
                                           0),
                        d_test_text_cstr("usage: cli [options] FILE\n"),
                        "note text: got is empty, want has 1 line"
                        D_TESTS_TEST_SUITE_MORE
                        "want: \"usage: cli [options] FILE\"\n"));
-    D_TEST_REQUIRE(d_tests_test_suite_text_notes(
+    D_TEST_REQUIRE(d_internal_tests_test_suite_text_notes(
                        d_test_text_buffer("usage: cli [opt",
                                           15),
                        d_test_text_cstr("usage: cli [options] FILE\n"),

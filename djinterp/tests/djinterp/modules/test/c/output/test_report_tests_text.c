@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/modules/test/c/output/test_report_tests_text.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.12
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 #include "./test_report_tests.h"  // corresponding header
@@ -19,12 +19,12 @@
 
 
 /*
-d_tests_test_report_name
+d_internal_tests_test_report_name
   The file name a pattern gives at the fixed moment 20261212 103000, into
 `_out`, which is emptied first; whether it is `_expected`.
 */
 static bool
-d_tests_test_report_name(
+d_internal_tests_test_report_name(
     struct dj_string* _out,
     const char*       _pattern,
     const char*       _module,
@@ -118,103 +118,104 @@ d_tests_test_report_file_names(void)
     struct dj_string s = { 0, NULL, 0 };
     size_t           i = 0;
 
-    D_TEST_REQUIRE(d_tests_test_report_name(&s,
-                                            "",
-                                            "core",
-                                            0u,
-                                            "T",
-                                            "pdf",
-                                            "core.pdf"));
-    D_TEST_REQUIRE(d_tests_test_report_name(&s,
-                                            NULL,
-                                            "core",
-                                            0u,
-                                            "T",
-                                            "pdf",
-                                            "core.pdf"));
-    D_TEST_REQUIRE(d_tests_test_report_name(&s,
-                                            "out/{title}_{index}_{module}_"
-                                            "{date}{time}.{ext}",
-                                            "parse",
-                                            7u,
-                                            "nightly",
-                                            "html",
-                                            "out/nightly_7_parse_"
-                                            "20261212103000.html"));
-    D_TEST_REQUIRE(d_tests_test_report_name(&s,
-                                            "{module}-{module}",
-                                            "m",
-                                            0u,
-                                            "",
-                                            "",
-                                            "m-m"));
-    D_TEST_REQUIRE(d_tests_test_report_name(&s,
-                                            "{module}.{ext}",
-                                            "a/b c:d*e",
-                                            0u,
-                                            "",
-                                            "p/f",
-                                            "a_b_c_d_e.p/f"));
-    D_TEST_REQUIRE(d_tests_test_report_name(&s,
-                                            "{title}",
-                                            "m",
-                                            0u,
-                                            "x\ty|z",
-                                            "",
-                                            "x_y_z"));
-    D_TEST_REQUIRE(d_tests_test_report_name(&s,
-                                            "{nope}.{ext}",
-                                            "m",
-                                            0u,
-                                            "",
-                                            "txt",
-                                            "{nope}.txt"));
-    D_TEST_REQUIRE(d_tests_test_report_name(&s,
-                                            "{module",
-                                            "m",
-                                            0u,
-                                            "",
-                                            "",
-                                            "{module"));
+    D_TEST_REQUIRE(d_internal_tests_test_report_name(&s,
+                                                     "",
+                                                     "core",
+                                                     0u,
+                                                     "T",
+                                                     "pdf",
+                                                     "core.pdf"));
+    D_TEST_REQUIRE(d_internal_tests_test_report_name(&s,
+                                                     NULL,
+                                                     "core",
+                                                     0u,
+                                                     "T",
+                                                     "pdf",
+                                                     "core.pdf"));
+    D_TEST_REQUIRE(d_internal_tests_test_report_name(
+                       &s,
+                       "out/{title}_{index}_{module}_"
+                       "{date}{time}.{ext}",
+                       "parse",
+                       7u,
+                       "nightly",
+                       "html",
+                       "out/nightly_7_parse_"
+                       "20261212103000.html"));
+    D_TEST_REQUIRE(d_internal_tests_test_report_name(&s,
+                                                     "{module}-{module}",
+                                                     "m",
+                                                     0u,
+                                                     "",
+                                                     "",
+                                                     "m-m"));
+    D_TEST_REQUIRE(d_internal_tests_test_report_name(&s,
+                                                     "{module}.{ext}",
+                                                     "a/b c:d*e",
+                                                     0u,
+                                                     "",
+                                                     "p/f",
+                                                     "a_b_c_d_e.p/f"));
+    D_TEST_REQUIRE(d_internal_tests_test_report_name(&s,
+                                                     "{title}",
+                                                     "m",
+                                                     0u,
+                                                     "x\ty|z",
+                                                     "",
+                                                     "x_y_z"));
+    D_TEST_REQUIRE(d_internal_tests_test_report_name(&s,
+                                                     "{nope}.{ext}",
+                                                     "m",
+                                                     0u,
+                                                     "",
+                                                     "txt",
+                                                     "{nope}.txt"));
+    D_TEST_REQUIRE(d_internal_tests_test_report_name(&s,
+                                                     "{module",
+                                                     "m",
+                                                     0u,
+                                                     "",
+                                                     "",
+                                                     "{module"));
 
     // a value that holds a placeholder stays literal
-    D_TEST_REQUIRE(d_tests_test_report_name(&s,
-                                            "{module}.{ext}",
-                                            "{title}",
-                                            0u,
-                                            "SECRET",
-                                            "pdf",
-                                            "{title}.pdf"));
-    D_TEST_REQUIRE(d_tests_test_report_name(&s,
-                                            "{module}.{ext}",
-                                            "{ext}",
-                                            0u,
-                                            "T",
-                                            "pdf",
-                                            "{ext}.pdf"));
-    D_TEST_REQUIRE(d_tests_test_report_name(&s,
-                                            "{title}",
-                                            "m",
-                                            0u,
-                                            "{module}",
-                                            "pdf",
-                                            "{module}"));
-    D_TEST_REQUIRE(d_tests_test_report_name(&s,
-                                            "x.{ext}",
-                                            "m",
-                                            0u,
-                                            "",
-                                            "{module}",
-                                            "x.{module}"));
+    D_TEST_REQUIRE(d_internal_tests_test_report_name(&s,
+                                                     "{module}.{ext}",
+                                                     "{title}",
+                                                     0u,
+                                                     "SECRET",
+                                                     "pdf",
+                                                     "{title}.pdf"));
+    D_TEST_REQUIRE(d_internal_tests_test_report_name(&s,
+                                                     "{module}.{ext}",
+                                                     "{ext}",
+                                                     0u,
+                                                     "T",
+                                                     "pdf",
+                                                     "{ext}.pdf"));
+    D_TEST_REQUIRE(d_internal_tests_test_report_name(&s,
+                                                     "{title}",
+                                                     "m",
+                                                     0u,
+                                                     "{module}",
+                                                     "pdf",
+                                                     "{module}"));
+    D_TEST_REQUIRE(d_internal_tests_test_report_name(&s,
+                                                     "x.{ext}",
+                                                     "m",
+                                                     0u,
+                                                     "",
+                                                     "{module}",
+                                                     "x.{module}"));
 
     // NULL facts read as empty
-    D_TEST_REQUIRE(d_tests_test_report_name(&s,
-                                            "[{module}|{title}|{ext}]",
-                                            NULL,
-                                            0u,
-                                            NULL,
-                                            NULL,
-                                            "[||]"));
+    D_TEST_REQUIRE(d_internal_tests_test_report_name(&s,
+                                                     "[{module}|{title}|{ext}]",
+                                                     NULL,
+                                                     0u,
+                                                     NULL,
+                                                     NULL,
+                                                     "[||]"));
 
     // the name appends
     d_string_clear(&s);

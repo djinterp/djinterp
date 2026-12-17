@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/test/c/test_suite_limits_tests_limits.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.03
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 #include "./test_suite_limits_tests.h"  // corresponding header
 // std
@@ -37,7 +37,7 @@
  * @param[in] _ms  how long.
  */
 static void
-d_tests_test_suite_limits_spin(
+d_internal_tests_test_suite_limits_spin(
     unsigned long _ms
 )
 {
@@ -52,16 +52,16 @@ d_tests_test_suite_limits_spin(
 
 // a test that hangs for ten seconds: past any limit these cases set
 static bool
-d_tests_test_suite_limits_hang(void)
+d_internal_tests_test_suite_limits_hang(void)
 {
-    d_tests_test_suite_limits_spin(10000);
+    d_internal_tests_test_suite_limits_spin(10000);
     D_TEST_REQUIRE(true);
 
     return true;
 }
 
 static bool
-d_tests_test_suite_limits_quick(void)
+d_internal_tests_test_suite_limits_quick(void)
 {
     D_TEST_REQUIRE(2 + 2 == 4);
 
@@ -69,14 +69,14 @@ d_tests_test_suite_limits_quick(void)
 }
 
 static bool
-d_tests_test_suite_limits_crash(void)
+d_internal_tests_test_suite_limits_crash(void)
 {
     D_TEST_REQUIRE(true);
     abort();
 }
 
 static bool
-d_tests_test_suite_limits_says(void)
+d_internal_tests_test_suite_limits_says(void)
 {
     D_TEST_NOTE("noted %d",
                 7);
@@ -86,7 +86,7 @@ d_tests_test_suite_limits_says(void)
 }
 
 static bool
-d_tests_test_suite_limits_three(void)
+d_internal_tests_test_suite_limits_three(void)
 {
     D_TEST_REQUIRE(1);
     D_TEST_REQUIRE(2);
@@ -96,7 +96,7 @@ d_tests_test_suite_limits_three(void)
 }
 
 static bool
-d_tests_test_suite_limits_skips(void)
+d_internal_tests_test_suite_limits_skips(void)
 {
     D_TEST_SKIP("in the child");
 
@@ -114,7 +114,7 @@ d_tests_test_suite_limits_skips(void)
  * @return the stream, or `NULL`.
  */
 static FILE*
-d_tests_test_suite_limits_scratch(void)
+d_internal_tests_test_suite_limits_scratch(void)
 {
 #if defined(_MSC_VER)
     FILE* stream = NULL;
@@ -143,7 +143,7 @@ d_tests_test_suite_limits_scratch(void)
  * @return the report, or `NULL`.
  */
 static char*
-d_tests_test_suite_limits_run(
+d_internal_tests_test_suite_limits_run(
     const struct dj_test_module_spec* _module,
     int                               _mode,
     dj_test_listener_fn               _fn,
@@ -153,7 +153,8 @@ d_tests_test_suite_limits_run(
 {
     struct dj_test_suite_options options = {0};
     struct dj_test_suite* const  suite   = d_test_suite_new();
-    FILE* const                  stream  = d_tests_test_suite_limits_scratch();
+    FILE* const                  stream  =
+        d_internal_tests_test_suite_limits_scratch();
     char*                        text    = NULL;
     long                         length  = 0;
 
@@ -223,7 +224,7 @@ d_tests_test_suite_limits_run(
  * @return `true` when found.
  */
 static bool
-d_tests_test_suite_limits_has(
+d_internal_tests_test_suite_limits_has(
     const char* _text,
     const char* _part
 )
@@ -257,7 +258,8 @@ d_tests_test_suite_limits_has(
     {
         static const struct dj_test_case_spec rows[] =
         {
-            D_TEST_CASE_TIMEOUT(d_tests_test_suite_limits_hang, "hangs", 50)
+            D_TEST_CASE_TIMEOUT(
+                d_internal_tests_test_suite_limits_hang, "hangs", 50)
         };
         static const struct dj_test_block_spec blocks[] =
         {
@@ -290,11 +292,12 @@ d_tests_test_suite_limits_has(
             close(fds[0]);
             (void)dup2(fds[1],
                        2);
-            free(d_tests_test_suite_limits_run(&module,
-                                               D_TEST_SUITE_TIMEOUT_WATCHDOG,
-                                               NULL,
-                                               NULL,
-                                               &summary));
+            free(d_internal_tests_test_suite_limits_run(
+                     &module,
+                     D_TEST_SUITE_TIMEOUT_WATCHDOG,
+                     NULL,
+                     NULL,
+                     &summary));
             _exit(9);
         }
 
@@ -344,12 +347,13 @@ d_tests_test_suite_limits_has(
         D_TEST_REQUIRE(WIFEXITED(status));
         D_TEST_REQUIRE(WEXITSTATUS(status) == D_TEST_SUITE_EXIT_TIMEOUT);
         D_TEST_REQUIRE((d_clock_ns() - started) / 1000000u < 5000u);
-        D_TEST_EXPECT(d_tests_test_suite_limits_has(
+        D_TEST_EXPECT(d_internal_tests_test_suite_limits_has(
                           said,
                           "[TIMEOUT] limits/hang/"
-                          "d_tests_test_suite_limits_hang ran"));
-        D_TEST_EXPECT(d_tests_test_suite_limits_has(said,
-                                                    "over its 50 ms limit"));
+                          "d_internal_tests_test_suite_limits_hang ran"));
+        D_TEST_EXPECT(d_internal_tests_test_suite_limits_has(
+                          said,
+                          "over its 50 ms limit"));
 
         return true;
     }
@@ -366,9 +370,9 @@ d_tests_test_suite_limits_has(
     {
         static const struct dj_test_case_spec rows[] =
         {
-            D_TEST_CASE_TIMEOUT(d_tests_test_suite_limits_quick, "quick",
-                                5000),
-            D_TEST_CASE(d_tests_test_suite_limits_three, "unwatched")
+            D_TEST_CASE_TIMEOUT(
+                d_internal_tests_test_suite_limits_quick, "quick", 5000),
+            D_TEST_CASE(d_internal_tests_test_suite_limits_three, "unwatched")
         };
         static const struct dj_test_block_spec blocks[] =
         {
@@ -381,11 +385,12 @@ d_tests_test_suite_limits_has(
 
         struct dj_test_summary summary = {0};
         char* const            report  =
-            d_tests_test_suite_limits_run(&module,
-                                          D_TEST_SUITE_TIMEOUT_WATCHDOG,
-                                          NULL,
-                                          NULL,
-                                          &summary);
+            d_internal_tests_test_suite_limits_run(
+                &module,
+                D_TEST_SUITE_TIMEOUT_WATCHDOG,
+                NULL,
+                NULL,
+                &summary);
 
         D_TEST_REQUIRE(report != NULL);
         free(report);
@@ -425,7 +430,7 @@ d_tests_test_suite_limits_has(
     };
 
     static int
-    d_tests_test_suite_limits_hear(
+    d_internal_tests_test_suite_limits_hear(
         void*                               _context,
         const struct dj_test_event_payload* _payload
     )
@@ -456,8 +461,9 @@ d_tests_test_suite_limits_has(
     {
         static const struct dj_test_case_spec rows[] =
         {
-            D_TEST_CASE_TIMEOUT(d_tests_test_suite_limits_hang, "hangs", 50),
-            D_TEST_CASE(d_tests_test_suite_limits_quick, "after it")
+            D_TEST_CASE_TIMEOUT(
+                d_internal_tests_test_suite_limits_hang, "hangs", 50),
+            D_TEST_CASE(d_internal_tests_test_suite_limits_quick, "after it")
         };
         static const struct dj_test_block_spec blocks[] =
         {
@@ -471,14 +477,14 @@ d_tests_test_suite_limits_has(
         struct dj_test_summary summary = {0};
         const uint64_t         started = d_clock_ns();
         char* const            report  =
-            d_tests_test_suite_limits_run(&module,
-                                          D_TEST_SUITE_TIMEOUT_ISOLATE,
-                                          NULL,
-                                          NULL,
-                                          &summary);
+            d_internal_tests_test_suite_limits_run(&module,
+                                                   D_TEST_SUITE_TIMEOUT_ISOLATE,
+                                                   NULL,
+                                                   NULL,
+                                                   &summary);
 
         D_TEST_REQUIRE(report != NULL);
-        D_TEST_EXPECT(d_tests_test_suite_limits_has(
+        D_TEST_EXPECT(d_internal_tests_test_suite_limits_has(
                           report,
                           "timed out: killed at its 50 ms limit"));
         free(report);
@@ -500,8 +506,8 @@ d_tests_test_suite_limits_has(
     {
         static const struct dj_test_case_spec rows[] =
         {
-            D_TEST_CASE(d_tests_test_suite_limits_crash, "aborts"),
-            D_TEST_CASE(d_tests_test_suite_limits_quick, "after it")
+            D_TEST_CASE(d_internal_tests_test_suite_limits_crash, "aborts"),
+            D_TEST_CASE(d_internal_tests_test_suite_limits_quick, "after it")
         };
         static const struct dj_test_block_spec blocks[] =
         {
@@ -515,19 +521,19 @@ d_tests_test_suite_limits_has(
         struct dj_test_summary summary = {0};
         char                   signal_text[32] = {0};
         char* const            report  =
-            d_tests_test_suite_limits_run(&module,
-                                          D_TEST_SUITE_TIMEOUT_ISOLATE,
-                                          NULL,
-                                          NULL,
-                                          &summary);
+            d_internal_tests_test_suite_limits_run(&module,
+                                                   D_TEST_SUITE_TIMEOUT_ISOLATE,
+                                                   NULL,
+                                                   NULL,
+                                                   &summary);
 
         (void)snprintf(signal_text,
                        sizeof(signal_text),
                        "crashed: signal %d",
                        SIGABRT);
         D_TEST_REQUIRE(report != NULL);
-        D_TEST_EXPECT(d_tests_test_suite_limits_has(report,
-                                                    signal_text));
+        D_TEST_EXPECT(d_internal_tests_test_suite_limits_has(report,
+                                                             signal_text));
         free(report);
         D_TEST_REQUIRE( (summary.tests == 2) &&
                         (summary.tests_failed == 1) );
@@ -548,9 +554,11 @@ d_tests_test_suite_limits_has(
     {
         static const struct dj_test_case_spec rows[] =
         {
-            D_TEST_CASE(d_tests_test_suite_limits_says, "notes, then fails"),
-            D_TEST_CASE(d_tests_test_suite_limits_three, "three checks"),
-            D_TEST_CASE(d_tests_test_suite_limits_skips, "skips")
+            D_TEST_CASE(
+                d_internal_tests_test_suite_limits_says, "notes, then fails"),
+            D_TEST_CASE(
+                d_internal_tests_test_suite_limits_three, "three checks"),
+            D_TEST_CASE(d_internal_tests_test_suite_limits_skips, "skips")
         };
         static const struct dj_test_block_spec blocks[] =
         {
@@ -564,19 +572,20 @@ d_tests_test_suite_limits_has(
         struct dj_tests_test_suite_limits_heard heard   = {0};
         struct dj_test_summary                  summary = {0};
         char* const                             report  =
-            d_tests_test_suite_limits_run(&module,
-                                          D_TEST_SUITE_TIMEOUT_ISOLATE,
-                                          d_tests_test_suite_limits_hear,
-                                          &heard,
-                                          &summary);
+            d_internal_tests_test_suite_limits_run(
+                &module,
+                D_TEST_SUITE_TIMEOUT_ISOLATE,
+                d_internal_tests_test_suite_limits_hear,
+                &heard,
+                &summary);
 
         D_TEST_REQUIRE(report != NULL);
-        D_TEST_EXPECT(d_tests_test_suite_limits_has(report,
-                                                    "noted 7"));
-        D_TEST_EXPECT(d_tests_test_suite_limits_has(report,
-                                                    "in the child"));
-        D_TEST_EXPECT(d_tests_test_suite_limits_has(report,
-                                                    "1 > 2"));
+        D_TEST_EXPECT(d_internal_tests_test_suite_limits_has(report,
+                                                             "noted 7"));
+        D_TEST_EXPECT(d_internal_tests_test_suite_limits_has(report,
+                                                             "in the child"));
+        D_TEST_EXPECT(d_internal_tests_test_suite_limits_has(report,
+                                                             "1 > 2"));
         free(report);
         D_TEST_REQUIRE( (summary.checks == 4) &&
                         (summary.checks_failed == 1) );

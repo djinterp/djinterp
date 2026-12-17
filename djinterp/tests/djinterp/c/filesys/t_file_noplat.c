@@ -18,7 +18,7 @@
 * path:      /tests/djinterp/c/filesys/t_file_noplat.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.19
-*                                                            revised: 2026.10.19
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 // std
 #include <errno.h>   // errno, ENOSYS
@@ -31,19 +31,19 @@
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
 
 
-static int g_checks   = 0;
-static int g_failures = 0;
+static int dj_internal_tests_checks   = 0;
+static int dj_internal_tests_failures = 0;
 
 // CHECK
 //   macro: count a check, and report it when it fails.
 #define CHECK(_cond, _what)                                                    \
     do                                                                         \
     {                                                                          \
-        ++g_checks;                                                            \
+        ++dj_internal_tests_checks;                                            \
                                                                                \
         if (!(_cond))                                                          \
         {                                                                      \
-            ++g_failures;                                                      \
+            ++dj_internal_tests_failures;                                      \
             printf("FAIL %s (line %d, errno %d)\n",                            \
                    (_what),                                                    \
                    __LINE__,                                                   \
@@ -62,11 +62,11 @@ static int g_failures = 0;
     } while (0)
 
 /*
-t_noplat_directories
+d_internal_tests_noplat_directories
   Directories and resolution need the platform; joining names does not.
 */
 static
-void t_noplat_directories(void)
+void d_internal_tests_noplat_directories(void)
 {
     char buf[256] = {0};
 
@@ -94,11 +94,11 @@ void t_noplat_directories(void)
 }
 
 /*
-t_noplat_metadata
+d_internal_tests_noplat_metadata
   Metadata needs the platform; the predicates answer no instead of failing.
 */
 static
-void t_noplat_metadata(void)
+void d_internal_tests_noplat_metadata(void)
 {
     struct dj_stat64_t st   = {0};
     uint32_t          mode = 0;
@@ -124,11 +124,11 @@ void t_noplat_metadata(void)
 }
 
 /*
-t_noplat_streams
+d_internal_tests_noplat_streams
   What ISO C can do, a whole-file write and read, still works.
 */
 static
-void t_noplat_streams(void)
+void d_internal_tests_noplat_streams(void)
 {
     size_t length = 0;
     char*  data   = NULL;
@@ -152,13 +152,13 @@ int main(void)
 {
     CHECK(D_FILE_BACKEND_IS_STDC,
           "the build is on the ISO C backend");
-    t_noplat_directories();
-    t_noplat_metadata();
-    t_noplat_streams();
+    d_internal_tests_noplat_directories();
+    d_internal_tests_noplat_metadata();
+    d_internal_tests_noplat_streams();
 
     printf("t_file_noplat: %d checks, %d failed\n",
-           g_checks,
-           g_failures);
+           dj_internal_tests_checks,
+           dj_internal_tests_failures);
 
-    return (g_failures == 0) ? 0 : 1;
+    return (dj_internal_tests_failures == 0) ? 0 : 1;
 }

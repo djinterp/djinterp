@@ -21,7 +21,7 @@
 * path:      /src/djinterp/c/filesys/file_stat.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/filesys/file_stat.h"  // corresponding header
 // std
@@ -1014,11 +1014,11 @@ d_internal_stat_chmod(
 
 #if (D_INTERNAL_FILE_STAT_STATX_MEMO == 1)
 
-// d_internal_stat_statx_ok
+// dj_internal_stat_statx_ok
 //   variable: 1 until statx is found refused - by the kernel or a sandbox,
 // for a path stat then answered. Read and written atomically, since any
 // thread may be the one to find out.
-static int d_internal_stat_statx_ok = 1;
+static int dj_internal_stat_statx_ok = 1;
 
 /**
  * @brief Says whether statx is still worth asking.
@@ -1031,7 +1031,7 @@ static
 int
 d_internal_stat_statx_on(void)
 {
-    return __atomic_load_n(&d_internal_stat_statx_ok,
+    return __atomic_load_n(&dj_internal_stat_statx_ok,
                            __ATOMIC_RELAXED);
 }
 
@@ -1044,7 +1044,7 @@ static
 int
 d_internal_stat_statx_off(void)
 {
-    return __atomic_exchange_n(&d_internal_stat_statx_ok,
+    return __atomic_exchange_n(&dj_internal_stat_statx_ok,
                                0,
                                __ATOMIC_RELAXED);
 }

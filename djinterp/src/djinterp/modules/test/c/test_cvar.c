@@ -12,7 +12,7 @@
 * path:      /src/djinterp/modules/test/c/test_cvar.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.02.19
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/test/c/test_cvar.h"  // corresponding header
 // std
@@ -69,10 +69,10 @@
 //   constant: extra lookup entries reserved for aliases.
 #define D_INTERNAL_TEST_REGISTRY_ALIAS_CAPACITY 16
 
-// g_test_registry_rows
+// dj_internal_test_registry_rows
 //   variable: the registry's rows, sorted by key; each value is its row's
 // default until something sets it.
-static struct dj_test_registry_row g_test_registry_rows[] =
+static struct dj_test_registry_row dj_internal_test_registry_rows[] =
 {
     // metadata entries
     D_INTERNAL_TEST_REGISTRY_ROW_PTR("authors",
@@ -255,27 +255,28 @@ static struct dj_test_registry_row g_test_registry_rows[] =
 };
 
 // D_INTERNAL_TEST_REGISTRY_ROW_COUNT
-//   constant: the number of rows in g_test_registry_rows.
+//   constant: the number of rows in dj_internal_test_registry_rows.
 #define D_INTERNAL_TEST_REGISTRY_ROW_COUNT \
-    (sizeof(g_test_registry_rows) / sizeof(g_test_registry_rows[0]))
+    (sizeof(dj_internal_test_registry_rows) / \
+     sizeof(dj_internal_test_registry_rows[0]))
 
-// g_test_registry_lookup
+// dj_internal_test_registry_lookup
 //   variable: the registry's sorted lookup: one entry a row, and room for
 // the aliases.
 static struct dj_registry_lookup_entry
-    g_test_registry_lookup[D_INTERNAL_TEST_REGISTRY_ROW_COUNT +
-                           D_INTERNAL_TEST_REGISTRY_ALIAS_CAPACITY];
+    dj_internal_test_registry_lookup[D_INTERNAL_TEST_REGISTRY_ROW_COUNT +
+                                     D_INTERNAL_TEST_REGISTRY_ALIAS_CAPACITY];
 
-// g_test_registry
+// dj_internal_test_registry
 //   variable: the registry over the static rows and their lookup; the rows
 // are not its to free.
-static struct dj_registry g_test_registry =
+static struct dj_registry dj_internal_test_registry =
 {
-    .rows            = (void*)g_test_registry_rows,
+    .rows            = (void*)dj_internal_test_registry_rows,
     .row_size        = sizeof(struct dj_test_registry_row),
     .count           = D_INTERNAL_TEST_REGISTRY_ROW_COUNT,
     .capacity        = D_INTERNAL_TEST_REGISTRY_ROW_COUNT,
-    .lookup          = g_test_registry_lookup,
+    .lookup          = dj_internal_test_registry_lookup,
     .lookup_count    = 0,
     .lookup_capacity = D_INTERNAL_TEST_REGISTRY_ROW_COUNT +
                        D_INTERNAL_TEST_REGISTRY_ALIAS_CAPACITY,
@@ -283,15 +284,15 @@ static struct dj_registry g_test_registry =
     .row_free        = NULL
 };
 
-// g_test_registry_defaults
+// dj_internal_test_registry_defaults
 //   variable: every row's value as the table gives it, recorded before
 // anything can set one, for the resets.
 static union dj_test_value
-    g_test_registry_defaults[D_INTERNAL_TEST_REGISTRY_ROW_COUNT];
+    dj_internal_test_registry_defaults[D_INTERNAL_TEST_REGISTRY_ROW_COUNT];
 
-// g_test_registry_initialized
+// dj_internal_test_registry_initialized
 //   variable: whether d_internal_test_registry_init_once has run.
-static bool g_test_registry_initialized = false;
+static bool dj_internal_test_registry_initialized = false;
 
 
 //==============================================================================
@@ -310,7 +311,7 @@ void
 d_internal_test_registry_init_once(void)
 {
     // already initialized
-    if (g_test_registry_initialized)
+    if (dj_internal_test_registry_initialized)
     {
         return;
     }
@@ -318,39 +319,40 @@ d_internal_test_registry_init_once(void)
     // snapshot default values before any runtime overrides
     for (size_t i = 0; i < D_INTERNAL_TEST_REGISTRY_ROW_COUNT; i++)
     {
-        g_test_registry_defaults[i] = g_test_registry_rows[i].value;
+        dj_internal_test_registry_defaults[i] =
+            dj_internal_test_registry_rows[i].value;
     }
 
     // build the sorted lookup table from row keys
-    d_registry_rebuild_lookup(&g_test_registry);
+    d_registry_rebuild_lookup(&dj_internal_test_registry);
 
     // add convenience aliases
-    d_registry_add_alias(&g_test_registry,
+    d_registry_add_alias(&dj_internal_test_registry,
                          "indent-string",
                          "indent");
-    d_registry_add_alias(&g_test_registry,
+    d_registry_add_alias(&dj_internal_test_registry,
                          "config-enabled",
                          "enabled");
-    d_registry_add_alias(&g_test_registry,
+    d_registry_add_alias(&dj_internal_test_registry,
                          "max-indent",
                          "indent-max");
-    d_registry_add_alias(&g_test_registry,
+    d_registry_add_alias(&dj_internal_test_registry,
                          "max-indent",
                          "indent-level");
-    d_registry_add_alias(&g_test_registry,
+    d_registry_add_alias(&dj_internal_test_registry,
                          "timeout",
                          "timeout-ms");
-    d_registry_add_alias(&g_test_registry,
+    d_registry_add_alias(&dj_internal_test_registry,
                          "framework-name",
                          "framework");
-    d_registry_add_alias(&g_test_registry,
+    d_registry_add_alias(&dj_internal_test_registry,
                          "module-name",
                          "module");
-    d_registry_add_alias(&g_test_registry,
+    d_registry_add_alias(&dj_internal_test_registry,
                          "submodule-name",
                          "submodule");
 
-    g_test_registry_initialized = true;
+    dj_internal_test_registry_initialized = true;
 
     return;
 }
@@ -383,7 +385,7 @@ d_internal_test_registry_find_by_flag_ex(
     for (size_t i = 0; i < D_INTERNAL_TEST_REGISTRY_ROW_COUNT; i++)
     {
         // this row has it
-        if (g_test_registry_rows[i].flag == _flag)
+        if (dj_internal_test_registry_rows[i].flag == _flag)
         {
             // its index, when asked for
             if (_out_index)
@@ -391,7 +393,7 @@ d_internal_test_registry_find_by_flag_ex(
                 *_out_index = i;
             }
 
-            return &g_test_registry_rows[i];
+            return &dj_internal_test_registry_rows[i];
         }
     }
 
@@ -425,7 +427,7 @@ d_test_registry_registry(void)
 {
     d_internal_test_registry_init_once();
 
-    return &g_test_registry;
+    return &dj_internal_test_registry;
 }
 
 /*
@@ -445,7 +447,7 @@ d_test_registry_find(
         return NULL;
     }
 
-    return D_REGISTRY_GET(&g_test_registry,
+    return D_REGISTRY_GET(&dj_internal_test_registry,
                           _key,
                           struct dj_test_registry_row);
 }
@@ -479,7 +481,7 @@ d_test_registry_set(
     d_internal_test_registry_init_once();
 
     // disallow modifications if the registry is frozen
-    if (D_REGISTRY_IS_FROZEN(&g_test_registry))
+    if (D_REGISTRY_IS_FROZEN(&dj_internal_test_registry))
     {
         return false;
     }
@@ -536,7 +538,7 @@ d_test_registry_reset(
     d_internal_test_registry_init_once();
 
     // a frozen registry keeps its values
-    if (D_REGISTRY_IS_FROZEN(&g_test_registry))
+    if (D_REGISTRY_IS_FROZEN(&dj_internal_test_registry))
     {
         return;
     }
@@ -552,7 +554,7 @@ d_test_registry_reset(
         return;
     }
 
-    row->value = g_test_registry_defaults[idx];
+    row->value = dj_internal_test_registry_defaults[idx];
 
     return;
 }
@@ -567,7 +569,7 @@ d_test_registry_reset_all(void)
     d_internal_test_registry_init_once();
 
     // a frozen registry keeps its values
-    if (D_REGISTRY_IS_FROZEN(&g_test_registry))
+    if (D_REGISTRY_IS_FROZEN(&dj_internal_test_registry))
     {
         return;
     }
@@ -575,7 +577,8 @@ d_test_registry_reset_all(void)
     // each row, from its default
     for (size_t i = 0; i < D_INTERNAL_TEST_REGISTRY_ROW_COUNT; i++)
     {
-        g_test_registry_rows[i].value = g_test_registry_defaults[i];
+        dj_internal_test_registry_rows[i].value =
+            dj_internal_test_registry_defaults[i];
     }
 
     return;

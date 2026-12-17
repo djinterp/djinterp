@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/test/c/test_common_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.06
-*                                                            revised: 2026.11.08
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 /*
@@ -69,9 +69,10 @@ bool d_tests_test_common_worse_of(void);
 //------------------------------------------------------------------------------
 #ifdef DTEST_SPEC_MODE
 
-// d_tests_test_common_value_rows
+// dj_internal_tests_test_common_value_rows
 //   constant: the values block's rows.
-static const struct dj_test_case_spec d_tests_test_common_value_rows[] =
+static const struct dj_test_case_spec
+dj_internal_tests_test_common_value_rows[] =
 {
     { "d_tests_test_common_status_values",
       "the five statuses are 0 to 4, dense, and both notations agree",
@@ -81,9 +82,10 @@ static const struct dj_test_case_spec d_tests_test_common_value_rows[] =
       d_tests_test_common_identifier_types }
 };
 
-// d_tests_test_common_operation_rows
+// dj_internal_tests_test_common_operation_rows
 //   constant: the operations block's rows.
-static const struct dj_test_case_spec d_tests_test_common_operation_rows[] =
+static const struct dj_test_case_spec
+dj_internal_tests_test_common_operation_rows[] =
 {
     { "d_tests_test_common_is_valid",
       "only 0 to 4 are statuses, at any width the caller holds",
@@ -102,30 +104,31 @@ static const struct dj_test_case_spec d_tests_test_common_operation_rows[] =
       d_tests_test_common_worse_of }
 };
 
-// d_tests_test_common_blocks
+// dj_internal_tests_test_common_blocks
 //   constant: the module's blocks.
-static const struct dj_test_block_spec d_tests_test_common_blocks[] =
+static const struct dj_test_block_spec dj_internal_tests_test_common_blocks[] =
 {
     { "values",
       "what a build fixes at compile time",
-      d_tests_test_common_value_rows,
-      sizeof(d_tests_test_common_value_rows) /
-          sizeof(d_tests_test_common_value_rows[0]) },
+      dj_internal_tests_test_common_value_rows,
+      sizeof(dj_internal_tests_test_common_value_rows) /
+          sizeof(dj_internal_tests_test_common_value_rows[0]) },
     { "operations",
       "the five operations on a status",
-      d_tests_test_common_operation_rows,
-      sizeof(d_tests_test_common_operation_rows) /
-          sizeof(d_tests_test_common_operation_rows[0]) }
+      dj_internal_tests_test_common_operation_rows,
+      sizeof(dj_internal_tests_test_common_operation_rows) /
+          sizeof(dj_internal_tests_test_common_operation_rows[0]) }
 };
 
-// d_tests_test_common_module
+// dj_internal_tests_test_common_module
 //   constant: the module spec.
-static const struct dj_test_module_spec d_tests_test_common_module =
+static const struct dj_test_module_spec dj_internal_tests_test_common_module =
 {
     "test_common",
     "modules/test/c/test_common.h: the DTest vocabulary",
-    d_tests_test_common_blocks,
-    sizeof(d_tests_test_common_blocks) / sizeof(d_tests_test_common_blocks[0])
+    dj_internal_tests_test_common_blocks,
+    sizeof(dj_internal_tests_test_common_blocks) /
+    sizeof(dj_internal_tests_test_common_blocks[0])
 };
 
 // d_tests_test_common_spec
@@ -134,7 +137,7 @@ D_STATIC_INLINE
 const struct dj_test_module_spec*
 d_tests_test_common_spec(void)
 {
-    return &d_tests_test_common_module;
+    return &dj_internal_tests_test_common_module;
 }
 
 #endif  // DTEST_SPEC_MODE

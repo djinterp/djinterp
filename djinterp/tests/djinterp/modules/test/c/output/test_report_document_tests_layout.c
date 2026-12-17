@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/test/c/output/test_report_document_tests_layout.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.13
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 #include "./test_report_document_tests.h"  // corresponding header
@@ -25,12 +25,12 @@
 //==============================================================================
 
 /*
-d_tests_report_doc_section
+d_internal_tests_report_doc_section
   Whether `_node` is a section of `_title` holding, first, the content
 `_key`.
 */
 static bool
-d_tests_report_doc_section(
+d_internal_tests_report_doc_section(
     const struct dj_layout_node* _node,
     const char*                  _title,
     const char*                  _key
@@ -104,26 +104,26 @@ d_tests_test_report_document_tree(void)
     D_TEST_REQUIRE(tree.children.items[1]->op == D_REPORT_OP_CLEARPAGE);
     D_TEST_REQUIRE(tree.children.items[2]->op == D_REPORT_OP_TOC);
     D_TEST_REQUIRE(tree.children.items[3]->op == D_REPORT_OP_CLEARPAGE);
-    D_TEST_REQUIRE(d_tests_report_doc_section(tree.children.items[4],
-                                              "Summary",
-                                              "run.summary"));
+    D_TEST_REQUIRE(d_internal_tests_report_doc_section(tree.children.items[4],
+                                                       "Summary",
+                                                       "run.summary"));
 
     // a section a module, a section a unit
     alpha = tree.children.items[5];
-    D_TEST_REQUIRE(d_tests_report_doc_section(alpha,
-                                              "alpha",
-                                              "module.0.summary"));
+    D_TEST_REQUIRE(d_internal_tests_report_doc_section(alpha,
+                                                       "alpha",
+                                                       "module.0.summary"));
     D_TEST_REQUIRE(alpha->children.count == 3u);
-    D_TEST_REQUIRE(d_tests_report_doc_section(alpha->children.items[1],
-                                              "arith",
-                                              "unit.0.0"));
-    D_TEST_REQUIRE(d_tests_report_doc_section(alpha->children.items[2],
-                                              "empty",
-                                              "unit.0.1"));
-    D_TEST_REQUIRE(d_tests_report_doc_section(tree.children.items[6],
-                                              "beta",
-                                              "module.1.summary"));
-    D_TEST_REQUIRE(d_tests_report_doc_section(
+    D_TEST_REQUIRE(d_internal_tests_report_doc_section(alpha->children.items[1],
+                                                       "arith",
+                                                       "unit.0.0"));
+    D_TEST_REQUIRE(d_internal_tests_report_doc_section(alpha->children.items[2],
+                                                       "empty",
+                                                       "unit.0.1"));
+    D_TEST_REQUIRE(d_internal_tests_report_doc_section(tree.children.items[6],
+                                                       "beta",
+                                                       "module.1.summary"));
+    D_TEST_REQUIRE(d_internal_tests_report_doc_section(
                        tree.children.items[6]->children.items[1],
                        "later",
                        "unit.1.0"));

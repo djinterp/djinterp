@@ -10,7 +10,7 @@
 * path:      /src/djinterp/modules/test/c/util/counter/test_counter.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 #include "../../../../../../../inc/djinterp/modules/test/c/util/counter/test_counter.h"  // corresponding header
 // std
@@ -684,10 +684,10 @@ d_test_tally_merge(
         { "overflow", (int64_t)D_TEST_TALLY_FULL_OVERFLOW }
     };
 
-    // COUNTER_ENV_VARS
+    // dj_internal_counter_env_vars
     //   constant: the schema, each default pinned to its knob.
     static const struct dj_option_env_var
-    COUNTER_ENV_VARS[D_TEST_COUNTER_ENV_VAR_COUNT] =
+    dj_internal_counter_env_vars[D_TEST_COUNTER_ENV_VAR_COUNT] =
     {
         D_OPTION_ENV_INT_RANGE_KNOB("tally_limit",
                                     D_CFG_TEST_TALLY_CAPACITY,
@@ -781,7 +781,7 @@ d_test_tally_merge(
     const struct dj_option_env_var*
     d_test_counter_env_vars(void)
     {
-        return COUNTER_ENV_VARS;
+        return dj_internal_counter_env_vars;
     }
 
     /*

@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/c/sync/dmutex_tests_mutex_basic.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.11.06
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 // djinterp
 #include "dmutex_tests.h"
@@ -24,7 +24,7 @@ struct dj_test_trylock_busy_data
 
 // helper: worker that attempts trylock on an already-locked mutex
 static
-dj_thread_result_t d_test_trylock_busy_worker(
+dj_thread_result_t d_internal_tests_trylock_busy_worker(
     void* _arg
 )
 {
@@ -51,7 +51,7 @@ struct dj_test_timedlock_data
 
 // helper: worker that attempts timedlock with a short timeout
 static
-dj_thread_result_t d_test_timedlock_worker(
+dj_thread_result_t d_internal_tests_timedlock_worker(
     void* _arg
 )
 {
@@ -338,7 +338,7 @@ bool d_tests_mutex_trylock(
             d_mutex_lock(&mtx2);
 
             rc = d_thread_create(&thd,
-                                 d_test_trylock_busy_worker,
+                                 d_internal_tests_trylock_busy_worker,
                                  &shared);
 
             if (rc == D_MUTEX_SUCCESS)
@@ -470,7 +470,7 @@ bool d_tests_mutex_timedlock(
             d_mutex_lock(&mtx2);
 
             rc = d_thread_create(&thd,
-                                 d_test_timedlock_worker,
+                                 d_internal_tests_timedlock_worker,
                                  &shared);
 
             if (rc == D_MUTEX_SUCCESS)

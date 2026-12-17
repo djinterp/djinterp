@@ -7,17 +7,17 @@
 * the internal branch structure (root handling, trailing-separator trimming,
 * "." / ".." resolution, buffer-fit failure) is covered case by case.
 *
-*   Output separators are compared through d_fs_sep, which rewrites a '/'
-* template into the platform's separator, so the join/normalize expectations
-* hold on a POSIX and a Windows build alike. Inputs use '/', which is a
-* separator on every grammar this framework parses. Windows-only grammar
+*   Output separators are compared through d_internal_tests_fs_sep, which
+* rewrites a '/' template into the platform's separator, so the join/normalize
+* expectations hold on a POSIX and a Windows build alike. Inputs use '/', which
+* is a separator on every grammar this framework parses. Windows-only grammar
 * (drive letters, UNC) is gated on D_FILE_PATH_UNDERSTANDS_WINDOWS.
 *
 *
 * path:      /tests/djinterp/c/filesys/file_tests_path.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.11.06
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 // std
@@ -32,7 +32,7 @@
  *****************************************************************************/
 
 /*
-d_fs_sep
+d_internal_tests_fs_sep
   Rewrites a '/'-separated template into the separator this build EMITS, so a
 single expectation is correct under either grammar.
   D_FILE_PATH_OUT_SEP, not D_FILE_PATH_SEP: the latter is the PLATFORM's
@@ -50,7 +50,7 @@ Return:
   _buf, holding the rewritten string.
 */
 static
-const char* d_fs_sep(
+const char* d_internal_tests_fs_sep(
     char*       _buf,
     size_t      _n,
     const char* _tmpl
@@ -73,7 +73,7 @@ const char* d_fs_sep(
  *****************************************************************************/
 
 static
-void d_fs_tests_path_dirname(
+void d_internal_tests_fs_path_dirname(
     struct dj_test_suite* _suite
 )
 {
@@ -102,9 +102,9 @@ void d_fs_tests_path_dirname(
     D_FS_CHECK(_suite, errno == EINVAL);
 
     //   NOT rewritten: these results are SLICED from the caller's string, so
-    // their separators are the caller's and pass through untouched. d_fs_sep
-    // belongs on results the module CONSTRUCTS - what it inserts follows the
-    // grammar, what it copies does not.
+    // their separators are the caller's and pass through untouched.
+    // d_internal_tests_fs_sep belongs on results the module CONSTRUCTS - what
+    // it inserts follows the grammar, what it copies does not.
 #endif
     d_test_suite_test(_suite, "full path -> parent directory");
     D_FS_CHECK(_suite,
@@ -117,9 +117,9 @@ void d_fs_tests_path_dirname(
     D_FS_CHECK(_suite, strcmp(buf, ".") == 0);
 
     //   NOT rewritten: these results are SLICED from the caller's string, so
-    // their separators are the caller's and pass through untouched. d_fs_sep
-    // belongs on results the module CONSTRUCTS - what it inserts follows the
-    // grammar, what it copies does not.
+    // their separators are the caller's and pass through untouched.
+    // d_internal_tests_fs_sep belongs on results the module CONSTRUCTS - what
+    // it inserts follows the grammar, what it copies does not.
     d_test_suite_test(_suite, "file at root -> root");
     D_FS_CHECK(_suite, d_path_dirname("/file.txt", buf, sizeof(buf)) == buf);
     D_FS_CHECK(_suite, strcmp(buf, "/") == 0);
@@ -133,9 +133,9 @@ void d_fs_tests_path_dirname(
     D_FS_CHECK(_suite, strcmp(buf, "a") == 0);
 
     //   NOT rewritten: these results are SLICED from the caller's string, so
-    // their separators are the caller's and pass through untouched. d_fs_sep
-    // belongs on results the module CONSTRUCTS - what it inserts follows the
-    // grammar, what it copies does not.
+    // their separators are the caller's and pass through untouched.
+    // d_internal_tests_fs_sep belongs on results the module CONSTRUCTS - what
+    // it inserts follows the grammar, what it copies does not.
     d_test_suite_test(_suite, "root is its own parent");
     D_FS_CHECK(_suite, d_path_dirname("/", buf, sizeof(buf)) == buf);
     D_FS_CHECK(_suite, strcmp(buf, "/") == 0);
@@ -155,7 +155,7 @@ void d_fs_tests_path_dirname(
  *****************************************************************************/
 
 static
-void d_fs_tests_path_basename(
+void d_internal_tests_fs_path_basename(
     struct dj_test_suite* _suite
 )
 {
@@ -198,9 +198,9 @@ void d_fs_tests_path_basename(
     D_FS_CHECK(_suite, strcmp(buf, "b") == 0);
 
     //   NOT rewritten: these results are SLICED from the caller's string, so
-    // their separators are the caller's and pass through untouched. d_fs_sep
-    // belongs on results the module CONSTRUCTS - what it inserts follows the
-    // grammar, what it copies does not.
+    // their separators are the caller's and pass through untouched.
+    // d_internal_tests_fs_sep belongs on results the module CONSTRUCTS - what
+    // it inserts follows the grammar, what it copies does not.
     d_test_suite_test(_suite, "root names itself");
     D_FS_CHECK(_suite, d_path_basename("/", buf, sizeof(buf)) == buf);
     D_FS_CHECK(_suite, strcmp(buf, "/") == 0);
@@ -220,7 +220,7 @@ void d_fs_tests_path_basename(
  *****************************************************************************/
 
 static
-void d_fs_tests_path_get_extension(
+void d_internal_tests_fs_path_get_extension(
     struct dj_test_suite* _suite
 )
 {
@@ -268,7 +268,7 @@ void d_fs_tests_path_get_extension(
  *****************************************************************************/
 
 static
-void d_fs_tests_path_stem(
+void d_internal_tests_fs_path_stem(
     struct dj_test_suite* _suite
 )
 {
@@ -312,7 +312,7 @@ void d_fs_tests_path_stem(
  *****************************************************************************/
 
 static
-void d_fs_tests_path_join(
+void d_internal_tests_fs_path_join(
     struct dj_test_suite* _suite
 )
 {
@@ -337,15 +337,21 @@ void d_fs_tests_path_join(
 #endif
     d_test_suite_test(_suite, "two components get exactly one separator");
     D_FS_CHECK(_suite, d_path_join(buf, sizeof(buf), "a", "b") == buf);
-    D_FS_CHECK(_suite, strcmp(buf, d_fs_sep(exp, sizeof(exp), "a/b")) == 0);
+    D_FS_CHECK(
+        _suite,
+        strcmp(buf, d_internal_tests_fs_sep(exp, sizeof(exp), "a/b")) == 0);
 
     d_test_suite_test(_suite, "a caller's trailing separator is not doubled");
     D_FS_CHECK(_suite, d_path_join(buf, sizeof(buf), "a/", "b") == buf);
-    D_FS_CHECK(_suite, strcmp(buf, d_fs_sep(exp, sizeof(exp), "a/b")) == 0);
+    D_FS_CHECK(
+        _suite,
+        strcmp(buf, d_internal_tests_fs_sep(exp, sizeof(exp), "a/b")) == 0);
 
     d_test_suite_test(_suite, "several trailing separators collapse to one");
     D_FS_CHECK(_suite, d_path_join(buf, sizeof(buf), "a///", "b") == buf);
-    D_FS_CHECK(_suite, strcmp(buf, d_fs_sep(exp, sizeof(exp), "a/b")) == 0);
+    D_FS_CHECK(
+        _suite,
+        strcmp(buf, d_internal_tests_fs_sep(exp, sizeof(exp), "a/b")) == 0);
 
 #if D_FILE_VALIDATE_IS_ACTIVE
     d_test_suite_test(_suite, "absent first component leaves the second alone");
@@ -364,9 +370,9 @@ void d_fs_tests_path_join(
     D_FS_CHECK(_suite, strcmp(buf, "a") == 0);
 
     //   NOT rewritten: these results are SLICED from the caller's string, so
-    // their separators are the caller's and pass through untouched. d_fs_sep
-    // belongs on results the module CONSTRUCTS - what it inserts follows the
-    // grammar, what it copies does not.
+    // their separators are the caller's and pass through untouched.
+    // d_internal_tests_fs_sep belongs on results the module CONSTRUCTS - what
+    // it inserts follows the grammar, what it copies does not.
     d_test_suite_test(_suite,
                       "an absolute second component replaces the first");
     D_FS_CHECK(_suite,
@@ -374,9 +380,9 @@ void d_fs_tests_path_join(
     D_FS_CHECK(_suite, strcmp(buf, "/b") == 0);
 
     //   NOT rewritten: these results are SLICED from the caller's string, so
-    // their separators are the caller's and pass through untouched. d_fs_sep
-    // belongs on results the module CONSTRUCTS - what it inserts follows the
-    // grammar, what it copies does not.
+    // their separators are the caller's and pass through untouched.
+    // d_internal_tests_fs_sep belongs on results the module CONSTRUCTS - what
+    // it inserts follows the grammar, what it copies does not.
     d_test_suite_test(_suite, "joining onto the root keeps a single separator");
     D_FS_CHECK(_suite, d_path_join(buf, sizeof(buf), "/", "b") == buf);
     D_FS_CHECK(_suite, strcmp(buf, "/b") == 0);
@@ -402,7 +408,7 @@ void d_fs_tests_path_join(
  *****************************************************************************/
 
 static
-void d_fs_tests_path_is_absolute(
+void d_internal_tests_fs_path_is_absolute(
     struct dj_test_suite* _suite
 )
 {
@@ -453,7 +459,7 @@ void d_fs_tests_path_is_absolute(
  *****************************************************************************/
 
 static
-void d_fs_tests_path_root_length(
+void d_internal_tests_fs_path_root_length(
     struct dj_test_suite* _suite
 )
 {
@@ -488,7 +494,7 @@ void d_fs_tests_path_root_length(
  *****************************************************************************/
 
 static
-void d_fs_tests_path_normalize(
+void d_internal_tests_fs_path_normalize(
     struct dj_test_suite* _suite
 )
 {
@@ -524,33 +530,48 @@ void d_fs_tests_path_normalize(
     D_FS_CHECK(_suite,
                d_path_normalize("/path/to/../file.txt", buf, sizeof(buf))
                    == buf);
-    D_FS_CHECK(_suite,
-               strcmp(buf, d_fs_sep(exp, sizeof(exp), "/path/file.txt")) == 0);
+    D_FS_CHECK(
+        _suite,
+        strcmp(
+            buf,
+            d_internal_tests_fs_sep(exp, sizeof(exp), "/path/file.txt")) == 0);
 
     d_test_suite_test(_suite, "separator runs collapse");
     D_FS_CHECK(_suite, d_path_normalize("a//b", buf, sizeof(buf)) == buf);
-    D_FS_CHECK(_suite, strcmp(buf, d_fs_sep(exp, sizeof(exp), "a/b")) == 0);
+    D_FS_CHECK(
+        _suite,
+        strcmp(buf, d_internal_tests_fs_sep(exp, sizeof(exp), "a/b")) == 0);
 
     d_test_suite_test(_suite, "dot components are dropped");
     D_FS_CHECK(_suite, d_path_normalize("./a/./b", buf, sizeof(buf)) == buf);
-    D_FS_CHECK(_suite, strcmp(buf, d_fs_sep(exp, sizeof(exp), "a/b")) == 0);
+    D_FS_CHECK(
+        _suite,
+        strcmp(buf, d_internal_tests_fs_sep(exp, sizeof(exp), "a/b")) == 0);
 
     d_test_suite_test(_suite, "trailing separator is stripped");
     D_FS_CHECK(_suite, d_path_normalize("a/b/", buf, sizeof(buf)) == buf);
-    D_FS_CHECK(_suite, strcmp(buf, d_fs_sep(exp, sizeof(exp), "a/b")) == 0);
+    D_FS_CHECK(
+        _suite,
+        strcmp(buf, d_internal_tests_fs_sep(exp, sizeof(exp), "a/b")) == 0);
 
     d_test_suite_test(_suite,
                       "leading dot-dot is kept when nothing precedes it");
     D_FS_CHECK(_suite, d_path_normalize("../../a", buf, sizeof(buf)) == buf);
-    D_FS_CHECK(_suite, strcmp(buf, d_fs_sep(exp, sizeof(exp), "../../a")) == 0);
+    D_FS_CHECK(
+        _suite,
+        strcmp(buf, d_internal_tests_fs_sep(exp, sizeof(exp), "../../a")) == 0);
 
     d_test_suite_test(_suite, "dot-dot at an absolute root is dropped");
     D_FS_CHECK(_suite, d_path_normalize("/../a", buf, sizeof(buf)) == buf);
-    D_FS_CHECK(_suite, strcmp(buf, d_fs_sep(exp, sizeof(exp), "/a")) == 0);
+    D_FS_CHECK(
+        _suite,
+        strcmp(buf, d_internal_tests_fs_sep(exp, sizeof(exp), "/a")) == 0);
 
     d_test_suite_test(_suite, "interior dot-dot cancels one component");
     D_FS_CHECK(_suite, d_path_normalize("a/b/../c", buf, sizeof(buf)) == buf);
-    D_FS_CHECK(_suite, strcmp(buf, d_fs_sep(exp, sizeof(exp), "a/c")) == 0);
+    D_FS_CHECK(
+        _suite,
+        strcmp(buf, d_internal_tests_fs_sep(exp, sizeof(exp), "a/c")) == 0);
 
     d_test_suite_test(_suite, "empty path normalizes to the current directory");
     D_FS_CHECK(_suite, d_path_normalize("", buf, sizeof(buf)) == buf);
@@ -562,7 +583,9 @@ void d_fs_tests_path_normalize(
 
     d_test_suite_test(_suite, "the root is preserved");
     D_FS_CHECK(_suite, d_path_normalize("/", buf, sizeof(buf)) == buf);
-    D_FS_CHECK(_suite, strcmp(buf, d_fs_sep(exp, sizeof(exp), "/")) == 0);
+    D_FS_CHECK(
+        _suite,
+        strcmp(buf, d_internal_tests_fs_sep(exp, sizeof(exp), "/")) == 0);
 
     d_test_suite_test(_suite, "a path longer than the buffer -> NULL, ERANGE");
     errno = 0;
@@ -581,14 +604,14 @@ void d_fs_tests_path(
 {
     d_test_suite_module(_suite, "IX. file_path");
 
-    d_fs_tests_path_dirname(_suite);
-    d_fs_tests_path_basename(_suite);
-    d_fs_tests_path_get_extension(_suite);
-    d_fs_tests_path_stem(_suite);
-    d_fs_tests_path_join(_suite);
-    d_fs_tests_path_is_absolute(_suite);
-    d_fs_tests_path_root_length(_suite);
-    d_fs_tests_path_normalize(_suite);
+    d_internal_tests_fs_path_dirname(_suite);
+    d_internal_tests_fs_path_basename(_suite);
+    d_internal_tests_fs_path_get_extension(_suite);
+    d_internal_tests_fs_path_stem(_suite);
+    d_internal_tests_fs_path_join(_suite);
+    d_internal_tests_fs_path_is_absolute(_suite);
+    d_internal_tests_fs_path_root_length(_suite);
+    d_internal_tests_fs_path_normalize(_suite);
 
     return;
 }
@@ -614,7 +637,7 @@ void d_fs_tests_path(
  *****************************************************************************/
 
 /*
-d_tests_file_dirname
+d_internal_tests_file_dirname
   Tests d_path_dirname.
   Tests the following:
   - extracts the directory component
@@ -624,7 +647,7 @@ d_tests_file_dirname
   - NULL is rejected
 */
 static
-bool d_tests_file_dirname(struct dj_test_suite* _suite)
+bool d_internal_tests_file_dirname(struct dj_test_suite* _suite)
 {
     char                  buf[D_TEST_FILE_PATH_BUF];
 
@@ -697,7 +720,7 @@ bool d_tests_file_dirname(struct dj_test_suite* _suite)
 }
 
 /*
-d_tests_file_basename
+d_internal_tests_file_basename
   Tests d_path_basename.
   Tests the following:
   - extracts the final component
@@ -706,7 +729,7 @@ d_tests_file_basename
   - NULL is rejected
 */
 static
-bool d_tests_file_basename(struct dj_test_suite* _suite)
+bool d_internal_tests_file_basename(struct dj_test_suite* _suite)
 {
     char                  buf[D_TEST_FILE_PATH_BUF];
 
@@ -747,7 +770,7 @@ bool d_tests_file_basename(struct dj_test_suite* _suite)
 }
 
 /*
-d_tests_file_extension
+d_internal_tests_file_extension
   Tests d_path_extension and d_path_stem.
   Tests the following:
   - finds the extension, including the dot
@@ -756,7 +779,7 @@ d_tests_file_extension
   - stem and extension agree by construction
 */
 static
-bool d_tests_file_extension(struct dj_test_suite* _suite)
+bool d_internal_tests_file_extension(struct dj_test_suite* _suite)
 {
     char                  buf[D_TEST_FILE_PATH_BUF];
     const char*           ext;
@@ -831,7 +854,7 @@ bool d_tests_file_extension(struct dj_test_suite* _suite)
 }
 
 /*
-d_tests_file_path_join
+d_internal_tests_file_path_join
   Tests d_path_join.
   Tests the following:
   - joins with exactly one separator, however many were supplied
@@ -840,7 +863,7 @@ d_tests_file_path_join
   - truncation is an error
 */
 static
-bool d_tests_file_path_join(struct dj_test_suite* _suite)
+bool d_internal_tests_file_path_join(struct dj_test_suite* _suite)
 {
     char                  buf[D_TEST_FILE_PATH_BUF];
 
@@ -920,7 +943,7 @@ bool d_tests_file_path_join(struct dj_test_suite* _suite)
 }
 
 /*
-d_tests_file_path_absolute
+d_internal_tests_file_path_absolute
   Tests d_path_is_absolute and d_path_root_length.
   Tests the following:
   - POSIX roots
@@ -928,7 +951,7 @@ d_tests_file_path_absolute
   - "C:x" is drive-RELATIVE, which string comparison gets wrong
 */
 static
-bool d_tests_file_path_absolute(struct dj_test_suite* _suite)
+bool d_internal_tests_file_path_absolute(struct dj_test_suite* _suite)
 {
 #if D_FILE_PATH_UNDERSTANDS_WINDOWS
     d_test_suite_test(_suite, "d_path_is_absolute");
@@ -1009,7 +1032,7 @@ bool d_tests_file_path_absolute(struct dj_test_suite* _suite)
 }
 
 /*
-d_tests_file_path_normalize
+d_internal_tests_file_path_normalize
   Tests d_path_normalize.
   Tests the following:
   - collapses . .. and separator runs
@@ -1018,7 +1041,7 @@ d_tests_file_path_normalize
   - the result is lexical, and says so
 */
 static
-bool d_tests_file_path_normalize(struct dj_test_suite* _suite)
+bool d_internal_tests_file_path_normalize(struct dj_test_suite* _suite)
 {
     char                  buf[D_TEST_FILE_PATH_BUF];
 
@@ -1117,12 +1140,12 @@ bool d_tests_file_path_all(struct dj_test_suite* _suite)
 {
     d_test_suite_block(_suite, "IX. file_path (lexical; no filesystem)");
 
-    d_tests_file_dirname(_suite);
-    d_tests_file_basename(_suite);
-    d_tests_file_extension(_suite);
-    d_tests_file_path_join(_suite);
-    d_tests_file_path_absolute(_suite);
-    d_tests_file_path_normalize(_suite);
+    d_internal_tests_file_dirname(_suite);
+    d_internal_tests_file_basename(_suite);
+    d_internal_tests_file_extension(_suite);
+    d_internal_tests_file_path_join(_suite);
+    d_internal_tests_file_path_absolute(_suite);
+    d_internal_tests_file_path_normalize(_suite);
 
     return true;
 }

@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/test/c/output/test_report_runner_tests_console.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.12
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 #include "./test_report_runner_tests.h"  // corresponding header
@@ -22,12 +22,12 @@
 
 
 /*
-d_tests_report_runner_open
+d_internal_tests_report_runner_open
   Opens a scratch file, as every platform allows it: Microsoft's runtime is
 given fopen_s, as it deprecates fopen (C4996), which /sdl makes an error.
 */
 static FILE*
-d_tests_report_runner_open(
+d_internal_tests_report_runner_open(
     const char* _path,
     const char* _mode
 )
@@ -51,12 +51,12 @@ d_tests_report_runner_open(
 }
 
 /*
-d_tests_report_runner_read
+d_internal_tests_report_runner_read
   Reads what a stream holds from its start into `_buffer` (at most `_size`
 less one bytes), ending it; the text.
 */
 static const char*
-d_tests_report_runner_read(
+d_internal_tests_report_runner_read(
     FILE*  _file,
     char*  _buffer,
     size_t _size
@@ -192,12 +192,12 @@ d_tests_test_report_runner_lines(void)
 }
 
 /*
-d_tests_report_runner_row
+d_internal_tests_report_runner_row
   Gives a counted row its fields: its name, status, count and failures, its
 time when `_ns` is not negative, and whether a stop left it.
 */
 static bool
-d_tests_report_runner_row(
+d_internal_tests_report_runner_row(
     struct dj_test_report_check* _row,
     const char*                  _name,
     const char*                  _description,
@@ -255,25 +255,25 @@ d_tests_test_report_runner_rows(void)
                                     NULL);
     d_tests_report_capture_clear(&cap);
 
-    D_TEST_REQUIRE(d_tests_report_runner_row(&row,
-                                             "tests_one",
-                                             "makes one check",
-                                             D_TEST_STATUS_PASSED,
-                                             1,
-                                             0,
-                                             -1.0,
-                                             false));
+    D_TEST_REQUIRE(d_internal_tests_report_runner_row(&row,
+                                                      "tests_one",
+                                                      "makes one check",
+                                                      D_TEST_STATUS_PASSED,
+                                                      1,
+                                                      0,
+                                                      -1.0,
+                                                      false));
     d_test_report_builder_take_row(&b,
                                    &row);
 
-    D_TEST_REQUIRE(d_tests_report_runner_row(&row,
-                                             "tests_many",
-                                             NULL,
-                                             D_TEST_STATUS_FAILED,
-                                             12,
-                                             2,
-                                             1500.0,
-                                             false));
+    D_TEST_REQUIRE(d_internal_tests_report_runner_row(&row,
+                                                      "tests_many",
+                                                      NULL,
+                                                      D_TEST_STATUS_FAILED,
+                                                      12,
+                                                      2,
+                                                      1500.0,
+                                                      false));
     D_TEST_REQUIRE(d_test_report_check_say(&row,
                                            "first said"));
     D_TEST_REQUIRE(d_test_report_check_say(&row,
@@ -281,36 +281,36 @@ d_tests_test_report_runner_rows(void)
     d_test_report_builder_take_row(&b,
                                    &row);
 
-    D_TEST_REQUIRE(d_tests_report_runner_row(&row,
-                                             "tests_skipped",
-                                             "not here",
-                                             D_TEST_STATUS_SKIPPED,
-                                             0,
-                                             0,
-                                             -1.0,
-                                             false));
+    D_TEST_REQUIRE(d_internal_tests_report_runner_row(&row,
+                                                      "tests_skipped",
+                                                      "not here",
+                                                      D_TEST_STATUS_SKIPPED,
+                                                      0,
+                                                      0,
+                                                      -1.0,
+                                                      false));
     d_test_report_builder_take_row(&b,
                                    &row);
 
-    D_TEST_REQUIRE(d_tests_report_runner_row(&row,
-                                             "tests_open",
-                                             NULL,
-                                             D_TEST_STATUS_PENDING,
-                                             3,
-                                             0,
-                                             -1.0,
-                                             false));
+    D_TEST_REQUIRE(d_internal_tests_report_runner_row(&row,
+                                                      "tests_open",
+                                                      NULL,
+                                                      D_TEST_STATUS_PENDING,
+                                                      3,
+                                                      0,
+                                                      -1.0,
+                                                      false));
     d_test_report_builder_take_row(&b,
                                    &row);
 
-    D_TEST_REQUIRE(d_tests_report_runner_row(&row,
-                                             "tests_errs",
-                                             NULL,
-                                             D_TEST_STATUS_ERROR,
-                                             1,
-                                             1,
-                                             -1.0,
-                                             false));
+    D_TEST_REQUIRE(d_internal_tests_report_runner_row(&row,
+                                                      "tests_errs",
+                                                      NULL,
+                                                      D_TEST_STATUS_ERROR,
+                                                      1,
+                                                      1,
+                                                      -1.0,
+                                                      false));
     d_test_report_builder_take_row(&b,
                                    &row);
     d_test_report_builder_close_unit(&b);
@@ -332,14 +332,14 @@ d_tests_test_report_runner_rows(void)
                                     NULL);
     d_tests_report_capture_clear(&cap);
 
-    D_TEST_REQUIRE(d_tests_report_runner_row(&row,
-                                             "tests_never",
-                                             "left by the stop",
-                                             D_TEST_STATUS_PENDING,
-                                             4,
-                                             0,
-                                             900.0,
-                                             true));
+    D_TEST_REQUIRE(d_internal_tests_report_runner_row(&row,
+                                                      "tests_never",
+                                                      "left by the stop",
+                                                      D_TEST_STATUS_PENDING,
+                                                      4,
+                                                      0,
+                                                      900.0,
+                                                      true));
     d_test_report_builder_take_row(&b,
                                    &row);
     d_test_report_builder_close_unit(&b);
@@ -387,24 +387,24 @@ d_tests_test_report_runner_colour(void)
     d_test_report_builder_open_unit(&b,
                                     "u",
                                     NULL);
-    D_TEST_REQUIRE(d_tests_report_runner_row(&row,
-                                             "skips",
-                                             NULL,
-                                             D_TEST_STATUS_SKIPPED,
-                                             0,
-                                             0,
-                                             -1.0,
-                                             false));
+    D_TEST_REQUIRE(d_internal_tests_report_runner_row(&row,
+                                                      "skips",
+                                                      NULL,
+                                                      D_TEST_STATUS_SKIPPED,
+                                                      0,
+                                                      0,
+                                                      -1.0,
+                                                      false));
     d_test_report_builder_take_row(&b,
                                    &row);
-    D_TEST_REQUIRE(d_tests_report_runner_row(&row,
-                                             "waits",
-                                             NULL,
-                                             D_TEST_STATUS_PENDING,
-                                             0,
-                                             0,
-                                             -1.0,
-                                             false));
+    D_TEST_REQUIRE(d_internal_tests_report_runner_row(&row,
+                                                      "waits",
+                                                      NULL,
+                                                      D_TEST_STATUS_PENDING,
+                                                      0,
+                                                      0,
+                                                      -1.0,
+                                                      false));
     d_test_report_builder_take_row(&b,
                                    &row);
 
@@ -514,11 +514,11 @@ d_tests_test_report_runner_where(void)
     struct d_tests_report_capture cap;
     struct dj_test_report_builder b;
     FILE*                         file   =
-        d_tests_report_runner_open(file_path,
-                                   "w+b");
+        d_internal_tests_report_runner_open(file_path,
+                                            "w+b");
     FILE*                         stream =
-        d_tests_report_runner_open(stream_path,
-                                   "w+b");
+        d_internal_tests_report_runner_open(stream_path,
+                                            "w+b");
     FILE*                         back   = NULL;
     char                          text[256];
 
@@ -536,17 +536,18 @@ d_tests_test_report_runner_where(void)
                                true);
     D_TEST_REQUIRE(strstr(d_tests_report_capture_text(&cap),
                           "  [PASS] to the ostream\n") != NULL);
-    D_TEST_REQUIRE(d_tests_report_runner_read(file,
-                                              text,
-                                              sizeof(text))[0] == '\0');
+    D_TEST_REQUIRE(d_internal_tests_report_runner_read(
+                       file,
+                       text,
+                       sizeof(text))[0] == '\0');
 
     b.options.ostream = NULL;
     d_test_report_builder_unit(&b,
                                "to the file",
                                true);
-    D_TEST_REQUIRE(strcmp(d_tests_report_runner_read(file,
-                                                     text,
-                                                     sizeof(text)),
+    D_TEST_REQUIRE(strcmp(d_internal_tests_report_runner_read(file,
+                                                              text,
+                                                              sizeof(text)),
                           "  [PASS] to the file\n") == 0);
 
     d_test_report_builder_set_file(&b,
@@ -554,9 +555,9 @@ d_tests_test_report_runner_where(void)
     d_test_report_builder_unit(&b,
                                "to the stream",
                                true);
-    D_TEST_REQUIRE(strcmp(d_tests_report_runner_read(stream,
-                                                     text,
-                                                     sizeof(text)),
+    D_TEST_REQUIRE(strcmp(d_internal_tests_report_runner_read(stream,
+                                                              text,
+                                                              sizeof(text)),
                           "  [PASS] to the stream\n") == 0);
     d_tests_report_capture_close(&cap,
                                  &b);
@@ -579,12 +580,12 @@ d_tests_test_report_runner_where(void)
                                  &b);
     D_TEST_REQUIRE(b.opened == NULL);
 
-    back = d_tests_report_runner_open(path,
-                                      "rb");
+    back = d_internal_tests_report_runner_open(path,
+                                               "rb");
     D_TEST_REQUIRE(back != NULL);
-    D_TEST_REQUIRE(strstr(d_tests_report_runner_read(back,
-                                                     text,
-                                                     sizeof(text)),
+    D_TEST_REQUIRE(strstr(d_internal_tests_report_runner_read(back,
+                                                              text,
+                                                              sizeof(text)),
                           "TESTING MODULE: m\n") != NULL);
     (void)fclose(back);
     (void)remove(path);

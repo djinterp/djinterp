@@ -21,7 +21,7 @@
 * path:      /tests/djinterp/c/filesys/t_file_shim.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.14
-*                                                            revised: 2026.10.14
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 // std
 #include <dirent.h>       // DIR, struct dirent, struct dirent64
@@ -34,16 +34,16 @@
 #include <unistd.h>       // copy_file_range
 
 
-static int g_copies = 0;
+static int dj_internal_tests_copies = 0;
 
 /*
-d_tests_shim_next
+d_internal_tests_shim_next
   The next definition of a symbol after this library's - the C library's -
 as an object pointer, which the callers below store into function pointers
 through memcpy, ISO C having no conversion between the two.
 */
 static
-void* d_tests_shim_next(
+void* d_internal_tests_shim_next(
     const char* _symbol
 )
 {
@@ -52,11 +52,11 @@ void* d_tests_shim_next(
 }
 
 /*
-d_tests_shim_wide
+d_internal_tests_shim_wide
   Whether an entry is one the shim widens: its name begins with "wide".
 */
 static
-int d_tests_shim_wide(
+int d_internal_tests_shim_wide(
     const char* _name
 )
 {
@@ -66,11 +66,11 @@ int d_tests_shim_wide(
 }
 
 /*
-d_tests_shim_fake
+d_internal_tests_shim_fake
   Whether a path is one the shim reports 5 TiB under: it names fake5t.
 */
 static
-int d_tests_shim_fake(
+int d_internal_tests_shim_fake(
     const char* _path
 )
 {
@@ -79,15 +79,15 @@ int d_tests_shim_fake(
 }
 
 /*
-d_tests_shim_report
+d_internal_tests_shim_report
   Prints the count of copy_file_range calls; registered by the first one.
 */
 static
-void d_tests_shim_report(void)
+void d_internal_tests_shim_report(void)
 {
     fprintf(stderr,
             "t_file_shim: copy_file_range calls %d\n",
-            g_copies);
+            dj_internal_tests_copies);
 
     return;
 }
@@ -101,7 +101,7 @@ struct dirent64* readdir64(
 )
 {
     struct dirent64* (*real)(DIR*) = NULL;
-    void* const              next  = d_tests_shim_next("readdir64");
+    void* const              next  = d_internal_tests_shim_next("readdir64");
 
     memcpy(&real,
            &next,
@@ -111,7 +111,7 @@ struct dirent64* readdir64(
 
     // only the entries the fixtures name wide*
     if ( (e != NULL) &&
-         (d_tests_shim_wide(e->d_name)) )
+         (d_internal_tests_shim_wide(e->d_name)) )
     {
         e->d_ino += ((ino64_t)1 << 16) << 16;
     }
@@ -129,7 +129,7 @@ struct dirent* readdir(
 )
 {
     struct dirent* (*real)(DIR*) = NULL;
-    void* const            next  = d_tests_shim_next("readdir");
+    void* const            next  = d_internal_tests_shim_next("readdir");
 
     memcpy(&real,
            &next,
@@ -140,7 +140,7 @@ struct dirent* readdir(
     // only the entries the fixtures name wide*, and only where there is room
     if ( (e != NULL) &&
          (sizeof(e->d_ino) >= 8) &&
-         (d_tests_shim_wide(e->d_name)) )
+         (d_internal_tests_shim_wide(e->d_name)) )
     {
         e->d_ino += ((ino_t)1 << 16) << 16;
     }
@@ -158,7 +158,7 @@ int statvfs64(
 )
 {
     int (*real)(const char*, struct statvfs64*) = NULL;
-    void* const next = d_tests_shim_next("statvfs64");
+    void* const next = d_internal_tests_shim_next("statvfs64");
 
     memcpy(&real,
            &next,
@@ -169,7 +169,7 @@ int statvfs64(
 
     // only the directory the fixtures name fake5t
     if ( (rc == 0) &&
-         (d_tests_shim_fake(_path)) )
+         (d_internal_tests_shim_fake(_path)) )
     {
         _buf->f_frsize = 4096;
         _buf->f_blocks = (fsblkcnt64_t)5 << 28;
@@ -188,7 +188,7 @@ int statvfs(
 )
 {
     int (*real)(const char*, struct statvfs*) = NULL;
-    void* const next = d_tests_shim_next("statvfs");
+    void* const next = d_internal_tests_shim_next("statvfs");
 
     memcpy(&real,
            &next,
@@ -199,7 +199,7 @@ int statvfs(
 
     // only the directory the fixtures name fake5t
     if ( (rc == 0) &&
-         (d_tests_shim_fake(_path)) )
+         (d_internal_tests_shim_fake(_path)) )
     {
         _buf->f_frsize = 4096;
         _buf->f_blocks = (fsblkcnt_t)5 << 28;
@@ -222,16 +222,16 @@ ssize_t copy_file_range(
 )
 {
     ssize_t (*real)(int, loff_t*, int, loff_t*, size_t, unsigned int) = NULL;
-    void* const next = d_tests_shim_next("copy_file_range");
+    void* const next = d_internal_tests_shim_next("copy_file_range");
 
     memcpy(&real,
            &next,
            sizeof(real));
 
     // the first call arranges the report
-    if (g_copies++ == 0)
+    if (dj_internal_tests_copies++ == 0)
     {
-        atexit(&d_tests_shim_report);
+        atexit(&d_internal_tests_shim_report);
     }
 
     return real(_in,

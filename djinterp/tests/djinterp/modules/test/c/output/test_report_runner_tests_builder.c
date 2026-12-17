@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/test/c/output/test_report_runner_tests_builder.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.12
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 #include "./test_report_runner_tests.h"  // corresponding header
@@ -20,21 +20,21 @@
 
 
 /*
-d_tests_report_runner_passes
+d_internal_tests_report_runner_passes
   A test for d_test_report_builder_run: it passes.
 */
 static bool
-d_tests_report_runner_passes(void)
+d_internal_tests_report_runner_passes(void)
 {
     return true;
 }
 
 /*
-d_tests_report_runner_fails
+d_internal_tests_report_runner_fails
   A test for d_test_report_builder_run: it fails.
 */
 static bool
-d_tests_report_runner_fails(void)
+d_internal_tests_report_runner_fails(void)
 {
     return false;
 }
@@ -151,12 +151,14 @@ d_tests_test_report_runner_records(void)
     D_TEST_REQUIRE(d_test_report_builder_module(&b,
                                                 "parse",
                                                 "the parser") != NULL);
-    D_TEST_REQUIRE(d_test_report_builder_run(&b,
-                                             "runs",
-                                             &d_tests_report_runner_passes));
-    D_TEST_REQUIRE(!d_test_report_builder_run(&b,
-                                              "fails",
-                                              &d_tests_report_runner_fails));
+    D_TEST_REQUIRE(d_test_report_builder_run(
+                       &b,
+                       "runs",
+                       &d_internal_tests_report_runner_passes));
+    D_TEST_REQUIRE(!d_test_report_builder_run(
+                        &b,
+                        "fails",
+                        &d_internal_tests_report_runner_fails));
     D_TEST_REQUIRE(!d_test_report_builder_run(&b,
                                               "none",
                                               NULL));
@@ -276,7 +278,7 @@ d_tests_test_report_runner_default_module(void)
                                true);
     (void)d_test_report_builder_run(&b,
                                     "second",
-                                    &d_tests_report_runner_passes);
+                                    &d_internal_tests_report_runner_passes);
     d_test_report_builder_open_unit(&b,
                                     "third",
                                     NULL);
@@ -504,9 +506,10 @@ d_tests_test_report_runner_null_arguments(void)
     D_TEST_REQUIRE(d_test_report_builder_module(NULL,
                                                 "m",
                                                 NULL) == NULL);
-    D_TEST_REQUIRE(!d_test_report_builder_run(NULL,
-                                              "r",
-                                              &d_tests_report_runner_passes));
+    D_TEST_REQUIRE(!d_test_report_builder_run(
+                        NULL,
+                        "r",
+                        &d_internal_tests_report_runner_passes));
     d_test_report_builder_unit(NULL,
                                "u",
                                true);

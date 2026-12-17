@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/c/util/counter/counter_tests_atomic.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 #include "./counter_tests.h"  // corresponding header
@@ -411,7 +411,7 @@ struct dj_tests_counter_atomic_shared
  */
 static
 dj_thread_result_t
-d_tests_counter_atomic_worker(
+d_internal_tests_counter_atomic_worker(
     void* _shared
 )
 {
@@ -483,8 +483,9 @@ d_tests_counter_atomic_threads(void)
     d_atomic_init_uint32(&shared.turn,
                          0u);
 
-    D_TEST_REQUIRE(d_tests_counter_run_threads(d_tests_counter_atomic_worker,
-                                               &shared));
+    D_TEST_REQUIRE(d_tests_counter_run_threads(
+                       d_internal_tests_counter_atomic_worker,
+                       &shared));
 
     D_TEST_REQUIRE(d_counter_atomic_u32_value(&shared.sum) ==
                    (uint32_t)D_TESTS_COUNTER_THREADS *

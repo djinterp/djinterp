@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/test/c/util/counter/test_counter_machine_tests_machine.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.11
-*                                                            revised: 2026.11.11
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 #include "./test_counter_machine_tests.h"  // corresponding header
 
@@ -38,7 +38,7 @@
      * @return `true` when the frame was made, and declared if asked.
      */
     static bool
-    d_tests_test_counter_machine_frame(
+    d_internal_tests_test_counter_machine_frame(
         struct dj_option_env*                         _env,
         struct dj_tests_test_counter_machine_storage* _storage,
         bool                                          _is_declared
@@ -111,9 +111,9 @@
             D_TEST_REQUIRE(vars[i].knob != NULL);
         }
 
-        D_TEST_REQUIRE(d_tests_test_counter_machine_frame(&env,
-                                                          &storage,
-                                                          true));
+        D_TEST_REQUIRE(d_internal_tests_test_counter_machine_frame(&env,
+                                                                   &storage,
+                                                                   true));
         D_TEST_REQUIRE(!d_option_env_declare_all(&env,
                                                  vars,
                                                  D_TEST_COUNTER_ENV_VAR_COUNT)
@@ -140,9 +140,9 @@
 
         d_test_tally_options_init(&knobs);
 
-        D_TEST_REQUIRE(d_tests_test_counter_machine_frame(&env,
-                                                          &storage,
-                                                          true));
+        D_TEST_REQUIRE(d_internal_tests_test_counter_machine_frame(&env,
+                                                                   &storage,
+                                                                   true));
         D_TEST_REQUIRE(d_test_tally_options_from_env(&env,
                                                      D_OPTION_ENV_GLOBAL,
                                                      &read));
@@ -151,9 +151,9 @@
         D_TEST_REQUIRE(read.counter.step == knobs.counter.step);
         D_TEST_REQUIRE(read.counter.has_floor == knobs.counter.has_floor);
 
-        D_TEST_REQUIRE(d_tests_test_counter_machine_frame(&env,
-                                                          &storage,
-                                                          false));
+        D_TEST_REQUIRE(d_internal_tests_test_counter_machine_frame(&env,
+                                                                   &storage,
+                                                                   false));
         D_TEST_REQUIRE(d_test_tally_options_from_env(&env,
                                                      D_OPTION_ENV_GLOBAL,
                                                      &read));
@@ -187,9 +187,9 @@
         struct dj_test_tally_options                 read;
         struct dj_test_tally                         tally;
 
-        D_TEST_REQUIRE(d_tests_test_counter_machine_frame(&env,
-                                                          &storage,
-                                                          true));
+        D_TEST_REQUIRE(d_internal_tests_test_counter_machine_frame(&env,
+                                                                   &storage,
+                                                                   true));
         D_TEST_REQUIRE(d_option_env_put(&env,
                                         "tally_limit=1").is_ok);
         D_TEST_REQUIRE(d_option_env_load(&env,
@@ -242,9 +242,9 @@
                        "tally_limit=%d",
                        (int)D_INTERNAL_TEST_TALLY_CAPACITY + 1);
 
-        D_TEST_REQUIRE(d_tests_test_counter_machine_frame(&env,
-                                                          &storage,
-                                                          true));
+        D_TEST_REQUIRE(d_internal_tests_test_counter_machine_frame(&env,
+                                                                   &storage,
+                                                                   true));
         D_TEST_REQUIRE(!d_option_env_put(&env,
                                          "tally_limit=0").is_ok);
         D_TEST_REQUIRE(!d_option_env_put(&env,

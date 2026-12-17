@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/test/c/archive/test_archive_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 /*
@@ -78,9 +78,10 @@ d_tests_test_archive_roundtrips(void);
 //------------------------------------------------------------------------------
 #ifdef DTEST_SPEC_MODE
 
-// d_tests_test_archive_entry_rows
+// dj_internal_tests_test_archive_entry_rows
 //   constant: the entries block's rows.
-static const struct dj_test_case_spec d_tests_test_archive_entry_rows[] =
+static const struct dj_test_case_spec
+dj_internal_tests_test_archive_entry_rows[] =
 {
     { "d_tests_test_archive_making",
       "an entry with every field, and the file, text and directory forms",
@@ -96,9 +97,10 @@ static const struct dj_test_case_spec d_tests_test_archive_entry_rows[] =
       d_tests_test_archive_payloads }
 };
 
-// d_tests_test_archive_format_rows
+// dj_internal_tests_test_archive_format_rows
 //   constant: the formats block's rows.
-static const struct dj_test_case_spec d_tests_test_archive_format_rows[] =
+static const struct dj_test_case_spec
+dj_internal_tests_test_archive_format_rows[] =
 {
     { "d_tests_test_archive_zip_probes",
       "a zip's directory, its count and its methods; a cut one is no zip",
@@ -114,31 +116,31 @@ static const struct dj_test_case_spec d_tests_test_archive_format_rows[] =
       d_tests_test_archive_roundtrips }
 };
 
-// d_tests_test_archive_blocks
+// dj_internal_tests_test_archive_blocks
 //   constant: the module's blocks.
-static const struct dj_test_block_spec d_tests_test_archive_blocks[] =
+static const struct dj_test_block_spec dj_internal_tests_test_archive_blocks[] =
 {
     { "entries",
       "making, finding and counting entries, and their payloads",
-      d_tests_test_archive_entry_rows,
-      sizeof(d_tests_test_archive_entry_rows) /
-          sizeof(d_tests_test_archive_entry_rows[0]) },
+      dj_internal_tests_test_archive_entry_rows,
+      sizeof(dj_internal_tests_test_archive_entry_rows) /
+          sizeof(dj_internal_tests_test_archive_entry_rows[0]) },
     { "formats",
       "the sniffers and the round trip",
-      d_tests_test_archive_format_rows,
-      sizeof(d_tests_test_archive_format_rows) /
-          sizeof(d_tests_test_archive_format_rows[0]) }
+      dj_internal_tests_test_archive_format_rows,
+      sizeof(dj_internal_tests_test_archive_format_rows) /
+          sizeof(dj_internal_tests_test_archive_format_rows[0]) }
 };
 
-// d_tests_test_archive_module
+// dj_internal_tests_test_archive_module
 //   constant: the module spec.
-static const struct dj_test_module_spec d_tests_test_archive_module =
+static const struct dj_test_module_spec dj_internal_tests_test_archive_module =
 {
     "test_archive",
     "modules/test/c/archive: DTest's C archive helpers",
-    d_tests_test_archive_blocks,
-    sizeof(d_tests_test_archive_blocks) /
-        sizeof(d_tests_test_archive_blocks[0])
+    dj_internal_tests_test_archive_blocks,
+    sizeof(dj_internal_tests_test_archive_blocks) /
+        sizeof(dj_internal_tests_test_archive_blocks[0])
 };
 
 // d_tests_test_archive_spec
@@ -147,7 +149,7 @@ D_STATIC_INLINE
 const struct dj_test_module_spec*
 d_tests_test_archive_spec(void)
 {
-    return &d_tests_test_archive_module;
+    return &dj_internal_tests_test_archive_module;
 }
 
 #endif  // DTEST_SPEC_MODE

@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/modules/test/c/sync/test_sync_tests_threads.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 #include "./test_sync_tests.h"  // corresponding header
@@ -17,21 +17,21 @@
 #include "../../../../../../inc/djinterp/c/sync/dcoord.h"   // dj_gate, dj_latch
 
 
-// d_tests_sync_hold
+// dj_internal_tests_sync_hold
 //   struct: what a held worker waits at, and what it says when it is done.
-struct d_tests_sync_hold
+struct dj_internal_tests_sync_hold
 {
     struct dj_gate  gate;  // opened to let the worker go
     struct dj_latch done;  // counted down as the worker ends
 };
 
 /*
-d_tests_sync_hold_init
+d_internal_tests_sync_hold_init
   A closed gate, and a latch of one.
 */
 static bool
-d_tests_sync_hold_init(
-    struct d_tests_sync_hold* _hold
+d_internal_tests_sync_hold_init(
+    struct dj_internal_tests_sync_hold* _hold
 )
 {
     // the gate could not be made
@@ -53,12 +53,12 @@ d_tests_sync_hold_init(
 }
 
 /*
-d_tests_sync_hold_release
+d_internal_tests_sync_hold_release
   Opens the gate, waits for the worker to be done, and gives both back.
 */
 static void
-d_tests_sync_hold_release(
-    struct d_tests_sync_hold* _hold
+d_internal_tests_sync_hold_release(
+    struct dj_internal_tests_sync_hold* _hold
 )
 {
     d_gate_open(&_hold->gate);
@@ -70,16 +70,17 @@ d_tests_sync_hold_release(
 }
 
 /*
-d_tests_sync_held
+d_internal_tests_sync_held
   A worker that waits at the hold's gate, then says it is done.
 */
 static bool
-d_tests_sync_held(
+d_internal_tests_sync_held(
     size_t _id,
     void*  _hold
 )
 {
-    struct d_tests_sync_hold* hold = (struct d_tests_sync_hold*)_hold;
+    struct dj_internal_tests_sync_hold*
+    hold = (struct dj_internal_tests_sync_hold*)_hold;
 
     (void)_id;
     d_gate_wait(&hold->gate);
@@ -90,11 +91,11 @@ d_tests_sync_held(
 }
 
 /*
-d_tests_sync_bump
+d_internal_tests_sync_bump
   A worker that adds one to the shared count.
 */
 static bool
-d_tests_sync_bump(
+d_internal_tests_sync_bump(
     size_t _id,
     void*  _count
 )
@@ -107,11 +108,11 @@ d_tests_sync_bump(
 }
 
 /*
-d_tests_sync_fail_three
+d_internal_tests_sync_fail_three
   A worker that fails for id 3, and completes for every other.
 */
 static bool
-d_tests_sync_fail_three(
+d_internal_tests_sync_fail_three(
     size_t _id,
     void*  _context
 )
@@ -142,7 +143,7 @@ d_tests_test_sync_thread_life(void)
     D_TEST_REQUIRE(d_test_thread_init(&t,
                                       7u,
                                       "life",
-                                      d_tests_sync_bump,
+                                      d_internal_tests_sync_bump,
                                       (void*)&count));
     D_TEST_EXPECT(d_test_thread_state(&t) == D_TEST_THREAD_IDLE);
     D_TEST_EXPECT(!d_test_thread_joinable(&t));
@@ -180,7 +181,7 @@ d_tests_test_sync_thread_life(void)
     D_TEST_EXPECT(!d_test_thread_init(NULL,
                                      0u,
                                      NULL,
-                                     d_tests_sync_bump,
+                                     d_internal_tests_sync_bump,
                                      NULL));
 
     return true;
@@ -200,7 +201,7 @@ d_tests_test_sync_thread_failure(void)
     D_TEST_REQUIRE(d_test_thread_init(&t,
                                       3u,
                                       NULL,
-                                      d_tests_sync_fail_three,
+                                      d_internal_tests_sync_fail_three,
                                       NULL));
     D_TEST_REQUIRE(d_test_thread_start(&t));
     D_TEST_REQUIRE(d_test_thread_join(&t));
@@ -224,14 +225,14 @@ d_tests_test_sync_thread_timed_join
 bool
 d_tests_test_sync_thread_timed_join(void)
 {
-    struct dj_test_thread    t    = { 0 };
-    struct d_tests_sync_hold hold;
+    struct dj_test_thread              t    = { 0 };
+    struct dj_internal_tests_sync_hold hold;
 
-    D_TEST_REQUIRE(d_tests_sync_hold_init(&hold));
+    D_TEST_REQUIRE(d_internal_tests_sync_hold_init(&hold));
     D_TEST_REQUIRE(d_test_thread_init(&t,
                                       0u,
                                       NULL,
-                                      d_tests_sync_held,
+                                      d_internal_tests_sync_held,
                                       &hold));
     D_TEST_REQUIRE(d_test_thread_start(&t));
 
@@ -249,7 +250,7 @@ d_tests_test_sync_thread_timed_join(void)
     D_TEST_EXPECT(d_test_thread_completed(&t));
 
     d_test_thread_destroy(&t);
-    d_tests_sync_hold_release(&hold);
+    d_internal_tests_sync_hold_release(&hold);
 
     return true;
 }
@@ -264,14 +265,14 @@ d_tests_test_sync_thread_outlives
 bool
 d_tests_test_sync_thread_outlives(void)
 {
-    struct dj_test_thread    t    = { 0 };
-    struct d_tests_sync_hold hold;
+    struct dj_test_thread              t    = { 0 };
+    struct dj_internal_tests_sync_hold hold;
 
-    D_TEST_REQUIRE(d_tests_sync_hold_init(&hold));
+    D_TEST_REQUIRE(d_internal_tests_sync_hold_init(&hold));
     D_TEST_REQUIRE(d_test_thread_init(&t,
                                       0u,
                                       NULL,
-                                      d_tests_sync_held,
+                                      d_internal_tests_sync_held,
                                       &hold));
     D_TEST_REQUIRE(d_test_thread_start(&t));
 
@@ -283,7 +284,7 @@ d_tests_test_sync_thread_outlives(void)
     D_TEST_EXPECT(t.shared == NULL);
 
     // let go: it ends on its own
-    d_tests_sync_hold_release(&hold);
+    d_internal_tests_sync_hold_release(&hold);
 
     return true;
 }
@@ -312,7 +313,7 @@ d_tests_test_sync_group(void)
         D_TEST_REQUIRE(d_test_thread_group_add(&group,
                                                i,
                                                NULL,
-                                               d_tests_sync_bump,
+                                               d_internal_tests_sync_bump,
                                                (void*)&count) != NULL);
     }
 
@@ -335,7 +336,7 @@ d_tests_test_sync_group(void)
         D_TEST_REQUIRE(d_test_thread_group_add(&group,
                                                i,
                                                NULL,
-                                               d_tests_sync_fail_three,
+                                               d_internal_tests_sync_fail_three,
                                                NULL) != NULL);
     }
 
@@ -361,22 +362,22 @@ d_tests_test_sync_group_timed_join
 bool
 d_tests_test_sync_group_timed_join(void)
 {
-    struct dj_test_thread_group group = D_TEST_THREAD_GROUP_INIT;
-    struct d_tests_sync_hold    hold;
-    dj_atomic_int               count;
+    struct dj_test_thread_group        group = D_TEST_THREAD_GROUP_INIT;
+    struct dj_internal_tests_sync_hold hold;
+    dj_atomic_int                      count;
 
     d_atomic_init_int(&count,
                       0);
-    D_TEST_REQUIRE(d_tests_sync_hold_init(&hold));
+    D_TEST_REQUIRE(d_internal_tests_sync_hold_init(&hold));
     D_TEST_REQUIRE(d_test_thread_group_add(&group,
                                            0u,
                                            NULL,
-                                           d_tests_sync_bump,
+                                           d_internal_tests_sync_bump,
                                            (void*)&count) != NULL);
     D_TEST_REQUIRE(d_test_thread_group_add(&group,
                                            1u,
                                            NULL,
-                                           d_tests_sync_held,
+                                           d_internal_tests_sync_held,
                                            &hold) != NULL);
     D_TEST_REQUIRE(d_test_thread_group_start_all(&group));
 
@@ -387,7 +388,7 @@ d_tests_test_sync_group_timed_join(void)
     D_TEST_EXPECT(d_atomic_load_int(&count) == 1);
 
     d_test_thread_group_destroy(&group);
-    d_tests_sync_hold_release(&hold);
+    d_internal_tests_sync_hold_release(&hold);
 
     return true;
 }

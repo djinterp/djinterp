@@ -8,15 +8,15 @@
 * path:      /tests/djinterp/c/sync/dcoord_tests_points.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 #include "./dcoord_tests.h"  // corresponding header
 
 
-// d_tests_dcoord_shared
+// dj_internal_tests_dcoord_shared
 //   struct: what the threads of one test share.
-struct d_tests_dcoord_shared
+struct dj_internal_tests_dcoord_shared
 {
     struct dj_latch       latch;
     struct dj_barrier     barrier;
@@ -30,11 +30,11 @@ struct d_tests_dcoord_shared
 };
 
 /*
-d_tests_dcoord_soon
+d_internal_tests_dcoord_soon
   A deadline `_ms` milliseconds from now.
 */
 static void
-d_tests_dcoord_soon(
+d_internal_tests_dcoord_soon(
     long             _ms,
     struct timespec* _out
 )
@@ -54,12 +54,12 @@ d_tests_dcoord_soon(
 }
 
 /*
-d_tests_dcoord_bump
+d_internal_tests_dcoord_bump
   Adds one to the shared count, under its mutex.
 */
 static void
-d_tests_dcoord_bump(
-    struct d_tests_dcoord_shared* _s
+d_internal_tests_dcoord_bump(
+    struct dj_internal_tests_dcoord_shared* _s
 )
 {
     d_mutex_lock(&_s->mutex);
@@ -70,12 +70,12 @@ d_tests_dcoord_bump(
 }
 
 /*
-d_tests_dcoord_count
+d_internal_tests_dcoord_count
   Reads the shared count, under its mutex.
 */
 static int
-d_tests_dcoord_count(
-    struct d_tests_dcoord_shared* _s
+d_internal_tests_dcoord_count(
+    struct dj_internal_tests_dcoord_shared* _s
 )
 {
     int n = 0;
@@ -88,24 +88,26 @@ d_tests_dcoord_count(
 }
 
 static dj_thread_result_t
-d_tests_dcoord_latch_worker(
+d_internal_tests_dcoord_latch_worker(
     void* _arg
 )
 {
-    struct d_tests_dcoord_shared* s = (struct d_tests_dcoord_shared*)_arg;
+    struct dj_internal_tests_dcoord_shared*
+    s = (struct dj_internal_tests_dcoord_shared*)_arg;
 
     d_latch_arrive_and_wait(&s->latch);
-    d_tests_dcoord_bump(s);
+    d_internal_tests_dcoord_bump(s);
 
     return D_THREAD_SUCCESS;
 }
 
 static void
-d_tests_dcoord_on_phase(
+d_internal_tests_dcoord_on_phase(
     void* _context
 )
 {
-    struct d_tests_dcoord_shared* s = (struct d_tests_dcoord_shared*)_context;
+    struct dj_internal_tests_dcoord_shared*
+    s = (struct dj_internal_tests_dcoord_shared*)_context;
 
     ++s->phases;
 
@@ -113,16 +115,17 @@ d_tests_dcoord_on_phase(
 }
 
 static dj_thread_result_t
-d_tests_dcoord_barrier_worker(
+d_internal_tests_dcoord_barrier_worker(
     void* _arg
 )
 {
-    struct d_tests_dcoord_shared* s = (struct d_tests_dcoord_shared*)_arg;
-    int                           i = 0;
+    struct dj_internal_tests_dcoord_shared*
+    s = (struct dj_internal_tests_dcoord_shared*)_arg;
+    int                                     i = 0;
 
     for (i = 0; i < 5; ++i)
     {
-        d_tests_dcoord_bump(s);
+        d_internal_tests_dcoord_bump(s);
         d_barrier_arrive_and_wait(&s->barrier);
     }
 
@@ -130,11 +133,12 @@ d_tests_dcoord_barrier_worker(
 }
 
 static dj_thread_result_t
-d_tests_dcoord_drop_worker(
+d_internal_tests_dcoord_drop_worker(
     void* _arg
 )
 {
-    struct d_tests_dcoord_shared* s = (struct d_tests_dcoord_shared*)_arg;
+    struct dj_internal_tests_dcoord_shared*
+    s = (struct dj_internal_tests_dcoord_shared*)_arg;
 
     d_barrier_arrive_and_drop(&s->barrier);
 
@@ -142,25 +146,27 @@ d_tests_dcoord_drop_worker(
 }
 
 static dj_thread_result_t
-d_tests_dcoord_gate_worker(
+d_internal_tests_dcoord_gate_worker(
     void* _arg
 )
 {
-    struct d_tests_dcoord_shared* s = (struct d_tests_dcoord_shared*)_arg;
+    struct dj_internal_tests_dcoord_shared*
+    s = (struct dj_internal_tests_dcoord_shared*)_arg;
 
     d_gate_wait(&s->gate);
-    d_tests_dcoord_bump(s);
+    d_internal_tests_dcoord_bump(s);
 
     return D_THREAD_SUCCESS;
 }
 
 static dj_thread_result_t
-d_tests_dcoord_sender(
+d_internal_tests_dcoord_sender(
     void* _arg
 )
 {
-    struct d_tests_dcoord_shared* s = (struct d_tests_dcoord_shared*)_arg;
-    int                           i = 0;
+    struct dj_internal_tests_dcoord_shared*
+    s = (struct dj_internal_tests_dcoord_shared*)_arg;
+    int                                     i = 0;
 
     for (i = 0; i < 3; ++i)
     {
@@ -172,27 +178,28 @@ d_tests_dcoord_sender(
 }
 
 static dj_thread_result_t
-d_tests_dcoord_runner(
+d_internal_tests_dcoord_runner(
     void* _arg
 )
 {
-    struct d_tests_dcoord_shared* s = (struct d_tests_dcoord_shared*)_arg;
+    struct dj_internal_tests_dcoord_shared*
+    s = (struct dj_internal_tests_dcoord_shared*)_arg;
 
     d_start_line_ready_and_go(&s->line);
-    d_tests_dcoord_bump(s);
+    d_internal_tests_dcoord_bump(s);
 
     return D_THREAD_SUCCESS;
 }
 
 /*
-d_tests_dcoord_run
+d_internal_tests_dcoord_run
   Starts `_n` threads on `_fn` and `_s`, and joins them; false when one
 could not be started or joined.
 */
 static bool
-d_tests_dcoord_run(
+d_internal_tests_dcoord_run(
     dj_thread_func_t              _fn,
-    struct d_tests_dcoord_shared* _s,
+    struct dj_internal_tests_dcoord_shared* _s,
     size_t                        _n
 )
 {
@@ -228,8 +235,8 @@ d_tests_dcoord_latch_counts(void)
     D_TEST_REQUIRE(!d_latch_try_wait(&latch));
 
     // a timed wait on a closed latch gives up
-    d_tests_dcoord_soon(10L,
-                        &soon);
+    d_internal_tests_dcoord_soon(10L,
+                                 &soon);
     D_TEST_REQUIRE(!d_latch_timedwait(&latch,
                                       &soon));
 
@@ -245,8 +252,8 @@ d_tests_dcoord_latch_counts(void)
     D_TEST_REQUIRE(d_latch_arrival_count(&latch) == 3u);
     D_TEST_REQUIRE(d_latch_try_wait(&latch));
     d_latch_wait(&latch);
-    d_tests_dcoord_soon(10L,
-                        &soon);
+    d_internal_tests_dcoord_soon(10L,
+                                 &soon);
     D_TEST_REQUIRE(d_latch_timedwait(&latch,
                                      &soon));
     d_latch_destroy(&latch);
@@ -265,16 +272,17 @@ d_tests_dcoord_latch_counts(void)
 bool
 d_tests_dcoord_latch_threads(void)
 {
-    struct d_tests_dcoord_shared s;
+    struct dj_internal_tests_dcoord_shared s;
 
     s.count = 0;
     D_TEST_REQUIRE(d_mutex_init(&s.mutex) == D_MUTEX_SUCCESS);
     D_TEST_REQUIRE(d_latch_init(&s.latch,
                                 4u));
-    D_TEST_REQUIRE(d_tests_dcoord_run(d_tests_dcoord_latch_worker,
-                                      &s,
-                                      4u));
-    D_TEST_REQUIRE(d_tests_dcoord_count(&s) == 4);
+    D_TEST_REQUIRE(d_internal_tests_dcoord_run(
+                       d_internal_tests_dcoord_latch_worker,
+                       &s,
+                       4u));
+    D_TEST_REQUIRE(d_internal_tests_dcoord_count(&s) == 4);
     D_TEST_REQUIRE(d_latch_arrival_count(&s.latch) == 4u);
     d_latch_destroy(&s.latch);
     d_mutex_destroy(&s.mutex);
@@ -285,22 +293,23 @@ d_tests_dcoord_latch_threads(void)
 bool
 d_tests_dcoord_barrier_phases(void)
 {
-    struct d_tests_dcoord_shared s;
-    size_t                       count   = 0;
-    size_t                       arrived = 0;
-    size_t                       phase   = 0;
+    struct dj_internal_tests_dcoord_shared s;
+    size_t                                 count   = 0;
+    size_t                                 arrived = 0;
+    size_t                                 phase   = 0;
 
     s.count  = 0;
     s.phases = 0;
     D_TEST_REQUIRE(d_mutex_init(&s.mutex) == D_MUTEX_SUCCESS);
     D_TEST_REQUIRE(d_barrier_init(&s.barrier,
                                   3u,
-                                  d_tests_dcoord_on_phase,
+                                  d_internal_tests_dcoord_on_phase,
                                   &s));
-    D_TEST_REQUIRE(d_tests_dcoord_run(d_tests_dcoord_barrier_worker,
-                                      &s,
-                                      3u));
-    D_TEST_REQUIRE(d_tests_dcoord_count(&s) == 15);
+    D_TEST_REQUIRE(d_internal_tests_dcoord_run(
+                       d_internal_tests_dcoord_barrier_worker,
+                       &s,
+                       3u));
+    D_TEST_REQUIRE(d_internal_tests_dcoord_count(&s) == 15);
     D_TEST_REQUIRE(s.phases == 5);
     d_barrier_state(&s.barrier,
                     &count,
@@ -318,20 +327,20 @@ d_tests_dcoord_barrier_phases(void)
 bool
 d_tests_dcoord_barrier_drop(void)
 {
-    struct d_tests_dcoord_shared s;
-    dj_thread_t                  dropper;
-    size_t                       count = 0;
-    size_t                       phase = 0;
+    struct dj_internal_tests_dcoord_shared s;
+    dj_thread_t                            dropper;
+    size_t                                 count = 0;
+    size_t                                 phase = 0;
 
     s.phases = 0;
     D_TEST_REQUIRE(d_barrier_init(&s.barrier,
                                   2u,
-                                  d_tests_dcoord_on_phase,
+                                  d_internal_tests_dcoord_on_phase,
                                   &s));
 
     // this thread waits; the other drops, and so completes the phase
     D_TEST_REQUIRE(d_thread_create(&dropper,
-                                   d_tests_dcoord_drop_worker,
+                                   d_internal_tests_dcoord_drop_worker,
                                    &s) == D_MUTEX_SUCCESS);
     D_TEST_REQUIRE(d_barrier_arrive_and_wait(&s.barrier) == 0u);
     D_TEST_REQUIRE(d_thread_join(dropper,
@@ -355,9 +364,9 @@ d_tests_dcoord_barrier_drop(void)
 bool
 d_tests_dcoord_gate(void)
 {
-    struct d_tests_dcoord_shared s;
-    struct timespec              soon   = { 0, 0 };
-    size_t                       passes = 0;
+    struct dj_internal_tests_dcoord_shared s;
+    struct timespec                        soon   = { 0, 0 };
+    size_t                                 passes = 0;
 
     s.count = 0;
     D_TEST_REQUIRE(d_mutex_init(&s.mutex) == D_MUTEX_SUCCESS);
@@ -365,25 +374,26 @@ d_tests_dcoord_gate(void)
     D_TEST_REQUIRE(!d_gate_is_open(&s.gate,
                                    &passes));
     D_TEST_REQUIRE(passes == 0u);
-    d_tests_dcoord_soon(10L,
-                        &soon);
+    d_internal_tests_dcoord_soon(10L,
+                                 &soon);
     D_TEST_REQUIRE(!d_gate_timedwait(&s.gate,
                                      &soon));
 
     // opened under three waiters
     d_gate_open(&s.gate);
-    D_TEST_REQUIRE(d_tests_dcoord_run(d_tests_dcoord_gate_worker,
-                                      &s,
-                                      3u));
-    D_TEST_REQUIRE(d_tests_dcoord_count(&s) == 3);
+    D_TEST_REQUIRE(d_internal_tests_dcoord_run(
+                       d_internal_tests_dcoord_gate_worker,
+                       &s,
+                       3u));
+    D_TEST_REQUIRE(d_internal_tests_dcoord_count(&s) == 3);
     D_TEST_REQUIRE(d_gate_is_open(&s.gate,
                                   &passes));
     D_TEST_REQUIRE(passes == 3u);
 
     // closed again
     d_gate_close(&s.gate);
-    d_tests_dcoord_soon(10L,
-                        &soon);
+    d_internal_tests_dcoord_soon(10L,
+                                 &soon);
     D_TEST_REQUIRE(!d_gate_timedwait(&s.gate,
                                      &soon));
     d_gate_destroy(&s.gate);
@@ -395,10 +405,10 @@ d_tests_dcoord_gate(void)
 bool
 d_tests_dcoord_rendezvous(void)
 {
-    struct d_tests_dcoord_shared s;
-    dj_thread_t                  sender;
-    void*                        got = NULL;
-    int                          i   = 0;
+    struct dj_internal_tests_dcoord_shared s;
+    dj_thread_t                            sender;
+    void*                                  got = NULL;
+    int                                    i   = 0;
 
     s.values[0] = 10;
     s.values[1] = 20;
@@ -407,7 +417,7 @@ d_tests_dcoord_rendezvous(void)
     D_TEST_REQUIRE(!d_rendezvous_try_receive(&s.meet,
                                              &got));
     D_TEST_REQUIRE(d_thread_create(&sender,
-                                   d_tests_dcoord_sender,
+                                   d_internal_tests_dcoord_sender,
                                    &s) == D_MUTEX_SUCCESS);
 
     // each value, once, in order
@@ -429,25 +439,25 @@ d_tests_dcoord_rendezvous(void)
 bool
 d_tests_dcoord_start_line(void)
 {
-    struct d_tests_dcoord_shared s;
-    dj_thread_t                  threads[4];
-    struct timespec              soon  = { 0, 0 };
-    bool                         fired = true;
-    size_t                       i     = 0;
+    struct dj_internal_tests_dcoord_shared s;
+    dj_thread_t                            threads[4];
+    struct timespec                        soon  = { 0, 0 };
+    bool                                   fired = true;
+    size_t                                 i     = 0;
 
     s.count = 0;
     D_TEST_REQUIRE(d_mutex_init(&s.mutex) == D_MUTEX_SUCCESS);
     D_TEST_REQUIRE(d_start_line_init(&s.line,
                                      4u));
-    d_tests_dcoord_soon(10L,
-                        &soon);
+    d_internal_tests_dcoord_soon(10L,
+                                 &soon);
     D_TEST_REQUIRE(!d_start_line_timedwait_until_ready(&s.line,
                                                        &soon));
 
     for (i = 0; i < 4u; ++i)
     {
         D_TEST_REQUIRE(d_thread_create(&threads[i],
-                                       d_tests_dcoord_runner,
+                                       d_internal_tests_dcoord_runner,
                                        &s) == D_MUTEX_SUCCESS);
     }
 
@@ -456,7 +466,7 @@ d_tests_dcoord_start_line(void)
     D_TEST_REQUIRE(d_start_line_ready_count(&s.line,
                                             &fired) == 4u);
     D_TEST_REQUIRE(!fired);
-    D_TEST_REQUIRE(d_tests_dcoord_count(&s) == 0);
+    D_TEST_REQUIRE(d_internal_tests_dcoord_count(&s) == 0);
 
     d_start_line_signal(&s.line);
 
@@ -466,7 +476,7 @@ d_tests_dcoord_start_line(void)
                                      NULL) == D_MUTEX_SUCCESS);
     }
 
-    D_TEST_REQUIRE(d_tests_dcoord_count(&s) == 4);
+    D_TEST_REQUIRE(d_internal_tests_dcoord_count(&s) == 4);
     D_TEST_REQUIRE(d_start_line_ready_count(&s.line,
                                             &fired) == 4u);
     D_TEST_REQUIRE(fired);
@@ -477,15 +487,16 @@ d_tests_dcoord_start_line(void)
 }
 
 /*
-d_tests_dcoord_opener
+d_internal_tests_dcoord_opener
   Opens the latch or the gate it is given, by its kind in `count`.
 */
 static dj_thread_result_t
-d_tests_dcoord_opener(
+d_internal_tests_dcoord_opener(
     void* _shared
 )
 {
-    struct d_tests_dcoord_shared* s = (struct d_tests_dcoord_shared*)_shared;
+    struct dj_internal_tests_dcoord_shared*
+    s = (struct dj_internal_tests_dcoord_shared*)_shared;
 
     if (s->count == 0)
     {
@@ -511,9 +522,9 @@ d_tests_dcoord_destroy_after_wait
 bool
 d_tests_dcoord_destroy_after_wait(void)
 {
-    struct d_tests_dcoord_shared s;
-    dj_thread_t                  opener;
-    int                          i = 0;
+    struct dj_internal_tests_dcoord_shared s;
+    dj_thread_t                            opener;
+    int                                    i = 0;
 
     for (i = 0; i < 400; ++i)
     {
@@ -530,7 +541,7 @@ d_tests_dcoord_destroy_after_wait(void)
         }
 
         D_TEST_REQUIRE(d_thread_create(&opener,
-                                       d_tests_dcoord_opener,
+                                       d_internal_tests_dcoord_opener,
                                        &s) == D_MUTEX_SUCCESS);
 
         // wait, and give back at once

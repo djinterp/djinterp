@@ -14,7 +14,7 @@
 * path:      /src/djinterp/c/memory/test/t_dmemory.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
-*                                                            revised: 2026.09.29
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/memory/dmemory.h"  // module under test
 
@@ -24,7 +24,7 @@
 #include <string.h>  // memcmp
 
 
-static int t_failures = 0;
+static int dj_internal_tests_failures = 0;
 
 // T_CHECK
 //   macro: records and reports a failed condition, then carries on.
@@ -34,7 +34,7 @@ static int t_failures = 0;
         if (!(_cond))                                                          \
         {                                                                      \
             printf("FAIL %s:%d %s\n", __FILE__, __LINE__, #_cond);             \
-            ++t_failures;                                                      \
+            ++dj_internal_tests_failures;                                      \
         }                                                                      \
     } while (0)
 
@@ -75,8 +75,8 @@ int main(void)
     free(copy);
 
     printf("DMEMORY: %s (%d failures)\n",
-           (t_failures ? "FAILED" : "all checks passed"),
-           t_failures);
+           (dj_internal_tests_failures ? "FAILED" : "all checks passed"),
+           dj_internal_tests_failures);
 
-    return (t_failures != 0);
+    return (dj_internal_tests_failures != 0);
 }

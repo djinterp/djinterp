@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/test/c/sync/test_sync_tests_deadlocks.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 #include "./test_sync_tests.h"  // corresponding header
@@ -24,11 +24,11 @@
 
 
 /*
-d_tests_sync_fired_count
+d_internal_tests_sync_fired_count
   A watchdog's callback: counts its calls.
 */
 static void
-d_tests_sync_fired_count(
+d_internal_tests_sync_fired_count(
     void* _count
 )
 {
@@ -39,11 +39,11 @@ d_tests_sync_fired_count(
 }
 
 /*
-d_tests_sync_wait_fired
+d_internal_tests_sync_wait_fired
   Waits, yielding, until the watchdog fired; five seconds at most.
 */
 static bool
-d_tests_sync_wait_fired(
+d_internal_tests_sync_wait_fired(
     struct dj_test_watchdog* _watchdog
 )
 {
@@ -125,13 +125,13 @@ d_tests_test_sync_deadlock_fires(void)
                       0);
     D_TEST_REQUIRE(d_test_watchdog_init(&wd));
     wd.timeout_ns      = 20000000u;
-    wd.on_fire         = d_tests_sync_fired_count;
+    wd.on_fire         = d_internal_tests_sync_fired_count;
     wd.on_fire_context = (void*)&calls;
     d_test_watchdog_set_description(&wd,
                                     "waiting for the lock");
 
     D_TEST_REQUIRE(d_test_watchdog_arm(&wd));
-    D_TEST_REQUIRE(d_tests_sync_wait_fired(&wd));
+    D_TEST_REQUIRE(d_internal_tests_sync_wait_fired(&wd));
     d_test_watchdog_disarm(&wd);
 
     r = d_test_watchdog_report(&wd);
@@ -152,7 +152,7 @@ d_tests_test_sync_deadlock_fires(void)
     d_test_watchdog_set_description(&wd,
                                     NULL);
     D_TEST_REQUIRE(d_test_watchdog_arm(&wd));
-    D_TEST_REQUIRE(d_tests_sync_wait_fired(&wd));
+    D_TEST_REQUIRE(d_internal_tests_sync_wait_fired(&wd));
     d_test_watchdog_disarm(&wd);
     D_TEST_REQUIRE(r->event_count == 1u);
     D_TEST_EXPECT(strcmp(r->events[0].note,

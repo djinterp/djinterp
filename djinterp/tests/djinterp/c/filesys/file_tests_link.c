@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/c/filesys/file_tests_link.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.11.06
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 // std
@@ -26,7 +26,7 @@
 
 
 /*
-d_fs_symlinks_creatable
+d_internal_tests_fs_symlinks_creatable
   One-time probe: can this process actually create a symbolic link here? The
 API being present does not guarantee the privilege to use it.
 
@@ -34,7 +34,7 @@ Return:
   true if a probe link was created (and cleaned up), false otherwise.
 */
 static
-bool d_fs_symlinks_creatable(void)
+bool d_internal_tests_fs_symlinks_creatable(void)
 {
     static int cached = -1;  // -1 unknown, 0 no, 1 yes
     char       target[D_FS_TEST_PATH_BUF];
@@ -79,7 +79,7 @@ void d_fs_tests_link(
     d_fs_test_path(link, sizeof(link), "link.symlink");
     d_fs_test_path(regular, sizeof(regular), D_FS_TEST_FILE);
 
-    creatable = d_fs_symlinks_creatable();
+    creatable = d_internal_tests_fs_symlinks_creatable();
 
     d_test_suite_block(_suite,
                        "d_file_symlink / d_file_readlink / d_file_is_symlink");
@@ -188,7 +188,7 @@ void d_fs_tests_link(
 #if D_FILE_LINK_IS_AVAILABLE
 
 /*
-d_tests_file_link_permitted
+d_internal_tests_file_link_permitted
   Reports whether this PROCESS may create a symbolic link, by trying once and
 caching the answer.
   Note what this is not: it is not a test of whether symlinks exist. That is
@@ -203,7 +203,7 @@ Return:
   true when a link can be created, false otherwise.
 */
 static
-bool d_tests_file_link_permitted(void)
+bool d_internal_tests_file_link_permitted(void)
 {
     static int cached = -1;   // -1 untested, 0 no, 1 yes
     char       target[D_TEST_FILE_PATH_BUF];
@@ -238,7 +238,7 @@ bool d_tests_file_link_permitted(void)
 }
 
 /*
-d_tests_file_symlink
+d_internal_tests_file_symlink
   Tests d_file_symlink.
   Tests the following:
   - creates a link, and d_file_is_symlink sees it   (only where permitted)
@@ -246,13 +246,13 @@ d_tests_file_symlink
   - rejects a NULL link path
 */
 static
-bool d_tests_file_symlink(struct dj_test_suite* _suite)
+bool d_internal_tests_file_symlink(struct dj_test_suite* _suite)
 {
     char                  target[D_TEST_FILE_PATH_BUF];
     char                  link[D_TEST_FILE_PATH_BUF];
 
     d_test_suite_test(_suite,
-                      d_tests_file_link_permitted()
+                      d_internal_tests_file_link_permitted()
                           ? "d_file_symlink"
                           : "d_file_symlink (creation omitted: no privilege)");
 
@@ -261,7 +261,7 @@ bool d_tests_file_symlink(struct dj_test_suite* _suite)
 
     // the privileged half. Where the process cannot create a link, these
     // assertions are ABSENT - not green. The group simply has fewer.
-    if (d_tests_file_link_permitted())
+    if (d_internal_tests_file_link_permitted())
     {
         (void)d_file_unlink(link);
 
@@ -314,7 +314,7 @@ bool d_tests_file_symlink(struct dj_test_suite* _suite)
 }
 
 /*
-d_tests_file_readlink
+d_internal_tests_file_readlink
   Tests d_file_readlink.
   Tests the following:
   - reads a link's target text     (only where permitted)
@@ -322,7 +322,7 @@ d_tests_file_readlink
   - NULL is rejected
 */
 static
-bool d_tests_file_readlink(struct dj_test_suite* _suite)
+bool d_internal_tests_file_readlink(struct dj_test_suite* _suite)
 {
     char                  target[D_TEST_FILE_PATH_BUF];
     char                  link[D_TEST_FILE_PATH_BUF];
@@ -330,14 +330,14 @@ bool d_tests_file_readlink(struct dj_test_suite* _suite)
     ssize_t               got;
 
     d_test_suite_test(_suite,
-                      d_tests_file_link_permitted()
+                      d_internal_tests_file_link_permitted()
                           ? "d_file_readlink"
                           : "d_file_readlink (reading omitted: no privilege)");
 
     d_tests_file_path(target, sizeof(target), D_TEST_FILE_TEST_FILENAME);
     d_tests_file_path(link, sizeof(link), "readlink_test.lnk");
 
-    if (d_tests_file_link_permitted())
+    if (d_internal_tests_file_link_permitted())
     {
         (void)d_file_unlink(link);
 
@@ -391,7 +391,7 @@ bool d_tests_file_readlink(struct dj_test_suite* _suite)
 }
 
 /*
-d_tests_file_is_symlink
+d_internal_tests_file_is_symlink
   Tests d_file_is_symlink.
   Tests the following:
   - a link is a link                (only where permitted)
@@ -400,20 +400,20 @@ d_tests_file_is_symlink
   - NULL is not
 */
 static
-bool d_tests_file_is_symlink(struct dj_test_suite* _suite)
+bool d_internal_tests_file_is_symlink(struct dj_test_suite* _suite)
 {
     char                  target[D_TEST_FILE_PATH_BUF];
     char                  link[D_TEST_FILE_PATH_BUF];
 
     d_test_suite_test(_suite,
-                      d_tests_file_link_permitted()
+                      d_internal_tests_file_link_permitted()
                           ? "d_file_is_symlink"
                           : "d_file_is_symlink (positive case omitted: no privilege)");
 
     d_tests_file_path(target, sizeof(target), D_TEST_FILE_TEST_FILENAME);
     d_tests_file_path(link, sizeof(link), "is_symlink_test.lnk");
 
-    if (d_tests_file_link_permitted())
+    if (d_internal_tests_file_link_permitted())
     {
         (void)d_file_unlink(link);
 
@@ -453,9 +453,9 @@ bool d_tests_file_link_all(struct dj_test_suite* _suite)
 {
     d_test_suite_block(_suite, "XIII. file_link");
 
-    d_tests_file_symlink(_suite);
-    d_tests_file_readlink(_suite);
-    d_tests_file_is_symlink(_suite);
+    d_internal_tests_file_symlink(_suite);
+    d_internal_tests_file_readlink(_suite);
+    d_internal_tests_file_is_symlink(_suite);
 
     return true;
 }

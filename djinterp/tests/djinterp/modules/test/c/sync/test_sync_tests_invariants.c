@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/modules/test/c/sync/test_sync_tests_invariants.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 #include "./test_sync_tests.h"  // corresponding header
@@ -24,11 +24,11 @@
 
 
 /*
-d_tests_sync_holds
+d_internal_tests_sync_holds
   An invariant that always holds.
 */
 static bool
-d_tests_sync_holds(
+d_internal_tests_sync_holds(
     void* _context
 )
 {
@@ -38,11 +38,11 @@ d_tests_sync_holds(
 }
 
 /*
-d_tests_sync_flag_down
+d_internal_tests_sync_flag_down
   An invariant that holds while the flag is down.
 */
 static bool
-d_tests_sync_flag_down(
+d_internal_tests_sync_flag_down(
     void* _flag
 )
 {
@@ -50,11 +50,11 @@ d_tests_sync_flag_down(
 }
 
 /*
-d_tests_sync_why
+d_internal_tests_sync_why
   Says why the flag invariant failed.
 */
 static size_t
-d_tests_sync_why(
+d_internal_tests_sync_why(
     void*  _flag,
     char*  _out,
     size_t _capacity
@@ -85,11 +85,11 @@ struct dj_tests_sync_counted
 };
 
 /*
-d_tests_sync_counted_down
+d_internal_tests_sync_counted_down
   The counted invariant: it holds while the flag is down.
 */
 static bool
-d_tests_sync_counted_down(
+d_internal_tests_sync_counted_down(
     void* _counted
 )
 {
@@ -99,11 +99,11 @@ d_tests_sync_counted_down(
 }
 
 /*
-d_tests_sync_counted_why
+d_internal_tests_sync_counted_why
   Counts the detail asked for, and says "up".
 */
 static size_t
-d_tests_sync_counted_why(
+d_internal_tests_sync_counted_why(
     void*  _counted,
     char*  _out,
     size_t _capacity
@@ -126,12 +126,12 @@ d_tests_sync_counted_why(
 }
 
 /*
-d_tests_sync_wait_checks
+d_internal_tests_sync_wait_checks
   Waits, yielding, until a monitor has made `_at_least` checks, or failed
 `_at_least` of them when `_failures`; five seconds at most.
 */
 static bool
-d_tests_sync_wait_checks(
+d_internal_tests_sync_wait_checks(
     struct dj_test_invariant_monitor* _monitor,
     size_t                            _at_least,
     bool                              _failures
@@ -160,12 +160,12 @@ d_tests_sync_wait_checks(
 }
 
 /*
-d_tests_sync_rise
+d_internal_tests_sync_rise
   Reports its own rising values, 0 to 999 plus a thousand times its id, to
 the shared guard.
 */
 static bool
-d_tests_sync_rise(
+d_internal_tests_sync_rise(
     size_t _id,
     void*  _guard
 )
@@ -197,7 +197,7 @@ d_tests_test_sync_invariant_monitor(void)
     size_t                           checks = 0u;
 
     D_TEST_REQUIRE(d_test_invariant_monitor_init(&m,
-                                                 d_tests_sync_holds,
+                                                 d_internal_tests_sync_holds,
                                                  NULL));
     D_TEST_EXPECT(!d_test_invariant_monitor_running(&m));
     D_TEST_EXPECT(d_test_invariant_monitor_report(&m)->checks_performed ==
@@ -207,9 +207,9 @@ d_tests_test_sync_invariant_monitor(void)
     D_TEST_REQUIRE(d_test_invariant_monitor_start(&m));
     D_TEST_EXPECT(d_test_invariant_monitor_running(&m));
     D_TEST_EXPECT(!d_test_invariant_monitor_start(&m));
-    D_TEST_EXPECT(d_tests_sync_wait_checks(&m,
-                                           5u,
-                                           false));
+    D_TEST_EXPECT(d_internal_tests_sync_wait_checks(&m,
+                                                    5u,
+                                                    false));
     d_test_invariant_monitor_stop(&m);
     D_TEST_EXPECT(!d_test_invariant_monitor_running(&m));
 
@@ -221,12 +221,12 @@ d_tests_test_sync_invariant_monitor(void)
 
     // the scope
     D_TEST_REQUIRE(d_test_invariant_scope_begin(&m,
-                                                d_tests_sync_holds,
+                                                d_internal_tests_sync_holds,
                                                 NULL,
                                                 100000u));
-    D_TEST_EXPECT(d_tests_sync_wait_checks(&m,
-                                           2u,
-                                           false));
+    D_TEST_EXPECT(d_internal_tests_sync_wait_checks(&m,
+                                                    2u,
+                                                    false));
     D_TEST_EXPECT(d_test_invariant_scope_end(&m));
     d_test_invariant_monitor_destroy(&m);
 
@@ -251,10 +251,11 @@ d_tests_test_sync_invariant_violations(void)
 
     d_atomic_init_int(&flag,
                       0);
-    D_TEST_REQUIRE(d_test_invariant_monitor_init(&m,
-                                                 d_tests_sync_flag_down,
-                                                 (void*)&flag));
-    m.detail           = d_tests_sync_why;
+    D_TEST_REQUIRE(d_test_invariant_monitor_init(
+                       &m,
+                       d_internal_tests_sync_flag_down,
+                       (void*)&flag));
+    m.detail           = d_internal_tests_sync_why;
     m.max_recorded     = 2u;
     m.poll_interval_ns = 100000u;
 
@@ -266,9 +267,9 @@ d_tests_test_sync_invariant_violations(void)
     d_atomic_store_int(&flag,
                        1);
     D_TEST_REQUIRE(d_test_invariant_monitor_start(&m));
-    D_TEST_EXPECT(d_tests_sync_wait_checks(&m,
-                                           3u,
-                                           true));
+    D_TEST_EXPECT(d_internal_tests_sync_wait_checks(&m,
+                                                    3u,
+                                                    true));
     d_test_invariant_monitor_stop(&m);
 
     r = d_test_invariant_monitor_report(&m);
@@ -284,9 +285,9 @@ d_tests_test_sync_invariant_violations(void)
     // again, going on: the count read while it is stopped
     before = r->violation_count;
     D_TEST_REQUIRE(d_test_invariant_monitor_start(&m));
-    D_TEST_EXPECT(d_tests_sync_wait_checks(&m,
-                                           before + 1u,
-                                           true));
+    D_TEST_EXPECT(d_internal_tests_sync_wait_checks(&m,
+                                                    before + 1u,
+                                                    true));
     d_test_invariant_monitor_stop(&m);
     D_TEST_EXPECT(r->recorded == 2u);
 
@@ -314,10 +315,11 @@ d_tests_test_sync_invariant_snapshot(void)
     d_atomic_init_int(&c.flag,
                       1);
     c.details = 0u;
-    D_TEST_REQUIRE(d_test_invariant_monitor_init(&m,
-                                                 d_tests_sync_counted_down,
-                                                 &c));
-    m.detail       = d_tests_sync_counted_why;
+    D_TEST_REQUIRE(d_test_invariant_monitor_init(
+                       &m,
+                       d_internal_tests_sync_counted_down,
+                       &c));
+    m.detail       = d_internal_tests_sync_counted_why;
     m.max_recorded = 2u;
 
     // five failures, two kept: two details
@@ -332,9 +334,9 @@ d_tests_test_sync_invariant_snapshot(void)
     // read while it runs
     m.poll_interval_ns = 100000u;
     D_TEST_REQUIRE(d_test_invariant_monitor_start(&m));
-    D_TEST_EXPECT(d_tests_sync_wait_checks(&m,
-                                           8u,
-                                           true));
+    D_TEST_EXPECT(d_internal_tests_sync_wait_checks(&m,
+                                                    8u,
+                                                    true));
     D_TEST_EXPECT(d_test_invariant_monitor_snapshot(&m,
                                                     &copy));
     D_TEST_EXPECT(copy.violation_count >= 8u);
@@ -384,14 +386,14 @@ d_tests_test_sync_invariant_prompt_stop(void)
     uint64_t                         began = 0u;
 
     D_TEST_REQUIRE(d_test_invariant_monitor_init(&m,
-                                                 d_tests_sync_holds,
+                                                 d_internal_tests_sync_holds,
                                                  NULL));
     m.poll_interval_ns = 10000000000u;
 
     D_TEST_REQUIRE(d_test_invariant_monitor_start(&m));
-    D_TEST_EXPECT(d_tests_sync_wait_checks(&m,
-                                           1u,
-                                           false));
+    D_TEST_EXPECT(d_internal_tests_sync_wait_checks(&m,
+                                                    1u,
+                                                    false));
 
     began = d_clock_ns();
     d_test_invariant_monitor_stop(&m);
@@ -437,11 +439,12 @@ d_tests_test_sync_invariant_monotonic(void)
     // four threads at once
     d_test_monotonic_guard_init(&g,
                                 0u);
-    D_TEST_REQUIRE(d_test_concurrent_run_simultaneous(4u,
-                                                      d_tests_sync_rise,
-                                                      &g,
-                                                      10000000000u,
-                                                      &r));
+    D_TEST_REQUIRE(d_test_concurrent_run_simultaneous(
+                       4u,
+                       d_internal_tests_sync_rise,
+                       &g,
+                       10000000000u,
+                       &r));
     D_TEST_EXPECT(d_test_concurrent_report_success(&r));
     d_test_concurrent_report_free(&r);
     D_TEST_EXPECT(d_test_monotonic_guard_observations(&g) == 4000u);

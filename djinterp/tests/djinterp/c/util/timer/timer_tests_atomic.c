@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/c/util/timer/timer_tests_atomic.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 #include "./timer_tests.h"  // corresponding header
@@ -443,7 +443,7 @@ struct dj_tests_timer_atomic_shared
  */
 static
 dj_thread_result_t
-d_tests_timer_atomic_worker(
+d_internal_tests_timer_atomic_worker(
     void* _shared
 )
 {
@@ -496,8 +496,9 @@ d_tests_timer_atomic_threads(void)
     d_counter_atomic_u32_init(&shared.stops,
                               0u);
 
-    D_TEST_REQUIRE(d_tests_timer_run_threads(d_tests_timer_atomic_worker,
-                                             &shared));
+    D_TEST_REQUIRE(d_tests_timer_run_threads(
+                       d_internal_tests_timer_atomic_worker,
+                       &shared));
 
     D_TEST_REQUIRE(d_timer_atomic_us32_elapsed(&shared.sum) ==
                    (uint32_t)D_TESTS_TIMER_THREADS *
@@ -539,7 +540,7 @@ struct dj_tests_timer_wall_shared
  */
 static
 bool
-d_tests_timer_wall_past(
+d_internal_tests_timer_wall_past(
     const struct dj_tests_timer_wall_shared* _shared,
     struct dj_timer_ref                      _ref
 )
@@ -561,7 +562,7 @@ d_tests_timer_wall_past(
  */
 static
 dj_thread_result_t
-d_tests_timer_wall_worker(
+d_internal_tests_timer_wall_worker(
     void* _shared
 )
 {
@@ -587,8 +588,8 @@ d_tests_timer_wall_worker(
             (void)d_timer_ref_start(shared->refs[r]);
             (void)d_timer_ref_stop(shared->refs[r]);
 
-            if (d_tests_timer_wall_past(shared,
-                                        shared->refs[r]))
+            if (d_internal_tests_timer_wall_past(shared,
+                                                 shared->refs[r]))
             {
                 (void)d_counter_atomic_u32_add(&shared->past,
                                                1u);
@@ -633,7 +634,7 @@ d_tests_timer_atomic_wall(void)
     shared.began_us = d_clock_us();
     shared.began_ns = d_clock_ns();
 
-    D_TEST_REQUIRE(d_tests_timer_run_threads(d_tests_timer_wall_worker,
+    D_TEST_REQUIRE(d_tests_timer_run_threads(d_internal_tests_timer_wall_worker,
                                              &shared));
 
     d_timer_mutex_us32_destroy(&shared.locked);

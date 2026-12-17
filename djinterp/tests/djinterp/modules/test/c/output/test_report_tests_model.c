@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/modules/test/c/output/test_report_tests_model.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.12
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 #include "./test_report_tests.h"  // corresponding header
@@ -18,11 +18,11 @@
 
 
 /*
-d_tests_test_report_is
+d_internal_tests_test_report_is
   Whether one of the report's texts holds exactly `_expected`.
 */
 static bool
-d_tests_test_report_is(
+d_internal_tests_test_report_is(
     const struct dj_string* _text,
     const char*             _expected
 )
@@ -33,12 +33,12 @@ d_tests_test_report_is(
 }
 
 /*
-d_tests_test_report_unit_of
+d_internal_tests_test_report_unit_of
   Fills a unit with one check of each status given, through add_check, so
 its verdict is derived.
 */
 static bool
-d_tests_test_report_unit_of(
+d_internal_tests_test_report_unit_of(
     struct dj_test_report_unit* _unit,
     const dj_test_status*       _statuses,
     size_t                      _count
@@ -86,8 +86,8 @@ d_tests_test_report_check_rows(void)
     D_TEST_REQUIRE(d_test_report_check_init_with(&c,
                                                  "it holds",
                                                  D_TEST_STATUS_PASSED));
-    D_TEST_REQUIRE(d_tests_test_report_is(&c.description,
-                                          "it holds"));
+    D_TEST_REQUIRE(d_internal_tests_test_report_is(&c.description,
+                                                   "it holds"));
     D_TEST_REQUIRE(d_test_report_check_passed(&c));
     D_TEST_REQUIRE(d_test_report_check_checks_passed(&c) == 1u);
     d_test_report_check_free(&c);
@@ -98,12 +98,12 @@ d_tests_test_report_check_rows(void)
                                                    "a == b",
                                                    "2",
                                                    "3"));
-    D_TEST_REQUIRE(d_tests_test_report_is(&d.expression,
-                                          "a == b"));
-    D_TEST_REQUIRE(d_tests_test_report_is(&d.expected,
-                                          "2"));
-    D_TEST_REQUIRE(d_tests_test_report_is(&d.actual,
-                                          "3"));
+    D_TEST_REQUIRE(d_internal_tests_test_report_is(&d.expression,
+                                                   "a == b"));
+    D_TEST_REQUIRE(d_internal_tests_test_report_is(&d.expected,
+                                                   "2"));
+    D_TEST_REQUIRE(d_internal_tests_test_report_is(&d.actual,
+                                                   "3"));
     D_TEST_REQUIRE(d_test_report_check_checks_failed(&d) == 1u);
 
     d.status = D_TEST_STATUS_SKIPPED;
@@ -160,8 +160,8 @@ d_tests_test_report_check_said(void)
                                             NULL));
 
     D_TEST_REQUIRE(c.said_count == 3u);
-    D_TEST_REQUIRE(d_tests_test_report_is(&c.said[0],
-                                          "FAIL x.c:3: no"));
+    D_TEST_REQUIRE(d_internal_tests_test_report_is(&c.said[0],
+                                                   "FAIL x.c:3: no"));
     D_TEST_REQUIRE(c.said[1].size == 4u);
     D_TEST_REQUIRE(memcmp(c.said[1].text,
                           nul,
@@ -212,9 +212,9 @@ d_tests_test_report_unit_derives(void)
     D_TEST_REQUIRE(u.check_count == 4u);
     d_test_report_unit_free(&u);
 
-    D_TEST_REQUIRE(d_tests_test_report_unit_of(&u,
-                                               skips,
-                                               3u));
+    D_TEST_REQUIRE(d_internal_tests_test_report_unit_of(&u,
+                                                        skips,
+                                                        3u));
     D_TEST_REQUIRE(u.verdict == D_TEST_REPORT_PASSED);
 
     // a status no value names counts as an error
@@ -278,8 +278,8 @@ d_tests_test_report_unit_tallies(void)
     D_TEST_REQUIRE(d_test_report_unit_init_named(&u,
                                                  "tallies",
                                                  "a descriptor"));
-    D_TEST_REQUIRE(d_tests_test_report_is(&u.description,
-                                          "a descriptor"));
+    D_TEST_REQUIRE(d_internal_tests_test_report_is(&u.description,
+                                                   "a descriptor"));
 
     D_TEST_REQUIRE(d_test_report_check_init_with(&row,
                                                   "a function",
@@ -307,10 +307,10 @@ d_tests_test_report_unit_tallies(void)
                                                   "4",
                                                   false);
     D_TEST_REQUIRE(stored != NULL);
-    D_TEST_REQUIRE(d_tests_test_report_is(&stored->description,
-                                          "x < y"));
-    D_TEST_REQUIRE(d_tests_test_report_is(&stored->expression,
-                                          "x < y"));
+    D_TEST_REQUIRE(d_internal_tests_test_report_is(&stored->description,
+                                                   "x < y"));
+    D_TEST_REQUIRE(d_internal_tests_test_report_is(&stored->expression,
+                                                   "x < y"));
     D_TEST_REQUIRE(stored->status == D_TEST_STATUS_FAILED);
     D_TEST_REQUIRE(d_test_report_unit_add_check(&u,
                                                 "skipped",
@@ -350,16 +350,16 @@ d_tests_test_report_module_tallies(void)
                                              true);
     D_TEST_REQUIRE(u != NULL);
     D_TEST_REQUIRE(u->check_count == 1u);
-    D_TEST_REQUIRE(d_tests_test_report_is(&u->checks[0].description,
-                                          "leaf"));
+    D_TEST_REQUIRE(d_internal_tests_test_report_is(&u->checks[0].description,
+                                                   "leaf"));
 
     u = d_test_report_module_add_unit(&m,
                                       "two passes",
                                       NULL);
     D_TEST_REQUIRE(u != NULL);
-    D_TEST_REQUIRE(d_tests_test_report_unit_of(u,
-                                               ok,
-                                               2u));
+    D_TEST_REQUIRE(d_internal_tests_test_report_unit_of(u,
+                                                        ok,
+                                                        2u));
 
     D_TEST_REQUIRE(d_test_report_module_add_unit(&m,
                                                  "empty",
@@ -454,8 +454,8 @@ d_tests_test_report_report_tallies(void)
 
     D_TEST_REQUIRE(d_string_assign_cstr(&r.title,
                                         "nightly"));
-    D_TEST_REQUIRE(d_tests_test_report_is(&r.title,
-                                          "nightly"));
+    D_TEST_REQUIRE(d_internal_tests_test_report_is(&r.title,
+                                                   "nightly"));
 
     d_test_report_free(&r);
     D_TEST_REQUIRE(r.modules == NULL);

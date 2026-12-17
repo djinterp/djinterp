@@ -31,7 +31,7 @@
 * path:      /src/djinterp/modules/test/c/test_suite.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // corresponding header
 // std
@@ -193,42 +193,42 @@ struct dj_test_suite
     void*                          watchdog;         // the watchdog's state
 };
 
-// g_d_test_suite_current
+// dj_internal_test_suite_current
 //   variable: the suite a spec test is running in, for D_TEST_REQUIRE; NULL
 // outside d_test_suite_add_module's call of a test function. Calls nest: each
 // restores the suite it found.
-static struct dj_test_suite* g_d_test_suite_current = NULL;
+static struct dj_test_suite* dj_internal_test_suite_current = NULL;
 
-// g_d_test_suite_sink
+// dj_internal_test_suite_sink
 //   variable: the check sink installed (d_test_suite_set_check_sink), which
 // takes the place of any suite; NULL when none is. A spec test hides it for
 // its length.
-static const struct dj_test_check_sink* g_d_test_suite_sink = NULL;
+static const struct dj_test_check_sink* dj_internal_test_suite_sink = NULL;
 
-// g_d_test_suite_update
+// dj_internal_test_suite_update
 //   variable: the update mode for checks made with no suite
 // (d_test_suite_set_update_default), as the C++ face's runs make them.
-static bool g_d_test_suite_update = (D_INTERNAL_TEST_SUITE_UPDATE != 0);
+static bool dj_internal_test_suite_update = (D_INTERNAL_TEST_SUITE_UPDATE != 0);
 
-// g_d_test_suite_updated
+// dj_internal_test_suite_updated
 //   variable: how many expected texts checks made with no suite rewrote
 // (d_test_suite_updated_count).
-static size_t g_d_test_suite_updated = 0;
+static size_t dj_internal_test_suite_updated = 0;
 
-// g_d_test_suite_stop_asked
+// dj_internal_test_suite_stop_asked
 //   variable: a stop asked with no suite while a check sink was installed,
 // for the runner that installed it (d_test_suite_take_stop).
-static bool g_d_test_suite_stop_asked = false;
+static bool dj_internal_test_suite_stop_asked = false;
 
-// g_d_test_suite_paused
+// dj_internal_test_suite_paused
 //   variable: the pause of a run with no suite, as the C++ face's runs are
 // (d_test_suite_pause with NULL and no suite to find).
-static bool g_d_test_suite_paused = false;
+static bool dj_internal_test_suite_paused = false;
 
-// g_d_test_suite_array_diffs
+// dj_internal_test_suite_array_diffs
 //   variable: the differences an arrays-equal check made with no suite lists
 // (d_test_suite_set_array_diffs_default), as the C++ face's runs set it.
-static size_t g_d_test_suite_array_diffs =
+static size_t dj_internal_test_suite_array_diffs =
     (size_t)D_INTERNAL_TEST_SUITE_ARRAY_DIFFS;
 
 // D_INTERNAL_TEST_SUITE_CONSOLE
@@ -2454,9 +2454,9 @@ d_test_suite_free(
     d_internal_test_suite_unwatch(_suite);
 
     // a spec run in progress must not reach a freed suite
-    if (g_d_test_suite_current == _suite)
+    if (dj_internal_test_suite_current == _suite)
     {
-        g_d_test_suite_current = NULL;
+        dj_internal_test_suite_current = NULL;
     }
 
     free(_suite);
@@ -2766,7 +2766,7 @@ d_internal_test_suite_parse_limit_setting(
 )
 {
     // the modes, in their constants' order
-    static const char* const MODES[] = { "after", "watchdog", "isolate",
+    static const char* const modes[] = { "after", "watchdog", "isolate",
                                          NULL };
 
     // a mode the build has not got is refused by its own name, by
@@ -2779,7 +2779,7 @@ d_internal_test_suite_parse_limit_setting(
 
         // a word, and a mode built
         if ( (!d_internal_test_suite_parse_word(_arg + 15,
-                                                MODES,
+                                                modes,
                                                 &mode)) ||
              (!d_internal_test_suite_mode_built(mode)) )
         {
@@ -2832,8 +2832,8 @@ d_internal_test_suite_parse_run_setting(
 )
 {
     // the value words, each list in its constants' order
-    static const char* const HOOKS[]  = { "skip", "fail", "stop", NULL };
-    static const char* const PAUSED[] = { "report", "omit", NULL };
+    static const char* const hooks[]  = { "skip", "fail", "stop", NULL };
+    static const char* const paused[] = { "report", "omit", NULL };
 
     if (strcmp(_arg,
                "--no-listeners") == 0)
@@ -2849,7 +2849,7 @@ d_internal_test_suite_parse_run_setting(
     {
         const bool good =
             d_internal_test_suite_parse_word(_arg + 15,
-                                             HOOKS,
+                                             hooks,
                                              &_options->hook_failure);
 
         return (good) ? 1 : 0;
@@ -2861,7 +2861,7 @@ d_internal_test_suite_parse_run_setting(
     {
         const bool good =
             d_internal_test_suite_parse_word(_arg + 15,
-                                             PAUSED,
+                                             paused,
                                              &_options->paused_tests);
 
         return (good) ? 1 : 0;
@@ -2911,10 +2911,10 @@ d_internal_test_suite_parse_report_setting(
 )
 {
     // the value words, each list in its constants' order
-    static const char* const COLORS[] = { "auto", "always", "never", NULL };
-    static const char* const UNITS[]  = { "ns", "us", "ms", "s", "auto",
+    static const char* const colors[] = { "auto", "always", "never", NULL };
+    static const char* const units[]  = { "ns", "us", "ms", "s", "auto",
                                           NULL };
-    static const char* const UNTILS[] = { "all", "failure", NULL };
+    static const char* const untils[] = { "all", "failure", NULL };
 
     // the switches, which take no value
     if (strcmp(_arg,
@@ -2948,7 +2948,7 @@ d_internal_test_suite_parse_report_setting(
     {
         const bool good =
             d_internal_test_suite_parse_word(_arg + 8,
-                                             COLORS,
+                                             colors,
                                              &_options->color);
 
         return (good) ? 1 : 0;
@@ -2960,7 +2960,7 @@ d_internal_test_suite_parse_report_setting(
     {
         const bool good =
             d_internal_test_suite_parse_word(_arg + 12,
-                                             UNITS,
+                                             units,
                                              &_options->time_unit);
 
         return (good) ? 1 : 0;
@@ -2998,7 +2998,7 @@ d_internal_test_suite_parse_report_setting(
     {
         const bool good =
             d_internal_test_suite_parse_word(_arg + 15,
-                                             UNTILS,
+                                             untils,
                                              &_options->repeat_until);
 
         return (good) ? 1 : 0;
@@ -3027,9 +3027,9 @@ d_internal_test_suite_parse_document_setting(
 )
 {
     // the value words, each list in its constants' order
-    static const char* const FORMATS[] = { "html", "markdown", "pdf", "tex",
+    static const char* const formats[] = { "html", "markdown", "pdf", "tex",
                                            "text", "wiki", "xml", NULL };
-    static const char* const SPLITS[]  = { "whole-run", "per-module", NULL };
+    static const char* const splits[]  = { "whole-run", "per-module", NULL };
 
     D_STATIC_ASSERT( (D_DOC_FORMAT_COUNT == 7) &&
                      (D_DOC_FORMAT_PDF == 2) &&
@@ -3042,7 +3042,7 @@ d_internal_test_suite_parse_document_setting(
     {
         const bool good =
             d_internal_test_suite_parse_word(_arg + 11,
-                                             FORMATS,
+                                             formats,
                                              &_options->document);
 
         return (good) ? 1 : 0;
@@ -3054,7 +3054,7 @@ d_internal_test_suite_parse_document_setting(
     {
         const bool good =
             d_internal_test_suite_parse_word(_arg + 8,
-                                             SPLITS,
+                                             splits,
                                              &_options->split);
 
         return (good) ? 1 : 0;
@@ -3593,16 +3593,17 @@ d_internal_test_suite_count_outside(
 )
 {
     // the sink installed takes the check, if it takes checks
-    if (g_d_test_suite_sink)
+    if (dj_internal_test_suite_sink)
     {
-        if (g_d_test_suite_sink->check)
+        if (dj_internal_test_suite_sink->check)
         {
-            g_d_test_suite_sink->check(g_d_test_suite_sink->context,
-                                       _result,
-                                       (_text) ? _text : "",
-                                       _message,
-                                       _file,
-                                       _line);
+            dj_internal_test_suite_sink->check(
+                dj_internal_test_suite_sink->context,
+                _result,
+                (_text) ? _text : "",
+                _message,
+                _file,
+                _line);
         }
 
         return;
@@ -3822,9 +3823,9 @@ d_test_suite_require(
     int         _line
 )
 {
-    return d_internal_test_suite_count((g_d_test_suite_sink)
+    return d_internal_test_suite_count((dj_internal_test_suite_sink)
                                            ? NULL
-                                           : g_d_test_suite_current,
+                                           : dj_internal_test_suite_current,
                                        _result,
                                        _expr,
                                        NULL,
@@ -3865,21 +3866,22 @@ d_test_suite_skip_current(
 )
 {
     // a sink takes the place of the suite
-    if (g_d_test_suite_sink)
+    if (dj_internal_test_suite_sink)
     {
-        if (g_d_test_suite_sink->skip)
+        if (dj_internal_test_suite_sink->skip)
         {
-            g_d_test_suite_sink->skip(g_d_test_suite_sink->context,
-                                      _reason);
+            dj_internal_test_suite_sink->skip(
+                dj_internal_test_suite_sink->context,
+                _reason);
         }
 
         return;
     }
 
     // outside a spec run there is no test to mark
-    if (g_d_test_suite_current)
+    if (dj_internal_test_suite_current)
     {
-        d_test_suite_skip(g_d_test_suite_current,
+        d_test_suite_skip(dj_internal_test_suite_current,
                           _reason);
     }
 
@@ -3904,12 +3906,12 @@ d_test_suite_note_current(
              _format);
 
     // a sink takes the place of the suite; with no note function, it drops it
-    if (g_d_test_suite_sink)
+    if (dj_internal_test_suite_sink)
     {
         bool  no_memory = false;
         char* text      = NULL;
 
-        if ( (g_d_test_suite_sink->note) &&
+        if ( (dj_internal_test_suite_sink->note) &&
              (_format) )
         {
             text = d_internal_test_suite_vformat(_format,
@@ -3919,15 +3921,16 @@ d_test_suite_note_current(
 
         if (text)
         {
-            g_d_test_suite_sink->note(g_d_test_suite_sink->context,
-                                      text);
+            dj_internal_test_suite_sink->note(
+                dj_internal_test_suite_sink->context,
+                text);
             free(text);
             recorded = true;
         }
     }
     else
     {
-        recorded = d_test_suite_vnote(g_d_test_suite_current,
+        recorded = d_test_suite_vnote(dj_internal_test_suite_current,
                                       _format,
                                       args);
     }
@@ -3947,9 +3950,10 @@ d_test_suite_set_check_sink(
     const struct dj_test_check_sink* _sink
 )
 {
-    const struct dj_test_check_sink* const previous = g_d_test_suite_sink;
+    const struct dj_test_check_sink* const previous =
+        dj_internal_test_suite_sink;
 
-    g_d_test_suite_sink = _sink;
+    dj_internal_test_suite_sink = _sink;
 
     return previous;
 }
@@ -4732,11 +4736,13 @@ d_internal_test_suite_run_case(
     // restored, not cleared: a test may run a suite of its own (DTest's own
     // suite does), and the outer test's requires must still reach the outer;
     // a sink installed outside is hidden, and given back, the same way
-    struct dj_test_suite*                  outer      = g_d_test_suite_current;
-    const struct dj_test_check_sink* const outer_sink = g_d_test_suite_sink;
+    struct dj_test_suite*
+    outer      = dj_internal_test_suite_current;
+    const struct dj_test_check_sink* const outer_sink =
+        dj_internal_test_suite_sink;
 
-    g_d_test_suite_current = _suite;
-    g_d_test_suite_sink    = NULL;
+    dj_internal_test_suite_current = _suite;
+    dj_internal_test_suite_sink    = NULL;
 
     // the test, here or in a child process
     const bool returned =
@@ -4749,8 +4755,8 @@ d_internal_test_suite_run_case(
         _case->fn();
 #endif  // D_TEST_SUITE_HAS_ISOLATE
 
-    g_d_test_suite_current = outer;
-    g_d_test_suite_sink    = outer_sink;
+    dj_internal_test_suite_current = outer;
+    dj_internal_test_suite_sink    = outer_sink;
 
     // the function may have grown the array: take the node again
     test = &_suite->nodes[_suite->open_test];
@@ -6164,17 +6170,17 @@ d_test_suite_stop(
 )
 {
     struct dj_test_suite* const suite = (_suite)              ? _suite
-                                      : (g_d_test_suite_sink) ? NULL
-                                      : g_d_test_suite_current;
+                                      : (dj_internal_test_suite_sink) ? NULL
+                                      : dj_internal_test_suite_current;
 
     // the suite stops; with none, the runner behind the sink is told
     if (suite)
     {
         suite->stopped = true;
     }
-    else if (g_d_test_suite_sink)
+    else if (dj_internal_test_suite_sink)
     {
-        g_d_test_suite_stop_asked = true;
+        dj_internal_test_suite_stop_asked = true;
     }
 
     return;
@@ -6191,8 +6197,8 @@ d_test_suite_stopped(
 {
     const struct dj_test_suite* const suite =
         (_suite)              ? _suite
-      : (g_d_test_suite_sink) ? NULL
-      : g_d_test_suite_current;
+      : (dj_internal_test_suite_sink) ? NULL
+      : dj_internal_test_suite_current;
 
     return ( (suite) &&
              (suite->stopped) );
@@ -6212,8 +6218,8 @@ d_internal_test_suite_which(
 )
 {
     return (_suite)              ? _suite
-         : (g_d_test_suite_sink) ? NULL
-         : g_d_test_suite_current;
+         : (dj_internal_test_suite_sink) ? NULL
+         : dj_internal_test_suite_current;
 }
 
 /*
@@ -6347,7 +6353,7 @@ d_test_suite_pause(
     }
     else if (!_suite)
     {
-        g_d_test_suite_paused = true;
+        dj_internal_test_suite_paused = true;
     }
 
     return;
@@ -6370,7 +6376,7 @@ d_test_suite_resume(
     }
     else if (!_suite)
     {
-        g_d_test_suite_paused = false;
+        dj_internal_test_suite_paused = false;
     }
 
     return;
@@ -6389,7 +6395,7 @@ d_test_suite_paused(
         d_internal_test_suite_which((struct dj_test_suite*)_suite);
 
     return (suite)    ? suite->paused
-         : (!_suite)  ? g_d_test_suite_paused
+         : (!_suite)  ? dj_internal_test_suite_paused
                       : false;
 }
 
@@ -8257,13 +8263,14 @@ d_internal_test_suite_place_note(
     // no suite: the sink, or stderr; a suite: the check's test, which is
     // open now
     if ( (!_suite) &&
-         (g_d_test_suite_sink) )
+         (dj_internal_test_suite_sink) )
     {
         // a sink that takes notes
-        if (g_d_test_suite_sink->note)
+        if (dj_internal_test_suite_sink->note)
         {
-            g_d_test_suite_sink->note(g_d_test_suite_sink->context,
-                                      _note->text);
+            dj_internal_test_suite_sink->note(
+                dj_internal_test_suite_sink->context,
+                _note->text);
         }
     }
     else if (!_suite)
@@ -8381,7 +8388,7 @@ d_internal_test_suite_count_updated(
     // the record the check kept is marked; with no suite, the count grows
     if (!_suite)
     {
-        g_d_test_suite_updated++;
+        dj_internal_test_suite_updated++;
     }
     else if (_suite->record_count > kept)
     {
@@ -8496,8 +8503,8 @@ d_test_suite_check_text_at(
 )
 {
     struct dj_test_suite* const suite = (_suite)              ? _suite
-                                      : (g_d_test_suite_sink) ? NULL
-                                      : g_d_test_suite_current;
+                                      : (dj_internal_test_suite_sink) ? NULL
+                                      : dj_internal_test_suite_current;
     const char* const           name  = (_name) ? _name : "text";
     struct dj_test_suite_writer note  = { NULL, 0, 0, false };
     struct dj_test_suite_side   got   = {0};
@@ -8720,9 +8727,9 @@ d_test_suite_check_array_at(
 )
 {
     struct dj_test_suite* const suite  = d_internal_test_suite_which(_suite);
-    const size_t                listed = (suite)
-                                             ? suite->options.array_diffs
-                                             : g_d_test_suite_array_diffs;
+    const size_t                listed =
+        (suite) ? suite->options.array_diffs
+                : dj_internal_test_suite_array_diffs;
     struct dj_test_suite_writer note     = { NULL, 0, 0, false };
     char                        head[96] = {0};
 
@@ -8810,10 +8817,10 @@ d_test_suite_updating(
 {
     const struct dj_test_suite* const suite =
         (_suite)              ? _suite
-      : (g_d_test_suite_sink) ? NULL
-      : g_d_test_suite_current;
+      : (dj_internal_test_suite_sink) ? NULL
+      : dj_internal_test_suite_current;
 
-    return (suite) ? suite->options.update : g_d_test_suite_update;
+    return (suite) ? suite->options.update : dj_internal_test_suite_update;
 }
 
 /*
@@ -8828,8 +8835,8 @@ d_test_suite_check_updated(
 )
 {
     struct dj_test_suite* const suite = (_suite)              ? _suite
-                                      : (g_d_test_suite_sink) ? NULL
-                                      : g_d_test_suite_current;
+                                      : (dj_internal_test_suite_sink) ? NULL
+                                      : dj_internal_test_suite_current;
 
     return d_internal_test_suite_count_updated(suite,
                                                _name,
@@ -8848,9 +8855,9 @@ d_test_suite_set_update_default(
     bool _update
 )
 {
-    const bool was = g_d_test_suite_update;
+    const bool was = dj_internal_test_suite_update;
 
-    g_d_test_suite_update = _update;
+    dj_internal_test_suite_update = _update;
 
     return was;
 }
@@ -8865,10 +8872,10 @@ d_test_suite_set_array_diffs_default(
     size_t _count
 )
 {
-    const size_t was = g_d_test_suite_array_diffs;
+    const size_t was = dj_internal_test_suite_array_diffs;
 
-    g_d_test_suite_array_diffs = (_count == 0u) ? 1u
-                               : (_count > 64u) ? 64u
+    dj_internal_test_suite_array_diffs = (_count == 0u) ? 1u
+                                       : (_count > 64u) ? 64u
                                : _count;
 
     return was;
@@ -8908,12 +8915,12 @@ struct dj_test_suite_width_range
     uint32_t last;
 };
 
-// ZERO_WIDTH_RANGES
+// dj_internal_zero_width_ranges
 //   variable: the code points that take no column: the combining marks of the
 // Combining Diacritical Marks blocks and of Hebrew's and Arabic's points, the
 // zero-width spaces and joiners, the invisible operators, and the variation
 // selectors. In order, for the scan.
-static const struct dj_test_suite_width_range ZERO_WIDTH_RANGES[] =
+static const struct dj_test_suite_width_range dj_internal_zero_width_ranges[] =
 {
     { 0x0300u,  0x036Fu  }, { 0x0483u,  0x0489u  }, { 0x0591u,  0x05BDu  },
     { 0x0610u,  0x061Au  }, { 0x064Bu,  0x065Fu  }, { 0x1AB0u,  0x1AFFu  },
@@ -8922,11 +8929,11 @@ static const struct dj_test_suite_width_range ZERO_WIDTH_RANGES[] =
     { 0xFEFFu,  0xFEFFu  }, { 0xE0100u, 0xE01EFu }
 };
 
-// WIDE_RANGES
+// dj_internal_wide_ranges
 //   variable: the code points that take two columns: East Asian wide and
 // fullwidth characters (Hangul, the CJK blocks, the fullwidth forms) and the
 // emoji shown wide by default. In order, for the scan.
-static const struct dj_test_suite_width_range WIDE_RANGES[] =
+static const struct dj_test_suite_width_range dj_internal_wide_ranges[] =
 {
     { 0x1100u,  0x115Fu  }, { 0x231Au,  0x231Bu  }, { 0x2329u,  0x232Au  },
     { 0x23E9u,  0x23ECu  }, { 0x23F0u,  0x23F0u  }, { 0x23F3u,  0x23F3u  },
@@ -9112,18 +9119,18 @@ d_internal_test_suite_display_width(
         // a carriage return and a zero-width point take none; a wide one two
         if ( (code == '\r') ||
              (d_internal_test_suite_in_ranges(
-                  ZERO_WIDTH_RANGES,
-                  sizeof(ZERO_WIDTH_RANGES) /
-                      sizeof(ZERO_WIDTH_RANGES[0]),
+                  dj_internal_zero_width_ranges,
+                  sizeof(dj_internal_zero_width_ranges) /
+                      sizeof(dj_internal_zero_width_ranges[0]),
                   code)) )
         {
             continue;
         }
 
         columns += (d_internal_test_suite_in_ranges(
-                        WIDE_RANGES,
-                        sizeof(WIDE_RANGES) /
-                            sizeof(WIDE_RANGES[0]),
+                        dj_internal_wide_ranges,
+                        sizeof(dj_internal_wide_ranges) /
+                            sizeof(dj_internal_wide_ranges[0]),
                         code)) ? 2 : 1;
     }
 
@@ -9225,7 +9232,7 @@ d_test_suite_format_time(
     size_t _size
 )
 {
-    static const char* const TIME_UNIT_NAMES[4]  = { "ns", "us", "ms", "s" };
+    static const char* const time_unit_names[4]  = { "ns", "us", "ms", "s" };
     static const double      TIME_UNIT_SCALES[4] = { 1.0, 1e3, 1e6, 1e9 };
 
     // parameter validation: a buffer must be given its room
@@ -9257,7 +9264,7 @@ d_test_suite_format_time(
                                       _size,
                                       "%.3f %s",
                                       ns / TIME_UNIT_SCALES[unit],
-                                      TIME_UNIT_NAMES[unit]);
+                                      time_unit_names[unit]);
 
     return (length > 0) ? (size_t)length : 0;
 }
@@ -9269,7 +9276,7 @@ d_test_suite_updated_count
 size_t
 d_test_suite_updated_count(void)
 {
-    return g_d_test_suite_updated;
+    return dj_internal_test_suite_updated;
 }
 
 /*
@@ -9279,9 +9286,9 @@ d_test_suite_take_stop
 bool
 d_test_suite_take_stop(void)
 {
-    const bool asked = g_d_test_suite_stop_asked;
+    const bool asked = dj_internal_test_suite_stop_asked;
 
-    g_d_test_suite_stop_asked = false;
+    dj_internal_test_suite_stop_asked = false;
 
     return asked;
 }
@@ -9295,7 +9302,7 @@ d_test_suite_take_stop(void)
 #if ( D_INTERNAL_TEST_SUITE_MACHINE && RE_STD_HAS_INT64 )
     // the names each CHOICE variable takes, with their values
     static const struct dj_option_env_name
-    SHOW_NAMES[] =
+    dj_internal_show_names[] =
     {
         { "failures", (int64_t)D_TEST_SUITE_SHOW_FAILURES },
         { "tests",    (int64_t)D_TEST_SUITE_SHOW_TESTS },
@@ -9303,7 +9310,7 @@ d_test_suite_take_stop(void)
     };
 
     static const struct dj_option_env_name
-    COLOR_NAMES[] =
+    dj_internal_color_names[] =
     {
         { "auto",   (int64_t)D_TEST_SUITE_COLOR_AUTO },
         { "always", (int64_t)D_TEST_SUITE_COLOR_ALWAYS },
@@ -9311,7 +9318,7 @@ d_test_suite_take_stop(void)
     };
 
     static const struct dj_option_env_name
-    UNIT_NAMES[] =
+    dj_internal_unit_names[] =
     {
         { "ns",   (int64_t)D_TEST_SUITE_TIME_NS },
         { "us",   (int64_t)D_TEST_SUITE_TIME_US },
@@ -9321,7 +9328,7 @@ d_test_suite_take_stop(void)
     };
 
     static const struct dj_option_env_name
-    UNTIL_NAMES[] =
+    dj_internal_until_names[] =
     {
         { "all",     (int64_t)D_TEST_SUITE_REPEAT_ALL },
         { "failure", (int64_t)D_TEST_SUITE_REPEAT_UNTIL_FAILURE }
@@ -9329,7 +9336,7 @@ d_test_suite_take_stop(void)
 
     // the modes built, and the modes ruled but not built here
     static const struct dj_option_env_name
-    MODE_NAMES[] =
+    dj_internal_mode_names[] =
     {
         { "after", (int64_t)D_TEST_SUITE_TIMEOUT_AFTER }
 #if D_TEST_SUITE_HAS_WATCHDOG
@@ -9342,7 +9349,7 @@ d_test_suite_take_stop(void)
 
 #if ( (!D_TEST_SUITE_HAS_WATCHDOG) || (!D_TEST_SUITE_HAS_ISOLATE) )
     static const struct dj_option_env_name
-    UNBUILT_MODE_NAMES[] =
+    dj_internal_unbuilt_mode_names[] =
     {
 #if !D_TEST_SUITE_HAS_WATCHDOG
         { "watchdog", (int64_t)D_TEST_SUITE_TIMEOUT_WATCHDOG },
@@ -9355,12 +9362,13 @@ d_test_suite_take_stop(void)
     // D_INTERNAL_TEST_SUITE_MODE_UNBUILT
     //   constant: the modes ruled but not built here, for the djin's
     // refusal.
-    #define D_INTERNAL_TEST_SUITE_MODE_UNBUILT UNBUILT_MODE_NAMES
+    #define D_INTERNAL_TEST_SUITE_MODE_UNBUILT dj_internal_unbuilt_mode_names
 
     // D_INTERNAL_TEST_SUITE_MODE_UNBUILT_COUNT
     //   constant: how many modes are ruled but not built here.
     #define D_INTERNAL_TEST_SUITE_MODE_UNBUILT_COUNT                           \
-        (sizeof(UNBUILT_MODE_NAMES) / sizeof(UNBUILT_MODE_NAMES[0]))
+        (sizeof(dj_internal_unbuilt_mode_names) /                          \
+         sizeof(dj_internal_unbuilt_mode_names[0]))
 #else
     // D_INTERNAL_TEST_SUITE_MODE_UNBUILT
     //   constant: every mode is built: none to refuse.
@@ -9372,7 +9380,7 @@ d_test_suite_take_stop(void)
 #endif
 
     static const struct dj_option_env_name
-    HOOK_NAMES[] =
+    dj_internal_hook_names[] =
     {
         { "skip", (int64_t)D_TEST_SUITE_HOOK_SKIP },
         { "fail", (int64_t)D_TEST_SUITE_HOOK_FAIL },
@@ -9380,20 +9388,20 @@ d_test_suite_take_stop(void)
     };
 
     static const struct dj_option_env_name
-    PAUSED_NAMES[] =
+    dj_internal_paused_names[] =
     {
         { "report", (int64_t)D_TEST_SUITE_PAUSED_REPORT },
         { "omit",   (int64_t)D_TEST_SUITE_PAUSED_OMIT }
     };
 
-    // SUITE_ENV_VARS
+    // dj_internal_suite_env_vars
     //   constant: the schema, each default pinned to its knob, in the order
     // of D_TEST_SUITE_ENV_VAR_COUNT's list.
     static const struct dj_option_env_var
-    SUITE_ENV_VARS[D_TEST_SUITE_ENV_VAR_COUNT] =
+    dj_internal_suite_env_vars[D_TEST_SUITE_ENV_VAR_COUNT] =
     {
         D_OPTION_ENV_CHOICE_KNOB("show",
-                                 SHOW_NAMES,
+                                 dj_internal_show_names,
                                  D_CFG_TEST_SHOW,
                                  "which tests the report lists"),
         D_OPTION_ENV_BOOL_KNOB("table",
@@ -9406,14 +9414,14 @@ d_test_suite_take_stop(void)
                           NULL,
                           "stdout, stderr, none, or a file's path"),
         D_OPTION_ENV_CHOICE_KNOB("color",
-                                 COLOR_NAMES,
+                                 dj_internal_color_names,
                                  D_CFG_TEST_COLOR,
                                  "colour the verdicts and the result"),
         D_OPTION_ENV_BOOL_KNOB("timing",
                                D_CFG_TEST_TIMING,
                                "time each test, each block and the run"),
         D_OPTION_ENV_CHOICE_KNOB("time_unit",
-                                 UNIT_NAMES,
+                                 dj_internal_unit_names,
                                  D_CFG_TEST_TIME_UNIT,
                                  "the unit times print in"),
         D_OPTION_ENV_BOOL_KNOB("stop_on_failure",
@@ -9431,7 +9439,7 @@ d_test_suite_take_stop(void)
                                     1000000,
                                     "how many times to run every test"),
         D_OPTION_ENV_CHOICE_KNOB("repeat_until",
-                                 UNTIL_NAMES,
+                                 dj_internal_until_names,
                                  D_CFG_TEST_REPEAT_UNTIL,
                                  "run all the times, or until a run fails"),
         D_OPTION_ENV_BOOL_KNOB("update",
@@ -9445,9 +9453,9 @@ d_test_suite_take_stop(void)
                                     "a test's time limit; 0 for none"),
         D_OPTION_ENV_ROW(D_OPTION_ENV_KIND_CHOICE,
                          "timeout_mode",
-                         MODE_NAMES,
-                         sizeof(MODE_NAMES) /
-                             sizeof(MODE_NAMES[0]),
+                         dj_internal_mode_names,
+                         sizeof(dj_internal_mode_names) /
+                             sizeof(dj_internal_mode_names[0]),
                          D_INTERNAL_TEST_SUITE_MODE_UNBUILT,
                          D_INTERNAL_TEST_SUITE_MODE_UNBUILT_COUNT,
                          NULL,
@@ -9463,12 +9471,12 @@ d_test_suite_take_stop(void)
                           1,
                           "tell the run's listeners"),
         D_OPTION_ENV_CHOICE_KNOB("hook_failure",
-                                 HOOK_NAMES,
+                                 dj_internal_hook_names,
                                  D_CFG_TEST_HOOK_FAILURE,
                                  "what a failed setup does: skip, fail or "
                                  "stop"),
         D_OPTION_ENV_CHOICE_KNOB("paused_tests",
-                                 PAUSED_NAMES,
+                                 dj_internal_paused_names,
                                  D_CFG_TEST_PAUSED_TESTS,
                                  "a paused run's tests: report or omit"),
         D_OPTION_ENV_INT_RANGE_KNOB("array_diffs",
@@ -9492,10 +9500,10 @@ d_test_suite_take_stop(void)
                          D_INTERNAL_TEST_SUITE_DJIN_ROWS,
                          2048);
 
-    // dj_internal_test_suite_djin
+    // dj_internal_test_suite_djin_state
     //   struct: the djin: its frame, its storage, whether it is made, and
     // the registry it is in.
-    struct dj_internal_test_suite_djin
+    struct dj_internal_test_suite_djin_state
     {
         struct dj_option_env                  frame;
         struct dj_internal_test_suite_storage storage;
@@ -9503,9 +9511,9 @@ d_test_suite_take_stop(void)
         struct dj_option_env_registry*        registry;
     };
 
-    // g_d_test_suite_djin
+    // dj_internal_test_suite_djin
     //   variable: the djin `test`.
-    static struct dj_internal_test_suite_djin g_d_test_suite_djin;
+    static struct dj_internal_test_suite_djin_state dj_internal_test_suite_djin;
 
     /**
      * @brief Finds one of the schema's variables in a frame.
@@ -9639,7 +9647,7 @@ d_test_suite_take_stop(void)
     bool
     d_internal_test_suite_djin_registered(void)
     {
-        return (g_d_test_suite_djin.registry != NULL);
+        return (dj_internal_test_suite_djin.registry != NULL);
     }
 
     /*
@@ -9649,7 +9657,7 @@ d_test_suite_take_stop(void)
     const struct dj_option_env_var*
     d_test_suite_env_vars(void)
     {
-        return SUITE_ENV_VARS;
+        return dj_internal_suite_env_vars;
     }
 
     /*
@@ -9659,7 +9667,8 @@ d_test_suite_take_stop(void)
     struct dj_option_env*
     d_test_suite_djin(void)
     {
-        struct dj_internal_test_suite_djin* const djin = &g_d_test_suite_djin;
+        struct dj_internal_test_suite_djin_state* const djin =
+            &dj_internal_test_suite_djin;
         struct dj_option_result                   r;
 
         // made before
@@ -9680,7 +9689,7 @@ d_test_suite_take_stop(void)
         if (r.is_ok)
         {
             r = d_option_env_declare_all(&djin->frame,
-                                         SUITE_ENV_VARS,
+                                         dj_internal_suite_env_vars,
                                          D_TEST_SUITE_ENV_VAR_COUNT);
         }
 
@@ -9706,7 +9715,8 @@ d_test_suite_take_stop(void)
         struct dj_option_env_registry* _registry
     )
     {
-        struct dj_internal_test_suite_djin* const djin = &g_d_test_suite_djin;
+        struct dj_internal_test_suite_djin_state* const djin =
+            &dj_internal_test_suite_djin;
         struct dj_option_env_registry* const      registry =
             (_registry) ? _registry : d_option_env_registry();
         struct dj_option_env* const               frame = d_test_suite_djin();
@@ -9736,7 +9746,8 @@ d_test_suite_take_stop(void)
     struct dj_option_result
     d_test_suite_unregister(void)
     {
-        struct dj_internal_test_suite_djin* const djin = &g_d_test_suite_djin;
+        struct dj_internal_test_suite_djin_state* const djin =
+            &dj_internal_test_suite_djin;
         struct dj_option_result                   r;
 
         // in no registry

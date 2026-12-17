@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/c/filesys/file_tests_sync.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.11.06
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 // std
@@ -26,7 +26,7 @@
  *****************************************************************************/
 
 static
-void d_fs_tests_sync_fsync(
+void d_internal_tests_fs_sync_fsync(
     struct dj_test_suite* _suite
 )
 {
@@ -73,7 +73,7 @@ void d_fs_tests_sync_fsync(
  *****************************************************************************/
 
 static
-void d_fs_tests_sync_fsync_stream(
+void d_internal_tests_fs_sync_fsync_stream(
     struct dj_test_suite* _suite
 )
 {
@@ -122,7 +122,7 @@ void d_fs_tests_sync_fsync_stream(
  *****************************************************************************/
 
 static
-void d_fs_tests_sync_fflush(
+void d_internal_tests_fs_sync_fflush(
     struct dj_test_suite* _suite
 )
 {
@@ -165,9 +165,9 @@ void d_fs_tests_sync(
 {
     d_test_suite_module(_suite, "VI. file_sync");
 
-    d_fs_tests_sync_fsync(_suite);
-    d_fs_tests_sync_fsync_stream(_suite);
-    d_fs_tests_sync_fflush(_suite);
+    d_internal_tests_fs_sync_fsync(_suite);
+    d_internal_tests_fs_sync_fsync_stream(_suite);
+    d_internal_tests_fs_sync_fflush(_suite);
 
     return;
 }
@@ -187,11 +187,11 @@ void d_fs_tests_sync(
  *****************************************************************************/
 
 /*
-d_tests_file_fsync
+d_internal_tests_file_fsync
   Tests d_file_sync_fd and d_file_sync_stream.
 */
 static
-bool d_tests_file_fsync(struct dj_test_suite* _suite)
+bool d_internal_tests_file_fsync(struct dj_test_suite* _suite)
 {
     char                  path[D_TEST_FILE_PATH_BUF];
     FILE*                 file;
@@ -246,11 +246,11 @@ bool d_tests_file_fsync(struct dj_test_suite* _suite)
 }
 
 /*
-d_tests_file_fflush
+d_internal_tests_file_fflush
   Tests d_file_flush_stream.
 */
 static
-bool d_tests_file_fflush(struct dj_test_suite* _suite)
+bool d_internal_tests_file_fflush(struct dj_test_suite* _suite)
 {
     char                  path[D_TEST_FILE_PATH_BUF];
     FILE*                 file;
@@ -293,8 +293,8 @@ bool d_tests_file_sync_all(struct dj_test_suite* _suite)
 {
     d_test_suite_block(_suite, "VI. file_sync");
 
-    d_tests_file_fsync(_suite);
-    d_tests_file_fflush(_suite);
+    d_internal_tests_file_fsync(_suite);
+    d_internal_tests_file_fflush(_suite);
 
     return true;
 }
