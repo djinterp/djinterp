@@ -76,13 +76,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/c/util/counter/counter.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

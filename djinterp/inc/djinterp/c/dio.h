@@ -24,8 +24,8 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own: env's D_ENV_C_HAS_SCANF_S chooses Annex K's or MSVC's
-* secure functions where the C library has them.
+*   None: no knob of its own changes it. env's D_ENV_C_HAS_SCANF_S chooses Annex
+* K's or MSVC's secure functions where the C library has them.
 *
 *
 * path:      /inc/djinterp/c/dio.h

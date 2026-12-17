@@ -28,13 +28,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/c/functional/functional.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.10
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

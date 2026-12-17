@@ -36,14 +36,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own: it includes cfg_test_object.h, cfg_test_metadata.h and
-* cfg_test_event.h.
+*   None: no knob of its own changes it. It includes cfg_test_object.h,
+* cfg_test_metadata.h and cfg_test_event.h.
 *
 *
 * path:      /inc/djinterp/modules/test/config/c/cfg_test.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.10
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 #ifndef DJINTERP_CONFIG_C_TEST_CFG_TEST_H

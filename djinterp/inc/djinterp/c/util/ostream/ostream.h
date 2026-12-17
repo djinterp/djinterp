@@ -86,7 +86,7 @@
 *
 * CONFIGURATION
 * -------------
-*   None: the stream has no knobs of its own.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/c/util/ostream/ostream.h

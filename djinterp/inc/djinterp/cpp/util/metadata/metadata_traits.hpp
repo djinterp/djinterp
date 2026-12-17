@@ -44,13 +44,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/cpp/util/metadata/metadata_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

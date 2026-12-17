@@ -17,19 +17,20 @@
 *
 * OPTIONS
 * -------
-*   None of its own: each face's.
+*   None: nothing in this header is chosen at run time. The run-time choices are
+* each face's.
 *
 * CONFIGURATION
 * -------------
-*   None of its own: each face's, and the C modules' beneath them. A face whose
-* backend, floor or language level is absent compiles to nothing, unless
-* cfg_net.h's D_CFG_NET_REQUIRE_BACKENDS asks for an #error.
+*   None: no knob of its own changes it. Each face's, and the C modules' beneath
+* them. A face whose backend, floor or language level is absent compiles to
+* nothing, unless cfg_net.h's D_CFG_NET_REQUIRE_BACKENDS asks for an #error.
 *
 *
 * path:      /inc/djinterp/modules/net/cpp/net.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #ifndef DJINTERP_NET_HPP
 #define DJINTERP_NET_HPP 1

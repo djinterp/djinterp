@@ -28,14 +28,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None.  The header holds only string literals and one list macro, so it
-* compiles at every C and C++ level.
+*   None: no knob of its own changes it. The header holds only string literals
+* and one list macro, so it compiles at every C and C++ level.
 *
 *
 * path:      /inc/djinterp/modules/test/c/test_event_names.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.17
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 #ifndef DJINTERP_C_TEST_EVENT_NAMES_H

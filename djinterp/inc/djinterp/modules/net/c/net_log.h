@@ -22,14 +22,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own: D_CFG_LOG_CODES (cfg_log.h) decides whether names and
-* templates are built.
+*   None: no knob of its own changes it. D_CFG_LOG_CODES (cfg_log.h) decides
+* whether names and templates are built.
 *
 *
 * path:      /inc/djinterp/modules/net/c/net_log.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.19
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

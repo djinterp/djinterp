@@ -24,8 +24,8 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own: it compiles as C, and as C++ from ISO strict C++98; its
-* functions are constant expressions from C++14 (the root's
+*   None: no knob of its own changes it. It compiles as C, and as C++ from ISO
+* strict C++98; its functions are constant expressions from C++14 (the root's
 * D_CONSTEXPR_CPP14_INLINE).
 *
 *

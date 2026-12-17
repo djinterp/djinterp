@@ -27,12 +27,13 @@
 *
 * OPTIONS
 * -------
-*   None: what it checks is fixed; what to do on a failure is the caller's.
+*   None: nothing in this header is chosen at run time. What it checks is
+* fixed; what to do on a failure is the caller's.
 *
 * CONFIGURATION
 * -------------
-*   None of its own: it checks the build it is compiled in, such flags as
-* -ffast-math among what it can catch.
+*   None: no knob of its own changes it. It checks the build it is compiled in,
+* such flags as -ffast-math among what it can catch.
 *
 *
 * path:      /inc/djinterp/modules/math/c/real/self_test.h

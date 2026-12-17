@@ -40,11 +40,12 @@
 *
 * OPTIONS
 * -------
-*   None: the traits are answered at compile time.
+*   None: nothing in this header is chosen at run time. The traits are answered
+* at compile time.
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/cpp/text/css/less/less_template_traits.hpp

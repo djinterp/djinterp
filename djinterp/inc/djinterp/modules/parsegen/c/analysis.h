@@ -45,7 +45,8 @@
 *
 * OPTIONS
 * -------
-*   None: analysis derives every fact on every run.
+*   None: nothing in this header is chosen at run time. Analysis derives every
+* fact on every run.
 *
 * CONFIGURATION
 * -------------
@@ -57,7 +58,7 @@
 * path:      /inc/djinterp/modules/parsegen/c/analysis.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

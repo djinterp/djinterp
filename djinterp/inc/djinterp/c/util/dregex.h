@@ -43,14 +43,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header. Its limits are the constants
-* of section 1.1.
+*   None: no knob of its own changes it. Its limits are the constants of section
+* 1.1.
 *
 *
 * path:      /inc/djinterp/c/util/dregex.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

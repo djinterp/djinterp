@@ -33,7 +33,8 @@
 *
 * OPTIONS
 * -------
-*   None: the server's limits and the SSH session's options.
+*   None: nothing in this header is chosen at run time. The run-time choices are
+* the server's limits and the SSH session's options.
 *
 * CONFIGURATION
 * -------------
@@ -45,7 +46,7 @@
 * path:      /inc/djinterp/modules/net/cpp/sftp/sftp_client.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

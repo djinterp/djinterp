@@ -58,8 +58,8 @@
 *
 * OPTIONS
 * -------
-*   None yet: the grammar is the `|` subset of djinterp.peg, and the verbs are
-* the program's.
+*   None: nothing in this header is chosen at run time. The grammar is the `|`
+* subset of djinterp.peg, and the verbs are the program's.
 *
 * CONFIGURATION
 * -------------
@@ -69,7 +69,7 @@
 * path:      /inc/djinterp/modules/interp/cpp/spine.hpp
 * link(s):   ch-command.tex, ch-behavior.tex, ch-synthesis.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.11.21
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

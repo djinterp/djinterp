@@ -42,14 +42,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it; below C++11 it is empty. Its concepts need
-* C++20.
+*   None: no knob of its own changes it. Below C++11 it is empty. Its concepts
+* need C++20.
 *
 *
 * path:      /inc/djinterp/cpp/functional/consumer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

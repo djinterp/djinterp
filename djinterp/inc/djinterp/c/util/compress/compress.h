@@ -70,7 +70,7 @@
 *
 * CONFIGURATION
 * -------------
-*   None: this header reads no knob, and the kernel's are compress_common.h's.
+*   None: no knob of its own changes it. The kernel's are compress_common.h's.
 *
 *
 * path:      /inc/djinterp/c/util/compress/compress.h

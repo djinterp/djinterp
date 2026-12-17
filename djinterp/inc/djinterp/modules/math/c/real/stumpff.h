@@ -38,16 +38,16 @@
 *
 * OPTIONS
 * -------
-*   None: nothing in this header is chosen at run time; every value is computed
+*   None: nothing in this header is chosen at run time. Every value is computed
 * first in pairs of doubles and rounded where its bound allows, else in a big
 * float of 256 bits and rounded once, the same bits either way.
 *
 * CONFIGURATION
 * -------------
-*   None of its own. It compiles as C, and as C++ from ISO strict C++98; its
-* functions are constant expressions from C++14 (math_common.h's
-* D_CONSTEXPR_CPP14_INLINE). Where double is evaluated wider than double, a
-* 32-bit x87, its functions need -msse2 -mfpmath=sse, as
+*   None: no knob of its own changes it. It compiles as C, and as C++ from ISO
+* strict C++98; its functions are constant expressions from C++14
+* (math_common.h's D_CONSTEXPR_CPP14_INLINE). Where double is evaluated wider
+* than double, a 32-bit x87, its functions need -msse2 -mfpmath=sse, as
 * d_math_reduce_half_pi_dbl does (math_common.h's D_MATH_DBL_EVAL_WIDE).
 *
 *

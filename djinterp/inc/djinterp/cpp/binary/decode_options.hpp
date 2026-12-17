@@ -33,18 +33,18 @@
 *
 * OPTIONS
 * -------
-*   None: the byte order and the length width are chosen at compile time, as
-* template arguments.
+*   None: nothing in this header is chosen at run time. The byte order and the
+* length width are chosen at compile time, as template arguments.
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it; below C++11 it is empty.
+*   None: no knob of its own changes it. Below C++11 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/binary/decode_options.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

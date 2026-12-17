@@ -42,7 +42,7 @@
 *
 * CONFIGURATION
 * -------------
-*   None.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/c/util/document/layout/layout_interpret.h

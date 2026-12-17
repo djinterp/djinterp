@@ -37,8 +37,9 @@
 *
 * OPTIONS
 * -------
-*   None: a sink's layers, importance and depth are the caller's, set on the
-* sink; desc's run-time choices are desc_options.h's.
+*   None: nothing in this header is chosen at run time. A sink's layers,
+* importance and depth are the caller's, set on the sink; desc's run-time
+* choices are desc_options.h's.
 *
 * CONFIGURATION
 * -------------
@@ -49,7 +50,7 @@
 * path:      /inc/djinterp/c/desc/desc.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

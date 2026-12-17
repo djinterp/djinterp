@@ -28,8 +28,8 @@
 *
 * OPTIONS
 * -------
-*   None: whether an engine was compiled in is a run-time fact, which
-* d_tls_engine_openssl reports.
+*   None: nothing in this header is chosen at run time. Whether an engine was
+* compiled in is a run-time fact, which d_tls_engine_openssl reports.
 *
 * CONFIGURATION
 * -------------
@@ -41,7 +41,7 @@
 * path:      /inc/djinterp/modules/net/env/ssl/env_ssl.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

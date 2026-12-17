@@ -40,8 +40,8 @@
 *
 * OPTIONS
 * -------
-*   None: a stage declares what it needs, rejects and provides, and selection
-* reads only that.
+*   None: nothing in this header is chosen at run time. A stage declares what it
+* needs, rejects and provides, and selection reads only that.
 *
 * CONFIGURATION
 * -------------
@@ -53,7 +53,7 @@
 * path:      /inc/djinterp/modules/parsegen/c/registry.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

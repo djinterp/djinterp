@@ -35,13 +35,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own: it compiles at every level from ISO strict C++98.
+*   None: no knob of its own changes it. It compiles at every level from ISO
+* strict C++98.
 *
 *
 * path:      /inc/djinterp/modules/math/cpp/linear_algebra/quaternion.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.23
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #ifndef DJINTERP_MATH_LINEAR_ALGEBRA_QUATERNION_HPP
 #define DJINTERP_MATH_LINEAR_ALGEBRA_QUATERNION_HPP 1

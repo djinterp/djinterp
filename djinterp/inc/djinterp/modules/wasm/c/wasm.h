@@ -38,7 +38,8 @@
 *
 * OPTIONS
 * -------
-*   None: a program's own handler decides what a line does.
+*   None: nothing in this header is chosen at run time. A program's own handler
+* decides what a line does.
 *
 * CONFIGURATION
 * -------------
@@ -48,7 +49,7 @@
 * path:      /inc/djinterp/modules/wasm/c/wasm.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.18
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 #ifndef DJINTERP_C_WASM_H

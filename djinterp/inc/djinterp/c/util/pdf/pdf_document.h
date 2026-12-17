@@ -73,7 +73,8 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own; the built-in backend's are pdf_builtin_writer.h's.
+*   None: no knob of its own changes it. The built-in backend's are
+* pdf_builtin_writer.h's.
 *
 *
 * path:      /inc/djinterp/c/util/pdf/pdf_document.h

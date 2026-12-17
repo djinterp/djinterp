@@ -23,18 +23,19 @@
 *
 * OPTIONS
 * -------
-*   None.
+*   None: nothing in this header is chosen at run time.
 *
 * CONFIGURATION
 * -------------
-*   None: the platform chooses the runtime's calls (D_ENV_COMPILER_MSVC_FAMILY
-* for the Microsoft runtime, _WIN32 for Windows).
+*   None: no knob of its own changes it. The platform chooses the runtime's
+* calls (D_ENV_COMPILER_MSVC_FAMILY for the Microsoft runtime, _WIN32 for
+* Windows).
 *
 *
 * path:      /inc/djinterp/c/dstdlib.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.26
-*                                                            revised: 2026.11.26
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

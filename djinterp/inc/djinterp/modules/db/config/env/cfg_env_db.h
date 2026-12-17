@@ -19,7 +19,8 @@
 *
 * OPTIONS
 * -------
-*   None: detection is fixed when the build compiles.
+*   None: nothing in this header is chosen at run time. Detection is fixed when
+* the build compiles.
 *
 * CONFIGURATION
 * -------------
@@ -31,7 +32,7 @@
 * path:      /inc/djinterp/modules/db/config/env/cfg_env_db.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.22
-*                                                            revised: 2026.11.01
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 #ifndef DJINTERP_CONFIG_ENV_DB_CFG_ENV_DB_H

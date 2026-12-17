@@ -25,7 +25,7 @@
 *
 * OPTIONS
 * -------
-*   None.
+*   None: nothing in this header is chosen at run time.
 *
 * CONFIGURATION
 * -------------
@@ -37,7 +37,7 @@
 * path:      /inc/djinterp/modules/db/c/mariadb/mariadb_maintenance.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.10.23
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

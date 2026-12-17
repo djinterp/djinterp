@@ -46,8 +46,9 @@
 *
 * OPTIONS
 * -------
-*   None yet: the depth guard and the error allowance are the parse
-* settings' in force (`parse.expr_max_depth`, `parse.expr_max_errors`).
+*   None: nothing in this header is chosen at run time. The depth guard and the
+* error allowance are the parse settings' in force (`parse.expr_max_depth`,
+* `parse.expr_max_errors`).
 *
 * CONFIGURATION
 * -------------
@@ -58,7 +59,7 @@
 * path:      /inc/djinterp/modules/interp/cpp/language.hpp
 * link(s):   /docs/djinterp/modules/interp/cpp/DESIGN.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.22
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

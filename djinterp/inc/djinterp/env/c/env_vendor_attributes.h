@@ -35,14 +35,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own: every macro is pre-definable, to override the detected
-* spelling.
+*   None: no knob of its own changes it. Every macro is pre-definable, to
+* override the detected spelling.
 *
 *
 * path:      /inc/djinterp/env/c/env_vendor_attributes.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2023.11.12
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

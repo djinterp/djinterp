@@ -31,15 +31,15 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own: it compiles at every level from ISO strict C++98, as
-* interval_common.hpp says; its operations are constant expressions from C++14,
-* as the C core's kernels are.
+*   None: no knob of its own changes it. It compiles at every level from ISO
+* strict C++98, as interval_common.hpp says; its operations are constant
+* expressions from C++14, as the C core's kernels are.
 *
 *
 * path:      /inc/djinterp/modules/math/cpp/interval/discrete_interval.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2024.04.23
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

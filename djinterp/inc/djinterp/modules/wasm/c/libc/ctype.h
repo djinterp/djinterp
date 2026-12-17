@@ -12,17 +12,17 @@
 *
 * OPTIONS
 * -------
-*   None.
+*   None: nothing in this header is chosen at run time.
 *
 * CONFIGURATION
 * -------------
-*   None.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/modules/wasm/c/libc/ctype.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 #ifndef DJINTERP_C_WASM_LIBC_CTYPE_H

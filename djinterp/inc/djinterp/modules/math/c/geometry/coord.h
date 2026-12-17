@@ -26,20 +26,21 @@
 *
 * OPTIONS
 * -------
-*   None: each function that needs a root, a sine or an arc-tangent has a pure
-* body and a library one, the program's configuration picking which its name
-* calls, and in C++ an _auto form that from C++20 takes the pure one in a
-* constant expression.
+*   None: nothing in this header is chosen at run time. Each function that
+* needs a root, a sine or an arc-tangent has a pure body and a library one, the
+* program's configuration picking which its name calls, and in C++ an _auto
+* form that from C++20 takes the pure one in a constant expression.
 *
 * CONFIGURATION
 * -------------
-*   None of its own but math_common.h's D_CFG_MATH_LIBRARY, which picks for the
-* whole program the body each function's name calls: undefined, each as ruling
-* 12 left it; 0, the pure ones, the same bits on every platform; 1, the C
-* library's wherever it has the function; in C++ the pure one in a constant
-* evaluation wherever the compiler can tell one. It compiles as C, and as C++
-* from ISO strict C++98; its pure bodies and kernels are constant expressions
-* from C++14 (the root's D_CONSTEXPR_CPP14_INLINE).
+*   None: no knob of its own changes it. The knob that reaches it is
+* math_common.h's D_CFG_MATH_LIBRARY, which picks for the whole program the
+* body each function's name calls: undefined, each as ruling 12 left it; 0, the
+* pure ones, the same bits on every platform; 1, the C library's wherever it
+* has the function; in C++ the pure one in a constant evaluation wherever the
+* compiler can tell one. It compiles as C, and as C++ from ISO strict C++98;
+* its pure bodies and kernels are constant expressions from C++14 (the root's
+* D_CONSTEXPR_CPP14_INLINE).
 *
 *
 * path:      /inc/djinterp/modules/math/c/geometry/coord.h

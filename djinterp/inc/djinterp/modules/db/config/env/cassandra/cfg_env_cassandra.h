@@ -24,7 +24,8 @@
 *
 * OPTIONS
 * -------
-*   None: detection is fixed when the build compiles.
+*   None: nothing in this header is chosen at run time. Detection is fixed when
+* the build compiles.
 *
 * CONFIGURATION
 * -------------
@@ -39,7 +40,7 @@
 * path:      /inc/djinterp/modules/db/config/env/cassandra/cfg_env_cassandra.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.06.15
-*                                                            revised: 2026.10.04
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

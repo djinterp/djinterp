@@ -28,7 +28,8 @@
 *
 * OPTIONS
 * -------
-*   None: every trait is fixed at compile time.
+*   None: nothing in this header is chosen at run time. Every trait is fixed at
+* compile time.
 *
 * CONFIGURATION
 * -------------
@@ -39,7 +40,7 @@
 * path:      /inc/djinterp/modules/db/cpp/database_connection_template.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.25
-*                                                            revised: 2026.10.28
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

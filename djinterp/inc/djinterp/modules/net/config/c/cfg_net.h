@@ -18,8 +18,9 @@
 *
 * OPTIONS
 * -------
-*   None of its own: D_NET_FRAME_MAX, which D_CFG_NET_FRAME_MAX becomes, is only
-* the ceiling the C++ framing helpers take when a call gives none.
+*   None: nothing in this header is chosen at run time. D_NET_FRAME_MAX, which
+* D_CFG_NET_FRAME_MAX becomes, is only the ceiling the C++ framing helpers take
+* when a call gives none.
 *
 * CONFIGURATION
 * -------------
@@ -34,7 +35,7 @@
 * path:      /inc/djinterp/modules/net/config/c/cfg_net.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

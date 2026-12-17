@@ -26,9 +26,9 @@
 *
 * OPTIONS
 * -------
-*   None of its own: the enumerations here - quoting rules, multi-option
-* policies, prefix modes, the classes of extra arguments - are the values the
-* other headers' settings take.
+*   None: nothing in this header is chosen at run time. The enumerations here -
+* quoting rules, multi-option policies, prefix modes, the classes of extra
+* arguments - are the values the other headers' settings take.
 *
 * CONFIGURATION
 * -------------
@@ -43,7 +43,7 @@
 * path:      /inc/djinterp/modules/parse/c/cli/arg_parser/arg_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

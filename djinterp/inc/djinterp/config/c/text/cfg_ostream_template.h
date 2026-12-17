@@ -29,8 +29,9 @@
 *
 * OPTIONS
 * -------
-*   None here: nesting is checked as each template compiles, and a stream
-* (d_ostream_set_utf8) or a value ("!json!refuse") chooses over the UTF-8 knob.
+*   None: nothing in this header is chosen at run time. Nesting is checked as
+* each template compiles, and a stream (d_ostream_set_utf8) or a value
+* ("!json!refuse") chooses over the UTF-8 knob.
 *
 * CONFIGURATION
 * -------------
@@ -42,7 +43,7 @@
 * path:      /inc/djinterp/config/c/text/cfg_ostream_template.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

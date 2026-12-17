@@ -40,13 +40,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header. Below C++17 it is empty.
+*   None: no knob of its own changes it. Below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/arena/arena.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.18
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

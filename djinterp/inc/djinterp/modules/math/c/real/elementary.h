@@ -36,20 +36,22 @@
 *
 * OPTIONS
 * -------
-*   None at run time: each function is one name, and which of its two bodies
-* the name calls, the pure one, a constant expression, or the library one, on
-* the C library, is chosen once for the whole program (CONFIGURATION).
+*   None: nothing in this header is chosen at run time. Each function is one
+* name, and which of its two bodies the name calls, the pure one, a constant
+* expression, or the library one, on the C library, is chosen once for the
+* whole program (CONFIGURATION).
 *
 * CONFIGURATION
 * -------------
-*   None of its own but math_common.h's D_CFG_MATH_LIBRARY, which picks for the
-* whole program the body each function's name calls: undefined, each as ruling
-* 12 left it; 0, the pure ones, the same bits on every platform; 1, the C
-* library's wherever it has the function; in C++ the pure one in a constant
-* evaluation wherever the compiler can tell one. It compiles as C, and as C++
-* from ISO strict C++98; its pure bodies and kernels are constant expressions
-* from C++14 (the root's D_CONSTEXPR_CPP14_INLINE). A long double wider than
-* the reduction by pi/2 was written for is refused at compile time.
+*   None: no knob of its own changes it. The knob that reaches it is
+* math_common.h's D_CFG_MATH_LIBRARY, which picks for the whole program the
+* body each function's name calls: undefined, each as ruling 12 left it; 0, the
+* pure ones, the same bits on every platform; 1, the C library's wherever it
+* has the function; in C++ the pure one in a constant evaluation wherever the
+* compiler can tell one. It compiles as C, and as C++ from ISO strict C++98;
+* its pure bodies and kernels are constant expressions from C++14 (the root's
+* D_CONSTEXPR_CPP14_INLINE). A long double wider than the reduction by pi/2 was
+* written for is refused at compile time.
 *
 *
 * path:      /inc/djinterp/modules/math/c/real/elementary.h

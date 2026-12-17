@@ -22,7 +22,8 @@
 *
 * OPTIONS
 * -------
-*   None: whether a describer exists is never chosen at run time.
+*   None: nothing in this header is chosen at run time. Whether a describer
+* exists is never chosen at run time.
 *
 * CONFIGURATION
 * -------------
@@ -33,7 +34,7 @@
 * path:      /inc/djinterp/config/c/desc/cfg_desc_of.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

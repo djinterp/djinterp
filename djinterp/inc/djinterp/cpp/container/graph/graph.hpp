@@ -83,7 +83,7 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header. C++98 or later; moving,
+*   None: no knob of its own changes it. It compiles from C++98; moving,
 * emplacing, the kinds' names, the bounds' intervals and std::hash for the
 * handles exist from C++11, as the lock policies that lock do.
 *
@@ -91,7 +91,7 @@
 * path:      /inc/djinterp/cpp/container/graph/graph.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.27
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

@@ -29,9 +29,9 @@
 *
 * OPTIONS
 * -------
-*   None here: each call's struct dj_compress_options tunes its codec at run
-* time, and where it says nothing, d_compress_options_resolve gives the build's
-* defaults.
+*   None: nothing in this header is chosen at run time. Each call's struct
+* dj_compress_options tunes its codec at run time, and where it says nothing,
+* d_compress_options_resolve gives the build's defaults.
 *
 * CONFIGURATION
 * -------------

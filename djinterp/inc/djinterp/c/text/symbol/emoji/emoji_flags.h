@@ -15,17 +15,17 @@
 *
 * OPTIONS
 * -------
-*   None.
+*   None: nothing in this header is chosen at run time.
 *
 * CONFIGURATION
 * -------------
-*   None.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/c/text/symbol/emoji/emoji_flags.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.08
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

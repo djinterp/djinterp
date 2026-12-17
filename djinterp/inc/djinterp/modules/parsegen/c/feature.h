@@ -34,18 +34,18 @@
 *
 * OPTIONS
 * -------
-*   None: a mask is a value.
+*   None: nothing in this header is chosen at run time. A mask is a value.
 *
 * CONFIGURATION
 * -------------
-*   None of its own. The header declares only where the build has a 64-bit
-* integer (INT64_MAX); elsewhere it compiles to nothing.
+*   None: no knob of its own changes it. The header declares only where the
+* build has a 64-bit integer (INT64_MAX); elsewhere it compiles to nothing.
 *
 *
 * path:      /inc/djinterp/modules/parsegen/c/feature.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

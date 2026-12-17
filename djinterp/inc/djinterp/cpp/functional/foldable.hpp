@@ -42,14 +42,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it; below C++11 it is empty. Its concepts need
-* C++20.
+*   None: no knob of its own changes it. Below C++11 it is empty. Its concepts
+* need C++20.
 *
 *
 * path:      /inc/djinterp/cpp/functional/foldable.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.11
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

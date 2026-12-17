@@ -32,14 +32,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own: codec_digest.h's is empty where D_INTERNAL_NET_HAS_INT64 is
-* 0.
+*   None: no knob of its own changes it. codec_digest.h's is empty where
+* D_INTERNAL_NET_HAS_INT64 is 0.
 *
 *
 * path:      /inc/djinterp/modules/net/c/codec/codec.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 #ifndef DJINTERP_C_NET_CODEC_H

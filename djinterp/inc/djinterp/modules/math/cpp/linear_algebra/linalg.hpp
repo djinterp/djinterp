@@ -68,15 +68,15 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own: it compiles at every level from C++98; lazy.hpp is from
-* C++11, empty below. Each header it includes keeps its own level and knobs, as
-* its banner says.
+*   None: no knob of its own changes it. It compiles at every level from C++98;
+* lazy.hpp is from C++11, empty below. Each header it includes keeps its own
+* level and knobs, as its banner says.
 *
 *
 * path:      /inc/djinterp/modules/math/cpp/linear_algebra/linalg.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.22
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 #ifndef DJINTERP_MATH_LINEAR_ALGEBRA_LINALG_HPP

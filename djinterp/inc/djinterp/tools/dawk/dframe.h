@@ -46,9 +46,9 @@
 *
 * CONFIGURATION
 * -------------
-*   None. On the option core's 64-bit floor, as option_env_registry.h is:
-* where re_std has no 64-bit integer (RE_STD_HAS_INT64 is 0), it declares
-* nothing.
+*   None: no knob of its own changes it. On the option core's 64-bit floor, as
+* option_env_registry.h is: where re_std has no 64-bit integer (RE_STD_HAS_INT64
+* is 0), it declares nothing.
 *
 *
 * path:      /inc/djinterp/tools/dawk/dframe.h

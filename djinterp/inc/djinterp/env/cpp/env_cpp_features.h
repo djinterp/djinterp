@@ -34,14 +34,15 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own: every flag, _VAL and rollup is #ifndef-guarded, so a build
-* or a test pins one by pre-defining it; a _VAL of 0 turns its feature off.
+*   None: no knob of its own changes it. Every flag, _VAL and rollup is
+* #ifndef-guarded, so a build or a test pins one by pre-defining it; a _VAL of 0
+* turns its feature off.
 *
 *
 * path:      /inc/djinterp/env/cpp/env_cpp_features.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.01.15
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

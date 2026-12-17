@@ -13,17 +13,18 @@
 *
 * OPTIONS
 * -------
-*   None: nothing here is chosen at run time.
+*   None: nothing in this header is chosen at run time.
 *
 * CONFIGURATION
 * -------------
-*   None of its own: from C++11, as the language is (S237).
+*   None: no knob of its own changes it. It compiles from C++11, as the language
+* is (S237).
 *
 *
 * path:      /inc/djinterp/modules/math/cpp/expr/matrix_kind_transpose.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

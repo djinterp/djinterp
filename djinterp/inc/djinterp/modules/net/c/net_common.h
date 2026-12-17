@@ -43,9 +43,9 @@
 *
 * OPTIONS
 * -------
-*   None: a connection is chosen by whoever makes it, and each call takes its
-* own limits; D_NET_FRAME_MAX is the framing ceiling a call passes when it has
-* none of its own.
+*   None: nothing in this header is chosen at run time. A connection is chosen
+* by whoever makes it, and each call takes its own limits; D_NET_FRAME_MAX is
+* the framing ceiling a call passes when it has none of its own.
 *
 * CONFIGURATION
 * -------------

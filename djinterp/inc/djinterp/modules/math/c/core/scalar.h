@@ -31,20 +31,21 @@
 *
 * OPTIONS
 * -------
-*   None: nothing in this header is chosen at run time; the body a name calls
+*   None: nothing in this header is chosen at run time. The body a name calls
 * is chosen once for the program (CONFIGURATION), and both give the same bits.
 *
 * CONFIGURATION
 * -------------
-*   None of its own but math_common.h's D_CFG_MATH_LIBRARY, which picks for the
-* whole program the body each function's name calls: undefined, each as ruling
-* 12 left it; 0, the pure ones, the same bits on every platform; 1, the C
-* library's wherever it has the function; in C++ the pure one in a constant
-* evaluation wherever the compiler can tell one. It compiles as C, and as C++
-* from ISO strict C++98, where copysign's and is_finite's library bodies are
-* their pure ones; every function but the library bodies is a constant
-* expression from C++14 (the root's D_CONSTEXPR_CPP14_INLINE). It assumes
-* subnormals, as float_order.h does.
+*   None: no knob of its own changes it. The knob that reaches it is
+* math_common.h's D_CFG_MATH_LIBRARY, which picks for the whole program the
+* body each function's name calls: undefined, each as ruling 12 left it; 0, the
+* pure ones, the same bits on every platform; 1, the C library's wherever it
+* has the function; in C++ the pure one in a constant evaluation wherever the
+* compiler can tell one. It compiles as C, and as C++ from ISO strict C++98,
+* where copysign's and is_finite's library bodies are their pure ones; every
+* function but the library bodies is a constant expression from C++14 (the
+* root's D_CONSTEXPR_CPP14_INLINE). It assumes subnormals, as float_order.h
+* does.
 *
 *
 * path:      /inc/djinterp/modules/math/c/core/scalar.h

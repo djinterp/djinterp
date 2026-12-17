@@ -24,8 +24,9 @@
 *
 * OPTIONS
 * -------
-*   None: face::runtime_format leaves a format built at run time unchecked, call
-* by call, whatever the knob says.
+*   None: nothing in this header is chosen at run time. face::runtime_format
+* leaves a format built at run time unchecked, call by call, whatever the knob
+* says.
 *
 * CONFIGURATION
 * -------------
@@ -37,7 +38,7 @@
 * path:      /inc/djinterp/modules/db/config/cpp/cfg_db_face.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.11.01
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

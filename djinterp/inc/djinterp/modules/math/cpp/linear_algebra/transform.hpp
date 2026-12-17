@@ -62,15 +62,16 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own: it compiles at every level from ISO strict C++98; the
-* geometry bridge, to_array and to_vector, is from C++11, where std::array is,
-* and what takes no angle is a constant expression from C++14.
+*   None: no knob of its own changes it. It compiles at every level from ISO
+* strict C++98; the geometry bridge, to_array and to_vector, is from C++11,
+* where std::array is, and what takes no angle is a constant expression from
+* C++14.
 *
 *
 * path:      /inc/djinterp/modules/math/cpp/linear_algebra/transform.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.22
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

@@ -30,13 +30,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes this header.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/modules/parse/c/lex/lex_unicode.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.22
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

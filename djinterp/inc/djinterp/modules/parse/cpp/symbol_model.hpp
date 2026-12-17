@@ -31,7 +31,7 @@
 *
 * OPTIONS
 * -------
-*   None: these are data types.
+*   None: nothing in this header is chosen at run time. These are data types.
 *
 * CONFIGURATION
 * -------------
@@ -41,7 +41,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/symbol_model.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.30
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_SYMBOL_MODEL_HPP

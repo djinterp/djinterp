@@ -29,7 +29,7 @@
 *
 * OPTIONS
 * -------
-*   None: a pool is storage.
+*   None: nothing in this header is chosen at run time. A pool is storage.
 *
 * CONFIGURATION
 * -------------
@@ -40,7 +40,7 @@
 * path:      /inc/djinterp/modules/parse/c/pool.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

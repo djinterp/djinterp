@@ -45,13 +45,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it; below C++11 it is empty.
+*   None: no knob of its own changes it. Below C++11 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/sorted_container.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.30
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

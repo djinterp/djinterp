@@ -42,18 +42,18 @@
 *
 * OPTIONS
 * -------
-*   None: each call's limits, read_frame's ceiling defaulting to
-* D_NET_FRAME_MAX.
+*   None: nothing in this header is chosen at run time. The run-time choices are
+* each call's limits, read_frame's ceiling defaulting to D_NET_FRAME_MAX.
 *
 * CONFIGURATION
 * -------------
-*   None of its own: net_common.h's, from cfg_net.h.
+*   None: no knob of its own changes it. net_common.h's, from cfg_net.h.
 *
 *
 * path:      /inc/djinterp/modules/net/cpp/net_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.17
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

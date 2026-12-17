@@ -20,13 +20,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/c/container/registry/registry_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.16
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

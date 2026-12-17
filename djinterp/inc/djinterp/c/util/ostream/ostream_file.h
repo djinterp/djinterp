@@ -39,13 +39,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own: opening and writing follow c/filesys's configuration.
+*   None: no knob of its own changes it. Opening and writing follow c/filesys's
+* configuration.
 *
 *
 * path:      /inc/djinterp/c/util/ostream/ostream_file.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

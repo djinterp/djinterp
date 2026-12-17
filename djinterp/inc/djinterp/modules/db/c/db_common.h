@@ -49,14 +49,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own. Section 5, the rows, needs a 64-bit integer type, and
-* compiles to nothing without one, as the vendor layers do.
+*   None: no knob of its own changes it. Section 5, the rows, needs a 64-bit
+* integer type, and compiles to nothing without one, as the vendor layers do.
 *
 *
 * path:      /inc/djinterp/modules/db/c/db_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

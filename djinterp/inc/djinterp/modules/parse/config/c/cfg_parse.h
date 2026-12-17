@@ -61,8 +61,8 @@
 *
 * OPTIONS
 * -------
-*   None at run time: these are compile-time knobs. A run's choices are the rows
-* of the djin `parse` (settings.h).
+*   None: nothing in this header is chosen at run time. These are compile-time
+* knobs. A run's choices are the rows of the djin `parse` (settings.h).
 *
 * CONFIGURATION
 * -------------

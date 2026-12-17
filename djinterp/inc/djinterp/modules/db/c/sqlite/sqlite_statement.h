@@ -37,7 +37,8 @@
 *
 * OPTIONS
 * -------
-*   None beyond the values bound.
+*   None: nothing in this header is chosen at run time. The values bound are its
+* only choices.
 *
 * CONFIGURATION
 * -------------
@@ -49,7 +50,7 @@
 * path:      /inc/djinterp/modules/db/c/sqlite/sqlite_statement.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.10.23
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

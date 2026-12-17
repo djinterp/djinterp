@@ -43,14 +43,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own: the language standard and the compiler decide each
-* spelling.
+*   None: no knob of its own changes it. The language standard and the compiler
+* decide each spelling.
 *
 *
 * path:      /inc/djinterp/env/c/env_attributes.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2023.11.12
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

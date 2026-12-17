@@ -56,13 +56,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own: it compiles at every level from ISO strict C++98.
+*   None: no knob of its own changes it. It compiles at every level from ISO
+* strict C++98.
 *
 *
 * path:      /inc/djinterp/modules/math/cpp/linear_algebra/vector.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.22
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

@@ -46,17 +46,16 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own: the TLS kernel's engines (cfg_tls.h) and the FTP
-* client's buffers (cfg_ftp.h). Where D_INTERNAL_NET_HAS_INT64 is 0, with no
-* 64-bit integer type, it compiles to nothing, unless
-* D_CFG_NET_REQUIRE_BACKENDS asks for an #error (decision 101 of the
-* register).
+*   None: no knob of its own changes it. The TLS kernel's engines (cfg_tls.h)
+* and the FTP client's buffers (cfg_ftp.h). Where D_INTERNAL_NET_HAS_INT64 is 0,
+* with no 64-bit integer type, it compiles to nothing, unless
+* D_CFG_NET_REQUIRE_BACKENDS asks for an #error (decision 101 of the register).
 *
 *
 * path:      /inc/djinterp/modules/net/c/ftps/ftps.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.20
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

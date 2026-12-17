@@ -25,13 +25,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/env/ui/env_curses.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2024.12.26
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

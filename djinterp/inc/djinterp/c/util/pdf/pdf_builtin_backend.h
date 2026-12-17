@@ -51,13 +51,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/c/util/pdf/pdf_builtin_backend.h
 * link(s):   ch-pdf.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.09
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

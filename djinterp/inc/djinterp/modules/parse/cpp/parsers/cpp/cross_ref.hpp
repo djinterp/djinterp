@@ -31,7 +31,8 @@
 *
 * OPTIONS
 * -------
-*   None: the index holds only integers, so arenas may reallocate freely.
+*   None: nothing in this header is chosen at run time. The index holds only
+* integers, so arenas may reallocate freely.
 *
 * CONFIGURATION
 * -------------
@@ -41,7 +42,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/parsers/cpp/cross_ref.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.18
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_PARSERS_CPP_CROSS_REF_HPP

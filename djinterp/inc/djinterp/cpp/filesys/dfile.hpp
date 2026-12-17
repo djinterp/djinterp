@@ -48,14 +48,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own: the C modules' knobs (cfg_file_*.h) and the path's
-* (cfg_file_path.h) shape the calls the layer makes.
+*   None: no knob of its own changes it. The C modules' knobs (cfg_file_*.h) and
+* the path's (cfg_file_path.h) shape the calls the layer makes.
 *
 *
 * path:      /inc/djinterp/cpp/filesys/dfile.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.19
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 #ifndef DJINTERP_FILESYS_DFILE_HPP

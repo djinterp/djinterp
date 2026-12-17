@@ -44,7 +44,7 @@
 *
 * OPTIONS
 * -------
-*   None yet: D_PARSE_COMMONMARK_OPT_NONE. Storage the caller gives
+*   One flag so far, D_PARSE_COMMONMARK_OPT_NONE. Storage the caller gives
 * (d_parse_commonmark_reader_storage), and a lower limit on nesting
 * (d_parse_commonmark_reader_depth).
 *

@@ -49,15 +49,15 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own: MAX_WIDTH (bits.hpp) bounds the width. None of its own.
-* Below C++17 the file is empty rather than an error
+*   None: no knob of its own changes it. MAX_WIDTH (bits.hpp) bounds the width.
+* None of its own. Below C++17 the file is empty rather than an error
 * (D_ENV_LANG_IS_CPP17_OR_HIGHER), as every header of bitwisedom's is.
 *
 *
 * path:      /inc/djinterp/tools/bitwisedom/sheet.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

@@ -51,16 +51,16 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own: it compiles from C++11 and is empty below it (N1). Where
-* the target may fuse a multiply and an add, or evaluates float and double
-* wider, the elements are fenced (D_LINALG_LAZY_FENCED, D_LINALG_LAZY_WIDE,
-* read from the build; S464).
+*   None: no knob of its own changes it. It compiles from C++11 and is empty
+* below it (N1). Where the target may fuse a multiply and an add, or evaluates
+* float and double wider, the elements are fenced (D_LINALG_LAZY_FENCED,
+* D_LINALG_LAZY_WIDE, read from the build; S464).
 *
 *
 * path:      /inc/djinterp/modules/math/cpp/linear_algebra/lazy.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

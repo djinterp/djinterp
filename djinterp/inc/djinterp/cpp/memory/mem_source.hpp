@@ -32,13 +32,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own: cfg_mem_source.h's knobs, as mem_source.h reads them.
+*   None: no knob of its own changes it. The knobs that reach it are
+* cfg_mem_source.h's, as mem_source.h reads them.
 *
 *
 * path:      /inc/djinterp/cpp/memory/mem_source.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

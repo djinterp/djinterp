@@ -43,14 +43,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own: it compiles at every level from C++98, the
-* std::string_view constructor from C++17.
+*   None: no knob of its own changes it. It compiles at every level from C++98,
+* the std::string_view constructor from C++17.
 *
 *
 * path:      /inc/djinterp/modules/math/cpp/numeric_compare.hpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

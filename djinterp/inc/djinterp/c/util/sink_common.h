@@ -44,17 +44,18 @@
 *
 * OPTIONS
 * -------
-*   None at run time: what a sink does is its write function and its context.
+*   None: nothing in this header is chosen at run time. What a sink does is its
+* write function and its context.
 *
 * CONFIGURATION
 * -------------
-*   None.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/c/util/sink_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

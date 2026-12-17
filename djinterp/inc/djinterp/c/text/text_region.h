@@ -37,18 +37,18 @@
 *
 * OPTIONS
 * -------
-*   None.
+*   None: nothing in this header is chosen at run time.
 *
 * CONFIGURATION
 * -------------
-*   None: the markers' words, D_TEXT_REGION_BEGIN and D_TEXT_REGION_END, are
-* the format's, not a setting.
+*   None: no knob of its own changes it. The markers' words, D_TEXT_REGION_BEGIN
+* and D_TEXT_REGION_END, are the format's, not a setting.
 *
 *
 * path:      /inc/djinterp/c/text/text_region.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.20
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

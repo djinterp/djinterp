@@ -46,15 +46,15 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own: it compiles at every level from C++98, common_number
-* through decltype from C++11, its _v forms from C++14 and the concept number
-* from C++20.
+*   None: no knob of its own changes it. It compiles at every level from C++98,
+* common_number through decltype from C++11, its _v forms from C++14 and the
+* concept number from C++20.
 *
 *
 * path:      /inc/djinterp/modules/math/cpp/number_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

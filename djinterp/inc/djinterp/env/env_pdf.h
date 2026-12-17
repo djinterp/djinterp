@@ -45,14 +45,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own: every macro is pre-definable, for cross builds, vendored
-* copies and tests.
+*   None: no knob of its own changes it. Every macro is pre-definable, for cross
+* builds, vendored copies and tests.
 *
 *
 * path:      /inc/djinterp/env/env_pdf.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

@@ -25,7 +25,8 @@
 *
 * OPTIONS
 * -------
-*   None: these are facts about the build's platform.
+*   None: nothing in this header is chosen at run time. These are facts about
+* the build's platform.
 *
 * CONFIGURATION
 * -------------
@@ -35,7 +36,7 @@
 * path:      /inc/djinterp/modules/parse/env/cli/arg_parser/env_arg_parser.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

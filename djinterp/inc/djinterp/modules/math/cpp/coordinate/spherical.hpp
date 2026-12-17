@@ -46,15 +46,15 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own: it compiles at every level from ISO strict C++98, as
-* coordinate.hpp's LEVELS paragraph says; its _v variable templates are from
-* C++14.
+*   None: no knob of its own changes it. It compiles at every level from ISO
+* strict C++98, as coordinate.hpp's LEVELS paragraph says; its _v variable
+* templates are from C++14.
 *
 *
 * path:      /inc/djinterp/modules/math/cpp/coordinate/spherical.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.06
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

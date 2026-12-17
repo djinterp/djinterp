@@ -34,17 +34,18 @@
 *
 * OPTIONS
 * -------
-*   None: nothing here is chosen at run time.
+*   None: nothing in this header is chosen at run time.
 *
 * CONFIGURATION
 * -------------
-*   None of its own. From C++17; below it, the header is empty.
+*   None: no knob of its own changes it. It compiles from C++17; below it, the
+* header is empty.
 *
 *
 * path:      /inc/djinterp/cpp/option/option_compose.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.03
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

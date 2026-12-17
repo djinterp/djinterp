@@ -19,18 +19,18 @@
 *
 * OPTIONS
 * -------
-*   None: nothing in this header is chosen at run time; the parser reads POSIX
+*   None: nothing in this header is chosen at run time. The parser reads POSIX
 * awk alone.
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/tools/dawk/dparse.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

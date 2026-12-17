@@ -62,23 +62,23 @@
 *
 * OPTIONS
 * -------
-*   None at run time: which body a function takes is its name's, made in the
-* code (S336, S384), and by its own name at run time the program's
-* configuration's (S547).
+*   None: nothing in this header is chosen at run time. Which body a function
+* takes is its name's, made in the code (S336, S384), and by its own name at run
+* time the program's configuration's (S547).
 *
 * CONFIGURATION
 * -------------
-*   None of its own but math_common.h's D_CFG_MATH_LIBRARY, which picks the
-* body the functions' own names take at run time, for the whole program: it
-* compiles at every level from C++98; its arithmetic is a constant expression
-* from C++14, and the functions by their own names take the pure bodies in a
-* constant expression from C++20.
+*   None: no knob of its own changes it. The knob that reaches it is
+* math_common.h's D_CFG_MATH_LIBRARY, which picks the body the functions' own
+* names take at run time, for the whole program: it compiles at every level from
+* C++98; its arithmetic is a constant expression from C++14, and the functions
+* by their own names take the pure bodies in a constant expression from C++20.
 *
 *
 * path:      /inc/djinterp/modules/math/cpp/complex.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.30
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

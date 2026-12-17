@@ -41,12 +41,13 @@
 *
 * OPTIONS
 * -------
-*   None: a dialect is a template argument, fixed at compile time; the
-* document's own version is its run-time counterpart.
+*   None: nothing in this header is chosen at run time. A dialect is a template
+* argument, fixed at compile time; the document's own version is its run-time
+* counterpart.
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/cpp/text/html/html_dialect.hpp

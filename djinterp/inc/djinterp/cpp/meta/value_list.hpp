@@ -52,14 +52,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it. Below C++17 it is empty; the concept face
-* needs concepts.
+*   None: no knob of its own changes it. Below C++17 it is empty; the concept
+* face needs concepts.
 *
 *
 * path:      /inc/djinterp/cpp/meta/value_list.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.05
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

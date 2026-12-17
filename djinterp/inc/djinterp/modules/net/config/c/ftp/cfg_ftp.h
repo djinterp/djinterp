@@ -21,7 +21,8 @@
 *
 * OPTIONS
 * -------
-*   None: the sizes are a dj_ftp_client's arrays, fixed when it is built.
+*   None: nothing in this header is chosen at run time. The sizes are a
+* dj_ftp_client's arrays, fixed when it is built.
 *
 * CONFIGURATION
 * -------------
@@ -36,7 +37,7 @@
 * path:      /inc/djinterp/modules/net/config/c/ftp/cfg_ftp.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

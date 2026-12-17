@@ -29,14 +29,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it; below C++20, or without concepts, it
+*   None: no knob of its own changes it. Below C++20, or without concepts, it
 * declares nothing.
 *
 *
 * path:      /inc/djinterp/cpp/meta/concepts/lock_policy_concepts.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.14
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

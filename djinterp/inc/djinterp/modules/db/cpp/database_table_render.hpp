@@ -46,7 +46,7 @@
 *
 * OPTIONS
 * -------
-*   None.
+*   None: nothing in this header is chosen at run time.
 *
 * CONFIGURATION
 * -------------
@@ -57,7 +57,7 @@
 * path:      /inc/djinterp/modules/db/cpp/database_table_render.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

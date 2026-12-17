@@ -17,7 +17,8 @@
 *
 * OPTIONS
 * -------
-*   None: a section takes no arguments.
+*   None: nothing in this header is chosen at run time. A section takes no
+* arguments.
 *
 * CONFIGURATION
 * -------------
@@ -27,7 +28,7 @@
 * path:      /tests/djinterp/modules/interp/cpp/skeleton_tests.hpp
 * link(s):   /docs/djinterp/modules/interp/cpp/DESIGN.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.22
-*                                                            revised: 2026.11.25
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 #ifndef DJINTERP_INTERP_SKELETON_TESTS_HPP

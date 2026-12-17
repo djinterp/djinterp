@@ -27,17 +27,18 @@
 *
 * OPTIONS
 * -------
-*   None: a set is data, chosen by what is added to it.
+*   None: nothing in this header is chosen at run time. A set is data, chosen by
+* what is added to it.
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes this header.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/modules/parse/c/charset.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

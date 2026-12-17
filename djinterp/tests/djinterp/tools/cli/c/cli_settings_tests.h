@@ -25,8 +25,9 @@
 *
 * OPTIONS
 * -------
-*   None: a section takes no arguments, and reads nothing from the
-* environment it does not set and unset itself.
+*   None: nothing in this header is chosen at run time. A section takes no
+* arguments, and reads nothing from the environment it does not set and unset
+* itself.
 *
 * CONFIGURATION
 * -------------
@@ -39,7 +40,7 @@
 * path:      /tests/djinterp/tools/cli/c/cli_settings_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.11.25
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 #ifndef DJINTERP_TOOLS_CLI_C_CLI_SETTINGS_TESTS_H

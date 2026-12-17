@@ -36,18 +36,20 @@
 *
 * OPTIONS
 * -------
-*   None: a set is a pointer and a width.
+*   None: nothing in this header is chosen at run time. A set is a pointer and a
+* width.
 *
 * CONFIGURATION
 * -------------
-*   None of its own: a set's words are the caller's or the arena's. The header
-* declares only where the build has a 64-bit integer (INT64_MAX).
+*   None: no knob of its own changes it. A set's words are the caller's or the
+* arena's. The header declares only where the build has a 64-bit integer
+* (INT64_MAX).
 *
 *
 * path:      /inc/djinterp/modules/parsegen/c/termset.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

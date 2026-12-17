@@ -40,9 +40,9 @@
 *
 * OPTIONS
 * -------
-*   None: whether the layer is built over SQLite, and whether it can load
-* extensions, is fixed by the build: built as stubs, each call answers
-* D_DB_UNSUPPORTED.
+*   None: nothing in this header is chosen at run time. Whether the layer is
+* built over SQLite, and whether it can load extensions, is fixed by the build:
+* built as stubs, each call answers D_DB_UNSUPPORTED.
 *
 * CONFIGURATION
 * -------------
@@ -57,7 +57,7 @@
 * path:      /inc/djinterp/modules/db/config/c/sqlite/cfg_sqlite_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.10.21
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

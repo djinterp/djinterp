@@ -51,8 +51,9 @@
 *
 * OPTIONS
 * -------
-*   None yet: the commands are the caller's table. The registry's djins
-* resolve them in a later step (DESIGN.html, section 6).
+*   None: nothing in this header is chosen at run time. The commands are the
+* caller's table. The registry's djins resolve them in a later step
+* (DESIGN.html, section 6).
 *
 * CONFIGURATION
 * -------------
@@ -63,7 +64,7 @@
 * path:      /inc/djinterp/modules/interp/cpp/evaluate.hpp
 * link(s):   /docs/djinterp/modules/interp/cpp/DESIGN.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.22
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

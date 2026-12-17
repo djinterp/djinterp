@@ -37,18 +37,18 @@
 *
 * OPTIONS
 * -------
-*   None: nothing here is chosen at run time.
+*   None: nothing in this header is chosen at run time.
 *
 * CONFIGURATION
 * -------------
-*   None of its own. From C++17; the concepts from C++20. Below C++17, the
-* header is empty.
+*   None: no knob of its own changes it. It compiles from C++17; the concepts
+* from C++20. Below C++17, the header is empty.
 *
 *
 * path:      /inc/djinterp/cpp/option/option_set.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.25
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

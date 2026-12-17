@@ -90,15 +90,16 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own. It reads the build: the language and its level (constexpr
-* kernels from C++14), FLT_EVAL_METHOD for the evaluation widths, and the
-* compiler's fused multiply-add macros; djinterp's D_ENV_ detection gives each.
+*   None: no knob of its own changes it. It reads the build: the language and
+* its level (constexpr kernels from C++14), FLT_EVAL_METHOD for the evaluation
+* widths, and the compiler's fused multiply-add macros; djinterp's D_ENV_
+* detection gives each.
 *
 *
 * path:      /inc/djinterp/modules/math/c/core/math_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

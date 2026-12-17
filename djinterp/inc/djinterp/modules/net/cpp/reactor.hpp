@@ -60,15 +60,15 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header. Where D_ENV_NET_HAS_EPOLL is 0,
-* with no epoll, it compiles to nothing, unless D_CFG_NET_REQUIRE_BACKENDS asks
-* for an #error (decision 101 of the register).
+*   None: no knob of its own changes it. Where D_ENV_NET_HAS_EPOLL is 0, with no
+* epoll, it compiles to nothing, unless D_CFG_NET_REQUIRE_BACKENDS asks for an
+* #error (decision 101 of the register).
 *
 *
 * path:      /inc/djinterp/modules/net/cpp/reactor.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.17
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

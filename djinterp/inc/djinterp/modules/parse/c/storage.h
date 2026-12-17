@@ -29,7 +29,7 @@
 *
 * OPTIONS
 * -------
-*   None: the policy is fixed.
+*   None: nothing in this header is chosen at run time. The policy is fixed.
 *
 * CONFIGURATION
 * -------------
@@ -40,7 +40,7 @@
 * path:      /inc/djinterp/modules/parse/c/storage.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 #ifndef DJINTERP_C_PARSE_STORAGE_H

@@ -37,14 +37,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own; NTDDI_VERSION and _WIN32_WINNT, set before it, choose the
-* targeted version.
+*   None: no knob of its own changes it. NTDDI_VERSION and _WIN32_WINNT, set
+* before it, choose the targeted version.
 *
 *
 * path:      /inc/djinterp/env/os/env_windows.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.22
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

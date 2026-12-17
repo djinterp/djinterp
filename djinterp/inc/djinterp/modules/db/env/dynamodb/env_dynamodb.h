@@ -27,8 +27,8 @@
 *
 * OPTIONS
 * -------
-*   None at run time. A service capability can be ruled out at compile time with
-* D_ENV_DYNAMODB_NO_<CAP>.
+*   None: nothing in this header is chosen at run time. A service capability can
+* be ruled out at compile time with D_ENV_DYNAMODB_NO_<CAP>.
 *
 * CONFIGURATION
 * -------------
@@ -43,7 +43,7 @@
 * path:      /inc/djinterp/modules/db/env/dynamodb/env_dynamodb.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.06.15
-*                                                            revised: 2026.10.04
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

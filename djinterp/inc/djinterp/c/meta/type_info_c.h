@@ -20,14 +20,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it. The _Generic detection needs C11, and is
-* left out below it.
+*   None: no knob of its own changes it. The _Generic detection needs C11, and
+* is left out below it.
 *
 *
 * path:      /inc/djinterp/c/meta/type_info_c.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.06
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

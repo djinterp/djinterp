@@ -37,13 +37,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own: cfg_pool.h's knobs, as pool.h reads them.
+*   None: no knob of its own changes it. The knobs that reach it are
+* cfg_pool.h's, as pool.h reads them.
 *
 *
 * path:      /inc/djinterp/cpp/memory/pool.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

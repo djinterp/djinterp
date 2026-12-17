@@ -29,7 +29,8 @@
 *
 * OPTIONS
 * -------
-*   None: every description here is fixed when the program is compiled.
+*   None: nothing in this header is chosen at run time. Every description here
+* is fixed when the program is compiled.
 *
 * CONFIGURATION
 * -------------
@@ -41,7 +42,7 @@
 * path:      /inc/djinterp/c/desc/desc_macro.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

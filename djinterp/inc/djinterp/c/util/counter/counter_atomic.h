@@ -51,15 +51,15 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header. The 64-bit counters need long
-* long (D_ENV_HAS_LONG_LONG), as dj_atomic_uint64 does, and are absent without
-* it; the 8-, 16- and 32-bit counters are always here.
+*   None: no knob of its own changes it. The 64-bit counters need long long
+* (D_ENV_HAS_LONG_LONG), as dj_atomic_uint64 does, and are absent without it;
+* the 8-, 16- and 32-bit counters are always here.
 *
 *
 * path:      /inc/djinterp/c/util/counter/counter_atomic.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

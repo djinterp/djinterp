@@ -35,8 +35,9 @@
 *
 * OPTIONS
 * -------
-*   None: the server's limits@openssh.com reply, where it sends one, sets the
-* chunk size, and the SSH session's options govern the rest.
+*   None: nothing in this header is chosen at run time. The server's
+* limits@openssh.com reply, where it sends one, sets the chunk size, and the SSH
+* session's options govern the rest.
 *
 * CONFIGURATION
 * -------------
@@ -49,7 +50,7 @@
 * path:      /inc/djinterp/modules/net/c/sftp/sftp_client.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

@@ -26,9 +26,9 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own: it is pure arithmetic, a constant expression from C++14.
-* It assumes subnormals: a build that flushes them to zero sees gaps the order
-* does not know.
+*   None: no knob of its own changes it. It is pure arithmetic, a constant
+* expression from C++14. It assumes subnormals: a build that flushes them to
+* zero sees gaps the order does not know.
 *
 *
 * path:      /inc/djinterp/modules/math/c/core/float_order.h

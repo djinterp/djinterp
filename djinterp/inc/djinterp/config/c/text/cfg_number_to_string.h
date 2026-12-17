@@ -22,9 +22,9 @@
 *
 * OPTIONS
 * -------
-*   None here: the run-time choices are each module's program flags
-* (number_to_string_*.h) and the djins (number_to_string_djin.h), which start
-* from these knobs.
+*   None: nothing in this header is chosen at run time. The run-time choices are
+* each module's program flags (number_to_string_*.h) and the djins
+* (number_to_string_djin.h), which start from these knobs.
 *
 * CONFIGURATION
 * -------------
@@ -37,7 +37,7 @@
 * path:      /inc/djinterp/config/c/text/cfg_number_to_string.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.25
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

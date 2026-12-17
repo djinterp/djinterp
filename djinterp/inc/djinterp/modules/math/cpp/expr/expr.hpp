@@ -49,15 +49,15 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own: it compiles from C++11, as the run-time language does, and
-* is empty below it. D_CFG_MATH_EXPR_PROGRAM_STACK (cfg_expr.h) sizes compiled
-* terms' frames.
+*   None: no knob of its own changes it. It compiles from C++11, as the run-time
+* language does, and is empty below it. D_CFG_MATH_EXPR_PROGRAM_STACK
+* (cfg_expr.h) sizes compiled terms' frames.
 *
 *
 * path:      /inc/djinterp/modules/math/cpp/expr/expr.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

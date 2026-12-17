@@ -45,13 +45,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own: the C allocators' knobs, as their headers read them.
+*   None: no knob of its own changes it. The knobs that reach it are the C
+* allocators', as their headers read them.
 *
 *
 * path:      /inc/djinterp/cpp/memory/memory_strategy.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

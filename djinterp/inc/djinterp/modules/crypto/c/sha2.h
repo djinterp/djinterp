@@ -25,13 +25,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no knob changes these functions.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/modules/crypto/c/sha2.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.04
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

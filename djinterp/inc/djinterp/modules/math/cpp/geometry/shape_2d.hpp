@@ -33,14 +33,15 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own: it compiles at every level from ISO strict C++98, as its
-* LEVELS paragraph above says, which names any form that needs a later level.
+*   None: no knob of its own changes it. It compiles at every level from ISO
+* strict C++98, as its LEVELS paragraph above says, which names any form that
+* needs a later level.
 *
 *
 * path:      /inc/djinterp/modules/math/cpp/geometry/shape_2d.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

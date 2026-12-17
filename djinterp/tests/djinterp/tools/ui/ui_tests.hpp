@@ -17,7 +17,8 @@
 *
 * OPTIONS
 * -------
-*   None: a test takes no arguments.
+*   None: nothing in this header is chosen at run time. A test takes no
+* arguments.
 *
 * CONFIGURATION
 * -------------
@@ -27,7 +28,7 @@
 * path:      /tests/djinterp/tools/ui/ui_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.23
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_UI_UI_TESTS_HPP

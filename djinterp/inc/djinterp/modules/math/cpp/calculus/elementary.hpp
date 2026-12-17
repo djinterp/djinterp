@@ -52,15 +52,15 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own: it compiles from C++11 and is empty below it (N1). The
-* transcendental kernels are constant expressions from C++14, as the C core's
-* pure bodies are.
+*   None: no knob of its own changes it. It compiles from C++11 and is empty
+* below it (N1). The transcendental kernels are constant expressions from C++14,
+* as the C core's pure bodies are.
 *
 *
 * path:      /inc/djinterp/modules/math/cpp/calculus/elementary.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.20
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

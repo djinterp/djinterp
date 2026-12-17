@@ -76,7 +76,8 @@
 *
 * OPTIONS
 * -------
-*   None: the tower decides each result's kind; nothing is chosen at run time.
+*   None: nothing in this header is chosen at run time. The tower decides each
+* result's kind.
 *
 * CONFIGURATION
 * -------------
@@ -89,7 +90,7 @@
 * path:      /inc/djinterp/modules/math/c/number/value.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.14
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

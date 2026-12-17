@@ -39,8 +39,9 @@
 *
 * OPTIONS
 * -------
-*   None: whether the layer is built over libpq is fixed by the build: built as
-* stubs, each call answers D_DB_UNSUPPORTED.
+*   None: nothing in this header is chosen at run time. Whether the layer is
+* built over libpq is fixed by the build: built as stubs, each call answers
+* D_DB_UNSUPPORTED.
 *
 * CONFIGURATION
 * -------------
@@ -53,7 +54,7 @@
 * path:      /inc/djinterp/modules/db/config/c/postgres/cfg_postgres_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.10.16
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

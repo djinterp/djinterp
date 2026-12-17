@@ -36,13 +36,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own; env_apple.h's serves.
+*   None: no knob of its own changes it. The knobs that reach it are
+* env_apple.h's.
 *
 *
 * path:      /inc/djinterp/env/os/env_ios.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.28
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

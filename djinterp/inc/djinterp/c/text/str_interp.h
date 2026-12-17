@@ -24,7 +24,8 @@
 *
 * OPTIONS
 * -------
-*   None beyond each call's arguments.
+*   None: nothing in this header is chosen at run time. Each call's arguments
+* are its only choices.
 *
 * CONFIGURATION
 * -------------
@@ -35,7 +36,7 @@
 * path:      /inc/djinterp/c/text/str_interp.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.01.02
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

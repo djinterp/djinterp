@@ -45,14 +45,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it. Below C++20, or where the compiler lacks
-* concepts, it defines D_CONCEPT_FROM_TRAIT alone, as nothing.
+*   None: no knob of its own changes it. Below C++20, or where the compiler
+* lacks concepts, it defines D_CONCEPT_FROM_TRAIT alone, as nothing.
 *
 *
 * path:      /inc/djinterp/cpp/meta/concepts.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2024.03.21
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

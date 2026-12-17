@@ -51,13 +51,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own: curl.hpp's, from cfg_curl.h.
+*   None: no knob of its own changes it. curl.hpp's, from cfg_curl.h.
 *
 *
 * path:      /inc/djinterp/modules/net/cpp/api/claude.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.16
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

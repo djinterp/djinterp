@@ -20,17 +20,18 @@
 *
 * OPTIONS
 * -------
-*   None: the models' channels are their only run-time values.
+*   None: nothing in this header is chosen at run time. The models' channels are
+* their only run-time values.
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/cpp/util/color/color.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 #ifndef DJINTERP_UTIL_COLOR_HPP

@@ -94,14 +94,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own: the options' defaults are the C face's knobs
-* (cfg_test_suite.h), read where test_options.hpp builds them.
+*   None: no knob of its own changes it. The options' defaults are the C face's
+* knobs (cfg_test_suite.h), read where test_options.hpp builds them.
 *
 *
 * path:      /inc/djinterp/modules/test/cpp/test_defaults.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.26
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

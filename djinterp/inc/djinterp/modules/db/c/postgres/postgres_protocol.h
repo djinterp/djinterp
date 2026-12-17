@@ -82,15 +82,16 @@
 *
 * CONFIGURATION
 * -------------
-*   None beyond the layer's: cfg_postgres_common.h's D_CFG_POSTGRES builds the
-* layer over libpq (1) or as stubs that answer D_DB_UNSUPPORTED (0), by default
-* whether libpq-fe.h can be found. Chunks of more than one row need libpq 17.
+*   None: no knob of its own changes it. The knob that reaches it is
+* cfg_postgres_common.h's D_CFG_POSTGRES builds the layer over libpq (1) or as
+* stubs that answer D_DB_UNSUPPORTED (0), by default whether libpq-fe.h can be
+* found. Chunks of more than one row need libpq 17.
 *
 *
 * path:      /inc/djinterp/modules/db/c/postgres/postgres_protocol.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.10.24
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

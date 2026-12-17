@@ -45,19 +45,20 @@
 *
 * OPTIONS
 * -------
-*   None: the syntax is fixed (S83, S95); nothing is chosen at run time.
+*   None: nothing in this header is chosen at run time. The syntax is fixed
+* (S83, S95).
 *
 * CONFIGURATION
 * -------------
-*   None of its own: it is C, and compiles as C from C89's headers on and as
-* C++ from C++98; its kernels are constant expressions from C++14
-* (the root's D_CONSTEXPR_CPP14_INLINE).
+*   None: no knob of its own changes it. It is C, and compiles as C from C89's
+* headers on and as C++ from C++98; its kernels are constant expressions from
+* C++14 (the root's D_CONSTEXPR_CPP14_INLINE).
 *
 *
 * path:      /inc/djinterp/modules/math/c/number/literal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

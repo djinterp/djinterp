@@ -56,14 +56,15 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own: it compiles from C++11 and is empty below it (N1). Its
-* transcendentals are the C core's _c kernels, constant expressions from C++14.
+*   None: no knob of its own changes it. It compiles from C++11 and is empty
+* below it (N1). Its transcendentals are the C core's _c kernels, constant
+* expressions from C++14.
 *
 *
 * path:      /inc/djinterp/modules/math/cpp/expression.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                                created: TBA
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

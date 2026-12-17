@@ -24,14 +24,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it. It compiles at every level, C++98 by a
+*   None: no knob of its own changes it. It compiles at every level, C++98 by a
 * fallback with fewer features; its concepts need C++20.
 *
 *
 * path:      /inc/djinterp/cpp/functional/comparator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

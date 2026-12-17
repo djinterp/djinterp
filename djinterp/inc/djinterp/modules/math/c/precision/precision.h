@@ -17,11 +17,12 @@
 *
 * OPTIONS
 * -------
-*   None of its own; each header's options are its own.
+*   None: nothing in this header is chosen at run time. Each header's options
+* are its own.
 *
 * CONFIGURATION
 * -------------
-*   None of its own; each header's knobs are its own.
+*   None: no knob of its own changes it. Each header's knobs are its own.
 *
 *
 * path:      /inc/djinterp/modules/math/c/precision/precision.h

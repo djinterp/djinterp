@@ -17,19 +17,20 @@
 *
 * OPTIONS
 * -------
-*   None: a number keeps its text and an object its members' order, as the
-* description says.
+*   None: nothing in this header is chosen at run time. A number keeps its text
+* and an object its members' order, as the description says.
 *
 * CONFIGURATION
 * -------------
-*   None of its own. Below C++17 the file is empty rather than an error
-* (D_ENV_LANG_IS_CPP17_OR_HIGHER), as every header of bitwisedom's is.
+*   None: no knob of its own changes it. Below C++17 the file is empty rather
+* than an error (D_ENV_LANG_IS_CPP17_OR_HIGHER), as every header of bitwisedom's
+* is.
 *
 *
 * path:      /inc/djinterp/tools/bitwisedom/json.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

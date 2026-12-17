@@ -31,9 +31,9 @@
 *
 * OPTIONS
 * -------
-*   None at run time. The edition and the licensed options are assumed at
-* compile time, Enterprise with none, unless D_ENV_ORA_EDITION_* and
-* D_ENV_ORA_OPTION_* are defined first.
+*   None: nothing in this header is chosen at run time. The edition and the
+* licensed options are assumed at compile time, Enterprise with none, unless
+* D_ENV_ORA_EDITION_* and D_ENV_ORA_OPTION_* are defined first.
 *
 * CONFIGURATION
 * -------------
@@ -47,7 +47,7 @@
 * path:      /inc/djinterp/modules/db/env/oracle/env_oracle.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.06.15
-*                                                            revised: 2026.10.04
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

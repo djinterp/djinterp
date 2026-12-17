@@ -43,7 +43,7 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it. It compiles at every level, C++98 by
+*   None: no knob of its own changes it. It compiles at every level, C++98 by
 * fixed-arity forms; the variadic factories and trait detection need C++11, and
 * the concepts C++20.
 *
@@ -51,7 +51,7 @@
 * path:      /inc/djinterp/cpp/functional/predicate.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

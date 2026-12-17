@@ -42,7 +42,8 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own: cfg_file_dir.h's knobs shape the calls it makes.
+*   None: no knob of its own changes it. cfg_file_dir.h's knobs shape the calls
+* it makes.
 *
 *
 * path:      /inc/djinterp/cpp/filesys/file_dir.hpp

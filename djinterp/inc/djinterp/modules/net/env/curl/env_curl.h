@@ -31,8 +31,9 @@
 *
 * OPTIONS
 * -------
-*   None: what a libcurl binary supports on the wire, HTTP/2 or a TLS backend,
-* is a run-time question for curl_version_info, not this header's.
+*   None: nothing in this header is chosen at run time. What a libcurl binary
+* supports on the wire, HTTP/2 or a TLS backend, is a run-time question for
+* curl_version_info, not this header's.
 *
 * CONFIGURATION
 * -------------
@@ -44,7 +45,7 @@
 * path:      /inc/djinterp/modules/net/env/curl/env_curl.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.16
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

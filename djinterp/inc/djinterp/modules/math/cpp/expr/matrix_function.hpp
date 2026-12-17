@@ -58,15 +58,15 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own: it compiles from C++11, as the run-time language does, and
-* is empty below it. The dense solves refine as matrix.h's do, by
-* D_CFG_MATH_MATRIX_REFINE_STEPS (cfg_mat.h).
+*   None: no knob of its own changes it. It compiles from C++11, as the run-time
+* language does, and is empty below it. The dense solves refine as matrix.h's
+* do, by D_CFG_MATH_MATRIX_REFINE_STEPS (cfg_mat.h).
 *
 *
 * path:      /inc/djinterp/modules/math/cpp/expr/matrix_function.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.14
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

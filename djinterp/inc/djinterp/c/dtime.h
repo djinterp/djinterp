@@ -22,17 +22,17 @@
 *
 * CONFIGURATION
 * -------------
-*   None of D_CFG_: the platform (D_TIME_PLATFORM_WINDOWS,
+*   None: no knob of its own changes it. The platform (D_TIME_PLATFORM_WINDOWS,
 * D_TIME_PLATFORM_POSIX) and the features it finds (D_TIME_HAS_CLOCK_GETTIME,
 * D_TIME_HAS_NANOSLEEP, D_TIME_HAS_TIMESPEC_GET, D_TIME_HAS_STRPTIME,
-* D_TIME_HAS_TIMEGM) are detected here, and a build may define any of them
-* first to override what is found.
+* D_TIME_HAS_TIMEGM) are detected here, and a build may define any of them first
+* to override what is found.
 *
 *
 * path:      /inc/djinterp/c/dtime.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.21
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

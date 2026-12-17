@@ -26,9 +26,10 @@
 *
 * OPTIONS
 * -------
-*   None here: each call's struct dj_archive_options chooses a container's
-* level, methods and whether it stores only, and where it says nothing,
-* d_archive_options_resolve gives the build's defaults.
+*   None: nothing in this header is chosen at run time. Each call's struct
+* dj_archive_options chooses a container's level, methods and whether it stores
+* only, and where it says nothing, d_archive_options_resolve gives the build's
+* defaults.
 *
 * CONFIGURATION
 * -------------
@@ -46,7 +47,7 @@
 * path:      /inc/djinterp/config/c/util/archive/cfg_archive.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

@@ -30,13 +30,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own: every D_ENV_CPP98_HAS_<HEADER> is pre-definable.
+*   None: no knob of its own changes it. Every D_ENV_CPP98_HAS_<HEADER> is
+* pre-definable.
 *
 *
 * path:      /inc/djinterp/env/cpp/env_cpp98.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.08
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

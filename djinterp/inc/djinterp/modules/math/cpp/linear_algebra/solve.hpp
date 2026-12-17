@@ -64,14 +64,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own: it compiles at every level from C++98. The refinement's
-* steps are D_CFG_MATH_MATRIX_REFINE_STEPS (cfg_mat.h).
+*   None: no knob of its own changes it. It compiles at every level from C++98.
+* The refinement's steps are D_CFG_MATH_MATRIX_REFINE_STEPS (cfg_mat.h).
 *
 *
 * path:      /inc/djinterp/modules/math/cpp/linear_algebra/solve.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.22
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

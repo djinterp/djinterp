@@ -30,7 +30,8 @@
 *
 * OPTIONS
 * -------
-*   None: a term is data. Its flags say what it holds, holes among them.
+*   None: nothing in this header is chosen at run time. A term is data. Its
+* flags say what it holds, holes among them.
 *
 * CONFIGURATION
 * -------------
@@ -41,7 +42,7 @@
 * path:      /inc/djinterp/modules/parse/c/expr/term.h
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

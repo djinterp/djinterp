@@ -37,13 +37,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own: it compiles from C++11 and is empty below it (N1).
+*   None: no knob of its own changes it. It compiles from C++11 and is empty
+* below it (N1).
 *
 *
 * path:      /inc/djinterp/modules/math/cpp/calculus/series.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.20
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

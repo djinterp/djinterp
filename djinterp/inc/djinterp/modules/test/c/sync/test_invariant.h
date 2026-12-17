@@ -34,7 +34,7 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header. The guards need long long
+*   None: no knob of its own changes it. The guards need long long
 * (D_ENV_HAS_LONG_LONG), as dj_atomic_uint64 and dj_atomic_llong do, and are
 * absent without it; the monitor is always here.
 *
@@ -42,7 +42,7 @@
 * path:      /inc/djinterp/modules/test/c/sync/test_invariant.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

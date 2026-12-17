@@ -58,14 +58,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own: it compiles at every level from ISO strict C++98. It is
-* not constexpr: it allocates.
+*   None: no knob of its own changes it. It compiles at every level from ISO
+* strict C++98. It is not constexpr: it allocates.
 *
 *
 * path:      /inc/djinterp/modules/math/cpp/linear_algebra/dynamic_matrix.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.23
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

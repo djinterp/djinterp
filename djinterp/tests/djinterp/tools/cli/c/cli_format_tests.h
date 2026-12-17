@@ -20,7 +20,8 @@
 *
 * OPTIONS
 * -------
-*   None: a section takes no arguments.
+*   None: nothing in this header is chosen at run time. A section takes no
+* arguments.
 *
 * CONFIGURATION
 * -------------
@@ -32,7 +33,7 @@
 * path:      /tests/djinterp/tools/cli/c/cli_format_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.11.22
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 #ifndef DJINTERP_TOOLS_CLI_C_CLI_FORMAT_TESTS_H

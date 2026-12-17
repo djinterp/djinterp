@@ -25,13 +25,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it, and it compiles at every level.
+*   None: no knob of its own changes it. It compiles at every level.
 *
 *
 * path:      /inc/djinterp/cpp/meta/stl/cpp_named03.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.27
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 #ifndef DJINTERP_META_STL_CPP_NAMED03_HPP

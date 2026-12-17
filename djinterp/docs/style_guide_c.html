@@ -956,13 +956,19 @@ over a row of dashes as long as itself, and its text is indented as the
 description's first line is.</li>
 <li>HOW TO USE says how a caller includes the header and uses it;
 OPTIONS, what it lets a run choose; CONFIGURATION, the
-<code>D_CFG_</code> knobs that change it at build time. A section with
-nothing to say says so in one line:
-<code>None: nothing in this header is chosen at run time.</code></li>
+<code>D_CFG_</code> knobs that change it at build time.</li>
+<li>A section with nothing to say opens with its own sentence (ruled
+2026.12.15): OPTIONS with
+<code>None: nothing in this header is chosen at run time.</code>, and
+CONFIGURATION with <code>None: no knob of its own changes it.</code>
+Anything more follows as sentences of its own: where a run's choices are
+made instead, the level a header compiles from, the knob of another
+header's that reaches it.</li>
 <li>A generated header gets its sections from its generator.</li>
 <li><code>check_style.py</code> warns (<code>H</code>) on a header
 without them. The warning fails no run; the punch list tracks the
-headers still without them.</li>
+headers still without them. It fails a run (<code>N</code>) on a section
+that says None without opening with its sentence.</li>
 </ul>
 <p>Capitals: in a banner, only the three dashed headings are uppercase.
 The uppercase rule for numbered sections (see <strong>Header Structure,

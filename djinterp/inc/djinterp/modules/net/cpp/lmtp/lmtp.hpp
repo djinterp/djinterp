@@ -46,16 +46,16 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own: the SMTP kernel's and the TLS kernel's (cfg_tls.h).
-* Where D_INTERNAL_NET_HAS_INT64 is 0, with no 64-bit integer type, it
-* compiles to nothing, unless D_CFG_NET_REQUIRE_BACKENDS asks for an #error
-* (decision 101 of the register).
+*   None: no knob of its own changes it. The knobs that reach it are the SMTP
+* kernel's and the TLS kernel's (cfg_tls.h). Where D_INTERNAL_NET_HAS_INT64 is
+* 0, with no 64-bit integer type, it compiles to nothing, unless
+* D_CFG_NET_REQUIRE_BACKENDS asks for an #error (decision 101 of the register).
 *
 *
 * path:      /inc/djinterp/modules/net/cpp/lmtp/lmtp.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

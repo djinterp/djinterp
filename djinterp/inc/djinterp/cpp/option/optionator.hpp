@@ -42,11 +42,12 @@
 *
 * OPTIONS
 * -------
-*   None: nothing here is chosen at run time.
+*   None: nothing in this header is chosen at run time.
 *
 * CONFIGURATION
 * -------------
-*   None of its own. From C++17; below it, the header is empty.
+*   None: no knob of its own changes it. It compiles from C++17; below it, the
+* header is empty.
 *
 *
 * path:      /inc/djinterp/cpp/option/optionator.hpp

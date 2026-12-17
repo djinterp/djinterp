@@ -41,8 +41,9 @@
 *
 * OPTIONS
 * -------
-*   None: whether a server offers an extension, or a library's binary was built
-* with one, is a run-time question.
+*   None: nothing in this header is chosen at run time. Whether a server offers
+* an extension, or a library's binary was built with one, is a run-time
+* question.
 *
 * CONFIGURATION
 * -------------
@@ -55,7 +56,7 @@
 * path:      /inc/djinterp/modules/net/env/imap/env_imap.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

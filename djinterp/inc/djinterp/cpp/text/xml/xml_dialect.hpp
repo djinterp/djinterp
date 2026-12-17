@@ -32,11 +32,12 @@
 *
 * OPTIONS
 * -------
-*   None: a dialect is a template argument, fixed at compile time.
+*   None: nothing in this header is chosen at run time. A dialect is a template
+* argument, fixed at compile time.
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/cpp/text/xml/xml_dialect.hpp
