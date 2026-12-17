@@ -132,7 +132,7 @@ jobs:
         if: ${{ !cancelled() && steps.base.outcome == 'success' }}
         run: >
           python3 -I scripts/ci/check_root_growth.py
-          --base "${{ steps.base.outputs.rev }}"
+          --base "${{ steps.base.outputs.rev }}" --from-log
 
       - name: the version
         if: ${{ !cancelled() && steps.base.outcome == 'success' }}
