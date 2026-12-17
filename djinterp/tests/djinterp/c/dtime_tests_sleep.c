@@ -7,7 +7,7 @@
 * path:      /tests/djinterp/c/dtime_tests_sleep.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.25
-*                                                            revised: 2026.11.07
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 // djinterp
 #include "dtime_tests.h"
@@ -52,7 +52,7 @@ bool d_tests_dtime_nanosleep_cases(struct dj_test_suite* _suite)
     // test 1 & 7: sleep for 100ms and verify duration is within tolerance
     expected_ms = D_TEST_DTIME_SLEEP_TEST_MS;
     req.tv_sec  = 0;
-    req.tv_nsec = expected_ms * D_TIME_NSEC_PER_MSEC;
+    req.tv_nsec = (long)(expected_ms * D_TIME_NSEC_PER_MSEC);
     memset(&rem, 0xFF, sizeof(rem));
 
     d_clock_gettime(CLOCK_MONOTONIC, &start);
