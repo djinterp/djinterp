@@ -21,11 +21,12 @@
 *                                                            revised: 2026.12.07
 *******************************************************************************/
 // std
-#include <string>  // std::string
-#include <vector>  // std::vector
+#include <cstddef>  // std::size_t
+#include <string>   // std::string
+#include <vector>   // std::vector
 // djinterp
-#include <djinterp/modules/interp/cpp/spine.hpp>  // the spine
-#include <djinterp/modules/test/c/test_suite.h>   // DTest's C face
+#include "../../../../../inc/djinterp/modules/interp/cpp/spine.hpp"  // the spine
+#include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 

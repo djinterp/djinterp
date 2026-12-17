@@ -10,6 +10,9 @@
 *                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "ui_tests.hpp"  // corresponding header
+// std
+#include <cstddef>  // std::size_t
+#include <string>   // std::string
 
 
 namespace djinterp

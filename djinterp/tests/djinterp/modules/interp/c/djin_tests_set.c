@@ -12,14 +12,18 @@
 *                                                            revised: 2026.12.13
 *******************************************************************************/
 // std
-#include <string.h>  // strlen
+#include <stdbool.h>  // bool
+#include <string.h>   // strlen
 // djinterp
 #include "./djin_tests.h"           // the suite's tests
 #include "./djin_tests_fixtures.h"  // the fixtures
+// re_std
+#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, uint32_t
 
 
 /*
 d_tests_djin_set_init
+  An empty set over the room; its refusals.
   Tests the following:
   - a null set, or null room with a capacity, is INVALID
   - a set is made empty, with no room or registry too
@@ -111,6 +115,7 @@ d_internal_djin_describe(
 
 /*
 d_tests_djin_register
+  Djins listed, their frames in the registry.
   Tests the following:
   - a djin with commands, settings and a describe slot of desc's sink
     registers, and is listed
@@ -298,6 +303,7 @@ d_internal_djin_no_end(
 
 /*
 d_tests_djin_register_refused
+  Each refusal, with nothing changed.
   Tests the following:
   - a null djin, another ABI - 1, whose describe slot took `void*`, and 2,
     before a command's record took its blocks, among them - a short record,
@@ -503,6 +509,7 @@ d_tests_djin_register_refused(
 
 /*
 d_tests_djin_register_settings
+  A frame there already, another of its name.
   Tests the following:
   - a frame already in the registry, as a module's static frame is, is
     taken as it is
@@ -638,6 +645,7 @@ d_tests_djin_register_settings(
 
 /*
 d_tests_djin_find
+  Djins by place and name, commands by name.
   Tests the following:
   - a djin is found by a name that need not end in a NUL
   - a command is found by name, and an unknown one is not

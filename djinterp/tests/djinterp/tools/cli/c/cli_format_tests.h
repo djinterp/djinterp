@@ -90,9 +90,6 @@ d_tests_cli_format_modes(void);
 /**
  * @brief Tests the width help takes.
  *
- * @note The fixed width off a terminal; the terminal's, held in its bounds, on
- *       one.
- *
  * @return whether every check held.
  */
 bool

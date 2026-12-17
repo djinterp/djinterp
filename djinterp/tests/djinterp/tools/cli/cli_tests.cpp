@@ -402,7 +402,7 @@ d_tests_cli_cpp_halves()
                               (err.str().empty()),
                              "H02",
                              "help asked: the run ends, help on the "
-                              "output") && held;
+                             "output") && held;
 
     return held;
 }
@@ -476,7 +476,7 @@ styled_reports()
                               (err.empty()),
                              "R03",
                              "help in the parser's own layout, asked for "
-                              "by a prefix") && held;
+                             "by a prefix") && held;
 
     return held;
 }
@@ -538,7 +538,7 @@ d_tests_cli_cpp_reports()
                               (out.empty()),
                              "R01",
                              "the reports, and the ending reports' "
-                              "trouble") &&
+                             "trouble") &&
            same("R01",
                 "err",
                 "prog: warning: 100% %s %d\n"
@@ -685,7 +685,7 @@ d_tests_cli_cpp_exceptions()
     held = ( (thrown_case("T03",
                           2,
                           "prog: error: the command ended with an exception "
-                        "of no standard type\n")) &&
+                          "of no standard type\n")) &&
              (held) );
 
     return held;
@@ -874,7 +874,7 @@ named_operands(
     held = ( (same("F04",
                    "err",
                    "prog: warning: 'example:x' is the built-in example; the "
-                 "file is './example:x'\n",
+                   "file is './example:x'\n",
                    err)) &&
              (held) );
 #else
@@ -1273,7 +1273,7 @@ d_tests_cli_cpp_plugins()
                               (told.kit().plugin_path == D_NULLPTR),
                              "G05",
                              "a run's settings, as the C record keeps "
-                              "them") && held;
+                             "them") && held;
 
 #if RE_STD_HAS_INT64
     // a privileged run's say, taken until the settings are made
@@ -1288,7 +1288,7 @@ d_tests_cli_cpp_plugins()
                                    kit::DPluginPrivileged::refuse)),
                              "G06",
                              "a privileged run's say, until the settings "
-                              "are made") && held;
+                             "are made") && held;
     d_cli_settings_reset();
 #endif
 
@@ -1454,7 +1454,7 @@ d_tests_cli_cpp_version()
                               (err.empty()),
                              "B02",
                              "a module's program: its host's file, its "
-                              "own, and its build") && held;
+                             "own, and its build") && held;
 
     return held;
 }

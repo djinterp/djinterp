@@ -10,9 +10,12 @@
 *                                                            revised: 2026.11.11
 *******************************************************************************/
 // std
-#include <string.h>  // memset
+#include <stdbool.h>  // bool
+#include <string.h>   // memset
 // djinterp
 #include "./djin_tests_fixtures.h"  // the fixtures
+// re_std
+#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
 
 
 // D_TESTS_DJIN_FS

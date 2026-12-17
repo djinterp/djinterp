@@ -45,7 +45,8 @@
 #include "../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_common.h"  // statuses, buffers
 #include "../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_option.h"  // options
 #include "../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_parser.h"  // the parser
-#include "../../../../../inc/djinterp/tools/cli/c/cli_io.h"  // dj_cli_colour, d_cli_free
+#include "../../../../../inc/djinterp/tools/cli/c/cli_io.h"  // dj_cli_colour,
+                                                             // d_cli_free
 #include "../../../../../inc/djinterp/tools/cli/c/cli_plugin.h"  // d_cli_executable_path
 #include "../../../../../inc/djinterp/tools/cli/c/cli_program.h"  // the program
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // specs
@@ -3407,8 +3408,8 @@ d_internal_cli_parser_takes_again(void)
 {
     struct dj_arg_buffer  out   = D_ARG_BUFFER_INIT;
     struct dj_arg_buffer  err   = D_ARG_BUFFER_INIT;
-    struct dj_cli_program program;
-    struct dj_arg_parser  parser;
+    struct dj_cli_program program;  // filled before it is read
+    struct dj_arg_parser  parser;   // filled before it is read
     size_t                count = 0u;
 
     // made: the parser asked directly
@@ -3430,6 +3431,120 @@ d_internal_cli_parser_takes_again(void)
     d_arg_buffer_release(&err);
 
     return count;
+}
+
+#endif  // Windows, the wide command line
+
+#if D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)
+
+/**
+ * @brief A02: the C runtime's own list, its first word another, parsed as
+ *        given, since a list that is not main's is never taken again.
+ *
+ * @return whether the check held.
+ */
+static
+bool
+d_internal_cli_runtime_list(void)
+{
+    const char* runtime[D_TESTS_CLI_WORDS_MAX + 1];  // filled before it is read
+    const int   count = (__argc <= D_TESTS_CLI_WORDS_MAX) ? __argc : 0;
+    size_t      again = 0u;
+
+    // the runtime's own list, its first word another
+    for (int index = 0; index < count; ++index)
+    {
+        runtime[index] = (index == 0) ? "prog" : __argv[index];
+    }
+
+    runtime[count] = NULL;
+
+    return D_TESTS_CLI_CHECK(( (count > 0)                          &&
+                               (d_internal_cli_taken_again(count,
+                                                           runtime,
+                                                           &again)) &&
+                               (again == 0u) ),
+                             "A02",
+                             "a list as long as main's, another first word: "
+                             "as given");
+}
+
+#else
+
+/**
+ * @brief A02, where the C runtime keeps no list of main's arguments:
+ *        nothing to check.
+ *
+ * @return `true`.
+ */
+static
+bool
+d_internal_cli_runtime_list(void)
+{
+    return true;
+}
+
+#endif  // D_ENV_IS_OS_WINDOWS
+
+#if ( (D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)) &&                                    \
+      (D_INTERNAL_ARG_PARSER_WIDE_ARGV == 1) )
+
+/**
+ * @brief A04 and A03: the parser alone takes main's own arguments again
+ *        from the wide command line, and so does the program; the counts
+ *        written to standard error when either did not.
+ *
+ * @return whether both checks held.
+ */
+static
+bool
+d_internal_cli_main_again(void)
+{
+    size_t       again = 0u;
+    const size_t alone = d_internal_cli_parser_takes_again();
+    const bool   own   =
+        D_TESTS_CLI_CHECK((alone == (size_t)__argc),
+                          "A04",
+                          "the parser alone takes main's arguments "
+                          "again");
+    const bool   taken =
+        D_TESTS_CLI_CHECK(( (d_internal_cli_taken_again(
+                                 __argc,
+                                 (const char* const*)__argv,
+                                 &again)) &&
+                            (again == (size_t)__argc) ),
+                          "A03",
+                          "main's own arguments, taken again");
+
+    // main's arguments not taken again: said
+    if ( (!own) ||
+         (again != (size_t)__argc) )
+    {
+        (void)fprintf(stderr,
+                      "[A03] main has %d arguments; the program took %lu "
+                      "again, the parser alone %lu\n",
+                      __argc,
+                      (unsigned long)again,
+                      (unsigned long)alone);
+    }
+
+    return ( (own) &&
+             (taken) );
+}
+
+#else
+
+/**
+ * @brief A04 and A03, where there is no wide command line to take main's
+ *        arguments from: nothing to check.
+ *
+ * @return `true`.
+ */
+static
+bool
+d_internal_cli_main_again(void)
+{
+    return true;
 }
 
 #endif  // Windows, the wide command line
@@ -3471,62 +3586,10 @@ d_tests_cli_program_arguments(void)
                           "a list of the program's own, "
                           "parsed as given");
 
-#if D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)
-    const char* runtime[D_TESTS_CLI_WORDS_MAX + 1];
-    const int   count = (__argc <= D_TESTS_CLI_WORDS_MAX) ? __argc : 0;
-
-    // the runtime's own list, its first word another
-    for (int index = 0; index < count; ++index)
-    {
-        runtime[index] = (index == 0) ? "prog" : __argv[index];
-    }
-
-    runtime[count] = NULL;
-    held = ( (D_TESTS_CLI_CHECK(
-                ( (count > 0)                          &&
-                  (d_internal_cli_taken_again(count,
-                                              runtime,
-                                              &again)) &&
-                  (again == 0u) ),
-                "A02",
-                "a list as long as main's, another first word: as given")) &&
+    held = ( (d_internal_cli_runtime_list()) &&
              (held) );
-#endif
-
-#if ( (D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)) &&                                    \
-      (D_INTERNAL_ARG_PARSER_WIDE_ARGV == 1) )
-    const size_t alone = d_internal_cli_parser_takes_again();
-    const bool   own   =
-        D_TESTS_CLI_CHECK((alone == (size_t)__argc),
-                          "A04",
-                          "the parser alone takes main's arguments "
-                          "again");
-
-    held =
-        ( (D_TESTS_CLI_CHECK(( (d_internal_cli_taken_again(
-                                    __argc,
-                                    (const char* const*)__argv,
-                                    &again)) &&
-                               (again == (size_t)__argc) ),
-                             "A03",
-                             "main's own arguments, taken again")) &&
-          (held) );
-
-    // main's arguments not taken again: said
-    if ( (!own) ||
-         (again != (size_t)__argc) )
-    {
-        (void)fprintf(stderr,
-                      "[A03] main has %d arguments; the program took %lu "
-                      "again, the parser alone %lu\n",
-                      __argc,
-                      (unsigned long)again,
-                      (unsigned long)alone);
-    }
-
-    held = ( (own) &&
+    held = ( (d_internal_cli_main_again()) &&
              (held) );
-#endif
 
     return held;
 }

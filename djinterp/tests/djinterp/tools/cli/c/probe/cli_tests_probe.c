@@ -319,10 +319,12 @@ d_internal_cli_probe_base(
     return (slash != NULL) ? (slash + 1) : _path;
 }
 
+#if D_ENV_COMPILER_MSVC_FAMILY
+
 /**
  * @brief Opens the report for writing. Most of the probes link nothing of
  *        the kit, so filesys's portable form is not theirs to call: the
- *        Microsoft runtime's fopen_s where it refuses fopen, fopen elsewhere.
+ *        Microsoft runtime's fopen_s, as it refuses fopen.
  *
  * @param[in] _name  the report's file name; may be NULL.
  * @return the stream, or NULL for no name or no file.
@@ -341,7 +343,6 @@ d_internal_cli_probe_open(
 
     FILE* report = NULL;
 
-#if D_ENV_COMPILER_MSVC_FAMILY
     // the Microsoft runtime's own open
     if (fopen_s(&report,
                 _name,
@@ -349,13 +350,36 @@ d_internal_cli_probe_open(
     {
         report = NULL;
     }
-#else
-    report = fopen(_name,
-                   "wb");
-#endif
 
     return report;
 }
+
+#else
+
+/**
+ * @brief Opens the report for writing. Most of the probes link nothing of
+ *        the kit, so filesys's portable form is not theirs to call: fopen.
+ *
+ * @param[in] _name  the report's file name; may be NULL.
+ * @return the stream, or NULL for no name or no file.
+ */
+static
+FILE*
+d_internal_cli_probe_open(
+    const char* _name
+)
+{
+    // nowhere to write
+    if (!_name)
+    {
+        return NULL;
+    }
+
+    return fopen(_name,
+                 "wb");
+}
+
+#endif  // D_ENV_COMPILER_MSVC_FAMILY
 
 /**
  * @brief PROBE's run: what the host gave it, written to the file its first

@@ -489,6 +489,25 @@ d_internal_cli_find_lists(void)
 #endif  // D_INTERNAL_CLI_PLUGIN_VARIABLE
 }
 
+#if ( (D_INTERNAL_CLI_PLUGIN_SEARCH_DEFAULT == 0) ||                           \
+      (D_INTERNAL_CLI_PLUGIN_VARIABLE == 0) )
+
+/**
+ * @brief The cases of the program's own file, where the build looks
+ *        elsewhere or reads no variable: these places are the default's, so
+ *        there is none to run.
+ *
+ * @return `true`.
+ */
+static
+bool
+d_internal_cli_find_beside(void)
+{
+    return true;
+}
+
+#else
+
 /**
  * @brief The cases of the program's own file: its tag, its directory and
  *        ../lib/PROGRAM from it, a file named without a directory, `.exe`,
@@ -501,13 +520,6 @@ static
 bool
 d_internal_cli_find_beside(void)
 {
-#if ( (D_INTERNAL_CLI_PLUGIN_SEARCH_DEFAULT == 0) ||                           \
-      (D_INTERNAL_CLI_PLUGIN_VARIABLE == 0) )
-
-    // the build looks elsewhere, or reads no variable: these places are the
-    // default's
-    return true;
-#else
     bool held = d_internal_cli_find_case("F06",
                                          "prog",
                                          "one" D_TESTS_CLI_SEPARATOR "two",
@@ -569,8 +581,9 @@ d_internal_cli_find_beside(void)
 #endif
 
     return held;
-#endif  // the default's places
 }
+
+#endif  // the default's places
 
 /**
  * @brief The cases of directories a run names (d_cli_plugin_find_with):
@@ -1140,6 +1153,51 @@ d_internal_cli_make_elsewhere(
               D_ARG_OK) );
 }
 
+#if (D_INTERNAL_CLI_PLUGIN_VARIABLE == 0)
+
+/**
+ * @brief Sets a program's modules' folder, where the build reads no
+ *        variable, unless the program has one set.
+ *
+ * @param[in,out] _program  the program.
+ */
+static
+void
+d_internal_cli_modules_folder(
+    struct dj_cli_program* _program
+)
+{
+    // the modules' folder set by the program, where no variable is read
+    if (_program->plugin_path == NULL)
+    {
+        (void)d_cli_program_set_plugin_path(_program,
+                                            dj_internal_tests_cli_modules);
+    }
+
+    return;
+}
+
+#else
+
+/**
+ * @brief Leaves a program's modules' folder to the variable, which the
+ *        build reads.
+ *
+ * @param[in,out] _program  unused.
+ */
+static
+void
+d_internal_cli_modules_folder(
+    struct dj_cli_program* _program
+)
+{
+    (void)_program;
+
+    return;
+}
+
+#endif  // D_INTERNAL_CLI_PLUGIN_VARIABLE
+
 /**
  * @brief Runs a host on a command line, PROG_PLUGIN_PATH the modules'
  *        directory, and gives back its status and what it wrote.
@@ -1181,14 +1239,7 @@ d_internal_cli_host_run(
     // where the build reads no variable
     (void)d_tests_cli_setenv("PROG_PLUGIN_PATH",
                              dj_internal_tests_cli_modules);
-#if (D_INTERNAL_CLI_PLUGIN_VARIABLE == 0)
-    // the modules' folder set by the program, where no variable is read
-    if (program.plugin_path == NULL)
-    {
-        (void)d_cli_program_set_plugin_path(&program,
-                                            dj_internal_tests_cli_modules);
-    }
-#endif
+    d_internal_cli_modules_folder(&program);
     *_status = d_cli_program_run(&program,
                                  words.count,
                                  words.items);

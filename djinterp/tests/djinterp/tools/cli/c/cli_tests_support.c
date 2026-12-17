@@ -27,10 +27,10 @@
 #include <stdlib.h>   // setenv, unsetenv, _putenv, realloc, free
 #include <string.h>   // memcmp, memset, strlen
 // djinterp
-#include "../../../../../inc/djinterp/c/djinterp.h"  // framework root
-#include "../../../../../inc/djinterp/c/dstdlib.h"  // d_getenv_copy
+#include "../../../../../inc/djinterp/c/djinterp.h"           // framework root
+#include "../../../../../inc/djinterp/c/dstdlib.h"            // d_getenv_copy
 #include "../../../../../inc/djinterp/c/filesys/file_open.h"  // streams
-#include "../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text
+#include "../../../../../inc/djinterp/c/util/sink_common.h"   // dj_pack_text
 #include "../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_command.h"  // d_arg_command_option
 #include "../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_common.h"  // dj_arg_buffer
 #include "../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_formatter.h"  // d_arg_formatter_set_line_width
@@ -768,10 +768,12 @@ d_tests_cli_check(
 // 5.  THE ENVIRONMENT
 //==============================================================================
 
+#if D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)
+
 /*
 d_tests_cli_setenv
-  setenv and unsetenv; on Windows _putenv, which copies its text, updates
-the wide environment as well, and removes a variable given nothing.
+  _putenv, which copies its text, updates the wide environment as well, and
+removes a variable given nothing.
 */
 bool
 d_tests_cli_setenv(
@@ -779,7 +781,6 @@ d_tests_cli_setenv(
     const char* _value
 )
 {
-#if D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)
     char setting[512] = {0};
 
     // NAME=VALUE, or NAME= to remove it
@@ -796,14 +797,28 @@ d_tests_cli_setenv(
                    (_value != NULL) ? _value : "");
 
     return (_putenv(setting) == 0);
+}
+
 #else
+
+/*
+d_tests_cli_setenv
+  setenv, or unsetenv for nothing.
+*/
+bool
+d_tests_cli_setenv(
+    const char* _name,
+    const char* _value
+)
+{
     return (_value != NULL)
            ? (setenv(_name,
                      _value,
                      1) == 0)
            : (unsetenv(_name) == 0);
-#endif
 }
+
+#endif  // D_ENV_IS_OS_WINDOWS
 
 
 //==============================================================================

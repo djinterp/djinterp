@@ -16,11 +16,14 @@
 *                                                            revised: 2026.12.13
 *******************************************************************************/
 // std
-#include <stddef.h>  // offsetof
-#include <string.h>  // memcmp, memset, strcmp, strstr
+#include <stdbool.h>  // bool
+#include <stddef.h>   // offsetof
+#include <string.h>   // memcmp, memset, strcmp, strstr
 // djinterp
 #include "../../../../../inc/djinterp/c/util/dvalue.h"  // the tagged value
 #include "./djin_tests.h"                               // the suite's tests
+// re_std
+#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, uint32_t
 
 
 // D_TESTS_DJIN_CALL_TEXT
@@ -278,6 +281,7 @@ static const struct dj_djin dj_internal_tests_djin_call_rows =
 
 /*
 d_tests_djin_call_record
+  The call record's members, in order, in its size.
   Tests the following:
   - the members are in the order djin.h gives them, the two values, then
     the blocks, their count and `run_block` last
@@ -357,6 +361,7 @@ d_tests_djin_call_record(
 
 /*
 d_tests_djin_call_run
+  A command run through a call, its value and its text.
   Tests the following:
   - a command reads the djin and the command reached, and the value given
   - it leaves the value it comes to in the program's, and says so on the
@@ -483,6 +488,7 @@ d_tests_djin_call_run(
 
 /*
 d_tests_djin_call_blocks
+  A command's blocks: registered, read, run and described.
   Tests the following:
   - a djin whose commands take each kind of block registers, and its
     records say so: none, a block of the language, a raw block

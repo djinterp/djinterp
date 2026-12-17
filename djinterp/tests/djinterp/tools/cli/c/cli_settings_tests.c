@@ -339,6 +339,7 @@ static const struct dj_tests_cli_case dj_internal_taken[] =
 
 /*
 d_tests_cli_settings_taken
+  Settings taken from the command line, either side.
   Tests the following:
   - `--NAME=VALUE`, `--no-NAME`, `--set NAME=VALUE` taken, before the
     command and after it, after its operand
@@ -419,6 +420,7 @@ static const struct dj_tests_cli_case dj_internal_refused[] =
 
 /*
 d_tests_cli_settings_refused
+  Unknown names, bad values and a bad `--set` refused.
   Tests the following:
   - a name that names no setting, with the nearest that does where one is
     near, from the root and from a subcommand
@@ -462,6 +464,7 @@ static const char FILE_TEXT[] =
 
 /*
 d_tests_cli_settings_file
+  The user's file binds; its failures said by line.
   Tests the following:
   - the file's settings bind, from FILE
   - a statement that fails is said by its file and line, as a warning, and
@@ -596,6 +599,7 @@ static const struct
 
 /*
 d_tests_cli_settings_environment
+  The environment binds; the command line wins.
   Tests the following:
   - DJINTERP_ binds a setting of the kit's djin
   - the program's own prefix binds it too, and wins over DJINTERP_
@@ -771,34 +775,49 @@ d_internal_cli_settings_said(
     _buffer[0] = '\0';
     size_t used = 0u;
 
-    used += (_mask & 1u) ? (size_t)snprintf(
-                                       _buffer + used,
-                                       _capacity - used,
-                                       "%s:1: %s: no djin is named 'nosuch'\n",
-                                       _path,
-                                       _unknown)
-                         : 0u;
-    used += (_mask & 2u) ? (size_t)snprintf(
-                                       _buffer + used,
-                                       _capacity - used,
-                                       "%s:2: %s: no setting is named 'cli.plugin_serch'; did you mean "
-                                       "'cli.plugin_search'?\n",
-                                       _path,
-                                       _unknown) : 0u;
-    used += (_mask & 4u) ? (size_t)snprintf(
-                                       _buffer + used,
-                                       _capacity - used,
-                                       "%s:3: %s: no setting is named 'cli.nosuch'\n",
-                                       _path,
-                                       _unknown)
-                         : 0u;
-    (void)((_mask & 8u) ? snprintf(
-                              _buffer + used,
-                              _capacity - used,
-                              "%s:4: %s: 'probe.secret' is not taken from the user's settings "
-                              "file\n",
-                              _path,
-                              _refused) : 0);
+    // the foreign line: a djin no one registered
+    if ((_mask & 1u) != 0u)
+    {
+        used += (size_t)snprintf(_buffer + used,
+                                 _capacity - used,
+                                 "%s:1: %s: no djin is named 'nosuch'\n",
+                                 _path,
+                                 _unknown);
+    }
+
+    // the near miss, and the name it was near
+    if ((_mask & 2u) != 0u)
+    {
+        used += (size_t)snprintf(_buffer + used,
+                                 _capacity - used,
+                                 "%s:2: %s: no setting is named "
+                                 "'cli.plugin_serch'; did you mean "
+                                 "'cli.plugin_search'?\n",
+                                 _path,
+                                 _unknown);
+    }
+
+    // the known djin's line: a setting it has not
+    if ((_mask & 4u) != 0u)
+    {
+        used += (size_t)snprintf(_buffer + used,
+                                 _capacity - used,
+                                 "%s:3: %s: no setting is named "
+                                 "'cli.nosuch'\n",
+                                 _path,
+                                 _unknown);
+    }
+
+    // the refusal
+    if ((_mask & 8u) != 0u)
+    {
+        (void)snprintf(_buffer + used,
+                       _capacity - used,
+                       "%s:4: %s: 'probe.secret' is not taken from the "
+                       "user's settings file\n",
+                       _path,
+                       _refused);
+    }
 
     return;
 }
@@ -865,6 +884,7 @@ d_internal_cli_settings_shared_environment(
 
 /*
 d_tests_cli_settings_shared
+  What the shared file and environment are said for.
   Tests the following:
   - by default a djin not registered here is quiet, and a near miss and a
     known djin's unknown setting warn (cli.unknown_settings typos)
@@ -1041,6 +1061,7 @@ d_internal_cli_settings_headers(void)
 
 /*
 d_tests_cli_settings_sections
+  The user's file in sections, and read as one part.
   Tests the following:
   - in sections, whatever the knob: the program's own section read,
     another program's passed over, a header's name matched whatever its
@@ -1193,6 +1214,7 @@ static const char UNKNOWN_TEXT[] =
 
 /*
 d_tests_cli_settings_unknown_djin
+  An unknown djin told by reason and by lookup.
   Tests the following:
   - reason: a name whose first part is a root scope is a setting no one
     has, said as a near miss is; one whose first part nothing has is a
@@ -1337,6 +1359,7 @@ d_tests_cli_settings_unknown_djin(void)
 
 /*
 d_tests_cli_settings_reads
+  Each setting's knob, the program's say, the sources.
   Tests the following:
   - before the settings start, each reads its knob, or nothing
   - the program's own say decides where no source above it gave one
@@ -1516,6 +1539,7 @@ d_internal_cli_settings_privileged_runs(void)
 
 /*
 d_tests_cli_settings_privileged
+  A privileged run: the caller's sources refused, or trusted.
   Tests the following:
   - a privileged run refuses the plugin settings from the caller's sources,
     by default (D_CFG_CLI_PRIVILEGED_REFUSE), a refusal under the
@@ -1965,6 +1989,7 @@ d_internal_cli_settings_hook_own(void)
 
 /*
 d_tests_cli_settings_hooked
+  Settings as the parser reads them, through its hook.
   Tests the following:
   - a response file's setting is taken, as if typed
   - an abbreviated option's value, and a multi-letter short option's, are

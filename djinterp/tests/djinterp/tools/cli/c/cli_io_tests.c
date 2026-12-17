@@ -953,11 +953,12 @@ d_internal_cli_io_fifo(
 
 #endif  // D_TESTS_ARG_FILES_POSIX
 
+#if (D_TESTS_ARG_FILES_POSIX == 1)
+
 /*
 d_tests_cli_io_special
   A device and a FIFO are written to, not replaced: /dev/null is still the null
-device after, the FIFO still a FIFO, and its reader has the bytes. Where the
-system has neither, there is nothing to write.
+device after, the FIFO still a FIFO, and its reader has the bytes.
   Tests the following:
   - D01: /dev/null written to, and still the null device
   - D02: the scratch directory could not be made
@@ -967,7 +968,6 @@ system has neither, there is nothing to write.
 bool
 d_tests_cli_io_special(void)
 {
-#if (D_TESTS_ARG_FILES_POSIX == 1)
     struct dj_tests_arg_files files  = {0};
     struct stat               status = {0};
     bool                      held   =
@@ -994,10 +994,23 @@ d_tests_cli_io_special(void)
     d_tests_arg_files_leave(&files);
 
     return held;
-#else
-    return true;
-#endif
 }
+
+#else
+
+/*
+d_tests_cli_io_special
+  Where the system has neither a device nor a FIFO, there is nothing to write.
+  Tests the following:
+  - nothing, on such a system
+*/
+bool
+d_tests_cli_io_special(void)
+{
+    return true;
+}
+
+#endif  // D_TESTS_ARG_FILES_POSIX
 
 
 //==============================================================================

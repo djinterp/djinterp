@@ -34,13 +34,14 @@
 #define DJINTERP_TESTS_UI_UI_TESTS_HPP 1
 
 // std
-#include <cmath>   // std::fabs
-#include <string>  // std::string
-#include <vector>  // std::vector
+#include <cmath>    // std::fabs
+#include <cstddef>  // std::size_t
+#include <string>   // std::string
+#include <vector>   // std::vector
 // djinterp
-#include <djinterp/modules/test/c/test_suite.h>     // DTest's C face
-#include <djinterp/modules/test/cpp/test_text.hpp>  // check_text
-#include <djinterp/tools/ui/ui.hpp>                 // the module under test
+#include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+#include "../../../../inc/djinterp/modules/test/cpp/test_text.hpp"  // check_text
+#include "../../../../inc/djinterp/tools/ui/ui.hpp"  // the module under test
 
 
 // D_UI_CHECK

@@ -2026,6 +2026,7 @@ d_internal_cli_json_hooked(void)
 
 /*
 d_tests_cli_format_json
+  The description as JSON: `help --format=json`, its writer.
   Tests the following:
   - `help --format=json` describes the program: its commands down, each
     option's names, value, default, variable, heading and choices, the

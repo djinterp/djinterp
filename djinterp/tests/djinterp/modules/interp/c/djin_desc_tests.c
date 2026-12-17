@@ -17,13 +17,16 @@
 *******************************************************************************/
 
 // std
-#include <stddef.h>  // size_t
-#include <string.h>  // strcmp, strlen, strncmp, strstr
+#include <stdbool.h>  // bool
+#include <stddef.h>   // size_t
+#include <string.h>   // strcmp, strlen, strncmp, strstr
 // djinterp
-#include "../../../../../inc/djinterp/c/desc/desc_machines.h"  // JSON
+#include "../../../../../inc/djinterp/c/desc/desc_machines.h"       // JSON
 #include "../../../../../inc/djinterp/modules/interp/c/djin_desc.h"  // under test
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
-#include "../../../../../inc/djinterp/tools/cli/c/cli_settings.h"  // a frame
+#include "../../../../../inc/djinterp/tools/cli/c/cli_settings.h"   // a frame
+// re_std
+#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
 
 
 //==============================================================================

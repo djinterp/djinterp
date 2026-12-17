@@ -175,6 +175,7 @@ d_internal_djin_budget_write(
 
 /*
 d_tests_djin_write_list
+  The list, to the byte.
   Tests the following:
   - the djins, a line each in the order registered, then the frame no djin
     names, as "settings only"
@@ -217,6 +218,7 @@ d_tests_djin_write_list(
 
 /*
 d_tests_djin_write_description
+  A djin's description and a frame's.
   Tests the following:
   - a djin's heading, summary, commands and settings, to the byte: each
     setting's full name, kind, default, knob and help
@@ -451,6 +453,7 @@ d_internal_djin_append(
 
 /*
 d_tests_djin_write_long
+  A name and a default too long, cut short.
   Tests the following:
   - a full name longer than the room shows as the room's 127 characters,
     ending in "..."
@@ -604,6 +607,7 @@ d_tests_djin_write_escaped(
 
 /*
 d_tests_djin_write_refused
+  A short sink, a refused write, nothing to write.
   Tests the following:
   - each writer answers -1 to a sink that takes less than it is given, at
     every length short of the whole text

@@ -11,7 +11,12 @@
 *******************************************************************************/
 #include "ui_tests.hpp"  // corresponding header
 // std
-#include <cstdio>  // std::snprintf
+#include <cstddef>  // std::size_t
+#include <cstdio>   // std::snprintf
+#include <string>   // std::string
+#include <vector>   // std::vector
+// re_std
+#include "../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t
 
 
 namespace djinterp

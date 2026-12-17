@@ -9,6 +9,8 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.11
 *                                                            revised: 2026.12.04
 *******************************************************************************/
+// std
+#include <stdbool.h>  // bool
 // djinterp
 #include "./djin_tests.h"  // the suite's tests
 

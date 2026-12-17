@@ -35,6 +35,8 @@
 #include "../../../../../inc/djinterp/modules/interp/cpp/evaluate.hpp"  // the fold
 #include "../../../../../inc/djinterp/modules/interp/cpp/language.hpp"  // the reader
 #include "../../../../../inc/djinterp/modules/test/cpp/test_text.hpp"  // check_text
+// re_std
+#include "../../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t, re_std::uint32_t
 
 
 using djinterp::interp::DCommands;
@@ -265,16 +267,15 @@ runs_as(
 )
 {
     const DCommands table_of = table();
-    DOutcome        out;
 
     seen = "";
-    out  = evaluate(parse_line(_text),
-                    table_of,
-                    _input);
 
-    const bool held = ( (out.result == _value)  &&
-                        (out.status == _status) &&
-                        (seen == _seen) );
+    const DOutcome out  = evaluate(parse_line(_text),
+                                   table_of,
+                                   _input);
+    const bool     held = ( (out.result == _value)  &&
+                            (out.status == _status) &&
+                            (seen == _seen) );
 
     // it came to something else: said
     if (!held)
@@ -294,6 +295,7 @@ runs_as(
 
 /*
 d_tests_interp_read_terms
+  Lines read as their terms: commands, `;`, `|`, newlines, groups.
   Tests the following:
   - a command takes the words after its verb as leaves
   - `|` and `;` flatten into one node each, `;` the looser
@@ -329,6 +331,7 @@ d_tests_interp_read_terms()
 
 /*
 d_tests_interp_read_words
+  Words: quotes, escapes, comments, words as written.
   Tests the following:
   - a word is a run of bare and quoted parts, quotes taken off: single
     quotes literal, `\"` and `\\` read in double quotes
@@ -359,6 +362,7 @@ d_tests_interp_read_words()
 
 /*
 d_tests_interp_read_refused
+  What a line cannot be, each at its first error.
   Tests the following:
   - an operand missing, at either side of `|` or between two `;`
   - an unclosed bracket, and an unopened one
@@ -429,6 +433,7 @@ d_tests_interp_read_refused()
 
 /*
 d_tests_interp_read_logic
+  `and`, `or`, `not`, the comparisons and literals, by precedence.
   Tests the following:
   - `or` looser than `and`, `and` than `not`, `not` than a comparison;
     `or` and `and` flattened; `|` looser than them all (decision 3)
@@ -492,6 +497,7 @@ d_tests_interp_read_logic()
 
 /*
 d_tests_interp_read_argv
+  A command line a token a word, as its line reads.
   Tests the following:
   - a word the shell split is one token, whatever its characters; only a
     word that is wholly an operator or a keyword is one
@@ -545,6 +551,7 @@ d_tests_interp_read_argv()
 
 /*
 d_tests_interp_values
+  The value's stand-in: each tag, shown and compared.
   Tests the following:
   - each tag made, read back, written as the suites write it
   - equal by tag and payload: an integer is not a real nor a text of it
@@ -641,6 +648,7 @@ d_tests_interp_values()
 
 /*
 d_tests_interp_run_sequences
+  `a ; b`: both run, b's outcome; a newline as `;`.
   Tests the following:
   - `a ; b` runs both, and comes to b's value and status, whatever a's
   - each pipeline of a sequence is given the sequence's input
@@ -694,6 +702,7 @@ d_tests_interp_run_sequences()
 
 /*
 d_tests_interp_run_pipelines
+  `a | b`: each stage the value of the one before.
   Tests the following:
   - each stage takes the value of the one before; the first the input
   - a stage that comes to no (1) does not end the pipeline
@@ -740,6 +749,7 @@ d_tests_interp_run_pipelines()
 
 /*
 d_tests_interp_run_trouble
+  Trouble ends a pipeline; unknown verbs, throws, bad scripts.
   Tests the following:
   - a stage in trouble ends its pipeline: the stages after it not run, its
     outcome the pipeline's, with its span
@@ -751,7 +761,6 @@ bool
 d_tests_interp_run_trouble()
 {
     const DCommands table_of = table();
-    DOutcome        out;
     bool            held     = true;
 
     held = ( (runs_as("echo x | fail | seen z",
@@ -773,8 +782,9 @@ d_tests_interp_run_trouble()
                       "a,b,c")) &&
              (held) );
 
-    out  = evaluate(parse_line("echo x | fail | seen z"),
-                    table_of);
+    DOutcome out = evaluate(parse_line("echo x | fail | seen z"),
+                            table_of);
+
     held = ( (D_TEST_EXPECT( (out.status == 2)  &&
                              (out.offset == 9u) &&
                              (out.length == 4u) )) &&
@@ -813,6 +823,7 @@ d_tests_interp_run_trouble()
 
 /*
 d_tests_interp_run_logic
+  `and` and `or` by truth, short-circuiting; `not`; trouble in an operand.
   Tests the following:
   - `and` runs its next operand only while each before is true, `or` only
     while each is false; each comes to the operand that decided it, its
@@ -924,6 +935,7 @@ d_tests_interp_run_logic()
 
 /*
 d_tests_interp_run_compare
+  Comparisons by number, by text, by structure; `=~` by ERE.
   Tests the following:
   - two numbers numerically, an integer and a real alike; a number and a
     text that reads wholly as one numerically; two texts by code point,

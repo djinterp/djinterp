@@ -2986,10 +2986,12 @@ d_internal_cli_sweep_get(
     return true;
 }
 
+#if D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)
+
 /**
  * @brief Whether the working directory holds a file a write left beside
  *        the one it wrote: a name with `.~` in it, as d_cli_write_file
- *        names the file it writes before renaming it.
+ *        names the file it writes before renaming it. Windows' search.
  *
  * @return whether such a file is there.
  */
@@ -2997,10 +2999,8 @@ static
 bool
 d_internal_cli_sweep_leftover(void)
 {
-    bool found = false;
-
-#if D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)
-    struct _finddata_t entry;
+    bool               found = false;
+    struct _finddata_t entry;  // filled before it is read
     const intptr_t     search = _findfirst("*",
                                            &entry);
 
@@ -3020,7 +3020,24 @@ d_internal_cli_sweep_leftover(void)
     {
         (void)_findclose(search);
     }
+
+    return found;
+}
+
 #else
+
+/**
+ * @brief Whether the working directory holds a file a write left beside
+ *        the one it wrote: a name with `.~` in it, as d_cli_write_file
+ *        names the file it writes before renaming it. POSIX's directory.
+ *
+ * @return whether such a file is there.
+ */
+static
+bool
+d_internal_cli_sweep_leftover(void)
+{
+    bool                 found     = false;
     DIR* const           directory = opendir(".");
     const struct dirent* entry     = NULL;
 
@@ -3038,10 +3055,11 @@ d_internal_cli_sweep_leftover(void)
     {
         (void)closedir(directory);
     }
-#endif
 
     return found;
 }
+
+#endif  // D_ENV_IS_OS_WINDOWS
 
 /**
  * @brief Holds a file to what it should hold - or, for NULL, to not being
