@@ -58,9 +58,9 @@ using namespace ::bitwisedom;
 // 1.  HELPERS
 //==============================================================================
 
-// g_held
+// dj_internal_held
 //   variable: whether every check of the running section has held.
-bool g_held = true;
+bool dj_internal_held = true;
 
 /**
  * @brief Counts a check in the running section's verdict.
@@ -73,8 +73,8 @@ checked(
     bool _held
 )
 {
-    g_held = ( (g_held) &&
-               (_held) );
+    dj_internal_held = ( (dj_internal_held) &&
+                         (_held) );
 
     return _held;
 }
@@ -91,10 +91,10 @@ template<void (*Section)()>
 bool
 section()
 {
-    g_held = true;
+    dj_internal_held = true;
     Section();
 
-    return g_held;
+    return dj_internal_held;
 }
 
 // D_BM_CHECK
@@ -5044,9 +5044,9 @@ self_test_written()
 // 3.  THE SUITE
 //==============================================================================
 
-// SECTIONS
+// sections
 //   constant: the suite's sections, in the order they run.
-const struct dj_test_case_spec SECTIONS[] =
+const struct dj_test_case_spec sections[] =
 {
     { "bits_masks_and_runs",
       "bits: masks and runs",
@@ -5218,27 +5218,27 @@ const struct dj_test_case_spec SECTIONS[] =
       0 }
 };
 
-// BLOCKS
+// blocks
 //   constant: the suite's one block.
-const struct dj_test_block_spec BLOCKS[] =
+const struct dj_test_block_spec blocks[] =
 {
     { "model",
       "the model: bits, sheets, the generator, files, edits and settings",
-      SECTIONS,
-      sizeof(SECTIONS) / sizeof(SECTIONS[0]),
+      sections,
+      sizeof(sections) / sizeof(sections[0]),
       NULL,
       NULL,
       NULL,
       NULL }
 };
 
-// MODULE
+// module
 //   constant: the suite, as a module of DTest's C face.
-const struct dj_test_module_spec MODULE =
+const struct dj_test_module_spec module =
 {
     "bitwisedom",
     "bitwisedom's model (inc/djinterp/tools/bitwisedom)",
-    BLOCKS,
+    blocks,
     1u,
     NULL,
     NULL
@@ -5259,14 +5259,14 @@ main(
     char** _argv
 )
 {
-    static const struct dj_test_module_spec* const MODULES[] =
+    static const struct dj_test_module_spec* const modules[] =
     {
-        &MODULE
+        &module
     };
 
     return d_test_run_modules(_argc,
                               _argv,
                               "bitwisedom: the model",
-                              MODULES,
+                              modules,
                               1u);
 }

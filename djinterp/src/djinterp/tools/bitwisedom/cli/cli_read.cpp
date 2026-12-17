@@ -53,14 +53,14 @@ namespace cmd
 namespace
 {
 
-// LANGUAGES / FORMS / STYLES / WORDS / SHAPES
+// languages / forms / styles / words / shapes
 //   constants: the words of gen's and convert's choices, each in its
 // enumeration's order.
-const std::vector<std::string> LANGUAGES = { "c", "cpp" };
-const std::vector<std::string> FORMS     = { "macros", "constants" };
-const std::vector<std::string> STYLES    = { "djinterp", "plain" };
-const std::vector<std::string> WORDS     = { "8", "16", "32", "64" };
-const std::vector<std::string> SHAPES    = { "sheet", "bitfield", "export" };
+const std::vector<std::string> languages = { "c", "cpp" };
+const std::vector<std::string> forms     = { "macros", "constants" };
+const std::vector<std::string> styles    = { "djinterp", "plain" };
+const std::vector<std::string> words     = { "8", "16", "32", "64" };
+const std::vector<std::string> shapes    = { "sheet", "bitfield", "export" };
 
 // INDENT
 //   constant: what a row of decode's or eval's table starts with, under the
@@ -368,19 +368,19 @@ apply_settings(
                                                        _command,
                                                        "--lang",
                                                        _request.lang,
-                                                       LANGUAGES,
+                                                       languages,
                                                        status);
     const int                      form   = word_given(_program,
                                                        _command,
                                                        "--form",
                                                        _request.form,
-                                                       FORMS,
+                                                       forms,
                                                        status);
     const int                      style  = word_given(_program,
                                                        _command,
                                                        "--style",
                                                        _request.style,
-                                                       STYLES,
+                                                       styles,
                                                        status);
     const int                      level  = word_given(_program,
                                                        _command,
@@ -392,7 +392,7 @@ apply_settings(
                                                        _command,
                                                        "--word",
                                                        _request.word,
-                                                       WORDS,
+                                                       words,
                                                        status);
 
     // a setting refused
@@ -1476,7 +1476,7 @@ run_convert(
 )
 {
     const int   shape  = choice_of(_request.to,
-                                   SHAPES);
+                                   shapes);
     std::string date;
     DSource     read;
     int         status = D_CLI_EXIT_OK;
@@ -1488,7 +1488,7 @@ run_convert(
                         _command,
                         "--to",
                         _request.to,
-                        SHAPES);
+                        shapes);
     }
 
     // a --date it does not take, or the sheet could not be read

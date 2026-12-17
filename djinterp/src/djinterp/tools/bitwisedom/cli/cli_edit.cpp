@@ -48,11 +48,11 @@ namespace cmd
 namespace
 {
 
-// MODELS / NEW_SHAPES
+// models / new_shapes
 //   constants: the data models' words, and the shapes a new sheet is
 // written in.
-const std::vector<std::string> MODELS     = { "lp64", "llp64", "ilp32" };
-const std::vector<std::string> NEW_SHAPES = { "sheet", "bitfield" };
+const std::vector<std::string> models     = { "lp64", "llp64", "ilp32" };
+const std::vector<std::string> new_shapes = { "sheet", "bitfield" };
 
 // NEXT
 //   constant: what --bit and --lsb are, given alone: the next bit free.
@@ -62,10 +62,10 @@ const char* const NEXT = "next";
 //   constant: the heading help lists the definitions' options under.
 const char* const DEFINITIONS = "Definitions";
 
-// KINDS
+// kinds
 //   constant: the options that choose each definition, in DDefKind's order,
 // then a group's: one or two names each, the second "" where there is none.
-const char* const KINDS[][2] = {
+const char* const kinds[][2] = {
     { "--bit",   ""            },
     { "--bits",  "--lsb"       },
     { "--field", ""            },
@@ -89,9 +89,9 @@ struct DPart
     DDefKind    kind;
 };
 
-// PARTS
+// part_options
 //   constant: every part's option.
-const DPart PARTS[] = {
+const DPart part_options[] = {
     { "--width",    DDefKind::range       },
     { "--number",   DDefKind::field_value },
     { "--encoding", DDefKind::field_value },
@@ -99,19 +99,19 @@ const DPart PARTS[] = {
     { "--params",   DDefKind::macro       },
     { "--callable", DDefKind::macro       } };
 
-// ROW_OPTIONS
+// row_options
 //   constant: the options of what a row says besides its definition.
-const char* const ROW_OPTIONS[] = {
+const char* const row_options[] = {
     "--note", "--short", "--prefix", "--suffix", "--colour", "--emit",
     "--isolate", "--name-children", "--exclusive", "--radix", "--int-suffix",
     "--digits" };
 
-// KIND_WORDS / KIND_OPTION
+// kind_words / kind_option
 //   constants: each definition as a person names it, and the option that
 // chooses it, in DDefKind's order.
-const char* const KIND_WORDS[]  = { "a bit", "a range", "a value",
+const char* const kind_words[]  = { "a bit", "a range", "a value",
                                     "a literal", "an expression", "a macro" };
-const char* const KIND_OPTION[] = { "--bit", "--lsb", "--field", "--value",
+const char* const kind_option[] = { "--bit", "--lsb", "--field", "--value",
                                     "--expr", "--body" };
 
 // ONE_DEFINITION
@@ -223,7 +223,7 @@ run_new(
 {
     DI64      width = 0;
     const int shape = choice_of(_request.to,
-                                NEW_SHAPES);
+                                new_shapes);
 
     // a --width that is no width a sheet can have
     if ( (!read_number(_request.width,
@@ -244,7 +244,7 @@ run_new(
                         _command,
                         "--to",
                         _request.to,
-                        NEW_SHAPES);
+                        new_shapes);
     }
 
     DSheet made = make_document(_request.title,
@@ -310,12 +310,12 @@ import_settings(
     const int                      model  = given(_command,
                                                   "--model")
                                             ? choice_of(_request.model,
-                                                        MODELS)
+                                                        models)
                                             : static_cast<int>(
                                                   host_data_model());
 
     _shape = choice_of(_request.to,
-                       NEW_SHAPES);
+                       new_shapes);
 
     // a --level it does not take
     if (level < 0)
@@ -334,7 +334,7 @@ import_settings(
                         _command,
                         "--model",
                         _request.model,
-                        MODELS);
+                        models);
     }
 
     // a shape it does not take
@@ -344,7 +344,7 @@ import_settings(
                         _command,
                         "--to",
                         _request.to,
-                        NEW_SHAPES);
+                        new_shapes);
     }
 
     _options.level     = static_cast<DStandard>(level);
@@ -544,9 +544,9 @@ struct DRowOptions
  * @brief Says which definition the options choose.
  *
  * @param[in] _command  the command.
- * @return its index in KINDS; -1 for none, and KIND_COUNT for more than one.
+ * @return its index in kinds; -1 for none, and KIND_COUNT for more than one.
  *
- * Which definition the options choose: its index in KINDS; -1 for none, and
+ * Which definition the options choose: its index in kinds; -1 for none, and
  * KIND_COUNT for more than one.
  */
 int
@@ -561,10 +561,10 @@ chosen_kind(
     for (int i = 0; i < KIND_COUNT; ++i)
     {
         const bool named = ( (given(_command,
-                                    KINDS[i][0])) ||
-                             ( (KINDS[i][1][0] != '\0') &&
+                                    kinds[i][0])) ||
+                             ( (kinds[i][1][0] != '\0') &&
                                (given(_command,
-                                      KINDS[i][1])) ) );
+                                      kinds[i][1])) ) );
 
         found = named ? i : found;
         count += named ? 1 : 0;
@@ -601,7 +601,7 @@ parts_fit(
     const int kind = static_cast<int>(_kind);
 
     // each part's option, given for another definition
-    for (const DPart& each : PARTS)
+    for (const DPart& each : part_options)
     {
         // not given, or the chosen definition's
         if ( (!given(_command,
@@ -617,10 +617,10 @@ parts_fit(
                    _command,
                    _chosen
                        ? std::string(each.option) + " goes with " +
-                         KIND_OPTION[owner]
+                         kind_option[owner]
                        : std::string(each.option) + " is " +
-                         KIND_WORDS[owner] + "'s, and " + _name + " is " +
-                         KIND_WORDS[kind]);
+                         kind_words[owner] + "'s, and " + _name + " is " +
+                         kind_words[kind]);
     }
 
     // a range's own bits give its width
@@ -1743,7 +1743,7 @@ anything_given(
     bool found = (_kind >= 0);
 
     // each definition's part
-    for (const DPart& each : PARTS)
+    for (const DPart& each : part_options)
     {
         found = ( (found) ||
                   (given(_command,
@@ -1751,7 +1751,7 @@ anything_given(
     }
 
     // each of a row's options
-    for (const char* const each : ROW_OPTIONS)
+    for (const char* const each : row_options)
     {
         found = ( (found) ||
                   (given(_command,
@@ -1790,7 +1790,7 @@ change_definition(
     bool              parts  = false;
 
     // a part of a definition given?
-    for (const DPart& each : PARTS)
+    for (const DPart& each : part_options)
     {
         parts = ( (parts) ||
                   (given(_command,
@@ -2240,7 +2240,7 @@ define_import(
         .default_str("c99");
     made.add_option("--model",
                     request->model,
-                    "the data model: " + word_list(MODELS))
+                    "the data model: " + word_list(models))
         .type_name("MODEL")
         .default_str("this machine's");
     made.add_option("--title",

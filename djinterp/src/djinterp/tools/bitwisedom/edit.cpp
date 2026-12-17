@@ -39,10 +39,10 @@ namespace bitwisedom
 namespace
 {
 
-// BASES
+// bases
 //   constant: the names a new symbol takes, by its definition, in
 // DDefKind's order.
-const char* const BASES[DEF_KIND_COUNT] = {
+const char* const bases[DEF_KIND_COUNT] = {
     "FLAG", "FIELD", "VALUE", "VALUE", "COMBINED", "MACRO" };
 
 /**
@@ -222,7 +222,7 @@ fresh_name(
     return unique_name(_sheet,
                        (_kind == DRowKind::group)
                            ? std::string("Group")
-                           : std::string(BASES[index]));
+                           : std::string(bases[index]));
 }
 
 /*

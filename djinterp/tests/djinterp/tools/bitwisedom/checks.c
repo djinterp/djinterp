@@ -42,14 +42,15 @@
 // environment, its NUL's byte included; a longer one is not changed.
 #define D_TESTS_BITWISEDOM_NAME_MAX 256
 
-// d_tests_bitwisedom_values
+// dj_internal_tests_bitwisedom_values
 //   variable: the KEY=VALUE arguments the runner was given, as they were
 // given, in order.
-static const char* d_tests_bitwisedom_values[D_TESTS_BITWISEDOM_VALUES_MAX];
+static const char*
+dj_internal_tests_bitwisedom_values[D_TESTS_BITWISEDOM_VALUES_MAX];
 
-// d_tests_bitwisedom_value_count
-//   variable: how many d_tests_bitwisedom_values holds.
-static size_t d_tests_bitwisedom_value_count = 0u;
+// dj_internal_tests_bitwisedom_value_count
+//   variable: how many dj_internal_tests_bitwisedom_values holds.
+static size_t dj_internal_tests_bitwisedom_value_count = 0u;
 
 
 //==============================================================================
@@ -95,7 +96,7 @@ d_tests_bitwisedom_take(
         if (value)
         {
             // no room for another value: the run stops
-            if (d_tests_bitwisedom_value_count ==
+            if (dj_internal_tests_bitwisedom_value_count ==
                 D_TESTS_BITWISEDOM_VALUES_MAX)
             {
                 fprintf(stderr,
@@ -105,8 +106,9 @@ d_tests_bitwisedom_take(
                 return NULL;
             }
 
-            d_tests_bitwisedom_values[d_tests_bitwisedom_value_count++] =
-                argument;
+            const size_t slot = dj_internal_tests_bitwisedom_value_count++;
+
+            dj_internal_tests_bitwisedom_values[slot] = argument;
 
             continue;
         }
@@ -142,9 +144,9 @@ d_tests_bitwisedom_value(
     const size_t length = strlen(_key);
 
     // from the last value given to the first
-    for (size_t at = d_tests_bitwisedom_value_count; at > 0u; --at)
+    for (size_t at = dj_internal_tests_bitwisedom_value_count; at > 0u; --at)
     {
-        const char* const value = d_tests_bitwisedom_values[at - 1u];
+        const char* const value = dj_internal_tests_bitwisedom_values[at - 1u];
 
         // the key, then its `=`
         if ( (strncmp(value,
@@ -247,7 +249,7 @@ d_tests_bitwisedom_text_free(
  */
 static
 size_t
-d_tests_bitwisedom_list_count(
+d_internal_bitwisedom_list_count(
     const char* const* _list
 )
 {
@@ -280,14 +282,14 @@ d_tests_bitwisedom_list_count(
  */
 static
 bool
-d_tests_bitwisedom_words(
+d_internal_bitwisedom_words(
     const struct dj_tests_bitwisedom_run* _run,
     struct dj_tests_bitwisedom_text*      _storage,
     const char**                          _words
 )
 {
     const char* const prefix = (_run->prefix == NULL) ? "" : _run->prefix;
-    const size_t      own    = d_tests_bitwisedom_list_count(_run->argv);
+    const size_t      own    = d_internal_bitwisedom_list_count(_run->argv);
     size_t            count  = 0u;
 
     // the emulator's words, their `;`s made NULs
@@ -354,7 +356,7 @@ d_tests_bitwisedom_words(
  */
 static
 bool
-d_tests_bitwisedom_widen(
+d_internal_bitwisedom_widen(
     struct dj_tests_bitwisedom_text* _wide,
     const char*                      _utf8,
     size_t                           _size
@@ -422,7 +424,7 @@ d_tests_bitwisedom_widen(
  */
 static
 bool
-d_tests_bitwisedom_quote(
+d_internal_bitwisedom_quote(
     struct dj_tests_bitwisedom_text* _line,
     const char*                      _argument
 )
@@ -519,7 +521,7 @@ d_tests_bitwisedom_quote(
  */
 static
 bool
-d_tests_bitwisedom_named(
+d_internal_bitwisedom_named(
     const wchar_t*     _entry,
     const char* const* _list
 )
@@ -588,7 +590,7 @@ d_tests_bitwisedom_named(
  */
 static
 bool
-d_tests_bitwisedom_block(
+d_internal_bitwisedom_block(
     const struct dj_tests_bitwisedom_run* _run,
     struct dj_tests_bitwisedom_text*      _block
 )
@@ -604,10 +606,10 @@ d_tests_bitwisedom_block(
          entry += wcslen(entry) + 1u)
     {
         // a variable the program sets or unsets: left out here
-        if ( (d_tests_bitwisedom_named(entry,
-                                       _run->set)) ||
-             (d_tests_bitwisedom_named(entry,
-                                       _run->unset)) )
+        if ( (d_internal_bitwisedom_named(entry,
+                                          _run->set)) ||
+             (d_internal_bitwisedom_named(entry,
+                                          _run->unset)) )
         {
             continue;
         }
@@ -627,12 +629,12 @@ d_tests_bitwisedom_block(
     // the program's own, each ended by a NUL
     for (size_t at = 0u;
          ( (held) &&
-           (at < d_tests_bitwisedom_list_count(_run->set)) );
+           (at < d_internal_bitwisedom_list_count(_run->set)) );
          ++at)
     {
-        held = ( (d_tests_bitwisedom_widen(_block,
-                                           _run->set[at],
-                                           strlen(_run->set[at]))) &&
+        held = ( (d_internal_bitwisedom_widen(_block,
+                                              _run->set[at],
+                                              strlen(_run->set[at]))) &&
                  (d_tests_bitwisedom_text_add(_block,
                                               (const char*)&nul,
                                               sizeof(nul))) );
@@ -654,7 +656,7 @@ d_tests_bitwisedom_block(
  */
 static
 HANDLE
-d_tests_bitwisedom_handle(
+d_internal_bitwisedom_handle(
     const char* _path,
     bool        _write
 )
@@ -670,9 +672,9 @@ d_tests_bitwisedom_handle(
     attributes.bInheritHandle = TRUE;
 
     // the path as UTF-16, then the file
-    if ( (d_tests_bitwisedom_widen(&wide,
-                                   path,
-                                   strlen(path))) &&
+    if ( (d_internal_bitwisedom_widen(&wide,
+                                      path,
+                                      strlen(path))) &&
          (d_tests_bitwisedom_text_add(&wide,
                                       (const char*)&nul,
                                       sizeof(nul))) )
@@ -701,7 +703,7 @@ d_tests_bitwisedom_handle(
  */
 static
 int
-d_tests_bitwisedom_start(
+d_internal_bitwisedom_start(
     const struct dj_tests_bitwisedom_run* _run,
     const char* const*                    _words,
     int*                                  _status
@@ -715,14 +717,14 @@ d_tests_bitwisedom_start(
     PROCESS_INFORMATION             process  = {0};
     const wchar_t                   nul      = L'\0';
     const HANDLE                    input    =
-        d_tests_bitwisedom_handle(_run->input,
-                                  false);
+        d_internal_bitwisedom_handle(_run->input,
+                                     false);
     const HANDLE                    output   =
-        d_tests_bitwisedom_handle(_run->output,
-                                  true);
+        d_internal_bitwisedom_handle(_run->output,
+                                     true);
     const HANDLE                    error    =
-        d_tests_bitwisedom_handle(_run->error,
-                                  true);
+        d_internal_bitwisedom_handle(_run->error,
+                                     true);
     bool                            held     = true;
     BOOL                            started  = FALSE;
 
@@ -741,28 +743,28 @@ d_tests_bitwisedom_start(
         }
 
         held = ( (held) &&
-                 (d_tests_bitwisedom_quote(&line,
-                                           _words[at])) );
+                 (d_internal_bitwisedom_quote(&line,
+                                              _words[at])) );
     }
 
     // the line and the directory as UTF-16, and the environment
     held = ( (held)                                     &&
-             (d_tests_bitwisedom_widen(&wide,
-                                       line.data,
-                                       line.length))    &&
+             (d_internal_bitwisedom_widen(&wide,
+                                          line.data,
+                                          line.length)) &&
              (d_tests_bitwisedom_text_add(&wide,
                                           (const char*)&nul,
                                           sizeof(nul))) &&
-             (d_tests_bitwisedom_block(_run,
-                                       &block)) );
+             (d_internal_bitwisedom_block(_run,
+                                          &block)) );
 
     // the directory as UTF-16 too, when one is given
     if ( (held) &&
          (_run->work != NULL) )
     {
-        held = ( (d_tests_bitwisedom_widen(&work,
-                                           _run->work,
-                                           strlen(_run->work))) &&
+        held = ( (d_internal_bitwisedom_widen(&work,
+                                              _run->work,
+                                              strlen(_run->work))) &&
                  (d_tests_bitwisedom_text_add(&work,
                                               (const char*)&nul,
                                               sizeof(nul))) );
@@ -854,7 +856,7 @@ d_tests_bitwisedom_start(
  */
 static
 void
-d_tests_bitwisedom_become(
+d_internal_bitwisedom_become(
     const struct dj_tests_bitwisedom_run* _run,
     const char* const*                    _words
 )
@@ -870,15 +872,15 @@ d_tests_bitwisedom_become(
                                    0644);
 
     // the three streams, then the directory
-    if ( (input < 0)                            ||
-         (output < 0)                           ||
-         (error < 0)                            ||
+    if ( (input < 0)                         ||
+         (output < 0)                        ||
+         (error < 0)                         ||
          (d_file_dup2_fd(input,
-                         STDIN_FILENO) < 0)     ||
+                         STDIN_FILENO) < 0)  ||
          (d_file_dup2_fd(output,
-                         STDOUT_FILENO) < 0)    ||
+                         STDOUT_FILENO) < 0) ||
          (d_file_dup2_fd(error,
-                         STDERR_FILENO) < 0)    ||
+                         STDERR_FILENO) < 0) ||
          ( (_run->work != NULL) &&
            (d_dir_set_current(_run->work) != 0) ) )
     {
@@ -886,13 +888,15 @@ d_tests_bitwisedom_become(
     }
 
     // the variables unset
-    for (size_t at = 0u; at < d_tests_bitwisedom_list_count(_run->unset); ++at)
+    for (size_t at = 0u;
+         at < d_internal_bitwisedom_list_count(_run->unset);
+         ++at)
     {
         (void)unsetenv(_run->unset[at]);
     }
 
     // the variables set, each name copied out of its NAME=VALUE
-    for (size_t at = 0u; at < d_tests_bitwisedom_list_count(_run->set); ++at)
+    for (size_t at = 0u; at < d_internal_bitwisedom_list_count(_run->set); ++at)
     {
         const char* const setting = _run->set[at];
         const char* const equals  = strchr(setting,
@@ -945,7 +949,7 @@ d_tests_bitwisedom_become(
  */
 static
 int
-d_tests_bitwisedom_start(
+d_internal_bitwisedom_start(
     const struct dj_tests_bitwisedom_run* _run,
     const char* const*                    _words,
     int*                                  _status
@@ -967,8 +971,8 @@ d_tests_bitwisedom_start(
     // the child: it becomes the program, and leaves only by _exit
     if (child == 0)
     {
-        d_tests_bitwisedom_become(_run,
-                                  _words);
+        d_internal_bitwisedom_become(_run,
+                                     _words);
     }
 
     // its end, waited for through signals
@@ -1018,13 +1022,13 @@ d_tests_bitwisedom_run(
     const char* words[D_TESTS_BITWISEDOM_WORDS_MAX + 1u] = {0};
 
     // started only with its words made
-    if (d_tests_bitwisedom_words(_run,
-                                 &storage,
-                                 words))
+    if (d_internal_bitwisedom_words(_run,
+                                    &storage,
+                                    words))
     {
-        result = d_tests_bitwisedom_start(_run,
-                                          words,
-                                          _status);
+        result = d_internal_bitwisedom_start(_run,
+                                             words,
+                                             _status);
     }
 
     d_tests_bitwisedom_text_free(&storage);
