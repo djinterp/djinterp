@@ -132,6 +132,16 @@ Q q.did.as          : did {SUBJ} {verb.base} as {COORD} {many ARG}           => 
 Q q.did.obj.as      : did {SUBJ} {verb.base} {OBJ} as {COORD} {many ARG}     => (question (clause $2 (subj $1) (obj $3) (tense past) (as $4) $5...))
 Q q.did.obj.to      : did {SUBJ} {verb.base} {OBJ} to {IMP}                  => (question (clause $2 (subj $1) (obj $3) (tense past) (to $4)))
 Q q.did.obj.that    : did {SUBJ} {verb.base} {OBJ} that {CL}                 => (question (clause $2 (subj $1) (obj $3) (tense past) (that $4)))
+# a modal question with a complement: plain "to" and "that", and the four
+# ("can you tell it to stop?", "could you load it as a module?"); and plain
+# "that" asked with "did", as "to" is (DS82 A)
+Q q.modal.to        : {modal} {SUBJ} {verb.base} to {IMP}                    => (question (clause $3 (subj $2) (modal $1) (to $4)))
+Q q.modal.that      : {modal} {SUBJ} {verb.base} [that] {CL}                 => (question (clause $3 (subj $2) (modal $1) (that $4)))
+Q q.modal.as        : {modal} {SUBJ} {verb.base} as {COORD} {many ARG}       => (question (clause $3 (subj $2) (modal $1) (as $4) $5...))
+Q q.modal.obj.as    : {modal} {SUBJ} {verb.base} {OBJ} as {COORD} {many ARG} => (question (clause $3 (subj $2) (obj $4) (modal $1) (as $5) $6...))
+Q q.modal.obj.to    : {modal} {SUBJ} {verb.base} {OBJ} to {IMP}              => (question (clause $3 (subj $2) (obj $4) (modal $1) (to $5)))
+Q q.modal.obj.that  : {modal} {SUBJ} {verb.base} {OBJ} that {CL}             => (question (clause $3 (subj $2) (obj $4) (modal $1) (that $5)))
+Q q.did.that        : did {SUBJ} {verb.base} [that] {CL}                     => (question (clause $2 (subj $1) (tense past) (that $3)))
 Q q.modal           : {modal} {SUBJ} {verb.base} {OBJ} {many ARG}    => (question (clause $3 (subj $2) (obj $4) (modal $1) $5...))
 Q q.modal.intr      : {modal} {SUBJ} {verb.base} {many ARG}          => (question (clause $3 (subj $2) (modal $1) $4...))
 Q q.prog            : {=be.pres@1} {SUBJ} {verb.ger} {OBJ} {many ARG}     => (question (clause $2 (subj $1) (obj $3) (aspect progressive) $4...))
@@ -258,6 +268,10 @@ CL cl.modal.as         : {SUBJ} {modal} {verb.base} as {COORD} {many ARG}       
 CL cl.modal.obj.as     : {SUBJ} {modal} {verb.base} {OBJ} as {COORD} {many ARG}     => (clause $3 (subj $1) (obj $4) (modal $2) (as $5) $6...)
 CL cl.modal.obj.to     : {SUBJ} {modal} {verb.base} {OBJ} to {IMP}                  => (clause $3 (subj $1) (obj $4) (modal $2) (to $5))
 CL cl.modal.obj.that   : {SUBJ} {modal} {verb.base} {OBJ} that {CL}                 => (clause $3 (subj $1) (obj $4) (modal $2) (that $5))
+# plain "that" with "do not" and with a modal, as "to" has them (DS82 A):
+# "you do not say that it is empty", "you can say that it is empty"
+CL cl.do.not.that      : {SUBJ} {=do@1} not {verb.base} [that] {CL}                 => (clause $2 (subj $1) (that $3) (not))
+CL cl.modal.that       : {SUBJ} {modal} {verb.base} [that] {CL}                     => (clause $3 (subj $1) (modal $2) (that $4))
 
 # with a modal: can, may, must, will, ...; "cannot" is one word
 CL cl.cannot        : {SUBJ} cannot {verb.base} {OBJ} {many ARG}        => (clause $2 (subj $1) (obj $3) (modal can) $4... (not))

@@ -542,6 +542,18 @@ you seem like the box
 the program seemed like a stack
 you seem to stop
 
+## a modal question with a complement, and plain "that" in the forms "to"
+## has (DS82 A)
+can you tell it to stop?
+could you load it as a module?
+can you try to stop?
+can you say that it is empty? => can you say it is empty?
+could you stay as the top?
+can you tell it that the stack is empty?
+you do not say that it is empty => you do not say it is empty
+you can say that it is empty => you can say it is empty
+did you say that it was empty? => did you say it was empty?
+
 ## what a verb's frames do not take, or need: nothing reads these
 x push 3 from the stack
 x pop 5 onto the stack
@@ -555,6 +567,9 @@ x you can pop it that the stack is empty
 x you do not stop it to push
 x you seem
 x you seem the box
+x can you pop it to stop?
+x can you push 5 as the top?
+x you can pop that it is empty
 
 ## an adjective's degree (DS62 A): its comparative with "than", its
 ## superlative after "the", and "as ... as"; -er where the word has the form,
