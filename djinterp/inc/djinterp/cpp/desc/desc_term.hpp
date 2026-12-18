@@ -19,11 +19,11 @@
 *
 * OPTIONS
 * -------
-*   None.
+*   None: nothing in this header is chosen at run time.
 *
 * CONFIGURATION
 * -------------
-*   None of its own. C++98 or later.
+*   None: no knob of its own changes it. C++98 or later.
 *
 *
 * path:      /inc/djinterp/cpp/desc/desc_term.hpp

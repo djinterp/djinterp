@@ -31,17 +31,17 @@
 *
 * OPTIONS
 * -------
-*   None.
+*   None: nothing in this header is chosen at run time.
 *
 * CONFIGURATION
 * -------------
-*   None. C++98 or later.
+*   None: no knob of its own changes it. C++98 or later.
 *
 *
 * path:      /inc/djinterp/cpp/desc/desc_object.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.25
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*

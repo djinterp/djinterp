@@ -25,17 +25,17 @@
 *
 * OPTIONS
 * -------
-*   None.
+*   None: nothing in this header is chosen at run time.
 *
 * CONFIGURATION
 * -------------
-*   None. C++98 or later; concepts from C++20.
+*   None: no knob of its own changes it. C++98 or later; concepts from C++20.
 *
 *
 * path:      /inc/djinterp/cpp/desc/desc_features.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.25
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*

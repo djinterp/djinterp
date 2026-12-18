@@ -12,17 +12,18 @@
 *
 * OPTIONS
 * -------
-*   None.
+*   None: nothing in this header is chosen at run time.
 *
 * CONFIGURATION
 * -------------
-*   None. C++98 or later; the lambda forms are tested from C++11.
+*   None: no knob of its own changes it. C++98 or later; the lambda forms are
+* tested from C++11.
 *
 *
 * path:      /tests/djinterp/cpp/desc/desc_session_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*

@@ -24,18 +24,18 @@
 *
 * OPTIONS
 * -------
-*   None.
+*   None: nothing in this header is chosen at run time.
 *
 * CONFIGURATION
 * -------------
-*   None of its own. C++98 or later; a DLexicon moves from C++11 and copies at
-* no level.
+*   None: no knob of its own changes it. C++98 or later; a DLexicon moves from
+* C++11 and copies at no level.
 *
 *
 * path:      /inc/djinterp/cpp/desc/desc_lexicon.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*
