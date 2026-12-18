@@ -14,6 +14,10 @@
 *   DCRecursive  the platform's recursive mutex
 *   DCSpinlock   a test-and-set spinlock (std::atomic_flag)
 *
+*   DCExclusive keeps other threads out everywhere, but whether its holder may
+* take it again is the platform's: the CRITICAL_SECTION it wraps on Windows
+* lets it, the default pthread mutex does not. Code meant for both takes it
+* once.
 *   The header is empty below C++11.
 *
 * HOW TO USE
@@ -34,7 +38,7 @@
 * path:      /inc/djinterp/cpp/sync/lock_policy_c.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.07
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*
@@ -582,7 +586,8 @@ private:
 #if D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)
 
 // DCExclusive
-//   struct: lock policy using Win32 CRITICAL_SECTION.
+//   struct: lock policy using Win32 CRITICAL_SECTION, which lets its holder
+// take it again (see the banner).
 struct DCExclusive
 {
     typedef DCMutexWin32                    mutex_type;

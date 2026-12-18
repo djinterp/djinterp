@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/cpp/sync/lock_policy_c_tests_guards.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 // djinterp [test]                   lock_policy_c_tests_guards.cpp
 //   Section II: the C-backed RAII guards - DCLockGuard and DCSharedGuard.
@@ -34,8 +34,8 @@ NS_TESTING
 tests_lock_guard_acquires_on_construction
   building a DCLockGuard takes the underlying lock.
   Tests the following:
-  - while a DCLockGuard over a DCExclusive mutex is alive, a try_lock directly
-    on that mutex FAILS - the guard is holding it
+  - while a DCLockGuard over a DCExclusive mutex is alive, a try_lock on that
+    mutex from another thread FAILS - the guard is holding it
   - the guard held the lock for the whole scope
 */
 bool tests_lock_guard_acquires_on_construction()
@@ -44,8 +44,8 @@ bool tests_lock_guard_acquires_on_construction()
 
     DCLockGuard<DCExclusive::mutex_type> guard(mutex);
 
-    // the guard holds it, so a direct try fails
-    const bool held = (!mutex.try_lock());
+    // the guard holds it, so another thread's try fails
+    const bool held = (!try_lock_elsewhere(mutex));
 
     return held;
 }
@@ -54,7 +54,8 @@ bool tests_lock_guard_acquires_on_construction()
 tests_lock_guard_releases_on_destruction
   the lock is gone once the guard leaves scope.
   Tests the following:
-  - after the guard's scope ends, a try_lock on the mutex SUCCEEDS
+  - after the guard's scope ends, a try_lock on the mutex from another thread
+    SUCCEEDS
   So the destructor released what the constructor took.
 */
 bool tests_lock_guard_releases_on_destruction()
@@ -64,19 +65,14 @@ bool tests_lock_guard_releases_on_destruction()
     {
         DCLockGuard<DCExclusive::mutex_type> guard(mutex);
 
-        if (mutex.try_lock())
+        // should have been held
+        if (try_lock_elsewhere(mutex))
         {
-            mutex.unlock();
-            return false;   // should have been held
+            return false;
         }
     }
 
-    const bool released = mutex.try_lock();
-
-    if (released)
-    {
-        mutex.unlock();
-    }
+    const bool released = try_lock_elsewhere(mutex);
 
     return released;
 }
@@ -236,7 +232,7 @@ bool tests_the_guards_are_templates_over_any_c_mutex()
         DCExclusive::mutex_type mutex;
         {
             DCLockGuard<DCExclusive::mutex_type> guard(mutex);
-            exclusive_ok = (!mutex.try_lock());
+            exclusive_ok = (!try_lock_elsewhere(mutex));
         }
     }
 
@@ -257,7 +253,7 @@ bool tests_the_guards_are_templates_over_any_c_mutex()
         DCSpinlock::mutex_type mutex;
         {
             DCLockGuard<DCSpinlock::mutex_type> guard(mutex);
-            spin_ok = (!mutex.try_lock());   // guard holds the spinlock
+            spin_ok = (!try_lock_elsewhere(mutex));  // guard holds it
         }
     }
 #endif
