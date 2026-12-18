@@ -12,7 +12,7 @@
 * path:      /src/djinterp/tools/dawk/dtokens.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.19
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dtokens.h"  // corresponding header
 // std
@@ -947,7 +947,8 @@ d_internal_clang_lead(
 }
 
 /**
- * @brief Whether two spellings of a comment agree, carriage returns aside.
+ * @brief Whether two spellings of a token as it is written, a comment or a raw
+ *        string, agree, carriage returns aside.
  *
  * @param[in] _a         one spelling.
  * @param[in] _a_length  its length.
@@ -956,15 +957,16 @@ d_internal_clang_lead(
  * @return true when the two hold the same bytes once every carriage return is
  *         left out of each; false otherwise.
  *
- * A file checked out on Windows ends its lines CR LF. Parse's lexer keeps a
- * comment's carriage returns, as the file holds them; Clang's dump, as the
- * Windows runner writes and reads it, does not. Where a comment ends is the
- * same either way, and so is every line and column after it, so the two are
- * held to the same text without them.
+ * A file checked out on Windows ends its lines CR LF. Parse's lexer keeps the
+ * carriage returns of a token that runs over lines, a comment or a raw string,
+ * as the file holds them; Clang's dump, as the Windows runner writes and reads
+ * it, does not. Where such a token ends is the same either way, and so is
+ * every line and column after it, so the two are held to the same text without
+ * them.
  */
 static
 bool
-d_internal_clang_same_comment(
+d_internal_clang_same_written(
     const char* _a,
     size_t      _a_length,
     const char* _b,
@@ -1019,10 +1021,11 @@ d_internal_clang_same_comment(
  * @return true if so; false otherwise.
  *
  * Clang spells a token without its line splices, as the compiler reads it, but
- * a comment as it is written, from its first character: the splices before that
- * are left out, those inside kept, and its carriage returns aside (see
- * d_internal_clang_same_comment). Line and column are where the token begins,
- * at its first splice.
+ * a comment and a raw string as they are written, from their first character:
+ * the splices before that are left out, those inside kept, as a raw string's
+ * text keeps them to the compiler too. Carriage returns are set aside in
+ * those two (see d_internal_clang_same_written). Line and column are where
+ * the token begins, at its first splice.
  */
 static
 bool
@@ -1033,19 +1036,21 @@ d_internal_clang_matches(
     const struct dj_internal_clang_token* _clang
 )
 {
-    const char* const name = d_tokens_clang_name(_file,
-                                                 _token);
-    const size_t      lead = (_token->kind == D_TOKEN_COMMENT)
-                             ? d_internal_clang_lead(_file,
-                                                     _token)
-                             : 0u;
+    const char* const name    = d_tokens_clang_name(_file,
+                                                    _token);
+    const bool        written = ( (_token->kind == D_TOKEN_COMMENT)    ||
+                                  (_token->kind == D_TOKEN_RAW_STRING) );
+    const size_t      lead    = (written)
+                                ? d_internal_clang_lead(_file,
+                                                        _token)
+                                : 0u;
 
     return ( (strlen(name) == _clang->name_length)                       &&
              (memcmp(name,
                      _clang->name,
                      _clang->name_length) == 0)                          &&
-             ( (_token->kind == D_TOKEN_COMMENT)
-                 ? d_internal_clang_same_comment(_file->source.text
+             ( (written)
+                 ? d_internal_clang_same_written(_file->source.text
                                                      + _token->span.offset
                                                      + lead,
                                                  _token->span.length - lead,
