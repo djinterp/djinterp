@@ -1452,10 +1452,10 @@ d_internal_desc_says(
                                                                      eq,
                                                                      out);
         _pack->says[_pack->say_count].text = out;
-        out                                = d_internal_desc_say_text(
-            eq + 1 + strspn(eq + 1,
-                            " \t"),
-            out);
+        out                                =
+            d_internal_desc_say_text(eq + 1 + strspn(eq + 1,
+                                                     " \t"),
+                                     out);
 
         // each message before, for the same key
         for (size_t k = 0; k < _pack->say_count; ++k)

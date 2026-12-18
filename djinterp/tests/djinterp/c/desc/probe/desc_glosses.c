@@ -142,9 +142,8 @@ main(
         // each entry
         for (size_t i = 0; i < d_desc_lexicon_count(words[k]); ++i)
         {
-            const struct dj_desc_entry* e =
-                d_desc_lexicon_entry(words[k],
-                                     i);
+            const struct dj_desc_entry* e = d_desc_lexicon_entry(words[k],
+                                                                 i);
             char word[64] = { 0 };
 
             // none, or one with no gloss

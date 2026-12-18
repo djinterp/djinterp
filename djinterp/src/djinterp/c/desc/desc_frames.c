@@ -461,9 +461,9 @@ d_desc_frames_plan(
     const uint32_t                pp     = d_desc_symbol(_session,
                                                          "PP",
                                                          2u);
-    const unsigned                found  = d_internal_desc_frames_where(
-        _x->meaning,
-        clause);
+    const unsigned                found  =
+        d_internal_desc_frames_where(_x->meaning,
+                                     clause);
     const unsigned                where  = (found <= D_DESC_CLAUSE_WHERE)
                                            ? found : 0u;
 
@@ -657,10 +657,10 @@ d_internal_desc_frames_word(
     // the session's layers, topmost first, for the word
     for (size_t l = 0; l < _session->layer_count; ++l)
     {
-        const struct dj_desc_entry* entry = d_desc_lexicon_find_own(
-            _session->layers[l],
-            _lemma,
-            _category);
+        const struct dj_desc_entry* entry =
+            d_desc_lexicon_find_own(_session->layers[l],
+                                    _lemma,
+                                    _category);
 
         if (entry != NULL)
         {
@@ -683,10 +683,10 @@ d_desc_frames_has(
     const char*     _lemma
 )
 {
-    const struct dj_desc_entry* verb = d_internal_desc_frames_word(
-        _session,
-        _lemma,
-        D_DESC_CATEGORY_VERB);
+    const struct dj_desc_entry* verb =
+        d_internal_desc_frames_word(_session,
+                                    _lemma,
+                                    D_DESC_CATEGORY_VERB);
 
     return (verb != NULL) &&
            (verb->frames != NULL);
@@ -1710,11 +1710,11 @@ d_internal_desc_frames_unmap_item(
         return _clause;
     }
 
-    const uint32_t marker = d_internal_desc_frames_marker(
-        _session,
-        _frames,
-        item->items[0]->symbol,
-        _passive);
+    const uint32_t marker =
+        d_internal_desc_frames_marker(_session,
+                                      _frames,
+                                      item->items[0]->symbol,
+                                      _passive);
 
     // a role no frame marks: the clause as it is
     if (marker == 0u)
@@ -1805,11 +1805,11 @@ d_desc_frames_unmap(
          ++i)
     {
         said = d_internal_desc_frames_unmap_item(
-            _session,
-            verb->frames,
-            said,
-            i,
-            (_x->clause & D_DESC_CLAUSE_PASSIVE) != 0u);
+                   _session,
+                   verb->frames,
+                   said,
+                   i,
+                   (_x->clause & D_DESC_CLAUSE_PASSIVE) != 0u);
     }
 
     // a spent arena: no term

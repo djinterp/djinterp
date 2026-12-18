@@ -2165,8 +2165,8 @@ d_internal_desc_empties(
                    (g->elems[k].type == D_DESC_ELEM_LIST) ) &&
                  (d_internal_desc_category_bit(&g->elems[k]) & *_empty) )
             {
-                const char* name = d_desc_symbol_text(
-                                       _c->session,
+                const char* name =
+                    d_desc_symbol_text(_c->session,
                                        g->categories[g->elems[k].take & 0xFFu]);
                 d_internal_desc_refuse(_c,
                                        "a run, list or join of a "

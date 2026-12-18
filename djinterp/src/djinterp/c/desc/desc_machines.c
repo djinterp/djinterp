@@ -1654,8 +1654,7 @@ d_desc_write(
         return (said < 0) ? -1 : ((d_ostream_is_ok(_os) != 0) ? 0 : 1);
     }
 
-    const uint32_t flags =
-        d_internal_desc_flags(d_desc_option_format(_type));
+    const uint32_t flags = d_internal_desc_flags(d_desc_option_format(_type));
 
     if (d_desc_output_init(&out,
                            _os,
@@ -1732,8 +1731,7 @@ d_desc_write_shaped(
                ? D_DESC_FORM_TEXT
                : form;
 
-    const uint32_t flags =
-        d_internal_desc_flags(d_desc_option_format(_scope));
+    const uint32_t flags = d_internal_desc_flags(d_desc_option_format(_scope));
 
     if (d_desc_output_init(&out,
                            _os,

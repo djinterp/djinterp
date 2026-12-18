@@ -1925,14 +1925,12 @@ d_internal_desc_elicit_noun_flags(
         d_internal_desc_elicit_own_said(_form,
                                         "article");
     const struct dj_desc_language* lang    = d_desc_language(_form->session);
-    const int                      one     =
-        d_internal_desc_elicit_has(count,
-                                   "one",
-                                   3u);
-    const int                      much    =
-        d_internal_desc_elicit_has(count,
-                                   "much",
-                                   4u);
+    const int                      one     = d_internal_desc_elicit_has(count,
+                                                                        "one",
+                                                                        3u);
+    const int                      much    = d_internal_desc_elicit_has(count,
+                                                                        "much",
+                                                                        4u);
     unsigned                       flags   = _flags;
 
     // a count said: mass, plural only, or neither
@@ -3420,9 +3418,8 @@ d_internal_desc_elicit_make(
 )
 {
     char                                base[D_DESC_ELICIT_NAME] = { 0 };
-    const char*                         dot                      =
-        strchr(_name,
-               '.');
+    const char*                         dot                      = strchr(_name,
+                                                                          '.');
     const char*                         arg                      = NULL;
     const struct dj_internal_desc_pair* ask                      = NULL;
     struct dj_internal_desc_fill        fill                     =
@@ -3831,10 +3828,9 @@ d_internal_desc_elicit_left_noun(
         d_internal_desc_elicit_own_said(_form,
                                         "count");
     const struct dj_desc_language* lang  = d_desc_language(_form->session);
-    const int                      one   =
-        d_internal_desc_elicit_has(count,
-                                   "one",
-                                   3u);
+    const int                      one   = d_internal_desc_elicit_has(count,
+                                                                      "one",
+                                                                      3u);
 
     d_internal_desc_elicit_list_own(_form,
                                     "count",

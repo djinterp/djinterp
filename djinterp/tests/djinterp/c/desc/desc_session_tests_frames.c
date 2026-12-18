@@ -391,14 +391,14 @@ d_tests_desc_frames_lexicon(
                       d_test_text_cstr(out),
                       d_test_text_cstr(lines));
 
-    const struct dj_desc_entry* call = d_desc_lexicon_find(
-        lexicon,
-        "call",
-        D_DESC_CATEGORY_VERB);
-    const struct dj_desc_entry* wait = d_desc_lexicon_find(
-        lexicon,
-        "wait",
-        D_DESC_CATEGORY_VERB);
+    const struct dj_desc_entry* call =
+        d_desc_lexicon_find(lexicon,
+                            "call",
+                            D_DESC_CATEGORY_VERB);
+    const struct dj_desc_entry* wait =
+        d_desc_lexicon_find(lexicon,
+                            "wait",
+                            D_DESC_CATEGORY_VERB);
 
     D_TEST_CHECK(_suite,
                  (call != NULL) &&

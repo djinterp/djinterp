@@ -915,8 +915,8 @@ d_internal_desc_glr_term_hash(
         for (size_t i = 0; i < _term->count; ++i)
         {
             hash = d_internal_desc_glr_mix(
-                hash,
-                d_internal_desc_glr_term_hash(_term->items[i]));
+                       hash,
+                       d_internal_desc_glr_term_hash(_term->items[i]));
         }
     }
     else if (_term->kind == D_DESC_TERM_NUMBER)
@@ -958,8 +958,8 @@ d_internal_desc_glr_hash(
                                        (uint64_t)_key->result->features);
 
         return d_internal_desc_glr_mix(
-            hash,
-            d_internal_desc_glr_term_hash(_key->result->term));
+                   hash,
+                   d_internal_desc_glr_term_hash(_key->result->term));
     }
 
     hash = d_internal_desc_glr_mix(_key->kind,
@@ -974,9 +974,9 @@ d_internal_desc_glr_hash(
     // each kid, by its address
     for (size_t i = 0; i < _key->kid_count; ++i)
     {
-        hash = d_internal_desc_glr_mix(
-            hash,
-            d_internal_desc_glr_address(_key->kids[i]));
+        hash =
+            d_internal_desc_glr_mix(hash,
+                                    d_internal_desc_glr_address(_key->kids[i]));
     }
 
     return hash;
@@ -3991,11 +3991,11 @@ d_desc_glr_read(
     }
 
     return d_internal_desc_glr_readings(
-        &parse,
-        &forest,
-        (_first == _session->grammar.question) ? glr->start[1]
-                                               : glr->start[0],
-        (_second == _session->grammar.question) ? glr->start[1]
-                                                : glr->start[0],
-        _found);
+               &parse,
+               &forest,
+               (_first == _session->grammar.question) ? glr->start[1]
+                                                      : glr->start[0],
+               (_second == _session->grammar.question) ? glr->start[1]
+                                                       : glr->start[0],
+               _found);
 }

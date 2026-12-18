@@ -455,13 +455,12 @@ d_tests_desc_book_calc(void)
 {
     void*                      zip   = NULL;
     size_t                     size  = 0u;
-    struct dj_desc_book* const book  =
-        d_tests_desc_book_round(
-            dj_tests_desc_book_calc,
-            D_TESTS_DESC_BOOK_COUNT(dj_tests_desc_book_calc),
-            d_tests_desc_book_calc_set,
-            &zip,
-            &size);
+    struct dj_desc_book* const book  = d_tests_desc_book_round(
+        dj_tests_desc_book_calc,
+        D_TESTS_DESC_BOOK_COUNT(dj_tests_desc_book_calc),
+        d_tests_desc_book_calc_set,
+        &zip,
+        &size);
     struct dj_desc_tab* const  verbs = d_desc_book_tab(book,
                                                        D_TESTS_DESC_BOOK_VERBS,
                                                        NULL,
@@ -567,13 +566,12 @@ d_tests_desc_book_openpyxl(void)
 {
     void*                      zip   = NULL;
     size_t                     size  = 0u;
-    struct dj_desc_book* const book  =
-        d_tests_desc_book_round(
-            dj_tests_desc_book_openpyxl,
-            D_TESTS_DESC_BOOK_COUNT(dj_tests_desc_book_openpyxl),
-            d_tests_desc_book_openpyxl_set,
-            &zip,
-            &size);
+    struct dj_desc_book* const book  = d_tests_desc_book_round(
+        dj_tests_desc_book_openpyxl,
+        D_TESTS_DESC_BOOK_COUNT(dj_tests_desc_book_openpyxl),
+        d_tests_desc_book_openpyxl_set,
+        &zip,
+        &size);
     struct dj_desc_tab* const  verbs = d_desc_book_tab(book,
                                                        D_TESTS_DESC_BOOK_VERBS,
                                                        NULL,
@@ -663,13 +661,12 @@ d_tests_desc_book_excel(void)
 {
     void*                      zip   = NULL;
     size_t                     size  = 0u;
-    struct dj_desc_book* const book  =
-        d_tests_desc_book_round(
-            dj_tests_desc_book_excel,
-            D_TESTS_DESC_BOOK_COUNT(dj_tests_desc_book_excel),
-            d_tests_desc_book_excel_set,
-            &zip,
-            &size);
+    struct dj_desc_book* const book  = d_tests_desc_book_round(
+        dj_tests_desc_book_excel,
+        D_TESTS_DESC_BOOK_COUNT(dj_tests_desc_book_excel),
+        d_tests_desc_book_excel_set,
+        &zip,
+        &size);
     struct dj_desc_tab* const  verbs = d_desc_book_tab(book,
                                                        D_TESTS_DESC_BOOK_VERBS,
                                                        NULL,
@@ -791,13 +788,12 @@ d_tests_desc_book_add(void)
 {
     void*                      zip   = NULL;
     size_t                     size  = 0u;
-    struct dj_desc_book* const book  =
-        d_tests_desc_book_round(
-            dj_tests_desc_book_excel,
-            D_TESTS_DESC_BOOK_COUNT(dj_tests_desc_book_excel),
-            d_tests_desc_book_add_set,
-            &zip,
-            &size);
+    struct dj_desc_book* const book  = d_tests_desc_book_round(
+        dj_tests_desc_book_excel,
+        D_TESTS_DESC_BOOK_COUNT(dj_tests_desc_book_excel),
+        d_tests_desc_book_add_set,
+        &zip,
+        &size);
     struct dj_desc_tab* const  nouns = d_desc_book_tab(book,
                                                        "Nouns",
                                                        NULL,
@@ -869,11 +865,10 @@ d_tests_desc_book_refusals(void)
 {
     char                 why[160] = { 0 };
     size_t               size     = 0u;
-    void* const          zip      = d_tests_desc_book_zip(
-                                        dj_tests_desc_book_calc,
-                                        D_TESTS_DESC_BOOK_COUNT(
-                                            dj_tests_desc_book_calc),
-                                        &size);
+    void* const          zip      =
+        d_tests_desc_book_zip(dj_tests_desc_book_calc,
+                              D_TESTS_DESC_BOOK_COUNT(dj_tests_desc_book_calc),
+                              &size);
     struct dj_desc_book* book     = d_desc_book_open("not a zip",
                                                      9u,
                                                      why,

@@ -2846,14 +2846,14 @@ d_internal_desc_lr_put(
 
     va_start(args,
              _format);
-    const int n = vsnprintf( ( (_out != NULL) &&
-                               (*_length < _capacity) )
-                                 ? _out + *_length : NULL,
-                             ( (_out != NULL) &&
-                               (*_length < _capacity) )
-                                 ? _capacity - *_length : 0u,
-                             _format,
-                             args);
+    const int n = vsnprintf(( (_out != NULL) &&
+                              (*_length < _capacity) )
+                                ? _out + *_length : NULL,
+                            ( (_out != NULL) &&
+                              (*_length < _capacity) )
+                                ? _capacity - *_length : 0u,
+                            _format,
+                            args);
     va_end(args);
     *_length += (n > 0) ? (size_t)n : 0u;
 

@@ -1780,10 +1780,9 @@ d_tests_desc_elicit_check(
         while (d_desc_elicit_next(form,
                                   &q) == 1)
         {
-            const char* a =
-                d_tests_desc_elicit_answer(script,
-                                           &q,
-                                           &run);
+            const char* a = d_tests_desc_elicit_answer(script,
+                                                       &q,
+                                                       &run);
 
             // the check, counted
             if (strcmp(q.name,

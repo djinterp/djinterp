@@ -3896,11 +3896,11 @@ d_internal_desc_run_more(
                 break;
             }
 
-            m->slot[_e->slot]  = d_internal_desc_list_term(
-                _r,
-                c->slot[_e->slot]->items,
-                c->slot[_e->slot]->count,
-                r->term);
+            m->slot[_e->slot]  =
+                d_internal_desc_list_term(_r,
+                                          c->slot[_e->slot]->items,
+                                          c->slot[_e->slot]->count,
+                                          r->term);
             kids[0]            = c->trace[_e->slot];
             kids[1]            = r->trace;
             m->trace[_e->slot] = d_internal_desc_trace(
@@ -5897,13 +5897,13 @@ d_desc_read_empty(
     }
 
     return d_desc_read_construction(
-        _session,
-        _chart,
-        &_session->grammar.constructions[_piece->handle],
-        _at,
-        _piece->kids,
-        _piece->kid_count,
-        &cost);
+               _session,
+               _chart,
+               &_session->grammar.constructions[_piece->handle],
+               _at,
+               _piece->kids,
+               _piece->kid_count,
+               &cost);
 }
 
 /*
