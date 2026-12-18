@@ -25,7 +25,7 @@
 * path:      /src/djinterp/c/desc/desc_frames.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.16
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 #include "./desc_internal.h"  // the engine
 // std
@@ -129,7 +129,8 @@ d_internal_desc_frame_take(
 
 /**
  * @brief One item of a frame into it: a complement, with "?" when it may be
- *        left out, or a phrase, PREPOSITION>ROLE.
+ *        left out, or a phrase, PREPOSITION>ROLE, with "!" when the clause
+ *        must have it (DS79 A).
  *
  * @param[in]     _text   the item.
  * @param[in]     _size   its size in bytes.
@@ -178,13 +179,17 @@ d_internal_desc_frame_item(
     }
 
     const size_t marker = (size_t)(arrow - _text);
+    const int    needed = (_size > marker + 1u) &&
+                          (_text[_size - 1u] == '!');
+    const size_t role   = _size - marker - 1u - (needed ? 1u : 0u);
 
-    // a marker>role item: room for it, and both its words well made
+    // a marker>role item, "!" after it where the clause must have it: room
+    // for it, and both its words well made
     if ( (_frame->count >= D_DESC_FRAME_MARKS) ||
          !d_internal_desc_frame_word(_text,
                                      marker) ||
          !d_internal_desc_frame_word(arrow + 1,
-                                     _size - marker - 1u) )
+                                     role) )
     {
         return -1;
     }
@@ -205,7 +210,8 @@ d_internal_desc_frame_item(
     m->marker      = _text;
     m->marker_size = (uint8_t)marker;
     m->role        = arrow + 1;
-    m->role_size   = (uint8_t)(_size - marker - 1u);
+    m->role_size   = (uint8_t)role;
+    m->needed      = (uint8_t)(needed ? 1u : 0u);
 
     return 0;
 }
@@ -972,10 +978,56 @@ d_internal_desc_frames_taken(
 }
 
 /**
+ * @brief The first phrase a frame needs (a mark with "!", DS79 A) that no
+ *        phrase of the clause has the preposition of.
+ *
+ * @param[in] _frame  the frame.
+ * @param[in] _c      the clause.
+ * @return the mark's index; the frame's count when it lacks none.
+ */
+static unsigned
+d_internal_desc_frames_lacking(
+    const struct dj_desc_frame*           _frame,
+    const struct dj_internal_desc_clause* _c
+)
+{
+    // each mark the frame needs, for one no phrase of the clause has
+    for (unsigned m = 0; m < _frame->count; ++m)
+    {
+        unsigned k = 0u;
+
+        // a mark the clause may leave out
+        if (!_frame->marks[m].needed)
+        {
+            continue;
+        }
+
+        // the clause's phrase with the mark's preposition
+        for (k = 0;
+             (k < _c->count) &&
+             ( (_c->phrases[k].head_size != _frame->marks[m].marker_size) ||
+               (memcmp(_c->phrases[k].head,
+                       _frame->marks[m].marker,
+                       _frame->marks[m].marker_size) != 0) );
+             ++k)
+        {
+        }
+
+        // none: the frame lacks it
+        if (k == _c->count)
+        {
+            return m;
+        }
+    }
+
+    return _frame->count;
+}
+
+/**
  * @brief Whether a clause is one a frame lets be: the complements it must
  *        take and no other, each phrase one it lists, in its role once, or an
- *        adjunct (not in a relative clause), at its cost; each phrase's role
- *        and cost are set.
+ *        adjunct (not in a relative clause), at its cost, and each phrase it
+ *        needs; each phrase's role and cost are set.
  *
  * @param[in]     _session  the session.
  * @param[in]     _frame    the frame.
@@ -1050,6 +1102,13 @@ d_internal_desc_frames_try(
         p->role_size = strlen(p->role);
         p->cost      = a->cost;
         *_cost      += a->cost;
+    }
+
+    // a phrase the frame needs and the clause lacks: not this frame
+    if (d_internal_desc_frames_lacking(_frame,
+                                       _c) != _frame->count)
+    {
+        return 0;
     }
 
     return 1;
@@ -1217,18 +1276,72 @@ d_internal_desc_frames_listed(
 }
 
 /**
+ * @brief Of a frame that takes every complement the clause has: what it
+ *        needs and the clause lacks, a complement into _others, or else the
+ *        first phrase it needs (DS79 A), into _lacking where none is there
+ *        yet.
+ *
+ * @param[in]     _frame         the frame.
+ * @param[in]     _c             the clause.
+ * @param[in,out] _others        the complements frames lack.
+ * @param[in,out] _lacking       a phrase's preposition a frame lacks, or NULL.
+ * @param[in,out] _lacking_size  its size in bytes.
+ */
+static void
+d_internal_desc_frames_short(
+    const struct dj_desc_frame*           _frame,
+    const struct dj_internal_desc_clause* _c,
+    unsigned*                             _others,
+    const char**                          _lacking,
+    uint8_t*                              _lacking_size
+)
+{
+    const unsigned lack = (unsigned)_frame->need & ~_c->present;
+
+    // a complement said that the frame does not take: nothing it lacks
+    // says why
+    if (_c->present & ~(unsigned)(_frame->need | _frame->may))
+    {
+        return;
+    }
+
+    // a complement it needs: one the others lack
+    if (lack != 0u)
+    {
+        *_others |= lack;
+
+        return;
+    }
+
+    const unsigned m = d_internal_desc_frames_lacking(_frame,
+                                                      _c);
+
+    // a phrase it needs, the first found
+    if ( (m < _frame->count) &&
+         (*_lacking == NULL) )
+    {
+        *_lacking      = _frame->marks[m].marker;
+        *_lacking_size = _frame->marks[m].marker_size;
+    }
+
+    return;
+}
+
+/**
  * @brief What is to blame when none of a verb's frames lets a clause be: a
  *        phrase none of them lists that is no adjunct there; else a
  *        complement said that none takes; else one each of them needs and
- *        the clause lacks. None of these when the parts fit apart and no one
- *        frame takes them together.
+ *        the clause lacks; else a phrase one of them needs and the clause
+ *        lacks, with the complements the others lack (DS79 A). None of these
+ *        when the parts fit apart and no one frame takes them together.
  *
  * @param[in]  _session  the session: its grammar's adjunct lines.
  * @param[in]  _frames   the verb's frames, "|" between.
  * @param[in]  _c        the clause.
  * @param[out] _why      the part to blame, its other fields left.
+ * @return 1 when a part is to blame, else 0.
  */
-static void
+static int
 d_internal_desc_frames_blame(
     const struct dj_desc*                 _session,
     const char*                           _frames,
@@ -1239,9 +1352,13 @@ d_internal_desc_frames_blame(
     struct dj_desc_frame   frame;  // filled before it is read
     unsigned               takes = 0u;
     unsigned               needs = 0xFFu;
+    unsigned               others = 0u;
     uint16_t               listed = 0u;
+    const char*            lacking = NULL;
+    uint8_t                lacking_size = 0u;
 
-    // each of the verb's frames: what any takes and what all need
+    // each of the verb's frames: what any takes and what all need, and
+    // what each lacks
     for (const char* at = _frames; at != NULL; )
     {
         const char*  bar  = strchr(at,
@@ -1256,6 +1373,11 @@ d_internal_desc_frames_blame(
             needs  &= (unsigned)frame.need;
             listed |= d_internal_desc_frames_listed(&frame,
                                                     _c);
+            d_internal_desc_frames_short(&frame,
+                                         _c,
+                                         &others,
+                                         &lacking,
+                                         &lacking_size);
         }
 
         at = (bar != NULL) ? bar + 1 : NULL;
@@ -1271,7 +1393,7 @@ d_internal_desc_frames_blame(
         {
             _why->marker = _c->phrases[k].marker;
 
-            return;
+            return 1;
         }
     }
 
@@ -1282,7 +1404,20 @@ d_internal_desc_frames_blame(
     _why->extra = (uint8_t)(extra & (0u - extra));
     _why->needs = (extra != 0u) ? 0u : (uint8_t)(lacks & (0u - lacks));
 
-    return;
+    // nothing else to blame: a phrase a frame needs, and the complements the
+    // other frames lack
+    if ( (_why->extra == 0u) &&
+         (_why->needs == 0u) &&
+         (lacking != NULL) )
+    {
+        _why->lacking      = lacking;
+        _why->lacking_size = lacking_size;
+        _why->needs        = (uint8_t)(others & 0x0Fu);
+    }
+
+    return (_why->extra != 0u) ||
+           (_why->needs != 0u) ||
+           (_why->lacking != NULL);
 }
 
 /*
@@ -1383,13 +1518,11 @@ d_desc_frames_fit(
             memset(_why,
                    0,
                    sizeof(*_why));
-            d_internal_desc_frames_blame(_session,
-                                         frames,
-                                         &c,
-                                         _why);
-            _why->verb   = ( (_why->marker != 0u) ||
-                             (_why->extra != 0u) ||
-                             (_why->needs != 0u) ) ? verb->lemma : NULL;
+            _why->verb   = d_internal_desc_frames_blame(_session,
+                                                        frames,
+                                                        &c,
+                                                        _why)
+                           ? verb->lemma : NULL;
             _why->frames = frames;
         }
 

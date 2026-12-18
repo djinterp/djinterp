@@ -515,7 +515,7 @@ verb require frame="obj to? from>from" frame="that from>from" refuses="in on nea
 verb return frame="obj? from>from to>to" frame="obj as? from>from to>to" refuses="until since for" gloss="come or give back"
 verb run past=ran participle=run frame="obj? as? across>across along>along down>down from>from into>into off>off over>over past>past through>through to>to toward>toward up>up" gloss="go fast; carry out a program"
 verb save frame="obj? from>from into>into onto>onto to>to in>into on>onto" frame="obj as? from>from into>into onto>onto to>to in>into on>onto" refuses=since gloss="keep; store for later"
-verb seem frame="to like>like" refuses="in on near inside outside behind beside under above below between among around within with without by" gloss="appear to be"
+verb seem frame="to like>like" frame=like>like! refuses="in on near inside outside behind beside under above below between among around within with without by" gloss="appear to be"
 verb send past=sent frame="obj as? across>across along>along down>down from>from into>into onto>onto out>out over>over through>through to>to toward>toward up>up in>into on>onto" refuses="until since for" gloss="make go to another"
 verb serve frame="obj? as? from>from to>to" gloss="work for; give what is asked"
 verb set past=set frame="obj to? into>into onto>onto to>to in>into on>onto" frame="obj as? into>into onto>onto to>to in>into on>onto" refuses="until since for" gloss="put; give a value to"

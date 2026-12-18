@@ -30,7 +30,7 @@
 * path:      /src/djinterp/c/desc/desc_elicit.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.16
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/desc/desc_elicit.h"  // corresponding header
 // std
@@ -5060,11 +5060,13 @@ d_internal_desc_elicit_cover(
 }
 
 /**
- * @brief Writes one phrase of a frame, PREP>ROLE, a space before it unless it
- *        is the frame's first item.
+ * @brief Writes one phrase of a frame, PREP>ROLE, "!" after it where the
+ *        clause must have it (DS79 A), a space before it unless it is the
+ *        frame's first item.
  *
  * @param[in]     _prep      the preposition.
  * @param[in]     _role      the role it marks.
+ * @param[in]     _needed    1 where the clause must have it.
  * @param[out]    _out       where to write.
  * @param[in]     _capacity  _out's size in bytes.
  * @param[in,out] _at        the bytes asked for so far.
@@ -5075,6 +5077,7 @@ void
 d_internal_desc_elicit_marked(
     const char* _prep,
     const char* _role,
+    int         _needed,
     char*       _out,
     size_t      _capacity,
     size_t*     _at,
@@ -5097,6 +5100,10 @@ d_internal_desc_elicit_marked(
                                 _capacity,
                                 _at,
                                 _role);
+    d_internal_desc_elicit_puts(_out,
+                                _capacity,
+                                _at,
+                                _needed ? "!" : "");
 
     return;
 }
@@ -5104,12 +5111,14 @@ d_internal_desc_elicit_marked(
 /**
  * @brief Writes one frame: its complements, each "?" where it may be left
  *        out; then each phrase it takes, its preposition and the role said
- *        for it; then each phrase any verb may take that it takes and that
- *        was said to mark another role than its own; one space apart.
+ *        for it, "!" after the one it needs, if any; then each phrase any
+ *        verb may take that it takes and that was said to mark another role
+ *        than its own; one space apart.
  *
  * @param[in]     _form      the form.
  * @param[in]     _need      the complements it needs.
  * @param[in]     _may       those it may take.
+ * @param[in]     _needed    the preposition whose phrase it needs, or NULL.
  * @param[out]    _out       where to write.
  * @param[in]     _capacity  _out's size in bytes.
  * @param[in,out] _at        the bytes asked for so far.
@@ -5120,6 +5129,7 @@ d_internal_desc_elicit_frame(
     const struct dj_desc_elicit* _form,
     unsigned                     _need,
     unsigned                     _may,
+    const char*                  _needed,
     char*                        _out,
     size_t                       _capacity,
     size_t*                      _at
@@ -5180,6 +5190,9 @@ d_internal_desc_elicit_frame(
                                            name);
         d_internal_desc_elicit_marked(p,
                                       (role != NULL) ? role : p,
+                                      (_needed != NULL) &&
+                                      (strcmp(_needed,
+                                              p) == 0),
                                       _out,
                                       _capacity,
                                       _at,
@@ -5208,6 +5221,7 @@ d_internal_desc_elicit_frame(
         {
             d_internal_desc_elicit_marked(p,
                                           role,
+                                          0,
                                           _out,
                                           _capacity,
                                           _at,
@@ -5221,7 +5235,10 @@ d_internal_desc_elicit_frame(
 /**
  * @brief The verb's frames as a lexicon keeps them, "|" between: one for each
  *        frame of the cover (d_internal_desc_elicit_cover), each with the
- *        phrases taken (d_internal_desc_elicit_frame).
+ *        phrases taken (d_internal_desc_elicit_frame); then, where the
+ *        phrases were asked after a sentence the verb was not said with ("you
+ *        seem like the box", and not "you seem"), one more for each phrase
+ *        said, needing it, its other phrases as the rest (DS79 A).
  *
  * @param[in]  _form      the form.
  * @param[out] _out       where to write, or NULL to count alone.
@@ -5238,13 +5255,17 @@ d_internal_desc_elicit_frames(
     size_t*                      _size
 )
 {
-    unsigned     need[16] = { 0 };
-    unsigned     may[16]  = { 0 };
-    size_t       at       = 0u;
-    const size_t n        =
-        d_internal_desc_elicit_cover(d_internal_desc_elicit_accepted(_form),
-                                     need,
-                                     may);
+    unsigned       need[16] = { 0 };
+    unsigned       may[16]  = { 0 };
+    size_t         at       = 0u;
+    const unsigned accepted = d_internal_desc_elicit_accepted(_form);
+    const unsigned base     = d_internal_desc_elicit_object(_form)
+                              ? D_DESC_FRAME_OBJ : 0u;
+    const char*    preps    = d_internal_desc_elicit_said(_form,
+                                                          "verb.preps");
+    size_t         n        = d_internal_desc_elicit_cover(accepted,
+                                                           need,
+                                                           may);
 
     // an empty text first, where there is a buffer
     if ( (_out != NULL) &&
@@ -5263,9 +5284,41 @@ d_internal_desc_elicit_frames(
         d_internal_desc_elicit_frame(_form,
                                      need[f],
                                      may[f],
+                                     NULL,
                                      _out,
                                      _capacity,
                                      &at);
+    }
+
+    // each phrase said after a sentence the verb was not said with: a frame
+    // of its own, which needs it (DS79 A)
+    for (size_t i = 0;
+         ((accepted & (1u << base)) == 0u) &&
+         (i < _form->prep_count);
+         ++i)
+    {
+        const char* p = _form->preps[i];
+
+        // a preposition not said
+        if (!d_internal_desc_elicit_has(preps,
+                                        p,
+                                        strlen(p)))
+        {
+            continue;
+        }
+
+        d_internal_desc_elicit_puts(_out,
+                                    _capacity,
+                                    &at,
+                                    (n != 0u) ? "|" : "");
+        d_internal_desc_elicit_frame(_form,
+                                     base,
+                                     0u,
+                                     p,
+                                     _out,
+                                     _capacity,
+                                     &at);
+        ++n;
     }
 
     *_size = at;

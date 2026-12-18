@@ -242,6 +242,12 @@ verb hold past=held frame=obj
 verb wait frame=""
 === lex ok: two frames, after a form
 verb call s=calls frame="obj? as?" frame=obj
+=== lex ok: a phrase the clause must have, bare and quoted (DS79 A)
+verb seem frame="to like>like" frame=like>like!
+=== lex no: a "!" twice after a phrase
+verb seem frame=like>like!!
+=== lex no: a "!" after a complement
+verb seem frame=to!
 === lex ok: thirty-three phrases, past what a frame lists by default [a limit]
 verb drop frame="aa>aa ab>ab ac>ac ad>ad ae>ae af>af ag>ag ah>ah ai>ai aj>aj ak>ak al>al am>am an>an ao>ao ap>ap aq>aq ar>ar as>as at>at au>au av>av aw>aw ax>ax ay>ay az>az ba>ba bb>bb bc>bc bd>bd be>be bf>bf bg>bg"
 === lex ok: thirty-two phrases (DS67 A)

@@ -18,7 +18,7 @@
 * path:      /src/djinterp/c/desc/desc_session.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 #include "./desc_internal.h"  // corresponding header
 // std
@@ -1381,6 +1381,105 @@ d_internal_desc_refused_marks(
 }
 
 /**
+ * @brief What a refusal names, as the language says it: the phrase not
+ *        taken; else, where a frame lacks a phrase it needs (DS79 A), the
+ *        complements the other frames lack and that phrase, " or " between;
+ *        else the complement not taken, or needed.
+ *
+ * @param[in]  _session   the session: its language and symbols.
+ * @param[in]  _r         the refusal.
+ * @param[out] _out       the words, after what it holds; empty at first.
+ * @param[in]  _capacity  its size in bytes.
+ */
+static void
+d_internal_desc_refused_part(
+    const struct dj_desc*         _session,
+    const struct dj_desc_refusal* _r,
+    char*                         _out,
+    size_t                        _capacity
+)
+{
+    char word[D_DESC_REPORT_TEXT] = { 0 };
+
+    // a phrase not taken: its preposition
+    if (_r->marker != 0u)
+    {
+        const char* marker = d_desc_symbol_text(_session,
+                                                _r->marker);
+
+        d_desc_message_fill(_session,
+                            D_DESC_MESSAGE_WORD,
+                            marker,
+                            strlen(marker),
+                            _out,
+                            _capacity);
+
+        return;
+    }
+
+    // a phrase a frame needs: the complements the others lack, then it
+    if (_r->lacking != NULL)
+    {
+        size_t at = 0u;
+
+        // each complement lacked, lowest first, " or " between
+        for (unsigned k = 0u; k < 4u; ++k)
+        {
+            // one no frame lacks
+            if (!(_r->needs & (1u << k)))
+            {
+                continue;
+            }
+
+            at = strlen(_out);
+            (void)snprintf(_out + at,
+                           _capacity - at,
+                           "%s%s",
+                           (at != 0u) ? d_desc_message(_session,
+                                                       D_DESC_MESSAGE_OR)
+                                      : "",
+                           d_desc_message(_session,
+                                          D_DESC_MESSAGE_FRAME_OBJ + k));
+        }
+
+        d_desc_message_fill(_session,
+                            D_DESC_MESSAGE_WORD,
+                            _r->lacking,
+                            _r->lacking_size,
+                            word,
+                            sizeof(word));
+        at = strlen(_out);
+        (void)snprintf(_out + at,
+                       _capacity - at,
+                       "%s%s",
+                       (at != 0u) ? d_desc_message(_session,
+                                                   D_DESC_MESSAGE_OR)
+                                  : "",
+                       word);
+
+        return;
+    }
+
+    const unsigned bit = (_r->extra != 0u) ? _r->extra : _r->needs;
+    unsigned       k = 0u;
+
+    // the complement's message, by its bit's place
+    while ( (k < 3u) &&
+            !(bit & (1u << k)) )
+    {
+        ++k;
+    }
+
+    (void)snprintf(_out,
+                   _capacity,
+                   "%s",
+                   d_desc_message(_session,
+                                  D_DESC_MESSAGE_FRAME_OBJ + k));
+
+    return;
+}
+
+/**
  * @brief Why a sentence nothing reads did not, when a verb's frames refused a
  *        clause that ended where reading stopped: what the verb does not take
  *        and what it takes, or what it needs, as the language says it.
@@ -1414,37 +1513,10 @@ d_internal_desc_refused(
         return 0;
     }
 
-    if (r->marker != 0u)
-    {
-        const char* marker = d_desc_symbol_text(_session,
-                                                r->marker);
-
-        d_desc_message_fill(_session,
-                            D_DESC_MESSAGE_WORD,
-                            marker,
-                            strlen(marker),
-                            part,
-                            sizeof(part));
-    }
-    else
-    {
-        const unsigned bit = (r->extra != 0u) ? r->extra : r->needs;
-        unsigned       k = 0u;
-
-        // the complement's message, by its bit's place
-        while ( (k < 3u) &&
-                !(bit & (1u << k)) )
-        {
-            ++k;
-        }
-
-        (void)snprintf(part,
-                       sizeof(part),
-                       "%s",
-                       d_desc_message(_session,
-                                      D_DESC_MESSAGE_FRAME_OBJ + k));
-    }
-
+    d_internal_desc_refused_part(_session,
+                                 r,
+                                 part,
+                                 sizeof(part));
     d_desc_message_fill(_session,
                         ( (r->marker == 0u) &&
                           (r->extra == 0u) ) ? D_DESC_MESSAGE_FRAME_NEEDS

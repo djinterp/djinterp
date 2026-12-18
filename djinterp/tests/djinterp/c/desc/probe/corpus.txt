@@ -536,6 +536,12 @@ did you stay as the top?
 did you tell it to stop?
 did you tell it that the stack was empty?
 
+## a phrase a verb's frame needs (DS79 A): "like" and a thing after seem,
+## which takes "to" and a verb, or that, and never nothing
+you seem like the box
+the program seemed like a stack
+you seem to stop
+
 ## what a verb's frames do not take, or need: nothing reads these
 x push 3 from the stack
 x pop 5 onto the stack
@@ -547,6 +553,8 @@ x stop it to push
 x did you push 5 as the top?
 x you can pop it that the stack is empty
 x you do not stop it to push
+x you seem
+x you seem the box
 
 ## an adjective's degree (DS62 A): its comparative with "than", its
 ## superlative after "the", and "as ... as"; -er where the word has the form,

@@ -11,7 +11,7 @@
 * path:      /src/djinterp/c/desc/desc_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*
@@ -1249,6 +1249,7 @@ struct dj_desc_frame_mark
     const char*   role;         // the role it marks: "onto"
     uint8_t       marker_size;  // its size in bytes
     uint8_t       role_size;    // the role's
+    uint8_t       needed;       // 1 where the clause must have it ("!")
 };
 
 // dj_desc_frame
@@ -1298,22 +1299,29 @@ struct dj_desc_adjunct
 //   struct: what a verb's frames refused last in a reading, kept so that a
 // sentence nothing reads says why (desc_session.c): the verb, and a phrase
 // none of its frames lists, or a complement said that none takes, or one
-// each of them needs and is not said; and the token after the clause, where
-// reading had to go on from.
+// each of them needs and is not said; or, where a frame lacks only a phrase
+// it needs (DS79 A), that phrase, with the complements the others lack; and
+// the token after the clause, where reading had to go on from.
 struct dj_desc_refusal
 {
-    const char*   verb;    // the verb's lemma, or NULL for none kept
-    const char*   frames;  // its frames, "|" between
-    uint32_t      marker;  // the phrase's preposition, or 0
-    uint8_t       extra;   // a complement none takes (D_DESC_FRAME_*), or 0
-    uint8_t       needs;   // a complement each needs, or 0
-    size_t        end;     // the token after the clause
+    const char*   verb;          // the verb's lemma, or NULL for none kept
+    const char*   frames;        // its frames, "|" between
+    const char*   lacking;       // a needed phrase's preposition a frame
+                                 // lacks, in frames; or NULL
+    uint32_t      marker;        // the phrase's preposition, or 0
+    uint8_t       lacking_size;  // lacking's size in bytes
+    uint8_t       extra;         // a complement none takes
+                                 // (D_DESC_FRAME_*), or 0
+    uint8_t       needs;         // a complement each needs, or 0; with
+                                 // lacking, those the other frames lack
+    size_t        end;           // the token after the clause
 };
 
 /**
  * @brief Reads one frame, a frame= field's value: items one space or more
  *        apart, each obj, that, to or as, with a "?" when it may be left out,
- *        or a phrase, PREPOSITION>ROLE.
+ *        or a phrase, PREPOSITION>ROLE, with a "!" when the clause must have
+ *        it (DS79 A).
  *
  * @note A frame may be empty: the verb takes nothing. One that names a
  *       complement twice, a preposition twice, or more than D_DESC_FRAME_MARKS

@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/c/desc/desc_session_tests_frames.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 #include "./desc_session_tests.h"  // corresponding header
 // std
@@ -37,10 +37,12 @@
 // preposition, set one by a role that is no preposition (L59 B), sleep none,
 // carry an object or none, say a clause with that, want one with to, keep an
 // object; stay none and refuse "near", hide an object and refuse "by" and
-// "near" (DS37 A); and stash, a verb with no frames at all, which no core
-// verb is since V1 gave each its frames (DS28 A, DS71 B).
+// "near" (DS37 A); seem "to" and a verb, or a "like" phrase it needs, and
+// never nothing (DS79 A); and stash, a verb with no frames at all, which no
+// core verb is since V1 gave each its frames (DS28 A, DS71 B).
 static const char* const dj_internal_tests_desc_frames_words =
     "verb put past=put frame=\"obj onto>onto on>onto into>into in>into\"\n"
+    "verb seem frame=to frame=like>like!\n"
     "verb set past=set frame=\"obj on>surface in>inside\"\n"
     "verb sleep past=slept frame=\"\"\n"
     "verb carry frame=\"obj?\"\n"
@@ -318,7 +320,8 @@ struct dj_tests_desc_frame_refusal
 // dj_internal_tests_desc_frame_refusals
 //   constant: frame= fields a lexicon refuses: on a word that is no verb, an
 // empty value unquoted, a complement twice, a preposition twice, "|" (which a
-// lexicon keeps between frames), and an item no frame has; and refuses=
+// lexicon keeps between frames), an item no frame has, and a "!" anywhere but
+// after a phrase's role, once (DS79 A); and refuses=
 // fields (DS37 A): on a word that is no verb, twice on a line, a preposition
 // twice, none, and one not lower case. Lines past a limit are the knob's
 // tests' (d_tests_desc_frames_limit).
@@ -331,6 +334,10 @@ static const struct dj_tests_desc_frame_refusal
     { "verb drop frame=\"on>onto on>upon\"",      "not a frame" },
     { "verb drop frame=\"obj|that\"",             "not a frame" },
     { "verb drop frame=what",                     "not a frame" },
+    { "verb drop frame=on>onto!!",                "not a frame" },
+    { "verb drop frame=on>!",                     "not a frame" },
+    { "verb drop frame=!on>onto",                 "not a frame" },
+    { "verb drop frame=obj!",                     "not a frame" },
     { "noun box refuses=at",                      "refuses= is a verb's" },
     { "verb drop refuses=at refuses=in",          "refuses= is given once" },
     { "verb drop refuses=\"at at\"",              "not a list of prep" },
@@ -356,6 +363,7 @@ d_tests_desc_frames_lexicon(
         "verb call frame=\"obj? as?\" frame=obj\n"
         "verb hold past=held frame=obj\n"
         "verb push frame=\"obj? onto>onto on>onto to>onto\"\n"
+        "verb seem frame=to frame=like>like!\n"
         "verb stay frame=\"\" refuses=near\n"
         "verb wait frame=\"\" refuses=\"at during\"\n";
     struct dj_desc_lexicon* lexicon = d_desc_lexicon_new(&dj_desc_en,
@@ -690,7 +698,9 @@ struct dj_tests_desc_frame_reading
 // left out, needed and not taken; a passive's agent, the verb's and free,
 // and "by" in an active clause, an adjunct (DS32 A); a listed phrase its
 // verb refuses, not read with it, another listed one read, and a passive's
-// agent read though "by" is refused (DS37 A).
+// agent read though "by" is refused (DS37 A); a phrase a frame needs, said,
+// and lacked, the message naming it with what the other frame lacks, and a
+// complement no frame takes (DS79 A).
 static const struct dj_tests_desc_frame_reading
     dj_internal_tests_desc_frame_readings[] =
 {
@@ -732,7 +742,14 @@ static const struct dj_tests_desc_frame_reading
     { "the box was hidden by you",    1, 0u,
       "(voice passive) (by (pronoun you)))" },
     { "hide the box near the shelf",  1, 1u,
-      "(obj (np box (det the) (near (np shelf" }
+      "(obj (np box (det the) (near (np shelf" },
+    { "you seem like the box",        1, 0u,
+      "(clause seem (subj (pronoun you)) (like (np box (det the))))" },
+    { "you seem to sleep",            1, 0u, "(to (clause sleep" },
+    { "you seem",                     0, 0u,
+      "'seem' needs 'to' and a verb or 'like'." },
+    { "you seem the box",             0, 0u,
+      "'seem' does not take an object." }
 };
 
 /*

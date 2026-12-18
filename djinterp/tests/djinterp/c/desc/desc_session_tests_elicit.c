@@ -16,12 +16,12 @@
 * path:      /tests/djinterp/c/desc/desc_session_tests_elicit.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.16
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 #include "./desc_session_tests.h"  // corresponding header
 // std
 #include <stdio.h>   // snprintf
-#include <string.h>  // memset, strcmp, strlen, strncmp, strstr
+#include <string.h>  // memset, strchr, strcmp, strlen, strncmp, strstr
 // djinterp
 #include "../../../../inc/djinterp/c/desc/desc_session.h"  // the engine
 #include "../../../../inc/djinterp/c/desc/desc_elicit.h"   // the word form
@@ -563,6 +563,99 @@ d_tests_desc_elicit_frames(
 
     D_TEST_CHECK(_suite,
                  each);
+    d_desc_free(session);
+
+    return;
+}
+
+/*
+d_tests_desc_elicit_needed
+  A phrase a frame needs (DS79 A): one said after a sentence the verb was not
+said with.
+  Tests the following:
+  - "to" alone, and "like the box" said after "you seem", which is not: a
+    frame of its own that needs the phrase, besides the cover's
+  - the same phrase where "you seem" is said too: no frame needs it
+*/
+static void
+d_tests_desc_elicit_needed(
+    struct dj_test_suite* _suite
+)
+{
+    static const char* const tail[] =
+    {
+        "verb.forms=s past part ing",
+        "verb.preps=like",
+        "verb.adjuncts.where=none",
+        "verb.adjuncts.apart=none",
+        "verb.adjuncts.when=none",
+        "verb.adjuncts.manner=none",
+        "verb.stative=no",
+        "verb.passive=no",
+        "verb.subject=person",
+        "verb.object=thing",
+        "verb.gloss=appear to be",
+        NULL
+    };
+    static const struct
+    {
+        const char* takes;
+        const char* check;
+        const char* frames;
+    } cases[] =
+    {
+        { "verb.takes=to", "verb.check=s4 s9",
+          "frame=\"to like>like\" frame=like>like! " },
+        { "verb.takes=bare to", "verb.check=s1 s4 s9",
+          "frame=\"to? like>like\" " }
+    };
+    struct dj_desc* session = d_desc_new(&dj_desc_en);
+
+    (void)d_test_suite_test(_suite,
+                            "a phrase said after a sentence the verb was not "
+                            "said with: a frame that needs it");
+
+    // each case: its frames, and a "!" only where the phrase is needed
+    for (size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); ++i)
+    {
+        const char*                     script[16] = { NULL };
+        struct dj_tests_desc_elicit_run run        = { 0 };
+        char                            line[1024] = { 0 };
+        size_t                          n          = 0u;
+        struct dj_desc_elicit*          form       = NULL;
+
+        script[n++] = cases[i].takes;
+        script[n++] = cases[i].check;
+
+        // the script's tail
+        for (size_t k = 0; tail[k] != NULL; ++k)
+        {
+            script[n++] = tail[k];
+        }
+
+        form = d_tests_desc_elicit_word(session,
+                                        D_DESC_CATEGORY_VERB,
+                                        "seem",
+                                        script,
+                                        &run,
+                                        line,
+                                        sizeof(line));
+        D_TEST_CHECK(_suite,
+                     (form != NULL) &&
+                     d_tests_desc_elicit_settled(&run));
+        D_TEST_CHECK_TEXT(_suite,
+                          cases[i].takes,
+                          d_test_text_cstr( (strstr(line,
+                                                    cases[i].frames) != NULL)
+                                              ? cases[i].frames
+                                              : line ),
+                          d_test_text_cstr(cases[i].frames));
+        D_TEST_CHECK(_suite,
+                     (strchr(line,
+                             '!') != NULL) == (i == 0u));
+        d_desc_elicit_free(form);
+    }
+
     d_desc_free(session);
 
     return;
@@ -1756,6 +1849,7 @@ d_tests_desc_elicit
   - d_tests_desc_elicit_questions
   - d_tests_desc_elicit_verb
   - d_tests_desc_elicit_frames
+  - d_tests_desc_elicit_needed
   - d_tests_desc_elicit_forms
   - d_tests_desc_elicit_roles
   - d_tests_desc_elicit_perfect
@@ -1776,6 +1870,7 @@ d_tests_desc_elicit(
     d_tests_desc_elicit_questions(_suite);
     d_tests_desc_elicit_verb(_suite);
     d_tests_desc_elicit_frames(_suite);
+    d_tests_desc_elicit_needed(_suite);
     d_tests_desc_elicit_forms(_suite);
     d_tests_desc_elicit_roles(_suite);
     d_tests_desc_elicit_perfect(_suite);

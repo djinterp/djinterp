@@ -31,9 +31,11 @@
 * as it was, comments and line breaks too: how a word the form settles joins
 * a tree's lexicon (DS51 B).
 *   A verb's frames (frame=) list the phrases it takes, and its refuses= the
-* ones it does not; a lexicon takes as many in each as
-* d_desc_lexicon_set_frame_phrases lets, D_CFG_DESC_FRAME_PHRASES by default,
-* and refuses a line or an entry with more, saying how many it lists (DS67 A).
+* ones it does not; a phrase a frame's clause must have ends in "!"
+* (like>like!: "you seem like the box", DS79 A). A lexicon takes as many in
+* each as d_desc_lexicon_set_frame_phrases lets, D_CFG_DESC_FRAME_PHRASES by
+* default, and refuses a line or an entry with more, saying how many it
+* lists (DS67 A).
 *
 * OPTIONS
 * -------
@@ -50,7 +52,7 @@
 * path:      /inc/djinterp/c/desc/desc_lexicon.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.16
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*

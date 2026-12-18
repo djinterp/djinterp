@@ -18,7 +18,8 @@
 ; lower-case name but those seven; the reader takes only the language's.
 ;   A verb's frames (DS26 A): frame= says what it takes besides its subject -
 ; obj, that, to (and a verb) or as, each with a "?" where it may be left out -
-; and the phrases it takes, PREPOSITION>ROLE: frame="obj? onto>onto on>onto".
+; and the phrases it takes, PREPOSITION>ROLE: frame="obj? onto>onto on>onto",
+; each with a "!" where the clause must have it: frame=like>like! (DS79 A).
 ; A verb may have more than one; a frame may be empty, frame="". The reader
 ; also refuses a frame on another category, one that names a complement or a
 ; preposition twice, one of more phrases than its lexicon takes
@@ -41,7 +42,7 @@
 ; path:      /res/abnf/desc/desc_lex.abnf
 ; link(s):   TBA
 ; author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.30
-;                                                            revised: 2026.12.16
+;                                                            revised: 2026.12.18
 ;*******************************************************************************
 
 ; ---- the file ----------------------------------------------------------------
@@ -85,7 +86,7 @@ lex-key      = ( %s"sense" / %s"gloss" / %s"domain" ) "=" lex-value
 ; a frame: one item bare, or none or more quoted, one space or more apart
 lex-frame    = lex-fitem / DQUOTE *SP [ lex-fitem *( 1*SP lex-fitem ) *SP ]
                DQUOTE
-lex-fitem    = lex-ftake [ "?" ] / lex-fword ">" lex-fword
+lex-fitem    = lex-ftake [ "?" ] / lex-fword ">" lex-fword [ "!" ]
 lex-ftake    = %s"obj" / %s"that" / %s"to" / %s"as"
 lex-fword    = 1*( LCALPHA / "-" / %x80-D7FF / %xE000-10FFFF )
 
