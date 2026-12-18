@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/c/desc/desc_session_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 #include "./desc_session_tests.h"  // corresponding header
 // std
@@ -22,6 +22,7 @@
 // djinterp
 #include "../../../../inc/djinterp/c/desc/desc_session.h"          // the engine
 #include "../../../../inc/djinterp/c/desc/desc_en.h"               // English
+#include "../../../../inc/djinterp/c/string_fn.h"  // d_strcat_s (DS81 A)
 #include "../../../../inc/djinterp/c/text/number_to_string_en.h"  // nts_*
 #include "../../../../inc/djinterp/modules/parse/c/source/source_reader.h"  // decoding
 
@@ -1499,8 +1500,9 @@ d_tests_desc_tie_text(
     // a rule more than a chain holds
     for (i = 0, many[0] = '\0'; i <= D_DESC_TIE_CHAIN; ++i)
     {
-        strcat(many,
-               (i != 0u) ? ",first" : "first");
+        (void)d_strcat_s(many,
+                         sizeof(many),
+                         (i != 0u) ? ",first" : "first");
     }
 
     D_TEST_CHECK(_suite,

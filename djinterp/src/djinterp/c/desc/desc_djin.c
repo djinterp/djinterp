@@ -24,14 +24,14 @@
 * path:      /src/djinterp/c/desc/desc_djin.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.10
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/desc/desc_djin.h"  // corresponding header
 // std
 #include <errno.h>   // errno
 #include <stdio.h>   // fgets, getc, snprintf, stdin
 #include <stdlib.h>  // free, malloc, qsort
-#include <string.h>  // memcpy, strchr, strcmp, strerror, strlen, strstr
+#include <string.h>  // memcpy, strchr, strcmp, strlen, strstr
 // djinterp
 #include "./desc_internal.h"  // dj_desc's core lexicon
 #include "../../../../inc/djinterp/c/desc/desc_book.h"  // the Sheet
@@ -41,6 +41,7 @@
 #include "../../../../inc/djinterp/c/desc/desc_options.h"  // desc's frame
 #include "../../../../inc/djinterp/c/dversion.h"  // D_VERSION_STRING
 #include "../../../../inc/djinterp/c/filesys/file_dir.h"  // a tree's folder
+#include "../../../../inc/djinterp/c/string_fn.h"  // d_strerror_r
 #include "../../../../inc/djinterp/c/util/sink_common.h"  // d_sink_emit
 #include "../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_command.h"  // commands
 #include "../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_option.h"  // options
@@ -91,6 +92,37 @@ d_internal_desc_djin_put(
     return (d_sink_emit(_call->out,
                         _text,
                         strlen(_text)) == 1) ? 1 : 0;
+}
+
+/**
+ * @brief Describes an error number by string_fn's portable form
+ *        (d_strerror_r), since MSVC refuses strerror (DS81 A).
+ *
+ * @param[in]  _error     the error number.
+ * @param[out] _buf       where to write the description.
+ * @param[in]  _capacity  _buf's size in bytes.
+ * @return _buf: the description, or "error N" where it does not fit.
+ */
+static
+const char*
+d_internal_desc_djin_error(
+    int    _error,
+    char*  _buf,
+    size_t _capacity
+)
+{
+    // a description that does not fit: the number
+    if (d_strerror_r(_error,
+                     _buf,
+                     _capacity) != 0)
+    {
+        (void)snprintf(_buf,
+                       _capacity,
+                       "error %d",
+                       _error);
+    }
+
+    return _buf;
 }
 
 #endif  // D_CFG_DESC_ENGLISH
@@ -408,11 +440,15 @@ d_internal_desc_djin_load(
     // the file, and each of its lines
     if (error != 0)
     {
+        char text[D_INTERNAL_DESC_DJIN_WHY] = { 0 };
+
         (void)snprintf(_why,
                        _cap,
                        "%s: %s",
                        _path,
-                       strerror(error));
+                       d_internal_desc_djin_error(error,
+                                                  text,
+                                                  sizeof(text)));
     }
     else if (line != 0)
     {
@@ -2307,11 +2343,16 @@ d_internal_desc_djin_into_said(
     }
     else if (_held != 0)
     {
+        char text[D_INTERNAL_DESC_DJIN_WHY] = { 0 };
+
         d_cli_report(_call->program,
                      D_CLI_SEVERITY_ERROR,
                      "desc form: %s: %s",
                      _path,
-                     (_error != 0)       ? strerror(_error)
+                     (_error != 0)       ? d_internal_desc_djin_error(
+                                               _error,
+                                               text,
+                                               sizeof(text))
                      : (_why[0] != '\0') ? _why
                                          : "no memory");
     }
@@ -2444,6 +2485,7 @@ d_internal_desc_djin_sheet(
     struct dj_internal_desc_djin_tree* tree  = &_args->tree;
     struct dj_internal_desc_djin_batch batch = { 0 };
     char   why[D_INTERNAL_DESC_DJIN_WHY]     = { 0 };
+    char   text[D_INTERNAL_DESC_DJIN_WHY]    = { 0 };
     char*  bytes = NULL;
     size_t size  = 0u;
     void*  out   = NULL;
@@ -2455,7 +2497,10 @@ d_internal_desc_djin_sheet(
     (void)snprintf(why,
                    sizeof(why),
                    "%s",
-                   (error != 0) ? strerror(error) : "");
+                   (error != 0) ? d_internal_desc_djin_error(error,
+                                                             text,
+                                                             sizeof(text))
+                                : "");
     batch.book    = (held == 0) ? d_desc_book_open(bytes,
                                                    size,
                                                    why,
@@ -2488,7 +2533,9 @@ d_internal_desc_djin_sheet(
                      "desc form: %s: %s",
                      path,
                      (error != 0)
-                         ? strerror(error)
+                         ? d_internal_desc_djin_error(error,
+                                                      text,
+                                                      sizeof(text))
                          : (why[0] != '\0') ? why : "no memory");
     }
 
@@ -2851,9 +2898,13 @@ d_internal_desc_djin_written(
 )
 {
     char              said[D_INTERNAL_DESC_DJIN_PATH + 32u] = { 0 };
+    char              text[D_INTERNAL_DESC_DJIN_WHY] = { 0 };
     const char* const why    = (_why[0] != '\0') ? _why : "no memory";
     const char* const fault  = (_placed == 1) ? NULL
-                             : (_error != 0)  ? strerror(_error)
+                             : (_error != 0)  ? d_internal_desc_djin_error(
+                                                    _error,
+                                                    text,
+                                                    sizeof(text))
                              : (_placed < 0)  ? why
                                               : NULL;
     int               status = D_CLI_EXIT_TROUBLE;

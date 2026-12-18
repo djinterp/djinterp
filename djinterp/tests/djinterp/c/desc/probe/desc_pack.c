@@ -18,13 +18,14 @@
 * path:      /tests/djinterp/c/desc/probe/desc_pack.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.07
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 // std
-#include <stdio.h>   // printf, fopen, fread, fwrite
+#include <stdio.h>   // printf, fread, fwrite
 #include <stdlib.h>  // malloc, realloc, free
 #include <string.h>  // memcpy, strlen, strncmp, strrchr, strstr
 // djinterp
+#include "djinterp/c/filesys/file_open.h"  // d_file_open_stream (DS81 A)
 #include "djinterp/c/desc/desc_session.h"   // sessions, packs
 #include "djinterp/c/desc/desc_en.h"        // English
 
@@ -42,8 +43,8 @@ read_file(
     size_t*     _size
 )
 {
-    FILE*  f = fopen(_path,
-                     "rb");
+    FILE*  f = d_file_open_stream(_path,
+                                  "rb");
 
     // a file that does not open
     if (f == NULL)
@@ -289,8 +290,8 @@ stamp(
         return -1;
     }
 
-    FILE* f = fopen(_path,
-                    "wb");
+    FILE* f = d_file_open_stream(_path,
+                                 "wb");
 
     // a file that does not open
     if (f == NULL)

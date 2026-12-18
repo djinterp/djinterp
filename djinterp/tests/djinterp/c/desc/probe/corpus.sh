@@ -6,6 +6,7 @@ shift
 HERE=$(cd "$(dirname "$0")" && pwd)
 O=${TMPDIR:-/tmp}/desc-corpus
 mkdir -p "$O"
-gcc -std=c99 -O1 -I"$R/inc" "$HERE/corpus.c" $("$HERE/units.sh" "$R" stack) \
+gcc -std=c99 -O1 -D_XOPEN_SOURCE=700 -I"$R/inc" "$HERE/corpus.c" \
+    $("$HERE/units.sh" "$R" stack files) \
     -o "$O/corpus"
 "$O/corpus" "$@" < "$HERE/corpus.txt"

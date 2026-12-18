@@ -22,13 +22,15 @@
 * path:      /tests/djinterp/c/desc/probe/desc_time.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.06
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 // std
-#include <stdio.h>   // printf, snprintf, fgets, fopen, fscanf
+#include <stdio.h>   // printf, snprintf, fgets, fclose
+#include <stdlib.h>  // strtod
 #include <string.h>  // strlen, strcmp, strstr, strncmp
 #include <time.h>    // clock, CLOCKS_PER_SEC
 // djinterp
+#include "djinterp/c/filesys/file_open.h"  // d_file_open_stream (DS81 A)
 #include "djinterp/c/desc/desc_session.h"  // sessions
 #include "djinterp/c/desc/desc_en.h"  // English
 #include "djinterp/c/container/stack/min_stack_desc.h"  // the stack
@@ -62,6 +64,64 @@ static char   d_probe_sentence[D_PROBE_SENTENCES][256];
 //   variable: each sentence's time so far: its fastest round's, a reading,
 // in ms.
 static double d_probe_fastest[D_PROBE_SENTENCES];
+
+/**
+ * @brief Reads a record's line, "mean M worst W", its two numbers by strtod,
+ *        which MSVC takes where it refuses fscanf (DS81 A).
+ *
+ * @param[in]  _line   the line.
+ * @param[out] _mean   M.
+ * @param[out] _worst  W.
+ * @return 1 when the line is a record, else 0.
+ */
+static int
+d_probe_record(
+    const char* _line,
+    double*     _mean,
+    double*     _worst
+)
+{
+    char*       end = NULL;
+    const char* at  = _line;
+
+    // "mean" and its number
+    if (strncmp(at,
+                "mean ",
+                5u) != 0)
+    {
+        return 0;
+    }
+
+    *_mean = strtod(at + 5,
+                    &end);
+
+    // no number
+    if (end == at + 5)
+    {
+        return 0;
+    }
+
+    at = end;
+
+    // the spaces before "worst"
+    while (*at == ' ')
+    {
+        ++at;
+    }
+
+    // "worst" and its number
+    if (strncmp(at,
+                "worst ",
+                6u) != 0)
+    {
+        return 0;
+    }
+
+    *_worst = strtod(at + 6,
+                     &end);
+
+    return (end != at + 6) ? 1 : 0;
+}
 
 /**
  * @brief Takes the corpus's sentences from standard input, as corpus.c takes
@@ -223,16 +283,20 @@ main(
         return 2;
     }
 
-    FILE* f = fopen(path,
-                    "r");
+    FILE* f = d_file_open_stream(path,
+                                 "r");
 
     // the record, when there is one
     if (f != NULL)
     {
-        had = (fscanf(f,
-                      "mean %lf worst %lf",
-                      &was_mean,
-                      &was_worst) == 2);
+        char line[128] = { 0 };
+
+        had = (fgets(line,
+                     sizeof(line),
+                     f) != NULL) &&
+              d_probe_record(line,
+                             &was_mean,
+                             &was_worst);
         fclose(f);
     }
 
@@ -294,8 +358,8 @@ main(
     // a run that passes is the new record
     if (pass)
     {
-        f = fopen(path,
-                  "w");
+        f = d_file_open_stream(path,
+                               "w");
 
         // a record that does not open
         if (f == NULL)

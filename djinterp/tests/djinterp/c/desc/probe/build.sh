@@ -33,7 +33,10 @@ for c in $("$HERE/dtest_units.sh" "$R" | grep -v -x -F -f "$O/units.txt"); do
 done
 
 $CC $FLAGS "$HERE/desc_talk.c" $UNITS -o desc_talk
-$CC $FLAGS "$HERE/desc_conflicts.c" $LRUNITS -o desc_conflicts
+# desc_conflicts writes a file: the tree's portable fopen, filesys's, which
+# needs POSIX (units.sh's "files", DS81 A)
+$CC $FLAGS -D_XOPEN_SOURCE=700 "$HERE/desc_conflicts.c" \
+    $("$HERE/units.sh" "$R" stack lr files) -o desc_conflicts
 $CC $FLAGS -I"$T/c/desc" "$RUN/c/desc/desc_session_tests_runner.c" \
     "$T/c/desc/desc_session_tests.c" "$T/c/desc/desc_session_tests_data.c" \
     "$T/c/desc/desc_session_tests_lr.c" "$T/c/desc/desc_session_tests_glr.c" \

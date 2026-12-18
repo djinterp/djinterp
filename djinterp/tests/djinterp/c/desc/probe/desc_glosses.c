@@ -12,12 +12,13 @@
 * path:      /tests/djinterp/c/desc/probe/desc_glosses.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 // std
-#include <stdio.h>   // FILE, fopen, fread, printf
+#include <stdio.h>   // FILE, fread, printf
 #include <stdlib.h>  // free, malloc
 // djinterp
+#include "djinterp/c/filesys/file_open.h"  // d_file_open_stream (DS81 A)
 #include "djinterp/c/desc/desc_elicit.h"   // d_desc_elicit_gloss
 #include "djinterp/c/desc/desc_en.h"       // English
 #include "djinterp/c/desc/desc_lexicon.h"  // lexicons
@@ -41,8 +42,8 @@ d_internal_probe_file(
     size_t*     _size
 )
 {
-    FILE* f    = fopen(_path,
-                       "rb");
+    FILE* f    = d_file_open_stream(_path,
+                                    "rb");
     char* text = NULL;
     long  n    = 0;
 

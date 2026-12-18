@@ -16,14 +16,15 @@
 * path:      /tests/djinterp/c/desc/probe/desc_conflicts.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.06
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 // std
-#include <stdio.h>   // printf, fprintf, fopen
+#include <stdio.h>   // printf, fprintf, fclose
 #include <stdlib.h>  // malloc, free
 #include <string.h>  // strcmp
 #include <time.h>    // clock
 // djinterp
+#include "djinterp/c/filesys/file_open.h"  // d_file_open_stream (DS81 A)
 #include "djinterp/c/desc/desc_en.h"                    // English
 #include "djinterp/c/desc/desc_lr.h"                    // the tables
 #include "djinterp/c/container/stack/min_stack_desc.h"  // the stack
@@ -60,8 +61,8 @@ write_bnf(
              _folder,
              _name);
     char* text = (char*)malloc(need + 1u);
-    FILE* f = fopen(path,
-                    "w");
+    FILE* f = d_file_open_stream(path,
+                                 "w");
 
     // the BNF, where there is memory and a file
     if ( (text != NULL) &&

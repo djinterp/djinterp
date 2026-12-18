@@ -24,6 +24,7 @@
 #include "../../../../inc/djinterp/c/desc/desc_session.h"  // the engine
 #include "../../../../inc/djinterp/c/desc/desc_pack.h"     // packs
 #include "../../../../inc/djinterp/c/desc/desc_en.h"       // English
+#include "../../../../inc/djinterp/c/string_fn.h"           // d_strncpy_s
 #include "../../../../inc/djinterp/c/container/stack/min_stack_desc.h"  // stack
 
 
@@ -90,10 +91,10 @@ d_tests_desc_frames_read(
     if ( (status != D_DESC_OK) ||
          (report.count == 0u) )
     {
-        (void)strncpy(_out,
-                      report.message,
-                      _capacity - 1u);
-        _out[_capacity - 1u] = '\0';
+        (void)d_strncpy_s(_out,
+                          _capacity,
+                          report.message,
+                          _capacity - 1u);
 
         return (status != D_DESC_OK) ? status : D_DESC_NO_READING;
     }

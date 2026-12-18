@@ -1,7 +1,8 @@
 #!/bin/sh
-# units.sh ROOT [stack] [lr] | ROOT own: the C units a program that uses desc
-# compiles, one path a line, from the djinterp tree at ROOT: desc's own, named
-# one by one (its folder may hold units that are not desc's), then the djinterp
+# units.sh ROOT [stack] [elicit] [files] [lr] | ROOT own: the C units a
+# program that uses desc compiles, one path a line, from the djinterp tree
+# at ROOT: desc's own, named one by one (its folder may hold units that are
+# not desc's), then the djinterp
 # units they use (the symbol table, the arena and the memory it draws on, the
 # UTF-8 decoder and encoder), and the units of parse and parsegen that step 5's
 # parser (desc_glr.c), desc's frontend to parsegen (desc_lr.c) and its sums
@@ -13,24 +14,31 @@
 # With "stack", the stack machine's as well: min_stack, its desc binding and
 # its node. With "elicit", the word form (desc_elicit.c) and English's
 # questions (desc_en_elicit_data.c), which a program that never asks about a
-# word does not link. "lr" is taken and says nothing more: the frontend is in
+# word does not link. With "files", the units of the tree's portable forms a
+# probe that reads or writes a file calls (DS81 A): string_fn's bounded
+# copies and the memory they use, and filesys's stream opener, which needs
+# POSIX's fdopen: build them with -D_XOPEN_SOURCE=700, as djinterp's own
+# scripts build filesys. "lr" is taken and says nothing more: the frontend is in
 # every list, as the parser is, which reads every session (DS8 A). With
 # "own", only the units desc's tree holds: its own, the word form's, its
 # parser and frontend, and the stack binding's. Every build of desc outside CMake takes its list from here; the
 # CMake lists under build/cmake/config/testing/djinterp/{c,cpp}/desc name the
 # same units.
-R=${1:?usage: units.sh ROOT [stack] [elicit] [lr] | ROOT own}
+R=${1:?usage: units.sh ROOT [stack] [elicit] [files] [lr] | ROOT own}
 shift
 STACK=0
 ELICIT=0
+FILES=0
 OWN=0
 for a in "$@"; do
     case $a in
         stack)  STACK=1 ;;
         elicit) ELICIT=1 ;;
+        files)  FILES=1 ;;
         lr)     ;;
         own)    OWN=1 ;;
-        *)      echo "usage: units.sh ROOT [stack] [elicit] [lr] | ROOT own" >&2
+        *)      echo "usage: units.sh ROOT [stack] [elicit] [files] [lr]" \
+                     "| ROOT own" >&2
                 exit 2 ;;
     esac
 done
@@ -74,3 +82,9 @@ for u in compose grammar identity lower lr_automaton lr_example \
          abnf abnf_check abnf_reader abnf_utf8 analysis; do
     echo "$R/src/djinterp/modules/parsegen/c/$u.c"
 done
+if [ $FILES = 1 ]; then
+    for u in string_fn.c memory/dmemory.c filesys/file_open.c \
+             filesys/file_common.c; do
+        echo "$C/$u"
+    done
+fi

@@ -53,20 +53,20 @@ say "LR tables (step 4)" "IELR(1) $(./desc_conflicts | grep -cE '^(core|stack): 
 # step 7's gate: each pack in desc's tree, made as a session loads it, held
 # to its specs, the set it makes checked and its corpus read, its stamp the
 # set's (desc_pack)
-gcc -std=c99 -O2 -I"$N/inc" "$H/desc_pack.c" $("$H/units.sh" "$N") -o desc_pack > /dev/null 2>&1
+gcc -std=c99 -O2 -D_XOPEN_SOURCE=700 -I"$N/inc" "$H/desc_pack.c" $("$H/units.sh" "$N" files) -o desc_pack > /dev/null 2>&1
 k=$(ls "$N"/res/desc/*/*.pack | wc -l)
 say "packs (step 7)" "$(./desc_pack "$N"/res/desc/*/*.pack > packs.txt 2>&1; s=$?; echo "$(grep -c ': pass' packs.txt) of $k pass"; [ $s -eq 0 ] || printf ' FAIL (exit %s)' "$s")"
 
 # L23 A's gate: every lexicon's glosses in words a lexicon has, as the word
 # form holds a gloss typed to (d_desc_elicit_gloss; DS35 D)
-gcc -std=c99 -O2 -I"$N/inc" "$H/desc_glosses.c" $("$H/units.sh" "$N" elicit) -o desc_glosses > /dev/null 2>&1
+gcc -std=c99 -O2 -D_XOPEN_SOURCE=700 -I"$N/inc" "$H/desc_glosses.c" $("$H/units.sh" "$N" elicit files) -o desc_glosses > /dev/null 2>&1
 say "glosses (L23 A)" "$(last ./desc_glosses "$N"/res/desc/*/*.lex)"
 
 # step 5's gate: the corpus, read by step 5's parser, and again by the chart
 # reader it replaced, kept as its oracle, every sentence to the same meanings
 # in the same order; where neither reads, where each stopped and what each
 # said (the parser says why itself, DS8 A)
-gcc -std=c99 -O2 -I"$N/inc" "$H/corpus.c" $("$H/units.sh" "$N" stack) -o corpus > /dev/null 2>&1
+gcc -std=c99 -O2 -D_XOPEN_SOURCE=700 -I"$N/inc" "$H/corpus.c" $("$H/units.sh" "$N" stack files) -o corpus > /dev/null 2>&1
 c=$(./corpus --stack --oracle < "$H/corpus.txt" 2>&1)
 say "corpus (step 5)" "$(echo "$c" | grep -oE '^[0-9]+ of [0-9]+ sentences' | sed 's/sentences/pass/'); $(echo "$c" | grep -c '^ORACLE') differ from the chart reader"
 say "oracle (step 5)" "$(echo "$c" | grep '^oracle:' | sed 's/^oracle: //')"
@@ -76,7 +76,7 @@ say "oracle (step 5)" "$(echo "$c" | grep '^oracle:' | sed 's/^oracle: //')"
 # (DESC_TIME_RECORD, by default in ~/.djinterp); more than 20% over fails
 R=${DESC_TIME_RECORD:-$HOME/.djinterp/desc_time_$(uname -n).txt}
 mkdir -p "$(dirname "$R")"
-gcc -std=c99 -O2 -I"$N/inc" "$H/desc_time.c" $("$H/units.sh" "$N" stack) -o desc_time > /dev/null 2>&1
+gcc -std=c99 -O2 -D_XOPEN_SOURCE=700 -I"$N/inc" "$H/desc_time.c" $("$H/units.sh" "$N" stack files) -o desc_time > /dev/null 2>&1
 say "reading time (L19)" "$(./desc_time --stack "$R" < "$H/corpus.txt" 2>&1)"
 
 "$H/cxx_ladder.sh" "$N" | while read -r l; do say "C++" "$l"; done
@@ -84,7 +84,7 @@ say "reading time (L19)" "$(./desc_time --stack "$R" < "$H/corpus.txt" 2>&1)"
 mkdir -p asan && cd asan
 S="-fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all"
 w=$("$H/build.sh" "$N" gcc c99 g++ c++17 "$S" 2>&1 | grep -cE "warning|error")
-gcc -std=c99 -O1 -g $S -I"$N/inc" "$H/corpus.c" $("$H/units.sh" "$N" stack) -o corpus > /dev/null 2>&1
+gcc -std=c99 -O1 -g $S -D_XOPEN_SOURCE=700 -I"$N/inc" "$H/corpus.c" $("$H/units.sh" "$N" stack files) -o corpus > /dev/null 2>&1
 say "ASan+UBSan" "warnings $w; C$(checks ./desc_session_tests); C++$(checks ./desc_session_tests_cpp); talk $(./desc_talk < "$H/english.txt" 2>&1 | cmp -s - "$H/english.expected" && echo same || echo DIFFERS); LR $(./desc_conflicts --declared > lr.txt 2>&1 && echo pass || echo FAIL); corpus $(./corpus --stack < "$H/corpus.txt" > corpus.txt 2>&1 && echo pass || echo FAIL)"
 cd ..
 

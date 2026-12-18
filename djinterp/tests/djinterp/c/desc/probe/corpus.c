@@ -33,13 +33,14 @@
 * path:      /tests/djinterp/c/desc/probe/corpus.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.25
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 // std
 #include <ctype.h>   // isspace, tolower
-#include <stdio.h>   // printf, fprintf, snprintf, fgets, fopen
+#include <stdio.h>   // printf, fprintf, snprintf, fgets, fclose
 #include <string.h>  // strlen, strcmp, memcpy, strchr, strstr
 // djinterp
+#include "djinterp/c/filesys/file_open.h"  // d_file_open_stream (DS81 A)
 #include "djinterp/c/desc/desc_session.h"               // sessions
 #include "djinterp/c/desc/desc_en.h"                    // English
 #include "djinterp/c/container/stack/min_stack_desc.h"  // the stack
@@ -525,8 +526,8 @@ main(
                      "--uses") == 0) &&
              (i + 1 < _argc) )
         {
-            uses = fopen(_argv[++i],
-                         "w");
+            uses = d_file_open_stream(_argv[++i],
+                                      "w");
         }
 
         if (strcmp(_argv[i],

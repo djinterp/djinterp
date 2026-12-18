@@ -17,12 +17,13 @@
 * path:      /tests/djinterp/c/desc/probe/abnf_readers.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.30
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 // std
 #include <stdio.h>  // fprintf, stderr, stdin
-#include <string.h>  // strcmp, strcpy
+#include <string.h>  // strcmp
 // djinterp
+#include "djinterp/c/string_fn.h"  // d_strcpy_s (DS81 A)
 #include "djinterp/c/desc/desc_elicit.h"  // the word form's questions
 #include "djinterp/c/desc/desc_session.h"  // sessions, receivers
 #include "djinterp/c/desc/desc_en.h"  // English
@@ -158,8 +159,9 @@ main(
         line = (d_desc_term_read(session,
                                  text,
                                  size) == NULL) ? 1 : 0;
-        strcpy(why,
-               "not a term");
+        (void)d_strcpy_s(why,
+                         sizeof(why),
+                         "not a term");
     }
     else if (strcmp(_argv[1],
                     "gram") == 0)

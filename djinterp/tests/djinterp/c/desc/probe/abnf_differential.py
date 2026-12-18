@@ -42,8 +42,9 @@ def load(path, name):
 def build(root, out, gen):
     units = subprocess.check_output(
         ["sh", os.path.join(HERE, "units.sh"), root,
-         "elicit"]).decode().split()
-    subprocess.check_call(["gcc", "-std=c99", "-O1", "-I", os.path.join(
+         "elicit", "files"]).decode().split()
+    subprocess.check_call(["gcc", "-std=c99", "-O1", "-D_XOPEN_SOURCE=700",
+                           "-I", os.path.join(
         root, "inc"), os.path.join(HERE, "abnf_readers.c")] + units +
         ["-o", out])
     subprocess.check_call(["sh", os.path.join(
