@@ -305,7 +305,8 @@ public:
      *
      * @param[in] _domain  the domain.
      */
-    explicit DTaker(
+    explicit
+    DTaker(
         const std::string& _domain
     )
         : DReceiver("taker", _domain),

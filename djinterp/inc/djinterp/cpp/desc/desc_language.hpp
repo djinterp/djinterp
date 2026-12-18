@@ -213,7 +213,8 @@ public:
      *
      * @param[in] _pack  the language; it must outlive the object.
      */
-    explicit DLanguage(
+    explicit
+    DLanguage(
         const ::dj_desc_language& _pack
     )
         : m_base(&_pack),

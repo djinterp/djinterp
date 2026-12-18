@@ -138,7 +138,8 @@ public:
      *
      * @param[in] _word  the word.
      */
-    explicit features(
+    explicit
+    features(
         word_type _word
     ) D_NOEXCEPT
         : m_bits(static_cast<storage>(_word & traits::fields))

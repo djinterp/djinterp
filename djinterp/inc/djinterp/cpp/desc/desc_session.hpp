@@ -774,7 +774,8 @@ public:
      * @param[in] _domain  its domain, copied, whose senses it takes (L21 A); ""
      *                     by default, for the core's alone.
      */
-    explicit DReceiver(
+    explicit
+    DReceiver(
         const std::string& _name,
         const std::string& _domain = std::string()
     )
@@ -960,7 +961,8 @@ public:
      *
      * @param[in,out] _session  the session; may be NULL.
      */
-    explicit DSessionView(
+    explicit
+    DSessionView(
         ::dj_desc* _session
     ) D_NOEXCEPT
         : m_session(_session)
@@ -1717,7 +1719,8 @@ public:
      *
      * @param[in] _language  the language; it must outlive the session.
      */
-    explicit DSession(
+    explicit
+    DSession(
         const ::dj_desc_language& _language
     ) D_NOEXCEPT
         : DObject(),
@@ -1730,7 +1733,8 @@ public:
      *
      * @param[in] _language  the language; it must outlive the session.
      */
-    explicit DSession(
+    explicit
+    DSession(
         const DLanguage& _language
     ) D_NOEXCEPT
         : DObject(),
@@ -2122,7 +2126,8 @@ NS_INTERNAL
          *
          * @param[in,out] _put  the callable; it must outlive this.
          */
-        explicit put_fn(
+        explicit
+        put_fn(
             Put& _put
         )
             : m_put(_put)

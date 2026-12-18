@@ -151,7 +151,8 @@ public:
      *
      * @param[in] _first  the construction.
      */
-    explicit DPreferences(
+    explicit
+    DPreferences(
         const DConstruction<Language>& _first
     ) D_NOEXCEPT
         : m_count(0)
@@ -234,7 +235,8 @@ public:
      *
      * @param[in] _style  the style.
      */
-    explicit DStyle(
+    explicit
+    DStyle(
         const ::dj_desc_style& _style
     ) D_NOEXCEPT
         : m_style(_style)
