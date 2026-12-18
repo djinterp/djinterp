@@ -517,6 +517,25 @@ want the program to stop
 tell it that the stack is empty
 I told you that the stack was empty
 
+## the same four with "do not", with a modal, and asked with "do" or
+## "did", as the plain "to" is (DS80 A)
+you do not log it as an error
+you do not stay as the top
+you do not want the program to stop
+I do not tell you that the stack is empty
+you can load it as a module
+I can work as the top
+you can tell it to stop
+I can tell you that the stack is empty
+do you log it as an error?
+do you stay as the top?
+do you want the program to stop?
+do you tell it that the stack is empty?
+did you load it as a module?
+did you stay as the top?
+did you tell it to stop?
+did you tell it that the stack was empty?
+
 ## what a verb's frames do not take, or need: nothing reads these
 x push 3 from the stack
 x pop 5 onto the stack
@@ -525,6 +544,9 @@ x the stack holds
 x push 5 as the top
 x pop it that the stack is empty
 x stop it to push
+x did you push 5 as the top?
+x you can pop it that the stack is empty
+x you do not stop it to push
 
 ## an adjective's degree (DS62 A): its comparative with "than", its
 ## superlative after "the", and "as ... as"; -er where the word has the form,
