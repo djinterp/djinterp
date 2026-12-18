@@ -247,7 +247,7 @@ object_cast(
 ) D_NOEXCEPT
 {
     return ( (_object != D_NULLPTR) &&
-             _object->meta().inherits(T::static_meta()) )
+             (_object->meta().inherits(T::static_meta())) )
                ? static_cast<T*>(_object)
                : D_NULLPTR;
 }
@@ -266,7 +266,7 @@ object_cast(
 ) D_NOEXCEPT
 {
     return ( (_object != D_NULLPTR) &&
-             _object->meta().inherits(T::static_meta()) )
+             (_object->meta().inherits(T::static_meta())) )
                ? static_cast<const T*>(_object)
                : D_NULLPTR;
 }

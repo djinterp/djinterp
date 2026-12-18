@@ -96,8 +96,8 @@ protected:
         }
 
         // a command to add
-        if (_meaning.is("command") &&
-            clause.item(1).named("add"))
+        if ( (_meaning.is("command")) &&
+             (clause.item(1).named("add")) )
         {
             return add(_session,
                        clause,
@@ -106,10 +106,10 @@ protected:
         }
 
         // a question about the total
-        if (_meaning.is("question")     &&
-            clause.item(1).named("be")  &&
-            ( names_total(clause.part("subj").item(1)) ||
-              names_total(clause.part("comp").item(1)) ))
+        if ( (_meaning.is("question"))     &&
+             (clause.item(1).named("be"))  &&
+             ( (names_total(clause.part("subj").item(1))) ||
+               (names_total(clause.part("comp").item(1))) ) )
         {
             // told to: the total said
             if (!_dry)
@@ -135,8 +135,8 @@ private:
         const DTerm& _term
     )
     {
-        return _term.is("np") &&
-               _term.item(1).named("total");
+        return ( (_term.is("np")) &&
+                 (_term.item(1).named("total")) );
     }
 
     /**
@@ -218,8 +218,8 @@ private:
         for (i = 0; i < items.size(); ++i)
         {
             // a word no lexicon has
-            if (items[i].is("np") &&
-                items[i].item(1).is_new())
+            if ( (items[i].is("np")) &&
+                 (items[i].item(1).is_new()) )
             {
                 return _reply.refuse("I don't know the word '" +
                                      items[i].item(1).source() + "'.",
@@ -477,8 +477,8 @@ d_tests_desc_receiver_tally(
                             "per sentence accepted");
 
     D_TEST_CHECK(_suite,
-                 (tally.total() == 7) &&
-                 (tally.acted() == 1));
+                 ( (tally.total() == 7) &&
+                   (tally.acted() == 1) ));
 
     (void)d_test_suite_test(_suite,
                             "an offer, step by step: report, reply, "
@@ -488,9 +488,9 @@ d_tests_desc_receiver_tally(
     reply  = session.offer(report,
                            tally);
     D_TEST_CHECK(_suite,
-                 report.ok()            &&
-                 (reply.count() == 1u)  &&
-                 reply.why().empty());
+                 ( (report.ok())          &&
+                   (reply.count() == 1u)  &&
+                   (reply.why().empty()) ));
     check_text(_suite,
                "add 10",
                session.say(reply.said(0)),
@@ -517,8 +517,8 @@ d_tests_desc_receiver_tally(
                              DStyle(),
                              said) == 1);
     D_TEST_CHECK(_suite,
-                 (said.size() == 1u) &&
-                 (said[0] == "I can only add whole numbers."));
+                 ( (said.size() == 1u) &&
+                   (said[0] == "I can only add whole numbers.") ));
     report = session.read("what is the stack?");
     reply  = session.offer(report,
                            tally);
@@ -560,9 +560,9 @@ d_tests_desc_receiver_tally(
         const ::dj_desc_receiver& as_c = tally.core();
 
         D_TEST_CHECK(_suite,
-                     (std::string(as_c.name) == "tally")  &&
-                     (as_c.context == &tally)             &&
-                     (as_c.accept != D_NULLPTR));
+                     ( (std::string(as_c.name) == "tally")  &&
+                       (as_c.context == &tally)             &&
+                       (as_c.accept != D_NULLPTR) ));
         lines.clear();
         D_TEST_CHECK(_suite,
                      session.run("add 1",
@@ -602,8 +602,8 @@ d_tests_desc_greet(
 )
 {
     // not a command to add: not this receiver's
-    if (!_meaning.is("command") ||
-        !_meaning.item(1).item(1).named("add"))
+    if ( (!_meaning.is("command")) ||
+         (!_meaning.item(1).item(1).named("add")) )
     {
         return DStatus::not_mine;
     }
@@ -728,10 +728,10 @@ d_tests_desc_receiver_pack(
                   "pack test.sled\nversion 1\nlanguage fr\nir 0\n");
 
         D_TEST_CHECK(_suite,
-                     pack.is_loaded()               &&
-                     again.is_loaded()              &&
-                     (pack.core() == again.core())  &&
-                     (pack.status() == DStatus::ok));
+                     ( (pack.is_loaded())             &&
+                       (again.is_loaded())            &&
+                       (pack.core() == again.core())  &&
+                       (pack.status() == DStatus::ok) ));
         check_text(_suite,
                    "its name",
                    pack.name(),
@@ -745,14 +745,14 @@ d_tests_desc_receiver_pack(
                    pack.say("whoa"),
                    "The sled is heavy.");
         D_TEST_CHECK(_suite,
-                     (pack.version() == 1ul)  &&
-                     !pack.trusted()          &&
-                     pack.say("whoa!").empty());
+                     ( (pack.version() == 1ul)  &&
+                       (!pack.trusted())        &&
+                       (pack.say("whoa!").empty()) ));
         D_TEST_CHECK(_suite,
-                     !bad.is_loaded()                    &&
-                     (bad.status() == DStatus::refused)  &&
-                     (bad.why().find("a pack for fr") !=
-                      std::string::npos));
+                     ( (!bad.is_loaded())                  &&
+                       (bad.status() == DStatus::refused)  &&
+                       (bad.why().find("a pack for fr") !=
+                        std::string::npos) ));
         check_text(_suite,
                    "a refusal's summary",
                    bad.summary(),
@@ -760,14 +760,14 @@ d_tests_desc_receiver_pack(
 
         // each receiver's sense
         D_TEST_CHECK(_suite,
-                     (offered(session,
-                              "push the sled",
-                              sled) ==
-                      DStatus::ok) &&
-                     (offered(session,
-                              "push the sled",
-                              core) ==
-                      DStatus::ok));
+                     ( (offered(session,
+                                "push the sled",
+                                sled) ==
+                        DStatus::ok) &&
+                       (offered(session,
+                                "push the sled",
+                                core) ==
+                        DStatus::ok) ));
         check_text(_suite,
                    "the sled's sense",
                    sled.seen(),

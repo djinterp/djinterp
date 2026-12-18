@@ -177,17 +177,17 @@ d_tests_desc_stack_face(
                             "described");
 
     D_TEST_CHECK(_suite,
-                 stack.is_open() &&
-                 (stack.count() == 0u));
+                 ( (stack.is_open()) &&
+                   (stack.count() == 0u) ));
     D_TEST_CHECK(_suite,
                  session.run("push 3, 8 and 13",
                              stack.receiver(),
                              DStyle(),
                              lines) == 0);
     D_TEST_CHECK(_suite,
-                 (stack.count() == 3u) &&
-                 (stack.stack() !=
-                  D_NULLPTR));
+                 ( (stack.count() == 3u) &&
+                   (stack.stack() !=
+                    D_NULLPTR) ));
     D_TEST_CHECK_TEXT(_suite,
                       "described",
                       d_test_text_cstr(session.say(stack.describe()).c_str()),
@@ -202,9 +202,9 @@ d_tests_desc_stack_face(
         DReport         report = session.read("pop");
 
         D_TEST_CHECK(_suite,
-                     !closed.is_open()       &&
-                     (closed.count() == 0u)  &&
-                     (closed.receiver().accept == D_NULLPTR));
+                     ( (!closed.is_open())     &&
+                       (closed.count() == 0u)  &&
+                       (closed.receiver().accept == D_NULLPTR) ));
         (void)session.offer(report,
                             closed.receiver());
         D_TEST_CHECK(_suite,
@@ -259,8 +259,8 @@ d_tests_desc_stack_parity_in(
 
         // each line, alike
         for (i = 0;
-             (i < in_c.size()) &&
-             (i < in_cpp.size());
+             ( (i < in_c.size()) &&
+               (i < in_cpp.size()) );
              ++i)
         {
             D_TEST_CHECK(_suite,

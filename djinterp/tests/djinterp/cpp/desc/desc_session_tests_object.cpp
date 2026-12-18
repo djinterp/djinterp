@@ -231,16 +231,16 @@ d_tests_desc_object_root(
 
     D_TEST_CHECK(
         _suite,
-        DBritishEnglish::static_meta().inherits(DLanguage::static_meta()) &&
-        !DLanguage::static_meta().inherits(DEnglish::static_meta()));
+        ( (DBritishEnglish::static_meta().inherits(DLanguage::static_meta())) &&
+          (!DLanguage::static_meta().inherits(DEnglish::static_meta())) ));
     D_TEST_CHECK(_suite,
-                 british.is<DEnglish>()  &&
-                 british.is<DObject>()   &&
-                 !english.is<DBritishEnglish>());
+                 ( (british.is<DEnglish>())  &&
+                   (british.is<DObject>())   &&
+                   (!english.is<DBritishEnglish>()) ));
     D_TEST_CHECK(_suite,
-                 (object_cast<DEnglish>(object) == &british)   &&
-                 (object_cast<DSession>(object) == D_NULLPTR)  &&
-                 (object_cast<DSession>(as_session) == &session));
+                 ( (object_cast<DEnglish>(object) == &british)   &&
+                   (object_cast<DSession>(object) == D_NULLPTR)  &&
+                   (object_cast<DSession>(as_session) == &session) ));
     D_TEST_CHECK(_suite,
                  std::string(object->class_name()) ==
                  "DBritishEnglish");
@@ -250,25 +250,26 @@ d_tests_desc_object_root(
                       d_test_text_cstr("DBritishEnglish en-GB (British "
                                        "English)"));
     D_TEST_CHECK(_suite,
-                 (session.summary() == "DSession en") &&
-                 (words.summary() == "DLexicon words"));
+                 ( (session.summary() == "DSession en") &&
+                   (words.summary() == "DLexicon words") ));
 
     // C++'s root derives from C's (DS50 C): DObject's class is based on C's
     // root's, and the C objects held carry C's root, their class C's
-    D_TEST_CHECK(_suite,
-                 (DObject::static_meta().base == &::dj_desc_object_meta)    &&
-                 DSession::static_meta().inherits(::dj_desc_object_meta)    &&
-                 !DSession::static_meta().inherits(::dj_desc_session_meta)  &&
-                 ::d_desc_object_is(D_DESC_ROOT(&english.core()),
-                                    &::dj_desc_en_meta)                     &&
-                 ::d_desc_object_is(D_DESC_ROOT(words.core()),
-                                    &::dj_desc_lexicon_meta));
+    D_TEST_CHECK(
+        _suite,
+        ( (DObject::static_meta().base == &::dj_desc_object_meta)      &&
+          (DSession::static_meta().inherits(::dj_desc_object_meta))    &&
+          (!DSession::static_meta().inherits(::dj_desc_session_meta))  &&
+          (::d_desc_object_is(D_DESC_ROOT(&english.core()),
+                              &::dj_desc_en_meta))                     &&
+          (::d_desc_object_is(D_DESC_ROOT(words.core()),
+                              &::dj_desc_lexicon_meta)) ));
 
     // a language object's pack is its own, the same data as its base's
     D_TEST_CHECK(_suite,
-                 (english.core().context == &english)            &&
-                 (english.core().layout == ::dj_desc_en.layout)  &&
-                 (&english.base() == &::dj_desc_en));
+                 ( (english.core().context == &english)            &&
+                   (english.core().layout == ::dj_desc_en.layout)  &&
+                   (&english.base() == &::dj_desc_en) ));
 
     return;
 }
@@ -330,10 +331,10 @@ d_tests_desc_object_hooks(
         DSession an(an_english);
 
         D_TEST_CHECK(_suite,
-                     (plain.say(plain.term("(np stack (det a))")) ==
-                      "A stack") &&
-                     (an.say(an.term("(np stack (det a))")) ==
-                      "An stack"));
+                     ( (plain.say(plain.term("(np stack (det a))")) ==
+                        "A stack") &&
+                       (an.say(an.term("(np stack (det a))")) ==
+                        "An stack") ));
     }
 
 #if D_ENV_CPP98_HAS_EXCEPTION
@@ -387,17 +388,18 @@ d_tests_desc_object_features(
     D_TEST_CHECK(_suite,
                  third_sg.word() == (D_DESC_FEATURE_SG |
                                      D_DESC_FEATURE_THIRD));
+    D_TEST_CHECK(
+        _suite,
+        ( (third_sg.get<dimension::number>() == dimension::number::sg)  &&
+          (third_sg.says<dimension::person>())                          &&
+          (!third_sg.says<dimension::tense>()) ));
     D_TEST_CHECK(_suite,
-                 (third_sg.get<dimension::number>() == dimension::number::sg) &&
-                 third_sg.says<dimension::person>() &&
-                 !third_sg.says<dimension::tense>());
-    D_TEST_CHECK(_suite,
-                 !third_sg.agrees(plural)  &&
-                 third_sg.agrees(present)  &&
-                 (third_sg.agrees(present) ==
-                  (::d_desc_features_agree(&::dj_desc_en,
-                                           third_sg.word(),
-                                           present.word()) != 0)));
+                 ( (!third_sg.agrees(plural))  &&
+                   (third_sg.agrees(present))  &&
+                   (third_sg.agrees(present) ==
+                    (::d_desc_features_agree(&::dj_desc_en,
+                                             third_sg.word(),
+                                             present.word()) != 0)) ));
     D_TEST_CHECK(_suite,
                  third_sg.merged(present).word() ==
                  ::d_desc_features_merge(&::dj_desc_en,
@@ -409,16 +411,16 @@ d_tests_desc_object_features(
 
     // what set cannot see, a value's use, asked at run time
     D_TEST_CHECK(_suite,
-                 english_features::uses(dimension::number::pl)     &&
-                 !english_features::uses(dimension::number::dual)  &&
-                 !english_features::uses(dimension::gender::fem));
+                 ( (english_features::uses(dimension::number::pl))     &&
+                   (!english_features::uses(dimension::number::dual))  &&
+                   (!english_features::uses(dimension::gender::fem)) ));
     D_TEST_CHECK(_suite,
-                 ( has_dimension<lang::english,
-                                 dimension::number>::value  &&
-                   has_dimension<lang::english,
-                                 dimension::case_>::value   &&
-                   !has_dimension<lang::english,
-                                  dimension::mood>::value ));
+                 ( (has_dimension<lang::english,
+                                  dimension::number>::value)  &&
+                   (has_dimension<lang::english,
+                                  dimension::case_>::value)   &&
+                   (!has_dimension<lang::english,
+                                   dimension::mood>::value) ));
 
     return;
 }
@@ -449,15 +451,15 @@ d_tests_desc_object_constructions(
                             "a style");
 
     D_TEST_CHECK(_suite,
-                 (std::string(en::cl_be.name) == "cl.be")   &&
-                 (std::string(en::cl_be.category) == "CL")  &&
-                 (std::string(en::whnp_how_many.name) ==
-                  "whnp.how-many"));
+                 ( (std::string(en::cl_be.name) == "cl.be")   &&
+                   (std::string(en::cl_be.category) == "CL")  &&
+                   (std::string(en::whnp_how_many.name) ==
+                    "whnp.how-many") ));
     D_TEST_CHECK(_suite,
-                 (named.count() == 1u)         &&
-                 (std::string(named.names()[0]) ==
-                  "container.stack:cl.named")  &&
-                 (named.names()[1] == D_NULLPTR));
+                 ( (named.count() == 1u)         &&
+                   (std::string(named.names()[0]) ==
+                    "container.stack:cl.named")  &&
+                   (named.names()[1] == D_NULLPTR) ));
 
     D_TEST_CHECK(_suite,
                  said(english,
@@ -507,29 +509,29 @@ d_tests_desc_object_source(
     (void)session.use(names);
 
     D_TEST_CHECK(_suite,
-                 (names.count() == 2u) &&
-                 (names.find("Fido",
-                             D_DESC_CATEGORY_NAME).lemma() ==
-                  "Fido"));
+                 ( (names.count() == 2u) &&
+                   (names.find("Fido",
+                               D_DESC_CATEGORY_NAME).lemma() ==
+                    "Fido") ));
     D_TEST_CHECK(_suite,
-                 ::d_desc_known(session.core(),
-                                "rex",
-                                3) &&
-                 !::d_desc_known(session.core(),
-                                 "spot",
-                                 4));
+                 ( (::d_desc_known(session.core(),
+                                   "rex",
+                                   3)) &&
+                   (!::d_desc_known(session.core(),
+                                    "spot",
+                                    4)) ));
 
     some.clear();
     some.push_back("Spot");
     source.set(some);
     D_TEST_CHECK(_suite,
-                 !::d_desc_known(session.core(),
-                                 "rex",
-                                 3)  &&
-                 ::d_desc_known(session.core(),
-                                "spot",
-                                4)   &&
-                 (names.count() == 1u));
+                 ( (!::d_desc_known(session.core(),
+                                    "rex",
+                                    3))  &&
+                   (::d_desc_known(session.core(),
+                                   "spot",
+                                   4))   &&
+                   (names.count() == 1u) ));
 
     names.no_source();
     D_TEST_CHECK(_suite,
@@ -640,8 +642,8 @@ d_tests_desc_object_naming(
     D_TEST_CHECK(_suite,
                  differ == 0u);
     D_TEST_CHECK(_suite,
-                 (stack.name() == "ToDo") &&
-                 (stack.summary() == "DMinStackDesc ToDo"));
+                 ( (stack.name() == "ToDo") &&
+                   (stack.summary() == "DMinStackDesc ToDo") ));
 
     ::d_min_stack_desc_free(c_stack);
     ::d_desc_free(c_session);

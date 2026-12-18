@@ -220,10 +220,9 @@ public:
     {
         typedef typename dimension_of<Value>::type dim;
 
-        return has_dimension<Language, dim>::value &&
-                                       traits::uses(
-                                           dim::id,
-                                           static_cast<unsigned>(_value));
+        return ( (has_dimension<Language, dim>::value) &&
+                 (traits::uses(dim::id,
+                               static_cast<unsigned>(_value))) );
     }
 
     /**

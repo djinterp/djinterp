@@ -236,8 +236,8 @@ public:
     bool
     is_new() const D_NOEXCEPT
     {
-        return (m_term != D_NULLPTR) &&
-               ((m_term->flags & D_DESC_TERM_FLAG_NEW) != 0u);
+        return ( (m_term != D_NULLPTR) &&
+                 ((m_term->flags & D_DESC_TERM_FLAG_NEW) != 0u) );
     }
 
     /**
@@ -344,11 +344,11 @@ public:
         const char* _name
     ) const
     {
-        return is_symbol()           &&
-               (_name != D_NULLPTR)  &&
-               (std::strcmp(::d_desc_symbol_text(m_session,
-                                                 m_term->symbol),
-                            _name) == 0);
+        return ( (is_symbol())         &&
+                 (_name != D_NULLPTR)  &&
+                 (std::strcmp(::d_desc_symbol_text(m_session,
+                                                   m_term->symbol),
+                              _name) == 0) );
     }
 
     /**

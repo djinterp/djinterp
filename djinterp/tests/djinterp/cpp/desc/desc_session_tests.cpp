@@ -88,11 +88,11 @@ d_tests_desc_face_sessions(
                             "with a module's words");
 
     D_TEST_CHECK(_suite,
-                 session.is_open() &&
-                 words.is_open());
+                 ( (session.is_open()) &&
+                   (words.is_open()) ));
     D_TEST_CHECK(_suite,
-                 (session.language() != D_NULLPTR) &&
-                 (std::string(session.language()->tag) == "en"));
+                 ( (session.language() != D_NULLPTR) &&
+                   (std::string(session.language()->tag) == "en") ));
     D_TEST_CHECK(_suite,
                  words.load(STACK_WORDS,
                             &why) == 0);
@@ -101,8 +101,8 @@ d_tests_desc_face_sessions(
 
     report = session.read("push 3, 8 and 13");
     D_TEST_CHECK(_suite,
-                 report.ok() &&
-                 (report.count() >= 1u));
+                 ( (report.ok()) &&
+                   (report.count() >= 1u) ));
     check_text(_suite,
                "push 3, 8 and 13",
                report.reading().write(),
@@ -120,20 +120,20 @@ d_tests_desc_face_sessions(
         int64_t first   = 0;
 
         D_TEST_CHECK(_suite,
-                     meaning.is("command") &&
-                     clause.is("clause"));
+                     ( (meaning.is("command")) &&
+                       (clause.is("clause")) ));
         D_TEST_CHECK(_suite,
-                     clause.item(1).named("push") &&
-                     (clause.item(1).name() == "push"));
+                     ( (clause.item(1).named("push")) &&
+                       (clause.item(1).name() == "push") ));
         D_TEST_CHECK(_suite,
-                     items.is("and") &&
-                     (items.count() == 4u));
+                     ( (items.is("and")) &&
+                       (items.count() == 4u) ));
         D_TEST_CHECK(_suite,
-                     items.item(1).integer(first) &&
-                     (first == 3));
+                     ( (items.item(1).integer(first)) &&
+                       (first == 3) ));
         D_TEST_CHECK(_suite,
-                     (items.head() == "and") &&
-                     (clause.part("subj").valid() == false));
+                     ( (items.head() == "and") &&
+                       (clause.part("subj").valid() == false) ));
         D_TEST_CHECK(_suite,
                      items.item(3).source() == "13");
     }
@@ -145,19 +145,19 @@ d_tests_desc_face_sessions(
         int64_t value = 7;
 
         D_TEST_CHECK(_suite,
-                     !none.valid()                     &&
-                     (none.kind() == DTermKind::none)  &&
-                     (none.count() == 0u)              &&
-                     !none.is("x")                     &&
-                     !none.item(0).valid()             &&
-                     !none.part("x").valid());
+                     ( (!none.valid())                   &&
+                       (none.kind() == DTermKind::none)  &&
+                       (none.count() == 0u)              &&
+                       (!none.is("x"))                   &&
+                       (!none.item(0).valid())           &&
+                       (!none.part("x").valid()) ));
         D_TEST_CHECK(_suite,
-                     none.name().empty()   &&
-                     none.head().empty()   &&
-                     !none.integer(value)  &&
-                     (value == 7)          &&
-                     !none.named("x")      &&
-                     none.source().empty());
+                     ( (none.name().empty())   &&
+                       (none.head().empty())   &&
+                       (!none.integer(value))  &&
+                       (value == 7)            &&
+                       (!none.named("x"))      &&
+                       (none.source().empty()) ));
     }
 
     (void)d_test_suite_test(_suite,
@@ -166,9 +166,9 @@ d_tests_desc_face_sessions(
 
     report = session.read(std::string("psh 5"));
     D_TEST_CHECK(_suite,
-                 (report.status() == DStatus::no_reading)  &&
-                 (report.count() == 0u)                    &&
-                 !report.reading().valid());
+                 ( (report.status() == DStatus::no_reading)  &&
+                   (report.count() == 0u)                    &&
+                   (!report.reading().valid()) ));
     check_text(_suite,
                "psh 5: why",
                report.message(),
@@ -190,8 +190,8 @@ d_tests_desc_face_sessions(
         DTerm noun = report.reading().item(1).part("obj").item(1).item(1);
 
         D_TEST_CHECK(_suite,
-                     noun.is_new() &&
-                     (noun.name() == "nubmer"));
+                     ( (noun.is_new()) &&
+                       (noun.name() == "nubmer") ));
         check_text(_suite,
                    "the new word, as written",
                    noun.source(),
@@ -224,12 +224,12 @@ d_tests_desc_face_ties(
                             "what a report says of a tie");
 
     D_TEST_CHECK(_suite,
-                 (words.load(STACK_WORDS,
-                             &why) == 0) &&
-                 (session.use(words) == 0));
+                 ( (words.load(STACK_WORDS,
+                               &why) == 0) &&
+                   (session.use(words) == 0) ));
     D_TEST_CHECK(_suite,
-                 (session.ties().accept == D_CFG_DESC_TIES) &&
-                 (session.ties().count != 0u));
+                 ( (session.ties().accept == D_CFG_DESC_TIES) &&
+                   (session.ties().count != 0u) ));
     D_TEST_CHECK(_suite,
                  session.set_ties(D_DESC_TIES_RESOLVE,
                                   1u,
@@ -238,19 +238,19 @@ d_tests_desc_face_ties(
 
     report = session.read(top);
     D_TEST_CHECK(_suite,
-                 report.ok()                           &&
-                 (report.tied() == 2u)                 &&
-                 (report.parted() == D_DESC_TIE_NEAR)  &&
-                 (report.rank(0) == 0u)                &&
-                 (report.rank(1) == 1u));
+                 ( (report.ok())                         &&
+                   (report.tied() == 2u)                 &&
+                   (report.parted() == D_DESC_TIE_NEAR)  &&
+                   (report.rank(0) == 0u)                &&
+                   (report.rank(1) == 1u) ));
     D_TEST_CHECK(_suite,
-                 (report.part_count() > 2u)     &&
-                 (report.parts() != D_NULLPTR)  &&
-                 (report.parts()[0].parent == 0u));
+                 ( (report.part_count() > 2u)     &&
+                   (report.parts() != D_NULLPTR)  &&
+                   (report.parts()[0].parent == 0u) ));
     D_TEST_CHECK(_suite,
-                 (report.part_count(99u) == 0u)    &&
-                 (report.parts(99u) == D_NULLPTR)  &&
-                 (report.rank(99u) == 0u));
+                 ( (report.part_count(99u) == 0u)    &&
+                   (report.parts(99u) == D_NULLPTR)  &&
+                   (report.rank(99u) == 0u) ));
     D_TEST_CHECK(_suite,
                  session.set_ties(D_DESC_TIES_RESOLVE,
                                   1u,
@@ -265,10 +265,10 @@ d_tests_desc_face_ties(
 
     report = session.read(top);
     D_TEST_CHECK(_suite,
-                 report.ok()              &&
-                 (report.tied() == 2u)    &&
-                 (report.parted() == 0u)  &&
-                 (report.rank(1) == 0u));
+                 ( (report.ok())            &&
+                   (report.tied() == 2u)    &&
+                   (report.parted() == 0u)  &&
+                   (report.rank(1) == 0u) ));
 
     return;
 }
@@ -295,36 +295,36 @@ d_tests_desc_face_reader(
                             "the filler words a reading left out");
 
     D_TEST_CHECK(_suite,
-                 (words.load(STACK_WORDS,
-                             &why) == 0) &&
-                 (session.use(words) == 0));
+                 ( (words.load(STACK_WORDS,
+                               &why) == 0) &&
+                   (session.use(words) == 0) ));
 
     report = session.read("please push 5");
     D_TEST_CHECK(_suite,
-                 report.ok() &&
-                 (report.penalty(0) == 0u));
+                 ( (report.ok()) &&
+                   (report.penalty(0) == 0u) ));
     check_text(_suite,
                "please push 5: ignored",
                report.ignored(),
                "'please'");
     D_TEST_CHECK(_suite,
-                 (session.reader() == D_DESC_READER_GLR) &&
-                 (report.left_out(0) == 1u));
+                 ( (session.reader() == D_DESC_READER_GLR) &&
+                   (report.left_out(0) == 1u) ));
     D_TEST_CHECK(_suite,
                  session.set_reader(D_DESC_READER_CHART) == 0);
 
     report = session.read("please push 5");
     D_TEST_CHECK(_suite,
-                 report.ok()                 &&
-                 (report.left_out(0) == 0u)  &&
-                 (session.reader() == D_DESC_READER_CHART));
+                 ( (report.ok())               &&
+                   (report.left_out(0) == 0u)  &&
+                   (session.reader() == D_DESC_READER_CHART) ));
     check_text(_suite,
                "the chart reader's ignored",
                report.ignored(),
                "'please'");
     D_TEST_CHECK(_suite,
-                 (session.set_reader(9u) == D_DESC_BAD_ARGUMENT) &&
-                 (report.left_out(99u) == 0u));
+                 ( (session.set_reader(9u) == D_DESC_BAD_ARGUMENT) &&
+                   (report.left_out(99u) == 0u) ));
 
     return;
 }
@@ -378,8 +378,8 @@ d_tests_desc_face_terms(
         D_TEST_CHECK(_suite,
                      session.keep(made) == made);
         D_TEST_CHECK(_suite,
-                     parts[2].is_text() &&
-                     (parts[2].name() == "Try again"));
+                     ( (parts[2].is_text()) &&
+                       (parts[2].name() == "Try again") ));
     }
 
     (void)d_test_suite_test(_suite,
@@ -418,21 +418,21 @@ d_tests_desc_face_terms(
         int64_t          whole  = 0;
 
         D_TEST_CHECK(_suite,
-                     report.ok() &&
-                     (report.count() >= 1u));
+                     ( (report.ok()) &&
+                       (report.count() >= 1u) ));
 
         // a reading: the sum's term
-        if (report.ok() &&
-            (report.count() >= 1u))
+        if ( (report.ok()) &&
+             (report.count() >= 1u) )
         {
             sum = report.reading().item(1).part("obj").item(1);
             D_TEST_CHECK(_suite,
-                         sum.is_sum() &&
-                         !sum.item(1).is_sum());
+                         ( (sum.is_sum()) &&
+                           (!sum.item(1).is_sum()) ));
             D_TEST_CHECK(_suite,
-                         (sum.value(value) == D_DESC_CALC_EXACT)  &&
-                         session.number(value).integer(whole)     &&
-                         (whole == 14));
+                         ( (sum.value(value) == D_DESC_CALC_EXACT)  &&
+                           (session.number(value).integer(whole))   &&
+                           (whole == 14) ));
             check_text(_suite,
                        "plain",
                        session.say(report.reading()),
@@ -500,9 +500,9 @@ d_tests_desc_face_lexicons(
     D_TEST_CHECK(_suite,
                  !why.empty());
     D_TEST_CHECK(_suite,
-                 (solids.count() == 2u) &&
-                 (solids.name() ==
-                  "math.solids"));
+                 ( (solids.count() == 2u) &&
+                   (solids.name() ==
+                    "math.solids") ));
     D_TEST_CHECK(_suite,
                  core.find("go",
                            D_DESC_CATEGORY_VERB).form(D_DESC_WORD_FORM_PAST) ==
@@ -513,14 +513,14 @@ d_tests_desc_face_lexicons(
     D_TEST_CHECK(_suite,
                  !core.find("rhombicosidodecahedron").valid());
     D_TEST_CHECK(_suite,
-                 (both.merge(solids) == 0) &&
-                 (both.merge(core) == 0));
+                 ( (both.merge(solids) == 0) &&
+                   (both.merge(core) == 0) ));
     D_TEST_CHECK(_suite,
                  back.split(both,
                             "math") == 2);
     D_TEST_CHECK(_suite,
-                 (back.hash() == solids.hash()) &&
-                 (back.write() == solids.write()));
+                 ( (back.hash() == solids.hash()) &&
+                   (back.write() == solids.write()) ));
     D_TEST_CHECK(_suite,
                  back.hash() ==
                  ::d_desc_lexicon_hash(solids.core()));
@@ -540,28 +540,28 @@ d_tests_desc_face_lexicons(
         call = verbs.find("call",
                           D_DESC_CATEGORY_VERB).frames();
         D_TEST_CHECK(_suite,
-                     (call.size() == 2u)      &&
-                     (call[0] == "obj? as?")  &&
-                     (call[1] == "obj"));
+                     ( (call.size() == 2u)      &&
+                       (call[0] == "obj? as?")  &&
+                       (call[1] == "obj") ));
+        D_TEST_CHECK(
+            _suite,
+            ( (verbs.find("wait",
+                          D_DESC_CATEGORY_VERB).frames().size() == 1u) &&
+              (verbs.find("wait",
+                          D_DESC_CATEGORY_VERB).frames()[0].empty()) ));
         D_TEST_CHECK(_suite,
-                     (verbs.find("wait",
-                                 D_DESC_CATEGORY_VERB).frames().size() ==
-                      1u) &&
-                     verbs.find("wait",
-                                D_DESC_CATEGORY_VERB).frames()[0].empty());
+                     ( (verbs.find("go",
+                                   D_DESC_CATEGORY_VERB).frames().empty()) &&
+                       (verbs.find("nothing").frames().empty()) ));
         D_TEST_CHECK(_suite,
-                     verbs.find("go",
-                                D_DESC_CATEGORY_VERB).frames().empty() &&
-                     verbs.find("nothing").frames().empty());
-        D_TEST_CHECK(_suite,
-                     (verbs.find("wait",
-                                 D_DESC_CATEGORY_VERB).refuses().size() ==
-                      2u)        &&
-                     (verbs.find("wait",
-                                 D_DESC_CATEGORY_VERB).refuses()[1] ==
-                      "during")  &&
-                     verbs.find("call",
-                                D_DESC_CATEGORY_VERB).refuses().empty());
+                     ( (verbs.find("wait",
+                                   D_DESC_CATEGORY_VERB).refuses().size() ==
+                        2u)        &&
+                       (verbs.find("wait",
+                                   D_DESC_CATEGORY_VERB).refuses()[1] ==
+                        "during")  &&
+                       (verbs.find("call",
+                                   D_DESC_CATEGORY_VERB).refuses().empty()) ));
     }
 
     (void)d_test_suite_test(_suite,
@@ -574,11 +574,11 @@ d_tests_desc_face_lexicons(
                    .values(DNumbers::words).group(1u);
 
         D_TEST_CHECK(_suite,
-                     (style.core().tone == D_DESC_TONE_TERSE)       &&
-                     (style.core().serial == D_DESC_SERIAL_OFF)     &&
-                     (style.core().echo == 1u)                      &&
-                     (style.core().values == D_DESC_NUMBERS_WORDS)  &&
-                     (style.core().group == 1u));
+                     ( (style.core().tone == D_DESC_TONE_TERSE)       &&
+                       (style.core().serial == D_DESC_SERIAL_OFF)     &&
+                       (style.core().echo == 1u)                      &&
+                       (style.core().values == D_DESC_NUMBERS_WORDS)  &&
+                       (style.core().group == 1u) ));
     }
 
     (void)d_test_suite_test(_suite,
@@ -594,9 +594,9 @@ d_tests_desc_face_lexicons(
                                   0u) ==
                  "negative one million");
     D_TEST_CHECK(_suite,
-                 (english_article("hour") == "an")    &&
-                 (english_article("unicorn") == "a")  &&
-                 (english_article("SQLite") == "an"));
+                 ( (english_article("hour") == "an")    &&
+                   (english_article("unicorn") == "a")  &&
+                   (english_article("SQLite") == "an") ));
 
     return;
 }
