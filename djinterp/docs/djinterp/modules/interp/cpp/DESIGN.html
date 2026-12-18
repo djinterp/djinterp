@@ -295,15 +295,24 @@ allows. It is a flattening infix spelled <code>""</code> at 90, so that
 the renderer writes <code>ls -l | grep x</code> back.</p></li>
 <li><p><strong>Blocks.</strong></p>
 <ul>
-<li>A block, <code>{ Sequence }</code>, is read by core v2's sub-parse,
-with <code>}</code> among the classes that end it.</li>
+<li>A block, <code>{ Sequence }</code>, is read by core v2's sub-parse
+inside the command's role, with no floor (12-18). It ends at the first
+token it cannot go on with: <code>}</code>, which no row of the
+signature defines, and which the role then takes. Braces holding nothing
+make a <code>block</code> node of no child.</li>
 <li>A raw block, awk's, is read through a hook's own mode. The hook
 takes <code>{</code> in the parse's mode, the body in its own (a bit
 other than 1, the parse's), and <code>}</code> in the parse's
 again.</li>
 <li>Where awk's block ends is dawk's to find (section 7).</li>
-<li>Core v2's stop option is the other way to read a block's sequence.
-The choice between them is made when blocks are built.</li>
+<li>Core v2's stop option was the other way to read a block's sequence;
+the sub-parse was chosen when blocks were built (12-18).</li>
+<li>A text that ends before what it opened is closed - a quote, a
+bracket, a block, or an operator waiting for its operand - reads as an
+incomplete script, so that a prompt reads another line and tries the
+two together. A brace left open at the end is the reader's to say,
+before the parse; the parse's own errors count where core v2 marks them
+<code>D_PARSE_DIAG_FLAG_INCOMPLETE</code>.</li>
 </ul></li>
 <li><p><strong>The reader keeps its own tokens.</strong> Core v2's
 scanner takes the caller's class numbers and fills the same token
@@ -1412,10 +1421,21 @@ settings file's escapes, so that a line break keeps its row on its
 line.</td>
 </tr>
 <tr class="even">
-<td>December</td>
-<td>Predicates, blocks and values; djins through the interpreter; awk
-run by dawk; the language frozen 12-11; suites, docs and the man page by
-12-18.</td>
+<td>Fri 12-18</td>
+<td>The skeleton's third step: blocks. A command's arguments may be
+blocks, <code>{ Sequence }</code> (the grammar's P8 and note 9), each a
+<code>block</code> node among its words. A command added with
+<code>add_blocks</code> is given its blocks with its words, and runs
+each on an item as often as it says, the block's sequence folded with
+the item as its input; a block given to a command that takes none is
+trouble. A script whose text ended before what it opened closed is
+<code>incomplete()</code>. Its suite has 14 tests.</td>
+</tr>
+<tr class="odd">
+<td>After 12-18</td>
+<td>Djins through the interpreter, a djin's raw block in its own
+dialect, and awk run by dawk; the man page. The language was frozen
+12-11.</td>
 </tr>
 </tbody>
 </table>

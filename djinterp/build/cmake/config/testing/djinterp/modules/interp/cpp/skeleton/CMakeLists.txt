@@ -9,7 +9,7 @@
 # regular expressions `=~` matches with (c/util/dregex.c) and the tagged
 # value a value holds (c/util/dvalue.c), are compiled once as C at the C
 # floor; the skeleton's sources, its suite and the runner at
-# each C++ level from its floor, C++11, each run held to the suite's 11
+# each C++ level from its floor, C++11, each run held to the suite's 14
 # tests, every one passed. It stands alone, or below another project that
 # enables C and C++.
 #   The suite runs on DTest's C face, compiled into the core with the stream
@@ -28,7 +28,7 @@
 # path:      /build/cmake/config/testing/djinterp/modules/interp/cpp/skeleton/CMakeLists.txt
 # link(s):   /docs/djinterp/modules/interp/cpp/DESIGN.html
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.22
-#                                                            revised: 2026.12.04
+#                                                            revised: 2026.12.18
 #*******************************************************************************
 cmake_minimum_required(VERSION 3.16)
 
@@ -164,7 +164,7 @@ foreach(_level IN LISTS DJINTERP_INTERP_SKELETON_CXX_LEVELS)
     # stopped being compiled fails the run, not shrinks it
     add_test(NAME ${_target} COMMAND ${_target})
     set_tests_properties(${_target} PROPERTIES
-        PASS_REGULAR_EXPRESSION "tests: +11 \\(11 passed, 0 failed, 0 skipped\\)")
+        PASS_REGULAR_EXPRESSION "tests: +14 \\(14 passed, 0 failed, 0 skipped\\)")
 
     set_property(GLOBAL APPEND PROPERTY DJINTERP_TEST_TARGETS ${_target})
     set_property(GLOBAL APPEND PROPERTY DJINTERP_TEST_TARGET_DIRS
