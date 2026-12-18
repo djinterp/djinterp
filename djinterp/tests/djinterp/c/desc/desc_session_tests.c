@@ -117,10 +117,10 @@ d_tests_desc_numbers(
                           d_test_text_cstr(text),
                           d_test_text_cstr("(22.692 -3 0.1 2.50)"));
         D_TEST_CHECK(_suite,
-                     (term != NULL)                            &&
-                     (term->count == 4u)                       &&
-                     (term->items[0]->number.digits == 22692)  &&
-                     (term->items[0]->number.exponent == -3));
+                     ( (term != NULL)                            &&
+                       (term->count == 4u)                       &&
+                       (term->items[0]->number.digits == 22692)  &&
+                       (term->items[0]->number.exponent == -3) ));
         d_desc_free(session);
     }
 
@@ -212,21 +212,21 @@ d_tests_desc_articles(
     // each word said with a vowel first: an
     for (i = 0; an[i] != NULL; ++i)
     {
-        all = all &&
-              (strcmp(d_desc_en_article(an[i],
-                                        strlen(an[i]),
-                                        0),
-                      "an") == 0);
+        all = ( (all) &&
+                (strcmp(d_desc_en_article(an[i],
+                                          strlen(an[i]),
+                                          0),
+                        "an") == 0) );
     }
 
     // each word said with a consonant first: a
     for (i = 0; a[i] != NULL; ++i)
     {
-        all = all &&
-              (strcmp(d_desc_en_article(a[i],
-                                        strlen(a[i]),
-                                        0),
-                      "a") == 0);
+        all = ( (all) &&
+                (strcmp(d_desc_en_article(a[i],
+                                          strlen(a[i]),
+                                          0),
+                        "a") == 0) );
     }
 
     D_TEST_CHECK(_suite,
@@ -324,14 +324,14 @@ d_tests_desc_characters(
     // each text that is no UTF-8
     for (i = 0; dj_internal_tests_desc_not_utf8[i] != NULL; ++i)
     {
-        all = all                                          &&
-              (d_desc_read(session,
-                           dj_internal_tests_desc_not_utf8[i],
-                           strlen(dj_internal_tests_desc_not_utf8[i]),
-                           &report) == D_DESC_NO_READING)  &&
-              (strstr(report.message,
-                      "\xEF\xBF\xBD") != NULL)             &&
-              d_internal_tests_desc_utf8(report.message);
+        all = ( (all)                                        &&
+                (d_desc_read(session,
+                             dj_internal_tests_desc_not_utf8[i],
+                             strlen(dj_internal_tests_desc_not_utf8[i]),
+                             &report) == D_DESC_NO_READING)  &&
+                (strstr(report.message,
+                        "\xEF\xBF\xBD") != NULL)             &&
+                (d_internal_tests_desc_utf8(report.message)) );
     }
 
     D_TEST_CHECK(_suite,
@@ -564,56 +564,56 @@ d_tests_desc_root(
     (void)d_test_suite_test(_suite,
                             "each class's base, to the root's");
     D_TEST_CHECK(_suite,
-                 (d_desc_meta_inherits(&dj_desc_en_meta,
-                                       &dj_desc_language_meta) == 1)  &&
-                 (d_desc_meta_inherits(&dj_desc_en_meta,
-                                       &dj_desc_object_meta) == 1)    &&
-                 (d_desc_meta_inherits(&dj_desc_language_meta,
-                                       &dj_desc_en_meta) == 0)        &&
-                 (d_desc_meta_inherits(&dj_desc_session_meta,
-                                       &dj_desc_lexicon_meta) == 0)   &&
-                 (d_desc_meta_inherits(NULL,
-                                       &dj_desc_object_meta) == 0)    &&
-                 (dj_desc_object_meta.base == NULL));
+                 ( (d_desc_meta_inherits(&dj_desc_en_meta,
+                                         &dj_desc_language_meta) == 1)  &&
+                   (d_desc_meta_inherits(&dj_desc_en_meta,
+                                         &dj_desc_object_meta) == 1)    &&
+                   (d_desc_meta_inherits(&dj_desc_language_meta,
+                                         &dj_desc_en_meta) == 0)        &&
+                   (d_desc_meta_inherits(&dj_desc_session_meta,
+                                         &dj_desc_lexicon_meta) == 0)   &&
+                   (d_desc_meta_inherits(NULL,
+                                         &dj_desc_object_meta) == 0)    &&
+                   (dj_desc_object_meta.base == NULL) ));
 
     (void)d_test_suite_test(_suite,
                             "each object desc makes: its class, and cast");
     D_TEST_CHECK(_suite,
-                 (session != NULL)                 &&
-                 (words != NULL)                   &&
-                 (strcmp(d_desc_object_name(D_DESC_ROOT(session)),
-                         "dj_desc") == 0)          &&
-                 (strcmp(d_desc_object_name(D_DESC_ROOT(words)),
-                         "dj_desc_lexicon") == 0)  &&
-                 (strcmp(d_desc_object_name(D_DESC_ROOT(&dj_desc_en)),
-                         "dj_desc_en") == 0));
+                 ( (session != NULL)                 &&
+                   (words != NULL)                   &&
+                   (strcmp(d_desc_object_name(D_DESC_ROOT(session)),
+                           "dj_desc") == 0)          &&
+                   (strcmp(d_desc_object_name(D_DESC_ROOT(words)),
+                           "dj_desc_lexicon") == 0)  &&
+                   (strcmp(d_desc_object_name(D_DESC_ROOT(&dj_desc_en)),
+                           "dj_desc_en") == 0) ));
     D_TEST_CHECK(_suite,
-                 d_desc_object_is(D_DESC_ROOT(&dj_desc_en),
-                                  &dj_desc_language_meta)             &&
-                 d_desc_object_is(D_DESC_ROOT(session),
-                                  &dj_desc_object_meta)               &&
-                 !d_desc_object_is(D_DESC_ROOT(session),
-                                   &dj_desc_language_meta)            &&
-                 (d_desc_object_cast(D_DESC_ROOT(session),
-                                     &dj_desc_session_meta) ==
-                  (void*)session)                                     &&
-                 (d_desc_object_cast(D_DESC_ROOT(words),
-                                     &dj_desc_session_meta) == NULL)  &&
-                 (d_desc_object_cast(NULL,
-                                     &dj_desc_object_meta) == NULL));
+                 ( (d_desc_object_is(D_DESC_ROOT(&dj_desc_en),
+                                     &dj_desc_language_meta))           &&
+                   (d_desc_object_is(D_DESC_ROOT(session),
+                                     &dj_desc_object_meta))             &&
+                   (!d_desc_object_is(D_DESC_ROOT(session),
+                                      &dj_desc_language_meta))          &&
+                   (d_desc_object_cast(D_DESC_ROOT(session),
+                                       &dj_desc_session_meta) ==
+                    (void*)session)                                     &&
+                   (d_desc_object_cast(D_DESC_ROOT(words),
+                                       &dj_desc_session_meta) == NULL)  &&
+                   (d_desc_object_cast(NULL,
+                                       &dj_desc_object_meta) == NULL) ));
 
     (void)d_test_suite_test(_suite,
                             "a receiver and a source a program makes");
     D_TEST_CHECK(_suite,
-                 d_desc_object_is(D_DESC_ROOT(&receiver),
-                                  &dj_desc_receiver_meta)          &&
-                 d_desc_object_is(D_DESC_ROOT(&source),
-                                  &dj_desc_source_meta)            &&
-                 (d_desc_object_meta(D_DESC_ROOT(&zero)) == NULL)  &&
-                 (strcmp(d_desc_object_name(D_DESC_ROOT(&zero)),
-                         "") == 0)                                 &&
-                 !d_desc_object_is(D_DESC_ROOT(&zero),
-                                   &dj_desc_object_meta));
+                 ( (d_desc_object_is(D_DESC_ROOT(&receiver),
+                                     &dj_desc_receiver_meta))        &&
+                   (d_desc_object_is(D_DESC_ROOT(&source),
+                                     &dj_desc_source_meta))          &&
+                   (d_desc_object_meta(D_DESC_ROOT(&zero)) == NULL)  &&
+                   (strcmp(d_desc_object_name(D_DESC_ROOT(&zero)),
+                           "") == 0)                                 &&
+                   (!d_desc_object_is(D_DESC_ROOT(&zero),
+                                      &dj_desc_object_meta)) ));
 
     d_desc_lexicon_free(words);
     d_desc_free(session);
@@ -670,134 +670,134 @@ d_tests_desc_place(
     (void)d_test_suite_test(_suite,
                             "a line placed among its category, in order");
     D_TEST_CHECK(_suite,
-                 (d_desc_lexicon_place(text,
-                                       strlen(text),
-                                       "noun blicket gloss=\"a thing\"",
-                                       "the common core",
-                                       D_DESC_PLACE_ADD,
-                                       &out,
-                                       &size,
-                                       &at,
-                                       why,
-                                       sizeof(why)) == 0)  &&
-                 (at == 7u)                                &&
-                 (size == strlen(text) + 29u)              &&
-                 (strstr(out,
-                         "noun apple\nnoun blicket gloss=\"a thing\"\n"
-                         "noun \"goal box\"\n") != NULL)   &&
-                 (memcmp(out,
-                         text,
-                         box) == 0)                        &&
-                 (memcmp(out + box + 29u,
-                         text + box,
-                         strlen(text) - box + 1u) == 0));
+                 ( (d_desc_lexicon_place(text,
+                                         strlen(text),
+                                         "noun blicket gloss=\"a thing\"",
+                                         "the common core",
+                                         D_DESC_PLACE_ADD,
+                                         &out,
+                                         &size,
+                                         &at,
+                                         why,
+                                         sizeof(why)) == 0)  &&
+                   (at == 7u)                                &&
+                   (size == strlen(text) + 29u)              &&
+                   (strstr(out,
+                           "noun apple\nnoun blicket gloss=\"a thing\"\n"
+                           "noun \"goal box\"\n") != NULL)   &&
+                   (memcmp(out,
+                           text,
+                           box) == 0)                        &&
+                   (memcmp(out + box + 29u,
+                           text + box,
+                           strlen(text) - box + 1u) == 0) ));
     D_TEST_CHECK(_suite,
-                 (check != NULL)                 &&
-                 (d_desc_lexicon_load(check,
-                                      out,
-                                      size,
-                                      NULL,
-                                      0u) == 0)  &&
-                 (d_desc_lexicon_find(check,
-                                      "blicket",
-                                      D_DESC_CATEGORY_NOUN) != NULL));
+                 ( (check != NULL)                 &&
+                   (d_desc_lexicon_load(check,
+                                        out,
+                                        size,
+                                        NULL,
+                                        0u) == 0)  &&
+                   (d_desc_lexicon_find(check,
+                                        "blicket",
+                                        D_DESC_CATEGORY_NOUN) != NULL) ));
     free(out);
 
     (void)d_test_suite_test(_suite,
                             "a text that has the word: refused or replaced");
     D_TEST_CHECK(_suite,
-                 (d_desc_lexicon_place(text,
-                                       strlen(text),
-                                       "noun \"Goal  Box\" gloss=\"a goal\"",
-                                       "the common core",
-                                       D_DESC_PLACE_ADD,
-                                       &out,
-                                       &size,
-                                       &at,
-                                       why,
-                                       sizeof(why)) == 1)  &&
-                 (out == NULL)                             &&
-                 (at == 7u)                                &&
-                 (strstr(why,
-                         "has the word already") != NULL));
+                 ( (d_desc_lexicon_place(text,
+                                         strlen(text),
+                                         "noun \"Goal  Box\" gloss=\"a goal\"",
+                                         "the common core",
+                                         D_DESC_PLACE_ADD,
+                                         &out,
+                                         &size,
+                                         &at,
+                                         why,
+                                         sizeof(why)) == 1)  &&
+                   (out == NULL)                             &&
+                   (at == 7u)                                &&
+                   (strstr(why,
+                           "has the word already") != NULL) ));
     D_TEST_CHECK(_suite,
-                 (d_desc_lexicon_place(text,
-                                       strlen(text),
-                                       "noun \"goal box\" gloss=\"a goal\"",
-                                       "the common core",
-                                       D_DESC_PLACE_REPLACE,
-                                       &out,
-                                       &size,
-                                       &at,
-                                       why,
-                                       sizeof(why)) == 0)  &&
-                 (at == 7u)                                &&
-                 (strstr(out,
-                         "noun apple\nnoun \"goal box\" gloss=\"a goal\"\n"
-                         "verb carry\n") != NULL));
+                 ( (d_desc_lexicon_place(text,
+                                         strlen(text),
+                                         "noun \"goal box\" gloss=\"a goal\"",
+                                         "the common core",
+                                         D_DESC_PLACE_REPLACE,
+                                         &out,
+                                         &size,
+                                         &at,
+                                         why,
+                                         sizeof(why)) == 0)  &&
+                   (at == 7u)                                &&
+                   (strstr(out,
+                           "noun apple\nnoun \"goal box\" gloss=\"a goal\"\n"
+                           "verb carry\n") != NULL) ));
     free(out);
 
     (void)d_test_suite_test(_suite,
                             "a line takes the text's own break");
     D_TEST_CHECK(_suite,
-                 (d_desc_lexicon_place(crlf,
-                                       strlen(crlf),
-                                       "noun banana",
-                                       "the common core",
-                                       D_DESC_PLACE_ADD,
-                                       &out,
-                                       &size,
-                                       &at,
-                                       why,
-                                       sizeof(why)) == 0)  &&
-                 (at == 3u)                                &&
-                 (strcmp(out,
-                         "@domain core\r\nnoun apple\r\nnoun banana\r\n"
-                         "noun cherry\r\n") == 0));
+                 ( (d_desc_lexicon_place(crlf,
+                                         strlen(crlf),
+                                         "noun banana",
+                                         "the common core",
+                                         D_DESC_PLACE_ADD,
+                                         &out,
+                                         &size,
+                                         &at,
+                                         why,
+                                         sizeof(why)) == 0)  &&
+                   (at == 3u)                                &&
+                   (strcmp(out,
+                           "@domain core\r\nnoun apple\r\nnoun banana\r\n"
+                           "noun cherry\r\n") == 0) ));
     free(out);
 
     (void)d_test_suite_test(_suite,
                             "no such part, and none of its category");
     D_TEST_CHECK(_suite,
-                 (d_desc_lexicon_place(bare,
-                                       strlen(bare),
-                                       "adj glad",
-                                       "the common core",
-                                       D_DESC_PLACE_ADD,
-                                       &out,
-                                       &size,
-                                       &at,
-                                       why,
-                                       sizeof(why)) == 0)  &&
-                 (at == 3u)                                &&
-                 (strcmp(out,
-                         "@domain test\nverb carry\nadj glad\n") == 0));
+                 ( (d_desc_lexicon_place(bare,
+                                         strlen(bare),
+                                         "adj glad",
+                                         "the common core",
+                                         D_DESC_PLACE_ADD,
+                                         &out,
+                                         &size,
+                                         &at,
+                                         why,
+                                         sizeof(why)) == 0)  &&
+                   (at == 3u)                                &&
+                   (strcmp(out,
+                           "@domain test\nverb carry\nadj glad\n") == 0) ));
     free(out);
 
     (void)d_test_suite_test(_suite,
                             "a line that is not one entry");
     D_TEST_CHECK(_suite,
-                 (d_desc_lexicon_place(text,
-                                       strlen(text),
-                                       "# a comment",
-                                       NULL,
-                                       D_DESC_PLACE_ADD,
-                                       &out,
-                                       &size,
-                                       &at,
-                                       why,
-                                       sizeof(why)) == -1)  &&
-                 (d_desc_lexicon_place(text,
-                                       strlen(text),
-                                       "noun a\nnoun b",
-                                       NULL,
-                                       D_DESC_PLACE_ADD,
-                                       &out,
-                                       &size,
-                                       &at,
-                                       why,
-                                       sizeof(why)) == -1)  &&
-                 (out == NULL));
+                 ( (d_desc_lexicon_place(text,
+                                         strlen(text),
+                                         "# a comment",
+                                         NULL,
+                                         D_DESC_PLACE_ADD,
+                                         &out,
+                                         &size,
+                                         &at,
+                                         why,
+                                         sizeof(why)) == -1)  &&
+                   (d_desc_lexicon_place(text,
+                                         strlen(text),
+                                         "noun a\nnoun b",
+                                         NULL,
+                                         D_DESC_PLACE_ADD,
+                                         &out,
+                                         &size,
+                                         &at,
+                                         why,
+                                         sizeof(why)) == -1)  &&
+                   (out == NULL) ));
 
     d_desc_lexicon_free(check);
 
@@ -1112,8 +1112,8 @@ d_tests_desc_refusals(
          (words == NULL) )
     {
         D_TEST_CHECK(_suite,
-                     (session != NULL) &&
-                     (words != NULL));
+                     ( (session != NULL) &&
+                       (words != NULL) ));
         d_desc_free(session);
         d_desc_lexicon_free(words);
 
@@ -1308,12 +1308,12 @@ d_internal_tests_desc_tie_statement(
     const struct dj_desc_term* _meaning
 )
 {
-    return (_meaning != NULL)                    &&
-           (_meaning->kind == D_DESC_TERM_LIST)  &&
-           (_meaning->count != 0u)               &&
-           (strcmp(d_desc_symbol_text(_session,
-                                      _meaning->items[0]->symbol),
-                   "statement") == 0);
+    return ( (_meaning != NULL)                    &&
+             (_meaning->kind == D_DESC_TERM_LIST)  &&
+             (_meaning->count != 0u)               &&
+             (strcmp(d_desc_symbol_text(_session,
+                                        _meaning->items[0]->symbol),
+                     "statement") == 0) );
 }
 
 /**
@@ -1341,8 +1341,8 @@ d_internal_tests_desc_tie_take(
 
     // a statement offered: refused, saying why
     if ( (_context != NULL) &&
-         d_internal_tests_desc_tie_statement(_session,
-                                             _meaning) )
+         (d_internal_tests_desc_tie_statement(_session,
+                                              _meaning)) )
     {
         memcpy(_reply->why,
                "No statements.",
@@ -1410,19 +1410,19 @@ d_tests_desc_tie_text(
                             "case");
 
     D_TEST_CHECK(_suite,
-                 (d_desc_tie_find("near",
-                                  4u) == D_DESC_TIE_NEAR) &&
-                 (d_desc_tie_find("FiRsT",
-                                  5u) == D_DESC_TIE_FIRST));
+                 ( (d_desc_tie_find("near",
+                                    4u) == D_DESC_TIE_NEAR) &&
+                   (d_desc_tie_find("FiRsT",
+                                    5u) == D_DESC_TIE_FIRST) ));
     D_TEST_CHECK(_suite,
-                 (d_desc_tie_find("nearer",
-                                  6u) == D_DESC_TIE_END)  &&
-                 (d_desc_tie_find("nea",
-                                  3u) == D_DESC_TIE_END)  &&
-                 (d_desc_tie_find("",
-                                  0u) == D_DESC_TIE_END)  &&
-                 (d_desc_tie_find(NULL,
-                                  4u) == D_DESC_TIE_END));
+                 ( (d_desc_tie_find("nearer",
+                                    6u) == D_DESC_TIE_END)  &&
+                   (d_desc_tie_find("nea",
+                                    3u) == D_DESC_TIE_END)  &&
+                   (d_desc_tie_find("",
+                                    0u) == D_DESC_TIE_END)  &&
+                   (d_desc_tie_find(NULL,
+                                    4u) == D_DESC_TIE_END) ));
 
     // each rule: its name read back
     for (i = 1; i < D_DESC_TIE_RULE_COUNT; ++i)
@@ -1435,8 +1435,8 @@ d_tests_desc_tie_text(
     }
 
     D_TEST_CHECK(_suite,
-                 (d_desc_tie_name(D_DESC_TIE_END)[0] == '\0') &&
-                 (d_desc_tie_name(D_DESC_TIE_RULE_COUNT)[0] == '\0'));
+                 ( (d_desc_tie_name(D_DESC_TIE_END)[0] == '\0') &&
+                   (d_desc_tie_name(D_DESC_TIE_RULE_COUNT)[0] == '\0') ));
 
     (void)d_test_suite_test(_suite,
                             "a chain read from text, and written "
@@ -1450,33 +1450,33 @@ d_tests_desc_tie_text(
                                    " near , Fewer,first ",
                                    20u) == 0);
     D_TEST_CHECK(_suite,
-                 (ties.count == 3u)                   &&
-                 (ties.rules[0] == D_DESC_TIE_NEAR)   &&
-                 (ties.rules[1] == D_DESC_TIE_FEWER)  &&
-                 (ties.rules[2] == D_DESC_TIE_FIRST));
+                 ( (ties.count == 3u)                   &&
+                   (ties.rules[0] == D_DESC_TIE_NEAR)   &&
+                   (ties.rules[1] == D_DESC_TIE_FEWER)  &&
+                   (ties.rules[2] == D_DESC_TIE_FIRST) ));
     D_TEST_CHECK(_suite,
-                 (d_desc_ties_write(&ties,
-                                    text,
-                                    sizeof(text)) ==
-                  16u) &&
-                 (strcmp(text,
-                         "near,fewer,first") == 0));
+                 ( (d_desc_ties_write(&ties,
+                                      text,
+                                      sizeof(text)) ==
+                    16u) &&
+                   (strcmp(text,
+                           "near,fewer,first") == 0) ));
     D_TEST_CHECK(_suite,
-                 (d_desc_ties_write(&ties,
-                                    text,
-                                    5u) == 16u) &&
-                 (strcmp(text,
-                         "near") == 0));
+                 ( (d_desc_ties_write(&ties,
+                                      text,
+                                      5u) == 16u) &&
+                   (strcmp(text,
+                           "near") == 0) ));
     D_TEST_CHECK(_suite,
-                 (d_desc_ties_parse(&ties,
-                                    " \t",
-                                    2u) == 0)  &&
-                 (ties.count == 0u)            &&
-                 (d_desc_ties_write(&ties,
-                                    text,
-                                    sizeof(text)) ==
-                  0u)                          &&
-                 (text[0] == '\0'));
+                 ( (d_desc_ties_parse(&ties,
+                                      " \t",
+                                      2u) == 0)  &&
+                   (ties.count == 0u)            &&
+                   (d_desc_ties_write(&ties,
+                                      text,
+                                      sizeof(text)) ==
+                    0u)                          &&
+                   (text[0] == '\0') ));
 
     (void)d_test_suite_test(_suite,
                             "text that is not a chain is refused, "
@@ -1486,18 +1486,18 @@ d_tests_desc_tie_text(
                             "far",
                             3u);
     D_TEST_CHECK(_suite,
-                 (d_desc_ties_parse(&ties,
-                                    "near,,first",
-                                    11u) ==
-                  D_DESC_BAD_ARGUMENT)  &&
-                 (d_desc_ties_parse(&ties,
-                                    "near,",
-                                    5u) ==
-                  D_DESC_BAD_ARGUMENT)  &&
-                 (d_desc_ties_parse(&ties,
-                                    "nearest",
-                                    7u) ==
-                  D_DESC_BAD_ARGUMENT));
+                 ( (d_desc_ties_parse(&ties,
+                                      "near,,first",
+                                      11u) ==
+                    D_DESC_BAD_ARGUMENT)  &&
+                   (d_desc_ties_parse(&ties,
+                                      "near,",
+                                      5u) ==
+                    D_DESC_BAD_ARGUMENT)  &&
+                   (d_desc_ties_parse(&ties,
+                                      "nearest",
+                                      7u) ==
+                    D_DESC_BAD_ARGUMENT) ));
 
     // a rule more than a chain holds
     for (i = 0, many[0] = '\0'; i <= D_DESC_TIE_CHAIN; ++i)
@@ -1513,8 +1513,8 @@ d_tests_desc_tie_text(
                                    strlen(many)) ==
                  D_DESC_BAD_ARGUMENT);
     D_TEST_CHECK(_suite,
-                 (ties.count == 1u) &&
-                 (ties.rules[0] == D_DESC_TIE_FAR));
+                 ( (ties.count == 1u) &&
+                   (ties.rules[0] == D_DESC_TIE_FAR) ));
 
     (void)d_test_suite_test(_suite,
                             "the knobs give the ties a session is "
@@ -1524,19 +1524,19 @@ d_tests_desc_tie_text(
            0,
            sizeof(knob));
     D_TEST_CHECK(_suite,
-                 (d_desc_ties_default(&ties) == 0) &&
-                 (d_desc_ties_parse(&knob,
-                                    D_CFG_DESC_TIE_RULES,
-                                    strlen(D_CFG_DESC_TIE_RULES)) ==
-                  0));
+                 ( (d_desc_ties_default(&ties) == 0) &&
+                   (d_desc_ties_parse(&knob,
+                                      D_CFG_DESC_TIE_RULES,
+                                      strlen(D_CFG_DESC_TIE_RULES)) ==
+                    0) ));
     D_TEST_CHECK(_suite,
-                 (ties.accept == D_CFG_DESC_TIES)      &&
-                 (ties.offer == D_CFG_DESC_TIE_OFFER)  &&
-                 (ties.machine == NULL)                &&
-                 (ties.count == knob.count)            &&
-                 (memcmp(ties.rules,
-                         knob.rules,
-                         knob.count) == 0));
+                 ( (ties.accept == D_CFG_DESC_TIES)      &&
+                   (ties.offer == D_CFG_DESC_TIE_OFFER)  &&
+                   (ties.machine == NULL)                &&
+                   (ties.count == knob.count)            &&
+                   (memcmp(ties.rules,
+                           knob.rules,
+                           knob.count) == 0) ));
 
     return;
 }
@@ -1580,10 +1580,10 @@ d_tests_desc_tie_reading(
                                                         &report),
                         "(of (np stack (det the) (rel") != NULL);
     D_TEST_CHECK(_suite,
-                 (report.tied == 2u)                 &&
-                 (report.parted == D_DESC_TIE_NEAR)  &&
-                 (report.readings[0].rank == 0u)     &&
-                 (report.readings[1].rank == 1u));
+                 ( (report.tied == 2u)                 &&
+                   (report.parted == D_DESC_TIE_NEAR)  &&
+                   (report.readings[0].rank == 0u)     &&
+                   (report.readings[1].rank == 1u) ));
     D_TEST_CHECK(_suite,
                  (d_desc_offer(_session,
                                top,
@@ -1609,14 +1609,14 @@ d_tests_desc_tie_reading(
                                       "near",
                                       4u) == 0);
     D_TEST_CHECK(_suite,
-                 (d_desc_read(_session,
-                              top,
-                              strlen(top),
-                              &report) ==
-                  D_DESC_OK)            &&
-                 (report.tied == 2u)    &&
-                 (report.parted == 0u)  &&
-                 (report.readings[1].rank == 0u));
+                 ( (d_desc_read(_session,
+                                top,
+                                strlen(top),
+                                &report) ==
+                    D_DESC_OK)            &&
+                   (report.tied == 2u)    &&
+                   (report.parted == 0u)  &&
+                   (report.readings[1].rank == 0u) ));
     D_TEST_CHECK(_suite,
                  d_desc_offer(_session,
                               top,
@@ -1642,32 +1642,32 @@ d_tests_desc_tie_reading(
                             "within the part it is in");
 
     D_TEST_CHECK(_suite,
-                 (d_desc_read(_session,
-                              "push 3, 8 and 13",
-                              16u,
-                              &report) == D_DESC_OK) &&
-                 (report.readings[0].part_count > 2u));
+                 ( (d_desc_read(_session,
+                                "push 3, 8 and 13",
+                                16u,
+                                &report) == D_DESC_OK) &&
+                   (report.readings[0].part_count > 2u) ));
     part = report.readings[0].parts;
 
     // each part after the first, nested in it
     for (i = 1;
-         (part != NULL) &&
-         (i < report.readings[0].part_count);
+         ( (part != NULL) &&
+           (i < report.readings[0].part_count) );
          ++i)
     {
-        nested = nested                                         &&
-                 (part[i].parent < i)                           &&
-                 (part[part[i].parent].start <= part[i].start)  &&
-                 (part[i].start <= part[i].end)                 &&
-                 (part[i].end <= part[part[i].parent].end);
+        nested = ( (nested)                                       &&
+                   (part[i].parent < i)                           &&
+                   (part[part[i].parent].start <= part[i].start)  &&
+                   (part[i].start <= part[i].end)                 &&
+                   (part[i].end <= part[part[i].parent].end) );
     }
 
     D_TEST_CHECK(_suite,
-                 (part != NULL)          &&
-                 (part[0].start == 0u)   &&
-                 (part[0].end == 6u)     &&
-                 (part[0].parent == 0u)  &&
-                 nested);
+                 ( (part != NULL)          &&
+                   (part[0].start == 0u)   &&
+                   (part[0].end == 6u)     &&
+                   (part[0].parent == 0u)  &&
+                   (nested) ));
 
     (void)d_test_suite_test(_suite,
                             "a session's ties, set whole or as text, "
@@ -1685,25 +1685,25 @@ d_tests_desc_tie_reading(
     ties.rules[0] = D_DESC_TIE_RULE_COUNT;
     ties.count    = 1u;
     D_TEST_CHECK(_suite,
-                 (d_desc_set_ties(_session,
-                                  &ties) ==
-                  D_DESC_BAD_ARGUMENT)                              &&
-                 (d_desc_set_ties_text(_session,
-                                       1u,
-                                       1u,
-                                       "nigh",
-                                       4u) == D_DESC_BAD_ARGUMENT)  &&
-                 (d_desc_set_ties_text(_session,
-                                       1u,
-                                       2u,
-                                       "near",
-                                       4u) == D_DESC_BAD_ARGUMENT));
+                 ( (d_desc_set_ties(_session,
+                                    &ties) ==
+                    D_DESC_BAD_ARGUMENT)                              &&
+                   (d_desc_set_ties_text(_session,
+                                         1u,
+                                         1u,
+                                         "nigh",
+                                         4u) == D_DESC_BAD_ARGUMENT)  &&
+                   (d_desc_set_ties_text(_session,
+                                         1u,
+                                         2u,
+                                         "near",
+                                         4u) == D_DESC_BAD_ARGUMENT) ));
     D_TEST_CHECK(_suite,
-                 (d_desc_ties(_session)->accept == D_CFG_DESC_TIES)  &&
-                 (d_desc_set_ties(NULL,
-                                  &ties) ==
-                  D_DESC_BAD_ARGUMENT)                               &&
-                 (d_desc_ties(NULL) == NULL));
+                 ( (d_desc_ties(_session)->accept == D_CFG_DESC_TIES)  &&
+                   (d_desc_set_ties(NULL,
+                                    &ties) ==
+                    D_DESC_BAD_ARGUMENT)                               &&
+                   (d_desc_ties(NULL) == NULL) ));
 
     return;
 }
@@ -1738,65 +1738,65 @@ d_tests_desc_tie_rules(
                             "best");
 
     D_TEST_CHECK(_suite,
-                 (strcmp(d_internal_tests_desc_tie_first(_session,
-                                                         "near",
-                                                         "push 5",
-                                                         &report),
-                         flat) == 0) &&
-                 (strcmp(d_internal_tests_desc_tie_first(_session,
-                                                         "far",
-                                                         "push 5",
-                                                         &report),
-                         core) == 0));
+                 ( (strcmp(d_internal_tests_desc_tie_first(_session,
+                                                           "near",
+                                                           "push 5",
+                                                           &report),
+                           flat) == 0) &&
+                   (strcmp(d_internal_tests_desc_tie_first(_session,
+                                                           "far",
+                                                           "push 5",
+                                                           &report),
+                           core) == 0) ));
     D_TEST_CHECK(_suite,
-                 (strcmp(d_internal_tests_desc_tie_first(_session,
-                                                         "fewer",
-                                                         "push 5",
-                                                         &report),
-                         flat) == 0) &&
-                 (strcmp(d_internal_tests_desc_tie_first(_session,
-                                                         "more",
-                                                         "push 5",
-                                                         &report),
-                         core) == 0));
+                 ( (strcmp(d_internal_tests_desc_tie_first(_session,
+                                                           "fewer",
+                                                           "push 5",
+                                                           &report),
+                           flat) == 0) &&
+                   (strcmp(d_internal_tests_desc_tie_first(_session,
+                                                           "more",
+                                                           "push 5",
+                                                           &report),
+                           core) == 0) ));
     D_TEST_CHECK(_suite,
-                 (strcmp(d_internal_tests_desc_tie_first(_session,
-                                                         "shallow",
-                                                         "push 5",
-                                                         &report),
-                         flat) == 0) &&
-                 (strcmp(d_internal_tests_desc_tie_first(_session,
-                                                         "deep",
-                                                         "push 5",
-                                                         &report),
-                         core) == 0));
+                 ( (strcmp(d_internal_tests_desc_tie_first(_session,
+                                                           "shallow",
+                                                           "push 5",
+                                                           &report),
+                           flat) == 0) &&
+                   (strcmp(d_internal_tests_desc_tie_first(_session,
+                                                           "deep",
+                                                           "push 5",
+                                                           &report),
+                           core) == 0) ));
     D_TEST_CHECK(_suite,
-                 (strcmp(d_internal_tests_desc_tie_first(_session,
-                                                         "order",
-                                                         "push 5",
-                                                         &report),
-                         core) == 0) &&
-                 (strcmp(d_internal_tests_desc_tie_first(_session,
-                                                         "rank",
-                                                         "push 5",
-                                                         &report),
-                         flat) == 0));
+                 ( (strcmp(d_internal_tests_desc_tie_first(_session,
+                                                           "order",
+                                                           "push 5",
+                                                           &report),
+                           core) == 0) &&
+                   (strcmp(d_internal_tests_desc_tie_first(_session,
+                                                           "rank",
+                                                           "push 5",
+                                                           &report),
+                           flat) == 0) ));
     D_TEST_CHECK(_suite,
-                 (strcmp(d_internal_tests_desc_tie_first(_session,
-                                                         "known",
-                                                         "push the zork",
-                                                         &report),
-                         "(statement (zork))") == 0) &&
-                 (d_internal_tests_desc_tie_first(_session,
-                                                  "known",
-                                                  "push 5",
-                                                  &report)[0] == '\0'));
+                 ( (strcmp(d_internal_tests_desc_tie_first(_session,
+                                                           "known",
+                                                           "push the zork",
+                                                           &report),
+                           "(statement (zork))") == 0) &&
+                   (d_internal_tests_desc_tie_first(_session,
+                                                    "known",
+                                                    "push 5",
+                                                    &report)[0] == '\0') ));
     D_TEST_CHECK(_suite,
-                 (d_internal_tests_desc_tie_first(_session,
-                                                  "first",
-                                                  "push 5",
-                                                  &report)[0] != '\0') &&
-                 (report.parted == D_DESC_TIE_FIRST));
+                 ( (d_internal_tests_desc_tie_first(_session,
+                                                    "first",
+                                                    "push 5",
+                                                    &report)[0] != '\0') &&
+                   (report.parted == D_DESC_TIE_FIRST) ));
 
     (void)d_test_suite_test(_suite,
                             "a program's machine parts a tie, or "
@@ -1808,12 +1808,12 @@ d_tests_desc_tie_rules(
     (void)d_desc_set_ties(_session,
                           &ties);
     D_TEST_CHECK(_suite,
-                 (strcmp(d_internal_tests_desc_tie_first(_session,
-                                                         "machine",
-                                                         "push 5",
-                                                         &report),
-                         flat) == 0) &&
-                 (report.parted == D_DESC_TIE_MACHINE));
+                 ( (strcmp(d_internal_tests_desc_tie_first(_session,
+                                                           "machine",
+                                                           "push 5",
+                                                           &report),
+                           flat) == 0) &&
+                   (report.parted == D_DESC_TIE_MACHINE) ));
     ties.context = &ties;
     (void)d_desc_set_ties(_session,
                           &ties);
@@ -1840,22 +1840,22 @@ d_tests_desc_tie_rules(
                               &report,
                               &reply) == D_DESC_OK);
     D_TEST_CHECK(_suite,
-                 (d_desc_set_ties_text(_session,
-                                       1u,
-                                       0u,
-                                       "fewer",
-                                       5u) == 0)  &&
-                 (d_desc_read(_session,
-                              "push 5",
-                              6u,
-                              &report) ==
-                  D_DESC_OK)                      &&
-                 (d_desc_offer(_session,
-                               "push 5",
-                               6u,
-                               &picky,
-                               &report,
-                               &reply) == D_DESC_REFUSED));
+                 ( (d_desc_set_ties_text(_session,
+                                         1u,
+                                         0u,
+                                         "fewer",
+                                         5u) == 0)  &&
+                   (d_desc_read(_session,
+                                "push 5",
+                                6u,
+                                &report) ==
+                    D_DESC_OK)                      &&
+                   (d_desc_offer(_session,
+                                 "push 5",
+                                 6u,
+                                 &picky,
+                                 &report,
+                                 &reply) == D_DESC_REFUSED) ));
 
     return;
 }
@@ -1915,8 +1915,8 @@ d_tests_desc_tie_heard(
                             "lately read with");
 
     D_TEST_CHECK(_suite,
-                 (flat != NULL) &&
-                 (core != NULL));
+                 ( (flat != NULL) &&
+                   (core != NULL) ));
 
     // both sessions made: each hears one reading, then reads by what it heard
     if ( (flat != NULL) &&
@@ -1930,17 +1930,17 @@ d_tests_desc_tie_heard(
         // each construction seen, for the one heard
         for (size_t i = 0; i < report.seen.used; ++i)
         {
-            seen = seen ||
-                   (strcmp(d_desc_symbol_text(flat,
-                                              report.seen.names[i]),
-                           "zz.flat") == 0);
+            seen = ( (seen) ||
+                     (strcmp(d_desc_symbol_text(flat,
+                                                report.seen.names[i]),
+                             "zz.flat") == 0) );
         }
 
         D_TEST_CHECK(_suite,
-                     seen                               &&
-                     (report.readings[1].seen != NULL)  &&
-                     (report.readings[1].seen->used >
-                      report.readings[0].seen->used));
+                     ( (seen)                             &&
+                       (report.readings[1].seen != NULL)  &&
+                       (report.readings[1].seen->used >
+                        report.readings[0].seen->used) ));
         D_TEST_CHECK(_suite,
                      strcmp(d_internal_tests_desc_tie_first(flat,
                                                             "heard",
@@ -2003,9 +2003,9 @@ d_tests_desc_ties(
     // the reading tests before the constructions made to tie are added
     struct dj_desc* session = d_desc_new(&dj_desc_en);
     D_TEST_CHECK(_suite,
-                 (session != NULL) &&
-                 (d_desc_use(session,
-                             words) == 0));
+                 ( (session != NULL) &&
+                   (d_desc_use(session,
+                               words) == 0) ));
 
     // a session: its readings ranked
     if (session != NULL)
@@ -2085,14 +2085,14 @@ d_tests_desc_evidence(
                          &said);
 
     D_TEST_CHECK(_suite,
-                 (heard.grouping == 2u)  &&
-                 (heard.serial == 1u)    &&
-                 (heard.mark == '?'));
+                 ( (heard.grouping == 2u)  &&
+                   (heard.serial == 1u)    &&
+                   (heard.mark == '?') ));
     D_TEST_CHECK(_suite,
-                 (heard.used == 2u)      &&
-                 (heard.names[0] == 9u)  &&
-                 (heard.names[1] == 7u)  &&
-                 (heard.choices[1] == 2u));
+                 ( (heard.used == 2u)      &&
+                   (heard.names[0] == 9u)  &&
+                   (heard.names[1] == 7u)  &&
+                   (heard.choices[1] == 2u) ));
 
     (void)d_test_suite_test(_suite,
                             "constructions past its room push out "
@@ -2111,10 +2111,10 @@ d_tests_desc_evidence(
     }
 
     D_TEST_CHECK(_suite,
-                 (heard.used == D_DESC_EVIDENCE_USED)  &&
-                 (heard.names[0] == 100u)              &&
-                 (heard.names[D_DESC_EVIDENCE_USED - 1u] ==
-                  100u + D_DESC_EVIDENCE_USED - 1u));
+                 ( (heard.used == D_DESC_EVIDENCE_USED)  &&
+                   (heard.names[0] == 100u)              &&
+                   (heard.names[D_DESC_EVIDENCE_USED - 1u] ==
+                    100u + D_DESC_EVIDENCE_USED - 1u) ));
 
     return;
 }

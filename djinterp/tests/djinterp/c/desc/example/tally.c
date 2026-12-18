@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/c/desc/example/tally.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.30
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 // std
 #include <stdio.h>  // fprintf, snprintf, fgets, stderr
@@ -48,11 +48,11 @@ d_example_named(
     const char*                _name
 )
 {
-    return (_term != NULL)                      &&
-           (_term->kind == D_DESC_TERM_SYMBOL)  &&
-           (_term->symbol == d_desc_symbol_find(_session,
-                                                _name,
-                                                strlen(_name)));
+    return ( (_term != NULL)                      &&
+             (_term->kind == D_DESC_TERM_SYMBOL)  &&
+             (_term->symbol == d_desc_symbol_find(_session,
+                                                  _name,
+                                                  strlen(_name))) );
 }
 
 /**
@@ -152,13 +152,13 @@ d_example_command(
                                                         "add");
 
     // add or subtract
-    if ( d_desc_term_is(_session,
-                        _clause,
-                        "clause") &&
-         (add ||
-          d_example_named(_session,
-                          verb,
-                          "subtract")) )
+    if ( (d_desc_term_is(_session,
+                         _clause,
+                         "clause")) &&
+         ((add) ||
+          (d_example_named(_session,
+                           verb,
+                           "subtract"))) )
     {
         // not one whole number
         if ( (_clause->count != 3u) ||
@@ -275,7 +275,7 @@ d_example_accept(
 
     // done: the total said
     if ( (r == D_DESC_OK) &&
-         !_dry )
+         (!_dry) )
     {
         _reply->say[_reply->count++] = d_example_total(_session,
                                                        tally->total);

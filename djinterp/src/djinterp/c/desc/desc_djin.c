@@ -381,9 +381,9 @@ d_internal_desc_djin_path(
 
     // each part, after a separator
     for (size_t i = 0u;
-         (held == 0)  &&
-         (i < 4u)     &&
-         (parts[i] != NULL);
+         ( (held == 0)  &&
+           (i < 4u)     &&
+           (parts[i] != NULL) );
          ++i)
     {
         held = (d_dir_entry_path(_out,
@@ -592,8 +592,8 @@ d_internal_desc_djin_new_words(
 
     // each word of the lexicon read
     for (size_t i = 0u;
-         (held == 0) &&
-         (i < count);
+         ( (held == 0) &&
+           (i < count) );
          ++i)
     {
         const struct dj_desc_entry* const entry = d_desc_lexicon_entry(_from,

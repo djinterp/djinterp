@@ -161,8 +161,8 @@ d_tests_desc_lr_undeclared(
     f = d_internal_tests_desc_lr_find(lr,
                                       D_DESC_LR_UNDECLARED);
     D_TEST_CHECK(_suite,
-                 (lr != NULL) &&
-                 (f != NULL));
+                 ( (lr != NULL) &&
+                   (f != NULL) ));
     D_TEST_CHECK_TEXT(_suite,
                       "first",
                       d_test_text_cstr((f != NULL) ? f->first : ""),
@@ -176,9 +176,9 @@ d_tests_desc_lr_undeclared(
                       d_test_text_cstr((f != NULL) ? f->words : ""),
                       d_test_text_cstr("very"));
     D_TEST_CHECK(_suite,
-                 (f != NULL) &&
-                 (f + 1)->kind ==
-                 D_DESC_LR_UNDECLARED);
+                 ( (f != NULL) &&
+                   ((f + 1)->kind ==
+                    D_DESC_LR_UNDECLARED) ));
     D_TEST_CHECK_TEXT(_suite,
                       "the other",
                       d_test_text_cstr((f != NULL) ? (f + 1)->first : ""),
@@ -188,9 +188,9 @@ d_tests_desc_lr_undeclared(
                       d_test_text_cstr((f != NULL) ? (f + 1)->words : ""),
                       d_test_text_cstr("on"));
     D_TEST_CHECK(_suite,
-                 (f != NULL) &&
-                 (strstr(d_internal_tests_desc_lr_text((f + 1)->example),
-                         "ambiguous: push 5 ") != NULL));
+                 ( (f != NULL) &&
+                   (strstr(d_internal_tests_desc_lr_text((f + 1)->example),
+                           "ambiguous: push 5 ") != NULL) ));
     D_TEST_CHECK(_suite,
                  d_desc_lr_failing(lr) == 3u);
 
@@ -288,29 +288,29 @@ d_tests_desc_lr_declared(
                       d_test_text_cstr((f != NULL) ? f->first : ""),
                       d_test_text_cstr("[very]"));
     D_TEST_CHECK(_suite,
-                 (f != NULL) &&
-                 (f->example == NULL));
+                 ( (f != NULL) &&
+                   (f->example == NULL) ));
     D_TEST_CHECK(_suite,
                  d_desc_lr_failing(lr) == 1u);
     d_desc_lr_counts(lr,
                      &counts);
     D_TEST_CHECK(_suite,
-                 (counts.constructions == 8u)  &&
-                 (counts.pieces == 1u)         &&
-                 (counts.undeclared == 0u)     &&
-                 (counts.conflicts >= 2u));
+                 ( (counts.constructions == 8u)  &&
+                   (counts.pieces == 1u)         &&
+                   (counts.undeclared == 0u)     &&
+                   (counts.conflicts >= 2u) ));
 
     (void)d_test_suite_test(_suite,
                             "a production says what made it");
 
     D_TEST_CHECK(_suite,
-                 (d_desc_lr_tables(lr) != NULL)  &&
-                 (strcmp(d_desc_lr_label(lr,
-                                         0u),
-                         "") == 0)               &&
-                 (strcmp(d_desc_lr_label(lr,
-                                         100000u),
-                         "") == 0));
+                 ( (d_desc_lr_tables(lr) != NULL)  &&
+                   (strcmp(d_desc_lr_label(lr,
+                                           0u),
+                           "") == 0)               &&
+                   (strcmp(d_desc_lr_label(lr,
+                                           100000u),
+                           "") == 0) ));
     D_TEST_CHECK(_suite,
                  d_desc_lr_bnf(lr,
                                NULL,
@@ -359,9 +359,9 @@ d_tests_desc_lr_lines(
                       d_test_text_cstr((f != NULL) ? f->words : ""),
                       d_test_text_cstr("push"));
     D_TEST_CHECK(_suite,
-                 (f != NULL)      &&
-                 (f->text == 1u)  &&
-                 (f->line == 1u));
+                 ( (f != NULL)      &&
+                   (f->text == 1u)  &&
+                   (f->line == 1u) ));
 
     (void)d_test_suite_test(_suite,
                             "a word that is no terminal, and a name "
@@ -381,8 +381,8 @@ d_tests_desc_lr_lines(
                       d_test_text_cstr((f != NULL) ? f->first : ""),
                       d_test_text_cstr("n.zz"));
     D_TEST_CHECK(_suite,
-                 (f != NULL) &&
-                 (f->line == 3u));
+                 ( (f != NULL) &&
+                   (f->line == 3u) ));
     D_TEST_CHECK_TEXT(_suite,
                       "a piece's one name",
                       d_test_text_cstr((f != NULL) ? (f + 1)->first : ""),
@@ -440,8 +440,8 @@ d_tests_desc_lr_core(
     // 29 groups, 12 more where a phrase may go with a relative clause's verb
     // with frames (L32 B), and 2 where "the" is a superlative's (DS62 A)
     D_TEST_CHECK(_suite,
-                 (d_desc_lr_failing(lr) == 0u) &&
-                 (declared == 43u));
+                 ( (d_desc_lr_failing(lr) == 0u) &&
+                   (declared == 43u) ));
     d_desc_lr_free(lr);
     lr = NULL;
 
@@ -449,11 +449,11 @@ d_tests_desc_lr_core(
                             "and of its LALR(1) tables");
 
     D_TEST_CHECK(_suite,
-                 (d_desc_lr_build(session,
-                                  D_DESC_LR_LALR,
-                                  &lr) ==
-                  D_DESC_OK) &&
-                 (d_desc_lr_failing(lr) == 0u));
+                 ( (d_desc_lr_build(session,
+                                    D_DESC_LR_LALR,
+                                    &lr) ==
+                    D_DESC_OK) &&
+                   (d_desc_lr_failing(lr) == 0u) ));
     d_desc_lr_free(lr);
 
     (void)d_test_suite_test(_suite,
@@ -466,9 +466,9 @@ d_tests_desc_lr_core(
                                  &lr) ==
                  D_DESC_BAD_ARGUMENT);
     D_TEST_CHECK(_suite,
-                 (lr == NULL)                     &&
-                 (d_desc_lr_failing(NULL) == 0u)  &&
-                 (d_desc_lr_tables(NULL) == NULL));
+                 ( (lr == NULL)                     &&
+                   (d_desc_lr_failing(NULL) == 0u)  &&
+                   (d_desc_lr_tables(NULL) == NULL) ));
     d_desc_free(session);
 
     return;

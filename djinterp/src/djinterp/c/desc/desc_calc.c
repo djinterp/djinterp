@@ -103,8 +103,8 @@ d_desc_internal_calc_op(
 {
     // the operations, for the one with this sense
     for (size_t i = 0;
-         (_sense != NULL) &&
-         (i < D_INTERNAL_DESC_CALC_OPS);
+         ( (_sense != NULL) &&
+           (i < D_INTERNAL_DESC_CALC_OPS) );
          ++i)
     {
         if (strcmp(dj_internal_desc_calc_ops[i].sense,
@@ -130,8 +130,8 @@ d_desc_internal_calc_head(
 {
     // the operations, for the one a list with this head makes
     for (size_t i = 0;
-         (_head != NULL) &&
-         (i < D_INTERNAL_DESC_CALC_OPS);
+         ( (_head != NULL) &&
+           (i < D_INTERNAL_DESC_CALC_OPS) );
          ++i)
     {
         if ( (dj_internal_desc_calc_ops[i].head != NULL)              &&
@@ -177,8 +177,8 @@ d_desc_internal_calc_words(
 
     // each layer of the session's lexicons, for a word with the sense
     for (size_t l = 0;
-         (_sense != NULL) &&
-         (l < _session->layer_count);
+         ( (_sense != NULL) &&
+           (l < _session->layer_count) );
          ++l)
     {
         lexicon = _session->layers[l];
@@ -315,56 +315,56 @@ d_internal_desc_calc_define(
          ( (_op->form == D_DESC_CALC_OPEN) &&
            (_op->arity == 1u) ) )
     {
-        return d_parse_expr_define_op(_signature,
-                                      id,
-                                      D_PARSE_EXPR_FORM_PREFIX,
-                                      _op->precedence,
-                                      assoc,
-                                      0u,
-                                      _op->sense) &&
-               d_parse_expr_define_token(_signature,
-                                         cls,
-                                         D_PARSE_EXPR_OPERAND,
+        return ( (d_parse_expr_define_op(_signature,
                                          id,
-                                         0u);
+                                         D_PARSE_EXPR_FORM_PREFIX,
+                                         _op->precedence,
+                                         assoc,
+                                         0u,
+                                         _op->sense)) &&
+                 (d_parse_expr_define_token(_signature,
+                                            cls,
+                                            D_PARSE_EXPR_OPERAND,
+                                            id,
+                                            0u)) );
     }
 
     // each form defines its construction its own way
     switch (_op->form)
     {
         case D_DESC_CALC_INFIX:
-            return d_parse_expr_define_op(_signature,
-                                          id,
-                                          D_PARSE_EXPR_FORM_INFIX,
-                                          _op->precedence,
-                                          assoc,
-                                          0u,
-                                          _op->sense)  &&
-                   d_parse_expr_define_token(_signature,
-                                             cls,
-                                             D_PARSE_EXPR_OPERATOR,
+            return ( (d_parse_expr_define_op(_signature,
                                              id,
-                                             0u);
+                                             D_PARSE_EXPR_FORM_INFIX,
+                                             _op->precedence,
+                                             assoc,
+                                             0u,
+                                             _op->sense)) &&
+                     (d_parse_expr_define_token(_signature,
+                                                cls,
+                                                D_PARSE_EXPR_OPERATOR,
+                                                id,
+                                                0u)) );
 
         case D_DESC_CALC_OPEN:
         case D_DESC_CALC_GROUP:
             m = d_internal_desc_calc_form(_op,
                                           _and);
 
-            return d_parse_expr_define_mixfix(
-                _signature,
-                id,
-                _op->precedence,
-                assoc,
-                (_op->form == D_DESC_CALC_GROUP)
-                    ? (uint16_t)D_PARSE_EXPR_OP_TRANSPARENT
-                    : (uint16_t)0u,
-                &m)                                    &&
-                   d_parse_expr_define_token(_signature,
-                                             cls,
-                                             D_PARSE_EXPR_OPERAND,
-                                             id,
-                                             0u);
+            return ( (d_parse_expr_define_mixfix(
+                   _signature,
+                   id,
+                   _op->precedence,
+                   assoc,
+                   (_op->form == D_DESC_CALC_GROUP)
+                       ? (uint16_t)D_PARSE_EXPR_OP_TRANSPARENT
+                       : (uint16_t)0u,
+                   &m)) &&
+                     (d_parse_expr_define_token(_signature,
+                                                cls,
+                                                D_PARSE_EXPR_OPERAND,
+                                                id,
+                                                0u)) );
 
         default:
             return true;
@@ -418,8 +418,8 @@ d_internal_desc_calc_made(
 
     // each operation defined, until one fails
     for (size_t i = 0;
-         ok &&
-         (i < D_INTERNAL_DESC_CALC_OPS);
+         ( (ok) &&
+           (i < D_INTERNAL_DESC_CALC_OPS) );
          ++i)
     {
         ok = d_internal_desc_calc_define(&calc->signature,
@@ -427,9 +427,9 @@ d_internal_desc_calc_made(
                                          and_);
     }
 
-    ok           = ok &&
-                   d_parse_expr_signature_seal(&calc->signature,
-                                               NULL);
+    ok           = ( (ok) &&
+                     (d_parse_expr_signature_seal(&calc->signature,
+                                                  NULL)) );
     calc->status = ok ? 0 : -1;
 
     return ok ? calc : NULL;
@@ -768,9 +768,9 @@ d_internal_desc_calc_operator(
     const struct dj_desc_calc_op*   op = NULL;
     size_t                          words = 0u;
 
-    const int comma = (t->kind == D_DESC_TOKEN_PUNCT)  &&
-                      (t->length == 1u)                &&
-                      (t->text[0] == ',');
+    const int comma = ( (t->kind == D_DESC_TOKEN_PUNCT)  &&
+                        (t->length == 1u)                &&
+                        (t->text[0] == ',') );
     op    = d_internal_desc_calc_word(_s,
                                       _s->at + (comma ? 1u : 0u),
                                       0,
@@ -778,7 +778,7 @@ d_internal_desc_calc_operator(
 
     // a comma closes the innermost group, unless "and" after it ends a form's
     // operands
-    if ( comma &&
+    if ( (comma) &&
          ( (op == NULL)                    ||
            (op->form != D_DESC_CALC_PART)  ||
            (d_internal_desc_calc_inner(_s) == D_INTERNAL_DESC_CALC_IN_GROUP) ) )
@@ -1268,9 +1268,9 @@ d_desc_internal_calc_read(
         s.limit    = _chart->count;
         s.close_at = D_INTERNAL_DESC_CALC_NONE;
         const struct dj_desc_calc* calc = d_internal_desc_calc_made(_session);
-        tree      = ( (calc != NULL)                    &&
-                      d_internal_desc_calc_begins(&s,
-                                                  _at)  &&
+        tree      = ( (calc != NULL)                      &&
+                      (d_internal_desc_calc_begins(&s,
+                                                   _at))  &&
                       (d_internal_desc_calc_room(_session,
                                                  &s,
                                                  &room,
@@ -1447,9 +1447,9 @@ d_internal_desc_calc_fit(
 
     // an integer's zeros back, where 18 digits hold them all
     for (digits = _n->digits, e = (long)_n->exponent;
-         (e > 0)                                     &&
-         (digits < D_INTERNAL_DESC_CALC_LIMIT / 10)  &&
-         (digits > -D_INTERNAL_DESC_CALC_LIMIT / 10);
+         ( (e > 0)                                     &&
+           (digits < D_INTERNAL_DESC_CALC_LIMIT / 10)  &&
+           (digits > -D_INTERNAL_DESC_CALC_LIMIT / 10) );
          --e)
     {
         digits *= 10;
@@ -1704,8 +1704,8 @@ d_internal_desc_calc_power(
 
     // by squaring: each bit of the power
     for (int64_t left = (k < 0) ? -k : k;
-         (left > 0) &&
-         (status == D_DESC_CALC_EXACT);
+         ( (left > 0) &&
+           (status == D_DESC_CALC_EXACT) );
          left >>= 1)
     {
         if (left & 1)
@@ -1875,8 +1875,8 @@ d_internal_desc_calc_of(
 
     // each further operand, applied to the value so far
     for (size_t i = 2;
-         (i < _tree->count) &&
-         (status == D_DESC_CALC_EXACT);
+         ( (i < _tree->count) &&
+           (status == D_DESC_CALC_EXACT) );
          ++i)
     {
         status = d_internal_desc_calc_of(_session,
@@ -1909,9 +1909,9 @@ d_desc_calc_is(
              (_term != NULL)                    &&
              (_term->kind == D_DESC_TERM_LIST)  &&
              (_term->count == 2u)               &&
-             d_desc_term_is(_session,
-                            _term,
-                            "calc") ) ? 1 : 0;
+             (d_desc_term_is(_session,
+                             _term,
+                             "calc")) ) ? 1 : 0;
 }
 
 /*

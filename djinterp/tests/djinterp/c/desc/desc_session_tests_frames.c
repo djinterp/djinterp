@@ -134,8 +134,8 @@ d_internal_tests_desc_frames_wide(
 
     // each pair of letters, a phrase or a word
     for (unsigned i = 0u;
-         (i < _n) &&
-         (at < _capacity);
+         ( (i < _n) &&
+           (at < _capacity) );
          ++i)
     {
         const char a = (char)('a' + (char)(i / 26u));
@@ -256,13 +256,13 @@ d_internal_tests_desc_frames_back(
         return 0;
     }
 
-    return (d_internal_tests_desc_frames_read(_session,
-                                              _said,
-                                              again,
-                                              sizeof(again),
-                                              &penalty) == D_DESC_OK) &&
-           (strcmp(first,
-                   again) == 0);
+    return ( (d_internal_tests_desc_frames_read(_session,
+                                                _said,
+                                                again,
+                                                sizeof(again),
+                                                &penalty) == D_DESC_OK) &&
+             (strcmp(first,
+                     again) == 0) );
 }
 
 /**
@@ -401,20 +401,20 @@ d_tests_desc_frames_lexicon(
                             D_DESC_CATEGORY_VERB);
 
     D_TEST_CHECK(_suite,
-                 (call != NULL)          &&
-                 (call->frames != NULL)  &&
-                 (strcmp(call->frames,
-                         "obj? as?|obj") == 0));
+                 ( (call != NULL)          &&
+                   (call->frames != NULL)  &&
+                   (strcmp(call->frames,
+                           "obj? as?|obj") == 0) ));
     D_TEST_CHECK(_suite,
-                 (wait != NULL)             &&
-                 (wait->frames != NULL)     &&
-                 (wait->frames[0] == '\0')  &&
-                 (wait->refuses != NULL)    &&
-                 (strcmp(wait->refuses,
-                         "at during") == 0));
+                 ( (wait != NULL)             &&
+                   (wait->frames != NULL)     &&
+                   (wait->frames[0] == '\0')  &&
+                   (wait->refuses != NULL)    &&
+                   (strcmp(wait->refuses,
+                           "at during") == 0) ));
     D_TEST_CHECK(_suite,
-                 (call != NULL) &&
-                 (call->refuses == NULL));
+                 ( (call != NULL) &&
+                   (call->refuses == NULL) ));
     d_desc_lexicon_free(lexicon);
 
     (void)d_test_suite_test(_suite,
@@ -547,15 +547,16 @@ d_tests_desc_frames_adjuncts(
     }
 
     // the core's beside, at its cost of 2 and in its own role
-    D_TEST_CHECK(_suite,
-                 (d_internal_tests_desc_frames_read(session,
-                                                    "sleep beside the shelf",
-                                                    out,
-                                                    sizeof(out),
-                                                    &penalty) == D_DESC_OK)  &&
-                 (penalty == 2u)                                             &&
-                 (strstr(out,
-                         "(beside (np shelf") != NULL));
+    D_TEST_CHECK(
+        _suite,
+        ( (d_internal_tests_desc_frames_read(session,
+                                             "sleep beside the shelf",
+                                             out,
+                                             sizeof(out),
+                                             &penalty) == D_DESC_OK)  &&
+          (penalty == 2u)                                             &&
+          (strstr(out,
+                  "(beside (np shelf") != NULL) ));
     static const char* const nearby = "adjunct cost=3 beside>nearby\n";
 
     D_TEST_CHECK(_suite,
@@ -564,15 +565,16 @@ d_tests_desc_frames_adjuncts(
                                 strlen(nearby),
                                 why,
                                 sizeof(why)) == 0);
-    D_TEST_CHECK(_suite,
-                 (d_internal_tests_desc_frames_read(session,
-                                                    "sleep beside the shelf",
-                                                    out,
-                                                    sizeof(out),
-                                                    &penalty) == D_DESC_OK)  &&
-                 (penalty == 3u)                                             &&
-                 (strstr(out,
-                         "(nearby (np shelf") != NULL));
+    D_TEST_CHECK(
+        _suite,
+        ( (d_internal_tests_desc_frames_read(session,
+                                             "sleep beside the shelf",
+                                             out,
+                                             sizeof(out),
+                                             &penalty) == D_DESC_OK)  &&
+          (penalty == 3u)                                             &&
+          (strstr(out,
+                  "(nearby (np shelf") != NULL) ));
 
     (void)d_test_suite_test(_suite,
                             "a program's passive line, in a passive clause "
@@ -587,31 +589,33 @@ d_tests_desc_frames_adjuncts(
                                 strlen(agent),
                                 why,
                                 sizeof(why)) == 0);
+    D_TEST_CHECK(
+        _suite,
+        ( (d_internal_tests_desc_frames_read(session,
+                                             "the box was put by you",
+                                             out,
+                                             sizeof(out),
+                                             &penalty) == D_DESC_OK)  &&
+          (penalty == 1u)                                             &&
+          (strstr(out,
+                  "(voice passive) (agent (pronoun you)))") != NULL) ));
     D_TEST_CHECK(_suite,
-                 (d_internal_tests_desc_frames_read(session,
-                                                    "the box was put by you",
-                                                    out,
-                                                    sizeof(out),
-                                                    &penalty) == D_DESC_OK)  &&
-                 (penalty == 1u)                                             &&
-                 (strstr(out,
-                         "(voice passive) (agent (pronoun you)))") != NULL));
-    D_TEST_CHECK(_suite,
-                 d_internal_tests_desc_frames_back(session,
-                                                   "the box was put by you",
-                                                   said,
-                                                   sizeof(said)) &&
-                 (strcmp(said,
-                         "The box was put by you.") == 0));
-    D_TEST_CHECK(_suite,
-                 (d_internal_tests_desc_frames_read(session,
-                                                    "sleep by the shelf",
-                                                    out,
-                                                    sizeof(out),
-                                                    &penalty) == D_DESC_OK)  &&
-                 (penalty == 2u)                                             &&
-                 (strstr(out,
-                         "(by (np shelf") != NULL));
+                 ( (d_internal_tests_desc_frames_back(session,
+                                                      "the box was put by you",
+                                                      said,
+                                                      sizeof(said))) &&
+                   (strcmp(said,
+                           "The box was put by you.") == 0) ));
+    D_TEST_CHECK(
+        _suite,
+        ( (d_internal_tests_desc_frames_read(session,
+                                             "sleep by the shelf",
+                                             out,
+                                             sizeof(out),
+                                             &penalty) == D_DESC_OK)  &&
+          (penalty == 2u)                                             &&
+          (strstr(out,
+                  "(by (np shelf") != NULL) ));
     d_desc_free(session);
     d_desc_lexicon_free(words);
 
@@ -660,18 +664,18 @@ d_tests_desc_frames_adjuncts(
     session = d_desc_new(&dj_desc_en);
     why[0]  = '\0';
     D_TEST_CHECK(_suite,
-                 (session != NULL)                                  &&
-                 (d_desc_pack_load(session,
-                                   pack,
-                                   strlen(pack),
-                                   0u,
-                                   NULL,
-                                   &loaded,
-                                   why,
-                                   sizeof(why)) == D_DESC_REFUSED)  &&
-                 (loaded == NULL)                                   &&
-                 (strstr(why,
-                         "a pack's grammar adds no adjunct") != NULL));
+                 ( (session != NULL)                                  &&
+                   (d_desc_pack_load(session,
+                                     pack,
+                                     strlen(pack),
+                                     0u,
+                                     NULL,
+                                     &loaded,
+                                     why,
+                                     sizeof(why)) == D_DESC_REFUSED)  &&
+                   (loaded == NULL)                                   &&
+                   (strstr(why,
+                           "a pack's grammar adds no adjunct") != NULL) ));
     d_desc_free(session);
 
     return;
@@ -780,9 +784,9 @@ d_tests_desc_frames_reading(
 
     // each sentence and what it reads as
     for (size_t i = 0;
-         (session != NULL) &&
-         (i < sizeof(dj_internal_tests_desc_frame_readings) /
-              sizeof(dj_internal_tests_desc_frame_readings[0]));
+         ( (session != NULL) &&
+           (i < sizeof(dj_internal_tests_desc_frame_readings) /
+                sizeof(dj_internal_tests_desc_frame_readings[0])) );
          ++i)
     {
         const struct dj_tests_desc_frame_reading* r =
@@ -797,7 +801,7 @@ d_tests_desc_frames_reading(
                           r->text,
                           d_test_text_cstr( ( ( (status == D_DESC_OK) ==
                                                 (r->reads != 0) )          &&
-                                              ( !r->reads ||
+                                              ( (!r->reads) ||
                                                 (penalty == r->penalty) )  &&
                                               (strstr(out,
                                                       r->part) != NULL) )
@@ -851,56 +855,56 @@ d_tests_desc_frames_relative(
                             "in its role");
 
     D_TEST_CHECK(_suite,
-                 (d_internal_tests_desc_frames_read(
-                     session,
-                     "the box that you put on the shelf is open",
-                     out,
-                     sizeof(out),
-                     &penalty) == D_DESC_OK) &&
-                 (strstr(out,
-                         "(rel (clause put (subj (pronoun you)) (obj (gap)) "
-                         "(onto (np shelf") != NULL));
+                 ( (d_internal_tests_desc_frames_read(
+                       session,
+                       "the box that you put on the shelf is open",
+                       out,
+                       sizeof(out),
+                       &penalty) == D_DESC_OK) &&
+                   (strstr(out,
+                           "(rel (clause put (subj (pronoun you)) (obj (gap)) "
+                           "(onto (np shelf") != NULL) ));
 
     (void)d_test_suite_test(_suite,
                             "a verb with no frames takes none: the outer "
                             "clause's");
 
     D_TEST_CHECK(_suite,
-                 (d_internal_tests_desc_frames_read(
-                     session,
-                     "print the file that you stashed on the stack",
-                     out,
-                     sizeof(out),
-                     &penalty) == D_DESC_OK) &&
-                 (strstr(out,
-                         "(tense past))))) (onto (np stack") != NULL));
+                 ( (d_internal_tests_desc_frames_read(
+                       session,
+                       "print the file that you stashed on the stack",
+                       out,
+                       sizeof(out),
+                       &penalty) == D_DESC_OK) &&
+                   (strstr(out,
+                           "(tense past))))) (onto (np stack") != NULL) ));
 
     (void)d_test_suite_test(_suite,
                             "no adjunct: the noun's");
 
     D_TEST_CHECK(_suite,
-                 (d_internal_tests_desc_frames_read(
-                     session,
-                     "the box that you put near the shelf is open",
-                     out,
-                     sizeof(out),
-                     &penalty) == D_DESC_OK) &&
-                 (strstr(out,
-                         "(obj (gap)))) (near (np shelf") != NULL));
+                 ( (d_internal_tests_desc_frames_read(
+                       session,
+                       "the box that you put near the shelf is open",
+                       out,
+                       sizeof(out),
+                       &penalty) == D_DESC_OK) &&
+                   (strstr(out,
+                           "(obj (gap)))) (near (np shelf") != NULL) ));
 
     (void)d_test_suite_test(_suite,
                             "an adverb after it is the outer clause's");
 
     D_TEST_CHECK(_suite,
-                 (d_internal_tests_desc_frames_read(
-                     session,
-                     "read the file that keeps the box carefully",
-                     out,
-                     sizeof(out),
-                     &penalty) == D_DESC_OK) &&
-                 (strstr(out,
-                         "(np box (det the))))))) (adv carefully))") !=
-                  NULL));
+                 ( (d_internal_tests_desc_frames_read(
+                       session,
+                       "read the file that keeps the box carefully",
+                       out,
+                       sizeof(out),
+                       &penalty) == D_DESC_OK) &&
+                   (strstr(out,
+                           "(np box (det the))))))) (adv carefully))") !=
+                    NULL) ));
     d_desc_free(session);
     d_desc_lexicon_free(words);
 
@@ -1017,12 +1021,12 @@ d_tests_desc_frames_writing(
                                                        strlen(unframed));
 
     D_TEST_CHECK(_suite,
-                 (term != NULL) &&
-                 (d_desc_say(session,
-                             term,
-                             NULL,
-                             said,
-                             sizeof(said)) == 0u));
+                 ( (term != NULL) &&
+                   (d_desc_say(session,
+                               term,
+                               NULL,
+                               said,
+                               sizeof(said)) == 0u) ));
     d_desc_free(session);
     d_desc_lexicon_free(words);
 
@@ -1064,16 +1068,16 @@ d_internal_tests_desc_frames_through(
                                                      words) == D_DESC_OK) )
                                            ? 1 : 0;
 
-    held = (held != 0)                                                 &&
-           (d_internal_tests_desc_frames_read(_session,
-                                              "put the box on the shelf",
-                                              out,
-                                              sizeof(out),
-                                              &penalty) == D_DESC_OK)  &&
-           (strstr(out,
-                   _role) != NULL)                                     &&
-           (d_desc_unuse(_session,
-                         words) == D_DESC_OK);
+    held = ( (held != 0)                                                 &&
+             (d_internal_tests_desc_frames_read(_session,
+                                                "put the box on the shelf",
+                                                out,
+                                                sizeof(out),
+                                                &penalty) == D_DESC_OK)  &&
+             (strstr(out,
+                     _role) != NULL)                                     &&
+             (d_desc_unuse(_session,
+                           words) == D_DESC_OK) );
     d_desc_lexicon_free(words);
 
     return held;
@@ -1115,13 +1119,14 @@ d_tests_desc_frames_kept(
                             "session reads through");
 
     D_TEST_CHECK(_suite,
-                 (d_internal_tests_desc_frames_read(session,
-                                                    "put the box on the shelf",
-                                                    out,
-                                                    sizeof(out),
-                                                    &penalty) == D_DESC_OK) &&
-                 (strstr(out,
-                         "(onto (np shelf") != NULL));
+                 ( (d_internal_tests_desc_frames_read(
+                        session,
+                        "put the box on the shelf",
+                        out,
+                        sizeof(out),
+                        &penalty) == D_DESC_OK) &&
+                   (strstr(out,
+                           "(onto (np shelf") != NULL) ));
     D_TEST_CHECK(_suite,
                  d_desc_lexicon_load(words,
                                      atop,
@@ -1129,13 +1134,14 @@ d_tests_desc_frames_kept(
                                      NULL,
                                      0) == 0);
     D_TEST_CHECK(_suite,
-                 (d_internal_tests_desc_frames_read(session,
-                                                    "put the box on the shelf",
-                                                    out,
-                                                    sizeof(out),
-                                                    &penalty) == D_DESC_OK) &&
-                 (strstr(out,
-                         "(atop (np shelf") != NULL));
+                 ( (d_internal_tests_desc_frames_read(
+                        session,
+                        "put the box on the shelf",
+                        out,
+                        sizeof(out),
+                        &penalty) == D_DESC_OK) &&
+                   (strstr(out,
+                           "(atop (np shelf") != NULL) ));
 
     (void)d_test_suite_test(_suite,
                             "a lexicon no longer read through");
@@ -1144,13 +1150,14 @@ d_tests_desc_frames_kept(
                  d_desc_unuse(session,
                               words) == D_DESC_OK);
     D_TEST_CHECK(_suite,
-                 (d_internal_tests_desc_frames_read(session,
-                                                    "put the box on the stack",
-                                                    out,
-                                                    sizeof(out),
-                                                    &penalty) == D_DESC_OK) &&
-                 (strstr(out,
-                         "(onto (np stack") != NULL));
+                 ( (d_internal_tests_desc_frames_read(
+                        session,
+                        "put the box on the stack",
+                        out,
+                        sizeof(out),
+                        &penalty) == D_DESC_OK) &&
+                   (strstr(out,
+                           "(onto (np stack") != NULL) ));
 
     (void)d_test_suite_test(_suite,
                             "a lexicon freed, and another made where it "
@@ -1225,21 +1232,21 @@ d_tests_desc_frames_stack(
                             "on and to read as onto");
 
     D_TEST_CHECK(_suite,
-                 (d_internal_tests_desc_frames_read(session,
-                                                    "push 5 on the stack",
-                                                    out,
-                                                    sizeof(out),
-                                                    &penalty) == D_DESC_OK) &&
-                 (strstr(out,
-                         "(onto (np stack") != NULL));
+                 ( (d_internal_tests_desc_frames_read(session,
+                                                      "push 5 on the stack",
+                                                      out,
+                                                      sizeof(out),
+                                                      &penalty) == D_DESC_OK) &&
+                   (strstr(out,
+                           "(onto (np stack") != NULL) ));
     D_TEST_CHECK(_suite,
-                 (d_internal_tests_desc_frames_read(session,
-                                                    "push 5 to the stack",
-                                                    out,
-                                                    sizeof(out),
-                                                    &penalty) == D_DESC_OK) &&
-                 (strstr(out,
-                         "(onto (np stack") != NULL));
+                 ( (d_internal_tests_desc_frames_read(session,
+                                                      "push 5 to the stack",
+                                                      out,
+                                                      sizeof(out),
+                                                      &penalty) == D_DESC_OK) &&
+                   (strstr(out,
+                           "(onto (np stack") != NULL) ));
 
     (void)d_test_suite_test(_suite,
                             "a phrase its frames do not take, refused, "
@@ -1283,28 +1290,28 @@ d_tests_desc_frames_stack(
                             "a passive's agent, the verb's and free");
 
     D_TEST_CHECK(_suite,
-                 (d_internal_tests_desc_frames_read(
-                     session,
-                     "5 was pushed onto the stack by the program",
-                     out,
-                     sizeof(out),
-                     &penalty) == D_DESC_OK)  &&
-                 (penalty == 0u)              &&
-                 (strstr(out,
-                         "(onto (np stack (det the))) (by (np program") !=
-                  NULL));
+                 ( (d_internal_tests_desc_frames_read(
+                       session,
+                       "5 was pushed onto the stack by the program",
+                       out,
+                       sizeof(out),
+                       &penalty) == D_DESC_OK)  &&
+                   (penalty == 0u)              &&
+                   (strstr(out,
+                           "(onto (np stack (det the))) (by (np program") !=
+                    NULL) ));
 
     (void)d_test_suite_test(_suite,
                             "what a thing is called, as");
 
     D_TEST_CHECK(_suite,
-                 (d_internal_tests_desc_frames_read(session,
-                                                    "call the stack todo",
-                                                    out,
-                                                    sizeof(out),
-                                                    &penalty) == D_DESC_OK) &&
-                 (strstr(out,
-                         "(as ") != NULL));
+                 ( (d_internal_tests_desc_frames_read(session,
+                                                      "call the stack todo",
+                                                      out,
+                                                      sizeof(out),
+                                                      &penalty) == D_DESC_OK) &&
+                   (strstr(out,
+                           "(as ") != NULL) ));
     d_min_stack_desc_free(stack);
     d_desc_free(session);
 
@@ -1412,34 +1419,34 @@ d_tests_desc_frames_own_limit(
                             "saying so; 0 the knob's again; past the knob "
                             "refused");
     D_TEST_CHECK(_suite,
-                 d_internal_tests_desc_frames_loads(
-                     "verb drop frame=\"obj? aa>aa ab>ab ac>ac\"\n",
-                     3u,
-                     NULL)     &&
-                 d_internal_tests_desc_frames_loads(
-                     "verb drop frame=\"obj? aa>aa ab>ab ac>ac ad>ad\"\n",
-                     3u,
-                     "a frame of 4 phrases, more than the 3 this lexicon "
-                     "takes")  &&
-                 d_internal_tests_desc_frames_loads(
-                     "verb drop refuses=\"aa ab ac ad\"\n",
-                     3u,
-                     "refuses= of 4 prepositions, more than the 3 this "
-                     "lexicon takes"));
+                 ( (d_internal_tests_desc_frames_loads(
+                        "verb drop frame=\"obj? aa>aa ab>ab ac>ac\"\n",
+                        3u,
+                        NULL))     &&
+                   (d_internal_tests_desc_frames_loads(
+                        "verb drop frame=\"obj? aa>aa ab>ab ac>ac ad>ad\"\n",
+                        3u,
+                        "a frame of 4 phrases, more than the 3 this lexicon "
+                        "takes"))  &&
+                   (d_internal_tests_desc_frames_loads(
+                        "verb drop refuses=\"aa ab ac ad\"\n",
+                        3u,
+                        "refuses= of 4 prepositions, more than the 3 this "
+                        "lexicon takes")) ));
     D_TEST_CHECK(_suite,
-                 (d_desc_lexicon_frame_phrases(lexicon) == most)      &&
-                 (d_desc_lexicon_set_frame_phrases(lexicon,
-                                                   3u) == 0)          &&
-                 (d_desc_lexicon_frame_phrases(lexicon) == 3u)        &&
-                 (d_desc_lexicon_set_frame_phrases(lexicon,
-                                                   0u) == 0)          &&
-                 (d_desc_lexicon_frame_phrases(lexicon) == most)      &&
-                 (d_desc_lexicon_set_frame_phrases(lexicon,
-                                                   most + 1u) == -1)  &&
-                 (d_desc_lexicon_frame_phrases(lexicon) == most)      &&
-                 (d_desc_lexicon_set_frame_phrases(NULL,
-                                                   3u) == -1)         &&
-                 (d_desc_lexicon_frame_phrases(NULL) == 0u));
+                 ( (d_desc_lexicon_frame_phrases(lexicon) == most)      &&
+                   (d_desc_lexicon_set_frame_phrases(lexicon,
+                                                     3u) == 0)          &&
+                   (d_desc_lexicon_frame_phrases(lexicon) == 3u)        &&
+                   (d_desc_lexicon_set_frame_phrases(lexicon,
+                                                     0u) == 0)          &&
+                   (d_desc_lexicon_frame_phrases(lexicon) == most)      &&
+                   (d_desc_lexicon_set_frame_phrases(lexicon,
+                                                     most + 1u) == -1)  &&
+                   (d_desc_lexicon_frame_phrases(lexicon) == most)      &&
+                   (d_desc_lexicon_set_frame_phrases(NULL,
+                                                     3u) == -1)         &&
+                   (d_desc_lexicon_frame_phrases(NULL) == 0u) ));
     d_desc_lexicon_free(lexicon);
 
     return;
@@ -1469,37 +1476,37 @@ d_tests_desc_frames_held_limit(
                             "a limit an entry held is past refused, the limit "
                             "kept; an entry added past it refused");
     D_TEST_CHECK(_suite,
-                 (d_desc_lexicon_load(lexicon,
-                                      held,
-                                      strlen(held),
-                                      NULL,
-                                      0u) == 0)                   &&
-                 (d_desc_lexicon_set_frame_phrases(lexicon,
-                                                   2u) == -1)     &&
-                 (d_desc_lexicon_frame_phrases(lexicon) == most)  &&
-                 (d_desc_lexicon_set_frame_phrases(lexicon,
-                                                   3u) == 0));
+                 ( (d_desc_lexicon_load(lexicon,
+                                        held,
+                                        strlen(held),
+                                        NULL,
+                                        0u) == 0)                   &&
+                   (d_desc_lexicon_set_frame_phrases(lexicon,
+                                                     2u) == -1)     &&
+                   (d_desc_lexicon_frame_phrases(lexicon) == most)  &&
+                   (d_desc_lexicon_set_frame_phrases(lexicon,
+                                                     3u) == 0) ));
     entry.lemma    = "roll";
     entry.category = D_DESC_CATEGORY_VERB;
     entry.frames   = "obj aa>aa|obj? aa>aa ab>ab ac>ac ad>ad";
     D_TEST_CHECK(_suite,
-                 (d_desc_lexicon_add(lexicon,
-                                     &entry,
-                                     D_DESC_POLICY_REPLACE) == -1) &&
-                 (d_desc_lexicon_count(lexicon) == 1u));
+                 ( (d_desc_lexicon_add(lexicon,
+                                       &entry,
+                                       D_DESC_POLICY_REPLACE) == -1) &&
+                   (d_desc_lexicon_count(lexicon) == 1u) ));
     entry.frames  = "obj aa>aa";
     entry.refuses = "aa ab ac ad";
     D_TEST_CHECK(_suite,
-                 (d_desc_lexicon_add(lexicon,
-                                     &entry,
-                                     D_DESC_POLICY_REPLACE) == -1) &&
-                 (d_desc_lexicon_count(lexicon) == 1u));
+                 ( (d_desc_lexicon_add(lexicon,
+                                       &entry,
+                                       D_DESC_POLICY_REPLACE) == -1) &&
+                   (d_desc_lexicon_count(lexicon) == 1u) ));
     entry.refuses = "aa ab ac";
     D_TEST_CHECK(_suite,
-                 (d_desc_lexicon_add(lexicon,
-                                     &entry,
-                                     D_DESC_POLICY_REPLACE) == 0) &&
-                 (d_desc_lexicon_count(lexicon) == 2u));
+                 ( (d_desc_lexicon_add(lexicon,
+                                       &entry,
+                                       D_DESC_POLICY_REPLACE) == 0) &&
+                   (d_desc_lexicon_count(lexicon) == 2u) ));
     d_desc_lexicon_free(lexicon);
 
     return;
@@ -1582,38 +1589,40 @@ d_tests_desc_frames_wide_verb(
     unsigned                penalty = 0u;
     int                     ready = 0;
 
-    ready = (session != NULL)               &&
-            (words != NULL)                 &&
-            (d_desc_lexicon_load(words,
-                                 dj_internal_tests_desc_frames_roam,
-                                 strlen(dj_internal_tests_desc_frames_roam),
-                                 NULL,
-                                 0u) == 0)  &&
-            (d_desc_use(session,
-                        words) == D_DESC_OK);
+    ready = ( (session != NULL)               &&
+              (words != NULL)                 &&
+              (d_desc_lexicon_load(words,
+                                   dj_internal_tests_desc_frames_roam,
+                                   strlen(dj_internal_tests_desc_frames_roam),
+                                   NULL,
+                                   0u) == 0)  &&
+              (d_desc_use(session,
+                          words) == D_DESC_OK) );
 
     (void)d_test_suite_test(_suite,
                             "a verb of 20 phrases reads through each, the "
                             "last too, in its role");
-    D_TEST_CHECK(_suite,
-                 ready                                                       &&
-                 (d_internal_tests_desc_frames_read(session,
-                                                    "roam toward the shelf",
-                                                    out,
-                                                    sizeof(out),
-                                                    &penalty) == D_DESC_OK)  &&
-                 (strstr(out,
-                         "(clause roam (toward (np shelf") != NULL)          &&
-                 (penalty == 0u));
-    D_TEST_CHECK(_suite,
-                 ready                                                       &&
-                 (d_internal_tests_desc_frames_read(session,
-                                                    "roam across the shelf",
-                                                    out,
-                                                    sizeof(out),
-                                                    &penalty) == D_DESC_OK)  &&
-                 (strstr(out,
-                         "(clause roam (across (np shelf") != NULL));
+    D_TEST_CHECK(
+        _suite,
+        ( (ready)                                                     &&
+          (d_internal_tests_desc_frames_read(session,
+                                             "roam toward the shelf",
+                                             out,
+                                             sizeof(out),
+                                             &penalty) == D_DESC_OK)  &&
+          (strstr(out,
+                  "(clause roam (toward (np shelf") != NULL)          &&
+          (penalty == 0u) ));
+    D_TEST_CHECK(
+        _suite,
+        ( (ready)                                                     &&
+          (d_internal_tests_desc_frames_read(session,
+                                             "roam across the shelf",
+                                             out,
+                                             sizeof(out),
+                                             &penalty) == D_DESC_OK)  &&
+          (strstr(out,
+                  "(clause roam (across (np shelf") != NULL) ));
 
     (void)d_test_suite_test(_suite,
                             "a phrase it does not take refused, every one it "
@@ -1622,19 +1631,18 @@ d_tests_desc_frames_wide_verb(
         _suite,
         "roam from the shelf",
         d_test_text_cstr(
-            ( ready &&
+            ( (ready) &&
               (d_internal_tests_desc_frames_read(session,
                                                  "roam from the shelf",
                                                  out,
                                                  sizeof(out),
                                                  &penalty) !=
                D_DESC_OK) ) ? out : ""),
-        d_test_text_cstr(
-            "'roam' does not take 'from'; it takes 'across', "
-            "'along', 'among', 'around', 'behind', 'below', "
-            "'beside', 'between', 'beyond', 'down', 'inside', "
-            "'into', 'near', 'off', 'onto', 'out', 'outside', "
-            "'over', 'past', or 'toward'."));
+        d_test_text_cstr("'roam' does not take 'from'; it takes 'across', "
+                         "'along', 'among', 'around', 'behind', 'below', "
+                         "'beside', 'between', 'beyond', 'down', 'inside', "
+                         "'into', 'near', 'off', 'onto', 'out', 'outside', "
+                         "'over', 'past', or 'toward'."));
 
     d_desc_free(session);
     d_desc_lexicon_free(words);

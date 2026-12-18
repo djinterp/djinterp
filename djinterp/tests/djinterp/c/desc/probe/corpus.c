@@ -80,7 +80,7 @@ bare(
 
     // the space at its end
     while ( (n != 0u) &&
-            isspace((unsigned char)_out[n - 1]) )
+            (isspace((unsigned char)_out[n - 1])) )
     {
         _out[--n] = '\0';
     }
@@ -253,8 +253,8 @@ look_at(
 
     // each part of the first reading
     for (unsigned k = 0u;
-         (r.count != 0u) &&
-         (k < r.readings[0].part_count);
+         ( (r.count != 0u) &&
+           (k < r.readings[0].part_count) );
          ++k)
     {
         const struct dj_desc_part* part = &r.readings[0].parts[k];
@@ -311,22 +311,22 @@ oracle(
             _text,
             &chart);
 
-    const int alike = (parser.status == chart.status) &&
-                      (strcmp(parser.meanings,
-                              chart.meanings) == 0);
+    const int alike = ( (parser.status == chart.status) &&
+                        (strcmp(parser.meanings,
+                                chart.meanings) == 0) );
     const int unread = (chart.status != D_DESC_OK);
 
     _t->same     += alike ? 1u : 0u;
-    _t->ranks    += ( alike &&
+    _t->ranks    += ( (alike) &&
                       (strcmp(parser.ranks,
                               chart.ranks) == 0) ) ? 1u : 0u;
-    _t->parts    += ( alike &&
+    _t->parts    += ( (alike) &&
                       (strcmp(parser.parts,
                               chart.parts) == 0) ) ? 1u : 0u;
     _t->unread   += unread ? 1u : 0u;
-    _t->stops    += ( unread &&
+    _t->stops    += ( (unread) &&
                       (parser.stop == chart.stop) ) ? 1u : 0u;
-    _t->messages += ( unread &&
+    _t->messages += ( (unread) &&
                       (strcmp(parser.message,
                               chart.message) == 0) ) ? 1u : 0u;
 
@@ -688,8 +688,8 @@ main(
 
         // with --uses, each construction the sentence used
         for (unsigned k = 0u;
-             (uses != NULL) &&
-             (k < seen.used);
+             ( (uses != NULL) &&
+               (k < seen.used) );
              ++k)
         {
             fprintf(uses,

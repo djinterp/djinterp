@@ -111,7 +111,7 @@ d_internal_desc_refuse(
 )
 {
     // the first reason refused is the one kept
-    if ( !_c->failed        &&
+    if ( (!_c->failed)      &&
          (_c->why != NULL)  &&
          (_c->why_capacity != 0u) )
     {
@@ -158,7 +158,7 @@ d_internal_desc_scope_lets(
     // no scope; or a slot of the core's or the program's categories
     if ( (s == NULL) ||
          ( ((size_t)_id < s->base) &&
-           !_construction ) )
+           (!_construction) ) )
     {
         return 1;
     }
@@ -372,8 +372,8 @@ d_internal_desc_piece(
     if (_text[_at] == '"')
     {
         for (++_at;
-             (_at < _size) &&
-             (_text[_at] != '"');
+             ( (_at < _size) &&
+               (_text[_at] != '"') );
              ++_at)
         {
         }
@@ -565,11 +565,11 @@ d_internal_desc_spec_head(
 
     // else what a word slot takes, by its name
     for (k = 0;
-         (dj_internal_desc_takes[k].name != NULL) &&
-         ( (strlen(dj_internal_desc_takes[k].name) != _n) ||
-           (memcmp(dj_internal_desc_takes[k].name,
-                   _text,
-                   _n) != 0) );
+         ( (dj_internal_desc_takes[k].name != NULL) &&
+           ( (strlen(dj_internal_desc_takes[k].name) != _n) ||
+             (memcmp(dj_internal_desc_takes[k].name,
+                     _text,
+                     _n) != 0) ) );
          ++k)
     {
     }
@@ -696,9 +696,9 @@ d_internal_desc_spec(
 
     // the head, up to a dot or @
     for (n = 0;
-         (n < _size)        &&
-         (_text[n] != '.')  &&
-         (_text[n] != '@');
+         ( (n < _size)        &&
+           (_text[n] != '.')  &&
+           (_text[n] != '@') );
          ++n)
     {
     }
@@ -728,9 +728,9 @@ d_internal_desc_spec(
 
         // a mode, up to the next dot or @
         for (n = i + 1u;
-             (n < _size)        &&
-             (_text[n] != '.')  &&
-             (_text[n] != '@');
+             ( (n < _size)        &&
+               (_text[n] != '.')  &&
+               (_text[n] != '@') );
              ++n)
         {
         }
@@ -856,8 +856,8 @@ d_internal_desc_words_lit(
 
         // up to a space
         for (w = i;
-             (w < _size) &&
-             (_text[w] != ' ');
+             ( (w < _size) &&
+               (_text[w] != ' ') );
              ++w)
         {
         }
@@ -912,8 +912,8 @@ d_internal_desc_choice_braces(
     {
         // up to the next bar
         for (t = s;
-             (t < _size) &&
-             (_text[t] != '|');
+             ( (t < _size) &&
+               (_text[t] != '|') );
              ++t)
         {
         }
@@ -1028,8 +1028,8 @@ d_internal_desc_braced_words(
 
     // up to three words
     for (size_t i = 0;
-         (i < _size) &&
-         (n < 3u);
+         ( (i < _size) &&
+           (n < 3u) );
          n += (_words[n][1] > _words[n][0]) ? 1u : 0u)
     {
         // the spaces before a word
@@ -1726,8 +1726,8 @@ d_internal_desc_header(
 
     // each field before the colon: category, name, attributes
     for (field = 0;
-         (at < _colon) &&
-         !bad;
+         ( (at < _colon) &&
+           (!bad) );
          ++field)
     {
         at = d_internal_desc_piece(_line,
@@ -1827,7 +1827,7 @@ d_internal_desc_meaning(
     else if ( (m->kind == D_DESC_TERM_LIST)            &&
               (m->count >= 2u)                         &&
               (m->items[1]->kind == D_DESC_TERM_SLOT)  &&
-              !(m->items[1]->flags & D_DESC_TERM_FLAG_SPLICE) )
+              (!(m->items[1]->flags & D_DESC_TERM_FLAG_SPLICE)) )
     {
         _x->lead = (uint8_t)m->items[1]->symbol;
     }
@@ -2016,9 +2016,9 @@ d_internal_desc_reads_none(
         return 1;
     }
 
-    return ( (_e->type == D_DESC_ELEM_SLOT) ||
-             (_e->type == D_DESC_ELEM_LIST) ) &&
-           ( (d_internal_desc_category_bit(_e) & _empty) != 0u );
+    return ( ( (_e->type == D_DESC_ELEM_SLOT) ||
+               (_e->type == D_DESC_ELEM_LIST) ) &&
+             ( (d_internal_desc_category_bit(_e) & _empty) != 0u ) );
 }
 
 /**
@@ -2033,9 +2033,9 @@ d_internal_desc_one_of(
     const struct dj_desc_elem* _e
 )
 {
-    return (d_internal_desc_category_bit(_e) != 0u) &&
-           ( (_e->type != D_DESC_ELEM_LIST) ||
-             ((_e->mode & D_DESC_MODE_ONE) != 0u) );
+    return ( (d_internal_desc_category_bit(_e) != 0u) &&
+             ( (_e->type != D_DESC_ELEM_LIST) ||
+               ((_e->mode & D_DESC_MODE_ONE) != 0u) ) );
 }
 
 /**
@@ -2095,7 +2095,7 @@ d_internal_desc_walk(
         e = &_g->elems[i];
 
         // one of a category, every other element empty: read alone
-        if ( d_internal_desc_one_of(e) &&
+        if ( (d_internal_desc_one_of(e)) &&
              (words == (d_internal_desc_reads_none(e,
                                                    _empty) ? 0u : 1u)) )
         {
@@ -2141,13 +2141,14 @@ d_internal_desc_empties(
             ones   = 0u;
 
             // one of a category not found yet that may read none
-            if ( (g->constructions[i].use != D_DESC_USE_SAY)                 &&
-                 !(*_empty & ((uint64_t)1 << g->constructions[i].category))  &&
-                 d_internal_desc_walk(g,
-                                      &g->constructions[i],
-                                      *_empty,
-                                      &firsts,
-                                      &ones) )
+            if ( (g->constructions[i].use != D_DESC_USE_SAY)         &&
+                 (!(*_empty &
+                    ((uint64_t)1 << g->constructions[i].category)))  &&
+                 (d_internal_desc_walk(g,
+                                       &g->constructions[i],
+                                       *_empty,
+                                       &firsts,
+                                       &ones)) )
             {
                 *_empty |= (uint64_t)1 << g->constructions[i].category;
                 changed  = 1;
@@ -2435,9 +2436,9 @@ d_desc_internal_terminal_name(
 
     // a word slot: what it takes, by name
     for (k = 0;
-         (_e->type == D_DESC_ELEM_SLOT)            &&
-         (dj_internal_desc_takes[k].name != NULL)  &&
-         (dj_internal_desc_takes[k].take != _e->take);
+         ( (_e->type == D_DESC_ELEM_SLOT)            &&
+           (dj_internal_desc_takes[k].name != NULL)  &&
+           (dj_internal_desc_takes[k].take != _e->take) );
          ++k)
     {
     }
@@ -2615,8 +2616,8 @@ d_internal_desc_choice_name(
     for (lo = _e->lo, i = _e->lo; i <= _e->hi; ++i)
     {
         if ( (i < _e->hi) &&
-             !( (elems[i].type == D_DESC_ELEM_LIT) &&
-                (elems[i].symbol == 0u) ) )
+             (!( (elems[i].type == D_DESC_ELEM_LIT) &&
+                 (elems[i].symbol == 0u) )) )
         {
             continue;
         }
@@ -2997,8 +2998,8 @@ d_internal_desc_expect_own(
 
     // a construction of the pack's own, by its scoped name
     for (size_t i = 0;
-         (own != 0u) &&
-         (i < g->count);
+         ( (own != 0u) &&
+           (i < g->count) );
          ++i)
     {
         if (g->constructions[i].name == own)
@@ -3428,19 +3429,19 @@ d_internal_desc_open(
 
         // the category among the grammar's
         for (i = 0;
-             (i < g->category_count) &&
-             (g->categories[i] != symbol);
+             ( (i < g->category_count) &&
+               (g->categories[i] != symbol) );
              ++i)
         {
         }
 
         // one not defined, or not spelled as a category
         if ( (i == g->category_count) ||
-             !d_internal_desc_spelled(_line + start,
-                                      n,
-                                      D_INTERNAL_DESC_CAPITALS,
-                                      D_INTERNAL_DESC_CAPITALS
-                                      "0123456789") )
+             (!d_internal_desc_spelled(_line + start,
+                                       n,
+                                       D_INTERNAL_DESC_CAPITALS,
+                                       D_INTERNAL_DESC_CAPITALS
+                                       "0123456789")) )
         {
             d_internal_desc_refuse(_c,
                                    "open names no category the grammar "
@@ -3495,9 +3496,9 @@ d_internal_desc_adjunct_word(
         const unsigned char c = (unsigned char)_text[i];
 
         // a byte that is no small letter, hyphen or UTF-8
-        if ( !( (c >= 'a') &&
-                (c <= 'z') )  &&
-             (c != '-')       &&
+        if ( (!( (c >= 'a') &&
+                 (c <= 'z') ))  &&
+             (c != '-')         &&
              (c < 0x80u) )
         {
             return 0;
@@ -3541,10 +3542,10 @@ d_internal_desc_adjunct_item(
                                                         : _size;
 
     // a marker or role that is no word
-    if ( !d_internal_desc_adjunct_word(_text,
-                                       marker) ||
-         !d_internal_desc_adjunct_word(role,
-                                       role_size) )
+    if ( (!d_internal_desc_adjunct_word(_text,
+                                        marker)) ||
+         (!d_internal_desc_adjunct_word(role,
+                                        role_size)) )
     {
         d_internal_desc_refuse(_c,
                                "an adjunct is PREPOSITION or "
@@ -3654,8 +3655,8 @@ d_internal_desc_adjunct(
     {
         // passive, first: the line is a passive's (DS32 A)
         if ( (items == 0u)  &&
-             !passive       &&
-             !costed        &&
+             (!passive)     &&
+             (!costed)      &&
              (n == 7u)      &&
              (memcmp(_line + start,
                      "passive",
@@ -3899,18 +3900,18 @@ d_internal_desc_logical(
 
     // the line's end
     for (end = _at;
-         (end < _size) &&
-         (_text[end] != '\n');
+         ( (end < _size) &&
+           (_text[end] != '\n') );
          ++end)
     {
     }
 
     // the spaces before its first word
     for (first = _at;
-         (first < end) &&
-         ((_text[first] == ' ')   ||
-          (_text[first] == '\t')  ||
-          (_text[first] == '\r'));
+         ( (first < end) &&
+           ((_text[first] == ' ')   ||
+            (_text[first] == '\t')  ||
+            (_text[first] == '\r')) );
          ++first)
     {
     }
@@ -3940,18 +3941,18 @@ d_internal_desc_logical(
     {
         // the next line's end
         for (next = end + 1u;
-             (next < _size) &&
-             (_text[next] != '\n');
+             ( (next < _size) &&
+               (_text[next] != '\n') );
              ++next)
         {
         }
 
         // the spaces before its first word
         for (first = end + 1u;
-             (first < next) &&
-             ((_text[first] == ' ')   ||
-              (_text[first] == '\t')  ||
-              (_text[first] == '\r'));
+             ( (first < next) &&
+               ((_text[first] == ' ')   ||
+                (_text[first] == '\t')  ||
+                (_text[first] == '\r')) );
              ++first)
         {
         }
@@ -3959,7 +3960,7 @@ d_internal_desc_logical(
         // one with words: joined with a space, if it fits
         if ( (first < next)         &&
              (_text[first] != '#')  &&
-             fits )
+             (fits) )
         {
             _line[(*_n)++] = ' ';
             fits = (d_internal_desc_copy_line(_text,
@@ -4005,13 +4006,13 @@ d_internal_desc_led(
 {
     size_t n = strlen(_word);
 
-    return (_size >= n)      &&
-           (memcmp(_line,
-                   _word,
-                   n) == 0)  &&
-           ( (_size == n)       ||
-             (_line[n] == ' ')  ||
-             (_line[n] == '\t') );
+    return ( (_size >= n)      &&
+             (memcmp(_line,
+                     _word,
+                     n) == 0)  &&
+             ( (_size == n)       ||
+               (_line[n] == ' ')  ||
+               (_line[n] == '\t') ) );
 }
 
 /**
@@ -4098,8 +4099,8 @@ d_internal_desc_grammar_line(
 
     // the spaces before
     for (first = 0;
-         (first < n) &&
-         (_line[first] == ' ');
+         ( (first < n) &&
+           (_line[first] == ' ') );
          ++first)
     {
     }
@@ -4198,7 +4199,7 @@ d_desc_internal_grammar_scoped(
 
     // each logical line, until one is refused
     while ( (at < _size) &&
-            !bad )
+            (!bad) )
     {
         at      = d_internal_desc_logical(_text,
                                           _size,
@@ -4219,7 +4220,7 @@ d_desc_internal_grammar_scoped(
     }
 
     // a line refused, or a left recursion refused: the grammar as it was
-    if ( bad ||
+    if ( (bad) ||
          (d_internal_desc_left(&c) != 0) )
     {
         d_internal_desc_grammar_back(&_session->grammar,

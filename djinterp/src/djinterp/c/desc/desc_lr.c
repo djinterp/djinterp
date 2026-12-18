@@ -272,7 +272,7 @@ d_internal_desc_lr_needs(
         if ( ( (e->type == D_DESC_ELEM_SLOT) ||
                (e->type == D_DESC_ELEM_LIST) )  &&
              (e->take & D_DESC_TAKE_CATEGORY)   &&
-             !_usable[e->take & 0xFFu] )
+             (!_usable[e->take & 0xFFu]) )
         {
             return 0;
         }
@@ -314,19 +314,19 @@ d_internal_desc_lr_live(
         for (size_t k = 0; k < g->count; ++k)
         {
             // live already, said only, or needing a category none can fill
-            if ( _lr->live[k]                                 ||
+            if ( (_lr->live[k])                               ||
                  (g->constructions[k].use == D_DESC_USE_SAY)  ||
-                 !d_internal_desc_lr_needs(g,
-                                           &g->constructions[k],
-                                           usable) )
+                 (!d_internal_desc_lr_needs(g,
+                                            &g->constructions[k],
+                                            usable)) )
             {
                 continue;
             }
 
             _lr->live[k] = 1;
             ++_lr->read;
-            more = more ||
-                   !usable[g->constructions[k].category];
+            more = ( (more) ||
+                     (!usable[g->constructions[k].category]) );
             usable[g->constructions[k].category] = 1;
         }
     }
@@ -352,7 +352,7 @@ d_internal_desc_lr_usable(
     // each live construction, for one of the category
     for (size_t k = 0; k < g->count; ++k)
     {
-        if ( _lr->live[k] &&
+        if ( (_lr->live[k]) &&
              (g->constructions[k].category == _category) )
         {
             return 1;
@@ -899,8 +899,8 @@ d_internal_desc_lr_choice(
     {
         // inside an alternative: on to its end
         if ( (i < _e->hi) &&
-             !( (g->elems[i].type == D_DESC_ELEM_LIT) &&
-                (g->elems[i].symbol == 0u) ) )
+             (!( (g->elems[i].type == D_DESC_ELEM_LIT) &&
+                 (g->elems[i].symbol == 0u) )) )
         {
             continue;
         }
@@ -1000,9 +1000,9 @@ d_internal_desc_lr_body(
                                                         _handle);
 
             // X with no construction to read: a run of none
-            if ( !(e->take & D_DESC_TAKE_CATEGORY) ||
-                 d_internal_desc_lr_usable(_lr,
-                                           e->take & 0xFFu) )
+            if ( (!(e->take & D_DESC_TAKE_CATEGORY)) ||
+                 (d_internal_desc_lr_usable(_lr,
+                                            e->take & 0xFFu)) )
             {
                 p[0]          = d_parsegen_ref(&_lr->grammar,
                                                _name);
@@ -1141,7 +1141,7 @@ d_internal_desc_lr_categories(
             const struct dj_desc_construction* x = &g->constructions[k];
 
             // live and of this category: its run, an alternative
-            if ( _lr->live[k] &&
+            if ( (_lr->live[k]) &&
                  (x->category == c) )
             {
                 _lr->alts[count++] = d_internal_desc_lr_run(_lr,
@@ -1236,11 +1236,11 @@ d_internal_desc_lr_handles(
 
     // else each live construction of the name
     for (size_t k = 0;
-         (k < g->count) &&
-         (n < D_INTERNAL_DESC_LR_HANDLES);
+         ( (k < g->count) &&
+           (n < D_INTERNAL_DESC_LR_HANDLES) );
          ++k)
     {
-        if ( _lr->live[k] &&
+        if ( (_lr->live[k]) &&
              (g->constructions[k].name == _name) )
         {
             _out[n++] = (uint32_t)k;
@@ -1566,15 +1566,15 @@ d_internal_desc_lr_form(
 {
     // each form of the category, for one with the features wanted
     for (const struct dj_desc_form_spec* f = _language->forms;
-         (_want != 0u)  &&
-         (f != NULL)    &&
-         (f->category != 0u);
+         ( (_want != 0u)  &&
+           (f != NULL)    &&
+           (f->category != 0u) );
          ++f)
     {
-        if ( (f->category == _category)    &&
-             d_desc_features_agree(_language,
-                                   f->features,
-                                   _want)  &&
+        if ( (f->category == _category)      &&
+             (d_desc_features_agree(_language,
+                                    f->features,
+                                    _want))  &&
              (d_desc_features_merge(_language,
                                     f->features,
                                     _want) ==
@@ -1783,8 +1783,8 @@ d_internal_desc_lr_tables(
 
     // each terminal of the tables: the build's own
     for (uint32_t t = 0;
-         (_lr->by_table != NULL) &&
-         (t < _lr->tables->terminal_count);
+         ( (_lr->by_table != NULL) &&
+           (t < _lr->tables->terminal_count) );
          ++t)
     {
         const char*   name = d_parsegen_tables_symbol_name(_lr->tables,
@@ -1793,10 +1793,10 @@ d_internal_desc_lr_tables(
 
         // the build's terminal of the name, or none
         for (k = 0;
-             (k < _lr->terminal_count) &&
-             ( (_lr->terminals[k].name == NULL) ||
-               (strcmp(_lr->terminals[k].name,
-                       name) != 0) );
+             ( (k < _lr->terminal_count) &&
+               ( (_lr->terminals[k].name == NULL) ||
+                 (strcmp(_lr->terminals[k].name,
+                         name) != 0) ) );
              ++k)
         {
         }
@@ -1999,7 +1999,7 @@ d_internal_desc_lr_rows(
         }
 
         // a declared conflict: its expect line's word answered
-        if ( r->declared &&
+        if ( (r->declared) &&
              (c->declared < _lr->said_count) )
         {
             const struct dj_internal_desc_lr_said* s = &_lr->said[c->declared];
@@ -2039,7 +2039,7 @@ d_internal_desc_lr_example_of(
                                        0u,
                                        &_lr->arena,
                                        &example) != 0) ||
-         !example.found )
+         (!example.found) )
     {
         return NULL;
     }
@@ -2103,12 +2103,12 @@ d_internal_desc_lr_groups(
     {
         // the group's rows, their terminals listed
         for (used = 0, words[0] = '\0', j = i;
-             (j < n)                                 &&
-             (rows[j].declared == rows[i].declared)  &&
-             (strcmp(rows[j].first,
-                     rows[i].first) == 0)            &&
-             (strcmp(rows[j].second,
-                     rows[i].second) == 0);
+             ( (j < n)                                 &&
+               (rows[j].declared == rows[i].declared)  &&
+               (strcmp(rows[j].first,
+                       rows[i].first) == 0)            &&
+               (strcmp(rows[j].second,
+                       rows[i].second) == 0) );
              ++j)
         {
             // each terminal once
@@ -2143,7 +2143,7 @@ d_internal_desc_lr_groups(
 
         struct dj_desc_lr_finding* f = &_lr->findings[_lr->finding_count - 1u];
         f->conflicts = (unsigned)(j - i);
-        f->example   = ( !rows[i].declared ||
+        f->example   = ( (!rows[i].declared) ||
                          (_lr->flags & D_DESC_LR_EXAMPLES) )
                            ? d_internal_desc_lr_example_of(_lr,
                                                            rows[i].conflict)
@@ -2176,12 +2176,12 @@ d_internal_desc_lr_stale(
 
         // each word, for one no conflict answered
         for (size_t w = 0;
-             !_lr->found[i] &&
-             (w < x->word_count);
+             ( (!_lr->found[i]) &&
+               (w < x->word_count) );
              ++w)
         {
             // a stale word: found
-            if ( !_lr->answered[x->words + w] &&
+            if ( (!_lr->answered[x->words + w]) &&
                  (d_internal_desc_lr_find(_lr,
                                           D_DESC_LR_STALE,
                                           x,
@@ -2269,7 +2269,7 @@ d_internal_desc_lr_findings(
     for (size_t k = 0; k < g->count; ++k)
     {
         // one not said only: found, unless no memory
-        if ( !_lr->live[k]                                &&
+        if ( (!_lr->live[k])                              &&
              (g->constructions[k].use != D_DESC_USE_SAY)  &&
              (d_internal_desc_lr_find(_lr,
                                       D_DESC_LR_UNREAD,
@@ -2395,8 +2395,8 @@ d_internal_desc_lr_why(
 {
     // the first error the sink holds
     for (uint32_t i = 0;
-         (_lr->why[0] == '\0') &&
-         (i < _lr->sink.count);
+         ( (_lr->why[0] == '\0') &&
+           (i < _lr->sink.count) );
          ++i)
     {
         const struct dj_parse_diagnostic* d = d_parse_diag_at(&_lr->sink,
@@ -2779,8 +2779,8 @@ d_desc_internal_lr_piece_elem(
 )
 {
     // no build, or no such piece
-    if ( (_lr == NULL)                          ||
-         !(_handle & D_INTERNAL_DESC_LR_PIECE)  ||
+    if ( (_lr == NULL)                            ||
+         (!(_handle & D_INTERNAL_DESC_LR_PIECE))  ||
          ( (_handle & ~D_INTERNAL_DESC_LR_PIECE) >= _lr->piece_count ) )
     {
         return NULL;
@@ -2810,7 +2810,7 @@ d_desc_lr_bnf(
     }
 
     return ( (_lr == NULL) ||
-             !(_lr->made & D_INTERNAL_DESC_LR_MADE_LOWERED) )
+             (!(_lr->made & D_INTERNAL_DESC_LR_MADE_LOWERED)) )
                ? 0u
                : d_parsegen_bnf_render(&_lr->lowered,
                                        &_lr->grammar,
@@ -2883,8 +2883,8 @@ d_internal_desc_lr_indent(
     for (; *_text != '\0'; _text = (*end != '\0') ? end + 1 : end)
     {
         for (end = _text;
-             (*end != '\0') &&
-             (*end != '\n');
+             ( (*end != '\0') &&
+               (*end != '\n') );
              ++end)
         {
         }
@@ -3060,7 +3060,7 @@ d_desc_lr_report(
 
         // declared conflicts only where asked for
         if ( (f->kind == D_DESC_LR_DECLARED) &&
-             !_declared )
+             (!_declared) )
         {
             continue;
         }

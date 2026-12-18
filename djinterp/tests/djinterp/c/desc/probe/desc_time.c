@@ -138,9 +138,9 @@ d_probe_take(void)
 
     // each sentence on stdin
     while ( (n < D_PROBE_SENTENCES) &&
-            fgets(line,
-                  sizeof(line),
-                  stdin) )
+            (fgets(line,
+                   sizeof(line),
+                   stdin)) )
     {
         size_t len = strlen(line);
 
@@ -291,12 +291,12 @@ main(
     {
         char line[128] = { 0 };
 
-        had = (fgets(line,
-                     sizeof(line),
-                     f) != NULL) &&
-              d_probe_record(line,
-                             &was_mean,
-                             &was_worst);
+        had = ( (fgets(line,
+                       sizeof(line),
+                       f) != NULL) &&
+                (d_probe_record(line,
+                                &was_mean,
+                                &was_worst)) );
         fclose(f);
     }
 
@@ -328,10 +328,10 @@ main(
             }
         }
 
-        pass = !had ||
-               ( (mean <= was_mean * D_PROBE_OVER) &&
-                 (worst <= was_worst * D_PROBE_OVER) );
-    } while ( !pass &&
+        pass = ( (!had) ||
+                 ( (mean <= was_mean * D_PROBE_OVER) &&
+                   (worst <= was_worst * D_PROBE_OVER) ) );
+    } while ( (!pass) &&
               (again++ < D_PROBE_AGAIN) );
 
     printf("%d sentences, the fastest of %d: mean %.3f ms, worst %.3f ms; ",

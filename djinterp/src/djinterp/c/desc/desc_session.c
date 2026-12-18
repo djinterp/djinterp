@@ -143,7 +143,7 @@ d_desc_message_fill(
 
     // the sentence, while there is room
     while ( (left != 0u) &&
-            room )
+            (room) )
     {
         size_t skip = (strncmp(text,
                                "%s",
@@ -155,12 +155,12 @@ d_desc_message_fill(
         // a %s or %lu: the word, quoted
         if (skip != 0u)
         {
-            room = (_word == NULL) ||
-                   d_internal_desc_quote(_out,
-                                         _capacity,
-                                         &at,
-                                         _word,
-                                         _word_size);
+            room = ( (_word == NULL) ||
+                     (d_internal_desc_quote(_out,
+                                            _capacity,
+                                            &at,
+                                            _word,
+                                            _word_size)) );
         }
         else
         {
@@ -559,8 +559,8 @@ d_desc_internal_compose(
 
     // each grammar text, in turn, while each loads
     for (size_t i = 0;
-         (line == 0) &&
-         (i < _session->text_count);
+         ( (line == 0) &&
+           (i < _session->text_count) );
          ++i)
     {
         line = d_desc_internal_grammar_scoped(_session,
@@ -577,8 +577,8 @@ d_desc_internal_compose(
 
     // then each pack's grammar
     for (size_t i = 0;
-         (line == 0) &&
-         (i < _session->pack_count);
+         ( (line == 0) &&
+           (i < _session->pack_count) );
          ++i)
     {
         const char* text = d_desc_internal_pack_grammar(_session->packs[i],
@@ -659,8 +659,8 @@ d_desc_unuse(
 {
     // each lexicon in use, for this one
     for (size_t i = 0;
-         (_session != NULL) &&
-         (i < _session->use_count);
+         ( (_session != NULL) &&
+           (i < _session->use_count) );
          ++i)
     {
         // found: those after it move down
@@ -889,8 +889,8 @@ d_desc_known(
 
     // each lexicon, for the word
     for (size_t l = 0;
-         (_session != NULL) &&
-         (l < _session->layer_count);
+         ( (_session != NULL) &&
+           (l < _session->layer_count) );
          ++l)
     {
         if (d_desc_lexicon_analyse(_session->layers[l],
@@ -1056,7 +1056,7 @@ d_internal_desc_before(
 
     // before the last of two, or with no serial comma: the word for "or"
     if ( (_i < 2u) ||
-         !_session->language->profile.serial_comma )
+         (!_session->language->profile.serial_comma) )
     {
         return d_desc_message(_session,
                               D_DESC_MESSAGE_OR);
@@ -1114,8 +1114,8 @@ d_internal_desc_expected(
 
     // each, while there is room
     for (size_t i = 0;
-         (i < n) &&
-         (at + 1u < _capacity);
+         ( (i < n) &&
+           (at + 1u < _capacity) );
          ++i)
     {
         const char* what = d_desc_symbol_text(_session,
@@ -1183,9 +1183,9 @@ d_internal_desc_first_unknown(
     {
         // not a word, or a word known
         if ( (_tokens[i].kind != D_DESC_TOKEN_WORD) ||
-             d_desc_internal_spot(_session,
-                                  _chart,
-                                  i)->known )
+             (d_desc_internal_spot(_session,
+                                   _chart,
+                                   i)->known) )
         {
             continue;
         }
@@ -1466,7 +1466,7 @@ d_internal_desc_refused_part(
 
     // the complement's message, by its bit's place
     while ( (k < 3u) &&
-            !(bit & (1u << k)) )
+            (!(bit & (1u << k))) )
     {
         ++k;
     }
@@ -1624,7 +1624,7 @@ d_internal_desc_unread(
                                                                    chart.far);
 
             d_desc_message_fill(_session,
-                                ( !spot->known &&
+                                ( (!spot->known) &&
                                   (_tokens[chart.far].kind ==
                                    D_DESC_TOKEN_WORD) )
                                     ? D_DESC_MESSAGE_UNKNOWN_WORD
@@ -1710,9 +1710,9 @@ d_internal_desc_keep(
 
         // a meaning read already
         for (k = 0;
-             (k < _report->count) &&
-             !d_desc_term_equal(_report->readings[k].meaning,
-                                r->term);
+             ( (k < _report->count) &&
+               (!d_desc_term_equal(_report->readings[k].meaning,
+                                   r->term)) );
              ++k)
         {
         }
@@ -1741,8 +1741,8 @@ d_internal_desc_keep(
 
         // after every reading as good; a full report's last falls off
         for (k = _report->count;
-             (k > 0u) &&
-             (D_INTERNAL_DESC_COST(&_report->readings[k - 1u]) > cost);
+             ( (k > 0u) &&
+               (D_INTERNAL_DESC_COST(&_report->readings[k - 1u]) > cost) );
              --k)
         {
         }
@@ -1881,8 +1881,8 @@ d_internal_desc_chart_tokens(
 
     // the start the mark asks for, then the other
     for (int round = 0;
-         (round < 2) &&
-         (*_found == NULL);
+         ( (round < 2) &&
+           (*_found == NULL) );
          ++round)
     {
         // no memory for the chart
@@ -1995,7 +1995,7 @@ d_internal_desc_read_tokens(
 
         // the parser read nothing: the chart explains why
         if ( (status == D_DESC_NO_READING) &&
-             _say )
+             (_say) )
         {
 #if (D_INTERNAL_ARENA_MARKS == 1)
             // what the parser made of tokens it could not read goes back to
@@ -2221,7 +2221,7 @@ d_internal_desc_nearest(
         {
             // a word whose entry is not dead
             if ( (lexicon->items[i].words == 1u) &&
-                 !lexicon->dead[lexicon->items[i].entry] )
+                 (!lexicon->dead[lexicon->items[i].entry]) )
             {
                 d_internal_desc_consider(&near,
                                          _word,
@@ -2232,10 +2232,10 @@ d_internal_desc_nearest(
 
         // a source's words, as it stands: its lemmas of one word
         for (size_t i = 0;
-             (lexicon->source != NULL)         &&
-             (lexicon->source->entry != NULL)  &&
-             ( (entry = lexicon->source->entry(lexicon->source->context,
-                                               i)) != NULL );
+             ( (lexicon->source != NULL)         &&
+               (lexicon->source->entry != NULL)  &&
+               ( (entry = lexicon->source->entry(lexicon->source->context,
+                                                 i)) != NULL ) );
              ++i)
         {
             // and its lemma, if it is one word
@@ -2369,9 +2369,9 @@ d_internal_desc_join_ways(
     for (size_t i = 0; i < _from->count; ++i)
     {
         for (k = 0;
-             (k < _into->count) &&
-             !d_desc_term_equal(_into->readings[k].meaning,
-                                _from->readings[i].meaning);
+             ( (k < _into->count) &&
+               (!d_desc_term_equal(_into->readings[k].meaning,
+                                   _from->readings[i].meaning)) );
              ++k)
         {
         }
@@ -2386,9 +2386,9 @@ d_internal_desc_join_ways(
 
         // after every reading as good
         for (k = _into->count;
-             (k > 0u) &&
-             (D_INTERNAL_DESC_COST(&_into->readings[k - 1u]) >
-              D_INTERNAL_DESC_COST(&_from->readings[i]));
+             ( (k > 0u) &&
+               (D_INTERNAL_DESC_COST(&_into->readings[k - 1u]) >
+                D_INTERNAL_DESC_COST(&_from->readings[i])) );
              --k)
         {
         }
@@ -2461,8 +2461,8 @@ d_internal_desc_other_ways(
 
     // each other way of reading them, its cost the ways' sum
     for (size_t c = 1;
-         (c < combos) &&
-         (tokens != NULL);
+         ( (c < combos) &&
+           (tokens != NULL) );
          ++c)
     {
         // this way's choice for each form
@@ -2487,8 +2487,8 @@ d_internal_desc_other_ways(
         }
 
         // its mark, as the first way's was, is not read
-        count -= (_report->seen.mark != 0u) &&
-                 (tokens[count - 1u].kind == D_DESC_TOKEN_PUNCT);
+        count -= ( (_report->seen.mark != 0u) &&
+                   (tokens[count - 1u].kind == D_DESC_TOKEN_PUNCT) );
 
         memset(&other,
                0,
@@ -2570,8 +2570,8 @@ d_internal_desc_sense_in(
 
     // each sense, for the one most within the domain
     for (size_t i = 0;
-         (_domain != NULL) &&
-         (i + 1u < _word->count);
+         ( (_domain != NULL) &&
+           (i + 1u < _word->count) );
          i += 2u)
     {
         n = d_internal_desc_within(_domain,
@@ -2611,7 +2611,7 @@ d_internal_desc_scope_term(
 
     // a term with no senses below it
     if ( (_term == NULL) ||
-         ( !(_term->flags & D_DESC_TERM_FLAG_SENSES) &&
+         ( (!(_term->flags & D_DESC_TERM_FLAG_SENSES)) &&
            (_term->kind != D_DESC_TERM_LIST) ) )
     {
         return _term;
@@ -2619,8 +2619,8 @@ d_internal_desc_scope_term(
 
     // each item, scoped
     for (size_t i = 0;
-         (_term->kind == D_DESC_TERM_LIST) &&
-         (i < _term->count);
+         ( (_term->kind == D_DESC_TERM_LIST) &&
+           (i < _term->count) );
          ++i)
     {
         item = d_internal_desc_scope_term(_session,
@@ -2631,7 +2631,7 @@ d_internal_desc_scope_term(
         // the first item changed: the items copied
         if ( (item != _term->items[i])  &&
              (items == NULL)            &&
-             !*_spent )
+             (!*_spent) )
         {
             items = (const struct dj_desc_term**)d_desc_internal_arena_get(
                         _session->scratch,
@@ -2639,8 +2639,8 @@ d_internal_desc_scope_term(
             *_spent = (items == NULL);
 
             for (size_t j = 0;
-                 (items != NULL) &&
-                 (j < i);
+                 ( (items != NULL) &&
+                   (j < i) );
                  ++j)
             {
                 items[j] = _term->items[j];
@@ -2661,7 +2661,7 @@ d_internal_desc_scope_term(
 
     // nothing changed
     if ( (items == NULL) &&
-         !(_term->flags & D_DESC_TERM_FLAG_SENSES) )
+         (!(_term->flags & D_DESC_TERM_FLAG_SENSES)) )
     {
         return _term;
     }
@@ -2921,8 +2921,8 @@ d_internal_desc_retry(
 
         // each reading, until one is accepted
         for (size_t i = 0;
-             (i < report.count) &&
-             (ok < 2);
+             ( (i < report.count) &&
+               (ok < 2) );
              ++i)
         {
             memset(&reply,
@@ -3004,10 +3004,10 @@ d_internal_desc_fillers(
 
         // a filler of one word
         for (n = 0;
-             (n < spot->count) &&
-             ( (spot->lexemes[n].analysis.entry->category !=
-                D_DESC_CATEGORY_FILLER) ||
-               (spot->lexemes[n].analysis.words != 1u) );
+             ( (n < spot->count) &&
+               ( (spot->lexemes[n].analysis.entry->category !=
+                  D_DESC_CATEGORY_FILLER) ||
+                 (spot->lexemes[n].analysis.words != 1u) ) );
              ++n)
         {
         }
@@ -3093,15 +3093,15 @@ d_internal_desc_suggest(
                                    _count) == 0)
     {
         for (size_t i = 0;
-             (i < _count) &&
-             (t < 3u);
+             ( (i < _count) &&
+               (t < 3u) );
              ++i)
         {
             // a word unknown, or the one it stopped at
             if ( (_tokens[i].kind == D_DESC_TOKEN_WORD) &&
-                 ( !d_desc_internal_spot(_session,
-                                         &chart,
-                                         i)->known ||
+                 ( (!d_desc_internal_spot(_session,
+                                          &chart,
+                                          i)->known) ||
                    (_tokens[i].start == _report->stop) ) )
             {
                 targets[t++] = _tokens[i];
@@ -3111,8 +3111,8 @@ d_internal_desc_suggest(
 
     // each, until one suggestion reads
     for (size_t i = 0;
-         (i < t) &&
-         (_report->suggestion[0] == '\0');
+         ( (i < t) &&
+           (_report->suggestion[0] == '\0') );
          ++i)
     {
         const size_t n = d_internal_desc_nearest(_session,
@@ -3271,7 +3271,7 @@ d_internal_desc_read(
 #if D_CFG_DESC_SUGGEST
     // nothing read: a suggestion
     if ( (status == D_DESC_NO_READING) &&
-         _suggest )
+         (_suggest) )
     {
         d_internal_desc_suggest(_session,
                                 _text,
@@ -3424,15 +3424,15 @@ d_desc_read_as(
     const size_t saved_size = _session->size;
     d_arena_trim(&_session->trial);
     _session->scratch = &_session->trial;
-    const int cheaper = (d_internal_desc_read(_session,
-                                              said,
-                                              n,
-                                              &again,
-                                              0) == D_DESC_OK)  &&
-                        (again.count != 0u)                     &&
-                        d_desc_term_equal(again.readings[0].meaning,
-                                          r->meaning)           &&
-                        (again.readings[0].penalty < r->penalty);
+    const int cheaper = ( (d_internal_desc_read(_session,
+                                                said,
+                                                n,
+                                                &again,
+                                                0) == D_DESC_OK)  &&
+                          (again.count != 0u)                     &&
+                          (d_desc_term_equal(again.readings[0].meaning,
+                                             r->meaning))         &&
+                          (again.readings[0].penalty < r->penalty) );
     d_arena_trim(&_session->trial);
     _session->scratch = &_session->reading;
     _session->text    = saved_text;
@@ -3725,8 +3725,8 @@ d_internal_desc_suggest_near(
 
     // each word near it, until one is accepted
     for (i = 0, graded = 0;
-         (i < n) &&
-         (graded < 2);
+         ( (i < n) &&
+           (graded < 2) );
          ++i)
     {
         const int r = d_internal_desc_retry(_session,
@@ -3963,7 +3963,7 @@ d_internal_desc_sentence_end(
         }
 
         // a sentence's mark outside quotes, then a space or the end
-        if ( !quoted                       &&
+        if ( (!quoted)                     &&
              (strchr(".?!",
                      _text[_at]) != NULL)  &&
              ( (_at + 1u >= _end)       ||
@@ -4032,21 +4032,21 @@ d_internal_desc_converse_one(
     {
         ++*_failed;
 
-        return d_internal_desc_put_line(_put,
-                                        _context,
-                                        report.message,
-                                        "",
-                                        "") ||
-               ( (report.suggestion[0] != '\0') &&
-                 d_internal_desc_put_line(_put,
-                                          _context,
-                                          d_desc_message(
-                                              _session,
-                                              D_DESC_MESSAGE_DID_YOU_MEAN),
-                                          report.suggestion,
-                                          d_desc_message(
-                                              _session,
-                                              D_DESC_MESSAGE_QUESTION)) );
+        return ( (d_internal_desc_put_line(_put,
+                                           _context,
+                                           report.message,
+                                           "",
+                                           "")) ||
+                 ( (report.suggestion[0] != '\0') &&
+                   (d_internal_desc_put_line(_put,
+                                             _context,
+                                             d_desc_message(
+                                                 _session,
+                                                 D_DESC_MESSAGE_DID_YOU_MEAN),
+                                             report.suggestion,
+                                             d_desc_message(
+                                                 _session,
+                                                 D_DESC_MESSAGE_QUESTION))) ) );
     }
 
     // the style given, or the session's default
@@ -4069,11 +4069,11 @@ d_internal_desc_converse_one(
 
     // what was understood, where it saw past a slip (L22 A)
     if ( (report.read_as[0] != '\0') &&
-         d_internal_desc_put_line(_put,
-                                  _context,
-                                  report.read_as,
-                                  "",
-                                  "") )
+         (d_internal_desc_put_line(_put,
+                                   _context,
+                                   report.read_as,
+                                   "",
+                                   "")) )
     {
         return 1;
     }
@@ -4087,11 +4087,11 @@ d_internal_desc_converse_one(
                          &style,
                          said,
                          sizeof(said)) != 0u) &&
-             d_internal_desc_put_line(_put,
-                                      _context,
-                                      said,
-                                      "",
-                                      "") )
+             (d_internal_desc_put_line(_put,
+                                       _context,
+                                       said,
+                                       "",
+                                       "")) )
         {
             return 1;
         }
@@ -4137,17 +4137,17 @@ d_desc_converse(
     {
         // up to its end
         for (end = line;
-             (end < _size) &&
-             (_text[end] != '\n');
+             ( (end < _size) &&
+               (_text[end] != '\n') );
              ++end)
         {
         }
 
         // the spaces before it
         for (at = line;
-             (at < end) &&
-             ( (_text[at] == ' ') ||
-               (_text[at] == '\t') );
+             ( (at < end) &&
+               ( (_text[at] == ' ') ||
+                 (_text[at] == '\t') ) );
              ++at)
         {
         }

@@ -358,7 +358,7 @@ d_desc_internal_group_at(
                                    n,
                                    0,
                                    &kind) != n) ||
-         !(kind & D_DESC_SPACE_SHOWN) )
+         (!(kind & D_DESC_SPACE_SHOWN)) )
     {
         return 0u;
     }
@@ -835,7 +835,7 @@ d_desc_internal_number_digits(
     }
 
     if ( (i >= _size) ||
-         !d_internal_desc_digit(_text[i]) )
+         (!d_internal_desc_digit(_text[i])) )
     {
         return -1;
     }
@@ -873,7 +873,7 @@ d_desc_internal_number_digits(
                                                      _decimal);
 
         if ( (at_group != 0u)  &&
-             !fraction         &&
+             (!fraction)       &&
              ((grouped == 0) ? (run <= 3) : (run == 3)) )
         {
             grouped = 1;
@@ -883,10 +883,10 @@ d_desc_internal_number_digits(
             continue;
         }
 
-        if ( (at_decimal != 0u)                            &&
-             !fraction                                     &&
-             (i + at_decimal < _size)                      &&
-             d_internal_desc_digit(_text[i + at_decimal])  &&
+        if ( (at_decimal != 0u)                              &&
+             (!fraction)                                     &&
+             (i + at_decimal < _size)                        &&
+             (d_internal_desc_digit(_text[i + at_decimal]))  &&
              ((grouped == 0) ||
               (run == 3)) )
         {
@@ -899,8 +899,8 @@ d_desc_internal_number_digits(
         return -1;
     }
 
-    if ( grouped    &&
-         !fraction  &&
+    if ( (grouped)    &&
+         (!fraction)  &&
          (run != 3) )
     {
         return -1;
@@ -1003,8 +1003,8 @@ d_internal_desc_put_all(
 {
     // each byte of the text
     for (;
-         (_text != NULL) &&
-         (*_text != '\0');
+         ( (_text != NULL) &&
+           (*_text != '\0') );
          ++_text)
     {
         d_internal_desc_put(_out,
@@ -1036,8 +1036,8 @@ d_internal_desc_is_ordinal(
 
     // the language's ordinal suffixes, for the one written
     for (const char* const* suffix = _language->orthography.ordinals;
-         (suffix != NULL) &&
-         (*suffix != NULL);
+         ( (suffix != NULL) &&
+           (*suffix != NULL) );
          ++suffix)
     {
         if (strlen(*suffix) != _size)
@@ -1047,8 +1047,8 @@ d_internal_desc_is_ordinal(
 
         // the suffix's letters, case ignored
         for (i = 0;
-             (i < _size) &&
-             (d_desc_internal_lower(_text[i]) == (*suffix)[i]);
+             ( (i < _size) &&
+               (d_desc_internal_lower(_text[i]) == (*suffix)[i]) );
              ++i)
         {
         }
@@ -1147,8 +1147,8 @@ d_internal_desc_digits_laid(
         }
 
         for (size_t i = 0;
-             (i < (size_t)_value->exponent) &&
-             (*_n_whole < 90u);
+             ( (i < (size_t)_value->exponent) &&
+               (*_n_whole < 90u) );
              ++i)
         {
             _whole[(*_n_whole)++] = '0';
@@ -1573,11 +1573,11 @@ d_internal_desc_scan_digits(
                                                     NULL) != 0u);
 
         // a space between groups only where the groups are three digits
-        if ( space &&
+        if ( (space) &&
              ( (spaced ? (run != 3u) : (run > 3u)) ||
-               !d_internal_desc_three_digits(_text,
-                                             _size,
-                                             i + w) ) )
+               (!d_internal_desc_three_digits(_text,
+                                              _size,
+                                              i + w)) ) )
         {
             break;
         }
@@ -1677,10 +1677,10 @@ d_internal_desc_scan_word(
 
     // letters, digits, and marks inside a word, up to a quote
     while ( (i < _size) &&
-            !d_internal_desc_open_quote(_text,
-                                        _size,
-                                        i,
-                                        &w) )
+            (!d_internal_desc_open_quote(_text,
+                                         _size,
+                                         i,
+                                         &w)) )
     {
         if (d_internal_desc_apostrophe(_text,
                                        _size,
@@ -1748,8 +1748,8 @@ d_internal_desc_sign(
              (_text[_at + w] >= '0')  &&
              (_text[_at + w] <= '9')  &&
              ( (_at == 0u) ||
-               !d_internal_desc_glued(_text,
-                                      _at) ) ) ? w : 0u;
+               (!d_internal_desc_glued(_text,
+                                       _at)) ) ) ? w : 0u;
 }
 
 /**
@@ -1841,14 +1841,14 @@ d_internal_desc_scan(
     if ( (d_desc_internal_letter_at(_text,
                                     _size,
                                     i) != 0u)  &&
-         !d_internal_desc_open_quote(_text,
-                                     _size,
-                                     i,
-                                     &w)       &&
-         !d_internal_desc_apostrophe(_text,
-                                     _size,
-                                     i,
-                                     &w))
+         (!d_internal_desc_open_quote(_text,
+                                      _size,
+                                      i,
+                                      &w))     &&
+         (!d_internal_desc_apostrophe(_text,
+                                      _size,
+                                      i,
+                                      &w)))
     {
         *_kind = D_DESC_TOKEN_WORD;
 
@@ -1858,11 +1858,11 @@ d_internal_desc_scan(
     }
 
     // 's, as a mark of its own
-    if (d_internal_desc_apostrophe(_text,
-                                   _size,
-                                   i,
-                                   &w)  &&
-        (i + w < _size)                 &&
+    if ((d_internal_desc_apostrophe(_text,
+                                    _size,
+                                    i,
+                                    &w))  &&
+        (i + w < _size)                   &&
         (d_desc_internal_lower(_text[i + w]) == 's'))
     {
         *_kind = D_DESC_TOKEN_WORD;
@@ -2081,7 +2081,7 @@ d_internal_desc_reading(
                  "'s",
                  2u) == 0)                              &&
          (_count >= 2u)                                 &&
-         !(token.flags & D_DESC_TOKEN_SPACE)            &&
+         (!(token.flags & D_DESC_TOKEN_SPACE))          &&
          (_out[_count - 2u].kind == D_DESC_TOKEN_WORD)  &&
          (_out[_count - 2u].length + 2u < sizeof(form)) )
     {
@@ -2162,8 +2162,8 @@ d_internal_desc_elision(
 
     // each elision, an apostrophe's start
     for (const char* const* pair = _session->language->orthography.elisions;
-         (pair != NULL) &&
-         (pair[0] != NULL);
+         ( (pair != NULL) &&
+           (pair[0] != NULL) );
          pair += 2)
     {
         const size_t n = strlen(pair[0]);
@@ -2230,8 +2230,8 @@ d_internal_desc_contraction(
 
     // each contraction, for this word whole
     for (const char* const* pair = _session->language->orthography.contractions;
-         (pair != NULL) &&
-         (pair[0] != NULL);
+         ( (pair != NULL) &&
+           (pair[0] != NULL) );
          pair += 2)
     {
         if ( (strlen(pair[0]) == token.length) &&
@@ -2280,23 +2280,23 @@ d_internal_desc_enclitic(
 
     // each enclitic, an ending the word can lose
     for (const char* const* pair = _session->language->orthography.enclitics;
-         (pair != NULL) &&
-         (*pair != NULL);
+         ( (pair != NULL) &&
+           (*pair != NULL) );
          ++pair)
     {
         const size_t n = strlen(*pair);
 
         // not this word's ending, or a word known as written
-        if ( (n >= token.length)                  ||
+        if ( (n >= token.length)                    ||
              (memcmp(token.text + token.length - n,
                      *pair,
-                     n) != 0)                     ||
-             d_internal_desc_known(_session,
-                                   token.text,
-                                   token.length)  ||
-             !d_internal_desc_known(_session,
+                     n) != 0)                       ||
+             (d_internal_desc_known(_session,
                                     token.text,
-                                    token.length - n) )
+                                    token.length))  ||
+             (!d_internal_desc_known(_session,
+                                     token.text,
+                                     token.length - n)) )
         {
             continue;
         }
@@ -2464,7 +2464,7 @@ d_internal_desc_fold(
             }
         }
 
-        if ( _word &&
+        if ( (_word) &&
              (code == 0x2019u) )
         {
             _lower[i] = '\'';

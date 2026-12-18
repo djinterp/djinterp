@@ -61,10 +61,10 @@ d_internal_desc_frame_char(
     unsigned char _c
 )
 {
-    return ( (_c >= 'a') &&
-             (_c <= 'z') )  ||
-           (_c == '-')      ||
-           (_c >= 0x80u);
+    return ( ( (_c >= 'a') &&
+               (_c <= 'z') )  ||
+             (_c == '-')      ||
+             (_c >= 0x80u) );
 }
 
 /**
@@ -151,8 +151,8 @@ d_internal_desc_frame_item(
     // no arrow: a take, obj or obj? when optional
     if (arrow == NULL)
     {
-        const int      optional = (_size > 1u) &&
-                                  (_text[_size - 1u] == '?');
+        const int      optional = ( (_size > 1u) &&
+                                    (_text[_size - 1u] == '?') );
         const unsigned take     = d_internal_desc_frame_take(_text,
                                                              _size -
                                                              (optional ? 1u
@@ -179,17 +179,17 @@ d_internal_desc_frame_item(
     }
 
     const size_t marker = (size_t)(arrow - _text);
-    const int    needed = (_size > marker + 1u) &&
-                          (_text[_size - 1u] == '!');
+    const int    needed = ( (_size > marker + 1u) &&
+                            (_text[_size - 1u] == '!') );
     const size_t role   = _size - marker - 1u - (needed ? 1u : 0u);
 
     // a marker>role item, "!" after it where the clause must have it: room
     // for it, and both its words well made
     if ( (_frame->count >= D_DESC_FRAME_MARKS)  ||
-         !d_internal_desc_frame_word(_text,
-                                     marker)    ||
-         !d_internal_desc_frame_word(arrow + 1,
-                                     role) )
+         (!d_internal_desc_frame_word(_text,
+                                      marker))  ||
+         (!d_internal_desc_frame_word(arrow + 1,
+                                      role)) )
     {
         return -1;
     }
@@ -328,12 +328,12 @@ d_internal_desc_frames_headed(
     uint32_t                   _symbol
 )
 {
-    return (_term != NULL)                                &&
-           (_symbol != 0u)                                &&
-           (_term->kind == D_DESC_TERM_LIST)              &&
-           (_term->count >= 1u)                           &&
-           (_term->items[0]->kind == D_DESC_TERM_SYMBOL)  &&
-           (_term->items[0]->symbol == _symbol);
+    return ( (_term != NULL)                                &&
+             (_symbol != 0u)                                &&
+             (_term->kind == D_DESC_TERM_LIST)              &&
+             (_term->count >= 1u)                           &&
+             (_term->items[0]->kind == D_DESC_TERM_SYMBOL)  &&
+             (_term->items[0]->symbol == _symbol) );
 }
 
 /**
@@ -367,8 +367,8 @@ d_internal_desc_frames_where(
 
     // or one of its items is
     for (size_t i = 1;
-         (i < _meaning->count) &&
-         (i + 2u < 0x80u);
+         ( (i < _meaning->count) &&
+           (i + 2u < 0x80u) );
          ++i)
     {
         const struct dj_desc_term* item = _meaning->items[i];
@@ -380,8 +380,8 @@ d_internal_desc_frames_where(
             return 0u;
         }
 
-        if ( d_internal_desc_frames_headed(item,
-                                           _clause) &&
+        if ( (d_internal_desc_frames_headed(item,
+                                            _clause)) &&
              (item->count >= 2u) )
         {
             return (unsigned)(2u + i);
@@ -480,8 +480,8 @@ d_desc_internal_frames_plan(
         ? _x->meaning : _x->meaning->items[where - 2u];
 
     // a relative clause whose verb a slot reads; be's are the grammar's own
-    if ( d_internal_desc_frames_headed(_x->meaning,
-                                       rel) &&
+    if ( (d_internal_desc_frames_headed(_x->meaning,
+                                        rel)) &&
          (said->items[1]->kind == D_DESC_TERM_SLOT) )
     {
         _x->clause |= (uint8_t)D_DESC_CLAUSE_RELATIVE;
@@ -688,8 +688,8 @@ d_desc_internal_frames_has(
                                     _lemma,
                                     D_DESC_CATEGORY_VERB);
 
-    return (verb != NULL) &&
-           (verb->frames != NULL);
+    return ( (verb != NULL) &&
+             (verb->frames != NULL) );
 }
 
 /**
@@ -806,8 +806,8 @@ d_internal_desc_frames_parts(
 
     // the meaning's items, each matched to what made it
     for (size_t i = 0;
-         (i < _meaning->count) &&
-         (at < _made->count);
+         ( (i < _meaning->count) &&
+           (at < _made->count) );
          ++i)
     {
         const struct dj_desc_term* item = _meaning->items[i];
@@ -823,9 +823,9 @@ d_internal_desc_frames_parts(
         }
 
         const struct dj_desc_term* filled = _slots[item->symbol];
-        const int                  phrase = (item->symbol < 16u) &&
-                                            (_x->phrases &
-                                             (1u << item->symbol));
+        const int                  phrase = ( (item->symbol < 16u) &&
+                                              (_x->phrases &
+                                               (1u << item->symbol)) );
         size_t                     n = 1u;
 
         // a spliced slot stands for as many parts as it was filled with
@@ -837,9 +837,9 @@ d_internal_desc_frames_parts(
 
         // each part the slot was filled with, as a phrase
         for (size_t k = 0;
-             phrase   &&
-             (k < n)  &&
-             (at + k < _made->count);
+             ( (phrase)  &&
+               (k < n)   &&
+               (at + k < _made->count) );
              ++k)
         {
             if (d_internal_desc_frames_phrase(_session,
@@ -917,8 +917,8 @@ d_internal_desc_frames_free(
                                          _c->passive);
 
     // no adjunct, a passive's, or a verb that refuses none: as found
-    if ( (a == NULL)  ||
-         a->passive   ||
+    if ( (a == NULL)   ||
+         (a->passive)  ||
          (_c->refuses == NULL) )
     {
         return a;
@@ -1004,11 +1004,11 @@ d_internal_desc_frames_lacking(
 
         // the clause's phrase with the mark's preposition
         for (k = 0;
-             (k < _c->count) &&
-             ( (_c->phrases[k].head_size != _frame->marks[m].marker_size) ||
-               (memcmp(_c->phrases[k].head,
-                       _frame->marks[m].marker,
-                       _frame->marks[m].marker_size) != 0) );
+             ( (k < _c->count) &&
+               ( (_c->phrases[k].head_size != _frame->marks[m].marker_size) ||
+                 (memcmp(_c->phrases[k].head,
+                         _frame->marks[m].marker,
+                         _frame->marks[m].marker_size) != 0) ) );
              ++k)
         {
         }
@@ -1061,11 +1061,11 @@ d_internal_desc_frames_try(
 
         // the frame's mark for the phrase's preposition
         for (m = 0;
-             (m < _frame->count) &&
-             ( (_frame->marks[m].marker_size != p->head_size) ||
-               (memcmp(_frame->marks[m].marker,
-                       p->head,
-                       p->head_size) != 0) );
+             ( (m < _frame->count) &&
+               ( (_frame->marks[m].marker_size != p->head_size) ||
+                 (memcmp(_frame->marks[m].marker,
+                         p->head,
+                         p->head_size) != 0) ) );
              ++m)
         {
         }
@@ -1148,11 +1148,11 @@ d_internal_desc_frames_best(
         if ( (d_desc_internal_frame_read(at,
                                          size,
                                          &frame) == 0)  &&
-             d_internal_desc_frames_try(_session,
-                                        &frame,
-                                        _c,
-                                        &cost)          &&
-             ( !found ||
+             (d_internal_desc_frames_try(_session,
+                                         &frame,
+                                         _c,
+                                         &cost))        &&
+             ( (!found) ||
                (cost < *_cost) ) )
         {
             best   = *_c;
@@ -1387,7 +1387,7 @@ d_internal_desc_frames_blame(
     // each phrase no frame lists and no adjunct takes is to blame
     for (unsigned k = 0; k < _c->count; ++k)
     {
-        if ( !(listed & (1u << k)) &&
+        if ( (!(listed & (1u << k))) &&
              (d_internal_desc_frames_free(_session,
                                           _c,
                                           k) == NULL) )
@@ -1416,9 +1416,9 @@ d_internal_desc_frames_blame(
         _why->needs        = (uint8_t)(others & 0x0Fu);
     }
 
-    return (_why->extra != 0u)  ||
-           (_why->needs != 0u)  ||
-           (_why->lacking != NULL);
+    return ( (_why->extra != 0u)  ||
+             (_why->needs != 0u)  ||
+             (_why->lacking != NULL) );
 }
 
 /*
@@ -1455,8 +1455,8 @@ d_desc_internal_frames_fit(
 
     // no layer with a frame: nothing to hold the clause to
     for (l = 0;
-         (l < _session->layer_count) &&
-         (_session->layers[l]->framed == 0u);
+         ( (l < _session->layer_count) &&
+           (_session->layers[l]->framed == 0u) );
          ++l)
     {
     }
@@ -1464,7 +1464,7 @@ d_desc_internal_frames_fit(
     c.relative = (_x->clause & D_DESC_CLAUSE_RELATIVE) != 0u;
     c.passive  = (_x->clause & D_DESC_CLAUSE_PASSIVE) != 0u;
 
-    if ( ( !c.relative &&
+    if ( ( (!c.relative) &&
            (l == _session->layer_count) )  ||
          (made == NULL)                    ||
          (made->kind != D_DESC_TERM_LIST)  ||
@@ -1488,7 +1488,7 @@ d_desc_internal_frames_fit(
     // a verb with no frame reads as it did, but takes no phrase in a
     // relative clause (L32 A, until its frames come)
     if ( (frames == NULL) &&
-         !c.relative )
+         (!c.relative) )
     {
         return 0;
     }
@@ -1619,13 +1619,13 @@ d_internal_desc_frames_marker(
 
     // the passive's adjuncts first, then the active's
     for (int pass = _passive ? 1 : 0;
-         (first == 0u) &&
-         (pass >= 0);
+         ( (first == 0u) &&
+           (pass >= 0) );
          --pass)
     {
         for (size_t k = g->adjunct_count;
-             (first == 0u) &&
-             (k > 0u);
+             ( (first == 0u) &&
+               (k > 0u) );
              --k)
         {
             if ( (g->adjuncts[k - 1u].role == _role) &&
@@ -1802,8 +1802,8 @@ d_desc_internal_frames_unmap(
 
     // each of the clause's parts, its role back to its preposition
     for (size_t i = 2;
-         (said != NULL) &&
-         (i < said->count);
+         ( (said != NULL) &&
+           (i < said->count) );
          ++i)
     {
         said = d_internal_desc_frames_unmap_item(

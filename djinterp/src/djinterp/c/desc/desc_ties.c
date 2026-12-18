@@ -76,12 +76,12 @@ d_internal_desc_tie_space(
     char _c
 )
 {
-    return (_c == ' ')   ||
-           (_c == '\t')  ||
-           (_c == '\n')  ||
-           (_c == '\r')  ||
-           (_c == '\v')  ||
-           (_c == '\f');
+    return ( (_c == ' ')   ||
+             (_c == '\t')  ||
+             (_c == '\n')  ||
+             (_c == '\r')  ||
+             (_c == '\v')  ||
+             (_c == '\f') );
 }
 
 /*
@@ -110,9 +110,9 @@ d_desc_tie_find(
 
         // the name's letters, case ignored, as far as they agree
         for (i = 0;
-             (i < _size)         &&
-             (known[i] != '\0')  &&
-             (d_internal_desc_tie_lower(_name[i]) == known[i]);
+             ( (i < _size)         &&
+               (known[i] != '\0')  &&
+               (d_internal_desc_tie_lower(_name[i]) == known[i]) );
              ++i)
         {
         }
@@ -162,7 +162,7 @@ d_desc_ties_parse(
 
     // white space alone is no rule
     while ( (at < _size) &&
-            d_internal_desc_tie_space(_text[at]) )
+            (d_internal_desc_tie_space(_text[at])) )
     {
         ++at;
     }
@@ -181,15 +181,15 @@ d_desc_ties_parse(
 
         // spaces before the name passed over
         for (end = at;
-             (begin < end) &&
-             d_internal_desc_tie_space(_text[begin]);
+             ( (begin < end) &&
+               (d_internal_desc_tie_space(_text[begin])) );
              ++begin)
         {
         }
 
         // and spaces after it
         while ( (end > begin) &&
-                d_internal_desc_tie_space(_text[end - 1u]) )
+                (d_internal_desc_tie_space(_text[end - 1u])) )
         {
             --end;
         }
@@ -285,8 +285,8 @@ d_desc_ties_write(
 
     // each rule's name, in the chain's order
     for (size_t i = 0;
-         (i < _ties->count) &&
-         (i < D_DESC_TIE_CHAIN);
+         ( (i < _ties->count) &&
+           (i < D_DESC_TIE_CHAIN) );
          ++i)
     {
         // a comma between names
@@ -503,8 +503,8 @@ d_internal_desc_flat_items(
 
     // the run's items, each a node down its left side
     for (at = _node;
-         (at != NULL) &&
-         (at->count == 2u);
+         ( (at != NULL) &&
+           (at->count == 2u) );
          at = at->kids[0])
     {
         ++n;
@@ -535,8 +535,8 @@ d_internal_desc_flat_items(
 
     // the items again, kept in the order they were read
     for (at = _node;
-         (at != NULL) &&
-         (at->count == 2u);
+         ( (at != NULL) &&
+           (at->count == 2u) );
          at = at->kids[0])
     {
         items[--i] = at->kids[1];
@@ -550,9 +550,9 @@ d_internal_desc_flat_items(
 
     // each item's own parts, while there is room
     for (i = 0;
-         (i < n)    &&
-         !_f->over  &&
-         !_f->spent;
+         ( (i < n)      &&
+           (!_f->over)  &&
+           (!_f->spent) );
          ++i)
     {
         d_internal_desc_flat_node(_f,
@@ -579,8 +579,8 @@ d_internal_desc_flat_node(
 {
     // no node, or no room left: nothing more
     if ( (_node == NULL)  ||
-         _f->over         ||
-         _f->spent )
+         (_f->over)       ||
+         (_f->spent) )
     {
         return;
     }
@@ -667,7 +667,7 @@ d_desc_internal_reading_parts(
     }
 
     // too many parts, or none: the reading keeps none
-    if ( flat.over ||
+    if ( (flat.over) ||
          (flat.count == 0u) )
     {
         return 0;
@@ -850,8 +850,8 @@ d_internal_desc_tie_parts(
         {
             // how recently the construction was heard
             for (k = 0;
-                 (k < _session->heard.used) &&
-                 (_session->heard.names[k] != part->name);
+                 ( (k < _session->heard.used) &&
+                   (_session->heard.names[k] != part->name) );
                  ++k)
             {
             }
@@ -992,8 +992,8 @@ d_internal_desc_tie_machine(
 
     // where it kept any, the others leave the tie
     for (size_t i = 0;
-         (i < n) &&
-         (kept != 0u);
+         ( (i < n) &&
+           (kept != 0u) );
          ++i)
     {
         _keep[at[i]] = (uint8_t)( (said[i] != 0u) ? 1u : 0u );
@@ -1041,16 +1041,16 @@ d_internal_desc_tie_rule(
         return;
     }
 
-    int parts = (_rule != D_DESC_TIE_SHALLOW)  &&
-                (_rule != D_DESC_TIE_DEEP)     &&
-                (_rule != D_DESC_TIE_KNOWN)    &&
-                (_rule != D_DESC_TIE_FIRST);
+    int parts = ( (_rule != D_DESC_TIE_SHALLOW)  &&
+                  (_rule != D_DESC_TIE_DEEP)     &&
+                  (_rule != D_DESC_TIE_KNOWN)    &&
+                  (_rule != D_DESC_TIE_FIRST) );
 
     // a rule of parts parts nothing where a tied reading has none
     for (size_t i = 0; i < _count; ++i)
     {
-        if ( _keep[i]  &&
-             parts     &&
+        if ( (_keep[i])  &&
+             (parts)     &&
              (_readings[i].part_count == 0u) )
         {
             return;
@@ -1092,7 +1092,7 @@ d_internal_desc_tie_rule(
     // a reading measured worse than the best leaves the tie
     for (size_t i = 0; i < _count; ++i)
     {
-        if ( _keep[i] &&
+        if ( (_keep[i]) &&
              ( (_rule == D_DESC_TIE_ORDER)
                    ? (d_internal_desc_tie_order(_session,
                                                 &_readings[i],
@@ -1164,8 +1164,8 @@ d_internal_desc_tie_group(
 
         // each rule of the chain, while more than one is left
         for (size_t k = 0;
-             (k < _session->ties.count) &&
-             (kept > 1u);
+             ( (k < _session->ties.count) &&
+               (kept > 1u) );
              ++k)
         {
             d_internal_desc_tie_rule(_session,
@@ -1223,11 +1223,11 @@ d_desc_internal_rank_readings(
     for (size_t lo = 0; lo < _report->count; lo = hi)
     {
         for (hi = lo + 1u;
-             (hi < _report->count) &&
-             ( (unsigned)_report->readings[hi].penalty +
-               _report->readings[hi].left_out ==
-               (unsigned)_report->readings[lo].penalty +
-               _report->readings[lo].left_out );
+             ( (hi < _report->count) &&
+               ( (unsigned)_report->readings[hi].penalty +
+                 _report->readings[hi].left_out ==
+                 (unsigned)_report->readings[lo].penalty +
+                 _report->readings[lo].left_out ) );
              ++hi)
         {
         }
@@ -1251,8 +1251,8 @@ d_desc_internal_rank_readings(
 
             // moved back past those that rank after it
             for (j = i;
-                 (j > lo) &&
-                 (_report->readings[j - 1u].rank > moving.rank);
+                 ( (j > lo) &&
+                   (_report->readings[j - 1u].rank > moving.rank) );
                  --j)
             {
                 _report->readings[j] = _report->readings[j - 1u];

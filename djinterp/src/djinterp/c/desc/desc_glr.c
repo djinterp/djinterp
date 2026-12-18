@@ -376,8 +376,8 @@ d_internal_desc_glr_alternative(
     {
         // inside an alternative: on to its end
         if ( (i < _e->hi) &&
-             !( (g->elems[i].type == D_DESC_ELEM_LIT) &&
-                (g->elems[i].symbol == 0u) ) )
+             (!( (g->elems[i].type == D_DESC_ELEM_LIT) &&
+                 (g->elems[i].symbol == 0u) )) )
         {
             continue;
         }
@@ -1008,12 +1008,12 @@ d_internal_desc_glr_is(
     // a reading: the same rule, end, features and term
     if (_key->by_result)
     {
-        return (_kept->lhs == _key->lhs)                &&
-               (r != NULL)                              &&
-               (r->end == _key->result->end)            &&
-               (r->features == _key->result->features)  &&
-               d_desc_term_equal(r->term,
-                                 _key->result->term);
+        return ( (_kept->lhs == _key->lhs)                &&
+                 (r != NULL)                              &&
+                 (r->end == _key->result->end)            &&
+                 (r->features == _key->result->features)  &&
+                 (d_desc_term_equal(r->term,
+                                    _key->result->term)) );
     }
 
     // parts: the same said, result, kids and handle
@@ -1131,8 +1131,8 @@ d_internal_desc_glr_keep(
     for (kept = _parse->buckets[b]; kept != NULL; kept = kept->next)
     {
         if ( (kept->hash == hash) &&
-             d_internal_desc_glr_is(kept,
-                                    _key) )
+             (d_internal_desc_glr_is(kept,
+                                     _key)) )
         {
             return kept->piece;
         }
@@ -1226,8 +1226,8 @@ d_internal_desc_glr_reading(
     // no result: no piece, spent if the chart is
     if (_result == NULL)
     {
-        _parse->spent = _parse->spent ||
-                        _parse->chart->spent;
+        _parse->spent = ( (_parse->spent) ||
+                          (_parse->chart->spent) );
 
         return NULL;
     }
@@ -1395,8 +1395,8 @@ d_internal_desc_glr_empty(
              _count,
              _cost) == NULL) )
     {
-        _parse->spent = _parse->spent ||
-                        _parse->chart->spent;
+        _parse->spent = ( (_parse->spent) ||
+                          (_parse->chart->spent) );
 
         return NULL;
     }
@@ -1636,7 +1636,7 @@ d_internal_desc_glr_reduce(
     (void)_end;
 
     // a spent parse, or more kids than a piece holds
-    if ( parse->spent ||
+    if ( (parse->spent) ||
          (_count > D_INTERNAL_DESC_GLR_KIDS) )
     {
         return 0;
@@ -1943,16 +1943,16 @@ d_internal_desc_glr_lattice(
 
     // each token
     for (size_t i = 0;
-         (i < _parse->chart->count) &&
-         !bad;
+         ( (i < _parse->chart->count) &&
+           (!bad) );
          ++i)
     {
         const struct dj_desc_token* token = &_parse->chart->tokens[i];
 
         // each terminal that may read it
         for (uint32_t k = 1;
-             (k < t->terminal_count) &&
-             !bad;
+             ( (k < t->terminal_count) &&
+               (!bad) );
              ++k)
         {
             e = d_desc_internal_lr_terminal_elem(_parse->glr->lr,
@@ -1977,14 +1977,14 @@ d_internal_desc_glr_lattice(
             {
                 word = d_internal_desc_glr_word(_parse,
                                                 i);
-                bad  = (word == NULL) ||
-                       (d_internal_desc_glr_edge(_parse,
-                                                 _out,
-                                                 i,
-                                                 i + 1u,
-                                                 k,
-                                                 0u,
-                                                 word) != 0);
+                bad  = ( (word == NULL) ||
+                         (d_internal_desc_glr_edge(_parse,
+                                                   _out,
+                                                   i,
+                                                   i + 1u,
+                                                   k,
+                                                   0u,
+                                                   word) != 0) );
             }
             else
             {
@@ -1997,9 +1997,9 @@ d_internal_desc_glr_lattice(
         }
 
         // a filler of one word: a skip over it, costing 1
-        if ( !bad &&
-             d_internal_desc_glr_filler(_parse,
-                                        i) )
+        if ( (!bad) &&
+             (d_internal_desc_glr_filler(_parse,
+                                         i)) )
         {
             bad = (d_internal_desc_glr_edge(_parse,
                                             _out,
@@ -2073,10 +2073,10 @@ d_internal_desc_glr_is_list(
     unsigned _shape
 )
 {
-    return (_shape == D_INTERNAL_DESC_GLR_LIST_ONE)    ||
-           (_shape == D_INTERNAL_DESC_GLR_LIST_FULL)   ||
-           (_shape == D_INTERNAL_DESC_GLR_JOIN_FIRST)  ||
-           (_shape == D_INTERNAL_DESC_GLR_JOIN_MORE);
+    return ( (_shape == D_INTERNAL_DESC_GLR_LIST_ONE)    ||
+             (_shape == D_INTERNAL_DESC_GLR_LIST_FULL)   ||
+             (_shape == D_INTERNAL_DESC_GLR_JOIN_FIRST)  ||
+             (_shape == D_INTERNAL_DESC_GLR_JOIN_MORE) );
 }
 
 /**
@@ -2185,7 +2185,7 @@ d_internal_desc_glr_flat_items(
     int                                bad = 0;
 
     // a join's items, right to left
-    while ( !bad &&
+    while ( (!bad) &&
             (d_internal_desc_glr_part(_order,
                                       at)->shape ==
              D_INTERNAL_DESC_GLR_JOIN_MORE) )
@@ -2205,7 +2205,7 @@ d_internal_desc_glr_flat_items(
     }
 
     // the join's first item
-    if ( !bad &&
+    if ( (!bad) &&
          (d_internal_desc_glr_part(_order,
                                    at)->shape ==
           D_INTERNAL_DESC_GLR_JOIN_FIRST) )
@@ -2235,8 +2235,8 @@ d_internal_desc_glr_flat_items(
 
     // then turned round
     for (size_t i = 0;
-         !bad &&
-         (i < *_n / 2u);
+         ( (!bad) &&
+           (i < *_n / 2u) );
          ++i)
     {
         const uint32_t item = _items[i];
@@ -2443,9 +2443,9 @@ d_internal_desc_glr_list_order(
 
     // then item by item, the last step and item last
     for (size_t k = 0;
-         (k == 0u) ||
-         ( (k + 1u < n[0]) &&
-           (k + 1u < n[1]) );
+         ( (k == 0u) ||
+           ( (k + 1u < n[0]) &&
+             (k + 1u < n[1]) ) );
          ++k)
     {
         // the first item that differs
@@ -2500,10 +2500,10 @@ d_internal_desc_glr_family_order(
     }
 
     // two lists: in the chart reader's order of lists
-    if ( d_internal_desc_glr_is_list(d_internal_desc_glr_part(_order,
-                                                              _a)->shape) &&
-         d_internal_desc_glr_is_list(d_internal_desc_glr_part(_order,
-                                                              _b)->shape) )
+    if ( (d_internal_desc_glr_is_list(d_internal_desc_glr_part(_order,
+                                                               _a)->shape)) &&
+         (d_internal_desc_glr_is_list(d_internal_desc_glr_part(_order,
+                                                               _b)->shape)) )
     {
         return d_internal_desc_glr_list_order(_order,
                                               _a,
@@ -2523,8 +2523,8 @@ d_internal_desc_glr_family_order(
 
     // then child by child
     for (uint32_t i = 0;
-         (i < f->families[_a].child_count) &&
-         (i < f->families[_b].child_count);
+         ( (i < f->families[_a].child_count) &&
+           (i < f->families[_b].child_count) );
          ++i)
     {
         c = d_internal_desc_glr_node_order(_order,
@@ -2677,8 +2677,8 @@ d_internal_desc_glr_derivation_order(
 
     // else child by child
     for (uint32_t i = 0;
-         (c == 0) &&
-         (i < f->families[fa].child_count);
+         ( (c == 0) &&
+           (i < f->families[fa].child_count) );
          ++i)
     {
         c = d_internal_desc_glr_derivation_order(_order,
@@ -2783,8 +2783,8 @@ d_internal_desc_glr_skipped(
 
     // else each child's
     for (uint32_t i = 0;
-         (family != D_PARSEGEN_LR_NONE) &&
-         (i < f->families[family].child_count);
+         ( (family != D_PARSEGEN_LR_NONE) &&
+           (i < f->families[family].child_count) );
          ++i)
     {
         d_internal_desc_glr_skipped(_kbest,
@@ -2846,8 +2846,8 @@ d_internal_desc_glr_again(
 
     // each child made again
     for (uint32_t i = 0;
-         (kids != NULL) &&
-         (i < count);
+         ( (kids != NULL) &&
+           (i < count) );
          ++i)
     {
         kids[i] = d_internal_desc_glr_again(_parse,
@@ -2930,12 +2930,12 @@ d_internal_desc_glr_choose(
 
     // each derivation at the best cost, up to the tied
     for (uint32_t rank = 0;
-         (rank < D_INTERNAL_DESC_GLR_TIED)   &&
-         (d_parsegen_kbest_get(_kbest,
-                               _out->node,
-                               rank,
-                               &cost) == 1)  &&
-         (cost == best);
+         ( (rank < D_INTERNAL_DESC_GLR_TIED)   &&
+           (d_parsegen_kbest_get(_kbest,
+                                 _out->node,
+                                 rank,
+                                 &cost) == 1)  &&
+           (cost == best) );
          ++rank)
     {
         memset(&skips,
@@ -2995,10 +2995,10 @@ d_internal_desc_glr_words(
 
     // the words left out, while there is room
     for (unsigned i = 0;
-         (text != NULL)                     &&
-         (i < _skips->count)                &&
-         (i < D_INTERNAL_DESC_GLR_SKIPPED)  &&
-         (at < 127u);
+         ( (text != NULL)                     &&
+           (i < _skips->count)                &&
+           (i < D_INTERNAL_DESC_GLR_SKIPPED)  &&
+           (at < 127u) );
          ++i)
     {
         at += (size_t)snprintf(text + at,
@@ -3182,10 +3182,10 @@ d_internal_desc_glr_readings(
 
         // moved back past those it comes before
         for (j = n++;
-             (j > 0u) &&
-             d_internal_desc_glr_before(&order,
-                                        &moving,
-                                        &readings[j - 1u]);
+             ( (j > 0u) &&
+               (d_internal_desc_glr_before(&order,
+                                           &moving,
+                                           &readings[j - 1u])) );
              --j)
         {
             readings[j] = readings[j - 1u];
@@ -3411,7 +3411,7 @@ d_internal_desc_glr_predicted(
         // a rule after the dot, not seen yet
         if ( (s != D_INTERNAL_DESC_GLR_NONE)  &&
              (s >= t->terminal_count)         &&
-             !seen[s] )
+             (!seen[s]) )
         {
             seen[s]       = 1u;
             queue[tail++] = s;
@@ -3444,7 +3444,7 @@ d_internal_desc_glr_predicted(
             // a rule first, not seen yet: queued
             if ( (s != D_INTERNAL_DESC_GLR_NONE)  &&
                  (s >= t->terminal_count)         &&
-                 !seen[s] )
+                 (!seen[s]) )
             {
                 seen[s]       = 1u;
                 queue[tail++] = s;
@@ -3627,8 +3627,8 @@ d_internal_desc_glr_up(
 
     // and each production predicted there
     for (unsigned i = 0;
-         (n > 0) &&
-         (i < (unsigned)n);
+         ( (n > 0) &&
+           (i < (unsigned)n) );
          ++i)
     {
         if (d_internal_desc_glr_back(_w,
@@ -3985,8 +3985,8 @@ d_desc_internal_glr_read(
                            _session->scratch,
                            &forest,
                            NULL) != 0)  ||
-         parse.spent                    ||
-         chart.spent                    ||
+         (parse.spent)                  ||
+         (chart.spent)                  ||
          (forest.status == D_PARSEGEN_PARSE_LIMIT) )
     {
         return D_DESC_BUDGET;
@@ -3999,8 +3999,8 @@ d_desc_internal_glr_read(
                                     &forest,
                                     _stop);
 
-        return parse.spent ||
-               chart.spent ? D_DESC_BUDGET : D_DESC_NO_READING;
+        return ( (parse.spent) ||
+                 (chart.spent) ) ? D_DESC_BUDGET : D_DESC_NO_READING;
     }
 
     return d_internal_desc_glr_readings(

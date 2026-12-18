@@ -112,8 +112,8 @@ d_internal_tests_desc_calc_meanings(
 
     // each reading, while there is room
     for (unsigned k = 0;
-         (k < report.count) &&
-         (at + 1u < _size);
+         ( (k < report.count) &&
+           (at + 1u < _size) );
          ++k)
     {
         (void)d_desc_term_write(_session,
@@ -162,13 +162,13 @@ d_tests_desc_calc_read(
                             "(calc TREE), by the parser and the chart "
                             "reader alike");
     D_TEST_CHECK(_suite,
-                 (session != NULL) &&
-                 (stack != NULL));
+                 ( (session != NULL) &&
+                   (stack != NULL) ));
 
     // each sentence and what it reads as
     for (size_t i = 0;
-         (stack != NULL) &&
-         (dj_internal_tests_desc_calc_reads[i].said != NULL);
+         ( (stack != NULL) &&
+           (dj_internal_tests_desc_calc_reads[i].said != NULL) );
          ++i)
     {
         (void)d_desc_set_reader(session,
@@ -188,11 +188,11 @@ d_tests_desc_calc_read(
 
         // the first meaning is the one meant; the oracle reads them all alike
         D_TEST_CHECK(_suite,
-                     (first == D_DESC_OK) &&
-                     (strncmp(parser,
-                              dj_internal_tests_desc_calc_reads[i].meaning,
-                              strlen(dj_internal_tests_desc_calc_reads[i]
-                                         .meaning)) == 0));
+                     ( (first == D_DESC_OK) &&
+                       (strncmp(parser,
+                                dj_internal_tests_desc_calc_reads[i].meaning,
+                                strlen(dj_internal_tests_desc_calc_reads[i]
+                                           .meaning)) == 0) ));
         D_TEST_CHECK_TEXT(_suite,
                           dj_internal_tests_desc_calc_reads[i].said,
                           d_test_text_cstr(parser),
@@ -207,23 +207,23 @@ d_tests_desc_calc_read(
                             "a sum that does not end whole is not "
                             "read, and the longest part that does is");
     D_TEST_CHECK(_suite,
-                 (session != NULL) &&
-                 (d_desc_read(session,
-                              "push 2 plus",
-                              11u,
-                              &report) == D_DESC_NO_READING));
+                 ( (session != NULL) &&
+                   (d_desc_read(session,
+                                "push 2 plus",
+                                11u,
+                                &report) == D_DESC_NO_READING) ));
     D_TEST_CHECK(_suite,
-                 (session != NULL)  &&
-                 (d_internal_tests_desc_calc_meanings(
-                     session,
-                     "push the quantity 2 plus 3 to the "
-                     "power of 2",
-                     parser,
-                     sizeof(parser)) ==
-                  D_DESC_OK)        &&
-                 (strcmp(parser,
-                         "(command (clause push (obj (calc "
-                         "(+ 2 (^ 3 2))))))") == 0));
+                 ( (session != NULL)  &&
+                   (d_internal_tests_desc_calc_meanings(
+                       session,
+                       "push the quantity 2 plus 3 to the "
+                       "power of 2",
+                       parser,
+                       sizeof(parser)) ==
+                    D_DESC_OK)        &&
+                   (strcmp(parser,
+                           "(command (clause push (obj (calc "
+                           "(+ 2 (^ 3 2))))))") == 0) ));
 
     d_min_stack_desc_free(stack);
     d_desc_free(session);
@@ -304,8 +304,8 @@ d_tests_desc_calc_value(
 
     // each sum and its value
     for (size_t i = 0;
-         (session != NULL) &&
-         (dj_internal_tests_desc_calc_values[i].term != NULL);
+         ( (session != NULL) &&
+           (dj_internal_tests_desc_calc_values[i].term != NULL) );
          ++i)
     {
         term = d_desc_term_read(
@@ -325,23 +325,23 @@ d_tests_desc_calc_value(
         if (status == D_DESC_CALC_EXACT)
         {
             D_TEST_CHECK(_suite,
-                         (value.digits ==
-                          dj_internal_tests_desc_calc_values[i].digits) &&
-                         ((int)value.exponent ==
-                          dj_internal_tests_desc_calc_values[i].exponent));
+                         ( (value.digits ==
+                            dj_internal_tests_desc_calc_values[i].digits) &&
+                           ((int)value.exponent ==
+                            dj_internal_tests_desc_calc_values[i].exponent) ));
         }
     }
 
     D_TEST_CHECK(_suite,
-                 (session != NULL)                      &&
-                 d_desc_calc_is(session,
-                                d_desc_term_read(session,
-                                                 "(calc (+ 2 3))",
-                                                 14u))  &&
-                 !d_desc_calc_is(session,
-                                 d_desc_term_read(session,
-                                                  "5",
-                                                  1u)));
+                 ( (session != NULL)                        &&
+                   (d_desc_calc_is(session,
+                                   d_desc_term_read(session,
+                                                    "(calc (+ 2 3))",
+                                                    14u)))  &&
+                   (!d_desc_calc_is(session,
+                                    d_desc_term_read(session,
+                                                     "5",
+                                                     1u))) ));
     D_TEST_CHECK(_suite,
                  d_desc_calc_value(NULL,
                                    NULL,
@@ -422,13 +422,13 @@ d_tests_desc_calc_say(
                             "operator binds first, or where written math "
                             "does, and reads back as itself");
     D_TEST_CHECK(_suite,
-                 (session != NULL) &&
-                 (stack != NULL));
+                 ( (session != NULL) &&
+                   (stack != NULL) ));
 
     // each sum and how it is said
     for (size_t i = 0;
-         (stack != NULL) &&
-         (dj_internal_tests_desc_calc_saids[i].term != NULL);
+         ( (stack != NULL) &&
+           (dj_internal_tests_desc_calc_saids[i].term != NULL) );
          ++i)
     {
         (void)snprintf(meaning,
@@ -553,11 +553,12 @@ d_internal_tests_desc_calc_tree(
 
     op    = d_internal_tests_desc_calc_next(_r,
                                             7u);
-    count = ( (op == 0u) ||
-              (op == 2u) ) &&
-            (d_internal_tests_desc_calc_next(_r,
-                                             4u) == 0u) ? 3u
-                                               : (op == 6u) ? 1u : 2u;
+    count = ( ( (op == 0u) ||
+                (op == 2u) ) &&
+              (d_internal_tests_desc_calc_next(_r,
+                                               4u) == 0u) )
+                ? 3u
+                : (op == 6u) ? 1u : 2u;
     (void)snprintf(_out + at,
                    _size - at,
                    "(%s",
@@ -634,20 +635,20 @@ d_tests_desc_calc_trip(
                             "what desc says of a sum reads back as "
                             "the same sum, 800 made at random");
     D_TEST_CHECK(_suite,
-                 (session != NULL) &&
-                 (stack != NULL));
+                 ( (session != NULL) &&
+                   (stack != NULL) ));
     random.state = 2026u;
 
     // each mode of saying sums
     for (unsigned mode = 0;
-         (stack != NULL) &&
-         (mode < 4u);
+         ( (stack != NULL) &&
+           (mode < 4u) );
          ++mode)
     {
         // random sums, up to 200 made
         for (i = 0, made = 0u;
-             (made < 200u) &&
-             (i < 2000u);
+             ( (made < 200u) &&
+               (i < 2000u) );
              ++i)
         {
             sum[0] = '\0';
@@ -705,8 +706,8 @@ d_tests_desc_calc_trip(
     }
 
     D_TEST_CHECK(_suite,
-                 (total == 800u) &&
-                 (same == total));
+                 ( (total == 800u) &&
+                   (same == total) ));
 
     d_min_stack_desc_free(stack);
     d_desc_free(session);

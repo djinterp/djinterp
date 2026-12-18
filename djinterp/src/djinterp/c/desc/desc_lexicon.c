@@ -218,7 +218,7 @@ d_internal_desc_has_form(
     {
         if ( (set->category == _entry->category)  &&
              (set->form == _form)                 &&
-             !set->reverse )
+             (!set->reverse) )
         {
             return 1;
         }
@@ -263,9 +263,9 @@ d_desc_internal_form_choose(
          ++spec)
     {
         if ( (spec->category != _entry->category) ||
-             !d_internal_desc_has_form(_language,
-                                       _entry,
-                                       spec->form) )
+             (!d_internal_desc_has_form(_language,
+                                        _entry,
+                                        spec->form)) )
         {
             continue;
         }
@@ -441,8 +441,8 @@ d_desc_features_read(
     {
         // up to the next dot
         for (end = at;
-             (end < _size) &&
-             (_names[end] != '.');
+             ( (end < _size) &&
+               (_names[end] != '.') );
              ++end)
         {
         }
@@ -505,8 +505,8 @@ d_desc_features_write(
 
     // each feature name the features say
     for (size_t k = 0;
-         (names != NULL) &&
-         (names[k].name != NULL);
+         ( (names != NULL) &&
+           (names[k].name != NULL) );
          ++k)
     {
         if ((_features & names[k].mask) != names[k].value)
@@ -948,8 +948,8 @@ d_internal_desc_find_live(
         // of the category asked, and the same lemma
         if ( ((_category == 0u) ||
               (entry->category == _category)) &&
-             d_desc_internal_same_word(entry->lemma,
-                                       _lemma) )
+             (d_desc_internal_same_word(entry->lemma,
+                                        _lemma)) )
         {
             return (long)_lexicon->items[i].entry;
         }
@@ -1146,18 +1146,18 @@ d_internal_desc_frames_within(
 
         within = ( (d_desc_internal_frame_phrases(
                         at,
-                        size) <= _lexicon->frame_phrases)  &&
+                        size) <= _lexicon->frame_phrases) &&
                    (d_desc_internal_frame_read(at,
                                                size,
                                                &frame) == 0) );
         at     = (bar != NULL) ? bar + 1 : NULL;
     }
 
-    return within &&
-           ( (_refuses == NULL) ||
-             (d_internal_desc_words_in(_refuses,
-                                       strlen(_refuses)) <=
-              _lexicon->frame_phrases) );
+    return ( (within) &&
+             ( (_refuses == NULL) ||
+               (d_internal_desc_words_in(_refuses,
+                                         strlen(_refuses)) <=
+                _lexicon->frame_phrases) ) );
 }
 
 /*
@@ -1187,9 +1187,9 @@ d_desc_lexicon_add(
          (_entry->lemma[0] == '\0')               ||
          (_entry->category == 0u)                 ||
          (_entry->category >= D_DESC_CATEGORIES)  ||
-         !d_internal_desc_frames_within(_lexicon,
-                                        _entry->frames,
-                                        _entry->refuses) )
+         (!d_internal_desc_frames_within(_lexicon,
+                                         _entry->frames,
+                                         _entry->refuses)) )
     {
         return -1;
     }
@@ -1292,9 +1292,9 @@ d_desc_lexicon_set_frame_phrases(
     for (size_t i = 0; i < _lexicon->count; ++i)
     {
         if ( (_lexicon->dead[i] == 0u) &&
-             !d_internal_desc_frames_within(_lexicon,
-                                            _lexicon->entries[i].frames,
-                                            _lexicon->entries[i].refuses) )
+             (!d_internal_desc_frames_within(_lexicon,
+                                             _lexicon->entries[i].frames,
+                                             _lexicon->entries[i].refuses)) )
         {
             _lexicon->frame_phrases = was;
 
@@ -1500,7 +1500,7 @@ d_internal_desc_fields(
             {
                 quoted = !quoted;
             }
-            else if ( !quoted &&
+            else if ( (!quoted) &&
                       ((_line[i] == ' ') ||
                        (_line[i] == '\t')) )
             {
@@ -1776,9 +1776,9 @@ d_internal_desc_frame_field(
 )
 {
     struct dj_desc_frame frame;  // filled before it is read
-    const int            quoted = (_size >= 2u)      &&
-                                  (_text[0] == '"')  &&
-                                  (_text[_size - 1u] == '"');
+    const int            quoted = ( (_size >= 2u)      &&
+                                    (_text[0] == '"')  &&
+                                    (_text[_size - 1u] == '"') );
     const char*          value  = quoted ? _text + 1 : _text;
     const size_t         size   = quoted ? _size - 2u : _size;
     const size_t         listed = d_desc_internal_frame_phrases(value,
@@ -1826,7 +1826,7 @@ d_internal_desc_frame_field(
     }
 
     // an empty, barred or unreadable frame
-    if ( ( !quoted &&
+    if ( ( (!quoted) &&
            (size == 0u) )        ||
          (memchr(value,
                  '|',
@@ -1990,12 +1990,12 @@ d_internal_desc_refused_keep(
         }
 
         // a word not written as one, or one twice
-        if ( !d_internal_desc_refused_word(_value + at,
-                                           end - at) ||
-             d_internal_desc_refused_twice(_kept,
-                                           n,
-                                           _value + at,
-                                           end - at) )
+        if ( (!d_internal_desc_refused_word(_value + at,
+                                            end - at)) ||
+             (d_internal_desc_refused_twice(_kept,
+                                            n,
+                                            _value + at,
+                                            end - at)) )
         {
             return (size_t)-1;
         }
@@ -2046,9 +2046,9 @@ d_internal_desc_refuses_field(
     size_t                  _why_capacity
 )
 {
-    const int    quoted = (_size >= 2u)      &&
-                          (_text[0] == '"')  &&
-                          (_text[_size - 1u] == '"');
+    const int    quoted = ( (_size >= 2u)      &&
+                            (_text[0] == '"')  &&
+                            (_text[_size - 1u] == '"') );
     const char*  value  = quoted ? _text + 1 : _text;
     const size_t size   = quoted ? _size - 2u : _size;
     const size_t words  = d_internal_desc_words_in(value,
@@ -2352,8 +2352,8 @@ d_internal_desc_entry_fields(
     {
         // its key, up to =
         for (eq = 0;
-             (eq < _fields[i].size) &&
-             (_fields[i].text[eq] != '=');
+             ( (eq < _fields[i].size) &&
+               (_fields[i].text[eq] != '=') );
              ++eq)
         {
         }
@@ -2416,7 +2416,7 @@ d_internal_desc_line(
                                             &unended);
 
     if ( (n > D_DESC_LEX_FIELDS) ||
-         unended )
+         (unended) )
     {
         return d_internal_desc_why(_why,
                                    _why_capacity,
@@ -2545,8 +2545,8 @@ d_desc_lexicon_load(
 
         // up to its end
         for (end = at;
-             (end < _size) &&
-             (_text[end] != '\n');
+             ( (end < _size) &&
+               (_text[end] != '\n') );
              ++end)
         {
         }
@@ -2586,8 +2586,8 @@ d_desc_internal_join_lines(
 
     // the lines' length, a newline each
     for (size_t i = 0;
-         (_lines != NULL) &&
-         (_lines[i] != NULL);
+         ( (_lines != NULL) &&
+           (_lines[i] != NULL) );
          ++i)
     {
         total += strlen(_lines[i]) + 1u;
@@ -2603,8 +2603,8 @@ d_desc_internal_join_lines(
 
     // each line, and its newline
     for (size_t i = 0;
-         (_lines != NULL) &&
-         (_lines[i] != NULL);
+         ( (_lines != NULL) &&
+           (_lines[i] != NULL) );
          ++i)
     {
         const size_t n = strlen(_lines[i]);
@@ -2779,8 +2779,8 @@ d_desc_lexicon_split(
     for (size_t i = 0; i < _from->count; ++i)
     {
         if ( (_from->dead[i] != 0u) ||
-             !d_internal_desc_within(_from->entries[i].domain,
-                                     _domain) )
+             (!d_internal_desc_within(_from->entries[i].domain,
+                                      _domain)) )
         {
             continue;
         }
@@ -3224,9 +3224,9 @@ d_internal_desc_put_value(
     const char* _text
 )
 {
-    int quote = (strchr(_text,
-                        ' ') != NULL) ||
-                (_text[0] == '\0');
+    int quote = ( (strchr(_text,
+                          ' ') != NULL) ||
+                  (_text[0] == '\0') );
 
     // a value with a space, or empty, is quoted
     if (quote)
@@ -3901,8 +3901,8 @@ d_internal_desc_place_scan(
         if (heading != 0)
         {
             in_part = (heading == 1) ? 1 : 0;
-            found   = (found != 0) ||
-                      (in_part != 0);
+            found   = ( (found != 0) ||
+                        (in_part != 0) );
         }
         else if (d_internal_desc_place_entry(_text + at,
                                              bare - at,

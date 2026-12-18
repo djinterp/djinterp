@@ -163,10 +163,10 @@ carried(
 
         // a part's line, by its name
         for (i = 0;
-             (parts[i] != NULL) &&
-             (strncmp(at,
-                      parts[i],
-                      strlen(parts[i])) != 0);
+             ( (parts[i] != NULL) &&
+               (strncmp(at,
+                        parts[i],
+                        strlen(parts[i])) != 0) );
              ++i)
         {
         }
@@ -339,10 +339,10 @@ checked_of(
 
     // its hex digits
     for (at += 9;
-         ( (*at >= '0') &&
-           (*at <= '9') ) ||
-         ( (*at >= 'a') &&
-           (*at <= 'f') );
+         ( ( (*at >= '0') &&
+             (*at <= '9') ) ||
+           ( (*at >= 'a') &&
+             (*at <= 'f') ) );
          ++at)
     {
         digest = (digest << 4) |
@@ -415,7 +415,7 @@ one(
                status,
                why);
     }
-    else if (_stamp &&
+    else if ((_stamp) &&
              (digest != checked_of(source)))
     {
         status = (stamp(_path,

@@ -412,13 +412,12 @@ d_tests_desc_machines_text(
     (void)d_desc_run_facts(&sink,
                            &dj_desc_type_dj_tests_box,
                            &box);
-    D_TEST_CHECK(
-        _suite,
-        d_internal_tests_out_is(
-            &out,
-            "type: box (guaranteed)\ncount: 2 (observed)\n"
-            "name: crate a (observed)\nratio: 0.5 (build)\nitems:\n"
-            "  0: nail (observed)\n  1: screw \"x\" (observed)\n"));
+    D_TEST_CHECK(_suite,
+                 d_internal_tests_out_is(
+                     &out,
+                     "type: box (guaranteed)\ncount: 2 (observed)\n"
+                     "name: crate a (observed)\nratio: 0.5 (build)\nitems:\n"
+                     "  0: nail (observed)\n  1: screw \"x\" (observed)\n"));
 
     d_desc_text_init(&state,
                      d_internal_tests_out_init(&out),
@@ -566,11 +565,10 @@ d_tests_desc_machines_json(
                       0u,
                       0u);
     d_desc_json_machine()->end(&state);
-    D_TEST_CHECK(
-        _suite,
-        d_internal_tests_out_is(
-            &out,
-            "{\"a\":\"NaN\",\"b\":\"-Infinity\",\"c\":1.5}"));
+    D_TEST_CHECK(_suite,
+                 d_internal_tests_out_is(
+                     &out,
+                     "{\"a\":\"NaN\",\"b\":\"-Infinity\",\"c\":1.5}"));
     d_desc_json_init(&state,
                      d_internal_tests_out_init(&out),
                      0u);
@@ -773,11 +771,10 @@ d_tests_desc_machines_collect(
                         d_desc_json_machine(),
                         &json);
     d_desc_json_machine()->end(&json);
-    D_TEST_CHECK(
-        _suite,
-        d_internal_tests_out_is(
-            &out,
-            "{\"type\":\"box\",\"count\":2,\"name\":\"crate a\"}"));
+    D_TEST_CHECK(_suite,
+                 d_internal_tests_out_is(
+                     &out,
+                     "{\"type\":\"box\",\"count\":2,\"name\":\"crate a\"}"));
 
     // every level opened is closed, the last at the end
     {
@@ -1078,12 +1075,11 @@ d_tests_desc_machines_shape(
                                      NULL,
                                      &box,
                                      "t.box/1") == 0);
-    D_TEST_CHECK(
-        _suite,
-        d_internal_tests_out_is(
-            &out,
-            "{\"format\":\"t.box/1\",\"items\":{\"0\":\"nail\","
-            "\"1\":\"screw \\\"x\\\"\"}}\n"));
+    D_TEST_CHECK(_suite,
+                 d_internal_tests_out_is(
+                     &out,
+                     "{\"format\":\"t.box/1\",\"items\":{\"0\":\"nail\","
+                     "\"1\":\"screw \\\"x\\\"\"}}\n"));
     D_TEST_CHECK(_suite,
                  ( (d_option_env_put(d_desc_djin(),
                                      "json_nonfinite=string").is_ok) &&

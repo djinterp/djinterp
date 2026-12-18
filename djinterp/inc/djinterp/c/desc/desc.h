@@ -50,7 +50,7 @@
 * path:      /inc/djinterp/c/desc/desc.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*
@@ -457,7 +457,7 @@ d_desc_enter(
     // contents not wanted, or the limit reached
     if ( (d_desc_wants(_sink,
                        (uint32_t)D_DESC_LAYER_CONTENTS,
-                       0u) == 0)                    ||
+                       0u) == 0) ||
          (_sink->depth >= _sink->max_depth) )
     {
         return 0;

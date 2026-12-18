@@ -195,7 +195,7 @@ d_internal_desc_rules_of(
 
         // the class's letters, one at a time, until it is found
         while ( (left != 0u) &&
-                !found )
+                (!found) )
         {
             const size_t k = d_desc_internal_char_at(l,
                                                      left,
@@ -304,8 +304,8 @@ d_internal_desc_rules_listed(
 
         // the letters alike, as far as they go
         for (k = 0;
-             (k < _size) &&
-             (d_desc_internal_lower(_word[k]) == _list[i][k]);
+             ( (k < _size) &&
+               (d_desc_internal_lower(_word[k]) == _list[i][k]) );
              ++k)
         {
         }
@@ -405,8 +405,8 @@ d_internal_desc_rules_test(
         case D_DESC_TEST_ENDS:
             // the word ends with any of the test's patterns
             for (size_t i = 0;
-                 (_test->texts[i] != NULL) &&
-                 !holds;
+                 ( (_test->texts[i] != NULL) &&
+                   (!holds) );
                  ++i)
             {
                 holds = d_internal_desc_rules_ends(_rules,
@@ -437,28 +437,28 @@ d_internal_desc_rules_test(
 
         // a lemma's rules have no entry: its flags and forms are not known
         case D_DESC_TEST_FLAG:
-            holds = (_entry != NULL)                &&
-                    ((_entry->flags & _test->number) != 0u);
+            holds = ( (_entry != NULL) &&
+                      ((_entry->flags & _test->number) != 0u) );
             break;
 
         case D_DESC_TEST_LISTED:
-            holds = (_entry != NULL)                &&
-                    (_test->number < D_DESC_FORMS)  &&
-                    (_entry->forms[_test->number] != NULL);
+            holds = ( (_entry != NULL)                &&
+                      (_test->number < D_DESC_FORMS)  &&
+                      (_entry->forms[_test->number] != NULL) );
             break;
 
         case D_DESC_TEST_CAPITAL:
-            holds = (_size != 0u)                   &&
-                    (_word[0] >= 'A')               &&
-                    (_word[0] <= 'Z');
+            holds = ( (_size != 0u)      &&
+                      (_word[0] >= 'A')  &&
+                      (_word[0] <= 'Z') );
             break;
 
         case D_DESC_TEST_GROUPS:
-            holds = (_test->klass != 0u)            &&
-                    (d_internal_desc_rules_groups(
-                        &_rules->classes[_test->klass - 1u],
-                        _word,
-                        _size) == _test->number);
+            holds = ( (_test->klass != 0u) &&
+                      (d_internal_desc_rules_groups(
+                          &_rules->classes[_test->klass - 1u],
+                          _word,
+                          _size) == _test->number) );
             break;
 
         default:
@@ -682,8 +682,8 @@ d_internal_desc_rules_step(
         case D_DESC_STEP_DROP:
             // drop the last letters, whole letters, as many as it says
             for (n = 0;
-                 (n < _step->number) &&
-                 (*_size > 0u);
+                 ( (n < _step->number) &&
+                   (*_size > 0u) );
                  ++n)
             {
                 *_size = d_desc_internal_char_before(_work,
@@ -786,12 +786,12 @@ d_internal_desc_rules_apply(
         rule = &_rules->rules[_set->first + r];
 
         for (k = 0;
-             (k < rule->tests) &&
-             d_internal_desc_rules_test(_rules,
-                                        &_rules->tests[rule->first_test + k],
-                                        _entry,
-                                        _word,
-                                        _size);
+             ( (k < rule->tests) &&
+               (d_internal_desc_rules_test(_rules,
+                                           &_rules->tests[rule->first_test + k],
+                                           _entry,
+                                           _word,
+                                           _size)) );
              ++k)
         {
         }
@@ -869,8 +869,8 @@ d_internal_desc_rules_head(
 
     // the head of the category's lemmas: the word before its marker
     for (const struct dj_desc_head* head = _rules->heads;
-         (head != NULL) &&
-         (head->category != 0u);
+         ( (head != NULL) &&
+           (head->category != 0u) );
          ++head)
     {
         if (head->category != _entry->category)
@@ -886,8 +886,8 @@ d_internal_desc_rules_head(
 
         // back from the end to the space before the head
         for (*_start = *_end;
-             (*_start > 0u) &&
-             (lemma[*_start - 1u] != ' ');
+             ( (*_start > 0u) &&
+               (lemma[*_start - 1u] != ' ') );
              --*_start)
         {
         }

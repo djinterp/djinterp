@@ -186,7 +186,7 @@ d_internal_desc_en_listed(
 
         // too long, or, where the whole word must match, not the same size
         if ( (n > _size) ||
-             (!_prefix &&
+             ((!_prefix) &&
               (n != _size)) )
         {
             continue;
@@ -194,8 +194,8 @@ d_internal_desc_en_listed(
 
         // the letters alike, as far as the listed word goes
         for (k = 0;
-             (k < n) &&
-             (d_desc_internal_lower(_word[k]) == _list[i][k]);
+             ( (k < n) &&
+               (d_desc_internal_lower(_word[k]) == _list[i][k]) );
              ++k)
         {
         }
@@ -261,8 +261,8 @@ d_internal_desc_en_number_article(
 
     // the digits as a number, while it stays below 10^18
     for (size_t i = 0;
-         (i < _size) &&
-         (value < 1000000000000000000ull);
+         ( (i < _size) &&
+           (value < 1000000000000000000ull) );
          ++i)
     {
         // a digit adds to the number; a comma between groups is passed over
@@ -346,9 +346,9 @@ d_desc_en_article(
 
     // said letter by letter: SQL, HTML, a letter alone, SQLite
     for (size_t i = 0;
-         (i < _size)        &&
-         (_word[i] >= 'A')  &&
-         (_word[i] <= 'Z');
+         ( (i < _size)        &&
+           (_word[i] >= 'A')  &&
+           (_word[i] <= 'Z') );
          ++i)
     {
         ++capitals;
@@ -592,16 +592,16 @@ d_internal_desc_en_scales(
 
     // the highest group that is not zero
     for (top = 6;
-         (top > 0) &&
-         (groups[top] == 0u);
+         ( (top > 0) &&
+           (groups[top] == 0u) );
          --top)
     {
     }
 
     // the lowest group that is not zero
     for (last = 0;
-         (last < 7) &&
-         (groups[last] == 0u);
+         ( (last < 7) &&
+           (groups[last] == 0u) );
          ++last)
     {
     }
@@ -616,7 +616,7 @@ d_internal_desc_en_scales(
         }
 
         // "and" before a last group under a hundred, when asked for
-        if ( wrote                     &&
+        if ( (wrote)                   &&
              (_flags & D_DESC_EN_AND)  &&
              (left < 100u) )
         {
@@ -632,9 +632,9 @@ d_internal_desc_en_scales(
         d_internal_desc_en_group(_o,
                                  groups[i],
                                  _flags,
-                                 _ordinal     &&
-                                 (i == last)  &&
-                                 (i == 0));
+                                 ( (_ordinal)   &&
+                                   (i == last)  &&
+                                   (i == 0) ));
 
         // every group but the last takes its scale: thousand, million
         if (i != 0)
@@ -643,7 +643,7 @@ d_internal_desc_en_scales(
                                     " ");
             d_internal_desc_en_word(
                 _o,
-                ( _ordinal &&
+                ( (_ordinal) &&
                   (i == last) )
                     ? D_INTERNAL_DESC_EN_SCALE_ORDINAL((unsigned)i)
                     : D_INTERNAL_DESC_EN_SCALE_WORD((unsigned)i));
@@ -806,8 +806,8 @@ d_internal_desc_en_number_write(
 
     // the digits up to the point
     for (point = 0;
-         (point < n) &&
-         (digits[point] != '.');
+         ( (point < n) &&
+           (digits[point] != '.') );
          ++point)
     {
     }
@@ -1071,20 +1071,20 @@ d_internal_desc_en_joiner(
     uint64_t    _group
 )
 {
-    return ( d_internal_desc_en_is(_word,
-                                   _size,
-                                   "-")            &&
-             (_before == D_INTERNAL_DESC_EN_TENS)  &&
-             ((_group % 10u) == 0u) )                     ||
-           ( d_internal_desc_en_is(_word,
-                                   _size,
-                                   D_INTERNAL_DESC_EN_AND_WORD) &&
-             ( (_before == D_INTERNAL_DESC_EN_HUNDRED) ||
-               (_before == D_INTERNAL_DESC_EN_SCALE) ) )  ||
-           ( d_internal_desc_en_is(_word,
-                                   _size,
-                                   ",") &&
-             (_before == D_INTERNAL_DESC_EN_SCALE) );
+    return ( ( (d_internal_desc_en_is(_word,
+                                      _size,
+                                      "-"))          &&
+               (_before == D_INTERNAL_DESC_EN_TENS)  &&
+               ((_group % 10u) == 0u) )                     ||
+             ( (d_internal_desc_en_is(_word,
+                                      _size,
+                                      D_INTERNAL_DESC_EN_AND_WORD)) &&
+               ( (_before == D_INTERNAL_DESC_EN_HUNDRED) ||
+                 (_before == D_INTERNAL_DESC_EN_SCALE) ) )  ||
+             ( (d_internal_desc_en_is(_word,
+                                      _size,
+                                      ",")) &&
+               (_before == D_INTERNAL_DESC_EN_SCALE) ) );
 }
 
 /**
@@ -1122,20 +1122,20 @@ d_internal_desc_en_follows(
 
         case D_INTERNAL_DESC_EN_TEEN:
         case D_INTERNAL_DESC_EN_TENS:
-            return (_before != D_INTERNAL_DESC_EN_UNIT)   &&
-                   (_before != D_INTERNAL_DESC_EN_TEEN)   &&
-                   (_before != D_INTERNAL_DESC_EN_TENS);
+            return ( (_before != D_INTERNAL_DESC_EN_UNIT)  &&
+                     (_before != D_INTERNAL_DESC_EN_TEEN)  &&
+                     (_before != D_INTERNAL_DESC_EN_TENS) );
 
         case D_INTERNAL_DESC_EN_HUNDRED:
-            return (_before == D_INTERNAL_DESC_EN_UNIT)   &&
-                   (_group < 10u)                         &&
-                   (_group != 0u);
+            return ( (_before == D_INTERNAL_DESC_EN_UNIT)  &&
+                     (_group < 10u)                        &&
+                     (_group != 0u) );
 
         case D_INTERNAL_DESC_EN_SCALE:
-            return (_group != 0u)                         &&
-                   (_value < _scale_was)                  &&
-                   (_before != D_INTERNAL_DESC_EN_SCALE)  &&
-                   (_before != 0);
+            return ( (_group != 0u)                         &&
+                     (_value < _scale_was)                  &&
+                     (_before != D_INTERNAL_DESC_EN_SCALE)  &&
+                     (_before != 0) );
 
         default:
             return 0;
@@ -1175,17 +1175,17 @@ d_internal_desc_en_point(
     // no "point" after the whole number, or nothing after it: the number as
     // read
     if ( (_good + 1u >= _count) ||
-         !d_internal_desc_en_is(_words[_good],
-                                _sizes[_good],
-                                D_INTERNAL_DESC_EN_POINT) )
+         (!d_internal_desc_en_is(_words[_good],
+                                 _sizes[_good],
+                                 D_INTERNAL_DESC_EN_POINT)) )
     {
         return _good;
     }
 
     // the digits after the point, one word each, up to twelve
     for (size_t i = _good + 1u;
-         (i < _count) &&
-         (places < 12);
+         ( (i < _count) &&
+           (places < 12) );
          ++i)
     {
         // a word that is no unit, or an ordinal, or too many digits, ends them
@@ -1194,7 +1194,7 @@ d_internal_desc_en_point(
                                        &value,
                                        &ordinal) !=
               D_INTERNAL_DESC_EN_UNIT)  ||
-             ordinal                    ||
+             (ordinal)                  ||
              (digits > INT64_MAX / 10) )
         {
             break;
@@ -1239,9 +1239,9 @@ d_internal_desc_en_a_one(
 
     // "a" counts as one only before another word
     if ( (_at + 1u >= _count) ||
-         !d_internal_desc_en_is(_words[_at],
-                                _sizes[_at],
-                                D_INTERNAL_DESC_EN_ONE) )
+         (!d_internal_desc_en_is(_words[_at],
+                                 _sizes[_at],
+                                 D_INTERNAL_DESC_EN_ONE)) )
     {
         return 0;
     }
@@ -1251,8 +1251,8 @@ d_internal_desc_en_a_one(
                                              &value,
                                              &ordinal);
 
-    return (cls == D_INTERNAL_DESC_EN_HUNDRED) ||
-           (cls == D_INTERNAL_DESC_EN_SCALE);
+    return ( (cls == D_INTERNAL_DESC_EN_HUNDRED) ||
+             (cls == D_INTERNAL_DESC_EN_SCALE) );
 }
 
 /**
@@ -1332,10 +1332,11 @@ d_internal_desc_en_number_read(
 
     (void)_language;
 
-    negative = (_count != 0u) &&
-               d_internal_desc_en_one_of(_words[0],
-                                         _sizes[0],
-                                         dj_internal_desc_en_numbers_negative);
+    negative = ( (_count != 0u) &&
+                 (d_internal_desc_en_one_of(
+                      _words[0],
+                      _sizes[0],
+                      dj_internal_desc_en_numbers_negative)) );
     size_t i = (size_t)negative;
 
     for (; i < _count; ++i)
@@ -1351,10 +1352,10 @@ d_internal_desc_en_number_read(
 
         // "a" before hundred or a scale: one
         if ( (before == 0) &&
-             d_internal_desc_en_a_one(_words,
-                                      _sizes,
-                                      _count,
-                                      i) )
+             (d_internal_desc_en_a_one(_words,
+                                       _sizes,
+                                       _count,
+                                       i)) )
         {
             group  = 1;
             before = D_INTERNAL_DESC_EN_UNIT;

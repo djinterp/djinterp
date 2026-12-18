@@ -207,9 +207,9 @@ d_internal_tests_desc_elicit_settled(
     const struct dj_tests_desc_elicit_run* _run
 )
 {
-    return (_run->last == 0)      &&
-           (_run->refused == 0u)  &&
-           !_run->unscripted;
+    return ( (_run->last == 0)      &&
+             (_run->refused == 0u)  &&
+             (!_run->unscripted) );
 }
 
 // dj_internal_tests_desc_elicit_push
@@ -295,36 +295,36 @@ d_tests_desc_elicit_questions(
     // each question set that must be refused
     for (size_t i = 0; i < sizeof(bad) / sizeof(bad[0]); ++i)
     {
-        refused = refused &&
-                  (d_desc_elicit_read(bad[i],
-                                      why,
-                                      sizeof(why)) != 0);
+        refused = ( (refused) &&
+                    (d_desc_elicit_read(bad[i],
+                                        why,
+                                        sizeof(why)) != 0) );
     }
 
     D_TEST_CHECK(_suite,
                  refused);
     D_TEST_CHECK(_suite,
-                 (d_desc_elicit_read(second,
-                                     why,
-                                     sizeof(why)) != 0)  &&
-                 (strstr(why,
-                         "question line 2") != NULL)     &&
-                 (strstr(why,
-                         "no kind") != NULL));
+                 ( (d_desc_elicit_read(second,
+                                       why,
+                                       sizeof(why)) != 0)  &&
+                   (strstr(why,
+                           "question line 2") != NULL)     &&
+                   (strstr(why,
+                           "no kind") != NULL) ));
 
     (void)d_test_suite_test(_suite,
                             "a form refused where the questions lack "
                             "one its category asks");
 
     D_TEST_CHECK(_suite,
-                 (d_desc_elicit_new(session,
-                                    lacking,
-                                    D_DESC_CATEGORY_VERB,
-                                    "push",
-                                    why,
-                                    sizeof(why)) == NULL) &&
-                 (strstr(why,
-                         "lack") != NULL));
+                 ( (d_desc_elicit_new(session,
+                                      lacking,
+                                      D_DESC_CATEGORY_VERB,
+                                      "push",
+                                      why,
+                                      sizeof(why)) == NULL) &&
+                   (strstr(why,
+                           "lack") != NULL) ));
 
     (void)d_test_suite_test(_suite,
                             "a form on a category it does not ask "
@@ -352,15 +352,15 @@ d_tests_desc_elicit_questions(
                                    why,
                                    sizeof(why)) == NULL);
     D_TEST_CHECK(_suite,
-                 (d_desc_elicit_next(NULL,
-                                     NULL) == -1)  &&
-                 (d_desc_elicit_answer(NULL,
-                                       "yes",
-                                       NULL,
-                                       0u) == -1)  &&
-                 (d_desc_elicit_line(NULL,
-                                     why,
-                                     sizeof(why)) == 0u));
+                 ( (d_desc_elicit_next(NULL,
+                                       NULL) == -1)  &&
+                   (d_desc_elicit_answer(NULL,
+                                         "yes",
+                                         NULL,
+                                         0u) == -1)  &&
+                   (d_desc_elicit_line(NULL,
+                                       why,
+                                       sizeof(why)) == 0u) ));
     d_desc_free(session);
 
     return;
@@ -400,8 +400,8 @@ d_tests_desc_elicit_verb(
                                           sizeof(line));
 
     D_TEST_CHECK(_suite,
-                 (form != NULL) &&
-                 d_internal_tests_desc_elicit_settled(&run));
+                 ( (form != NULL) &&
+                   (d_internal_tests_desc_elicit_settled(&run)) ));
 
     (void)d_test_suite_test(_suite,
                             "its frame, the fewest that let what was "
@@ -417,24 +417,24 @@ d_tests_desc_elicit_verb(
                             "it was not said with");
 
     D_TEST_CHECK(_suite,
-                 (strstr(line,
-                         "refuses=\"on near") != NULL)  &&
-                 (strstr(line,
-                         " at ") == NULL)               &&
-                 (strstr(line,
-                         " during ") == NULL));
+                 ( (strstr(line,
+                           "refuses=\"on near") != NULL)  &&
+                   (strstr(line,
+                           " at ") == NULL)               &&
+                   (strstr(line,
+                           " during ") == NULL) ));
 
     (void)d_test_suite_test(_suite,
                             "a known word's fields kept: its domain");
 
     D_TEST_CHECK(_suite,
-                 (strncmp(line,
-                          "verb push ",
-                          10u) == 0)                  &&
-                 (strstr(line,
-                         "domain=djinterp") != NULL)  &&
-                 (strstr(line,
-                         "gloss=\"move it\"") != NULL));
+                 ( (strncmp(line,
+                            "verb push ",
+                            10u) == 0)                  &&
+                   (strstr(line,
+                           "domain=djinterp") != NULL)  &&
+                   (strstr(line,
+                           "gloss=\"move it\"") != NULL) ));
 
     (void)d_test_suite_test(_suite,
                             "the check, which finds nothing, and the "
@@ -444,10 +444,10 @@ d_tests_desc_elicit_verb(
                                out,
                                sizeof(out));
     D_TEST_CHECK(_suite,
-                 (strstr(out,
-                         "you push it onto the box\n") != NULL) &&
-                 (strstr(out,
-                         "x you push to stop\n") != NULL));
+                 ( (strstr(out,
+                           "you push it onto the box\n") != NULL) &&
+                   (strstr(out,
+                           "x you push to stop\n") != NULL) ));
     (void)d_desc_elicit_row(form,
                             out,
                             sizeof(out));
@@ -460,14 +460,14 @@ d_tests_desc_elicit_verb(
                             "answer, and the line");
 
     D_TEST_CHECK(_suite,
-                 (strstr(out,
-                         "verb.takes\tbare obj\n") != NULL)       &&
-                 (strstr(out,
-                         "verb.passive\tyes\n") != NULL)          &&
-                 (strstr(out,
-                         "verb.adjuncts.apart\tnone\n") != NULL)  &&
-                 (strstr(out,
-                         "line\tverb push") != NULL));
+                 ( (strstr(out,
+                           "verb.takes\tbare obj\n") != NULL)       &&
+                   (strstr(out,
+                           "verb.passive\tyes\n") != NULL)          &&
+                   (strstr(out,
+                           "verb.adjuncts.apart\tnone\n") != NULL)  &&
+                   (strstr(out,
+                           "line\tverb push") != NULL) ));
     d_desc_elicit_free(form);
     d_desc_free(session);
 
@@ -553,11 +553,11 @@ d_tests_desc_elicit_frames(
                                                  &run,
                                                  line,
                                                  sizeof(line));
-        each = each                                        &&
-               (form != NULL)                              &&
-               d_internal_tests_desc_elicit_settled(&run)  &&
-               (strstr(line,
-                       cases[i].frame) != NULL);
+        each = ( (each)                                        &&
+                 (form != NULL)                                &&
+                 (d_internal_tests_desc_elicit_settled(&run))  &&
+                 (strstr(line,
+                         cases[i].frame) != NULL) );
         d_desc_elicit_free(form);
     }
 
@@ -641,8 +641,8 @@ d_tests_desc_elicit_needed(
                                                  line,
                                                  sizeof(line));
         D_TEST_CHECK(_suite,
-                     (form != NULL) &&
-                     d_internal_tests_desc_elicit_settled(&run));
+                     ( (form != NULL) &&
+                       (d_internal_tests_desc_elicit_settled(&run)) ));
         D_TEST_CHECK_TEXT(_suite,
                           cases[i].takes,
                           d_test_text_cstr( (strstr(line,
@@ -765,11 +765,11 @@ d_tests_desc_elicit_forms(
                                                  line,
                                                  sizeof(line));
         D_TEST_CHECK(_suite,
-                     (form != NULL)                              &&
-                     d_internal_tests_desc_elicit_settled(&run)  &&
-                     (strncmp(line,
-                              wanted[w],
-                              strlen(wanted[w])) == 0));
+                     ( (form != NULL)                                &&
+                       (d_internal_tests_desc_elicit_settled(&run))  &&
+                       (strncmp(line,
+                                wanted[w],
+                                strlen(wanted[w])) == 0) ));
         d_desc_elicit_free(form);
     }
 
@@ -786,12 +786,12 @@ d_tests_desc_elicit_forms(
 
     // the questions up to the one checked
     for (size_t step = 0;
-         (form != NULL)                 &&
-         (step < 40u)                   &&
-         (d_desc_elicit_next(form,
-                             &q) == 1)  &&
-         (strcmp(q.name,
-                 "verb.form.past") != 0);
+         ( (form != NULL)                 &&
+           (step < 40u)                   &&
+           (d_desc_elicit_next(form,
+                               &q) == 1)  &&
+           (strcmp(q.name,
+                   "verb.form.past") != 0) );
          ++step)
     {
         (void)d_desc_elicit_answer(form,
@@ -809,19 +809,19 @@ d_tests_desc_elicit_forms(
     }
 
     D_TEST_CHECK(_suite,
-                 (form != NULL)                   &&
-                 (strcmp(q.name,
-                         "verb.form.past") == 0)  &&
-                 (strstr(q.prompt,
-                         "yesterday you ___ it") != NULL));
+                 ( (form != NULL)                   &&
+                   (strcmp(q.name,
+                           "verb.form.past") == 0)  &&
+                   (strstr(q.prompt,
+                           "yesterday you ___ it") != NULL) ));
     D_TEST_CHECK(_suite,
-                 (form != NULL)                            &&
-                 (d_desc_elicit_answer(form,
-                                       "black ened",
-                                       why,
-                                       sizeof(why)) == 1)  &&
-                 (strstr(why,
-                         "one word") != NULL));
+                 ( (form != NULL)                            &&
+                   (d_desc_elicit_answer(form,
+                                         "black ened",
+                                         why,
+                                         sizeof(why)) == 1)  &&
+                   (strstr(why,
+                           "one word") != NULL) ));
     d_desc_elicit_free(form);
     d_desc_free(session);
 
@@ -878,18 +878,18 @@ d_tests_desc_elicit_roles(
                             "on>onto; at left to the adjunct line");
 
     D_TEST_CHECK(_suite,
-                 (form != NULL) &&
-                 d_internal_tests_desc_elicit_settled(&run));
+                 ( (form != NULL) &&
+                   (d_internal_tests_desc_elicit_settled(&run)) ));
     D_TEST_CHECK(_suite,
-                 (strstr(run.asked,
-                         "verb.role.on ") != NULL) &&
-                 (strstr(run.asked,
-                         "verb.role.at ") != NULL));
+                 ( (strstr(run.asked,
+                           "verb.role.on ") != NULL) &&
+                   (strstr(run.asked,
+                           "verb.role.at ") != NULL) ));
     D_TEST_CHECK(_suite,
-                 (strstr(line,
-                         "frame=\"obj into>into on>onto\"") != NULL) &&
-                 (strstr(line,
-                         "at>") == NULL));
+                 ( (strstr(line,
+                           "frame=\"obj into>into on>onto\"") != NULL) &&
+                   (strstr(line,
+                           "at>") == NULL) ));
     d_desc_elicit_free(form);
     d_desc_free(session);
 
@@ -995,25 +995,28 @@ d_tests_desc_elicit_perfect(
     (void)d_test_suite_test(_suite,
                             "since asked in the perfect, the when group's "
                             "other phrases as before");
-    D_TEST_CHECK(
-        _suite,
-        d_internal_tests_desc_elicit_until(form,
-                                           dj_internal_tests_desc_elicit_push,
-                                           "verb.adjuncts.when",
-                                           &q)                               &&
-        d_internal_tests_desc_elicit_offers(&q,
-                                            "you have pushed it since the "
-                                            "start")                         &&
-        d_internal_tests_desc_elicit_offers(&q,
-                                            "you push it during the night")  &&
-        !d_internal_tests_desc_elicit_offers(&q,
-                                             "you push it since the start"));
+    D_TEST_CHECK(_suite,
+                 ( (d_internal_tests_desc_elicit_until(
+                        form,
+                        dj_internal_tests_desc_elicit_push,
+                        "verb.adjuncts.when",
+                        &q))                              &&
+                   (d_internal_tests_desc_elicit_offers(
+                        &q,
+                        "you have pushed it since the "
+                        "start"))                         &&
+                   (d_internal_tests_desc_elicit_offers(
+                        &q,
+                        "you push it during the night"))  &&
+                   (!d_internal_tests_desc_elicit_offers(
+                         &q,
+                         "you push it since the start")) ));
     d_desc_elicit_free(form);
 
     // English's lines but its patterns in the perfect
     for (size_t i = 0u;
-         (dj_desc_en_elicit[i] != NULL) &&
-         (n < 255u);
+         ( (dj_desc_en_elicit[i] != NULL) &&
+           (n < 255u) );
          ++i)
     {
         if (strncmp(dj_desc_en_elicit[i],
@@ -1028,15 +1031,15 @@ d_tests_desc_elicit_perfect(
                             "a phrase in the perfect, and no pattern in the "
                             "perfect to ask it with, refused");
     D_TEST_CHECK(_suite,
-                 (n < 255u)                                &&
-                 (d_desc_elicit_new(session,
-                                    plain,
-                                    D_DESC_CATEGORY_VERB,
-                                    "push",
-                                    why,
-                                    sizeof(why)) == NULL)  &&
-                 (strstr(why,
-                         "no pattern in the perfect") != NULL));
+                 ( (n < 255u)                                &&
+                   (d_desc_elicit_new(session,
+                                      plain,
+                                      D_DESC_CATEGORY_VERB,
+                                      "push",
+                                      why,
+                                      sizeof(why)) == NULL)  &&
+                   (strstr(why,
+                           "no pattern in the perfect") != NULL) ));
     d_desc_free(session);
 
     return;
@@ -1140,16 +1143,16 @@ d_tests_desc_elicit_nouns(
                                 out,
                                 sizeof(out));
         D_TEST_CHECK(_suite,
-                     (form != NULL) &&
-                     d_internal_tests_desc_elicit_settled(&run));
+                     ( (form != NULL) &&
+                       (d_internal_tests_desc_elicit_settled(&run)) ));
         D_TEST_CHECK(_suite,
-                     (strncmp(line,
-                              nouns[i].wanted,
-                              strlen(nouns[i].wanted)) == 0)  &&
-                     (strstr(line,
-                             nouns[i].never) == NULL)         &&
-                     (strstr(run.asked,
-                             nouns[i].never) == NULL));
+                     ( (strncmp(line,
+                                nouns[i].wanted,
+                                strlen(nouns[i].wanted)) == 0)  &&
+                       (strstr(line,
+                               nouns[i].never) == NULL)         &&
+                       (strstr(run.asked,
+                               nouns[i].never) == NULL) ));
         d_desc_elicit_free(form);
     }
 
@@ -1204,8 +1207,8 @@ d_tests_desc_elicit_sense(
                             "about by domain; the stack's kept");
 
     D_TEST_CHECK(_suite,
-                 (form != NULL) &&
-                 d_internal_tests_desc_elicit_settled(&run));
+                 ( (form != NULL) &&
+                   (d_internal_tests_desc_elicit_settled(&run)) ));
     D_TEST_CHECK(_suite,
                  strstr(run.asked,
                         "noun.sense ") != NULL);
@@ -1303,8 +1306,8 @@ d_tests_desc_elicit_adj_adv(
                                              line,
                                              sizeof(line));
     D_TEST_CHECK(_suite,
-                 (form != NULL) &&
-                 d_internal_tests_desc_elicit_settled(&run));
+                 ( (form != NULL) &&
+                   (d_internal_tests_desc_elicit_settled(&run)) ));
     D_TEST_CHECK(_suite,
                  strcmp(line,
                         "adj big gloss=\"of more than usual size\"") == 0);
@@ -1325,10 +1328,10 @@ d_tests_desc_elicit_adj_adv(
                             out,
                             sizeof(out));
     D_TEST_CHECK(_suite,
-                 (form != NULL)                              &&
-                 d_internal_tests_desc_elicit_settled(&run)  &&
-                 (strstr(out,
-                         "found\t") == NULL));
+                 ( (form != NULL)                                &&
+                   (d_internal_tests_desc_elicit_settled(&run))  &&
+                   (strstr(out,
+                           "found\t") == NULL) ));
     D_TEST_CHECK(_suite,
                  strcmp(line,
                         "adj narrow comparative=narrower "
@@ -1348,8 +1351,8 @@ d_tests_desc_elicit_adj_adv(
                                              line,
                                              sizeof(line));
     D_TEST_CHECK(_suite,
-                 (form != NULL) &&
-                 d_internal_tests_desc_elicit_settled(&run));
+                 ( (form != NULL) &&
+                   (d_internal_tests_desc_elicit_settled(&run)) ));
     D_TEST_CHECK(_suite,
                  strcmp(line,
                         "adj prone more gloss=\"ready to do it\"") == 0);
@@ -1368,12 +1371,12 @@ d_tests_desc_elicit_adj_adv(
 
     // the questions up to the one checked
     for (size_t step = 0;
-         (form != NULL)                 &&
-         (step < 40u)                   &&
-         (d_desc_elicit_next(form,
-                             &q) == 1)  &&
-         (strcmp(q.name,
-                 "adj.form.comparative") != 0);
+         ( (form != NULL)                 &&
+           (step < 40u)                   &&
+           (d_desc_elicit_next(form,
+                               &q) == 1)  &&
+           (strcmp(q.name,
+                   "adj.form.comparative") != 0) );
          ++step)
     {
         (void)d_desc_elicit_answer(form,
@@ -1386,19 +1389,19 @@ d_tests_desc_elicit_adj_adv(
     }
 
     D_TEST_CHECK(_suite,
-                 (form != NULL)                                    &&
-                 (strstr(q.prompt,
-                         "the box is ___ than the file") != NULL)  &&
-                 (d_desc_elicit_answer(form,
-                                       "much bigger",
-                                       why,
-                                       sizeof(why)) == 1)          &&
-                 (strstr(why,
-                         "\"more big\"") != NULL)                  &&
-                 (d_desc_elicit_answer(form,
-                                       "more big",
-                                       why,
-                                       sizeof(why)) == 0));
+                 ( (form != NULL)                                    &&
+                   (strstr(q.prompt,
+                           "the box is ___ than the file") != NULL)  &&
+                   (d_desc_elicit_answer(form,
+                                         "much bigger",
+                                         why,
+                                         sizeof(why)) == 1)          &&
+                   (strstr(why,
+                           "\"more big\"") != NULL)                  &&
+                   (d_desc_elicit_answer(form,
+                                         "more big",
+                                         why,
+                                         sizeof(why)) == 0) ));
     d_desc_elicit_free(form);
 
     (void)d_test_suite_test(_suite,
@@ -1413,10 +1416,10 @@ d_tests_desc_elicit_adj_adv(
                                              line,
                                              sizeof(line));
     D_TEST_CHECK(_suite,
-                 (form != NULL)                              &&
-                 d_internal_tests_desc_elicit_settled(&run)  &&
-                 (strstr(run.asked,
-                         "adj.form") == NULL));
+                 ( (form != NULL)                                &&
+                   (d_internal_tests_desc_elicit_settled(&run))  &&
+                   (strstr(run.asked,
+                           "adj.form") == NULL) ));
     D_TEST_CHECK(_suite,
                  strcmp(line,
                         "adj total ungraded gloss=whole") == 0);
@@ -1437,17 +1440,17 @@ d_tests_desc_elicit_adj_adv(
                             out,
                             sizeof(out));
     D_TEST_CHECK(_suite,
-                 (form != NULL) &&
-                 d_internal_tests_desc_elicit_settled(&run));
+                 ( (form != NULL) &&
+                   (d_internal_tests_desc_elicit_settled(&run)) ));
     D_TEST_CHECK(_suite,
-                 (strstr(line,
-                         "adv slowly") == line)                  &&
-                 (strstr(line,
-                         "gloss=\"in a slow way\"") != NULL)     &&
-                 (strstr(out,
-                         "adv.position\tmiddle end\n") != NULL)  &&
-                 (strstr(out,
-                         "adv.kind\tmanner\n") != NULL));
+                 ( (strstr(line,
+                           "adv slowly") == line)                  &&
+                   (strstr(line,
+                           "gloss=\"in a slow way\"") != NULL)     &&
+                   (strstr(out,
+                           "adv.position\tmiddle end\n") != NULL)  &&
+                   (strstr(out,
+                           "adv.kind\tmanner\n") != NULL) ));
     d_desc_elicit_free(form);
     d_desc_free(session);
 
@@ -1496,19 +1499,19 @@ d_tests_desc_elicit_answers(
                             "refused");
 
     D_TEST_CHECK(_suite,
-                 (form != NULL) &&
-                 (d_desc_elicit_answer(form,
-                                       "yes",
-                                       why,
-                                       sizeof(why)) == -1));
+                 ( (form != NULL) &&
+                   (d_desc_elicit_answer(form,
+                                         "yes",
+                                         why,
+                                         sizeof(why)) == -1) ));
 
     // every question, each refused once the way its kind can be, then taken;
     // on, taken among where, asks the role it marks: a one of two choices
     for (size_t step = 0;
-         (form != NULL)  &&
-         (step < 60u)    &&
-         (d_desc_elicit_next(form,
-                             &q) == 1);
+         ( (form != NULL)  &&
+           (step < 60u)    &&
+           (d_desc_elicit_next(form,
+                               &q) == 1) );
          ++step)
     {
         const char* good = (strcmp(q.name,
@@ -1527,57 +1530,57 @@ d_tests_desc_elicit_answers(
         // a judgement asked
         if (q.kind == D_DESC_ELICIT_JUDGE)
         {
-            judge = judge ||
-                    ( (d_desc_elicit_answer(form,
-                                            "maybe",
-                                            why,
-                                            sizeof(why)) == 1) &&
-                      (strstr(why,
-                              "yes or no") != NULL) );
+            judge = ( (judge) ||
+                      ( (d_desc_elicit_answer(form,
+                                              "maybe",
+                                              why,
+                                              sizeof(why)) == 1) &&
+                        (strstr(why,
+                                "yes or no") != NULL) ) );
         }
         else if ( (q.kind == D_DESC_ELICIT_PICK) &&
                   (q.count != 0u) )
         {
-            pick = pick ||
-                   (d_desc_elicit_answer(form,
-                                         "nothing-such",
-                                         why,
-                                         sizeof(why)) == 1);
+            pick = ( (pick) ||
+                     (d_desc_elicit_answer(form,
+                                           "nothing-such",
+                                           why,
+                                           sizeof(why)) == 1) );
         }
         else if ( (q.kind == D_DESC_ELICIT_ONE) &&
                   (q.count > 1u) )
         {
-            one = one ||
-                  ( (d_desc_elicit_answer(form,
-                                          "1 2",
-                                          why,
-                                          sizeof(why)) == 1) &&
-                    (strstr(why,
-                            "one choice") != NULL) );
+            one = ( (one) ||
+                    ( (d_desc_elicit_answer(form,
+                                            "1 2",
+                                            why,
+                                            sizeof(why)) == 1) &&
+                      (strstr(why,
+                              "one choice") != NULL) ) );
         }
 
         // the takes question: its answer
         if (strcmp(q.name,
                    "verb.takes") == 0)
         {
-            takes = (d_desc_elicit_answer(form,
-                                          "none",
-                                          why,
-                                          sizeof(why)) == 1) &&
-                    (strstr(why,
-                            "at least one") != NULL);
+            takes = ( (d_desc_elicit_answer(form,
+                                            "none",
+                                            why,
+                                            sizeof(why)) == 1) &&
+                      (strstr(why,
+                              "at least one") != NULL) );
         }
 
         // the gloss question: its answer
         if (strcmp(q.name,
                    "verb.gloss") == 0)
         {
-            gloss = (d_desc_elicit_answer(form,
-                                          "move it with care",
-                                          why,
-                                          sizeof(why)) == 1) &&
-                    (strstr(why,
-                            "'care'") != NULL);
+            gloss = ( (d_desc_elicit_answer(form,
+                                            "move it with care",
+                                            why,
+                                            sizeof(why)) == 1) &&
+                      (strstr(why,
+                              "'care'") != NULL) );
         }
 
         (void)d_desc_elicit_answer(form,
@@ -1679,41 +1682,41 @@ d_tests_desc_elicit_names(
                             "a verb's, in elicit.def's order, each kind "
                             "of question spread out");
     D_TEST_CHECK(_suite,
-                 (count > 40u)    &&
-                 (count <= 96u)   &&
-                 (at[0] == 0u)    &&
-                 (at[0] < at[1])  &&
-                 (at[1] < at[2])  &&
-                 (at[2] < at[3])  &&
-                 (at[3] < at[4])  &&
-                 (at[4] < at[5])  &&
-                 (at[5] == count - 1u));
+                 ( (count > 40u)    &&
+                   (count <= 96u)   &&
+                   (at[0] == 0u)    &&
+                   (at[0] < at[1])  &&
+                   (at[1] < at[2])  &&
+                   (at[2] < at[3])  &&
+                   (at[3] < at[4])  &&
+                   (at[4] < at[5])  &&
+                   (at[5] == count - 1u) ));
 
     (void)d_test_suite_test(_suite,
                             "each once, and the count past the room");
     D_TEST_CHECK(_suite,
-                 (twice == 0u)                       &&
-                 (d_desc_elicit_names(verb,
-                                      NULL,
-                                      0u) == count)  &&
-                 (d_desc_elicit_names(verb,
-                                      names,
-                                      2u) == count)  &&
-                 (strcmp(names[1],
-                         "verb.form.s") == 0));
+                 ( (twice == 0u)                       &&
+                   (d_desc_elicit_names(verb,
+                                        NULL,
+                                        0u) == count)  &&
+                   (d_desc_elicit_names(verb,
+                                        names,
+                                        2u) == count)  &&
+                   (strcmp(names[1],
+                           "verb.form.s") == 0) ));
 
     (void)d_test_suite_test(_suite,
                             "a noun's, its own; no form, none");
     D_TEST_CHECK(_suite,
-                 (d_desc_elicit_names(noun,
-                                      names,
-                                      96u) > 4u)  &&
-                 (strncmp(names[0],
-                          "noun.",
-                          5u) == 0)               &&
-                 (d_desc_elicit_names(NULL,
-                                      names,
-                                      96u) == 0u));
+                 ( (d_desc_elicit_names(noun,
+                                        names,
+                                        96u) > 4u)  &&
+                   (strncmp(names[0],
+                            "noun.",
+                            5u) == 0)               &&
+                   (d_desc_elicit_names(NULL,
+                                        names,
+                                        96u) == 0u) ));
     d_desc_elicit_free(verb);
     d_desc_elicit_free(noun);
     d_desc_free(session);
@@ -1827,9 +1830,9 @@ d_tests_desc_elicit_check(
                                 "settled, with the new answer");
 
         D_TEST_CHECK(_suite,
-                     (checked == 2) &&
-                     (strstr(line,
-                             "frame=\"obj into>into") != NULL));
+                     ( (checked == 2) &&
+                       (strstr(line,
+                               "frame=\"obj into>into") != NULL) ));
     }
 
     d_desc_elicit_free(form);

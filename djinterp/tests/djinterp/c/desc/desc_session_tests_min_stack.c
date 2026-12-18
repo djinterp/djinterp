@@ -355,8 +355,8 @@ d_tests_desc_converse(
     struct dj_desc* session = d_desc_new(_language);
     struct dj_min_stack_desc* stack = d_min_stack_desc_new(session);
     D_TEST_CHECK(_suite,
-                 (session != NULL) &&
-                 (stack != NULL));
+                 ( (session != NULL) &&
+                   (stack != NULL) ));
 
     // no stack
     if (stack == NULL)
@@ -567,8 +567,8 @@ d_tests_desc_read_back(
             {
                 // each reading, for the meaning
                 for (r = 0;
-                     (r < report.count) &&
-                     !found;
+                     ( (r < report.count) &&
+                       (!found) );
                      ++r)
                 {
                     found = d_desc_term_equal(report.readings[r].meaning,

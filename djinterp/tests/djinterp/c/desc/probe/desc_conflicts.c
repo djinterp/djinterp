@@ -119,7 +119,7 @@ check(
     int                         status = 0;
 
     // the stack's words, where asked
-    if ( _stack &&
+    if ( (_stack) &&
          (session != NULL) )
     {
         stack = d_min_stack_desc_new(session);
@@ -127,7 +127,7 @@ check(
 
     // no session, or no stack where asked
     if ( (session == NULL) ||
-         (_stack &&
+         ((_stack) &&
           (stack == NULL)) )
     {
         fprintf(stderr,

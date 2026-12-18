@@ -640,9 +640,9 @@ d_internal_desc_sexp_slot(
 
     // the slot's number, after its ?
     for (at = _start + 1u;
-         (at < _end)            &&
-         (_s->text[at] >= '0')  &&
-         (_s->text[at] <= '9');
+         ( (at < _end)            &&
+           (_s->text[at] >= '0')  &&
+           (_s->text[at] <= '9') );
          ++at)
     {
         n = n * 10u + (unsigned)(_s->text[at] - '0');
@@ -687,12 +687,12 @@ d_internal_desc_sexp_numeric(
     size_t      _size
 )
 {
-    return ( (_text[0] >= '0') &&
-             (_text[0] <= '9') ) ||
-           ( (_text[0] == '-')  &&
-             (_size > 1u)       &&
-             (_text[1] >= '0')  &&
-             (_text[1] <= '9') );
+    return ( ( (_text[0] >= '0') &&
+               (_text[0] <= '9') ) ||
+             ( (_text[0] == '-')  &&
+               (_size > 1u)       &&
+               (_text[1] >= '0')  &&
+               (_text[1] <= '9') ) );
 }
 
 /*
@@ -732,7 +732,7 @@ d_internal_desc_sexp_term(
 
     // a word, up to a space or a parenthesis
     while ( (_s->at < _s->size) &&
-            !d_internal_desc_sexp_stop(_s->text[_s->at]) )
+            (!d_internal_desc_sexp_stop(_s->text[_s->at])) )
     {
         ++_s->at;
     }

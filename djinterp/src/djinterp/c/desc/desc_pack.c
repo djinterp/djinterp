@@ -301,8 +301,8 @@ d_internal_desc_spec_index(
 {
     // each spec, for the format named
     for (int i = 0;
-         (i < (int)D_INTERNAL_DESC_SPECS) &&
-         (dj_internal_desc_specs[i].format != NULL);
+         ( (i < (int)D_INTERNAL_DESC_SPECS) &&
+           (dj_internal_desc_specs[i].format != NULL) );
          ++i)
     {
         if (strcmp(dj_internal_desc_specs[i].format,
@@ -614,8 +614,8 @@ d_internal_desc_spec_read(
     // the terminals it expected, while there is room
     for (member = d_parsegen_termset_next(&result.expected,
                                           0u);
-         (member != D_PARSEGEN_TERMSET_NONE) &&
-         (n + 24u < sizeof(expected));
+         ( (member != D_PARSEGEN_TERMSET_NONE) &&
+           (n + 24u < sizeof(expected)) );
          member = d_parsegen_termset_next(&result.expected,
                                           member + 1u))
     {
@@ -697,7 +697,7 @@ d_internal_desc_line_words(
     for (i = _from; i < _to; ++i)
     {
         // a backslash in quotes keeps the next byte
-        if (quoted              &&
+        if ((quoted)            &&
             (_text[i] == '\\')  &&
             (i + 1u < _to))
         {
@@ -707,7 +707,7 @@ d_internal_desc_line_words(
         {
             quoted = !quoted;
         }
-        else if ( !quoted            &&
+        else if ( (!quoted)          &&
                   (_text[i] == '#')  &&
                   ( (i == _from)           ||
                     (_text[i - 1] == ' ')  ||
@@ -794,10 +794,10 @@ d_internal_desc_hex16(
 
     // the hex digits, four bits each
     for (at = _value;
-         ( (*at >= '0') &&
-           (*at <= '9') ) ||
-         ( (*at >= 'a') &&
-           (*at <= 'f') );
+         ( ( (*at >= '0') &&
+             (*at <= '9') ) ||
+           ( (*at >= 'a') &&
+             (*at <= 'f') ) );
          ++at)
     {
         *_out = (*_out << 4) |
@@ -987,9 +987,9 @@ d_internal_desc_field(
 
     // the field's key, among the keys known
     for (k = 0;
-         (keys[k] != NULL) &&
-         (strcmp(keys[k],
-                 _words) != 0);
+         ( (keys[k] != NULL) &&
+           (strcmp(keys[k],
+                   _words) != 0) );
          ++k)
     {
     }
@@ -1064,15 +1064,15 @@ d_internal_desc_part_line(
 
     // the part's name
     for (n = 0;
-         (what[n] != '\0')  &&
-         (what[n] != ' ')   &&
-         (what[n] != '\t');
+         ( (what[n] != '\0')  &&
+           (what[n] != ' ')   &&
+           (what[n] != '\t') );
          ++n)
     {
     }
 
     // one word, no ==: a field's key, not a part's
-    if ( !held &&
+    if ( (!held) &&
          (what[n] == '\0') )
     {
         return 0;   // a field's key, not a part's
@@ -1091,8 +1091,8 @@ d_internal_desc_part_line(
     }
 
     // a part twice
-    if (_pack->parts[index].held ||
-        _pack->parts[index].named)
+    if ((_pack->parts[index].held) ||
+        (_pack->parts[index].named))
     {
         return -D_DESC_BAD_TEXT;
     }
@@ -1248,9 +1248,9 @@ d_internal_desc_pack_read(
 
         // inside a part: its text, up to the next ==
         if ( (open != NULL) &&
-             !( (text[at] == '=')  &&
-                (at + 1u < end)    &&
-                (text[at + 1] == '=') ) )
+             (!( (text[at] == '=')  &&
+                 (at + 1u < end)    &&
+                 (text[at + 1] == '=') )) )
         {
             open->size = end + ((end < _pack->size) ? 1u : 0u) - open->at;
 
@@ -1318,8 +1318,8 @@ d_internal_desc_say_key(
 
     // the key, without the spaces before =
     for (k = (size_t)(_eq - _words);
-         (k > 0u) &&
-         (_words[k - 1] == ' ');
+         ( (k > 0u) &&
+           (_words[k - 1] == ' ') );
          --k)
     {
     }
@@ -1511,9 +1511,9 @@ d_internal_desc_part_count(
 
         // the spaces before its first word
         for (first = at;
-             (first < end) &&
-             ( (text[first] == ' ') ||
-               (text[first] == '\t') );
+             ( (first < end) &&
+               ( (text[first] == ' ') ||
+                 (text[first] == '\t') ) );
              ++first)
         {
         }
@@ -1522,7 +1522,7 @@ d_internal_desc_part_count(
         if ( (first < end)          &&
              (text[first] != '#')   &&
              (text[first] != '\r')  &&
-             ( !_grammar ||
+             ( (!_grammar) ||
                (first == at) ) )
         {
             ++count;
@@ -1603,7 +1603,7 @@ d_internal_desc_pack_words(
     }
 
     // each line of the words, for a @domain the pack may not set
-    while (p->held &&
+    while ((p->held) &&
            (at < p->size))
     {
         const size_t end = d_internal_desc_line_end(text,
@@ -1712,7 +1712,7 @@ d_internal_desc_pack_parts(
 
     // the messages, where they are
     if ( (status == D_DESC_OK) &&
-         _pack->parts[D_INTERNAL_DESC_PART_MESSAGES].held )
+         (_pack->parts[D_INTERNAL_DESC_PART_MESSAGES].held) )
     {
         status = d_internal_desc_says(_pack,
                                       _limits->messages,
@@ -1824,8 +1824,8 @@ d_internal_desc_pack_text(
 
     // each part
     for (unsigned i = 0;
-         (status == D_DESC_OK) &&
-         (i < D_INTERNAL_DESC_PARTS);
+         ( (status == D_DESC_OK) &&
+           (i < D_INTERNAL_DESC_PARTS) );
          ++i)
     {
         const struct dj_internal_desc_part* p = &_pack->parts[i];
@@ -1843,8 +1843,8 @@ d_internal_desc_pack_text(
                                               dj_internal_desc_part_names[i],
                                               NULL);
         }
-        else if ( p->held &&
-                  !(_flags & D_DESC_PACK_TRUSTED) )
+        else if ( (p->held) &&
+                  (!(_flags & D_DESC_PACK_TRUSTED)) )
         {
             status = d_internal_desc_spec_read(_session,
                                                dj_internal_desc_part_formats[i],
@@ -1969,15 +1969,15 @@ d_desc_internal_pack_scope(
 
         // the category among the base's
         for (i = 0;
-             (i < _base) &&
-             (g->categories[i] != symbol);
+             ( (i < _base) &&
+               (g->categories[i] != symbol) );
              ++i)
         {
         }
 
         // not a base category, or one that is not open
         if ( (i == _base) ||
-             !(g->open & ((uint64_t)1u << (unsigned)i)) )
+             (!(g->open & ((uint64_t)1u << (unsigned)i))) )
         {
             return d_internal_desc_pack_why(_why,
                                             _why_capacity,
@@ -2006,8 +2006,8 @@ d_desc_internal_pack_scope(
 
         // the category among all the grammar's
         for (i = 0;
-             (i < g->category_count) &&
-             (g->categories[i] != symbol);
+             ( (i < g->category_count) &&
+               (g->categories[i] != symbol) );
              ++i)
         {
         }
@@ -2165,8 +2165,8 @@ d_internal_desc_pack_agrees(
 
     // each word of the pack
     for (size_t i = 0;
-         (_pack->words != NULL) &&
-         (i < count);
+         ( (_pack->words != NULL) &&
+           (i < count) );
          ++i)
     {
         const struct dj_desc_entry* mine = d_desc_lexicon_entry(_pack->words,
@@ -2182,10 +2182,10 @@ d_internal_desc_pack_agrees(
              ( (mine->features != core->features)      ||
                (mine->inflection != core->inflection)  ||
                (mine->flags != core->flags)            ||
-               !d_internal_desc_same_forms(_pack->words,
-                                           mine,
-                                           _session->core,
-                                           core) ) )
+               (!d_internal_desc_same_forms(_pack->words,
+                                            mine,
+                                            _session->core,
+                                            core)) ) )
         {
             return d_internal_desc_pack_why(_why,
                                             _why_capacity,
@@ -2325,9 +2325,9 @@ d_internal_desc_pack_join(
 
     // the packs moved up, to keep them by name
     for (i = _session->pack_count;
-         (i > 0u) &&
-         (strcmp(_session->packs[i - 1u]->name,
-                 _pack->name) > 0);
+         ( (i > 0u) &&
+           (strcmp(_session->packs[i - 1u]->name,
+                   _pack->name) > 0) );
          --i)
     {
         _session->packs[i] = _session->packs[i - 1u];
@@ -2580,8 +2580,8 @@ d_desc_pack_unload(
 {
     // each pack held, for this one
     for (size_t i = 0;
-         (_session != NULL) &&
-         (i < _session->pack_count);
+         ( (_session != NULL) &&
+           (i < _session->pack_count) );
          ++i)
     {
         if (_session->packs[i] == _pack)
@@ -2682,9 +2682,9 @@ d_desc_pack_say(
 {
     // each message, for the key
     for (size_t i = 0;
-         (_pack != NULL)  &&
-         (_key != NULL)   &&
-         (i < _pack->say_count);
+         ( (_pack != NULL)  &&
+           (_key != NULL)   &&
+           (i < _pack->say_count) );
          ++i)
     {
         if (strcmp(_pack->says[i].key,
@@ -2741,9 +2741,9 @@ d_desc_packs(
 
     // each pack, while there is room
     for (size_t i = 0;
-         (_packs != NULL)  &&
-         (i < _capacity)   &&
-         (i < _session->pack_count);
+         ( (_packs != NULL)  &&
+           (i < _capacity)   &&
+           (i < _session->pack_count) );
          ++i)
     {
         _packs[i] = _session->packs[i];
@@ -2931,8 +2931,8 @@ d_internal_desc_conflicts(
 
     // the declared conflicts, which come first
     for (i = 0;
-         (i < n) &&
-         (f[i].kind == D_DESC_LR_DECLARED);
+         ( (i < n) &&
+           (f[i].kind == D_DESC_LR_DECLARED) );
          ++i)
     {
     }
@@ -3175,10 +3175,10 @@ d_internal_desc_sentence(
                                 sizeof(_t->again));
     }
 
-    return (strcmp(_t->a,
-                   _t->b) == 0) &&
-           (strcmp(_t->meaning,
-                   _t->again) == 0);
+    return ( (strcmp(_t->a,
+                     _t->b) == 0) &&
+             (strcmp(_t->meaning,
+                     _t->again) == 0) );
 }
 
 /**
@@ -3313,8 +3313,8 @@ d_desc_check(
 
     // each pack's corpus
     for (size_t i = 0;
-         (status == D_DESC_OK) &&
-         (i < _session->pack_count);
+         ( (status == D_DESC_OK) &&
+           (i < _session->pack_count) );
          ++i)
     {
         status = d_internal_desc_corpus(_session,
