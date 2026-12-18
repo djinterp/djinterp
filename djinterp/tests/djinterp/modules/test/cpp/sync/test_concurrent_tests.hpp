@@ -58,7 +58,7 @@
 * path:      /tests/djinterp/modules/test/cpp/sync/test_concurrent_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_TEST_CONCURRENT_TESTS_
@@ -69,7 +69,6 @@
 #include <chrono>  // std::chrono::milliseconds
 #include <cstdio>  // std::printf
 #include <string>  // std::string
-#include <thread>  // std::this_thread::sleep_for
 #include <vector>  // unused here
 // djinterp
 // - (part 1) mode-gated includes ------------------------------------------
@@ -150,12 +149,11 @@ bool hc_run()
 //   fixture: an arbitrary but stable DTestTypeId for to_test_object probes.
 inline dt::DTestTypeId hc_type_id() { return static_cast<dt::DTestTypeId>(1); }
 
-// hc_short / hc_long_ms
-//   fixtures: a join timeout that is certain to expire, and the worker sleep
-// that outlasts it by a wide margin.
+// hc_short
+//   fixture: a join timeout that is certain to expire before a worker that
+// waits to be let go.
 inline std::chrono::milliseconds hc_short()   {
     return std::chrono::milliseconds(20); }
-inline unsigned                  hc_long_ms() { return 400u; }
 
 // DHcCounter
 //   fixture: a shared invocation sink for workers.
@@ -197,20 +195,6 @@ dt::DTestThread::worker_fn hc_thrower(
         [msg](std::size_t /*id*/)
         {
             throw std::runtime_error(msg);
-        });
-}
-
-// hc_sleeper
-//   fixture: worker that outlives a short join timeout.
-inline
-dt::DTestThread::worker_fn hc_sleeper(
-    unsigned _ms
-)
-{
-    return dt::DTestThread::worker_fn(
-        [_ms](std::size_t /*id*/)
-        {
-            std::this_thread::sleep_for(std::chrono::milliseconds(_ms));
         });
 }
 
