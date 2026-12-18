@@ -195,7 +195,9 @@ main()
                                    &pool,
                                    ring));
     }
-#if D_CFG_DESC_UNITS && D_CFG_DESC_ARTICLES && (D_CFG_DESC_RING_MAX >= 1)
+#if ( (D_CFG_DESC_UNITS)     &&                                                \
+      (D_CFG_DESC_ARTICLES)  &&                                                \
+      (D_CFG_DESC_RING_MAX >= 1) )
     block.ptr  = storage;
     block.size = 64u;
     D_TESTS_CHECK(describe(block,

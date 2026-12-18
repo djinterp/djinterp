@@ -46,6 +46,7 @@ d_tests_check(
 {
     ++g_checks;
 
+    // a check that fails: counted
     if (!_passed)
     {
         ++g_failures;
@@ -243,7 +244,8 @@ main()
     loose.count = 1u;
 
     std::printf("  rings, chosen by the type\n");
-#if D_DESC_BUILT(LINE, POLICY) && D_CFG_DESC_ARTICLES
+#if ( (D_DESC_BUILT(LINE, POLICY)) &&                                          \
+      (D_CFG_DESC_ARTICLES) )
     D_TESTS_CHECK(describe(fixed,
                            D_DESC_RING_NAME,
                            D_DESC_LAYERS_ALL) ==

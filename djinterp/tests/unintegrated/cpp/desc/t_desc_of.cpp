@@ -190,7 +190,9 @@ d_tests_filesys()
                                    &notice,
                                    ring));
     }
-#if D_CFG_DESC_UNITS && D_CFG_DESC_ARTICLES && (D_CFG_DESC_RING_MAX >= 1)
+#if ( (D_CFG_DESC_UNITS)     &&                                                \
+      (D_CFG_DESC_ARTICLES)  &&                                                \
+      (D_CFG_DESC_RING_MAX >= 1) )
     D_TESTS_CHECK(describe(status,
                            D_DESC_RING_LINE,
                            D_DESC_LAYERS_ALL) ==
@@ -256,7 +258,9 @@ d_tests_dtest()
                                    &module,
                                    ring));
     }
-#if D_CFG_DESC_UNITS && D_CFG_DESC_ARTICLES && (D_CFG_DESC_RING_MAX >= 1)
+#if ( (D_CFG_DESC_UNITS)     &&                                                \
+      (D_CFG_DESC_ARTICLES)  &&                                                \
+      (D_CFG_DESC_RING_MAX >= 1) )
     D_TESTS_CHECK(describe(summary,
                            D_DESC_RING_LINE,
                            D_DESC_LAYERS_ALL) ==
