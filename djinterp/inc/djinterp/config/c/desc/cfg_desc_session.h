@@ -56,7 +56,7 @@
 * path:      /inc/djinterp/config/c/desc/cfg_desc_session.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.16
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*
@@ -80,31 +80,34 @@ TABLE OF CONTENTS
          7.  D_CFG_DESC_CATEGORIES
          8.  D_CFG_DESC_LEMMA_WORDS
          9.  D_CFG_DESC_LINE
-        10.  D_CFG_DESC_EXPECTED
-        11.  D_CFG_DESC_EVIDENCE
-        12.  D_CFG_DESC_REPLY_TERMS
-        13.  D_CFG_DESC_REPORT_TEXT
-        14.  D_CFG_DESC_CONTRACTIONS
-        15.  D_CFG_DESC_TIE_CHAIN
-        16.  D_CFG_DESC_PARTS
-        17.  D_CFG_DESC_PACKS
-        18.  D_CFG_DESC_PACK_*
-        19.  D_CFG_DESC_PARSERS
-        20.  D_CFG_DESC_FRAME_PHRASES
-        21.  D_CFG_DESC_FRAME_TEXT
-        22.  D_CFG_DESC_CLAUSE_PHRASES
+         10. D_CFG_DESC_EXPECTED
+         11. D_CFG_DESC_EVIDENCE
+         12. D_CFG_DESC_REPLY_TERMS
+         13. D_CFG_DESC_REPORT_TEXT
+         14. D_CFG_DESC_CONTRACTIONS
+         15. D_CFG_DESC_TIE_CHAIN
+         16. D_CFG_DESC_PARTS
+         17. D_CFG_DESC_PACKS
+         18. D_CFG_DESC_PACK_*
+         19. D_CFG_DESC_PARSERS
+         20. D_CFG_DESC_FRAME_PHRASES
+         21. D_CFG_DESC_FRAME_TEXT
+         22. D_CFG_DESC_CLAUSE_PHRASES
     3.  The width
          1.  D_CFG_DESC_FEATURE_BITS
     4.  The style's defaults
          1.  D_CFG_DESC_STYLE_TONE
          2.  D_CFG_DESC_STYLE_SERIAL
-         3.  D_CFG_DESC_STYLE_COUNTS, D_CFG_DESC_STYLE_COUNTS_UPTO
-         4.  D_CFG_DESC_STYLE_VALUES, D_CFG_DESC_STYLE_VALUES_UPTO
-         5.  D_CFG_DESC_STYLE_START_WORDS
-         6.  D_CFG_DESC_STYLE_CAPITALS, D_CFG_DESC_STYLE_MARKS
-         7.  D_CFG_DESC_STYLE_GROUP
-         8.  D_CFG_DESC_STYLE_ECHO
-         9.  D_CFG_DESC_STYLE_SUMS
+         3.  D_CFG_DESC_STYLE_COUNTS
+         4.  D_CFG_DESC_STYLE_COUNTS_UPTO
+         5.  D_CFG_DESC_STYLE_VALUES
+         6.  D_CFG_DESC_STYLE_VALUES_UPTO
+         7.  D_CFG_DESC_STYLE_START_WORDS
+         8.  D_CFG_DESC_STYLE_CAPITALS
+         9.  D_CFG_DESC_STYLE_MARKS
+         10. D_CFG_DESC_STYLE_GROUP
+         11. D_CFG_DESC_STYLE_ECHO
+         12. D_CFG_DESC_STYLE_SUMS
     5.  The ties' defaults
          1.  D_CFG_DESC_TIES
          2.  D_CFG_DESC_TIE_RULES
@@ -137,7 +140,8 @@ TABLE OF CONTENTS
 // 1.1    The parts
 //------------------------------------------------------------------------------
 // 1.1.1
-// D_CFG_DESC_ENABLED is cfg_desc.h's: 0 builds none of desc, the
+// D_CFG_DESC_ENABLED
+//   configuration: cfg_desc.h's, read here: 0 builds none of desc, the
 // session included.
 
 // 1.1.2
@@ -457,6 +461,8 @@ TABLE OF CONTENTS
 #ifndef D_CFG_DESC_STYLE_COUNTS
     #define D_CFG_DESC_STYLE_COUNTS 2
 #endif  // D_CFG_DESC_STYLE_COUNTS
+
+// 1.4.4
 // D_CFG_DESC_STYLE_COUNTS_UPTO
 //   configuration: the bound D_CFG_DESC_STYLE_COUNTS 2 writes in words up to.
 // 9 by default.
@@ -464,20 +470,23 @@ TABLE OF CONTENTS
     #define D_CFG_DESC_STYLE_COUNTS_UPTO 9
 #endif  // D_CFG_DESC_STYLE_COUNTS_UPTO
 
-// 1.4.4
+// 1.4.5
 // D_CFG_DESC_STYLE_VALUES
 //   configuration: how a value is written, as D_CFG_DESC_STYLE_COUNTS has it.
 // 0, in digits, by default.
 #ifndef D_CFG_DESC_STYLE_VALUES
     #define D_CFG_DESC_STYLE_VALUES 0
 #endif  // D_CFG_DESC_STYLE_VALUES
+
+// 1.4.6
 // D_CFG_DESC_STYLE_VALUES_UPTO
-//   configuration: its bound. 9 by default.
+//   configuration: the bound D_CFG_DESC_STYLE_VALUES 2 writes in words up to.
+// 9 by default.
 #ifndef D_CFG_DESC_STYLE_VALUES_UPTO
     #define D_CFG_DESC_STYLE_VALUES_UPTO 9
 #endif  // D_CFG_DESC_STYLE_VALUES_UPTO
 
-// 1.4.5
+// 1.4.7
 // D_CFG_DESC_STYLE_START_WORDS
 //   configuration: 1 writes a count that starts a sentence in words. 1 by
 // default.
@@ -485,19 +494,21 @@ TABLE OF CONTENTS
     #define D_CFG_DESC_STYLE_START_WORDS 1
 #endif  // D_CFG_DESC_STYLE_START_WORDS
 
-// 1.4.6
+// 1.4.8
 // D_CFG_DESC_STYLE_CAPITALS
 //   configuration: 1 starts a sentence with a capital. 1 by default.
 #ifndef D_CFG_DESC_STYLE_CAPITALS
     #define D_CFG_DESC_STYLE_CAPITALS 1
 #endif  // D_CFG_DESC_STYLE_CAPITALS
+
+// 1.4.9
 // D_CFG_DESC_STYLE_MARKS
 //   configuration: 1 ends a sentence with its mark. 1 by default.
 #ifndef D_CFG_DESC_STYLE_MARKS
     #define D_CFG_DESC_STYLE_MARKS 1
 #endif  // D_CFG_DESC_STYLE_MARKS
 
-// 1.4.7
+// 1.4.10
 // D_CFG_DESC_STYLE_GROUP
 //   configuration: digit groups: 0 none, 1 from 1,000, 2 from 10,000, with the
 // language's mark. 2 by default.
@@ -505,7 +516,7 @@ TABLE OF CONTENTS
     #define D_CFG_DESC_STYLE_GROUP 2
 #endif  // D_CFG_DESC_STYLE_GROUP
 
-// 1.4.8
+// 1.4.11
 // D_CFG_DESC_STYLE_ECHO
 //   configuration: 1 has d_desc_converse echo the conversation by default; it
 // needs D_CFG_DESC_ECHO. 0 by default.
@@ -513,7 +524,7 @@ TABLE OF CONTENTS
     #define D_CFG_DESC_STYLE_ECHO 0
 #endif  // D_CFG_DESC_STYLE_ECHO
 
-// 1.4.9
+// 1.4.12
 // D_CFG_DESC_STYLE_SUMS
 //   configuration: how a sum is said (desc_style.h's D_DESC_SUMS_*): 0 never
 // leaning on which operator binds first ("2 plus the product of 3 and 4"),
