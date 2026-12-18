@@ -66,7 +66,7 @@
  * @param[in]  _cap  its size in bytes.
  */
 static void
-bare(
+d_internal_bare(
     const char* _in,
     char*       _out,
     size_t      _cap
@@ -113,7 +113,7 @@ bare(
  * @return how many, at most 8.
  */
 static unsigned
-meanings(
+d_internal_meanings(
     struct dj_desc*              _s,
     const struct dj_desc_report* _r,
     char                         _first[2048]
@@ -174,7 +174,7 @@ meanings(
 
 // look
 //   struct: what a reader read a sentence to, for --oracle.
-struct look
+struct dj_internal_look
 {
     int      status;          // its status
     unsigned stop;            // where it stopped, when nothing reads
@@ -186,7 +186,7 @@ struct look
 
 // tally
 //   struct: what --oracle counts.
-struct tally
+struct dj_internal_tally
 {
     unsigned same;      // sentences read alike: status, meanings in order
     unsigned ranks;     // of them, with the same penalties and ranks
@@ -205,11 +205,11 @@ struct tally
  * @param[out]    _out     what it read.
  */
 static void
-look_at(
-    struct dj_desc* _s,
-    unsigned        _reader,
-    const char*     _text,
-    struct look*    _out
+d_internal_look_at(
+    struct dj_desc*          _s,
+    unsigned                 _reader,
+    const char*              _text,
+    struct dj_internal_look* _out
 )
 {
     struct dj_desc_report r = { 0 };
@@ -294,23 +294,23 @@ look_at(
  * @return 1 when they read it to the same meanings, in order, else 0.
  */
 static int
-oracle(
-    struct dj_desc* _s,
-    const char*     _text,
-    struct tally*   _t
+d_internal_oracle(
+    struct dj_desc*           _s,
+    const char*               _text,
+    struct dj_internal_tally* _t
 )
 {
-    static struct look parser = { 0 };
-    static struct look chart = { 0 };
+    static struct dj_internal_look parser = { 0 };
+    static struct dj_internal_look chart = { 0 };
 
-    look_at(_s,
-            D_DESC_READER_GLR,
-            _text,
-            &parser);
-    look_at(_s,
-            D_DESC_READER_CHART,
-            _text,
-            &chart);
+    d_internal_look_at(_s,
+                       D_DESC_READER_GLR,
+                       _text,
+                       &parser);
+    d_internal_look_at(_s,
+                       D_DESC_READER_CHART,
+                       _text,
+                       &chart);
 
     const int alike = ( (parser.status == chart.status) &&
                         (strcmp(parser.meanings,
@@ -357,7 +357,7 @@ oracle(
  * @param[in] _r  the report.
  */
 static void
-readings(
+d_internal_readings(
     struct dj_desc*              _s,
     const struct dj_desc_report* _r
 )
@@ -391,7 +391,7 @@ readings(
  * @return 1 when it passes, else 0.
  */
 static int
-not_english(
+d_internal_not_english(
     struct dj_desc* _s,
     const char*     _text
 )
@@ -435,7 +435,7 @@ not_english(
  * @return 1 when it passes, else 0.
  */
 static int
-ambiguous(
+d_internal_ambiguous(
     struct dj_desc* _s,
     const char*     _text,
     int             _terms
@@ -452,9 +452,9 @@ ambiguous(
                       &report) == D_DESC_OK) ||
          (report.count != 0u) )
     {
-        n = meanings(_s,
-                     &report,
-                     term);
+        n = d_internal_meanings(_s,
+                                &report,
+                                term);
     }
 
     // two or more
@@ -473,8 +473,8 @@ ambiguous(
     // the terms, where asked
     if (_terms)
     {
-        readings(_s,
-                 &report);
+        d_internal_readings(_s,
+                            &report);
     }
 
     return (n >= 2u) ? 1 : 0;
@@ -505,7 +505,7 @@ main(
     unsigned                  pass   = 0u;
     unsigned                  apart  = 0u;
     unsigned                  parted[D_DESC_TIE_RULE_COUNT] = { 0 };
-    struct tally              alike  = { 0 };
+    struct dj_internal_tally  alike  = { 0 };
     char                      line[1024] = { 0 };
 
     for (int i = 1; i < _argc; ++i)
@@ -584,12 +584,12 @@ main(
                            "%.*s",
                            (arrow != NULL) ? (int)(arrow - line) : (int)len,
                            line);
-            apart += oracle(s,
-                            ( (text[0] != '\0')          &&
-                              (strchr("x~",
-                                      text[0]) != NULL)  &&
-                              (text[1] == ' ') ) ? text + 2 : text,
-                            &alike) ? 0u : 1u;
+            apart += d_internal_oracle(s,
+                                       ( (text[0] != '\0')          &&
+                                         (strchr("x~",
+                                                 text[0]) != NULL)  &&
+                                         (text[1] == ' ') ) ? text + 2 : text,
+                                       &alike) ? 0u : 1u;
         }
 
         // not English
@@ -597,8 +597,8 @@ main(
              (line[1] == ' ') )
         {
             ++total;
-            pass += (unsigned)not_english(s,
-                                          line + 2);
+            pass += (unsigned)d_internal_not_english(s,
+                                                     line + 2);
 
             continue;
         }
@@ -608,9 +608,9 @@ main(
              (line[1] == ' ') )
         {
             ++total;
-            pass += (unsigned)ambiguous(s,
-                                        line + 2,
-                                        terms);
+            pass += (unsigned)d_internal_ambiguous(s,
+                                                   line + 2,
+                                                   terms);
 
             continue;
         }
@@ -655,9 +655,9 @@ main(
         }
 
         char           term[2048] = { 0 };
-        const unsigned n = meanings(s,
-                                    &report,
-                                    term);
+        const unsigned n = d_internal_meanings(s,
+                                               &report,
+                                               term);
 
         // a tie the rules parted, by the rule that did
         if ( (n == 1u) &&
@@ -672,8 +672,8 @@ main(
             printf("AMBIG%u  %s\n",
                    n,
                    text);
-            readings(s,
-                     &report);
+            d_internal_readings(s,
+                                &report);
 
             continue;
         }
@@ -704,12 +704,12 @@ main(
         char b[1024]     = { 0 };
         char again[2048] = { 0 };
 
-        bare(said,
-             a,
-             sizeof(a));
-        bare(want,
-             b,
-             sizeof(b));
+        d_internal_bare(said,
+                        a,
+                        sizeof(a));
+        d_internal_bare(want,
+                        b,
+                        sizeof(b));
 
         // the writing, read back
         if ( (d_desc_read(s,
@@ -718,9 +718,9 @@ main(
                           &report) == D_DESC_OK) ||
              (report.count != 0u) )
         {
-            (void)meanings(s,
-                           &report,
-                           again);
+            (void)d_internal_meanings(s,
+                                      &report,
+                                      again);
         }
         else
         {

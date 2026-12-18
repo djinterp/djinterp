@@ -34,25 +34,26 @@
 //==============================================================================
 
 // D_PROBE_CATEGORIES
-//   constant: how many categories CATEGORY names, 0 (none) among them.
+//   constant: how many categories dj_internal_category names, 0 (none) among
+// them.
 #define D_PROBE_CATEGORIES 16u
 
 // D_PROBE_FLAGS
-//   constant: how many entry flags FLAG names, from bit 0.
+//   constant: how many entry flags dj_internal_flag names, from bit 0.
 #define D_PROBE_FLAGS      12u
 
-// CATEGORY
+// dj_internal_category
 //   constant: each category's name, by its D_DESC_CATEGORY_* number.
-static const char* const CATEGORY[D_PROBE_CATEGORIES] =
+static const char* const dj_internal_category[D_PROBE_CATEGORIES] =
 {
     "?",    "noun", "name", "pronoun", "verb",   "aux",      "adj",  "adv",
     "det",  "prep", "conj", "wh",      "filler", "unit",    "particle",
     "modal"
 };
 
-// FLAG
+// dj_internal_flag
 //   constant: each entry flag's name, by its bit.
-static const char* const FLAG[D_PROBE_FLAGS] =
+static const char* const dj_internal_flag[D_PROBE_FLAGS] =
 {
     "an",   "a",    "invariant", "plural-only", "mass", "the", "double",
     "function", "spelled", "aspirate", "ungraded", "more"
@@ -71,7 +72,7 @@ static const char* const FLAG[D_PROBE_FLAGS] =
  * @param[in]  _capacity  its size in bytes, room for every name.
  */
 static void
-d_probe_flags(
+d_internal_flags(
     unsigned _flags,
     char*    _out,
     size_t   _capacity
@@ -86,7 +87,7 @@ d_probe_flags(
     {
         // each flag the entry has, after a space when not the first
         if ( (_flags & (1u << k)) &&
-             (at + strlen(FLAG[k]) + 2u < _capacity) )
+             (at + strlen(dj_internal_flag[k]) + 2u < _capacity) )
         {
             // a space between flags
             if (at != 0u)
@@ -95,9 +96,9 @@ d_probe_flags(
             }
 
             memcpy(_out + at,
-                   FLAG[k],
-                   strlen(FLAG[k]) + 1u);
-            at += strlen(FLAG[k]);
+                   dj_internal_flag[k],
+                   strlen(dj_internal_flag[k]) + 1u);
+            at += strlen(dj_internal_flag[k]);
         }
     }
 
@@ -112,7 +113,7 @@ d_probe_flags(
  * @param[in] _entry    the entry.
  */
 static void
-d_probe_forms(
+d_internal_forms(
     struct dj_desc_lexicon*     _lexicon,
     const struct dj_desc_entry* _entry
 )
@@ -161,7 +162,7 @@ d_probe_forms(
  * @param[in] _lexicon  the lexicon.
  */
 static void
-d_probe_dump(
+d_internal_dump(
     struct dj_desc_lexicon* _lexicon
 )
 {
@@ -176,9 +177,9 @@ d_probe_dump(
         char flags[128]   = { 0 };
         char features[64] = { 0 };
 
-        d_probe_flags(e->flags,
-                      flags,
-                      sizeof(flags));
+        d_internal_flags(e->flags,
+                         flags,
+                         sizeof(flags));
 
         // its features, when it has any, in English's names
         if (e->features != 0u)
@@ -191,13 +192,13 @@ d_probe_dump(
 
         printf("%s\t%s\t%s\t%s\t%s\t",
                (e->domain != NULL) ? e->domain : "core",
-               CATEGORY[(e->category < D_PROBE_CATEGORIES) ? e->category
+               dj_internal_category[(e->category < D_PROBE_CATEGORIES) ? e->category
                                                            : 0u],
                e->lemma,
                flags,
                features);
-        d_probe_forms(_lexicon,
-                      e);
+        d_internal_forms(_lexicon,
+                         e);
         printf("\t%s\n",
                (e->gloss != NULL) ? e->gloss : "");
     }
@@ -217,7 +218,7 @@ d_probe_dump(
  * @return the text, in malloc's memory, or `NULL` with no memory.
  */
 static char*
-d_probe_stack_pack(
+d_internal_stack_pack(
     size_t* _size
 )
 {
@@ -270,7 +271,7 @@ main(void)
                                                           "core");
     struct dj_desc*         session  = d_desc_new(&dj_desc_en);
     struct dj_desc_pack*    pack     = NULL;
-    char*                   text     = d_probe_stack_pack(&size);
+    char*                   text     = d_internal_stack_pack(&size);
 
     // the core's words, from English's own lines
     int status = d_desc_lexicon_load_lines(core,
@@ -309,8 +310,8 @@ main(void)
     // loaded: each entry written
     if (status == 0)
     {
-        d_probe_dump(core);
-        d_probe_dump(d_desc_pack_words(pack));
+        d_internal_dump(core);
+        d_internal_dump(d_desc_pack_words(pack));
     }
 
     free(text);

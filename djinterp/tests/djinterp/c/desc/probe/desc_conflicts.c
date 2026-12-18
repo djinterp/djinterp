@@ -32,7 +32,7 @@
 
 
 // the texts a session is given, in turn: the core grammar, then the stack's
-static const char* const texts[] =
+static const char* const dj_internal_texts[] =
 {
     "res/desc/en/core.gram", "res/desc/en/container.stack.gram"
 };
@@ -45,7 +45,7 @@ static const char* const texts[] =
  * @param[in] _name    the file's name, without .bnf.
  */
 static void
-write_bnf(
+d_internal_write_bnf(
     const struct dj_desc_lr* _lr,
     const char*              _folder,
     const char*              _name
@@ -105,7 +105,7 @@ write_bnf(
  * @return how many findings fail, or -1 when the build fails.
  */
 static long
-check(
+d_internal_check(
     const char* _name,
     int         _stack,
     unsigned    _kind,
@@ -162,7 +162,7 @@ check(
            (unsigned long)counts.undeclared);
     const long failing = (lr != NULL) ? (long)d_desc_lr_failing(lr) : -1;
     const size_t need = d_desc_lr_report(lr,
-                                         texts,
+                                         dj_internal_texts,
                                          2u,
                                          _declared,
                                          NULL,
@@ -173,7 +173,7 @@ check(
     if (report != NULL)
     {
         d_desc_lr_report(lr,
-                         texts,
+                         dj_internal_texts,
                          2u,
                          _declared,
                          report,
@@ -187,9 +187,9 @@ check(
     if ( (_bnf != NULL) &&
          (lr != NULL) )
     {
-        write_bnf(lr,
-                  _bnf,
-                  _name);
+        d_internal_write_bnf(lr,
+                             _bnf,
+                             _name);
     }
 
     printf("%s: %s\n\n",
@@ -249,16 +249,16 @@ main(
         }
     }
 
-    const long a = check("core",
-                         0,
-                         kind,
-                         declared,
-                         bnf);
-    const long b = check("stack",
-                         1,
-                         kind,
-                         declared,
-                         bnf);
+    const long a = d_internal_check("core",
+                                    0,
+                                    kind,
+                                    declared,
+                                    bnf);
+    const long b = d_internal_check("stack",
+                                    1,
+                                    kind,
+                                    declared,
+                                    bnf);
 
     // a check with no session, or no stack
     if ( (a < 0) ||

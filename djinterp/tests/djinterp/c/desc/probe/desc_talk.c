@@ -34,7 +34,7 @@
  * @return 0: go on.
  */
 static int
-put(
+d_internal_put(
     void*       _context,
     const char* _text,
     size_t      _size
@@ -127,7 +127,7 @@ main(
                               n,
                               d_min_stack_desc_receiver(stack),
                               &style,
-                              put,
+                              d_internal_put,
                               NULL);
     }
 

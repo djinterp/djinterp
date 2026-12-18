@@ -32,9 +32,9 @@
 #include "djinterp/c/desc/desc_term.h"     // terms
 
 
-static char        text[1 << 16];
-static char        whole[(1 << 16) + 64];
-static const char* lines[4096];
+static char        dj_internal_text[1 << 16];
+static char        dj_internal_whole[(1 << 16) + 64];
+static const char* dj_internal_lines[4096];
 
 /**
  * @brief A language's questions read as a form reads them: the text's lines,
@@ -57,12 +57,12 @@ d_internal_probe_elicit(
     // each line of the text
     for (char* at = _text;
          ( (*at != '\0') &&
-           (n < sizeof(lines) / sizeof(lines[0]) - 1u) ); )
+           (n < sizeof(dj_internal_lines) / sizeof(dj_internal_lines[0]) - 1u) ); )
     {
         char* end = strchr(at,
                            '\n');
 
-        lines[n++] = at;
+        dj_internal_lines[n++] = at;
 
         // the last line, with no line break after it
         if (end == NULL)
@@ -74,9 +74,9 @@ d_internal_probe_elicit(
         at   = end + 1;
     }
 
-    lines[n] = NULL;
+    dj_internal_lines[n] = NULL;
 
-    return (d_desc_elicit_read(lines,
+    return (d_desc_elicit_read(dj_internal_lines,
                                _why,
                                _capacity) == 0) ? 0 : 1;
 }
@@ -137,11 +137,11 @@ main(
         return 2;
     }
 
-    size_t size = fread(text,
+    size_t size = fread(dj_internal_text,
                         1,
-                        sizeof(text) - 1u,
+                        sizeof(dj_internal_text) - 1u,
                         stdin);
-    text[size] = '\0';
+    dj_internal_text[size] = '\0';
     why[0] = '\0';
     struct dj_desc* session = d_desc_new(&dj_desc_en);
 
@@ -158,7 +158,7 @@ main(
                "term") == 0)
     {
         line = (d_desc_term_read(session,
-                                 text,
+                                 dj_internal_text,
                                  size) == NULL) ? 1 : 0;
         (void)d_strcpy_s(why,
                          sizeof(why),
@@ -168,7 +168,7 @@ main(
                     "gram") == 0)
     {
         line = d_desc_grammar(session,
-                              text,
+                              dj_internal_text,
                               size,
                               why,
                               sizeof(why));
@@ -179,7 +179,7 @@ main(
         struct dj_desc_lexicon* words = d_desc_lexicon_new(&dj_desc_en,
                                                            "probe");
         line  = (words == NULL) ? -1 : d_desc_lexicon_load(words,
-                                                           text,
+                                                           dj_internal_text,
                                                            size,
                                                            why,
                                                            sizeof(why));
@@ -189,7 +189,7 @@ main(
                     "pack") == 0)
     {
         line = d_internal_probe_pack(session,
-                                     text,
+                                     dj_internal_text,
                                      size,
                                      why,
                                      sizeof(why));
@@ -197,14 +197,14 @@ main(
     else if (strcmp(_argv[1],
                     "corpus") == 0)
     {
-        size = (size_t)snprintf(whole,
-                                sizeof(whole),
+        size = (size_t)snprintf(dj_internal_whole,
+                                sizeof(dj_internal_whole),
                                 "pack probe.corpus\n"
                                 "version 1\nlanguage en\nir 0\n"
                                 "== corpus\n%s",
-                                text);
+                                dj_internal_text);
         line = d_internal_probe_pack(session,
-                                     whole,
+                                     dj_internal_whole,
                                      size,
                                      why,
                                      sizeof(why));
@@ -212,7 +212,7 @@ main(
     else if (strcmp(_argv[1],
                     "elicit") == 0)
     {
-        line = d_internal_probe_elicit(text,
+        line = d_internal_probe_elicit(dj_internal_text,
                                        why,
                                        sizeof(why));
     }

@@ -57,14 +57,14 @@
 //   constant: how far over the record a run fails.
 #define D_PROBE_OVER       1.20
 
-// d_probe_sentence
+// dj_internal_sentence
 //   variable: the corpus's sentences.
-static char   d_probe_sentence[D_PROBE_SENTENCES][256];
+static char   dj_internal_sentence[D_PROBE_SENTENCES][256];
 
-// d_probe_fastest
+// dj_internal_fastest
 //   variable: each sentence's time so far: its fastest round's, a reading,
 // in ms.
-static double d_probe_fastest[D_PROBE_SENTENCES];
+static double dj_internal_fastest[D_PROBE_SENTENCES];
 
 /**
  * @brief Reads a record's line, "mean M worst W", its two numbers by strtod,
@@ -76,7 +76,7 @@ static double d_probe_fastest[D_PROBE_SENTENCES];
  * @return 1 when the line is a record, else 0.
  */
 static int
-d_probe_record(
+d_internal_record(
     const char* _line,
     double*     _mean,
     double*     _worst
@@ -132,7 +132,7 @@ d_probe_record(
  * @return how many sentences there are.
  */
 static int
-d_probe_take(void)
+d_internal_take(void)
 {
     char line[1024] = { 0 };
     int  n          = 0;
@@ -182,8 +182,8 @@ d_probe_take(void)
             *arrow = '\0';
         }
 
-        (void)snprintf(d_probe_sentence[n++],
-                       sizeof(d_probe_sentence[0]),
+        (void)snprintf(dj_internal_sentence[n++],
+                       sizeof(dj_internal_sentence[0]),
                        "%.255s",
                        text);
     }
@@ -199,7 +199,7 @@ d_probe_take(void)
  * @param[in]     _n  how many sentences there are.
  */
 static void
-d_probe_time_all(
+d_internal_time_all(
     struct dj_desc* _s,
     int             _n
 )
@@ -218,8 +218,8 @@ d_probe_time_all(
             for (int rep = 0; rep < D_PROBE_REPS; ++rep)
             {
                 (void)d_desc_read(_s,
-                                  d_probe_sentence[i],
-                                  strlen(d_probe_sentence[i]),
+                                  dj_internal_sentence[i],
+                                  strlen(dj_internal_sentence[i]),
                                   &report);
             }
 
@@ -227,9 +227,9 @@ d_probe_time_all(
                               CLOCKS_PER_SEC / D_PROBE_REPS;
 
             // a round faster than any before
-            if (ms < d_probe_fastest[i])
+            if (ms < dj_internal_fastest[i])
             {
-                d_probe_fastest[i] = ms;
+                dj_internal_fastest[i] = ms;
             }
         }
     }
@@ -295,37 +295,37 @@ main(
         had = ( (fgets(line,
                        sizeof(line),
                        f) != NULL) &&
-                (d_probe_record(line,
-                                &was_mean,
-                                &was_worst)) );
+                (d_internal_record(line,
+                                   &was_mean,
+                                   &was_worst)) );
         fclose(f);
     }
 
-    const int n = d_probe_take();
+    const int n = d_internal_take();
 
     // each sentence's fastest, not yet timed
     for (int i = 0; i < n; ++i)
     {
-        d_probe_fastest[i] = 1e30;
+        dj_internal_fastest[i] = 1e30;
     }
 
     // rounds, until the times settle
     do
     {
-        d_probe_time_all(s,
-                         n);
+        d_internal_time_all(s,
+                            n);
         mean  = 0.0;
         worst = 0.0;
 
         // the mean of the fastest times
         for (int i = 0; i < n; ++i)
         {
-            mean += d_probe_fastest[i] / n;
+            mean += dj_internal_fastest[i] / n;
 
             // the slowest sentence
-            if (d_probe_fastest[i] > worst)
+            if (dj_internal_fastest[i] > worst)
             {
-                worst = d_probe_fastest[i];
+                worst = dj_internal_fastest[i];
             }
         }
 

@@ -41,7 +41,7 @@
  * @return the bytes, for free; `NULL` when the file cannot be read.
  */
 static char*
-read_file(
+d_internal_read_file(
     const char* _path,
     size_t*     _size
 )
@@ -97,7 +97,7 @@ read_file(
  * @return 0, or -1 with no memory.
  */
 static int
-add(
+d_internal_add(
     char**      _buffer,
     size_t*     _size,
     const char* _text,
@@ -134,7 +134,7 @@ add(
  * @return the text, which the caller frees; NULL when a file cannot be read.
  */
 static char*
-carried(
+d_internal_carried(
     const char* _path,
     const char* _source,
     size_t*     _size
@@ -177,10 +177,10 @@ carried(
         // not a part's line: kept as it is
         if (parts[i] == NULL)
         {
-            if (add(&out,
-                    _size,
-                    at,
-                    (size_t)(end - at)) != 0)
+            if (d_internal_add(&out,
+                               _size,
+                               at,
+                               (size_t)(end - at)) != 0)
             {
                 return NULL;
             }
@@ -207,27 +207,27 @@ carried(
                  _path,
                  (int)n,
                  at + k);
-        part = read_file(path,
-                         &n);
+        part = d_internal_read_file(path,
+                                    &n);
 
         // a part that cannot be read, or no memory
-        if ( (part == NULL)      ||
-             (add(&out,
-                  _size,
-                  "== ",
-                  3u) != 0)      ||
-             (add(&out,
-                  _size,
-                  parts[i],
-                  k - 1u) != 0)  ||
-             (add(&out,
-                  _size,
-                  "\n",
-                  1u) != 0)      ||
-             (add(&out,
-                  _size,
-                  part,
-                  n) != 0) )
+        if ( (part == NULL)                 ||
+             (d_internal_add(&out,
+                             _size,
+                             "== ",
+                             3u) != 0)      ||
+             (d_internal_add(&out,
+                             _size,
+                             parts[i],
+                             k - 1u) != 0)  ||
+             (d_internal_add(&out,
+                             _size,
+                             "\n",
+                             1u) != 0)      ||
+             (d_internal_add(&out,
+                             _size,
+                             part,
+                             n) != 0) )
         {
             printf("  cannot read %s\n",
                    path);
@@ -254,7 +254,7 @@ carried(
  * @return 0; -1 when it cannot be written.
  */
 static int
-stamp(
+d_internal_stamp(
     const char* _path,
     const char* _source,
     uint64_t    _digest
@@ -326,7 +326,7 @@ stamp(
  * @return the digest, or 0 for none.
  */
 static uint64_t
-checked_of(
+d_internal_checked_of(
     const char* _source
 )
 {
@@ -363,7 +363,7 @@ checked_of(
  * @return 0 when it passes, 1 when it fails, 2 when it cannot be read.
  */
 static int
-one(
+d_internal_one(
     const char* _path,
     int         _stamp
 )
@@ -372,11 +372,11 @@ one(
     char                   why[1024] = { 0 };
     size_t                 size = 0;
 
-    char* source = read_file(_path,
-                             &size);
-    char* text = (source != NULL) ? carried(_path,
-                                            source,
-                                            &size) : NULL;
+    char* source = d_internal_read_file(_path,
+                                        &size);
+    char* text = (source != NULL) ? d_internal_carried(_path,
+                                                       source,
+                                                       &size) : NULL;
 
     // a pack that cannot be read
     if (text == NULL)
@@ -419,11 +419,11 @@ one(
                why);
     }
     else if ((_stamp) &&
-             (digest != checked_of(source)))
+             (digest != d_internal_checked_of(source)))
     {
-        status = (stamp(_path,
-                        source,
-                        digest) == 0) ? D_DESC_OK : -1;
+        status = (d_internal_stamp(_path,
+                                   source,
+                                   digest) == 0) ? D_DESC_OK : -1;
         printf("%s: %s %016llx\n",
                _path,
                (status == D_DESC_OK)
@@ -431,12 +431,12 @@ one(
                    : "pass; NOT stamped",
                (unsigned long long)digest);
     }
-    else if (digest != checked_of(source))
+    else if (digest != d_internal_checked_of(source))
     {
         printf("%s: FAIL: its checked line names %016llx; the set it makes "
                "is %016llx (desc_pack --stamp)\n",
                _path,
-               (unsigned long long)checked_of(source),
+               (unsigned long long)d_internal_checked_of(source),
                (unsigned long long)digest);
         status = D_DESC_REFUSED;
     }
@@ -480,8 +480,8 @@ main(
             continue;
         }
 
-        const int r = one(_argv[i],
-                          do_stamp);
+        const int r = d_internal_one(_argv[i],
+                                     do_stamp);
         worst = (r > worst) ? r : worst;
     }
 

@@ -26,13 +26,16 @@
 #include "re_std/c/cstdint/dstdint.h"  // int64_t
 
 
-// the words the tally adds to desc's core English, which has add, reset
-// and total already, as a .lex file has them
-static const char d_example_words[] =
+// dj_internal_words
+//   constant: the words the tally adds to desc's core English, which has
+// add, reset and total already, as a .lex file has them.
+static const char dj_internal_words[] =
     "noun tally gloss=\"a running total\"\n"
     "verb subtract gloss=\"take a number away\"\n";
 
-struct d_example_tally
+// dj_internal_tally
+//   struct: the running total.
+struct dj_internal_tally
 {
     int64_t total;
 };
@@ -46,7 +49,7 @@ struct d_example_tally
  * @return 1 when it is, else 0.
  */
 static int
-d_example_named(
+d_internal_named(
     const struct dj_desc*      _session,
     const struct dj_desc_term* _term,
     const char*                _name
@@ -69,7 +72,7 @@ d_example_named(
  * @return 1 when it is, else 0.
  */
 static int
-d_example_means(
+d_internal_means(
     struct dj_desc*            _session,
     const struct dj_desc_term* _meaning,
     const char*                _expected
@@ -90,7 +93,7 @@ d_example_means(
  * @return the term, or `NULL` when the scratch is spent.
  */
 static const struct dj_desc_term*
-d_example_total(
+d_internal_total(
     struct dj_desc* _session,
     int64_t         _total
 )
@@ -140,29 +143,29 @@ d_example_total(
  * refused, never done as if the rest were not there (M2).
  */
 static int
-d_example_command(
-    struct d_example_tally*    _tally,
+d_internal_command(
+    struct dj_internal_tally*  _tally,
     struct dj_desc*            _session,
     const struct dj_desc_term* _clause,
     int                        _dry,
     struct dj_desc_reply*      _reply
 )
 {
-    const struct dj_desc_term*   verb = d_desc_term_item(_clause,
-                                                         1);
-    int64_t                      n = 0;
-    int                          add  = d_example_named(_session,
-                                                        verb,
-                                                        "add");
+    const struct dj_desc_term* verb = d_desc_term_item(_clause,
+                                                       1);
+    int64_t                    n    = 0;
+    const int                  add  = d_internal_named(_session,
+                                                       verb,
+                                                       "add");
 
     // add or subtract
     if ( (d_desc_term_is(_session,
                          _clause,
                          "clause")) &&
-         ((add) ||
-          (d_example_named(_session,
-                           verb,
-                           "subtract"))) )
+         ( (add) ||
+           (d_internal_named(_session,
+                             verb,
+                             "subtract")) ) )
     {
         // not one whole number
         if ( (_clause->count != 3u) ||
@@ -188,10 +191,10 @@ d_example_command(
     }
 
     // reset the tally
-    if (d_example_means(_session,
-                        _clause,
-                        "(clause reset (obj (np tally "
-                        "(det the))))"))
+    if (d_internal_means(_session,
+                         _clause,
+                         "(clause reset (obj (np tally "
+                         "(det the))))"))
     {
         _tally->total = _dry ? _tally->total : 0;
 
@@ -219,7 +222,7 @@ d_example_command(
  * (_dry 1), then tells it to (_dry 0); either way it answers with the total.
  */
 static int
-d_example_accept(
+d_internal_accept(
     void*                      _context,
     struct dj_desc*            _session,
     const struct dj_desc_term* _meaning,
@@ -227,12 +230,12 @@ d_example_accept(
     struct dj_desc_reply*      _reply
 )
 {
-    struct d_example_tally*      tally = (struct d_example_tally*)_context;
-    const struct dj_desc_term*   said  = d_desc_term_item(_meaning,
-                                                          1);
-    size_t                       first = 0;
-    size_t                       count = 1;
-    int                          r     = D_DESC_NOT_MINE;
+    struct dj_internal_tally*  tally = (struct dj_internal_tally*)_context;
+    const struct dj_desc_term* said  = d_desc_term_item(_meaning,
+                                                        1);
+    size_t                     first = 0;
+    size_t                     count = 1;
+    int                        r     = D_DESC_NOT_MINE;
 
     // a command
     if (d_desc_term_is(_session,
@@ -254,11 +257,11 @@ d_example_accept(
             // each command of the sequence
             for (size_t i = 0; i < count; ++i)
             {
-                r = d_example_command(tally,
-                                      _session,
-                                      first ? said->items[first + i] : said,
-                                      pass,
-                                      _reply);
+                r = d_internal_command(tally,
+                                       _session,
+                                       first ? said->items[first + i] : said,
+                                       pass,
+                                       _reply);
 
                 // one refused: the sequence refused
                 if (r != D_DESC_OK)
@@ -268,11 +271,11 @@ d_example_accept(
             }
         }
     }
-    else if (d_example_means(_session,
-                             _meaning,
-                             "(question (clause be (subj "
-                             "(np total (det the))) (comp "
-                             "(wh what))))"))
+    else if (d_internal_means(_session,
+                              _meaning,
+                              "(question (clause be (subj "
+                              "(np total (det the))) (comp "
+                              "(wh what))))"))
     {
         r = D_DESC_OK;
     }
@@ -281,8 +284,8 @@ d_example_accept(
     if ( (r == D_DESC_OK) &&
          (!_dry) )
     {
-        _reply->say[_reply->count++] = d_example_total(_session,
-                                                       tally->total);
+        _reply->say[_reply->count++] = d_internal_total(_session,
+                                                        tally->total);
     }
 
     return r;
@@ -297,7 +300,7 @@ d_example_accept(
  * @return 0, to go on.
  */
 static int
-d_example_put(
+d_internal_put(
     void*       _context,
     const char* _text,
     size_t      _size
@@ -319,21 +322,21 @@ then each line of standard input is run, its replies written back.
 int
 main(void)
 {
-    struct d_example_tally    tally = { 0 };
-    struct dj_desc_receiver   receiver = { 0 };
-    char                      line[256] = { 0 };
+    struct dj_internal_tally tally     = { 0 };
+    struct dj_desc_receiver  receiver  = { 0 };
+    char                     line[256] = { 0 };
 
     // a session in English, and the tally's words above its core's
-    struct dj_desc* session = d_desc_new(&dj_desc_en);
-    struct dj_desc_lexicon* words = d_desc_lexicon_new(&dj_desc_en,
-                                                       "tally");
+    struct dj_desc*         session = d_desc_new(&dj_desc_en);
+    struct dj_desc_lexicon* words   = d_desc_lexicon_new(&dj_desc_en,
+                                                         "tally");
 
     // no session, no words, or words that do not load
     if ( (session == NULL)               ||
          (words == NULL)                 ||
          (d_desc_lexicon_load(words,
-                              d_example_words,
-                              sizeof(d_example_words) - 1u,
+                              dj_internal_words,
+                              sizeof(dj_internal_words) - 1u,
                               NULL,
                               0u) != 0)  ||
          (d_desc_use(session,
@@ -350,7 +353,7 @@ main(void)
     receiver.object.meta = &dj_desc_receiver_meta;
     receiver.name        = "tally";
     receiver.context     = &tally;
-    receiver.accept      = d_example_accept;
+    receiver.accept      = d_internal_accept;
 
     // a line at a time: read, offered to the tally, its reply written back
     while (fgets(line,
@@ -371,7 +374,7 @@ main(void)
                                   n,
                                   &receiver,
                                   NULL,
-                                  d_example_put,
+                                  d_internal_put,
                                   NULL);
         }
     }
