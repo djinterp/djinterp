@@ -31,7 +31,8 @@
 *
 * OPTIONS
 * -------
-*   None: a tab is named as the workbook names it.
+*   None: nothing in this header is chosen at run time. A tab is named as the
+* workbook names it.
 *
 * CONFIGURATION
 * -------------
@@ -42,7 +43,7 @@
 * path:      /inc/djinterp/c/desc/desc_book.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.10
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*

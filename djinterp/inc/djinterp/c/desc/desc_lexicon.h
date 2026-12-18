@@ -39,8 +39,9 @@
 *
 * OPTIONS
 * -------
-*   None here: desc's djin sets desc.frame_phrases on the lexicons a program
-* reads from files (desc_options.h).
+*   None: nothing in this header is chosen at run time. desc's djin sets
+* desc.frame_phrases on the lexicons a program reads from files
+* (desc_options.h).
 *
 * CONFIGURATION
 * -------------
