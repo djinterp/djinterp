@@ -445,8 +445,6 @@ d_tests_desc_receiver_tally(
     DTally                   tally;
     DLines                   lines;
     std::vector<std::string> said;
-    DReport                  report;
-    DReply                   reply;
 
     (void)words.load(TALLY_WORDS);
     (void)session.use(words);
@@ -487,9 +485,9 @@ d_tests_desc_receiver_tally(
                             "an offer, step by step: report, reply, "
                             "words");
 
-    report = session.read("add 10");
-    reply  = session.offer(report,
-                           tally);
+    DReport report = session.read("add 10");
+    DReply  reply  = session.offer(report,
+                                   tally);
     D_TEST_CHECK(_suite,
                  ( (report.ok())          &&
                    (reply.count() == 1u)  &&

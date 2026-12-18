@@ -82,7 +82,6 @@ d_tests_desc_face_sessions(
     DSession    session(english());
     DLexicon    words(english(),
                       "stack");
-    DReport     report;
     std::string why;
 
     (void)d_test_suite_test(_suite,
@@ -101,7 +100,7 @@ d_tests_desc_face_sessions(
     D_TEST_CHECK(_suite,
                  session.use(words) == 0);
 
-    report = session.read("push 3, 8 and 13");
+    DReport report = session.read("push 3, 8 and 13");
     D_TEST_CHECK(_suite,
                  ( (report.ok()) &&
                    (report.count() >= 1u) ));
@@ -218,7 +217,6 @@ d_tests_desc_face_ties(
     DSession       session(english());
     DLexicon       words(english(),
                          "stack");
-    DReport        report;
     std::string    why;
 
     (void)d_test_suite_test(_suite,
@@ -238,7 +236,7 @@ d_tests_desc_face_ties(
                                   "near") ==
                  0);
 
-    report = session.read(top);
+    DReport report = session.read(top);
     D_TEST_CHECK(_suite,
                  ( (report.ok())                         &&
                    (report.tied() == 2u)                 &&
@@ -289,7 +287,6 @@ d_tests_desc_face_reader(
     DSession    session(english());
     DLexicon    words(english(),
                       "stack");
-    DReport     report;
     std::string why;
 
     (void)d_test_suite_test(_suite,
@@ -301,7 +298,7 @@ d_tests_desc_face_reader(
                                &why) == 0) &&
                    (session.use(words) == 0) ));
 
-    report = session.read("please push 5");
+    DReport report = session.read("please push 5");
     D_TEST_CHECK(_suite,
                  ( (report.ok()) &&
                    (report.penalty(0) == 0u) ));
@@ -360,13 +357,13 @@ d_tests_desc_face_terms(
                             "terms made and read write back");
     {
         DTerm parts[3];
-        DTerm made;
 
         parts[0] = session.symbol("members");
         parts[1] = session.integer(-12);
         parts[2] = session.text("Try again");
-        made     = session.list(parts,
-                                3u);
+
+        DTerm made = session.list(parts,
+                                  3u);
 
         check_text(_suite,
                    "made",
@@ -531,16 +528,16 @@ d_tests_desc_face_lexicons(
                             "a verb's frames, one string each, and the "
                             "phrases it refuses");
     {
-        DLexicon                       verbs(english(),
-                                             "verbs");
-        std::vector<std::string>       call;
+        DLexicon verbs(english(),
+                       "verbs");
 
         D_TEST_CHECK(_suite,
                      verbs.load("verb call frame=\"obj? as?\" frame=obj\n"
                                 "verb wait frame=\"\" refuses=\"at during\"\n"
                                 "verb go\n") == 0);
-        call = verbs.find("call",
-                          D_DESC_CATEGORY_VERB).frames();
+        std::vector<std::string> call =
+            verbs.find("call",
+                       D_DESC_CATEGORY_VERB).frames();
         D_TEST_CHECK(_suite,
                      ( (call.size() == 2u)      &&
                        (call[0] == "obj? as?")  &&
