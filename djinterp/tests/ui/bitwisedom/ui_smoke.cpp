@@ -115,15 +115,15 @@ bool stray_vertex()
     {
         for (const ImDrawVert& each : drawn->CmdLists[i]->VtxBuffer)
         {
-            const bool finite = ( (std::isfinite(each.pos.x)) &&
-                                  (std::isfinite(each.pos.y)) &&
-                                  (std::isfinite(each.uv.x))  &&
+            const bool finite = ( (std::isfinite(each.pos.x))  &&
+                                  (std::isfinite(each.pos.y))  &&
+                                  (std::isfinite(each.uv.x))   &&
                                   (std::isfinite(each.uv.y)) );
 
-            if ( (!finite)                            ||
-                 (std::fabs(each.pos.x) > FARTHEST)   ||
-                 (std::fabs(each.pos.y) > FARTHEST)   ||
-                 (each.uv.x < 0.0f) || (each.uv.x > 1.0f) ||
+            if ( (!finite)                                 ||
+                 (std::fabs(each.pos.x) > FARTHEST)        ||
+                 (std::fabs(each.pos.y) > FARTHEST)        ||
+                 (each.uv.x < 0.0f) || (each.uv.x > 1.0f)  ||
                  (each.uv.y < 0.0f) || (each.uv.y > 1.0f) )
             {
                 return true;
@@ -818,7 +818,7 @@ void the_context_menus(
            "the grid drew EN's name");
     click(_window, ImGuiMouseButton_Right);
 
-    expect( (_window.state().ui.menu_kind == "row") &&
+    expect( (_window.state().ui.menu_kind == "row")  &&
             (_window.state().ui.menu_row == en)      &&
             (_window.state().ui.menu_where == "grid"),
            "a right-click on a name is about its row");
@@ -853,8 +853,8 @@ void the_context_menus(
     // the tree's, posted as its node posts it
     post(_window, "context.tree", static_cast<long>(parity));
     frames(_window, 2);
-    expect( (_window.state().ui.menu_kind == "row") &&
-            (_window.state().ui.menu_where == "tree") &&
+    expect( (_window.state().ui.menu_kind == "row")    &&
+            (_window.state().ui.menu_where == "tree")  &&
             (popups() == 1),
            "the tree's right-click opens the row's menu");
     key(_window, ImGuiKey_Escape);
@@ -1128,8 +1128,8 @@ void code_in_and_out(
     expect( (extra != 0) &&
             (id_of(_window, "UART_CR_TWICE") != 0),
            "pasted code adds its definitions");
-    expect( (extra != 0) &&
-            (_window.state().res.find(extra)->has_value) &&
+    expect( (extra != 0)                                  &&
+            (_window.state().res.find(extra)->has_value)  &&
             (_window.state().res.find(extra)->value == 0x1000u),
            "with their values");
 
@@ -1175,8 +1175,8 @@ void code_in_and_out(
     post(_window, "file.drop", std::string(header));
     frames(_window, 2);
 
-    expect( (_window.state().doc.title == "ui_smoke_dropped") &&
-            (id_of(_window, "DROPPED_B") != 0) &&
+    expect( (_window.state().doc.title == "ui_smoke_dropped")  &&
+            (id_of(_window, "DROPPED_B") != 0)                 &&
             (_window.state().res.find(id_of(_window, "DROPPED_B"))->value ==
              0x20u),
            "a header dropped on the window is imported");
@@ -1208,8 +1208,8 @@ void the_grid_fills(
     bitwisedom::gui::grid_point end  = grid_spot("end", 0, 0);
     bitwisedom::gui::grid_point room = grid_spot("room", 0, 0);
 
-    expect( (end.found) &&
-            (room.found) &&
+    expect( (end.found)   &&
+            (room.found)  &&
             (std::fabs(end.x - room.x) <= 1.0f),
            "the cells widen to the grid's edge");
 
@@ -1222,8 +1222,8 @@ void the_grid_fills(
                                                               "WIN_S_FALSE"),
                                                         1);
 
-    expect( (cell0.found) &&
-            (cell1.found) &&
+    expect( (cell0.found)  &&
+            (cell1.found)  &&
             (std::fabs(cell0.x - cell1.x) > grid.cell_width + 1.0f),
            "and every cell is wider for it");
 
@@ -1239,9 +1239,9 @@ void the_grid_fills(
                                                               "WIN_S_OK"),
                                                         0);
 
-    expect( (std::fabs(end.x - room.x) <= 1.0f) &&
-            (names.found) &&
-            (first.found) &&
+    expect( (std::fabs(end.x - room.x) <= 1.0f)  &&
+            (names.found)                        &&
+            (first.found)                        &&
             (names.x - first.x > grid.name_width),
            "or the name column widens to fill it");
 
@@ -1303,15 +1303,15 @@ void the_tool_windows(
     key(_window, ImGuiKey_J);
     io.AddKeyEvent(ImGuiMod_Ctrl, false);
     frames(_window, 2);
-    expect( (!tool_is_open(_window, tool::operations)) &&
-            (!tool_is_open(_window, tool::issues)) &&
+    expect( (!tool_is_open(_window, tool::operations))  &&
+            (!tool_is_open(_window, tool::issues))      &&
             (tool_is_open(_window, tool::inspector)),
            "Ctrl+J puts the windows below the sheets away");
 
     post(_window, "panel.toggle", 0L);
     frames(_window, 2);
-    expect( (tool_is_open(_window, tool::operations)) &&
-            (tool_is_open(_window, tool::issues)) &&
+    expect( (tool_is_open(_window, tool::operations))  &&
+            (tool_is_open(_window, tool::issues))      &&
             (!tool_is_open(_window, tool::naming)),
            "and brings back those it put away");
 
@@ -1357,9 +1357,9 @@ void the_theme_and_scheme(
 
     const ImVec4 light = ImGui::GetStyle().Colors[ImGuiCol_WindowBg];
 
-    expect( (light.x > 0.8f) &&
-            (dark.x < 0.3f) &&
-            (state.shown.colours.theme == 1) &&
+    expect( (light.x > 0.8f)                  &&
+            (dark.x < 0.3f)                   &&
+            (state.shown.colours.theme == 1)  &&
             (state.shown.colours.empty_cell ==
              bitwisedom::scheme_for(1, 0).colours.empty_cell),
            "the light theme lights the window and the grid");
@@ -1553,8 +1553,8 @@ void a_thousand_rows(
 
         post(_window, "select", id);
         frames(_window, 2);
-        selected = ( (selected) &&
-                     (state.ui.selection.size() == 1) &&
+        selected = ( (selected)                        &&
+                     (state.ui.selection.size() == 1)  &&
                      (state.ui.selection.front() == id) );
     }
 
@@ -1660,16 +1660,16 @@ void every_group_at_once(
     // one group, closed from its own menu with those in it
     post(_window, "context.tree", static_cast<long>(dxgi));
     frames(_window, 2);
-    expect( (state.ui.menu_kind == "row") &&
-            (state.ui.menu_row == dxgi) &&
+    expect( (state.ui.menu_kind == "row")  &&
+            (state.ui.menu_row == dxgi)    &&
             (popups() == 1),
            "a group's menu opens");
     key(_window, ImGuiKey_Escape);
 
     post(_window, "tree.close_all", static_cast<long>(dxgi));
     frames(_window, 2);
-    expect( (dxgi != 0) &&
-            (codes > 0) &&
+    expect( (dxgi != 0)  &&
+            (codes > 0)  &&
             (in_view(_window) == all - codes),
            "Collapse all inside closes that group, and only it");
 
@@ -1722,8 +1722,8 @@ void a_wide_sheet(
 
     post(_window, "grid.toggle", 385L, static_cast<long>(rom));
     frames(_window, 2);
-    expect( (bitwisedom::find_row(state.doc, rom) != nullptr) &&
-            (bitwisedom::find_row(state.doc, rom)->bit == 385) &&
+    expect( (bitwisedom::find_row(state.doc, rom) != nullptr)   &&
+            (bitwisedom::find_row(state.doc, rom)->bit == 385)  &&
             (defined_as(state.header.text, "PCI_CFG_ROM_ENABLE") == "385"),
            "a bit moves past the 64th, and the header follows");
 
@@ -1778,9 +1778,9 @@ void json_out_and_in(
     frames(_window, 2);
     const std::size_t sheets = _window.documents().size();
 
-    expect( (_window.state().doc.title == "uart_cr") &&
-            (_window.state().res.rows.size() == rows) &&
-            (_window.state().ui.dirty) &&
+    expect( (_window.state().doc.title == "uart_cr")   &&
+            (_window.state().res.rows.size() == rows)  &&
+            (_window.state().ui.dirty)                 &&
             (_window.state().ui.path == "ui_json.bitwisedom.json"),
            "a bitfield dropped is the sheet it was, not yet saved");
 
@@ -1794,8 +1794,8 @@ void json_out_and_in(
 
     post(_window, "code.new", 0L);
     frames(_window, 2);
-    expect( (_window.state().doc.title == "uart_cr") &&
-            (_window.state().ui.import_name == "the clipboard") &&
+    expect( (_window.state().doc.title == "uart_cr")             &&
+            (_window.state().ui.import_name == "the clipboard")  &&
             (_window.documents().size() == sheets + 1),
            "and pasted, a sheet again, in the new sheet made for it");
 
@@ -1868,12 +1868,12 @@ void a_new_sheet(
     const bitwisedom::DRow&       root  = state.doc.root.children.front();
     const int              flag = id_of(_window, "FLAG");
 
-    expect( (state.doc.root.children.size() == 1) &&
-            (root.name == "root") &&
+    expect( (state.doc.root.children.size() == 1)  &&
+            (root.name == "root")                  &&
             (root.transparent),
            "a new sheet's root has no fill");
-    expect( (root.children.size() == 1) &&
-            (flag != 0) &&
+    expect( (root.children.size() == 1)  &&
+            (flag != 0)                  &&
             (state.res.find(flag)->value == 0x1u),
            "and holds one bit, FLAG, at bit 0");
     expect( (grid_spot("name", root.id, 0).found) &&
@@ -1885,8 +1885,8 @@ void a_new_sheet(
     expect(move_to(_window, grid_spot("add", 0, 0)),
            "the grid draws its add row's words");
     click(_window);
-    expect( (state.ui.menu_kind == "sheet") &&
-            (state.ui.menu_where == "add") &&
+    expect( (state.ui.menu_kind == "sheet")  &&
+            (state.ui.menu_where == "add")   &&
             (popups() == 1),
            "a press on \"Add new...\" opens the menu of what to add");
     key(_window, ImGuiKey_Escape);
@@ -1915,15 +1915,15 @@ void children_added(
 
     const int second = id_of(_window, "SECOND");
 
-    expect( (second != 0) &&
-            (state.res.find(second)->value == 0x2u) &&
+    expect( (second != 0)                            &&
+            (state.res.find(second)->value == 0x2u)  &&
             (state.res.find(second)->parent == root),
            "a name entered is a bit in the range, at its next free bit");
     expect( (state.ui.selection.size() == 1) &&
             (state.ui.selection.front() == second),
            "and is selected");
-    expect( (state.ui.adding_to == root) &&
-            (state.ui.adding_text.empty()) &&
+    expect( (state.ui.adding_to == root)    &&
+            (state.ui.adding_text.empty())  &&
             (!state.ui.status_error),
            "and the field is given the keyboard back");
 
@@ -1947,8 +1947,8 @@ void children_added(
 
     add_child(_window, root, "3RD");
     frames(_window, 2);
-    expect( (state.res.rows.size() == rows) &&
-            (state.ui.status_error) &&
+    expect( (state.res.rows.size() == rows)  &&
+            (state.ui.status_error)          &&
             (state.ui.adding_text == "3RD"),
            "a name that is no C identifier is refused, and given back");
 
@@ -1981,8 +1981,8 @@ void children_added(
 
     const int inner = id_of(_window, "INNER");
 
-    expect( (inner != 0) &&
-            (state.res.find(inner)->parent == group) &&
+    expect( (inner != 0)                              &&
+            (state.res.find(inner)->parent == group)  &&
             (state.res.find(inner)->value == 0x1u),
            "a group's field adds to the group");
 
@@ -2051,8 +2051,8 @@ void square_cells(
     frames(_window, 3);
     wide = width();
 
-    expect( (std::fabs(wide - 30.0f) <= 1.0f) &&
-            (grid.fill == bitwisedom::DGridFill::none) &&
+    expect( (std::fabs(wide - 30.0f) <= 1.0f)           &&
+            (grid.fill == bitwisedom::DGridFill::none)  &&
             (std::fabs(row_height(_window) - 24.0f) <= 1.0f),
            "a cell width set by hand is the cells' width, and the rows "
            "follow it");
@@ -2064,8 +2064,8 @@ void square_cells(
     post(_window, "set", 12.0, std::string("grid.cell_width"));
     frames(_window, 3);
 
-    expect( (std::fabs(width() - 12.0f) <= 1.0f) &&
-            (row_height(_window) >= ImGui::GetTextLineHeight()) &&
+    expect( (std::fabs(width() - 12.0f) <= 1.0f)                 &&
+            (row_height(_window) >= ImGui::GetTextLineHeight())  &&
             (proportional(width())),
            "a narrow cell width narrows the cells, and the rows stop at a "
            "line of digits");
@@ -2085,9 +2085,9 @@ void square_cells(
         frames(_window, 2);
     }
 
-    expect( (grid.fill == bitwisedom::DGridFill::cells) &&
-            (std::fabs(grid.cell_width - 20.0f) < 0.001f) &&
-            (std::fabs(grid.cell_ratio - 0.8f) < 0.001f) &&
+    expect( (grid.fill == bitwisedom::DGridFill::cells)    &&
+            (std::fabs(grid.cell_width - 20.0f) < 0.001f)  &&
+            (std::fabs(grid.cell_ratio - 0.8f) < 0.001f)   &&
             (width() > grid.cell_width + 1.0f),
            "undone, the cells fill the grid again");
 
@@ -2097,8 +2097,8 @@ void square_cells(
     wide = width();
     tall = row_height(_window);
 
-    expect( (!grid.square_cells) &&
-            (std::fabs(tall - grid.cell_height) <= 1.0f) &&
+    expect( (!grid.square_cells)                          &&
+            (std::fabs(tall - grid.cell_height) <= 1.0f)  &&
             (wide > tall + 1.0f),
            "turned off, the rows are as tall as the cell height says");
 
@@ -2126,8 +2126,8 @@ void square_cells(
                                         grid_spot("cell", first, 5).x)
                             : 0.0f;
 
-    expect( (shown > 0.0f) &&
-            (shown <= 56.0f + 1.0f) &&
+    expect( (shown > 0.0f)           &&
+            (shown <= 56.0f + 1.0f)  &&
             (std::fabs(std::floor(shown * 0.8f) - row_height(_window)) <=
              1.0f),
            "a narrow sheet's cells stop at the widest a cell grows");
@@ -2151,8 +2151,8 @@ void the_menu_bar(
                         ImGui::GetFrameHeight() * 0.5f);
     frames(_window, 2);
     click(_window);
-    expect( (popups() == 1) &&
-            (GImGui->OpenPopupStack[0].Window != nullptr) &&
+    expect( (popups() == 1)                                &&
+            (GImGui->OpenPopupStack[0].Window != nullptr)  &&
             (GImGui->OpenPopupStack[0].Window->Pos.x >
                  io.DisplaySize.x * 0.75f),
            "a press at the menu bar's right end opens Help");
@@ -2163,8 +2163,8 @@ void the_menu_bar(
     io.AddMousePosEvent(20.0f, ImGui::GetFrameHeight() * 0.5f);
     frames(_window, 2);
     click(_window);
-    expect( (popups() == 1) &&
-            (GImGui->OpenPopupStack[0].Window != nullptr) &&
+    expect( (popups() == 1)                                &&
+            (GImGui->OpenPopupStack[0].Window != nullptr)  &&
             (GImGui->OpenPopupStack[0].Window->Pos.x <
                  io.DisplaySize.x * 0.25f),
            "and one at its left end opens File");
@@ -2270,21 +2270,21 @@ void symbols_by(
     const grid_point band  = grid_spot("band", 0, 0);
     const float      tall  = row_height(_window);
 
-    expect( (full.found)  &&
-            (own.found)   &&
-            (value.found) &&
-            (row.found)   &&
+    expect( (full.found)   &&
+            (own.found)    &&
+            (value.found)  &&
+            (row.found)    &&
             (tall > 0.0f),
            "the symbols column has its three buttons");
-    expect( (full.x < own.x)                      &&
-            (own.x < value.x)                     &&
+    expect( (full.x < own.x)   &&
+            (own.x < value.x)  &&
             (std::fabs(full.y - value.y) < 0.5f),
            "side by side: symbol name, name, value");
     expect( (full.x > 0.0f) &&
             (value.x < edge.x),
            "over the symbols column");
-    expect( (band.found)                                    &&
-            (std::fabs(value.y - band.y) <= 1.0f)           &&
+    expect( (band.found)                           &&
+            (std::fabs(value.y - band.y) <= 1.0f)  &&
             (value.y < row.y - tall * 0.5f - line - 3.0f),
            "in the band strip, above the column's label");
     expect( (!grid.full_names) &&
@@ -2341,8 +2341,8 @@ void symbols_by(
     expect(move_to(_window, grid_spot("names_by.name", 0, 0)),
            "the chosen button is drawn");
     click(_window);
-    expect( (state.steps.depth() == depth) &&
-            (!grid.full_names) &&
+    expect( (state.steps.depth() == depth)  &&
+            (!grid.full_names)              &&
             (!grid.names_by_value),
            "a press on the button already chosen changes nothing");
 
@@ -2381,9 +2381,9 @@ void symbols_by(
     const grid_point narrow_full  = grid_spot("names_by.symbol", 0, 0);
     const grid_point narrow_value = grid_spot("names_by.value", 0, 0);
 
-    expect( (narrow_full.found)                               &&
-            (narrow_value.found)                              &&
-            (narrow_value.x < grid_spot("edge.name", 0, 0).x) &&
+    expect( (narrow_full.found)                                &&
+            (narrow_value.found)                               &&
+            (narrow_value.x < grid_spot("edge.name", 0, 0).x)  &&
             (narrow_value.x - narrow_full.x < spread - 1.0f),
            "a narrow column has shorter buttons, within it");
 
@@ -2409,9 +2409,9 @@ void symbols_by(
     const grid_point bare  = grid_spot("names_by.value", 0, 0);
     const grid_point first = grid_spot("name", first_shown(_window), 0);
 
-    expect( (_window.state().doc.segments.empty()) &&
-            (bare.found) &&
-            (first.found) &&
+    expect( (_window.state().doc.segments.empty())  &&
+            (bare.found)                            &&
+            (first.found)                           &&
             (bare.y < first.y - tall * 0.5f - line - 3.0f),
            "with no bands and no ruler, the buttons are still above the "
            "label");
@@ -2461,9 +2461,9 @@ void values_every_way(
     expect(move_to(_window, grid_spot("names_by.value", 0, 0)),
            "the value button is drawn");
     click(_window);
-    expect( (grid.names_by_value) &&
-            (grid.names_value_form == DValueForm::written) &&
-            (grid_written(en).label == "0x00 00 00 01") &&
+    expect( (grid.names_by_value)                           &&
+            (grid.names_value_form == DValueForm::written)  &&
+            (grid_written(en).label == "0x00 00 00 01")     &&
             (grid_written(even).label == "= 2"),
            "a first press lists the rows by value, as the header writes "
            "them");
@@ -2495,15 +2495,15 @@ void values_every_way(
         click(_window);
         frames(_window, 1);
 
-        written = ( (written) &&
-                    (grid.names_by_value) &&
-                    (grid.names_value_form == each.form) &&
-                    (grid_written(en).label == each.en) &&
-                    (grid_written(even).label == each.even) &&
+        written = ( (written)                                &&
+                    (grid.names_by_value)                    &&
+                    (grid.names_value_form == each.form)     &&
+                    (grid_written(en).label == each.en)      &&
+                    (grid_written(even).label == each.even)  &&
                     (grid_written(parity).label == each.parity) );
-        lined   = ( (lined) &&
+        lined   = ( (lined)                                       &&
                     (std::fabs(grid_written(en).end -
-                               grid_written(parity).end) < 0.5f) &&
+                               grid_written(parity).end) < 0.5f)  &&
                     (std::fabs(grid_written(en).end -
                                grid_written(even).end) < 0.5f) );
     }
@@ -2539,8 +2539,8 @@ void values_every_way(
          static_cast<long>(bitwisedom::NAMES_BY_VALUE + 4),
          std::string("grid.names_by"));
     frames(_window, 2);
-    expect( (grid.names_by_value) &&
-            (grid.names_value_form == DValueForm::shift) &&
+    expect( (grid.names_by_value)                         &&
+            (grid.names_value_form == DValueForm::shift)  &&
             (grid_written(parity).label == "0x3 << 4"),
            "a way chosen from the list lists the rows so");
 
@@ -2587,10 +2587,10 @@ void values_every_way(
         seen.push_back(_window.state().doc.grid.names_value_form);
     }
 
-    expect( (seen.size() == 4) &&
-            (seen[0] == DValueForm::hex) &&
-            (seen[1] == DValueForm::shift) &&
-            (seen[2] == DValueForm::bits) &&
+    expect( (seen.size() == 4)              &&
+            (seen[0] == DValueForm::hex)    &&
+            (seen[1] == DValueForm::shift)  &&
+            (seen[2] == DValueForm::bits)   &&
             (seen[3] == DValueForm::written),
            "a sheet wider than an integer passes over decimal and binary");
 
@@ -2646,9 +2646,9 @@ void several_sheets(
 
     post(_window, "file.example", 2L);
     frames(_window, 3);
-    expect( (_window.documents().size() == count) &&
-            (_window.state().id == fresh) &&
-            (_window.state().doc.title == "posix_mode") &&
+    expect( (_window.documents().size() == count)        &&
+            (_window.state().id == fresh)                &&
+            (_window.state().doc.title == "posix_mode")  &&
             (_window.state().ui.browsing),
            "an example takes the place of a new sheet untouched");
 
@@ -2657,9 +2657,9 @@ void several_sheets(
 
     const int other = _window.state().id;
 
-    expect( (_window.documents().size() == count + 1) &&
-            (other != fresh) &&
-            (doc_in_view(other)) &&
+    expect( (_window.documents().size() == count + 1)  &&
+            (other != fresh)                           &&
+            (doc_in_view(other))                       &&
             (!doc_in_view(fresh)),
            "another opens beside it, in front of it");
 
@@ -2725,11 +2725,11 @@ void the_workspaces(
 
     post(_window, "workspace.new", 0L);
     frames(_window, 3);
-    expect( (shell.workspaces.size() == start + 1) &&
-            (shell.current == start) &&
-            (here(_window).documents.size() == 1) &&
-            (_window.state().ui.pristine) &&
-            (doc_in_view(_window.state().id)) &&
+    expect( (shell.workspaces.size() == start + 1)  &&
+            (shell.current == start)                &&
+            (here(_window).documents.size() == 1)   &&
+            (_window.state().ui.pristine)           &&
+            (doc_in_view(_window.state().id))       &&
             (tool_in_view(_window, tool::inspector)),
            "a new workspace has a new sheet and the tool windows");
 
@@ -2742,8 +2742,8 @@ void the_workspaces(
     // the combo's last choice is yet another; its others switch
     post(_window, "workspace.switch", 0L);
     frames(_window, 3);
-    expect( (shell.current == 0) &&
-            (doc_in_view(_window.state().id)) &&
+    expect( (shell.current == 0)               &&
+            (doc_in_view(_window.state().id))  &&
             (!doc_in_view(second)),
            "switching shows that workspace's sheets alone");
 
@@ -2752,9 +2752,9 @@ void the_workspaces(
 
     post(_window, "workspace.move", static_cast<long>(start));
     frames(_window, 4);
-    expect( (shell.current == start) &&
-            (_window.state().id == moved) &&
-            (here(_window).documents.size() == 2) &&
+    expect( (shell.current == start)               &&
+            (_window.state().id == moved)          &&
+            (here(_window).documents.size() == 2)  &&
             (doc_in_view(moved)),
            "a sheet moved to a workspace is in front there");
 
@@ -2769,9 +2769,9 @@ void the_workspaces(
     // closed: its sheets go to the workspace before it
     post(_window, "workspace.close", static_cast<long>(start));
     frames(_window, 4);
-    expect( (shell.workspaces.size() == start) &&
-            (_window.document(second) != nullptr) &&
-            (_window.document(moved) != nullptr) &&
+    expect( (shell.workspaces.size() == start)     &&
+            (_window.document(second) != nullptr)  &&
+            (_window.document(moved) != nullptr)   &&
             (_window.document(first) != nullptr),
            "a workspace closed keeps its sheets in the one before");
 
@@ -2814,36 +2814,36 @@ void arrangements(
 
     post(_window, "window.arrange", 1L);
     frames(_window, 4);
-    expect( (here(_window).arrange == -1) &&
-            (std::fabs(a->Pos.y - b->Pos.y) < 1.0f) &&
-            (std::fabs(b->Pos.y - c->Pos.y) < 1.0f) &&
-            (a->Pos.x < b->Pos.x) &&
-            (b->Pos.x < c->Pos.x) &&
+    expect( (here(_window).arrange == -1)            &&
+            (std::fabs(a->Pos.y - b->Pos.y) < 1.0f)  &&
+            (std::fabs(b->Pos.y - c->Pos.y) < 1.0f)  &&
+            (a->Pos.x < b->Pos.x)                    &&
+            (b->Pos.x < c->Pos.x)                    &&
             (std::fabs(a->Size.x - c->Size.x) < 8.0f),
            "in columns: side by side, as wide as each other");
 
     post(_window, "window.arrange", 2L);
     frames(_window, 4);
-    expect( (std::fabs(a->Pos.x - b->Pos.x) < 1.0f) &&
-            (std::fabs(b->Pos.x - c->Pos.x) < 1.0f) &&
-            (a->Pos.y < b->Pos.y) &&
-            (b->Pos.y < c->Pos.y) &&
+    expect( (std::fabs(a->Pos.x - b->Pos.x) < 1.0f)  &&
+            (std::fabs(b->Pos.x - c->Pos.x) < 1.0f)  &&
+            (a->Pos.y < b->Pos.y)                    &&
+            (b->Pos.y < c->Pos.y)                    &&
             (std::fabs(a->Size.y - c->Size.y) < 40.0f),
            "in rows: one above another, as tall as each other");
 
     post(_window, "window.arrange", 3L);
     frames(_window, 4);
-    expect( (std::fabs(a->Pos.y - b->Pos.y) < 1.0f) &&
-            (a->Pos.x < b->Pos.x) &&
-            (c->Pos.y > a->Pos.y + 10.0f) &&
-            (std::fabs(a->Pos.x - c->Pos.x) < 1.0f) &&
+    expect( (std::fabs(a->Pos.y - b->Pos.y) < 1.0f)  &&
+            (a->Pos.x < b->Pos.x)                    &&
+            (c->Pos.y > a->Pos.y + 10.0f)            &&
+            (std::fabs(a->Pos.x - c->Pos.x) < 1.0f)  &&
             (std::fabs(a->Size.y - c->Size.y) < 40.0f),
            "in a grid: two above, one below, the rows alike");
 
     post(_window, "window.arrange", 0L);
     frames(_window, 4);
-    expect( (a->DockNode != nullptr) &&
-            (a->DockNode == b->DockNode) &&
+    expect( (a->DockNode != nullptr)      &&
+            (a->DockNode == b->DockNode)  &&
             (b->DockNode == c->DockNode),
            "as tabs: one window's tabs again");
 
@@ -2892,8 +2892,8 @@ void zoom_like_a_browser(
 
     const float larger = depth();
 
-    expect( (std::fabs(zoom_of(_window.shell(), own) - 1.2f) < 0.01f) &&
-            (plain > 0.0f) &&
+    expect( (std::fabs(zoom_of(_window.shell(), own) - 1.2f) < 0.01f)  &&
+            (plain > 0.0f)                                             &&
             (larger > plain + 2.0f),
            "two steps in: 120%, and the sheet drawn larger");
 
@@ -3098,14 +3098,14 @@ void the_next_run(
             const bitwisedom::gui::shell_state& shell = run.shell();
             const bitwisedom::gui::model*       edit  = run.document(changed);
 
-            expect( (shell.workspaces.size() == 2) &&
-                    (shell.workspaces[1].name == "Elsewhere") &&
-                    (shell.current == 1) &&
-                    (run.state().id == example) &&
+            expect( (shell.workspaces.size() == 2)             &&
+                    (shell.workspaces[1].name == "Elsewhere")  &&
+                    (shell.current == 1)                       &&
+                    (run.state().id == example)                &&
                     (run.state().doc.title == "lm75_temperature"),
                    "the workspaces open as they were, the same in front");
-            expect( (edit != nullptr) &&
-                    (edit->ui.dirty) &&
+            expect( (edit != nullptr)  &&
+                    (edit->ui.dirty)   &&
                     (!edit->doc.grid.lines),
                    "a change not yet saved is there still");
             expect(std::fabs(zoom_of(shell, document_key(changed)) - 1.3f) <
@@ -3130,9 +3130,9 @@ void the_next_run(
             const ImGuiWindow* right = ImGui::FindWindowByName(
                 ("###" + document_key(changed)).c_str());
 
-            expect( (left != nullptr) &&
-                    (right != nullptr) &&
-                    (std::fabs(left->Pos.y - right->Pos.y) < 1.0f) &&
+            expect( (left != nullptr)                               &&
+                    (right != nullptr)                              &&
+                    (std::fabs(left->Pos.y - right->Pos.y) < 1.0f)  &&
                     (left->Pos.x + 10.0f < right->Pos.x),
                    "laid out as they were left: in columns");
         }
@@ -3204,10 +3204,10 @@ void the_options(
     std::string text;
     std::string error;
 
-    expect( (bitwisedom::read_file(path, text, error)) &&
-            (text.find("\"bitwisedom.settings\"") != std::string::npos) &&
-            (text.find("\"grid.lines\"") != std::string::npos) &&
-            (text.find("\"environment.add\"") != std::string::npos) &&
+    expect( (bitwisedom::read_file(path, text, error))                   &&
+            (text.find("\"bitwisedom.settings\"") != std::string::npos)  &&
+            (text.find("\"grid.lines\"") != std::string::npos)           &&
+            (text.find("\"environment.add\"") != std::string::npos)      &&
             (text.find("\"sheet.title\"") == std::string::npos),
            "exported: the window's settings and the sheet's preferences, "
            "not its content");
@@ -3226,8 +3226,8 @@ void the_options(
 
     post(_window, "settings.apply", 0L);
     frames(_window, 2);
-    expect( (_window.state().doc.grid.lines == lines) &&
-            (shell.prefs.add == add_style::menu) &&
+    expect( (_window.state().doc.grid.lines == lines)  &&
+            (shell.prefs.add == add_style::menu)       &&
             (!_window.state().ui.status_error),
            "applied from the list, the file's settings are back");
 
@@ -3357,8 +3357,8 @@ void the_grid_as_the_tree(
 
     const int extra = id_of(_window, "UART_CR_EXTRA");
 
-    expect( (extra != 0) &&
-            (_window.state().res.find(extra)->parent == enables) &&
+    expect( (extra != 0)                                          &&
+            (_window.state().res.find(extra)->parent == enables)  &&
             (_window.state().ui.adding_where == "grid"),
            "a name typed there is a bit in the group");
 
@@ -3388,8 +3388,8 @@ void the_grid_as_the_tree(
     drag_to(_window,
             grid_spot("name", loopback, 0),
             grid_spot("name", en, 0));
-    expect( (order_of(_window, loopback) >= 0) &&
-            (order_of(_window, loopback) < order_of(_window, en)) &&
+    expect( (order_of(_window, loopback) >= 0)                     &&
+            (order_of(_window, loopback) < order_of(_window, en))  &&
             (_window.state().res.find(loopback)->parent == enables),
            "dragged onto EN's name, LOOPBACK goes before it");
 
@@ -3437,9 +3437,9 @@ void special_rows(
 
     const bitwisedom::DGridSettings& grid = _window.state().doc.grid;
 
-    expect( (grid.specials.size() == 2) &&
-            (!grid.show_probe)          &&
-            (!grid.show_usage)          &&
+    expect( (grid.specials.size() == 2)  &&
+            (!grid.show_probe)           &&
+            (!grid.show_usage)           &&
             (!grid.lines_past_rows),
            "a probe and a usage row, hidden, and lines that stop at the "
            "rows");
@@ -3473,8 +3473,8 @@ void special_rows(
     expect(grid_spot("below", 0, 0).found,
            "a short sheet leaves room below its rows");
 
-    expect( (grid_spot("special", probe, 0).found) &&
-            (grid_spot("special", usage, 0).found) &&
+    expect( (grid_spot("special", probe, 0).found)  &&
+            (grid_spot("special", usage, 0).found)  &&
             (grid_spot("special", probe, 0).y >
              grid_spot("add", 0, 0).y)              &&
             (grid_spot("special", usage, 0).y >
@@ -3491,8 +3491,8 @@ void special_rows(
     const bitwisedom::DSpecialRow* moved =
         bitwisedom::find_special(grid, usage);
 
-    expect( (moved != nullptr)                        &&
-            (moved->place == DSpecialPlace::tree)     &&
+    expect( (moved != nullptr)                     &&
+            (moved->place == DSpecialPlace::tree)  &&
             (moved->parent == enables),
            "dragged onto a group's name, the usage row goes into it");
     expect( (grid_spot("special", usage, 0).y >
@@ -3512,9 +3512,9 @@ void special_rows(
     drag_to(_window,
             grid_spot("special", probe, 0),
             grid_spot("name", loopback, 0));
-    expect( (bitwisedom::find_special(grid, probe)->before == loopback) &&
+    expect( (bitwisedom::find_special(grid, probe)->before == loopback)  &&
             (grid_spot("special", probe, 0).y <
-             grid_spot("name", loopback, 0).y)                         &&
+             grid_spot("name", loopback, 0).y)                           &&
             (grid_spot("special", probe, 0).y >
              grid_spot("name", en, 0).y),
            "the probe dragged onto a symbol goes just before it");
@@ -3555,8 +3555,8 @@ void special_rows(
                   (each.id != usage) ) ? each.id : added;
     }
 
-    expect( (added != 0) &&
-            (grid_spot("special", added, 0).found) &&
+    expect( (added != 0)                            &&
+            (grid_spot("special", added, 0).found)  &&
             (grid_special(added).note == "4 of 32"),
            "placed as the one it copies, counting the same rows");
 
@@ -3564,8 +3564,8 @@ void special_rows(
     frames(_window, 2);
     post(_window, "special.remove", static_cast<long>(usage));
     frames(_window, 3);
-    expect( (grid.specials.size() == 2) &&
-            (!grid.show_usage)          &&
+    expect( (grid.specials.size() == 2)  &&
+            (!grid.show_usage)           &&
             (!grid_spot("special", usage, 0).found),
            "removed, the last of its kind hidden instead");
 
@@ -3577,10 +3577,10 @@ void special_rows(
     }
 
     frames(_window, 2);
-    expect( (grid.show_usage)                                       &&
-            (grid.specials.size() == 2)                             &&
+    expect( (grid.show_usage)            &&
+            (grid.specials.size() == 2)  &&
             (bitwisedom::find_special(grid, usage)->place ==
-             DSpecialPlace::tree)                                   &&
+             DSpecialPlace::tree)        &&
             (bitwisedom::find_special(grid, probe)->before == loopback),
            "each a step to undo");
 
@@ -3634,8 +3634,8 @@ void the_add_node(
 
     post(_window, "set", true, std::string("environment.child_fill"));
     frames(_window, 3);
-    expect( (control_spot("add_child.grid.end").found) &&
-            (control_spot("add_child.grid.end").x > fitted + 80.0f) &&
+    expect( (control_spot("add_child.grid.end").found)               &&
+            (control_spot("add_child.grid.end").x > fitted + 80.0f)  &&
             (control_spot("add_child.grid.end").x >
              grid_spot("edge.name", 0, 0).x - 12.0f),
            "or, filling, to its column's edge");
@@ -3674,9 +3674,9 @@ void the_add_node(
     post(_window, "node.name", std::string("WIDE"));
     post(_window, "node.width", 3L);
     frames(_window, 2);
-    expect( (n.draft.def == bitwisedom::DDefKind::range) &&
-            (n.resolves) &&
-            (n.resolved.full == "UART_CR_WIDE") &&
+    expect( (n.draft.def == bitwisedom::DDefKind::range)  &&
+            (n.resolves)                                  &&
+            (n.resolved.full == "UART_CR_WIDE")           &&
             (n.refused.empty()),
            "its row, tried as it is made");
 
@@ -3687,11 +3687,11 @@ void the_add_node(
 
     const int wide = id_of(_window, "UART_CR_WIDE");
 
-    expect( (wide != 0) &&
-            (_window.state().res.find(wide)->parent == enables) &&
-            (_window.state().res.find(wide)->span_width == 3) &&
-            (_window.state().res.find(wide)->span_lsb == free) &&
-            (window_shown("Add node###node.tab")) &&
+    expect( (wide != 0)                                          &&
+            (_window.state().res.find(wide)->parent == enables)  &&
+            (_window.state().res.find(wide)->span_width == 3)    &&
+            (_window.state().res.find(wide)->span_lsb == free)   &&
+            (window_shown("Add node###node.tab"))                &&
             (n.draft.name.empty()),
            "added, in its group; the window stays for the next");
 
@@ -3763,11 +3763,11 @@ void the_status_bar(
     const std::vector<bitwisedom::gui::action_entry>& actions =
         _window.shell().actions;
 
-    expect( (!actions.empty())                                    &&
-            (actions.back().kind == "set")                        &&
-            (actions.back().times == 3)                           &&
+    expect( (!actions.empty())              &&
+            (actions.back().kind == "set")  &&
+            (actions.back().times == 3)     &&
             (actions.back().detail.find("grid.cell_width") !=
-             std::string::npos)                                   &&
+             std::string::npos)             &&
             (actions.back().sheet == "uart_cr.bitwisedom.json"),
            "every action is kept, a slider dragged once, three times over");
 
@@ -3831,9 +3831,9 @@ void tabs_over_the_bits(
     const ImGuiWindow* window = ImGui::FindWindowByName(("###" + named).c_str());
     const float        edge   = grid_spot("edge.name", 0, 0).x;
 
-    expect( (window != nullptr) &&
-            (window->DockIsActive) &&
-            (edge > 0.0f) &&
+    expect( (window != nullptr)     &&
+            (window->DockIsActive)  &&
+            (edge > 0.0f)           &&
             (window->DC.DockTabItemRect.Min.x < edge),
            "by default the tabs run across the whole width, from its left");
 
@@ -3852,9 +3852,9 @@ void tabs_over_the_bits(
 
     post(_window, "set", 1L, std::string("environment.tabs_over"));
     frames(_window, 4);
-    expect( (control_spot(named + ".tab_row.from").found) &&
+    expect( (control_spot(named + ".tab_row.from").found)  &&
             (std::fabs(control_spot(named + ".tab_row.from").x - edge) <=
-             2.0f) &&
+             2.0f)                                         &&
             (tab_at().Min.x >= edge),
            "over the bits: the symbols column runs up through the tab row, "
            "and the tabs begin past it");
@@ -3877,11 +3877,11 @@ void tabs_over_the_bits(
             (tab_at().Max.x <= grid_columns(id).symbols_to + 1.0f),
            "over the symbols column: the tabs end where it does");
 #else
-    expect( (window != nullptr) &&
-            (window->DockNode != nullptr) &&
+    expect( (window != nullptr)                              &&
+            (window->DockNode != nullptr)                    &&
             (std::fabs(control_spot(named + ".tab_row.to").x -
                        (window->DockNode->Pos.x +
-                        window->DockNode->Size.x)) <= 1.0f) &&
+                        window->DockNode->Size.x)) <= 1.0f)  &&
             (bitwisedom::gui::tab_row_places() == 1),
            "and, where a tab bar can only begin inset, on to the right "
            "edge");
@@ -3978,9 +3978,9 @@ void the_tabs_menu(
                                  ? held->DockNode->TabBar
                                  : nullptr;
 
-    expect( (bar != nullptr) &&
-            (bar->Tabs.Size >= 3) &&
-            (bar->Tabs[0].Window == held) &&
+    expect( (bar != nullptr)               &&
+            (bar->Tabs.Size >= 3)          &&
+            (bar->Tabs[0].Window == held)  &&
             (!held->HasCloseButton),
            "a pinned tab moves before the rest, and has no x");
 
@@ -4038,9 +4038,9 @@ void the_tabs_menu(
         right = ( (right) || (*it == document_key(ids[2])) );
     }
 
-    expect( (row.size() >= 3) &&
-            (row.front() == first) &&
-            (at != row.end()) &&
+    expect( (row.size() >= 3)       &&
+            (row.front() == first)  &&
+            (at != row.end())       &&
             (right),
            "and knows its row's tabs, in order");
 
@@ -4119,8 +4119,8 @@ void the_keyboard(
     {
         const bitwisedom::gui::model& front = _window.state();
 
-        return ( (active_row(front) == _row) &&
-                 (front.ui.cursor_row == _row) &&
+        return ( (active_row(front) == _row)    &&
+                 (front.ui.cursor_row == _row)  &&
                  (front.ui.cursor_column == _column) );
     };
 
@@ -4167,8 +4167,8 @@ void the_keyboard(
     press(_window, ImGuiKey_DownArrow);
     expect(at(rxen, CURSOR_NAME), "Down moves the cursor a row down");
     press(_window, ImGuiKey_UpArrow);
-    expect( (at(txen, CURSOR_NAME)) &&
-            (_window.state().ui.selection.size() == 1) &&
+    expect( (at(txen, CURSOR_NAME))                     &&
+            (_window.state().ui.selection.size() == 1)  &&
             (_window.state().ui.selection.front() == txen),
            "Up moves it back, the row it is on selected");
     press(_window, ImGuiKey_RightArrow);
@@ -4252,8 +4252,8 @@ void the_keyboard(
     put(txen, CURSOR_NAME);
     press(_window, ImGuiMod_Shift | ImGuiKey_DownArrow);
     press(_window, ImGuiMod_Shift | ImGuiKey_DownArrow);
-    expect( (at(txen, CURSOR_NAME)) &&
-            (_window.state().ui.selection.size() == 3) &&
+    expect( (at(txen, CURSOR_NAME))                     &&
+            (_window.state().ui.selection.size() == 3)  &&
             (_window.state().ui.grid_rect_rows.empty()),
            "Shift+Down extends the range, the rows selected");
 
@@ -4262,9 +4262,9 @@ void the_keyboard(
         press(_window, ImGuiMod_Shift | ImGuiKey_RightArrow);
     }
 
-    expect( (at(txen, CURSOR_NAME)) &&
-            (_window.state().ui.grid_rect_rows.size() == 3) &&
-            (_window.state().ui.grid_rect_low == cols[3]) &&
+    expect( (at(txen, CURSOR_NAME))                          &&
+            (_window.state().ui.grid_rect_rows.size() == 3)  &&
+            (_window.state().ui.grid_rect_low == cols[3])    &&
             (_window.state().ui.grid_rect_high == 31),
            "and Shift+Right across the bits, a block of them");
 
@@ -4294,15 +4294,15 @@ void the_keyboard(
 
     // Shift+Backspace: the cursor's cell alone
     press(_window, ImGuiMod_Shift | ImGuiKey_Backspace);
-    expect( (at(txen, cols[3])) &&
-            (_window.state().ui.selection.size() == 1) &&
+    expect( (at(txen, cols[3]))                         &&
+            (_window.state().ui.selection.size() == 1)  &&
             (_window.state().ui.grid_rect_rows.empty()),
            "Shift+Backspace leaves the cursor's cell alone selected");
 
     // whole rows, whole columns, everything
     press(_window, ImGuiMod_Shift | ImGuiKey_Space);
-    expect( (_window.state().ui.grid_rect_low == 0) &&
-            (_window.state().ui.grid_rect_high == 31) &&
+    expect( (_window.state().ui.grid_rect_low == 0)    &&
+            (_window.state().ui.grid_rect_high == 31)  &&
             (_window.state().ui.selection.size() == 1),
            "Shift+Space selects the row, every bit of it");
     press(_window, ImGuiMod_Ctrl | ImGuiKey_Space);
@@ -4319,8 +4319,8 @@ void the_keyboard(
            "Ctrl+Space, the column, every row of it");
     press(_window, ImGuiMod_Shift | ImGuiKey_Backspace);
     press(_window, ImGuiMod_Ctrl | ImGuiKey_A);
-    expect( (_window.state().ui.selection.size() == shown) &&
-            (_window.state().ui.grid_rect_low == 0) &&
+    expect( (_window.state().ui.selection.size() == shown)  &&
+            (_window.state().ui.grid_rect_low == 0)         &&
             (_window.state().ui.grid_rect_high == 31),
            "Ctrl+A, everything");
 
@@ -4371,8 +4371,8 @@ void the_keyboard(
     put(bitwisedom::gui::special_cursor(probe), 4);
     expect(grid_keyboard(), "the grid has the keyboard back");
     press(_window, ImGuiKey_Space);
-    expect( (_window.state().doc.probe.test(4) != was) &&
-            (at(bitwisedom::gui::special_cursor(probe), 4)) &&
+    expect( (_window.state().doc.probe.test(4) != was)       &&
+            (at(bitwisedom::gui::special_cursor(probe), 4))  &&
             (_window.state().ui.selection.empty()),
            "Space flips the probe's bit under the cursor");
 
@@ -4402,12 +4402,11 @@ void the_keyboard(
     frames(_window, 3);
 
     const int paged = _window.state().ui.cursor_row;
-    const bitwisedom::gui::grid_point after =
-        grid_spot("name", paged, 0);
+    const bitwisedom::gui::grid_point after = grid_spot("name", paged, 0);
 
-    expect( (paged != first) &&
-            (after.found) &&
-            (after.y > 0.0f) &&
+    expect( (paged != first)  &&
+            (after.found)     &&
+            (after.y > 0.0f)  &&
             (after.y < ImGui::GetIO().DisplaySize.y),
            "Page Down moves a screen of rows, the cursor's still in view");
 
@@ -4420,8 +4419,8 @@ void the_keyboard(
                       ? last
                       : bitwisedom::gui::cursor_special(last), 0);
 
-    expect( (foot.found) &&
-            (foot.y > 0.0f) &&
+    expect( (foot.found)     &&
+            (foot.y > 0.0f)  &&
             (foot.y < ImGui::GetIO().DisplaySize.y),
            "Ctrl+End scrolls to the last of 1,424 rows");
 
@@ -4527,9 +4526,9 @@ void definition_files(
         frames(_window, 3);
     }
 
-    expect( (notes() == 0) &&
+    expect( (notes() == 0)        &&
             (_window.state().doc.definitions.front().text ==
-             "#define GOOD 1\n") &&
+             "#define GOOD 1\n")  &&
             (_window.state().ui.dirty),
            "what is typed is the file's, and its notes follow");
 
@@ -4559,8 +4558,8 @@ bool above(
     const bitwisedom::gui::grid_point b =
         bitwisedom::gui::grid_spot("name", _lower, 0);
 
-    return ( (a.found) &&
-             (b.found) &&
+    return ( (a.found)  &&
+             (b.found)  &&
              (a.y < b.y) );
 }
 
@@ -4637,16 +4636,16 @@ void sorted_and_shown(
     post(_window, "set", static_cast<long>(DSortKey::name),
          std::string("grid.sort_by"));
     frames(_window, 3);
-    expect( (above(en, loopback)) &&
-            (above(loopback, rxen)) &&
-            (above(rxen, txen)) &&
+    expect( (above(en, loopback))    &&
+            (above(loopback, rxen))  &&
+            (above(rxen, txen))      &&
             (above(baud, enables)),
            "sorted by name: the groups, and each group's rows");
 
     post(_window, "set", true, std::string("grid.sort_descending"));
     frames(_window, 3);
-    expect( (above(txen, rxen)) &&
-            (above(loopback, en)) &&
+    expect( (above(txen, rxen))    &&
+            (above(loopback, en))  &&
             (above(enables, baud)),
            "and the last first");
     expect(order_of(_window, en) < order_of(_window, txen),
@@ -4655,8 +4654,8 @@ void sorted_and_shown(
     // made the sheet's own
     post(_window, "grid.sort_keep", 0L);
     frames(_window, 3);
-    expect( (_window.state().doc.grid.sort_by == DSortKey::sheet) &&
-            (order_of(_window, txen) < order_of(_window, en)) &&
+    expect( (_window.state().doc.grid.sort_by == DSortKey::sheet)  &&
+            (order_of(_window, txen) < order_of(_window, en))      &&
             (above(txen, en)),
            "the order made the sheet's own: as it was shown");
 
@@ -4669,16 +4668,16 @@ void sorted_and_shown(
     post(_window, "edit.undo", 0L);
     post(_window, "edit.undo", 0L);
     frames(_window, 3);
-    expect( (_window.state().doc.grid.sort_by == DSortKey::sheet) &&
-            (!_window.state().doc.grid.sort_descending) &&
+    expect( (_window.state().doc.grid.sort_by == DSortKey::sheet)  &&
+            (!_window.state().doc.grid.sort_descending)            &&
             (above(en, txen)),
            "and so is each sort");
 
     // what the grid shows: digits nowhere, colours everywhere, at first
     const int digests = grid_written(en).digits;
 
-    expect( (grid_written(en).found) &&
-            (grid_written(en).coloured == 1) &&
+    expect( (grid_written(en).found)          &&
+            (grid_written(en).coloured == 1)  &&
             (grid_written(even).coloured == 1),
            "at first, no digits, and each set bit in its row's colour");
 
@@ -4693,8 +4692,8 @@ void sorted_and_shown(
     // digits in the Enables group's rows
     show_in(_window, std::to_string(enables), 0L, -1L, 0L, 1L);
     frames(_window, 2);
-    expect( (grid_written(en).digits > digests + 20) &&
-            (grid_written(loopback).digits > digests + 20) &&
+    expect( (grid_written(en).digits > digests + 20)        &&
+            (grid_written(loopback).digits > digests + 20)  &&
             (grid_written(even).digits == digests),
            "digits in a group's rows, and nowhere else");
 
@@ -4708,8 +4707,8 @@ void sorted_and_shown(
 
     show_in(_window, "", 4L, 11L, 2L, 0L);
     frames(_window, 2);
-    expect( (grid_written(even).coloured == 0) &&
-            (grid_written(even).plain == 1) &&
+    expect( (grid_written(even).coloured == 0)  &&
+            (grid_written(even).plain == 1)     &&
             (grid_written(en).coloured == 1),
            "no colour in a run of bits: a set bit there drawn plain");
 
@@ -4746,8 +4745,8 @@ void sorted_and_shown(
 
     show_in(_window, ids, 0L, 1L, 0L, 1L, true);
     frames(_window, 2);
-    expect( (grid_written(en).digits == digests + 2) &&
-            (grid_written(rxen).digits == digests + 2) &&
+    expect( (grid_written(en).digits == digests + 2)    &&
+            (grid_written(rxen).digits == digests + 2)  &&
             (grid_written(loopback).digits == digests),
            "digits in the block, and nowhere else");
 
@@ -4775,8 +4774,8 @@ void sorted_and_shown(
     }
 
     frames(_window, 2);
-    expect( (_window.state().doc.grid.rules.empty()) &&
-            (grid_written(en).digits == digests) &&
+    expect( (_window.state().doc.grid.rules.empty())  &&
+            (grid_written(en).digits == digests)      &&
             (grid_written(even).coloured == 1),
            "each a step to undo");
 
@@ -4821,9 +4820,9 @@ bool added_where(
     const bitwisedom::DResolvedRow* resolved =
         _window.state().res.find(made->id);
 
-    return ( (resolved != nullptr)                        &&
-             (made->kind == bitwisedom::DRowKind::symbol) &&
-             (made->def == _kind)                         &&
+    return ( (resolved != nullptr)                         &&
+             (made->kind == bitwisedom::DRowKind::symbol)  &&
+             (made->def == _kind)                          &&
              (resolved->parent == _group) );
 }
 
@@ -4893,8 +4892,8 @@ void the_add_control(
            "which lists a range");
     click(_window);
     frames(_window, 2);
-    expect( (popups() == 0) &&
-            (added_where(_window, DDefKind::range, enables)) &&
+    expect( (popups() == 0)                                   &&
+            (added_where(_window, DDefKind::range, enables))  &&
             (selected_row(_window)->transparent),
            "chosen, a range is added into the group, with no colour");
 
@@ -4946,8 +4945,8 @@ void the_add_control(
     expect(move_to(_window, control_spot("inspector.add.colours")),
            "the menu lists the colour new rows take");
     frames(_window, 2);
-    expect( (popups() == 2) &&
-            (control_spot("inspector.add.rgba").found) &&
+    expect( (popups() == 2)                             &&
+            (control_spot("inspector.add.rgba").found)  &&
             (move_to(_window, control_spot("inspector.add.colour.1"))),
            "which opens on the ways, and the swatch of the one colour");
     click(_window);
@@ -4959,8 +4958,8 @@ void the_add_control(
     post(_window, "select", static_cast<long>(enables));
     post(_window, "edit.add", 0L);
     frames(_window, 2);
-    expect( (added_where(_window, DDefKind::bit, enables)) &&
-            (!selected_row(_window)->transparent) &&
+    expect( (added_where(_window, DDefKind::bit, enables))  &&
+            (!selected_row(_window)->transparent)           &&
             (selected_row(_window)->colour == 0u),
            "new rows' colour the palette's: each its own");
 
@@ -4976,9 +4975,9 @@ void the_add_control(
         post(_window, "edit.add", 0L);
         frames(_window, 2);
 
-        alike = ( (alike) &&
-                  (added_where(_window, DDefKind::bit, enables)) &&
-                  (!selected_row(_window)->transparent) &&
+        alike = ( (alike)                                         &&
+                  (added_where(_window, DDefKind::bit, enables))  &&
+                  (!selected_row(_window)->transparent)           &&
                   (selected_row(_window)->colour == 0xE04040FFu) );
     }
 
@@ -4995,10 +4994,10 @@ void the_add_control(
     post(_window, "set", 0L, std::string("environment.new_colour"));
     set_colour(_window, was);
     frames(_window, 3);
-    expect( (_window.state().res.find(enables)->children == had) &&
-            (shell.prefs.add == add_style::menu) &&
-            (shell.prefs.add_kind == 0) &&
-            (shell.prefs.colour == new_colour::none) &&
+    expect( (_window.state().res.find(enables)->children == had)  &&
+            (shell.prefs.add == add_style::menu)                  &&
+            (shell.prefs.add_kind == 0)                           &&
+            (shell.prefs.colour == new_colour::none)              &&
             (shell.prefs.colour_rgba == was),
            "every row added undoes, and the settings are as they were");
 

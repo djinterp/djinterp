@@ -183,10 +183,10 @@ bool d_tests_parsegen_analysis_terminals(void)
 
     const DCharset first = *t.f.first(t.digit);
 
-    return ( (!t.f.nullable(t.digit))   &&
-             (first.test('0'))          &&
-             (!first.test('a'))         &&
-             (first.count() == 10u)     );
+    return ( (!t.f.nullable(t.digit))  &&
+             (first.test('0'))         &&
+             (!first.test('a'))        &&
+             (first.count() == 10u)    );
 }
 
 /*
@@ -200,9 +200,9 @@ bool d_tests_parsegen_analysis_repetition(void)
 {
     terms t;
 
-    return ( (prepare(t))               &&
-             (t.f.nullable(t.star))     &&
-             (!t.f.nullable(t.plus))    );
+    return ( (prepare(t))             &&
+             (t.f.nullable(t.star))   &&
+             (!t.f.nullable(t.plus))  );
 }
 
 /*
@@ -224,9 +224,9 @@ bool d_tests_parsegen_analysis_sequence(void)
 
     const DCharset head = *t.f.first(t.both);
 
-    return ( (head.test('5'))           &&
-             (head.test('q'))           &&
-             (!t.f.nullable(t.both))    );
+    return ( (head.test('5'))         &&
+             (head.test('q'))         &&
+             (!t.f.nullable(t.both))  );
 }
 
 /*
@@ -249,9 +249,9 @@ bool d_tests_parsegen_analysis_predicate(void)
 
     const DCharset after = *t.f.first(t.guarded);
 
-    return ( (after.test('q'))          &&
-             (!after.test('_'))         &&
-             (after.count() == 26u)     );
+    return ( (after.test('q'))       &&
+             (!after.test('_'))      &&
+             (after.count() == 26u)  );
 }
 
 /*
@@ -284,29 +284,29 @@ bool d_tests_parsegen_analysis_left_direct(void)
     scratch                       g;
     scratch_facts                 f;
 
-    if ( (!ready(g))                ||
-         (!define_sum(g))           ||
-         (!settle(g, f, &diag))     ||
-         (!f.analyze(g, &diag))     )
+    if ( (!ready(g))             ||
+         (!define_sum(g))        ||
+         (!settle(g, f, &diag))  ||
+         (!f.analyze(g, &diag))  )
     {
         return false;
     }
 
     const re_std::int32_t e = g.index_of("E");
 
-    if ( (!f.left_recursive(e))                                          ||
-         ((f.of_rule(e)->flags & D_PARSEGEN_FACT_DIRECT_LEFT) == 0u)     ||
-         (f.left_recursive(g.index_of("T")))                             )
+    if ( (!f.left_recursive(e))                                       ||
+         ((f.of_rule(e)->flags & D_PARSEGEN_FACT_DIRECT_LEFT) == 0u)  ||
+         (f.left_recursive(g.index_of("T")))                          )
     {
         return false;
     }
 
-    return ( (!diag.failed())                                           &&
+    return ( (!diag.failed())                                       &&
              (diag[0].is(D_PARSEGEN_DIAG_DOMAIN_ANALYSIS,
-                         D_PARSEGEN_DIAG_ANALYSIS_LEFT_RECURSIVE))      &&
-             (diag[0].level() == DSeverity::note)                        &&
-             (std::strstr(diag[0].text(), "'E'") != nullptr)            &&
-             (f.derived().any(DFeature::left_recursion))                 &&
+                         D_PARSEGEN_DIAG_ANALYSIS_LEFT_RECURSIVE))  &&
+             (diag[0].level() == DSeverity::note)                   &&
+             (std::strstr(diag[0].text(), "'E'") != nullptr)        &&
+             (f.derived().any(DFeature::left_recursion))            &&
              (g.uses().any(DFeature::left_recursion))                    );
 }
 
@@ -339,10 +339,10 @@ bool d_tests_parsegen_analysis_left_indirect(void)
         g.sequence({ g.ref("A"), g.literal("y") }),
         g.literal("b") });
 
-    if ( (!g.define("A", via_b))    ||
-         (!g.define("B", via_a))    ||
-         (!settle(g, f, &diag))     ||
-         (!f.analyze(g, &diag))     )
+    if ( (!g.define("A", via_b))  ||
+         (!g.define("B", via_a))  ||
+         (!settle(g, f, &diag))   ||
+         (!f.analyze(g, &diag))   )
     {
         return false;
     }
@@ -350,13 +350,13 @@ bool d_tests_parsegen_analysis_left_indirect(void)
     const re_std::int32_t a = g.index_of("A");
     const re_std::int32_t b = g.index_of("B");
 
-    return ( (f.left_recursive(a))                                      &&
-             (f.left_recursive(b))                                      &&
-             (f.of_rule(a)->left_witness == b)                          &&
-             (!diag.failed())                                           &&
+    return ( (f.left_recursive(a))                                  &&
+             (f.left_recursive(b))                                  &&
+             (f.of_rule(a)->left_witness == b)                      &&
+             (!diag.failed())                                       &&
              (diag[0].is(D_PARSEGEN_DIAG_DOMAIN_ANALYSIS,
-                         D_PARSEGEN_DIAG_ANALYSIS_LEFT_RECURSIVE))      &&
-             (std::strstr(diag[0].text(), "'B'") != nullptr)            );
+                         D_PARSEGEN_DIAG_ANALYSIS_LEFT_RECURSIVE))  &&
+             (std::strstr(diag[0].text(), "'B'") != nullptr)        );
 }
 
 /*
@@ -383,10 +383,10 @@ bool d_tests_parsegen_analysis_left_nullable_prefix(void)
                      g.literal("z") }),
         g.literal("n") });
 
-    return ( (g.define("N", body))                  &&
-             (settle(g, f, nullptr))                &&
-             (f.analyze(g, nullptr))                &&
-             (f.left_recursive(g.index_of("N")))    );
+    return ( (g.define("N", body))                &&
+             (settle(g, f, nullptr))              &&
+             (f.analyze(g, nullptr))              &&
+             (f.left_recursive(g.index_of("N")))  );
 }
 
 /*
@@ -410,10 +410,10 @@ bool d_tests_parsegen_analysis_left_consuming_prefix(void)
         g.sequence({ g.literal("k"), g.ref("C") }),
         g.literal("k") });
 
-    return ( (g.define("C", body))                          &&
-             (settle(g, f, nullptr))                        &&
-             (f.analyze(g, nullptr))                        &&
-             (!f.left_recursive(g.index_of("C")))           &&
+    return ( (g.define("C", body))                 &&
+             (settle(g, f, nullptr))               &&
+             (f.analyze(g, nullptr))               &&
+             (!f.left_recursive(g.index_of("C")))  &&
              (!g.uses().any(DFeature::left_recursion))       );
 }
 
@@ -432,29 +432,29 @@ bool d_tests_parsegen_analysis_unreachable(void)
     scratch                       g;
     scratch_facts                 f;
 
-    if ( (!ready(g))                                                    ||
+    if ( (!ready(g))                                          ||
          (!g.define("Start", g.sequence({ g.literal("a"),
-                                          g.ref("Used") })))            ||
-         (!g.define("Used", g.klass(DCharset::of("0-9"))))               ||
-         (!g.define("Orphan", g.literal("never")))                      ||
-         (!settle(g, f, &diag))                                         ||
-         (!f.analyze(g, &diag))                                         )
+                                          g.ref("Used") })))  ||
+         (!g.define("Used", g.klass(DCharset::of("0-9"))))    ||
+         (!g.define("Orphan", g.literal("never")))            ||
+         (!settle(g, f, &diag))                               ||
+         (!f.analyze(g, &diag))                               )
     {
         return false;
     }
 
-    if ( (!f.reachable(g.index_of("Start")))   ||
-         (!f.reachable(g.index_of("Used")))    ||
-         (f.reachable(g.index_of("Orphan")))   )
+    if ( (!f.reachable(g.index_of("Start")))  ||
+         (!f.reachable(g.index_of("Used")))   ||
+         (f.reachable(g.index_of("Orphan")))  )
     {
         return false;
     }
 
-    return ( (!diag.failed())                                       &&
-             (diag.tally_of(DSeverity::warning) == 1u)               &&
+    return ( (!diag.failed())                                    &&
+             (diag.tally_of(DSeverity::warning) == 1u)           &&
              (diag[0].is(D_PARSEGEN_DIAG_DOMAIN_ANALYSIS,
-                         D_PARSEGEN_DIAG_ANALYSIS_UNREACHABLE))     &&
-             (std::strstr(diag[0].text(), "Orphan") != nullptr)     );
+                         D_PARSEGEN_DIAG_ANALYSIS_UNREACHABLE))  &&
+             (std::strstr(diag[0].text(), "Orphan") != nullptr)  );
 }
 
 /*
@@ -480,12 +480,12 @@ bool d_tests_parsegen_analysis_unproductive(void)
         return false;
     }
 
-    return ( (!f.analyze(g, &diag))                                     &&
-             (diag.failed())                                            &&
-             (!f.complete())                                            &&
+    return ( (!f.analyze(g, &diag))                               &&
+             (diag.failed())                                      &&
+             (!f.complete())                                      &&
              (diag[0].is(D_PARSEGEN_DIAG_DOMAIN_ANALYSIS,
-                         D_PARSEGEN_DIAG_ANALYSIS_UNPRODUCTIVE))        &&
-             (std::strstr(diag[0].text(), "Void") != nullptr)           );
+                         D_PARSEGEN_DIAG_ANALYSIS_UNPRODUCTIVE))  &&
+             (std::strstr(diag[0].text(), "Void") != nullptr)     );
 }
 
 /*
@@ -528,10 +528,10 @@ bool d_tests_parsegen_analysis_disjoint(void)
         return false;
     }
 
-    return ( (f.disjoint(g, clean, &conflict))              &&
-             (!f.disjoint(g, overlapping, &conflict))       &&
-             (conflict != no_node)                          &&
-             (!f.disjoint(g, nullable_alt, &conflict))      );
+    return ( (f.disjoint(g, clean, &conflict))          &&
+             (!f.disjoint(g, overlapping, &conflict))   &&
+             (conflict != no_node)                      &&
+             (!f.disjoint(g, nullable_alt, &conflict))  );
 }
 
 /*
@@ -563,11 +563,11 @@ bool d_tests_parsegen_analysis_routing(void)
     lr.provides = DFeatureSet(DFeature::left_recursion);
     lr.rejects  = DFeatureSet(DFeature::syntactic_predicate);
 
-    if ( (!ready(g))                ||
-         (!define_sum(g))           ||
-         (!g.resolve(nullptr))      ||
-         (!reg.add(peg))            ||
-         (!reg.add(lr))             )
+    if ( (!ready(g))            ||
+         (!define_sum(g))       ||
+         (!g.resolve(nullptr))  ||
+         (!reg.add(peg))        ||
+         (!reg.add(lr))         )
     {
         return false;
     }
@@ -576,10 +576,10 @@ bool d_tests_parsegen_analysis_routing(void)
                                            g.uses(),
                                            nullptr);
 
-    if ( (!before)                                  ||
-         (std::strcmp(before->name, "peg") != 0)    ||
-         (!sized(f, g))                             ||
-         (!f.analyze(g, nullptr))                   )
+    if ( (!before)                                ||
+         (std::strcmp(before->name, "peg") != 0)  ||
+         (!sized(f, g))                           ||
+         (!f.analyze(g, nullptr))                 )
     {
         return false;
     }

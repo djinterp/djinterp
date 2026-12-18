@@ -51,13 +51,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/cpp/util/document/templates/document_attributes.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -182,8 +182,7 @@ D_CONSTEXPR_INLINE_VAR const char* doc_attr_rowspan    = "rowspan";
  * @param[in] _align  the alignment.
  * @return "left", "center", "right" or "justify".
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 const char*
 align_to_string(
     DTextAlignment _align
@@ -208,8 +207,7 @@ align_to_string(
  * @param[in] _fallback  what an empty or unknown token gives.
  * @return the alignment.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DTextAlignment
 align_from_string(
     const std::string& _token,
@@ -261,8 +259,7 @@ align_from_string(
  * @param[in] _key    the key.
  * @return true if it does.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 bool
 attr_has(
     const DDocAttributes& _attrs,
@@ -280,8 +277,7 @@ attr_has(
  * @param[in] _fallback  what an absent key gives.
  * @return the value.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 std::string
 attr_or(
     const DDocAttributes& _attrs,
@@ -311,8 +307,7 @@ attr_or(
  * @param[in] _fallback  what an absent or empty key gives.
  * @return the flag.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 bool
 attr_flag(
     const DDocAttributes& _attrs,
@@ -345,10 +340,10 @@ attr_flag(
                    ((*_p)[1] == 'N') ) );
     }
 
-    return ( (_c == 't') ||
-             (_c == 'T') ||
-             (_c == '1') ||
-             (_c == 'y') ||
+    return ( (_c == 't')  ||
+             (_c == 'T')  ||
+             (_c == '1')  ||
+             (_c == 'y')  ||
              (_c == 'Y') );
 }
 
@@ -359,8 +354,7 @@ attr_flag(
  * @param[in] _fallback  what an absent hint gives.
  * @return the alignment.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DTextAlignment
 attr_align(
     const DDocAttributes& _attrs,

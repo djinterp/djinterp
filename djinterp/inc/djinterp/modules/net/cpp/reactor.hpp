@@ -60,15 +60,15 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header. Where D_ENV_NET_HAS_EPOLL is 0,
-* with no epoll, it compiles to nothing, unless D_CFG_NET_REQUIRE_BACKENDS asks
-* for an #error (decision 101 of the register).
+*   None: no knob of its own changes it. Where D_ENV_NET_HAS_EPOLL is 0, with no
+* epoll, it compiles to nothing, unless D_CFG_NET_REQUIRE_BACKENDS asks for an
+* #error (decision 101 of the register).
 *
 *
 * path:      /inc/djinterp/modules/net/cpp/reactor.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.17
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -155,8 +155,7 @@ struct DEventMask
  * @param[in] _b  the other.
  * @return the events in either.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DEventMask::value
 operator|(
     DEventMask::value _a,
@@ -174,8 +173,7 @@ operator|(
  * @param[in] _b  the other.
  * @return the events in both.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DEventMask::value
 operator&(
     DEventMask::value _a,
@@ -212,8 +210,7 @@ operator|=(
  * @param[in] _flag  the event, or events.
  * @return true when any of `_flag` is in `_mask`.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 bool
 has_event(
     DEventMask::value _mask,
@@ -229,8 +226,7 @@ has_event(
  * @param[in] _mask  the mask.
  * @return true unless it is none.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 bool
 any_event(
     DEventMask::value _mask
@@ -252,8 +248,7 @@ NS_INTERNAL
      * @param[in] _fd  the descriptor.
      * @return DIoError::none, or fcntl's errno, as net's.
      */
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     DIoError::value
     set_nonblocking(
         int _fd
@@ -289,8 +284,7 @@ NS_INTERNAL
      * @return EPOLLIN for readable, EPOLLOUT for writable, and EPOLLRDHUP where
      *         it is defined.
      */
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     uint32_t
     epoll_interest(
         DEventMask::value _mask
@@ -326,8 +320,7 @@ NS_INTERNAL
      * @return readable for EPOLLIN, writable for EPOLLOUT, error for EPOLLERR,
      *         and hangup for EPOLLHUP or EPOLLRDHUP.
      */
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     DEventMask::value
     epoll_to_event(
         uint32_t _bits
@@ -1618,9 +1611,9 @@ private:
                                                   DEventMask::error);
 
         // writable: drain queued output
-        if ( (!fatal) &&
+        if ( (!fatal)                           &&
              (has_event(_ready,
-                        DEventMask::writable)) &&
+                        DEventMask::writable))  &&
              (c->flush_outbound() != DIoError::none) )
         {
             fatal = true;

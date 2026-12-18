@@ -33,7 +33,7 @@
 * path:      /tests/djinterp/modules/parse/c/syntax/syntax_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_C_PARSE_SYNTAX_TESTS_H
@@ -49,6 +49,7 @@
     // djinterp
     #include "../../../../../../inc/djinterp/modules/parse/c/lang/c/lex_c.h"          // d_lex_c_create
     #include "../../../../../../inc/djinterp/modules/parse/c/lang/cpp/lex_cpp.h"      // d_lex_cpp_create
+    #include "../../../../../../inc/djinterp/modules/parse/c/lex/lex_literal.h"       // d_lex_literal_decode_token
     #include "../../../../../../inc/djinterp/modules/parse/c/lex/lex_scan.h"          // d_lex_tokenize
     #include "../../../../../../inc/djinterp/modules/parse/c/source/source_reader.h"  // d_source_init
     #include "../../../../../../inc/djinterp/modules/parse/c/syntax/syntax_group.h"   // d_syntax_group
@@ -236,6 +237,9 @@ bool
 d_tests_syntax_lex_splice(void);
 
 bool
+d_tests_syntax_lex_raw(void);
+
+bool
 d_tests_syntax_lex_names(void);
 
 
@@ -311,6 +315,9 @@ static const struct dj_test_case_spec d_tests_parse_syntax_lex_rows[] =
     { "d_tests_syntax_lex_splice",
       "a comment a splice comes before begins there, flagged spliced",
       d_tests_syntax_lex_splice, 0 },
+    { "d_tests_syntax_lex_raw",
+      "a raw string's line ending one newline, whatever the checkout",
+      d_tests_syntax_lex_raw, 0 },
     { "d_tests_syntax_lex_names",
       "the tagged kinds where a platform defines the lists' names",
       d_tests_syntax_lex_names, 0 }

@@ -284,8 +284,8 @@ bool tests_contravariant_law_composition_reverses_arrows()
     predicate_of<long> is_big{ [](const long& _value) { return _value > 7; } };
 
     auto pred_stepwise = contramap(g, contramap(f, is_big));
-    auto pred_fused_gf = contramap(
-        [f, g](const long& _value) { return g(f(_value)); }, is_big);
+    auto pred_fused_gf =
+        contramap([f, g](const long& _value) { return g(f(_value)); }, is_big);
 
     D_CV_CHECK(!pred_stepwise.run(3));      // 3 -> 6 -> 7, not > 7
     D_CV_CHECK(pred_fused_gf.run(3));       // 3 -> 4 -> 8, > 7
@@ -376,12 +376,12 @@ bool tests_contravariant_law_composition_associative_three_stage()
         h,
         contramap([f, g](const std::vector<int>& _items) { return f(g(_items)); },
                   show_long));
-    auto fuse_outer = contramap(
-        [g, h](const int& _count) { return g(h(_count)); },
-        contramap(f, show_long));
-    auto fuse_all   = contramap(
-        [f, g, h](const int& _count) { return f(g(h(_count))); },
-        show_long);
+    auto fuse_outer =
+        contramap([g, h](const int& _count) { return g(h(_count)); },
+                  contramap(f, show_long));
+    auto fuse_all   =
+        contramap([f, g, h](const int& _count) { return f(g(h(_count))); },
+                  show_long);
 
     // one type for every bracketing
     D_CV_CHECK((std::is_same<decltype(stepwise), to_string_of<int> >::value));

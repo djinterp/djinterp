@@ -183,10 +183,10 @@ d_tests_smtp_client_script(
                                  TEST,
                                  "MAIL, RCPTs and DATA leave in one write",
                                  _suite) && result;
-    result = D_TESTS_NET_ASSERT( ( (report.accepted == 1u)           &&
-                                   (statuses[0].code == 250u)        &&
-                                   (statuses[1].code == 550u)        &&
-                                   (statuses[1].status.detail == 1u) &&
+    result = D_TESTS_NET_ASSERT( ( (report.accepted == 1u)            &&
+                                   (statuses[0].code == 250u)         &&
+                                   (statuses[1].code == 550u)         &&
+                                   (statuses[1].status.detail == 1u)  &&
                                    (report.data_code == 250u) ),
                                  TEST,
                                  "the report records each recipient",
@@ -318,8 +318,8 @@ d_tests_smtp_client_serial(
                                  TEST,
                                  "HELO follows a 502 to EHLO",
                                  _suite) && result;
-    result = D_TESTS_NET_ASSERT( ( (sent == D_SMTP_ERROR_REJECTED) &&
-                                   (client.reply.code == 550u)     &&
+    result = D_TESTS_NET_ASSERT( ( (sent == D_SMTP_ERROR_REJECTED)  &&
+                                   (client.reply.code == 550u)      &&
                                    (client.state == D_SMTP_CLIENT_READY) ),
                                  TEST,
                                  "the refusal survives the reset",
@@ -400,11 +400,11 @@ d_tests_smtp_client_attach_with(
         D_TESTS_NET_ASSERT(( (d_smtp_client_attach_with(&client,
                                                         connection,
                                                         NULL) ==
-                              D_SMTP_ERROR_INVALID_ARGUMENT) &&
+                              D_SMTP_ERROR_INVALID_ARGUMENT)  &&
                              (d_smtp_client_attach_with(&client,
                                                         connection,
                                                         &options) ==
-                              D_SMTP_ERROR_INVALID_ARGUMENT) &&
+                              D_SMTP_ERROR_INVALID_ARGUMENT)  &&
                              (client.state == D_SMTP_CLIENT_CLOSED) ),
                            TEST,
                            "NULL options and a malformed identity are refused",
@@ -416,10 +416,10 @@ d_tests_smtp_client_attach_with(
     const bool authenticated =
         ( (d_smtp_client_attach_with(&client,
                                      connection,
-                                     &options) == D_SMTP_OK) &&
-          (d_smtp_client_greeting(&client) == D_SMTP_OK)     &&
+                                     &options) == D_SMTP_OK)  &&
+          (d_smtp_client_greeting(&client) == D_SMTP_OK)      &&
           (d_smtp_client_hello(&client,
-                               NULL) == D_SMTP_OK)           &&
+                               NULL) == D_SMTP_OK)            &&
           (d_smtp_client_authenticate(&client,
                                       &credentials) == D_SMTP_OK) );
 
@@ -437,10 +437,10 @@ d_tests_smtp_client_attach_with(
         ( (d_smtp_client_attach(&client,
                                 d_tests_net_peer_connection(again,
                                                             true),
-                                false) == D_SMTP_OK)     &&
-          (d_smtp_client_greeting(&client) == D_SMTP_OK) &&
+                                false) == D_SMTP_OK)      &&
+          (d_smtp_client_greeting(&client) == D_SMTP_OK)  &&
           (d_smtp_client_hello(&client,
-                               NULL) == D_SMTP_OK)       &&
+                               NULL) == D_SMTP_OK)        &&
           (d_smtp_client_authenticate(&client,
                                       &credentials) ==
            D_SMTP_ERROR_INSECURE) );
@@ -491,13 +491,13 @@ d_tests_smtp_client_guards(
     {
         guarded = ( (d_smtp_client_authenticate(&client,
                                                 &credentials) ==
-                     D_SMTP_ERROR_INSECURE)         &&
+                     D_SMTP_ERROR_INSECURE)          &&
                     (d_smtp_client_send(&client,
                                         &envelope,
                                         "x",
                                         1u,
                                         NULL) ==
-                     D_SMTP_ERROR_INVALID_ARGUMENT) &&
+                     D_SMTP_ERROR_INVALID_ARGUMENT)  &&
                     (d_tests_net_peer_sent(peer,
                                            "EHLO c.example\r\n")) );
         d_smtp_client_close(&client);
@@ -533,19 +533,19 @@ d_tests_smtp_attach_refusals(
     return ( (d_smtp_client_attach(NULL,
                                    _connection,
                                    false) ==
-              D_SMTP_ERROR_INVALID_ARGUMENT)            &&
+              D_SMTP_ERROR_INVALID_ARGUMENT)             &&
              (d_smtp_client_attach(_client,
                                    NULL,
                                    false) ==
-              D_SMTP_ERROR_INVALID_ARGUMENT)            &&
+              D_SMTP_ERROR_INVALID_ARGUMENT)             &&
              (d_smtp_client_attach(_client,
                                    _broken,
                                    false) ==
-              D_SMTP_ERROR_INVALID_ARGUMENT)            &&
-             (_client->state == D_SMTP_CLIENT_CLOSED)   &&
+              D_SMTP_ERROR_INVALID_ARGUMENT)             &&
+             (_client->state == D_SMTP_CLIENT_CLOSED)    &&
              (d_smtp_client_attach(_client,
                                    _connection,
-                                   false) == D_SMTP_OK) &&
+                                   false) == D_SMTP_OK)  &&
              (d_smtp_client_attach(_client,
                                    _connection,
                                    false) == D_SMTP_ERROR_STATE) );
@@ -572,11 +572,11 @@ d_tests_smtp_attached_afresh(
 
     return ( (d_smtp_client_attach(_client,
                                    _connection,
-                                   true) == D_SMTP_OK) &&
-             (_client->reply.code == 0u)               &&
-             (_client->tls_status == D_TLS_OK)         &&
-             (_client->reader.net_error == D_NET_OK)   &&
-             (_client->secure)                         &&
+                                   true) == D_SMTP_OK)  &&
+             (_client->reply.code == 0u)                &&
+             (_client->tls_status == D_TLS_OK)          &&
+             (_client->reader.net_error == D_NET_OK)    &&
+             (_client->secure)                          &&
              (_client->state == D_SMTP_CLIENT_GREETING) );
 }
 
@@ -633,13 +633,13 @@ d_tests_smtp_client_attach(
     d_smtp_client_close(&client);
     d_smtp_client_close(NULL);
 
-    const bool closed = ( (greeted)                                    &&
-                          (client.state == D_SMTP_CLIENT_CLOSED)       &&
-                          (client.connection == NULL)                  &&
-                          (client.reader.connection == NULL)           &&
-                          (client.reply.code == 250u)                  &&
-                          (peer->closes == 0)                          &&
-                          (d_smtp_client_tls_session(&client) == NULL) &&
+    const bool closed = ( (greeted)                                     &&
+                          (client.state == D_SMTP_CLIENT_CLOSED)        &&
+                          (client.connection == NULL)                   &&
+                          (client.reader.connection == NULL)            &&
+                          (client.reply.code == 250u)                   &&
+                          (peer->closes == 0)                           &&
+                          (d_smtp_client_tls_session(&client) == NULL)  &&
                           (d_smtp_client_tls_session(NULL) == NULL) );
     const bool again  = d_tests_smtp_attached_afresh(&client,
                                                      connection);
@@ -694,10 +694,10 @@ d_tests_smtp_breaks(
 
     d_smtp_client_init(&client);
 
-    if ( (peer)                              &&
+    if ( (peer)                               &&
          (d_tests_net_peer_say(peer,
                                "",
-                               "220 x\r\n")) &&
+                               "220 x\r\n"))  &&
          ( (!_case->after_ehlo) ||
            (d_tests_net_peer_say(peer,
                                  "EHLO",
@@ -709,13 +709,13 @@ d_tests_smtp_breaks(
         broken = ( (d_smtp_client_attach(&client,
                                          d_tests_net_peer_connection(peer,
                                                                      true),
-                                         false) == D_SMTP_OK)     &&
-                   (d_smtp_client_greeting(&client) == D_SMTP_OK) &&
+                                         false) == D_SMTP_OK)      &&
+                   (d_smtp_client_greeting(&client) == D_SMTP_OK)  &&
                    (d_smtp_client_hello(&client,
                                         "c.example") ==
-                    _case->status)                                &&
-                   (client.reader.net_error == _case->cause)      &&
-                   (client.tls_status == D_TLS_OK)                &&
+                    _case->status)                                 &&
+                   (client.reader.net_error == _case->cause)       &&
+                   (client.tls_status == D_TLS_OK)                 &&
                    (client.state == D_SMTP_CLIENT_HELLO) );
     }
 
@@ -769,26 +769,26 @@ d_tests_smtp_client_failures(
 
     d_smtp_client_init(&client);
 
-    const bool refused = ( (peer)                    &&
+    const bool refused = ( (peer)                     &&
                            (d_smtp_client_attach(
                                 &client,
                                 d_tests_net_peer_connection(peer,
                                                             true),
-                                false) == D_SMTP_OK) &&
+                                false) == D_SMTP_OK)  &&
                            (d_smtp_client_greeting(&client) ==
-                            D_SMTP_ERROR_REJECTED)   &&
+                            D_SMTP_ERROR_REJECTED)    &&
                            (client.reply.code == 554u) );
 
     d_smtp_client_close(&client);
 
-    const bool hung_up = ( (gone)                    &&
+    const bool hung_up = ( (gone)                     &&
                            (d_smtp_client_attach(
                                 &client,
                                 d_tests_net_peer_connection(gone,
                                                             true),
-                                false) == D_SMTP_OK) &&
+                                false) == D_SMTP_OK)  &&
                            (d_smtp_client_greeting(&client) ==
-                            D_SMTP_ERROR_CLOSED)     &&
+                            D_SMTP_ERROR_CLOSED)      &&
                            (client.reader.net_error == D_NET_OK) );
 
     result = D_TESTS_NET_ASSERT(broken,
@@ -829,11 +829,11 @@ d_tests_smtp_long_greeting(void)
            "220 ",
            4u);
 
-    const bool said = ( (peer)                                      &&
+    const bool said = ( (peer)                                       &&
                         (d_tests_net_peer_say_bytes(peer,
                                                     "",
                                                     first,
-                                                    sizeof(first))) &&
+                                                    sizeof(first)))  &&
                         (d_tests_net_peer_say(peer,
                                               "",
                                               "xxxx\r\n")) );
@@ -873,9 +873,9 @@ d_tests_smtp_truncated_greeting(void)
         kept = ( (d_smtp_client_attach(&client,
                                        d_tests_net_peer_connection(peer,
                                                                    true),
-                                       false) == D_SMTP_OK)     &&
-                 (d_smtp_client_greeting(&client) == D_SMTP_OK) &&
-                 (client.reply.code == 220u)                    &&
+                                       false) == D_SMTP_OK)      &&
+                 (d_smtp_client_greeting(&client) == D_SMTP_OK)  &&
+                 (client.reply.code == 220u)                     &&
                  (client.reply.truncated) );
         d_smtp_client_close(&client);
     }
@@ -920,23 +920,23 @@ d_tests_smtp_client_replies(
     {
         classes = ( (d_smtp_client_mail(&client,
                                         &envelope,
-                                        0u) == D_SMTP_OK)              &&
+                                        0u) == D_SMTP_OK)               &&
                     (d_smtp_client_rcpt(&client,
-                                        "b@example.org") == D_SMTP_OK) &&
+                                        "b@example.org") == D_SMTP_OK)  &&
                     (d_smtp_client_data(&client,
                                         "x",
-                                        1u) == D_SMTP_ERROR_REJECTED)  &&
-                    (client.reply.code == 299u)                        &&
+                                        1u) == D_SMTP_ERROR_REJECTED)   &&
+                    (client.reply.code == 299u)                         &&
                     (d_smtp_client_data(&client,
                                         "x",
-                                        1u) == D_SMTP_ERROR_REJECTED)  &&
-                    (client.reply.code == 400u)                        &&
-                    (client.state == D_SMTP_CLIENT_MAIL)               &&
+                                        1u) == D_SMTP_ERROR_REJECTED)   &&
+                    (client.reply.code == 400u)                         &&
+                    (client.state == D_SMTP_CLIENT_MAIL)                &&
                     (d_smtp_client_data(&client,
                                         "x",
-                                        1u) == D_SMTP_ERROR_REJECTED)  &&
-                    (client.reply.code == 554u)                        &&
-                    (client.state == D_SMTP_CLIENT_READY)              &&
+                                        1u) == D_SMTP_ERROR_REJECTED)   &&
+                    (client.reply.code == 554u)                         &&
+                    (client.state == D_SMTP_CLIENT_READY)               &&
                     (d_tests_net_peer_sent(peer,
                                            "EHLO c.example\r\n"
                                            "MAIL FROM:<a@example.org>\r\n"
@@ -1087,9 +1087,9 @@ d_tests_smtp_sent_as(
                                      _envelope,
                                      _message,
                                      _length,
-                                     NULL) == D_SMTP_OK)    &&
-                 (client.state == D_SMTP_CLIENT_READY)      &&
-                 (d_smtp_client_quit(&client) == D_SMTP_OK) &&
+                                     NULL) == D_SMTP_OK)     &&
+                 (client.state == D_SMTP_CLIENT_READY)       &&
+                 (d_smtp_client_quit(&client) == D_SMTP_OK)  &&
                  (d_tests_net_peer_sent(peer,
                                         expected.data)) );
         d_smtp_client_close(&client);

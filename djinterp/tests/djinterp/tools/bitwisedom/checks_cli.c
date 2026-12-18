@@ -50,10 +50,9 @@
 #include <stdlib.h>   // calloc, malloc, free
 #include <string.h>   // memcmp, strcmp, strlen
 // djinterp
-#include "../../../../inc/djinterp/c/filesys/file_dir.h"  // d_dir_remove_all,
-                                                          // d_dir_create_parents
-#include "../../../../inc/djinterp/c/filesys/file_io.h"  // d_file_read_all,
-                                                         // d_file_write_all
+#include "../../../../inc/djinterp/c/filesys/file_dir.h"   // work directories
+#include "../../../../inc/djinterp/c/filesys/file_io.h"    // d_file_read_all,
+                                                           // d_file_write_all
 #include "../../../../inc/djinterp/c/filesys/file_path.h"  // d_path_dirname
 
 
@@ -70,10 +69,10 @@
 // command has included.
 #define D_TESTS_BITWISEDOM_CLI_SET_MAX 32
 
-// d_tests_bitwisedom_cli_unset
+// dj_internal_tests_bitwisedom_cli_unset
 //   constant: the variables of bitwisedom's own settings, unset for every
 // command unless `=` sets them.
-static const char* const d_tests_bitwisedom_cli_unset[] =
+static const char* const dj_internal_tests_bitwisedom_cli_unset[] =
 {
     "DJINTERP_BITWISEDOM_KEYS",
     "BITWISEDOM_BITWISEDOM_KEYS",
@@ -136,7 +135,7 @@ struct dj_tests_bitwisedom_transcript
  */
 static
 char
-d_tests_bitwisedom_cli_kind(
+d_internal_bitwisedom_cli_kind(
     const struct dj_tests_bitwisedom_line* _line
 )
 {
@@ -153,7 +152,7 @@ d_tests_bitwisedom_cli_kind(
  */
 static
 bool
-d_tests_bitwisedom_cli_rest(
+d_internal_bitwisedom_cli_rest(
     struct dj_tests_bitwisedom_text*       _text,
     const struct dj_tests_bitwisedom_line* _line
 )
@@ -182,7 +181,7 @@ d_tests_bitwisedom_cli_rest(
  */
 static
 bool
-d_tests_bitwisedom_cli_read(
+d_internal_bitwisedom_cli_read(
     struct dj_tests_bitwisedom_transcript* _transcript
 )
 {
@@ -211,8 +210,8 @@ d_tests_bitwisedom_cli_read(
     for (size_t at = 0u; at < size; ++at)
     {
         // a CR before an LF: left out
-        if ( (_transcript->text[at] == '\r') &&
-             (at + 1u < size)                &&
+        if ( (_transcript->text[at] == '\r')  &&
+             (at + 1u < size)                 &&
              (_transcript->text[at + 1u] == '\n') )
         {
             _transcript->crlf = true;
@@ -281,7 +280,8 @@ d_tests_bitwisedom_cli_read(
     // the items: a `$` or a `+` starts one
     for (size_t at = 0u; at < _transcript->count; ++at)
     {
-        const char kind = d_tests_bitwisedom_cli_kind(&_transcript->lines[at]);
+        const char kind =
+            d_internal_bitwisedom_cli_kind(&_transcript->lines[at]);
 
         // a line that starts no item: passed over
         if ( (kind != '$') &&
@@ -301,7 +301,7 @@ d_tests_bitwisedom_cli_read(
         while (item->end < _transcript->count)
         {
             const char next =
-                d_tests_bitwisedom_cli_kind(&_transcript->lines[item->end]);
+                d_internal_bitwisedom_cli_kind(&_transcript->lines[item->end]);
 
             // a file ends at its first line that is not `|`
             if ( (!item->command) &&
@@ -332,7 +332,7 @@ d_tests_bitwisedom_cli_read(
  */
 static
 void
-d_tests_bitwisedom_cli_release(
+d_internal_bitwisedom_cli_release(
     struct dj_tests_bitwisedom_transcript* _transcript
 )
 {
@@ -374,7 +374,7 @@ d_tests_bitwisedom_cli_release(
  */
 static
 size_t
-d_tests_bitwisedom_cli_split(
+d_internal_bitwisedom_cli_split(
     const char*                      _command,
     size_t                           _length,
     struct dj_tests_bitwisedom_text* _storage,
@@ -393,8 +393,8 @@ d_tests_bitwisedom_cli_split(
          ++at)
     {
         const char byte  = (at < _length) ? _command[at] : '\0';
-        const bool blank = ( (byte == ' ')  ||
-                             (byte == '\t') ||
+        const bool blank = ( (byte == ' ')   ||
+                             (byte == '\t')  ||
                              (byte == '\0') );
 
         // a word ends at a blank outside quotes, or at the end
@@ -437,8 +437,8 @@ d_tests_bitwisedom_cli_split(
         {
             quote = '\0';
         }
-        else if ( (byte == '\\')  &&
-                  (quote != '\'') &&
+        else if ( (byte == '\\')   &&
+                  (quote != '\'')  &&
                   (at + 1u < _length) )
         {
             ++at;
@@ -467,7 +467,7 @@ d_tests_bitwisedom_cli_split(
  */
 static
 bool
-d_tests_bitwisedom_cli_file(
+d_internal_bitwisedom_cli_file(
     const struct dj_tests_bitwisedom_transcript* _transcript,
     const struct dj_tests_bitwisedom_item*       _item
 )
@@ -481,11 +481,11 @@ d_tests_bitwisedom_cli_file(
     // its path: the work directory, then its name
     held = ( (d_tests_bitwisedom_text_add(&path,
                                           _transcript->work,
-                                          strlen(_transcript->work))) &&
+                                          strlen(_transcript->work)))  &&
              (d_tests_bitwisedom_text_add(&path,
                                           "/",
-                                          1u))                        &&
-             (name->length > 2u)                                      &&
+                                          1u))                         &&
+             (name->length > 2u)                                       &&
              (d_tests_bitwisedom_text_add(&path,
                                           name->text + 2,
                                           name->length - 2u)) );
@@ -496,8 +496,8 @@ d_tests_bitwisedom_cli_file(
            (at < _item->end) );
          ++at)
     {
-        held = d_tests_bitwisedom_cli_rest(&text,
-                                           &_transcript->lines[at]);
+        held = d_internal_bitwisedom_cli_rest(&text,
+                                              &_transcript->lines[at]);
     }
 
     // its directory, then itself
@@ -505,12 +505,12 @@ d_tests_bitwisedom_cli_file(
     {
         char* const directory = (char*)malloc(path.length + 2u);
 
-        held = ( (directory != NULL)                        &&
+        held = ( (directory != NULL)                         &&
                  (d_path_dirname(path.data,
                                  directory,
-                                 path.length + 2u) != NULL) &&
+                                 path.length + 2u) != NULL)  &&
                  (d_dir_create_parents(directory,
-                                       0755u) == 0)         &&
+                                       0755u) == 0)          &&
                  (d_file_write_all(path.data,
                                    text.data,
                                    text.length) == 0) );
@@ -549,7 +549,7 @@ d_tests_bitwisedom_cli_file(
  */
 static
 bool
-d_tests_bitwisedom_cli_written(
+d_internal_bitwisedom_cli_written(
     const char*                      _path,
     const char*                      _work,
     struct dj_tests_bitwisedom_text* _text
@@ -562,10 +562,10 @@ d_tests_bitwisedom_cli_written(
     bool                            held   = (bytes != NULL);
 
     // the prefix dropped: the work directory, then a slash
-    held = ( (held)                                       &&
+    held = ( (held)                                        &&
              (d_tests_bitwisedom_text_add(&prefix,
                                           _work,
-                                          strlen(_work))) &&
+                                          strlen(_work)))  &&
              (d_tests_bitwisedom_text_add(&prefix,
                                           "/",
                                           1u)) );
@@ -593,8 +593,8 @@ d_tests_bitwisedom_cli_written(
         }
 
         // any byte but a CR before an LF: kept
-        if ( (bytes[at] != '\r') ||
-             (at + 1u == size)   ||
+        if ( (bytes[at] != '\r')  ||
+             (at + 1u == size)    ||
              (bytes[at + 1u] != '\n') )
         {
             held = d_tests_bitwisedom_text_add(_text,
@@ -623,7 +623,7 @@ d_tests_bitwisedom_cli_written(
  */
 static
 bool
-d_tests_bitwisedom_cli_command(
+d_internal_bitwisedom_cli_command(
     struct dj_tests_bitwisedom_transcript* _transcript,
     struct dj_tests_bitwisedom_item*       _item,
     bool                                   _updating
@@ -650,12 +650,12 @@ d_tests_bitwisedom_cli_command(
     int                                          started = -1;
 
     // its words: a program the transcripts run, then its arguments
-    const size_t count = d_tests_bitwisedom_cli_split(line->text + 2,
-                                                      (line->length > 2u)
-                                                          ? line->length - 2u
-                                                          : 0u,
-                                                      &words,
-                                                      starts);
+    const size_t count = d_internal_bitwisedom_cli_split(line->text + 2,
+                                                         (line->length > 2u)
+                                                             ? line->length - 2u
+                                                             : 0u,
+                                                         &words,
+                                                         starts);
 
     (void)snprintf(name,
                    sizeof(name),
@@ -703,19 +703,19 @@ d_tests_bitwisedom_cli_command(
     // the home every command has, and the width
     held = ( (d_tests_bitwisedom_text_add(&home,
                                           "XDG_CONFIG_HOME=",
-                                          16u))                       &&
+                                          16u))                        &&
              (d_tests_bitwisedom_text_add(&home,
                                           _transcript->work,
-                                          strlen(_transcript->work))) &&
+                                          strlen(_transcript->work)))  &&
              (d_tests_bitwisedom_text_add(&home,
                                           "\nHOME=",
-                                          6u))                        &&
+                                          6u))                         &&
              (d_tests_bitwisedom_text_add(&home,
                                           _transcript->work,
-                                          strlen(_transcript->work))) &&
+                                          strlen(_transcript->work)))  &&
              (d_tests_bitwisedom_text_add(&home,
                                           "\nAPPDATA=",
-                                          9u))                        &&
+                                          9u))                         &&
              (d_tests_bitwisedom_text_add(&home,
                                           _transcript->work,
                                           strlen(_transcript->work))) );
@@ -751,24 +751,24 @@ d_tests_bitwisedom_cli_command(
         const struct dj_tests_bitwisedom_line* const each =
             &_transcript->lines[at];
         const char                                   kind =
-            d_tests_bitwisedom_cli_kind(each);
+            d_internal_bitwisedom_cli_kind(each);
 
         switch (kind)
         {
             // what it reads, writes and exits with
             case '<':
-                held = d_tests_bitwisedom_cli_rest(&input,
-                                                   each);
+                held = d_internal_bitwisedom_cli_rest(&input,
+                                                      each);
                 break;
 
             case '>':
-                held = d_tests_bitwisedom_cli_rest(&want_out,
-                                                   each);
+                held = d_internal_bitwisedom_cli_rest(&want_out,
+                                                      each);
                 break;
 
             case '!':
-                held = d_tests_bitwisedom_cli_rest(&want_err,
-                                                   each);
+                held = d_internal_bitwisedom_cli_rest(&want_err,
+                                                      each);
                 break;
 
             case '?':
@@ -818,22 +818,22 @@ d_tests_bitwisedom_cli_command(
     // where it reads and writes: files beside the work directory
     const size_t base = files.length;
 
-    held = ( (held)                                                   &&
+    held = ( (held)                                                    &&
              (d_tests_bitwisedom_text_add(&files,
                                           _transcript->work,
-                                          strlen(_transcript->work))) &&
+                                          strlen(_transcript->work)))  &&
              (d_tests_bitwisedom_text_add(&files,
                                           ".stdin",
-                                          7u))                        &&
+                                          7u))                         &&
              (d_tests_bitwisedom_text_add(&files,
                                           _transcript->work,
-                                          strlen(_transcript->work))) &&
+                                          strlen(_transcript->work)))  &&
              (d_tests_bitwisedom_text_add(&files,
                                           ".stdout",
-                                          8u))                        &&
+                                          8u))                         &&
              (d_tests_bitwisedom_text_add(&files,
                                           _transcript->work,
-                                          strlen(_transcript->work))) &&
+                                          strlen(_transcript->work)))  &&
              (d_tests_bitwisedom_text_add(&files,
                                           ".stderr",
                                           8u)) );
@@ -862,20 +862,20 @@ d_tests_bitwisedom_cli_command(
         run.output = out_path;
         run.error  = err_path;
         run.set    = set;
-        run.unset  = d_tests_bitwisedom_cli_unset;
+        run.unset  = dj_internal_tests_bitwisedom_cli_unset;
 
         started = d_tests_bitwisedom_run(&run,
                                          &_item->status);
     }
 
-    held = ( (held)                                           &&
-             (started == 0)                                   &&
-             (d_tests_bitwisedom_cli_written(out_path,
-                                             _transcript->work,
-                                             &_item->output)) &&
-             (d_tests_bitwisedom_cli_written(err_path,
-                                             _transcript->work,
-                                             &_item->error)) );
+    held = ( (held)                                               &&
+             (started == 0)                                       &&
+             (d_internal_bitwisedom_cli_written(out_path,
+                                                _transcript->work,
+                                                &_item->output))  &&
+             (d_internal_bitwisedom_cli_written(err_path,
+                                                _transcript->work,
+                                                &_item->error)) );
 
     // it did not run: nothing to compare
     if (!d_test_suite_require(held,
@@ -896,13 +896,13 @@ d_tests_bitwisedom_cli_command(
 
     // what it did against what the transcript says
     _item->differs = ( (held) &&
-                       ( (_item->output.length != want_out.length) ||
-                         (_item->error.length != want_err.length)  ||
+                       ( (_item->output.length != want_out.length)  ||
+                         (_item->error.length != want_err.length)   ||
                          (strcmp(said_status,
-                                 want_status) != 0)                ||
+                                 want_status) != 0)                 ||
                          (memcmp(_item->output.data,
                                  (want_out.data == NULL) ? "" : want_out.data,
-                                 want_out.length) != 0)            ||
+                                 want_out.length) != 0)             ||
                          (memcmp(_item->error.data,
                                  (want_err.data == NULL) ? "" : want_err.data,
                                  want_err.length) != 0) ) );
@@ -991,7 +991,7 @@ d_tests_bitwisedom_cli_command(
  */
 static
 bool
-d_tests_bitwisedom_cli_put(
+d_internal_bitwisedom_cli_put(
     struct dj_tests_bitwisedom_text*       _out,
     char                                   _kind,
     const struct dj_tests_bitwisedom_text* _written,
@@ -1020,14 +1020,14 @@ d_tests_bitwisedom_cli_put(
 
         held = ( (d_tests_bitwisedom_text_add(_out,
                                               &_kind,
-                                              1u))                   &&
+                                              1u))                    &&
                  ( (stop == start) ||
                    ( (d_tests_bitwisedom_text_add(_out,
                                                   " ",
                                                   1u)) &&
                      (d_tests_bitwisedom_text_add(_out,
                                                   _written->data + start,
-                                                  stop - start)) ) ) &&
+                                                  stop - start)) ) )  &&
                  (d_tests_bitwisedom_text_add(_out,
                                               _end,
                                               strlen(_end))) );
@@ -1048,7 +1048,7 @@ d_tests_bitwisedom_cli_put(
  */
 static
 bool
-d_tests_bitwisedom_cli_outputs(
+d_internal_bitwisedom_cli_outputs(
     struct dj_tests_bitwisedom_text*       _out,
     const struct dj_tests_bitwisedom_item* _item,
     bool                                   _said,
@@ -1063,14 +1063,14 @@ d_tests_bitwisedom_cli_outputs(
                    _item->status,
                    _end);
 
-    return ( (d_tests_bitwisedom_cli_put(_out,
-                                         '>',
-                                         &_item->output,
-                                         _end)) &&
-             (d_tests_bitwisedom_cli_put(_out,
-                                         '!',
-                                         &_item->error,
-                                         _end)) &&
+    return ( (d_internal_bitwisedom_cli_put(_out,
+                                            '>',
+                                            &_item->output,
+                                            _end))  &&
+             (d_internal_bitwisedom_cli_put(_out,
+                                            '!',
+                                            &_item->error,
+                                            _end))  &&
              ( ( (_item->status == 0) &&
                  (!_said) ) ||
                (d_tests_bitwisedom_text_add(_out,
@@ -1093,7 +1093,7 @@ d_tests_bitwisedom_cli_outputs(
  */
 static
 bool
-d_tests_bitwisedom_cli_update(
+d_internal_bitwisedom_cli_update(
     const struct dj_tests_bitwisedom_transcript* _transcript
 )
 {
@@ -1116,8 +1116,8 @@ d_tests_bitwisedom_cli_update(
         bool                                         said  = false;
 
         // where a command that differs takes its new lines
-        if ( (item != NULL)  &&
-             (item->command) &&
+        if ( (item != NULL)   &&
+             (item->command)  &&
              (item->differs) )
         {
             size_t after = item->first + 1u;
@@ -1126,11 +1126,11 @@ d_tests_bitwisedom_cli_update(
             for (size_t each = item->first + 1u; each < item->end; ++each)
             {
                 const char kind =
-                    d_tests_bitwisedom_cli_kind(&_transcript->lines[each]);
+                    d_internal_bitwisedom_cli_kind(&_transcript->lines[each]);
 
                 // an output line: the first one is the place
-                if ( (kind == '>') ||
-                     (kind == '!') ||
+                if ( (kind == '>')  ||
+                     (kind == '!')  ||
                      (kind == '?') )
                 {
                     place = (place == stop) ? each : place;
@@ -1159,36 +1159,36 @@ d_tests_bitwisedom_cli_update(
             const struct dj_tests_bitwisedom_line* const line =
                 &_transcript->lines[each];
             const char                                   kind =
-                d_tests_bitwisedom_cli_kind(line);
+                d_internal_bitwisedom_cli_kind(line);
             const bool                                   ours =
-                ( (item != NULL)  &&
-                  (item->command) &&
-                  (item->differs) &&
+                ( (item != NULL)   &&
+                  (item->command)  &&
+                  (item->differs)  &&
                   (each > item->first) );
 
             // the place: the new output lines
             if ( (ours) &&
                  (each == place) )
             {
-                held = d_tests_bitwisedom_cli_outputs(&out,
-                                                      item,
-                                                      said,
-                                                      end);
+                held = d_internal_bitwisedom_cli_outputs(&out,
+                                                         item,
+                                                         said,
+                                                         end);
             }
 
             // an old output line: left out
             if ( (ours) &&
-                 ( (kind == '>') ||
-                   (kind == '!') ||
+                 ( (kind == '>')  ||
+                   (kind == '!')  ||
                    (kind == '?') ) )
             {
                 continue;
             }
 
-            held = ( (held)                                      &&
+            held = ( (held)                                       &&
                      (d_tests_bitwisedom_text_add(&out,
                                                   line->text,
-                                                  line->length)) &&
+                                                  line->length))  &&
                      ( ( (each + 1u == _transcript->count) &&
                          (!_transcript->last) ) ||
                        (d_tests_bitwisedom_text_add(&out,
@@ -1197,16 +1197,16 @@ d_tests_bitwisedom_cli_update(
         }
 
         // new lines that go at the end of the command
-        if ( (held)          &&
-             (item != NULL)  &&
-             (item->command) &&
-             (item->differs) &&
+        if ( (held)           &&
+             (item != NULL)   &&
+             (item->command)  &&
+             (item->differs)  &&
              (place == stop) )
         {
-            held = d_tests_bitwisedom_cli_outputs(&out,
-                                                  item,
-                                                  said,
-                                                  end);
+            held = d_internal_bitwisedom_cli_outputs(&out,
+                                                     item,
+                                                     said,
+                                                     end);
         }
 
         next = stop;
@@ -1274,7 +1274,7 @@ d_tests_bitwisedom_cli(void)
                                  __LINE__);
 
     ready = ( (ready) &&
-              (d_tests_bitwisedom_cli_read(&transcript)) );
+              (d_internal_bitwisedom_cli_read(&transcript)) );
     held  = ready;
 
     // each command run, and each file written, in order
@@ -1289,8 +1289,8 @@ d_tests_bitwisedom_cli(void)
         if (!item->command)
         {
             // not written: the check fails, and the commands still run
-            if (!d_tests_bitwisedom_cli_file(&transcript,
-                                             item))
+            if (!d_internal_bitwisedom_cli_file(&transcript,
+                                                item))
             {
                 held = false;
             }
@@ -1301,9 +1301,9 @@ d_tests_bitwisedom_cli(void)
         ++commands;
 
         // a command: run and compared
-        if (!d_tests_bitwisedom_cli_command(&transcript,
-                                            item,
-                                            updating))
+        if (!d_internal_bitwisedom_cli_command(&transcript,
+                                               item,
+                                               updating))
         {
             held = false;
         }
@@ -1320,7 +1320,7 @@ d_tests_bitwisedom_cli(void)
          (changed) )
     {
         // not rewritten: the check fails
-        if (!d_tests_bitwisedom_cli_update(&transcript))
+        if (!d_internal_bitwisedom_cli_update(&transcript))
         {
             held = false;
         }
@@ -1329,7 +1329,7 @@ d_tests_bitwisedom_cli(void)
     (void)d_test_suite_note_current("%lu commands, %s",
                                     (unsigned long)commands,
                                     transcript.path);
-    d_tests_bitwisedom_cli_release(&transcript);
+    d_internal_bitwisedom_cli_release(&transcript);
 
     return held;
 }

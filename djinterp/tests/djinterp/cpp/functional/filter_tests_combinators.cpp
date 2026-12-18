@@ -153,10 +153,10 @@ run_combinators_tests
 */
 bool run_combinators_tests()
 {
-    return ( test_combinators_union()                  &&
-             test_combinators_union_empty_list()       &&
-             test_combinators_intersection()           &&
-             test_combinators_intersection_zero_chains() &&
+    return ( test_combinators_union()                     &&
+             test_combinators_union_empty_list()          &&
+             test_combinators_intersection()              &&
+             test_combinators_intersection_zero_chains()  &&
              test_combinators_difference() );
 }
 

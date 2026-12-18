@@ -59,17 +59,17 @@ d_tests_test_common_identifier_types(void)
     D_TEST_REQUIRE(sizeof(D_TEST_NO_CALLABLE) ==
                    sizeof(dj_test_callable_id));
 
-    D_TEST_REQUIRE( (sizeof(dj_test_status) == 1) ||
-                    (sizeof(dj_test_status) == 2) ||
-                    (sizeof(dj_test_status) == 4) ||
+    D_TEST_REQUIRE( (sizeof(dj_test_status) == 1)  ||
+                    (sizeof(dj_test_status) == 2)  ||
+                    (sizeof(dj_test_status) == 4)  ||
                     (sizeof(dj_test_status) == 8) );
-    D_TEST_REQUIRE( (sizeof(dj_test_type_id) == 1) ||
-                    (sizeof(dj_test_type_id) == 2) ||
-                    (sizeof(dj_test_type_id) == 4) ||
+    D_TEST_REQUIRE( (sizeof(dj_test_type_id) == 1)  ||
+                    (sizeof(dj_test_type_id) == 2)  ||
+                    (sizeof(dj_test_type_id) == 4)  ||
                     (sizeof(dj_test_type_id) == 8) );
-    D_TEST_REQUIRE( (sizeof(dj_test_callable_id) == 1) ||
-                    (sizeof(dj_test_callable_id) == 2) ||
-                    (sizeof(dj_test_callable_id) == 4) ||
+    D_TEST_REQUIRE( (sizeof(dj_test_callable_id) == 1)  ||
+                    (sizeof(dj_test_callable_id) == 2)  ||
+                    (sizeof(dj_test_callable_id) == 4)  ||
                     (sizeof(dj_test_callable_id) == 8) );
 
     return true;

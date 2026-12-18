@@ -17,19 +17,20 @@
 *
 * OPTIONS
 * -------
-*   None: a number keeps its text and an object its members' order, as the
-* description says.
+*   None: nothing in this header is chosen at run time. A number keeps its text
+* and an object its members' order, as the description says.
 *
 * CONFIGURATION
 * -------------
-*   None of its own. Below C++17 the file is empty rather than an error
-* (D_ENV_LANG_IS_CPP17_OR_HIGHER), as every header of bitwisedom's is.
+*   None: no knob of its own changes it. Below C++17 the file is empty rather
+* than an error (D_ENV_LANG_IS_CPP17_OR_HIGHER), as every header of bitwisedom's
+* is.
 *
 *
 * path:      /inc/djinterp/tools/bitwisedom/json.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -111,8 +112,7 @@ struct DJsonValue
      * @param[in] _flag  the flag.
      * @return the value.
      */
-    D_NODISCARD
-    static
+    D_NODISCARD static
     DJsonValue boolean(
         bool _flag
     );
@@ -123,8 +123,7 @@ struct DJsonValue
      * @param[in] _number  the number.
      * @return the value.
      */
-    D_NODISCARD
-    static
+    D_NODISCARD static
     DJsonValue number(
         DI64 _number
     );
@@ -135,8 +134,7 @@ struct DJsonValue
      * @param[in] _number  the number.
      * @return the value.
      */
-    D_NODISCARD
-    static
+    D_NODISCARD static
     DJsonValue real(
         double _number
     );
@@ -147,8 +145,7 @@ struct DJsonValue
      * @param[in] _text  the text.
      * @return the value.
      */
-    D_NODISCARD
-    static
+    D_NODISCARD static
     DJsonValue string(
         const std::string& _text
     );
@@ -158,8 +155,7 @@ struct DJsonValue
      *
      * @return the value.
      */
-    D_NODISCARD
-    static
+    D_NODISCARD static
     DJsonValue array();
 
     /**
@@ -167,8 +163,7 @@ struct DJsonValue
      *
      * @return the value.
      */
-    D_NODISCARD
-    static
+    D_NODISCARD static
     DJsonValue object();
 
     /**

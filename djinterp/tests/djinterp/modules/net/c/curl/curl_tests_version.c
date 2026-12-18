@@ -123,10 +123,10 @@ d_tests_curl_on_header(
         (struct dj_tests_curl_take*)_context;
 
     // the peer's field, its value if it fits
-    if ( (_name.length == 6u) &&
+    if ( (_name.length == 6u)  &&
          (memcmp(_name.data,
                  "x-peer",
-                 6u) == 0) &&
+                 6u) == 0)     &&
          (_value.length < sizeof(take->peer)) )
     {
         memcpy(take->peer,
@@ -317,9 +317,9 @@ d_tests_curl_version_refused(
                                 "an unlisted HTTP version is refused",
                                 _suite) && passed;
     passed = D_TESTS_NET_ASSERT( (result.status ==
-                                  D_CURL_ERROR_INVALID_ARGUMENT) &&
-                                 (result.code == 0)              &&
-                                 (result.http_status == 0)       &&
+                                  D_CURL_ERROR_INVALID_ARGUMENT)  &&
+                                 (result.code == 0)               &&
+                                 (result.http_status == 0)        &&
                                  (result.http_version ==
                                   D_HTTP_VERSION_UNKNOWN),
                                  TEST,
@@ -421,9 +421,9 @@ d_tests_curl_prior_knowledge(
                                  TEST,
                                  "the transfer completes with a 200",
                                  _suite) && passed;
-    passed = D_TESTS_NET_ASSERT( (peer.saw_preface)  &&
-                                 (!peer.saw_upgrade) &&
-                                 (peer.answered_h2)  &&
+    passed = D_TESTS_NET_ASSERT( (peer.saw_preface)   &&
+                                 (!peer.saw_upgrade)  &&
+                                 (peer.answered_h2)   &&
                                  (peer.outcome == D_NET_OK),
                                  TEST,
                                  "the peer saw HTTP/2 from the first byte",
@@ -484,10 +484,10 @@ d_tests_curl_upgrade(
                                  TEST,
                                  "the transfer completes with a 200",
                                  _suite) && passed;
-    passed = D_TESTS_NET_ASSERT( (!peer.saw_preface) &&
-                                 (peer.saw_upgrade)  &&
+    passed = D_TESTS_NET_ASSERT( (!peer.saw_preface)        &&
+                                 (peer.saw_upgrade)         &&
                                  (strcmp(peer.version,
-                                         "HTTP/1.1") == 0) &&
+                                         "HTTP/1.1") == 0)  &&
                                  (peer.answered_h2),
                                  TEST,
                                  "an HTTP/1.1 request asked to upgrade",
@@ -542,10 +542,10 @@ d_tests_curl_upgrade_declined(
                                  TEST,
                                  "the upgrade was asked, and declined",
                                  _suite) && passed;
-    passed = D_TESTS_NET_ASSERT( (result.status == D_CURL_OK)            &&
-                                 (result.http_status == 200)             &&
+    passed = D_TESTS_NET_ASSERT( (result.status == D_CURL_OK)  &&
+                                 (result.http_status == 200)   &&
                                  (result.http_version ==
-                                  D_HTTP_VERSION_1_1)                    &&
+                                  D_HTTP_VERSION_1_1)          &&
                                  (strcmp(take.body,
                                          "hello h1") == 0),
                                  TEST,
@@ -591,17 +591,17 @@ d_tests_curl_http1_only(
         return false;
     }
 
-    passed = D_TESTS_NET_ASSERT( (!peer.saw_preface)                &&
-                                 (!peer.saw_upgrade)                &&
+    passed = D_TESTS_NET_ASSERT( (!peer.saw_preface)  &&
+                                 (!peer.saw_upgrade)  &&
                                  (strcmp(peer.version,
                                          "HTTP/1.1") == 0),
                                  TEST,
                                  "a plain HTTP/1.1 request",
                                  _suite) && passed;
-    passed = D_TESTS_NET_ASSERT( (result.status == D_CURL_OK)            &&
-                                 (result.http_status == 200)             &&
+    passed = D_TESTS_NET_ASSERT( (result.status == D_CURL_OK)  &&
+                                 (result.http_status == 200)   &&
                                  (result.http_version ==
-                                  D_HTTP_VERSION_1_1)                    &&
+                                  D_HTTP_VERSION_1_1)          &&
                                  (strcmp(take.peer,
                                          "h1") == 0),
                                  TEST,
@@ -652,9 +652,9 @@ d_tests_curl_http1_0(
                                 TEST,
                                 "an HTTP/1.0 request",
                                 _suite) && passed;
-    passed = D_TESTS_NET_ASSERT( (result.status == D_CURL_OK)            &&
+    passed = D_TESTS_NET_ASSERT( (result.status == D_CURL_OK)  &&
                                  (result.http_version ==
-                                  D_HTTP_VERSION_1_0)                    &&
+                                  D_HTTP_VERSION_1_0)          &&
                                  (strcmp(take.body,
                                          "hello h1") == 0),
                                  TEST,
@@ -999,9 +999,9 @@ d_tests_curl_http3_in_clear(
         return false;
     }
 
-    passed = D_TESTS_NET_ASSERT( (!peer.saw_preface)               &&
-                                 (!peer.saw_upgrade)               &&
-                                 (result.status == D_CURL_OK)      &&
+    passed = D_TESTS_NET_ASSERT( (!peer.saw_preface)           &&
+                                 (!peer.saw_upgrade)           &&
+                                 (result.status == D_CURL_OK)  &&
                                  (result.http_version ==
                                   D_HTTP_VERSION_1_1),
                                  TEST,
@@ -1022,11 +1022,11 @@ d_tests_curl_http3_in_clear(
         d_tests_curl_peer_finish(&peer);
     }
 
-    passed = D_TESTS_NET_ASSERT( (started)                            &&
-                                 (result.status != D_CURL_OK)         &&
+    passed = D_TESTS_NET_ASSERT( (started)                     &&
+                                 (result.status != D_CURL_OK)  &&
                                  (result.http_version ==
-                                  D_HTTP_VERSION_UNKNOWN)             &&
-                                 (peer.version[0] == '\0')            &&
+                                  D_HTTP_VERSION_UNKNOWN)      &&
+                                 (peer.version[0] == '\0')     &&
                                  (!peer.saw_preface),
                                  TEST,
                                  "HTTP_3_ONLY in the clear fails, unsent",

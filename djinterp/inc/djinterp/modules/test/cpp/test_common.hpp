@@ -32,13 +32,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/modules/test/cpp/test_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.14
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 /*
@@ -50,8 +50,7 @@ TABLE OF CONTENTS
     2.  DTestCallableId
 2.  NODE METADATA
     -------------
-    1.  DBasicMetadata
-    2.  DTestMetadata
+    1.  DTestMetadata
 3.  STATUS
     ------
     1.  DTestStatus
@@ -88,6 +87,22 @@ TABLE OF CONTENTS
 
 NS_DJINTERP
 NS_TEST
+
+// forward declarations
+// DBasicMetadata: the default key and value metadata a node carries, completed
+// in test_object.hpp. Declared in this header, which both test_object.hpp and
+// test_event.hpp include, so both can name the default instantiation without
+// either including the other. Key is the key type and Value the mapped value
+// (std::string each, by default); Container holds the DKvPair<Key, Value> rows
+// (a std::vector of them, by default). The default arguments live on this
+// declaration alone: a class template's default arguments may appear on only
+// one declaration, and the definition in test_object.hpp leaves them out.
+// Having them here is what lets test_event.hpp spell DTestMetadata for its
+// DBasicTest alias while it sits below test_object.hpp in the include chain.
+template<typename Key       = std::string,
+         typename Value     = std::string,
+         typename Container = std::vector< ::djinterp::DKvPair<Key, Value> > >
+class DBasicMetadata;
 
 
 //==============================================================================
@@ -138,27 +153,7 @@ D_STATIC D_CONSTEXPR DTestCallableId k_no_callable =
 // 2.  NODE METADATA
 //==============================================================================
 
-// 2.1    DBasicMetadata
-//------------------------------------------------------------------------------
-// DBasicMetadata
-//   class: the default key and value metadata a node carries, declared here
-// and completed in test_object.hpp. It is declared in this header, which both
-// test_object.hpp and test_event.hpp include, so both can name the default
-// instantiation without either including the other. Key is the key type and
-// Value the mapped value (std::string each, by default); Container holds the
-// DKvPair<Key, Value> rows (a std::vector of them, by default).
-//
-//   The default arguments live on this declaration alone: a class template's
-// default arguments may appear on only one declaration, and the definition in
-// test_object.hpp leaves them out. Having them here is what lets
-// test_event.hpp spell DTestMetadata for its DBasicTest alias while it sits
-// below test_object.hpp in the include chain.
-template<typename Key       = std::string,
-         typename Value     = std::string,
-         typename Container = std::vector< ::djinterp::DKvPair<Key, Value> > >
-class DBasicMetadata;
-
-// 2.2    DTestMetadata
+// 2.1    DTestMetadata
 //------------------------------------------------------------------------------
 // DTestMetadata
 //   type: the default metadata container, DBasicMetadata with every argument

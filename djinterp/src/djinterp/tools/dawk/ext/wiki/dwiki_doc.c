@@ -354,8 +354,8 @@ d_internal_make_parents(
         const int made = d_internal_make_directory(copy);
 
         // made, or there already; past a drive's `C:` on Windows
-        if ( (made != 0)                      &&
-             (!d_internal_is_directory(copy)) &&
+        if ( (made != 0)                       &&
+             (!d_internal_is_directory(copy))  &&
              ( (at < 2u)              ||
                (copy[at - 1u] != ':') ) )
         {
@@ -447,14 +447,14 @@ d_internal_write_file(
     const bool closed  = (fclose(file) == 0);
 
     // a rename that will not replace a file is tried again once it is gone
-    bool renamed = ( (written)            &&
-                     (closed)             &&
+    bool renamed = ( (written)  &&
+                     (closed)   &&
                      (rename(part,
                              _path) == 0) );
 
     // a rename that would not replace a file
-    if ( (written) &&
-         (closed) &&
+    if ( (written)  &&
+         (closed)   &&
          (!renamed) )
     {
         (void)remove(_path);
@@ -814,17 +814,17 @@ d_internal_same_block(
     const struct dj_wiki_block* const a = &_old->blocks[_left];
     const struct dj_wiki_block* const b = &_new->blocks[_right];
 
-    return ( (a->kind == b->kind) &&
+    return ( (a->kind == b->kind)                         &&
              (d_internal_moved(a->start,
-                               _shift) == b->start) &&
+                               _shift) == b->start)       &&
              (d_internal_moved(a->end,
-                               _shift) == b->end) &&
-             (a->depth == b->depth) &&
-             (a->level == b->level) &&
-             (a->marker == b->marker) &&
-             (a->segment_count == b->segment_count) &&
+                               _shift) == b->end)         &&
+             (a->depth == b->depth)                       &&
+             (a->level == b->level)                       &&
+             (a->marker == b->marker)                     &&
+             (a->segment_count == b->segment_count)       &&
              (d_internal_moved(a->info_start,
-                               _shift) == b->info_start) &&
+                               _shift) == b->info_start)  &&
              (d_internal_moved(a->info_end,
                                _shift) == b->info_end) );
 }
@@ -853,17 +853,17 @@ d_internal_same_heading(
     const struct dj_wiki_heading* const a = &_old->headings[_left];
     const struct dj_wiki_heading* const b = &_new->headings[_right];
 
-    return ( (a->level == b->level) &&
-             (a->top == b->top) &&
-             (a->setext == b->setext) &&
+    return ( (a->level == b->level)                        &&
+             (a->top == b->top)                            &&
+             (a->setext == b->setext)                      &&
              (d_internal_moved(a->start,
-                               _shift) == b->start) &&
+                               _shift) == b->start)        &&
              (d_internal_moved(a->end,
-                               _shift) == b->end) &&
+                               _shift) == b->end)          &&
              (d_internal_moved(a->title_start,
-                               _shift) == b->title_start) &&
+                               _shift) == b->title_start)  &&
              (d_internal_moved(a->title_end,
-                               _shift) == b->title_end) &&
+                               _shift) == b->title_end)    &&
              (d_internal_same_text(a->title,
                                    b->title)) );
 }
@@ -892,34 +892,34 @@ d_internal_same_link(
     const struct dj_wiki_link* const b = &_new->links[_right];
 
     // a reference's destination is its definition's, which may have changed
-    return ( (a->form == b->form) &&
-             (a->embedded == b->embedded) &&
+    return ( (a->form == b->form)                           &&
+             (a->embedded == b->embedded)                   &&
              (d_internal_moved(a->start,
-                               _shift) == b->start) &&
+                               _shift) == b->start)         &&
              (d_internal_moved(a->end,
-                               _shift) == b->end) &&
+                               _shift) == b->end)           &&
              (d_internal_moved(a->close,
-                               _shift) == b->close) &&
+                               _shift) == b->close)         &&
              (d_internal_moved(a->target_start,
-                               _shift) == b->target_start) &&
+                               _shift) == b->target_start)  &&
              (d_internal_moved(a->target_end,
-                               _shift) == b->target_end) &&
+                               _shift) == b->target_end)    &&
              (d_internal_moved(a->label_start,
-                               _shift) == b->label_start) &&
+                               _shift) == b->label_start)   &&
              (d_internal_moved(a->label_end,
-                               _shift) == b->label_end) &&
+                               _shift) == b->label_end)     &&
              (d_internal_moved(a->title_start,
-                               _shift) == b->title_start) &&
+                               _shift) == b->title_start)   &&
              (d_internal_moved(a->title_end,
-                               _shift) == b->title_end) &&
+                               _shift) == b->title_end)     &&
              (d_internal_same_text(a->label,
-                                   b->label)) &&
+                                   b->label))               &&
              ( (a->form == D_WIKI_FORM_REFERENCE) ||
-               ( (a->to == b->to) &&
+               ( (a->to == b->to)                   &&
                  (d_internal_same_text(a->target,
-                                       b->target)) &&
+                                       b->target))  &&
                  (d_internal_same_text(a->page,
-                                       b->page)) &&
+                                       b->page))    &&
                  (d_internal_same_text(a->anchor,
                                        b->anchor)) ) ) );
 }
@@ -949,16 +949,16 @@ d_internal_same_template(
     const struct dj_wiki_template* const b = &_new->templates[_right];
 
     // the template, then each of its arguments
-    if ( (a->kind != b->kind) ||
+    if ( (a->kind != b->kind)                         ||
          (d_internal_moved(a->start,
-                           _shift) != b->start) ||
+                           _shift) != b->start)       ||
          (d_internal_moved(a->end,
-                           _shift) != b->end) ||
+                           _shift) != b->end)         ||
          (d_internal_moved(a->name_start,
-                           _shift) != b->name_start) ||
+                           _shift) != b->name_start)  ||
          (d_internal_moved(a->name_end,
-                           _shift) != b->name_end) ||
-         (a->argument_count != b->argument_count) ||
+                           _shift) != b->name_end)    ||
+         (a->argument_count != b->argument_count)     ||
          (!d_internal_same_text(a->name,
                                 b->name)) )
     {
@@ -975,13 +975,13 @@ d_internal_same_template(
 
         // where it is, and its key
         if ( (d_internal_moved(x->start,
-                               _shift) != y->start) ||
+                               _shift) != y->start)        ||
              (d_internal_moved(x->end,
-                               _shift) != y->end) ||
+                               _shift) != y->end)          ||
              (d_internal_moved(x->name_start,
-                               _shift) != y->name_start) ||
+                               _shift) != y->name_start)   ||
              (d_internal_moved(x->value_start,
-                               _shift) != y->value_start) ||
+                               _shift) != y->value_start)  ||
              (!d_internal_same_text(x->key,
                                     y->key)) )
         {
@@ -1016,13 +1016,13 @@ d_internal_same_region(
     const struct dj_wiki_region* const b = &_new->regions[_right];
 
     return ( (d_internal_same_text(a->name,
-                                   b->name)) &&
+                                   b->name))           &&
              (d_internal_moved(a->begin,
-                               _shift) == b->begin) &&
+                               _shift) == b->begin)    &&
              (d_internal_moved(a->content,
-                               _shift) == b->content) &&
+                               _shift) == b->content)  &&
              (d_internal_moved(a->close,
-                               _shift) == b->close) &&
+                               _shift) == b->close)    &&
              (d_internal_moved(a->end,
                                _shift) == b->end) );
 }
@@ -1294,8 +1294,8 @@ d_internal_next_outside(
         // before, or after; an empty one where nothing is cut is before
         if ( ( (!_after)        &&
                (last <= _start) ) ||
-             ( (_after)        &&
-               (first >= _end) &&
+             ( (_after)         &&
+               (first >= _end)  &&
                (last > _start) ) )
         {
             return index;
@@ -1358,8 +1358,8 @@ d_internal_outside_same(
             }
 
             // one more on one side, or two that differ
-            if ( (a == D_WIKI_NONE) ||
-                 (b == D_WIKI_NONE) ||
+            if ( (a == D_WIKI_NONE)  ||
+                 (b == D_WIKI_NONE)  ||
                  (!_kind->same(_old,
                                a,
                                &_candidate->records,
@@ -1428,8 +1428,8 @@ d_internal_with_endings(
     for (size_t at = 0; at < _length; ++at)
     {
         // a lone line feed, on a CR LF page, gets its CR
-        if ( (_doc->records.crlf)         &&
-             (_text[at] == '\n')          &&
+        if ( (_doc->records.crlf)  &&
+             (_text[at] == '\n')   &&
              ( (at == 0u)               ||
                (_text[at - 1u] != '\r') ) )
         {
@@ -2171,8 +2171,8 @@ d_internal_link_splices(
     struct dj_internal_candidate*   _out
 )
 {
-    const bool              both   = ( (_change->refers) &&
-                                       (_change->target) &&
+    const bool              both   = ( (_change->refers)  &&
+                                       (_change->target)  &&
                                        (_change->label) );
     struct dj_internal_span target = { 0u, 0u, NULL };
     struct dj_internal_span label  = _change->label_span;
@@ -2273,8 +2273,8 @@ d_internal_link_reads_back(
 
     // what it shows: Gollum's and MediaWiki's [[Page]] given a label shows
     // it as given
-    return ( (!_change->label)                                   ||
-             (_change->label[0] == '\0')                         ||
+    return ( (!_change->label)            ||
+             (_change->label[0] == '\0')  ||
              (d_internal_raw_is(_doc,
                                 _candidate->text,
                                 now->links[found].label_start,
@@ -2422,8 +2422,8 @@ d_wiki_doc_unlink(
     }
 
     // what it shows, as written: its label, or its page, and its trail
-    if ( (link.to == D_WIKI_TO_IMAGE) ||
-         (link.to == D_WIKI_TO_CATEGORY) ||
+    if ( (link.to == D_WIKI_TO_IMAGE)     ||
+         (link.to == D_WIKI_TO_CATEGORY)  ||
          (link.to == D_WIKI_TO_TAG) )
     {
         (void)d_wiki_buffer_add(&text,
@@ -2550,8 +2550,8 @@ d_internal_ends_line(
 {
     const size_t begin = (_doc->records.bom) ? 3u : 0u;
 
-    return ( (_at <= begin) ||
-             (_doc->text[_at - 1u] == '\n') ||
+    return ( (_at <= begin)                  ||
+             (_doc->text[_at - 1u] == '\n')  ||
              (_doc->text[_at - 1u] == '\r') );
 }
 
@@ -2587,8 +2587,8 @@ d_internal_blank_before(
     }
 
     // the line before: only space, to its start
-    while ( (at > begin) &&
-            (_doc->text[at - 1u] != '\n') &&
+    while ( (at > begin)                   &&
+            (_doc->text[at - 1u] != '\n')  &&
             (_doc->text[at - 1u] != '\r') )
     {
         // a byte other than space: the line is not blank
@@ -2790,8 +2790,8 @@ d_internal_headings_spaced(
 
         // past the next line's space
         while ( (at < _doc->length)          &&
-                ( (_doc->text[at] == ' ')  ||
-                  (_doc->text[at] == '\t') ||
+                ( (_doc->text[at] == ' ')   ||
+                  (_doc->text[at] == '\t')  ||
                   (_doc->text[at] == '\r') ) )
         {
             at++;
@@ -3052,8 +3052,8 @@ d_wiki_doc_rename_section(
     struct dj_wiki_buffer title = { NULL, 0u, 0u, false };
 
     // parameter validation first; the lead has no heading to retitle
-    if ( (!_doc) ||
-         (_section == 0u) ||
+    if ( (!_doc)           ||
+         (_section == 0u)  ||
          (_section >= _doc->records.section_count) )
     {
         return ( (_doc)                                         &&
@@ -3076,9 +3076,9 @@ d_wiki_doc_rename_section(
     }
 
     // Markdown's title that ends in `#` keeps it after a closing sequence
-    if ( (_doc->dialect == D_WIKI_MARKDOWN) &&
-         (!heading.setext) &&
-         (title.length > 0u) &&
+    if ( (_doc->dialect == D_WIKI_MARKDOWN)  &&
+         (!heading.setext)                   &&
+         (title.length > 0u)                 &&
          (title.text[title.length - 1u] == '#') )
     {
         (void)d_wiki_buffer_add_text(&title,
@@ -3108,8 +3108,8 @@ d_wiki_doc_rename_section(
             &candidate.records.sections[_section];
 
         // the same heading, at the same place and level
-        if ( (candidate.records.section_count != count) ||
-             (now->start != heading.start) ||
+        if ( (candidate.records.section_count != count)  ||
+             (now->start != heading.start)               ||
              (now->level != heading.level) )
         {
             d_internal_discard(&candidate);
@@ -3147,8 +3147,8 @@ d_wiki_doc_insert_section(
     struct dj_wiki_buffer text = { NULL, 0u, 0u, false };
 
     // parameter validation first: before a section, or after the last
-    if ( (!_doc) ||
-         (_before == 0u) ||
+    if ( (!_doc)          ||
+         (_before == 0u)  ||
          (_before > _doc->records.section_count) )
     {
         return ( (_doc)                                         &&
@@ -3459,21 +3459,21 @@ d_wiki_doc_add_region(
                              : _doc->records.sections[_section].own_end;
 
     // back past the blank lines that end the text, which stay after it
-    while ( (at > floor) &&
+    while ( (at > floor)                &&
             (d_internal_ends_line(_doc,
-                                  at)) &&
+                                  at))  &&
             (d_internal_blank_before(_doc,
                                      at)) )
     {
         size_t line = at - 1u;
 
-        line -= ( (line > floor) &&
-                  (_doc->text[line] == '\n') &&
+        line -= ( (line > floor)              &&
+                  (_doc->text[line] == '\n')  &&
                   (_doc->text[line - 1u] == '\r') ) ? 1u : 0u;
 
         // back to the start of the line
-        while ( (line > floor) &&
-                (_doc->text[line - 1u] != '\n') &&
+        while ( (line > floor)                   &&
+                (_doc->text[line - 1u] != '\n')  &&
                 (_doc->text[line - 1u] != '\r') )
         {
             line--;
@@ -3492,8 +3492,8 @@ d_wiki_doc_add_region(
         next++;
     }
 
-    const bool follows = ( (next < _doc->length)      &&
-                           (_doc->text[next] != '\n') &&
+    const bool follows = ( (next < _doc->length)       &&
+                           (_doc->text[next] != '\n')  &&
                            (_doc->text[next] != '\r') );
 
     // a line ending, and a blank line, before it when the page needs them
@@ -3805,9 +3805,9 @@ d_wiki_doc_set_argument(
     size_t                       end       = 0;
 
     // parameter validation first
-    if ( (!_doc) ||
-         (!_key) ||
-         (_key[0] == '\0') ||
+    if ( (!_doc)            ||
+         (!_key)            ||
+         (_key[0] == '\0')  ||
          (_template >= _doc->records.template_count) )
     {
         return ( (_doc)                                          &&
@@ -3898,8 +3898,8 @@ d_wiki_doc_set_argument(
                                      value);
 
         // an argument on a line of its own ends its line
-        if ( (lines) &&
-             (start > 0u) &&
+        if ( (lines)       &&
+             (start > 0u)  &&
              (_doc->text[start - 1u] == '\n') )
         {
             (void)d_wiki_buffer_add_char(&text,
@@ -3957,8 +3957,8 @@ d_wiki_doc_remove_argument(
     struct dj_internal_candidate candidate = {0};
 
     // parameter validation first
-    if ( (!_doc) ||
-         (!_key) ||
+    if ( (!_doc)  ||
+         (!_key)  ||
          (_template >= _doc->records.template_count) )
     {
         return ( (_doc)                                          &&
@@ -3997,14 +3997,14 @@ d_wiki_doc_remove_argument(
     // a numbered argument: the ones after it are renumbered
     for (const char* at = _key; *at != '\0'; ++at)
     {
-        numbered = ( (numbered)   &&
-                     (*at >= '0') &&
+        numbered = ( (numbered)    &&
+                     (*at >= '0')  &&
                      (*at <= '9') );
     }
 
     // a named argument is gone; a number may go to the next numbered one
-    if ( (ok) &&
-         (!numbered) &&
+    if ( (ok)         &&
+         (!numbered)  &&
          (!d_internal_argument_reads(&candidate,
                                      tmpl.start,
                                      _key,
@@ -4068,8 +4068,8 @@ d_wiki_doc_save(
                                              &length);
 
     // a file that holds the text already is left as it is
-    if ( (there) &&
-         (length == _doc->length) &&
+    if ( (there)                   &&
+         (length == _doc->length)  &&
          ( (length == 0u) ||
            (memcmp(there,
                    _doc->text,

@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/c/filesys/file_tests_pipe.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.11.06
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 // std
@@ -105,14 +105,14 @@ void d_fs_tests_pipe(
 #if D_FILE_PIPE_IS_AVAILABLE
 
 /*
-d_tests_file_popen
+d_internal_tests_file_popen
   Tests d_pipe_open / d_pipe_close.
   The interesting assertion is the last one: d_pipe_close returns the CHILD's
 status, not a success flag, and a suite that tested `!= 0` for "did it close"
 would report every failing command as a broken close.
 */
 static
-bool d_tests_file_popen(struct dj_test_suite* _suite)
+bool d_internal_tests_file_popen(struct dj_test_suite* _suite)
 {
     FILE*                 pipe_stream;
     char                  buf[256];
@@ -191,7 +191,7 @@ bool d_tests_file_pipe_all(struct dj_test_suite* _suite)
 {
     d_test_suite_block(_suite, "XIV. file_pipe");
 
-    d_tests_file_popen(_suite);
+    d_internal_tests_file_popen(_suite);
 
     return true;
 }

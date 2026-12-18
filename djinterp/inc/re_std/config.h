@@ -137,7 +137,7 @@ TABLE OF CONTENTS
 // taken.
 #if !RE_STD_LANG_IS_CPP
     #define RE_STD_INTERNAL_CPLUSPLUS 0L
-#elif ( (defined(_MSVC_LANG)) &&                                               \
+#elif ( defined(_MSVC_LANG) &&                                                 \
         (_MSVC_LANG > __cplusplus) )
     #define RE_STD_INTERNAL_CPLUSPLUS _MSVC_LANG
 #else
@@ -174,7 +174,7 @@ TABLE OF CONTENTS
 // D_ENV_LANG_IS_C99_OR_HIGHER.
 #ifndef RE_STD_LANG_IS_C99_OR_HIGHER
     #if ( (!RE_STD_LANG_IS_CPP)          &&                                    \
-          (defined(__STDC_VERSION__))    )
+          defined(__STDC_VERSION__)    )
         #if __STDC_VERSION__ >= 199901L
             #define RE_STD_LANG_IS_C99_OR_HIGHER 1
         #endif
@@ -204,10 +204,10 @@ TABLE OF CONTENTS
 // release's: 19.29 is _MSC_VER 1929 (Visual Studio 2019 16.10), the patch
 // level the build number in _MSC_FULL_VER - the numbers re_std's tests are
 // written in.
-#if ( (!defined(RE_STD_COMPILER_CLANG)) &&                                     \
-      (!defined(RE_STD_COMPILER_GCC))   &&                                     \
-      (!defined(RE_STD_COMPILER_MSVC))  &&                                     \
-      (!defined(RE_STD_COMPILER_INTEL)) )
+#if ( !defined(RE_STD_COMPILER_CLANG)  &&                                      \
+      !defined(RE_STD_COMPILER_GCC)    &&                                      \
+      !defined(RE_STD_COMPILER_MSVC)   &&                                      \
+      !defined(RE_STD_COMPILER_INTEL) )
     #if defined(__clang__)
         #define RE_STD_COMPILER_CLANG           1
         #define RE_STD_COMPILER_MAJOR           __clang_major__
@@ -229,9 +229,9 @@ TABLE OF CONTENTS
         #if defined(_MSC_FULL_VER)
             #define RE_STD_COMPILER_PATCHLEVEL  (_MSC_FULL_VER % 100000)
         #endif  // _MSC_FULL_VER
-    #elif ( (defined(__INTEL_COMPILER)) ||                                     \
-            (defined(__ICL))            ||                                     \
-            (defined(__ICC)) )
+    #elif ( defined(__INTEL_COMPILER)  ||                                      \
+            defined(__ICL)             ||                                      \
+            defined(__ICC) )
         #define RE_STD_COMPILER_INTEL           1
         #ifdef __INTEL_COMPILER
             #define RE_STD_COMPILER_MAJOR       (__INTEL_COMPILER / 100)
@@ -261,8 +261,8 @@ TABLE OF CONTENTS
     ( (RE_STD_COMPILER_MAJOR > (major))     ||                                 \
      ( (RE_STD_COMPILER_MAJOR == (major)) &&                                   \
        (RE_STD_COMPILER_MINOR > (minor)) )  ||                                 \
-     ( (RE_STD_COMPILER_MAJOR == (major)) &&                                   \
-       (RE_STD_COMPILER_MINOR == (minor)) &&                                   \
+     ( (RE_STD_COMPILER_MAJOR == (major))  &&                                  \
+       (RE_STD_COMPILER_MINOR == (minor))  &&                                  \
        (RE_STD_COMPILER_PATCHLEVEL >= (patch)) ) )
 
 
@@ -291,8 +291,8 @@ TABLE OF CONTENTS
         #else
             #define RE_STD_HAS_HEADER_STDINT 0
         #endif
-    #elif ( (defined(RE_STD_COMPILER_GCC))    ||                               \
-            ( (defined(RE_STD_COMPILER_MSVC)) &&                               \
+    #elif ( defined(RE_STD_COMPILER_GCC)    ||                                 \
+            ( defined(RE_STD_COMPILER_MSVC) &&                                 \
               (_MSC_VER >= 1600) ) )
         #define RE_STD_HAS_HEADER_STDINT 1
     #else
@@ -320,7 +320,7 @@ TABLE OF CONTENTS
 #endif  // RE_STD_HAS_HEADER_INTTYPES
 
 #ifndef RE_STD_HAS_HEADER_INTTYPES
-    #if ( (defined(__STDC_HOSTED__)) &&                                        \
+    #if ( defined(__STDC_HOSTED__) &&                                          \
           (__STDC_HOSTED__ == 0) )
         #define RE_STD_HAS_HEADER_INTTYPES 0
     #elif ( (RE_STD_LANG_IS_C99_OR_HIGHER) ||                                  \
@@ -334,8 +334,8 @@ TABLE OF CONTENTS
         #else
             #define RE_STD_HAS_HEADER_INTTYPES 0
         #endif
-    #elif ( (defined(RE_STD_COMPILER_GCC))    ||                               \
-            ( (defined(RE_STD_COMPILER_MSVC)) &&                               \
+    #elif ( defined(RE_STD_COMPILER_GCC)    ||                                 \
+            ( defined(RE_STD_COMPILER_MSVC) &&                                 \
               (_MSC_VER >= 1800) ) )
         #define RE_STD_HAS_HEADER_INTTYPES 1
     #else
@@ -357,12 +357,12 @@ TABLE OF CONTENTS
         #define RE_STD_HAS_LONG_LONG 1
     #elif RE_STD_CFG_ISO_STRICT
         #define RE_STD_HAS_LONG_LONG 0
-    #elif ( (defined(__GNUC__))         ||                                     \
-            (defined(__clang__))        ||                                     \
-            (defined(_MSC_VER))         ||                                     \
-            (defined(__INTEL_COMPILER)) ||                                     \
-            (defined(__IBMCPP__))       ||                                     \
-            (defined(__SUNPRO_CC)) )
+    #elif ( defined(__GNUC__)          ||                                      \
+            defined(__clang__)         ||                                      \
+            defined(_MSC_VER)          ||                                      \
+            defined(__INTEL_COMPILER)  ||                                      \
+            defined(__IBMCPP__)        ||                                      \
+            defined(__SUNPRO_CC) )
         #define RE_STD_HAS_LONG_LONG 1
     #else
         #define RE_STD_HAS_LONG_LONG 0
@@ -376,11 +376,11 @@ TABLE OF CONTENTS
 // C++11, under -pedantic); empty everywhere else. Whether the type exists is
 // RE_STD_HAS_LONG_LONG's question: gate the code on it too.
 #ifndef RE_STD_LONG_LONG_DIAG_PUSH
-    #if ( (RE_STD_HAS_LONG_LONG)                 &&                            \
-          (!RE_STD_LANG_IS_CPP11_OR_HIGHER)      &&                            \
-          (!RE_STD_LANG_IS_C99_OR_HIGHER)        &&                            \
-          ( (defined(RE_STD_COMPILER_GCC)) ||                                  \
-            (defined(RE_STD_COMPILER_CLANG)) ) )
+    #if ( (RE_STD_HAS_LONG_LONG)             &&                                \
+          (!RE_STD_LANG_IS_CPP11_OR_HIGHER)  &&                                \
+          (!RE_STD_LANG_IS_C99_OR_HIGHER)    &&                                \
+          ( defined(RE_STD_COMPILER_GCC) ||                                    \
+            defined(RE_STD_COMPILER_CLANG) ) )
         #define RE_STD_LONG_LONG_DIAG_PUSH                                     \
             _Pragma("GCC diagnostic push")                                     \
             _Pragma("GCC diagnostic ignored \"-Wlong-long\"")
@@ -407,8 +407,8 @@ TABLE OF CONTENTS
 // resort, the width of the architecture env detected, which re_std keeps no
 // table for.
 #ifndef RE_STD_POINTER_BITS
-    #if ( (defined(__SIZEOF_POINTER__)) &&                                     \
-          (defined(__CHAR_BIT__)) )
+    #if ( defined(__SIZEOF_POINTER__) &&                                       \
+          defined(__CHAR_BIT__) )
         #if ((__SIZEOF_POINTER__ * __CHAR_BIT__) == 64)
             #define RE_STD_POINTER_BITS 64
         #elif ((__SIZEOF_POINTER__ * __CHAR_BIT__) == 32)
@@ -418,17 +418,17 @@ TABLE OF CONTENTS
         #else
             #define RE_STD_POINTER_BITS (__SIZEOF_POINTER__ * __CHAR_BIT__)
         #endif
-    #elif ( (defined(_WIN64))   ||                                             \
-            (defined(__LP64__)) ||                                             \
-            (defined(_LP64)) )
+    #elif ( defined(_WIN64)    ||                                              \
+            defined(__LP64__)  ||                                              \
+            defined(_LP64) )
         #define RE_STD_POINTER_BITS 64
-    #elif ( (defined(_WIN32))    ||                                            \
-            (defined(__ILP32__)) ||                                            \
-            (defined(_ILP32)) )
+    #elif ( defined(_WIN32)     ||                                             \
+            defined(__ILP32__)  ||                                             \
+            defined(_ILP32) )
         #define RE_STD_POINTER_BITS 32
-    #elif ( (defined(__AVR__)) ||                                              \
-            ( (defined(__MSP430__)) &&                                         \
-              (!defined(__MSP430X_LARGE__)) ) )
+    #elif ( defined(__AVR__) ||                                                \
+            ( defined(__MSP430__) &&                                           \
+              !defined(__MSP430X_LARGE__) ) )
         #define RE_STD_POINTER_BITS 16
     #else
         #define RE_STD_POINTER_BITS 0

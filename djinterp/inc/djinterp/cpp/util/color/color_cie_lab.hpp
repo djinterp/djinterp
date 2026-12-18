@@ -22,13 +22,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/cpp/util/color/color_cie_lab.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.20
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -118,16 +118,15 @@ struct DCieXyz : dj_color_xyz
      * @param[in] _rhs  the right colour.
      * @return true if every channel is equal.
      */
-    friend
-    D_CONSTEXPR
+    friend D_CONSTEXPR
     bool
     operator==(
         const DCieXyz& _lhs,
         const DCieXyz& _rhs
     )
     {
-        return ( (_lhs.x == _rhs.x) &&
-                 (_lhs.y == _rhs.y) &&
+        return ( (_lhs.x == _rhs.x)  &&
+                 (_lhs.y == _rhs.y)  &&
                  (_lhs.z == _rhs.z) );
     }
 
@@ -141,8 +140,7 @@ struct DCieXyz : dj_color_xyz
      * @param[in] _rhs  the right colour.
      * @return true if any channel differs.
      */
-    friend
-    D_CONSTEXPR
+    friend D_CONSTEXPR
     bool
     operator!=(
         const DCieXyz& _lhs,
@@ -235,16 +233,15 @@ struct DCieLab : dj_color_lab
      * @param[in] _rhs  the right colour.
      * @return true if every channel is equal.
      */
-    friend
-    D_CONSTEXPR
+    friend D_CONSTEXPR
     bool
     operator==(
         const DCieLab& _lhs,
         const DCieLab& _rhs
     )
     {
-        return ( (_lhs.l == _rhs.l) &&
-                 (_lhs.a == _rhs.a) &&
+        return ( (_lhs.l == _rhs.l)  &&
+                 (_lhs.a == _rhs.a)  &&
                  (_lhs.b == _rhs.b) );
     }
 
@@ -258,8 +255,7 @@ struct DCieLab : dj_color_lab
      * @param[in] _rhs  the right colour.
      * @return true if any channel differs.
      */
-    friend
-    D_CONSTEXPR
+    friend D_CONSTEXPR
     bool
     operator!=(
         const DCieLab& _lhs,

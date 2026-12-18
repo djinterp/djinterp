@@ -50,18 +50,18 @@
 // FILE-LOCAL DEFINITIONS
 //==============================================================================
 
-// d_internal_mariadb_tls_reason
+// dj_internal_mariadb_tls_reason
 //   text: why a call that does not block was refused over TLS
 // (d_mariadb_client_nonblocking_tls), for the starts that give a reason.
-static const char d_internal_mariadb_tls_reason[] =
+static const char dj_internal_mariadb_tls_reason[] =
     "this client cannot make a call that does not block over TLS (Connector/C "
     "before 3.4.10 with Schannel, or before 3.0.4): connect with "
     "D_MARIADB_SSL_DISABLED to call so, or block";
 
-// d_internal_mariadb_plain
+// dj_internal_mariadb_plain
 //   setting: no TLS, for the second connection d_mariadb_cancel_start makes
 // where the client cannot carry TLS without blocking.
-static const struct dj_mariadb_setting d_internal_mariadb_plain =
+static const struct dj_mariadb_setting dj_internal_mariadb_plain =
 {
     D_MARIADB_SETTING_SSL_MODE,
     (unsigned long)D_MARIADB_SSL_DISABLED,
@@ -87,7 +87,7 @@ unsigned long d_internal_mariadb_parse_version(
 
     // up to three parts, each of digits, separated by dots
     while ( (count < 3u)  &&
-            (*at >= '0') &&
+            (*at >= '0')  &&
             (*at <= '9') )
     {
         while ( (*at >= '0') &&
@@ -827,8 +827,8 @@ bool d_internal_mariadb_loses_charset(
     const struct dj_mariadb* _db
 )
 {
-    return ( (D_ENV_MYSQL_COMMON_IS_MARIADB == 0)        &&
-             (mysql_get_client_version() >= 80000ul)     &&
+    return ( (D_ENV_MYSQL_COMMON_IS_MARIADB == 0)     &&
+             (mysql_get_client_version() >= 80000ul)  &&
              ( (_db->flavor != D_MARIADB_FLAVOR_MYSQL) ||
                (_db->version < 80000ul) ) );
 }
@@ -891,8 +891,8 @@ bool d_internal_mariadb_reset_keeps(
     const char*              _name
 )
 {
-    return ( (_db->flavor != D_MARIADB_FLAVOR_MYSQL)    &&
-             (!d_internal_mariadb_loses_charset(_db))   &&
+    return ( (_db->flavor != D_MARIADB_FLAVOR_MYSQL)   &&
+             (!d_internal_mariadb_loses_charset(_db))  &&
              (strcmp(_name, _db->charset) == 0) );
 }
 
@@ -910,11 +910,12 @@ int d_internal_mariadb_restore_charset(
 {
     const char* const name   = mysql_character_set_name(_db->native);
     const size_t      length = (name) ? strlen(name) : 0u;
+    // filled before it is read
     char              current[D_INTERNAL_MARIADB_CHARSET_SIZE];
 
     // a character set the client can name, which the session may lack
-    if ( (length == 0u)                    ||
-         (length >= sizeof(current))       ||
+    if ( (length == 0u)               ||
+         (length >= sizeof(current))  ||
          (d_internal_mariadb_reset_keeps(_db, name)) )
     {
         return 0;
@@ -1114,9 +1115,9 @@ int d_mariadb_connect_with(
     // would otherwise use none before 3.4, and insist on it from 3.4
     if (result == 0)
     {
-        result = d_internal_mariadb_ssl_mode(
-                     native,
-                     (unsigned long)D_MARIADB_SSL_PREFERRED);
+        result =
+            d_internal_mariadb_ssl_mode(native,
+                                        (unsigned long)D_MARIADB_SSL_PREFERRED);
     }
 
     // the settings, in their order, over the defaults
@@ -1141,8 +1142,8 @@ int d_mariadb_connect_with(
 
     // TLS, where a mode insisted on it: Connector/C 3.3 connects without it
     // when the server has none, its switch notwithstanding
-    if ( (result == 0) &&
-         (tls)         &&
+    if ( (result == 0)  &&
+         (tls)          &&
          (!mysql_get_ssl_cipher(native)) )
     {
         result = D_INTERNAL_MARIADB_SSL_ERROR;
@@ -1695,10 +1696,10 @@ int d_internal_mariadb_connect_advance(
     {
         async->stage = 1;
 
-        const int stepped = d_internal_mariadb_step(
-                                _db,
-                                D_INTERNAL_MARIADB_STEP_CONNECT,
-                                _pending);
+        const int stepped =
+            d_internal_mariadb_step(_db,
+                                    D_INTERNAL_MARIADB_STEP_CONNECT,
+                                    _pending);
 
         // waiting, or no such step
         if (stepped != 0)
@@ -1816,9 +1817,9 @@ int d_internal_mariadb_connect_setup(
 
     if (result == 0)
     {
-        result = d_internal_mariadb_ssl_mode(
-                     native,
-                     (unsigned long)D_MARIADB_SSL_PREFERRED);
+        result =
+            d_internal_mariadb_ssl_mode(native,
+                                        (unsigned long)D_MARIADB_SSL_PREFERRED);
     }
 
     for (size_t i = 0u; (result == 0) && (i < _count); ++i)
@@ -1857,13 +1858,13 @@ int d_internal_mariadb_connect_setup(
             : NULL;
 
     // the copies libmysqlclient reads again each call
-    if ( (!async)                                                    ||
-         (!d_internal_mariadb_keep_text(&async->host, options->host))     ||
-         (!d_internal_mariadb_keep_text(&async->user, options->user))     ||
+    if ( (!async)                                                      ||
+         (!d_internal_mariadb_keep_text(&async->host, options->host))  ||
+         (!d_internal_mariadb_keep_text(&async->user, options->user))  ||
          (!d_internal_mariadb_keep_text(&async->password,
-                                   options->password))               ||
+                                   options->password))                 ||
          (!d_internal_mariadb_keep_text(&async->database,
-                                   options->database))               ||
+                                   options->database))                 ||
          (!d_internal_mariadb_keep_text(&async->socket,
                                    options->unix_socket)) )
     {
@@ -1947,8 +1948,8 @@ int d_mariadb_connect_with_start(
     }
 
     // parameter validation
-    if ( (!_db)      ||
-         (!_pending) ||
+    if ( (!_db)       ||
+         (!_pending)  ||
          ( (!_settings) &&
            (_count != 0u) ) )
     {
@@ -1980,16 +1981,16 @@ int d_mariadb_connect_with_start(
         if (_message)
         {
             (void)d_internal_mariadb_keep_text(_message,
-                                               d_internal_mariadb_tls_reason);
+                                               dj_internal_mariadb_tls_reason);
         }
 
         return D_DB_UNSUPPORTED;
     }
 
-    const int result = d_internal_mariadb_begin(
-                           made,
-                           d_internal_mariadb_connect_advance,
-                           _pending);
+    const int result =
+        d_internal_mariadb_begin(made,
+                                 d_internal_mariadb_connect_advance,
+                                 _pending);
 
     // a failure leaves nothing behind but its reason
     if ( (result != 0) &&
@@ -2021,10 +2022,10 @@ int d_mariadb_connect_continue(
     }
 
     // parameter validation: a connect under way
-    if ( (!_db)                   ||
-         (!*_db)                  ||
-         (!_pending)              ||
-         (!(*_db)->async)         ||
+    if ( (!_db)            ||
+         (!*_db)           ||
+         (!_pending)       ||
+         (!(*_db)->async)  ||
          ((*_db)->async->advance != d_internal_mariadb_connect_advance) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -2061,10 +2062,10 @@ int d_internal_mariadb_ping_advance(
     {
         async->stage = 1;
 
-        const int stepped = d_internal_mariadb_step(
-                                _db,
-                                D_INTERNAL_MARIADB_STEP_PING,
-                                _pending);
+        const int stepped =
+            d_internal_mariadb_step(_db,
+                                    D_INTERNAL_MARIADB_STEP_PING,
+                                    _pending);
 
         if (stepped != 0)
         {
@@ -2153,8 +2154,8 @@ bool d_internal_mariadb_reset_charset(
     const size_t                           length = (name) ? strlen(name)
                                                            : 0u;
 
-    if ( (length == 0u)                       ||
-         (length >= sizeof(async->charset))   ||
+    if ( (length == 0u)                      ||
+         (length >= sizeof(async->charset))  ||
          (d_internal_mariadb_reset_keeps(_db, name)) )
     {
         return false;
@@ -2353,10 +2354,10 @@ int d_internal_mariadb_user_advance(
 
         async->stage = 3;
 
-        const int stepped = d_internal_mariadb_step(
-                                _db,
-                                D_INTERNAL_MARIADB_STEP_USER,
-                                _pending);
+        const int stepped =
+            d_internal_mariadb_step(_db,
+                                    D_INTERNAL_MARIADB_STEP_USER,
+                                    _pending);
 
         if (stepped != 0)
         {
@@ -2439,9 +2440,9 @@ int d_internal_mariadb_continue_on(
 )
 {
     // parameter validation: that operation under way
-    if ( (!_db)          ||
-         (!_pending)     ||
-         (!_db->async)   ||
+    if ( (!_db)         ||
+         (!_pending)    ||
+         (!_db->async)  ||
          (_db->async->advance != _advance) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -2492,8 +2493,8 @@ int d_mariadb_reset_connection_start(
 )
 {
     // a server without the command
-    if ( (_db)      &&
-         (_pending) &&
+    if ( (_db)       &&
+         (_pending)  &&
          (!d_mariadb_supports(_db, D_MARIADB_FEATURE_RESET_CONNECTION)) )
     {
         d_internal_mariadb_unpend(_pending);
@@ -2568,9 +2569,9 @@ int d_mariadb_change_user_start(
         d_internal_mariadb_async_get(_db);
 
     // the record, and the copies
-    if ( (!async)                                                   ||
-         (!d_internal_mariadb_keep_text(&async->user, _user))            ||
-         (!d_internal_mariadb_keep_text(&async->password, _password))    ||
+    if ( (!async)                                                      ||
+         (!d_internal_mariadb_keep_text(&async->user, _user))          ||
+         (!d_internal_mariadb_keep_text(&async->password, _password))  ||
          (!d_internal_mariadb_keep_text(&async->database, _database)) )
     {
         return D_INTERNAL_MARIADB_OUT_OF_MEMORY;
@@ -2771,8 +2772,8 @@ int d_mariadb_cancel_start(
     }
 
     // parameter validation; the client
-    if ( (!_db)        ||
-         (!_canceller) ||
+    if ( (!_db)         ||
+         (!_canceller)  ||
          (!_pending) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -2790,7 +2791,7 @@ int d_mariadb_cancel_start(
         if (_message)
         {
             (void)d_internal_mariadb_keep_text(_message,
-                                               d_internal_mariadb_tls_reason);
+                                               dj_internal_mariadb_tls_reason);
         }
 
         return D_DB_UNSUPPORTED;
@@ -2803,7 +2804,7 @@ int d_mariadb_cancel_start(
         d_internal_mariadb_canceller_options(_db);
     const int                      setup   =
         d_internal_mariadb_connect_setup(&options,
-                                         (bare) ? &d_internal_mariadb_plain
+                                         (bare) ? &dj_internal_mariadb_plain
                                                 : NULL,
                                          (bare) ? 1u : 0u,
                                          &made,
@@ -2816,10 +2817,10 @@ int d_mariadb_cancel_start(
 
     made->async->command = (size_t)mysql_thread_id(_db->native);
 
-    const int result = d_internal_mariadb_begin(
-                           made,
-                           d_internal_mariadb_cancel_advance,
-                           _pending);
+    const int result =
+        d_internal_mariadb_begin(made,
+                                 d_internal_mariadb_cancel_advance,
+                                 _pending);
 
     // finished at once, or failed: the canceller's work is over
     if (result != D_DB_WAIT)
@@ -2858,10 +2859,10 @@ int d_mariadb_cancel_continue(
     }
 
     // parameter validation: a cancel under way
-    if ( (!_canceller)                ||
-         (!*_canceller)               ||
-         (!_pending)                  ||
-         (!(*_canceller)->async)      ||
+    if ( (!_canceller)            ||
+         (!*_canceller)           ||
+         (!_pending)              ||
+         (!(*_canceller)->async)  ||
          ((*_canceller)->async->advance !=
           d_internal_mariadb_cancel_advance) )
     {

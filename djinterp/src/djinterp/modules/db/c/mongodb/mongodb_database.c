@@ -143,8 +143,8 @@ int d_mongodb_has_database_s(
                                               true,
                                               &reply);
 
-    *_exists = ( (result == 0)                       &&
-                 (bson_iter_init(&top, &reply))      &&
+    *_exists = ( (result == 0)                   &&
+                 (bson_iter_init(&top, &reply))  &&
                  (bson_iter_find_descendant(&top,
                                             "databases.0.name",
                                             &found)) );
@@ -293,8 +293,8 @@ int d_mongodb_use_database(
 
     // a name MongoDB takes
     if ( (_name) &&
-         ( (!*_name)                                               ||
-           (strlen(_name) > MAX_DATABASE_NAME)                     ||
+         ( (!*_name)                            ||
+           (strlen(_name) > MAX_DATABASE_NAME)  ||
            (_name[strcspn(_name, FORBIDDEN_IN_DATABASE_NAMES)] != '\0') ) )
     {
         return d_internal_mongodb_answer(_db,

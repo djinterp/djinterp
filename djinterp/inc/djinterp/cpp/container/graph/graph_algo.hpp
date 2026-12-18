@@ -40,13 +40,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header. C++98 or later.
+*   None: no knob of its own changes it. It compiles from C++98.
 *
 *
 * path:      /inc/djinterp/cpp/container/graph/graph_algo.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -247,9 +247,9 @@ public:
         DGraphVertexId _vertex
     ) const D_NOEXCEPT
     {
-        return ( (_vertex.index() < m_component.size()) &&
-                 (!_vertex.is_none()) &&
-                 (m_generation[_vertex.index()] == _vertex.generation()) &&
+        return ( (_vertex.index() < m_component.size())                   &&
+                 (!_vertex.is_none())                                     &&
+                 (m_generation[_vertex.index()] == _vertex.generation())  &&
                  (m_component[_vertex.index()] != internal::GRAPH_NIL) );
     }
 
@@ -288,8 +288,8 @@ public:
         DGraphVertexId _second
     ) const D_NOEXCEPT
     {
-        return ( (contains(_first)) &&
-                 (contains(_second)) &&
+        return ( (contains(_first))   &&
+                 (contains(_second))  &&
                  (m_component[_first.index()] ==
                   m_component[_second.index()]) );
     }
@@ -734,8 +734,7 @@ NS_INTERNAL
             // the level above takes this one's low index
             if (!m_frames.empty())
             {
-                const re_std::uint32_t above =
-                    m_frames.back().m_vertex.index();
+                const re_std::uint32_t above = m_frames.back().m_vertex.index();
 
                 if (m_low[at] < m_low[above])
                 {

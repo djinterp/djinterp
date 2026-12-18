@@ -101,14 +101,14 @@ d_tests_starttls_negotiation(
     // a client that asks, hears `_reply`, and handshakes with the toy
     if ( (d_tests_starttls_fixture_open(&fixture,
                                         D_STARTTLS_ROLE_CLIENT,
-                                        _policy))      &&
+                                        _policy))       &&
          ( (!_reply) ||
            (d_tests_net_peer_say(fixture.peer,
                                  "STARTTLS\r\n",
-                                 _reply)) )            &&
+                                 _reply)) )             &&
          (d_tests_net_peer_say(fixture.peer,
                                D_TESTS_NET_TOY_HELLO,
-                               D_TESTS_NET_TOY_REPLY)) &&
+                               D_TESTS_NET_TOY_REPLY))  &&
          (d_starttls_init(&session,
                           &fixture.options,
                           fixture.connection) == D_STARTTLS_OK) )
@@ -153,9 +153,9 @@ d_tests_starttls_ended(
     const char*                             _sent
 )
 {
-    return ( (_outcome->status == _status)       &&
-             (_outcome->state == _state)         &&
-             (_outcome->satisfied == _satisfied) &&
+    return ( (_outcome->status == _status)        &&
+             (_outcome->state == _state)          &&
+             (_outcome->satisfied == _satisfied)  &&
              (strcmp(_outcome->sent,
                      _sent) == 0) );
 }
@@ -412,25 +412,25 @@ d_tests_starttls_negotiate_refusals(
                                           negotiator,
                                           &smtp,
                                           true) ==
-                     D_STARTTLS_ERROR_INVALID_ARGUMENT) &&
+                     D_STARTTLS_ERROR_INVALID_ARGUMENT)  &&
                     (d_starttls_negotiate(&session,
                                           NULL,
                                           &smtp,
                                           true) ==
-                     D_STARTTLS_ERROR_INVALID_ARGUMENT) &&
+                     D_STARTTLS_ERROR_INVALID_ARGUMENT)  &&
                     (d_starttls_negotiate(&session,
                                           &partial,
                                           &smtp,
                                           true) ==
-                     D_STARTTLS_ERROR_INVALID_ARGUMENT) &&
+                     D_STARTTLS_ERROR_INVALID_ARGUMENT)  &&
                     (d_starttls_negotiate(&session,
                                           negotiator,
                                           &smtp,
                                           true) ==
-                     D_STARTTLS_ERROR_STATE)            &&
+                     D_STARTTLS_ERROR_STATE)             &&
                     (d_starttls_get_state(&session) ==
-                     D_STARTTLS_STATE_PLAINTEXT)        &&
-                    (smtp.requests == 0)                &&
+                     D_STARTTLS_STATE_PLAINTEXT)         &&
+                    (smtp.requests == 0)                 &&
                     (fixture.peer->sent == 0) );
     }
 
@@ -472,24 +472,24 @@ d_tests_starttls_upgraded_client(
 
     return ( (d_tests_net_peer_say(peer,
                                    "",
-                                   "220 mail.example ESMTP\r\n"))     &&
+                                   "220 mail.example ESMTP\r\n"))      &&
              (d_tests_net_peer_say(peer,
                                    "STARTTLS\r\n",
-                                   "220 Go ahead\r\n"))               &&
+                                   "220 Go ahead\r\n"))                &&
              (d_tests_net_peer_say(peer,
                                    D_TESTS_NET_TOY_HELLO,
-                                   D_TESTS_NET_TOY_REPLY))            &&
+                                   D_TESTS_NET_TOY_REPLY))             &&
              (d_tests_net_peer_say_sealed(peer,
                                           "QUIT\r\n",
-                                          "221 Bye\r\n"))             &&
+                                          "221 Bye\r\n"))              &&
              (d_tests_net_peer_say(peer,
                                    "",
-                                   D_TESTS_NET_TOY_CLOSE))            &&
+                                   D_TESTS_NET_TOY_CLOSE))             &&
              (d_starttls_init(_session,
                               &_fixture->options,
-                              _fixture->connection) == D_STARTTLS_OK) &&
+                              _fixture->connection) == D_STARTTLS_OK)  &&
              (d_tests_starttls_line_is(_session,
-                                       "220 mail.example ESMTP"))     &&
+                                       "220 mail.example ESMTP"))      &&
              (d_starttls_negotiate(_session,
                                    &dj_tests_starttls_smtp_negotiator,
                                    _smtp,
@@ -514,11 +514,11 @@ d_tests_starttls_made_for(
     const char*                             _name
 )
 {
-    return ( (_fixture->toy.creates == 1) &&
+    return ( (_fixture->toy.creates == 1)  &&
              (strcmp(_fixture->toy.last_host,
-                     _name) == 0)         &&
+                     _name) == 0)          &&
              (strcmp(_fixture->toy.last_sni,
-                     _name) == 0)         &&
+                     _name) == 0)          &&
              (d_starttls_tls_session(_session) != NULL) );
 }
 
@@ -561,30 +561,30 @@ d_tests_starttls_upgrade_client(
                                             &smtp,
                                             &forget)) );
     const bool secure    =
-        ( (upgraded)                                                  &&
-          (d_starttls_get_state(&session) == D_STARTTLS_STATE_SECURE) &&
-          (d_starttls_is_satisfied(&session))                         &&
-          (d_starttls_epoch(&session) == 1)                           &&
-          (d_starttls_detail(&session) == NULL)                       &&
-          (smtp.requests == 1)                                        &&
-          (smtp.replies == 1)                                         &&
+        ( (upgraded)                                                   &&
+          (d_starttls_get_state(&session) == D_STARTTLS_STATE_SECURE)  &&
+          (d_starttls_is_satisfied(&session))                          &&
+          (d_starttls_epoch(&session) == 1)                            &&
+          (d_starttls_detail(&session) == NULL)                        &&
+          (smtp.requests == 1)                                         &&
+          (smtp.replies == 1)                                          &&
           (strcmp(smtp.reply,
                   "220 Go ahead") == 0) );
-    const bool forgotten = ( (forget.calls == 1)          &&
-                             (forget.session == &session) &&
-                             (forget.secure)              &&
+    const bool forgotten = ( (forget.calls == 1)           &&
+                             (forget.session == &session)  &&
+                             (forget.secure)               &&
                              (forget.epoch == 1) );
     const bool named     =
         d_tests_starttls_made_for(&fixture,
                                   &session,
                                   D_TESTS_NET_TOY_SERVER_NAME);
     const bool once      =
-        ( (upgraded)                                               &&
-          (d_starttls_upgrade(&session) == D_STARTTLS_ERROR_STATE) &&
+        ( (upgraded)                                                &&
+          (d_starttls_upgrade(&session) == D_STARTTLS_ERROR_STATE)  &&
           (d_starttls_negotiate(&session,
                                 &dj_tests_starttls_smtp_negotiator,
                                 &smtp,
-                                true) == D_STARTTLS_ERROR_STATE)   &&
+                                true) == D_STARTTLS_ERROR_STATE)    &&
           (d_starttls_epoch(&session) == 1) );
 
     d_starttls_destroy(&session);
@@ -626,12 +626,12 @@ d_tests_starttls_notifies(
 {
     const struct dj_tests_net_peer* peer = _fixture->peer;
 
-    return ( (d_starttls_close(_session) == D_STARTTLS_OK) &&
-             (_fixture->toy.shutdowns == 1)                &&
-             (peer->sent > 0)                              &&
+    return ( (d_starttls_close(_session) == D_STARTTLS_OK)  &&
+             (_fixture->toy.shutdowns == 1)                 &&
+             (peer->sent > 0)                               &&
              (peer->output[peer->sent - 1] ==
-              (unsigned char)D_TESTS_NET_TOY_CLOSE[0])     &&
-             (peer->closes == 1)                           &&
+              (unsigned char)D_TESTS_NET_TOY_CLOSE[0])      &&
+             (peer->closes == 1)                            &&
              (d_starttls_get_state(_session) == D_STARTTLS_STATE_CLOSED) );
 }
 
@@ -678,22 +678,22 @@ d_tests_starttls_secure_traffic(
     const bool sealed   =
         ( (d_tests_starttls_fixture_open(&fixture,
                                          D_STARTTLS_ROLE_CLIENT,
-                                         D_STARTTLS_POLICY_REQUIRED)) &&
+                                         D_STARTTLS_POLICY_REQUIRED))  &&
           (d_tests_starttls_upgraded_client(&session,
                                             &fixture,
                                             &smtp,
-                                            &forget))                 &&
+                                            &forget))                  &&
           (d_starttls_send_line(&session,
-                                "QUIT") == D_STARTTLS_OK)             &&
+                                "QUIT") == D_STARTTLS_OK)              &&
           (d_tests_net_peer_sent(fixture.peer,
-                                 expected))                           &&
+                                 expected))                            &&
           (d_tests_starttls_line_is(&session,
                                     "221 Bye")) );
     const bool ended    =
-        ( (sealed)                                                   &&
+        ( (sealed)                                                    &&
           (d_starttls_recv_line(&session,
                                 &line,
-                                &length) == D_STARTTLS_ERROR_CLOSED) &&
+                                &length) == D_STARTTLS_ERROR_CLOSED)  &&
           (d_starttls_is_secure(&session)) );
     const bool notified = ( (ended) &&
                             (d_tests_starttls_notifies(&session,
@@ -748,13 +748,13 @@ d_tests_starttls_upgrade_server(
     const bool scripted =
         ( (d_tests_starttls_fixture_open(&fixture,
                                          D_STARTTLS_ROLE_SERVER,
-                                         D_STARTTLS_POLICY_REQUIRED)) &&
+                                         D_STARTTLS_POLICY_REQUIRED))  &&
           (d_tests_net_peer_say(fixture.peer,
                                 "",
-                                "STARTTLS\r\n"))                      &&
+                                "STARTTLS\r\n"))                       &&
           (d_tests_net_peer_say(fixture.peer,
                                 "220 Go ahead\r\n",
-                                D_TESTS_NET_TOY_HELLO))               &&
+                                D_TESTS_NET_TOY_HELLO))                &&
           (d_tests_net_peer_say(fixture.peer,
                                 D_TESTS_NET_TOY_REPLY,
                                 sealed)) );
@@ -763,17 +763,17 @@ d_tests_starttls_upgrade_server(
     fixture.options.server_name = D_TESTS_NET_TOY_SERVER_NAME;
 
     const bool granted =
-        ( (scripted)                                              &&
+        ( (scripted)                                               &&
           (d_starttls_init(&session,
                            &fixture.options,
-                           fixture.connection) == D_STARTTLS_OK)  &&
+                           fixture.connection) == D_STARTTLS_OK)   &&
           (d_tests_starttls_line_is(&session,
-                                    "STARTTLS"))                  &&
+                                    "STARTTLS"))                   &&
           (d_starttls_send_line(&session,
-                                "220 Go ahead") == D_STARTTLS_OK) &&
-          (d_starttls_upgrade(&session) == D_STARTTLS_OK)         &&
-          (d_starttls_is_secure(&session))                        &&
-          (d_starttls_epoch(&session) == 1)                       &&
+                                "220 Go ahead") == D_STARTTLS_OK)  &&
+          (d_starttls_upgrade(&session) == D_STARTTLS_OK)          &&
+          (d_starttls_is_secure(&session))                         &&
+          (d_starttls_epoch(&session) == 1)                        &&
           (d_tests_starttls_made_for(&fixture,
                                      &session,
                                      "(null)")) );
@@ -819,15 +819,15 @@ d_tests_starttls_upgrade_implicit(
     const bool implicit =
         ( (d_tests_starttls_fixture_open(&fixture,
                                          D_STARTTLS_ROLE_CLIENT,
-                                         D_STARTTLS_POLICY_REQUIRED)) &&
+                                         D_STARTTLS_POLICY_REQUIRED))  &&
           (d_tests_net_peer_say(fixture.peer,
                                 D_TESTS_NET_TOY_HELLO,
-                                D_TESTS_NET_TOY_REPLY))               &&
+                                D_TESTS_NET_TOY_REPLY))                &&
           (d_starttls_init(&session,
                            &fixture.options,
-                           fixture.connection) == D_STARTTLS_OK)      &&
-          (d_starttls_upgrade(&session) == D_STARTTLS_OK)             &&
-          (d_starttls_is_secure(&session))                            &&
+                           fixture.connection) == D_STARTTLS_OK)       &&
+          (d_starttls_upgrade(&session) == D_STARTTLS_OK)              &&
+          (d_starttls_is_secure(&session))                             &&
           (d_tests_net_peer_sent(fixture.peer,
                                  D_TESTS_NET_TOY_HELLO)) );
 
@@ -895,14 +895,14 @@ d_tests_starttls_leftover_case(
     // the go-ahead, with the leftover beside it or after it
     if ( (d_tests_starttls_fixture_open(&fixture,
                                         D_STARTTLS_ROLE_CLIENT,
-                                        D_STARTTLS_POLICY_REQUIRED)) &&
+                                        D_STARTTLS_POLICY_REQUIRED))  &&
          (d_tests_net_peer_say(fixture.peer,
                                "STARTTLS\r\n",
-                               first))                               &&
+                               first))                                &&
          ( (!apart) ||
            (d_tests_net_peer_say(fixture.peer,
                                  "",
-                                 _case->extra)) )                    &&
+                                 _case->extra)) )                     &&
          (d_tests_net_peer_say(fixture.peer,
                                D_TESTS_NET_TOY_HELLO,
                                D_TESTS_NET_TOY_REPLY)) )
@@ -974,9 +974,9 @@ d_tests_starttls_injection_client(
                                                    &discarded);
     }
 
-    result = D_TESTS_NET_ASSERT( (status[0] == D_STARTTLS_ERROR_INJECTION) &&
-                                 (creates[0] == 0)                         &&
-                                 (status[4] == D_STARTTLS_ERROR_INJECTION) &&
+    result = D_TESTS_NET_ASSERT( (status[0] == D_STARTTLS_ERROR_INJECTION)  &&
+                                 (creates[0] == 0)                          &&
+                                 (status[4] == D_STARTTLS_ERROR_INJECTION)  &&
                                  (creates[4] == 0),
                                  TEST,
                                  "buffered plaintext is refused, unencrypted",
@@ -1047,9 +1047,9 @@ d_tests_starttls_leftover_dropped(
                                  TEST,
                                  "buffered plaintext is dropped and counted",
                                  _suite) && result;
-    result = D_TESTS_NET_ASSERT( (status[1] == D_STARTTLS_OK) &&
-                                 (dropped[1] == 14)           &&
-                                 (status[3] == D_STARTTLS_OK) &&
+    result = D_TESTS_NET_ASSERT( (status[1] == D_STARTTLS_OK)  &&
+                                 (dropped[1] == 14)            &&
+                                 (status[3] == D_STARTTLS_OK)  &&
                                  (dropped[3] == 1),
                                  TEST,
                                  "waiting plaintext is drained and counted",
@@ -1090,17 +1090,17 @@ d_tests_starttls_server_upgrade_after(
 
     if ( (d_tests_starttls_fixture_open(&fixture,
                                         D_STARTTLS_ROLE_SERVER,
-                                        D_STARTTLS_POLICY_REQUIRED)) &&
+                                        D_STARTTLS_POLICY_REQUIRED))  &&
          (d_tests_net_peer_say(fixture.peer,
                                "",
-                               _first))                              &&
+                               _first))                               &&
          ( (!_second) ||
            (d_tests_net_peer_say(fixture.peer,
                                  "",
-                                 _second)) )                         &&
+                                 _second)) )                          &&
          (d_starttls_init(&session,
                           &fixture.options,
-                          fixture.connection) == D_STARTTLS_OK)      &&
+                          fixture.connection) == D_STARTTLS_OK)       &&
          (d_tests_starttls_line_is(&session,
                                    "STARTTLS")) )
     {
@@ -1192,10 +1192,10 @@ d_tests_starttls_failing(
 
     if ( (d_tests_starttls_fixture_open(&fixture,
                                         D_STARTTLS_ROLE_CLIENT,
-                                        D_STARTTLS_POLICY_REQUIRED)) &&
+                                        D_STARTTLS_POLICY_REQUIRED))  &&
          (d_tests_net_peer_say(fixture.peer,
                                "STARTTLS\r\n",
-                               "220 Go ahead\r\n"))                  &&
+                               "220 Go ahead\r\n"))                   &&
          ( (!_answers) ||
            (d_tests_net_peer_say(fixture.peer,
                                  D_TESTS_NET_TOY_HELLO,
@@ -1281,35 +1281,35 @@ d_tests_starttls_engine_failures(
     }
 
     const bool unmade =
-        ( (status[0] == D_STARTTLS_ERROR_CONFIG)        &&
-          (toys[0].destroys == 0)                       &&
-          (details[0] == NULL)                          &&
-          (status[1] == D_STARTTLS_ERROR_OUT_OF_MEMORY) &&
-          (status[5] == D_STARTTLS_ERROR_CONFIG)        &&
-          (details[5] == NULL)                          &&
+        ( (status[0] == D_STARTTLS_ERROR_CONFIG)         &&
+          (toys[0].destroys == 0)                        &&
+          (details[0] == NULL)                           &&
+          (status[1] == D_STARTTLS_ERROR_OUT_OF_MEMORY)  &&
+          (status[5] == D_STARTTLS_ERROR_CONFIG)         &&
+          (details[5] == NULL)                           &&
           (status[6] == D_STARTTLS_ERROR_OUT_OF_MEMORY) );
 
     result = D_TESTS_NET_ASSERT(unmade,
                                 TEST,
                                 "a session not made, or out of memory",
                                 _suite) && result;
-    result = D_TESTS_NET_ASSERT( (status[2] == D_STARTTLS_ERROR_VERIFY) &&
-                                 (details[2] != NULL)                   &&
+    result = D_TESTS_NET_ASSERT( (status[2] == D_STARTTLS_ERROR_VERIFY)  &&
+                                 (details[2] != NULL)                    &&
                                  (strcmp(details[2],
-                                         "expired") == 0)               &&
-                                 (status[3] == D_STARTTLS_ERROR_VERIFY) &&
-                                 (details[3] != NULL)                   &&
+                                         "expired") == 0)                &&
+                                 (status[3] == D_STARTTLS_ERROR_VERIFY)  &&
+                                 (details[3] != NULL)                    &&
                                  (strcmp(details[3],
-                                         "hostname mismatch") == 0)     &&
-                                 (toys[2].shutdowns == 0)               &&
+                                         "hostname mismatch") == 0)      &&
+                                 (toys[2].shutdowns == 0)                &&
                                  (toys[2].destroys == 1),
                                  TEST,
                                  "a refused certificate, with its reason",
                                  _suite) && result;
-    result = D_TESTS_NET_ASSERT( (status[4] == D_STARTTLS_ERROR_HANDSHAKE) &&
-                                 (details[4] != NULL)                      &&
+    result = D_TESTS_NET_ASSERT( (status[4] == D_STARTTLS_ERROR_HANDSHAKE)  &&
+                                 (details[4] != NULL)                       &&
                                  (strcmp(details[4],
-                                         "TRUNCATED") == 0)                &&
+                                         "TRUNCATED") == 0)                 &&
                                  (toys[4].destroys == 1),
                                  TEST,
                                  "a peer that hangs up mid-handshake",
@@ -1367,8 +1367,8 @@ d_tests_starttls_failed_as(
     const char*            _described
 )
 {
-    return ( (_status == _expected) &&
-             (_detail != NULL)      &&
+    return ( (_status == _expected)  &&
+             (_detail != NULL)       &&
              (strcmp(_detail,
                      _described) == 0) );
 }
@@ -1460,12 +1460,12 @@ d_tests_starttls_failure_details(
                                       status[2],
                                       details[2],
                                       D_STARTTLS_ERROR_HANDSHAKE,
-                                      "handshake_failure")) &&
+                                      "handshake_failure"))  &&
                                  (d_tests_starttls_failed_as(
                                       status[3],
                                       details[3],
                                       D_STARTTLS_ERROR_HANDSHAKE,
-                                      "decode_error"))      &&
+                                      "decode_error"))       &&
                                  (d_tests_starttls_failed_as(
                                       status[4],
                                       details[4],
@@ -1560,21 +1560,21 @@ d_tests_starttls_sealed_session(
 
     return ( (d_tests_net_peer_say(_fixture->peer,
                                    D_TESTS_NET_TOY_HELLO,
-                                   D_TESTS_NET_TOY_REPLY))            &&
+                                   D_TESTS_NET_TOY_REPLY))             &&
              (d_tests_net_peer_say_sealed(_fixture->peer,
                                           "",
-                                          "* OK ready\r\n"))          &&
+                                          "* OK ready\r\n"))           &&
              (d_starttls_init(_session,
                               &_fixture->options,
-                              _fixture->connection) == D_STARTTLS_OK) &&
-             (d_starttls_upgrade(_session) == D_STARTTLS_OK)          &&
+                              _fixture->connection) == D_STARTTLS_OK)  &&
+             (d_starttls_upgrade(_session) == D_STARTTLS_OK)           &&
              (d_starttls_send(_session,
                               "abc",
-                              3) == D_STARTTLS_OK)                    &&
+                              3) == D_STARTTLS_OK)                     &&
              (d_starttls_send_line(_session,
-                                   "a1 NOOP") == D_STARTTLS_OK)       &&
+                                   "a1 NOOP") == D_STARTTLS_OK)        &&
              (d_tests_net_peer_sent(_fixture->peer,
-                                    expected))                        &&
+                                    expected))                         &&
              (d_tests_starttls_line_is(_session,
                                        "* OK ready")) );
 }
@@ -1611,18 +1611,18 @@ d_tests_starttls_secure_end(
           (d_tests_starttls_sealed_session(&session,
                                            &fixture)) );
     const bool   truncated =
-        ( (upgraded)                                                    &&
+        ( (upgraded)                                                     &&
           (d_starttls_recv_line(&session,
                                 &line,
-                                &length) == D_STARTTLS_ERROR_TRUNCATED) &&
-          (d_starttls_get_state(&session) == D_STARTTLS_STATE_FAILED)   &&
-          (d_starttls_detail(&session) != NULL)                         &&
+                                &length) == D_STARTTLS_ERROR_TRUNCATED)  &&
+          (d_starttls_get_state(&session) == D_STARTTLS_STATE_FAILED)    &&
+          (d_starttls_detail(&session) != NULL)                          &&
           (strcmp(d_starttls_detail(&session),
                   "TRUNCATED") == 0) );
     const size_t sent      = (upgraded) ? fixture.peer->sent : 0;
-    const bool   silent    = ( (truncated)                                   &&
-                               (d_starttls_close(&session) == D_STARTTLS_OK) &&
-                               (fixture.toy.shutdowns == 0)                  &&
+    const bool   silent    = ( (truncated)                                    &&
+                               (d_starttls_close(&session) == D_STARTTLS_OK)  &&
+                               (fixture.toy.shutdowns == 0)                   &&
                                (fixture.peer->sent == sent) );
 
     d_starttls_destroy(&session);

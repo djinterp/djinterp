@@ -59,15 +59,15 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own: it compiles at every level from ISO strict C++98, as
-* interval_common.hpp says; its operations are constant expressions from C++14,
-* as the C core's kernels are.
+*   None: no knob of its own changes it. It compiles at every level from ISO
+* strict C++98, as interval_common.hpp says; its operations are constant
+* expressions from C++14, as the C core's kernels are.
 *
 *
 * path:      /inc/djinterp/modules/math/cpp/interval/interval.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2024.04.23
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -1251,9 +1251,9 @@ NS_INTERNAL
     template<typename Type>
     struct interval_structural_check
         : re_std::integral_constant<bool,
-              ( has_lower_bound<Type>::value  &&
-                has_upper_bound<Type>::value  &&
-                has_is_left_open<Type>::value &&
+              ( has_lower_bound<Type>::value   &&
+                has_upper_bound<Type>::value   &&
+                has_is_left_open<Type>::value  &&
                 has_is_right_open<Type>::value )>
     {};
 
@@ -1483,9 +1483,9 @@ NS_INTERNAL
     template<typename Type>
     struct degenerate_interval_check<Type, true>
         : re_std::integral_constant<bool,
-              ( (!(Type::lower_bound < Type::upper_bound)) &&
-                (!(Type::upper_bound < Type::lower_bound)) &&
-                (!Type::is_left_open)                      &&
+              ( (!(Type::lower_bound < Type::upper_bound))  &&
+                (!(Type::upper_bound < Type::lower_bound))  &&
+                (!Type::is_left_open)                       &&
                 (!Type::is_right_open) )>
     {};
 

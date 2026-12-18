@@ -187,8 +187,8 @@ d_jit_emit(
     size_t         _n
 )
 {
-    if ( (_buf == NULL)       ||
-         (_buf->code == NULL) ||
+    if ( (_buf == NULL)        ||
+         (_buf->code == NULL)  ||
          (_buf->finalized) )
     {
         return -1;
@@ -470,15 +470,15 @@ d_jit_buffer_patch(
 )
 {
     unsigned i = 0;
-    if ( (_buf == NULL)       ||
-         (_buf->code == NULL) ||
+    if ( (_buf == NULL)        ||
+         (_buf->code == NULL)  ||
          (_buf->finalized) )
     {
         return -1;
     }
 
-    if ( (_size != 1) &&
-         (_size != 2) &&
+    if ( (_size != 1)  &&
+         (_size != 2)  &&
          (_size != 4) )
     {
         return -1;
@@ -510,8 +510,8 @@ d_jit_buffer_read_u32(
     uint32_t*      _out
 )
 {
-    if ( (_buf == NULL)       ||
-         (_buf->code == NULL) ||
+    if ( (_buf == NULL)        ||
+         (_buf->code == NULL)  ||
          (_out == NULL) )
     {
         return -1;
@@ -577,8 +577,8 @@ d_jit_label_reference(
     dj_jit_reloc_fn _reloc
 )
 {
-    if ( (_buf == NULL)   ||
-         (_label == NULL) ||
+    if ( (_buf == NULL)    ||
+         (_label == NULL)  ||
          (_reloc == NULL) )
     {
         return -1;

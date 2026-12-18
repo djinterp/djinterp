@@ -182,12 +182,12 @@ is_suffix(
             std::tolower(static_cast<unsigned char>(each)));
     }
 
-    return ( (lower == "u")   ||
-             (lower == "l")   ||
-             (lower == "ul")  ||
-             (lower == "lu")  ||
-             (lower == "ll")  ||
-             (lower == "ull") ||
+    return ( (lower == "u")    ||
+             (lower == "l")    ||
+             (lower == "ul")   ||
+             (lower == "lu")   ||
+             (lower == "ll")   ||
+             (lower == "ull")  ||
              (lower == "llu") );
 }
 
@@ -225,8 +225,8 @@ range_mask(
 )
 {
     // a range starting past the top holds no bits
-    if ( (_lsb < 0)              ||
-         (_lsb >= INTEGER_WIDTH) ||
+    if ( (_lsb < 0)               ||
+         (_lsb >= INTEGER_WIDTH)  ||
          (_width <= 0) )
     {
         return 0;
@@ -707,8 +707,8 @@ void DWide::put(
     }
 
     const std::size_t need = static_cast<std::size_t>(at) +
-                             ( ( (shift > 0)            &&
-                                 (width > WORD - shift) &&
+                             ( ( (shift > 0)             &&
+                                 (width > WORD - shift)  &&
                                  ((at + 2) * WORD <= MAX_WIDTH) ) ? 2u : 1u );
 
     // not enough words
@@ -887,8 +887,8 @@ void DWide::trim(
     }
 
     // the last word runs past the width
-    if ( ((width % WORD) != 0)                      &&
-         (static_cast<int>(m_words.size()) == keep) &&
+    if ( ((width % WORD) != 0)                       &&
+         (static_cast<int>(m_words.size()) == keep)  &&
          (keep > 0) )
     {
         m_words.back() &= width_mask(width % WORD);
@@ -1863,9 +1863,9 @@ format_bin(
         out += (((_value >> i) & 1u) != 0) ? '1' : '0';
 
         // a group's end, not the last digit, when there is a separator
-        if ( (_group > 0)        &&
-             (i > 0)             &&
-             ((i % _group) == 0) &&
+        if ( (_group > 0)         &&
+             (i > 0)              &&
+             ((i % _group) == 0)  &&
              (_separator != '\0') )
         {
             out += _separator;

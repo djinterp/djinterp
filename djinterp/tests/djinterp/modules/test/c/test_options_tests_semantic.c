@@ -42,8 +42,8 @@ d_tests_options_semantic_count(
         d_test_options_new(D_TEST_MSG_COUNT_FAIL_ALL);
 
     // an allocation failed: release the rest, and the test fails
-    if ( (!verbose) ||
-         (!silent)  ||
+    if ( (!verbose)  ||
+         (!silent)   ||
          (!fail_only) )
     {
         // release whichever were made; d_test_options_free takes NULL
@@ -245,8 +245,8 @@ d_tests_options_semantic_push(
             D_TEST_SETTINGS_TO_FLAGS(D_TEST_SETTINGS_FLAG_STACK_PUSH_FAIL));
 
     // an allocation failed: release the rest, and the test fails
-    if ( (!push_all) ||
-         (!no_push)  ||
+    if ( (!push_all)  ||
+         (!no_push)   ||
          (!push_fail_only) )
     {
         // release whichever were made; d_test_options_free takes NULL

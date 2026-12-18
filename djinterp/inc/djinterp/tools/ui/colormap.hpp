@@ -26,8 +26,8 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own: no knob or macro changes it. Below C++17 the file is empty
-* rather than an error (D_ENV_LANG_IS_CPP17_OR_HIGHER), as every header of
+*   None: no knob of its own changes it. Below C++17 the file is empty rather
+* than an error (D_ENV_LANG_IS_CPP17_OR_HIGHER), as every header of
 * djinterp::ui's is, though the module's own floor is C++11: the FLOOR note
 * below says why.
 *
@@ -35,7 +35,7 @@
 * path:      /inc/djinterp/tools/ui/colormap.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.20
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 #ifndef DJINTERP_TOOLS_UI_COLORMAP_HPP
@@ -147,8 +147,7 @@ struct DColormap
      *
      * @return the colormap.
      */
-    D_NODISCARD
-    static
+    D_NODISCARD static
     DColormap cool_warm()
     {
         return DColormap{ { { 0.0, DRgb(0.20f,
@@ -166,8 +165,7 @@ struct DColormap
      *
      * @return the colormap.
      */
-    D_NODISCARD
-    static
+    D_NODISCARD static
     DColormap yellow_orange_red()
     {
         return DColormap{ { { 0.00, DRgb(1.000f,
@@ -192,8 +190,7 @@ struct DColormap
      *
      * @return the colormap.
      */
-    D_NODISCARD
-    static
+    D_NODISCARD static
     DColormap grayscale()
     {
         return DColormap{ { { 0.0, DRgb(0.0f,
@@ -215,8 +212,7 @@ NS_INTERNAL
      * @param[in] _alpha  the opacity.
      * @return the colour.
      */
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     DRgba
     heat_color(
         DScalar _t,

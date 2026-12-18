@@ -22,7 +22,8 @@
 *
 * OPTIONS
 * -------
-*   None: whether a describer exists is never chosen at run time.
+*   None: nothing in this header is chosen at run time. Whether a describer
+* exists is never chosen at run time.
 *
 * CONFIGURATION
 * -------------
@@ -33,7 +34,7 @@
 * path:      /inc/djinterp/config/c/desc/cfg_desc_of.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -121,9 +122,9 @@ TABLE OF CONTENTS
 
 // 2.1    Ranges
 //------------------------------------------------------------------------------
-#if ( (D_CFG_DESC_OF < 0) || (D_CFG_DESC_OF > 1)                 ||         \
-      (D_CFG_DESC_OF_MEMORY < 0) || (D_CFG_DESC_OF_MEMORY > 1)   ||         \
-      (D_CFG_DESC_OF_FILESYS < 0) || (D_CFG_DESC_OF_FILESYS > 1) ||         \
+#if ( (D_CFG_DESC_OF < 0) || (D_CFG_DESC_OF > 1)                  ||        \
+      (D_CFG_DESC_OF_MEMORY < 0) || (D_CFG_DESC_OF_MEMORY > 1)    ||        \
+      (D_CFG_DESC_OF_FILESYS < 0) || (D_CFG_DESC_OF_FILESYS > 1)  ||        \
       (D_CFG_DESC_OF_TEST < 0) || (D_CFG_DESC_OF_TEST > 1) )
     #error "D_CFG_DESC_OF and each D_CFG_DESC_OF_<MODULE> are 0 or 1"
 #endif

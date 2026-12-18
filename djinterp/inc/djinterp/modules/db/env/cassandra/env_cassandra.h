@@ -321,7 +321,7 @@ TABLE OF CONTENTS
     // D_CFG_ENV_USING_CASSANDRA was not enabled the sentinel is 0 and we
     // skip cleanly (no reference to CASS_VERSION_MAJOR).
     #if ( (D_ENV_CASSANDRA_HEADER_INCLUDED) &&                                 \
-          (defined(CASS_VERSION_MAJOR)) )
+          defined(CASS_VERSION_MAJOR) )
         #define D_ENV_CASS_DRIVER_DETECTED    1
         #define D_ENV_CASS_DRIVER_MAJOR       CASS_VERSION_MAJOR
         #define D_ENV_CASS_DRIVER_MINOR       CASS_VERSION_MINOR
@@ -330,6 +330,10 @@ TABLE OF CONTENTS
             D_ENV_CASS_ENCODE_VERSION(CASS_VERSION_MAJOR,                      \
                                        CASS_VERSION_MINOR,                     \
                                        CASS_VERSION_PATCH)
+
+        // D_ENV_CASS_DRIVER_VERSION_SUFFIX
+        //   detection: CASS_VERSION_SUFFIX, the driver release's suffix (often
+        // empty), or "" where cassandra.h defines none.
         #ifdef CASS_VERSION_SUFFIX
             #define D_ENV_CASS_DRIVER_VERSION_SUFFIX CASS_VERSION_SUFFIX
         #else
@@ -1014,8 +1018,8 @@ TABLE OF CONTENTS
     //   macro: evaluates to 1 if UDTs, tuples, and frozen collections
     // are all available (Cassandra 2.1+).
     #define D_ENV_CASS_HAS_ADVANCED_TYPES                                      \
-        ( (D_ENV_CASS_HAS_UDT)    &&                                           \
-          (D_ENV_CASS_HAS_TUPLES) &&                                           \
+        ( (D_ENV_CASS_HAS_UDT)     &&                                          \
+          (D_ENV_CASS_HAS_TUPLES)  &&                                          \
           (D_ENV_CASS_HAS_FROZEN_COLLECTIONS) )
 
     // 16.1.2
@@ -1039,8 +1043,8 @@ TABLE OF CONTENTS
     //   macro: evaluates to 1 if RBAC, SSL, and audit logging are all
     // available.
     #define D_ENV_CASS_HAS_MODERN_SECURITY                                     \
-        ( (D_ENV_CASS_HAS_RBAC) &&                                             \
-          (D_ENV_CASS_HAS_SSL)  &&                                             \
+        ( (D_ENV_CASS_HAS_RBAC)  &&                                            \
+          (D_ENV_CASS_HAS_SSL)   &&                                            \
           (D_ENV_CASS_HAS_AUDIT_LOG) )
 
     // 16.1.5
@@ -1057,10 +1061,10 @@ TABLE OF CONTENTS
     // feature set (roughly Cassandra 5.0+ with modern indexing, user
     // logic, change data capture, virtual tables, and modern security).
     #define D_ENV_CASS_IS_FULLY_MODERN                                         \
-        ( (D_ENV_CASS_HAS_MODERN_INDEXING) &&                                  \
-          (D_ENV_CASS_HAS_USER_LOGIC)      &&                                  \
-          (D_ENV_CASS_HAS_CDC)             &&                                  \
-          (D_ENV_CASS_HAS_VIRTUAL_TABLES)  &&                                  \
+        ( (D_ENV_CASS_HAS_MODERN_INDEXING)  &&                                 \
+          (D_ENV_CASS_HAS_USER_LOGIC)       &&                                 \
+          (D_ENV_CASS_HAS_CDC)              &&                                 \
+          (D_ENV_CASS_HAS_VIRTUAL_TABLES)   &&                                 \
           (D_ENV_CASS_HAS_MODERN_SECURITY) )
 
 
@@ -1116,7 +1120,9 @@ TABLE OF CONTENTS
     #ifndef D_ENV_CASSANDRA_DETECTED
         #define D_ENV_CASSANDRA_DETECTED 1
 
-        // version (prefer server; fall back to driver)
+        // D_ENV_CASSANDRA_VERSION_<PART>
+        //   macro: the version as _ID, _MAJOR, _MINOR and _PATCH: the target
+        // server's when known, otherwise the driver's, otherwise 0.
         #if D_ENV_CASS_SERVER_KNOWN
             #define D_ENV_CASSANDRA_VERSION_ID    D_ENV_CASS_SERVER_VERSION_ID
             #define D_ENV_CASSANDRA_VERSION_MAJOR D_ENV_CASS_SERVER_MAJOR
@@ -1135,8 +1141,10 @@ TABLE OF CONTENTS
             #define D_ENV_CASSANDRA_VERSION_PATCH 0
         #endif
 
-        // version string: prefer the driver's reported suffix when present;
-        // otherwise expose the encoded id as an unknown-build placeholder.
+        // D_ENV_CASSANDRA_VERSION_STRING
+        //   macro: the driver's version suffix where the driver is found
+        // (D_ENV_CASS_DRIVER_VERSION_SUFFIX, often empty), and "unknown"
+        // otherwise.
         #if D_ENV_CASS_DRIVER_DETECTED
             #define D_ENV_CASSANDRA_VERSION_STRING                             \
                 D_ENV_CASS_DRIVER_VERSION_SUFFIX
@@ -1144,10 +1152,12 @@ TABLE OF CONTENTS
             #define D_ENV_CASSANDRA_VERSION_STRING "unknown"
         #endif
 
-        // CQL binary protocol versions (derived from server version)
-        //   v3 since 2.0, v4 since 2.2, v5 since 4.0. When only the driver
-        // is known, assume the driver negotiates the protocols it supports
-        // (modern drivers support through v4, and v5 from cpp-driver 2.16).
+        // D_ENV_CASSANDRA_HAS_PROTOCOL_V<N>
+        //   macro: CQL binary protocol versions 3, 4 and 5, from the server's
+        // version: v3 since 2.0, v4 since 2.2, v5 since 4.0. When only the
+        // driver is known, the driver is taken to negotiate the protocols it
+        // supports (modern drivers support through v4, and v5 from cpp-driver
+        // 2.16).
         #if D_ENV_CASS_SERVER_KNOWN
             #define D_ENV_CASSANDRA_HAS_PROTOCOL_V3                            \
                 D_ENV_CASS_SERVER_AT_LEAST(2, 0, 0)
@@ -1164,13 +1174,18 @@ TABLE OF CONTENTS
                 D_ENV_CASS_DRIVER_AT_LEAST(2, 16, 0)
         #endif
 
-        // data model / type features
+        // D_ENV_CASSANDRA_HAS_<TYPE>
+        //   macro: data model and type features: user-defined types,
+        // counters, the duration type, and vector search.
         #define D_ENV_CASSANDRA_HAS_UDT       D_ENV_CASS_HAS_UDT
         #define D_ENV_CASSANDRA_HAS_COUNTERS  D_ENV_CASS_HAS_COUNTERS
         #define D_ENV_CASSANDRA_HAS_DURATION  D_ENV_CASS_HAS_DURATION_TYPE
         #define D_ENV_CASSANDRA_HAS_VECTOR    D_ENV_CASS_HAS_VECTOR_SEARCH
 
-        // query / execution features
+        // D_ENV_CASSANDRA_HAS_<QUERY_FEATURE>
+        //   macro: query and execution features: lightweight transactions,
+        // materialized views, SASI indexes, user-defined functions and
+        // aggregates, and virtual tables.
         #define D_ENV_CASSANDRA_HAS_LWT                                        \
             D_ENV_CASS_HAS_LWT
         #define D_ENV_CASSANDRA_HAS_MATERIALIZED_VIEWS                         \
@@ -1184,21 +1199,25 @@ TABLE OF CONTENTS
         #define D_ENV_CASSANDRA_HAS_VIRTUAL_TABLES                             \
             D_ENV_CASS_HAS_VIRTUAL_TABLES
 
-        // driver routing / execution policies
+        // D_ENV_CASSANDRA_HAS_<POLICY>
+        //   macro: the driver's routing and execution policies: token-aware
+        // routing and speculative execution.
         #define D_ENV_CASSANDRA_HAS_TOKEN_AWARE                                \
             D_ENV_CASS_HAS_TOKEN_AWARE_ROUTING
         #define D_ENV_CASSANDRA_HAS_SPECULATIVE_EXECUTION                      \
             D_ENV_CASS_HAS_SPECULATIVE_EXECUTION
 
-        // transport / compression
-        //   the CQL binary protocol has supported frame compression (LZ4 /
-        // Snappy) since the earliest framed protocol; treat as available
-        // whenever the environment is detected.
+        // D_ENV_CASSANDRA_HAS_COMPRESSION / D_ENV_CASSANDRA_HAS_TLS
+        //   macro: frame compression (LZ4, Snappy), which the CQL binary
+        // protocol has had since its earliest framed version, so 1 wherever
+        // the environment is detected; and TLS, the driver's SSL support.
         #define D_ENV_CASSANDRA_HAS_COMPRESSION 1
         #define D_ENV_CASSANDRA_HAS_TLS                                        \
             D_ENV_CASS_HAS_SSL
 
-        // security
+        // D_ENV_CASSANDRA_HAS_<SECURITY_FEATURE>
+        //   macro: password authentication, role-based access control, and
+        // audit logging.
         #define D_ENV_CASSANDRA_HAS_AUTH                                       \
             D_ENV_CASS_HAS_PASSWORD_AUTH
         #define D_ENV_CASSANDRA_HAS_RBAC                                       \

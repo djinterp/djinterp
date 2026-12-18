@@ -254,15 +254,15 @@ d_tests_dawk_frame_declared(void)
                                 D_OPTION_ENV_ID(frame->depth,
                                                 row));
 
-        rows = ( (rows)                                  &&
-                 (var != NULL)                           &&
+        rows = ( (rows)                                 &&
+                 (var != NULL)                          &&
                  (strcmp(var->name,
-                         names[row]) == 0)    &&
-                 (var->kind == D_OPTION_ENV_KIND_TEXT)   &&
-                 (var->text != NULL)                     &&
+                         names[row]) == 0)              &&
+                 (var->kind == D_OPTION_ENV_KIND_TEXT)  &&
+                 (var->text != NULL)                    &&
                  (strcmp(var->text,
-                         texts[row]) == 0)    &&
-                 (var->knob == NULL)                     &&
+                         texts[row]) == 0)              &&
+                 (var->knob == NULL)                    &&
                  (var->help != NULL) );
     }
 

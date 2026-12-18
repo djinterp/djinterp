@@ -45,13 +45,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/cpp/text/css/less/less_template.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.10
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -225,8 +225,7 @@ public:
         if (this->is_at_rule())
         {
             const DLessAtRuleKind   ak =
-                less_at_rule_kind_from_name(
-                    this->at_keyword().c_str());
+                less_at_rule_kind_from_name(this->at_keyword().c_str());
             if (ak == DLessAtRuleKind::plugin)
             {
                 return DLessRuleKind::plugin_import;
@@ -489,8 +488,8 @@ public:
         const std::size_t       open  = sel.find('(',
                                                  after);
         const std::size_t       close = sel.rfind(')');
-        if ( (open == DLessString::npos)  ||
-             (close == DLessString::npos) ||
+        if ( (open == DLessString::npos)   ||
+             (close == DLessString::npos)  ||
              (close <= open + 1) )
         {
             return sel.substr(after);
@@ -871,10 +870,10 @@ NS_INTERNAL
 
         const bool at = ::djinterp::css::is_at_rule_kind(_node.rule_kind);
 
-        if ( (_node.rule_kind != K::comment)           &&
-             (_node.rule_kind != K::declaration_block) &&
-             (_node.rule_kind != K::style_rule)        &&
-             (_node.rule_kind != K::keyframe_rule)     &&
+        if ( (_node.rule_kind != K::comment)            &&
+             (_node.rule_kind != K::declaration_block)  &&
+             (_node.rule_kind != K::style_rule)         &&
+             (_node.rule_kind != K::keyframe_rule)      &&
              (!at) )
         {
             return;

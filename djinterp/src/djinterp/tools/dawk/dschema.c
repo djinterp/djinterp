@@ -41,8 +41,8 @@ d_schema_find(
 {
     // the property by its name
     for (size_t at = 0u;
-         ( (_schema)             &&
-           (_name)               &&
+         ( (_schema)  &&
+           (_name)    &&
            (at < _schema->count) );
          ++at)
     {
@@ -72,8 +72,8 @@ d_schema_validate(
 {
     // every rule's declarations
     for (size_t at = 0u;
-         ( (_schema)                       &&
-           (_sheet)                        &&
+         ( (_schema)  &&
+           (_sheet)   &&
            (at < d_dss_rule_count(_sheet)) );
          ++at)
     {

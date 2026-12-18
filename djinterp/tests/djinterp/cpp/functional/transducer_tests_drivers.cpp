@@ -164,11 +164,11 @@ run_drivers_tests
 */
 bool run_drivers_tests()
 {
-    return ( test_drivers_transduce()                  &&
-             test_drivers_into_vector()                &&
-             test_drivers_into_vector_empty()          &&
-             test_drivers_into_accumulator()           &&
-             test_drivers_producer_to_consumer()       &&
+    return ( test_drivers_transduce()             &&
+             test_drivers_into_vector()           &&
+             test_drivers_into_vector_empty()     &&
+             test_drivers_into_accumulator()      &&
+             test_drivers_producer_to_consumer()  &&
              test_drivers_short_circuit_stops_source() );
 }
 

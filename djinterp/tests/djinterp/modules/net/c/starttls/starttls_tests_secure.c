@@ -55,13 +55,13 @@ d_tests_starttls_secure_client(
 {
     return ( (d_tests_starttls_fixture_open(_fixture,
                                             D_STARTTLS_ROLE_CLIENT,
-                                            D_STARTTLS_POLICY_REQUIRED)) &&
+                                            D_STARTTLS_POLICY_REQUIRED))  &&
              (d_tests_net_peer_say(_fixture->peer,
                                    D_TESTS_NET_TOY_HELLO,
-                                   D_TESTS_NET_TOY_REPLY))               &&
+                                   D_TESTS_NET_TOY_REPLY))                &&
              (d_starttls_init(_session,
                               &_fixture->options,
-                              _fixture->connection) == D_STARTTLS_OK)    &&
+                              _fixture->connection) == D_STARTTLS_OK)     &&
              (d_starttls_upgrade(_session) == D_STARTTLS_OK) );
 }
 
@@ -143,10 +143,10 @@ d_tests_starttls_breaks(
 
     const char* const detail = d_starttls_detail(&session);
     const bool        held   =
-        ( (status == _case->status)                        &&
-          (d_starttls_get_state(&session) == after)        &&
-          (d_starttls_net_error(&session) == _case->cause) &&
-          (detail != NULL)                                 &&
+        ( (status == _case->status)                         &&
+          (d_starttls_get_state(&session) == after)         &&
+          (d_starttls_net_error(&session) == _case->cause)  &&
+          (detail != NULL)                                  &&
           (strcmp(detail,
                   _case->detail) == 0) );
 
@@ -246,10 +246,10 @@ d_tests_starttls_optional_server(
     return ( (d_tests_net_toy_context(&_fixture->tls,
                                       &_fixture->toy,
                                       D_TLS_ROLE_SERVER,
-                                      true))                          &&
+                                      true))                           &&
              (d_starttls_init(_session,
                               &_fixture->options,
-                              _fixture->connection) == D_STARTTLS_OK) &&
+                              _fixture->connection) == D_STARTTLS_OK)  &&
              (d_starttls_upgrade(_session) == D_STARTTLS_OK) );
 }
 
@@ -283,9 +283,9 @@ d_tests_starttls_optional_client(
 
     const bool upgraded =
         ( (d_tests_starttls_optional_server(&session,
-                                            &fixture)) &&
+                                            &fixture))  &&
           (d_tls_session_info(d_starttls_tls_session(&session),
-                              &info))                  &&
+                              &info))                   &&
           (info.verify == NONE) );
 
     // the client goes without close_notify
@@ -295,12 +295,12 @@ d_tests_starttls_optional_client(
     }
 
     const bool described =
-        ( (upgraded)                            &&
+        ( (upgraded)                             &&
           (d_starttls_recv_line(&session,
                                 &line,
                                 &length) ==
-           D_STARTTLS_ERROR_TRUNCATED)          &&
-          (d_starttls_detail(&session) != NULL) &&
+           D_STARTTLS_ERROR_TRUNCATED)           &&
+          (d_starttls_detail(&session) != NULL)  &&
           (strcmp(d_starttls_detail(&session),
                   "TRUNCATED") == 0) );
 

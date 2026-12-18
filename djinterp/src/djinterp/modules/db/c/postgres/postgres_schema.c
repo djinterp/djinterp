@@ -72,10 +72,10 @@ struct dj_internal_postgres_spelling
     const char*    plain;  // without one
 };
 
-// d_internal_postgres_spellings
+// dj_internal_postgres_spellings
 //   table: postgres_schema.h's mapping, but for numeric's two numbers.
 static const struct dj_internal_postgres_spelling
-d_internal_postgres_spellings[] =
+dj_internal_postgres_spellings[] =
 {
     { D_DB_TYPE_BOOLEAN,        NULL,              " boolean"          },
     { D_DB_TYPE_INTEGER,        NULL,              " integer"          },
@@ -111,8 +111,8 @@ d_internal_postgres_append_type(
 {
     const struct dj_internal_db_quoting quoting =
         d_internal_postgres_quoting(_db);
-    const size_t count = sizeof(d_internal_postgres_spellings) /
-                         sizeof(d_internal_postgres_spellings[0]);
+    const size_t count = sizeof(dj_internal_postgres_spellings) /
+                         sizeof(dj_internal_postgres_spellings[0]);
 
     // the caller's own spelling wins
     if (_column->type_sql)
@@ -137,7 +137,7 @@ d_internal_postgres_append_type(
     for (size_t i = 0u; i < count; ++i)
     {
         const struct dj_internal_postgres_spelling* const spelling =
-            &d_internal_postgres_spellings[i];
+            &dj_internal_postgres_spellings[i];
 
         // the type's row: sized or plain
         if (spelling->type == _column->type)
@@ -317,8 +317,8 @@ d_internal_postgres_build_definition(
 
     // a composite key, as a constraint naming its columns in the key's
     // order
-    for (size_t place = 1u; (status == D_INTERNAL_DB_FORMAT_OK) &&
-                            (keys > 1u) &&
+    for (size_t place = 1u; (status == D_INTERNAL_DB_FORMAT_OK)  &&
+                            (keys > 1u)                          &&
                             (place <= keys);
          ++place)
     {
@@ -433,9 +433,9 @@ bool d_internal_postgres_verbatim(
     const char*       at        = _columns;
 
     // past the spaces
-    while ( (*at == ' ')  ||
-            (*at == '\t') ||
-            (*at == '\n') ||
+    while ( (*at == ' ')   ||
+            (*at == '\t')  ||
+            (*at == '\n')  ||
             (*at == '\r') )
     {
         ++at;
@@ -459,9 +459,9 @@ bool d_internal_postgres_verbatim(
         }
     }
 
-    return ( (at[5] == ' ')  ||
-             (at[5] == '\t') ||
-             (at[5] == '\n') ||
+    return ( (at[5] == ' ')   ||
+             (at[5] == '\t')  ||
+             (at[5] == '\n')  ||
              (at[5] == '\r') );
 }
 
@@ -612,8 +612,8 @@ int d_internal_postgres_described(
 
     result = d_internal_postgres_send(_db, sql.data, &rows);
     d_internal_db_buffer_release(&sql);
-    *_exists = ( (result == 0) &&
-                 (rows)        &&
+    *_exists = ( (result == 0)  &&
+                 (rows)         &&
                  (PQntuples(rows) > 0) );
     PQclear(rows);
 
@@ -770,11 +770,11 @@ int d_postgres_create_table(
     struct dj_internal_db_buffer definition = { NULL, 0u, 0u };
 
     // parameter validation
-    if ( (!_db)                                        ||
-         (!d_internal_postgres_schema_ok(_schema))     ||
-         (!d_internal_postgres_name_ok(_table))        ||
-         (!_columns)                                   ||
-         (_count == 0u)                                ||
+    if ( (!_db)                                     ||
+         (!d_internal_postgres_schema_ok(_schema))  ||
+         (!d_internal_postgres_name_ok(_table))     ||
+         (!_columns)                                ||
+         (_count == 0u)                             ||
          ((_flags & ~D_DB_IF_NOT_EXISTS) != 0u) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -814,10 +814,10 @@ int d_postgres_create_table_sql(
 )
 {
     // parameter validation
-    if ( (!_db)                                    ||
-         (!d_internal_postgres_schema_ok(_schema)) ||
-         (!d_internal_postgres_name_ok(_table))    ||
-         (!_definition)                            ||
+    if ( (!_db)                                     ||
+         (!d_internal_postgres_schema_ok(_schema))  ||
+         (!d_internal_postgres_name_ok(_table))     ||
+         (!_definition)                             ||
          ((_flags & ~D_DB_IF_NOT_EXISTS) != 0u) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -842,9 +842,9 @@ int d_postgres_drop_table(
 )
 {
     // parameter validation
-    if ( (!_db)                                                  ||
-         (!d_internal_postgres_schema_ok(_schema))               ||
-         (!d_internal_postgres_name_ok(_table))                  ||
+    if ( (!_db)                                     ||
+         (!d_internal_postgres_schema_ok(_schema))  ||
+         (!d_internal_postgres_name_ok(_table))     ||
          ((_flags & ~(D_DB_IF_EXISTS | D_POSTGRES_CASCADE)) != 0u) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -878,9 +878,9 @@ int d_postgres_rename_table(
     char*       owned  = NULL;
 
     // parameter validation
-    if ( (!_db)                                    ||
-         (!d_internal_postgres_schema_ok(_schema)) ||
-         (!d_internal_postgres_name_ok(_table))    ||
+    if ( (!_db)                                     ||
+         (!d_internal_postgres_schema_ok(_schema))  ||
+         (!d_internal_postgres_name_ok(_table))     ||
          (!d_internal_postgres_name_ok(_new_name)) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -918,8 +918,8 @@ int d_postgres_truncate_table(
 )
 {
     // parameter validation
-    if ( (!_db)                                    ||
-         (!d_internal_postgres_schema_ok(_schema)) ||
+    if ( (!_db)                                     ||
+         (!d_internal_postgres_schema_ok(_schema))  ||
          (!d_internal_postgres_name_ok(_table)) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -947,9 +947,9 @@ int d_postgres_count_rows(
     char*       owned  = NULL;
 
     // parameter validation
-    if ( (!_db)                                    ||
-         (!d_internal_postgres_schema_ok(_schema)) ||
-         (!d_internal_postgres_name_ok(_table))    ||
+    if ( (!_db)                                     ||
+         (!d_internal_postgres_schema_ok(_schema))  ||
+         (!d_internal_postgres_name_ok(_table))     ||
          (!_count) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -1059,10 +1059,10 @@ int d_postgres_add_column(
     size_t                      keys       = 0u;
 
     // parameter validation
-    if ( (!_db)                                          ||
-         (!d_internal_postgres_schema_ok(_schema))       ||
-         (!d_internal_postgres_name_ok(_table))          ||
-         (!_column)                                      ||
+    if ( (!_db)                                     ||
+         (!d_internal_postgres_schema_ok(_schema))  ||
+         (!d_internal_postgres_name_ok(_table))     ||
+         (!_column)                                 ||
          (!d_internal_postgres_count_keys(_column, 1u, &keys)) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -1100,9 +1100,9 @@ int d_postgres_add_column_sql(
     char*       owned  = NULL;
 
     // parameter validation
-    if ( (!_db)                                    ||
-         (!d_internal_postgres_schema_ok(_schema)) ||
-         (!d_internal_postgres_name_ok(_table))    ||
+    if ( (!_db)                                     ||
+         (!d_internal_postgres_schema_ok(_schema))  ||
+         (!d_internal_postgres_name_ok(_table))     ||
          (!_definition) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -1142,10 +1142,10 @@ int d_postgres_rename_column(
     char*       owned  = NULL;
 
     // parameter validation
-    if ( (!_db)                                    ||
-         (!d_internal_postgres_schema_ok(_schema)) ||
-         (!d_internal_postgres_name_ok(_table))    ||
-         (!d_internal_postgres_name_ok(_column))   ||
+    if ( (!_db)                                     ||
+         (!d_internal_postgres_schema_ok(_schema))  ||
+         (!d_internal_postgres_name_ok(_table))     ||
+         (!d_internal_postgres_name_ok(_column))    ||
          (!d_internal_postgres_name_ok(_new_name)) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -1186,9 +1186,9 @@ int d_postgres_drop_column(
     char*       owned  = NULL;
 
     // parameter validation
-    if ( (!_db)                                    ||
-         (!d_internal_postgres_schema_ok(_schema)) ||
-         (!d_internal_postgres_name_ok(_table))    ||
+    if ( (!_db)                                     ||
+         (!d_internal_postgres_schema_ok(_schema))  ||
+         (!d_internal_postgres_name_ok(_table))     ||
          (!d_internal_postgres_name_ok(_column)) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -1230,9 +1230,9 @@ int d_postgres_list_columns(
     PGresult*                   rows = NULL;
 
     // parameter validation
-    if ( (!_db)                                    ||
-         (!d_internal_postgres_schema_ok(_schema)) ||
-         (!d_internal_postgres_name_ok(_table))    ||
+    if ( (!_db)                                     ||
+         (!d_internal_postgres_schema_ok(_schema))  ||
+         (!d_internal_postgres_name_ok(_table))     ||
          (!_columns) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -1328,11 +1328,11 @@ int d_postgres_create_index(
     char*          owned   = NULL;
 
     // parameter validation
-    if ( (!_db)                                    ||
-         (!d_internal_postgres_schema_ok(_schema)) ||
-         (!d_internal_postgres_name_ok(_index))    ||
-         (!d_internal_postgres_name_ok(_table))    ||
-         (!_columns)                               ||
+    if ( (!_db)                                     ||
+         (!d_internal_postgres_schema_ok(_schema))  ||
+         (!d_internal_postgres_name_ok(_index))     ||
+         (!d_internal_postgres_name_ok(_table))     ||
+         (!_columns)                                ||
          ((_flags & ~allowed) != 0u) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -1384,9 +1384,9 @@ int d_postgres_drop_index(
                              D_POSTGRES_CASCADE;
 
     // parameter validation
-    if ( (!_db)                                    ||
-         (!d_internal_postgres_schema_ok(_schema)) ||
-         (!d_internal_postgres_name_ok(_index))    ||
+    if ( (!_db)                                     ||
+         (!d_internal_postgres_schema_ok(_schema))  ||
+         (!d_internal_postgres_name_ok(_index))     ||
          ((_flags & ~allowed) != 0u) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -1492,11 +1492,11 @@ int d_postgres_create_view(
     char*       owned  = NULL;
 
     // parameter validation
-    if ( (!_db)                                                       ||
-         (!d_internal_postgres_schema_ok(_schema))                    ||
-         (!d_internal_postgres_name_ok(_view))                        ||
-         (!_select)                                                   ||
-         ((_flags & ~(D_DB_IF_NOT_EXISTS | D_POSTGRES_REPLACE)) != 0u) ||
+    if ( (!_db)                                                         ||
+         (!d_internal_postgres_schema_ok(_schema))                      ||
+         (!d_internal_postgres_name_ok(_view))                          ||
+         (!_select)                                                     ||
+         ((_flags & ~(D_DB_IF_NOT_EXISTS | D_POSTGRES_REPLACE)) != 0u)  ||
          (_flags == (D_DB_IF_NOT_EXISTS | D_POSTGRES_REPLACE)) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -1544,9 +1544,9 @@ int d_postgres_drop_view(
 )
 {
     // parameter validation
-    if ( (!_db)                                                  ||
-         (!d_internal_postgres_schema_ok(_schema))               ||
-         (!d_internal_postgres_name_ok(_view))                   ||
+    if ( (!_db)                                     ||
+         (!d_internal_postgres_schema_ok(_schema))  ||
+         (!d_internal_postgres_name_ok(_view))      ||
          ((_flags & ~(D_DB_IF_EXISTS | D_POSTGRES_CASCADE)) != 0u) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -1645,10 +1645,10 @@ int d_postgres_create_trigger(
 )
 {
     // parameter validation
-    if ( (!_db)                                                       ||
-         (!d_internal_postgres_name_ok(_trigger))                     ||
-         (!_definition)                                               ||
-         ((_flags & ~(D_DB_IF_NOT_EXISTS | D_POSTGRES_REPLACE)) != 0u) ||
+    if ( (!_db)                                                         ||
+         (!d_internal_postgres_name_ok(_trigger))                       ||
+         (!_definition)                                                 ||
+         ((_flags & ~(D_DB_IF_NOT_EXISTS | D_POSTGRES_REPLACE)) != 0u)  ||
          (_flags == (D_DB_IF_NOT_EXISTS | D_POSTGRES_REPLACE)) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -1695,10 +1695,10 @@ int d_postgres_drop_trigger(
     char*       owned  = NULL;
 
     // parameter validation
-    if ( (!_db)                                                  ||
-         (!d_internal_postgres_schema_ok(_schema))               ||
-         (!d_internal_postgres_name_ok(_trigger))                ||
-         (!d_internal_postgres_name_ok(_table))                  ||
+    if ( (!_db)                                     ||
+         (!d_internal_postgres_schema_ok(_schema))  ||
+         (!d_internal_postgres_name_ok(_trigger))   ||
+         (!d_internal_postgres_name_ok(_table))     ||
          ((_flags & ~(D_DB_IF_EXISTS | D_POSTGRES_CASCADE)) != 0u) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -1810,9 +1810,9 @@ int d_postgres_create_sequence(
 )
 {
     // parameter validation
-    if ( (!_db)                                    ||
-         (!d_internal_postgres_schema_ok(_schema)) ||
-         (!d_internal_postgres_name_ok(_sequence)) ||
+    if ( (!_db)                                     ||
+         (!d_internal_postgres_schema_ok(_schema))  ||
+         (!d_internal_postgres_name_ok(_sequence))  ||
          ((_flags & ~D_DB_IF_NOT_EXISTS) != 0u) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -1840,9 +1840,9 @@ int d_postgres_drop_sequence(
 )
 {
     // parameter validation
-    if ( (!_db)                                                  ||
-         (!d_internal_postgres_schema_ok(_schema))               ||
-         (!d_internal_postgres_name_ok(_sequence))               ||
+    if ( (!_db)                                     ||
+         (!d_internal_postgres_schema_ok(_schema))  ||
+         (!d_internal_postgres_name_ok(_sequence))  ||
          ((_flags & ~(D_DB_IF_EXISTS | D_POSTGRES_CASCADE)) != 0u) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -1896,9 +1896,9 @@ int d_postgres_next_value(
     struct dj_internal_db_buffer sql = { NULL, 0u, 0u };
 
     // parameter validation
-    if ( (!_db)                                    ||
-         (!d_internal_postgres_schema_ok(_schema)) ||
-         (!d_internal_postgres_name_ok(_sequence)) ||
+    if ( (!_db)                                     ||
+         (!d_internal_postgres_schema_ok(_schema))  ||
+         (!d_internal_postgres_name_ok(_sequence))  ||
          (!_value) )
     {
         return D_DB_INVALID_ARGUMENT;

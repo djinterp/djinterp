@@ -131,6 +131,7 @@ int d_postgres_exec(
     struct pg_conn* _db,
     const char*     _sql
 ) D_NOTHROW;
+
 int d_postgres_execf(
     struct pg_conn* _db,
     const char*     _format,
@@ -148,6 +149,7 @@ int d_postgres_exec_changes(
     int64_t*        _changes,
     const char*     _sql
 ) D_NOTHROW;
+
 int d_postgres_execf_changes(
     struct pg_conn* _db,
     int64_t*        _changes,
@@ -172,39 +174,46 @@ int d_postgres_query_int64(
     int64_t*        _value,
     const char*     _sql
 ) D_NOTHROW;
+
 int d_postgres_query_int64f(
     struct pg_conn* _db,
     int64_t*        _value,
     const char*     _format,
     ...
 ) D_NOTHROW;
+
 int d_postgres_query_double(
     struct pg_conn* _db,
     double*         _value,
     const char*     _sql
 ) D_NOTHROW;
+
 int d_postgres_query_doublef(
     struct pg_conn* _db,
     double*         _value,
     const char*     _format,
     ...
 ) D_NOTHROW;
+
 int d_postgres_query_text(
     struct pg_conn* _db,
     char**          _value,
     const char*     _sql
 ) D_NOTHROW;
+
 int d_postgres_query_textf(
     struct pg_conn* _db,
     char**          _value,
     const char*     _format,
     ...
 ) D_NOTHROW;
+
 int d_postgres_query_bool(
     struct pg_conn* _db,
     bool*           _value,
     const char*     _sql
 ) D_NOTHROW;
+
 int d_postgres_query_boolf(
     struct pg_conn* _db,
     bool*           _value,
@@ -235,6 +244,7 @@ int d_postgres_query_rows(
     struct dj_db_rows* _rows,
     const char*        _sql
 ) D_NOTHROW;
+
 /**
  * @brief Formats a statement, runs it, and returns every row it produced, as
  *        d_postgres_query_rows.
@@ -300,6 +310,7 @@ int d_postgres_query_rows_params(
 char* d_postgres_quote_identifier(
     const char* _name
 ) D_NOTHROW;
+
 /**
  * @brief Quotes a value for SQL, as the connection's encoding and
  *        standard_conforming_strings require, quotes included; `NULL` becomes

@@ -212,8 +212,8 @@ d_internal_sequence_step_flat_map(
         (struct dj_flat_map_state*)stage->context;
 
     // without an expander or somewhere to expand into, the value is dropped
-    if ( (!binding->expander) ||
-         (!binding->scratch)  ||
+    if ( (!binding->expander)  ||
+         (!binding->scratch)   ||
          (binding->capacity == 0) )
     {
         return;
@@ -375,9 +375,9 @@ d_reverse_into(
 )
 {
     // an unusable request writes nothing
-    if ( (_element_size == 0)               ||
+    if ( (_element_size == 0)  ||
          ( (!_elements) &&
-           (_count > 0) )   ||
+           (_count > 0) )      ||
          ( (!_out_array) &&
            (_count > 0) )  )
     {
@@ -428,8 +428,8 @@ d_sorted(
 {
 
     // an unusable request sorts nothing
-    if ( (!_precedes)                     ||
-         (_element_size == 0)             ||
+    if ( (!_precedes)          ||
+         (_element_size == 0)  ||
          ( (!_elements) &&
            (_count > 0) ) )
     {
@@ -507,8 +507,8 @@ d_is_sorted(
 )
 {
     // an unusable request cannot be judged sorted
-    if ( (!_precedes)                     ||
-         (_element_size == 0)             ||
+    if ( (!_precedes)          ||
+         (_element_size == 0)  ||
          ( (!_elements) &&
            (_count > 0) ) )
     {
@@ -566,11 +566,11 @@ d_zip(
 )
 {
     // an unusable request writes nothing
-    if ( (!_left)             ||
-         (!_right)            ||
-         (!_out_array)        ||
-         (_left_size == 0)    ||
-         (_right_size == 0)   )
+    if ( (!_left)            ||
+         (!_right)           ||
+         (!_out_array)       ||
+         (_left_size == 0)   ||
+         (_right_size == 0)  )
     {
         return 0;
     }
@@ -697,10 +697,10 @@ d_flat_map(
 )
 {
     // an unusable request writes nothing
-    if ( (!_expander)         ||
-         (!_out_array)        ||
-         (_element_size == 0) ||
-         (_out_size == 0)     ||
+    if ( (!_expander)          ||
+         (!_out_array)         ||
+         (_element_size == 0)  ||
+         (_out_size == 0)      ||
          ( (!_elements) &&
            (_count > 0) ) )
     {
@@ -719,11 +719,11 @@ d_flat_map(
             break;
         }
 
-        size_t produced = _expander(
-                              (const void*)(source + (index * _element_size)),
-                              (void*)(destination + (written * _out_size)),
-                              _capacity - written,
-                              _context);
+        size_t produced =
+            _expander((const void*)(source + (index * _element_size)),
+                      (void*)(destination + (written * _out_size)),
+                      _capacity - written,
+                      _context);
 
         // an expander must not overrun the capacity it was given
         if (produced > (_capacity - written))
@@ -767,11 +767,11 @@ d_slice(
 {
 
     // an unusable or inverted request copies nothing
-    if ( (!_elements)         ||
-         (!_out_array)        ||
-         (_element_size == 0) ||
-         (_begin >= _end)     ||
-         (_begin >= _count)   )
+    if ( (!_elements)          ||
+         (!_out_array)         ||
+         (_element_size == 0)  ||
+         (_begin >= _end)      ||
+         (_begin >= _count)    )
     {
         return 0;
     }
@@ -820,11 +820,11 @@ d_distinct_state_init(
 )
 {
     // an unusable request leaves the state untouched
-    if ( (!_state)            ||
-         (!_seen)             ||
-         (!_equals)           ||
-         (_element_size == 0) ||
-         (_capacity == 0)     )
+    if ( (!_state)             ||
+         (!_seen)              ||
+         (!_equals)            ||
+         (_element_size == 0)  ||
+         (_capacity == 0)      )
     {
         return false;
     }
@@ -922,8 +922,8 @@ d_find_last(
 )
 {
     // an unusable request finds nothing
-    if ( (!_predicate)        ||
-         (_element_size == 0) ||
+    if ( (!_predicate)         ||
+         (_element_size == 0)  ||
          ( (!_elements) &&
            (_count > 0) ) )
     {
@@ -977,9 +977,9 @@ d_index_of(
 )
 {
     // an unusable request finds nothing
-    if ( (!_predicate)        ||
-         (!_out_index)        ||
-         (_element_size == 0) ||
+    if ( (!_predicate)         ||
+         (!_out_index)         ||
+         (_element_size == 0)  ||
          ( (!_elements) &&
            (_count > 0) ) )
     {
@@ -1030,9 +1030,9 @@ d_last_index_of(
 )
 {
     // an unusable request finds nothing
-    if ( (!_predicate)        ||
-         (!_out_index)        ||
-         (_element_size == 0) ||
+    if ( (!_predicate)         ||
+         (!_out_index)         ||
+         (_element_size == 0)  ||
          ( (!_elements) &&
            (_count > 0) ) )
     {
@@ -1157,10 +1157,10 @@ d_flat_map_state_init(
 )
 {
     // an unusable request leaves the binding untouched
-    if ( (!_state)        ||
-         (!_expander)     ||
-         (!_scratch)      ||
-         (_capacity == 0) ||
+    if ( (!_state)         ||
+         (!_expander)      ||
+         (!_scratch)       ||
+         (_capacity == 0)  ||
          (_out_size == 0) )
     {
         return false;

@@ -171,9 +171,9 @@ run_typed_tests
 bool run_typed_tests()
 {
     return ( test_typed_identity()   &&
-             test_typed_where()       &&
-             test_typed_take_skip()   &&
-             test_typed_composed()    &&
+             test_typed_where()      &&
+             test_typed_take_skip()  &&
+             test_typed_composed()   &&
              test_typed_to_chain() );
 }
 

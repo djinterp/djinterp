@@ -73,10 +73,10 @@ d_internal_tests_pipeline_begin_part1(
     bool all_passed = true;
 
     // ---- valid parameters ----
-    struct dj_functional_pipeline pipe = d_functional_pipeline_begin(
-                                             data,
-                                             5,
-                                             sizeof(int));
+    struct dj_functional_pipeline pipe =
+        d_functional_pipeline_begin(data,
+                                    5,
+                                    sizeof(int));
 
     all_passed &= D_TEST_CHECK_MSG(_suite,
                                    "begin: valid params produce error_code 0",
@@ -255,10 +255,10 @@ d_tests_pipeline_begin_copy(
     bool all_passed = true;
 
     // ---- valid parameters ----
-    struct dj_functional_pipeline pipe = d_functional_pipeline_begin_copy(
-                                             data,
-                                             3,
-                                             sizeof(int));
+    struct dj_functional_pipeline pipe =
+        d_functional_pipeline_begin_copy(data,
+                                         3,
+                                         sizeof(int));
 
     all_passed &= D_TEST_CHECK_MSG(
                       _suite,
@@ -361,8 +361,8 @@ d_tests_pipeline_begin_copy(
     all_passed &= D_TEST_CHECK_MSG(
                       _suite,
                       "begin_copy: zero count is an empty pipeline",
-                      ( (pipe.error_code == 0) &&
-                        (pipe.count == 0) &&
+                      ( (pipe.error_code == 0)  &&
+                        (pipe.count == 0)       &&
                         (pipe.data == NULL) ),
                       "nothing copied, nothing owned");
 

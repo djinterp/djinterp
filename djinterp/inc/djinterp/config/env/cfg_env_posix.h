@@ -35,19 +35,19 @@
         // the section's bit is set
         #define D_CFG_ENV_POSIX_ENABLED 0
     #elif ( (D_CFG_ENV_CUSTOM > 0) &&                                          \
-            ( (defined(D_ENV_DETECTED_POSIX_1988))     ||                      \
-              (defined(D_ENV_DETECTED_POSIX_1990))     ||                      \
-              (defined(D_ENV_DETECTED_POSIX_1993))     ||                      \
-              (defined(D_ENV_DETECTED_POSIX_1996))     ||                      \
-              (defined(D_ENV_DETECTED_POSIX_2001))     ||                      \
-              (defined(D_ENV_DETECTED_POSIX_2008))     ||                      \
-              (defined(D_ENV_DETECTED_POSIX_2017))     ||                      \
-              (defined(D_ENV_DETECTED_POSIX_2024))     ||                      \
-              (defined(D_ENV_DETECTED_POSIX_XSI))      ||                      \
-              (defined(D_ENV_DETECTED_POSIX_THREADS))  ||                      \
-              (defined(D_ENV_DETECTED_POSIX_REALTIME)) ||                      \
-              (defined(D_ENV_DETECTED_POSIX_SOCKETS))  ||                      \
-              (defined(D_ENV_DETECTED_POSIX_NONE)) ) )
+            ( defined(D_ENV_DETECTED_POSIX_1988)      ||                       \
+              defined(D_ENV_DETECTED_POSIX_1990)      ||                       \
+              defined(D_ENV_DETECTED_POSIX_1993)      ||                       \
+              defined(D_ENV_DETECTED_POSIX_1996)      ||                       \
+              defined(D_ENV_DETECTED_POSIX_2001)      ||                       \
+              defined(D_ENV_DETECTED_POSIX_2008)      ||                       \
+              defined(D_ENV_DETECTED_POSIX_2017)      ||                       \
+              defined(D_ENV_DETECTED_POSIX_2024)      ||                       \
+              defined(D_ENV_DETECTED_POSIX_XSI)       ||                       \
+              defined(D_ENV_DETECTED_POSIX_THREADS)   ||                       \
+              defined(D_ENV_DETECTED_POSIX_REALTIME)  ||                       \
+              defined(D_ENV_DETECTED_POSIX_SOCKETS)   ||                       \
+              defined(D_ENV_DETECTED_POSIX_NONE) ) )
         // a pre-defined result switches the section off
         #define D_CFG_ENV_POSIX_ENABLED 0
     #else

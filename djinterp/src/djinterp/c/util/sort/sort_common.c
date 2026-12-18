@@ -52,8 +52,8 @@ d_sort_verify(
 {
     // an ordering is the whole operation; there is nothing to fall back to,
     // and a zero width describes no element, so it describes no range
-    if ( (!_comparator)          ||
-         (!_comparator->compare) ||
+    if ( (!_comparator)           ||
+         (!_comparator->compare)  ||
          (_elem_size == 0) )
     {
         return D_SORT_STATUS_INVALID_ARGUMENT;

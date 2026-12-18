@@ -138,8 +138,8 @@ d_tests_vector_common_reserve(
     // test 6: verify existing elements preserved
     {
         int* int_elements = (int*)elements;
-        bool preserved    = (int_elements[0] == 100) &&
-                            (int_elements[1] == 200) &&
+        bool preserved    = (int_elements[0] == 100)  &&
+                            (int_elements[1] == 200)  &&
                             (int_elements[2] == 300);
 
         result &= D_TEST_CHECK_MSG(
@@ -301,8 +301,8 @@ d_tests_vector_common_shrink_to_fit(
     // test 7: verify elements preserved
     {
         int* int_elements = (int*)elements;
-        bool preserved    = (int_elements[0] == 111) &&
-                            (int_elements[1] == 222) &&
+        bool preserved    = (int_elements[0] == 111)  &&
+                            (int_elements[1] == 222)  &&
                             (int_elements[2] == 333);
 
         result &= D_TEST_CHECK_MSG(_suite,
@@ -611,8 +611,8 @@ d_tests_vector_common_grow(
     // test 6: verify elements preserved
     {
         int* int_elements = (int*)elements;
-        bool preserved    = (int_elements[0] == 1) &&
-                            (int_elements[1] == 2) &&
+        bool preserved    = (int_elements[0] == 1)  &&
+                            (int_elements[1] == 2)  &&
                             (int_elements[2] == 3);
 
         result &= D_TEST_CHECK_MSG(_suite,
@@ -971,8 +971,8 @@ d_tests_vector_common_next_capacity(
                     ( (d_container_failed(d_vector_common_grow(&elements,
                                                                0,
                                                                &capacity,
-                                                               big))) &&
-                      (capacity == 4) &&
+                                                               big)))  &&
+                      (capacity == 4)                                  &&
                       (elements == &capacity) ),
                     "grow() at the cap fails, changing nothing")) &&
                (result) );

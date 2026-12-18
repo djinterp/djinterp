@@ -419,8 +419,8 @@ bool load_request(
 
     DRunRequest request;
 
-    if ( (fields.empty()) ||
-         (!read_file(_folder / "grammar.txt", request.m_grammar)) ||
+    if ( (fields.empty())                                          ||
+         (!read_file(_folder / "grammar.txt", request.m_grammar))  ||
          (!read_file(_folder / "input.txt", request.m_input)) )
     {
         if (_error)

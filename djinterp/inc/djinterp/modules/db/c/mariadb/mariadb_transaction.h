@@ -91,9 +91,11 @@ int d_mariadb_begin_transaction(
     struct dj_mariadb*               _db,
     enum dj_mariadb_transaction_mode _mode
 ) D_NOTHROW;
+
 int d_mariadb_commit(
     struct dj_mariadb* _db
 ) D_NOTHROW;
+
 int d_mariadb_rollback(
     struct dj_mariadb* _db
 ) D_NOTHROW;
@@ -122,10 +124,12 @@ int d_mariadb_create_savepoint(
     struct dj_mariadb* _db,
     const char*        _name
 ) D_NOTHROW;
+
 int d_mariadb_release_savepoint(
     struct dj_mariadb* _db,
     const char*        _name
 ) D_NOTHROW;
+
 int d_mariadb_rollback_to_savepoint(
     struct dj_mariadb* _db,
     const char*        _name

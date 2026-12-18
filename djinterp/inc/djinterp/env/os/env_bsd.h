@@ -44,13 +44,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/env/os/env_bsd.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.28
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -250,12 +250,12 @@ TABLE OF CONTENTS
 #include "../env.h"  // D_ENV_OS_ID, D_ENV_OS_FLAG_BSD_*, D_ENV_LANG_USING_CPP
 // bsd: each variant's version header, where it exists
 #if defined(__has_include)
-    #if ( (defined(__FreeBSD__)) &&                                           \
+    #if ( defined(__FreeBSD__) &&                                             \
           (__has_include(<osreldate.h>)) )
         #include <osreldate.h>   // __FreeBSD_version
-    #elif ( ( (defined(__NetBSD__))  ||                                       \
-              (defined(__OpenBSD__)) ||                                       \
-              (defined(__DragonFly__)) ) &&                                   \
+    #elif ( ( defined(__NetBSD__)   ||                                        \
+              defined(__OpenBSD__)  ||                                        \
+              defined(__DragonFly__) ) &&                                     \
             (__has_include(<sys/param.h>)) )
         #include <sys/param.h>   // the version: NetBSD, OpenBSD, DragonFly
     #endif
@@ -271,7 +271,7 @@ TABLE OF CONTENTS
 // 1.1.1
 // D_ENV_BSD_IS_FREEBSD
 //   feature: detect if building on FreeBSD.
-#if ( (defined(__FreeBSD__)) ||                                                \
+#if ( defined(__FreeBSD__) ||                                                  \
       (D_ENV_OS_ID == D_ENV_OS_FLAG_BSD_FREE) )
     #define D_ENV_BSD_IS_FREEBSD        1
 #else
@@ -281,7 +281,7 @@ TABLE OF CONTENTS
 // 1.1.2
 // D_ENV_BSD_IS_OPENBSD
 //   feature: detect if building on OpenBSD.
-#if ( (defined(__OpenBSD__)) ||                                                \
+#if ( defined(__OpenBSD__) ||                                                  \
       (D_ENV_OS_ID == D_ENV_OS_FLAG_BSD_OPEN) )
     #define D_ENV_BSD_IS_OPENBSD        1
 #else
@@ -291,7 +291,7 @@ TABLE OF CONTENTS
 // 1.1.3
 // D_ENV_BSD_IS_NETBSD
 //   feature: detect if building on NetBSD.
-#if ( (defined(__NetBSD__)) ||                                                 \
+#if ( defined(__NetBSD__) ||                                                   \
       (D_ENV_OS_ID == D_ENV_OS_FLAG_BSD_NET) )
     #define D_ENV_BSD_IS_NETBSD         1
 #else
@@ -301,7 +301,7 @@ TABLE OF CONTENTS
 // 1.1.4
 // D_ENV_BSD_IS_DRAGONFLY
 //   feature: detect if building on DragonFly BSD.
-#if ( (defined(__DragonFly__)) ||                                              \
+#if ( defined(__DragonFly__) ||                                                \
       (D_ENV_OS_ID == D_ENV_OS_FLAG_BSD_DRAGONFLY) )
     #define D_ENV_BSD_IS_DRAGONFLY      1
 #else
@@ -311,7 +311,7 @@ TABLE OF CONTENTS
 // 1.1.5
 // D_ENV_BSD_IS_BSDOS
 //   feature: detect if building on BSD/OS (historical).
-#if ( (defined(__bsdi__)) ||                                                   \
+#if ( defined(__bsdi__) ||                                                     \
       (D_ENV_OS_ID == D_ENV_OS_FLAG_BSD_OS) )
     #define D_ENV_BSD_IS_BSDOS          1
 #else
@@ -490,8 +490,8 @@ TABLE OF CONTENTS
 //   macro: evaluates to 1 if the detected FreeBSD version is at least
 // the specified __FreeBSD_version constant.
 #define D_ENV_FBSD_AT_LEAST(version)                                           \
-    ( (D_ENV_BSD_IS_FREEBSD)    &&                                             \
-      (D_ENV_FBSD_VER_DETECTED) &&                                             \
+    ( (D_ENV_BSD_IS_FREEBSD)     &&                                            \
+      (D_ENV_FBSD_VER_DETECTED)  &&                                            \
       (D_ENV_FBSD_VER >= (version)) )
 
 // 2.3    OpenBSD version constants
@@ -609,8 +609,8 @@ TABLE OF CONTENTS
 //   macro: evaluates to 1 if the detected OpenBSD version is at least
 // the specified YYYYMM version constant.
 #define D_ENV_OBSD_AT_LEAST(version)                                           \
-    ( (D_ENV_BSD_IS_OPENBSD)    &&                                             \
-      (D_ENV_OBSD_VER_DETECTED) &&                                             \
+    ( (D_ENV_BSD_IS_OPENBSD)     &&                                            \
+      (D_ENV_OBSD_VER_DETECTED)  &&                                            \
       (D_ENV_OBSD_VER >= (version)) )
 
 // 2.5    NetBSD version constants
@@ -686,8 +686,8 @@ TABLE OF CONTENTS
 //   macro: evaluates to 1 if the detected NetBSD version is at least
 // the specified __NetBSD_Version__ constant.
 #define D_ENV_NBSD_AT_LEAST(version)                                           \
-    ( (D_ENV_BSD_IS_NETBSD)     &&                                             \
-      (D_ENV_NBSD_VER_DETECTED) &&                                             \
+    ( (D_ENV_BSD_IS_NETBSD)      &&                                            \
+      (D_ENV_NBSD_VER_DETECTED)  &&                                            \
       (D_ENV_NBSD_VER >= (version)) )
 
 // 2.7    DragonFly BSD version constants
@@ -754,8 +754,8 @@ TABLE OF CONTENTS
 //   macro: evaluates to 1 if the detected DragonFly version is at least
 // the specified __DragonFly_version constant.
 #define D_ENV_DBSD_AT_LEAST(version)                                           \
-    ( (D_ENV_BSD_IS_DRAGONFLY)  &&                                             \
-      (D_ENV_DBSD_VER_DETECTED) &&                                             \
+    ( (D_ENV_BSD_IS_DRAGONFLY)   &&                                            \
+      (D_ENV_DBSD_VER_DETECTED)  &&                                            \
       (D_ENV_DBSD_VER >= (version)) )
 
 
@@ -771,9 +771,9 @@ TABLE OF CONTENTS
 //   feature: detect if kqueue/kevent is available.
 // kqueue is present on all modern BSDs. it is the BSD equivalent of
 // Linux's epoll.
-#if ( (D_ENV_BSD_IS_FREEBSD) ||                                                \
-      (D_ENV_BSD_IS_OPENBSD) ||                                                \
-      (D_ENV_BSD_IS_NETBSD)  ||                                                \
+#if ( (D_ENV_BSD_IS_FREEBSD)  ||                                               \
+      (D_ENV_BSD_IS_OPENBSD)  ||                                               \
+      (D_ENV_BSD_IS_NETBSD)   ||                                               \
       (D_ENV_BSD_IS_DRAGONFLY) )
     #define D_ENV_BSD_HAS_KQUEUE        1
 #else
@@ -796,9 +796,9 @@ TABLE OF CONTENTS
 // D_ENV_BSD_HAS_ARC4RANDOM
 //   feature: detect if arc4random() is available.
 // present on all modern BSDs; provides cryptographically secure random.
-#if ( (D_ENV_BSD_IS_FREEBSD) ||                                                \
-      (D_ENV_BSD_IS_OPENBSD) ||                                                \
-      (D_ENV_BSD_IS_NETBSD)  ||                                                \
+#if ( (D_ENV_BSD_IS_FREEBSD)  ||                                               \
+      (D_ENV_BSD_IS_OPENBSD)  ||                                               \
+      (D_ENV_BSD_IS_NETBSD)   ||                                               \
       (D_ENV_BSD_IS_DRAGONFLY) )
     #define D_ENV_BSD_HAS_ARC4RANDOM    1
 #else
@@ -836,9 +836,9 @@ TABLE OF CONTENTS
 // D_ENV_BSD_HAS_MINHERIT
 //   feature: detect if minherit() (mmap inheritance control) is
 // available. present on all BSDs.
-#if ( (D_ENV_BSD_IS_FREEBSD) ||                                                \
-      (D_ENV_BSD_IS_OPENBSD) ||                                                \
-      (D_ENV_BSD_IS_NETBSD)  ||                                                \
+#if ( (D_ENV_BSD_IS_FREEBSD)  ||                                               \
+      (D_ENV_BSD_IS_OPENBSD)  ||                                               \
+      (D_ENV_BSD_IS_NETBSD)   ||                                               \
       (D_ENV_BSD_IS_DRAGONFLY) )
     #define D_ENV_BSD_HAS_MINHERIT      1
 #else
@@ -858,9 +858,9 @@ TABLE OF CONTENTS
 // 3.3.4
 // D_ENV_BSD_HAS_POSIX_MEMALIGN
 //   feature: detect if posix_memalign() is available.
-#if ( (D_ENV_BSD_IS_FREEBSD) ||                                                \
-      (D_ENV_BSD_IS_OPENBSD) ||                                                \
-      (D_ENV_BSD_IS_NETBSD)  ||                                                \
+#if ( (D_ENV_BSD_IS_FREEBSD)  ||                                               \
+      (D_ENV_BSD_IS_OPENBSD)  ||                                               \
+      (D_ENV_BSD_IS_NETBSD)   ||                                               \
       (D_ENV_BSD_IS_DRAGONFLY) )
     #define D_ENV_BSD_HAS_POSIX_MEMALIGN 1
 #else
@@ -911,9 +911,9 @@ TABLE OF CONTENTS
 // D_ENV_BSD_HAS_STRLCPY
 //   feature: detect if strlcpy() / strlcat() are available.
 // originated in OpenBSD; present on all BSDs.
-#if ( (D_ENV_BSD_IS_FREEBSD) ||                                                \
-      (D_ENV_BSD_IS_OPENBSD) ||                                                \
-      (D_ENV_BSD_IS_NETBSD)  ||                                                \
+#if ( (D_ENV_BSD_IS_FREEBSD)  ||                                               \
+      (D_ENV_BSD_IS_OPENBSD)  ||                                               \
+      (D_ENV_BSD_IS_NETBSD)   ||                                               \
       (D_ENV_BSD_IS_DRAGONFLY) )
     #define D_ENV_BSD_HAS_STRLCPY       1
     // D_ENV_BSD_HAS_STRLCAT
@@ -964,9 +964,9 @@ TABLE OF CONTENTS
 // D_ENV_BSD_HAS_CLOSEFROM
 //   feature: detect if closefrom() is available.
 // OpenBSD 3.5+, FreeBSD 8+, NetBSD 3+, DragonFly.
-#if ( (D_ENV_BSD_IS_OPENBSD) ||                                                \
-      (D_ENV_BSD_IS_FREEBSD) ||                                                \
-      (D_ENV_BSD_IS_NETBSD)  ||                                                \
+#if ( (D_ENV_BSD_IS_OPENBSD)  ||                                               \
+      (D_ENV_BSD_IS_FREEBSD)  ||                                               \
+      (D_ENV_BSD_IS_NETBSD)   ||                                               \
       (D_ENV_BSD_IS_DRAGONFLY) )
     #define D_ENV_BSD_HAS_CLOSEFROM     1
 #else
@@ -978,9 +978,9 @@ TABLE OF CONTENTS
 //   feature: detect if issetugid() is available: whether the process was
 // made setuid or setgid, the run-time privilege check before a plugin is
 // loaded. OpenBSD 2.0+, FreeBSD 3.0+, NetBSD 1.5+, DragonFly.
-#if ( (D_ENV_BSD_IS_OPENBSD) ||                                                \
-      (D_ENV_BSD_IS_FREEBSD) ||                                                \
-      (D_ENV_BSD_IS_NETBSD)  ||                                                \
+#if ( (D_ENV_BSD_IS_OPENBSD)  ||                                               \
+      (D_ENV_BSD_IS_FREEBSD)  ||                                               \
+      (D_ENV_BSD_IS_NETBSD)   ||                                               \
       (D_ENV_BSD_IS_DRAGONFLY) )
     #define D_ENV_BSD_HAS_ISSETUGID     1
 #else
@@ -993,9 +993,9 @@ TABLE OF CONTENTS
 // D_ENV_BSD_HAS_SYSCTL
 //   feature: detect if sysctl() / sysctlbyname() are available.
 // sysctl is the primary kernel parameter interface on all BSDs.
-#if ( (D_ENV_BSD_IS_FREEBSD) ||                                                \
-      (D_ENV_BSD_IS_OPENBSD) ||                                                \
-      (D_ENV_BSD_IS_NETBSD)  ||                                                \
+#if ( (D_ENV_BSD_IS_FREEBSD)  ||                                               \
+      (D_ENV_BSD_IS_OPENBSD)  ||                                               \
+      (D_ENV_BSD_IS_NETBSD)   ||                                               \
       (D_ENV_BSD_IS_DRAGONFLY) )
     #define D_ENV_BSD_HAS_SYSCTL        1
 #else
@@ -1096,9 +1096,9 @@ TABLE OF CONTENTS
 // D_ENV_BSD_HAS_SECURELEVEL
 //   feature: detect if the kern.securelevel sysctl is available.
 // present on all BSDs (originated in 4.4BSD).
-#if ( (D_ENV_BSD_IS_FREEBSD) ||                                                \
-      (D_ENV_BSD_IS_OPENBSD) ||                                                \
-      (D_ENV_BSD_IS_NETBSD)  ||                                                \
+#if ( (D_ENV_BSD_IS_FREEBSD)  ||                                               \
+      (D_ENV_BSD_IS_OPENBSD)  ||                                               \
+      (D_ENV_BSD_IS_NETBSD)   ||                                               \
       (D_ENV_BSD_IS_DRAGONFLY) )
     #define D_ENV_BSD_HAS_SECURELEVEL   1
 #else
@@ -1111,9 +1111,9 @@ TABLE OF CONTENTS
 // D_ENV_BSD_HAS_PF
 //   feature: detect if pf (packet filter) is available.
 // originated in OpenBSD 3.0; ported to FreeBSD, NetBSD, DragonFly.
-#if ( (D_ENV_BSD_IS_OPENBSD) ||                                                \
-      (D_ENV_BSD_IS_FREEBSD) ||                                                \
-      (D_ENV_BSD_IS_NETBSD)  ||                                                \
+#if ( (D_ENV_BSD_IS_OPENBSD)  ||                                               \
+      (D_ENV_BSD_IS_FREEBSD)  ||                                               \
+      (D_ENV_BSD_IS_NETBSD)   ||                                               \
       (D_ENV_BSD_IS_DRAGONFLY) )
     #define D_ENV_BSD_HAS_PF            1
 #else
@@ -1152,9 +1152,9 @@ TABLE OF CONTENTS
 // D_ENV_BSD_HAS_BPF
 //   feature: detect if BPF (Berkeley Packet Filter) device is
 // available. present on all BSDs.
-#if ( (D_ENV_BSD_IS_FREEBSD) ||                                                \
-      (D_ENV_BSD_IS_OPENBSD) ||                                                \
-      (D_ENV_BSD_IS_NETBSD)  ||                                                \
+#if ( (D_ENV_BSD_IS_FREEBSD)  ||                                               \
+      (D_ENV_BSD_IS_OPENBSD)  ||                                               \
+      (D_ENV_BSD_IS_NETBSD)   ||                                               \
       (D_ENV_BSD_IS_DRAGONFLY) )
     #define D_ENV_BSD_HAS_BPF           1
 #else
@@ -1194,8 +1194,8 @@ TABLE OF CONTENTS
 // D_ENV_BSD_HAS_CARP
 //   feature: detect if CARP (Common Address Redundancy Protocol) is
 // available. present on OpenBSD, FreeBSD, NetBSD.
-#if ( (D_ENV_BSD_IS_OPENBSD) ||                                                \
-      (D_ENV_BSD_IS_FREEBSD) ||                                                \
+#if ( (D_ENV_BSD_IS_OPENBSD)  ||                                               \
+      (D_ENV_BSD_IS_FREEBSD)  ||                                               \
       (D_ENV_BSD_IS_NETBSD) )
     #define D_ENV_BSD_HAS_CARP          1
 #else
@@ -1222,9 +1222,9 @@ TABLE OF CONTENTS
 // D_ENV_BSD_HAS_SO_REUSEPORT
 //   feature: detect if SO_REUSEPORT is available.
 // originated in BSD; available on all variants.
-#if ( (D_ENV_BSD_IS_FREEBSD) ||                                                \
-      (D_ENV_BSD_IS_OPENBSD) ||                                                \
-      (D_ENV_BSD_IS_NETBSD)  ||                                                \
+#if ( (D_ENV_BSD_IS_FREEBSD)  ||                                               \
+      (D_ENV_BSD_IS_OPENBSD)  ||                                               \
+      (D_ENV_BSD_IS_NETBSD)   ||                                               \
       (D_ENV_BSD_IS_DRAGONFLY) )
     #define D_ENV_BSD_HAS_SO_REUSEPORT  1
 #else
@@ -1272,9 +1272,9 @@ TABLE OF CONTENTS
 // D_ENV_BSD_HAS_FFS
 //   feature: detect if FFS (Fast File System / UFS) is available.
 // FFS/UFS is the traditional BSD filesystem, present on all variants.
-#if ( (D_ENV_BSD_IS_FREEBSD) ||                                                \
-      (D_ENV_BSD_IS_OPENBSD) ||                                                \
-      (D_ENV_BSD_IS_NETBSD)  ||                                                \
+#if ( (D_ENV_BSD_IS_FREEBSD)  ||                                               \
+      (D_ENV_BSD_IS_OPENBSD)  ||                                               \
+      (D_ENV_BSD_IS_NETBSD)   ||                                               \
       (D_ENV_BSD_IS_DRAGONFLY) )
     #define D_ENV_BSD_HAS_FFS           1
 #else
@@ -1308,8 +1308,8 @@ TABLE OF CONTENTS
 // D_ENV_BSD_HAS_NULLFS
 //   feature: detect if nullfs (loopback mount / bind mount) is
 // available. present on FreeBSD, NetBSD, DragonFly.
-#if ( (D_ENV_BSD_IS_FREEBSD) ||                                                \
-      (D_ENV_BSD_IS_NETBSD)  ||                                                \
+#if ( (D_ENV_BSD_IS_FREEBSD)  ||                                               \
+      (D_ENV_BSD_IS_NETBSD)   ||                                               \
       (D_ENV_BSD_IS_DRAGONFLY) )
     #define D_ENV_BSD_HAS_NULLFS        1
 #else
@@ -1320,9 +1320,9 @@ TABLE OF CONTENTS
 // D_ENV_BSD_HAS_TMPFS
 //   feature: detect if tmpfs (in-memory filesystem) is available.
 // present on all modern BSDs.
-#if ( (D_ENV_BSD_IS_FREEBSD) ||                                                \
-      (D_ENV_BSD_IS_OPENBSD) ||                                                \
-      (D_ENV_BSD_IS_NETBSD)  ||                                                \
+#if ( (D_ENV_BSD_IS_FREEBSD)  ||                                               \
+      (D_ENV_BSD_IS_OPENBSD)  ||                                               \
+      (D_ENV_BSD_IS_NETBSD)   ||                                               \
       (D_ENV_BSD_IS_DRAGONFLY) )
     #define D_ENV_BSD_HAS_TMPFS         1
 #else
@@ -1356,8 +1356,8 @@ TABLE OF CONTENTS
 //   feature: detect if procfs is available.
 // FreeBSD and NetBSD have procfs; OpenBSD removed it in 5.7;
 // DragonFly has it.
-#if ( (D_ENV_BSD_IS_FREEBSD) ||                                                \
-      (D_ENV_BSD_IS_NETBSD)  ||                                                \
+#if ( (D_ENV_BSD_IS_FREEBSD)  ||                                               \
+      (D_ENV_BSD_IS_NETBSD)   ||                                               \
       (D_ENV_BSD_IS_DRAGONFLY) )
     #define D_ENV_BSD_HAS_PROCFS        1
 #else
@@ -1420,9 +1420,9 @@ TABLE OF CONTENTS
 // D_ENV_BSD_HAS_KTRACE
 //   feature: detect if ktrace (kernel trace) is available.
 // present on all BSDs.
-#if ( (D_ENV_BSD_IS_FREEBSD) ||                                                \
-      (D_ENV_BSD_IS_OPENBSD) ||                                                \
-      (D_ENV_BSD_IS_NETBSD)  ||                                                \
+#if ( (D_ENV_BSD_IS_FREEBSD)  ||                                               \
+      (D_ENV_BSD_IS_OPENBSD)  ||                                               \
+      (D_ENV_BSD_IS_NETBSD)   ||                                               \
       (D_ENV_BSD_IS_DRAGONFLY) )
     #define D_ENV_BSD_HAS_KTRACE        1
 #else
@@ -1458,9 +1458,9 @@ TABLE OF CONTENTS
 // 6.2.1
 // D_ENV_BSD_HAS_X11
 //   feature: detect if X11/Xlib development headers are available.
-#if ( (defined(_X11_XLIB_H_)) ||                                               \
-      (defined(_X11_X_H_))    ||                                               \
-      (defined(_XLIB_H_)) )
+#if ( defined(_X11_XLIB_H_)  ||                                                \
+      defined(_X11_X_H_)     ||                                                \
+      defined(_XLIB_H_) )
     #define D_ENV_BSD_HAS_X11           1
 #else
     #define D_ENV_BSD_HAS_X11           0
@@ -1470,9 +1470,9 @@ TABLE OF CONTENTS
 // D_ENV_BSD_HAS_WAYLAND
 //   feature: detect if Wayland client headers are available.
 // Wayland support on BSDs is newer and less universal than on Linux.
-#if ( (defined(__wayland_client_h)) ||                                         \
-      (defined(WAYLAND_CLIENT_H))   ||                                         \
-      (defined(__wayland_client_core_h)) )
+#if ( defined(__wayland_client_h)  ||                                          \
+      defined(WAYLAND_CLIENT_H)    ||                                          \
+      defined(__wayland_client_core_h) )
     #define D_ENV_BSD_HAS_WAYLAND       1
 #else
     #define D_ENV_BSD_HAS_WAYLAND       0
@@ -1520,9 +1520,9 @@ TABLE OF CONTENTS
 // 7.1.3
 // D_ENV_BSD_HAS_SYS_MOUNT_H
 //   feature: sys/mount.h (mount/unmount/statfs) is available.
-#if ( (D_ENV_BSD_IS_FREEBSD) ||                                                \
-      (D_ENV_BSD_IS_OPENBSD) ||                                                \
-      (D_ENV_BSD_IS_NETBSD)  ||                                                \
+#if ( (D_ENV_BSD_IS_FREEBSD)  ||                                               \
+      (D_ENV_BSD_IS_OPENBSD)  ||                                               \
+      (D_ENV_BSD_IS_NETBSD)   ||                                               \
       (D_ENV_BSD_IS_DRAGONFLY) )
     #define D_ENV_BSD_HAS_SYS_MOUNT_H   1
 #else
@@ -1542,9 +1542,9 @@ TABLE OF CONTENTS
 // 7.1.6
 // D_ENV_BSD_HAS_SYS_PTRACE_H
 //   feature: sys/ptrace.h is available on all BSDs.
-#if ( (D_ENV_BSD_IS_FREEBSD) ||                                                \
-      (D_ENV_BSD_IS_OPENBSD) ||                                                \
-      (D_ENV_BSD_IS_NETBSD)  ||                                                \
+#if ( (D_ENV_BSD_IS_FREEBSD)  ||                                               \
+      (D_ENV_BSD_IS_OPENBSD)  ||                                               \
+      (D_ENV_BSD_IS_NETBSD)   ||                                               \
       (D_ENV_BSD_IS_DRAGONFLY) )
     #define D_ENV_BSD_HAS_SYS_PTRACE_H  1
 #else
@@ -1555,9 +1555,9 @@ TABLE OF CONTENTS
 // D_ENV_BSD_HAS_SYS_TREE_H
 //   feature: sys/tree.h (red-black tree / splay tree macros) is
 // available. present on all BSDs.
-#if ( (D_ENV_BSD_IS_FREEBSD) ||                                                \
-      (D_ENV_BSD_IS_OPENBSD) ||                                                \
-      (D_ENV_BSD_IS_NETBSD)  ||                                                \
+#if ( (D_ENV_BSD_IS_FREEBSD)  ||                                               \
+      (D_ENV_BSD_IS_OPENBSD)  ||                                               \
+      (D_ENV_BSD_IS_NETBSD)   ||                                               \
       (D_ENV_BSD_IS_DRAGONFLY) )
     #define D_ENV_BSD_HAS_SYS_TREE_H    1
 #else
@@ -1568,9 +1568,9 @@ TABLE OF CONTENTS
 // D_ENV_BSD_HAS_SYS_QUEUE_H
 //   feature: sys/queue.h (TAILQ, LIST, SLIST macros) is available.
 // originated in 4.4BSD; present on all BSDs.
-#if ( (D_ENV_BSD_IS_FREEBSD) ||                                                \
-      (D_ENV_BSD_IS_OPENBSD) ||                                                \
-      (D_ENV_BSD_IS_NETBSD)  ||                                                \
+#if ( (D_ENV_BSD_IS_FREEBSD)  ||                                               \
+      (D_ENV_BSD_IS_OPENBSD)  ||                                               \
+      (D_ENV_BSD_IS_NETBSD)   ||                                               \
       (D_ENV_BSD_IS_DRAGONFLY) )
     #define D_ENV_BSD_HAS_SYS_QUEUE_H   1
 #else
@@ -1581,9 +1581,9 @@ TABLE OF CONTENTS
 // D_ENV_BSD_HAS_SYS_ENDIAN_H
 //   feature: sys/endian.h (byte-order macros: be16toh, le32toh, etc.)
 // is available. present on all modern BSDs.
-#if ( (D_ENV_BSD_IS_FREEBSD) ||                                                \
-      (D_ENV_BSD_IS_OPENBSD) ||                                                \
-      (D_ENV_BSD_IS_NETBSD)  ||                                                \
+#if ( (D_ENV_BSD_IS_FREEBSD)  ||                                               \
+      (D_ENV_BSD_IS_OPENBSD)  ||                                               \
+      (D_ENV_BSD_IS_NETBSD)   ||                                               \
       (D_ENV_BSD_IS_DRAGONFLY) )
     #define D_ENV_BSD_HAS_SYS_ENDIAN_H  1
 #else
@@ -1593,9 +1593,9 @@ TABLE OF CONTENTS
 // 7.1.10
 // D_ENV_BSD_HAS_DLFCN_H
 //   feature: dlfcn.h (dynamic loading) is available on all modern BSDs.
-#if ( (D_ENV_BSD_IS_FREEBSD) ||                                                \
-      (D_ENV_BSD_IS_OPENBSD) ||                                                \
-      (D_ENV_BSD_IS_NETBSD)  ||                                                \
+#if ( (D_ENV_BSD_IS_FREEBSD)  ||                                               \
+      (D_ENV_BSD_IS_OPENBSD)  ||                                               \
+      (D_ENV_BSD_IS_NETBSD)   ||                                               \
       (D_ENV_BSD_IS_DRAGONFLY) )
     #define D_ENV_BSD_HAS_DLFCN_H       1
 #else
@@ -1643,9 +1643,9 @@ TABLE OF CONTENTS
 // 7.1.14
 // D_ENV_BSD_HAS_NET_IF_DL_H
 //   feature: net/if_dl.h (data link address) is available on all BSDs.
-#if ( (D_ENV_BSD_IS_FREEBSD) ||                                                \
-      (D_ENV_BSD_IS_OPENBSD) ||                                                \
-      (D_ENV_BSD_IS_NETBSD)  ||                                                \
+#if ( (D_ENV_BSD_IS_FREEBSD)  ||                                               \
+      (D_ENV_BSD_IS_OPENBSD)  ||                                               \
+      (D_ENV_BSD_IS_NETBSD)   ||                                               \
       (D_ENV_BSD_IS_DRAGONFLY) )
     #define D_ENV_BSD_HAS_NET_IF_DL_H   1
 #else
@@ -1714,9 +1714,9 @@ TABLE OF CONTENTS
 //   feature: detect if a ports/packages system is expected.
 // FreeBSD has ports + pkg; OpenBSD has ports + pkg_add; NetBSD has
 // pkgsrc; DragonFly uses dports (based on FreeBSD ports).
-#if ( (D_ENV_BSD_IS_FREEBSD) ||                                                \
-      (D_ENV_BSD_IS_OPENBSD) ||                                                \
-      (D_ENV_BSD_IS_NETBSD)  ||                                                \
+#if ( (D_ENV_BSD_IS_FREEBSD)  ||                                               \
+      (D_ENV_BSD_IS_OPENBSD)  ||                                               \
+      (D_ENV_BSD_IS_NETBSD)   ||                                               \
       (D_ENV_BSD_IS_DRAGONFLY) )
     #define D_ENV_BSD_HAS_PORTS         1
 #else
@@ -1803,10 +1803,10 @@ d_env_bsd_print_info(void);
 // D_ENV_BSD_IS_ANY
 //   macro: evaluates to 1 if any recognized BSD variant is detected.
 #define D_ENV_BSD_IS_ANY()                                                     \
-    ( (D_ENV_BSD_IS_FREEBSD)   ||                                              \
-      (D_ENV_BSD_IS_OPENBSD)   ||                                              \
-      (D_ENV_BSD_IS_NETBSD)    ||                                              \
-      (D_ENV_BSD_IS_DRAGONFLY) ||                                              \
+    ( (D_ENV_BSD_IS_FREEBSD)    ||                                             \
+      (D_ENV_BSD_IS_OPENBSD)    ||                                             \
+      (D_ENV_BSD_IS_NETBSD)     ||                                             \
+      (D_ENV_BSD_IS_DRAGONFLY)  ||                                             \
       (D_ENV_BSD_IS_BSDOS) )
 
 // 8.2.2
@@ -1814,9 +1814,9 @@ d_env_bsd_print_info(void);
 //   macro: evaluates to 1 if the detected BSD is a modern,
 // actively-maintained variant with recent releases (excludes BSD/OS).
 #define D_ENV_BSD_IS_MODERN()                                                  \
-    ( (D_ENV_BSD_IS_FREEBSD) ||                                                \
-      (D_ENV_BSD_IS_OPENBSD) ||                                                \
-      (D_ENV_BSD_IS_NETBSD)  ||                                                \
+    ( (D_ENV_BSD_IS_FREEBSD)  ||                                               \
+      (D_ENV_BSD_IS_OPENBSD)  ||                                               \
+      (D_ENV_BSD_IS_NETBSD)   ||                                               \
       (D_ENV_BSD_IS_DRAGONFLY) )
 
 // 8.2.3

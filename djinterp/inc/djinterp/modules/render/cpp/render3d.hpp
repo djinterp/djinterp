@@ -22,13 +22,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it; below C++17 it is empty.
+*   None: no knob of its own changes it. Below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/modules/render/cpp/render3d.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.18
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 #ifndef DJINTERP_RENDER_RENDER3D_HPP

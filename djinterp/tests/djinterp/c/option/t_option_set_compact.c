@@ -225,9 +225,9 @@ d_internal_option_set_disjoint(
             const struct dj_option* const b = &_set->options[j];
 
             // two values that overlap
-            if ( (a->value_size != 0u)                          &&
-                 (b->value_size != 0u)                          &&
-                 (a->value_offset < b->value_offset + b->value_size) &&
+            if ( (a->value_size != 0u)                                &&
+                 (b->value_size != 0u)                                &&
+                 (a->value_offset < b->value_offset + b->value_size)  &&
                  (b->value_offset < a->value_offset + a->value_size) )
             {
                 return 0;
@@ -272,9 +272,9 @@ d_tests_option_set_removal(void)
     D_TESTS_OPTION_SET_CHECK( (removed.is_ok) &&
                               (removed.payload.value == 1u) );
     D_TESTS_OPTION_SET_CHECK(set.count == 4u);
-    D_TESTS_OPTION_SET_CHECK( (set.options[0].key == 1u) &&
-                              (set.options[1].key == 3u) &&
-                              (set.options[2].key == 4u) &&
+    D_TESTS_OPTION_SET_CHECK( (set.options[0].key == 1u)  &&
+                              (set.options[1].key == 3u)  &&
+                              (set.options[2].key == 4u)  &&
                               (set.options[3].key == 5u) );
     D_TESTS_OPTION_SET_CHECK(set.options[2].value_offset == offset);
     D_TESTS_OPTION_SET_CHECK(set.value_used == used);
@@ -304,8 +304,8 @@ d_tests_option_set_removal(void)
                                                     3u).is_ok);
     D_TESTS_OPTION_SET_CHECK(d_option_set_remove_at(&set,
                                                     0u).is_ok);
-    D_TESTS_OPTION_SET_CHECK( (set.count == 2u) &&
-                              (set.options[0].key == 3u) &&
+    D_TESTS_OPTION_SET_CHECK( (set.count == 2u)           &&
+                              (set.options[0].key == 3u)  &&
                               (set.options[1].key == 4u) );
 
     // a unary cell, and the set emptied
@@ -371,19 +371,19 @@ d_tests_option_set_compaction(void)
     D_TESTS_OPTION_SET_CHECK( (given.is_ok) &&
                               (given.payload.value == 16u) );
     D_TESTS_OPTION_SET_CHECK(set.value_used == 20u);
-    D_TESTS_OPTION_SET_CHECK( (set.options[0].key == 10u) &&
-                              (set.options[1].key == 12u) &&
-                              (set.options[2].key == 13u) &&
+    D_TESTS_OPTION_SET_CHECK( (set.options[0].key == 10u)  &&
+                              (set.options[1].key == 12u)  &&
+                              (set.options[2].key == 13u)  &&
                               (set.options[3].key == 14u) );
     D_TESTS_OPTION_SET_CHECK( (d_internal_option_set_holds(&set,
                                                            10u,
-                                                           1u) != 0) &&
+                                                           1u) != 0)  &&
                               (d_internal_option_set_holds(&set,
                                                            12u,
-                                                           2u) != 0) &&
+                                                           2u) != 0)  &&
                               (d_internal_option_set_holds(&set,
                                                            13u,
-                                                           8u) != 0) &&
+                                                           8u) != 0)  &&
                               (d_internal_option_set_holds(&set,
                                                            14u,
                                                            4u) != 0) );
@@ -408,10 +408,10 @@ d_tests_option_set_compaction(void)
                                                            8u) != 0)  &&
                               (d_internal_option_set_holds(&set,
                                                            10u,
-                                                           1u) != 0) &&
+                                                           1u) != 0)  &&
                               (d_internal_option_set_holds(&set,
                                                            13u,
-                                                           8u) != 0) &&
+                                                           8u) != 0)  &&
                               (d_internal_option_set_holds(&set,
                                                            14u,
                                                            4u) != 0) );
@@ -478,10 +478,10 @@ d_tests_option_set_full_block(void)
                                                        8u) == 2);
     D_TESTS_OPTION_SET_CHECK( (d_internal_option_set_holds(&set,
                                                            2u,
-                                                           8u) != 0) &&
+                                                           8u) != 0)  &&
                               (d_internal_option_set_holds(&set,
                                                            3u,
-                                                           8u) != 0) &&
+                                                           8u) != 0)  &&
                               (d_internal_option_set_holds(&set,
                                                            4u,
                                                            8u) != 0) );
@@ -544,9 +544,8 @@ d_tests_option_set_random(void)
         // a removal answers as the model says
         else if ((roll % 6u) < 5u)
         {
-            const struct dj_option_result removed =
-                d_option_set_remove(&set,
-                                    key);
+            const struct dj_option_result removed = d_option_set_remove(&set,
+                                                                        key);
 
             wrong += (removed.is_ok != (model[key] != 0u)) ? 1u : 0u;
             model[key] = 0u;

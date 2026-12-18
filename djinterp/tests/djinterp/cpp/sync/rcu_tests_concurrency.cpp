@@ -180,8 +180,7 @@ bool tests_concurrent_readers_never_observe_reclaimed_data()
         workers.push_back(std::thread(
             [&reclaimer, &data, &go, &writer_done, &bad]()
             {
-                std::atomic<std::uint64_t>* slot =
-                    reclaimer.register_reader();
+                std::atomic<std::uint64_t>* slot = reclaimer.register_reader();
                 if (!slot)
                 {
                     bad.store(true);
@@ -194,8 +193,7 @@ bool tests_concurrent_readers_never_observe_reclaimed_data()
                 {
                     DEpochGuard guard(reclaimer.epoch(), *slot);
 
-                    rc_node* node =
-                        data.load(std::memory_order_acquire);
+                    rc_node* node = data.load(std::memory_order_acquire);
 
                     if (!node || node->magic != k_node_magic)
                     {
@@ -272,8 +270,7 @@ bool tests_concurrent_retire_and_scan_make_progress()
         workers.push_back(std::thread(
             [&reclaimer, &go, &writer_done, &reader_failed]()
             {
-                std::atomic<std::uint64_t>* slot =
-                    reclaimer.register_reader();
+                std::atomic<std::uint64_t>* slot = reclaimer.register_reader();
                 if (!slot)
                 {
                     reader_failed.store(true);

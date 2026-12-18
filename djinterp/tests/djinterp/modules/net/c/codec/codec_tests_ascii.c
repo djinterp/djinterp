@@ -73,16 +73,16 @@ d_tests_codec_class_holds(
                                  ? LOWER[capital - UPPER]
                                  : c;
 
-    return ( (d_net_ascii_is_digit(c) == digit)               &&
+    return ( (d_net_ascii_is_digit(c) == digit)                &&
              (d_net_ascii_is_alpha(c) == ( (capital != NULL) ||
-                                           (small) ))         &&
-             (d_net_ascii_is_alnum(c) == ( (digit)           ||
-                                           (capital != NULL) ||
-                                           (small) ))         &&
-             (d_net_ascii_is_blank(c) == blank)               &&
-             (d_net_ascii_is_space(c) == ( (blank)         ||
-                                           (_code == '\r') ||
-                                           (_code == '\n') )) &&
+                                           (small) ))          &&
+             (d_net_ascii_is_alnum(c) == ( (digit)            ||
+                                           (capital != NULL)  ||
+                                           (small) ))          &&
+             (d_net_ascii_is_blank(c) == blank)                &&
+             (d_net_ascii_is_space(c) == ( (blank)          ||
+                                           (_code == '\r')  ||
+                                           (_code == '\n') ))  &&
              (d_net_ascii_lower(c) == folded) );
 }
 
@@ -141,35 +141,35 @@ d_tests_codec_ascii_compare(
 
     result = D_TESTS_NET_ASSERT(
                  ( (d_net_ascii_ieq(mixed,
-                                    d_tests_codec_text("cONTENT-tYPE")))  &&
+                                    d_tests_codec_text("cONTENT-tYPE")))   &&
                    (!d_net_ascii_ieq(mixed,
-                                     d_tests_codec_text("Content_Type"))) &&
+                                     d_tests_codec_text("Content_Type")))  &&
                    (!d_net_ascii_ieq(d_tests_codec_text("\xc0"),
-                                     d_tests_codec_text("\xe0")))         &&
+                                     d_tests_codec_text("\xe0")))          &&
                    (d_net_ascii_ieq(empty,
                                     d_tests_codec_text(""))) ),
                  TEST,
                  "spans: ASCII case, and only it, is ignored",
                  _suite) && result;
     result = D_TESTS_NET_ASSERT(( (d_net_ascii_ieq_cstr(mixed,
-                                                        "CONTENT-TYPE"))   &&
+                                                        "CONTENT-TYPE"))    &&
                                   (!d_net_ascii_ieq_cstr(mixed,
-                                                         "Content-Typ"))   &&
+                                                         "Content-Typ"))    &&
                                   (!d_net_ascii_ieq_cstr(mixed,
-                                                         "Content-Types")) &&
+                                                         "Content-Types"))  &&
                                   (!d_net_ascii_ieq_cstr(with_nul,
-                                                         "ab"))            &&
+                                                         "ab"))             &&
                                   (d_net_ascii_ieq_cstr(empty,
                                                         "")) ),
                                 TEST,
                                 "a span and a string end together",
                                 _suite) && result;
     result = D_TESTS_NET_ASSERT(( (d_net_ascii_istarts(mixed,
-                                                       "content-"))       &&
+                                                       "content-"))        &&
                                   (d_net_ascii_istarts(mixed,
-                                                       ""))               &&
+                                                       ""))                &&
                                   (!d_net_ascii_istarts(mixed,
-                                                        "Content-Type-")) &&
+                                                        "Content-Type-"))  &&
                                   (!d_net_ascii_istarts(mixed,
                                                         "Context")) ),
                                 TEST,
@@ -177,13 +177,13 @@ d_tests_codec_ascii_compare(
                                 _suite) && result;
     result =
         D_TESTS_NET_ASSERT(( (!d_net_ascii_ieq(broken,
-                                               broken))     &&
+                                               broken))      &&
                              (!d_net_ascii_ieq_cstr(broken,
-                                                    "abc")) &&
+                                                    "abc"))  &&
                              (!d_net_ascii_ieq_cstr(mixed,
-                                                    NULL))  &&
+                                                    NULL))   &&
                              (!d_net_ascii_istarts(broken,
-                                                   ""))     &&
+                                                   ""))      &&
                              (!d_net_ascii_istarts(mixed,
                                                    NULL)) ),
                            TEST,
@@ -213,10 +213,10 @@ d_tests_codec_trims_to(
     const struct dj_pack_text text    = d_tests_codec_text(_text);
     const struct dj_pack_text trimmed = _trim(text);
 
-    return ( (trimmed.length == strlen(_expected)) &&
-             (trimmed.data >= text.data)           &&
+    return ( (trimmed.length == strlen(_expected))  &&
+             (trimmed.data >= text.data)            &&
              (trimmed.data + trimmed.length <=
-              text.data + text.length)             &&
+              text.data + text.length)              &&
              (memcmp(trimmed.data,
                      _expected,
                      trimmed.length) == 0) );
@@ -242,10 +242,10 @@ d_tests_codec_ascii_trim(
 
     result = D_TESTS_NET_ASSERT(( (d_tests_codec_trims_to(d_net_ascii_trim,
                                                           " \tgzip, br \t",
-                                                          "gzip, br"))      &&
+                                                          "gzip, br"))       &&
                                   (d_tests_codec_trims_to(d_net_ascii_trim,
                                                           "\r\nvalue\r\n",
-                                                          "\r\nvalue\r\n")) &&
+                                                          "\r\nvalue\r\n"))  &&
                                   (d_tests_codec_trims_to(d_net_ascii_trim,
                                                           " \t ",
                                                           "")) ),
@@ -255,11 +255,11 @@ d_tests_codec_ascii_trim(
     result =
         D_TESTS_NET_ASSERT(( (d_tests_codec_trims_to(d_net_ascii_trim_space,
                                                      "\r\n AB:CD \t\r\n",
-                                                     "AB:CD"))     &&
+                                                     "AB:CD"))      &&
                              (d_tests_codec_trims_to(d_net_ascii_trim_space,
                                                      "\vAB\f",
-                                                     "\vAB\f"))    &&
-                             (d_net_ascii_trim(none).data == NULL) &&
+                                                     "\vAB\f"))     &&
+                             (d_net_ascii_trim(none).data == NULL)  &&
                              (d_net_ascii_trim_space(none).length == 0) ),
                            TEST,
                            "spaces, line breaks among them, go too",
@@ -318,22 +318,22 @@ d_tests_codec_ascii_edges(
     bool                      result     = true;
 
     result = D_TESTS_NET_ASSERT(( (!d_net_ascii_ieq(broken,
-                                                    abc))        &&
+                                                    abc))         &&
                                   (!d_net_ascii_ieq(abc,
-                                                    broken))     &&
+                                                    broken))      &&
                                   (!d_net_ascii_ieq(abc,
-                                                    xbc))        &&
+                                                    xbc))         &&
                                   (!d_net_ascii_ieq_cstr(abc,
-                                                         "xbc")) &&
+                                                         "xbc"))  &&
                                   (!d_net_ascii_istarts(abc,
                                                         "xb")) ),
                                 TEST,
                                 "either side broken, and the first character",
                                 _suite) && result;
     result = D_TESTS_NET_ASSERT(( (!d_net_ascii_istarts(short_span,
-                                                        "abcd")) &&
+                                                        "abcd"))  &&
                                   (d_net_ascii_istarts(short_span,
-                                                       "ABC"))   &&
+                                                       "ABC"))    &&
                                   (!d_net_ascii_ieq_cstr(short_span,
                                                          "abcd")) ),
                                 TEST,
@@ -342,10 +342,10 @@ d_tests_codec_ascii_edges(
     result =
         D_TESTS_NET_ASSERT(( (d_tests_codec_trims_to_end(d_net_ascii_trim,
                                                          " \t ",
-                                                         3)) &&
+                                                         3))  &&
                              (d_tests_codec_trims_to_end(d_net_ascii_trim,
                                                          "   ",
-                                                         2)) &&
+                                                         2))  &&
                              (d_tests_codec_trims_to_end(d_net_ascii_trim_space,
                                                          "\r\n \r\n",
                                                          4)) ),

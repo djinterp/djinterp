@@ -55,9 +55,9 @@ void d_tests_dmemory_fill_pattern(
     size_t         i;
     size_t         j;
 
-    if ( (!_buffer) ||
-         (!_pattern) ||
-         (_size == 0) ||
+    if ( (!_buffer)    ||
+         (!_pattern)   ||
+         (_size == 0)  ||
          (_pattern_size == 0) )
     {
         return;

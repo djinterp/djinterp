@@ -588,11 +588,11 @@ d_tests_graph_path_readers(void)
                                                      &count)));
     D_TEST_REQUIRE(count == 4u);
     D_TEST_REQUIRE( (d_graph_edge_equal(route[0],
-                                        e[1])) &&
+                                        e[1]))  &&
                     (d_graph_edge_equal(route[1],
-                                        e[2])) &&
+                                        e[2]))  &&
                     (d_graph_edge_equal(route[2],
-                                        e[3])) &&
+                                        e[3]))  &&
                     (d_graph_edge_equal(route[3],
                                         e[5])) );
     D_TEST_REQUIRE(d_tests_graph_is(d_graph_paths_path(paths,

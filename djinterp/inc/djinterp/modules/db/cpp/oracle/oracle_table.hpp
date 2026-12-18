@@ -149,8 +149,7 @@ namespace oracle {
         //   constructor: default - empty, disconnected table.
         oracle_table()
             : base_type()
-        {
-        }
+        {}
 
         // oracle_table(connection, name)
         //   constructor: binds to an Oracle connection and table name.
@@ -162,8 +161,7 @@ namespace oracle {
                 : base_type(_conn,
                             std::move(_table_name),
                             _kind)
-        {
-        }
+        {}
 
         // oracle_table(connection, schema)
         //   constructor: binds with an explicit schema.
@@ -175,8 +173,7 @@ namespace oracle {
                 : base_type(_conn,
                             std::move(_schema),
                             _kind)
-        {
-        }
+        {}
 
         // oracle_table(connection, schema, sync)
         //   constructor: binds with schema and sync policy.
@@ -190,8 +187,7 @@ namespace oracle {
                             std::move(_schema),
                             _kind,
                             _sync)
-        {
-        }
+        {}
 
         // non-virtual: the base is not a polymorphic type.
         ~oracle_table() = default;
@@ -299,33 +295,22 @@ namespace oracle {
         // refresh_as_of_scn
         //   function: refreshes the local cache with data as it existed
         // at the specified system change number (SCN). Requires undo
-        // retention to cover that SCN.
-        void refresh_as_of_scn(re_std::uint64_t _scn)
+        // retention to cover that SCN. Fails as refresh() does.
+        D_NODISCARD DResult<void> refresh_as_of_scn(re_std::uint64_t _scn)
         {
-            this->validate_connected("refresh_as_of_scn");
-
-            m_flashback_clause = " AS OF SCN " + std::to_string(_scn);
-            this->invalidate();
-            this->refresh();
-            m_flashback_clause.clear();
-
-            return;
+            return m_refresh_flashback("refresh_as_of_scn",
+                                       " AS OF SCN " + std::to_string(_scn));
         }
 
         // refresh_as_of_timestamp
         //   function: refreshes the local cache with data as of the
         // given SQL timestamp expression (e.g. TO_TIMESTAMP('...')).
-        // Passed through verbatim.
-        void refresh_as_of_timestamp(const std::string& _ts_expr)
+        // Passed through verbatim. Fails as refresh() does.
+        D_NODISCARD DResult<void> refresh_as_of_timestamp(
+            const std::string& _ts_expr)
         {
-            this->validate_connected("refresh_as_of_timestamp");
-
-            m_flashback_clause = " AS OF TIMESTAMP " + _ts_expr;
-            this->invalidate();
-            this->refresh();
-            m_flashback_clause.clear();
-
-            return;
+            return m_refresh_flashback("refresh_as_of_timestamp",
+                                       " AS OF TIMESTAMP " + _ts_expr);
         }
 
         // =================================================================
@@ -334,34 +319,86 @@ namespace oracle {
 
         // gather_table_stats
         //   function: runs DBMS_STATS.GATHER_TABLE_STATS for this table
-        // to update optimizer statistics.
-        void gather_table_stats()
+        // to update optimizer statistics. Fails as database_table's
+        // members do.
+        D_NODISCARD DResult<void> gather_table_stats()
         {
-            this->validate_connected("gather_table_stats");
+            DResult<void> ready =
+                this->validate_connected("gather_table_stats");
+
+            if (!ready)
+            {
+                return ready;
+            }
 
             std::string owner = m_owner.empty()
                               ? "USER"
                               : ("'" + m_owner + "'");
 
-            this->m_connection->execute(
+            return this->m_connection->execute(
                 "BEGIN DBMS_STATS.GATHER_TABLE_STATS("
                 + owner + ", '"
                 + this->m_schema.table_name + "'); END;");
-
-            return;
         }
 
         // purge_table
         //   function: permanently removes the table from the recycle
-        // bin. Call after a DROP TABLE without PURGE.
-        void purge_table()
+        // bin. Call after a DROP TABLE without PURGE. Fails as
+        // database_table's members do.
+        D_NODISCARD DResult<void> purge_table()
         {
-            this->validate_connected("purge_table");
+            DResult<void> ready = this->validate_connected("purge_table");
 
-            this->m_connection->execute(
+            if (!ready)
+            {
+                return ready;
+            }
+
+            return this->m_connection->execute(
                 "PURGE TABLE " + qualified_table_name());
+        }
 
-            return;
+    private:
+
+        // m_refresh_flashback
+        //   helper: a refresh through a flashback clause after the
+        // table's name, which the table forgets as the call ends, however
+        // it ends.
+        DResult<void> m_refresh_flashback(
+            const char*        _caller,
+            const std::string& _clause)
+        {
+            // forgetter
+            //   struct: clears the clause after the table's name as it
+            // goes.
+            struct forgetter
+            {
+                std::string& m_suffix;
+                std::string& m_clause;
+
+                ~forgetter()
+                {
+                    m_suffix.clear();
+                    m_clause.clear();
+                }
+            };
+
+            DResult<void> ready = this->validate_connected(_caller);
+
+            if (!ready)
+            {
+                return ready;
+            }
+
+            m_flashback_clause   = _clause;
+            this->m_table_suffix = _clause;
+
+            const forgetter forgetting{ this->m_table_suffix,
+                                        m_flashback_clause };
+
+            this->invalidate();
+
+            return this->refresh();
         }
 
     protected:

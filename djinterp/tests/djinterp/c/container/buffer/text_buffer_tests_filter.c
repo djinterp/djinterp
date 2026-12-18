@@ -85,10 +85,10 @@ pred_is_vowel(
         c = (char)(c + ('a' - 'A'));
     }
 
-    return ( (c == 'a') ||
-             (c == 'e') ||
-             (c == 'i') ||
-             (c == 'o') ||
+    return ( (c == 'a')  ||
+             (c == 'e')  ||
+             (c == 'i')  ||
+             (c == 'o')  ||
              (c == 'u') );
 }
 
@@ -494,8 +494,8 @@ d_tests_text_buffer_filter_in_place(
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "filter_ip_vowels_content",
-                                   ( (buffer->data[0] == 'e') &&
-                                     (buffer->data[1] == 'o') &&
+                                   ( (buffer->data[0] == 'e')  &&
+                                     (buffer->data[1] == 'o')  &&
                                      (buffer->data[2] == 'o') ),
                                    "Content should be 'eoo'");
 

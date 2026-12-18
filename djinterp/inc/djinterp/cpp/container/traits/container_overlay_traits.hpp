@@ -50,13 +50,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it; below C++11 it is empty.
+*   None: no knob of its own changes it. Below C++11 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/traits/container_overlay_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.30
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -258,10 +258,10 @@ overlay_subsumes(
 {
     return
         ( ( multiplicity_kind_rank(_a.m_mult)
-                <= multiplicity_kind_rank(_b.m_mult) )     &&
-          ( !_b.m_keyed            || _a.m_keyed )            &&
-          ( !_b.m_sorted           || _a.m_sorted )           &&
-          ( !_b.m_capacity_bounded || _a.m_capacity_bounded ) &&
+                <= multiplicity_kind_rank(_b.m_mult) )         &&
+          ( !_b.m_keyed            || _a.m_keyed )             &&
+          ( !_b.m_sorted           || _a.m_sorted )            &&
+          ( !_b.m_capacity_bounded || _a.m_capacity_bounded )  &&
           ( !_b.m_domain_bounded   || _a.m_domain_bounded ) );
 }
 

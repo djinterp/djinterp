@@ -48,13 +48,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own: it builds where uxoxo and Dear ImGui do.
+*   None: no knob of its own changes it. It builds where uxoxo and Dear ImGui
+* do.
 *
 *
 * path:      /inc/ui/bitwisedom/app.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.11.19
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 #ifndef DJINTERP_UI_BITWISEDOM_APP_HPP

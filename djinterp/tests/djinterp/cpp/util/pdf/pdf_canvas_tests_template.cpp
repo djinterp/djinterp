@@ -324,8 +324,8 @@ d_tests_pdf_t_note(
         return;
     }
 
-    while ( (at < _cpp.size()) &&
-            (at < _c.size()) &&
+    while ( (at < _cpp.size())  &&
+            (at < _c.size())    &&
             (_cpp[at] == _c[at]) )
     {
         ++at;
@@ -962,13 +962,13 @@ d_tests_pdf_t_same_color(
     const struct dj_pdf_color& _c
 )
 {
-    return ( (static_cast<int>(_cpp.space) == _c.space) &&
-             (_cpp.r == _c.r) &&
-             (_cpp.g == _c.g) &&
-             (_cpp.b == _c.b) &&
-             (_cpp.c == _c.c) &&
-             (_cpp.m == _c.m) &&
-             (_cpp.y == _c.y) &&
+    return ( (static_cast<int>(_cpp.space) == _c.space)  &&
+             (_cpp.r == _c.r)                            &&
+             (_cpp.g == _c.g)                            &&
+             (_cpp.b == _c.b)                            &&
+             (_cpp.c == _c.c)                            &&
+             (_cpp.m == _c.m)                            &&
+             (_cpp.y == _c.y)                            &&
              (_cpp.k == _c.k) );
 }
 
@@ -989,20 +989,20 @@ d_tests_pdf_t_views(
     const djinterp::DPdfTextOptions  ct = _o.cpp.to_text_options();
     const struct dj_pdf_text_options st = d_pdf_options_to_text_options(&_o.c);
 
-    return ( (static_cast<int>(cf.family) == sf.family) &&
-             (cf.size == sf.size) &&
-             (static_cast<int>(cs.font.family) == ss.font.family) &&
-             (cs.font.size == ss.font.size) &&
-             (d_tests_pdf_t_same_color(cs.color, ss.color)) &&
-             (static_cast<int>(cs.align) == ss.align) &&
-             (cs.leading == ss.leading) &&
-             (cs.indent == ss.indent) &&
-             (cs.space_after == ss.space_after) &&
-             (static_cast<int>(ct.font.family) == st.font.family) &&
-             (ct.font.size == st.font.size) &&
-             (d_tests_pdf_t_same_color(ct.color, st.color)) &&
-             (static_cast<int>(ct.align) == st.align) &&
-             (ct.leading == st.leading) &&
+    return ( (static_cast<int>(cf.family) == sf.family)            &&
+             (cf.size == sf.size)                                  &&
+             (static_cast<int>(cs.font.family) == ss.font.family)  &&
+             (cs.font.size == ss.font.size)                        &&
+             (d_tests_pdf_t_same_color(cs.color, ss.color))        &&
+             (static_cast<int>(cs.align) == ss.align)              &&
+             (cs.leading == ss.leading)                            &&
+             (cs.indent == ss.indent)                              &&
+             (cs.space_after == ss.space_after)                    &&
+             (static_cast<int>(ct.font.family) == st.font.family)  &&
+             (ct.font.size == st.font.size)                        &&
+             (d_tests_pdf_t_same_color(ct.color, st.color))        &&
+             (static_cast<int>(ct.align) == st.align)              &&
+             (ct.leading == st.leading)                            &&
              (st.reserved == 0) );
 }
 
@@ -1039,8 +1039,8 @@ d_tests_pdf_t_document(
     d_tests_pdf_t_mask(_cpp_out);
 
     _c_out = "(refused)";
-    ok     = ( (d_pdf_builtin_init(&backend, &context, &writer) != 0) &&
-               (d_pdf_document_init(&doc, &backend) != 0) &&
+    ok     = ( (d_pdf_builtin_init(&backend, &context, &writer) != 0)  &&
+               (d_pdf_document_init(&doc, &backend) != 0)              &&
                (d_pdf_document_open(&doc) != 0) );
 
     if (ok)

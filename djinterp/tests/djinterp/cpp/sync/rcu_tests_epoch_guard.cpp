@@ -145,8 +145,7 @@ bool tests_epoch_guard_construction_is_noexcept()
     DEpochCounter              counter;
     std::atomic<std::uint64_t> slot(DEpochCounter::inactive);
 
-    D_CONSTEXPR bool ctor_noexcept =
-        noexcept(DEpochGuard(counter, slot));
+    D_CONSTEXPR bool ctor_noexcept = noexcept(DEpochGuard(counter, slot));
 
     static_assert(ctor_noexcept,
                   "DEpochGuard construction must be noexcept");

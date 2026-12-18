@@ -1100,8 +1100,8 @@ evaluate_wide_node(
                 // GENMASK's high below its low, or past the width
                 if ( (!integer(b,
                                "an argument",
-                               m)) ||
-                     (n >= width)  ||
+                               m))  ||
+                     (n >= width)   ||
                      (m > n) )
                 {
                     // said once
@@ -1278,10 +1278,10 @@ associative(
     DExprOp _op
 )
 {
-    return ( (_op == DExprOp::bit_or)  ||
-             (_op == DExprOp::bit_and) ||
-             (_op == DExprOp::bit_xor) ||
-             (_op == DExprOp::add)     ||
+    return ( (_op == DExprOp::bit_or)   ||
+             (_op == DExprOp::bit_and)  ||
+             (_op == DExprOp::bit_xor)  ||
+             (_op == DExprOp::add)      ||
              (_op == DExprOp::multiply) );
 }
 

@@ -42,10 +42,10 @@ d_net_hex_encode(
 {
     // parameter validation
     if ( ( (_data.data == NULL) &&
-           (_data.size > 0) )                              ||
+           (_data.size > 0) )                               ||
          ( (_text == NULL) &&
-           (_capacity > 0) )                               ||
-         ((_flags & ~(unsigned int)D_NET_HEX_UPPER) != 0u) ||
+           (_capacity > 0) )                                ||
+         ((_flags & ~(unsigned int)D_NET_HEX_UPPER) != 0u)  ||
          (_data.size > ((SIZE_MAX - 1u) / 2u)) )
     {
         return D_NET_CODEC_ERROR_INVALID_ARGUMENT;
@@ -101,9 +101,9 @@ d_net_hex_decode(
 )
 {
     // parameter validation
-    if ( (_size == NULL)          ||
+    if ( (_size == NULL)         ||
          ( (_text.data == NULL) &&
-           (_text.length > 0) )   ||
+           (_text.length > 0) )  ||
          ( (_data == NULL) &&
            (_capacity > 0) ) )
     {

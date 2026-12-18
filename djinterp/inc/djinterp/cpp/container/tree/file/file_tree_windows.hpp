@@ -235,12 +235,11 @@ struct DBasicWindowsScanner
                 (static_cast<re_std::uint64_t>(fd.nFileSizeHigh) << 32) |
                 static_cast<re_std::uint64_t>(fd.nFileSizeLow);
 
-            DFileNodeId id = _ctx.intern_child(
-                _parent,
-                child_name.c_str(),
-                child_name.size(),
-                type,
-                sz);
+            DFileNodeId id = _ctx.intern_child(_parent,
+                                               child_name.c_str(),
+                                               child_name.size(),
+                                               type,
+                                               sz);
 
             if (type == file_type_directory)
             {

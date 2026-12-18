@@ -615,8 +615,8 @@ d_arg_buffer_append(
 
     const uintptr_t source  = (uintptr_t)_data;
     const uintptr_t first   = (uintptr_t)_buffer->data;
-    const bool      aliased = ( (_buffer->capacity > 0u) &&
-                                (source >= first)        &&
+    const bool      aliased = ( (_buffer->capacity > 0u)  &&
+                                (source >= first)         &&
                                 (source <  first + _buffer->capacity) );
     const size_t    offset  = aliased ? (size_t)(source - first) : 0u;
     const int       status  = d_arg_internal_buffer_grow(_buffer,

@@ -419,8 +419,7 @@ void DCssEngine::matched_rules(
     // type bucket
     if (_target.m_type_name != nullptr)
     {
-        bucket_map::const_iterator it =
-            m_type_bucket.find(_target.m_type_name);
+        bucket_map::const_iterator it = m_type_bucket.find(_target.m_type_name);
 
         if (it != m_type_bucket.end())
         {
@@ -454,9 +453,9 @@ NS_INTERNAL
         ) const
         {
             // !important beats not-important
-            bool ai = (_a.m_declaration != nullptr) &&
+            bool ai = (_a.m_declaration != nullptr)  &&
                       (_a.m_declaration->m_important);
-            bool bi = (_b.m_declaration != nullptr) &&
+            bool bi = (_b.m_declaration != nullptr)  &&
                       (_b.m_declaration->m_important);
 
             if (ai != bi)

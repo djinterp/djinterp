@@ -200,12 +200,12 @@ d_tests_parse_c_toy_build(
                                       D_PARSE_NO_OPERAND,
                                       D_PARSE_NO_OPERAND);
 
-    return ( (_toy->set != D_PARSE_POOL_NONE)                    &&
-             (_toy->halt == 2)                                   &&
+    return ( (_toy->set != D_PARSE_POOL_NONE)            &&
+             (_toy->halt == 2)                           &&
              (d_parse_program_patch(&_toy->program,
                                     _toy->jump,
                                     _toy->halt,
-                                    D_PARSE_KEEP) == 0)          );
+                                    D_PARSE_KEEP) == 0)  );
 }
 
 /*
@@ -295,15 +295,15 @@ d_tests_parse_c_diagnostics_identity(void)
     return ( (d_parse_diag_find(&sink,
                                 (uint16_t)D_PARSE_DIAG_DOMAIN_CORE,
                                 (uint16_t)2u,
-                                0u) == 1)                               &&
+                                0u) == 1)   &&
              (d_parse_diag_find(&sink,
                                 (uint16_t)D_PARSE_DIAG_DOMAIN_MACHINE,
                                 (uint16_t)2u,
-                                0u) == -1)                              &&
+                                0u) == -1)  &&
              (strcmp(d_parse_diag_message(&sink,
                                           d_parse_diag_at(&sink,
                                                           0u)),
-                     "careful") == 0)                                   );
+                     "careful") == 0)       );
 }
 
 /*
@@ -357,9 +357,9 @@ d_tests_parse_c_machine_dispatch(void)
         }
     }
 
-    return ( (count == 3)       &&
-             (machine.halted)   &&
-             (machine.ok)       );
+    return ( (count == 3)      &&
+             (machine.halted)  &&
+             (machine.ok)      );
 }
 
 /*
@@ -398,10 +398,10 @@ d_tests_parse_c_machine_faults(void)
                              0,
                              "COUNT",
                              d_tests_parse_c_op_count,
-                             &count) != 0) ||
+                             &count) != 0)  ||
          (d_parse_op_set_dispatch(&machine,
                                   &ops,
-                                  1))      ||
+                                  1))       ||
          (d_parse_diag_find(&sink,
                             (uint16_t)D_PARSE_DIAG_DOMAIN_MACHINE,
                             (uint16_t)D_PARSE_DIAG_UNKNOWN_OP,
@@ -475,9 +475,9 @@ d_tests_parse_c_program_identity(void)
     struct dj_parse_charset     spelled = { 0 };
 
     // the toy built, and the class interned
-    if ( (!d_tests_parse_c_toy_build(&toy))         ||
+    if ( (!d_tests_parse_c_toy_build(&toy))          ||
          (d_parse_charset_parse(&spelled,
-                                "0123456789") != 0) ||
+                                "0123456789") != 0)  ||
          (d_parse_program_intern_charset(&toy.program,
                                          &spelled) != toy.set) )
     {
@@ -518,11 +518,11 @@ d_tests_parse_c_program_measure(void)
                                                 NULL,
                                                 0u);
 
-    return ( (needed != 0u)                                     &&
-             (needed <= sizeof(buffer))                         &&
+    return ( (needed != 0u)                             &&
+             (needed <= sizeof(buffer))                 &&
              (d_parse_program_write(&toy.program,
                                     buffer,
-                                    needed) == needed)          );
+                                    needed) == needed)  );
 }
 #endif  // D_INTERNAL_PARSE_PROGRAM_TRANSPORT
 

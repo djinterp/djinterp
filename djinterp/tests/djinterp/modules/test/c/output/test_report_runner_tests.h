@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/modules/test/c/output/test_report_runner_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.12
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 /*
@@ -242,9 +242,10 @@ d_tests_test_report_runner_document_packed(void);
 
 #ifdef DTEST_SPEC_MODE
 
-// d_tests_report_runner_builder_rows
+// dj_internal_tests_report_runner_builder_rows
 //   constant: the builder block's rows.
-static const struct dj_test_case_spec d_tests_report_runner_builder_rows[] =
+static const struct dj_test_case_spec
+dj_internal_tests_report_runner_builder_rows[] =
 {
     D_TEST_CASE(d_tests_test_report_runner_init,
                 "defaults, seeded options, the report's texts; free keeps "
@@ -265,9 +266,10 @@ static const struct dj_test_case_spec d_tests_report_runner_builder_rows[] =
                 "contract says")
 };
 
-// d_tests_report_runner_console_rows
+// dj_internal_tests_report_runner_console_rows
 //   constant: the console block's rows.
-static const struct dj_test_case_spec d_tests_report_runner_console_rows[] =
+static const struct dj_test_case_spec
+dj_internal_tests_report_runner_console_rows[] =
 {
     D_TEST_CASE(d_tests_test_report_runner_banner,
                 "a module's banner, with its description and without"),
@@ -287,9 +289,10 @@ static const struct dj_test_case_spec d_tests_report_runner_console_rows[] =
                 "that order")
 };
 
-// d_tests_report_runner_finish_rows
+// dj_internal_tests_report_runner_finish_rows
 //   constant: the finishing block's rows.
-static const struct dj_test_case_spec d_tests_report_runner_finish_rows[] =
+static const struct dj_test_case_spec
+dj_internal_tests_report_runner_finish_rows[] =
 {
     D_TEST_CASE(d_tests_test_report_runner_finish_passed,
                 "a passing run's whole console, and exit code 0"),
@@ -302,9 +305,10 @@ static const struct dj_test_case_spec d_tests_report_runner_finish_rows[] =
                 "shown")
 };
 
-// d_tests_report_runner_document_rows
+// dj_internal_tests_report_runner_document_rows
 //   constant: the documents block's rows.
-static const struct dj_test_case_spec d_tests_report_runner_document_rows[] =
+static const struct dj_test_case_spec
+dj_internal_tests_report_runner_document_rows[] =
 {
     D_TEST_CASE(d_tests_test_report_runner_document_options,
                 "--document, --split and --output-file: defaults, every "
@@ -320,57 +324,59 @@ static const struct dj_test_case_spec d_tests_report_runner_document_rows[] =
                 "with the codec's suffix")
 };
 
-// d_tests_test_report_runner_blocks
+// dj_internal_tests_test_report_runner_blocks
 //   constant: the suite's blocks.
-static const struct dj_test_block_spec d_tests_test_report_runner_blocks[] =
+static const struct dj_test_block_spec
+dj_internal_tests_test_report_runner_blocks[] =
 {
     { "builder",
       "making a builder, and what each call records",
-      d_tests_report_runner_builder_rows,
-      sizeof(d_tests_report_runner_builder_rows) /
-          sizeof(d_tests_report_runner_builder_rows[0]),
+      dj_internal_tests_report_runner_builder_rows,
+      sizeof(dj_internal_tests_report_runner_builder_rows) /
+          sizeof(dj_internal_tests_report_runner_builder_rows[0]),
       NULL,
       NULL,
       NULL,
       NULL },
     { "console",
       "what the console prints, and where",
-      d_tests_report_runner_console_rows,
-      sizeof(d_tests_report_runner_console_rows) /
-          sizeof(d_tests_report_runner_console_rows[0]),
+      dj_internal_tests_report_runner_console_rows,
+      sizeof(dj_internal_tests_report_runner_console_rows) /
+          sizeof(dj_internal_tests_report_runner_console_rows[0]),
       NULL,
       NULL,
       NULL,
       NULL },
     { "finish",
       "finishing a run, the table runner and the checks of a value",
-      d_tests_report_runner_finish_rows,
-      sizeof(d_tests_report_runner_finish_rows) /
-          sizeof(d_tests_report_runner_finish_rows[0]),
+      dj_internal_tests_report_runner_finish_rows,
+      sizeof(dj_internal_tests_report_runner_finish_rows) /
+          sizeof(dj_internal_tests_report_runner_finish_rows[0]),
       NULL,
       NULL,
       NULL,
       NULL },
     { "documents",
       "the documents a run writes, and the options that choose them",
-      d_tests_report_runner_document_rows,
-      sizeof(d_tests_report_runner_document_rows) /
-          sizeof(d_tests_report_runner_document_rows[0]),
+      dj_internal_tests_report_runner_document_rows,
+      sizeof(dj_internal_tests_report_runner_document_rows) /
+          sizeof(dj_internal_tests_report_runner_document_rows[0]),
       NULL,
       NULL,
       NULL,
       NULL }
 };
 
-// d_tests_test_report_runner_module
+// dj_internal_tests_test_report_runner_module
 //   constant: the suite.
-static const struct dj_test_module_spec d_tests_test_report_runner_module =
+static const struct dj_test_module_spec
+dj_internal_tests_test_report_runner_module =
 {
     "test_report_runner",
     "test.output: DTest's C runner front end",
-    d_tests_test_report_runner_blocks,
-    sizeof(d_tests_test_report_runner_blocks) /
-        sizeof(d_tests_test_report_runner_blocks[0]),
+    dj_internal_tests_test_report_runner_blocks,
+    sizeof(dj_internal_tests_test_report_runner_blocks) /
+        sizeof(dj_internal_tests_test_report_runner_blocks[0]),
     NULL,
     NULL
 };
@@ -381,7 +387,7 @@ D_STATIC_INLINE
 const struct dj_test_module_spec*
 d_tests_test_report_runner_spec(void)
 {
-    return &d_tests_test_report_runner_module;
+    return &dj_internal_tests_test_report_runner_module;
 }
 
 #endif  // DTEST_SPEC_MODE

@@ -397,8 +397,8 @@ d_internal_tests_filter_iterator_traverse_part1(
 
     result &= D_TEST_CHECK_MSG(_suite,
                                "iter_traverse_values",
-                               ( (collected[0] == 2) &&
-                                 (collected[1] == 4) &&
+                               ( (collected[0] == 2)  &&
+                                 (collected[1] == 4)  &&
                                  (collected[2] == 6) ),
                                "traversal should yield {2, 4, 6} in order");
 
@@ -630,8 +630,8 @@ d_tests_filter_iterator_reset(
 
     result &= D_TEST_CHECK_MSG(_suite,
                                "iter_reset_same_values",
-                               ( (first_pass[0] == second_pass[0]) &&
-                                 (first_pass[1] == second_pass[1]) &&
+                               ( (first_pass[0] == second_pass[0])  &&
+                                 (first_pass[1] == second_pass[1])  &&
                                  (first_pass[2] == second_pass[2]) ),
                                "second pass should yield same values as first");
 

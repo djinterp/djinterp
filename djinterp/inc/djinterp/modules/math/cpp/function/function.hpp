@@ -53,14 +53,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own: it compiles from C++11 and is empty below it (N1). The
-* forms over std::tuple are from C++14.
+*   None: no knob of its own changes it. It compiles from C++11 and is empty
+* below it (N1). The forms over std::tuple are from C++14.
 *
 *
 * path:      /inc/djinterp/modules/math/cpp/function/function.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.06
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -194,8 +194,8 @@ NS_INTERNAL
     struct first_is_container<First, Rest...>
         : std::integral_constant<bool,
               (sizeof...(Rest) == 0) &&
-              ( is_std_array<typename std::decay<First>::type>::value ||
-                is_std_tuple<typename std::decay<First>::type>::value ||
+              ( is_std_array<typename std::decay<First>::type>::value  ||
+                is_std_tuple<typename std::decay<First>::type>::value  ||
                 is_linalg_vector<typename std::decay<First>::type>::value )>
     {
     };

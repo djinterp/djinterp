@@ -83,9 +83,9 @@ d_tests_dvalue_refuses(
                                  _length);
         kept = d_value_text(&value,
                             &length);
-        ok   = ( (ok)           &&
-                 (kept != NULL) &&
-                 (length == 4u) &&
+        ok   = ( (ok)            &&
+                 (kept != NULL)  &&
+                 (length == 4u)  &&
                  (memcmp(kept,
                          "kept",
                          4u) == 0) );
@@ -246,11 +246,11 @@ d_tests_dvalue_text(void)
     D_TEST_EXPECT(d_value_tag(&value) == D_VALUE_TEXT);
     text = d_value_text(&value,
                         &length);
-    D_TEST_EXPECT( (text != NULL)                 &&
-                   (length == sizeof(mixed) - 1u) &&
+    D_TEST_EXPECT( (text != NULL)                  &&
+                   (length == sizeof(mixed) - 1u)  &&
                    (memcmp(text,
                            mixed,
-                           length) == 0)          &&
+                           length) == 0)           &&
                    (text[length] == '\0') );
 
     D_TEST_REQUIRE(d_value_set_text(&value,
@@ -258,8 +258,8 @@ d_tests_dvalue_text(void)
                                     0u));
     text = d_value_text(&value,
                         &length);
-    D_TEST_EXPECT( (text != NULL) &&
-                   (length == 0u) &&
+    D_TEST_EXPECT( (text != NULL)  &&
+                   (length == 0u)  &&
                    (text[0] == '\0') );
     D_TEST_REQUIRE(d_value_set_text(&value,
                                     NULL,
@@ -374,8 +374,8 @@ d_tests_dvalue_bytes(void)
     D_TEST_EXPECT(d_value_tag(&value) == D_VALUE_BYTES);
     bytes = d_value_bytes(&value,
                           &length);
-    D_TEST_EXPECT( (bytes != NULL)         &&
-                   (length == sizeof(raw)) &&
+    D_TEST_EXPECT( (bytes != NULL)          &&
+                   (length == sizeof(raw))  &&
                    (memcmp(bytes,
                            raw,
                            length) == 0) );

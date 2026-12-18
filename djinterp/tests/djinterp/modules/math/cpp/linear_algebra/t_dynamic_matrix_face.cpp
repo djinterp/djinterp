@@ -81,21 +81,21 @@ namespace
         const dm  a = dm::from_fixed(fa);
         const dm  b = dm::from_fixed(fb);
 
-        D_TESTS_EXPECT( (a.rows() == 2) &&
-                        (a.cols() == 3) &&
-                        (a(1, 2) == T(6)) &&
-                        (a.row(1)[0] == T(4)) &&
+        D_TESTS_EXPECT( (a.rows() == 2)        &&
+                        (a.cols() == 3)        &&
+                        (a(1, 2) == T(6))      &&
+                        (a.row(1)[0] == T(4))  &&
                         (a.col(2)[0] == T(3)),
                         "construction and access");
         // (to_fixed named through template: a is of a dependent type)
         D_TESTS_EXPECT( (a.plus(b).template to_fixed<2, 3>() ==
-                         fa.plus(fb)) &&
+                         fa.plus(fb))      &&
                         (a.minus(b).template to_fixed<2, 3>() ==
-                         fa.minus(fb)) &&
+                         fa.minus(fb))     &&
                         (a.scaled(T(3)).template to_fixed<2, 3>() ==
-                         fa.scaled(T(3))) &&
+                         fa.scaled(T(3)))  &&
                         (a.negated().template to_fixed<2, 3>() ==
-                         fa.negated()) &&
+                         fa.negated())     &&
                         (a.transposed().template to_fixed<3, 2>() ==
                          fa.transposed()),
                         "the arithmetic is the fixed-size type's");
@@ -109,17 +109,17 @@ namespace
         volatile T fn = fa.norm();
 
         D_TESTS_EXPECT( (a.times(c).template to_fixed<2, 2>() ==
-                         fa.times(fc)) &&
-                        (a.times(c).trace() == fa.times(fc).trace()) &&
-                        (a.norm_squared() == fa.norm_squared()) &&
+                         fa.times(fc))                                &&
+                        (a.times(c).trace() == fa.times(fc).trace())  &&
+                        (a.norm_squared() == fa.norm_squared())       &&
                         (dn == fn),
                         "products, trace and norms");
         D_TESTS_EXPECT( (a.times_fast(c).template to_fixed<2, 2>() ==
-                         fa.times_fast(fc)) &&
+                         fa.times_fast(fc))           &&
                         (a.times(c).trace_fast() ==
-                         fa.times(fc).trace_fast()) &&
+                         fa.times(fc).trace_fast())   &&
                         (a.times(c).power_fast(3).template to_fixed<2, 2>() ==
-                         fa.times(fc).power_fast(3)) &&
+                         fa.times(fc).power_fast(3))  &&
                         (a.times(c).power(3).template to_fixed<2, 2>() ==
                          fa.times(fc).power(3)),
                         "the _fast forms and the power are the fixed-size "
@@ -128,18 +128,18 @@ namespace
         std::vector<T> v(3, T(1));
         const std::vector<T> av = a.times(v);
 
-        D_TESTS_EXPECT( (av.size() == 2) &&
-                        (av[0] == T(6)) &&
+        D_TESTS_EXPECT( (av.size() == 2)  &&
+                        (av[0] == T(6))   &&
                         (av[1] == T(15)),
                         "a matrix-vector product");
 
         const dm sq = a.times(c);
 
-        D_TESTS_EXPECT( (sq.power(0) == dm::identity(2)) &&
-                        (sq.power(2) == sq.times(sq)) &&
-                        ((a + b) == a.plus(b)) &&
-                        ((a * T(2)) == (T(2) * a)) &&
-                        ((-a) == a.negated()) &&
+        D_TESTS_EXPECT( (sq.power(0) == dm::identity(2))  &&
+                        (sq.power(2) == sq.times(sq))     &&
+                        ((a + b) == a.plus(b))            &&
+                        ((a * T(2)) == (T(2) * a))        &&
+                        ((-a) == a.negated())             &&
                         (a != b),
                         "powers and the operators");
 
@@ -172,32 +172,32 @@ namespace
         const dm  sq = a.times(c);
 
         D_TESTS_EXPECT( (a.plus(b).template to_fixed<2, 3>() ==
-                         fa.plus(fb)) &&
+                         fa.plus(fb))                                   &&
                         (a.minus(b).template to_fixed<2, 3>() ==
-                         fa.minus(fb)) &&
+                         fa.minus(fb))                                  &&
                         (a.scaled(_a[1]).template to_fixed<2, 3>() ==
-                         fa.scaled(_a[1])) &&
+                         fa.scaled(_a[1]))                              &&
                         (a.negated().template to_fixed<2, 3>() ==
-                         fa.negated()) &&
+                         fa.negated())                                  &&
                         (a.transposed().template to_fixed<3, 2>() ==
-                         fa.transposed()) &&
-                        (sq.template to_fixed<2, 2>() == fa.times(fc)) &&
-                        (sq.trace() == fa.times(fc).trace()) &&
-                        (a.norm_squared() == fa.norm_squared()) &&
-                        (a.row(1)[2] == _a[5]) &&
+                         fa.transposed())                               &&
+                        (sq.template to_fixed<2, 2>() == fa.times(fc))  &&
+                        (sq.trace() == fa.times(fc).trace())            &&
+                        (a.norm_squared() == fa.norm_squared())         &&
+                        (a.row(1)[2] == _a[5])                          &&
                         (a.col(0)[1] == _a[3]),
                         _name);
         D_TESTS_EXPECT( (dm::identity(2).template to_fixed<2, 2>() ==
-                         f22::identity()) &&
-                        (sq.power(0) == dm::identity(2)) &&
-                        (sq.power(2) == sq.times(sq)) &&
-                        (dm(2, 3).template to_fixed<2, 3>() == f23()) &&
-                        (a.equals(a)) &&
-                        (!a.equals(b)) &&
+                         f22::identity())                                 &&
+                        (sq.power(0) == dm::identity(2))                  &&
+                        (sq.power(2) == sq.times(sq))                     &&
+                        (dm(2, 3).template to_fixed<2, 3>() == f23())     &&
+                        (a.equals(a))                                     &&
+                        (!a.equals(b))                                    &&
                         (la::approx_equal(a, a,
                                           djinterp::math::number_traits<T>::
-                                              magnitude(_a[0] - _a[0]))) &&
-                        ((a * 2) == (2 * a)) &&
+                                              magnitude(_a[0] - _a[0])))  &&
+                        ((a * 2) == (2 * a))                              &&
                         ((a * 2) == a.scaled(T(2))),
                         _name);
 

@@ -130,9 +130,8 @@ d_tests_dss_print_compound(
     uint32_t                   _compound
 )
 {
-    const struct dj_dss_compound* const compound =
-        d_dss_compound_at(_sheet,
-                          _compound);
+    const struct dj_dss_compound* const compound = d_dss_compound_at(_sheet,
+                                                                     _compound);
 
     // each simple, in order
     for (uint32_t k = 0; k < compound->simple_count; k++)

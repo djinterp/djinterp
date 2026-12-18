@@ -25,13 +25,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it; below C++20 it is empty.
+*   None: no knob of its own changes it. Below C++20 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/concepts/container_transform_concepts.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.14
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

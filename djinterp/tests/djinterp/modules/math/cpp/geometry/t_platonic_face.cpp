@@ -87,11 +87,11 @@ namespace
         }
 
         D_TESTS_EXPECT( (d_tests_near(_m.closed_form_volume(), _volume,
-                                      _tol * 4)) &&
-                        (on_sphere) &&
+                                      _tol * 4))                      &&
+                        (on_sphere)                                   &&
                         (_m.closed_form_centroid().equals(p3(0, 0, 0),
-                                                          _tol * 4)) &&
-                        (_m.contains(p3(T(0.01), T(0.02), T(0.03)))) &&
+                                                          _tol * 4))  &&
+                        (_m.contains(p3(T(0.01), T(0.02), T(0.03))))  &&
                         (!_m.contains(p3(T(1.1), 0, 0))),
                         _what);
 

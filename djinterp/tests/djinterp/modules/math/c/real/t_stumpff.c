@@ -500,8 +500,8 @@ d_tests_specials(void)
 
         for (i = 0; i < 5; ++i)
         {
-            D_TESTS_EXPECT(isnan(d_math_stumpff_dbl(bad[i], 0.5)) &&
-                           isnan(d_math_stumpff_dbl(bad[i], 100.0)) &&
+            D_TESTS_EXPECT(isnan(d_math_stumpff_dbl(bad[i], 0.5))    &&
+                           isnan(d_math_stumpff_dbl(bad[i], 100.0))  &&
                            isnan(d_math_stumpff_dbl(bad[i], -100.0)),
                            "a k outside [0, 7] gives NaN", bad[i]);
         }
@@ -597,18 +597,18 @@ d_tests_constant_evaluation(void)
                              -1000.0, -1209999.0, 100.0, -3.5 };
 
     D_TESTS_EXPECT( (d_tests_same_dbl(g_cseries,
-                                      d_math_stumpff_dbl(2, v[0]))) &&
+                                      d_math_stumpff_dbl(2, v[0])))        &&
                     (d_tests_same_dbl(g_ctiny,
-                                      d_math_stumpff_dbl(0, v[1]))) &&
+                                      d_math_stumpff_dbl(0, v[1])))        &&
                     (d_tests_same_dbl(g_ccircle,
-                                      d_math_stumpff_dbl(3, v[2]))) &&
+                                      d_math_stumpff_dbl(3, v[2])))        &&
                     (d_tests_same_dbl(g_cfar,
-                                      d_math_stumpff_dbl(1, v[3]))) &&
+                                      d_math_stumpff_dbl(1, v[3])))        &&
                     (d_tests_same_dbl(g_chyperbola,
-                                      d_math_stumpff_dbl(7, v[4]))) &&
+                                      d_math_stumpff_dbl(7, v[4])))        &&
                     (d_tests_same_dbl(g_coverflow,
-                                      d_math_stumpff_dbl(0, v[5]))) &&
-                    (d_tests_same_dbl(g_ceach, d_tests_each_at(v[6], 5))) &&
+                                      d_math_stumpff_dbl(0, v[5])))        &&
+                    (d_tests_same_dbl(g_ceach, d_tests_each_at(v[6], 5)))  &&
                     (d_tests_same_dbl(g_ceach_near,
                                       d_tests_each_at(v[7], 6))),
                     "constant evaluation agrees with the run time: "

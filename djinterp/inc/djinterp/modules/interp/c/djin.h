@@ -99,17 +99,15 @@ TABLE OF CONTENTS
 
 D_EXTERN_C_BEGIN
 
-// the kit's program, the argument parser's command, a command's call
-// (1.5) and its blocks (1.4), the tagged value (c/util/dvalue.h), desc's
-// sink, and parse's span and diagnostic sink (parse/c/diagnostic.h)
-struct dj_cli_program;
-struct dj_arg_command;
-struct dj_djin_call;
-struct dj_djin_block;
-struct dj_value;
-struct dj_desc_sink;
-struct dj_parse_span;
-struct dj_parse_diag_sink;
+// forward declarations
+struct dj_cli_program;      // the kit's program
+struct dj_arg_command;      // the argument parser's command
+struct dj_djin_call;        // a command's call (1.5)
+struct dj_djin_block;       // its blocks (1.4)
+struct dj_value;            // the tagged value (c/util/dvalue.h)
+struct dj_desc_sink;        // desc's sink
+struct dj_parse_span;       // parse's span (parse/c/diagnostic.h)
+struct dj_parse_diag_sink;  // parse's diagnostic sink (parse/c/diagnostic.h)
 
 
 //==============================================================================

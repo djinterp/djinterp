@@ -38,7 +38,8 @@
 *
 * OPTIONS
 * -------
-*   None: a program's own handler decides what a line does.
+*   None: nothing in this header is chosen at run time. A program's own handler
+* decides what a line does.
 *
 * CONFIGURATION
 * -------------
@@ -48,7 +49,7 @@
 * path:      /inc/djinterp/modules/wasm/c/wasm.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.18
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 #ifndef DJINTERP_C_WASM_H
@@ -63,8 +64,8 @@
 // D_WASM_HAS_HOST
 //   macro: 1 where the build is a module whose only system is its host
 // (env's D_ENV_OS_FLAG_WASM_HOST); 0 elsewhere.
-#if ( (defined(D_ENV_OS_FLAG_WASM_HOST)) &&                                    \
-      (defined(D_ENV_OS_ID))             &&                                    \
+#if ( defined(D_ENV_OS_FLAG_WASM_HOST)  &&                                     \
+      defined(D_ENV_OS_ID)              &&                                     \
       (D_ENV_OS_ID == D_ENV_OS_FLAG_WASM_HOST) )
     #define D_WASM_HAS_HOST 1
 #else
@@ -74,7 +75,7 @@
 // D_WASM_IS_MODULE
 //   macro: 1 where the build is any WebAssembly module (env's
 // D_ENV_ARCH_TYPE_WASM, or a host's module); 0 elsewhere.
-#if ( ( (defined(D_ENV_ARCH_TYPE_WASM)) &&                                     \
+#if ( ( defined(D_ENV_ARCH_TYPE_WASM) &&                                       \
         (D_ENV_ARCH_TYPE == D_ENV_ARCH_TYPE_WASM) ) ||                         \
       (D_WASM_HAS_HOST) )
     #define D_WASM_IS_MODULE 1

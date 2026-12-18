@@ -161,9 +161,9 @@ bool d_tests_parsegen_c_define_sum(
     const int32_t body    = d_parsegen_ordered(_grammar, alts, 2u);
     const int32_t digit   = d_parsegen_class(_grammar, &digits);
 
-    return ( (d_parsegen_rule_add(_grammar, "E", body, 0u) == 0)    &&
-             (d_parsegen_rule_add(_grammar, "T", digit, 0u) == 0)   &&
-             (d_parsegen_grammar_resolve(_grammar, NULL) == 0)      );
+    return ( (d_parsegen_rule_add(_grammar, "E", body, 0u) == 0)   &&
+             (d_parsegen_rule_add(_grammar, "T", digit, 0u) == 0)  &&
+             (d_parsegen_grammar_resolve(_grammar, NULL) == 0)     );
 }
 
 /*
@@ -182,9 +182,9 @@ bool d_tests_parsegen_c_grammar_build(void)
     d_tests_parsegen_c_scratch_bind(&scratch);
 
     if ( (d_tests_parsegen_c_define_digits(&scratch.grammar) ==
-          D_PARSEGEN_NO_NODE)                                           ||
-         (d_parsegen_grammar_resolve(&scratch.grammar, NULL) != 0)      ||
-         (d_parsegen_grammar_verify(&scratch.grammar, NULL) != 0)       )
+          D_PARSEGEN_NO_NODE)                                       ||
+         (d_parsegen_grammar_resolve(&scratch.grammar, NULL) != 0)  ||
+         (d_parsegen_grammar_verify(&scratch.grammar, NULL) != 0)   )
     {
         return false;
     }
@@ -240,17 +240,17 @@ bool d_tests_parsegen_c_grammar_unresolved(void)
 
     const int32_t missing = d_parsegen_ref(&scratch.grammar, "Missing");
 
-    return ( (missing != D_PARSEGEN_NO_NODE)                                &&
+    return ( (missing != D_PARSEGEN_NO_NODE)                             &&
              (d_parsegen_rule_add(&scratch.grammar,
                                   "R",
                                   missing,
-                                  0u) == 0)                                 &&
-             (d_parsegen_grammar_resolve(&scratch.grammar, &sink) != 0)     &&
+                                  0u) == 0)                              &&
+             (d_parsegen_grammar_resolve(&scratch.grammar, &sink) != 0)  &&
              (d_parse_diag_find(
                   &sink,
                   (uint16_t)D_PARSEGEN_DIAG_DOMAIN_GRAMMAR,
                   (uint16_t)D_PARSEGEN_DIAG_GRAMMAR_UNRESOLVED_REF,
-                  0u) >= 0)                                                 );
+                  0u) >= 0)                                              );
 }
 
 /*
@@ -279,10 +279,10 @@ bool d_tests_parsegen_c_analysis(void)
 
     return ( (d_parsegen_analyze(&scratch.grammar,
                                  &facts.facts,
-                                 NULL) == 0)                           &&
-             (d_parsegen_left_recursive(&facts.facts, 0))              &&
+                                 NULL) == 0)                       &&
+             (d_parsegen_left_recursive(&facts.facts, 0))          &&
              (d_parsegen_features_any(scratch.grammar.features,
-                                      D_PARSEGEN_LEFT_RECURSION))      );
+                                      D_PARSEGEN_LEFT_RECURSION))  );
 }
 
 /*
@@ -320,12 +320,12 @@ bool d_tests_parsegen_c_routing(void)
     d_tests_parsegen_c_facts_bind(&facts);
     d_parsegen_registry_init(&registry, stages, 2u);
 
-    if ( (d_parsegen_registry_add(&registry, &peg) != 0)             ||
-         (d_parsegen_registry_add(&registry, &lr) != 0)              ||
-         (!d_tests_parsegen_c_define_sum(&scratch.grammar))          ||
+    if ( (d_parsegen_registry_add(&registry, &peg) != 0)     ||
+         (d_parsegen_registry_add(&registry, &lr) != 0)      ||
+         (!d_tests_parsegen_c_define_sum(&scratch.grammar))  ||
          (d_parsegen_analyze(&scratch.grammar,
                              &facts.facts,
-                             NULL) != 0)                             )
+                             NULL) != 0)                     )
     {
         return false;
     }

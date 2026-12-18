@@ -195,10 +195,9 @@ void add_source(
     DSourceOptions&        _source
 )
 {
-    _source.m_grammar  = d_arg_command_add_option(
-        _command,
-        _names,
-        _description);
+    _source.m_grammar  = d_arg_command_add_option(_command,
+                                                  _names,
+                                                  _description);
     _source.m_frontend = d_arg_command_add_option(
         _command,
         "-f,--frontend",
@@ -330,10 +329,9 @@ struct dj_arg_option* add_number(
     long                   _default
 )
 {
-    struct dj_arg_option* const number = d_arg_command_add_option(
-        _command,
-        _name,
-        _description);
+    struct dj_arg_option* const number = d_arg_command_add_option(_command,
+                                                                  _name,
+                                                                  _description);
 
     (void)d_arg_option_set_type_name(number,
                                      "N");
@@ -514,10 +512,9 @@ struct dj_arg_option* add_parts(
     names.push_back("all");
     help += "all for every part";
 
-    struct dj_arg_option* const parts = d_arg_command_add_option(
-        _command,
-        "-p,--part",
-        help.c_str());
+    struct dj_arg_option* const parts = d_arg_command_add_option(_command,
+                                                                 "-p,--part",
+                                                                 help.c_str());
 
     (void)d_arg_option_set_type_name(parts,
                                      "PART");
@@ -553,10 +550,9 @@ struct dj_arg_option* add_input(
     const char*            _description
 )
 {
-    struct dj_arg_option* const input = d_arg_command_add_option(
-        _command,
-        "INPUT",
-        _description);
+    struct dj_arg_option* const input = d_arg_command_add_option(_command,
+                                                                 "INPUT",
+                                                                 _description);
 
     (void)d_arg_option_set_type_name(input,
                                      "FILE");
@@ -838,10 +834,10 @@ void define_stores(
                    _context,
                    _saved);
 
-    _replay.m_folder = d_arg_command_add_option(
-        _replay.m_command,
-        "FOLDER",
-        "a saved run's folder, as saved lists them");
+    _replay.m_folder =
+        d_arg_command_add_option(_replay.m_command,
+                                 "FOLDER",
+                                 "a saved run's folder, as saved lists them");
 
     d_arg_option_set_required(_replay.m_folder,
                               true);

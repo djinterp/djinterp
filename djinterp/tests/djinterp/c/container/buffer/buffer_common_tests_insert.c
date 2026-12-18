@@ -307,10 +307,10 @@ d_tests_buffer_common_append_data(
         // test 4: data integrity
         {
             int* arr = (int*)elements;
-            bool correct = ( (arr[0] == 10) &&
-                             (arr[1] == 20) &&
-                             (arr[2] == 40) &&
-                             (arr[3] == 50) &&
+            bool correct = ( (arr[0] == 10)  &&
+                             (arr[1] == 20)  &&
+                             (arr[2] == 40)  &&
+                             (arr[3] == 50)  &&
                              (arr[4] == 60) );
 
             result &= D_TEST_CHECK_MSG(
@@ -454,8 +454,8 @@ d_tests_buffer_common_prepend_element(
 
         {
             int* arr = (int*)elements;
-            bool correct = ( (arr[0] == 10) &&
-                             (arr[1] == 20) &&
+            bool correct = ( (arr[0] == 10)  &&
+                             (arr[1] == 20)  &&
                              (arr[2] == 30) );
 
             result &= D_TEST_CHECK_MSG(_suite,
@@ -545,10 +545,10 @@ d_tests_buffer_common_prepend_data(
 
         {
             int* arr = (int*)elements;
-            bool correct = ( (arr[0] == 1) &&
-                             (arr[1] == 2) &&
-                             (arr[2] == 10) &&
-                             (arr[3] == 20) &&
+            bool correct = ( (arr[0] == 1)   &&
+                             (arr[1] == 2)   &&
+                             (arr[2] == 10)  &&
+                             (arr[3] == 20)  &&
                              (arr[4] == 30) );
 
             result &= D_TEST_CHECK_MSG(_suite,
@@ -652,8 +652,8 @@ d_tests_buffer_common_insert_element(
 
         {
             int* arr = (int*)elements;
-            bool correct = ( (arr[0] == 10) &&
-                             (arr[1] == 20) &&
+            bool correct = ( (arr[0] == 10)  &&
+                             (arr[1] == 20)  &&
                              (arr[2] == 30) );
 
             result &= D_TEST_CHECK_MSG(_suite,
@@ -799,9 +799,9 @@ d_tests_buffer_common_insert_data(
 
         {
             int* arr = (int*)elements;
-            bool correct = ( (arr[0] == 10) &&
-                             (arr[1] == 20) &&
-                             (arr[2] == 30) &&
+            bool correct = ( (arr[0] == 10)  &&
+                             (arr[1] == 20)  &&
+                             (arr[2] == 30)  &&
                              (arr[3] == 40) );
 
             result &= D_TEST_CHECK_MSG(_suite,

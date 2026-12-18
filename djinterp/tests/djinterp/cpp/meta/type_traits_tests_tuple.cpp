@@ -291,8 +291,8 @@ bool type_traits_tests_tuple()
         is_tuple<std::pair<int, char>>::value == false,
         "is_tuple<pair<int, char>> -> false");
     record_assertion(verdict,
-        ( is_tuple<void>::value  == false &&
-          is_tuple<int*>::value  == false &&
+        ( is_tuple<void>::value  == false  &&
+          is_tuple<int*>::value  == false  &&
           is_tuple<int[5]>::value == false ),
         "is_tuple: non-class types -> false");
 

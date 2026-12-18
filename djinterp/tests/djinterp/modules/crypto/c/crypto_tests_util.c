@@ -61,13 +61,13 @@ d_tests_crypto_util_equal_wipe(
     }
 
     result = D_TEST_CHECK_MSG(_suite, "differ", each,
-                              "a one-bit difference anywhere is found") &&
+                              "a one-bit difference anywhere is found")  &&
              result;
     result = D_TEST_CHECK_MSG(_suite, "null",
-                              (d_crypto_equal(NULL, b, 1) == 0) &&
-                              (d_crypto_equal(a, NULL, 1) == 0) &&
+                              (d_crypto_equal(NULL, b, 1) == 0)  &&
+                              (d_crypto_equal(a, NULL, 1) == 0)  &&
                               (d_crypto_equal(NULL, NULL, 0) == 1),
-                              "NULL is unequal unless the size is 0") &&
+                              "NULL is unequal unless the size is 0")    &&
              result;
 
     d_crypto_wipe(a, sizeof(a));
@@ -115,38 +115,38 @@ d_tests_crypto_util_hex(
 
     result = D_TEST_CHECK_MSG(_suite, "round_trip",
                               (d_crypto_hex_encode(bytes, sizeof(bytes), text,
-                                                   sizeof(text)) == 0) &&
-                              (strlen(text) == 512u) &&
-                              (memcmp(text, "000102", 6) == 0) &&
-                              (memcmp(text + 506, "fdfeff", 6) == 0) &&
+                                                   sizeof(text)) == 0)  &&
+                              (strlen(text) == 512u)                    &&
+                              (memcmp(text, "000102", 6) == 0)          &&
+                              (memcmp(text + 506, "fdfeff", 6) == 0)    &&
                               (d_crypto_hex_decode(text, 512, back,
-                                                   sizeof(back)) == 0) &&
+                                                   sizeof(back)) == 0)  &&
                               (memcmp(back, bytes, sizeof(bytes)) == 0),
                               "every byte, there and back") && result;
     result = D_TEST_CHECK_MSG(_suite, "either_case",
                               (d_crypto_hex_decode("aBcD", 4, out, 2) ==
-                               0) &&
-                              (out[0] == 0xABu) &&
+                               0)                &&
+                              (out[0] == 0xABu)  &&
                               (out[1] == 0xCDu),
                               "upper and lower case both read") && result;
     result = D_TEST_CHECK_MSG(_suite, "encode_room",
                               (d_crypto_hex_encode(bytes, 2, text, 4) ==
-                               D_CRYPTO_STATUS_SIZE) &&
+                               D_CRYPTO_STATUS_SIZE)                         &&
                               (d_crypto_hex_encode(bytes, 2, text, 0) ==
-                               D_CRYPTO_STATUS_SIZE) &&
-                              (d_crypto_hex_encode(bytes, 2, text, 5) == 0) &&
-                              (strcmp(text, "0001") == 0) &&
-                              (d_crypto_hex_encode(bytes, 0, text, 1) == 0) &&
+                               D_CRYPTO_STATUS_SIZE)                         &&
+                              (d_crypto_hex_encode(bytes, 2, text, 5) == 0)  &&
+                              (strcmp(text, "0001") == 0)                    &&
+                              (d_crypto_hex_encode(bytes, 0, text, 1) == 0)  &&
                               (text[0] == '\0'),
                               "room for 2 n + 1, and no less") && result;
 
     memset(out, 0xAA, sizeof(out));
     result = D_TEST_CHECK_MSG(_suite, "decode_length",
                               (d_crypto_hex_decode("abc", 3, out, 2) ==
-                               D_CRYPTO_STATUS_INVALID) &&
-                              (out[0] == 0) &&
+                               D_CRYPTO_STATUS_INVALID)  &&
+                              (out[0] == 0)              &&
                               (d_crypto_hex_decode("abcdef", 6, out, 2) ==
-                               D_CRYPTO_STATUS_INVALID) &&
+                               D_CRYPTO_STATUS_INVALID)  &&
                               (d_crypto_hex_decode("ab\0d", 4, out, 2) ==
                                D_CRYPTO_STATUS_INVALID),
                               "a length that is not 2 n is refused") &&
@@ -205,10 +205,10 @@ d_tests_crypto_util_random(
     memset(zeros, 0, sizeof(zeros));
 
     result = D_TEST_CHECK_MSG(_suite, "draws_differ",
-                              (d_crypto_random(NULL, a, sizeof(a)) == 0) &&
-                              (d_crypto_random(NULL, b, sizeof(b)) == 0) &&
-                              (memcmp(a, b, sizeof(a)) != 0) &&
-                              (memcmp(a, zeros, sizeof(a)) != 0) &&
+                              (d_crypto_random(NULL, a, sizeof(a)) == 0)  &&
+                              (d_crypto_random(NULL, b, sizeof(b)) == 0)  &&
+                              (memcmp(a, b, sizeof(a)) != 0)              &&
+                              (memcmp(a, zeros, sizeof(a)) != 0)          &&
                               (memcmp(b, zeros, sizeof(b)) != 0),
                               "two draws differ, neither zero") && result;
 
@@ -230,8 +230,8 @@ d_tests_crypto_util_random(
                               (bits >= 15931ul) && (bits <= 16837ul),
                               "about half the bits are set") && result;
     result = D_TEST_CHECK_MSG(_suite, "sizes",
-                              (d_crypto_random(NULL, a, 0) == 0) &&
-                              (d_crypto_random(NULL, NULL, 0) == 0) &&
+                              (d_crypto_random(NULL, a, 0) == 0)     &&
+                              (d_crypto_random(NULL, NULL, 0) == 0)  &&
                               (d_crypto_random(NULL, NULL, 1) ==
                                D_CRYPTO_STATUS_INVALID),
                               "0 bytes is fine; NULL with a size is not") &&
@@ -290,81 +290,81 @@ d_tests_crypto_util_names(
     }
 
     result = D_TEST_CHECK_MSG(_suite, "status_names",
-                              distinct &&
+                              distinct                         &&
                               (strcmp(d_crypto_status_name(-10),
-                                      "unknown status") == 0) &&
+                                      "unknown status") == 0)  &&
                               (strcmp(d_crypto_status_name(1),
                                       "unknown status") == 0),
                               "each status its own name") && result;
 
     for (alg = 1; alg < D_CRYPTO_ALG_COUNT; ++alg)
     {
-        round = (d_crypto_alg_name(alg) != NULL) &&
-                (d_crypto_alg_from_name(d_crypto_alg_name(alg)) == alg) &&
+        round = (d_crypto_alg_name(alg) != NULL)                         &&
+                (d_crypto_alg_from_name(d_crypto_alg_name(alg)) == alg)  &&
                 round;
     }
 
     result = D_TEST_CHECK_MSG(_suite, "alg_names",
-                              round &&
+                              round                &&
                               (d_crypto_alg_name(D_CRYPTO_ALG_NONE) ==
-                               NULL) &&
+                               NULL)               &&
                               (d_crypto_alg_name(D_CRYPTO_ALG_COUNT) ==
-                               NULL) &&
+                               NULL)               &&
                               (d_crypto_alg_from_name("SHA256") ==
-                               D_CRYPTO_ALG_NONE) &&
+                               D_CRYPTO_ALG_NONE)  &&
                               (d_crypto_alg_from_name(NULL) ==
                                D_CRYPTO_ALG_NONE),
                               "algorithm names read back") && result;
     result = D_TEST_CHECK_MSG(_suite, "sizes",
                               (d_crypto_digest_size(D_CRYPTO_ALG_SHA256) ==
-                               32u) &&
+                               32u)   &&
                               (d_crypto_digest_size(D_CRYPTO_ALG_SHA512) ==
-                               64u) &&
+                               64u)   &&
                               (d_crypto_digest_size(D_CRYPTO_ALG_ED25519) ==
-                               0u) &&
+                               0u)    &&
                               (d_crypto_block_size(D_CRYPTO_ALG_SHA256) ==
-                               64u) &&
+                               64u)   &&
                               (d_crypto_block_size(D_CRYPTO_ALG_SHA512) ==
-                               128u) &&
+                               128u)  &&
                               (d_crypto_block_size(D_CRYPTO_ALG_RANDOM) ==
                                0u),
                               "SHA-2's sizes, 0 otherwise") && result;
     result = D_TEST_CHECK_MSG(_suite, "backend_names",
                               (strcmp(d_crypto_backend_name(
                                           D_CRYPTO_BACKEND_BUILTIN),
-                                      "builtin") == 0) &&
+                                      "builtin") == 0)                       &&
                               (strcmp(d_crypto_backend_name(
                                           D_CRYPTO_BACKEND_SYSTEM),
-                                      "system") == 0) &&
+                                      "system") == 0)                        &&
                               (strcmp(d_crypto_backend_name(
                                           D_CRYPTO_BACKEND_AUTO),
-                                      "auto") == 0) &&
+                                      "auto") == 0)                          &&
                               (strcmp(d_crypto_backend_name(
                                           D_CRYPTO_BACKEND_DEFAULT),
                                       d_crypto_backend_name(
                                           (uint32_t)
-                                          D_INTERNAL_CRYPTO_BACKEND)) == 0) &&
+                                          D_INTERNAL_CRYPTO_BACKEND)) == 0)  &&
                               (d_crypto_backend_name(77u) == NULL),
                               "each backend's name") && result;
     result = D_TEST_CHECK_MSG(_suite, "backend_parse",
                               (d_crypto_backend_parse("auto", &backend) ==
-                               0) &&
-                              (backend == D_CRYPTO_BACKEND_AUTO) &&
+                               0)                                 &&
+                              (backend == D_CRYPTO_BACKEND_AUTO)  &&
                               (d_crypto_backend_parse("default", &backend) ==
-                               0) &&
+                               0)                                 &&
                               (backend == D_CRYPTO_BACKEND_DEFAULT),
                               "names parse") && result;
 
     backend = 1234u;
     result = D_TEST_CHECK_MSG(_suite, "backend_refused",
                               (d_crypto_backend_parse("Auto", &backend) ==
-                               D_CRYPTO_STATUS_INVALID) &&
+                               D_CRYPTO_STATUS_INVALID)  &&
                               (d_crypto_backend_parse("auto ", &backend) ==
-                               D_CRYPTO_STATUS_INVALID) &&
+                               D_CRYPTO_STATUS_INVALID)  &&
                               (d_crypto_backend_parse("", &backend) ==
-                               D_CRYPTO_STATUS_INVALID) &&
+                               D_CRYPTO_STATUS_INVALID)  &&
                               (d_crypto_backend_parse(NULL, &backend) ==
-                               D_CRYPTO_STATUS_INVALID) &&
+                               D_CRYPTO_STATUS_INVALID)  &&
                               (backend == 1234u),
                               "anything else is refused, the output left "
                               "alone") && result;

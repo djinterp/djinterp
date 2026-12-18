@@ -8,8 +8,9 @@
 # it, and gives CTest the suites: the unit tests, every rule fixture against
 # its golden, the fixer against the files it should leave, the fixer's two
 # safety checks against their pairs, the renumbering of headings against the
-# files it should leave, the gate that proves the fixer's repair
-# audit is load-bearing, the driver's resolution of a sheet's claims, the
+# files it should leave, the tables of contents held to their headings
+# against the files they should come out as, the gate that proves the
+# fixer's repair audit is load-bearing, the driver's resolution of a sheet's claims, the
 # driver over the fixtures against the harness's goldens, and, where Clang is
 # found, parse's lexer against Clang's over the tree. Those that are scripts
 # in tests/dawk are CMake scripts here, beside this file, so that a suite
@@ -52,7 +53,7 @@
 # path:      /build/cmake/config/testing/djinterp/tools/dawk/CMakeLists.txt
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-#                                                            revised: 2026.11.30
+#                                                            revised: 2026.12.15
 #*******************************************************************************
 cmake_minimum_required(VERSION 3.16)
 
@@ -237,6 +238,8 @@ add_library(djinterp_dawk_checker STATIC
     "${_tool}/dsection.c"
     "${_tool}/dsettings.c"
     "${_tool}/dss.c"
+    # tables of contents held to their headings
+    "${_tool}/dtoc.c"
     # the fixer's two safety checks, over parse's lexer (dawk's decision 45)
     "${_tool}/dtokens.c"
     "${_tool}/dtree.c"
@@ -333,6 +336,7 @@ djinterp_dawk_program(test_dfs       "${_mine}/test_dfs.c")
 djinterp_dawk_program(test_daudit    "${_unit}/test_daudit.c")
 djinterp_dawk_program(test_dselect   "${_unit}/test_dselect.c")
 djinterp_dawk_program(test_dsettings "${_unit}/test_dsettings.c")
+djinterp_dawk_program(test_dtoc      "${_unit}/test_dtoc.c")
 djinterp_dawk_program(test_dss       "${_unit}/test_dss.c")
 djinterp_dawk_program(test_dcmake    "${_unit}/ext/cmake/test_dcmake.c")
 djinterp_dawk_program(test_dcmake_doc "${_unit}/ext/cmake/test_dcmake_doc.c")
@@ -424,6 +428,12 @@ set_tests_properties(djinterp_dawk_test_daudit PROPERTIES
 add_test(NAME djinterp_dawk_test_dsettings
          COMMAND djinterp_dawk_test_dsettings)
 set_tests_properties(djinterp_dawk_test_dsettings PROPERTIES
+    PASS_REGULAR_EXPRESSION "[1-9][0-9]* checks, 0 failed"
+    FAIL_REGULAR_EXPRESSION "FAIL ")
+
+add_test(NAME djinterp_dawk_test_dtoc
+         COMMAND djinterp_dawk_test_dtoc)
+set_tests_properties(djinterp_dawk_test_dtoc PROPERTIES
     PASS_REGULAR_EXPRESSION "[1-9][0-9]* checks, 0 failed"
     FAIL_REGULAR_EXPRESSION "FAIL ")
 
@@ -613,6 +623,12 @@ djinterp_dawk_script(djinterp_dawk_moved_lines run_moved_lines.cmake
 djinterp_dawk_script(djinterp_dawk_renumber run_renumber.cmake
     "-DDCHECK=$<TARGET_FILE:djinterp_dawk_dcheck>"
     "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/djinterp_dawk_renumber")
+
+# tables of contents held to their headings, against the files they should
+# come out as
+djinterp_dawk_script(djinterp_dawk_toc run_toc.cmake
+    "-DDCHECK=$<TARGET_FILE:djinterp_dawk_dcheck>"
+    "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/djinterp_dawk_toc")
 
 # parse's lexer against Clang's, over the tree, where Clang is found
 # (dawk's decision 45a)

@@ -40,9 +40,9 @@
 *
 * OPTIONS
 * -------
-*   None: whether the layer is built over SQLite, and whether it can load
-* extensions, is fixed by the build: built as stubs, each call answers
-* D_DB_UNSUPPORTED.
+*   None: nothing in this header is chosen at run time. Whether the layer is
+* built over SQLite, and whether it can load extensions, is fixed by the build:
+* built as stubs, each call answers D_DB_UNSUPPORTED.
 *
 * CONFIGURATION
 * -------------
@@ -57,7 +57,7 @@
 * path:      /inc/djinterp/modules/db/config/c/sqlite/cfg_sqlite_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.10.21
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -163,7 +163,7 @@ TABLE OF CONTENTS
 // D_INTERNAL_SQLITE_SOURCE before its first include; everything else keeps
 // env's default. A value the build gave first wins.
 #if ( (D_CFG_IS_ON(D_CFG_SQLITE)) &&                                           \
-      (defined(D_INTERNAL_SQLITE_SOURCE)) )
+      defined(D_INTERNAL_SQLITE_SOURCE) )
     #ifndef D_CFG_ENV_USING_SQLITE
         #define D_CFG_ENV_USING_SQLITE 1
     #endif  // D_CFG_ENV_USING_SQLITE

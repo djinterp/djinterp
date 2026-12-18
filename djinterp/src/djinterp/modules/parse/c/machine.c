@@ -316,8 +316,8 @@ d_parse_op_set_covers(
     }
 
     // an empty reference is covered by anything, including a missing registry
-    if ( (!_reference)        ||
-         (!_reference->ops)   ||
+    if ( (!_reference)       ||
+         (!_reference->ops)  ||
          (_reference->count == 0u) )
     {
         return 1;

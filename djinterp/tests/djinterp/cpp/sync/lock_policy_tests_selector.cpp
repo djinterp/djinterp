@@ -236,11 +236,11 @@ tests_selector_resolves_every_level
 bool tests_selector_resolves_every_level()
 {
     const bool all_resolve =
-        ( (sizeof(DSelectLockPolicy<DThreadSafetyLeavel::none>) > 0)        &&
-          (sizeof(DSelectLockPolicy<DThreadSafetyLeavel::atomic_only>) > 0) &&
-          (sizeof(DSelectLockPolicy<DThreadSafetyLeavel::exclusive>) > 0)   &&
-          (sizeof(DSelectLockPolicy<DThreadSafetyLeavel::timed>) > 0)       &&
-          (sizeof(DSelectLockPolicy<DThreadSafetyLeavel::shared>) > 0)      &&
+        ( (sizeof(DSelectLockPolicy<DThreadSafetyLeavel::none>) > 0)         &&
+          (sizeof(DSelectLockPolicy<DThreadSafetyLeavel::atomic_only>) > 0)  &&
+          (sizeof(DSelectLockPolicy<DThreadSafetyLeavel::exclusive>) > 0)    &&
+          (sizeof(DSelectLockPolicy<DThreadSafetyLeavel::timed>) > 0)        &&
+          (sizeof(DSelectLockPolicy<DThreadSafetyLeavel::shared>) > 0)       &&
           (sizeof(DSelectLockPolicy<
                       DThreadSafetyLeavel::shared_timed>) > 0) );
 

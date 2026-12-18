@@ -316,8 +316,8 @@ d_cascade_rank(
                                   sizeof(uint32_t));
 
     // no room to rank
-    if ( (!_cascade->ranked)      ||
-         (!_cascade->ranked_spec) ||
+    if ( (!_cascade->ranked)       ||
+         (!_cascade->ranked_spec)  ||
          (!fill) )
     {
         free(fill);
@@ -389,8 +389,8 @@ d_cascade_matched(
     const uint32_t**         _out_rules
 )
 {
-    if ( (!_cascade)                     ||
-         (!_cascade->ranked)             ||
+    if ( (!_cascade)          ||
+         (!_cascade->ranked)  ||
          (_node >= _cascade->node_count) )
     {
         return 0u;
@@ -478,8 +478,8 @@ d_cascade_computed(
     uint32_t node = _node;
 
     // up the tree while the property inherits
-    while ( (_cascade)               &&
-            (_tree)                  &&
+    while ( (_cascade)  &&
+            (_tree)     &&
             (node != D_DSS_NO_INDEX) )
     {
         const uint32_t rule = d_cascade_winning_rule(_cascade,

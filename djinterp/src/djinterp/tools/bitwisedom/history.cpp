@@ -36,8 +36,8 @@ void DHistory::record(
     m_redo.clear();
 
     // a run of edits with one key is one step
-    if ( (!_key.empty()) &&
-         (_key == m_key) &&
+    if ( (!_key.empty())  &&
+         (_key == m_key)  &&
          (!m_undo.empty()) )
     {
         return;

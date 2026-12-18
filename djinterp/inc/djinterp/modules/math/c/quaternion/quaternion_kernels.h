@@ -572,8 +572,8 @@ d_internal_quaternion_multiply_ldbl(
 {
     // safe, or a zero operand: the parts as they are
     if ( ( (d_internal_quaternion_safe_ldbl(_a, 4u)) &&
-           (d_internal_quaternion_safe_ldbl(_b, 4u)) ) ||
-         (d_internal_quaternion_is_zero_ldbl(_a, 4u)) ||
+           (d_internal_quaternion_safe_ldbl(_b, 4u)) )  ||
+         (d_internal_quaternion_is_zero_ldbl(_a, 4u))   ||
          (d_internal_quaternion_is_zero_ldbl(_b, 4u)) )
     {
         d_internal_quaternion_hamilton_ldbl(_out, _a, _b);
@@ -900,8 +900,8 @@ d_internal_quaternion_d2_multiply(
 {
     // safe, or a zero operand: the parts as they are
     if ( ( (d_internal_quaternion_d2_safe(_a, 4u)) &&
-           (d_internal_quaternion_d2_safe(_b, 4u)) ) ||
-         (d_internal_quaternion_d2_is_zero(_a, 4u)) ||
+           (d_internal_quaternion_d2_safe(_b, 4u)) )  ||
+         (d_internal_quaternion_d2_is_zero(_a, 4u))   ||
          (d_internal_quaternion_d2_is_zero(_b, 4u)) )
     {
         d_internal_quaternion_d2_hamilton(_out, _a, _b);
@@ -1568,8 +1568,8 @@ d_internal_quaternion_nlerp_kernel_pure_ldbl(
     size_t      i    = 0u;
 
     // a NaN or an infinity: nothing to interpolate
-    if ( (!d_internal_quaternion_finite_ldbl(_a, 4u)) ||
-         (!d_internal_quaternion_finite_ldbl(_b, 4u)) ||
+    if ( (!d_internal_quaternion_finite_ldbl(_a, 4u))  ||
+         (!d_internal_quaternion_finite_ldbl(_b, 4u))  ||
          (!d_internal_quaternion_finite_ldbl(&_t, 1u)) )
     {
         d_internal_quaternion_fill_nan_ldbl(_out, 4u);
@@ -2129,8 +2129,8 @@ d_internal_quaternion_nlerp_kernel_lib_ldbl(
     size_t      i    = 0u;
 
     // a NaN or an infinity: nothing to interpolate
-    if ( (!d_internal_quaternion_finite_ldbl(_a, 4u)) ||
-         (!d_internal_quaternion_finite_ldbl(_b, 4u)) ||
+    if ( (!d_internal_quaternion_finite_ldbl(_a, 4u))  ||
+         (!d_internal_quaternion_finite_ldbl(_b, 4u))  ||
          (!d_internal_quaternion_finite_ldbl(&_t, 1u)) )
     {
         d_internal_quaternion_fill_nan_ldbl(_out, 4u);
@@ -2250,8 +2250,8 @@ d_internal_quaternion_plane_ldbl(
     // past the safe range: q's largest part into [1, 2), or [1/2, 2) at an
     // even power - only there, as log |q| near 0 would cancel against the
     // scale's k ln 2
-    if ( (_scale > 0) &&
-         (d_internal_quaternion_finite_ldbl(_q, 4u)) &&
+    if ( (_scale > 0)                                 &&
+         (d_internal_quaternion_finite_ldbl(_q, 4u))  &&
          (!d_internal_quaternion_safe_ldbl(_q, 4u)) )
     {
         result.scale = d_internal_quaternion_exponent_ldbl(_q, 4u);
@@ -2302,9 +2302,9 @@ d_internal_quaternion_relative_ldbl(
 )
 {
     // nothing to correct
-    if ( (_r.low == 0.0L) ||
-         (_w != _w) ||
-         (d_internal_complex_is_inf_ldbl(_w)) ||
+    if ( (_r.low == 0.0L)                      ||
+         (_w != _w)                            ||
+         (d_internal_complex_is_inf_ldbl(_w))  ||
          (d_internal_complex_is_inf_ldbl(_r.high)) )
     {
         return d_internal_complex_make_ldbl(0.0L, 0.0L);
@@ -2337,8 +2337,8 @@ d_internal_quaternion_corrected_ldbl(
 {
     // nothing to add
     if ( ( (_rho.part[0] == 0.0L) &&
-           (_rho.part[1] == 0.0L) ) ||
-         (!d_internal_complex_finite_ldbl(_f)) ||
+           (_rho.part[1] == 0.0L) )             ||
+         (!d_internal_complex_finite_ldbl(_f))  ||
          (!d_internal_complex_finite_ldbl(_g)) )
     {
         return _f;
@@ -2413,8 +2413,8 @@ d_internal_quaternion_log_ldbl(
     size_t            i    = 0u;
 
     // r far below w > 0: v / w
-    if ( (p.w > 0.0L) &&
-         (!d_internal_complex_is_inf_ldbl(p.w)) &&
+    if ( (p.w > 0.0L)                            &&
+         (!d_internal_complex_is_inf_ldbl(p.w))  &&
          (p.r.high < (p.w * tiny)) )
     {
         for (i = 0u; i < 3u; ++i)
@@ -2468,8 +2468,8 @@ d_internal_quaternion_sqrt_ldbl(
     size_t            i     = 0u;
 
     // the real part the larger, in a finite q: v / (2 Re)
-    if ( (d_internal_quaternion_finite_ldbl(_q, 4u)) &&
-         (c.part[0] >= c.part[1]) &&
+    if ( (d_internal_quaternion_finite_ldbl(_q, 4u))  &&
+         (c.part[0] >= c.part[1])                     &&
          (re > 0.0L) )
     {
         for (i = 0u; i < 3u; ++i)
@@ -2548,8 +2548,8 @@ d_internal_quaternion_slerp_ldbl(
     size_t      i       = 0u;
 
     // a NaN or an infinity: nothing to interpolate
-    if ( (!d_internal_quaternion_finite_ldbl(_a, 4u)) ||
-         (!d_internal_quaternion_finite_ldbl(_b, 4u)) ||
+    if ( (!d_internal_quaternion_finite_ldbl(_a, 4u))  ||
+         (!d_internal_quaternion_finite_ldbl(_b, 4u))  ||
          (!d_internal_quaternion_finite_ldbl(&_t, 1u)) )
     {
         d_internal_quaternion_fill_nan_ldbl(_out, 4u);

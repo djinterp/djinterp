@@ -47,14 +47,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own: it compiles from C++11, as the run-time language does, and
-* is empty below it.
+*   None: no knob of its own changes it. It compiles from C++11, as the run-time
+* language does, and is empty below it.
 *
 *
 * path:      /inc/djinterp/modules/math/cpp/expr/logic.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.14
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -339,8 +339,8 @@ NS_INTERNAL
 
         // two matrices, equal or not: of one shape and their elements
         // equal, place by place, by the kind's comparison
-        if ( (expr_is_matrix(_a)) &&
-             (expr_is_matrix(_b)) &&
+        if ( (expr_is_matrix(_a))  &&
+             (expr_is_matrix(_b))  &&
              ( (_kind == expr_op_kind::eq) ||
                (_kind == expr_op_kind::ne) ) )
         {
@@ -354,11 +354,11 @@ NS_INTERNAL
         {
             const dj_math_value_order order = _a.compare(_b);
 
-            if ( ( (expr_is_complex(_a)) ||
-                   (expr_is_complex(_b)) ||
-                   (expr_is_quaternion(_a)) ||
-                   (expr_is_quaternion(_b)) ) &&
-                 (_kind != expr_op_kind::eq) &&
+            if ( ( (expr_is_complex(_a))     ||
+                   (expr_is_complex(_b))     ||
+                   (expr_is_quaternion(_a))  ||
+                   (expr_is_quaternion(_b)) )  &&
+                 (_kind != expr_op_kind::eq)   &&
                  (_kind != expr_op_kind::ne) )
             {
                 return value(D_MATH_VALUE_ERROR_DOMAIN);
@@ -392,8 +392,8 @@ NS_INTERNAL
         }
 
         // two booleans, equal or not
-        if ( (_a.to(truth_a)) &&
-             (_b.to(truth_b)) &&
+        if ( (_a.to(truth_a))  &&
+             (_b.to(truth_b))  &&
              ( (_kind == expr_op_kind::eq) ||
                (_kind == expr_op_kind::ne) ) )
         {

@@ -357,8 +357,8 @@ d_tests_registry_new_from_array(
                                          NULL,
                                          sizeof(struct dj_test_row),
                                          0,
-                                         &got_registry))) &&
-                    (got_registry != NULL) &&
+                                         &got_registry)))  &&
+                    (got_registry != NULL)                 &&
                     (d_registry_count(got_registry) == 0) ),
                   "NULL rows with a count of 0 should give an empty registry");
 

@@ -27,10 +27,10 @@
 #include <stdlib.h>   // setenv, unsetenv, _putenv, realloc, free
 #include <string.h>   // memcmp, memset, strlen
 // djinterp
-#include "../../../../../inc/djinterp/c/djinterp.h"  // framework root
-#include "../../../../../inc/djinterp/c/dstdlib.h"  // d_getenv_copy
+#include "../../../../../inc/djinterp/c/djinterp.h"           // framework root
+#include "../../../../../inc/djinterp/c/dstdlib.h"            // d_getenv_copy
 #include "../../../../../inc/djinterp/c/filesys/file_open.h"  // streams
-#include "../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text
+#include "../../../../../inc/djinterp/c/util/sink_common.h"   // dj_pack_text
 #include "../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_command.h"  // d_arg_command_option
 #include "../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_common.h"  // dj_arg_buffer
 #include "../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_formatter.h"  // d_arg_formatter_set_line_width
@@ -102,7 +102,7 @@
  */
 static
 bool
-d_tests_cli_put(
+d_internal_cli_put(
     struct dj_tests_cli_words* _words,
     size_t*                    _used,
     char                       _byte
@@ -150,9 +150,9 @@ d_tests_cli_split(
              (!quoted) )
         {
             room    = ( (!in_word) ||
-                        (d_tests_cli_put(_words,
-                                         &used,
-                                         '\0')) );
+                        (d_internal_cli_put(_words,
+                                            &used,
+                                            '\0')) );
             in_word = false;
 
             continue;
@@ -174,16 +174,16 @@ d_tests_cli_split(
         quoted = (*at == '\'') ? (!quoted) : quoted;
         room   = ( (room) &&
                    ( (*at == '\'') ||
-                     (d_tests_cli_put(_words,
-                                      &used,
-                                      *at)) ) );
+                     (d_internal_cli_put(_words,
+                                         &used,
+                                         *at)) ) );
     }
 
     room                         = ( (room) &&
                                      ( (!in_word) ||
-                                       (d_tests_cli_put(_words,
-                                                        &used,
-                                                        '\0')) ) );
+                                       (d_internal_cli_put(_words,
+                                                           &used,
+                                                           '\0')) ) );
     _words->items[_words->count] = NULL;
 
     return ( (room) &&
@@ -274,7 +274,7 @@ d_tests_cli_finish(
  */
 static
 void
-d_tests_cli_print_escaped(
+d_internal_cli_print_escaped(
     const char* _text,
     size_t      _length
 )
@@ -321,7 +321,7 @@ d_tests_cli_print_escaped(
  */
 static
 void
-d_tests_cli_print_literal(
+d_internal_cli_print_literal(
     const char* _text,
     size_t      _length
 )
@@ -337,8 +337,8 @@ d_tests_cli_print_literal(
            (at < end) );
          ++at)
     {
-        d_tests_cli_print_escaped(at,
-                                  1u);
+        d_internal_cli_print_escaped(at,
+                                     1u);
 
         // a line break ends a line of the literal, but the last
         if ( (*at == '\n') &&
@@ -361,7 +361,7 @@ d_tests_cli_print_literal(
  */
 static
 bool
-d_tests_cli_dump_asked(void)
+d_internal_cli_dump_asked(void)
 {
     // a value there, whatever its length: ERANGE, with no room for it
     return (d_getenv_copy("D_TESTS_CLI_DUMP",
@@ -382,7 +382,7 @@ d_tests_cli_dump_asked(void)
  */
 static
 void
-d_tests_cli_dump(
+d_internal_cli_dump(
     const struct dj_tests_cli_case* _case,
     int                             _status,
     const struct dj_arg_buffer*     _out,
@@ -390,7 +390,7 @@ d_tests_cli_dump(
 )
 {
     // asked for by the environment alone
-    if (!d_tests_cli_dump_asked())
+    if (!d_internal_cli_dump_asked())
     {
         return;
     }
@@ -405,8 +405,8 @@ d_tests_cli_dump(
     // the output, then the error output
     for (size_t part = 0u; part < 2u; ++part)
     {
-        d_tests_cli_print_literal(parts[part]->data,
-                                  parts[part]->length);
+        d_internal_cli_print_literal(parts[part]->data,
+                                     parts[part]->length);
         printf("%s\n",
                (part == 0u) ? "," : " },");
     }
@@ -467,10 +467,10 @@ d_tests_cli_case_run(
                                   _case->tag,
                                   said);
 
-    d_tests_cli_dump(_case,
-                     status,
-                     &out,
-                     &err);
+    d_internal_cli_dump(_case,
+                        status,
+                        &out,
+                        &err);
     d_tests_cli_finish(&program,
                        &parser);
     held = ( (d_tests_cli_same(_case->tag,
@@ -532,7 +532,7 @@ d_tests_cli_cases_run(
  */
 static
 bool
-d_tests_cli_same_but_cr(
+d_internal_cli_same_but_cr(
     const char* _a,
     size_t      _a_length,
     const char* _b,
@@ -546,16 +546,16 @@ d_tests_cli_same_but_cr(
     for (;;)
     {
         // a CR before a LF in the one
-        if ( (a + 1u < _a_length) &&
-             (_a[a] == '\r')      &&
+        if ( (a + 1u < _a_length)  &&
+             (_a[a] == '\r')       &&
              (_a[a + 1u] == '\n') )
         {
             ++a;
         }
 
         // and in the other
-        if ( (b + 1u < _b_length) &&
-             (_b[b] == '\r')      &&
+        if ( (b + 1u < _b_length)  &&
+             (_b[b] == '\r')       &&
              (_b[b + 1u] == '\n') )
         {
             ++b;
@@ -592,7 +592,7 @@ d_tests_cli_same_but_cr(
  */
 static
 void
-d_tests_cli_byte(
+d_internal_cli_byte(
     char*       _room,
     size_t      _size,
     const char* _text,
@@ -675,16 +675,16 @@ d_tests_cli_same(
 
     // every byte counts: a CR the text check would pass over fails here
     if ( (!held) &&
-         (d_tests_cli_same_but_cr(_expected,
-                                  wanted,
-                                  actual,
-                                  length)) )
+         (d_internal_cli_same_but_cr(_expected,
+                                     wanted,
+                                     actual,
+                                     length)) )
     {
         size_t at = 0u;
 
         // the bytes the two share at the start
-        while ( (at < wanted) &&
-                (at < length) &&
+        while ( (at < wanted)  &&
+                (at < length)  &&
                 (_expected[at] == actual[at]) )
         {
             ++at;
@@ -692,19 +692,19 @@ d_tests_cli_same(
 
         char got[8] = {0};
 
-        d_tests_cli_byte(got,
-                         sizeof(got),
-                         actual,
-                         length,
-                         at);
+        d_internal_cli_byte(got,
+                            sizeof(got),
+                            actual,
+                            length,
+                            at);
 
         char want[8] = {0};
 
-        d_tests_cli_byte(want,
-                         sizeof(want),
-                         _expected,
-                         wanted,
-                         at);
+        d_internal_cli_byte(want,
+                            sizeof(want),
+                            _expected,
+                            wanted,
+                            at);
         (void)d_test_suite_require(false,
                                    name,
                                    __FILE__,
@@ -728,12 +728,12 @@ d_tests_cli_same(
 
     // the whole of it, to be checked and put where it is expected
     if ( (!held) &&
-         (d_tests_cli_dump_asked()) )
+         (d_internal_cli_dump_asked()) )
     {
         printf("    %s, all of it:\n",
                name);
-        d_tests_cli_print_literal(actual,
-                                  length);
+        d_internal_cli_print_literal(actual,
+                                     length);
         printf("\n");
         (void)fflush(stdout);
     }
@@ -768,10 +768,12 @@ d_tests_cli_check(
 // 5.  THE ENVIRONMENT
 //==============================================================================
 
+#if D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)
+
 /*
 d_tests_cli_setenv
-  setenv and unsetenv; on Windows _putenv, which copies its text, updates
-the wide environment as well, and removes a variable given nothing.
+  _putenv, which copies its text, updates the wide environment as well, and
+removes a variable given nothing.
 */
 bool
 d_tests_cli_setenv(
@@ -779,7 +781,6 @@ d_tests_cli_setenv(
     const char* _value
 )
 {
-#if D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)
     char setting[512] = {0};
 
     // NAME=VALUE, or NAME= to remove it
@@ -796,14 +797,28 @@ d_tests_cli_setenv(
                    (_value != NULL) ? _value : "");
 
     return (_putenv(setting) == 0);
+}
+
 #else
+
+/*
+d_tests_cli_setenv
+  setenv, or unsetenv for nothing.
+*/
+bool
+d_tests_cli_setenv(
+    const char* _name,
+    const char* _value
+)
+{
     return (_value != NULL)
            ? (setenv(_name,
                      _value,
                      1) == 0)
            : (unsetenv(_name) == 0);
-#endif
 }
+
+#endif  // D_ENV_IS_OS_WINDOWS
 
 
 //==============================================================================
@@ -947,8 +962,8 @@ d_tests_cli_file_read(
     }
 
     // a block short of an error, or no file
-    if ( (file == NULL) ||
-         (!done)        ||
+    if ( (file == NULL)  ||
+         (!done)         ||
          (ferror(file)) )
     {
         free(bytes);
@@ -1012,8 +1027,8 @@ d_tests_cli_file_holds(
     size_t      length = 0u;
     char* const held   = d_tests_cli_file_read(_name,
                                                &length);
-    const bool  same   = ( (held != NULL)      &&
-                           (length == _length) &&
+    const bool  same   = ( (held != NULL)       &&
+                           (length == _length)  &&
                            ( (_length == 0u) ||
                              (memcmp(held,
                                      _bytes,
@@ -1037,7 +1052,7 @@ d_tests_cli_file_holds(
  */
 static
 FILE*
-d_tests_cli_stream(
+d_internal_cli_stream(
     int _stream
 )
 {
@@ -1086,7 +1101,7 @@ d_tests_cli_redirect(
         (void)D_TESTS_CLI_CLOSE(file);
     }
 
-    clearerr(d_tests_cli_stream(_stream));
+    clearerr(d_internal_cli_stream(_stream));
 
     return saved;
 }
@@ -1112,7 +1127,7 @@ d_tests_cli_restore(
         (void)D_TESTS_CLI_CLOSE(_saved);
     }
 
-    clearerr(d_tests_cli_stream(_stream));
+    clearerr(d_internal_cli_stream(_stream));
 
     return;
 }
@@ -1189,9 +1204,9 @@ d_tests_cli_take_modules(
     const char* directory = NULL;
 
     // a first argument that is no option names the directory
-    if ( (_argv != NULL)    &&
-         (_argc >= 2)       &&
-         (_argv[1] != NULL) &&
+    if ( (_argv != NULL)     &&
+         (_argc >= 2)        &&
+         (_argv[1] != NULL)  &&
          (_argv[1][0] != '-') )
     {
         directory = _argv[1];
@@ -1201,8 +1216,8 @@ d_tests_cli_take_modules(
 
     // each argument
     for (int index = 0;
-         ( (_argv != NULL) &&
-           (index < _argc) &&
+         ( (_argv != NULL)  &&
+           (index < _argc)  &&
            (_argv[index] != NULL) );
          ++index)
     {

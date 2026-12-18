@@ -303,8 +303,8 @@ d_tests_vector_common_append_elements(
 
     {
         int* arr = (int*)elements;
-        bool correct = ( (arr[0] == 100) &&
-                         (arr[1] == 200) &&
+        bool correct = ( (arr[0] == 100)  &&
+                         (arr[1] == 200)  &&
                          (arr[2] == 300) );
 
         result &= D_TEST_CHECK_MSG(_suite,
@@ -333,10 +333,10 @@ d_tests_vector_common_append_elements(
 
     {
         int* arr = (int*)elements;
-        bool correct = ( (arr[0] == 100) &&
-                         (arr[1] == 200) &&
-                         (arr[2] == 300) &&
-                         (arr[3] == 400) &&
+        bool correct = ( (arr[0] == 100)  &&
+                         (arr[1] == 200)  &&
+                         (arr[2] == 300)  &&
+                         (arr[3] == 400)  &&
                          (arr[4] == 500) );
 
         result &= D_TEST_CHECK_MSG(
@@ -604,8 +604,8 @@ d_tests_vector_common_prepend_elements(
 
     {
         int* arr = (int*)elements;
-        bool correct = ( (arr[0] == 10) &&
-                         (arr[1] == 20) &&
+        bool correct = ( (arr[0] == 10)  &&
+                         (arr[1] == 20)  &&
                          (arr[2] == 30) );
 
         result &= D_TEST_CHECK_MSG(_suite,
@@ -635,10 +635,10 @@ d_tests_vector_common_prepend_elements(
 
     {
         int* arr = (int*)elements;
-        bool correct = ( (arr[0] == 1) &&
-                         (arr[1] == 2) &&
-                         (arr[2] == 10) &&
-                         (arr[3] == 20) &&
+        bool correct = ( (arr[0] == 1)   &&
+                         (arr[1] == 2)   &&
+                         (arr[2] == 10)  &&
+                         (arr[3] == 20)  &&
                          (arr[4] == 30) );
 
         result &= D_TEST_CHECK_MSG(_suite,

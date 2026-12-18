@@ -43,7 +43,7 @@ namespace
                                                           Type(0),
                                                           Type(1)),
                                   "expr_integrate<Type>: not yet (step 26, "
-                                  "4b)"))                                  &&
+                                  "4b)"))                                    &&
                  (d_tests_not_yet(m::expr_integrate<Type>(
                                       _term,
                                       "x",
@@ -52,17 +52,17 @@ namespace
                                       y,
                                       m::expr_quadrature::simpson),
                                   "expr_integrate<Type>: not yet (step 26, "
-                                  "4b)"))                                  &&
+                                  "4b)"))                                    &&
                  (d_tests_not_yet(m::expr_derivative_at<Type>(_term,
                                                               "x",
                                                               Type(2)),
                                   "expr_derivative_at<Type>: not yet (step "
-                                  "26, 4b)"))                              &&
+                                  "26, 4b)"))                                &&
                  (d_tests_not_yet(m::expr_sum<Type>(_term, "x", 1, 10, y),
-                                  "expr_sum<Type>: not yet (step 27, 4c)")) &&
+                                  "expr_sum<Type>: not yet (step 27, 4c)"))  &&
                  (d_tests_not_yet(m::expr_product<Type>(_term, "x", 1, 10),
                                   "expr_product<Type>: not yet (step 27, "
-                                  "4c)"))                                  &&
+                                  "4c)"))                                    &&
                  (d_tests_not_yet(m::expr_limit<Type>(_term, "x", Type(0)),
                                   "expr_limit<Type>: not yet (step 27, "
                                   "4c)")) );
@@ -95,10 +95,10 @@ namespace
 
         const m::expr_term four_im = d_tests_parsed("3 + 4im", implied);
 
-        D_TESTS_EXPECT( (d_tests_parses("im", m::expr_constant("im"))) &&
-                        (d_tests_parses("jm", m::expr_constant("jm"))) &&
-                        (d_tests_parses("km", m::expr_constant("km"))) &&
-                        (d_tests_parses("ima", m::expr_variable("ima"))) &&
+        D_TESTS_EXPECT( (d_tests_parses("im", m::expr_constant("im")))    &&
+                        (d_tests_parses("jm", m::expr_constant("jm")))    &&
+                        (d_tests_parses("km", m::expr_constant("km")))    &&
+                        (d_tests_parses("ima", m::expr_variable("ima")))  &&
                         (d_tests_renders("3 + 4im", "3 + 4 * im", implied)),
                         "im, jm and km: constants of the table, never "
                         "variables");
@@ -130,40 +130,40 @@ namespace
         const m::expr_result<double>      km_handle =
             m::parse("2 * km").eval<double>();
 
-        D_TESTS_EXPECT( (m::expr_parse("3 + 4im", implied).is_ok()) &&
-                        (as_im.is_ok()) &&
-                        (as_im.value() == i) &&
-                        (as_im.value().is_exact()) &&
-                        (as_sum.is_ok()) &&
+        D_TESTS_EXPECT( (m::expr_parse("3 + 4im", implied).is_ok())      &&
+                        (as_im.is_ok())                                  &&
+                        (as_im.value() == i)                             &&
+                        (as_im.value().is_exact())                       &&
+                        (as_sum.is_ok())                                 &&
                         (as_sum.value() ==
-                             m::expr_complex(m::value(3), m::value(4))) &&
-                        (as_jm.is_ok()) &&
-                        (as_jm.value() == j) &&
-                        (as_jm.value().is_exact()) &&
-                        (as_jk.is_ok()) &&
-                        (m::expr_is_complex(as_jk.value())) &&
-                        (as_jk.value() == i) &&
-                        (as_kj.is_ok()) &&
+                             m::expr_complex(m::value(3), m::value(4)))  &&
+                        (as_jm.is_ok())                                  &&
+                        (as_jm.value() == j)                             &&
+                        (as_jm.value().is_exact())                       &&
+                        (as_jk.is_ok())                                  &&
+                        (m::expr_is_complex(as_jk.value()))              &&
+                        (as_jk.value() == i)                             &&
+                        (as_kj.is_ok())                                  &&
                         (as_kj.value() ==
                              m::expr_complex(m::value(0), m::value(-1))),
                         "as a value: im the unit, bound or not, and 3 + 4im; "
                         "jm the exact unit; jm km im, a complex number, and "
                         "km jm -im");
-        D_TESTS_EXPECT( (im_float.is_ok()) &&
-                        (im_float.value() != im_float.value()) &&
-                        (sum_double.is_ok()) &&
-                        (sum_double.value() != sum_double.value()) &&
-                        (jk_long.is_ok()) &&
-                        (jk_long.value() != jk_long.value()) &&
-                        (km_double.is_ok()) &&
+        D_TESTS_EXPECT( (im_float.is_ok())                          &&
+                        (im_float.value() != im_float.value())      &&
+                        (sum_double.is_ok())                        &&
+                        (sum_double.value() != sum_double.value())  &&
+                        (jk_long.is_ok())                           &&
+                        (jk_long.value() != jk_long.value())        &&
+                        (km_double.is_ok())                         &&
                         (km_double.value() != km_double.value()),
                         "in float, double and long double: im, jm and km "
                         "NaNs");
-        D_TESTS_EXPECT( (m::parse("im").eval().is_ok()) &&
-                        (m::parse("im").eval().value() == i) &&
-                        (m::parse("2 * km").eval().is_ok()) &&
-                        (m::parse("2 * km").eval().value() == k2) &&
-                        (km_handle.is_ok()) &&
+        D_TESTS_EXPECT( (m::parse("im").eval().is_ok())            &&
+                        (m::parse("im").eval().value() == i)       &&
+                        (m::parse("2 * km").eval().is_ok())        &&
+                        (m::parse("2 * km").eval().value() == k2)  &&
+                        (km_handle.is_ok())                        &&
                         (km_handle.value() != km_handle.value()),
                         "the handle: im the unit, 2 km the exact quaternion, "
                         "a NaN in double");
@@ -295,10 +295,10 @@ namespace
         const m::expr_result<cd> by_default =
             m::parse("sqrt(-4)").eval<cd>();
 
-        D_TESTS_EXPECT( (strays.is_ok()) &&
-                        (strays.value().real() != strays.value().real()) &&
-                        (strays.value().imag() == 0.0) &&
-                        (by_default.is_ok()) &&
+        D_TESTS_EXPECT( (strays.is_ok())                                  &&
+                        (strays.value().real() != strays.value().real())  &&
+                        (strays.value().imag() == 0.0)                    &&
+                        (by_default.is_ok())                              &&
                         (by_default.value() == cd(0.0, 2.0)),
                         "eval<Type> under a context: sqrt(-4) a real NaN in "
                         "math::complex<double> where real results are "
@@ -344,8 +344,8 @@ namespace
                         "expr_render gives it");
 
         // eval in each type
-        D_TESTS_EXPECT( (d_tests_handle_in<float>(held, two, 3.0f)) &&
-                        (d_tests_handle_in<double>(held, quarter, 1.25)) &&
+        D_TESTS_EXPECT( (d_tests_handle_in<float>(held, two, 3.0f))       &&
+                        (d_tests_handle_in<double>(held, quarter, 1.25))  &&
                         (d_tests_handle_in<long double>(held, two, 3.0L)),
                         "eval<Type>: the term's value in each type");
         D_TESTS_EXPECT( (d_tests_fails_with(held.eval<double>(),
@@ -356,9 +356,9 @@ namespace
                         "eval<Type>: no binding by default, and a variable "
                         "unbound the fold's error");
         D_TESTS_EXPECT( (d_tests_fails_with(failed.eval<float>(two),
-                                            bracket)) &&
+                                            bracket))  &&
                         (d_tests_fails_with(failed.eval<double>(two),
-                                            bracket)) &&
+                                            bracket))  &&
                         (d_tests_fails_with(failed.eval<long double>(two),
                                             bracket)),
                         "eval<Type>: the error held, in each type");
@@ -445,10 +445,10 @@ namespace
                         "subs: of two errors, the handle's own");
 
         // simplify
-        D_TESTS_EXPECT( (held.simplify().ok()) &&
+        D_TESTS_EXPECT( (held.simplify().ok())                       &&
                         (d_tests_same(held.simplify().term(),
-                                      m::expr_simplify(sum))) &&
-                        (d_tests_same(held.simplify().term(), sum)) &&
+                                      m::expr_simplify(sum)))        &&
+                        (d_tests_same(held.simplify().term(), sum))  &&
                         (m::expr(d_tests_apply(m::expr_op_kind::add,
                                                m::expr_variable("x"),
                                                m::expr_variable("x")))
@@ -523,8 +523,8 @@ namespace
         // try_parse
         const m::expr_result<m::expr> tried = m::try_parse("x^2 * sin(x)");
 
-        D_TESTS_EXPECT( (tried.is_ok()) &&
-                        (tried.value().ok()) &&
+        D_TESTS_EXPECT( (tried.is_ok())       &&
+                        (tried.value().ok())  &&
                         (d_tests_same(tried.value().term(), read.value())),
                         "try_parse: parse's handle, holding expr_parse's "
                         "term");
@@ -533,9 +533,9 @@ namespace
                         (d_tests_fails_with(m::try_parse(""),
                                             m::expr_parse("").error())),
                         "try_parse: expr_parse's error");
-        D_TESTS_EXPECT( (m::try_parse("2x", implied).is_ok()) &&
+        D_TESTS_EXPECT( (m::try_parse("2x", implied).is_ok())  &&
                         (m::try_parse("2x", implied).value().str() ==
-                             "2 * x") &&
+                             "2 * x")                          &&
                         (m::try_parse("2x").is_err()),
                         "try_parse: by the syntax given");
 
@@ -602,10 +602,10 @@ namespace
                         "its message");
         D_TESTS_EXPECT( (d_tests_fails_with(broken.subs("x", f).simplify()
                                                 .eval<float>(),
-                                            bracket)) &&
+                                            bracket))  &&
                         (d_tests_fails_with(broken.diff("x")
                                                 .eval<long double>(at),
-                                            bracket)) &&
+                                            bracket))  &&
                         (d_tests_fails_with(broken.simplify().eval(),
                                             bracket)),
                         "an error through the members: eval its error, in "
@@ -653,9 +653,9 @@ namespace
                 m::expr_evaluate<double>(term, at);
 
             texts   += ( (handle.str() == text) ? 1 : 0 );
-            reads   += ( ( (read.ok()) &&
-                           (d_tests_same(read.term(), term)) &&
-                           (tried.is_ok()) &&
+            reads   += ( ( (read.ok())                        &&
+                           (d_tests_same(read.term(), term))  &&
+                           (tried.is_ok())                    &&
                            (d_tests_same(tried.value().term(), term)) )
                              ? 1 : 0 );
             typed   += ( d_tests_agree(handle.eval<double>(at), want)
@@ -732,42 +732,42 @@ namespace
                          "expr_derivative, expr_gradient");
         D_STATIC_ASSERT( (std::is_same<decltype(m::expr_integrate<float>(
                                            t, "x", 0.0f, 1.0f)),
-                          m::expr_result<float> >::value) &&
+                          m::expr_result<float> >::value)        &&
                          (std::is_same<decltype(m::expr_limit<long double>(
                                            t, "x", 0.0L)),
-                          m::expr_result<long double> >::value) &&
+                          m::expr_result<long double> >::value)  &&
                          (std::is_same<decltype(m::expr_taylor(t, "x", t, 2)),
                                        m::expr_result<m::expr_term> >::value),
                          "the calculus entries");
         D_STATIC_ASSERT( (std::is_same<decltype(m::expr_matrix(1, 1,
                                            std::vector<m::value>())),
-                          m::expr_result<m::value> >::value) &&
+                          m::expr_result<m::value> >::value)         &&
                          (std::is_same<decltype(m::expr_shape_of(v)),
                                        m::expr_result<
-                                           m::expr_shape> >::value) &&
+                                           m::expr_shape> >::value)  &&
                          (std::is_same<decltype(m::expr_is_matrix(v)),
                                        bool>::value),
                          "the matrix entries");
         D_STATIC_ASSERT( (std::is_same<decltype(h.str()),
-                                       std::string>::value) &&
+                                       std::string>::value)                &&
                          (std::is_same<decltype(h.eval<double>()),
-                                       m::expr_result<double> >::value) &&
+                                       m::expr_result<double> >::value)    &&
                          (std::is_same<decltype(h.eval()),
-                                       m::expr_result<m::value> >::value) &&
+                                       m::expr_result<m::value> >::value)  &&
                          (std::is_same<decltype(h.eval(b, m::expr_context())),
-                                       m::expr_result<m::value> >::value) &&
+                                       m::expr_result<m::value> >::value)  &&
                          (std::is_same<decltype(h.subs("x", h)),
-                                       m::expr>::value) &&
+                                       m::expr>::value)                    &&
                          (std::is_same<decltype(h.simplify()),
-                                       m::expr>::value) &&
+                                       m::expr>::value)                    &&
                          (std::is_same<decltype(h.diff("x")),
-                                       m::expr>::value) &&
+                                       m::expr>::value)                    &&
                          (std::is_same<decltype(h.diff("x", 2)),
-                                       m::expr>::value) &&
+                                       m::expr>::value)                    &&
                          (std::is_same<decltype(m::parse("")),
-                                       m::expr>::value) &&
+                                       m::expr>::value)                    &&
                          (std::is_same<decltype(m::try_parse("")),
-                                       m::expr_result<m::expr> >::value) &&
+                                       m::expr_result<m::expr> >::value)   &&
                          (std::is_same<decltype(m::at("x", v)),
                                        m::expr_bindings>::value),
                          "the handle and its entries");

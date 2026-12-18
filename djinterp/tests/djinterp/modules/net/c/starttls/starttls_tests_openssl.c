@@ -204,8 +204,8 @@ d_tests_starttls_mentions(
         size_t i = 0;
 
         // as far as the text and the word agree, case aside
-        while ( (i < length)            &&
-                (_text[at + i] != '\0') &&
+        while ( (i < length)             &&
+                (_text[at + i] != '\0')  &&
                 (tolower((unsigned char)_text[at + i]) ==
                  tolower((unsigned char)_word[i])) )
         {
@@ -331,9 +331,9 @@ d_tests_starttls_serve(
     // the plaintext exchange, unless TLS comes first
     if ( (server->implicit) ||
          ( (d_starttls_send_line(&session,
-                                 "220 localhost ESMTP") == D_STARTTLS_OK) &&
+                                 "220 localhost ESMTP") == D_STARTTLS_OK)  &&
            (d_tests_starttls_line_is(&session,
-                                     "STARTTLS"))                         &&
+                                     "STARTTLS"))                          &&
            (d_starttls_send(&session,
                             server->go_ahead,
                             strlen(server->go_ahead)) == D_STARTTLS_OK) ) )
@@ -600,12 +600,12 @@ d_tests_starttls_completed(
     const struct dj_tests_starttls_server* _server
 )
 {
-    return ( (_client->upgrade == D_STARTTLS_OK)       &&
-             (_client->epoch == 1)                     &&
-             (_client->reply == D_STARTTLS_OK)         &&
-             (_client->end == D_STARTTLS_ERROR_CLOSED) &&
-             (_server->upgrade == D_STARTTLS_OK)       &&
-             (_server->read == D_STARTTLS_OK)          &&
+    return ( (_client->upgrade == D_STARTTLS_OK)        &&
+             (_client->epoch == 1)                      &&
+             (_client->reply == D_STARTTLS_OK)          &&
+             (_client->end == D_STARTTLS_ERROR_CLOSED)  &&
+             (_server->upgrade == D_STARTTLS_OK)        &&
+             (_server->read == D_STARTTLS_OK)           &&
              (strcmp(_server->line,
                      "EHLO secure") == 0) );
 }
@@ -814,12 +814,12 @@ d_tests_starttls_refuses(
                                             &server,
                                             _cert_file,
                                             _key_file,
-                                            _server_name)) &&
-             (client.upgrade == D_STARTTLS_ERROR_VERIFY)   &&
-             (client.epoch == 0)                           &&
+                                            _server_name))  &&
+             (client.upgrade == D_STARTTLS_ERROR_VERIFY)    &&
+             (client.epoch == 0)                            &&
              (d_tests_starttls_mentions(client.detail,
-                                        _word))            &&
-             (server.upgrade != D_STARTTLS_OK)             &&
+                                        _word))             &&
+             (server.upgrade != D_STARTTLS_OK)              &&
              (server.upgrade != D_TESTS_STARTTLS_UNREACHED) );
 }
 
@@ -907,9 +907,9 @@ d_tests_starttls_openssl_unverified(
     struct dj_tests_starttls_server     server     = { .socket = -1 };
     bool                                accepted   = false;
 
-    if ( (g_ready)                             &&
+    if ( (g_ready)                              &&
          (d_tests_starttls_context(&client_tls,
-                                   &trusting)) &&
+                                   &trusting))  &&
          (d_tests_starttls_context(&server_tls,
                                    &rogue)) )
     {
@@ -970,10 +970,10 @@ d_tests_starttls_openssl_truncation(
         d_tls_context_destroy(&server_tls);
     }
 
-    return D_TESTS_NET_ASSERT( (met)                                      &&
-                               (client.upgrade == D_STARTTLS_OK)          &&
-                               (client.reply == D_STARTTLS_OK)            &&
-                               (client.end == D_STARTTLS_ERROR_TRUNCATED) &&
+    return D_TESTS_NET_ASSERT( (met)                                       &&
+                               (client.upgrade == D_STARTTLS_OK)           &&
+                               (client.reply == D_STARTTLS_OK)             &&
+                               (client.end == D_STARTTLS_ERROR_TRUNCATED)  &&
                                (server.read == D_STARTTLS_OK),
                                TEST,
                                "an end without close_notify is truncation",
@@ -1051,21 +1051,21 @@ d_tests_starttls_openssl_injection(
     const bool buffered = ( (d_tests_starttls_injected(&client,
                                                        &server,
                                                        false,
-                                                       true))              &&
-                            (client.upgrade == D_STARTTLS_ERROR_INJECTION) &&
+                                                       true))               &&
+                            (client.upgrade == D_STARTTLS_ERROR_INJECTION)  &&
                             (server.upgrade != D_STARTTLS_OK) );
     const bool waiting  = ( (d_tests_starttls_injected(&client,
                                                        &server,
                                                        true,
-                                                       true))              &&
-                            (client.upgrade == D_STARTTLS_ERROR_INJECTION) &&
+                                                       true))               &&
+                            (client.upgrade == D_STARTTLS_ERROR_INJECTION)  &&
                             (server.upgrade != D_STARTTLS_OK) );
     const bool dropped  = ( (d_tests_starttls_injected(&client,
                                                        &server,
                                                        true,
-                                                       false))    &&
+                                                       false))     &&
                             (d_tests_starttls_completed(&client,
-                                                        &server)) &&
+                                                        &server))  &&
                             (client.discarded == 14) );
 
     result = D_TESTS_NET_ASSERT(buffered,
@@ -1223,10 +1223,10 @@ d_tests_starttls_openssl_pipelined(
         server.upgrade = D_TESTS_STARTTLS_UNREACHED;
         refused        = ( (d_tests_starttls_attack(&server,
                                                     heard,
-                                                    sizeof(heard))) &&
+                                                    sizeof(heard)))  &&
                            (strcmp(heard,
                                    "220 localhost ESMTP\r\n"
-                                   "220 Go ahead\r\n") == 0)        &&
+                                   "220 Go ahead\r\n") == 0)         &&
                            (server.upgrade == D_STARTTLS_ERROR_INJECTION) );
         d_tls_context_destroy(&client_tls);
         d_tls_context_destroy(&server_tls);
@@ -1276,11 +1276,11 @@ d_tests_starttls_demanding(
     };
     const struct dj_tests_starttls_side stranger = d_tests_starttls_verifier();
 
-    const bool made = ( (g_ready)                           &&
+    const bool made = ( (g_ready)                            &&
                         (d_tests_starttls_context(_server_tls,
-                                                  &strict)) &&
+                                                  &strict))  &&
                         (d_tests_starttls_context(_holder_tls,
-                                                  &holder)) &&
+                                                  &holder))  &&
                         (d_tests_starttls_context(_stranger_tls,
                                                   &stranger)) );
 
@@ -1339,9 +1339,9 @@ d_tests_starttls_openssl_client_cert(
                                  "localhost");
         turned_away =
             ( (d_tests_starttls_meet(&client,
-                                     &server))               &&
-              (server.upgrade != D_STARTTLS_OK)              &&
-              (server.upgrade != D_TESTS_STARTTLS_UNREACHED) &&
+                                     &server))                &&
+              (server.upgrade != D_STARTTLS_OK)               &&
+              (server.upgrade != D_TESTS_STARTTLS_UNREACHED)  &&
               ( (client.upgrade != D_STARTTLS_OK) ||
                 (client.reply != D_STARTTLS_OK) ) );
         d_tls_context_destroy(&strict_tls);

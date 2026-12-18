@@ -67,7 +67,7 @@
  */
 static
 size_t
-d_cli_internal_sink_write(
+d_internal_cli_sink_write(
     void*       _context,
     const void* _data,
     size_t      _size
@@ -91,7 +91,7 @@ d_cli_sink_output(void)
 {
     struct dj_pack_sink sink = {0};
 
-    sink.write   = d_cli_internal_sink_write;
+    sink.write   = d_internal_cli_sink_write;
     sink.context = NULL;
 
     return sink;
@@ -107,7 +107,7 @@ d_cli_sink_error(void)
     static const char   error_stream = 'e';
     struct dj_pack_sink sink         = {0};
 
-    sink.write   = d_cli_internal_sink_write;
+    sink.write   = d_internal_cli_sink_write;
     sink.context = (void*)&error_stream;
 
     return sink;
@@ -154,14 +154,14 @@ d_cli_terminal_columns(void)
                                 &end,
                                 10)
                        : 0L;
-    const bool whole = ( (text != NULL) &&
-                         (end != text)  &&
+    const bool whole = ( (text != NULL)  &&
+                         (end != text)   &&
                          (*end == '\0') );
 
     D_INTERNAL_CLI_FREE(text);
 
-    return ( (whole)       &&
-             (value >= 1L) &&
+    return ( (whole)        &&
+             (value >= 1L)  &&
              (value <= 10000L) )
            ? (size_t)value
            : 0u;
@@ -208,9 +208,9 @@ d_cli_colour_wanted(
                                                 &terminal);
 
     // what could not be read refuses colour, as NO_COLOR might have
-    const bool refused = ( (unread != 0)              ||
+    const bool refused = ( (unread != 0)               ||
                            ( (no_colour != NULL) &&
-                             (no_colour[0] != '\0') ) ||
+                             (no_colour[0] != '\0') )  ||
                            ( (terminal != NULL) &&
                              (strcmp(terminal,
                                      "dumb") == 0) ) );
@@ -218,8 +218,8 @@ d_cli_colour_wanted(
     D_INTERNAL_CLI_FREE(no_colour);
     D_INTERNAL_CLI_FREE(terminal);
 
-    return ( (!refused)                            &&
-             (d_cli_internal_is_terminal(_stream)) &&
+    return ( (!refused)                             &&
+             (d_cli_internal_is_terminal(_stream))  &&
              (d_cli_internal_take_sequences(_stream)) );
 }
 
@@ -259,8 +259,8 @@ d_cli_is_standard(
     const char* _path
 )
 {
-    return ( (_path != NULL)   &&
-             (_path[0] == '-') &&
+    return ( (_path != NULL)    &&
+             (_path[0] == '-')  &&
              (_path[1] == '\0') );
 }
 
@@ -278,7 +278,7 @@ d_cli_is_standard(
  */
 static
 int
-d_cli_internal_terminate(
+d_internal_cli_terminate(
     char** _data,
     size_t _length
 )
@@ -301,7 +301,7 @@ d_cli_internal_terminate(
  */
 static
 int
-d_cli_internal_terminate(
+d_internal_cli_terminate(
     char** _data,
     size_t _length
 )
@@ -340,8 +340,8 @@ d_cli_read_file(
 )
 {
     // parameter validation
-    if ( (!_path) ||
-         (!_data) ||
+    if ( (!_path)  ||
+         (!_data)  ||
          (!_length) )
     {
         return EINVAL;
@@ -386,7 +386,7 @@ d_cli_read_file(
 
     *_data = (char*)read;
 
-    const int terminated = d_cli_internal_terminate(_data,
+    const int terminated = d_internal_cli_terminate(_data,
                                                     size);
 
     // no room for the NUL
@@ -412,7 +412,7 @@ d_cli_read_file(
  */
 static
 char*
-d_cli_internal_template(
+d_internal_cli_template(
     const char* _path
 )
 {
@@ -448,7 +448,7 @@ d_cli_internal_template(
  */
 static
 int
-d_cli_internal_fill(
+d_internal_cli_fill(
     int         _fd,
     const char* _name,
     const void* _data,
@@ -494,7 +494,7 @@ d_cli_internal_fill(
  */
 static
 int
-d_cli_internal_write_through(
+d_internal_cli_write_through(
     const char* _path,
     const void* _data,
     size_t      _size
@@ -541,7 +541,7 @@ d_cli_internal_write_through(
  */
 static
 int
-d_cli_internal_replace(
+d_internal_cli_replace(
     const char* _path,
     const void* _data,
     size_t      _size
@@ -550,7 +550,7 @@ d_cli_internal_replace(
     uint32_t    mode = 0u;
     const bool  kept = (d_file_mode(_path,
                                     &mode) == 0);
-    char* const name = d_cli_internal_template(_path);
+    char* const name = d_internal_cli_template(_path);
 
     // no memory
     if (!name)
@@ -574,7 +574,7 @@ d_cli_internal_replace(
         return error;
     }
 
-    int result = d_cli_internal_fill(fd,
+    int result = d_internal_cli_fill(fd,
                                      name,
                                      _data,
                                      _size);
@@ -612,7 +612,7 @@ d_cli_internal_replace(
  */
 static
 int
-d_cli_internal_write_output(
+d_internal_cli_write_output(
     const void* _data,
     size_t      _length
 )
@@ -644,7 +644,7 @@ d_cli_internal_write_output(
  */
 static
 int
-d_cli_internal_link_target(
+d_internal_cli_link_target(
     const char* _path,
     char**      _target
 )
@@ -721,7 +721,7 @@ d_cli_write_file(
     // standard output
     if (d_cli_is_standard(_path))
     {
-        return d_cli_internal_write_output(_data,
+        return d_internal_cli_write_output(_data,
                                            _length);
     }
 
@@ -740,13 +740,13 @@ d_cli_write_file(
     // a device, a pipe, a socket: nothing can be renamed over it
     if (kind == 0)
     {
-        return d_cli_internal_write_through(_path,
+        return d_internal_cli_write_through(_path,
                                             _data,
                                             _length);
     }
 
     char*     target = NULL;
-    const int reason = d_cli_internal_link_target(_path,
+    const int reason = d_internal_cli_link_target(_path,
                                                   &target);
 
     // a link it could not follow
@@ -757,7 +757,7 @@ d_cli_write_file(
 
     // a link: replace the file it leads to, and keep the link; any other
     // name, a link that leads nowhere among them, as a file
-    const int result = d_cli_internal_replace((target != NULL) ? target
+    const int result = d_internal_cli_replace((target != NULL) ? target
                                                                : _path,
                                               _data,
                                               _length);

@@ -162,11 +162,11 @@ d_tests_doc_x_placeholders_group(void)
     {
         const std::string          format = random.format();
         const djinterp::DTextTemplate<char> t(format);
-        const std::string          cpp = t.render(
-            [](std::string_view _key) -> std::string
-            {
-                return d_tests_doc_x_value(std::string(_key));
-            });
+        const std::string          cpp =
+            t.render([](std::string_view _key) -> std::string
+                     {
+                         return d_tests_doc_x_value(std::string(_key));
+                     });
         struct dj_string           out = { 0u, NULL, 0u };
         const bool ok = (d_text_placeholder_render(format.data(),
                                                    format.size(),
@@ -1012,10 +1012,10 @@ d_tests_doc_x_skeletons_group(void)
                                c_ctx);
         djinterp::render_template(cpp, cpp_ctx, cpp_log);
         ok += d_doc_render_template(&c, &c_ctx, &recorder) ? 1 : 0;
-        repeated += ( (cpp_log.log.find("n0") != std::string::npos) ||
-                      (cpp_log.log.find("n1") != std::string::npos) ||
-                      (cpp_log.log.find("<0>") != std::string::npos) ||
-                      (cpp_log.log.find("row0") != std::string::npos) ||
+        repeated += ( (cpp_log.log.find("n0") != std::string::npos)    ||
+                      (cpp_log.log.find("n1") != std::string::npos)    ||
+                      (cpp_log.log.find("<0>") != std::string::npos)   ||
+                      (cpp_log.log.find("row0") != std::string::npos)  ||
                       (cpp_log.log.find("a&") != std::string::npos) )
                         ? 1
                         : 0;

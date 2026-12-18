@@ -56,14 +56,15 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own: it compiles from C++11 and is empty below it (N1). Its
-* transcendentals are the C core's _c kernels, constant expressions from C++14.
+*   None: no knob of its own changes it. It compiles from C++11 and is empty
+* below it (N1). Its transcendentals are the C core's _c kernels, constant
+* expressions from C++14.
 *
 *
 * path:      /inc/djinterp/modules/math/cpp/expression.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                                created: TBA
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -584,7 +585,7 @@ struct unary_node : expression_base<unary_node<Op, Arg>>
 // node types, so a new node composes with no new operators.
 #define D_EXPR_BINARY_OP(SYM, TAG)                                            \
     template<typename L, typename R,                                          \
-             typename std::enable_if<is_expression<L>::value &&               \
+             typename std::enable_if<is_expression<L>::value   &&             \
                                      is_expression<R>::value,                 \
                                      int>::type = 0>                          \
     D_CONSTEXPR binary_node<internal::TAG, L, R>                              \
@@ -593,8 +594,8 @@ struct unary_node : expression_base<unary_node<Op, Arg>>
         return binary_node<internal::TAG, L, R>(_l, _r);                      \
     }                                                                         \
     template<typename L, typename S,                                          \
-             typename std::enable_if<is_expression<L>::value &&               \
-                                     !is_expression<S>::value &&              \
+             typename std::enable_if<is_expression<L>::value   &&             \
+                                     !is_expression<S>::value  &&             \
                                      std::is_arithmetic<                      \
                                          typename std::decay<S>::type         \
                                      >::value, int>::type = 0>                \
@@ -609,7 +610,7 @@ struct unary_node : expression_base<unary_node<Op, Arg>>
     template<typename S, typename R,                                          \
              typename std::enable_if<std::is_arithmetic<                      \
                                          typename std::decay<S>::type         \
-                                     >::value &&                              \
+                                     >::value                  &&             \
                                      is_expression<R>::value,                 \
                                      int>::type = 0>                          \
     D_CONSTEXPR binary_node<internal::TAG,                                    \

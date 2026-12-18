@@ -253,8 +253,8 @@ tests_sftp_client_failing(void)
     sftp::DClient              c;
     D_TESTS_SFTP_CLIENT_CHECK(c.open(timed_adapter.get()) ==
                               sftp::DError::transport);
-    D_TESTS_SFTP_CLIENT_CHECK( (c.net_error() == D_NET_ERROR_TIMED_OUT) &&
-                               (c.ssh_status() == D_SSH_OK)             &&
+    D_TESTS_SFTP_CLIENT_CHECK( (c.net_error() == D_NET_ERROR_TIMED_OUT)  &&
+                               (c.ssh_status() == D_SSH_OK)              &&
                                (!c.is_open()) );
     D_TESTS_SFTP_CLIENT_CHECK( (c.open(ended_adapter.get()) ==
                                 sftp::DError::connection_lost) &&
@@ -265,8 +265,8 @@ tests_sftp_client_failing(void)
                                 D_NET_ERROR_CONNECTION_RESET) );
     D_TESTS_SFTP_CLIENT_CHECK(c.open(NULL) == sftp::DError::invalid_argument);
     c.close();
-    D_TESTS_SFTP_CLIENT_CHECK( (timed.closes() == 0) &&
-                               (ended.closes() == 0) &&
+    D_TESTS_SFTP_CLIENT_CHECK( (timed.closes() == 0)  &&
+                               (ended.closes() == 0)  &&
                                (reset.closes() == 0) );
 
     return true;
@@ -305,8 +305,8 @@ struct DCompare
         std::size_t _size
     )
     {
-        same = ( (same)                           &&
-                 (at + _size <= expected->size()) &&
+        same = ( (same)                            &&
+                 (at + _size <= expected->size())  &&
                  (std::memcmp(expected->data() + at,
                               _data,
                               _size) == 0) );
@@ -402,8 +402,8 @@ t_session(
                                (back == body) );
     DCompare cmp(body);
     D_TESTS_SFTP_CLIENT_CHECK( (_c.get(file.c_str(),
-                                       cmp) == sftp::DError::none) &&
-                               (cmp.same)                         &&
+                                       cmp) == sftp::DError::none)  &&
+                               (cmp.same)                           &&
                                (cmp.at == body.size()) );
 
     sftp::DAttributes a = sftp::DAttributes();
@@ -437,8 +437,8 @@ t_session(
                                         7u,
                                         buffer,
                                         sizeof buffer,
-                                        got) == sftp::DError::none) &&
-                               (got == 4u)                         &&
+                                        got) == sftp::DError::none)  &&
+                               (got == 4u)                           &&
                                (std::memcmp(buffer,
                                             "sftp",
                                             4u) == 0) );
@@ -474,8 +474,8 @@ t_session(
     D_TESTS_SFTP_CLIENT_CHECK(_c.mkdir(sub.c_str()) == sftp::DError::none);
     DFinder f("sub");
     D_TESTS_SFTP_CLIENT_CHECK( (_c.list(_dir.c_str(),
-                                        f) == sftp::DError::none) &&
-                               (f.found)                         &&
+                                        f) == sftp::DError::none)  &&
+                               (f.found)                           &&
                                (f.entries >= 6) );
 
     // errors are values, switched on and described

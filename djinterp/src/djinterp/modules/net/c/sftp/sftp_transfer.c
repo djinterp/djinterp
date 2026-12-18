@@ -14,7 +14,7 @@
 * path:      /src/djinterp/modules/net/c/sftp/sftp_transfer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/sftp/sftp_client.h"  // corresponding header
 // std
@@ -100,19 +100,19 @@ struct dj_sftp_internal_memory
 //==============================================================================
 
 /*
-d_sftp_internal_client_broken
+d_internal_client_broken
   File-local: reports whether an error leaves the stream unusable - out of
 step, or gone - so that no further replies can be trusted or read.
 */
 D_STATIC
 bool
-d_sftp_internal_client_broken(
+d_internal_client_broken(
     enum dj_sftp_error _error
 )
 {
-    return ( (_error == D_SFTP_ERROR_PROTOCOL)        ||
-             (_error == D_SFTP_ERROR_TRANSPORT)       ||
-             (_error == D_SFTP_ERROR_CONNECTION_LOST) ||
+    return ( (_error == D_SFTP_ERROR_PROTOCOL)         ||
+             (_error == D_SFTP_ERROR_TRANSPORT)        ||
+             (_error == D_SFTP_ERROR_CONNECTION_LOST)  ||
              (_error == D_SFTP_ERROR_MESSAGE_TOO_LARGE) );
 }
 
@@ -132,7 +132,7 @@ d_sftp_internal_client_broken(
  */
 D_STATIC
 enum dj_sftp_error
-d_sftp_internal_client_acknowledge(
+d_internal_client_acknowledge(
     struct dj_sftp_client* _client,
     uint32_t*              _ids,
     size_t*                _outstanding,
@@ -198,14 +198,14 @@ d_sftp_internal_client_acknowledge(
  */
 D_STATIC
 enum dj_sftp_error
-d_sftp_internal_upload_fill(
+d_internal_upload_fill(
     struct dj_sftp_client*          _client,
     struct dj_sftp_internal_upload* _upload
 )
 {
     // while the source has data, nothing failed, and there is room
-    while ( (_upload->failure == D_SFTP_OK)                   &&
-            (!_upload->finished)                              &&
+    while ( (_upload->failure == D_SFTP_OK)  &&
+            (!_upload->finished)             &&
             (_upload->outstanding < D_SFTP_CLIENT_PIPELINE) )
     {
         size_t size = 0u;
@@ -272,7 +272,7 @@ d_sftp_internal_upload_fill(
  */
 D_STATIC
 enum dj_sftp_error
-d_sftp_internal_client_upload(
+d_internal_client_upload(
     struct dj_sftp_client*       _client,
     const struct dj_sftp_handle* _handle,
     uint64_t                     _offset,
@@ -304,8 +304,8 @@ d_sftp_internal_client_upload(
     // until every write is acknowledged, or the stream breaks
     for (;;)
     {
-        broken = d_sftp_internal_upload_fill(_client,
-                                             &upload);
+        broken = d_internal_upload_fill(_client,
+                                        &upload);
 
         // nothing left in flight, or nothing more possible
         if ( (broken != D_SFTP_OK) ||
@@ -314,10 +314,10 @@ d_sftp_internal_client_upload(
             break;
         }
 
-        broken = d_sftp_internal_client_acknowledge(_client,
-                                                    upload.ids,
-                                                    &upload.outstanding,
-                                                    &upload.failure);
+        broken = d_internal_client_acknowledge(_client,
+                                               upload.ids,
+                                               &upload.outstanding,
+                                               &upload.failure);
 
         // a broken stream leaves nothing to wait for
         if (broken != D_SFTP_OK)
@@ -344,7 +344,7 @@ d_sftp_internal_client_upload(
  */
 D_STATIC
 enum dj_sftp_error
-d_sftp_internal_memory_source(
+d_internal_memory_source(
     void*   _context,
     void*   _buffer,
     size_t  _capacity,
@@ -394,11 +394,11 @@ d_sftp_client_write(
 
     return (error != D_SFTP_OK)
            ? error
-           : d_sftp_internal_client_upload(_client,
-                                           _handle,
-                                           _offset,
-                                           d_sftp_internal_memory_source,
-                                           &memory);
+           : d_internal_client_upload(_client,
+                                      _handle,
+                                      _offset,
+                                      d_internal_memory_source,
+                                      &memory);
 }
 
 /**
@@ -413,7 +413,7 @@ d_sftp_client_write(
  */
 D_STATIC
 enum dj_sftp_error
-d_sftp_internal_download_issue(
+d_internal_download_issue(
     struct dj_sftp_client*                  _client,
     const struct dj_sftp_internal_download* _download,
     struct dj_sftp_internal_slot*           _slot
@@ -444,7 +444,7 @@ d_sftp_internal_download_issue(
  */
 D_STATIC
 enum dj_sftp_error
-d_sftp_internal_download_fill(
+d_internal_download_fill(
     struct dj_sftp_client*            _client,
     struct dj_sftp_internal_download* _download
 )
@@ -469,10 +469,9 @@ d_sftp_internal_download_fill(
 
         *slot = fresh;
 
-        const enum dj_sftp_error error =
-            d_sftp_internal_download_issue(_client,
-                                           _download,
-                                           slot);
+        const enum dj_sftp_error error = d_internal_download_issue(_client,
+                                                                   _download,
+                                                                   slot);
 
         // a request that could not be sent ends the download
         if (error != D_SFTP_OK)
@@ -488,12 +487,12 @@ d_sftp_internal_download_fill(
 }
 
 /*
-d_sftp_internal_download_find
+d_internal_download_find
   File-local: the slot whose request an id answers, or NULL.
 */
 D_STATIC
 struct dj_sftp_internal_slot*
-d_sftp_internal_download_find(
+d_internal_download_find(
     struct dj_sftp_internal_download* _download,
     uint32_t                          _id
 )
@@ -531,16 +530,15 @@ d_sftp_internal_download_find(
  */
 D_STATIC
 enum dj_sftp_error
-d_sftp_internal_download_status(
+d_internal_download_status(
     struct dj_sftp_client*            _client,
     struct dj_sftp_internal_download* _download,
     struct dj_sftp_internal_slot*     _slot,
     struct dj_sftp_packet*            _packet
 )
 {
-    const enum dj_sftp_error error =
-        d_sftp_internal_client_status(_client,
-                                      _packet);
+    const enum dj_sftp_error error = d_sftp_internal_client_status(_client,
+                                                                   _packet);
 
     // EOF: nothing more lies from here on
     if (error == D_SFTP_ERROR_EOF)
@@ -567,7 +565,7 @@ d_sftp_internal_download_status(
  */
 D_STATIC
 enum dj_sftp_error
-d_sftp_internal_download_deliver(
+d_internal_download_deliver(
     struct dj_sftp_internal_download* _download,
     struct dj_sftp_internal_slot*     _slot,
     struct dj_pack_bytes              _data
@@ -602,7 +600,7 @@ d_sftp_internal_download_deliver(
  */
 D_STATIC
 enum dj_sftp_error
-d_sftp_internal_download_hold(
+d_internal_download_hold(
     struct dj_sftp_internal_slot* _slot,
     struct dj_pack_bytes          _data
 )
@@ -644,7 +642,7 @@ d_sftp_internal_download_hold(
  */
 D_STATIC
 enum dj_sftp_error
-d_sftp_internal_download_data(
+d_internal_download_data(
     struct dj_sftp_client*            _client,
     struct dj_sftp_internal_download* _download,
     struct dj_sftp_internal_slot*     _slot,
@@ -654,10 +652,10 @@ d_sftp_internal_download_data(
     struct dj_pack_bytes data = { NULL, 0u };
 
     // some data, and no more than was asked
-    if ( (_packet->type != D_SFTP_FXP_DATA)                    ||
+    if ( (_packet->type != D_SFTP_FXP_DATA)      ||
          (d_sftp_read_data(&_packet->body,
-                           &data) != D_SFTP_OK)                ||
-         (data.size == 0u)                                     ||
+                           &data) != D_SFTP_OK)  ||
+         (data.size == 0u)                       ||
          (data.size > (size_t)(_slot->length - _slot->filled)) )
     {
         return D_SFTP_ERROR_PROTOCOL;
@@ -665,11 +663,11 @@ d_sftp_internal_download_data(
 
     const enum dj_sftp_error error =
         (_slot == &_download->slots[_download->head])
-        ? d_sftp_internal_download_deliver(_download,
-                                           _slot,
-                                           data)
-        : d_sftp_internal_download_hold(_slot,
-                                        data);
+        ? d_internal_download_deliver(_download,
+                                      _slot,
+                                      data)
+        : d_internal_download_hold(_slot,
+                                   data);
 
     // the sink declined, or memory ran out
     if (error != D_SFTP_OK)
@@ -678,9 +676,9 @@ d_sftp_internal_download_data(
     }
 
     return (_slot->filled < _slot->length)
-           ? d_sftp_internal_download_issue(_client,
-                                            _download,
-                                            _slot)
+           ? d_internal_download_issue(_client,
+                                       _download,
+                                       _slot)
            : D_SFTP_OK;
 }
 
@@ -697,7 +695,7 @@ d_sftp_internal_download_data(
  */
 D_STATIC
 enum dj_sftp_error
-d_sftp_internal_download_accept(
+d_internal_download_accept(
     struct dj_sftp_client*            _client,
     struct dj_sftp_internal_download* _download,
     struct dj_sftp_internal_slot*     _slot,
@@ -705,14 +703,14 @@ d_sftp_internal_download_accept(
 )
 {
     return (_packet->type == D_SFTP_FXP_STATUS)
-           ? d_sftp_internal_download_status(_client,
-                                             _download,
-                                             _slot,
-                                             _packet)
-           : d_sftp_internal_download_data(_client,
-                                           _download,
-                                           _slot,
-                                           _packet);
+           ? d_internal_download_status(_client,
+                                        _download,
+                                        _slot,
+                                        _packet)
+           : d_internal_download_data(_client,
+                                      _download,
+                                      _slot,
+                                      _packet);
 }
 
 /**
@@ -728,7 +726,7 @@ d_sftp_internal_download_accept(
  */
 D_STATIC
 enum dj_sftp_error
-d_sftp_internal_download_advance(
+d_internal_download_advance(
     struct dj_sftp_internal_download* _download,
     bool*                             _out_finished
 )
@@ -742,10 +740,9 @@ d_sftp_internal_download_advance(
         // bytes that arrived before the slot's turn go first
         if (slot->filled > 0u)
         {
-            const enum dj_sftp_error error =
-                _download->sink(_download->context,
-                                slot->data,
-                                slot->filled);
+            const enum dj_sftp_error error = _download->sink(_download->context,
+                                                             slot->data,
+                                                             slot->filled);
 
             if (error != D_SFTP_OK)
             {
@@ -795,7 +792,7 @@ d_sftp_internal_download_advance(
  */
 D_STATIC
 enum dj_sftp_error
-d_sftp_internal_download_drain(
+d_internal_download_drain(
     struct dj_sftp_client*            _client,
     struct dj_sftp_internal_download* _download
 )
@@ -830,8 +827,8 @@ d_sftp_internal_download_drain(
         }
 
         struct dj_sftp_internal_slot* const slot =
-            d_sftp_internal_download_find(_download,
-                                          packet.id);
+            d_internal_download_find(_download,
+                                     packet.id);
 
         // a reply to nothing outstanding
         if (!slot)
@@ -857,16 +854,15 @@ d_sftp_internal_download_drain(
  */
 D_STATIC
 enum dj_sftp_error
-d_sftp_internal_download_step(
+d_internal_download_step(
     struct dj_sftp_client*            _client,
     struct dj_sftp_internal_download* _download
 )
 {
     struct dj_sftp_packet         packet = { 0u, 0u, { NULL, 0u, 0u, false } };
     struct dj_sftp_internal_slot* slot   = NULL;
-    enum dj_sftp_error            error  =
-        d_sftp_internal_download_fill(_client,
-                                      _download);
+    enum dj_sftp_error            error  = d_internal_download_fill(_client,
+                                                                    _download);
 
     // one reply
     if (error == D_SFTP_OK)
@@ -878,8 +874,8 @@ d_sftp_internal_download_step(
     // for a slot that asked
     if (error == D_SFTP_OK)
     {
-        slot  = d_sftp_internal_download_find(_download,
-                                              packet.id);
+        slot  = d_internal_download_find(_download,
+                                         packet.id);
         error = (slot) ? D_SFTP_OK : D_SFTP_ERROR_PROTOCOL;
     }
 
@@ -887,16 +883,16 @@ d_sftp_internal_download_step(
     if (error == D_SFTP_OK)
     {
         slot->pending = false;
-        error         = d_sftp_internal_download_accept(_client,
-                                                        _download,
-                                                        slot,
-                                                        &packet);
+        error         = d_internal_download_accept(_client,
+                                                   _download,
+                                                   slot,
+                                                   &packet);
     }
 
     if (error == D_SFTP_OK)
     {
-        error = d_sftp_internal_download_advance(_download,
-                                                 &_download->finished);
+        error = d_internal_download_advance(_download,
+                                            &_download->finished);
     }
 
     return error;
@@ -919,7 +915,7 @@ d_sftp_internal_download_step(
  */
 D_STATIC
 enum dj_sftp_error
-d_sftp_internal_client_download(
+d_internal_client_download(
     struct dj_sftp_client*       _client,
     const struct dj_sftp_handle* _handle,
     dj_sftp_sink_fn              _sink,
@@ -941,15 +937,15 @@ d_sftp_internal_client_download(
     while ( (error == D_SFTP_OK) &&
             (!download.finished) )
     {
-        error = d_sftp_internal_download_step(_client,
-                                              &download);
+        error = d_internal_download_step(_client,
+                                         &download);
     }
 
-    const bool               broken  = d_sftp_internal_client_broken(error);
+    const bool               broken  = d_internal_client_broken(error);
     const enum dj_sftp_error drained =
         (broken) ? D_SFTP_OK
-                 : d_sftp_internal_download_drain(_client,
-                                                  &download);
+                 : d_internal_download_drain(_client,
+                                             &download);
 
     // held bytes never delivered
     for (size_t index = 0u; index < D_SFTP_CLIENT_PIPELINE; index++)
@@ -1004,10 +1000,10 @@ d_sftp_client_get(
         return error;
     }
 
-    error = d_sftp_internal_client_download(_client,
-                                            &handle,
-                                            _sink,
-                                            _context);
+    error = d_internal_client_download(_client,
+                                       &handle,
+                                       _sink,
+                                       _context);
 
     const enum dj_sftp_error closing = d_sftp_client_close_file(_client,
                                                                 &handle);
@@ -1061,11 +1057,11 @@ d_sftp_client_put(
         return error;
     }
 
-    error = d_sftp_internal_client_upload(_client,
-                                          &handle,
-                                          0u,
-                                          _source,
-                                          _context);
+    error = d_internal_client_upload(_client,
+                                     &handle,
+                                     0u,
+                                     _source,
+                                     _context);
 
     const enum dj_sftp_error closing = d_sftp_client_close_file(_client,
                                                                 &handle);

@@ -349,8 +349,8 @@ d_tests_text_template_wrap_keys_alloc(
         err = d_text_template_wrap_keys_alloc(tmpl,
                                               "visit city soon",
                                               &result);
-        test_correct = ( (err == D_TEXT_TEMPLATE_SUCCESS) &&
-                         (result != NULL)                 &&
+        test_correct = ( (err == D_TEXT_TEMPLATE_SUCCESS)  &&
+                         (result != NULL)                  &&
                          (d_strequals(result,
                                       d_strnlen(result,
                                                 256),
@@ -386,8 +386,8 @@ d_tests_text_template_wrap_keys_alloc(
         err = d_text_template_wrap_keys_alloc(tmpl,
                                               "no match",
                                               &result);
-        test_no_match = ( (err == D_TEXT_TEMPLATE_SUCCESS) &&
-                          (result != NULL)                 &&
+        test_no_match = ( (err == D_TEXT_TEMPLATE_SUCCESS)  &&
+                          (result != NULL)                  &&
                           (d_strequals(result,
                                        d_strnlen(result,
                                                  256),
@@ -416,8 +416,8 @@ d_tests_text_template_wrap_keys_alloc(
         err = d_text_template_wrap_keys_alloc(tmpl,
                                               "",
                                               &result);
-        test_empty = ( (err == D_TEXT_TEMPLATE_SUCCESS) &&
-                       (result != NULL)                 &&
+        test_empty = ( (err == D_TEXT_TEMPLATE_SUCCESS)  &&
+                       (result != NULL)                  &&
                        (result[0] == '\0') );
         if (result)
         {

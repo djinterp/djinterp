@@ -95,8 +95,8 @@ NS_INTERNAL
         {
             unsigned char c = static_cast<unsigned char>(_in[i]);
 
-            if ( (c == '(') ||
-                 (c == ')') ||
+            if ( (c == '(')  ||
+                 (c == ')')  ||
                  (c == '\\') )
             {
                 out.push_back('\\');
@@ -526,13 +526,12 @@ NS_INTERNAL
 
             for (unsigned filter = 0; filter < 5u; ++filter)
             {
-                const unsigned long sum =
-                    pdf_png_filter_row(filter,
-                                       row,
-                                       above.data(),
-                                       stride,
-                                       _colors,
-                                       &trial[1]);
+                const unsigned long sum = pdf_png_filter_row(filter,
+                                                             row,
+                                                             above.data(),
+                                                             stride,
+                                                             _colors,
+                                                             &trial[1]);
 
                 if ( (filter == 0u) ||
                      (sum < least) )

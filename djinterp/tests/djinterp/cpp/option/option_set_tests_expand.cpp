@@ -43,9 +43,9 @@ bool expand_option_default_wraps()
 {
     constexpr bool ok =
         std::is_same<expand_option_t<DOption<os_key::a>>,
-                     std::tuple<DOption<os_key::a>>>::value &&
+                     std::tuple<DOption<os_key::a>>>::value       &&
         std::is_same<expand_option_t<DOption<os_key::a, int>>,
-                     std::tuple<DOption<os_key::a, int>>>::value &&
+                     std::tuple<DOption<os_key::a, int>>>::value  &&
         std::is_same<expand_option_t<DOsNotOption>,
                      std::tuple<DOsNotOption>>::value;
 

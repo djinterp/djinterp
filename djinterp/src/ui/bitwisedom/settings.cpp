@@ -645,8 +645,8 @@ bool read_settings(
         return false;
     }
 
-    if ( (root.type != DJsonType::object) ||
-         (root.find("format") == nullptr) ||
+    if ( (root.type != DJsonType::object)  ||
+         (root.find("format") == nullptr)  ||
          (root.find("format")->as_string("") != SETTINGS_FORMAT) )
     {
         _error = "not a bitwisedom settings file";
@@ -695,8 +695,8 @@ bool read_settings(
 
             made.path = each.key;
 
-            if ( (found != nullptr)        &&
-                 (is_preference(*found))   &&
+            if ( (found != nullptr)       &&
+                 (is_preference(*found))  &&
                  (payload_of(found->kind, each.value, made.payload)) )
             {
                 _values.push_back(std::move(made));

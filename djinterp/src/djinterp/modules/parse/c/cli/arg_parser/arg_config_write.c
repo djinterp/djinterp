@@ -81,11 +81,11 @@ d_arg_internal_ini_word(
 )
 {
     return ( (d_arg_internal_equal_cstr(_value,
-                                        "true"))  ||
+                                        "true"))   ||
              (d_arg_internal_equal_cstr(_value,
-                                        "false")) ||
+                                        "false"))  ||
              (d_arg_internal_equal_cstr(_value,
-                                        "nan"))   ||
+                                        "nan"))    ||
              (d_arg_internal_equal_cstr(_value,
                                         "inf")) );
 }
@@ -268,10 +268,10 @@ d_arg_internal_ini_radix(
 )
 {
     // `0` and a base letter
-    if ( (_value.length < 2u)       ||
-         (_value.data[0] != '0')    ||
-         ( (_value.data[1] != 'x') &&
-           (_value.data[1] != 'o') &&
+    if ( (_value.length < 2u)     ||
+         (_value.data[0] != '0')  ||
+         ( (_value.data[1] != 'x')  &&
+           (_value.data[1] != 'o')  &&
            (_value.data[1] != 'b') ) )
     {
         return false;
@@ -310,8 +310,8 @@ d_arg_internal_ini_prints(
     {
         const char c = _value.data[at];
 
-        if ( (!d_arg_internal_ini_printable(c)) &&
-             (c != '\n')                        &&
+        if ( (!d_arg_internal_ini_printable(c))  &&
+             (c != '\n')                         &&
              (c != '\t') )
         {
             return false;
@@ -698,15 +698,15 @@ d_arg_internal_ini_clean(
     struct dj_arg_buffer*                    _out
 )
 {
-    const bool bracketed = ( (_name.length > 0u)                     &&
-                             (_name.data[0] == '[')                  &&
+    const bool bracketed = ( (_name.length > 0u)     &&
+                             (_name.data[0] == '[')  &&
                              (_name.data[_name.length - 1u] == ']') );
 
     // a name that reads as it is
     if ( (!d_arg_internal_ini_has_any(_name,
                                       _writer->keys,
-                                      sizeof _writer->keys)) &&
-         (!bracketed)                                        &&
+                                      sizeof _writer->keys))  &&
+         (!bracketed)                                         &&
          (!d_arg_internal_ini_has_any(_name,
                                       "'`\"\\",
                                       4u)) )
@@ -1030,14 +1030,14 @@ d_arg_internal_ini_joined(
     {
         count   += (joined.data[at] == delimiter) ? 1u : 0u;
         doubled  = ( (doubled) ||
-                     ( (at > 0u)                           &&
-                       (joined.data[at] == delimiter)      &&
+                     ( (at > 0u)                       &&
+                       (joined.data[at] == delimiter)  &&
                        (joined.data[at - 1u] == delimiter) ) );
     }
 
     return ( ( (joined.length > 0u) &&
-               (joined.data[joined.length - 1u] == delimiter) ) ||
-             (d_arg_option_count(_option) <= count)             ||
+               (joined.data[joined.length - 1u] == delimiter) )  ||
+             (d_arg_option_count(_option) <= count)              ||
              (doubled) )
            ? d_arg_internal_ini_given(_option,
                                       _values)
@@ -1072,8 +1072,8 @@ d_arg_internal_ini_results(
                                                         _values);
 
     // the policies whose kept values may not read back as they are
-    if ( (status == D_ARG_OK)                         &&
-         (policy == (int)D_ARG_MULTI_REVERSE)         &&
+    if ( (status == D_ARG_OK)                  &&
+         (policy == (int)D_ARG_MULTI_REVERSE)  &&
          (_values->count > 1u) )
     {
         // reversed in place
@@ -1133,11 +1133,11 @@ d_arg_internal_ini_given_value(
                                                                  &scratch);
 
     // `{}` with its separator, or the values joined
-    if ( (status == D_ARG_OK)                                &&
-         (d_arg_option_count(_option) == 1u)                 &&
-         (values.count == 2u)                                &&
+    if ( (status == D_ARG_OK)                 &&
+         (d_arg_option_count(_option) == 1u)  &&
+         (values.count == 2u)                 &&
          (d_arg_internal_equal_cstr(values.items[0],
-                                    "{}"))                   &&
+                                    "{}"))    &&
          (d_arg_internal_equal_cstr(values.items[1],
                                     "%%")) )
     {
@@ -1311,8 +1311,8 @@ d_arg_internal_ini_flag_names(
            (index < _option->flag_names.count) );
          ++index)
     {
-        const struct dj_pack_text name = d_arg_internal_text_of(
-                                             _option->flag_names.items[index]);
+        const struct dj_pack_text name =
+            d_arg_internal_text_of(_option->flag_names.items[index]);
         bool                      took = false;
 
         status = d_arg_internal_ini_flag_as(_option,
@@ -1412,8 +1412,8 @@ d_arg_internal_ini_line(
 {
     const char            lead[2] = { _writer->format->comment, ' ' };
     struct dj_arg_buffer* out     = _writer->out;
-    struct dj_pack_text   name    = d_arg_internal_text_of(
-                                        d_arg_option_single_name(_option));
+    struct dj_pack_text   name    =
+        d_arg_internal_text_of(d_arg_option_single_name(_option));
     int                   status  = (_option->flag_names.count > 0u)
                                     ? d_arg_internal_ini_flag(_writer,
                                                               _option,
@@ -1422,8 +1422,8 @@ d_arg_internal_ini_line(
                                     : D_ARG_OK;
 
     // the description, as a comment
-    if ( (status == D_ARG_OK)                                &&
-         (_writer->describe)                                 &&
+    if ( (status == D_ARG_OK)  &&
+         (_writer->describe)   &&
          (d_arg_option_description(_option)[0] != '\0') )
     {
         (void)d_arg_buffer_append_cstr(out,
@@ -1485,8 +1485,8 @@ d_arg_internal_ini_option(
                                                                      &value);
 
     // nothing given: the default, when asked for
-    if ( (status == D_ARG_OK)                                &&
-         (value.length == 0u)                                &&
+    if ( (status == D_ARG_OK)  &&
+         (value.length == 0u)  &&
          (_writer->mode != (int)D_ARG_CONFIG_OUTPUT_ACTIVE) )
     {
         status     = d_arg_internal_ini_default(_writer,
@@ -1569,9 +1569,9 @@ d_arg_internal_ini_group(
     int                                status  = D_ARG_OK;
 
     // the group's header
-    if ( (_writer->describe)                &&
+    if ( (_writer->describe)       &&
          (strcmp(_group,
-                 "OPTIONS") != 0)           &&
+                 "OPTIONS") != 0)  &&
          (_group[0] != '\0') )
     {
         status = d_arg_internal_ini_header(_writer,
@@ -1614,8 +1614,8 @@ d_arg_internal_ini_first_seen(
     size_t                       _index
 )
 {
-    const char* const group = d_arg_option_group(
-                                  _command->options.items[_index]);
+    const char* const group =
+        d_arg_option_group(_command->options.items[_index]);
 
     // an earlier option of the group
     for (size_t earlier = 0u; earlier < _index; ++earlier)
@@ -1656,12 +1656,12 @@ d_arg_internal_ini_options(
            (index < command->options.count) );
          ++index)
     {
-        const char* const group = d_arg_option_group(
-                                      command->options.items[index]);
+        const char* const group =
+            d_arg_option_group(command->options.items[index]);
 
         if ( (strcmp(group,
-                     "OPTIONS") != 0)                          &&
-             (group[0] != '\0')                                &&
+                     "OPTIONS") != 0)  &&
+             (group[0] != '\0')        &&
              (d_arg_internal_ini_first_seen(command,
                                             index)) )
         {
@@ -1717,8 +1717,8 @@ d_arg_internal_ini_nameless(
         }
 
         // the group's header
-        if ( (_writer->describe) &&
-             (group[0] != '\0')  &&
+        if ( (_writer->describe)  &&
+             (group[0] != '\0')   &&
              (group[0] != '+') )
         {
             status = d_arg_internal_ini_header(_writer,
@@ -1907,9 +1907,9 @@ d_arg_internal_ini_named(
             command->subcommands.items[index];
 
         // nameless, unused, or not used when only those used are wanted
-        if ( (d_arg_command_name(sub)[0] == '\0')                          ||
+        if ( (d_arg_command_name(sub)[0] == '\0')      ||
              ( (_writer->mode == (int)D_ARG_CONFIG_OUTPUT_ACTIVE) &&
-               (d_arg_command_count_all(sub) == 0u) )                      ||
+               (d_arg_command_count_all(sub) == 0u) )  ||
              ( (_writer->mode ==
                 (int)D_ARG_CONFIG_OUTPUT_ACTIVE_SUBCOMMAND_DEFAULTS) &&
                (!d_arg_command_got_subcommand(command,
@@ -1944,8 +1944,8 @@ d_arg_internal_ini_mode(
     int _mode
 )
 {
-    return ( (_mode == (int)D_ARG_CONFIG_OUTPUT_ACTIVE)                     ||
-             (_mode == (int)D_ARG_CONFIG_OUTPUT_ALL_DEFAULTS)               ||
+    return ( (_mode == (int)D_ARG_CONFIG_OUTPUT_ACTIVE)        ||
+             (_mode == (int)D_ARG_CONFIG_OUTPUT_ALL_DEFAULTS)  ||
              (_mode == (int)D_ARG_CONFIG_OUTPUT_ACTIVE_SUBCOMMAND_DEFAULTS) );
 }
 
@@ -2000,8 +2000,8 @@ d_arg_internal_ini_emit(
     int        status  = d_arg_internal_ini_write(_writer);
 
     // the command's description heads its text
-    if ( (status == D_ARG_OK)          &&
-         (_writer->describe)           &&
+    if ( (status == D_ARG_OK)  &&
+         (_writer->describe)   &&
          (_writer->out->length > 0u) )
     {
         status = d_arg_internal_ini_comment(

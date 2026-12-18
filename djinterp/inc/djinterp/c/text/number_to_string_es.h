@@ -8,7 +8,7 @@
 * HOW TO USE
 * ----------
 *   Size a buffer with D_NTS_ES_I64_BUFFER_SIZE and pass it with the value and
-* the flags: nts_es_cardinal_i64(buffer, sizeof(buffer), 1234,
+* the flags: d_nts_es_cardinal_i64(buffer, sizeof(buffer), 1234,
 * D_NTS_ES_FLAGS_DEFAULT) writes "mil doscientos treinta y cuatro". Each
 * function returns the length the text needs, so a NULL buffer measures it
 * first.
@@ -16,7 +16,7 @@
 * OPTIONS
 * -------
 *   Each call's flags: D_NTS_ES_FLAG_GROUP_DOTS; or D_NTS_ES_FLAGS_PROGRAM, for
-* the program's flags, which nts_es_set_program_flags and the djin nts_es set
+* the program's flags, which d_nts_es_set_program_flags and the djin nts_es set
 * (number_to_string_djin.h).
 *
 * CONFIGURATION
@@ -28,7 +28,7 @@
 * path:      /inc/djinterp/c/text/number_to_string_es.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -90,7 +90,7 @@ enum dj_nts_es_flag
 // 1.1.2
 // D_NTS_ES_FLAGS_PROGRAM
 //   constant: passed as a call's flags, takes the program's in their place
-// (nts_es_program_flags).
+// (d_nts_es_program_flags).
 #define D_NTS_ES_FLAGS_PROGRAM 0x80000000u
 
 // 1.2    Sizes
@@ -124,7 +124,7 @@ enum dj_nts_es_flag
  *         more when the text was cut short.
  */
 size_t
-nts_es_cardinal_i64(
+d_nts_es_cardinal_i64(
     char*    _dst,
     size_t   _dst_cap,
     int64_t  _value,
@@ -145,7 +145,7 @@ nts_es_cardinal_i64(
  *         more when the text was cut short.
  */
 size_t
-nts_es_ordinal_i64(
+d_nts_es_ordinal_i64(
     char*    _dst,
     size_t   _dst_cap,
     int64_t  _value,
@@ -166,7 +166,7 @@ nts_es_ordinal_i64(
  *         more when the text was cut short.
  */
 size_t
-nts_es_ordinal_abbrev_i64(
+d_nts_es_ordinal_abbrev_i64(
     char*    _dst,
     size_t   _dst_cap,
     int64_t  _value,
@@ -178,7 +178,7 @@ nts_es_ordinal_abbrev_i64(
 // 3.  THE PROGRAM'S FLAGS
 //==============================================================================
 // the flags D_NTS_ES_FLAGS_PROGRAM stands for. They start as the knob's,
-// D_CFG_NTS_ES_FLAGS; nts_es_set_program_flags sets them, and so does
+// D_CFG_NTS_ES_FLAGS; d_nts_es_set_program_flags sets them, and so does
 // d_nts_apply (number_to_string_djin.h) from the djin nts_es. Set them before
 // the program starts its threads.
 
@@ -190,7 +190,7 @@ nts_es_ordinal_abbrev_i64(
  * @return the flags; D_CFG_NTS_ES_FLAGS's until they are set.
  */
 unsigned
-nts_es_program_flags(void);
+d_nts_es_program_flags(void);
 
 /**
  * @brief Sets the program's flags: the module's own (grouping dots)
@@ -201,7 +201,7 @@ nts_es_program_flags(void);
  * @param[in] _flags  the flags.
  */
 void
-nts_es_set_program_flags(
+d_nts_es_set_program_flags(
     unsigned _flags
 );
 

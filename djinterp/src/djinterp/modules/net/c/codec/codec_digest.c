@@ -857,10 +857,10 @@ d_net_hmac(
 )
 {
     // parameter validation
-    if ( (d_net_digest_size(_kind) == 0)         ||
-         (_out == NULL)                          ||
+    if ( (d_net_digest_size(_kind) == 0)  ||
+         (_out == NULL)                   ||
          ( (_key.data == NULL) &&
-           (_key.size > 0) )                     ||
+           (_key.size > 0) )              ||
          ( (_data.data == NULL) &&
            (_data.size > 0) ) )
     {

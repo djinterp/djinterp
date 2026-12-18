@@ -274,8 +274,8 @@ bool tests_buffer_base_write_byte()
             "write_byte(): cursor advances by 1 per call");
 
         record_assertion(ok,
-            (b.storage()[0] == 'A') &&
-            (b.storage()[1] == 'B') &&
+            (b.storage()[0] == 'A')  &&
+            (b.storage()[1] == 'B')  &&
             (b.storage()[2] == 'C'),
             "write_byte(): bytes stored in order");
     }
@@ -549,8 +549,8 @@ bool tests_buffer_base_write_fill()
         b.write_fill(static_cast<char>(0x00), 3);
 
         record_assertion(ok,
-            (b.storage()[0] == 0) &&
-            (b.storage()[1] == 0) &&
+            (b.storage()[0] == 0)  &&
+            (b.storage()[1] == 0)  &&
             (b.storage()[2] == 0),
             "write_fill(): 0x00 bytes preserved");
 

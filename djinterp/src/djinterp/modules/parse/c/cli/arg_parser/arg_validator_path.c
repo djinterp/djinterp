@@ -400,8 +400,8 @@ d_arg_internal_path_join(
 )
 {
     const size_t length    = strlen(_directory);
-    const bool   separated = ( (length == 0u)                      ||
-                               (_directory[length - 1u] == '/')    ||
+    const bool   separated = ( (length == 0u)                    ||
+                               (_directory[length - 1u] == '/')  ||
                                (_directory[length - 1u] == '\\') );
 
     (void)d_arg_buffer_append(_out,

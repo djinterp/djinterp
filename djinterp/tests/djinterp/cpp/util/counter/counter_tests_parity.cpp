@@ -226,8 +226,8 @@ parity_same(
 {
     (void)_range;
 
-    return ( (_pair.cpp.value() == c_value(_pair.c))   &&
-             (_pair.cpp.at_min() == c_at_min(_pair.c)) &&
+    return ( (_pair.cpp.value() == c_value(_pair.c))    &&
+             (_pair.cpp.at_min() == c_at_min(_pair.c))  &&
              (_pair.cpp.at_max() == c_at_max(_pair.c)) );
 }
 
@@ -329,9 +329,9 @@ parity_merge_one(
     const bool c_exact      = d_counter_ref_merge(c_ref(dest.c),
                                                   c_ref(source.c));
 
-    if ( (cpp_exact != c_exact)                 ||
-         (shared_exact != c_exact)              ||
-         (shared.value() != c_value(dest.c))    ||
+    if ( (cpp_exact != c_exact)               ||
+         (shared_exact != c_exact)            ||
+         (shared.value() != c_value(dest.c))  ||
          (!parity_same(dest, _range)) )
     {
         parity_report("merge", _range, _start, dest);
@@ -422,9 +422,9 @@ parity_width(
                                   : cpp.increment(amount);
             c_exact   = Ops::step(&c, is_down, amount);
 
-            if ( (cpp_exact != c_exact)                  ||
-                 (cpp.value() != Ops::value(&c))         ||
-                 (cpp.at_min() != Ops::at_min(&c))       ||
+            if ( (cpp_exact != c_exact)             ||
+                 (cpp.value() != Ops::value(&c))    ||
+                 (cpp.at_min() != Ops::at_min(&c))  ||
                  (cpp.at_max() != Ops::at_max(&c)) )
             {
                 std::printf("    [parity] %s: start %lld, %s %lld: "
@@ -539,12 +539,12 @@ bool tests_counter_parity_steps()
                 if ( (!parity_step(pair,
                                    (first >= k_parity_value_count),
                                    k_parity_values[first %
-                                                   k_parity_value_count])) ||
-                     (!parity_same(pair, range)) ||
+                                                   k_parity_value_count]))  ||
+                     (!parity_same(pair, range))                            ||
                      (!parity_step(pair,
                                    (second >= k_parity_value_count),
                                    k_parity_values[second %
-                                                   k_parity_value_count])) ||
+                                                   k_parity_value_count]))  ||
                      (!parity_same(pair, range)) )
                 {
                     parity_report("steps", range, start, pair);

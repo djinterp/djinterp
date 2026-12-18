@@ -29,18 +29,18 @@
 // when the build pre-defines any D_ENV_DETECTED_CPP* result, and otherwise
 // _C_ONLY is, when it pre-defines any D_ENV_DETECTED_C* result.
 #if (D_CFG_ENV_CUSTOM > 0)
-    #if ( (defined(D_ENV_DETECTED_CPP98)) ||                                   \
-          (defined(D_ENV_DETECTED_CPP11)) ||                                   \
-          (defined(D_ENV_DETECTED_CPP14)) ||                                   \
-          (defined(D_ENV_DETECTED_CPP17)) ||                                   \
-          (defined(D_ENV_DETECTED_CPP20)) ||                                   \
-          (defined(D_ENV_DETECTED_CPP23)) )
+    #if ( defined(D_ENV_DETECTED_CPP98)  ||                                    \
+          defined(D_ENV_DETECTED_CPP11)  ||                                    \
+          defined(D_ENV_DETECTED_CPP14)  ||                                    \
+          defined(D_ENV_DETECTED_CPP17)  ||                                    \
+          defined(D_ENV_DETECTED_CPP20)  ||                                    \
+          defined(D_ENV_DETECTED_CPP23) )
         #define D_CFG_ENV_DETECTED_CPP 1
-    #elif ( (defined(D_ENV_DETECTED_C95)) ||                                   \
-            (defined(D_ENV_DETECTED_C99)) ||                                   \
-            (defined(D_ENV_DETECTED_C11)) ||                                   \
-            (defined(D_ENV_DETECTED_C17)) ||                                   \
-            (defined(D_ENV_DETECTED_C23)) )
+    #elif ( defined(D_ENV_DETECTED_C95)  ||                                    \
+            defined(D_ENV_DETECTED_C99)  ||                                    \
+            defined(D_ENV_DETECTED_C11)  ||                                    \
+            defined(D_ENV_DETECTED_C17)  ||                                    \
+            defined(D_ENV_DETECTED_C23) )
         #define D_CFG_ENV_DETECTED_C_ONLY 1
     #endif
 #endif
@@ -51,9 +51,9 @@
 // select. Defaults to 0 when D_CFG_ENV_CUSTOM sets D_CFG_ENV_BIT_LANG, or when
 // either macro above is defined; to 1 otherwise.
 #ifndef D_CFG_ENV_LANG_ENABLED
-    #if ( (D_CFG_ENV_CUSTOM & D_CFG_ENV_BIT_LANG) ||                           \
-          (defined(D_CFG_ENV_DETECTED_CPP))       ||                           \
-          (defined(D_CFG_ENV_DETECTED_C_ONLY)) )
+    #if ( (D_CFG_ENV_CUSTOM & D_CFG_ENV_BIT_LANG)  ||                          \
+          defined(D_CFG_ENV_DETECTED_CPP)          ||                          \
+          defined(D_CFG_ENV_DETECTED_C_ONLY) )
         #define D_CFG_ENV_LANG_ENABLED 0
     #else
         #define D_CFG_ENV_LANG_ENABLED 1

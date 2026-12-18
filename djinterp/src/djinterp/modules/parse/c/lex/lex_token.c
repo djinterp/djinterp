@@ -227,8 +227,8 @@ d_token_is_c_only(
     int _kind
 )
 {
-    return ( (_kind >= D_TOKEN_C_FIRST)  &&
-             (_kind < D_TOKEN_CPP_FIRST) &&
+    return ( (_kind >= D_TOKEN_C_FIRST)   &&
+             (_kind < D_TOKEN_CPP_FIRST)  &&
              (d_internal_row_for(_kind) != NULL) );
 }
 
@@ -286,8 +286,8 @@ d_token_is_literal(
     int _kind
 )
 {
-    return ( (_kind == D_TOKEN_NUMBER)    ||
-             (_kind == D_TOKEN_CHARACTER) ||
-             (_kind == D_TOKEN_STRING)    ||
+    return ( (_kind == D_TOKEN_NUMBER)     ||
+             (_kind == D_TOKEN_CHARACTER)  ||
+             (_kind == D_TOKEN_STRING)     ||
              (_kind == D_TOKEN_RAW_STRING) );
 }

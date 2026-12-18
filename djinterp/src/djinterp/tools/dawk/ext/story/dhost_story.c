@@ -734,7 +734,7 @@ d_story_add_sound(
     // parameter validation first
     if ( (!_story)                                       ||
          (_slide >= _story->slide_count)                 ||
-         (_layer >= _story->slides[_slide].layer_count) ||
+         (_layer >= _story->slides[_slide].layer_count)  ||
          (!_media) )
     {
         return D_STORY_NONE;
@@ -815,7 +815,7 @@ d_story_set_sound_label(
     if ( (!_story)                                       ||
          (!_label)                                       ||
          (_slide >= _story->slide_count)                 ||
-         (_layer >= _story->slides[_slide].layer_count) ||
+         (_layer >= _story->slides[_slide].layer_count)  ||
          (_sound >= _story->slides[_slide].layers[_layer].sound_count) )
     {
         return false;
@@ -851,8 +851,8 @@ d_story_set_layer_length(
 )
 {
     // parameter validation first
-    if ( (!_story)                                       ||
-         (_slide >= _story->slide_count)                 ||
+    if ( (!_story)                        ||
+         (_slide >= _story->slide_count)  ||
          (_layer >= _story->slides[_slide].layer_count) )
     {
         return false;
@@ -879,7 +879,7 @@ d_story_set_sound_length(
     // parameter validation first
     if ( (!_story)                                       ||
          (_slide >= _story->slide_count)                 ||
-         (_layer >= _story->slides[_slide].layer_count) ||
+         (_layer >= _story->slides[_slide].layer_count)  ||
          (_sound >= _story->slides[_slide].layers[_layer].sound_count) )
     {
         return false;
@@ -1065,8 +1065,8 @@ d_internal_same_file(
 
     char* const left  = d_fs_full_path(_left);
     char* const right = d_fs_full_path(_right);
-    const bool  same  = ( (left) &&
-                          (right) &&
+    const bool  same  = ( (left)   &&
+                          (right)  &&
                           (d_internal_same_text(left,
                                                 right)) );
 
@@ -1090,8 +1090,8 @@ d_story_save(
 )
 {
     // parameter validation first
-    if ( (!_story) ||
-         (!_path)  ||
+    if ( (!_story)  ||
+         (!_path)   ||
          (_path[0] == '\0') )
     {
         return d_internal_problem(_problem,
@@ -1199,8 +1199,8 @@ d_internal_number(
     for (size_t at = 0; at < _length; ++at)
     {
         // a byte that is not a digit, or a value that would wrap, is refused
-        if ( (_text[at] < '0')                                 ||
-             (_text[at] > '9')                                 ||
+        if ( (_text[at] < '0')  ||
+             (_text[at] > '9')  ||
              (value > (((size_t)-1 - 9u) / 10u)) )
         {
             return false;
@@ -1249,10 +1249,10 @@ d_story_resolve(
     size_t            scene = 0;
 
     // S.N is slide N of scene S
-    if ( (dot) &&
+    if ( (dot)                        &&
          (d_internal_number(_key,
                             (size_t)(dot - _key),
-                            &scene)) &&
+                            &scene))  &&
          (d_internal_number(dot + 1,
                             strlen(dot + 1),
                             &number)) )
@@ -1296,8 +1296,8 @@ d_internal_slide(
     size_t                 _slide
 )
 {
-    return ( (_story)                        &&
-             (_slide >= 1u)                  &&
+    return ( (_story)        &&
+             (_slide >= 1u)  &&
              (_slide <= _story->slide_count) ) ? &_story->slides[_slide - 1u]
                                                : NULL;
 }
@@ -1632,8 +1632,8 @@ d_internal_sound(
                                                                    _slide,
                                                                    _layer);
 
-    return ( (layer)                       &&
-             (_sound >= 1u)                &&
+    return ( (layer)         &&
+             (_sound >= 1u)  &&
              (_sound <= layer->sound_count) ) ? &layer->sounds[_sound - 1u]
                                               : NULL;
 }
@@ -1739,11 +1739,11 @@ d_internal_fold(
         size_t      step   = 1u;
 
         // a separator: blanks, dashes, underscores, dots, apostrophes
-        if ( (*at == ' ')  ||
-             (*at == '\t') ||
-             (*at == '-')  ||
-             (*at == '_')  ||
-             (*at == '.')  ||
+        if ( (*at == ' ')   ||
+             (*at == '\t')  ||
+             (*at == '-')   ||
+             (*at == '_')   ||
+             (*at == '.')   ||
              (*at == '\'') )
         {
             blank = (used > 0u);
@@ -1753,8 +1753,8 @@ d_internal_fold(
         }
 
         // the typographic apostrophe, U+2019
-        if ( (at[0] == 0xE2u) &&
-             (at[1] == 0x80u) &&
+        if ( (at[0] == 0xE2u)  &&
+             (at[1] == 0x80u)  &&
              (at[2] == 0x99u) )
         {
             blank = (used > 0u);
@@ -1764,8 +1764,8 @@ d_internal_fold(
         }
 
         // an accented Latin-1 letter
-        if ( (at[0] == 0xC3u) &&
-             (at[1] >= 0x80u) &&
+        if ( (at[0] == 0xC3u)  &&
+             (at[1] >= 0x80u)  &&
              (at[1] <= 0xBFu) )
         {
             plain = latin[at[1] - 0x80u];
@@ -1773,8 +1773,8 @@ d_internal_fold(
         }
         // oe, OE, Y with diaeresis
         else if ( (at[0] == 0xC5u)     &&
-                  ( (at[1] == 0x92u) ||
-                    (at[1] == 0x93u) ||
+                  ( (at[1] == 0x92u)  ||
+                    (at[1] == 0x93u)  ||
                     (at[1] == 0xB8u) ) )
         {
             plain = (at[1] == 0xB8u) ? "y" : "oe";
@@ -1894,8 +1894,8 @@ d_story_resolve_layer(
 
     for (size_t at = 0; at < end; ++at)
     {
-        digits = ( (digits)             &&
-                   (trimmed[at] >= '0') &&
+        digits = ( (digits)              &&
+                   (trimmed[at] >= '0')  &&
                    (trimmed[at] <= '9') );
     }
 
@@ -1965,11 +1965,10 @@ d_story_sound_label(
     size_t                 _sound
 )
 {
-    const struct dj_internal_sound* const sound =
-        d_internal_sound(_story,
-                         _slide,
-                         _layer,
-                         _sound);
+    const struct dj_internal_sound* const sound = d_internal_sound(_story,
+                                                                   _slide,
+                                                                   _layer,
+                                                                   _sound);
 
     return (sound) ? sound->label : "";
 }
@@ -1986,11 +1985,10 @@ d_story_sound_media(
     size_t                 _sound
 )
 {
-    const struct dj_internal_sound* const sound =
-        d_internal_sound(_story,
-                         _slide,
-                         _layer,
-                         _sound);
+    const struct dj_internal_sound* const sound = d_internal_sound(_story,
+                                                                   _slide,
+                                                                   _layer,
+                                                                   _sound);
 
     return (sound) ? _story->media[sound->media].name : "";
 }
@@ -2007,11 +2005,10 @@ d_story_sound_captions(
     size_t                 _sound
 )
 {
-    const struct dj_internal_sound* const sound =
-        d_internal_sound(_story,
-                         _slide,
-                         _layer,
-                         _sound);
+    const struct dj_internal_sound* const sound = d_internal_sound(_story,
+                                                                   _slide,
+                                                                   _layer,
+                                                                   _sound);
 
     return (sound) ? sound->captions : "";
 }
@@ -2028,11 +2025,10 @@ d_story_sound_start(
     size_t                 _sound
 )
 {
-    const struct dj_internal_sound* const sound =
-        d_internal_sound(_story,
-                         _slide,
-                         _layer,
-                         _sound);
+    const struct dj_internal_sound* const sound = d_internal_sound(_story,
+                                                                   _slide,
+                                                                   _layer,
+                                                                   _sound);
 
     return (sound) ? sound->start : -1L;
 }
@@ -2049,11 +2045,10 @@ d_story_sound_length(
     size_t                 _sound
 )
 {
-    const struct dj_internal_sound* const sound =
-        d_internal_sound(_story,
-                         _slide,
-                         _layer,
-                         _sound);
+    const struct dj_internal_sound* const sound = d_internal_sound(_story,
+                                                                   _slide,
+                                                                   _layer,
+                                                                   _sound);
 
     return (sound) ? sound->length : -1L;
 }
@@ -2085,11 +2080,10 @@ d_story_replace_sound(
         return D_STORY_FAILED;
     }
 
-    const struct dj_internal_sound* const sound =
-        d_internal_sound(_story,
-                         _slide,
-                         _layer,
-                         _sound);
+    const struct dj_internal_sound* const sound = d_internal_sound(_story,
+                                                                   _slide,
+                                                                   _layer,
+                                                                   _sound);
 
     // a slide, a layer or a sound that is not there is absent, not failed
     if (!sound)
@@ -2244,8 +2238,8 @@ d_internal_key(
         size_t            at  = _groups[0].start + _groups[0].length;
 
         // the extension, when the match reaches into it, is left out
-        if ( (dot) &&
-             ((size_t)(dot - _name) > _groups[0].start) &&
+        if ( (dot)                                       &&
+             ((size_t)(dot - _name) > _groups[0].start)  &&
              ((size_t)(dot - _name) < at) )
         {
             at = (size_t)(dot - _name);
@@ -2262,8 +2256,8 @@ d_internal_key(
         const size_t end = at;
 
         // and the run goes back to the first digit before it
-        while ( (at > _groups[0].start) &&
-                (_name[at - 1u] >= '0') &&
+        while ( (at > _groups[0].start)  &&
+                (_name[at - 1u] >= '0')  &&
                 (_name[at - 1u] <= '9') )
         {
             at--;
@@ -2373,9 +2367,9 @@ d_story_match(
 )
 {
     // parameter validation first
-    if ( (!_expression) ||
-         (!_path)       ||
-         (!_key)        ||
+    if ( (!_expression)  ||
+         (!_path)        ||
+         (!_key)         ||
          (_key_size == 0) )
     {
         return d_internal_problem(_problem,
@@ -3969,11 +3963,11 @@ d_host_story_add_driver(
 )
 {
     // parameter validation first
-    if ( (!_host)                  ||
-         (!_driver)                ||
-         (!_driver->claims)        ||
-         (!_driver->open)          ||
-         (!_driver->replace)       ||
+    if ( (!_host)             ||
+         (!_driver)           ||
+         (!_driver->claims)   ||
+         (!_driver->open)     ||
+         (!_driver->replace)  ||
          (!_driver->save) )
     {
         return false;

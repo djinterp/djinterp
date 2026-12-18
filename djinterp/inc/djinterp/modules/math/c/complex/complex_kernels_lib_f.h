@@ -160,8 +160,8 @@ d_internal_complex_log_modulus_f(
     const float small = (a > b) ? b : a;
 
     // near the unit circle: |z|^2 - 1 exactly as far as it goes
-    if ( (big >= (float)0.5) &&
-         (big <= (float)1.5) &&
+    if ( (big >= (float)0.5)  &&
+         (big <= (float)1.5)  &&
          (small < (float)1.0) )
     {
 #if D_MATH_FLT_EVAL_WIDE
@@ -492,9 +492,9 @@ d_internal_complex_pow_f(
     }
 
     // a NaN anywhere: NaNs
-    if ( (x != x) ||
-         (y != y) ||
-         (a != a) ||
+    if ( (x != x)  ||
+         (y != y)  ||
+         (a != a)  ||
          (b != b) )
     {
         return d_internal_complex_make_f(nan, nan);
@@ -504,10 +504,10 @@ d_internal_complex_pow_f(
     if (b == (float)0)
     {
         // whole, of an int: repeated squaring of a finite z not 0
-        if ( (d_internal_math_floor_pure_f(a) == a) &&
-             (a >= (float)-1073741824.0L) &&
-             (a <= (float)1073741824.0L) &&
-             (d_internal_complex_finite_f(_z)) &&
+        if ( (d_internal_math_floor_pure_f(a) == a)  &&
+             (a >= (float)-1073741824.0L)            &&
+             (a <= (float)1073741824.0L)             &&
+             (d_internal_complex_finite_f(_z))       &&
              ( (x != (float)0) ||
                (y != (float)0) ) )
         {
@@ -536,8 +536,8 @@ d_internal_complex_pow_f(
         }
 
         // an imaginary z: |y|^w (cos + i sin)(+-w pi/2)
-        if ( (x == (float)0) &&
-             (y != (float)0) &&
+        if ( (x == (float)0)  &&
+             (y != (float)0)  &&
              (!d_internal_complex_is_inf_f(y)) )
         {
             const float r = d_math_pow_f(d_internal_complex_abs_f(y), a);

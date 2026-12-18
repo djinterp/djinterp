@@ -34,9 +34,9 @@ d_internal_semigroup_mappend_first(
     (void)_right;
 
     // a NULL receiver or operand leaves the destination alone
-    if ( (!_semigroup) ||
-         (!_result)    ||
-         (!_left)      )
+    if ( (!_semigroup)  ||
+         (!_result)     ||
+         (!_left)       )
     {
         return;
     }
@@ -72,9 +72,9 @@ d_internal_semigroup_mappend_last(
     (void)_left;
 
     // a NULL receiver or operand leaves the destination alone
-    if ( (!_semigroup) ||
-         (!_result)    ||
-         (!_right)     )
+    if ( (!_semigroup)  ||
+         (!_result)     ||
+         (!_right)      )
     {
         return;
     }
@@ -107,8 +107,8 @@ d_internal_semigroup_step(
 {
 
     // a NULL state, semigroup, or element is a caller error
-    if ( (!_state)   ||
-         (!_context) ||
+    if ( (!_state)    ||
+         (!_context)  ||
          (!_element) )
     {
         return;
@@ -184,10 +184,10 @@ d_mappend(
 )
 {
     // an unusable request combines nothing
-    if ( (!d_semigroup_is_valid(_semigroup)) ||
-         (!_result)                          ||
-         (!_left)                            ||
-         (!_right)                           )
+    if ( (!d_semigroup_is_valid(_semigroup))  ||
+         (!_result)                           ||
+         (!_left)                             ||
+         (!_right)                            )
     {
         return false;
     }
@@ -240,10 +240,10 @@ d_semigroup_reduce(
 )
 {
     // an empty array has no result, because there is no identity to return
-    if ( (!d_semigroup_is_valid(_semigroup)) ||
-         (!_elements)                        ||
-         (!_accumulator)                     ||
-         (_count == 0)                       )
+    if ( (!d_semigroup_is_valid(_semigroup))  ||
+         (!_elements)                         ||
+         (!_accumulator)                      ||
+         (_count == 0)                        )
     {
         return false;
     }

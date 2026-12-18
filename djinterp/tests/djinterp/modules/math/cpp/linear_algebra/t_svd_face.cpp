@@ -99,16 +99,16 @@ namespace
         const la::svd_decomposition<T, 3, 2> d = la::svd(a);
 
         D_TESTS_EXPECT( (d_tests_near(d.singular_values()[0],
-                                      T(6.7082039324993690892L), _tol * 16)) &&
+                                      T(6.7082039324993690892L), _tol * 16))  &&
                         (d_tests_near(d.singular_values()[1],
-                                      T(2.2360679774997896964L), _tol * 16)) &&
+                                      T(2.2360679774997896964L), _tol * 16))  &&
                         (d_tests_near_m(d.u().times(d.sigma())
                                             .times(d.v().transposed()),
-                                        a, _tol * 32)) &&
+                                        a, _tol * 32))                        &&
                         (d_tests_near_m(d.v().transposed().times(d.v()),
                                         la::matrix<T, 2, 2>::identity(),
-                                        _tol * 16)) &&
-                        (d.rank() == 2) &&
+                                        _tol * 16))                           &&
+                        (d.rank() == 2)                                       &&
                         (d_tests_near(d.condition_number(), T(3), _tol * 16)),
                         "the SVD of a known matrix");
 

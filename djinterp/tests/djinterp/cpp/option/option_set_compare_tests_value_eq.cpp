@@ -57,8 +57,8 @@ namespace  // section-local set aliases (built on the fixtures)
 bool value_eq_equal()
 {
     constexpr bool ok =
-        option_set_value_eq_v<DSetAb, DSetAb,   extract_cmp_val> &&
-        option_set_value_eq_v<DSetAb, DSetAbR, extract_cmp_val>               &&
+        option_set_value_eq_v<DSetAb, DSetAb,   extract_cmp_val>  &&
+        option_set_value_eq_v<DSetAb, DSetAbR, extract_cmp_val>   &&
         // struct form
         option_set_value_eq<DSetAb, DSetAbR, extract_cmp_val>::value;
 

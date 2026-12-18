@@ -46,13 +46,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it; below C++14 it is empty.
+*   None: no knob of its own changes it. Below C++14 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/table/table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.04
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -301,8 +301,7 @@ public:
     // `DTable<int>::from_rows({ {1, 2, 3}, {4, 5, 6} })`: the table, or
     // D_TABLE_STATUS_SHAPE when a row's width differs from the first's. No
     // rows make a 0 x 0 table. It is the one way to build a table from rows.
-    D_NODISCARD
-    static
+    D_NODISCARD static
     table_result from_rows(
         std::initializer_list<std::initializer_list<Type>> _rows
     )
@@ -335,8 +334,7 @@ public:
     // table, or D_TABLE_STATUS_OVERFLOW when _rows * _cols does not fit
     // std::size_t, or D_TABLE_STATUS_SHAPE when the buffer does not hold
     // exactly that many cells.
-    D_NODISCARD
-    static
+    D_NODISCARD static
     table_result from_flat(
         storage_type _flat,
         size_type    _rows,
@@ -1177,8 +1175,8 @@ public:
             static_cast<re_std::uint64_t>(
                 (std::numeric_limits<std::size_t>::max)());
 
-        if ( (_rr > _max) ||
-             (_cc > _max) ||
+        if ( (_rr > _max)  ||
+             (_cc > _max)  ||
              ( (_cc != 0) &&
                (_rr > (_max / _cc)) ) )
         {

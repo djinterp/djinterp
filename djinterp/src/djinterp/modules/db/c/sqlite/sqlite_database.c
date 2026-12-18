@@ -147,8 +147,8 @@ int d_sqlite_has_database_s(
 )
 {
     // parameter validation
-    if ( (!_exists)                          ||
-         (!_db)                              ||
+    if ( (!_exists)  ||
+         (!_db)      ||
          (!d_internal_sqlite_name_ok(_name)) )
     {
         // a failure answers no, where there is somewhere to say it
@@ -160,8 +160,8 @@ int d_sqlite_has_database_s(
         return SQLITE_MISUSE;
     }
 
-    *_exists = ( (sqlite3_stricmp(_name, "main") == 0) ||
-                 (sqlite3_stricmp(_name, "temp") == 0) ||
+    *_exists = ( (sqlite3_stricmp(_name, "main") == 0)  ||
+                 (sqlite3_stricmp(_name, "temp") == 0)  ||
                  (sqlite3_db_readonly(_db, _name) >= 0) );
 
     return SQLITE_OK;
@@ -181,8 +181,8 @@ int d_sqlite_attach_database(
 )
 {
     // parameter validation
-    if ( (!_db)                              ||
-         (!_path)                            ||
+    if ( (!_db)    ||
+         (!_path)  ||
          (!d_internal_sqlite_name_ok(_name)) )
     {
         return SQLITE_MISUSE;
@@ -357,8 +357,8 @@ int d_sqlite_delete_database_file(
     }
 
     // a file that was not there is an error unless the caller allowed it
-    if ( (result == SQLITE_OK) &&
-         (missing)             &&
+    if ( (result == SQLITE_OK)  &&
+         (missing)              &&
          (!(_flags & D_DB_IF_EXISTS)) )
     {
         result = D_DB_NOT_FOUND;
@@ -483,9 +483,9 @@ int d_sqlite_serialize(
 )
 {
     // parameter validation
-    if ( (!_db)                                 ||
-         (!_bytes)                              ||
-         (!_size)                               ||
+    if ( (!_db)     ||
+         (!_bytes)  ||
+         (!_size)   ||
          (!d_internal_sqlite_schema_ok(_schema)) )
     {
         return SQLITE_MISUSE;
@@ -582,9 +582,9 @@ int d_sqlite_deserialize(
 )
 {
     // parameter validation
-    if ( (!_db)                                 ||
+    if ( (!_db)             ||
          ( (!_bytes) &&
-           (_size != 0u) )                      ||
+           (_size != 0u) )  ||
          (!d_internal_sqlite_schema_ok(_schema)) )
     {
         return SQLITE_MISUSE;

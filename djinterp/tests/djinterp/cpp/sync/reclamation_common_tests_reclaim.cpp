@@ -48,11 +48,11 @@ bool tests_reclaim_frees_matching_nodes()
     list.retire(new int(1), log.deleter_for());
     list.retire(new int(2), log.deleter_for());
 
-    const std::size_t freed = list.reclaim_if(
-        [](const DReclaimList<int>::DEntry&) { return true; });
+    const std::size_t freed =
+        list.reclaim_if([](const DReclaimList<int>::DEntry&) { return true; });
 
-    return ( (freed == 2)          &&
-             (list.pending() == 0) &&
+    return ( (freed == 2)           &&
+             (list.pending() == 0)  &&
              (log.count() == 2) );
 }
 
@@ -73,11 +73,11 @@ bool tests_reclaim_keeps_non_matching_nodes()
     list.retire(new int(1), log.deleter_for());
     list.retire(new int(2), log.deleter_for());
 
-    const std::size_t freed = list.reclaim_if(
-        [](const DReclaimList<int>::DEntry&) { return false; });
+    const std::size_t freed =
+        list.reclaim_if([](const DReclaimList<int>::DEntry&) { return false; });
 
-    const bool kept = ( (freed == 0)          &&
-                        (list.pending() == 2) &&
+    const bool kept = ( (freed == 0)           &&
+                        (list.pending() == 2)  &&
                         (log.count() == 0) );
 
     list.force_reclaim();
@@ -106,11 +106,11 @@ bool tests_reclaim_returns_the_count()
     }
 
     // approve tags 0 and 2 only
-    const std::size_t freed = list.reclaim_if(
-        [](const DReclaimList<int>::DEntry& _entry)
-        {
-            return ((_entry.tag == 0) || (_entry.tag == 2));
-        });
+    const std::size_t freed =
+        list.reclaim_if([](const DReclaimList<int>::DEntry& _entry)
+                        {
+                            return ((_entry.tag == 0) || (_entry.tag == 2));
+                        });
 
     const bool counted = ( (freed == 2) &&
                            (list.pending() == 3) );
@@ -189,15 +189,15 @@ bool tests_reclaim_preserves_survivor_order()
     list.reclaim_if(epoch_is_safe(2));        // frees {0,1}
 
     const bool first_pass =
-        ( (log.count() == 2)  &&
-          (log.freed[0] == 0) &&
+        ( (log.count() == 2)   &&
+          (log.freed[0] == 0)  &&
           (log.freed[1] == 1) );
 
     list.force_reclaim();                     // frees {2,3}
 
     const bool second_pass =
-        ( (log.count() == 4)  &&
-          (log.freed[2] == 2) &&
+        ( (log.count() == 4)   &&
+          (log.freed[2] == 2)  &&
           (log.freed[3] == 3) );
 
     return (first_pass && second_pass);
@@ -230,18 +230,18 @@ bool tests_reclaim_compacts_non_contiguous_survivors()
         });
 
     const bool odds_gone =
-        ( (freed == 2)          &&
-          (list.pending() == 3) &&
-          (log.count() == 2)    &&
-          (log.freed[0] == 1)   &&
+        ( (freed == 2)           &&
+          (list.pending() == 3)  &&
+          (log.count() == 2)     &&
+          (log.freed[0] == 1)    &&
           (log.freed[1] == 3) );
 
     list.force_reclaim();
 
     const bool evens_in_order =
-        ( (log.count() == 5)  &&
-          (log.freed[2] == 0) &&
-          (log.freed[3] == 2) &&
+        ( (log.count() == 5)   &&
+          (log.freed[2] == 0)  &&
+          (log.freed[3] == 2)  &&
           (log.freed[4] == 4) );
 
     return (odds_gone && evens_in_order);
@@ -262,15 +262,15 @@ bool tests_reclaim_on_an_empty_list_is_a_no_op()
 
     bool predicate_ran = false;
 
-    const std::size_t freed = list.reclaim_if(
-        [&predicate_ran](const DReclaimList<int>::DEntry&)
-        {
-            predicate_ran = true;
-            return true;
-        });
+    const std::size_t freed =
+        list.reclaim_if([&predicate_ran](const DReclaimList<int>::DEntry&)
+                        {
+                            predicate_ran = true;
+                            return true;
+                        });
 
-    return ( (freed == 0)          &&
-             (list.pending() == 0) &&
+    return ( (freed == 0)           &&
+             (list.pending() == 0)  &&
              (!predicate_ran) );
 }
 
@@ -291,15 +291,15 @@ bool tests_reclaim_can_free_everything()
         list.retire(new int(i), log.deleter_for());
     }
 
-    const std::size_t first = list.reclaim_if(
-        [](const DReclaimList<int>::DEntry&) { return true; });
+    const std::size_t first =
+        list.reclaim_if([](const DReclaimList<int>::DEntry&) { return true; });
 
-    const std::size_t second = list.reclaim_if(
-        [](const DReclaimList<int>::DEntry&) { return true; });
+    const std::size_t second =
+        list.reclaim_if([](const DReclaimList<int>::DEntry&) { return true; });
 
-    return ( (first == 6)          &&
-             (second == 0)         &&
-             (list.pending() == 0) &&
+    return ( (first == 6)           &&
+             (second == 0)          &&
+             (list.pending() == 0)  &&
              (log.count() == 6) );
 }
 
@@ -329,8 +329,8 @@ bool tests_force_reclaim_frees_all_regardless()
     // ... but force_reclaim frees it all
     list.force_reclaim();
 
-    return ( (scanned == 0)        &&
-             (list.pending() == 0) &&
+    return ( (scanned == 0)         &&
+             (list.pending() == 0)  &&
              (log.count() == 3) );
 }
 
@@ -368,8 +368,8 @@ bool tests_force_reclaim_on_an_empty_list_is_a_no_op()
     const std::size_t first  = list.force_reclaim();
     const std::size_t second = list.force_reclaim();
 
-    return ( (first == 0)  &&
-             (second == 0) &&
+    return ( (first == 0)   &&
+             (second == 0)  &&
              (list.pending() == 0) );
 }
 
@@ -394,8 +394,8 @@ bool tests_reclaim_tolerates_a_non_deleting_deleter()
 
     list.force_reclaim();
 
-    return ( (deleter_calls == 1) &&
-             (pooled_node == 42)  &&
+    return ( (deleter_calls == 1)  &&
+             (pooled_node == 42)   &&
              (list.pending() == 0) );
 }
 
@@ -424,20 +424,20 @@ bool tests_rcu_scheme_reproduces_epoch_reclamation()
     const std::size_t reclaimed = list.reclaim_if(epoch_is_safe(2));
 
     const bool boundary_ok =
-        ( (reclaimed == 2)      &&
-          (list.pending() == 2) &&
-          (log.count() == 2)    &&
-          (log.freed[0] == 0)   &&
+        ( (reclaimed == 2)       &&
+          (list.pending() == 2)  &&
+          (log.count() == 2)     &&
+          (log.freed[0] == 0)    &&
           (log.freed[1] == 1) );
 
     // the reader leaves; the frontier moves past everything retired so far
     const std::size_t rest = list.reclaim_if(epoch_is_safe(4));
 
     const bool drained =
-        ( (rest == 2)           &&
-          (list.pending() == 0) &&
-          (log.count() == 4)    &&
-          (log.freed[2] == 2)   &&
+        ( (rest == 2)            &&
+          (list.pending() == 0)  &&
+          (log.count() == 4)     &&
+          (log.freed[2] == 2)    &&
           (log.freed[3] == 3) );
 
     return (boundary_ok && drained);
@@ -479,23 +479,22 @@ bool tests_hazard_scheme_reproduces_protected_reclamation()
         list.reclaim_if(pointer_is_unprotected(&hazards));
 
     const bool protected_survive =
-        ( (reclaimed == 2)      &&
-          (list.pending() == 2) &&
-          (log.count() == 2)    &&
-          (log.freed[0] == 0)   &&
+        ( (reclaimed == 2)       &&
+          (list.pending() == 2)  &&
+          (log.count() == 2)     &&
+          (log.freed[0] == 0)    &&
           (log.freed[1] == 2) );
 
     // the readers release their records
     hazards.clear();
 
-    const std::size_t rest =
-        list.reclaim_if(pointer_is_unprotected(&hazards));
+    const std::size_t rest = list.reclaim_if(pointer_is_unprotected(&hazards));
 
     const bool drained =
-        ( (rest == 2)           &&
-          (list.pending() == 0) &&
-          (log.count() == 4)    &&
-          (log.freed[2] == 1)   &&
+        ( (rest == 2)            &&
+          (list.pending() == 0)  &&
+          (log.count() == 4)     &&
+          (log.freed[2] == 1)    &&
           (log.freed[3] == 3) );
 
     return (protected_survive && drained);
@@ -534,8 +533,8 @@ bool tests_both_schemes_share_one_engine()
         list.reclaim_if(pointer_is_unprotected(&hazards));
 
     const bool both_honoured =
-        ( (by_epoch == 1)       &&
-          (by_pointer == 0)     &&
+        ( (by_epoch == 1)    &&
+          (by_pointer == 0)  &&
           (list.pending() == 1) );
 
     hazards.clear();

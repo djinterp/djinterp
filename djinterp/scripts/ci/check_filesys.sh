@@ -39,7 +39,9 @@
 # need the multilib packages, and a compiler that cannot link fails the run
 # unless ALLOW_SKIP=1 says the gap is known. The number of configurations
 # that reported is compared with the matrix's, so that a row lost to an
-# edit fails too.
+# edit fails too. CI runs it on every push and pull request (the
+# repository's .github/workflows/ci.yml, its filesys job), with the multilib
+# packages installed, so that no row is skipped there.
 #
 #   usage:   bash scripts/ci/check_filesys.sh
 #   env:     ALLOW_SKIP      1 lets a configuration whose compiler cannot
@@ -53,7 +55,7 @@
 # path:      /scripts/ci/check_filesys.sh
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.14
-#                                                            revised: 2026.10.14
+#                                                            revised: 2026.12.18
 #*******************************************************************************
 # the flag lists below are split into words on purpose, everywhere
 # shellcheck disable=SC2086

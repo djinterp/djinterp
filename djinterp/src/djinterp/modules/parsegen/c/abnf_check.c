@@ -203,10 +203,10 @@ d_parsegen_abnf_check_internal_facts(
                                              nodes,
                                              sizeof(int32_t));
 
-    if ( (!node_facts) ||
-         (!rule_facts) ||
-         (!work)       ||
-         (!mark)       ||
+    if ( (!node_facts)  ||
+         (!rule_facts)  ||
+         (!work)        ||
+         (!mark)        ||
          (!stack) )
     {
         return -1;
@@ -329,11 +329,11 @@ d_parsegen_abnf_check_internal_unit(
 
     // nor is a sequence of two or more such members, or any kind not listed
     if ( (solid > 1u)                                                   ||
-         ( (n->kind != (uint16_t)D_PARSEGEN_NODE_SEQUENCE)           &&
-           (n->kind != (uint16_t)D_PARSEGEN_NODE_UNORDERED_CHOICE)   &&
-           (n->kind != (uint16_t)D_PARSEGEN_NODE_ORDERED_CHOICE)     &&
-           (n->kind != (uint16_t)D_PARSEGEN_NODE_REPEAT)             &&
-           (n->kind != (uint16_t)D_PARSEGEN_NODE_CAPTURE)            &&
+         ( (n->kind != (uint16_t)D_PARSEGEN_NODE_SEQUENCE)          &&
+           (n->kind != (uint16_t)D_PARSEGEN_NODE_UNORDERED_CHOICE)  &&
+           (n->kind != (uint16_t)D_PARSEGEN_NODE_ORDERED_CHOICE)    &&
+           (n->kind != (uint16_t)D_PARSEGEN_NODE_REPEAT)            &&
+           (n->kind != (uint16_t)D_PARSEGEN_NODE_CAPTURE)           &&
            (n->kind != (uint16_t)D_PARSEGEN_NODE_HANDLE) )              )
     {
         return;
@@ -561,15 +561,15 @@ d_parsegen_abnf_check_internal_cycles_arrays(
                                                              rules,
                                                              1u);
 
-    if ( (!_cycles->from)     ||
-         (!_cycles->to)       ||
-         (!_cycles->index)    ||
-         (!_cycles->order)    ||
-         (!_cycles->low)      ||
-         (!_cycles->stack)    ||
-         (!_cycles->calls)    ||
-         (!_cycles->cursor)   ||
-         (!_cycles->on_stack) ||
+    if ( (!_cycles->from)      ||
+         (!_cycles->to)        ||
+         (!_cycles->index)     ||
+         (!_cycles->order)     ||
+         (!_cycles->low)       ||
+         (!_cycles->stack)     ||
+         (!_cycles->calls)     ||
+         (!_cycles->cursor)    ||
+         (!_cycles->on_stack)  ||
          (!_cycles->cyclic) )
     {
         return -1;
@@ -767,11 +767,11 @@ d_parsegen_abnf_finish(
 
     // a reference to nothing, or a rule only ever extended, ends it here
     if ( (d_parsegen_abnf_check_internal_undefined(_grammar,
-                                                   _diag) > 0u) ||
+                                                   _diag) > 0u)  ||
          (d_parsegen_grammar_compose_check(_grammar,
-                                           _diag) != 0)         ||
+                                           _diag) != 0)          ||
          (d_parsegen_grammar_resolve(_grammar,
-                                     _diag) != 0)               )
+                                     _diag) != 0)                )
     {
         return -1;
     }

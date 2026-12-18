@@ -230,9 +230,9 @@ d_tests_array_filter_builder_multi_step(
             result &= D_TEST_CHECK_MSG(
                           _suite,
                           "builder_multi_where_values",
-                          ( (out[0] == 2) &&
-                            (out[1] == 4) &&
-                            (out[2] == 6) &&
+                          ( (out[0] == 2)  &&
+                            (out[1] == 4)  &&
+                            (out[2] == 6)  &&
                             (out[3] == 8) ),
                           "Builder multi-where should yield {2, 4, 6, 8}");
         }
@@ -292,8 +292,8 @@ d_tests_array_filter_builder_multi_step(
             result &= D_TEST_CHECK_MSG(
                           _suite,
                           "builder_skip_take_values",
-                          ( (out[0] == 2) &&
-                            (out[1] == 3) &&
+                          ( (out[0] == 2)  &&
+                            (out[1] == 3)  &&
                             (out[2] == 4) ),
                           "skip(2)->take(3) should yield {2, 3, 4}");
         }

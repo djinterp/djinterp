@@ -31,9 +31,9 @@ d_internal_is_space(
     char _byte
 )
 {
-    return ( (_byte == ' ')  ||
-             (_byte == '\t') ||
-             (_byte == '\r') ||
+    return ( (_byte == ' ')   ||
+             (_byte == '\t')  ||
+             (_byte == '\r')  ||
              (_byte == '\n') );
 }
 
@@ -185,9 +185,9 @@ d_internal_tag(
     const size_t name    = at;
 
     // the name runs to white space, `/` or `>`
-    while ( (at < _xml->length)                      &&
-            (!d_internal_is_space(_xml->text[at]))   &&
-            (_xml->text[at] != '/')                  &&
+    while ( (at < _xml->length)                     &&
+            (!d_internal_is_space(_xml->text[at]))  &&
+            (_xml->text[at] != '/')                 &&
             (_xml->text[at] != '>') )
     {
         at++;
@@ -233,8 +233,8 @@ d_internal_tag(
                                _out);
     }
 
-    const bool empty = ( (!closing) &&
-                         (at > attributes) &&
+    const bool empty = ( (!closing)         &&
+                         (at > attributes)  &&
                          (_xml->text[at - 1u] == '/') );
 
     _out->kind              = closing ? D_XML_CLOSE
@@ -347,10 +347,10 @@ d_xml_is(
 )
 {
     // only a tag has a name
-    if ( (!_token)                                  ||
-         (!_local_name)                             ||
-         ( (_token->kind != D_XML_START) &&
-           (_token->kind != D_XML_EMPTY) &&
+    if ( (!_token)       ||
+         (!_local_name)  ||
+         ( (_token->kind != D_XML_START)  &&
+           (_token->kind != D_XML_EMPTY)  &&
            (_token->kind != D_XML_CLOSE) ) )
     {
         return false;
@@ -388,8 +388,8 @@ d_xml_attribute(
 )
 {
     // only a start or empty-element tag carries attributes
-    if ( (!_token)                                  ||
-         (!_name)                                   ||
+    if ( (!_token)  ||
+         (!_name)   ||
          ( (_token->kind != D_XML_START) &&
            (_token->kind != D_XML_EMPTY) ) )
     {
@@ -413,8 +413,8 @@ d_xml_attribute(
         const size_t name = at;
 
         // the name runs to `=` or white space
-        while ( (at < length)                       &&
-                (text[at] != '=')                   &&
+        while ( (at < length)      &&
+                (text[at] != '=')  &&
                 (!d_internal_is_space(text[at])) )
         {
             at++;
@@ -616,8 +616,8 @@ d_internal_reference(
     const size_t  first = at;
 
     // the digits run to the `;`, and a value past Unicode stops counting
-    while ( (at < _length)  &&
-            (_raw[at] != ';') &&
+    while ( (at < _length)     &&
+            (_raw[at] != ';')  &&
             (code <= 0x10FFFFul) )
     {
         const char digit = _raw[at];
@@ -629,14 +629,14 @@ d_internal_reference(
         {
             value = digit - '0';
         }
-        else if ( (hex)          &&
-                  (digit >= 'a') &&
+        else if ( (hex)           &&
+                  (digit >= 'a')  &&
                   (digit <= 'f') )
         {
             value = digit - 'a' + 10;
         }
-        else if ( (hex)          &&
-                  (digit >= 'A') &&
+        else if ( (hex)           &&
+                  (digit >= 'A')  &&
                   (digit <= 'F') )
         {
             value = digit - 'A' + 10;
@@ -652,8 +652,8 @@ d_internal_reference(
     }
 
     // a reference must have digits and end with `;`
-    if ( (at == first)        ||
-         (at >= _length)      ||
+    if ( (at == first)    ||
+         (at >= _length)  ||
          (_raw[at] != ';') )
     {
         return 0u;

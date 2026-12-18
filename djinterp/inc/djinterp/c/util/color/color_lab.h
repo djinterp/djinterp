@@ -18,8 +18,8 @@
 *
 * OPTIONS
 * -------
-*   None at run time: every function takes its color and its operands by value
-* and returns the result.
+*   None: nothing in this header is chosen at run time. Every function takes its
+* color and its operands by value and returns the result.
 *
 * CONFIGURATION
 * -------------
@@ -32,7 +32,7 @@
 * path:      /inc/djinterp/c/util/color/color_lab.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.20
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -65,6 +65,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../djinterp.h"  // framework root
 #include "./color_common.h"  // D_COLOR_NS_OPEN, D_COLOR_FN, D_COLOR_LITERAL
+
 
 D_COLOR_NS_OPEN
 
@@ -226,8 +227,8 @@ d_color_xyz_is_valid(
     struct dj_color_xyz _xyz
 )
 {
-    return ( (_xyz.x >= 0.0f) &&
-             (_xyz.y >= 0.0f) &&
+    return ( (_xyz.x >= 0.0f)  &&
+             (_xyz.y >= 0.0f)  &&
              (_xyz.z >= 0.0f) );
 }
 

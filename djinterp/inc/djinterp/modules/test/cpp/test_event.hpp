@@ -64,13 +64,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/modules/test/cpp/test_event.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.17
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 /*
@@ -78,8 +78,7 @@ TABLE OF CONTENTS
 =================
 1.  THE NODE
     --------
-    1.  DTestObject
-    2.  DBasicTest
+    1.  DBasicTest
 2.  THE BUILT-IN ALPHABET
     ---------------------
     1.  The session
@@ -117,29 +116,27 @@ TABLE OF CONTENTS
 NS_DJINTERP
 NS_TEST
 
-
-//==============================================================================
-// 1.  THE NODE
-//==============================================================================
-//   the node every lifecycle tag carries, declared and not defined. Its
-// default metadata, DTestMetadata (DBasicMetadata<>), is not declared here: it
-// comes as an alias from test_common.hpp, where DBasicMetadata and its
-// default arguments are declared, and is named below only to spell
-// DBasicTest's arguments, for which an incomplete DBasicMetadata<> is enough.
-
-// 1.1    DTestObject
-//------------------------------------------------------------------------------
-// DTestObject
-//   struct: the node template, declared here and completed in test_object.hpp.
-// It is declared without default arguments, which test_object.hpp gives; the
-// payloads below name only a pointer to it, for which an incomplete type is
-// enough. The parameters are the primary template's in test_object.hpp.
+// forward declarations
+// DTestObject: the node template, completed in test_object.hpp, declared
+// without the default arguments test_object.hpp gives; the payloads below name
+// only a pointer to it, for which an incomplete type is enough. The parameters
+// are the primary template's in test_object.hpp.
 template<typename    StatusType,
          typename    MetadataContainer,
          typename... Options>
 struct DTestObject;
 
-// 1.2    DBasicTest
+
+//==============================================================================
+// 1.  THE NODE
+//==============================================================================
+//   the node every lifecycle tag carries, declared above and not defined. Its
+// default metadata, DTestMetadata (DBasicMetadata<>), is not declared here: it
+// comes as an alias from test_common.hpp, where DBasicMetadata and its
+// default arguments are declared, and is named below only to spell
+// DBasicTest's arguments, for which an incomplete DBasicMetadata<> is enough.
+
+// 1.1    DBasicTest
 //------------------------------------------------------------------------------
 // DBasicTest
 //   type: the default node (DTestObject<>), which every lifecycle tag carries

@@ -57,13 +57,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/cpp/util/document/document_template.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.24
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -126,8 +126,7 @@ using DBindingEnv = std::function<std::string(const std::string&)>;
  * @param[in] _values  the names and their values, taken over.
  * @return the environment.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DBindingEnv
 map_bindings(
     std::map<std::string, std::string> _values
@@ -164,8 +163,7 @@ map_bindings(
  * @param[in] _outer  the environment around it.
  * @return the environment.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DBindingEnv
 scoped_bindings(
     const std::string& _scope,
@@ -428,8 +426,7 @@ private:
  * @param[in] _style  the style's name; empty for none.
  * @return the element.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DTemplateElement
 tmpl_heading(
     std::size_t        _level,
@@ -454,8 +451,7 @@ tmpl_heading(
  * @param[in] _style  the style's name; empty for none.
  * @return the element.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DTemplateElement
 tmpl_paragraph(
     const std::string& _text,
@@ -479,8 +475,7 @@ tmpl_paragraph(
  * @param[in] _style  the style's name; empty for none.
  * @return the element.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DTemplateElement
 tmpl_key_value(
     const std::string& _key,
@@ -503,8 +498,7 @@ tmpl_key_value(
  *
  * @return the element.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DTemplateElement
 tmpl_rule()
 {
@@ -521,8 +515,7 @@ tmpl_rule()
  * @param[in] _amount  how much, in points or the dialect's own unit.
  * @return the element.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DTemplateElement
 tmpl_space(
     double _amount = 6.0
@@ -541,8 +534,7 @@ tmpl_space(
  *
  * @return the element.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DTemplateElement
 tmpl_page_break()
 {
@@ -560,8 +552,7 @@ tmpl_page_break()
  * @param[in] _items    the items, each an element whose text may carry tokens.
  * @return the element.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DTemplateElement
 tmpl_list(
     bool                                 _ordered,
@@ -587,8 +578,7 @@ tmpl_list(
  *                       repeat("modules", ...) exposes {modules.name}.
  * @return the element.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DTemplateElement
 tmpl_repeat(
     const std::string&                   _sequence,
@@ -616,8 +606,7 @@ tmpl_repeat(
  * @param[in] _scope     the scope's name; the sequence's name where empty.
  * @return the element.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DTemplateElement
 tmpl_table(
     const std::string&                   _sequence,
@@ -644,8 +633,7 @@ tmpl_table(
  * @param[in] _style   the style's name; empty for none.
  * @return the element.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DTemplateElement
 tmpl_column(
     const std::string& _header,
@@ -677,8 +665,7 @@ tmpl_column(
  * @param[in] _name  the slot's name.
  * @return the element.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DTemplateElement
 tmpl_slot(
     const std::string& _name
@@ -737,8 +724,7 @@ NS_INTERNAL
      * @param[in] _env     the environment.
      * @return the text.
      */
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     std::string
     interpolate_helper(
         const std::string& _source,
@@ -772,8 +758,7 @@ NS_INTERNAL
      * @param[in] _element  the element.
      * @return the hints.
      */
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     DDocAttributes
     element_attrs_helper(
         const DTemplateElement& _element
@@ -904,10 +889,9 @@ NS_INTERNAL
 
                 for (std::size_t _i = 0; _i < _n; ++_i)
                 {
-                    const DBindingEnv _row =
-                        scoped_bindings(_element.scope,
-                                        _sequence.at(_i),
-                                        _context.values);
+                    const DBindingEnv _row = scoped_bindings(_element.scope,
+                                                             _sequence.at(_i),
+                                                             _context.values);
 
                     _renderer.begin_row(DDocAttributes());
 

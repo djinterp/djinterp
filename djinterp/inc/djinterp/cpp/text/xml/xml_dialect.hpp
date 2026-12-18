@@ -32,17 +32,18 @@
 *
 * OPTIONS
 * -------
-*   None: a dialect is a template argument, fixed at compile time.
+*   None: nothing in this header is chosen at run time. A dialect is a template
+* argument, fixed at compile time.
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/cpp/text/xml/xml_dialect.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.09
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 /*
@@ -133,8 +134,8 @@ NS_INTERNAL
         DXmlDialectFlag _flag
     )
     {
-        return ( (_flag == DXmlDialectFlag::canonical_1_0) ||
-                 (_flag == DXmlDialectFlag::canonical_1_1) ||
+        return ( (_flag == DXmlDialectFlag::canonical_1_0)  ||
+                 (_flag == DXmlDialectFlag::canonical_1_1)  ||
                  (_flag == DXmlDialectFlag::canonical_exclusive_1_0) );
     }
 
@@ -221,9 +222,9 @@ NS_INTERNAL
     )
     {
         return ( ( (_c >= 'A') &&
-                   (_c <= 'Z') ) ||
+                   (_c <= 'Z') )  ||
                  ( (_c >= 'a') &&
-                   (_c <= 'z') ) ||
+                   (_c <= 'z') )  ||
                  (_c == '_') );
     }
 
@@ -240,11 +241,11 @@ NS_INTERNAL
         char _c
     )
     {
-        return ( (xml_dialect_is_name_start_char_helper(_c)) ||
+        return ( (xml_dialect_is_name_start_char_helper(_c))  ||
                  ( (_c >= '0') &&
-                   (_c <= '9') )                             ||
-                 (_c == '-')                                 ||
-                 (_c == '.')                                 ||
+                   (_c <= '9') )                              ||
+                 (_c == '-')                                  ||
+                 (_c == '.')                                  ||
                  (_c == ':') );
     }
 
@@ -352,8 +353,7 @@ struct DXmlDialect
      *
      * @return "1.1" or "1.0".
      */
-    static
-    D_CONSTEXPR
+    static D_CONSTEXPR
     const char* xml_version_string()
     {
         return internal::xml_dialect_default_xml_version_helper(Flag);
@@ -364,8 +364,7 @@ struct DXmlDialect
      *
      * @return the encoding.
      */
-    static
-    D_CONSTEXPR
+    static D_CONSTEXPR
     DXmlEncoding default_encoding()
     {
         return internal::xml_dialect_default_encoding_helper(Flag);
@@ -377,8 +376,7 @@ struct DXmlDialect
      *
      * @return the URI, or "" otherwise.
      */
-    static
-    D_CONSTEXPR
+    static D_CONSTEXPR
     const char* default_namespace_uri()
     {
         return internal::xml_dialect_default_namespace_uri_helper(Flag);
@@ -456,7 +454,7 @@ struct DXmlDialect
     // namespaced elements.
     static D_CONSTEXPR_VAR bool emit_namespace_declarations =
         ( (Flag != DXmlDialectFlag::custom) &&
-              (Flag != DXmlDialectFlag::unspecified) );
+          (Flag != DXmlDialectFlag::unspecified) );
 
     /// character set rules
 
@@ -490,8 +488,7 @@ struct DXmlDialect
      * @param[in] _name  the name.
      * @return true if it is well formed.
      */
-    static
-    D_CONSTEXPR
+    static D_CONSTEXPR
     bool is_valid_element_name(
         const char* _name
     )
@@ -506,8 +503,7 @@ struct DXmlDialect
      * @param[in] _name  the name.
      * @return true if it is well formed.
      */
-    static
-    D_CONSTEXPR
+    static D_CONSTEXPR
     bool is_valid_attribute_name(
         const char* _name
     )

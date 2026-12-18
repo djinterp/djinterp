@@ -122,8 +122,8 @@ bool d_tests_dfile_fwrite_all(struct dj_test_suite* _suite)
     // test 3: overwrite existing
     result = d_file_write_all(path_buf, "new", 3);
     read_content = (char*)d_file_read_all(path_buf, &read_size);
-    test_overwrite = (result == 0) &&
-                     (read_content != NULL) &&
+    test_overwrite = (result == 0)           &&
+                     (read_content != NULL)  &&
                      (strcmp(read_content, "new") == 0);
 
     if (read_content)

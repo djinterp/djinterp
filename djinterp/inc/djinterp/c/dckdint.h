@@ -35,15 +35,15 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own: env's D_ENV_C_HAS_STDCKDINT_H and
-* D_ENV_COMPILER_HAS_OVERFLOW_BUILTINS choose the tier, and a build that
-* defines either to 0 first gets a lower one.
+*   None: no knob of its own changes it. env's D_ENV_C_HAS_STDCKDINT_H and
+* D_ENV_COMPILER_HAS_OVERFLOW_BUILTINS choose the tier, and a build that defines
+* either to 0 first gets a lower one.
 *
 *
 * path:      /inc/djinterp/c/dckdint.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -137,8 +137,7 @@ D_EXTERN_C_BEGIN
  * @param[in]  _b       the second addend.
  * @return true when _a + _b exceeds SIZE_MAX, false when it fits.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 bool
 d_ckd_add(
     size_t* _result,
@@ -174,8 +173,7 @@ d_ckd_add(
  * @param[in]  _b       the subtrahend.
  * @return true when _b exceeds _a, false when the difference fits.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 bool
 d_ckd_sub(
     size_t* _result,
@@ -211,8 +209,7 @@ d_ckd_sub(
  * @param[in]  _b       the second factor: an element's size, typically.
  * @return true when _a * _b exceeds SIZE_MAX, false when it fits.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 bool
 d_ckd_mul(
     size_t* _result,

@@ -66,13 +66,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/cpp/util/document/templates/markup_document_renderer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.23
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -256,8 +256,7 @@ D_CONSTEXPR_INLINE_VAR const char* markup_attr_height = "markup_height";
  *
  * @return the profile, as the default constructor makes it.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DMarkupProfile
 xml_markup_profile()
 {
@@ -272,8 +271,7 @@ xml_markup_profile()
  *
  * @return the profile.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DMarkupProfile
 html_markup_profile()
 {
@@ -326,8 +324,7 @@ struct DMarkupProfileFor
      *
      * @return the XML profile.
      */
-    D_NODISCARD
-    static
+    D_NODISCARD static
     DMarkupProfile get()
     {
         return xml_markup_profile();
@@ -344,8 +341,7 @@ struct DMarkupProfileFor<DHtmlEscapePolicy>
      *
      * @return the HTML profile.
      */
-    D_NODISCARD
-    static
+    D_NODISCARD static
     DMarkupProfile get()
     {
         return html_markup_profile();
@@ -967,8 +963,8 @@ public:
 
         // a cell with no alignment of its own inherits its column's
         if ( (!attr_has(_attrs,
-                        doc_attr_align))          &&
-             (m_cell_index < m_col_aligns.size()) &&
+                        doc_attr_align))           &&
+             (m_cell_index < m_col_aligns.size())  &&
              (!m_col_aligns[m_cell_index].empty()) )
         {
             _merged.set(doc_attr_align,
@@ -1494,8 +1490,7 @@ private:
      *
      * @return 14.
      */
-    D_NODISCARD
-    static
+    D_NODISCARD static
     size_type vocabulary_size() D_NOEXCEPT
     {
         return size_type(14);
@@ -1508,8 +1503,7 @@ private:
      * @param[in] _index  the key's index, below vocabulary_size().
      * @return the key, or "" past the last.
      */
-    D_NODISCARD
-    static
+    D_NODISCARD static
     const char* vocabulary_key(
         size_type _index
     ) D_NOEXCEPT
@@ -1786,8 +1780,7 @@ private:
      * @param[in] _value  the number.
      * @return the token.
      */
-    D_NODISCARD
-    static
+    D_NODISCARD static
     std::string trimmed_number(
         double _value
     )

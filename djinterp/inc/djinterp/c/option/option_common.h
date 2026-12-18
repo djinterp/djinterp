@@ -69,13 +69,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/c/option/option_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

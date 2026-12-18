@@ -56,13 +56,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/modules/test/cpp/output/test_report.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.26
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -135,8 +135,7 @@ enum class DReportVerdict
  *         read as no pass, so a banner never claims success for an unfinished
  *         run.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 const char*
 report_verdict_word(
     DReportVerdict _verdict
@@ -172,8 +171,7 @@ report_verdict_word(
  * @param[in] _verdict  the verdict.
  * @return `true` when it is `passed`.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 bool
 report_verdict_is_pass(
     DReportVerdict _verdict
@@ -195,8 +193,7 @@ NS_INTERNAL
      * @param[in] _errors   how many errored.
      * @return the verdict.
      */
-    D_NODISCARD
-    D_INLINE
+    D_NODISCARD D_INLINE
     DReportVerdict
     verdict_from_counts_helper(
         std::size_t _passed,
@@ -1382,8 +1379,7 @@ struct DTestReport
  *         zero. Any counts give it whole, with its decimals and its sign, as
  *         C's d_test_report_pass_rate does.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 std::string
 report_pass_rate(
     std::size_t _passed,
@@ -1417,8 +1413,7 @@ report_pass_rate(
  * @param[in] _total   how many in all.
  * @return the fraction.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 std::string
 report_ratio(
     std::size_t _passed,
@@ -1454,8 +1449,7 @@ NS_INTERNAL
      * @param[in] _raw  the text.
      * @return the cleaned text, of the same length.
      */
-    D_NODISCARD
-    D_INLINE
+    D_NODISCARD D_INLINE
     std::string
     sanitize_file_component_helper(
         const std::string& _raw
@@ -1469,17 +1463,17 @@ NS_INTERNAL
         for (std::size_t i = 0; i < _raw.size(); ++i)
         {
             const char c       = _raw[i];
-            const bool hostile = ( (c == '/')  ||
-                                   (c == '\\') ||
-                                   (c == ':')  ||
-                                   (c == '*')  ||
-                                   (c == '?')  ||
-                                   (c == '"')  ||
-                                   (c == '<')  ||
-                                   (c == '>')  ||
-                                   (c == '|')  ||
-                                   (c == ' ')  ||
-                                   (c == '\t') ||
+            const bool hostile = ( (c == '/')   ||
+                                   (c == '\\')  ||
+                                   (c == ':')   ||
+                                   (c == '*')   ||
+                                   (c == '?')   ||
+                                   (c == '"')   ||
+                                   (c == '<')   ||
+                                   (c == '>')   ||
+                                   (c == '|')   ||
+                                   (c == ' ')   ||
+                                   (c == '\t')  ||
                                    (static_cast<unsigned char>(c) < 0x20) );
 
             out.push_back(hostile ? '_' : c);
@@ -1560,8 +1554,7 @@ NS_INTERNAL
      * @param[in] _value  what to put in its place.
      * @return the rewritten text; `_s` itself when `_token` is empty.
      */
-    D_NODISCARD
-    D_INLINE
+    D_NODISCARD D_INLINE
     std::string
     replace_all_helper(
         const std::string& _s,
@@ -1629,8 +1622,7 @@ NS_END  // internal
  * a placeholder brings in (a module named "{ext}", say) is not read as a
  * placeholder in turn. C's d_test_report_file_name does the same.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 std::string
 expand_report_file_name(
     const std::string& _pattern,

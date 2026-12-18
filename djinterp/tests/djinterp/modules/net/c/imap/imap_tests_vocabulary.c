@@ -679,9 +679,9 @@ d_tests_imap_vocabulary_check(
 
     const bool outside =
         ( (strcmp(_vocabulary->name(_vocabulary->count),
-                  _vocabulary->unknown) == 0) &&
+                  _vocabulary->unknown) == 0)  &&
           (strcmp(_vocabulary->name(-1),
-                  _vocabulary->unknown) == 0) &&
+                  _vocabulary->unknown) == 0)  &&
           ( (_vocabulary->find == NULL) ||
             (_vocabulary->find(d_pack_text_from_cstr("X-NOT-A-NAME")) ==
              _vocabulary->missing) ) );
@@ -727,30 +727,30 @@ d_tests_imap_lookup_refusals(
 
     const bool refused =
         ( (d_tests_imap_auth_find(d_pack_text_from_cstr("login-command")) ==
-           -1)                                                          &&
+           -1)                                                           &&
           (d_tests_imap_auth_find(d_pack_text_from_cstr("AUTH=PLAIN")) ==
-           -1)                                                          &&
+           -1)                                                           &&
           (d_tests_imap_capability_find(
-               d_pack_text_from_cstr("APPENDLIMIT=5")) == -1)           &&
+               d_pack_text_from_cstr("APPENDLIMIT=5")) == -1)            &&
           (d_tests_imap_capability_find(
-               d_pack_text_from_cstr("AUTH=PLAIN")) == -1)              &&
-          (d_tests_imap_flag_find(d_pack_text_from_cstr("Seen")) == -1) &&
+               d_pack_text_from_cstr("AUTH=PLAIN")) == -1)               &&
+          (d_tests_imap_flag_find(d_pack_text_from_cstr("Seen")) == -1)  &&
           (d_imap_code_from_name(d_pack_text_from_cstr("")) ==
            D_IMAP_CODE_NONE) );
     const bool null_out =
         ( (!d_imap_auth_from_name(d_pack_text_from_cstr("PLAIN"),
-                                  NULL))                        &&
+                                  NULL))         &&
           (!d_imap_capability_from_name(d_pack_text_from_cstr("IDLE"),
-                                        NULL))                  &&
+                                        NULL))   &&
           (!d_imap_flag_from_name(d_pack_text_from_cstr("\\Seen"),
-                                  NULL))                        &&
+                                  NULL))         &&
           (!d_imap_mailbox_attribute_from_name(
                 d_pack_text_from_cstr("\\Sent"),
-                NULL))                                           &&
+                NULL))                           &&
           (!d_imap_status_item_from_name(d_pack_text_from_cstr("SIZE"),
-                                         NULL))                 &&
+                                         NULL))  &&
           (d_imap_flag_from_name(d_pack_text_from_cstr("$junk"),
-                                 &found))                       &&
+                                 &found))        &&
           (found == D_IMAP_FLAG_JUNK) );
 
     result = D_TESTS_NET_ASSERT(refused,
@@ -818,29 +818,29 @@ d_tests_imap_errors_outside(
         const enum dj_imap_error error = (enum dj_imap_error)OUTSIDE[i];
 
         unknown = ( (strcmp(d_imap_error_name(error),
-                            "unknown") == 0)                    &&
+                            "unknown") == 0)             &&
                     (strcmp(d_imap_error_message(error),
-                            "unknown") == 0)                    &&
-                    (!d_imap_error_is_server(error))            &&
-                    (!d_imap_error_is_transport(error))         &&
+                            "unknown") == 0)             &&
+                    (!d_imap_error_is_server(error))     &&
+                    (!d_imap_error_is_transport(error))  &&
                     (d_imap_error_to_net(error) ==
-                     D_NET_ERROR_UNKNOWN)                       &&
+                     D_NET_ERROR_UNKNOWN)                &&
                     (unknown) );
     }
 
     const bool conditions =
         ( (d_imap_error_from_condition(D_IMAP_CONDITION_NO) ==
-           D_IMAP_ERROR_NO)                                        &&
+           D_IMAP_ERROR_NO)   &&
           (d_imap_error_from_condition(D_IMAP_CONDITION_BAD) ==
-           D_IMAP_ERROR_BAD)                                       &&
+           D_IMAP_ERROR_BAD)  &&
           (d_imap_error_from_condition(D_IMAP_CONDITION_BYE) ==
-           D_IMAP_ERROR_BYE)                                       &&
+           D_IMAP_ERROR_BYE)  &&
           (d_imap_error_from_condition(D_IMAP_CONDITION_OK) ==
-           D_IMAP_OK)                                              &&
+           D_IMAP_OK)         &&
           (d_imap_error_from_condition(D_IMAP_CONDITION_PREAUTH) ==
-           D_IMAP_OK)                                              &&
+           D_IMAP_OK)         &&
           (d_imap_error_from_condition(D_IMAP_CONDITION_NONE) ==
-           D_IMAP_OK)                                              &&
+           D_IMAP_OK)         &&
           (d_imap_error_from_condition(
                (enum dj_imap_condition)D_IMAP_CONDITION_COUNT) ==
            D_IMAP_OK) );
@@ -873,8 +873,8 @@ d_tests_imap_backends(
 {
     const enum dj_imap_backend fallback = d_imap_backend_default();
     const bool                 never    =
-        ( (!d_imap_backend_is_available(D_IMAP_BACKEND_NONE))  &&
-          (!d_imap_backend_is_available(D_IMAP_BACKEND_VMIME)) &&
+        ( (!d_imap_backend_is_available(D_IMAP_BACKEND_NONE))   &&
+          (!d_imap_backend_is_available(D_IMAP_BACKEND_VMIME))  &&
           (!d_imap_backend_is_available(
                 (enum dj_imap_backend)D_IMAP_BACKEND_COUNT)) );
     const bool                 usable   =
@@ -932,9 +932,9 @@ d_tests_imap_errors(
         mapped  = ( (d_imap_error_to_net(error) == ERRORS[i].net) &&
                     (mapped) );
         classed = ( (d_imap_error_is_server(error) ==
-                     (ERRORS[i].kind == 's'))          &&
+                     (ERRORS[i].kind == 's'))  &&
                     (d_imap_error_is_transport(error) ==
-                     (ERRORS[i].kind == 't'))          &&
+                     (ERRORS[i].kind == 't'))  &&
                     (classed) );
         own     = ( (d_tests_imap_message_is_own(i)) &&
                     (own) );

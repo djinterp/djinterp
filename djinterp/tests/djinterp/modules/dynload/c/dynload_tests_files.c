@@ -88,15 +88,15 @@ d_tests_dynload_files_links(
     d_test_suite_describe(_suite, "links to a module or signature refused");
 
     result = D_TEST_CHECK_MSG(_suite, "setup",
-                              (d_tests_dynload_env_open(&env)) &&
+                              (d_tests_dynload_env_open(&env))         &&
                               (d_tests_dynload_loader(&env, &loader, room, 2,
-                                                      0) == 0) &&
+                                                      0) == 0)         &&
                               (mkdir(d_tests_dynload_path(&env, "real", NULL,
                                                           real,
                                                           sizeof(real)),
-                                     0700) == 0) &&
+                                     0700) == 0)                       &&
                               (d_tests_dynload_place(&env, "fixture",
-                                                     "real/fixture")) &&
+                                                     "real/fixture"))  &&
                               (d_tests_dynload_sign(&env, "real/fixture",
                                                     "fixture", NULL, NULL,
                                                     NULL)),
@@ -124,7 +124,7 @@ d_tests_dynload_files_links(
                               linked &&
                               d_tests_dynload_try(_suite, &loader, "fixture",
                                                   D_DYNLOAD_STATUS_INSECURE),
-                              "a module that is a link is refused") &&
+                              "a module that is a link is refused")     &&
              result;
 
     // the module a copy, its signature a link
@@ -147,7 +147,7 @@ d_tests_dynload_files_links(
                               linked &&
                               d_tests_dynload_try(_suite, &loader, "fixture",
                                                   D_DYNLOAD_STATUS_INSECURE),
-                              "a signature that is a link is refused") &&
+                              "a signature that is a link is refused")  &&
              result;
 
     (void)d_dynload_fini(&loader);
@@ -200,9 +200,9 @@ d_tests_dynload_files_special(
     d_test_suite_describe(_suite, "FIFOs and directories refused");
 
     result = D_TEST_CHECK_MSG(_suite, "setup",
-                              (d_tests_dynload_env_open(&env)) &&
+                              (d_tests_dynload_env_open(&env))  &&
                               (d_tests_dynload_loader(&env, &loader, room, 2,
-                                                      0) == 0) &&
+                                                      0) == 0)  &&
                               (d_tests_dynload_ready(&env, "fixture",
                                                      "fixture", NULL)),
                               "a module signed") && result;
@@ -276,9 +276,9 @@ d_tests_dynload_files_permissions(
     d_test_suite_describe(_suite, "writable or foreign files, by method");
 
     result = D_TEST_CHECK_MSG(_suite, "setup",
-                              (d_tests_dynload_env_open(&env)) &&
+                              (d_tests_dynload_env_open(&env))  &&
                               (d_tests_dynload_loader(&env, &loader, room, 2,
-                                                      0) == 0) &&
+                                                      0) == 0)  &&
                               (d_tests_dynload_ready(&env, "fixture",
                                                      "fixture", NULL)),
                               "a module signed") && result;
@@ -356,11 +356,11 @@ d_tests_dynload_files_staging(
     d_test_suite_describe(_suite, "the bytes read are the bytes loaded");
 
     result = D_TEST_CHECK_MSG(_suite, "setup",
-                              (d_tests_dynload_env_open(&env)) &&
+                              (d_tests_dynload_env_open(&env))          &&
                               (d_tests_dynload_loader(&env, &loader, room, 2,
-                                                      0) == 0) &&
+                                                      0) == 0)          &&
                               (d_tests_dynload_ready(&env, "fixture",
-                                                     "fixture", NULL)) &&
+                                                     "fixture", NULL))  &&
                               (d_tests_dynload_load(_suite, &loader,
                                                     "fixture", NULL, 0,
                                                     &ref) == 0),
@@ -402,8 +402,8 @@ d_tests_dynload_files_staging(
 
     (void)d_dynload_release(&ref);
     result = D_TEST_CHECK_MSG(_suite, "unloaded",
-                              (d_dynload_unload(&loader, "fixture") == 0) &&
-                              (d_tests_dynload_mapped(needle) == 0) &&
+                              (d_dynload_unload(&loader, "fixture") == 0)  &&
+                              (d_tests_dynload_mapped(needle) == 0)        &&
                               (d_tests_dynload_mapped(
                                    "memfd:djinterp-module") == memfd_before),
                               "unloaded, nothing of it stays mapped") &&

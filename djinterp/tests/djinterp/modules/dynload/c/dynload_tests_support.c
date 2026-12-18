@@ -159,8 +159,8 @@ d_tests_dynload_remove(
                 continue;
             }
 
-            if ( (lstat(path, &info) == 0) &&
-                 (S_ISDIR(info.st_mode)) &&
+            if ( (lstat(path, &info) == 0)  &&
+                 (S_ISDIR(info.st_mode))    &&
                  (_depth > 0) )
             {
                 (void)chmod(path, 0700);
@@ -307,8 +307,8 @@ d_tests_dynload_spill(
 
     const bool written = (fwrite(_data, 1, _size, file) == _size);
 
-    return (fclose(file) == 0) &&
-           written &&
+    return (fclose(file) == 0)  &&
+           written              &&
            (chmod(_path, 0600) == 0);
 }
 
@@ -428,11 +428,11 @@ d_tests_dynload_place(
         return false;
     }
 
-    const bool placed = d_tests_dynload_spill(
-                            d_tests_dynload_path(_env, _as,
-                                                 D_ENV_DYNLOAD_SUFFIX, to,
-                                                 sizeof(to)),
-                            data, size);
+    const bool placed =
+        d_tests_dynload_spill(d_tests_dynload_path(_env, _as,
+                                                   D_ENV_DYNLOAD_SUFFIX, to,
+                                                   sizeof(to)),
+                              data, size);
 
     free(data);
 
@@ -624,9 +624,9 @@ d_tests_dynload_method(void)
 {
     struct stat proc;
 
-    if ( (D_INTERNAL_DYNLOAD_STAGE == D_CFG_DYNLOAD_STAGE_MEMORY) &&
-         (D_ENV_DYNLOAD_HAS_MEMFD) &&
-         (stat("/proc/self/fd", &proc) == 0) &&
+    if ( (D_INTERNAL_DYNLOAD_STAGE == D_CFG_DYNLOAD_STAGE_MEMORY)  &&
+         (D_ENV_DYNLOAD_HAS_MEMFD)                                 &&
+         (stat("/proc/self/fd", &proc) == 0)                       &&
          (S_ISDIR(proc.st_mode)) )
     {
         return D_TESTS_DYNLOAD_METHOD_MEMORY;
@@ -671,9 +671,9 @@ d_tests_dynload_ancestors_safe(
         end = (size_t)(slash - path);
         path[(end == 0) ? 1u : end] = '\0';
 
-        if ( (stat(path, &info) != 0) ||
+        if ( (stat(path, &info) != 0)        ||
              ( (info.st_uid != 0) &&
-               (info.st_uid != geteuid()) ) ||
+               (info.st_uid != geteuid()) )  ||
              ((info.st_mode & (S_IWGRP | S_IWOTH)) != 0) )
         {
             return false;

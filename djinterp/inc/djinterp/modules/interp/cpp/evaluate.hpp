@@ -3,8 +3,8 @@
 *
 * The command language run: a script's term folded into what it comes to
 * (docs/djinterp/modules/interp/cpp/DESIGN.html, sections 3.3 and 5). The
-* interpreter's skeleton, its second step: sequences, pipelines, `and`, `or`,
-* `not`, the comparisons and literals.
+* interpreter's skeleton, its third step: sequences, pipelines, `and`, `or`,
+* `not`, the comparisons, literals and blocks.
 *   A value is a tagged value (decision 4): `value` here holds one of
 * c/util/dvalue.h's, which a djin's call gives and takes (djin.h), and owns
 * it. Its tags: nothing, a truth value, an integer, a real, text (UTF-8),
@@ -18,7 +18,9 @@
 *              ends the pipeline with its outcome, the stages after it not
 *              run; a stage that comes to no (1) does not end it
 *     cmd      the command its verb names, given its words as `argv`, the
-*              verb first, and the input; a verb no command has is trouble
+*              verb first, its blocks where it takes them, and the input; a
+*              verb no command has is trouble, and so is a block given to a
+*              command that takes none
 *     a and b  b run only where a is true; the operand that decided it
 *     a or b   b run only where a is false; the operand that decided it
 *     not a    the truth value opposite to a's
@@ -42,17 +44,25 @@
 * one are skipped by the walk, not run and ignored. A sequence, the first
 * stage of a pipeline and each operand of a predicate are given the input
 * the construct was given.
+*   A block is not run where it is written: the command it is given to runs
+* it, on an item, as often as it says - once for each item of its input
+* (`where`, `each`), or once - and the block's sequence is folded as a
+* script is, the item its input, with the same commands. Braces holding
+* nothing come to nothing, status 0. Trouble a block came to keeps its own
+* span where the command passes it on.
 *
 * HOW TO USE
 * ----------
-*   Add each command to a `commands` table, a name and a function; read a
-* script (language.hpp); then evaluate it with the table and an input -
-* nothing, or the text standard input gave the program.
+*   Add each command to a `commands` table, a name and a function, with
+* add_blocks for one that takes blocks; read a script (language.hpp); then
+* evaluate it with the table and an input - nothing, or the text standard
+* input gave the program.
 *
 * OPTIONS
 * -------
-*   None yet: the commands are the caller's table. The registry's djins
-* resolve them in a later step (DESIGN.html, section 6).
+*   None: nothing in this header is chosen at run time. The commands are the
+* caller's table. The registry's djins resolve them in a later step
+* (DESIGN.html, section 6).
 *
 * CONFIGURATION
 * -------------
@@ -63,7 +73,7 @@
 * path:      /inc/djinterp/modules/interp/cpp/evaluate.hpp
 * link(s):   /docs/djinterp/modules/interp/cpp/DESIGN.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.22
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*
@@ -82,7 +92,9 @@ TABLE OF CONTENTS
     --------
     1.  Commands
          1.  DCommandFn
-         2.  DCommands
+         2.  DBlock
+         3.  DBlockCommandFn
+         4.  DCommands
 4.  EVALUATING
     ----------
     1.  Evaluating
@@ -115,6 +127,9 @@ TABLE OF CONTENTS
 
 NS_DJINTERP
 NS_INTERP
+
+// forward declarations
+class DCommands;
 
 
 //==============================================================================
@@ -443,8 +458,66 @@ typedef std::function<DOutcome(const std::vector<std::string>& _argv,
     DCommandFn;
 
 // 3.1.2
+// DBlock
+//   class: a block a command was given: the sequence between its braces,
+// which the command runs on an item as the script runs, with the script's
+// commands. It holds the commands by address: it is good while the command
+// it was given to runs.
+class DBlock
+{
+public:
+    /**
+     * @brief Makes the block of a script's `block` node.
+     *
+     * @param[in] _script    the script; copied, which shares its term.
+     * @param[in] _commands  the commands its sequence may run, held by
+     *                       address.
+     * @param[in] _node      the `block` node.
+     */
+    DBlock(
+        const DScript&   _script,
+        const DCommands& _commands,
+        re_std::uint32_t _node
+    );
+
+    /**
+     * @brief Says whether the braces hold nothing.
+     *
+     * @return whether they do.
+     */
+    bool empty() const;
+
+    /**
+     * @brief Runs the block's sequence on an item.
+     *
+     * @param[in] _item  the value the sequence is given as its input.
+     * @return what the sequence came to, as evaluate's; nothing, status 0, for
+     *         braces holding nothing.
+     */
+    DOutcome run(
+        const DValue& _item
+    ) const;
+
+private:
+    DScript          m_script;
+    const DCommands* m_commands;
+    re_std::uint32_t m_node;
+};
+
+// 3.1.3
+// DBlockCommandFn
+//   type: a command that takes blocks: its words, the verb first; its
+// blocks, in the order written; and its input; what it came to. One that
+// throws is trouble, its exception's words the message.
+typedef std::function<DOutcome(const std::vector<std::string>& _argv,
+                               const std::vector<DBlock>&      _blocks,
+                               const DValue&                   _input)>
+    DBlockCommandFn;
+
+// 3.1.4
 // DCommands
-//   class: the commands a script may run, by the verb's name.
+//   class: the commands a script may run, by the verb's name; a name names
+// one command, which takes blocks or does not.
 class DCommands
 {
 public:
@@ -452,11 +525,22 @@ public:
      * @brief Adds the command of a name, or replaces it.
      *
      * @param[in] _name  the name.
-     * @param[in] _run   the command.
+     * @param[in] _run   the command; one of the name that takes blocks goes.
      */
     void add(
         const std::string& _name,
         DCommandFn         _run
+    );
+
+    /**
+     * @brief Adds the command of a name that takes blocks, or replaces it.
+     *
+     * @param[in] _name  the name.
+     * @param[in] _run   the command; one of the name that takes none goes.
+     */
+    void add_blocks(
+        const std::string& _name,
+        DBlockCommandFn    _run
     );
 
     /**
@@ -470,8 +554,20 @@ public:
         const std::string& _name
     ) const;
 
+    /**
+     * @brief Finds the command of a name that takes blocks.
+     *
+     * @param[in] _name  the name.
+     * @return the command; NULL for a name not put with add_blocks, or put
+     *         with an empty function.
+     */
+    const DBlockCommandFn* find_blocks(
+        const std::string& _name
+    ) const;
+
 private:
-    std::map<std::string, DCommandFn> m_table;
+    std::map<std::string, DCommandFn>      m_table;
+    std::map<std::string, DBlockCommandFn> m_blocks;
 };
 
 

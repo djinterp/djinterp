@@ -28,8 +28,8 @@
 *
 * OPTIONS
 * -------
-*   None: whether an engine was compiled in is a run-time fact, which
-* d_tls_engine_openssl reports.
+*   None: nothing in this header is chosen at run time. Whether an engine was
+* compiled in is a run-time fact, which d_tls_engine_openssl reports.
 *
 * CONFIGURATION
 * -------------
@@ -41,7 +41,7 @@
 * path:      /inc/djinterp/modules/net/env/ssl/env_ssl.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -285,8 +285,8 @@ TABLE OF CONTENTS
 // does not, the engine falls back to SSL_get_peer_certificate, which the
 // forks still provide undeprecated.
 #ifndef D_ENV_SSL_OPENSSL_HAS_GET1_PEER
-    #if ( (!D_ENV_SSL_OPENSSL_USABLE) ||                                       \
-          (D_ENV_TLS_IS_LIBRESSL)     ||                                       \
+    #if ( (!D_ENV_SSL_OPENSSL_USABLE)  ||                                      \
+          (D_ENV_TLS_IS_LIBRESSL)      ||                                      \
           (D_ENV_TLS_IS_BORINGSSL) )
         #define D_ENV_SSL_OPENSSL_HAS_GET1_PEER 0
     #elif (D_ENV_TLS_OPENSSL_VERSION_NUMBER >= D_ENV_SSL_OPENSSL_3_0_VERSION)
@@ -365,8 +365,8 @@ TABLE OF CONTENTS
 #ifndef D_ENV_SSL_TRUST_STORE
     #if D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)
         #define D_ENV_SSL_TRUST_STORE D_ENV_SSL_TRUST_WINDOWS
-    #elif ( (D_ENV_OS_ID == D_ENV_OS_FLAG_APPLE) ||                            \
-            (D_ENV_OS_ID == D_ENV_OS_FLAG_MACOS) ||                            \
+    #elif ( (D_ENV_OS_ID == D_ENV_OS_FLAG_APPLE)  ||                           \
+            (D_ENV_OS_ID == D_ENV_OS_FLAG_MACOS)  ||                           \
             (D_ENV_OS_ID == D_ENV_OS_FLAG_IOS) )
         #define D_ENV_SSL_TRUST_STORE D_ENV_SSL_TRUST_KEYCHAIN
     #elif ( (D_ENV_IS_OS_POSIX_LIKE(D_ENV_OS_ID)) ||                           \

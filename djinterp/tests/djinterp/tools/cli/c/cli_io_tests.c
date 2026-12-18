@@ -64,7 +64,7 @@ static const char BYTES[] = "a\0b\r\nc\rd\xff" "e\xc3\xa9\n";
  */
 static
 char*
-d_tests_cli_io_big(void)
+d_internal_cli_io_big(void)
 {
     char* const bytes = (char*)malloc(D_TESTS_CLI_IO_BIG);
 
@@ -101,24 +101,24 @@ d_tests_cli_io_streams(void)
     const struct dj_pack_sink err  = d_cli_sink_error();
     bool                      held = true;
 
-    held = ( (D_TESTS_CLI_CHECK(( (d_cli_is_standard("-"))   &&
-                                  (!d_cli_is_standard("--")) &&
-                                  (!d_cli_is_standard(""))   &&
-                                  (!d_cli_is_standard("-x")) &&
-                                  (!d_cli_is_standard(" -")) &&
+    held = ( (D_TESTS_CLI_CHECK(( (d_cli_is_standard("-"))    &&
+                                  (!d_cli_is_standard("--"))  &&
+                                  (!d_cli_is_standard(""))    &&
+                                  (!d_cli_is_standard("-x"))  &&
+                                  (!d_cli_is_standard(" -"))  &&
                                   (!d_cli_is_standard("./-")) ),
                                 "S01",
                                 "only `-` is a standard stream")) &&
              (held) );
-    held = ( (D_TESTS_CLI_CHECK(( (out.write != NULL)   &&
-                                  (err.write != NULL)   &&
-                                  (out.context == NULL) &&
+    held = ( (D_TESTS_CLI_CHECK(( (out.write != NULL)    &&
+                                  (err.write != NULL)    &&
+                                  (out.context == NULL)  &&
                                   (err.context != NULL) ),
                                 "S02",
                                 "the sinks of standard output and error")) &&
              (held) );
-    held = ( (D_TESTS_CLI_CHECK(( (!d_cli_is_terminal(-1)) &&
-                                  (!d_cli_is_terminal(3))  &&
+    held = ( (D_TESTS_CLI_CHECK(( (!d_cli_is_terminal(-1))  &&
+                                  (!d_cli_is_terminal(3))   &&
                                   (!d_cli_is_terminal(99)) ),
                                 "S03",
                                 "no terminal past the standard streams")) &&
@@ -144,7 +144,7 @@ d_tests_cli_io_streams(void)
  */
 static
 bool
-d_tests_cli_io_wanted(
+d_internal_cli_io_wanted(
     const char* _no_colour,
     const char* _terminal,
     int         _stream,
@@ -169,16 +169,16 @@ d_tests_cli_io_wanted(
  */
 static
 bool
-d_tests_cli_io_colour_auto(void)
+d_internal_cli_io_colour_auto(void)
 {
-    const bool out = d_tests_cli_io_wanted(NULL,
-                                           "xterm",
-                                           (int)D_CLI_STREAM_OUTPUT,
-                                           (int)D_CLI_COLOUR_AUTO);
-    const bool err = d_tests_cli_io_wanted(NULL,
-                                           "xterm",
-                                           (int)D_CLI_STREAM_ERROR,
-                                           (int)D_CLI_COLOUR_AUTO);
+    const bool out = d_internal_cli_io_wanted(NULL,
+                                              "xterm",
+                                              (int)D_CLI_STREAM_OUTPUT,
+                                              (int)D_CLI_COLOUR_AUTO);
+    const bool err = d_internal_cli_io_wanted(NULL,
+                                              "xterm",
+                                              (int)D_CLI_STREAM_ERROR,
+                                              (int)D_CLI_COLOUR_AUTO);
 
 #if (D_INTERNAL_CLI_COLOUR == 1)
     return D_TESTS_CLI_CHECK(
@@ -204,25 +204,25 @@ d_tests_cli_io_colour_auto(void)
  */
 static
 bool
-d_tests_cli_io_colour_odd(void)
+d_internal_cli_io_colour_odd(void)
 {
     return D_TESTS_CLI_CHECK(
-               ( (!d_tests_cli_io_wanted(NULL,
-                                         "xterm",
-                                         (int)D_CLI_STREAM_INPUT,
-                                         (int)D_CLI_COLOUR_AUTO)) &&
-                 (!d_tests_cli_io_wanted(NULL,
-                                         "xterm",
-                                         7,
-                                         (int)D_CLI_COLOUR_AUTO)) &&
-                 (d_tests_cli_io_wanted(NULL,
-                                        "xterm",
-                                        (int)D_CLI_STREAM_ERROR,
-                                        9) ==
-                  d_tests_cli_io_wanted(NULL,
-                                        "xterm",
-                                        (int)D_CLI_STREAM_ERROR,
-                                        (int)D_CLI_COLOUR_AUTO)) ),
+               ( (!d_internal_cli_io_wanted(NULL,
+                                            "xterm",
+                                            (int)D_CLI_STREAM_INPUT,
+                                            (int)D_CLI_COLOUR_AUTO))  &&
+                 (!d_internal_cli_io_wanted(NULL,
+                                            "xterm",
+                                            7,
+                                            (int)D_CLI_COLOUR_AUTO))  &&
+                 (d_internal_cli_io_wanted(NULL,
+                                           "xterm",
+                                           (int)D_CLI_STREAM_ERROR,
+                                           9) ==
+                  d_internal_cli_io_wanted(NULL,
+                                           "xterm",
+                                           (int)D_CLI_STREAM_ERROR,
+                                           (int)D_CLI_COLOUR_AUTO)) ),
                "C03",
                "no colour for input or no stream; a mode no word names is "
                "auto");
@@ -256,40 +256,40 @@ d_tests_cli_io_colour(void)
     const bool on         = (D_INTERNAL_CLI_COLOUR == 1);
 
     held = ( (D_TESTS_CLI_CHECK(
-                ( (d_tests_cli_io_wanted("1",
-                                         "xterm",
-                                         (int)D_CLI_STREAM_ERROR,
-                                         (int)D_CLI_COLOUR_ALWAYS) == on) &&
-                  (d_tests_cli_io_wanted(NULL,
-                                         "dumb",
-                                         (int)D_CLI_STREAM_OUTPUT,
-                                         (int)D_CLI_COLOUR_ALWAYS) == on) &&
-                  (!d_tests_cli_io_wanted(NULL,
-                                          "xterm",
-                                          (int)D_CLI_STREAM_ERROR,
-                                          (int)D_CLI_COLOUR_NEVER)) ),
+                ( (d_internal_cli_io_wanted("1",
+                                            "xterm",
+                                            (int)D_CLI_STREAM_ERROR,
+                                            (int)D_CLI_COLOUR_ALWAYS) == on)  &&
+                  (d_internal_cli_io_wanted(NULL,
+                                            "dumb",
+                                            (int)D_CLI_STREAM_OUTPUT,
+                                            (int)D_CLI_COLOUR_ALWAYS) == on)  &&
+                  (!d_internal_cli_io_wanted(NULL,
+                                             "xterm",
+                                             (int)D_CLI_STREAM_ERROR,
+                                             (int)D_CLI_COLOUR_NEVER)) ),
                 "C01",
                 "always and never, whatever else holds")) &&
              (held) );
     held = ( (D_TESTS_CLI_CHECK(
-                ( (!d_tests_cli_io_wanted("1",
-                                          "xterm",
-                                          (int)D_CLI_STREAM_ERROR,
-                                          (int)D_CLI_COLOUR_AUTO)) &&
-                  (!d_tests_cli_io_wanted("",
-                                          "dumb",
-                                          (int)D_CLI_STREAM_ERROR,
-                                          (int)D_CLI_COLOUR_AUTO)) &&
-                  (!d_tests_cli_io_wanted(NULL,
-                                          "dumb",
-                                          (int)D_CLI_STREAM_OUTPUT,
-                                          (int)D_CLI_COLOUR_AUTO)) ),
+                ( (!d_internal_cli_io_wanted("1",
+                                             "xterm",
+                                             (int)D_CLI_STREAM_ERROR,
+                                             (int)D_CLI_COLOUR_AUTO))  &&
+                  (!d_internal_cli_io_wanted("",
+                                             "dumb",
+                                             (int)D_CLI_STREAM_ERROR,
+                                             (int)D_CLI_COLOUR_AUTO))  &&
+                  (!d_internal_cli_io_wanted(NULL,
+                                             "dumb",
+                                             (int)D_CLI_STREAM_OUTPUT,
+                                             (int)D_CLI_COLOUR_AUTO)) ),
                 "C02",
                 "NO_COLOR and TERM=dumb refuse auto")) &&
              (held) );
-    held = ( (d_tests_cli_io_colour_odd()) &&
+    held = ( (d_internal_cli_io_colour_odd()) &&
              (held) );
-    held = ( (d_tests_cli_io_colour_auto()) &&
+    held = ( (d_internal_cli_io_colour_auto()) &&
              (held) );
 
     (void)d_tests_cli_setenv("NO_COLOR",
@@ -313,7 +313,7 @@ d_tests_cli_io_colour(void)
  */
 static
 size_t
-d_tests_cli_io_columns_with(
+d_internal_cli_io_columns_with(
     const char* _columns
 )
 {
@@ -345,23 +345,23 @@ d_tests_cli_io_columns(void)
     // a terminal answers for itself
     if (d_cli_is_terminal((int)D_CLI_STREAM_OUTPUT))
     {
-        held = D_TESTS_CLI_CHECK(d_tests_cli_io_columns_with("abc") > 0u,
+        held = D_TESTS_CLI_CHECK(d_internal_cli_io_columns_with("abc") > 0u,
                                  "T01",
                                  "a terminal says how wide it is");
     }
     else
     {
         held = D_TESTS_CLI_CHECK(
-                   ( (d_tests_cli_io_columns_with("120") == 120u)     &&
-                     (d_tests_cli_io_columns_with("1") == 1u)         &&
-                     (d_tests_cli_io_columns_with("10000") == 10000u) &&
-                     (d_tests_cli_io_columns_with("10001") == 0u)     &&
-                     (d_tests_cli_io_columns_with("0") == 0u)         &&
-                     (d_tests_cli_io_columns_with("-80") == 0u)       &&
-                     (d_tests_cli_io_columns_with("80x") == 0u)       &&
-                     (d_tests_cli_io_columns_with("abc") == 0u)       &&
-                     (d_tests_cli_io_columns_with("") == 0u)          &&
-                     (d_tests_cli_io_columns_with(NULL) == 0u) ),
+                   ( (d_internal_cli_io_columns_with("120") == 120u)      &&
+                     (d_internal_cli_io_columns_with("1") == 1u)          &&
+                     (d_internal_cli_io_columns_with("10000") == 10000u)  &&
+                     (d_internal_cli_io_columns_with("10001") == 0u)      &&
+                     (d_internal_cli_io_columns_with("0") == 0u)          &&
+                     (d_internal_cli_io_columns_with("-80") == 0u)        &&
+                     (d_internal_cli_io_columns_with("80x") == 0u)        &&
+                     (d_internal_cli_io_columns_with("abc") == 0u)        &&
+                     (d_internal_cli_io_columns_with("") == 0u)           &&
+                     (d_internal_cli_io_columns_with(NULL) == 0u) ),
                    "T01",
                    "COLUMNS, when it is a whole number from 1 to 10000");
     }
@@ -389,7 +389,7 @@ d_tests_cli_io_columns(void)
  */
 static
 bool
-d_tests_cli_io_read_back(
+d_internal_cli_io_read_back(
     const char* _tag,
     const char* _name,
     const char* _bytes,
@@ -401,13 +401,13 @@ d_tests_cli_io_read_back(
     const int  status = d_cli_read_file(_name,
                                         &data,
                                         &length);
-    const bool held   = ( (status == 0)              &&
-                          (data != NULL)             &&
-                          (length == _length)        &&
+    const bool held   = ( (status == 0)               &&
+                          (data != NULL)              &&
+                          (length == _length)         &&
                           ( (_length == 0u) ||
                             (memcmp(data,
                                     _bytes,
-                                    _length) == 0) ) &&
+                                    _length) == 0) )  &&
                           (data[length] == '\0') );
 
     d_cli_free(data);
@@ -428,19 +428,19 @@ d_tests_cli_io_read_back(
  */
 static
 bool
-d_tests_cli_io_to_read(
+d_internal_cli_io_to_read(
     struct dj_tests_arg_files* _files,
     const char*                _big
 )
 {
     return ( (d_tests_arg_files_file(_files,
                                      "empty.txt",
-                                     ""))                 &&
+                                     ""))                  &&
              (d_tests_arg_files_folder(_files,
-                                       "dir"))            &&
+                                       "dir"))             &&
              (d_tests_cli_file_write("bytes.bin",
                                      BYTES,
-                                     sizeof(BYTES) - 1u)) &&
+                                     sizeof(BYTES) - 1u))  &&
              (d_tests_cli_file_write("big.bin",
                                      _big,
                                      D_TESTS_CLI_IO_BIG)) );
@@ -466,7 +466,7 @@ bool
 d_tests_cli_io_reading(void)
 {
     struct dj_tests_arg_files files = {0};
-    char* const               big   = d_tests_cli_io_big();
+    char* const               big   = d_internal_cli_io_big();
     char*                     data  = (char*)&files;
     bool                      held  = ( (big != NULL) &&
                                         (d_tests_arg_files_enter(&files)) );
@@ -481,38 +481,38 @@ d_tests_cli_io_reading(void)
         return false;
     }
 
-    held = ( (D_TESTS_CLI_CHECK(d_tests_cli_io_to_read(&files,
-                                                       big),
+    held = ( (D_TESTS_CLI_CHECK(d_internal_cli_io_to_read(&files,
+                                                          big),
                                 "R01",
                                 "the files to read could not be made")) &&
-             (d_tests_cli_io_read_back("R01",
-                                       "bytes.bin",
-                                       BYTES,
-                                       sizeof(BYTES) - 1u)) );
-    held = ( (d_tests_cli_io_read_back("R02",
-                                       "empty.txt",
-                                       "",
-                                       0u)) &&
+             (d_internal_cli_io_read_back("R01",
+                                          "bytes.bin",
+                                          BYTES,
+                                          sizeof(BYTES) - 1u)) );
+    held = ( (d_internal_cli_io_read_back("R02",
+                                          "empty.txt",
+                                          "",
+                                          0u)) &&
              (held) );
-    held = ( (d_tests_cli_io_read_back("R03",
-                                       "big.bin",
-                                       big,
-                                       D_TESTS_CLI_IO_BIG)) &&
+    held = ( (d_internal_cli_io_read_back("R03",
+                                          "big.bin",
+                                          big,
+                                          D_TESTS_CLI_IO_BIG)) &&
              (held) );
 
     size_t size = 99u;
     held = ( (D_TESTS_CLI_CHECK(( (d_cli_read_file("missing.txt",
                                                    &data,
-                                                   &size) == ENOENT) &&
-                                  (data == NULL)                     &&
+                                                   &size) == ENOENT)  &&
+                                  (data == NULL)                      &&
                                   (size == 0u) ),
                                 "R04",
                                 "a file that is not there: ENOENT")) &&
              (held) );
     held = ( (D_TESTS_CLI_CHECK(( (d_cli_read_file("dir",
                                                    &data,
-                                                   &size) == EISDIR) &&
-                                  (data == NULL)                     &&
+                                                   &size) == EISDIR)  &&
+                                  (data == NULL)                      &&
                                   (size == 0u) ),
                                 "R05",
                                 "a directory: EISDIR")) &&
@@ -541,7 +541,7 @@ d_tests_cli_io_reading(void)
  */
 static
 unsigned int
-d_tests_cli_io_mode(
+d_internal_cli_io_mode(
     const char* _name
 )
 {
@@ -562,7 +562,7 @@ d_tests_cli_io_mode(
  */
 static
 bool
-d_tests_cli_io_only(
+d_internal_cli_io_only(
     const char* const* _names
 )
 {
@@ -623,7 +623,7 @@ d_tests_cli_io_only(
  */
 static
 mode_t
-d_tests_cli_io_umask(
+d_internal_cli_io_umask(
     mode_t _mask
 )
 {
@@ -643,47 +643,48 @@ d_tests_cli_io_umask(
  */
 static
 bool
-d_tests_cli_io_modes(
+d_internal_cli_io_modes(
     struct dj_tests_arg_files* _files
 )
 {
-    const mode_t mask = d_tests_cli_io_umask(022);
+    const mode_t mask = d_internal_cli_io_umask(022);
     bool         held = ( (d_tests_arg_files_file(_files,
                                                   "private.txt",
-                                                  "old")) &&
+                                                  "old"))  &&
                           (d_tests_arg_files_mode(_files,
                                                   "private.txt",
-                                                  0600u)) &&
+                                                  0600u))  &&
                           (d_tests_arg_files_file(_files,
                                                   "tool.sh",
-                                                  "old")) &&
+                                                  "old"))  &&
                           (d_tests_arg_files_mode(_files,
                                                   "tool.sh",
                                                   0755u)) );
 
-    held = ( (D_TESTS_CLI_CHECK(held,
-                                "W03",
-                                "the files to replace could not be made")) &&
-             (D_TESTS_CLI_CHECK(( (d_cli_write_file(
-                                       "fresh.txt",
-                                       "x",
-                                       1u) == 0)                              &&
-                                  (d_tests_cli_io_mode("fresh.txt") == 0644u) &&
-                                  (d_cli_write_file("private.txt",
-                                                    "new",
-                                                    3u) == 0)                 &&
-                                  (d_tests_cli_io_mode("private.txt") ==
-                                   0600u)                                     &&
-                                  (d_cli_write_file("tool.sh",
-                                                    "new",
-                                                    3u) == 0)                 &&
-                                  (d_tests_cli_io_mode("tool.sh") == 0755u) ),
-                                "W03",
-                                "a new file's mode under the umask; a "
-                                "replaced file's kept")) );
+    held =
+        ( (D_TESTS_CLI_CHECK(held,
+                             "W03",
+                             "the files to replace could not be made")) &&
+          (D_TESTS_CLI_CHECK(( (d_cli_write_file(
+                                    "fresh.txt",
+                                    "x",
+                                    1u) == 0)                                 &&
+                               (d_internal_cli_io_mode("fresh.txt") == 0644u) &&
+                               (d_cli_write_file("private.txt",
+                                                 "new",
+                                                 3u) == 0)                    &&
+                               (d_internal_cli_io_mode("private.txt") ==
+                                0600u)                                        &&
+                               (d_cli_write_file("tool.sh",
+                                                 "new",
+                                                 3u) == 0)                    &&
+                               (d_internal_cli_io_mode("tool.sh") == 0755u) ),
+                             "W03",
+                             "a new file's mode under the umask; a "
+                             "replaced file's kept")) );
 
     (void)remove("fresh.txt");
-    (void)d_tests_cli_io_umask(mask);
+    (void)d_internal_cli_io_umask(mask);
 
     return held;
 }
@@ -699,20 +700,20 @@ d_tests_cli_io_modes(
  */
 static
 bool
-d_tests_cli_io_links(
+d_internal_cli_io_links(
     struct dj_tests_arg_files* _files
 )
 {
     struct stat status = {0};
     bool        held   = ( (d_tests_arg_files_file(_files,
                                                    "target.txt",
-                                                   "old"))         &&
+                                                   "old"))          &&
                            (d_tests_arg_files_link(_files,
                                                    "link.txt",
-                                                   "target.txt"))  &&
+                                                   "target.txt"))   &&
                            (d_tests_arg_files_link(_files,
                                                    "dangling.txt",
-                                                   "nowhere.txt")) &&
+                                                   "nowhere.txt"))  &&
                            (d_tests_arg_files_link(_files,
                                                    "loop.txt",
                                                    "loop.txt")) );
@@ -722,21 +723,21 @@ d_tests_cli_io_links(
                                 "the links could not be made")) &&
              (D_TESTS_CLI_CHECK(( (d_cli_write_file("link.txt",
                                                     "through",
-                                                    7u) == 0)  &&
+                                                    7u) == 0)   &&
                                   (d_tests_cli_file_holds("target.txt",
                                                           "through",
-                                                          7u)) &&
+                                                          7u))  &&
                                   (lstat("link.txt",
-                                         &status) == 0)        &&
+                                         &status) == 0)         &&
                                   (S_ISLNK(status.st_mode)) ),
                                 "W04",
                                 "a link's file replaced, and the link kept")) );
     held = ( (D_TESTS_CLI_CHECK(( (d_cli_write_file("dangling.txt",
                                                     "file",
-                                                    4u) == 0) &&
+                                                    4u) == 0)  &&
                                   (lstat("dangling.txt",
-                                         &status) == 0)       &&
-                                  (S_ISREG(status.st_mode))   &&
+                                         &status) == 0)        &&
+                                  (S_ISREG(status.st_mode))    &&
                                   (d_tests_cli_file_holds("dangling.txt",
                                                           "file",
                                                           4u)) ),
@@ -746,9 +747,9 @@ d_tests_cli_io_links(
              (held) );
     held = ( (D_TESTS_CLI_CHECK(( (d_cli_write_file("loop.txt",
                                                     "x",
-                                                    1u) == ELOOP) &&
+                                                    1u) == ELOOP)  &&
                                   (lstat("loop.txt",
-                                         &status) == 0)           &&
+                                         &status) == 0)            &&
                                   (S_ISLNK(status.st_mode)) ),
                                 "W08",
                                 "a link round a loop refused, and kept")) &&
@@ -770,7 +771,7 @@ d_tests_cli_io_links(
  */
 static
 bool
-d_tests_cli_io_files(
+d_internal_cli_io_files(
     struct dj_tests_arg_files* _files,
     const char*                _big
 )
@@ -796,19 +797,19 @@ d_tests_cli_io_files(
     held = ( (D_TESTS_CLI_CHECK(
                   ( (d_cli_write_file("old.txt",
                                       "new",
-                                      3u) == 0)                 &&
+                                      3u) == 0)                  &&
                     (d_tests_cli_file_holds("old.txt",
                                             "new",
-                                            3u))                &&
+                                            3u))                 &&
                     (d_cli_write_file("empty.txt",
                                       NULL,
-                                      0u) == 0)                 &&
+                                      0u) == 0)                  &&
                     (d_tests_cli_file_holds("empty.txt",
                                             "",
-                                            0u))                &&
+                                            0u))                 &&
                     (d_cli_write_file("big.bin",
                                       _big,
-                                      D_TESTS_CLI_IO_BIG) == 0) &&
+                                      D_TESTS_CLI_IO_BIG) == 0)  &&
                     (d_tests_cli_file_holds("big.bin",
                                             _big,
                                             D_TESTS_CLI_IO_BIG)) ),
@@ -852,7 +853,7 @@ bool
 d_tests_cli_io_writing(void)
 {
     struct dj_tests_arg_files files = {0};
-    char* const               big   = d_tests_cli_io_big();
+    char* const               big   = d_internal_cli_io_big();
     bool                      held  = ( (big != NULL) &&
                                         (d_tests_arg_files_enter(&files)) );
 
@@ -866,8 +867,8 @@ d_tests_cli_io_writing(void)
         return false;
     }
 
-    held = d_tests_cli_io_files(&files,
-                                big);
+    held = d_internal_cli_io_files(&files,
+                                   big);
 
 #if (D_TESTS_ARG_FILES_POSIX == 1)
     static const char* const made[] =
@@ -877,11 +878,11 @@ d_tests_cli_io_writing(void)
         "dangling.txt", "loop.txt", NULL
     };
 
-    held = ( (d_tests_cli_io_modes(&files)) &&
+    held = ( (d_internal_cli_io_modes(&files)) &&
              (held) );
-    held = ( (d_tests_cli_io_links(&files)) &&
+    held = ( (d_internal_cli_io_links(&files)) &&
              (held) );
-    held = ( (D_TESTS_CLI_CHECK(d_tests_cli_io_only(made),
+    held = ( (D_TESTS_CLI_CHECK(d_internal_cli_io_only(made),
                                 "W07",
                                 "nothing left beside a file written")) &&
              (held) );
@@ -912,7 +913,7 @@ d_tests_cli_io_writing(void)
  */
 static
 bool
-d_tests_cli_io_fifo(
+d_internal_cli_io_fifo(
     struct dj_tests_arg_files* _files
 )
 {
@@ -939,12 +940,12 @@ d_tests_cli_io_fifo(
 
     struct stat status = {0};
 
-    return D_TESTS_CLI_CHECK(( (read_ == 5L)         &&
+    return D_TESTS_CLI_CHECK(( (read_ == 5L)          &&
                                (memcmp(got,
                                        "piped",
-                                       5u) == 0)     &&
+                                       5u) == 0)      &&
                                (lstat("fifo",
-                                      &status) == 0) &&
+                                      &status) == 0)  &&
                                (S_ISFIFO(status.st_mode)) ),
                              "D02",
                              "a FIFO written to, and still a FIFO");
@@ -952,11 +953,12 @@ d_tests_cli_io_fifo(
 
 #endif  // D_TESTS_ARG_FILES_POSIX
 
+#if (D_TESTS_ARG_FILES_POSIX == 1)
+
 /*
 d_tests_cli_io_special
   A device and a FIFO are written to, not replaced: /dev/null is still the null
-device after, the FIFO still a FIFO, and its reader has the bytes. Where the
-system has neither, there is nothing to write.
+device after, the FIFO still a FIFO, and its reader has the bytes.
   Tests the following:
   - D01: /dev/null written to, and still the null device
   - D02: the scratch directory could not be made
@@ -966,15 +968,14 @@ system has neither, there is nothing to write.
 bool
 d_tests_cli_io_special(void)
 {
-#if (D_TESTS_ARG_FILES_POSIX == 1)
     struct dj_tests_arg_files files  = {0};
     struct stat               status = {0};
     bool                      held   =
         D_TESTS_CLI_CHECK(( (d_cli_write_file("/dev/null",
                                               "nothing",
-                                              7u) == 0) &&
+                                              7u) == 0)  &&
                             (stat("/dev/null",
-                                  &status) == 0)        &&
+                                  &status) == 0)         &&
                             (S_ISCHR(status.st_mode)) ),
                           "D01",
                           "/dev/null written to, and still "
@@ -988,15 +989,28 @@ d_tests_cli_io_special(void)
         return false;
     }
 
-    held = ( (d_tests_cli_io_fifo(&files)) &&
+    held = ( (d_internal_cli_io_fifo(&files)) &&
              (held) );
     d_tests_arg_files_leave(&files);
 
     return held;
-#else
-    return true;
-#endif
 }
+
+#else
+
+/*
+d_tests_cli_io_special
+  Where the system has neither a device nor a FIFO, there is nothing to write.
+  Tests the following:
+  - nothing, on such a system
+*/
+bool
+d_tests_cli_io_special(void)
+{
+    return true;
+}
+
+#endif  // D_TESTS_ARG_FILES_POSIX
 
 
 //==============================================================================
@@ -1043,9 +1057,9 @@ d_tests_cli_io_standard(void)
 
     d_tests_cli_restore(0,
                         saved);
-    held = D_TESTS_CLI_CHECK(( (held)                         &&
-                               (read_ == 0)                   &&
-                               (length == sizeof(BYTES) - 1u) &&
+    held = D_TESTS_CLI_CHECK(( (held)                          &&
+                               (read_ == 0)                    &&
+                               (length == sizeof(BYTES) - 1u)  &&
                                (memcmp(data,
                                        BYTES,
                                        length) == 0) ),
@@ -1103,19 +1117,19 @@ d_tests_cli_io_nulls(void)
 
     return D_TESTS_CLI_CHECK(( (d_cli_read_file(NULL,
                                                 &data,
-                                                &length) == EINVAL) &&
+                                                &length) == EINVAL)  &&
                                (d_cli_read_file("x",
                                                 NULL,
-                                                &length) == EINVAL) &&
+                                                &length) == EINVAL)  &&
                                (d_cli_read_file("x",
                                                 &data,
-                                                NULL) == EINVAL)    &&
+                                                NULL) == EINVAL)     &&
                                (d_cli_write_file(NULL,
                                                  "x",
-                                                 1u) == EINVAL)     &&
+                                                 1u) == EINVAL)      &&
                                (d_cli_write_file("x",
                                                  NULL,
-                                                 1u) == EINVAL)     &&
+                                                 1u) == EINVAL)      &&
                                (!d_cli_is_standard(NULL)) ),
                              "N01",
                              "EINVAL for what the calls were not given");
@@ -1126,9 +1140,9 @@ d_tests_cli_io_nulls(void)
 // THE SUITE
 //==============================================================================
 
-// d_tests_cli_io
+// dj_tests_cli_io
 //   constant: the suite's sections, in the order they run.
-const struct dj_test_case_spec d_tests_cli_io[] =
+const struct dj_test_case_spec dj_tests_cli_io[] =
 {
     { "cli_io_streams",
       "the standard streams' names, the two sinks, no terminal",
@@ -1156,14 +1170,14 @@ const struct dj_test_case_spec d_tests_cli_io[] =
       d_tests_cli_io_nulls, 0 }
 };
 
-// d_tests_cli_io_block
-//   constant: d_tests_cli_io as a block of the C face's spec form.
-const struct dj_test_block_spec d_tests_cli_io_block =
+// dj_tests_cli_io_block
+//   constant: dj_tests_cli_io as a block of the C face's spec form.
+const struct dj_test_block_spec dj_tests_cli_io_block =
 {
     "io",
     "the streams and files the kit reads and writes (cli_io.c)",
-    d_tests_cli_io,
-    sizeof(d_tests_cli_io) / sizeof(d_tests_cli_io[0]),
+    dj_tests_cli_io,
+    sizeof(dj_tests_cli_io) / sizeof(dj_tests_cli_io[0]),
     NULL,
     NULL,
     NULL,

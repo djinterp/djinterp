@@ -48,9 +48,9 @@ struct dj_internal_postgres_class
     const char* words;  // the manual's, lowercase
 };
 
-// d_internal_postgres_classes
+// dj_internal_postgres_classes
 //   table: every class the server's errcodes.txt defines.
-static const struct dj_internal_postgres_class d_internal_postgres_classes[] =
+static const struct dj_internal_postgres_class dj_internal_postgres_classes[] =
 {
     { "00", "successful completion" },
     { "01", "warning" },
@@ -106,11 +106,11 @@ struct dj_internal_postgres_condition
     const char* words;  // the condition's name, in words
 };
 
-// d_internal_postgres_conditions
+// dj_internal_postgres_conditions
 //   table: the conditions of postgres_common.h's enum dj_postgres_sqlstate, the
 // four the layer gives itself excepted, which it describes in its own words.
 static const struct dj_internal_postgres_condition
-d_internal_postgres_conditions[] =
+dj_internal_postgres_conditions[] =
 {
     { D_POSTGRES_SQLSTATE_PROTOCOL_VIOLATION,      "protocol violation" },
     { D_POSTGRES_SQLSTATE_FEATURE_NOT_SUPPORTED,   "feature not supported" },
@@ -196,15 +196,15 @@ const char* d_internal_postgres_own_message(
             break;
     }
 
-    const size_t count = sizeof(d_internal_postgres_conditions) /
-                         sizeof(d_internal_postgres_conditions[0]);
+    const size_t count = sizeof(dj_internal_postgres_conditions) /
+                         sizeof(dj_internal_postgres_conditions[0]);
 
     // a condition the headers name, in the manual's words
     for (size_t i = 0u; i < count; ++i)
     {
-        if (d_internal_postgres_conditions[i].code == _result)
+        if (dj_internal_postgres_conditions[i].code == _result)
         {
-            return d_internal_postgres_conditions[i].words;
+            return dj_internal_postgres_conditions[i].words;
         }
     }
 
@@ -213,11 +213,11 @@ const char* d_internal_postgres_own_message(
 
 #if (D_INTERNAL_POSTGRES == 1)
 
-// d_internal_postgres_feature_releases
+// dj_internal_postgres_feature_releases
 //   table: the server version, as PQserverVersion numbers it, that brought
 // each dj_postgres_feature, in the enum's order, as postgres_common.h lists
 // them.
-static const int d_internal_postgres_feature_releases[] =
+static const int dj_internal_postgres_feature_releases[] =
 {
     110000,  // PROCEDURES
     110000,  // COVERING_INDEXES
@@ -237,17 +237,17 @@ static const int d_internal_postgres_feature_releases[] =
     120000   // JSONPATH
 };
 
-D_STATIC_ASSERT( (sizeof(d_internal_postgres_feature_releases) /
-                  sizeof(d_internal_postgres_feature_releases[0])) ==
+D_STATIC_ASSERT( (sizeof(dj_internal_postgres_feature_releases) /
+                  sizeof(dj_internal_postgres_feature_releases[0])) ==
                  ((size_t)D_POSTGRES_FEATURE_JSONPATH + 1u),
                  "every dj_postgres_feature has a release" );
 
-// d_internal_postgres_client_feature_releases
+// dj_internal_postgres_client_feature_releases
 //   table: the libpq version, as PQlibVersion numbers it, that brought each
 // dj_postgres_client_feature, in the enum's order; 0 where the header the
 // layer was compiled against does not declare it, which no library loaded
 // can mend.
-static const int d_internal_postgres_client_feature_releases[] =
+static const int dj_internal_postgres_client_feature_releases[] =
 {
 #if defined(LIBPQ_HAS_PIPELINING)
     140000,  // PIPELINE
@@ -271,8 +271,8 @@ static const int d_internal_postgres_client_feature_releases[] =
 #endif
 };
 
-D_STATIC_ASSERT( (sizeof(d_internal_postgres_client_feature_releases) /
-                  sizeof(d_internal_postgres_client_feature_releases[0])) ==
+D_STATIC_ASSERT( (sizeof(dj_internal_postgres_client_feature_releases) /
+                  sizeof(dj_internal_postgres_client_feature_releases[0])) ==
                  ((size_t)D_POSTGRES_CLIENT_ASYNC_CANCEL + 1u),
                  "every dj_postgres_client_feature has a release" );
 
@@ -373,8 +373,8 @@ const char* d_postgres_result_message(
     int _result
 )
 {
-    const size_t count       = sizeof(d_internal_postgres_classes) /
-                               sizeof(d_internal_postgres_classes[0]);
+    const size_t count       = sizeof(dj_internal_postgres_classes) /
+                               sizeof(dj_internal_postgres_classes[0]);
     char         sqlstate[6] = "";
 
     // without libpq, the build is what cannot
@@ -404,9 +404,11 @@ const char* d_postgres_result_message(
     {
         for (size_t i = 0u; i < count; ++i)
         {
-            if (strncmp(sqlstate, d_internal_postgres_classes[i].code, 2u) == 0)
+            if (strncmp(sqlstate,
+                        dj_internal_postgres_classes[i].code,
+                        2u) == 0)
             {
-                return d_internal_postgres_classes[i].words;
+                return dj_internal_postgres_classes[i].words;
             }
         }
 
@@ -446,18 +448,18 @@ d_postgres_client_supports(
 )
 {
     const size_t count =
-        sizeof(d_internal_postgres_client_feature_releases) /
-        sizeof(d_internal_postgres_client_feature_releases[0]);
+        sizeof(dj_internal_postgres_client_feature_releases) /
+        sizeof(dj_internal_postgres_client_feature_releases[0]);
 
     // a feature there is, in this build
     if ( ((size_t)_feature >= count) ||
-         (d_internal_postgres_client_feature_releases[_feature] == 0) )
+         (dj_internal_postgres_client_feature_releases[_feature] == 0) )
     {
         return false;
     }
 
     return (PQlibVersion() >=
-            d_internal_postgres_client_feature_releases[_feature]);
+            dj_internal_postgres_client_feature_releases[_feature]);
 }
 
 
@@ -540,8 +542,8 @@ d_postgres_supports(
     enum dj_postgres_feature _feature
 )
 {
-    const size_t count = sizeof(d_internal_postgres_feature_releases) /
-                         sizeof(d_internal_postgres_feature_releases[0]);
+    const size_t count = sizeof(dj_internal_postgres_feature_releases) /
+                         sizeof(dj_internal_postgres_feature_releases[0]);
 
     // a feature there is, on a server there is
     if ((size_t)_feature >= count)
@@ -552,7 +554,7 @@ d_postgres_supports(
     const int version = d_postgres_server_version_number(_db);
 
     return ( (version > 0) &&
-             (version >= d_internal_postgres_feature_releases[_feature]) );
+             (version >= dj_internal_postgres_feature_releases[_feature]) );
 }
 
 // 5.3    Reported parameters
@@ -601,8 +603,8 @@ bool d_postgres_result_is_own(
     int                   _result
 )
 {
-    return ( (_result <= 0)                                 ||
-             (_result == D_POSTGRES_SQLSTATE_OUT_OF_MEMORY) ||
+    return ( (_result <= 0)                                  ||
+             (_result == D_POSTGRES_SQLSTATE_OUT_OF_MEMORY)  ||
              (d_internal_postgres_answered(_db, _result)) );
 }
 
@@ -786,7 +788,7 @@ d_postgres_kind(
     int32_t _result
 )
 {
-    char        spelled[6];
+    char        spelled[6];  // filled before it is read
     const char* sqlstate = NULL;
 
     // not a failure: success, or the layer's own
@@ -817,7 +819,7 @@ d_postgres_kind_default(
     void*       _user
 )
 {
-    char spelled[6];
+    char spelled[6];  // filled before it is read
 
     (void)_user;
 

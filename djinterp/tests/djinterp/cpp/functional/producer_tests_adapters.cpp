@@ -186,8 +186,7 @@ bool test_producer_adapters()
 
     // ---- transform propagates exhaustion (empty in -> empty out) ----
     {
-        std::vector<int> got =
-            transform(empty<int>(), times_two()).collect();
+        std::vector<int> got = transform(empty<int>(), times_two()).collect();
 
         D_PRODUCER_CHECK(got.empty());
     }
@@ -217,9 +216,8 @@ bool test_producer_adapters()
     // ---- composed pipeline: range -> filter even -> transform x2 ----
     {
         // 0..10 -> evens 0,2,4,6,8 -> doubled 0,4,8,12,16
-        std::vector<int> got =
-            transform(filter(range(0, 10), is_even_pred()),
-                      times_two()).collect();
+        std::vector<int> got = transform(filter(range(0, 10), is_even_pred()),
+                                         times_two()).collect();
         std::vector<int> want;
         want.push_back(0);  want.push_back(4);  want.push_back(8);
         want.push_back(12); want.push_back(16);

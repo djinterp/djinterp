@@ -254,10 +254,10 @@ d_tests_slice_is(
     const char*           _want
 )
 {
-    return ( (_start != D_WIKI_NONE) &&
-             (_end >= _start) &&
-             (_end <= _wiki->length) &&
-             (strlen(_want) == _end - _start) &&
+    return ( (_start != D_WIKI_NONE)           &&
+             (_end >= _start)                  &&
+             (_end <= _wiki->length)           &&
+             (strlen(_want) == _end - _start)  &&
              (memcmp(_wiki->text + _start,
                      _want,
                      _end - _start) == 0) );
@@ -688,11 +688,11 @@ d_tests_markdown_blocks(
     d_tests_count_is(kinds[D_WIKI_COMMENT],
                      2u,
                      "2 comments");
-    d_tests_check( (fence != D_WIKI_NONE) &&
+    d_tests_check( (fence != D_WIKI_NONE)   &&
                    (d_tests_slice_is(_wiki,
                                      _wiki->blocks[fence].info_start,
                                      _wiki->blocks[fence].info_end,
-                                     "c")) &&
+                                     "c"))  &&
                    (d_tests_content_is(_wiki,
                                        fence,
                                        "int x;\n[[not a link]]")),
@@ -712,9 +712,9 @@ d_tests_markdown_blocks(
         if ( (block->kind == D_WIKI_ITEM) &&
              (block->depth > 0u) )
         {
-            d_tests_check( (block->parent != D_WIKI_NONE) &&
+            d_tests_check( (block->parent != D_WIKI_NONE)  &&
                            (_wiki->blocks[block->parent].start
-                                <= block->start) &&
+                                <= block->start)           &&
                            (_wiki->blocks[block->parent].end >= block->end),
                            "an item within an item lies within it");
         }
@@ -815,33 +815,33 @@ d_tests_markdown_links(
     size_t at = d_tests_link_to(_wiki,
                                 "Usage");
 
-    d_tests_check( (at != D_WIKI_NONE) &&
-                   (_wiki->links[at].form == D_WIKI_FORM_WIKI) &&
-                   (_wiki->links[at].to == D_WIKI_TO_PAGE) &&
+    d_tests_check( (at != D_WIKI_NONE)                          &&
+                   (_wiki->links[at].form == D_WIKI_FORM_WIKI)  &&
+                   (_wiki->links[at].to == D_WIKI_TO_PAGE)      &&
                    (strcmp(_wiki->links[at].label,
-                           "Usage") == 0) &&
-                   (_wiki->links[at].line == 6u) &&
+                           "Usage") == 0)                       &&
+                   (_wiki->links[at].line == 6u)                &&
                    (_wiki->links[at].column == 6u),
                    "[[Usage]]: a page, shown by its name, at 6:6");
 
     at = d_tests_link_to(_wiki,
                          "Other Page#part");
-    d_tests_check( (at != D_WIKI_NONE) &&
+    d_tests_check( (at != D_WIKI_NONE)          &&
                    (strcmp(_wiki->links[at].page,
-                           "Other Page") == 0) &&
+                           "Other Page") == 0)  &&
                    (strcmp(_wiki->links[at].anchor,
-                           "part") == 0) &&
+                           "part") == 0)        &&
                    (strcmp(_wiki->links[at].label,
                            "Shown") == 0),
                    "[[Shown|Other Page#part]]: Gollum's label first");
 
     at = d_tests_link_to(_wiki,
                          "Other-Page.md#x");
-    d_tests_check( (at != D_WIKI_NONE) &&
-                   (_wiki->links[at].form == D_WIKI_FORM_INLINE) &&
-                   (_wiki->links[at].to == D_WIKI_TO_PAGE) &&
+    d_tests_check( (at != D_WIKI_NONE)                            &&
+                   (_wiki->links[at].form == D_WIKI_FORM_INLINE)  &&
+                   (_wiki->links[at].to == D_WIKI_TO_PAGE)        &&
                    (strcmp(_wiki->links[at].page,
-                           "Other-Page") == 0) &&
+                           "Other-Page") == 0)                    &&
                    (d_tests_slice_is(_wiki,
                                      _wiki->links[at].title_start,
                                      _wiki->links[at].title_end,
@@ -850,25 +850,25 @@ d_tests_markdown_links(
 
     at = d_tests_link_to(_wiki,
                          "https://r.example/path");
-    d_tests_check( (at != D_WIKI_NONE) &&
-                   (_wiki->links[at].form == D_WIKI_FORM_REFERENCE) &&
-                   (_wiki->links[at].definition != D_WIKI_NONE) &&
+    d_tests_check( (at != D_WIKI_NONE)                               &&
+                   (_wiki->links[at].form == D_WIKI_FORM_REFERENCE)  &&
+                   (_wiki->links[at].definition != D_WIKI_NONE)      &&
                    (_wiki->links[_wiki->links[at].definition].form
-                        == D_WIKI_FORM_DEFINITION) &&
+                        == D_WIKI_FORM_DEFINITION)                   &&
                    (strcmp(_wiki->links[at].label,
                            "ref") == 0),
                    "a full reference leads where its definition does");
-    d_tests_check( (at != D_WIKI_NONE) &&
-                   (at + 1u < _wiki->link_count) &&
-                   (_wiki->links[at + 1u].form == D_WIKI_FORM_REFERENCE) &&
+    d_tests_check( (at != D_WIKI_NONE)                                    &&
+                   (at + 1u < _wiki->link_count)                          &&
+                   (_wiki->links[at + 1u].form == D_WIKI_FORM_REFERENCE)  &&
                    (strcmp(_wiki->links[at + 1u].label,
                            "r") == 0),
                    "a shortcut reference is shown by its label");
 
     at = d_tests_link_to(_wiki,
                          "https://a.example/");
-    d_tests_check( (at != D_WIKI_NONE) &&
-                   (_wiki->links[at].form == D_WIKI_FORM_AUTO) &&
+    d_tests_check( (at != D_WIKI_NONE)                          &&
+                   (_wiki->links[at].form == D_WIKI_FORM_AUTO)  &&
                    (_wiki->links[at].to == D_WIKI_TO_URL),
                    "an autolink");
 
@@ -887,8 +887,8 @@ d_tests_markdown_links(
 
     at = d_tests_link_to(_wiki,
                          "images/logo.png");
-    d_tests_check( (at != D_WIKI_NONE) &&
-                   (_wiki->links[at].to == D_WIKI_TO_IMAGE) &&
+    d_tests_check( (at != D_WIKI_NONE)                       &&
+                   (_wiki->links[at].to == D_WIKI_TO_IMAGE)  &&
                    (_wiki->links[at].embedded),
                    "an image, embedded");
     at = d_tests_link_to(_wiki,
@@ -898,8 +898,8 @@ d_tests_markdown_links(
                    "a link to a file");
     at = d_tests_link_to(_wiki,
                          "#top-level");
-    d_tests_check( (at != D_WIKI_NONE) &&
-                   (_wiki->links[at].to == D_WIKI_TO_ANCHOR) &&
+    d_tests_check( (at != D_WIKI_NONE)                        &&
+                   (_wiki->links[at].to == D_WIKI_TO_ANCHOR)  &&
                    (strcmp(_wiki->links[at].anchor,
                            "top-level") == 0),
                    "a link to an anchor on the page");
@@ -910,8 +910,8 @@ d_tests_markdown_links(
                    "Gollum's [[_TOC_]] is a tag");
     at = d_tests_link_to(_wiki,
                          "Quoted Page");
-    d_tests_check( (at != D_WIKI_NONE) &&
-                   (_wiki->links[at].block != D_WIKI_NONE) &&
+    d_tests_check( (at != D_WIKI_NONE)                      &&
+                   (_wiki->links[at].block != D_WIKI_NONE)  &&
                    (_wiki->blocks[_wiki->links[at].block].kind
                         == D_WIKI_PARAGRAPH),
                    "a link in a quote is in the quote's paragraph");
@@ -959,9 +959,9 @@ d_tests_markdown(void)
         d_tests_count_is(wiki.region_count,
                          1u,
                          "1 region");
-        d_tests_check( (wiki.region_count == 1u) &&
+        d_tests_check( (wiki.region_count == 1u)  &&
                        (strcmp(wiki.regions[0].name,
-                               "gen") == 0) &&
+                               "gen") == 0)       &&
                        (d_tests_slice_is(&wiki,
                                          wiki.regions[0].content,
                                          wiki.regions[0].close,
@@ -991,8 +991,8 @@ d_tests_markdown(void)
         d_tests_count_is(wiki.problem_count,
                          2u,
                          "a duplicate and an unended region are problems");
-        d_tests_check( (wiki.problem_count == 2u) &&
-                       (wiki.problems[0].line == 5u) &&
+        d_tests_check( (wiki.problem_count == 2u)     &&
+                       (wiki.problems[0].line == 5u)  &&
                        (wiki.problems[1].line == 9u),
                        "each problem on its line");
         d_wiki_release(&wiki);
@@ -1029,8 +1029,8 @@ d_tests_markdown(void)
                        (strcmp(wiki.headings[0].title,
                                "A") == 0),
                        "a title without its CR");
-        d_tests_check( (wiki.link_count == 1u) &&
-                       (wiki.links[0].line == 3u) &&
+        d_tests_check( (wiki.link_count == 1u)     &&
+                       (wiki.links[0].line == 3u)  &&
                        (wiki.links[0].column == 6u),
                        "a link's place past CRs");
         d_wiki_release(&wiki);
@@ -1084,9 +1084,9 @@ d_tests_mediawiki_links(
     size_t at = d_tests_link_to(_wiki,
                                 "thing");
 
-    d_tests_check( (at != D_WIKI_NONE) &&
+    d_tests_check( (at != D_WIKI_NONE)      &&
                    (strcmp(_wiki->links[at].label,
-                           "things") == 0) &&
+                           "things") == 0)  &&
                    (d_tests_slice_is(_wiki,
                                      _wiki->links[at].start,
                                      _wiki->links[at].end,
@@ -1094,17 +1094,17 @@ d_tests_mediawiki_links(
                    "a link's trail is its label's, and its text's");
     at = d_tests_link_to(_wiki,
                          "Site Page");
-    d_tests_check( (at != D_WIKI_NONE) &&
+    d_tests_check( (at != D_WIKI_NONE)        &&
                    (strcmp(_wiki->links[at].label,
-                           "the site") == 0) &&
+                           "the site") == 0)  &&
                    (_wiki->links[at].parent
                         == d_tests_template_named(_wiki,
                                                   "Infobox")),
                    "a piped link, within the template it is an argument of");
     at = d_tests_link_to(_wiki,
                          "https://e.example/a");
-    d_tests_check( (at != D_WIKI_NONE) &&
-                   (_wiki->links[at].form == D_WIKI_FORM_EXTERNAL) &&
+    d_tests_check( (at != D_WIKI_NONE)                              &&
+                   (_wiki->links[at].form == D_WIKI_FORM_EXTERNAL)  &&
                    (strcmp(_wiki->links[at].label,
                            "the site") == 0),
                    "an external link and its label");
@@ -1115,8 +1115,8 @@ d_tests_mediawiki_links(
                    "a bare URL, without the full stop after it");
     at = d_tests_link_to(_wiki,
                          "File:Logo.png");
-    d_tests_check( (at != D_WIKI_NONE) &&
-                   (_wiki->links[at].to == D_WIKI_TO_IMAGE) &&
+    d_tests_check( (at != D_WIKI_NONE)                       &&
+                   (_wiki->links[at].to == D_WIKI_TO_IMAGE)  &&
                    (_wiki->links[at].embedded),
                    "a file's image, put in place");
     d_tests_check(d_tests_link_to(_wiki,
@@ -1136,9 +1136,9 @@ d_tests_mediawiki_links(
                                   "Ref Page") != D_WIKI_NONE,
                   "a link within <ref>");
     d_tests_check( (d_tests_link_to(_wiki,
-                                    "not a link") == D_WIKI_NONE) &&
+                                    "not a link") == D_WIKI_NONE)  &&
                    (d_tests_link_to(_wiki,
-                                    "nor this") == D_WIKI_NONE) &&
+                                    "nor this") == D_WIKI_NONE)    &&
                    (d_tests_link_to(_wiki,
                                     "no") == D_WIKI_NONE),
                    "none in <nowiki>, a comment, or code");
@@ -1167,8 +1167,8 @@ d_tests_mediawiki_templates(
     const size_t test    = d_tests_template_named(_wiki,
                                                   "#if");
 
-    d_tests_check( (infobox != D_WIKI_NONE) &&
-                   (_wiki->templates[infobox].argument_count == 2u) &&
+    d_tests_check( (infobox != D_WIKI_NONE)                          &&
+                   (_wiki->templates[infobox].argument_count == 2u)  &&
                    (strcmp(_wiki->arguments[_wiki->templates[infobox]
                                                 .first_argument].key,
                            "name") == 0),
@@ -1206,9 +1206,9 @@ d_tests_mediawiki_templates(
     d_tests_check( (test != D_WIKI_NONE) &&
                    (_wiki->templates[test].kind == D_WIKI_FUNCTION),
                    "{{#if:...}} is a parser function");
-    d_tests_check( (test != D_WIKI_NONE) &&
-                   (test + 1u < _wiki->template_count) &&
-                   (_wiki->templates[test + 1u].kind == D_WIKI_PARAMETER) &&
+    d_tests_check( (test != D_WIKI_NONE)                                   &&
+                   (test + 1u < _wiki->template_count)                     &&
+                   (_wiki->templates[test + 1u].kind == D_WIKI_PARAMETER)  &&
                    (strcmp(_wiki->templates[test + 1u].name,
                            "1") == 0),
                    "{{{1|}}} is a parameter");
@@ -1351,9 +1351,9 @@ d_tests_mediawiki_headings(void)
         d_tests_count_is(top,
                          1u,
                          "only one heading is the page's own");
-        d_tests_check( (wiki.heading_count > 0u) &&
+        d_tests_check( (wiki.heading_count > 0u)  &&
                        (strcmp(wiki.headings[0].title,
-                               "One") == 0) &&
+                               "One") == 0)       &&
                        (wiki.headings[0].top),
                        "a heading after a [[ never closed");
         d_tests_check(d_tests_link_to(&wiki,
@@ -1481,8 +1481,8 @@ d_tests_mediawiki_images(void)
         const size_t gallery = d_tests_link_to(&wiki,
                                                "File:B.png");
 
-        d_tests_check( (option != D_WIKI_NONE) &&
-                       (wiki.links[option].form == D_WIKI_FORM_OPTION) &&
+        d_tests_check( (option != D_WIKI_NONE)                          &&
+                       (wiki.links[option].form == D_WIKI_FORM_OPTION)  &&
                        (wiki.links[option].to == D_WIKI_TO_PAGE),
                        "an image's link= to a page");
         d_tests_check( (url != D_WIKI_NONE) &&
@@ -1496,8 +1496,8 @@ d_tests_mediawiki_images(void)
                                       "http://e.example/n") ==
                           D_WIKI_NONE,
                       "none in a caption that is only alt text");
-        d_tests_check( (gallery != D_WIKI_NONE) &&
-                       (wiki.links[gallery].form == D_WIKI_FORM_GALLERY) &&
+        d_tests_check( (gallery != D_WIKI_NONE)                           &&
+                       (wiki.links[gallery].form == D_WIKI_FORM_GALLERY)  &&
                        (strcmp(wiki.links[gallery].label,
                                "caption In Gallery") == 0),
                        "a gallery's line, in File:, its caption its label");
@@ -1687,13 +1687,13 @@ d_tests_link_reads(
                       NULL,
                       0u)) )
     {
-        same = ( (wiki.link_count == 1u)      &&
+        same = ( (wiki.link_count == 1u)       &&
                  (d_wiki_same_page(wiki.links[0].page,
                                    _page,
-                                   _dialect)) &&
+                                   _dialect))  &&
                  (strcmp(wiki.links[0].anchor,
                          (_anchor) ? _anchor : "")
-                      == 0)                   &&
+                      == 0)                    &&
                  (strcmp(wiki.links[0].label,
                          (_label) ? _label : _page)
                       == 0) );
@@ -1743,10 +1743,10 @@ d_tests_escape_reads(
                       NULL,
                       0u)) )
     {
-        same = ( (wiki.link_count == 0u)                   &&
-                 (wiki.template_count == 0u)               &&
-                 (wiki.heading_count == 0u)                &&
-                 (wiki.block_count == 1u)                  &&
+        same = ( (wiki.link_count == 0u)      &&
+                 (wiki.template_count == 0u)  &&
+                 (wiki.heading_count == 0u)   &&
+                 (wiki.block_count == 1u)     &&
                  (wiki.blocks[0].kind == D_WIKI_PARAGRAPH) );
         d_wiki_release(&wiki);
     }
@@ -2133,8 +2133,8 @@ d_tests_changed(
     dj_internal_checks++;
 
     // kept or refused, as it should be, with the text expected
-    if ( (_kept != _want_kept) ||
-         (length != strlen(_want)) ||
+    if ( (_kept != _want_kept)      ||
+         (length != strlen(_want))  ||
          (memcmp(text,
                  _want,
                  length) != 0) )
@@ -2733,12 +2733,12 @@ d_tests_doc_save(
                            D_WIKI_OTHER,
                            why,
                            sizeof(why));
-    d_tests_check( (back != NULL) &&
-                   (d_wiki_doc_dialect(back) == D_WIKI_MARKDOWN) &&
+    d_tests_check( (back != NULL)                                 &&
+                   (d_wiki_doc_dialect(back) == D_WIKI_MARKDOWN)  &&
                    (strcmp(d_wiki_doc_text(back,
                                            &a),
                            d_wiki_doc_text(doc,
-                                           &b)) == 0) &&
+                                           &b)) == 0)             &&
                    (a == b),
                    "the page read back as it was saved");
     d_wiki_doc_free(back);
@@ -2895,8 +2895,8 @@ d_tests_sound_blocks(
         const struct dj_wiki_block* const block = &_wiki->blocks[at];
 
         // within the text, in order
-        if ( (block->start > block->end)                       ||
-             (block->end > _wiki->length)                      ||
+        if ( (block->start > block->end)   ||
+             (block->end > _wiki->length)  ||
              ( (at > 0u)                                     &&
                (block->start < _wiki->blocks[at - 1u].start) ) )
         {
@@ -2913,9 +2913,9 @@ d_tests_sound_blocks(
 
         // within its parent, a level deeper
         if ( (block->parent != D_WIKI_NONE) &&
-             ( (block->parent >= at) ||
-               (_wiki->blocks[block->parent].start > block->start) ||
-               (_wiki->blocks[block->parent].end < block->end) ||
+             ( (block->parent >= at)                                ||
+               (_wiki->blocks[block->parent].start > block->start)  ||
+               (_wiki->blocks[block->parent].end < block->end)      ||
                (_wiki->blocks[block->parent].depth + 1u != block->depth) ) )
         {
             return "a block lies outside the block that holds it";
@@ -2935,12 +2935,12 @@ d_tests_sound_blocks(
                 &_wiki->segments[block->first_segment + s];
 
             // each segment within the block's lines
-            if ( (block->first_segment + s >= _wiki->segment_count) ||
-                 (segment->start > segment->end) ||
-                 (segment->start < _wiki->line_starts[block->line - 1u]) ||
-                 ( (segment->start < block->start) &&
-                   (block->kind != D_WIKI_HTML) &&
-                   (block->kind != D_WIKI_COMMENT) ) ||
+            if ( (block->first_segment + s >= _wiki->segment_count)       ||
+                 (segment->start > segment->end)                          ||
+                 (segment->start < _wiki->line_starts[block->line - 1u])  ||
+                 ( (segment->start < block->start)  &&
+                   (block->kind != D_WIKI_HTML)     &&
+                   (block->kind != D_WIKI_COMMENT) )                      ||
                  (segment->end > block->end) )
             {
                 return "a block's segment lies outside it";
@@ -2969,15 +2969,15 @@ d_tests_sound_headings(
         const struct dj_wiki_heading* const heading = &_wiki->headings[at];
 
         // its title within it, at a level there is, in order
-        if ( (heading->start > heading->title_start)               ||
-             (heading->title_start > heading->title_end)           ||
-             (heading->title_end > heading->end)                   ||
-             (heading->end > _wiki->length)                        ||
-             (heading->level < 1u)                                 ||
-             (heading->level > D_WIKI_MOST_LEVEL)                  ||
+        if ( (heading->start > heading->title_start)                ||
+             (heading->title_start > heading->title_end)            ||
+             (heading->title_end > heading->end)                    ||
+             (heading->end > _wiki->length)                         ||
+             (heading->level < 1u)                                  ||
+             (heading->level > D_WIKI_MOST_LEVEL)                   ||
              ( (at > 0u)                                         &&
-               (heading->start < _wiki->headings[at - 1u].start) ) ||
-             (!heading->title)                                     ||
+               (heading->start < _wiki->headings[at - 1u].start) )  ||
+             (!heading->title)                                      ||
              (!heading->anchor) )
         {
             return "a heading lies outside the text, or out of order";
@@ -2997,15 +2997,15 @@ d_tests_sound_headings(
         const struct dj_wiki_section* const section = &_wiki->sections[at];
 
         // within its parent, in order
-        if ( (section->start < _wiki->sections[at - 1u].start) ||
-             (section->start > section->body) ||
-             (section->body > section->own_end) ||
-             (section->own_end > section->end) ||
-             (section->end > _wiki->length) ||
-             (section->heading >= _wiki->heading_count) ||
+        if ( (section->start < _wiki->sections[at - 1u].start)  ||
+             (section->start > section->body)                   ||
+             (section->body > section->own_end)                 ||
+             (section->own_end > section->end)                  ||
+             (section->end > _wiki->length)                     ||
+             (section->heading >= _wiki->heading_count)         ||
              ( (section->parent != D_WIKI_NONE) &&
-               ( (section->parent >= at) ||
-                 (_wiki->sections[section->parent].end < section->end) ||
+               ( (section->parent >= at)                                ||
+                 (_wiki->sections[section->parent].end < section->end)  ||
                  (_wiki->sections[section->parent].level >=
                       section->level) ) ) )
         {
@@ -3036,13 +3036,13 @@ d_tests_sound_links(
         size_t                           column = 0;
 
         // within the text, in order, with every text it has
-        if ( (link->start > link->end)                       ||
-             (link->end > _wiki->length)                     ||
+        if ( (link->start > link->end)                        ||
+             (link->end > _wiki->length)                      ||
              ( (at > 0u)                                   &&
-               (link->start < _wiki->links[at - 1u].start) ) ||
-             (!link->target)                                 ||
-             (!link->page)                                   ||
-             (!link->anchor)                                 ||
+               (link->start < _wiki->links[at - 1u].start) )  ||
+             (!link->target)                                  ||
+             (!link->page)                                    ||
+             (!link->anchor)                                  ||
              (!link->label) )
         {
             return "a link lies outside the text, or out of order";
@@ -3052,8 +3052,8 @@ d_tests_sound_links(
         if ( ( (link->label_start != D_WIKI_NONE) &&
                ( (link->label_start < link->start) ||
                  (link->label_end > link->end) ) ) ||
-             ( (link->target_start != D_WIKI_NONE) &&
-               (link->form != D_WIKI_FORM_REFERENCE) &&
+             ( (link->target_start != D_WIKI_NONE)    &&
+               (link->form != D_WIKI_FORM_REFERENCE)  &&
                ( (link->target_start < link->start) ||
                  (link->target_end > link->end) ) ) )
         {
@@ -3071,13 +3071,13 @@ d_tests_sound_links(
 
         // its template, its definition and its block, ones the page has
         if ( ( (link->parent != D_WIKI_NONE) &&
-               ( (link->parent >= _wiki->template_count) ||
-                 (_wiki->templates[link->parent].start > link->start) ||
-                 (_wiki->templates[link->parent].end < link->end) ) ) ||
+               ( (link->parent >= _wiki->template_count)               ||
+                 (_wiki->templates[link->parent].start > link->start)  ||
+                 (_wiki->templates[link->parent].end < link->end) ) )  ||
              ( (link->definition != D_WIKI_NONE) &&
                ( (link->definition >= _wiki->link_count) ||
                  (_wiki->links[link->definition].form
-                      != D_WIKI_FORM_DEFINITION) ) ) ||
+                      != D_WIKI_FORM_DEFINITION) ) )                   ||
              ( (link->block != D_WIKI_NONE) &&
                (link->block >= _wiki->block_count) ) )
         {
@@ -3106,15 +3106,15 @@ d_tests_sound_templates(
         const struct dj_wiki_template* const tmpl = &_wiki->templates[at];
 
         // within the text and its parent
-        if ( (tmpl->start > tmpl->name_start) ||
-             (tmpl->name_start > tmpl->name_end) ||
-             (tmpl->name_end > tmpl->end) ||
-             (tmpl->end > _wiki->length) ||
+        if ( (tmpl->start > tmpl->name_start)     ||
+             (tmpl->name_start > tmpl->name_end)  ||
+             (tmpl->name_end > tmpl->end)         ||
+             (tmpl->end > _wiki->length)          ||
              (tmpl->first_argument + tmpl->argument_count
-                  > _wiki->argument_count) ||
+                  > _wiki->argument_count)        ||
              ( (tmpl->parent != D_WIKI_NONE) &&
-               ( (tmpl->parent >= _wiki->template_count) ||
-                 (_wiki->templates[tmpl->parent].start > tmpl->start) ||
+               ( (tmpl->parent >= _wiki->template_count)               ||
+                 (_wiki->templates[tmpl->parent].start > tmpl->start)  ||
                  (_wiki->templates[tmpl->parent].end < tmpl->end) ) ) )
         {
             return "a template lies outside the text, or its parent";
@@ -3127,10 +3127,10 @@ d_tests_sound_templates(
                 &_wiki->arguments[tmpl->first_argument + a];
 
             // within its template
-            if ( (argument->start < tmpl->name_end) ||
-                 (argument->end > tmpl->end) ||
-                 (argument->value_start > argument->value_end) ||
-                 (argument->value_end > argument->end) ||
+            if ( (argument->start < tmpl->name_end)             ||
+                 (argument->end > tmpl->end)                    ||
+                 (argument->value_start > argument->value_end)  ||
+                 (argument->value_end > argument->end)          ||
                  (!argument->key) )
             {
                 return "an argument lies outside its template";
@@ -3144,9 +3144,9 @@ d_tests_sound_templates(
         const struct dj_wiki_region* const region = &_wiki->regions[at];
 
         // its markers about its text
-        if ( (region->begin >= region->content) ||
-             (region->content > region->close) ||
-             (region->close >= region->end) ||
+        if ( (region->begin >= region->content)  ||
+             (region->content > region->close)   ||
+             (region->close >= region->end)      ||
              (region->end > _wiki->length) )
         {
             return "a region's markers are out of order";
@@ -3233,11 +3233,11 @@ d_tests_corpus_file(
         size_t held = 0;
 
         // the bytes the page has
-        if ( (!doc) ||
+        if ( (!doc)                 ||
              (memcmp(d_wiki_doc_text(doc,
                                      &held),
                      text,
-                     length) != 0) ||
+                     length) != 0)  ||
              (held != length) )
         {
             wrong = "the document does not hold the page's bytes";
@@ -3599,10 +3599,10 @@ d_tests_same_record(
         const struct dj_wiki_block* const x = &_old->blocks[a];
         const struct dj_wiki_block* const y = &_new->blocks[b];
 
-        return ( (x->kind == y->kind)                                  &&
-                 ((ptrdiff_t)x->start + _shift == (ptrdiff_t)y->start) &&
-                 ((ptrdiff_t)x->end + _shift == (ptrdiff_t)y->end)     &&
-                 (x->depth == y->depth)                                &&
+        return ( (x->kind == y->kind)                                   &&
+                 ((ptrdiff_t)x->start + _shift == (ptrdiff_t)y->start)  &&
+                 ((ptrdiff_t)x->end + _shift == (ptrdiff_t)y->end)      &&
+                 (x->depth == y->depth)                                 &&
                  (x->level == y->level) );
     }
 
@@ -3612,9 +3612,9 @@ d_tests_same_record(
         const struct dj_wiki_heading* const x = &_old->headings[a];
         const struct dj_wiki_heading* const y = &_new->headings[b];
 
-        return ( (x->level == y->level) &&
-                 ((ptrdiff_t)x->start + _shift == (ptrdiff_t)y->start) &&
-                 ((ptrdiff_t)x->end + _shift == (ptrdiff_t)y->end) &&
+        return ( (x->level == y->level)                                 &&
+                 ((ptrdiff_t)x->start + _shift == (ptrdiff_t)y->start)  &&
+                 ((ptrdiff_t)x->end + _shift == (ptrdiff_t)y->end)      &&
                  (strcmp(x->title,
                          y->title) == 0) );
     }
@@ -3626,22 +3626,22 @@ d_tests_same_record(
         const struct dj_wiki_link* const x = &_old->links[a];
         const struct dj_wiki_link* const y = &_new->links[b];
 
-        return ( (x->form == y->form) &&
-                 ((ptrdiff_t)x->start + _shift == (ptrdiff_t)y->start) &&
-                 ((ptrdiff_t)x->end + _shift == (ptrdiff_t)y->end) &&
+        return ( (x->form == y->form)                                   &&
+                 ((ptrdiff_t)x->start + _shift == (ptrdiff_t)y->start)  &&
+                 ((ptrdiff_t)x->end + _shift == (ptrdiff_t)y->end)      &&
                  (strcmp(x->label,
-                         y->label) == 0) &&
+                         y->label) == 0)                                &&
                  ( (x->form == D_WIKI_FORM_REFERENCE) ||
                    (strcmp(x->target,
                            y->target) == 0) ) );
     }
 
     // a template: its kind, its span and its name
-    return ( (_old->templates[a].kind == _new->templates[b].kind) &&
+    return ( (_old->templates[a].kind == _new->templates[b].kind)  &&
              ((ptrdiff_t)_old->templates[a].start + _shift ==
-                  (ptrdiff_t)_new->templates[b].start) &&
+                  (ptrdiff_t)_new->templates[b].start)             &&
              ((ptrdiff_t)_old->templates[a].end + _shift ==
-                  (ptrdiff_t)_new->templates[b].end) &&
+                  (ptrdiff_t)_new->templates[b].end)               &&
              (strcmp(_old->templates[a].name,
                      _new->templates[b].name)
                   == 0) );
@@ -3728,8 +3728,8 @@ d_tests_next_outside(
         // one before the change, or one after it
         if ( ( (_end == D_WIKI_NONE) &&
                (last <= _start) ) ||
-             ( (_end != D_WIKI_NONE) &&
-               (first >= _end)       &&
+             ( (_end != D_WIKI_NONE)  &&
+               (first >= _end)        &&
                (last > _start) ) )
         {
             return index;
@@ -3793,8 +3793,8 @@ d_tests_outside_same(
             }
 
             // one more on one side, or two that differ
-            if ( (which[0] == D_WIKI_NONE) ||
-                 (which[1] == D_WIKI_NONE) ||
+            if ( (which[0] == D_WIKI_NONE)  ||
+                 (which[1] == D_WIKI_NONE)  ||
                  (!d_tests_same_record(_kind,
                                        _old,
                                        _new,
@@ -3839,11 +3839,11 @@ d_tests_verify(
     if ( (!d_wiki_doc_changed(_doc,
                               &start,
                               &old_end,
-                              &new_end))              ||
-         (start > old_end)                            ||
-         (old_end > _old->length)                     ||
-         (start > new_end)                            ||
-         (new_end > length)                           ||
+                              &new_end))  ||
+         (start > old_end)                ||
+         (old_end > _old->length)         ||
+         (start > new_end)                ||
+         (new_end > length)               ||
          (_old->length - old_end != length - new_end) )
     {
         return "the document does not say where it changed";
@@ -4405,8 +4405,8 @@ main(
     }
 
     // a dump prints a page's records, for comparing with other readers'
-    if ( (_argc >= 3) &&
-         (_argc <= 4) &&
+    if ( (_argc >= 3)  &&
+         (_argc <= 4)  &&
          (strcmp(_argv[1],
                  "--dump") == 0) )
     {

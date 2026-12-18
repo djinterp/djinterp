@@ -185,8 +185,8 @@ d_tests_text_lineup_string_array_reserve(
                        (arr->capacity > old_cap) );
 
         // test 5: elements[0] is still "first"
-        test_elements_preserved = ( (arr->elements != NULL)    &&
-                                    (arr->elements[0] != NULL) &&
+        test_elements_preserved = ( (arr->elements != NULL)     &&
+                                    (arr->elements[0] != NULL)  &&
                                     (d_strequals(arr->elements[0],
                                                  d_strnlen(
                                                      arr->elements[0],
@@ -274,8 +274,8 @@ d_tests_text_lineup_string_array_append(
     {
         d_string_array_append(arr,
                               "hello");
-        test_accessible = ( (arr->elements != NULL)    &&
-                            (arr->elements[0] != NULL) &&
+        test_accessible = ( (arr->elements != NULL)     &&
+                            (arr->elements[0] != NULL)  &&
                             (d_strequals(arr->elements[0],
                                          d_strnlen(arr->elements[0],
                                                    D_TEST_LINEUP_STRNLEN_MAX),
@@ -371,12 +371,12 @@ d_tests_text_lineup_string_array_append(
                                     d_strnlen(arr->elements[0],
                                               D_TEST_LINEUP_STRNLEN_MAX),
                                     "first",
-                                    5)) &&
+                                    5))  &&
                        (d_strequals(arr->elements[1],
                                     d_strnlen(arr->elements[1],
                                               D_TEST_LINEUP_STRNLEN_MAX),
                                     "second",
-                                    6)) &&
+                                    6))  &&
                        (d_strequals(arr->elements[2],
                                     d_strnlen(arr->elements[2],
                                               D_TEST_LINEUP_STRNLEN_MAX),
@@ -711,8 +711,8 @@ d_tests_text_lineup_string_array_generate_series_capacity(
 
     test_same_elements = false;
 
-    if ( (arr)     &&
-         (arr_ref) &&
+    if ( (arr)      &&
+         (arr_ref)  &&
          (arr->count == arr_ref->count) )
     {
         size_t i;
@@ -773,12 +773,12 @@ d_tests_text_lineup_string_array_generate_series_capacity(
                                                              3);
     test_null_slots = false;
 
-    if ( (arr)                &&
-         (arr->capacity >= 6) &&
+    if ( (arr)                 &&
+         (arr->capacity >= 6)  &&
          (arr->count == 3) )
     {
-        test_null_slots = ( (arr->elements[3] == NULL) &&
-                            (arr->elements[4] == NULL) &&
+        test_null_slots = ( (arr->elements[3] == NULL)  &&
+                            (arr->elements[4] == NULL)  &&
                             (arr->elements[5] == NULL) );
     }
 

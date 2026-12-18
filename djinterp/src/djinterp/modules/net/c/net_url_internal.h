@@ -11,7 +11,7 @@
 * path:      /src/djinterp/modules/net/c/net_url_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -61,18 +61,17 @@ TABLE OF CONTENTS
  * @param[in] _c  the character.
  * @return true if it is; false otherwise.
  */
-static
-inline
+static inline
 bool
 d_internal_url_is_unreserved(
     char _c
 )
 {
-    return ( (d_net_ascii_is_alpha(_c)) ||
-             (d_net_ascii_is_digit(_c)) ||
-             (_c == '-')                ||
-             (_c == '.')                ||
-             (_c == '_')                ||
+    return ( (d_net_ascii_is_alpha(_c))  ||
+             (d_net_ascii_is_digit(_c))  ||
+             (_c == '-')                 ||
+             (_c == '.')                 ||
+             (_c == '_')                 ||
              (_c == '~') );
 }
 
@@ -83,8 +82,7 @@ d_internal_url_is_unreserved(
  * @param[in] _c  the character.
  * @return true if it is; false otherwise.
  */
-static
-inline
+static inline
 bool
 d_internal_url_is_sub_delim(
     char _c
@@ -116,16 +114,15 @@ d_internal_url_is_sub_delim(
  * @param[in] _c  the character.
  * @return true if it is; false otherwise.
  */
-static
-inline
+static inline
 bool
 d_internal_url_is_pchar(
     char _c
 )
 {
-    return ( (d_internal_url_is_unreserved(_c)) ||
-             (d_internal_url_is_sub_delim(_c))  ||
-             (_c == ':')                   ||
+    return ( (d_internal_url_is_unreserved(_c))  ||
+             (d_internal_url_is_sub_delim(_c))   ||
+             (_c == ':')                         ||
              (_c == '@') );
 }
 
@@ -143,16 +140,15 @@ typedef bool (*dj_net_url_allows)(char _c);
  * @param[in] _c  the character.
  * @return true if it is; false otherwise.
  */
-static
-inline
+static inline
 bool
 d_internal_url_allows_userinfo(
     char _c
 )
 {
-    return ( (d_internal_url_is_unreserved(_c)) ||
-             (d_internal_url_is_sub_delim(_c))  ||
-             (_c == ':')                   ||
+    return ( (d_internal_url_is_unreserved(_c))  ||
+             (d_internal_url_is_sub_delim(_c))   ||
+             (_c == ':')                         ||
              (_c == '%') );
 }
 
@@ -163,15 +159,14 @@ d_internal_url_allows_userinfo(
  * @param[in] _c  the character.
  * @return true if it is; false otherwise.
  */
-static
-inline
+static inline
 bool
 d_internal_url_allows_name(
     char _c
 )
 {
-    return ( (d_internal_url_is_unreserved(_c)) ||
-             (d_internal_url_is_sub_delim(_c))  ||
+    return ( (d_internal_url_is_unreserved(_c))  ||
+             (d_internal_url_is_sub_delim(_c))   ||
              (_c == '%') );
 }
 
@@ -181,15 +176,14 @@ d_internal_url_allows_name(
  * @param[in] _c  the character.
  * @return true if it is; false otherwise.
  */
-static
-inline
+static inline
 bool
 d_internal_url_allows_path(
     char _c
 )
 {
-    return ( (d_internal_url_is_pchar(_c)) ||
-             (_c == '/')              ||
+    return ( (d_internal_url_is_pchar(_c))  ||
+             (_c == '/')                    ||
              (_c == '%') );
 }
 
@@ -200,8 +194,7 @@ d_internal_url_allows_path(
  * @param[in] _c  the character.
  * @return true if it is; false otherwise.
  */
-static
-inline
+static inline
 bool
 d_internal_url_allows_query(
     char _c
@@ -218,8 +211,7 @@ d_internal_url_allows_query(
  * @param[in] _c  the character.
  * @return true if it is; false otherwise.
  */
-static
-inline
+static inline
 bool
 d_internal_url_allows_zone(
     char _c
@@ -236,15 +228,14 @@ d_internal_url_allows_zone(
  * @param[in] _c  the character.
  * @return true if it is; false otherwise.
  */
-static
-inline
+static inline
 bool
 d_internal_url_allows_future(
     char _c
 )
 {
-    return ( (d_internal_url_is_unreserved(_c)) ||
-             (d_internal_url_is_sub_delim(_c))  ||
+    return ( (d_internal_url_is_unreserved(_c))  ||
+             (d_internal_url_is_sub_delim(_c))   ||
              (_c == ':') );
 }
 
@@ -264,8 +255,7 @@ d_internal_url_allows_future(
  * @param[in] _end    the offset after the last.
  * @return the part, inside the text.
  */
-static
-inline
+static inline
 struct dj_pack_text
 d_internal_url_view(
     struct dj_pack_text _text,
@@ -288,8 +278,7 @@ d_internal_url_view(
  * @param[in] _c      the character.
  * @return its offset; `_end` if it is not there.
  */
-static
-inline
+static inline
 size_t
 d_internal_url_find_char(
     struct dj_pack_text _text,
@@ -337,8 +326,7 @@ struct dj_net_url_writer
  * @param[in,out] _writer  the writer, whose length counts the piece either way.
  * @param[in]     _piece   the piece.
  */
-static
-inline
+static inline
 void
 d_internal_url_put(
     struct dj_net_url_writer* _writer,
@@ -346,8 +334,8 @@ d_internal_url_put(
 )
 {
     // write only while everything so far has fit
-    if ( (_writer->buffer)                                  &&
-         (_piece.length > 0u)                               &&
+    if ( (_writer->buffer)     &&
+         (_piece.length > 0u)  &&
          (_writer->length + _piece.length < _writer->capacity) )
     {
         memcpy(_writer->buffer + _writer->length,
@@ -366,8 +354,7 @@ d_internal_url_put(
  * @param[in,out] _writer  the writer.
  * @param[in]     _c       the character.
  */
-static
-inline
+static inline
 void
 d_internal_url_put_char(
     struct dj_net_url_writer* _writer,
@@ -389,8 +376,7 @@ d_internal_url_put_char(
  * @param[in,out] _writer  the writer.
  * @param[in]     _byte    the byte.
  */
-static
-inline
+static inline
 void
 d_internal_url_put_escape(
     struct dj_net_url_writer* _writer,
@@ -418,8 +404,7 @@ d_internal_url_put_escape(
  * @return D_NET_URL_OK, or D_NET_URL_ERROR_BUFFER_TOO_SMALL when the text and
  *         its terminator did not fit.
  */
-static
-inline
+static inline
 enum dj_net_url_error
 d_internal_url_finish(
     struct dj_net_url_writer* _writer,
@@ -450,8 +435,7 @@ d_internal_url_finish(
  * @param[in]     _url      the reference whose host it is.
  * @param[in]     _bracket  '[' or ']'.
  */
-static
-inline
+static inline
 void
 d_internal_url_put_bracket(
     struct dj_net_url_writer* _writer,
@@ -477,8 +461,7 @@ d_internal_url_put_bracket(
  * @param[in,out] _writer  the writer.
  * @param[in]     _url     the reference.
  */
-static
-inline
+static inline
 void
 d_internal_url_put_authority(
     struct dj_net_url_writer* _writer,
@@ -527,8 +510,7 @@ d_internal_url_put_authority(
  * @param[in]     _query     the reference whose query is written.
  * @param[in]     _fragment  the reference whose fragment is written.
  */
-static
-inline
+static inline
 void
 d_internal_url_put_tail(
     struct dj_net_url_writer* _writer,

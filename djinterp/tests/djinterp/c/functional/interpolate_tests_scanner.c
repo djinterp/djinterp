@@ -71,7 +71,7 @@ d_internal_tests_interp_brace_scanner_part1(
                                "brace_scan_count",
                                ok,
                                "a literal, a key and a literal");
-    ok      = (n == 3) &&
+    ok      = (n == 3)                     &&
               interp_piece_is(&pieces[1],
                               D_INTERP_KEY,
                               "name",
@@ -81,18 +81,18 @@ d_internal_tests_interp_brace_scanner_part1(
                                ok,
                                "the key's name is trimmed; its placeholder "
                                "is as written");
-    ok      = (n == 3) &&
-              (pieces[1].raw == text + 1) &&
+    ok      = (n == 3)                     &&
+              (pieces[1].raw == text + 1)  &&
               (pieces[1].begin == text + 3);
     result &= D_TEST_CHECK_MSG(_suite,
                                "brace_scan_points_into_text",
                                ok,
                                "nothing is copied at scan time");
-    ok      = (n == 3) &&
+    ok      = (n == 3)                     &&
               interp_piece_is(&pieces[0],
                               D_INTERP_LITERAL,
                               "x",
-                              "x") &&
+                              "x")         &&
               interp_piece_is(&pieces[2],
                               D_INTERP_LITERAL,
                               "y",
@@ -164,7 +164,7 @@ d_internal_tests_interp_brace_scanner_part2(
                                                   2),
                            pieces,
                            8);
-    bool ok = (n == 1) &&
+    bool ok = (n == 1)                &&
               interp_piece_is(&pieces[0],
                               D_INTERP_KEY,
                               "",
@@ -180,7 +180,7 @@ d_internal_tests_interp_brace_scanner_part2(
                                            6),
                     pieces,
                     8);
-    ok      = (n == 1) &&
+    ok      = (n == 1)                &&
               interp_piece_is(&pieces[0],
                               D_INTERP_KEY,
                               "",
@@ -196,7 +196,7 @@ d_internal_tests_interp_brace_scanner_part2(
                                            8),
                     pieces,
                     8);
-    ok      = (n == 3) &&
+    ok      = (n == 3)                &&
               (d_internal_tests_interp_keys(pieces,
                                             n) == 0);
     result &= D_TEST_CHECK_MSG(_suite,
@@ -209,7 +209,7 @@ d_internal_tests_interp_brace_scanner_part2(
                                            5),
                     pieces,
                     8);
-    ok      = (n == 1) &&
+    ok      = (n == 1)                &&
               interp_piece_is(&pieces[0],
                               D_INTERP_LITERAL,
                               "a } b",
@@ -224,7 +224,7 @@ d_internal_tests_interp_brace_scanner_part2(
                                            6),
                     pieces,
                     8);
-    ok      = (n == 1) &&
+    ok      = (n == 1)                &&
               interp_piece_is(&pieces[0],
                               D_INTERP_KEY,
                               "a {b",
@@ -240,11 +240,11 @@ d_internal_tests_interp_brace_scanner_part2(
                                            6),
                     pieces,
                     8);
-    ok      = (n == 2) &&
+    ok      = (n == 2)                &&
               interp_piece_is(&pieces[0],
                               D_INTERP_KEY,
                               "a",
-                              "{a}") &&
+                              "{a}")  &&
               interp_piece_is(&pieces[1],
                               D_INTERP_KEY,
                               "b",
@@ -313,20 +313,20 @@ d_tests_interp_brace_escapes(
                                                   5),
                            pieces,
                            8);
-    bool ok = (n == 3) &&
+    bool ok = (n == 3)                                &&
               interp_piece_is(&pieces[0],
                               D_INTERP_LITERAL,
                               "{",
-                              "{") &&
+                              "{")                    &&
               interp_piece_is(&pieces[1],
                               D_INTERP_LITERAL,
                               "a",
-                              "a") &&
+                              "a")                    &&
               interp_piece_is(&pieces[2],
                               D_INTERP_LITERAL,
                               "}",
-                              "}") &&
-              (pieces[0].begin == text) &&
+                              "}")                    &&
+              (pieces[0].begin == text)               &&
               (pieces[2].begin == text + 3);
     result &= D_TEST_CHECK_MSG(_suite,
                                "brace_escape_pair",
@@ -339,11 +339,11 @@ d_tests_interp_brace_escapes(
                                            5),
                     pieces,
                     8);
-    ok      = (n == 2) &&
+    ok      = (n == 2)                                &&
               interp_piece_is(&pieces[0],
                               D_INTERP_LITERAL,
                               "{",
-                              "{") &&
+                              "{")                    &&
               interp_piece_is(&pieces[1],
                               D_INTERP_KEY,
                               "a",
@@ -358,11 +358,11 @@ d_tests_interp_brace_escapes(
                                            3),
                     pieces,
                     8);
-    ok      = (n == 2) &&
+    ok      = (n == 2)                                &&
               interp_piece_is(&pieces[0],
                               D_INTERP_LITERAL,
                               "}",
-                              "}") &&
+                              "}")                    &&
               interp_piece_is(&pieces[1],
                               D_INTERP_LITERAL,
                               "}",
@@ -377,9 +377,9 @@ d_tests_interp_brace_escapes(
                                            4),
                     pieces,
                     8);
-    ok      = (n == 3) &&
+    ok      = (n == 3)                                &&
               (d_internal_tests_interp_keys(pieces,
-                                            n) == 0) &&
+                                            n) == 0)  &&
               interp_piece_is(&pieces[1],
                               D_INTERP_LITERAL,
                               "}",
@@ -398,15 +398,15 @@ d_tests_interp_brace_escapes(
     n = interp_scan(scanner,
                     pieces,
                     8);
-    ok      = (n == 5) &&
+    ok      = (n == 5)                                &&
               interp_piece_is(&pieces[0],
                               D_INTERP_LITERAL,
                               "<",
-                              "<") &&
+                              "<")                    &&
               interp_piece_is(&pieces[2],
                               D_INTERP_LITERAL,
                               ">",
-                              ">") &&
+                              ">")                    &&
               interp_piece_is(&pieces[4],
                               D_INTERP_KEY,
                               "y",
@@ -450,11 +450,11 @@ d_tests_interp_sigil_scanner(
                                                   '$'),
                            pieces,
                            8);
-    bool ok = (n == 2) &&
+    bool ok = (n == 2)                  &&
               interp_piece_is(&pieces[0],
                               D_INTERP_KEY,
                               "a_1",
-                              "$a_1") &&
+                              "$a_1")   &&
               interp_piece_is(&pieces[1],
                               D_INTERP_LITERAL,
                               "-b",
@@ -470,11 +470,11 @@ d_tests_interp_sigil_scanner(
                                            '$'),
                     pieces,
                     8);
-    ok      = (n == 2) &&
+    ok      = (n == 2)                  &&
               interp_piece_is(&pieces[0],
                               D_INTERP_LITERAL,
                               "$",
-                              "$") &&
+                              "$")      &&
               interp_piece_is(&pieces[1],
                               D_INTERP_LITERAL,
                               "x",
@@ -490,11 +490,11 @@ d_tests_interp_sigil_scanner(
                                            '$'),
                     pieces,
                     8);
-    ok      = (n == 2) &&
+    ok      = (n == 2)                  &&
               interp_piece_is(&pieces[0],
                               D_INTERP_LITERAL,
                               "$",
-                              "$") &&
+                              "$")      &&
               interp_piece_is(&pieces[1],
                               D_INTERP_KEY,
                               "x",
@@ -510,7 +510,7 @@ d_tests_interp_sigil_scanner(
                                            '$'),
                     pieces,
                     8);
-    ok      = (n == 3) &&
+    ok      = (n == 3)                  &&
               (d_internal_tests_interp_keys(pieces,
                                             n) == 0);
     result &= D_TEST_CHECK_MSG(_suite,
@@ -524,11 +524,11 @@ d_tests_interp_sigil_scanner(
                                            '%'),
                     pieces,
                     8);
-    ok      = (n == 2) &&
+    ok      = (n == 2)                  &&
               interp_piece_is(&pieces[0],
                               D_INTERP_KEY,
                               "name",
-                              "%name") &&
+                              "%name")  &&
               interp_piece_is(&pieces[1],
                               D_INTERP_LITERAL,
                               "%",

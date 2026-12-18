@@ -50,13 +50,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/modules/test/cpp/sync/test_thread.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.27
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -420,8 +420,8 @@ public:
     void start()
     {
         // moved from, started already, or nothing to run
-        if ( (!m_work) ||
-             (m_thread.shared != NULL) ||
+        if ( (!m_work)                  ||
+             (m_thread.shared != NULL)  ||
              (!m_work->worker) )
         {
             return;
@@ -1592,8 +1592,8 @@ template<typename Type>
 struct is_lock_free_testable
 {
     static D_CONSTEXPR bool value =
-        ( has_atomic_interface<Type>::value ||
-          is_hazard_testable<Type>::value ||
+        ( has_atomic_interface<Type>::value  ||
+          is_hazard_testable<Type>::value    ||
           is_rcu_testable<Type>::value );
 };
 
@@ -1607,12 +1607,12 @@ template<typename Type>
 struct is_threadsafe_testable
 {
     static D_CONSTEXPR bool value =
-        ( is_locked_testable<Type>::value ||
-          is_cow_testable<Type>::value ||
-          is_rcu_testable<Type>::value ||
-          is_hazard_testable<Type>::value ||
-          has_atomic_interface<Type>::value ||
-          has_concurrency_strategy_tag<Type>::value ||
+        ( is_locked_testable<Type>::value            ||
+          is_cow_testable<Type>::value               ||
+          is_rcu_testable<Type>::value               ||
+          is_hazard_testable<Type>::value            ||
+          has_atomic_interface<Type>::value          ||
+          has_concurrency_strategy_tag<Type>::value  ||
           has_thread_safety_level<Type>::value );
 };
 
@@ -1983,11 +1983,11 @@ concept classified_thread_test_type =
 // members: the richest classification, fit for tests of the whole range.
 template<typename Type>
 concept fully_described_threadsafe_type =
-    ( threadsafe_testable_type<Type> &&
+    ( threadsafe_testable_type<Type>  &&
       ( safety_level_aware_type<Type> ||
-        strategy_tagged_type<Type> ) &&
-      ( fully_lockable_type<Type> ||
-        cow_capable_type<Type> ||
+        strategy_tagged_type<Type> )  &&
+      ( fully_lockable_type<Type>  ||
+        cow_capable_type<Type>     ||
         atomic_capable_type<Type> ) );
 
 // race_testable_type
@@ -1995,8 +1995,8 @@ concept fully_described_threadsafe_type =
 // interface of readers and writers, or atomic loads.
 template<typename Type>
 concept race_testable_type =
-    ( fully_lockable_type<Type> ||
-      snapshottable_type<Type> ||
+    ( fully_lockable_type<Type>  ||
+      snapshottable_type<Type>   ||
       atomic_loadable_type<Type> );
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS

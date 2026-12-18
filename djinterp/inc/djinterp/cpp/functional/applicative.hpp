@@ -46,14 +46,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it; below C++11 it is empty. Its concepts need
-* C++20.
+*   None: no knob of its own changes it. Below C++11 it is empty. Its concepts
+* need C++20.
 *
 *
 * path:      /inc/djinterp/cpp/functional/applicative.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.10
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -431,8 +431,7 @@ NS_END  // internal
 //   Example: pure<maybe<int>>(5) -> just(5)
 template<typename Applicative,
          typename Value>
-D_NODISCARD
-D_CONSTEXPR
+D_NODISCARD D_CONSTEXPR
 auto
 pure(
     Value&& _value
@@ -451,8 +450,7 @@ pure(
 // circuits: a nothing / err on either side propagates.
 template<typename WrappedFn,
          typename FunctorA>
-D_NODISCARD
-D_CONSTEXPR
+D_NODISCARD D_CONSTEXPR
 auto
 ap(
     WrappedFn&& _ff,
@@ -515,8 +513,7 @@ struct is_applicable
 template<typename FunctorA,
          typename FunctorB,
          typename Function>
-D_NODISCARD
-D_CONSTEXPR
+D_NODISCARD D_CONSTEXPR
 auto
 lift_a2(
     FunctorA&& _fa,

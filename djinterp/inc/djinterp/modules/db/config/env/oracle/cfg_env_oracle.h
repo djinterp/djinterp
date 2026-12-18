@@ -22,7 +22,8 @@
 *
 * OPTIONS
 * -------
-*   None: detection is fixed when the build compiles.
+*   None: nothing in this header is chosen at run time. Detection is fixed when
+* the build compiles.
 *
 * CONFIGURATION
 * -------------
@@ -37,7 +38,7 @@
 * path:      /inc/djinterp/modules/db/config/env/oracle/cfg_env_oracle.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.22
-*                                                            revised: 2026.11.01
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -115,14 +116,14 @@ TABLE OF CONTENTS
 // A pre-defined D_ENV_*_DETECTED_* result makes 1 the default, and an
 // explicit setting still wins (decision 118 of the register).
 #ifndef D_CFG_ENV_ORA_CUSTOM
-    #if ( (defined(D_ENV_ORA_DETECTED_VERSION)) ||                             \
-          (defined(D_ENV_ORA_DETECTED_11_2))    ||                             \
-          (defined(D_ENV_ORA_DETECTED_12_1))    ||                             \
-          (defined(D_ENV_ORA_DETECTED_12_2))    ||                             \
-          (defined(D_ENV_ORA_DETECTED_18))      ||                             \
-          (defined(D_ENV_ORA_DETECTED_19))      ||                             \
-          (defined(D_ENV_ORA_DETECTED_21))      ||                             \
-          (defined(D_ENV_ORA_DETECTED_23)) )
+    #if ( defined(D_ENV_ORA_DETECTED_VERSION)  ||                              \
+          defined(D_ENV_ORA_DETECTED_11_2)     ||                              \
+          defined(D_ENV_ORA_DETECTED_12_1)     ||                              \
+          defined(D_ENV_ORA_DETECTED_12_2)     ||                              \
+          defined(D_ENV_ORA_DETECTED_18)       ||                              \
+          defined(D_ENV_ORA_DETECTED_19)       ||                              \
+          defined(D_ENV_ORA_DETECTED_21)       ||                              \
+          defined(D_ENV_ORA_DETECTED_23) )
         #define D_CFG_ENV_ORA_CUSTOM 1
     #else
         #define D_CFG_ENV_ORA_CUSTOM 0

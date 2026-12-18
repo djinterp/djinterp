@@ -214,8 +214,11 @@ enum dj_mariadb_feature
 // MINOR*100 + PATCH, as mysql_get_client_version gives it), and whether it is
 // MariaDB's rather than Oracle's; "", 0 and false in a build without one
 const char* d_mariadb_client_version(void) D_NOTHROW;
+
 unsigned long d_mariadb_client_version_number(void) D_NOTHROW;
+
 bool d_mariadb_client_is_mariadb(void) D_NOTHROW;
+
 // nonblocking tls - whether the client's calls that do not block
 // (mariadb_connection.h 1.8) can go over TLS: false for Connector/C before
 // 3.4.10 whose TLS is Schannel, Windows' own, and before 3.0.4 whatever its
@@ -257,12 +260,15 @@ const char* d_mariadb_result_message(
 enum dj_mariadb_flavor d_mariadb_server_flavor(
     const struct dj_mariadb* _db
 ) D_NOTHROW;
+
 const char* d_mariadb_server_version(
     const struct dj_mariadb* _db
 ) D_NOTHROW;
+
 unsigned long d_mariadb_server_version_number(
     const struct dj_mariadb* _db
 ) D_NOTHROW;
+
 bool d_mariadb_server_at_least(
     const struct dj_mariadb* _db,
     enum dj_mariadb_flavor   _flavor,
@@ -311,9 +317,11 @@ void* d_mariadb_native(
 unsigned d_mariadb_error_code(
     const struct dj_mariadb* _db
 ) D_NOTHROW;
+
 const char* d_mariadb_error_message(
     const struct dj_mariadb* _db
 ) D_NOTHROW;
+
 const char* d_mariadb_sqlstate(
     const struct dj_mariadb* _db
 ) D_NOTHROW;
@@ -339,10 +347,12 @@ enum dj_db_vendor_kind d_mariadb_kind(
     const struct dj_mariadb* _db,
     int32_t                  _result
 ) D_NOTHROW;
+
 void d_mariadb_kind_set(
     dj_db_kind_fn _fn,
     void*         _user
 ) D_NOTHROW;
+
 enum dj_db_vendor_kind d_mariadb_kind_default(
     int32_t     _result,
     const char* _sqlstate,

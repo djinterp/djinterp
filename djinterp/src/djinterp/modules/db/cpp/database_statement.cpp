@@ -29,7 +29,8 @@
 // djinterp
 #include "../../../../../inc/djinterp/modules/db/c/db_common.h"  // d_db_value_*,
                                                                  // dj_db_rows
-#include "../../../../../inc/djinterp/modules/db/cpp/database.hpp"  // value_to_string, the exceptions
+#include "../../../../../inc/djinterp/modules/db/cpp/database.hpp"  // value_to_string
+#include "../../../../../inc/djinterp/modules/db/cpp/db_failure.hpp"  // DFailure, DResult, the guard
 // re_std
 #include "../../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::int32_t,
                                                               // int64_t,
@@ -106,27 +107,29 @@ const char* storage_name(
 }
 
 /**
- * @brief Throws the exception for a value that does not convert.
+ * @brief The failure for a value that does not convert.
  *
  * @param[in] _caller  the member that read it.
  * @param[in] _index   the column.
  * @param[in] _value   the value.
  * @param[in] _type    what it was read as.
- * @throws type_conversion_exception with D_DB_MISMATCH, always.
+ * @return a conversion failure, D_DB_MISMATCH, naming the column, what it
+ *         holds and what it was read as.
  */
-[[noreturn]]
-void refuse_conversion(
+re_std::unexpected<DFailure>
+refuse_conversion(
     const char*               _caller,
     std::size_t               _index,
     const struct dj_db_value& _value,
     const char*               _type
 )
 {
-    throw type_conversion_exception(
-        std::string("buffered_result_set::") + _caller + ": column " +
-            std::to_string(_index) + " holds " + storage_name(_value) +
-            ", which is not exactly " + _type,
-        D_DB_MISMATCH);
+    return internal::fail(failure_kind::conversion,
+                          D_DB_MISMATCH,
+                          std::string("buffered_result_set::") + _caller +
+                              ": column " + std::to_string(_index) +
+                              " holds " + storage_name(_value) +
+                              ", which is not exactly " + _type);
 }
 
 }  // namespace
@@ -408,9 +411,10 @@ std::string buffered_result_set::column_name(
     // a column the rows have
     if (_index >= m_rows.column_count())
     {
-        throw std::out_of_range("buffered_result_set::column_name: column " +
-                                std::to_string(_index) +
-                                " is past the last");
+        internal::broken_precondition(
+            precondition::out_of_range,
+            "buffered_result_set::column_name: column " +
+            std::to_string(_index) + " is past the last");
     }
 
     const char* const name = m_rows.column(_index).name;
@@ -426,15 +430,16 @@ field_type buffered_result_set::column_type(
     // a column the rows have
     if (_index >= m_rows.column_count())
     {
-        throw std::out_of_range("buffered_result_set::column_type: column " +
-                                std::to_string(_index) +
-                                " is past the last");
+        internal::broken_precondition(
+            precondition::out_of_range,
+            "buffered_result_set::column_type: column " +
+            std::to_string(_index) + " is past the last");
     }
 
     return to_field_type(m_rows.column(_index).type);
 }
 
-std::size_t buffered_result_set::column_index(
+DResult<std::size_t> buffered_result_set::column_index(
     const std::string& _name
 ) const
 {
@@ -443,8 +448,10 @@ std::size_t buffered_result_set::column_index(
     // the column by its name, or none
     if (m_rows.column_index(_name, index) != 0)
     {
-        throw std::out_of_range("buffered_result_set::column_index: no "
-                                "column is named " + _name);
+        return internal::fail(failure_kind::query,
+                              D_DB_NOT_FOUND,
+                              "buffered_result_set::column_index: no column "
+                              "is named " + _name);
     }
 
     return index;
@@ -484,9 +491,9 @@ value buffered_result_set::get_value(
                 return (held.as.integer != 0);
             }
 
-            if ( (type == field_type::integer)                         &&
+            if ( (type == field_type::integer)                      &&
                  (held.as.integer >=
-                      std::numeric_limits<re_std::int32_t>::min())     &&
+                      std::numeric_limits<re_std::int32_t>::min())  &&
                  (held.as.integer <=
                       std::numeric_limits<re_std::int32_t>::max()) )
             {
@@ -523,7 +530,8 @@ bool buffered_result_set::is_null(
     return (m_value(_index, "is_null").type == D_DB_VALUE_NULL);
 }
 
-std::optional<bool> buffered_result_set::get_bool(
+DResult<std::optional<bool>>
+buffered_result_set::get_bool(
     std::size_t _index
 ) const
 {
@@ -538,13 +546,14 @@ std::optional<bool> buffered_result_set::get_bool(
 
     if (d_db_value_bool(&held, &read) != 0)
     {
-        refuse_conversion("get_bool", _index, held, "a boolean");
+        return refuse_conversion("get_bool", _index, held, "a boolean");
     }
 
     return read;
 }
 
-std::optional<re_std::int32_t> buffered_result_set::get_int(
+DResult<std::optional<re_std::int32_t>>
+buffered_result_set::get_int(
     std::size_t _index
 ) const
 {
@@ -557,17 +566,18 @@ std::optional<re_std::int32_t> buffered_result_set::get_int(
         return std::nullopt;
     }
 
-    if ( (d_db_value_int64(&held, &read) != 0)                ||
-         (read < std::numeric_limits<re_std::int32_t>::min()) ||
+    if ( (d_db_value_int64(&held, &read) != 0)                 ||
+         (read < std::numeric_limits<re_std::int32_t>::min())  ||
          (read > std::numeric_limits<re_std::int32_t>::max()) )
     {
-        refuse_conversion("get_int", _index, held, "a 32-bit integer");
+        return refuse_conversion("get_int", _index, held, "a 32-bit integer");
     }
 
     return static_cast<re_std::int32_t>(read);
 }
 
-std::optional<re_std::int64_t> buffered_result_set::get_long(
+DResult<std::optional<re_std::int64_t>>
+buffered_result_set::get_long(
     std::size_t _index
 ) const
 {
@@ -582,13 +592,14 @@ std::optional<re_std::int64_t> buffered_result_set::get_long(
 
     if (d_db_value_int64(&held, &read) != 0)
     {
-        refuse_conversion("get_long", _index, held, "a 64-bit integer");
+        return refuse_conversion("get_long", _index, held, "a 64-bit integer");
     }
 
     return read;
 }
 
-std::optional<double> buffered_result_set::get_double(
+DResult<std::optional<double>>
+buffered_result_set::get_double(
     std::size_t _index
 ) const
 {
@@ -603,7 +614,7 @@ std::optional<double> buffered_result_set::get_double(
 
     if (d_db_value_double(&held, &read) != 0)
     {
-        refuse_conversion("get_double", _index, held, "a double");
+        return refuse_conversion("get_double", _index, held, "a double");
     }
 
     return read;
@@ -614,7 +625,8 @@ buffered_result_set::get_string
   Bytes read as a string of those bytes: std::string holds any, and a column
 of a binary character set arrives as bytes on some vendors.
 */
-std::optional<std::string> buffered_result_set::get_string(
+DResult<std::optional<std::string>>
+buffered_result_set::get_string(
     std::size_t _index
 ) const
 {
@@ -642,7 +654,8 @@ std::optional<std::string> buffered_result_set::get_string(
     }
 }
 
-std::optional<std::vector<re_std::uint8_t>> buffered_result_set::get_binary(
+DResult<std::optional<std::vector<re_std::uint8_t>>>
+buffered_result_set::get_binary(
     std::size_t _index
 ) const
 {
@@ -673,7 +686,7 @@ std::optional<std::vector<re_std::uint8_t>> buffered_result_set::get_binary(
         case D_DB_VALUE_INTEGER:
         case D_DB_VALUE_REAL:
         default:
-            refuse_conversion("get_binary", _index, held, "bytes");
+            return refuse_conversion("get_binary", _index, held, "bytes");
     }
 }
 
@@ -681,56 +694,62 @@ value buffered_result_set::get_value(
     const std::string& _name
 ) const
 {
-    return get_value(column_index(_name));
+    return get_value(m_index(_name, "get_value"));
 }
 
 bool buffered_result_set::is_null(
     const std::string& _name
 ) const
 {
-    return is_null(column_index(_name));
+    return is_null(m_index(_name, "is_null"));
 }
 
-std::optional<bool> buffered_result_set::get_bool(
+DResult<std::optional<bool>>
+buffered_result_set::get_bool(
     const std::string& _name
 ) const
 {
-    return get_bool(column_index(_name));
+    return get_bool(m_index(_name, "get_bool"));
 }
 
-std::optional<re_std::int32_t> buffered_result_set::get_int(
+DResult<std::optional<re_std::int32_t>>
+buffered_result_set::get_int(
     const std::string& _name
 ) const
 {
-    return get_int(column_index(_name));
+    return get_int(m_index(_name, "get_int"));
 }
 
-std::optional<re_std::int64_t> buffered_result_set::get_long(
+DResult<std::optional<re_std::int64_t>>
+buffered_result_set::get_long(
     const std::string& _name
 ) const
 {
-    return get_long(column_index(_name));
+    return get_long(m_index(_name, "get_long"));
 }
 
-std::optional<double> buffered_result_set::get_double(
+DResult<std::optional<double>>
+buffered_result_set::get_double(
     const std::string& _name
 ) const
 {
-    return get_double(column_index(_name));
+    return get_double(m_index(_name, "get_double"));
 }
 
-std::optional<std::string> buffered_result_set::get_string(
+DResult<std::optional<std::string>>
+buffered_result_set::get_string(
     const std::string& _name
 ) const
 {
-    return get_string(column_index(_name));
+    return get_string(m_index(_name, "get_string"));
 }
 
-std::optional<std::vector<re_std::uint8_t>> buffered_result_set::get_binary(
+DResult<std::optional<std::vector<re_std::uint8_t>>>
+buffered_result_set::get_binary(
     const std::string& _name
 ) const
 {
-    return get_binary(column_index(_name));
+    return get_binary(m_index(_name, "get_binary"));
 }
 
 row buffered_result_set::get_current_row() const
@@ -748,7 +767,7 @@ row buffered_result_set::get_current_row() const
     return current;
 }
 
-result_rows buffered_result_set::get_all_rows()
+DResult<result_rows> buffered_result_set::get_all_rows()
 {
     result_rows all;
 
@@ -782,8 +801,10 @@ void buffered_result_set::m_require_row(
     if ( (m_cursor < 0) ||
          (m_cursor >= row_count()) )
     {
-        throw std::out_of_range(std::string("buffered_result_set::") +
-                                _caller + ": the cursor is on no row");
+        internal::broken_precondition(
+            precondition::out_of_range,
+            std::string("buffered_result_set::") + _caller +
+            ": the cursor is on no row");
     }
 
     return;
@@ -799,12 +820,32 @@ const struct dj_db_value& buffered_result_set::m_value(
     // a column the row has
     if (_index >= m_rows.column_count())
     {
-        throw std::out_of_range(std::string("buffered_result_set::") +
-                                _caller + ": column " +
-                                std::to_string(_index) + " is past the last");
+        internal::broken_precondition(
+            precondition::out_of_range,
+            std::string("buffered_result_set::") + _caller + ": column " +
+            std::to_string(_index) + " is past the last");
     }
 
     return *m_rows.value(static_cast<std::size_t>(m_cursor), _index);
+}
+
+std::size_t buffered_result_set::m_index(
+    const std::string& _name,
+    const char*        _caller
+) const
+{
+    std::size_t index = 0u;
+
+    // the column by its name; a name no column has breaks a precondition
+    if (m_rows.column_index(_name, index) != 0)
+    {
+        internal::broken_precondition(
+            precondition::out_of_range,
+            std::string("buffered_result_set::") + _caller +
+            ": no column is named " + _name);
+    }
+
+    return index;
 }
 
 NS_END  // db

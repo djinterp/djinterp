@@ -13,18 +13,19 @@
 *
 * OPTIONS
 * -------
-*   None of its own: the SSH session's.
+*   None: nothing in this header is chosen at run time. The run-time choices are
+* the SSH session's.
 *
 * CONFIGURATION
 * -------------
-*   None of its own: cfg_sftp.h's, through sftp.h, and the client compiles to
-* nothing where D_INTERNAL_NET_HAS_INT64 is 0.
+*   None: no knob of its own changes it. cfg_sftp.h's, through sftp.h, and the
+* client compiles to nothing where D_INTERNAL_NET_HAS_INT64 is 0.
 *
 *
 * path:      /inc/djinterp/modules/net/cpp/sftp/sftp.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 #ifndef DJINTERP_NET_SFTP_HPP

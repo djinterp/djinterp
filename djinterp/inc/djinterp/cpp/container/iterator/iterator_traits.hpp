@@ -39,13 +39,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it; below C++17 it is empty.
+*   None: no knob of its own changes it. Below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/iterator/iterator_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.05.20
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -379,8 +379,7 @@ NS_INTERNAL
         decltype(std::begin(std::declval<C&>()))
     >>
     {
-        using type =
-            decltype(std::begin(std::declval<C&>()));
+        using type = decltype(std::begin(std::declval<C&>()));
     };
 
     template<typename C>

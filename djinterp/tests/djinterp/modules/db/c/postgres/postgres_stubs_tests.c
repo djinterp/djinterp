@@ -225,10 +225,10 @@ bool d_tests_postgres_stubs_pending(
     const struct dj_db_pending* _pending
 )
 {
-    return ( (_pending->socket == D_DB_SOCKET_NONE) &&
-             (_pending->events == 0u)               &&
-             (_pending->timeout_ms == 0u)           &&
-             (_pending->deadline == 0.0)            &&
+    return ( (_pending->socket == D_DB_SOCKET_NONE)  &&
+             (_pending->events == 0u)                &&
+             (_pending->timeout_ms == 0u)            &&
+             (_pending->deadline == 0.0)             &&
              (_pending->state == 0u) );
 }
 
@@ -262,8 +262,8 @@ void d_tests_postgres_stubs_nonblocking(void)
                                                                 &db,
                                                                 &pending,
                                                                 &reason));
-    D_TESTS_POSTGRES_STUBS_CHECK( (db == NULL)     &&
-                                  (reason == NULL) &&
+    D_TESTS_POSTGRES_STUBS_CHECK( (db == NULL)      &&
+                                  (reason == NULL)  &&
                                   (d_tests_postgres_stubs_pending(&pending)) );
     db = marker;
     D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_connect_string_start(
@@ -630,8 +630,8 @@ void d_tests_postgres_stubs_tables(void)
                                                               "a"));
     D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_list_columns(db, NULL, "t",
                                                                &columns));
-    D_TESTS_POSTGRES_STUBS_CHECK( (names.count == 7u)   &&
-                                  (columns.count == 7u) &&
+    D_TESTS_POSTGRES_STUBS_CHECK( (names.count == 7u)    &&
+                                  (columns.count == 7u)  &&
                                   (count == 7) );
 
     return;
@@ -853,9 +853,9 @@ void d_tests_postgres_stubs_protocol(void)
     D_TESTS_POSTGRES_STUBS_CHECK(d_postgres_pipeline_status(db) ==
                                  D_POSTGRES_PIPELINE_OFF);
     D_TESTS_POSTGRES_STUBS_CHECK(!d_postgres_is_busy(db));
-    D_TESTS_POSTGRES_STUBS_CHECK( (channel == (char*)(void*)&g_marker) &&
-                                  (payload == (char*)(void*)&g_marker) &&
-                                  (pid == 7) && (changes == 7) &&
+    D_TESTS_POSTGRES_STUBS_CHECK( (channel == (char*)(void*)&g_marker)  &&
+                                  (payload == (char*)(void*)&g_marker)  &&
+                                  (pid == 7) && (changes == 7)          &&
                                   (rows.column_count == 7u) );
 
     return;
@@ -1017,10 +1017,10 @@ void d_tests_postgres_stubs_kinds(void)
     d_postgres_kind_set(d_tests_postgres_stubs_kind_fn, &marker);
     D_TESTS_POSTGRES_STUBS_CHECK(
         d_postgres_kind(duplicate) == D_DB_VENDOR_KIND_DATA);
-    D_TESTS_POSTGRES_STUBS_CHECK( (g_kind_calls == 1)                    &&
-                                  (g_kind_code == duplicate)             &&
-                                  (g_kind_sqlstate != NULL)              &&
-                                  (strcmp(g_kind_sqlstate, "23505") == 0) &&
+    D_TESTS_POSTGRES_STUBS_CHECK( (g_kind_calls == 1)                      &&
+                                  (g_kind_code == duplicate)               &&
+                                  (g_kind_sqlstate != NULL)                &&
+                                  (strcmp(g_kind_sqlstate, "23505") == 0)  &&
                                   (g_kind_user == &marker) );
     D_TESTS_POSTGRES_STUBS_CHECK(d_postgres_kind(0) == D_DB_VENDOR_KIND_NONE);
     D_TESTS_POSTGRES_STUBS_CHECK(g_kind_calls == 1);

@@ -1383,8 +1383,8 @@ private:
         bool           _carry
     ) D_NOEXCEPT
     {
-        if ( (!_carry)                              &&
-             (_other.m_default_buffer != D_NULLPTR) &&
+        if ( (!_carry)                               &&
+             (_other.m_default_buffer != D_NULLPTR)  &&
              (_other.m_stream.buffer == _other.m_default_buffer) )
         {
             (void)d_ostream_set_buffer(&_other.m_stream,

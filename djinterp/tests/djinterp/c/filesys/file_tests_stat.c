@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/c/filesys/file_tests_stat.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.11.06
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 // std
@@ -30,7 +30,7 @@
  *****************************************************************************/
 
 static
-void d_fs_tests_stat_stat(
+void d_internal_tests_fs_stat_stat(
     struct dj_test_suite* _suite
 )
 {
@@ -83,7 +83,7 @@ void d_fs_tests_stat_stat(
  *****************************************************************************/
 
 static
-void d_fs_tests_stat_lstat(
+void d_internal_tests_fs_stat_lstat(
     struct dj_test_suite* _suite
 )
 {
@@ -119,7 +119,7 @@ void d_fs_tests_stat_lstat(
  *****************************************************************************/
 
 static
-void d_fs_tests_stat_fstat(
+void d_internal_tests_fs_stat_fstat(
     struct dj_test_suite* _suite
 )
 {
@@ -183,7 +183,7 @@ void d_fs_tests_stat_fstat(
  *****************************************************************************/
 
 static
-void d_fs_tests_stat_access(
+void d_internal_tests_fs_stat_access(
     struct dj_test_suite* _suite
 )
 {
@@ -213,7 +213,7 @@ void d_fs_tests_stat_access(
  *****************************************************************************/
 
 static
-void d_fs_tests_stat_chmod(
+void d_internal_tests_fs_stat_chmod(
     struct dj_test_suite* _suite
 )
 {
@@ -266,7 +266,7 @@ void d_fs_tests_stat_chmod(
  *****************************************************************************/
 
 static
-void d_fs_tests_stat_file_size(
+void d_internal_tests_fs_stat_file_size(
     struct dj_test_suite* _suite
 )
 {
@@ -296,7 +296,7 @@ void d_fs_tests_stat_file_size(
  *****************************************************************************/
 
 static
-void d_fs_tests_stat_file_size_stream(
+void d_internal_tests_fs_stat_file_size_stream(
     struct dj_test_suite* _suite
 )
 {
@@ -342,7 +342,7 @@ void d_fs_tests_stat_file_size_stream(
  *****************************************************************************/
 
 static
-void d_fs_tests_stat_predicates(
+void d_internal_tests_fs_stat_predicates(
     struct dj_test_suite* _suite
 )
 {
@@ -398,14 +398,14 @@ void d_fs_tests_stat(
 {
     d_test_suite_module(_suite, "VIII. file_stat");
 
-    d_fs_tests_stat_stat(_suite);
-    d_fs_tests_stat_lstat(_suite);
-    d_fs_tests_stat_fstat(_suite);
-    d_fs_tests_stat_access(_suite);
-    d_fs_tests_stat_chmod(_suite);
-    d_fs_tests_stat_file_size(_suite);
-    d_fs_tests_stat_file_size_stream(_suite);
-    d_fs_tests_stat_predicates(_suite);
+    d_internal_tests_fs_stat_stat(_suite);
+    d_internal_tests_fs_stat_lstat(_suite);
+    d_internal_tests_fs_stat_fstat(_suite);
+    d_internal_tests_fs_stat_access(_suite);
+    d_internal_tests_fs_stat_chmod(_suite);
+    d_internal_tests_fs_stat_file_size(_suite);
+    d_internal_tests_fs_stat_file_size_stream(_suite);
+    d_internal_tests_fs_stat_predicates(_suite);
 
     return;
 }
@@ -429,11 +429,11 @@ void d_fs_tests_stat(
  *****************************************************************************/
 
 /*
-d_tests_file_stat_basic
+d_internal_tests_file_stat_basic
   Tests d_file_stat / d_file_stat_nofollow / d_file_stat_fd.
 */
 static
-bool d_tests_file_stat_basic(struct dj_test_suite* _suite)
+bool d_internal_tests_file_stat_basic(struct dj_test_suite* _suite)
 {
     struct dj_stat_t       st;
     char                  path[D_TEST_FILE_PATH_BUF];
@@ -512,11 +512,11 @@ bool d_tests_file_stat_basic(struct dj_test_suite* _suite)
 }
 
 /*
-d_tests_file_stat_times
+d_internal_tests_file_stat_times
   Tests the timestamp fields, and that the macros describing them are honest.
 */
 static
-bool d_tests_file_stat_times(struct dj_test_suite* _suite)
+bool d_internal_tests_file_stat_times(struct dj_test_suite* _suite)
 {
     struct dj_stat_t       st;
     char                  path[D_TEST_FILE_PATH_BUF];
@@ -570,11 +570,11 @@ bool d_tests_file_stat_times(struct dj_test_suite* _suite)
 }
 
 /*
-d_tests_file_stat_sizes
+d_internal_tests_file_stat_sizes
   Tests d_file_size and d_file_size_stream.
 */
 static
-bool d_tests_file_stat_sizes(struct dj_test_suite* _suite)
+bool d_internal_tests_file_stat_sizes(struct dj_test_suite* _suite)
 {
     char                  path[D_TEST_FILE_PATH_BUF];
     FILE*                 file;
@@ -627,11 +627,11 @@ bool d_tests_file_stat_sizes(struct dj_test_suite* _suite)
 }
 
 /*
-d_tests_file_stat_predicates
+d_internal_tests_file_stat_predicates
   Tests d_file_exists / d_file_is_regular / d_dir_exists, and d_file_access / d_file_chmod.
 */
 static
-bool d_tests_file_stat_predicates(struct dj_test_suite* _suite)
+bool d_internal_tests_file_stat_predicates(struct dj_test_suite* _suite)
 {
     struct dj_stat_t       st;
     char                  path[D_TEST_FILE_PATH_BUF];
@@ -736,10 +736,10 @@ bool d_tests_file_stat_all(struct dj_test_suite* _suite)
 {
     d_test_suite_block(_suite, "VIII. file_stat");
 
-    d_tests_file_stat_basic(_suite);
-    d_tests_file_stat_times(_suite);
-    d_tests_file_stat_sizes(_suite);
-    d_tests_file_stat_predicates(_suite);
+    d_internal_tests_file_stat_basic(_suite);
+    d_internal_tests_file_stat_times(_suite);
+    d_internal_tests_file_stat_sizes(_suite);
+    d_internal_tests_file_stat_predicates(_suite);
 
     return true;
 }

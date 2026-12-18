@@ -51,15 +51,15 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header. The 64-bit counters need long
-* long (D_ENV_HAS_LONG_LONG), as dj_atomic_uint64 does, and are absent without
-* it; the 8-, 16- and 32-bit counters are always here.
+*   None: no knob of its own changes it. The 64-bit counters need long long
+* (D_ENV_HAS_LONG_LONG), as dj_atomic_uint64 does, and are absent without it;
+* the 8-, 16- and 32-bit counters are always here.
 *
 *
 * path:      /inc/djinterp/c/util/counter/counter_atomic.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -661,8 +661,8 @@ d_internal_counter_atomic_merge64(
         const struct dj_counter_##SFX*  _source                               \
     )                                                                         \
     {                                                                         \
-        return ( (_destination != NULL) &&                                    \
-                 (_source != NULL) &&                                         \
+        return ( (_destination != NULL)  &&                                   \
+                 (_source != NULL)       &&                                   \
                  (d_internal_counter_atomic_merge##CLASS(                     \
                       &_destination->value,                                   \
                       TYPE,                                                   \
@@ -683,9 +683,9 @@ d_internal_counter_atomic_merge64(
     {                                                                         \
         struct dj_counter_##SFX copy = { 0, 0 };                              \
                                                                               \
-        return ( (_destination != NULL) &&                                    \
+        return ( (_destination != NULL)                      &&               \
                  (d_counter_atomic_##SFX##_snapshot(_source,                  \
-                                                    &copy)) &&                \
+                                                    &copy))  &&               \
                  (d_counter_atomic_##SFX##_merge_counter(_destination,        \
                                                          &copy)) );           \
     }                                                                         \
@@ -930,8 +930,8 @@ d_internal_counter_atomic_merge64(
         const struct dj_counter_##SFX*            _source                     \
     )                                                                         \
     {                                                                         \
-        return ( (_destination != NULL) &&                                    \
-                 (_source != NULL) &&                                         \
+        return ( (_destination != NULL)  &&                                   \
+                 (_source != NULL)       &&                                   \
                  (d_internal_counter_atomic_merge##CLASS(                     \
                       &_destination->value,                                   \
                       TYPE,                                                   \
@@ -952,9 +952,9 @@ d_internal_counter_atomic_merge64(
     {                                                                         \
         struct dj_counter_##SFX##_bounded copy = { 0, 0, 0, 0 };              \
                                                                               \
-        return ( (_destination != NULL) &&                                    \
+        return ( (_destination != NULL)                              &&       \
                  (d_counter_atomic_##SFX##_bounded_snapshot(_source,          \
-                                                            &copy)) &&        \
+                                                            &copy))  &&       \
                  (d_internal_counter_atomic_merge##CLASS(                     \
                       &_destination->value,                                   \
                       TYPE,                                                   \
@@ -975,9 +975,9 @@ d_internal_counter_atomic_merge64(
     {                                                                         \
         struct dj_counter_##SFX copy = { 0, 0 };                              \
                                                                               \
-        return ( (_destination != NULL) &&                                    \
+        return ( (_destination != NULL)                      &&               \
                  (d_counter_atomic_##SFX##_snapshot(_source,                  \
-                                                    &copy)) &&                \
+                                                    &copy))  &&               \
                  (d_counter_atomic_##SFX##_bounded_merge_counter(             \
                       _destination,                                           \
                       &copy)) );                                              \
@@ -992,9 +992,9 @@ d_internal_counter_atomic_merge64(
     {                                                                         \
         struct dj_counter_##SFX##_bounded copy = { 0, 0, 0, 0 };              \
                                                                               \
-        return ( (_destination != NULL) &&                                    \
+        return ( (_destination != NULL)                              &&       \
                  (d_counter_atomic_##SFX##_bounded_snapshot(_source,          \
-                                                            &copy)) &&        \
+                                                            &copy))  &&       \
                  (d_internal_counter_atomic_merge##CLASS(                     \
                       &_destination->value,                                   \
                       TYPE,                                                   \

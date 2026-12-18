@@ -58,23 +58,23 @@ d_tests_ssh_view_transfers(
                               15u);
 
     const bool moved =
-        ( (open)                                 &&
+        ( (open)                                  &&
           (d_net_write_all(&fixture.channel.base,
                            "to the server",
                            13u,
-                           NULL) == D_NET_OK)    &&
-          (toy->output_size == 13u)              &&
+                           NULL) == D_NET_OK)     &&
+          (toy->output_size == 13u)               &&
           (memcmp(toy->output,
                   "to the server",
-                  13u) == 0)                     &&
-          (toy->writes == 5)                     &&
+                  13u) == 0)                      &&
+          (toy->writes == 5)                      &&
           (d_net_read_exactly(&fixture.channel.base,
                               read,
                               15u,
-                              NULL) == D_NET_OK) &&
+                              NULL) == D_NET_OK)  &&
           (memcmp(read,
                   "from the server",
-                  15u) == 0)                     &&
+                  15u) == 0)                      &&
           (toy->reads == 8) );
 
     toy->echo        = true;
@@ -82,16 +82,16 @@ d_tests_ssh_view_transfers(
     toy->read_chunk  = 7u;
 
     const bool framed =
-        ( (moved)                                          &&
+        ( (moved)                                           &&
           (d_net_write_frame(&fixture.channel.base,
                              frame,
                              sizeof(frame),
-                             D_NET_FRAME_MAX) == D_NET_OK) &&
+                             D_NET_FRAME_MAX) == D_NET_OK)  &&
           (d_net_read_frame(&fixture.channel.base,
                             read,
                             sizeof(read),
-                            &length) == D_NET_OK)          &&
-          (length == sizeof(frame))                        &&
+                            &length) == D_NET_OK)           &&
+          (length == sizeof(frame))                         &&
           (memcmp(read,
                   frame,
                   sizeof(frame)) == 0) );
@@ -129,35 +129,35 @@ d_tests_ssh_view_ends(
                               10u);
 
     const bool ended =
-        ( (open)                                            &&
+        ( (open)                                             &&
           (d_tests_ssh_is(d_net_connection_read(&fixture.channel.base,
                                                 read,
                                                 sizeof(read)),
                           10u,
-                          D_NET_OK))                        &&
+                          D_NET_OK))                         &&
           (d_tests_ssh_is(d_net_connection_read(&fixture.channel.base,
                                                 read,
                                                 sizeof(read)),
                           0u,
-                          D_NET_OK))                        &&
+                          D_NET_OK))                         &&
           (d_tests_ssh_is(d_net_connection_read(&fixture.channel.base,
                                                 read,
                                                 sizeof(read)),
                           0u,
-                          D_NET_OK))                        &&
-          (d_net_connection_is_open(&fixture.channel.base)) &&
-          (fixture.channel.state == D_SSH_CHANNEL_OPEN)     &&
-          (fixture.channel.failure == D_SSH_OK)             &&
+                          D_NET_OK))                         &&
+          (d_net_connection_is_open(&fixture.channel.base))  &&
+          (fixture.channel.state == D_SSH_CHANNEL_OPEN)      &&
+          (fixture.channel.failure == D_SSH_OK)              &&
           (d_ssh_get_state(&fixture.session) ==
            D_SSH_STATE_AUTHENTICATED) );
     const bool unknown =
-        ( (open)                                         &&
+        ( (open)                                          &&
           (!d_net_connection_remote_endpoint(&fixture.channel.base,
-                                             &endpoint)) &&
+                                             &endpoint))  &&
           (!d_net_connection_local_endpoint(&fixture.channel.base,
-                                            &endpoint))  &&
+                                            &endpoint))   &&
           (!d_net_connection_available(&fixture.channel.base,
-                                       &count))          &&
+                                       &count))           &&
           (count == 0u) );
 
     d_tests_ssh_fixture_close(&fixture);
@@ -191,30 +191,30 @@ d_tests_ssh_view_half_close(
     char                                   read[8] = { 0 };
 
     return ( (d_net_connection_shutdown(base,
-                                        D_NET_SHUTDOWN_READ) == D_NET_OK)  &&
-             (toy->eofs == 0)                                              &&
+                                        D_NET_SHUTDOWN_READ) == D_NET_OK)   &&
+             (toy->eofs == 0)                                               &&
              (d_net_connection_shutdown(base,
-                                        D_NET_SHUTDOWN_WRITE) == D_NET_OK) &&
-             (toy->eofs == 1)                                              &&
-             (_fixture->channel.eof_sent)                                  &&
+                                        D_NET_SHUTDOWN_WRITE) == D_NET_OK)  &&
+             (toy->eofs == 1)                                               &&
+             (_fixture->channel.eof_sent)                                   &&
              (d_net_connection_shutdown(base,
-                                        D_NET_SHUTDOWN_BOTH) == D_NET_OK)  &&
-             (toy->eofs == 1)                                              &&
+                                        D_NET_SHUTDOWN_BOTH) == D_NET_OK)   &&
+             (toy->eofs == 1)                                               &&
              (d_tests_ssh_is(d_net_connection_write(base,
                                                     "late",
                                                     4u),
                              0u,
-                             D_NET_ERROR_CLOSED))                          &&
-             (_fixture->channel.failure == D_SSH_ERROR_STATE)              &&
-             (toy->writes == 0)                                            &&
+                             D_NET_ERROR_CLOSED))                           &&
+             (_fixture->channel.failure == D_SSH_ERROR_STATE)               &&
+             (toy->writes == 0)                                             &&
              (d_tests_ssh_is(d_net_connection_read(base,
                                                    read,
                                                    sizeof(read)),
                              5u,
-                             D_NET_OK))                                    &&
+                             D_NET_OK))                                     &&
              (memcmp(read,
                      "reply",
-                     5u) == 0)                                             &&
+                     5u) == 0)                                              &&
              (d_net_connection_is_open(base)) );
 }
 
@@ -233,20 +233,20 @@ d_tests_ssh_view_closed(
 {
     char read[8] = { 0 };
 
-    return ( (!d_net_connection_is_open(_base))   &&
+    return ( (!d_net_connection_is_open(_base))    &&
              (d_tests_ssh_is(d_net_connection_read(_base,
                                                    read,
                                                    sizeof(read)),
                              0u,
-                             D_NET_ERROR_CLOSED)) &&
+                             D_NET_ERROR_CLOSED))  &&
              (d_tests_ssh_is(d_net_connection_write(_base,
                                                     "x",
                                                     1u),
                              0u,
-                             D_NET_ERROR_CLOSED)) &&
+                             D_NET_ERROR_CLOSED))  &&
              (d_net_connection_shutdown(_base,
                                         D_NET_SHUTDOWN_BOTH) ==
-              D_NET_ERROR_CLOSED)                 &&
+              D_NET_ERROR_CLOSED)                  &&
              (d_net_connection_shutdown(_base,
                                         D_NET_SHUTDOWN_READ) ==
               D_NET_ERROR_CLOSED) );
@@ -284,17 +284,17 @@ d_tests_ssh_view_closing(
     d_net_connection_close(&fixture.channel.base);
 
     const bool closed =
-        ( (half)                                             &&
-          (d_tests_ssh_fixture_toy(&fixture)->eofs == 1)     &&
-          (d_tests_ssh_fixture_toy(&fixture)->closes == 1)   &&
-          (d_ssh_channel_exit_status(&fixture.channel) == 7) &&
+        ( (half)                                              &&
+          (d_tests_ssh_fixture_toy(&fixture)->eofs == 1)      &&
+          (d_tests_ssh_fixture_toy(&fixture)->closes == 1)    &&
+          (d_ssh_channel_exit_status(&fixture.channel) == 7)  &&
           (d_tests_ssh_view_closed(&fixture.channel.base)) );
 
     d_net_connection_close(&fixture.channel.base);
 
     const bool again =
-        ( (closed)                                         &&
-          (d_tests_ssh_fixture_toy(&fixture)->closes == 1) &&
+        ( (closed)                                          &&
+          (d_tests_ssh_fixture_toy(&fixture)->closes == 1)  &&
           (d_tests_ssh_fixture_toy(&fixture)->eofs == 1) );
 
     d_tests_ssh_fixture_close(&fixture);
@@ -304,17 +304,17 @@ d_tests_ssh_view_closing(
     d_net_connection_destroy(&fixture.channel.base);
 
     const bool destroyed =
-        ( (reopened)                                       &&
-          (d_tests_ssh_fixture_toy(&fixture)->eofs == 1)   &&
-          (d_tests_ssh_fixture_toy(&fixture)->closes == 1) &&
+        ( (reopened)                                        &&
+          (d_tests_ssh_fixture_toy(&fixture)->eofs == 1)    &&
+          (d_tests_ssh_fixture_toy(&fixture)->closes == 1)  &&
           (!d_tests_ssh_fixture_toy(&fixture)->freed) );
 
     d_ssh_channel_free(&fixture.channel);
 
     const bool freed =
-        ( (destroyed)                                         &&
-          (d_tests_ssh_fixture_toy(&fixture)->freed)          &&
-          (d_ssh_channel_exit_status(&fixture.channel) == -1) &&
+        ( (destroyed)                                          &&
+          (d_tests_ssh_fixture_toy(&fixture)->freed)           &&
+          (d_ssh_channel_exit_status(&fixture.channel) == -1)  &&
           (d_tests_ssh_view_closed(&fixture.channel.base)) );
 
     d_tests_ssh_fixture_close(&fixture);
@@ -381,22 +381,22 @@ d_tests_ssh_view_failed(
                                                    read,
                                                    sizeof(read)),
                              0u,
-                             _reported))                         &&
+                             _reported))                          &&
              (d_tests_ssh_is(d_net_connection_write(base,
                                                     "x",
                                                     1u),
                              0u,
-                             _reported))                         &&
+                             _reported))                          &&
              (d_net_connection_shutdown(base,
                                         D_NET_SHUTDOWN_WRITE) ==
-              _reported)                                         &&
+              _reported)                                          &&
              (d_net_connection_shutdown(base,
                                         D_NET_SHUTDOWN_READ) ==
-              _reported)                                         &&
-             ( (toy->reads + toy->writes + toy->eofs) == asked ) &&
-             (!d_net_connection_is_open(base))                   &&
-             (_fixture->channel.state == D_SSH_CHANNEL_FAILED)   &&
-             (_fixture->channel.failure == _status)              &&
+              _reported)                                          &&
+             ( (toy->reads + toy->writes + toy->eofs) == asked )  &&
+             (!d_net_connection_is_open(base))                    &&
+             (_fixture->channel.state == D_SSH_CHANNEL_FAILED)    &&
+             (_fixture->channel.failure == _status)               &&
              (d_ssh_get_state(&_fixture->session) ==
               D_SSH_STATE_FAILED) );
 }
@@ -420,9 +420,9 @@ d_tests_ssh_view_reads_on(
                                                    read,
                                                    sizeof(read)),
                              4u,
-                             D_NET_OK))                          &&
-             (d_net_connection_is_open(&_fixture->channel.base)) &&
-             (_fixture->channel.state == D_SSH_CHANNEL_OPEN)     &&
+                             D_NET_OK))                           &&
+             (d_net_connection_is_open(&_fixture->channel.base))  &&
+             (_fixture->channel.state == D_SSH_CHANNEL_OPEN)      &&
              (d_ssh_get_state(&_fixture->session) ==
               D_SSH_STATE_AUTHENTICATED) );
 }
@@ -451,12 +451,12 @@ d_tests_ssh_view_read_fails(
                               4u);
 
     const bool first =
-        ( (open)                               &&
+        ( (open)                                &&
           (d_tests_ssh_is(d_net_connection_read(&fixture.channel.base,
                                                 read,
                                                 sizeof(read)),
                           0u,
-                          _failure->reported)) &&
+                          _failure->reported))  &&
           (fixture.channel.failure == _failure->status) );
     const bool after =
         ( (first) &&
@@ -507,9 +507,9 @@ d_tests_ssh_view_write_fails(
                                         "x",
                                         1u).error;
     const bool              kept  =
-        ( (open)                               &&
-          (first == _reported)                 &&
-          (fixture.channel.failure == _status) &&
+        ( (open)                                &&
+          (first == _reported)                  &&
+          (fixture.channel.failure == _status)  &&
           ( (fixture.channel.state == D_SSH_CHANNEL_FAILED) ==
             _fatal ) );
     const bool              then  =
@@ -558,11 +558,11 @@ d_tests_ssh_view_failures(
         ( (d_tests_ssh_view_write_fails(D_SSH_ERROR_TIMED_OUT,
                                         D_NET_ERROR_TIMED_OUT,
                                         true,
-                                        false)) &&
+                                        false))  &&
           (d_tests_ssh_view_write_fails(D_SSH_ERROR_CHANNEL,
                                         D_NET_ERROR_UNKNOWN,
                                         false,
-                                        false)) &&
+                                        false))  &&
           (d_tests_ssh_view_write_fails(D_SSH_ERROR_TRANSPORT,
                                         D_NET_ERROR_UNKNOWN,
                                         true,
@@ -599,16 +599,16 @@ d_tests_ssh_view_gone(void)
     fixture.toy.channels[1].read_fails = D_SSH_ERROR_TRANSPORT;
 
     const bool gone =
-        ( (open)                                                   &&
+        ( (open)                                                    &&
           (d_ssh_channel_open(&fixture.session,
-                              &other) == D_SSH_OK)                 &&
+                              &other) == D_SSH_OK)                  &&
           (d_ssh_channel_read(&other,
                               D_SSH_STREAM_STDOUT,
                               read,
                               sizeof(read),
-                              &received) == D_SSH_ERROR_TRANSPORT) &&
-          (d_tests_ssh_view_closed(&fixture.channel.base))         &&
-          (fixture.channel.failure == D_SSH_ERROR_STATE)           &&
+                              &received) == D_SSH_ERROR_TRANSPORT)  &&
+          (d_tests_ssh_view_closed(&fixture.channel.base))          &&
+          (fixture.channel.failure == D_SSH_ERROR_STATE)            &&
           (fixture.channel.state == D_SSH_CHANNEL_OPEN) );
 
     d_net_connection_close(&fixture.channel.base);
@@ -647,12 +647,12 @@ d_tests_ssh_view_elsewhere(
     d_tests_ssh_fixture_toy(&fixture)->read_fails = D_SSH_ERROR_TIMED_OUT;
 
     const bool kept =
-        ( (open)                                                   &&
+        ( (open)                                                    &&
           (d_ssh_channel_read(&fixture.channel,
                               D_SSH_STREAM_STDERR,
                               read,
                               sizeof(read),
-                              &received) == D_SSH_ERROR_TIMED_OUT) &&
+                              &received) == D_SSH_ERROR_TIMED_OUT)  &&
           (d_tests_ssh_view_failed(&fixture,
                                    D_SSH_ERROR_TIMED_OUT,
                                    D_NET_ERROR_TIMED_OUT)) );
@@ -661,10 +661,10 @@ d_tests_ssh_view_elsewhere(
 
     const bool reopened = d_tests_ssh_fixture_open(&fixture);
     const bool ended    =
-        ( (reopened)                                       &&
+        ( (reopened)                                        &&
           (d_ssh_disconnect(&fixture.session,
-                            "done") == D_SSH_OK)           &&
-          (d_tests_ssh_view_closed(&fixture.channel.base)) &&
+                            "done") == D_SSH_OK)            &&
+          (d_tests_ssh_view_closed(&fixture.channel.base))  &&
           (fixture.channel.failure == D_SSH_ERROR_STATE) );
 
     // the engine released its channel with the session
@@ -710,13 +710,13 @@ d_tests_ssh_view_unopened(
     const bool connected = d_tests_ssh_toy_connect(&toy,
                                                    &session);
     const bool refused   =
-        ( (connected)                                   &&
+        ( (connected)                                    &&
           (d_ssh_channel_open(&session,
                               &channel) ==
-           D_SSH_ERROR_CHANNEL)                         &&
-          (d_net_connection_is_complete(&channel.base)) &&
-          (d_tests_ssh_view_closed(&channel.base))      &&
-          (d_ssh_channel_exit_status(&channel) == -1)   &&
+           D_SSH_ERROR_CHANNEL)                          &&
+          (d_net_connection_is_complete(&channel.base))  &&
+          (d_tests_ssh_view_closed(&channel.base))       &&
+          (d_ssh_channel_exit_status(&channel) == -1)    &&
           (channel.failure == D_SSH_ERROR_STATE) );
 
     d_net_connection_close(&channel.base);
@@ -725,31 +725,31 @@ d_tests_ssh_view_unopened(
                            NULL);
     d_ssh_destroy(&session);
 
-    const bool asked_nothing = ( (toy.opened == 0u)          &&
-                                 (toy.channels[0].eofs == 0) &&
+    const bool asked_nothing = ( (toy.opened == 0u)           &&
+                                 (toy.channels[0].eofs == 0)  &&
                                  (toy.channels[0].closes == 0) );
     const bool unauthenticated =
         ( (d_ssh_channel_open(&never,
-                              &channel) == D_SSH_ERROR_STATE) &&
-          (d_net_connection_is_complete(&channel.base))       &&
+                              &channel) == D_SSH_ERROR_STATE)  &&
+          (d_net_connection_is_complete(&channel.base))        &&
           (d_tests_ssh_view_closed(&channel.base)) );
     const bool zero = !d_net_connection_is_complete(&zeroed.base);
 
     d_ssh_channel_free(&zeroed);
 
-    const bool freed = ( (zero)                                       &&
-                         (d_net_connection_is_complete(&zeroed.base)) &&
+    const bool freed = ( (zero)                                        &&
+                         (d_net_connection_is_complete(&zeroed.base))  &&
                          (d_tests_ssh_view_closed(&zeroed.base)) );
 
     return ( (D_TESTS_NET_ASSERT( (refused) &&
                                   (asked_nothing),
                                   "channel views",
                                   "a refused channel is a closed connection",
-                                  _suite)) &&
+                                  _suite))  &&
              (D_TESTS_NET_ASSERT(unauthenticated,
                                  "channel views",
                                  "so is one refused for its session",
-                                 _suite))  &&
+                                 _suite))   &&
              (D_TESTS_NET_ASSERT(freed,
                                  "channel views",
                                  "a zeroed channel freed is one too",

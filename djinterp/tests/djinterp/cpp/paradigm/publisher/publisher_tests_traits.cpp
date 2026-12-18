@@ -220,8 +220,8 @@ bool tests_concept_handler_for()
     static_assert(!publisher_handler_for<int, std::string, int>,
                   "int is not");
 
-    return ( publisher_handler_for<recorder, std::string, int> &&
-             publisher_handler_for<decltype(lam), std::string, int> &&
+    return ( publisher_handler_for<recorder, std::string, int>       &&
+             publisher_handler_for<decltype(lam), std::string, int>  &&
             !publisher_handler_for<int, std::string, int> );
 #else
     return true;

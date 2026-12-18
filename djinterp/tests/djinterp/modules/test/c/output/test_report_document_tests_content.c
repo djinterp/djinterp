@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/test/c/output/test_report_document_tests_content.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.13
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 #include "./test_report_document_tests.h"  // corresponding header
@@ -135,11 +135,11 @@ d_tests_report_doc_plain(
 }
 
 /*
-d_tests_report_doc_unit_0_0
+d_internal_tests_report_doc_unit_0_0
   Emits the sample's first unit's table, as an emitter of the whole report.
 */
 static bool
-d_tests_report_doc_unit_0_0(
+d_internal_tests_report_doc_unit_0_0(
     const struct dj_test_report*  _report,
     const struct dj_doc_renderer* _renderer
 )
@@ -149,11 +149,11 @@ d_tests_report_doc_unit_0_0(
 }
 
 /*
-d_tests_report_doc_module_0
+d_internal_tests_report_doc_module_0
   Emits the sample's first module's figures.
 */
 static bool
-d_tests_report_doc_module_0(
+d_internal_tests_report_doc_module_0(
     const struct dj_test_report*  _report,
     const struct dj_doc_renderer* _renderer
 )
@@ -392,9 +392,10 @@ d_tests_test_report_document_emitters(void)
     D_TEST_REQUIRE(d_tests_report_doc_sample(&report));
 
     // a unit's table
-    D_TEST_REQUIRE(d_tests_report_doc_plain(&d_tests_report_doc_unit_0_0,
-                                            &report,
-                                            &text));
+    D_TEST_REQUIRE(d_tests_report_doc_plain(
+                       &d_internal_tests_report_doc_unit_0_0,
+                       &report,
+                       &text));
     t = d_test_report_text(&text);
     D_TEST_REQUIRE(strstr(t,
                           "sums and differences") != NULL);
@@ -416,9 +417,10 @@ d_tests_test_report_document_emitters(void)
                           "SKIP") != NULL);
 
     // a module's figures
-    D_TEST_REQUIRE(d_tests_report_doc_plain(&d_tests_report_doc_module_0,
-                                            &report,
-                                            &text));
+    D_TEST_REQUIRE(d_tests_report_doc_plain(
+                       &d_internal_tests_report_doc_module_0,
+                       &report,
+                       &text));
     t = d_test_report_text(&text);
     D_TEST_REQUIRE(strstr(t,
                           "the first module") != NULL);

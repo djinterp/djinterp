@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/c/sync/dcoord_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_C_SYNC_DCOORD_TESTS_H
@@ -35,9 +35,9 @@ bool d_tests_dcoord_destroy_after_wait(void);
 
 #ifdef DTEST_SPEC_MODE
 
-// d_tests_dcoord_rows
+// dj_internal_tests_dcoord_rows
 //   constant: the suite's rows.
-static const struct dj_test_case_spec d_tests_dcoord_rows[] =
+static const struct dj_test_case_spec dj_internal_tests_dcoord_rows[] =
 {
     { "d_tests_dcoord_latch_counts",
       "counts down no further than 0; open at 0; a timed wait gives up",
@@ -65,24 +65,26 @@ static const struct dj_test_case_spec d_tests_dcoord_rows[] =
       d_tests_dcoord_destroy_after_wait }
 };
 
-// d_tests_dcoord_blocks
+// dj_internal_tests_dcoord_blocks
 //   constant: the suite's one block.
-static const struct dj_test_block_spec d_tests_dcoord_blocks[] =
+static const struct dj_test_block_spec dj_internal_tests_dcoord_blocks[] =
 {
     { "dcoord",
       "latches, barriers, gates, a rendezvous and a starting line",
-      d_tests_dcoord_rows,
-      sizeof(d_tests_dcoord_rows) / sizeof(d_tests_dcoord_rows[0]) }
+      dj_internal_tests_dcoord_rows,
+      sizeof(dj_internal_tests_dcoord_rows) /
+      sizeof(dj_internal_tests_dcoord_rows[0]) }
 };
 
-// d_tests_dcoord_module
+// dj_internal_tests_dcoord_module
 //   constant: the module spec.
-static const struct dj_test_module_spec d_tests_dcoord_module =
+static const struct dj_test_module_spec dj_internal_tests_dcoord_module =
 {
     "dcoord",
     "c/sync: the meeting points",
-    d_tests_dcoord_blocks,
-    sizeof(d_tests_dcoord_blocks) / sizeof(d_tests_dcoord_blocks[0])
+    dj_internal_tests_dcoord_blocks,
+    sizeof(dj_internal_tests_dcoord_blocks) /
+    sizeof(dj_internal_tests_dcoord_blocks[0])
 };
 
 // d_tests_dcoord_spec
@@ -91,7 +93,7 @@ D_STATIC_INLINE
 const struct dj_test_module_spec*
 d_tests_dcoord_spec(void)
 {
-    return &d_tests_dcoord_module;
+    return &dj_internal_tests_dcoord_module;
 }
 
 #endif  // DTEST_SPEC_MODE

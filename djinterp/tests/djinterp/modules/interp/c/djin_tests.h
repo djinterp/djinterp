@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/interp/c/djin_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.11
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -31,6 +31,8 @@ TABLE OF CONTENTS
 #ifndef DJINTERP_TESTS_INTERP_DJIN_TESTS_H
 #define DJINTERP_TESTS_INTERP_DJIN_TESTS_H 1
 
+// std
+#include <stdbool.h>  // bool
 // djinterp
 #include "../../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../../inc/djinterp/modules/interp/c/djin.h"  // under test
@@ -44,9 +46,6 @@ TABLE OF CONTENTS
 /**
  * @brief Tests d_djin_set_init.
  *
- * @note A null set, or null room with a capacity, is INVALID; a set is made
- *       empty, with no room or registry too.
- *
  * @param[in,out] _suite  the suite the checks are counted in.
  * @return whether every check held.
  */
@@ -57,10 +56,6 @@ d_tests_djin_set_init(
 
 /**
  * @brief Tests d_djin_register.
- *
- * @note A djin with commands, settings and a describe slot of desc's sink
- *       registers, and is listed; its frame is then the registry's djin of its
- *       name; a djin with neither registers without a registry.
  *
  * @param[in,out] _suite  the suite the checks are counted in.
  * @return whether every check held.
@@ -103,9 +98,6 @@ d_tests_djin_register_settings(
 /**
  * @brief Tests finding a djin and a command.
  *
- * @note A djin is found by a name that need not end in a NUL; a command by
- *       name, an unknown one not; the statuses have their names.
- *
  * @param[in,out] _suite  the suite the checks are counted in.
  * @return whether every check held.
  */
@@ -133,10 +125,6 @@ d_tests_djin_set_all(
 /**
  * @brief Tests the list the program's `list` writes.
  *
- * @note The djins, a line each in the order registered, then the frames no djin
- *       names, as "settings only"; each column as wide as its widest entry, the
- *       last unpadded; no CR in it.
- *
  * @param[in,out] _suite  the suite the checks are counted in.
  * @return whether every check held.
  */
@@ -147,10 +135,6 @@ d_tests_djin_write_list(
 
 /**
  * @brief Tests the description the program's `describe` writes.
- *
- * @note A djin's heading, summary, commands and settings, to the byte: each
- *       setting's full name, kind, default, knob and help; a frame no djin
- *       names, as settings only; no CR in either.
  *
  * @param[in,out] _suite  the suite the checks are counted in.
  * @return whether every check held.
@@ -172,6 +156,21 @@ d_tests_djin_write_description(
  */
 bool
 d_tests_djin_write_long(
+    struct dj_test_suite* _suite
+);
+
+/**
+ * @brief Tests text defaults that hold what a settings file escapes.
+ *
+ * @note A line feed, a return and a tab show as \n, \r and \t, a quote and a
+ *       backslash after a backslash, and any other control character as \xHH,
+ *       so that the row stays on its line.
+ *
+ * @param[in,out] _suite  the suite the checks are counted in.
+ * @return whether every check held.
+ */
+bool
+d_tests_djin_write_escaped(
     struct dj_test_suite* _suite
 );
 

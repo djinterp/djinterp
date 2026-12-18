@@ -68,15 +68,15 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own: it compiles at every level, each header from its own
-* floor. Each header it includes keeps its own level and knobs, as its banner
-* says.
+*   None: no knob of its own changes it. It compiles at every level, each header
+* from its own floor. Each header it includes keeps its own level and knobs, as
+* its banner says.
 *
 *
 * path:      /inc/djinterp/modules/math/cpp/math.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2024.04.24
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 #ifndef DJINTERP_MATH_MATH_HPP

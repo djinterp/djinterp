@@ -241,10 +241,10 @@ d_internal_option_env_desc_refuses(
     int     stopped = 0;
 
     // no refusals, or nobody wants them at this importance
-    if ( (_decl->refused == 0u) ||
+    if ( (_decl->refused == 0u)   ||
          (d_desc_wants(_sink,
                        D_DESC_LAYER_POLICY,
-                       2u) == 0) ||
+                       2u) == 0)  ||
          (d_desc_enter(_sink,
                        "refuses",
                        "refuses") == 0) )
@@ -298,11 +298,11 @@ d_internal_option_env_desc_names(
     int      stopped = 0;
 
     // no names, or nobody wants them at this importance
-    if ( (_count == 0u) ||
-         (_names == NULL) ||
+    if ( (_count == 0u)           ||
+         (_names == NULL)         ||
          (d_desc_wants(_sink,
                        D_DESC_LAYER_POLICY,
-                       3u) == 0) ||
+                       3u) == 0)  ||
          (d_desc_enter(_sink,
                        _key,
                        _key) == 0) )
@@ -418,10 +418,10 @@ d_internal_option_env_desc_layers(
                                        (size_t)D_OPTION_ENV_DESC_LAYERS_MAX);
 
     // no layers to show, or nobody wants them
-    if ( (count == (size_t)-1) ||
+    if ( (count == (size_t)-1)    ||
          (d_desc_wants(_sink,
                        D_DESC_LAYER_PROVENANCE,
-                       3u) == 0) ||
+                       3u) == 0)  ||
          (d_desc_enter(_sink,
                        "layers",
                        "layers") == 0) )

@@ -112,9 +112,9 @@ bool tests_extend_type_change()
 
     const std::vector<std::size_t> v = chain_to_vector(decorated);
 
-    return ( (v.size() == 3) &&
-             (v[0] == static_cast<std::size_t>(3)) &&
-             (v[1] == static_cast<std::size_t>(2)) &&
+    return ( (v.size() == 3)                        &&
+             (v[0] == static_cast<std::size_t>(3))  &&
+             (v[1] == static_cast<std::size_t>(2))  &&
              (v[2] == static_cast<std::size_t>(1)) );
 }
 

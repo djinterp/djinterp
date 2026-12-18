@@ -39,19 +39,20 @@
 *
 * OPTIONS
 * -------
-*   None of its own: a session's dj_ssh_options and its dj_ssh_credentials.
+*   None: nothing in this header is chosen at run time. The run-time choices are
+* a session's dj_ssh_options and its dj_ssh_credentials.
 *
 * CONFIGURATION
 * -------------
-*   None of its own: cfg_ssh.h's knobs reach the session, authentication and
-* engine headers, and ssh_wire.h compiles to nothing where
+*   None: no knob of its own changes it. cfg_ssh.h's knobs reach the session,
+* authentication and engine headers, and ssh_wire.h compiles to nothing where
 * D_INTERNAL_NET_HAS_INT64 is 0.
 *
 *
 * path:      /inc/djinterp/modules/net/c/ssh/ssh.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 #ifndef DJINTERP_C_NET_SSH_H

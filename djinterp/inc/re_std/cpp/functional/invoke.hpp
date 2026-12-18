@@ -36,14 +36,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+*   None: no knob of its own changes it. The language level config.hpp finds
 * chooses what it declares.
 *
 *
 * path:      /inc/re_std/cpp/functional/invoke.hpp
 * link(s):   TBA
 * author(s): re_std                                          created: 2026.05.07
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 #ifndef RE_STD_FUNCTIONAL_INVOKE_HPP
@@ -131,8 +131,8 @@ namespace internal
         A1&&       _a1,
         Args&&...  _args
     ) -> typename enable_if<
-            ( is_function<F>::value &&
-              !is_base_of<Class, typename decay<A1>::type>::value &&
+            ( is_function<F>::value                                &&
+              !is_base_of<Class, typename decay<A1>::type>::value  &&
               !is_reference_wrapper<typename decay<A1>::type>::value ),
             decltype(((*re_std::forward<A1>(_a1)).*_f)
                          (re_std::forward<Args>(_args)...))
@@ -191,8 +191,8 @@ namespace internal
         F Class::*_f,
         A1&&       _a1
     ) -> typename enable_if<
-            ( !is_function<F>::value &&
-              !is_base_of<Class, typename decay<A1>::type>::value &&
+            ( !is_function<F>::value                               &&
+              !is_base_of<Class, typename decay<A1>::type>::value  &&
               !is_reference_wrapper<typename decay<A1>::type>::value ),
             decltype((*re_std::forward<A1>(_a1)).*_f)
          >::type

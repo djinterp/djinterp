@@ -494,8 +494,8 @@ d_internal_vector_in_d2_round_dbl(
 
     // scaled up or not at all, exact, normal or past the range: the scaled high
     // part, the sum's rounding
-    if ( (_k >= 0) ||
-         (_p.low == (double)0) ||
+    if ( (_k >= 0)              ||
+         (_p.low == (double)0)  ||
          (!(a < DBL_MIN)) )
     {
         return value;
@@ -2190,8 +2190,8 @@ d_internal_vector_along_dbl(
     size_t    i        = 0u;
 
     // in range, zero or not finite: the formula as written
-    if ( (in_range) ||
-         (!(la > (double)0)) ||
+    if ( (in_range)           ||
+         (!(la > (double)0))  ||
          (!(lb > (double)0)) )
     {
         const double ratio = (d > (double)0) ? (p / d) : (double)0;
@@ -2288,8 +2288,8 @@ d_internal_vector_cos_angle_pure_dbl(
     double       lb = (double)0;
 
     // in range: the dot product over the norms' product, as ever
-    if ( (d_internal_vector_in_range_pure_dbl(na)) &&
-         (d_internal_vector_in_range_pure_dbl(nb)) &&
+    if ( (d_internal_vector_in_range_pure_dbl(na))  &&
+         (d_internal_vector_in_range_pure_dbl(nb))  &&
          (d <= DBL_MAX) )
     {
         return d_vector_dot_dbl(_a, _b, _count) / d;
@@ -2364,8 +2364,8 @@ d_internal_vector_cos_angle_lib_dbl(
     double       lb = (double)0;
 
     // in range: the dot product over the norms' product, as ever
-    if ( (d_internal_vector_in_range_dbl(na)) &&
-         (d_internal_vector_in_range_dbl(nb)) &&
+    if ( (d_internal_vector_in_range_dbl(na))  &&
+         (d_internal_vector_in_range_dbl(nb))  &&
          (d <= DBL_MAX) )
     {
         return d_vector_dot_dbl(_a, _b, _count) / d;

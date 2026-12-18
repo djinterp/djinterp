@@ -53,8 +53,8 @@ d_tests_text_source_span(
     return ( (d_text_source_line(_source,
                                  _line,
                                  &start,
-                                 &end)) &&
-             (start == _start)          &&
+                                 &end))  &&
+             (start == _start)           &&
              (end == _end) );
 }
 
@@ -82,8 +82,8 @@ d_tests_text_source_at(
     return ( (d_text_source_locate(_source,
                                    _offset,
                                    &line,
-                                   &column)) &&
-             (line == _line)                 &&
+                                   &column))  &&
+             (line == _line)                  &&
              (column == _column) );
 }
 
@@ -515,10 +515,10 @@ d_tests_text_source_write_read(void)
                        &read_length);
     D_TEST_EXPECT(text != NULL);
     D_TEST_EXPECT(read_length == length);
-    D_TEST_EXPECT( (text)                &&
+    D_TEST_EXPECT( (text)                 &&
                    (memcmp(text,
                            bytes,
-                           length) == 0) &&
+                           length) == 0)  &&
                    (text[length] == '\0') );
     free(text);
 
@@ -534,8 +534,8 @@ d_tests_text_source_write_read(void)
                                sizeof(problem)));
     text = d_text_read(D_TESTS_TEXT_SOURCE_FILE,
                        &read_length);
-    D_TEST_EXPECT( (text)              &&
-                   (read_length == 0u) &&
+    D_TEST_EXPECT( (text)               &&
+                   (read_length == 0u)  &&
                    (text[0] == '\0') );
     free(text);
     (void)remove(D_TESTS_TEXT_SOURCE_FILE);
@@ -573,8 +573,8 @@ d_tests_text_source_write_replaces(void)
                                 sizeof(problem)));
     text = d_text_read(D_TESTS_TEXT_SOURCE_FILE,
                        &length);
-    D_TEST_EXPECT( (text)                  &&
-                   (length == sizeof(big)) &&
+    D_TEST_EXPECT( (text)                   &&
+                   (length == sizeof(big))  &&
                    (memcmp(text,
                            big,
                            sizeof(big)) == 0) );
@@ -587,8 +587,8 @@ d_tests_text_source_write_replaces(void)
                                 sizeof(problem)));
     text = d_text_read(D_TESTS_TEXT_SOURCE_FILE,
                        &length);
-    D_TEST_EXPECT( (text)         &&
-                   (length == 5u) &&
+    D_TEST_EXPECT( (text)          &&
+                   (length == 5u)  &&
                    (memcmp(text,
                            "short",
                            5u) == 0) );

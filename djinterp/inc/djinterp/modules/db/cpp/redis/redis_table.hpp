@@ -77,7 +77,8 @@
 #include <vector>    // std::vector
 // djinterp
 #include "../../../../cpp/djinterp.hpp"  // framework root
-#include "../database.hpp"               // connection_exception, value
+#include "../db_failure.hpp"             // DFailure, DResult
+#include "../database.hpp"               // value
 #include "./redis.hpp"                   // redis_connection
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t
@@ -170,8 +171,7 @@ namespace redis {
             , m_separator(redis_default_separator)
             , m_default_ttl(std::chrono::seconds::zero())
             , m_use_index_set(true)
-        {
-        }
+        {}
 
         // redis_table(connection, key_prefix)
         //   constructor: binds to a Redis connection and key prefix.
@@ -184,8 +184,7 @@ namespace redis {
                 , m_separator(redis_default_separator)
                 , m_default_ttl(std::chrono::seconds::zero())
                 , m_use_index_set(true)
-        {
-        }
+        {}
 
         // redis_table(connection, key_prefix, ttl)
         //   constructor: binds with a default TTL applied to row hashes
@@ -200,8 +199,7 @@ namespace redis {
                 , m_separator(redis_default_separator)
                 , m_default_ttl(_default_ttl)
                 , m_use_index_set(true)
-        {
-        }
+        {}
 
         ~redis_table() = default;
 
@@ -352,50 +350,68 @@ namespace redis {
         }
 
         // =================================================================
-        //  row operations
+        //  row operations - each fails as the connection's commands do,
+        //  a connection failure when the table has no live connection
         // =================================================================
 
         // set_row
         //   function: writes a row to Redis under <prefix>:<row_id>.
         // Applies the default TTL if set, and updates the index set
-        // when enabled.
-        void set_row(const std::string& _row_id,
-                     const row_type&    _row)
+        // when enabled. A failed command stops it, the fields before
+        // it written.
+        D_NODISCARD DResult<void> set_row(const std::string& _row_id,
+                                          const row_type&    _row)
         {
-            validate_connected("set_row");
+            DResult<void> ready = validate_connected("set_row");
+
+            if (!ready)
+            {
+                return ready;
+            }
 
             const std::string key = row_key(_row_id);
 
             // write each field to the hash
             for (const auto& field : _row)
             {
-                m_connection->hset(key,
-                                   field.first,
-                                   field.second);
+                DResult<re_std::int64_t> written =
+                    m_connection->hset(key,
+                                       field.first,
+                                       field.second);
+
+                if (!written)
+                {
+                    return internal::fail(std::move(written.error()));
+                }
             }
 
             // apply TTL if configured
             if (m_default_ttl.count() > 0)
             {
-                m_connection->expire(key,
-                                     m_default_ttl.count());
+                DResult<bool> expiring =
+                    m_connection->expire(key,
+                                         m_default_ttl.count());
+
+                if (!expiring)
+                {
+                    return internal::fail(std::move(expiring.error()));
+                }
             }
 
-            // update index set if enabled
-            if (m_use_index_set)
-            {
-                m_connection->sadd(index_key(), _row_id);
-            }
-
-            return;
+            return m_index(_row_id);
         }
 
         // get_row
         //   function: reads a row from Redis. Returns an empty map if
         // the row does not exist.
-        row_type get_row(const std::string& _row_id) const
+        D_NODISCARD DResult<row_type> get_row(const std::string& _row_id) const
         {
-            validate_connected("get_row");
+            DResult<void> ready = validate_connected("get_row");
+
+            if (!ready)
+            {
+                return internal::fail(std::move(ready.error()));
+            }
 
             return m_connection->hgetall(row_key(_row_id));
         }
@@ -403,38 +419,64 @@ namespace redis {
         // delete_row
         //   function: removes a row from Redis. Also removes it from
         // the index set when enabled.
-        bool delete_row(const std::string& _row_id)
+        D_NODISCARD DResult<bool> delete_row(const std::string& _row_id)
         {
-            validate_connected("delete_row");
+            DResult<void> ready = validate_connected("delete_row");
 
-            const std::string key = row_key(_row_id);
-            const auto        n   = m_connection->del(key);
+            if (!ready)
+            {
+                return internal::fail(std::move(ready.error()));
+            }
+
+            const std::string        key = row_key(_row_id);
+            DResult<re_std::int64_t> n   = m_connection->del(key);
+
+            if (!n)
+            {
+                return internal::fail(std::move(n.error()));
+            }
 
             if (m_use_index_set)
             {
-                m_connection->srem(index_key(), _row_id);
+                DResult<re_std::int64_t> removed =
+                    m_connection->srem(index_key(), _row_id);
+
+                if (!removed)
+                {
+                    return internal::fail(std::move(removed.error()));
+                }
             }
 
-            return (n > 0);
+            return (*n > 0);
         }
 
         // has_row
         //   function: returns true if a row with the given ID exists.
-        bool has_row(const std::string& _row_id) const
+        D_NODISCARD DResult<bool> has_row(const std::string& _row_id) const
         {
-            validate_connected("has_row");
+            DResult<void> ready = validate_connected("has_row");
+
+            if (!ready)
+            {
+                return internal::fail(std::move(ready.error()));
+            }
 
             return m_connection->has_key(row_key(_row_id));
         }
 
         // get_field
         //   function: reads a single field from a row.
-        std::optional<std::string> get_field(
+        D_NODISCARD DResult<std::optional<std::string>> get_field(
                 const std::string& _row_id,
                 const std::string& _field
             ) const
         {
-            validate_connected("get_field");
+            DResult<void> ready = validate_connected("get_field");
+
+            if (!ready)
+            {
+                return internal::fail(std::move(ready.error()));
+            }
 
             return m_connection->hget(row_key(_row_id),
                                       _field);
@@ -442,22 +484,28 @@ namespace redis {
 
         // set_field
         //   function: writes a single field into a row.
-        void set_field(const std::string& _row_id,
-                       const std::string& _field,
-                       const std::string& _value)
+        D_NODISCARD DResult<void> set_field(const std::string& _row_id,
+                                            const std::string& _field,
+                                            const std::string& _value)
         {
-            validate_connected("set_field");
+            DResult<void> ready = validate_connected("set_field");
 
-            m_connection->hset(row_key(_row_id),
-                               _field,
-                               _value);
-
-            if (m_use_index_set)
+            if (!ready)
             {
-                m_connection->sadd(index_key(), _row_id);
+                return ready;
             }
 
-            return;
+            DResult<re_std::int64_t> written =
+                m_connection->hset(row_key(_row_id),
+                                   _field,
+                                   _value);
+
+            if (!written)
+            {
+                return internal::fail(std::move(written.error()));
+            }
+
+            return m_index(_row_id);
         }
 
         // =================================================================
@@ -469,9 +517,14 @@ namespace redis {
         // Uses the index set when enabled; otherwise falls back to a
         // SCAN over <prefix>:* (slower, may include keys other than
         // row hashes if naming collides).
-        std::vector<std::string> row_ids() const
+        D_NODISCARD DResult<std::vector<std::string>> row_ids() const
         {
-            validate_connected("row_ids");
+            DResult<void> ready = validate_connected("row_ids");
+
+            if (!ready)
+            {
+                return internal::fail(std::move(ready.error()));
+            }
 
             if (m_use_index_set)
             {
@@ -486,35 +539,52 @@ namespace redis {
         // row_count_remote
         //   function: returns the number of rows in this table.
         // Reads from the index set when enabled; otherwise scans.
-        size_type row_count_remote() const
+        D_NODISCARD DResult<size_type> row_count_remote() const
         {
-            return row_ids().size();
+            DResult<std::vector<std::string>> ids = row_ids();
+
+            if (!ids)
+            {
+                return internal::fail(std::move(ids.error()));
+            }
+
+            return ids->size();
         }
 
         // scan_keys
         //   function: cursor-based scan of all keys matching the table
         // prefix. Useful for inspecting the raw key-space without going
         // through the index set abstraction.
-        std::vector<std::string> scan_keys(
+        D_NODISCARD DResult<std::vector<std::string>> scan_keys(
                 const std::string& _suffix_pattern = "*"
             ) const
         {
-            validate_connected("scan_keys");
+            DResult<void> ready = validate_connected("scan_keys");
 
-            const std::string pattern =
-                make_redis_key(m_key_prefix,
-                               m_separator,
-                               _suffix_pattern);
+            if (!ready)
+            {
+                return internal::fail(std::move(ready.error()));
+            }
+
+            const std::string pattern = make_redis_key(m_key_prefix,
+                                                       m_separator,
+                                                       _suffix_pattern);
 
             std::vector<std::string> result;
-            re_std::int64_t             cursor = 0;
+            re_std::int64_t          cursor = 0;
 
             do
             {
                 auto batch = m_connection->scan(cursor, pattern);
-                cursor     = batch.first;
 
-                for (auto& k : batch.second)
+                if (!batch)
+                {
+                    return internal::fail(std::move(batch.error()));
+                }
+
+                cursor = batch->first;
+
+                for (auto& k : batch->second)
                 {
                     result.push_back(std::move(k));
                 }
@@ -530,64 +600,94 @@ namespace redis {
 
         // refresh
         //   function: read-only sync from Redis. Loads all rows under
-        // the table's prefix into the in-memory cache.
-        void refresh()
+        // the table's prefix into the in-memory cache; on failure the
+        // cache is as it was.
+        D_NODISCARD DResult<void> refresh()
         {
-            validate_connected("refresh");
+            DResult<std::vector<std::string>> ids = row_ids();
 
-            m_cache.clear();
-
-            const auto ids = row_ids();
-
-            // ensure capacity to amortise the upcoming inserts; map
-            // is node-based so there is no exact equivalent of reserve,
-            // but allocating up-front keeps the operation tidy.
-            for (const auto& id : ids)
+            if (!ids)
             {
-                m_cache.emplace(id, m_connection->hgetall(row_key(id)));
+                return internal::fail(std::move(ids.error()));
             }
 
-            return;
+            std::map<std::string, row_type> fresh;
+
+            for (const auto& id : *ids)
+            {
+                DResult<row_type> fields = m_connection->hgetall(row_key(id));
+
+                if (!fields)
+                {
+                    return internal::fail(std::move(fields.error()));
+                }
+
+                fresh.emplace(id, std::move(*fields));
+            }
+
+            m_cache = std::move(fresh);
+
+            return DResult<void>();
         }
 
         // commit
         //   function: writes all in-memory rows back to Redis.
         // Each row is HSET as a single hash; TTL and index-set are
-        // applied per set_row().
-        void commit()
+        // applied per set_row(). A failed row stops it, the rows
+        // before it written.
+        D_NODISCARD DResult<void> commit()
         {
-            validate_connected("commit");
+            DResult<void> ready = validate_connected("commit");
 
             for (const auto& entry : m_cache)
             {
-                set_row(entry.first, entry.second);
+                if (!ready)
+                {
+                    break;
+                }
+
+                ready = set_row(entry.first, entry.second);
             }
 
-            return;
+            return ready;
         }
 
         // clear_namespace
         //   function: deletes every key under the table's prefix
         // (including the index set). DESTRUCTIVE. Uses SCAN to avoid
-        // blocking the server.
-        void clear_namespace()
+        // blocking the server. A failure stops it, the keys before it
+        // deleted and the cache as it was.
+        D_NODISCARD DResult<void> clear_namespace()
         {
-            validate_connected("clear_namespace");
+            DResult<std::vector<std::string>> keys = scan_keys("*");
 
-            const auto keys = scan_keys("*");
-
-            for (const auto& key : keys)
+            if (!keys)
             {
-                m_connection->del(key);
+                return internal::fail(std::move(keys.error()));
+            }
+
+            for (const auto& key : *keys)
+            {
+                DResult<re_std::int64_t> removed = m_connection->del(key);
+
+                if (!removed)
+                {
+                    return internal::fail(std::move(removed.error()));
+                }
             }
 
             // also clear the index set explicitly in case the scan
             // pattern did not catch it.
-            m_connection->del(index_key());
+            DResult<re_std::int64_t> removed = m_connection->del(index_key());
+
+            if (!removed)
+            {
+                return internal::fail(std::move(removed.error()));
+            }
 
             m_cache.clear();
 
-            return;
+            return DResult<void>();
         }
 
         // =================================================================
@@ -658,45 +758,71 @@ namespace redis {
         // =================================================================
 
         // validate_connected
-        //   function: throws if no connection is bound or the bound
-        // connection is not live. Naming and behaviour mirror the
-        // database_table convention so call sites read consistently.
-        void validate_connected(const char* _op) const
+        //   function: a connection failure if no connection is bound or
+        // the bound connection is not live. Naming and behaviour mirror
+        // the database_table convention so call sites read consistently.
+        DResult<void> validate_connected(const char* _op) const
         {
             if (m_connection == nullptr)
             {
-                throw connection_exception(
-                    std::string("redis_table::")
-                    + _op
-                    + ": no connection bound.");
+                return internal::fail(failure_kind::connection,
+                                      0,
+                                      std::string("redis_table::")
+                                      + _op
+                                      + ": no connection bound.");
             }
 
             if (!m_connection->is_connected())
             {
-                throw connection_exception(
-                    std::string("redis_table::")
-                    + _op
-                    + ": connection is not live.");
+                return internal::fail(failure_kind::connection,
+                                      0,
+                                      std::string("redis_table::")
+                                      + _op
+                                      + ": connection is not live.");
             }
 
-            return;
+            return DResult<void>();
+        }
+
+        // m_index
+        //   function: adds _row_id to the index set when it is enabled.
+        DResult<void> m_index(const std::string& _row_id)
+        {
+            if (m_use_index_set)
+            {
+                DResult<re_std::int64_t> added =
+                    m_connection->sadd(index_key(), _row_id);
+
+                if (!added)
+                {
+                    return internal::fail(std::move(added.error()));
+                }
+            }
+
+            return DResult<void>();
         }
 
         // scan_row_ids_from_keys
         //   function: fallback row-ID enumeration when the index set is
         // disabled. SCANs <prefix>:* and strips the prefix from each key.
-        std::vector<std::string> scan_row_ids_from_keys() const
+        DResult<std::vector<std::string>> scan_row_ids_from_keys() const
         {
-            const auto        keys     = scan_keys("*");
+            DResult<std::vector<std::string>> keys = scan_keys("*");
+
+            if (!keys)
+            {
+                return internal::fail(std::move(keys.error()));
+            }
+
             const std::size_t skip_len =
                 ( m_key_prefix.empty()
                   ? 0
                   : (m_key_prefix.size() + 1) );
 
             std::vector<std::string> result;
-            result.reserve(keys.size());
+            result.reserve(keys->size());
 
-            for (const auto& k : keys)
+            for (const auto& k : *keys)
             {
                 // skip the reserved index set
                 if (k.size() <= skip_len)

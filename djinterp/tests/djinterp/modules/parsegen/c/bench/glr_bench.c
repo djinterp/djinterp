@@ -180,18 +180,18 @@ int bench_case(
     struct dj_arena                arena;
     int                            ok     = 0;
 
-    if ( (d_arena_init(&arena, &config) != D_MEM_OK)                ||
-         (d_parsegen_grammar_init_heap(&spec, 0u, 0u) != 0)         ||
-         (d_parsegen_grammar_init_heap(&lowered, 0u, 0u) != 0)      )
+    if ( (d_arena_init(&arena, &config) != D_MEM_OK)            ||
+         (d_parsegen_grammar_init_heap(&spec, 0u, 0u) != 0)     ||
+         (d_parsegen_grammar_init_heap(&lowered, 0u, 0u) != 0)  )
     {
         return 0;
     }
 
     if ( (d_parsegen_abnf_read(&spec, _case->spec, strlen(_case->spec),
-                               _case->name, NULL, NULL) == 0)             &&
-         (d_parsegen_abnf_finish(&spec, NULL, &arena, NULL) == 0)         &&
+                               _case->name, NULL, NULL) == 0)            &&
+         (d_parsegen_abnf_finish(&spec, NULL, &arena, NULL) == 0)        &&
          (d_parsegen_abnf_reader_build(&spec, &lowered, NULL, 0u, NULL,
-                                       0u, &arena, &reader, NULL) == 0)   )
+                                       0u, &arena, &reader, NULL) == 0)  )
     {
         printf("%s: %u states\n", _case->name,
                (unsigned)reader.tables->state_count);

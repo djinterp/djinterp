@@ -156,7 +156,7 @@ run_predicates_tests
 */
 bool run_predicates_tests()
 {
-    return ( test_predicates_equal_under()        &&
+    return ( test_predicates_equal_under()         &&
              test_predicates_equal_under_by_key()  &&
              test_predicates_less_than()           &&
              test_predicates_greater_than()        &&

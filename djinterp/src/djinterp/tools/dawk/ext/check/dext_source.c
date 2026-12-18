@@ -147,9 +147,9 @@ d_ext_source_accepts(
         return false;
     }
 
-    return ( (d_ext_cpp_accepts(_path)) ||
+    return ( (d_ext_cpp_accepts(_path))  ||
              (strcmp(dot,
-                     ".c") == 0)        ||
+                     ".c") == 0)         ||
              (strcmp(dot,
                      ".h") == 0) );
 }
@@ -176,8 +176,8 @@ d_ext_source_build(
            sizeof(*stats));
 
     // parameter validation first
-    if ( (!_tree)                        ||
-         (_file == D_DSS_NO_INDEX)       ||
+    if ( (!_tree)                   ||
+         (_file == D_DSS_NO_INDEX)  ||
          (!d_ext_source_accepts(_path)) )
     {
         return D_DSS_NO_INDEX;

@@ -75,9 +75,9 @@ tests_construction_element_list()
              2,
              3,
              4);
-    D_AY_CHECK(( (full[0] == 1) &&
-                 (full[1] == 2) &&
-                 (full[2] == 3) &&
+    D_AY_CHECK(( (full[0] == 1)  &&
+                 (full[1] == 2)  &&
+                 (full[2] == 3)  &&
                  (full[3] == 4) ));
 
     mi4 part(7,
@@ -91,14 +91,14 @@ tests_construction_element_list()
     mi4 cast(1L,
              2.9,
              3u);
-    D_AY_CHECK(( (cast[0] == 1) &&
-                 (cast[1] == 2) &&
+    D_AY_CHECK(( (cast[0] == 1)  &&
+                 (cast[1] == 2)  &&
                  (cast[2] == 3) ));
 
     ms3 s("ab",
           "cd");
-    D_AY_CHECK(( (s[0] == "ab") &&
-                 (s[1] == "cd") &&
+    D_AY_CHECK(( (s[0] == "ab")  &&
+                 (s[1] == "cd")  &&
                  (s[2].empty()) ));
 
     ii4 imm(5,
@@ -186,16 +186,16 @@ tests_construction_one_value_is_explicit()
 
     mi4 a(5);
     mi4 b{5};
-    D_AY_CHECK(( (a[0] == 5) &&
-                 (a[1] == 0) &&
+    D_AY_CHECK(( (a[0] == 5)  &&
+                 (a[1] == 0)  &&
                  (a[3] == 0) ));
     D_AY_CHECK(( (b[0] == 5) &&
                  (b[2] == 0) ));
 
     mi4 c = {1, 2, 3, 4};
     mi4 d = {1, 2};
-    D_AY_CHECK(( (c[3] == 4) &&
-                 (d[1] == 2) &&
+    D_AY_CHECK(( (c[3] == 4)  &&
+                 (d[1] == 2)  &&
                  (d[2] == 0) ));
 
     D_AY_CHECK(ay_sum4({1, 2}) == 3);
@@ -308,8 +308,8 @@ tests_construction_make_array()
                         3);
     D_AY_CHECK((std::is_same<decltype(a),
                              DMutableIterableArray<int, 3>>::value));
-    D_AY_CHECK(( (a[0] == 1) &&
-                 (a[1] == 2) &&
+    D_AY_CHECK(( (a[0] == 1)  &&
+                 (a[1] == 2)  &&
                  (a[2] == 3) ));
 
     // first value decides: int, so 2.5 becomes 2
@@ -386,8 +386,8 @@ tests_construction_cell_constants
 bool
 tests_construction_cell_constants()
 {
-    D_AY_CHECK(( (mi4::extent == 4) &&
-                 (ini4::extent == 4) &&
+    D_AY_CHECK(( (mi4::extent == 4)   &&
+                 (ini4::extent == 4)  &&
                  (mi0::extent == 0) ));
 
     D_AY_CHECK(mi4::lifetime  == DArrayLifetime::mutable_lifetime);
@@ -399,11 +399,11 @@ tests_construction_cell_constants()
 
     D_AY_CHECK(mi4::iterability  == DArrayIterability::iterable);
     D_AY_CHECK(mni4::iterability == DArrayIterability::non_iterable);
-    D_AY_CHECK(( (mi4::iterable) &&
-                 (ii4::iterable) &&
+    D_AY_CHECK(( (mi4::iterable)  &&
+                 (ii4::iterable)  &&
                  (ci4::iterable) ));
-    D_AY_CHECK(( (!mni4::iterable) &&
-                 (!ini4::iterable) &&
+    D_AY_CHECK(( (!mni4::iterable)  &&
+                 (!ini4::iterable)  &&
                  (!cni4::iterable) ));
 
     D_AY_CHECK((std::is_same<mi4::value_type, int>::value));
@@ -457,9 +457,9 @@ tests_construction_is_constexpr()
     static_assert(d[3] == 0,
                   "constexpr default construction");
 
-    D_AY_CHECK(( (k[2] == 3) &&
-                 (m.back() == 6) &&
-                 (i.front() == 7) &&
+    D_AY_CHECK(( (k[2] == 3)       &&
+                 (m.back() == 6)   &&
+                 (i.front() == 7)  &&
                  (d[3] == 0) ));
 
     return true;

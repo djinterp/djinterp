@@ -89,8 +89,8 @@ d_merge_runs(
     // one run only, or a pair already in order: the span is a block copy.
     // The second test asks whether the right run's first element precedes the
     // left run's last; when it does not, every left element belongs first
-    if ( (_mid <= _begin) ||
-         (_mid >= _end)   ||
+    if ( (_mid <= _begin)  ||
+         (_mid >= _end)    ||
          (!d_sort_precedes(_comparator,
                            _order,
                            d_sort_at_const(_src,

@@ -84,8 +84,8 @@ tests_threadsafe_construction()
 
     D_AY_CHECK(std::is_copy_constructible<ts4>::value);
     D_AY_CHECK(!std::is_move_constructible<ts4>::value);
-    D_AY_CHECK(( (ts4::extent == 4) &&
-                 (ts4::iterable) &&
+    D_AY_CHECK(( (ts4::extent == 4)  &&
+                 (ts4::iterable)     &&
                  (!ts4_ni::iterable) ));
     D_AY_CHECK(ts4::lifetime == DArrayLifetime::mutable_lifetime);
 
@@ -196,11 +196,10 @@ tests_threadsafe_bulk_operations()
                  (a.at(0) == 10) ));
     D_AY_CHECK(a.version() == v0 + 2);
 
-    const int sum = a.apply_read(
-        [](const ts4_array& _x)
-        {
-            return _x[0] + _x[1] + _x[2] + _x[3];
-        });
+    const int sum = a.apply_read([](const ts4_array& _x)
+                                 {
+                                     return _x[0] + _x[1] + _x[2] + _x[3];
+                                 });
     D_AY_CHECK(sum == 19);
     D_AY_CHECK(a.version() == v0 + 2);
 
@@ -243,8 +242,8 @@ tests_threadsafe_handles()
         w.get()[2] = 30;
     }
 
-    D_AY_CHECK(( (a.at(0) == 10) &&
-                 (a.at(1) == 20) &&
+    D_AY_CHECK(( (a.at(0) == 10)  &&
+                 (a.at(1) == 20)  &&
                  (a.at(2) == 30) ));
     D_AY_CHECK(a.version() == v0 + 1);
 
@@ -569,11 +568,10 @@ tests_threadsafe_snapshot_and_optimistic()
     D_AY_CHECK(( (s[0] == 1) &&
                  (s.data()[0] == 1) ));
 
-    const int first = a.optimistic(
-        [](const ts4_array& _x)
-        {
-            return _x[0];
-        });
+    const int first = a.optimistic([](const ts4_array& _x)
+                                   {
+                                       return _x[0];
+                                   });
     D_AY_CHECK(first == 100);
 
     return true;
@@ -654,8 +652,8 @@ tests_threadsafe_policies()
           6);
     t.set(0,
           7);
-    D_AY_CHECK(( (m.at(0) == 5) &&
-                 (s.at(0) == 6) &&
+    D_AY_CHECK(( (m.at(0) == 5)  &&
+                 (s.at(0) == 6)  &&
                  (t.at(0) == 7) ));
     D_AY_CHECK(( (m.size_lockfree() == 4) &&
                  (t.at(3) == 4) ));
@@ -768,8 +766,8 @@ tests_threadsafe_optimistic_is_never_torn()
         whole = whole && a.optimistic(
             [](const ts4_array& _x)
             {
-                return ( (_x[0] == _x[1]) &&
-                         (_x[1] == _x[2]) &&
+                return ( (_x[0] == _x[1])  &&
+                         (_x[1] == _x[2])  &&
                          (_x[2] == _x[3]) );
             });
     }

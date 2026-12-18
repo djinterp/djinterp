@@ -108,8 +108,8 @@ d_pdf_escape_text(
     {
         const unsigned char c = (unsigned char)_text[i];
 
-        if ( (c == '(') ||
-             (c == ')') ||
+        if ( (c == '(')  ||
+             (c == ')')  ||
              (c == '\\') )
         {
             d_internal_pdf_put(_out,

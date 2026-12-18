@@ -3,8 +3,9 @@
 *
 * The command language read: a line or a command line into tokens, and the
 * tokens into a term, on expression core v2's C API (docs/djinterp/interp/
-* DESIGN.html, section 3). The interpreter's skeleton, its second step:
-* sequences, pipelines, `and`, `or`, `not`, the comparisons and literals.
+* DESIGN.html, section 3). The interpreter's skeleton, its third step:
+* sequences, pipelines, `and`, `or`, `not`, the comparisons, literals and
+* blocks.
 *   A line is lexed as the grammar's section I has it, with sh's quoting: a
 * word is a run of bare, single-quoted and double-quoted parts, `\"` and
 * `\\` escaped in double quotes; `#` begins a comment where a token could;
@@ -23,31 +24,41 @@
 *     and        not ('and' not)*                           40
 *     not        'not' not | compare                        50, prefix
 *     compare    primary (COMPARE primary)?                 60, none
-*     primary    WORD (WORD | NUMBER | STRING)*  - a verb and its arguments
+*     primary    WORD argument*                  - a verb and its arguments
 *              | NUMBER | STRING                 - a literal
 *              | '(' sequence ')'
+*     argument   WORD | NUMBER | STRING | block
+*     block      '{' sequence? '}'
 *
-* A command takes the words after its verb until an operator, a keyword, a
-* bracket or the end; each keeps its text as written, for the command's own
-* parser to read. `;` and a newline make one flattened `seq` node, `|` one
-* `pipe`, `or` one `or` and `and` one `and`; `not` a node of one child; a
-* comparison a node of two, which a second beside it refuses; the command a
-* `cmd` node over its words' leaves, and a literal a leaf; brackets leave no
-* node. A separator may end a sequence, and blank lines are passed over.
-* The braces are read as tokens of their own and have no role yet: each is
-* a parse error, until the step that gives blocks one.
+* A command takes the words and blocks after its verb until an operator, a
+* keyword, a bracket or the end; each word keeps its text as written, for
+* the command's own parser to read. `;` and a newline make one flattened
+* `seq` node, `|` one `pipe`, `or` one `or` and `and` one `and`; `not` a
+* node of one child; a comparison a node of two, which a second beside it
+* refuses; the command a `cmd` node over its words' leaves and its blocks,
+* in the order written, and a literal a leaf; brackets leave no node. A
+* block is a `block` node over its sequence, or over nothing where its
+* braces hold none (the grammar's note 9); a brace anywhere but after a
+* verb is refused. A separator may end a sequence, inside a block too, and
+* blank lines are passed over.
+*   A text may end before what it opened is closed: a quote, a bracket, a
+* block, or an operator still waiting for its operand. Such a script is
+* incomplete(), so that a prompt reads another line and tries the two
+* together; a script with any other error is not.
 *
 * HOW TO USE
 * ----------
 *   Read a text with parse_line, or a command line with parse_argv; check
 * the script's ok(), and its errors() where it is not; then evaluate it
 * (evaluate.hpp). sexpr() writes the term as an s-expression, for tests and
-* for -v.
+* for -v. A prompt that reads an incomplete() script reads one more line,
+* joins it after a newline, and reads the whole again.
 *
 * OPTIONS
 * -------
-*   None yet: the depth guard and the error allowance are the parse
-* settings' in force (`parse.expr_max_depth`, `parse.expr_max_errors`).
+*   None: nothing in this header is chosen at run time. The depth guard and the
+* error allowance are the parse settings' in force (`parse.expr_max_depth`,
+* `parse.expr_max_errors`).
 *
 * CONFIGURATION
 * -------------
@@ -58,7 +69,7 @@
 * path:      /inc/djinterp/modules/interp/cpp/language.hpp
 * link(s):   /docs/djinterp/modules/interp/cpp/DESIGN.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.22
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*
@@ -101,6 +112,7 @@ TABLE OF CONTENTS
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t
 
 
+// forward declarations
 struct dj_parse_expr_term;
 
 NS_DJINTERP
@@ -125,7 +137,7 @@ enum DTokenClass
     token_bar      = 4,   // |
     token_lparen   = 5,   // (
     token_rparen   = 6,   // )
-    token_lbrace   = 7,   // {, a block's: a later step
+    token_lbrace   = 7,   // {, a block's
     token_rbrace   = 8,   // }
     token_and      = 9,   // and, standing alone
     token_or       = 10,  // or
@@ -159,7 +171,8 @@ enum DOpId
     op_le    = 11,  // <=
     op_gt    = 12,  // >
     op_ge    = 13,  // >=
-    op_match = 14   // =~
+    op_match = 14,  // =~
+    op_block = 15   // { }, a command's block: its sequence, or nothing
 };
 
 
@@ -202,6 +215,10 @@ struct DDiagnostic
 class DScript
 {
 private:
+    // DHeld
+    //   struct: what a script holds - its tokens, its text, its errors and
+    // the term with its root - laid out where the script is defined
+    // (language.cpp), so that no reader of this header depends on it.
     struct DHeld;
 
 public:
@@ -226,6 +243,16 @@ public:
      * @return the errors.
      */
     const std::vector<DDiagnostic>& errors() const;
+
+    /**
+     * @brief Says whether the text ended before what it opened was closed, so
+     *        that more text could make it read.
+     *
+     * @return whether it did: every error is a quote, a bracket or a block
+     *         left open at the end, or an operator still waiting for its
+     *         operand there; `false` for a script read without an error.
+     */
+    bool incomplete() const;
 
     /**
      * @brief The tokens, the end not among them.
@@ -268,8 +295,8 @@ public:
 
     /**
      * @brief Writes the term as an s-expression: seq(pipe(cmd(ls, -l),
-     *        cmd(wc)), cmd(x)), and(cmd(a), ==(cmd(b), "x"), not(2)), a STRING
-     *        literal in quotes.
+     *        cmd(wc)), cmd(x)), and(cmd(a), ==(cmd(b), "x"), not(2)),
+     *        cmd(where, block(>(cmd(size), 100))), a STRING literal in quotes.
      *
      * @return the text, as sexpr_of writes it from the root; nothing for a
      *         script with errors.

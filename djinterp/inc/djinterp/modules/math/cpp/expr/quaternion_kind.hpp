@@ -96,14 +96,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own: it compiles from C++11, as the run-time language does, and
-* is empty below it.
+*   None: no knob of its own changes it. It compiles from C++11, as the run-time
+* language does, and is empty below it.
 *
 *
 * path:      /inc/djinterp/modules/math/cpp/expr/quaternion_kind.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.06
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -254,8 +254,8 @@ NS_INTERNAL
         const dj_math_value& _x
     )
     {
-        return ( (_x.kind == D_MATH_VALUE_BOXED) &&
-                 (_x.type != D_NULLPTR) &&
+        return ( (_x.kind == D_MATH_VALUE_BOXED)  &&
+                 (_x.type != D_NULLPTR)           &&
                  (_x.type->rank == expr_quaternion_rank) );
     }
 
@@ -386,9 +386,9 @@ NS_INTERNAL
                     break;
             }
 
-            return ( ( (box.w.is_exact()) &&
-                       (box.x.is_exact()) &&
-                       (box.y.is_exact()) &&
+            return ( ( (box.w.is_exact())  &&
+                       (box.x.is_exact())  &&
+                       (box.y.is_exact())  &&
                        (box.z.is_exact()) ) ? D_MATH_VALUE_NONE
                                             : D_MATH_VALUE_BOXED );
         }
@@ -565,9 +565,9 @@ NS_INTERNAL
         for (std::size_t i = 0; i < 4; ++i)
         {
             flags |= parts[i]->flags();
-            type   = expr_complex_widest(
-                         type,
-                         expr_complex_type_of(parts[i]->c_value()));
+            type   =
+                expr_complex_widest(type,
+                                    expr_complex_type_of(parts[i]->c_value()));
         }
 
         for (std::size_t i = 0; i < 4; ++i)
@@ -579,10 +579,10 @@ NS_INTERNAL
         }
 
         // exact, with no jm or km part: the complex number, or the real one
-        if ( (type == D_MATH_VALUE_NONE) &&
+        if ( (type == D_MATH_VALUE_NONE)  &&
              (d_math_value_cmp(_y.c_value(),
                                d_math_value_from_int(0)) ==
-                  D_MATH_VALUE_EQUAL) &&
+                  D_MATH_VALUE_EQUAL)     &&
              (d_math_value_cmp(_z.c_value(),
                                d_math_value_from_int(0)) ==
                   D_MATH_VALUE_EQUAL) )
@@ -1064,9 +1064,9 @@ NS_INTERNAL
         const expr_quaternion_operand<Type>& _b
     )
     {
-        return ( (_a.q.m_w == _b.q.m_w) &&
-                 (_a.q.m_x == _b.q.m_x) &&
-                 (_a.q.m_y == _b.q.m_y) &&
+        return ( (_a.q.m_w == _b.q.m_w)  &&
+                 (_a.q.m_x == _b.q.m_x)  &&
+                 (_a.q.m_y == _b.q.m_y)  &&
                  (_a.q.m_z == _b.q.m_z) );
     }
 
@@ -1242,11 +1242,11 @@ NS_INTERNAL
         // by a real number: each part over it; an exact 0 a pole
         if (_b.held == 1)
         {
-            if ( (_a.w.is_exact()) &&
-                 (_a.x.is_exact()) &&
-                 (_a.y.is_exact()) &&
-                 (_a.z.is_exact()) &&
-                 (_b.w.is_exact()) &&
+            if ( (_a.w.is_exact())  &&
+                 (_a.x.is_exact())  &&
+                 (_a.y.is_exact())  &&
+                 (_a.z.is_exact())  &&
+                 (_b.w.is_exact())  &&
                  (d_math_value_cmp(_b.w.c_value(),
                                    d_math_value_from_int(0)) ==
                       D_MATH_VALUE_EQUAL) )
@@ -1396,11 +1396,11 @@ NS_INTERNAL
 
         // part by part
         if ( (d_math_value_cmp(a.w.c_value(),
-                               b.w.c_value()) == D_MATH_VALUE_EQUAL) &&
+                               b.w.c_value()) == D_MATH_VALUE_EQUAL)  &&
              (d_math_value_cmp(a.x.c_value(),
-                               b.x.c_value()) == D_MATH_VALUE_EQUAL) &&
+                               b.x.c_value()) == D_MATH_VALUE_EQUAL)  &&
              (d_math_value_cmp(a.y.c_value(),
-                               b.y.c_value()) == D_MATH_VALUE_EQUAL) &&
+                               b.y.c_value()) == D_MATH_VALUE_EQUAL)  &&
              (d_math_value_cmp(a.z.c_value(),
                                b.z.c_value()) == D_MATH_VALUE_EQUAL) )
         {
@@ -1430,9 +1430,9 @@ NS_INTERNAL
 
         // a part past w, or a NaN for one: no real number
         if ( (d_math_value_cmp(parts.x.c_value(), zero) !=
-                  D_MATH_VALUE_EQUAL) ||
+                  D_MATH_VALUE_EQUAL)  ||
              (d_math_value_cmp(parts.y.c_value(), zero) !=
-                  D_MATH_VALUE_EQUAL) ||
+                  D_MATH_VALUE_EQUAL)  ||
              (d_math_value_cmp(parts.z.c_value(), zero) !=
                   D_MATH_VALUE_EQUAL) )
         {
@@ -1557,10 +1557,10 @@ NS_INTERNAL
     {
         const expr_quaternion_box& box = expr_quaternion_box_of(_x);
 
-        return ( (box.storage == expr_quaternion_storage::values) &&
-                 (box.w.is_exact()) &&
-                 (box.x.is_exact()) &&
-                 (box.y.is_exact()) &&
+        return ( (box.storage == expr_quaternion_storage::values)  &&
+                 (box.w.is_exact())                                &&
+                 (box.x.is_exact())                                &&
+                 (box.y.is_exact())                                &&
                  (box.z.is_exact()) );
     }
 
@@ -1712,9 +1712,9 @@ NS_INTERNAL
         // the widest each asks
         for (std::size_t i = 0; i < _count; ++i)
         {
-            widest = expr_complex_widest(
-                         widest,
-                         expr_quaternion_type_of(_x[i].c_value()));
+            widest =
+                expr_complex_widest(widest,
+                                    expr_quaternion_type_of(_x[i].c_value()));
         }
 
         return ( ( (widest == D_MATH_VALUE_FLOAT) ||

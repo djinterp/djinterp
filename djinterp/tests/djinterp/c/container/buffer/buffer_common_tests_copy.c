@@ -100,10 +100,10 @@ d_tests_buffer_common_copy_to(
                                "Copied count should be 5");
 
     {
-        bool correct = ( (dest[0] == 10) &&
-                         (dest[1] == 20) &&
-                         (dest[2] == 30) &&
-                         (dest[3] == 40) &&
+        bool correct = ( (dest[0] == 10)  &&
+                         (dest[1] == 20)  &&
+                         (dest[2] == 30)  &&
+                         (dest[3] == 40)  &&
                          (dest[4] == 50) );
 
         result &= D_TEST_CHECK_MSG(_suite,
@@ -134,8 +134,8 @@ d_tests_buffer_common_copy_to(
                                "Truncated copied count should be 3");
 
     {
-        bool correct = ( (dest[0] == 10) &&
-                         (dest[1] == 20) &&
+        bool correct = ( (dest[0] == 10)  &&
+                         (dest[1] == 20)  &&
                          (dest[2] == 30) );
 
         result &= D_TEST_CHECK_MSG(
@@ -272,8 +272,8 @@ d_tests_buffer_common_copy_range_to(
                                "Copied count should be 3");
 
     {
-        bool correct = ( (dest[0] == 20) &&
-                         (dest[1] == 30) &&
+        bool correct = ( (dest[0] == 20)  &&
+                         (dest[1] == 30)  &&
                          (dest[2] == 40) );
 
         result &= D_TEST_CHECK_MSG(_suite,

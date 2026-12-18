@@ -787,19 +787,16 @@ public:
 
     redis_connection()
         : base_type()
-    {
-    }
+    {}
 
     explicit redis_connection(const connection_config& _config)
         : base_type(_config)
-    {
-    }
+    {}
 
     explicit redis_connection(const redis_connect_config& _config)
         : base_type(_config.base),
           m_redis_config(_config)
-    {
-    }
+    {}
 
     ~redis_connection() = default;
 
@@ -826,13 +823,15 @@ public:
     // send_command
     //   function: dispatches a raw RESP command asynchronously.
     // wraps redisAppendCommand().
-    bool send_command(
+    D_NODISCARD DResult<bool> send_command(
         const std::string& _command
     )
     {
-        this->ensure_connected();
-
-        return self().send_command_impl(_command);
+        return this->run_guarded(
+            [this, &_command]()
+            {
+                return self().send_command_impl(_command);
+            });
     }
 
     // execute_command
@@ -842,9 +841,11 @@ public:
         const std::string& _command
     )
     {
-        this->ensure_connected();
-
-        return self().execute_command_impl(_command);
+        return this->run_guarded(
+            [this, &_command]()
+            {
+                return self().execute_command_impl(_command);
+            });
     }
 
     // get_reply
@@ -852,7 +853,11 @@ public:
     // wraps redisGetReply().
     auto get_reply()
     {
-        return self().get_reply_impl();
+        return this->run_guarded(
+            [this]()
+            {
+                return self().get_reply_impl();
+            });
     }
 
     // ping
@@ -868,59 +873,79 @@ public:
 
     // subscribe
     //   function: subscribes to a channel. SUBSCRIBE <channel>.
-    void subscribe(
+    D_NODISCARD DResult<void> subscribe(
         const std::string& _channel
     )
     {
-        this->ensure_connected();
-        self().subscribe_impl(_channel);
+        return this->run_guarded(
+            [this, &_channel]()
+            {
+                return self().subscribe_impl(_channel);
+            });
     }
 
     // unsubscribe
     //   function: unsubscribes from a channel. UNSUBSCRIBE <channel>.
-    void unsubscribe(
+    D_NODISCARD DResult<void> unsubscribe(
         const std::string& _channel
     )
     {
-        self().unsubscribe_impl(_channel);
+        return this->run_guarded(
+            [this, &_channel]()
+            {
+                return self().unsubscribe_impl(_channel);
+            });
     }
 
     // psubscribe
     //   function: pattern subscribe. PSUBSCRIBE <pattern>.
-    void psubscribe(
+    D_NODISCARD DResult<void> psubscribe(
         const std::string& _pattern
     )
     {
-        this->ensure_connected();
-        self().psubscribe_impl(_pattern);
+        return this->run_guarded(
+            [this, &_pattern]()
+            {
+                return self().psubscribe_impl(_pattern);
+            });
     }
 
     // punsubscribe
     //   function: pattern unsubscribe. PUNSUBSCRIBE <pattern>.
-    void punsubscribe(
+    D_NODISCARD DResult<void> punsubscribe(
         const std::string& _pattern
     )
     {
-        self().punsubscribe_impl(_pattern);
+        return this->run_guarded(
+            [this, &_pattern]()
+            {
+                return self().punsubscribe_impl(_pattern);
+            });
     }
 
     // publish
     //   function: publishes a message. PUBLISH <channel> <message>.
-    re_std::int64_t publish(
+    D_NODISCARD DResult<re_std::int64_t> publish(
         const std::string& _channel,
         const std::string& _message
     )
     {
-        this->ensure_connected();
-
-        return self().publish_impl(_channel, _message);
+        return this->run_guarded(
+            [this, &_channel, &_message]()
+            {
+                return self().publish_impl(_channel, _message);
+            });
     }
 
     // get_message
     //   function: retrieves the next pending pub/sub message, if any.
     auto get_message()
     {
-        return self().get_message_impl();
+        return this->run_guarded(
+            [this]()
+            {
+                return self().get_message_impl();
+            });
     }
 
     // -----------------------------------------------------------------
@@ -929,41 +954,59 @@ public:
 
     // multi
     //   function: begins a transaction block.
-    void multi()
+    D_NODISCARD DResult<void> multi()
     {
-        this->ensure_connected();
-        self().multi_impl();
+        return this->run_guarded(
+            [this]()
+            {
+                return self().multi_impl();
+            });
     }
 
     // exec
     //   function: executes the queued transaction.
     auto exec()
     {
-        return self().exec_impl();
+        return this->run_guarded(
+            [this]()
+            {
+                return self().exec_impl();
+            });
     }
 
     // discard
     //   function: discards the queued transaction.
-    void discard()
+    D_NODISCARD DResult<void> discard()
     {
-        self().discard_impl();
+        return this->run_guarded(
+            [this]()
+            {
+                return self().discard_impl();
+            });
     }
 
     // watch
     //   function: WATCH a key for optimistic concurrency control.
-    void watch(
+    D_NODISCARD DResult<void> watch(
         const std::string& _key
     )
     {
-        this->ensure_connected();
-        self().watch_impl(_key);
+        return this->run_guarded(
+            [this, &_key]()
+            {
+                return self().watch_impl(_key);
+            });
     }
 
     // unwatch
     //   function: clears all watched keys.
-    void unwatch()
+    D_NODISCARD DResult<void> unwatch()
     {
-        self().unwatch_impl();
+        return this->run_guarded(
+            [this]()
+            {
+                return self().unwatch_impl();
+            });
     }
 
     // -----------------------------------------------------------------
@@ -972,10 +1015,13 @@ public:
 
     // pipeline_start
     //   function: begins a pipeline batch.
-    void pipeline_start()
+    D_NODISCARD DResult<void> pipeline_start()
     {
-        this->ensure_connected();
-        self().pipeline_start_impl();
+        return this->run_guarded(
+            [this]()
+            {
+                return self().pipeline_start_impl();
+            });
     }
 
     // pipeline_exec
@@ -983,14 +1029,22 @@ public:
     // vector.
     auto pipeline_exec()
     {
-        return self().pipeline_exec_impl();
+        return this->run_guarded(
+            [this]()
+            {
+                return self().pipeline_exec_impl();
+            });
     }
 
     // pipeline_discard
     //   function: discards the pending pipeline batch.
-    void pipeline_discard()
+    D_NODISCARD DResult<void> pipeline_discard()
     {
-        self().pipeline_discard_impl();
+        return this->run_guarded(
+            [this]()
+            {
+                return self().pipeline_discard_impl();
+            });
     }
 
     // -----------------------------------------------------------------
@@ -1005,9 +1059,11 @@ public:
         const std::vector<std::string>& _args
     )
     {
-        this->ensure_connected();
-
-        return self().eval_impl(_script, _keys, _args);
+        return this->run_guarded(
+            [this, &_script, &_keys, &_args]()
+            {
+                return self().eval_impl(_script, _keys, _args);
+            });
     }
 
     // evalsha
@@ -1018,20 +1074,24 @@ public:
         const std::vector<std::string>& _args
     )
     {
-        this->ensure_connected();
-
-        return self().evalsha_impl(_sha1, _keys, _args);
+        return this->run_guarded(
+            [this, &_sha1, &_keys, &_args]()
+            {
+                return self().evalsha_impl(_sha1, _keys, _args);
+            });
     }
 
     // script_load
     //   function: SCRIPT LOAD <script>; returns the SHA1 digest.
-    std::string script_load(
+    D_NODISCARD DResult<std::string> script_load(
         const std::string& _script
     )
     {
-        this->ensure_connected();
-
-        return self().script_load_impl(_script);
+        return this->run_guarded(
+            [this, &_script]()
+            {
+                return self().script_load_impl(_script);
+            });
     }
 
     // -----------------------------------------------------------------
@@ -1040,76 +1100,96 @@ public:
 
     // get
     //   function: GET <key>.
-    std::optional<std::string> get(
+    D_NODISCARD DResult<std::optional<std::string>> get(
         const std::string& _key
     )
     {
-        this->ensure_connected();
-
-        return self().get_impl(_key);
+        return this->run_guarded(
+            [this, &_key]()
+            {
+                return self().get_impl(_key);
+            });
     }
 
     // set
     //   function: SET <key> <value>.
-    bool set(
+    D_NODISCARD DResult<bool> set(
         const std::string& _key,
         const std::string& _value
     )
     {
-        this->ensure_connected();
-
-        return self().set_impl(_key, _value);
+        return this->run_guarded(
+            [this, &_key, &_value]()
+            {
+                return self().set_impl(_key, _value);
+            });
     }
 
     // del
     //   function: DEL <key>; returns number of keys removed.
-    re_std::int64_t del(
+    D_NODISCARD DResult<re_std::int64_t> del(
         const std::string& _key
     )
     {
-        this->ensure_connected();
-
-        return self().del_impl(_key);
+        return this->run_guarded(
+            [this, &_key]()
+            {
+                return self().del_impl(_key);
+            });
     }
 
     // has_key
     //   function: EXISTS <key>.
-    bool has_key(
+    D_NODISCARD DResult<bool> has_key(
         const std::string& _key
     ) const
     {
-        return self().has_key_impl(_key);
+        return this->ask_guarded(
+            [this, &_key]()
+            {
+                return self().has_key_impl(_key);
+            });
     }
 
     // expire
     //   function: EXPIRE <key> <seconds>.
-    bool expire(
+    D_NODISCARD DResult<bool> expire(
         const std::string& _key,
         re_std::int64_t    _seconds
     )
     {
-        this->ensure_connected();
-
-        return self().expire_impl(_key, _seconds);
+        return this->run_guarded(
+            [this, &_key, _seconds]()
+            {
+                return self().expire_impl(_key, _seconds);
+            });
     }
 
     // ttl
     //   function: TTL <key>. Returns -1 for no TTL, -2 for missing.
-    re_std::int64_t ttl(
+    D_NODISCARD DResult<re_std::int64_t> ttl(
         const std::string& _key
     ) const
     {
-        return self().ttl_impl(_key);
+        return this->ask_guarded(
+            [this, &_key]()
+            {
+                return self().ttl_impl(_key);
+            });
     }
 
     // keys
     //   function: KEYS <pattern>. WARNING: blocks the server on
     // large key-spaces; prefer scan() in production.
-    std::vector<std::string> keys(
+    D_NODISCARD DResult<std::vector<std::string>> keys(
         const std::string& _pattern
     ) const
     {
-        return self().keys_impl(_pattern);
+        return this->ask_guarded(
+            [this, &_pattern]()
+            {
+                return self().keys_impl(_pattern);
+            });
     }
 
     // scan
@@ -1120,9 +1200,11 @@ public:
         const std::string& _pattern
     )
     {
-        this->ensure_connected();
-
-        return self().scan_impl(_cursor, _pattern);
+        return this->run_guarded(
+            [this, _cursor, &_pattern]()
+            {
+                return self().scan_impl(_cursor, _pattern);
+            });
     }
 
     // -----------------------------------------------------------------
@@ -1131,55 +1213,71 @@ public:
 
     // hget
     //   function: HGET <key> <field>.
-    std::optional<std::string> hget(
+    D_NODISCARD DResult<std::optional<std::string>> hget(
         const std::string& _key,
         const std::string& _field
     ) const
     {
-        return self().hget_impl(_key, _field);
+        return this->ask_guarded(
+            [this, &_key, &_field]()
+            {
+                return self().hget_impl(_key, _field);
+            });
     }
 
     // hset
     //   function: HSET <key> <field> <value>.
-    re_std::int64_t hset(
+    D_NODISCARD DResult<re_std::int64_t> hset(
         const std::string& _key,
         const std::string& _field,
         const std::string& _value
     )
     {
-        this->ensure_connected();
-
-        return self().hset_impl(_key, _field, _value);
+        return this->run_guarded(
+            [this, &_key, &_field, &_value]()
+            {
+                return self().hset_impl(_key, _field, _value);
+            });
     }
 
     // hdel
     //   function: HDEL <key> <field>.
-    re_std::int64_t hdel(
+    D_NODISCARD DResult<re_std::int64_t> hdel(
         const std::string& _key,
         const std::string& _field
     )
     {
-        this->ensure_connected();
-
-        return self().hdel_impl(_key, _field);
+        return this->run_guarded(
+            [this, &_key, &_field]()
+            {
+                return self().hdel_impl(_key, _field);
+            });
     }
 
     // hgetall
     //   function: HGETALL <key> — returns all fields and values.
-    std::map<std::string, std::string> hgetall(
+    D_NODISCARD DResult<std::map<std::string, std::string>> hgetall(
         const std::string& _key
     ) const
     {
-        return self().hgetall_impl(_key);
+        return this->ask_guarded(
+            [this, &_key]()
+            {
+                return self().hgetall_impl(_key);
+            });
     }
 
     // hkeys
     //   function: HKEYS <key> — returns the field names.
-    std::vector<std::string> hkeys(
+    D_NODISCARD DResult<std::vector<std::string>> hkeys(
         const std::string& _key
     ) const
     {
-        return self().hkeys_impl(_key);
+        return this->ask_guarded(
+            [this, &_key]()
+            {
+                return self().hkeys_impl(_key);
+            });
     }
 
     // -----------------------------------------------------------------
@@ -1188,59 +1286,71 @@ public:
 
     // lpush
     //   function: LPUSH <key> <value>.
-    re_std::int64_t lpush(
+    D_NODISCARD DResult<re_std::int64_t> lpush(
         const std::string& _key,
         const std::string& _value
     )
     {
-        this->ensure_connected();
-
-        return self().lpush_impl(_key, _value);
+        return this->run_guarded(
+            [this, &_key, &_value]()
+            {
+                return self().lpush_impl(_key, _value);
+            });
     }
 
     // rpush
     //   function: RPUSH <key> <value>.
-    re_std::int64_t rpush(
+    D_NODISCARD DResult<re_std::int64_t> rpush(
         const std::string& _key,
         const std::string& _value
     )
     {
-        this->ensure_connected();
-
-        return self().rpush_impl(_key, _value);
+        return this->run_guarded(
+            [this, &_key, &_value]()
+            {
+                return self().rpush_impl(_key, _value);
+            });
     }
 
     // lpop
     //   function: LPOP <key>.
-    std::optional<std::string> lpop(
+    D_NODISCARD DResult<std::optional<std::string>> lpop(
         const std::string& _key
     )
     {
-        this->ensure_connected();
-
-        return self().lpop_impl(_key);
+        return this->run_guarded(
+            [this, &_key]()
+            {
+                return self().lpop_impl(_key);
+            });
     }
 
     // rpop
     //   function: RPOP <key>.
-    std::optional<std::string> rpop(
+    D_NODISCARD DResult<std::optional<std::string>> rpop(
         const std::string& _key
     )
     {
-        this->ensure_connected();
-
-        return self().rpop_impl(_key);
+        return this->run_guarded(
+            [this, &_key]()
+            {
+                return self().rpop_impl(_key);
+            });
     }
 
     // lrange
     //   function: LRANGE <key> <start> <stop>.
-    std::vector<std::string> lrange(
+    D_NODISCARD DResult<std::vector<std::string>> lrange(
         const std::string& _key,
         re_std::int64_t    _start,
         re_std::int64_t    _stop
     ) const
     {
-        return self().lrange_impl(_key, _start, _stop);
+        return this->ask_guarded(
+            [this, &_key, _start, _stop]()
+            {
+                return self().lrange_impl(_key, _start, _stop);
+            });
     }
 
     // -----------------------------------------------------------------
@@ -1249,35 +1359,43 @@ public:
 
     // sadd
     //   function: SADD <key> <member>.
-    re_std::int64_t sadd(
+    D_NODISCARD DResult<re_std::int64_t> sadd(
         const std::string& _key,
         const std::string& _member
     )
     {
-        this->ensure_connected();
-
-        return self().sadd_impl(_key, _member);
+        return this->run_guarded(
+            [this, &_key, &_member]()
+            {
+                return self().sadd_impl(_key, _member);
+            });
     }
 
     // srem
     //   function: SREM <key> <member>.
-    re_std::int64_t srem(
+    D_NODISCARD DResult<re_std::int64_t> srem(
         const std::string& _key,
         const std::string& _member
     )
     {
-        this->ensure_connected();
-
-        return self().srem_impl(_key, _member);
+        return this->run_guarded(
+            [this, &_key, &_member]()
+            {
+                return self().srem_impl(_key, _member);
+            });
     }
 
     // smembers
     //   function: SMEMBERS <key>.
-    std::vector<std::string> smembers(
+    D_NODISCARD DResult<std::vector<std::string>> smembers(
         const std::string& _key
     ) const
     {
-        return self().smembers_impl(_key);
+        return this->ask_guarded(
+            [this, &_key]()
+            {
+                return self().smembers_impl(_key);
+            });
     }
 
     // -----------------------------------------------------------------
@@ -1286,38 +1404,46 @@ public:
 
     // zadd
     //   function: ZADD <key> <score> <member>.
-    re_std::int64_t zadd(
+    D_NODISCARD DResult<re_std::int64_t> zadd(
         const std::string& _key,
         double             _score,
         const std::string& _member
     )
     {
-        this->ensure_connected();
-
-        return self().zadd_impl(_key, _score, _member);
+        return this->run_guarded(
+            [this, &_key, _score, &_member]()
+            {
+                return self().zadd_impl(_key, _score, _member);
+            });
     }
 
     // zrem
     //   function: ZREM <key> <member>.
-    re_std::int64_t zrem(
+    D_NODISCARD DResult<re_std::int64_t> zrem(
         const std::string& _key,
         const std::string& _member
     )
     {
-        this->ensure_connected();
-
-        return self().zrem_impl(_key, _member);
+        return this->run_guarded(
+            [this, &_key, &_member]()
+            {
+                return self().zrem_impl(_key, _member);
+            });
     }
 
     // zrange
     //   function: ZRANGE <key> <start> <stop>.
-    std::vector<std::string> zrange(
+    D_NODISCARD DResult<std::vector<std::string>> zrange(
         const std::string& _key,
         re_std::int64_t    _start,
         re_std::int64_t    _stop
     ) const
     {
-        return self().zrange_impl(_key, _start, _stop);
+        return this->ask_guarded(
+            [this, &_key, _start, _stop]()
+            {
+                return self().zrange_impl(_key, _start, _stop);
+            });
     }
 
     // -----------------------------------------------------------------
@@ -1326,15 +1452,17 @@ public:
 
     // xadd
     //   function: XADD <key> <id> <field value ...>.
-    std::string xadd(
+    D_NODISCARD DResult<std::string> xadd(
         const std::string&              _key,
         const std::string&              _id,
         const std::vector<std::string>& _fields
     )
     {
-        this->ensure_connected();
-
-        return self().xadd_impl(_key, _id, _fields);
+        return this->run_guarded(
+            [this, &_key, &_id, &_fields]()
+            {
+                return self().xadd_impl(_key, _id, _fields);
+            });
     }
 
     // xread
@@ -1345,7 +1473,11 @@ public:
         re_std::int64_t    _count
     ) const
     {
-        return self().xread_impl(_key, _last_id, _count);
+        return this->ask_guarded(
+            [this, &_key, &_last_id, _count]()
+            {
+                return self().xread_impl(_key, _last_id, _count);
+            });
     }
 
     // -----------------------------------------------------------------
@@ -1354,33 +1486,48 @@ public:
 
     // info
     //   function: INFO — returns the server status block.
-    std::string info() const
+    D_NODISCARD DResult<std::string> info() const
     {
-        return self().info_impl();
+        return this->ask_guarded(
+            [this]()
+            {
+                return self().info_impl();
+            });
     }
 
     // client_id
     //   function: CLIENT ID — the connection's unique identifier.
-    re_std::int64_t client_id() const
+    D_NODISCARD DResult<re_std::int64_t> client_id() const
     {
-        return self().client_id_impl();
+        return this->ask_guarded(
+            [this]()
+            {
+                return self().client_id_impl();
+            });
     }
 
     // dbsize
     //   function: DBSIZE — number of keys in the current database.
-    re_std::int64_t dbsize() const
+    D_NODISCARD DResult<re_std::int64_t> dbsize() const
     {
-        return self().dbsize_impl();
+        return this->ask_guarded(
+            [this]()
+            {
+                return self().dbsize_impl();
+            });
     }
 
     // use_database
     //   function: SELECT <index> — switches the logical database.
-    void use_database(
+    D_NODISCARD DResult<void> use_database(
         int _index
     )
     {
-        this->ensure_connected();
-        self().use_database_impl(_index);
+        return this->run_guarded(
+            [this, _index]()
+            {
+                return self().use_database_impl(_index);
+            });
     }
 
     // -----------------------------------------------------------------
@@ -1389,23 +1536,35 @@ public:
 
     // cluster_info
     //   function: CLUSTER INFO.
-    std::string cluster_info() const
+    D_NODISCARD DResult<std::string> cluster_info() const
     {
-        return self().cluster_info_impl();
+        return this->ask_guarded(
+            [this]()
+            {
+                return self().cluster_info_impl();
+            });
     }
 
     // cluster_slots
     //   function: CLUSTER SLOTS.
-    std::string cluster_slots() const
+    D_NODISCARD DResult<std::string> cluster_slots() const
     {
-        return self().cluster_slots_impl();
+        return this->ask_guarded(
+            [this]()
+            {
+                return self().cluster_slots_impl();
+            });
     }
 
     // cluster_nodes
     //   function: CLUSTER NODES.
-    std::string cluster_nodes() const
+    D_NODISCARD DResult<std::string> cluster_nodes() const
     {
-        return self().cluster_nodes_impl();
+        return this->ask_guarded(
+            [this]()
+            {
+                return self().cluster_nodes_impl();
+            });
     }
 
     // -----------------------------------------------------------------
@@ -1415,33 +1574,46 @@ public:
     // save
     //   function: SAVE — synchronous RDB snapshot. Blocks the server
     // for the duration.
-    void save()
+    D_NODISCARD DResult<void> save()
     {
-        this->ensure_connected();
-        self().save_impl();
+        return this->run_guarded(
+            [this]()
+            {
+                return self().save_impl();
+            });
     }
 
     // bgsave
     //   function: BGSAVE — background RDB snapshot.
-    void bgsave()
+    D_NODISCARD DResult<void> bgsave()
     {
-        this->ensure_connected();
-        self().bgsave_impl();
+        return this->run_guarded(
+            [this]()
+            {
+                return self().bgsave_impl();
+            });
     }
 
     // bgrewriteaof
     //   function: BGREWRITEAOF — background AOF rewrite.
-    void bgrewriteaof()
+    D_NODISCARD DResult<void> bgrewriteaof()
     {
-        this->ensure_connected();
-        self().bgrewriteaof_impl();
+        return this->run_guarded(
+            [this]()
+            {
+                return self().bgrewriteaof_impl();
+            });
     }
 
     // lastsave
     //   function: LASTSAVE — Unix timestamp of last successful RDB.
-    re_std::int64_t lastsave() const
+    D_NODISCARD DResult<re_std::int64_t> lastsave() const
     {
-        return self().lastsave_impl();
+        return this->ask_guarded(
+            [this]()
+            {
+                return self().lastsave_impl();
+            });
     }
 
     // -----------------------------------------------------------------
@@ -1568,7 +1740,7 @@ public:
     // _impl methods (defined in redis.cpp)
     // -----------------------------------------------------------------
 
-    void connect_impl();
+    DResult<void> connect_impl();
     void disconnect_impl();
     bool is_connected_impl() const;
     bool ping_impl() const;
@@ -1577,166 +1749,166 @@ public:
     int get_last_error_code_impl() const;
 
     // command dispatch
-    bool send_command_impl(
+    DResult<bool> send_command_impl(
         const std::string& _command
     );
     auto execute_command_impl(
         const std::string& _command
-    ) -> std::unique_ptr< result_set<struct redis_result_set_impl>>;
+    ) -> DResult<std::unique_ptr< result_set<struct redis_result_set_impl>>>;
     auto get_reply_impl()
-        -> std::unique_ptr<result_set<struct redis_result_set_impl>>;
+        -> DResult<std::unique_ptr<result_set<struct redis_result_set_impl>>>;
 
     // PUB/SUB
-    void subscribe_impl(
+    DResult<void> subscribe_impl(
         const std::string& _channel
     );
-    void unsubscribe_impl(
+    DResult<void> unsubscribe_impl(
         const std::string& _channel
     );
-    void psubscribe_impl(
+    DResult<void> psubscribe_impl(
         const std::string& _pattern
     );
-    void punsubscribe_impl(
+    DResult<void> punsubscribe_impl(
         const std::string& _pattern
     );
-    re_std::int64_t publish_impl(
+    DResult<re_std::int64_t> publish_impl(
         const std::string& _channel,
         const std::string& _message
     );
-    auto get_message_impl() -> std::optional<std::string>;
+    auto get_message_impl() -> DResult<std::optional<std::string>>;
 
     // transactions
-    void multi_impl();
+    DResult<void> multi_impl();
     auto exec_impl()
-        -> std::unique_ptr<result_set<struct redis_result_set_impl>>;
-    void discard_impl();
-    void watch_impl(
+        -> DResult<std::unique_ptr<result_set<struct redis_result_set_impl>>>;
+    DResult<void> discard_impl();
+    DResult<void> watch_impl(
         const std::string& _key
     );
-    void unwatch_impl();
+    DResult<void> unwatch_impl();
 
     // pipelining
-    void pipeline_start_impl();
-    auto pipeline_exec_impl() -> std::vector<std::string>;
-    void pipeline_discard_impl();
+    DResult<void> pipeline_start_impl();
+    auto pipeline_exec_impl() -> DResult<std::vector<std::string>>;
+    DResult<void> pipeline_discard_impl();
 
     // scripting
     auto eval_impl(
         const std::string&              _script,
         const std::vector<std::string>& _keys,
         const std::vector<std::string>& _args
-    ) -> std::unique_ptr< result_set<struct redis_result_set_impl>>;
+    ) -> DResult<std::unique_ptr< result_set<struct redis_result_set_impl>>>;
     auto evalsha_impl(
         const std::string&              _sha1,
         const std::vector<std::string>& _keys,
         const std::vector<std::string>& _args
-    ) -> std::unique_ptr< result_set<struct redis_result_set_impl>>;
-    std::string script_load_impl(
+    ) -> DResult<std::unique_ptr< result_set<struct redis_result_set_impl>>>;
+    DResult<std::string> script_load_impl(
         const std::string& _script
     );
 
     // key-space
-    std::optional<std::string> get_impl(
+    DResult<std::optional<std::string>> get_impl(
         const std::string& _key
     );
-    bool set_impl(
+    DResult<bool> set_impl(
         const std::string& _key,
         const std::string& _value
     );
-    re_std::int64_t del_impl(
+    DResult<re_std::int64_t> del_impl(
         const std::string& _key
     );
-    bool has_key_impl(
+    DResult<bool> has_key_impl(
         const std::string& _key
     ) const;
-    bool expire_impl(
+    DResult<bool> expire_impl(
         const std::string& _key,
         re_std::int64_t    _seconds
     );
-    re_std::int64_t ttl_impl(
+    DResult<re_std::int64_t> ttl_impl(
         const std::string& _key
     ) const;
-    std::vector<std::string> keys_impl(
+    DResult<std::vector<std::string>> keys_impl(
         const std::string& _pattern
     ) const;
     auto scan_impl(
         re_std::int64_t    _cursor,
         const std::string& _pattern
-    ) -> std::pair<re_std::int64_t, std::vector<std::string>>;
+    ) -> DResult<std::pair<re_std::int64_t, std::vector<std::string>>>;
 
     // hashes
-    std::optional<std::string> hget_impl(
+    DResult<std::optional<std::string>> hget_impl(
         const std::string& _key,
         const std::string& _field
     ) const;
-    re_std::int64_t hset_impl(
+    DResult<re_std::int64_t> hset_impl(
         const std::string& _key,
         const std::string& _field,
         const std::string& _value
     );
-    re_std::int64_t hdel_impl(
+    DResult<re_std::int64_t> hdel_impl(
         const std::string& _key,
         const std::string& _field
     );
-    std::map<std::string, std::string> hgetall_impl(
+    DResult<std::map<std::string, std::string>> hgetall_impl(
         const std::string& _key
     ) const;
-    std::vector<std::string> hkeys_impl(
+    DResult<std::vector<std::string>> hkeys_impl(
         const std::string& _key
     ) const;
 
     // lists
-    re_std::int64_t lpush_impl(
+    DResult<re_std::int64_t> lpush_impl(
         const std::string& _key,
         const std::string& _value
     );
-    re_std::int64_t rpush_impl(
+    DResult<re_std::int64_t> rpush_impl(
         const std::string& _key,
         const std::string& _value
     );
-    std::optional<std::string> lpop_impl(
+    DResult<std::optional<std::string>> lpop_impl(
         const std::string& _key
     );
-    std::optional<std::string> rpop_impl(
+    DResult<std::optional<std::string>> rpop_impl(
         const std::string& _key
     );
-    std::vector<std::string> lrange_impl(
+    DResult<std::vector<std::string>> lrange_impl(
         const std::string& _key,
         re_std::int64_t    _start,
         re_std::int64_t    _stop
     ) const;
 
     // sets
-    re_std::int64_t sadd_impl(
+    DResult<re_std::int64_t> sadd_impl(
         const std::string& _key,
         const std::string& _member
     );
-    re_std::int64_t srem_impl(
+    DResult<re_std::int64_t> srem_impl(
         const std::string& _key,
         const std::string& _member
     );
-    std::vector<std::string> smembers_impl(
+    DResult<std::vector<std::string>> smembers_impl(
         const std::string& _key
     ) const;
 
     // sorted sets
-    re_std::int64_t zadd_impl(
+    DResult<re_std::int64_t> zadd_impl(
         const std::string& _key,
         double             _score,
         const std::string& _member
     );
-    re_std::int64_t zrem_impl(
+    DResult<re_std::int64_t> zrem_impl(
         const std::string& _key,
         const std::string& _member
     );
-    std::vector<std::string> zrange_impl(
+    DResult<std::vector<std::string>> zrange_impl(
         const std::string& _key,
         re_std::int64_t    _start,
         re_std::int64_t    _stop
     ) const;
 
     // streams
-    std::string xadd_impl(
+    DResult<std::string> xadd_impl(
         const std::string&              _key,
         const std::string&              _id,
         const std::vector<std::string>& _fields
@@ -1745,28 +1917,27 @@ public:
         const std::string& _key,
         const std::string& _last_id,
         re_std::int64_t    _count
-    ) const
-        -> std::vector<
-               std::pair<std::string, std::map<std::string, std::string>>>;
+    ) const -> DResult<std::vector<
+               std::pair<std::string, std::map<std::string, std::string>>>>;
 
     // diagnostics
-    std::string info_impl() const;
-    re_std::int64_t client_id_impl() const;
-    re_std::int64_t dbsize_impl() const;
-    void use_database_impl(
+    DResult<std::string> info_impl() const;
+    DResult<re_std::int64_t> client_id_impl() const;
+    DResult<re_std::int64_t> dbsize_impl() const;
+    DResult<void> use_database_impl(
         int _index
     );
 
     // cluster
-    std::string cluster_info_impl() const;
-    std::string cluster_slots_impl() const;
-    std::string cluster_nodes_impl() const;
+    DResult<std::string> cluster_info_impl() const;
+    DResult<std::string> cluster_slots_impl() const;
+    DResult<std::string> cluster_nodes_impl() const;
 
     // persistence
-    void save_impl();
-    void bgsave_impl();
-    void bgrewriteaof_impl();
-    re_std::int64_t lastsave_impl() const;
+    DResult<void> save_impl();
+    DResult<void> bgsave_impl();
+    DResult<void> bgrewriteaof_impl();
+    DResult<re_std::int64_t> lastsave_impl() const;
 
     // -----------------------------------------------------------------
     // version-gated methods
@@ -1777,21 +1948,21 @@ public:
     #if D_ENV_REDIS_HAS_ACL
     // acl_whoami / acl_list
     //   functions: ACL introspection. Available since Redis 6.0.
-    std::string acl_whoami() const;
-    std::vector<std::string> acl_list() const;
+    D_NODISCARD DResult<std::string> acl_whoami() const;
+    D_NODISCARD DResult<std::vector<std::string>> acl_list() const;
     #endif
 
     #if D_ENV_REDIS_HAS_CLIENT_TRACKING
     // client_tracking_on / client_tracking_off
     //   functions: CLIENT TRACKING ON/OFF. Available since Redis 6.0.
-    void client_tracking_on();
-    void client_tracking_off();
+    D_NODISCARD DResult<void> client_tracking_on();
+    D_NODISCARD DResult<void> client_tracking_off();
     #endif
 
     #if D_ENV_REDIS_HAS_FUNCTIONS
     // function_load
     //   function: FUNCTION LOAD <code>. Available since Redis 7.0.
-    std::string function_load(
+    D_NODISCARD DResult<std::string> function_load(
         const std::string& _code
     );
     #endif
@@ -1843,32 +2014,28 @@ struct redis_result_set_impl;
 // wraps redisAppendCommand() / redisCommand() — the basic command
 // dispatcher.
 template<typename Type>
-using redis_send_command_t =
-    decltype(std::declval<Type&>().send_command(
-        std::declval<const std::string&>()));
+using redis_send_command_t = decltype(std::declval<Type&>().send_command(
+                                 std::declval<const std::string&>()));
 
 // redis_execute_command_t
 //   detector: execute_command(const std::string&) method.
 // synchronous round-trip variant.
 template<typename Type>
-using redis_execute_command_t =
-    decltype(std::declval<Type&>().execute_command(
-        std::declval<const std::string&>()));
+using redis_execute_command_t = decltype(std::declval<Type&>().execute_command(
+                                    std::declval<const std::string&>()));
 
 // redis_get_reply_t
 //   detector: get_reply() method.
 // wraps redisGetReply() — pulls the next reply from the receive
 // buffer.
 template<typename Type>
-using redis_get_reply_t =
-    decltype(std::declval<Type&>().get_reply());
+using redis_get_reply_t = decltype(std::declval<Type&>().get_reply());
 
 // redis_ping_t
 //   detector: ping() const method.
 // wraps the PING command.
 template<typename Type>
-using redis_ping_t =
-    decltype(std::declval<const Type&>().ping());
+using redis_ping_t = decltype(std::declval<const Type&>().ping());
 
 // -------------------------------------------------------------------------
 // B.  PUB/SUB messaging
@@ -1878,49 +2045,43 @@ using redis_ping_t =
 //   detector: subscribe(const std::string&) method.
 // SUBSCRIBE <channel>.
 template<typename Type>
-using redis_subscribe_t =
-    decltype(std::declval<Type&>().subscribe(
-        std::declval<const std::string&>()));
+using redis_subscribe_t = decltype(std::declval<Type&>().subscribe(
+                              std::declval<const std::string&>()));
 
 // redis_unsubscribe_t
 //   detector: unsubscribe(const std::string&) method.
 // UNSUBSCRIBE <channel>.
 template<typename Type>
-using redis_unsubscribe_t =
-    decltype(std::declval<Type&>().unsubscribe(
-        std::declval<const std::string&>()));
+using redis_unsubscribe_t = decltype(std::declval<Type&>().unsubscribe(
+                                std::declval<const std::string&>()));
 
 // redis_psubscribe_t
 //   detector: psubscribe(const std::string&) method.
 // PSUBSCRIBE <pattern>.
 template<typename Type>
-using redis_psubscribe_t =
-    decltype(std::declval<Type&>().psubscribe(
-        std::declval<const std::string&>()));
+using redis_psubscribe_t = decltype(std::declval<Type&>().psubscribe(
+                               std::declval<const std::string&>()));
 
 // redis_punsubscribe_t
 //   detector: punsubscribe(const std::string&) method.
 // PUNSUBSCRIBE <pattern>.
 template<typename Type>
-using redis_punsubscribe_t =
-    decltype(std::declval<Type&>().punsubscribe(
-        std::declval<const std::string&>()));
+using redis_punsubscribe_t = decltype(std::declval<Type&>().punsubscribe(
+                                 std::declval<const std::string&>()));
 
 // redis_publish_t
 //   detector: publish(channel, message) method.
 // PUBLISH <channel> <message>.
 template<typename Type>
-using redis_publish_t =
-    decltype(std::declval<Type&>().publish(
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>()));
+using redis_publish_t = decltype(std::declval<Type&>().publish(
+                            std::declval<const std::string&>(),
+                            std::declval<const std::string&>()));
 
 // redis_get_message_t
 //   detector: get_message() method.
 // retrieves the next pub/sub message.
 template<typename Type>
-using redis_get_message_t =
-    decltype(std::declval<Type&>().get_message());
+using redis_get_message_t = decltype(std::declval<Type&>().get_message());
 
 // -------------------------------------------------------------------------
 // C.  transactions (MULTI / EXEC / DISCARD / WATCH)
@@ -1930,37 +2091,32 @@ using redis_get_message_t =
 //   detector: multi() method.
 // begins a transaction block (MULTI).
 template<typename Type>
-using redis_multi_t =
-    decltype(std::declval<Type&>().multi());
+using redis_multi_t = decltype(std::declval<Type&>().multi());
 
 // redis_exec_t
 //   detector: exec() method.
 // executes the queued transaction (EXEC).
 template<typename Type>
-using redis_exec_t =
-    decltype(std::declval<Type&>().exec());
+using redis_exec_t = decltype(std::declval<Type&>().exec());
 
 // redis_discard_t
 //   detector: discard() method.
 // aborts the queued transaction (DISCARD).
 template<typename Type>
-using redis_discard_t =
-    decltype(std::declval<Type&>().discard());
+using redis_discard_t = decltype(std::declval<Type&>().discard());
 
 // redis_watch_t
 //   detector: watch(const std::string&) method.
 // optimistic lock on a key (WATCH).
 template<typename Type>
-using redis_watch_t =
-    decltype(std::declval<Type&>().watch(
-        std::declval<const std::string&>()));
+using redis_watch_t = decltype(std::declval<Type&>().watch(
+                          std::declval<const std::string&>()));
 
 // redis_unwatch_t
 //   detector: unwatch() method.
 // clears all watched keys (UNWATCH).
 template<typename Type>
-using redis_unwatch_t =
-    decltype(std::declval<Type&>().unwatch());
+using redis_unwatch_t = decltype(std::declval<Type&>().unwatch());
 
 // -------------------------------------------------------------------------
 // D.  pipelining
@@ -1970,15 +2126,13 @@ using redis_unwatch_t =
 //   detector: pipeline_start() method.
 // begins a pipeline batch.
 template<typename Type>
-using redis_pipeline_start_t =
-    decltype(std::declval<Type&>().pipeline_start());
+using redis_pipeline_start_t = decltype(std::declval<Type&>().pipeline_start());
 
 // redis_pipeline_exec_t
 //   detector: pipeline_exec() method.
 // flushes the pipeline batch and gathers replies.
 template<typename Type>
-using redis_pipeline_exec_t =
-    decltype(std::declval<Type&>().pipeline_exec());
+using redis_pipeline_exec_t = decltype(std::declval<Type&>().pipeline_exec());
 
 // redis_pipeline_discard_t
 //   detector: pipeline_discard() method.
@@ -1995,29 +2149,26 @@ using redis_pipeline_discard_t =
 //   detector: eval(script, keys, args) method.
 // EVAL <script> <numkeys> <key...> <arg...>.
 template<typename Type>
-using redis_eval_t =
-    decltype(std::declval<Type&>().eval(
-        std::declval<const std::string&>(),
-        std::declval<const std::vector<std::string>&>(),
-        std::declval<const std::vector<std::string>&>()));
+using redis_eval_t = decltype(std::declval<Type&>().eval(
+                         std::declval<const std::string&>(),
+                         std::declval<const std::vector<std::string>&>(),
+                         std::declval<const std::vector<std::string>&>()));
 
 // redis_evalsha_t
 //   detector: evalsha(sha1, keys, args) method.
 // EVALSHA <sha1> <numkeys> <key...> <arg...>.
 template<typename Type>
-using redis_evalsha_t =
-    decltype(std::declval<Type&>().evalsha(
-        std::declval<const std::string&>(),
-        std::declval<const std::vector<std::string>&>(),
-        std::declval<const std::vector<std::string>&>()));
+using redis_evalsha_t = decltype(std::declval<Type&>().evalsha(
+                            std::declval<const std::string&>(),
+                            std::declval<const std::vector<std::string>&>(),
+                            std::declval<const std::vector<std::string>&>()));
 
 // redis_script_load_t
 //   detector: script_load(const std::string&) method.
 // SCRIPT LOAD <script> — caches a script and returns its SHA1.
 template<typename Type>
-using redis_script_load_t =
-    decltype(std::declval<Type&>().script_load(
-        std::declval<const std::string&>()));
+using redis_script_load_t = decltype(std::declval<Type&>().script_load(
+                                std::declval<const std::string&>()));
 
 // -------------------------------------------------------------------------
 // F.  key-space operations
@@ -2027,68 +2178,60 @@ using redis_script_load_t =
 //   detector: get(key) method.
 // GET <key>.
 template<typename Type>
-using redis_get_t =
-    decltype(std::declval<Type&>().get(
-        std::declval<const std::string&>()));
+using redis_get_t = decltype(std::declval<Type&>().get(
+                        std::declval<const std::string&>()));
 
 // redis_set_t
 //   detector: set(key, value) method.
 // SET <key> <value>.
 template<typename Type>
-using redis_set_t =
-    decltype(std::declval<Type&>().set(
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>()));
+using redis_set_t = decltype(std::declval<Type&>().set(
+                        std::declval<const std::string&>(),
+                        std::declval<const std::string&>()));
 
 // redis_del_t
 //   detector: del(key) method.
 // DEL <key>.
 template<typename Type>
-using redis_del_t =
-    decltype(std::declval<Type&>().del(
-        std::declval<const std::string&>()));
+using redis_del_t = decltype(std::declval<Type&>().del(
+                        std::declval<const std::string&>()));
 
 // redis_exists_t
 //   detector: has_key(key) const method.
 // EXISTS <key>.
 template<typename Type>
-using redis_exists_t =
-    decltype(std::declval<const Type&>().has_key(
-        std::declval<const std::string&>()));
+using redis_exists_t = decltype(std::declval<const Type&>().has_key(
+                           std::declval<const std::string&>()));
 
 // redis_expire_t
 //   detector: expire(key, seconds) method.
 // EXPIRE <key> <seconds>.
 template<typename Type>
-using redis_expire_t =
-    decltype(std::declval<Type&>().expire(
-        std::declval<const std::string&>(),
-        std::declval<re_std::int64_t>()));
+using redis_expire_t = decltype(std::declval<Type&>().expire(
+                           std::declval<const std::string&>(),
+                           std::declval<re_std::int64_t>()));
 
 // redis_ttl_t
 //   detector: ttl(key) const method.
 // TTL <key>.
 template<typename Type>
-using redis_ttl_t =
-    decltype(std::declval<const Type&>().ttl(
-        std::declval<const std::string&>()));
+using redis_ttl_t = decltype(std::declval<const Type&>().ttl(
+                        std::declval<const std::string&>()));
 
 // redis_keys_t
 //   detector: keys(pattern) const method.
 // KEYS <pattern>.
 template<typename Type>
-using redis_keys_t =
-    decltype(std::declval<const Type&>().keys(
-        std::declval<const std::string&>()));
+using redis_keys_t = decltype(std::declval<const Type&>().keys(
+                         std::declval<const std::string&>()));
 
 // redis_scan_t
 //   detector: scan(cursor, pattern) method.
 // SCAN <cursor> [MATCH <pattern>] — cursor-based iteration.
 template<typename Type>
-using redis_scan_t =
-    decltype(std::declval<Type&>().scan(
-        std::declval<re_std::int64_t>(),
-        std::declval<const std::string&>()));
+using redis_scan_t = decltype(std::declval<Type&>().scan(
+                         std::declval<re_std::int64_t>(),
+                         std::declval<const std::string&>()));
 
 // -------------------------------------------------------------------------
 // G.  hash operations
@@ -2098,45 +2241,40 @@ using redis_scan_t =
 //   detector: hget(key, field) const method.
 // HGET <key> <field>.
 template<typename Type>
-using redis_hget_t =
-    decltype(std::declval<const Type&>().hget(
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>()));
+using redis_hget_t = decltype(std::declval<const Type&>().hget(
+                         std::declval<const std::string&>(),
+                         std::declval<const std::string&>()));
 
 // redis_hset_t
 //   detector: hset(key, field, value) method.
 // HSET <key> <field> <value>.
 template<typename Type>
-using redis_hset_t =
-    decltype(std::declval<Type&>().hset(
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>()));
+using redis_hset_t = decltype(std::declval<Type&>().hset(
+                         std::declval<const std::string&>(),
+                         std::declval<const std::string&>(),
+                         std::declval<const std::string&>()));
 
 // redis_hdel_t
 //   detector: hdel(key, field) method.
 // HDEL <key> <field>.
 template<typename Type>
-using redis_hdel_t =
-    decltype(std::declval<Type&>().hdel(
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>()));
+using redis_hdel_t = decltype(std::declval<Type&>().hdel(
+                         std::declval<const std::string&>(),
+                         std::declval<const std::string&>()));
 
 // redis_hgetall_t
 //   detector: hgetall(key) const method.
 // HGETALL <key>.
 template<typename Type>
-using redis_hgetall_t =
-    decltype(std::declval<const Type&>().hgetall(
-        std::declval<const std::string&>()));
+using redis_hgetall_t = decltype(std::declval<const Type&>().hgetall(
+                            std::declval<const std::string&>()));
 
 // redis_hkeys_t
 //   detector: hkeys(key) const method.
 // HKEYS <key>.
 template<typename Type>
-using redis_hkeys_t =
-    decltype(std::declval<const Type&>().hkeys(
-        std::declval<const std::string&>()));
+using redis_hkeys_t = decltype(std::declval<const Type&>().hkeys(
+                          std::declval<const std::string&>()));
 
 // -------------------------------------------------------------------------
 // H.  list operations
@@ -2146,45 +2284,40 @@ using redis_hkeys_t =
 //   detector: lpush(key, value) method.
 // LPUSH <key> <value>.
 template<typename Type>
-using redis_lpush_t =
-    decltype(std::declval<Type&>().lpush(
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>()));
+using redis_lpush_t = decltype(std::declval<Type&>().lpush(
+                          std::declval<const std::string&>(),
+                          std::declval<const std::string&>()));
 
 // redis_rpush_t
 //   detector: rpush(key, value) method.
 // RPUSH <key> <value>.
 template<typename Type>
-using redis_rpush_t =
-    decltype(std::declval<Type&>().rpush(
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>()));
+using redis_rpush_t = decltype(std::declval<Type&>().rpush(
+                          std::declval<const std::string&>(),
+                          std::declval<const std::string&>()));
 
 // redis_lpop_t
 //   detector: lpop(key) method.
 // LPOP <key>.
 template<typename Type>
-using redis_lpop_t =
-    decltype(std::declval<Type&>().lpop(
-        std::declval<const std::string&>()));
+using redis_lpop_t = decltype(std::declval<Type&>().lpop(
+                         std::declval<const std::string&>()));
 
 // redis_rpop_t
 //   detector: rpop(key) method.
 // RPOP <key>.
 template<typename Type>
-using redis_rpop_t =
-    decltype(std::declval<Type&>().rpop(
-        std::declval<const std::string&>()));
+using redis_rpop_t = decltype(std::declval<Type&>().rpop(
+                         std::declval<const std::string&>()));
 
 // redis_lrange_t
 //   detector: lrange(key, start, stop) const method.
 // LRANGE <key> <start> <stop>.
 template<typename Type>
-using redis_lrange_t =
-    decltype(std::declval<const Type&>().lrange(
-        std::declval<const std::string&>(),
-        std::declval<re_std::int64_t>(),
-        std::declval<re_std::int64_t>()));
+using redis_lrange_t = decltype(std::declval<const Type&>().lrange(
+                           std::declval<const std::string&>(),
+                           std::declval<re_std::int64_t>(),
+                           std::declval<re_std::int64_t>()));
 
 // -------------------------------------------------------------------------
 // I.  set operations
@@ -2194,27 +2327,24 @@ using redis_lrange_t =
 //   detector: sadd(key, member) method.
 // SADD <key> <member>.
 template<typename Type>
-using redis_sadd_t =
-    decltype(std::declval<Type&>().sadd(
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>()));
+using redis_sadd_t = decltype(std::declval<Type&>().sadd(
+                         std::declval<const std::string&>(),
+                         std::declval<const std::string&>()));
 
 // redis_srem_t
 //   detector: srem(key, member) method.
 // SREM <key> <member>.
 template<typename Type>
-using redis_srem_t =
-    decltype(std::declval<Type&>().srem(
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>()));
+using redis_srem_t = decltype(std::declval<Type&>().srem(
+                         std::declval<const std::string&>(),
+                         std::declval<const std::string&>()));
 
 // redis_smembers_t
 //   detector: smembers(key) const method.
 // SMEMBERS <key>.
 template<typename Type>
-using redis_smembers_t =
-    decltype(std::declval<const Type&>().smembers(
-        std::declval<const std::string&>()));
+using redis_smembers_t = decltype(std::declval<const Type&>().smembers(
+                             std::declval<const std::string&>()));
 
 // -------------------------------------------------------------------------
 // J.  sorted set operations
@@ -2224,30 +2354,27 @@ using redis_smembers_t =
 //   detector: zadd(key, score, member) method.
 // ZADD <key> <score> <member>.
 template<typename Type>
-using redis_zadd_t =
-    decltype(std::declval<Type&>().zadd(
-        std::declval<const std::string&>(),
-        std::declval<double>(),
-        std::declval<const std::string&>()));
+using redis_zadd_t = decltype(std::declval<Type&>().zadd(
+                         std::declval<const std::string&>(),
+                         std::declval<double>(),
+                         std::declval<const std::string&>()));
 
 // redis_zrem_t
 //   detector: zrem(key, member) method.
 // ZREM <key> <member>.
 template<typename Type>
-using redis_zrem_t =
-    decltype(std::declval<Type&>().zrem(
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>()));
+using redis_zrem_t = decltype(std::declval<Type&>().zrem(
+                         std::declval<const std::string&>(),
+                         std::declval<const std::string&>()));
 
 // redis_zrange_t
 //   detector: zrange(key, start, stop) const method.
 // ZRANGE <key> <start> <stop>.
 template<typename Type>
-using redis_zrange_t =
-    decltype(std::declval<const Type&>().zrange(
-        std::declval<const std::string&>(),
-        std::declval<re_std::int64_t>(),
-        std::declval<re_std::int64_t>()));
+using redis_zrange_t = decltype(std::declval<const Type&>().zrange(
+                           std::declval<const std::string&>(),
+                           std::declval<re_std::int64_t>(),
+                           std::declval<re_std::int64_t>()));
 
 // -------------------------------------------------------------------------
 // K.  stream operations
@@ -2257,21 +2384,19 @@ using redis_zrange_t =
 //   detector: xadd(key, id, fields) method.
 // XADD <key> <id> <field value...>.
 template<typename Type>
-using redis_xadd_t =
-    decltype(std::declval<Type&>().xadd(
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>(),
-        std::declval<const std::vector<std::string>&>()));
+using redis_xadd_t = decltype(std::declval<Type&>().xadd(
+                         std::declval<const std::string&>(),
+                         std::declval<const std::string&>(),
+                         std::declval<const std::vector<std::string>&>()));
 
 // redis_xread_t
 //   detector: xread(key, last_id, count) const method.
 // XREAD COUNT <count> STREAMS <key> <last_id>.
 template<typename Type>
-using redis_xread_t =
-    decltype(std::declval<const Type&>().xread(
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>(),
-        std::declval<re_std::int64_t>()));
+using redis_xread_t = decltype(std::declval<const Type&>().xread(
+                          std::declval<const std::string&>(),
+                          std::declval<const std::string&>(),
+                          std::declval<re_std::int64_t>()));
 
 // -------------------------------------------------------------------------
 // L.  server info and diagnostics
@@ -2281,30 +2406,26 @@ using redis_xread_t =
 //   detector: info() const method.
 // INFO — returns server status block.
 template<typename Type>
-using redis_info_t =
-    decltype(std::declval<const Type&>().info());
+using redis_info_t = decltype(std::declval<const Type&>().info());
 
 // redis_client_id_t
 //   detector: client_id() const method.
 // CLIENT ID — the connection's unique identifier.
 template<typename Type>
-using redis_client_id_t =
-    decltype(std::declval<const Type&>().client_id());
+using redis_client_id_t = decltype(std::declval<const Type&>().client_id());
 
 // redis_dbsize_t
 //   detector: dbsize() const method.
 // DBSIZE — number of keys in the current database.
 template<typename Type>
-using redis_dbsize_t =
-    decltype(std::declval<const Type&>().dbsize());
+using redis_dbsize_t = decltype(std::declval<const Type&>().dbsize());
 
 // redis_use_database_t
 //   detector: use_database(int) method.
 // SELECT <index> — switches the logical database (0–15 by default).
 template<typename Type>
-using redis_use_database_t =
-    decltype(std::declval<Type&>().use_database(
-        std::declval<int>()));
+using redis_use_database_t = decltype(std::declval<Type&>().use_database(
+                                 std::declval<int>()));
 
 // -------------------------------------------------------------------------
 // M.  cluster operations
@@ -2339,29 +2460,25 @@ using redis_cluster_nodes_t =
 //   detector: save() method.
 // SAVE — synchronous RDB snapshot.
 template<typename Type>
-using redis_save_t =
-    decltype(std::declval<Type&>().save());
+using redis_save_t = decltype(std::declval<Type&>().save());
 
 // redis_bgsave_t
 //   detector: bgsave() method.
 // BGSAVE — background RDB snapshot.
 template<typename Type>
-using redis_bgsave_t =
-    decltype(std::declval<Type&>().bgsave());
+using redis_bgsave_t = decltype(std::declval<Type&>().bgsave());
 
 // redis_bgrewriteaof_t
 //   detector: bgrewriteaof() method.
 // BGREWRITEAOF — background AOF rewrite.
 template<typename Type>
-using redis_bgrewriteaof_t =
-    decltype(std::declval<Type&>().bgrewriteaof());
+using redis_bgrewriteaof_t = decltype(std::declval<Type&>().bgrewriteaof());
 
 // redis_lastsave_t
 //   detector: lastsave() const method.
 // LASTSAVE — Unix timestamp of last successful RDB snapshot.
 template<typename Type>
-using redis_lastsave_t =
-    decltype(std::declval<const Type&>().lastsave());
+using redis_lastsave_t = decltype(std::declval<const Type&>().lastsave());
 
 
 //==============================================================================
@@ -2376,8 +2493,7 @@ struct has_redis_command_dispatch : djinterp::conjunction<
     is_detected<redis_send_command_t, clean_t<Type>>,
     is_detected<redis_execute_command_t, clean_t<Type>>,
     is_detected<redis_get_reply_t, clean_t<Type>>>
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename Type>
@@ -2394,8 +2510,7 @@ struct has_redis_pubsub : djinterp::conjunction<
     is_detected<redis_unsubscribe_t, clean_t<Type>>,
     is_detected<redis_publish_t, clean_t<Type>>,
     is_detected<redis_get_message_t, clean_t<Type>>>
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename Type>
@@ -2410,8 +2525,7 @@ template<typename Type>
 struct has_redis_pattern_pubsub : djinterp::conjunction<
     is_detected<redis_psubscribe_t, clean_t<Type>>,
     is_detected<redis_punsubscribe_t, clean_t<Type>>>
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename Type>
@@ -2429,8 +2543,7 @@ struct has_redis_transactions : djinterp::conjunction<
     is_detected<redis_discard_t, clean_t<Type>>,
     is_detected<redis_watch_t, clean_t<Type>>,
     is_detected<redis_unwatch_t, clean_t<Type>>>
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename Type>
@@ -2445,8 +2558,7 @@ template<typename Type>
 struct has_redis_pipelining : djinterp::conjunction<
     is_detected<redis_pipeline_start_t, clean_t<Type>>,
     is_detected<redis_pipeline_exec_t, clean_t<Type>>>
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename Type>
@@ -2462,8 +2574,7 @@ struct has_redis_scripting : djinterp::conjunction<
     is_detected<redis_eval_t, clean_t<Type>>,
     is_detected<redis_evalsha_t, clean_t<Type>>,
     is_detected<redis_script_load_t, clean_t<Type>>>
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename Type>
@@ -2480,8 +2591,7 @@ struct has_redis_key_ops : djinterp::conjunction<
     is_detected<redis_set_t, clean_t<Type>>,
     is_detected<redis_del_t, clean_t<Type>>,
     is_detected<redis_exists_t, clean_t<Type>>>
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename Type>
@@ -2496,8 +2606,7 @@ template<typename Type>
 struct has_redis_expiration : djinterp::conjunction<
     is_detected<redis_expire_t, clean_t<Type>>,
     is_detected<redis_ttl_t, clean_t<Type>>>
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename Type>
@@ -2512,8 +2621,7 @@ template<typename Type>
 struct has_redis_key_iteration : djinterp::conjunction<
     is_detected<redis_keys_t, clean_t<Type>>,
     is_detected<redis_scan_t, clean_t<Type>>>
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename Type>
@@ -2530,8 +2638,7 @@ struct has_redis_hash_ops : djinterp::conjunction<
     is_detected<redis_hset_t, clean_t<Type>>,
     is_detected<redis_hdel_t, clean_t<Type>>,
     is_detected<redis_hgetall_t, clean_t<Type>>>
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename Type>
@@ -2549,8 +2656,7 @@ struct has_redis_list_ops : djinterp::conjunction<
     is_detected<redis_lpop_t, clean_t<Type>>,
     is_detected<redis_rpop_t, clean_t<Type>>,
     is_detected<redis_lrange_t, clean_t<Type>>>
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename Type>
@@ -2566,8 +2672,7 @@ struct has_redis_set_ops : djinterp::conjunction<
     is_detected<redis_sadd_t, clean_t<Type>>,
     is_detected<redis_srem_t, clean_t<Type>>,
     is_detected<redis_smembers_t, clean_t<Type>>>
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename Type>
@@ -2583,8 +2688,7 @@ struct has_redis_sorted_set_ops : djinterp::conjunction<
     is_detected<redis_zadd_t, clean_t<Type>>,
     is_detected<redis_zrem_t, clean_t<Type>>,
     is_detected<redis_zrange_t, clean_t<Type>>>
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename Type>
@@ -2599,8 +2703,7 @@ template<typename Type>
 struct has_redis_stream_ops : djinterp::conjunction<
     is_detected<redis_xadd_t, clean_t<Type>>,
     is_detected<redis_xread_t, clean_t<Type>>>
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename Type>
@@ -2617,8 +2720,7 @@ struct has_redis_diagnostics : djinterp::conjunction<
     is_detected<redis_client_id_t, clean_t<Type>>,
     is_detected<redis_dbsize_t, clean_t<Type>>,
     is_detected<redis_ping_t, clean_t<Type>>>
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename Type>
@@ -2634,8 +2736,7 @@ struct has_redis_cluster_ops : djinterp::conjunction<
     is_detected<redis_cluster_info_t, clean_t<Type>>,
     is_detected<redis_cluster_slots_t, clean_t<Type>>,
     is_detected<redis_cluster_nodes_t, clean_t<Type>>>
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename Type>
@@ -2652,8 +2753,7 @@ struct has_redis_persistence : djinterp::conjunction<
     is_detected<redis_bgsave_t, clean_t<Type>>,
     is_detected<redis_bgrewriteaof_t, clean_t<Type>>,
     is_detected<redis_lastsave_t, clean_t<Type>>>
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename Type>
@@ -2667,8 +2767,7 @@ struct has_redis_persistence : djinterp::conjunction<
 template<typename Type>
 struct has_redis_db_selection
     : is_detected<redis_use_database_t, clean_t<Type>>
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename Type>
@@ -2686,8 +2785,7 @@ struct is_redis_connection : djinterp::conjunction<
     has_redis_key_ops<clean_t<Type>>,
     has_redis_hash_ops<clean_t<Type>>,
     has_redis_diagnostics<clean_t<Type>>>
-{
-};
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename Type>
@@ -3052,10 +3150,10 @@ constexpr bool redis_does_persistence<Type, std::void_t<
 // diagnostics + expiration).
 template<typename Type>
 constexpr bool redis_is_full_connection =
-    ( redis_does_command_dispatch<clean_t<Type>> &&
-      redis_does_key_ops<clean_t<Type>>          &&
-      redis_does_hash_ops<clean_t<Type>>         &&
-      redis_does_diagnostics<clean_t<Type>>      &&
+    ( redis_does_command_dispatch<clean_t<Type>>  &&
+      redis_does_key_ops<clean_t<Type>>           &&
+      redis_does_hash_ops<clean_t<Type>>          &&
+      redis_does_diagnostics<clean_t<Type>>       &&
       redis_can_expire<clean_t<Type>> );
 
 

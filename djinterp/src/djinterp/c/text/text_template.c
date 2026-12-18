@@ -11,7 +11,7 @@
 * path:      /src/djinterp/c/text/text_template.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.26
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/text/text_template.h"  // corresponding header
 // std
@@ -42,7 +42,8 @@ D_STATIC_ASSERT(sizeof(D_TEXT_TEMPLATE_DEFAULT_SUFFIX) > 1,
  *        Frees the key string and, for string bindings, the value string. For
  *        list bindings, frees the copied separator and empty_text strings from
  *        the options. Template pointers, function contexts, and list item
- *        templates are not owned and are not freed.
+ *        templates are not owned and are not freed. The binding is left with
+ *        no key and an empty string value.
  *
  * @param[in,out] _binding  the binding to free resources for.
  */
@@ -53,26 +54,50 @@ d_internal_template_free_binding(
 );
 
 /**
- * @brief Internal function to find a binding by key name using d_strequals from
- *        string_fn.h for length-aware comparison.
+ * @brief Internal function to free the resources a binding's value owns: a
+ *        string binding's text, and a list binding's copied separator and
+ *        empty_text. The value is left an empty string, so the binding can be
+ *        freed or filled again; its key is left alone.
  *
- * @param[in] _template  the template to search.
- * @param[in] _key       the key name to find (null-terminated).
+ * @param[in,out] _binding  the binding whose value to free.
+ */
+static
+void
+d_internal_template_free_value(
+    struct dj_text_template_binding* _binding
+);
+
+/**
+ * @brief Internal function to free the strings a list binding's options own,
+ *        the separator and the empty_text, and set both to NULL.
+ *
+ * @param[in,out] _options  the options whose strings to free.
+ */
+static
+void
+d_internal_template_free_list_options(
+    struct dj_text_template_list_options* _options
+);
+
+/**
+ * @brief Internal function to find a binding by key name.
+ *
+ * @param[in] _template    the template to search.
+ * @param[in] _key         the key name to find.
+ * @param[in] _key_length  the key's length in bytes.
  * @return the index of the binding if found, or -1 if not found.
  */
 static
 int
 d_internal_template_find_binding(
     const struct dj_text_template* _template,
-    const char*                    _key
+    const char*                    _key,
+    size_t                         _key_length
 );
 
 /**
- * @brief Ensures the binding array has room for at least one more binding. If
- *        the array is full (binding_count == binding_capacity), doubles the
- *        capacity by allocating a new array via malloc, copying existing
- *        bindings with d_memcpy from dmemory.h, zeroing new slots with
- *        d_memset, and freeing the old array.
+ * @brief Ensures the binding array has room for at least one more binding,
+ *        growing it when it is full; on failure the array is left as it was.
  *
  * @param[in,out] _template  the template whose binding array to grow if needed.
  * @return D_TEXT_TEMPLATE_SUCCESS on success, or
@@ -87,8 +112,8 @@ d_internal_template_ensure_capacity(
 
 /**
  * @brief Resolves a binding to its final string value. For string bindings,
- *        duplicates and returns the value. For template bindings, recursively
- *        renders the nested template. For function bindings, invokes the user
+ *        duplicates and returns the value. For template bindings, returns the
+ *        empty string for now. For function bindings, invokes the user
  *        callback. For list bindings, iterates and concatenates rendered items
  *        with optional separators. Tracks nesting depth against the template's
  *        max_nesting_depth to prevent infinite recursion.
@@ -282,6 +307,11 @@ d_text_template_new_with_markers(
     return tmpl;
 }
 
+/*
+d_internal_template_free_binding
+  The key, then the value through d_internal_template_free_value, so a binding
+freed twice, or freed and then filled again, holds no pointer it does not own.
+*/
 static
 void
 d_internal_template_free_binding(
@@ -295,33 +325,58 @@ d_internal_template_free_binding(
         _binding->key = NULL;
     }
 
-    // free type-specific resources
+    _binding->key_length = 0;
+    d_internal_template_free_value(_binding);
+
+    return;
+}
+
+/*
+d_internal_template_free_value
+  The value is a union, so every member is cleared after the frees: a string's
+text shares its storage with a nested template's pointer, a function and a
+list's item template, none of which the binding owns, and a stale one read as a
+string's text would be freed as if it were.
+*/
+static
+void
+d_internal_template_free_value(
+    struct dj_text_template_binding* _binding
+)
+{
     if (_binding->type == D_TEXT_TEMPLATE_BINDING_STRING)
     {
-        if (_binding->value.string.text)
-        {
-            free(_binding->value.string.text);
-            _binding->value.string.text = NULL;
-        }
+        free(_binding->value.string.text);
     }
     else if (_binding->type == D_TEXT_TEMPLATE_BINDING_LIST)
     {
-        // free copied option strings (cast away const for free)
-        if (_binding->value.list.options.separator)
-        {
-            free((void*)_binding->value.list.options.separator);
-            _binding->value.list.options.separator = NULL;
-        }
-
-        if (_binding->value.list.options.empty_text)
-        {
-            free((void*)_binding->value.list.options.empty_text);
-            _binding->value.list.options.empty_text = NULL;
-        }
+        d_internal_template_free_list_options(&_binding->value.list.options);
     }
 
-    _binding->key_length = 0;
-    _binding->type       = D_TEXT_TEMPLATE_BINDING_STRING;
+    d_memset(&_binding->value,
+             0,
+             sizeof(_binding->value));
+    _binding->type = D_TEXT_TEMPLATE_BINDING_STRING;
+
+    return;
+}
+
+/*
+d_internal_template_free_list_options
+  The strings are const in the options' type, but the binding copied them, so
+the casts for free drop a const that never applied to them.
+*/
+static
+void
+d_internal_template_free_list_options(
+    struct dj_text_template_list_options* _options
+)
+{
+    free((void*)_options->separator);
+    _options->separator = NULL;
+
+    free((void*)_options->empty_text);
+    _options->empty_text = NULL;
 
     return;
 }
@@ -414,8 +469,8 @@ d_text_template_set_markers(
 )
 {
     // validate parameters
-    if ( (!_template) ||
-         (!_prefix)   ||
+    if ( (!_template)  ||
+         (!_prefix)    ||
          (!_suffix) )
     {
         return D_TEXT_TEMPLATE_ERROR_NULL_PARAM;
@@ -549,6 +604,13 @@ d_text_template_get_max_depth(
 // 5.  INTERNAL: BINDING ARRAY CAPACITY MANAGEMENT
 //==============================================================================
 
+/*
+d_internal_template_ensure_capacity
+  Doubles the capacity, or raises it to the default capacity if that is more;
+the doubling and the new array's size in bytes are each checked for overflow
+before anything is allocated. The bindings are copied into the new array, its
+other slots zeroed, and the old array freed last.
+*/
 static
 enum dj_text_template_error
 d_internal_template_ensure_capacity(
@@ -622,23 +684,28 @@ d_internal_template_ensure_capacity(
 // 6.  INTERNAL: BINDING LOOKUP
 //==============================================================================
 
+/*
+d_internal_template_find_binding
+  A linear search in binding order, each key compared by its length and its
+bytes with d_strequals. The caller measures the key: by the length it was given
+for d_text_template_bind_string_n, and with d_strnlen, at most 4096 bytes, for a
+key that is a C string.
+*/
 static
 int
 d_internal_template_find_binding(
     const struct dj_text_template* _template,
-    const char*                    _key
+    const char*                    _key,
+    size_t                         _key_length
 )
 {
-    size_t key_len = d_strnlen(_key,
-                               4096);
-
     // search through all bindings using d_strequals
     for (size_t i = 0; i < _template->binding_count; i++)
     {
         if (d_strequals(_template->bindings[i].key,
                         _template->bindings[i].key_length,
                         _key,
-                        key_len))
+                        _key_length))
         {
             return (int)i;
         }
@@ -664,8 +731,8 @@ d_text_template_bind_string(
 )
 {
     // validate parameters
-    if ( (!_template) ||
-         (!_key)      ||
+    if ( (!_template)  ||
+         (!_key)       ||
          (!_value) )
     {
         return D_TEXT_TEMPLATE_ERROR_NULL_PARAM;
@@ -685,9 +752,11 @@ d_text_template_bind_string(
 
 /*
 d_text_template_bind_string_n
-  A key already bound has its value updated. Otherwise the array grows if it
-must, and the key and the value are each copied into an allocation of their own
-before the binding is appended.
+  The key is found by the length given, as it is stored. A key already bound
+keeps its slot and its key, and takes the value's first _value_length bytes,
+copied before the old value is freed so that a failure leaves it in place.
+Otherwise the array grows if it must, and the key and the value are each copied
+into an allocation of their own before the binding is appended.
 */
 enum dj_text_template_error
 d_text_template_bind_string_n(
@@ -699,21 +768,34 @@ d_text_template_bind_string_n(
 )
 {
     // validate parameters
-    if ( (!_template) ||
-         (!_key)      ||
+    if ( (!_template)  ||
+         (!_key)       ||
          (!_value) )
     {
         return D_TEXT_TEMPLATE_ERROR_NULL_PARAM;
     }
 
-    // check if binding already exists
+    // a key already bound keeps its slot and its key; only the value changes
     int existing = d_internal_template_find_binding(_template,
-                                                    _key);
+                                                    _key,
+                                                    _key_length);
     if (existing >= 0)
     {
-        return d_text_template_update_string(_template,
-                                             _key,
-                                             _value);
+        // the new value is copied first, so a failure leaves the old in place
+        char* value_copy = d_strndup(_value,
+                                     _value_length);
+        if (!value_copy)
+        {
+            return D_TEXT_TEMPLATE_ERROR_ALLOCATION_FAILED;
+        }
+
+        struct dj_text_template_binding* binding =
+            &_template->bindings[existing];
+        d_internal_template_free_value(binding);
+        binding->value.string.text   = value_copy;
+        binding->value.string.length = _value_length;
+
+        return D_TEXT_TEMPLATE_SUCCESS;
     }
 
     // ensure there is room in the binding array
@@ -758,9 +840,9 @@ d_text_template_bind_string_n(
 
 /*
 d_text_template_bind_template
-  A key already bound has its old binding freed and its slot reused with a fresh
-copy of the key; otherwise the array grows if it must and the binding is
-appended. The nested template is borrowed.
+  A key already bound keeps its slot and its key, its old value freed; nothing
+is allocated, so nothing can fail. Otherwise the array grows if it must and the
+binding is appended. The nested template is borrowed.
 */
 enum dj_text_template_error
 d_text_template_bind_template(
@@ -770,8 +852,8 @@ d_text_template_bind_template(
 )
 {
     // validate parameters
-    if ( (!_template) ||
-         (!_key)      ||
+    if ( (!_template)  ||
+         (!_key)       ||
          (!_nested) )
     {
         return D_TEXT_TEMPLATE_ERROR_NULL_PARAM;
@@ -780,25 +862,17 @@ d_text_template_bind_template(
     size_t key_len = d_strnlen(_key,
                                4096);
 
-    // if key already exists, free old binding and reuse slot
-    int   existing = d_internal_template_find_binding(_template,
-                                                      _key);
-    char* key_copy = NULL;
+    // a key already bound keeps its slot and its key; only the value changes
+    int existing = d_internal_template_find_binding(_template,
+                                                    _key,
+                                                    key_len);
     if (existing >= 0)
     {
-        d_internal_template_free_binding(&_template->bindings[existing]);
-
-        key_copy = d_strndup(_key,
-                             key_len);
-        if (!key_copy)
-        {
-            return D_TEXT_TEMPLATE_ERROR_ALLOCATION_FAILED;
-        }
-
-        _template->bindings[existing].key        = key_copy;
-        _template->bindings[existing].key_length = key_len;
-        _template->bindings[existing].type = D_TEXT_TEMPLATE_BINDING_TEMPLATE;
-        _template->bindings[existing].value.tmpl = _nested;
+        struct dj_text_template_binding* binding =
+            &_template->bindings[existing];
+        d_internal_template_free_value(binding);
+        binding->type       = D_TEXT_TEMPLATE_BINDING_TEMPLATE;
+        binding->value.tmpl = _nested;
 
         return D_TEXT_TEMPLATE_SUCCESS;
     }
@@ -812,8 +886,8 @@ d_text_template_bind_template(
     }
 
     // duplicate key
-    key_copy = d_strndup(_key,
-                         key_len);
+    char* key_copy = d_strndup(_key,
+                               key_len);
     if (!key_copy)
     {
         return D_TEXT_TEMPLATE_ERROR_ALLOCATION_FAILED;
@@ -846,8 +920,8 @@ d_text_template_bind_function(
 )
 {
     // validate parameters
-    if ( (!_template) ||
-         (!_key)      ||
+    if ( (!_template)  ||
+         (!_key)       ||
          (!_fn) )
     {
         return D_TEXT_TEMPLATE_ERROR_NULL_PARAM;
@@ -856,27 +930,18 @@ d_text_template_bind_function(
     size_t key_len = d_strnlen(_key,
                                4096);
 
-    // if key already exists, free old binding and reuse slot
-    int   existing = d_internal_template_find_binding(_template,
-                                                      _key);
-    char* key_copy = NULL;
+    // a key already bound keeps its slot and its key; only the value changes
+    int existing = d_internal_template_find_binding(_template,
+                                                    _key,
+                                                    key_len);
     if (existing >= 0)
     {
-        d_internal_template_free_binding(&_template->bindings[existing]);
-
-        key_copy = d_strndup(_key,
-                             key_len);
-        if (!key_copy)
-        {
-            return D_TEXT_TEMPLATE_ERROR_ALLOCATION_FAILED;
-        }
-
-        _template->bindings[existing].key                    = key_copy;
-        _template->bindings[existing].key_length             = key_len;
-        _template->bindings[existing].type =
-            D_TEXT_TEMPLATE_BINDING_FUNCTION;
-        _template->bindings[existing].value.function.fn      = _fn;
-        _template->bindings[existing].value.function.context = _context;
+        struct dj_text_template_binding* binding =
+            &_template->bindings[existing];
+        d_internal_template_free_value(binding);
+        binding->type                   = D_TEXT_TEMPLATE_BINDING_FUNCTION;
+        binding->value.function.fn      = _fn;
+        binding->value.function.context = _context;
 
         return D_TEXT_TEMPLATE_SUCCESS;
     }
@@ -890,8 +955,8 @@ d_text_template_bind_function(
     }
 
     // duplicate key
-    key_copy = d_strndup(_key,
-                         key_len);
+    char* key_copy = d_strndup(_key,
+                               key_len);
     if (!key_copy)
     {
         return D_TEXT_TEMPLATE_ERROR_ALLOCATION_FAILED;
@@ -1021,9 +1086,9 @@ d_text_template_bind_list(
 )
 {
     // validate parameters
-    if ( (!_template)      ||
-         (!_key)           ||
-         (!_item_template) ||
+    if ( (!_template)       ||
+         (!_key)            ||
+         (!_item_template)  ||
          (!_bind_fn) )
     {
         return D_TEXT_TEMPLATE_ERROR_NULL_PARAM;
@@ -1032,15 +1097,27 @@ d_text_template_bind_list(
     size_t key_len = d_strnlen(_key,
                                4096);
 
-    // if key already exists, free old binding and reuse slot
+    // the options are copied first, so a failure leaves the template as it was
+    struct dj_text_template_list_options options;  // filled before it is read
+
+    enum dj_text_template_error err =
+        d_internal_template_copy_list_options(&options,
+                                              _options);
+    if (err != D_TEXT_TEMPLATE_SUCCESS)
+    {
+        return err;
+    }
+
+    // a key already bound keeps its slot and its key; only the value changes
     int existing = d_internal_template_find_binding(_template,
-                                                    _key);
+                                                    _key,
+                                                    key_len);
+
     struct dj_text_template_binding* binding = NULL;
-    enum dj_text_template_error err = D_TEXT_TEMPLATE_SUCCESS;
     if (existing >= 0)
     {
-        d_internal_template_free_binding(&_template->bindings[existing]);
         binding = &_template->bindings[existing];
+        d_internal_template_free_value(binding);
     }
     else
     {
@@ -1048,40 +1125,33 @@ d_text_template_bind_list(
         err = d_internal_template_ensure_capacity(_template);
         if (err != D_TEXT_TEMPLATE_SUCCESS)
         {
+            d_internal_template_free_list_options(&options);
+
             return err;
         }
 
-        binding = &_template->bindings[_template->binding_count];
+        // duplicate key
+        char* key_copy = d_strndup(_key,
+                                   key_len);
+        if (!key_copy)
+        {
+            d_internal_template_free_list_options(&options);
+
+            return D_TEXT_TEMPLATE_ERROR_ALLOCATION_FAILED;
+        }
+
+        binding             = &_template->bindings[_template->binding_count];
+        binding->key        = key_copy;
+        binding->key_length = key_len;
     }
 
-    // duplicate key
-    char* key_copy = d_strndup(_key,
-                               key_len);
-    if (!key_copy)
-    {
-        return D_TEXT_TEMPLATE_ERROR_ALLOCATION_FAILED;
-    }
-
-    // populate the binding
-    binding->key        = key_copy;
-    binding->key_length = key_len;
-    binding->type       = D_TEXT_TEMPLATE_BINDING_LIST;
-
+    // populate the value
+    binding->type                     = D_TEXT_TEMPLATE_BINDING_LIST;
     binding->value.list.item_template = _item_template;
     binding->value.list.count         = _count;
     binding->value.list.bind_fn       = _bind_fn;
     binding->value.list.context       = _context;
-
-    // deep-copy options (or use defaults)
-    err = d_internal_template_copy_list_options(&binding->value.list.options,
-                                                _options);
-    if (err != D_TEXT_TEMPLATE_SUCCESS)
-    {
-        free(key_copy);
-        binding->key = NULL;
-
-        return err;
-    }
+    binding->value.list.options       = options;
 
     // only increment count if this was a new binding
     if (existing < 0)
@@ -1111,8 +1181,11 @@ d_text_template_unbind(
     }
 
     // find the binding
-    int index = d_internal_template_find_binding(_template,
-                                                 _key);
+    size_t key_len = d_strnlen(_key,
+                               4096);
+    int    index   = d_internal_template_find_binding(_template,
+                                                      _key,
+                                                      key_len);
     if (index < 0)
     {
         return D_TEXT_TEMPLATE_ERROR_KEY_NOT_FOUND;
@@ -1149,16 +1222,19 @@ d_text_template_update_string(
 )
 {
     // validate parameters
-    if ( (!_template) ||
-         (!_key)      ||
+    if ( (!_template)  ||
+         (!_key)       ||
          (!_value) )
     {
         return D_TEXT_TEMPLATE_ERROR_NULL_PARAM;
     }
 
     // find the binding
-    int index = d_internal_template_find_binding(_template,
-                                                 _key);
+    size_t key_len = d_strnlen(_key,
+                               4096);
+    int    index   = d_internal_template_find_binding(_template,
+                                                      _key,
+                                                      key_len);
     if (index < 0)
     {
         return D_TEXT_TEMPLATE_ERROR_KEY_NOT_FOUND;
@@ -1174,16 +1250,9 @@ d_text_template_update_string(
         return D_TEXT_TEMPLATE_ERROR_ALLOCATION_FAILED;
     }
 
-    // free old resources if this was a string binding
+    // free what the old value owned, whatever its type, then set the new
     struct dj_text_template_binding* binding = &_template->bindings[index];
-    if ( (binding->type == D_TEXT_TEMPLATE_BINDING_STRING) &&
-         (binding->value.string.text) )
-    {
-        free(binding->value.string.text);
-    }
-
-    // update to string binding
-    binding->type                = D_TEXT_TEMPLATE_BINDING_STRING;
+    d_internal_template_free_value(binding);
     binding->value.string.text   = value_copy;
     binding->value.string.length = value_len;
 
@@ -1207,8 +1276,12 @@ d_text_template_has_binding(
         return false;
     }
 
+    size_t key_len = d_strnlen(_key,
+                               4096);
+
     return d_internal_template_find_binding(_template,
-                                            _key) >= 0;
+                                            _key,
+                                            key_len) >= 0;
 }
 
 /*
@@ -1233,6 +1306,11 @@ d_text_template_binding_count(
 // 8.  INTERNAL: NUMBER FORMATTING HELPERS
 //==============================================================================
 
+/*
+d_internal_template_digit_count
+  Divides by ten until nothing is left; zero, which the loop would count as no
+digits, is one.
+*/
 static
 size_t
 d_internal_template_digit_count(
@@ -1256,6 +1334,13 @@ d_internal_template_digit_count(
     return digits;
 }
 
+/*
+d_internal_template_format_padded
+  Writes from the right: the terminator at the width, then the digits, lowest
+first, then the padding. A width the buffer cannot hold is cut to the buffer's,
+and the digits cut are the highest, so the number comes out whole only when the
+buffer holds its width.
+*/
 static
 void
 d_internal_template_format_padded(
@@ -1807,6 +1892,12 @@ d_internal_template_resolve_list(
     return D_TEXT_TEMPLATE_SUCCESS;
 }
 
+/*
+d_internal_template_resolve_value
+  A dispatch on the binding's type to the resolve helpers above, the depth
+checked once, here, before any of them runs. A nested template has no format of
+its own to render, so it resolves to the empty string until it stores one.
+*/
 static
 enum dj_text_template_error
 d_internal_template_resolve_value(
@@ -1865,6 +1956,14 @@ d_internal_template_resolve_value(
 // 10. INTERNAL: INTERP CONTEXT BUILDER
 //==============================================================================
 
+/*
+d_internal_template_build_interp_context
+  For each binding in order, the key wrapped in the markers is built in a buffer
+of its own and the value resolved one level deeper; d_str_interp_add_specifier_n
+copies both, and both buffers are freed before the next binding. A failure stops
+at its binding, and what was added before it stays in the context, which the
+caller frees.
+*/
 static
 enum dj_text_template_error
 d_internal_template_build_interp_context(
@@ -1878,8 +1977,8 @@ d_internal_template_build_interp_context(
     {
         // build the marked key: prefix + key + suffix
         size_t marked_key_len = _template->marker.prefix_length
-                       + _template->bindings[i].key_length
-                       + _template->marker.suffix_length;
+                              + _template->bindings[i].key_length
+                              + _template->marker.suffix_length;
 
         char* marked_key = malloc(marked_key_len + 1);
         if (!marked_key)
@@ -1965,8 +2064,8 @@ d_text_template_render(
 )
 {
     // validate parameters
-    if ( (!_template) ||
-         (!_format)   ||
+    if ( (!_template)  ||
+         (!_format)    ||
          (!_buffer) )
     {
         return D_TEXT_TEMPLATE_ERROR_NULL_PARAM;
@@ -2034,8 +2133,8 @@ d_text_template_render_alloc(
 )
 {
     // validate parameters
-    if ( (!_template) ||
-         (!_format)   ||
+    if ( (!_template)  ||
+         (!_format)    ||
          (!_result) )
     {
         return D_TEXT_TEMPLATE_ERROR_NULL_PARAM;
@@ -2096,8 +2195,8 @@ d_text_template_render_length(
 )
 {
     // validate parameters
-    if ( (!_template) ||
-         (!_format)   ||
+    if ( (!_template)  ||
+         (!_format)    ||
          (!_length) )
     {
         return D_TEXT_TEMPLATE_ERROR_NULL_PARAM;
@@ -2210,8 +2309,8 @@ d_text_template_wrap_keys(
 )
 {
     // validate parameters
-    if ( (!_template) ||
-         (!_input)    ||
+    if ( (!_template)  ||
+         (!_input)     ||
          (!_buffer) )
     {
         return D_TEXT_TEMPLATE_ERROR_NULL_PARAM;
@@ -2243,8 +2342,8 @@ d_text_template_wrap_keys(
         if (best_index >= 0)
         {
             size_t wrapped_len = _template->marker.prefix_length
-                        + best_len
-                        + _template->marker.suffix_length;
+                               + best_len
+                               + _template->marker.suffix_length;
 
             // check output space
             if (out_pos + wrapped_len >= _buffer_size)
@@ -2303,8 +2402,8 @@ d_text_template_wrap_keys_alloc(
 )
 {
     // validate parameters
-    if ( (!_template) ||
-         (!_input)    ||
+    if ( (!_template)  ||
+         (!_input)     ||
          (!_result) )
     {
         return D_TEXT_TEMPLATE_ERROR_NULL_PARAM;
@@ -2315,7 +2414,7 @@ d_text_template_wrap_keys_alloc(
     size_t input_len     = d_strnlen(_input,
                                      1048576);
     size_t max_expansion = _template->marker.prefix_length
-                  + _template->marker.suffix_length;
+                         + _template->marker.suffix_length;
     size_t buffer_size   = input_len + (input_len * max_expansion) + 1;
 
     char* buffer = malloc(buffer_size);

@@ -31,12 +31,13 @@
 *
 * OPTIONS
 * -------
-*   None: an interval's bounds, openness and step are its arguments.
+*   None: nothing in this header is chosen at run time. An interval's bounds,
+* openness and step are its arguments.
 *
 * CONFIGURATION
 * -------------
-*   None of its own: every kernel but formatting is a constant expression from
-* C++14; it assumes subnormals, as float_order.h does.
+*   None: no knob of its own changes it. Every kernel but formatting is a
+* constant expression from C++14; it assumes subnormals, as float_order.h does.
 *
 *
 * path:      /inc/djinterp/modules/math/c/interval/interval_float.h

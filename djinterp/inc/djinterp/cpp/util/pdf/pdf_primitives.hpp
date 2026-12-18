@@ -23,13 +23,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/cpp/util/pdf/pdf_primitives.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.25
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -286,8 +286,7 @@ struct DPdfPageSize
      *
      * @return 612 by 792 points.
      */
-    static
-    D_CONSTEXPR
+    static D_CONSTEXPR
     DPdfPageSize letter() D_NOEXCEPT
     {
         return DPdfPageSize(612.0,
@@ -299,8 +298,7 @@ struct DPdfPageSize
      *
      * @return 612 by 1008 points.
      */
-    static
-    D_CONSTEXPR
+    static D_CONSTEXPR
     DPdfPageSize legal() D_NOEXCEPT
     {
         return DPdfPageSize(612.0,
@@ -312,8 +310,7 @@ struct DPdfPageSize
      *
      * @return 792 by 1224 points.
      */
-    static
-    D_CONSTEXPR
+    static D_CONSTEXPR
     DPdfPageSize tabloid() D_NOEXCEPT
     {
         return DPdfPageSize(792.0,
@@ -325,8 +322,7 @@ struct DPdfPageSize
      *
      * @return 841.89 by 1190.55 points.
      */
-    static
-    D_CONSTEXPR
+    static D_CONSTEXPR
     DPdfPageSize a3() D_NOEXCEPT
     {
         return DPdfPageSize(841.89,
@@ -338,8 +334,7 @@ struct DPdfPageSize
      *
      * @return 595.28 by 841.89 points.
      */
-    static
-    D_CONSTEXPR
+    static D_CONSTEXPR
     DPdfPageSize a4() D_NOEXCEPT
     {
         return DPdfPageSize(595.28,
@@ -351,8 +346,7 @@ struct DPdfPageSize
      *
      * @return 419.53 by 595.28 points.
      */
-    static
-    D_CONSTEXPR
+    static D_CONSTEXPR
     DPdfPageSize a5() D_NOEXCEPT
     {
         return DPdfPageSize(419.53,
@@ -460,8 +454,8 @@ struct DPdfColor
      */
     template<typename Model,
              typename = typename std::enable_if<
-                 ( (is_color_model<Model>::value)                  &&
-                   (!std::is_same<clean_t<Model>, DRgb>::value)    &&
+                 ( (is_color_model<Model>::value)                &&
+                   (!std::is_same<clean_t<Model>, DRgb>::value)  &&
                    (!std::is_same<clean_t<Model>, DCmyk>::value) )>::type>
     DPdfColor(
         const Model& _c
@@ -504,8 +498,7 @@ struct DPdfColor
      * @param[in] _b  blue, 0 to 255.
      * @return the colour, each channel divided by 255.
      */
-    static
-    D_CONSTEXPR
+    static D_CONSTEXPR
     DPdfColor from_rgb255(
         int _r,
         int _g,
@@ -536,8 +529,7 @@ struct DPdfColor
      *
      * @return (0, 0, 0).
      */
-    static
-    D_CONSTEXPR
+    static D_CONSTEXPR
     DPdfColor black() D_NOEXCEPT
     {
         return DPdfColor(0.0,
@@ -550,8 +542,7 @@ struct DPdfColor
      *
      * @return (1, 1, 1).
      */
-    static
-    D_CONSTEXPR
+    static D_CONSTEXPR
     DPdfColor white() D_NOEXCEPT
     {
         return DPdfColor(1.0,
@@ -564,8 +555,7 @@ struct DPdfColor
      *
      * @return (0.8, 0, 0).
      */
-    static
-    D_CONSTEXPR
+    static D_CONSTEXPR
     DPdfColor red() D_NOEXCEPT
     {
         return DPdfColor(0.8,
@@ -578,8 +568,7 @@ struct DPdfColor
      *
      * @return (0, 0.6, 0).
      */
-    static
-    D_CONSTEXPR
+    static D_CONSTEXPR
     DPdfColor green() D_NOEXCEPT
     {
         return DPdfColor(0.0,
@@ -592,8 +581,7 @@ struct DPdfColor
      *
      * @return (0, 0, 0.8).
      */
-    static
-    D_CONSTEXPR
+    static D_CONSTEXPR
     DPdfColor blue() D_NOEXCEPT
     {
         return DPdfColor(0.0,
@@ -606,8 +594,7 @@ struct DPdfColor
      *
      * @return (0.5, 0.5, 0.5).
      */
-    static
-    D_CONSTEXPR
+    static D_CONSTEXPR
     DPdfColor gray() D_NOEXCEPT
     {
         return DPdfColor(0.5,
@@ -691,9 +678,9 @@ is_monospace_font(
     DPdfBaseFont _font
 ) D_NOEXCEPT
 {
-    return ( (_font == DPdfBaseFont::courier)         ||
-             (_font == DPdfBaseFont::courier_bold)    ||
-             (_font == DPdfBaseFont::courier_oblique) ||
+    return ( (_font == DPdfBaseFont::courier)          ||
+             (_font == DPdfBaseFont::courier_bold)     ||
+             (_font == DPdfBaseFont::courier_oblique)  ||
              (_font == DPdfBaseFont::courier_bold_oblique) );
 }
 
@@ -1584,8 +1571,8 @@ struct DPdfImage
      */
     bool valid() const D_NOEXCEPT
     {
-        return ( (width > 0)  &&
-                 (height > 0) &&
+        return ( (width > 0)   &&
+                 (height > 0)  &&
                  (samples.size() >= expected_size()) );
     }
 };

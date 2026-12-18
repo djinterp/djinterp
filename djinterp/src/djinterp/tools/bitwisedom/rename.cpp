@@ -152,8 +152,8 @@ expression_edits(
 
         // the rest of the name
         while ( (at < _text.size()) &&
-                ( (std::isalnum(static_cast<unsigned char>(_text[at]))) ||
-                  (_text[at] == '_')                                    ||
+                ( (std::isalnum(static_cast<unsigned char>(_text[at])))  ||
+                  (_text[at] == '_')                                     ||
                   ( (std::isdigit(c)) &&
                     (_text[at] == '\'') ) ) )
         {
@@ -233,19 +233,19 @@ body_edits(
         const DCToken& each = tokens[i];
 
         // a parameter's name, not the symbol's
-        if ( (each.kind != DCClass::identifier)           ||
+        if ( (each.kind != DCClass::identifier)            ||
              (std::find(shape.params.begin(),
                         shape.params.end(),
-                        each.text) != shape.params.end()) ||
+                        each.text) != shape.params.end())  ||
              ( (shape.variadic) &&
                (each.text == shape.variadic_name) ) )
         {
             continue;
         }
 
-        const bool placeholder = ( (i > 0)                 &&
-                                   (tokens[i - 1].is("{")) &&
-                                   (i + 1 < tokens.size()) &&
+        const bool placeholder = ( (i > 0)                  &&
+                                   (tokens[i - 1].is("{"))  &&
+                                   (i + 1 < tokens.size())  &&
                                    (tokens[i + 1].is("}")) );
 
         // a {NAME} placeholder: replaced when it names the row

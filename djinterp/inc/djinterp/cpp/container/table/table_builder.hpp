@@ -114,6 +114,7 @@ TABLE OF CONTENTS
 #include "./table_options.hpp"     // the strictness vocabulary (C++11) + the
                                    // option surface / pack partition (C++17)
 
+
 NS_DJINTERP
 
 

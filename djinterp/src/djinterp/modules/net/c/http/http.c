@@ -234,9 +234,9 @@ d_http_method_is_safe(
     enum dj_http_method _method
 )
 {
-    return ( (_method == D_HTTP_METHOD_GET)     ||
-             (_method == D_HTTP_METHOD_HEAD)    ||
-             (_method == D_HTTP_METHOD_OPTIONS) ||
+    return ( (_method == D_HTTP_METHOD_GET)      ||
+             (_method == D_HTTP_METHOD_HEAD)     ||
+             (_method == D_HTTP_METHOD_OPTIONS)  ||
              (_method == D_HTTP_METHOD_TRACE) );
 }
 
@@ -249,8 +249,8 @@ d_http_method_is_idempotent(
     enum dj_http_method _method
 )
 {
-    return ( (d_http_method_is_safe(_method)) ||
-             (_method == D_HTTP_METHOD_PUT)   ||
+    return ( (d_http_method_is_safe(_method))  ||
+             (_method == D_HTTP_METHOD_PUT)    ||
              (_method == D_HTTP_METHOD_DELETE) );
 }
 
@@ -288,10 +288,10 @@ d_http_version_parse(
     }
 
     // HTTP-version = HTTP-name "/" DIGIT "." DIGIT, and major version 1
-    if ( (_text.length != 8u)                   ||
+    if ( (_text.length != 8u)  ||
          (memcmp(_text.data,
                  "HTTP/1.",
-                 7u) != 0)                      ||
+                 7u) != 0)     ||
          (!d_net_ascii_is_digit(_text.data[7])) )
     {
         return D_HTTP_ERROR_VERSION;
@@ -335,9 +335,9 @@ d_http_status_parse(
     }
 
     // status-code = 3DIGIT
-    if ( (_text.length != 3u)                   ||
-         (!d_net_ascii_is_digit(_text.data[0])) ||
-         (!d_net_ascii_is_digit(_text.data[1])) ||
+    if ( (_text.length != 3u)                    ||
+         (!d_net_ascii_is_digit(_text.data[0]))  ||
+         (!d_net_ascii_is_digit(_text.data[1]))  ||
          (!d_net_ascii_is_digit(_text.data[2])) )
     {
         return D_HTTP_ERROR_STATUS;
@@ -415,9 +415,9 @@ d_http_status_allows_content(
     unsigned int _status
 )
 {
-    return ( (d_http_status_is_valid(_status)) &&
-             (_status >= 200u)                 &&
-             (_status != 204u)                 &&
+    return ( (d_http_status_is_valid(_status))  &&
+             (_status >= 200u)                  &&
+             (_status != 204u)                  &&
              (_status != 304u) );
 }
 
@@ -430,10 +430,10 @@ d_http_status_is_redirect(
     unsigned int _status
 )
 {
-    return ( (_status == 301u) ||
-             (_status == 302u) ||
-             (_status == 303u) ||
-             (_status == 307u) ||
+    return ( (_status == 301u)  ||
+             (_status == 302u)  ||
+             (_status == 303u)  ||
+             (_status == 307u)  ||
              (_status == 308u) );
 }
 

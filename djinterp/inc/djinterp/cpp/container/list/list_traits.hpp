@@ -36,13 +36,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it; below C++17 it is empty.
+*   None: no knob of its own changes it. Below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/list/list_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.29
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -679,12 +679,12 @@ struct is_reversible_list
 template<typename Type>
 struct is_full_list
     : djinterp::bool_constant<
-          ( is_list_container<Type>::value         &&
-            has_merge_method<Type>::value          &&
-            has_list_sort_method<Type>::value      &&
-            has_unique_method<Type>::value         &&
-            has_list_remove_method<Type>::value    &&
-            has_list_remove_if_method<Type>::value &&
+          ( is_list_container<Type>::value          &&
+            has_merge_method<Type>::value           &&
+            has_list_sort_method<Type>::value       &&
+            has_unique_method<Type>::value          &&
+            has_list_remove_method<Type>::value     &&
+            has_list_remove_if_method<Type>::value  &&
             has_list_reverse_method<Type>::value )>
 {};
 

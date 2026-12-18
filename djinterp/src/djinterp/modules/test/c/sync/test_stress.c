@@ -430,8 +430,7 @@ d_internal_stress_go(
 
     for (i = 0; i < _block->thread_count; ++i)
     {
-        _report->ops_per_thread[i] = d_atomic_load_size(
-                                         &_block->per_thread[i]);
+        _report->ops_per_thread[i] = d_atomic_load_size(&_block->per_thread[i]);
         _report->total_ops        += _report->ops_per_thread[i];
     }
 
@@ -685,9 +684,9 @@ d_test_stress_run_chaos(
     d_internal_stress_clear(_report);
 
     // nothing to run: what is owned goes back
-    if ( (_options->ops == NULL)        ||
-         (_options->op_count == 0u)     ||
-         (_options->thread_count == 0u) ||
+    if ( (_options->ops == NULL)         ||
+         (_options->op_count == 0u)      ||
+         (_options->thread_count == 0u)  ||
          (_options->iterations == 0u) )
     {
         return d_internal_stress_refuse(_options->release,

@@ -8,18 +8,20 @@
 * path:      /tests/djinterp/modules/test/cpp/sync/test_concurrent_tests_concurrent_runner.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 // std
 #include <atomic>  // std::memory_order_acquire
 #include <chrono>  // std::chrono::milliseconds
+#include <memory>  // std::shared_ptr, std::make_shared
 #include <mutex>   // std::mutex, std::lock_guard
 #include <set>     // std::set
 #include <string>  // std::string
 #include <vector>  // unused here
 // djinterp
-#include "test_concurrent_tests.hpp"  // corresponding header
+#include "test_concurrent_tests.hpp"                                           // corresponding header
+#include "../../../../../../inc/djinterp/modules/test/cpp/sync/test_sync.hpp"  // DTestGate, DTestLatch
 
 
 NS_DJINTERP
@@ -304,12 +306,23 @@ bool tests_crunner_run_partial_failure_counts()
 
 bool tests_crunner_run_timeout_outcome()
 {
-    // the worker outlasts the join window by an order of magnitude, so the
+    // the workers wait to be let go, long past the join window, so the
     // timed_out verdict is deterministic; run returns then, and the workers
-    // sleep on alone, on their own copy of the worker, which holds only its
-    // duration.
-    dt::DConcurrentRunner runner(2);
-    runner.set_worker(hc_sleeper(hc_long_ms()));
+    // wait on alone, on their own copy of the worker, which holds only the
+    // gate and the latch it shares with this test. Let go, they end before
+    // the test does, so nothing of theirs outlives the suite.
+    const std::shared_ptr<dt::DTestGate>  gate =
+        std::make_shared<dt::DTestGate>();
+    const std::shared_ptr<dt::DTestLatch> done =
+        std::make_shared<dt::DTestLatch>(2u);
+    dt::DConcurrentRunner                 runner(2);
+
+    runner.set_worker(
+        [gate, done](std::size_t /*id*/)
+        {
+            gate->wait();
+            done->count_down();
+        });
     runner.set_join_timeout(hc_short());
 
     const dt::DConcurrentRunReport rep = runner.run();
@@ -318,6 +331,10 @@ bool tests_crunner_run_timeout_outcome()
     D_HC_CHECK(!rep.success());
     D_HC_CHECK(rep.thread_count == 2u);
     D_HC_CHECK(rep.threads.size() == 2u);
+
+    gate->open();
+
+    D_HC_CHECK(done->wait_for(std::chrono::seconds(10)));
 
     return true;
 }

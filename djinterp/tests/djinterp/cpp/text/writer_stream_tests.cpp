@@ -471,10 +471,10 @@ d_tests_writer_render_to(
     const bool written = _renderer.write_to(stream);
     const bool lost    = _renderer.write_to(refusing_stream);
 
-    return ( (written)                     &&
-             (streamed == _renderer.str()) &&
-             (!streamed.empty())           &&
-             (!lost)                       &&
+    return ( (written)                      &&
+             (streamed == _renderer.str())  &&
+             (!streamed.empty())            &&
+             (!lost)                        &&
              (!refusing_stream.is_valid()) );
 }
 

@@ -50,8 +50,8 @@ d_tests_cvar_alias_enabled(
     // test 2: alias resolves to the same row as primary key
     result = D_TEST_CHECK_MSG(_suite,
                               "alias_enabled_same_flag",
-                              ( (alias_row != NULL)   &&
-                                (primary_row != NULL) &&
+                              ( (alias_row != NULL)    &&
+                                (primary_row != NULL)  &&
                                 (alias_row->flag == primary_row->flag) ),
                               "'enabled' should resolve to same flag as "
                               "'config-enabled'") && result;
@@ -142,16 +142,16 @@ d_tests_cvar_alias_max_indent(
     // test 3: both aliases match the primary row flag
     result = D_TEST_CHECK_MSG(_suite,
                               "alias_indent_max_same_flag",
-                              ( (alias_max != NULL)   &&
-                                (primary_row != NULL) &&
+                              ( (alias_max != NULL)    &&
+                                (primary_row != NULL)  &&
                                 (alias_max->flag == primary_row->flag) ),
                               "'indent-max' should map to same flag as "
                               "'max-indent'") && result;
 
     result = D_TEST_CHECK_MSG(_suite,
                               "alias_indent_level_same_flag",
-                              ( (alias_level != NULL) &&
-                                (primary_row != NULL) &&
+                              ( (alias_level != NULL)  &&
+                                (primary_row != NULL)  &&
                                 (alias_level->flag == primary_row->flag) ),
                               "'indent-level' should map to same flag as "
                               "'max-indent'") && result;

@@ -60,20 +60,20 @@ d_tests_dynload_refused(
     struct dj_dynload_ref ref;
     char                  needle[600];
     const unsigned        inits  = _env->inits;
-    const int             before = d_tests_dynload_mapped(
-                                       d_tests_dynload_needle(_env, needle,
-                                                              sizeof(needle)));
+    const int             before =
+        d_tests_dynload_mapped(d_tests_dynload_needle(_env, needle,
+                                                      sizeof(needle)));
 
     memset(&ref, 0x5A, sizeof(ref));
 
     const int status = d_tests_dynload_load(_suite, _loader, _name, NULL,
                                             _expected, &ref);
 
-    return (status == _expected) &&
-           (ref.loader == NULL) &&
-           (d_dynload_count(_loader) == 0u) &&
-           (_env->inits == inits + _inits) &&
-           (_env->finis == 0u) &&
+    return (status == _expected)             &&
+           (ref.loader == NULL)              &&
+           (d_dynload_count(_loader) == 0u)  &&
+           (_env->inits == inits + _inits)   &&
+           (_env->finis == 0u)               &&
            (d_tests_dynload_mapped(needle) == before);
 }
 
@@ -197,8 +197,8 @@ d_tests_dynload_refuse_lookup(
                                         D_ENV_DYNLOAD_SUFFIX, to, sizeof(to));
     result = D_TEST_CHECK_MSG(_suite, "path",
                               (d_dynload_load(&loader, "fixture", &request,
-                                              &ref) == 0) &&
-                              (d_dynload_release(&ref) == 0) &&
+                                              &ref) == 0)     &&
+                              (d_dynload_release(&ref) == 0)  &&
                               (d_dynload_unload(&loader, "fixture") == 0),
                               "a request may name the file") && result;
 
@@ -240,9 +240,9 @@ d_tests_dynload_refuse_signature(
     d_test_suite_describe(_suite, "signatures wrong in one way each");
 
     result = D_TEST_CHECK_MSG(_suite, "setup",
-                              (d_tests_dynload_env_open(&env)) &&
+                              (d_tests_dynload_env_open(&env))    &&
                               (d_tests_dynload_place(&env, "fixture",
-                                                     "fixture")) &&
+                                                     "fixture"))  &&
                               (d_tests_dynload_loader(&env, &loader, room, 2,
                                                       0) == 0),
                               "a module placed, a loader made") && result;
@@ -281,13 +281,13 @@ d_tests_dynload_refuse_signature(
     }
 
     result = D_TEST_CHECK_MSG(_suite, "bad_signature",
-                              (length > 0) &&
+                              (length > 0)                     &&
                               (d_tests_dynload_write(&env, sig_file, text,
-                                                     length)) &&
+                                                     length))  &&
                               (d_tests_dynload_refused(
                                    _suite, &env, &loader, "fixture",
                                    D_DYNLOAD_STATUS_BAD_SIGNATURE, 0)),
-                              "a changed signature does not verify") &&
+                              "a changed signature does not verify")      &&
              result;
     result = D_TEST_CHECK_MSG(_suite, "untrusted",
                               (d_tests_dynload_sign(&env, "fixture", NULL,
@@ -320,7 +320,7 @@ d_tests_dynload_refuse_signature(
                               (d_tests_dynload_refused(
                                    _suite, &env, &loader, "fixture",
                                    D_DYNLOAD_STATUS_TOO_LARGE, 0)),
-                              "a signature past its limit is TOO_LARGE") &&
+                              "a signature past its limit is TOO_LARGE")  &&
              result;
 
     (void)d_dynload_fini(&loader);
@@ -359,27 +359,27 @@ d_tests_dynload_refuse_bytes(
                               "a loader made") && result;
     result = D_TEST_CHECK_MSG(_suite, "changed",
                               (d_tests_dynload_ready(&env, "fixture",
-                                                     "fixture", NULL)) &&
+                                                     "fixture", NULL))  &&
                               (d_tests_dynload_poke(&env, module, 4000u,
-                                                    0x01u)) &&
+                                                    0x01u))             &&
                               (d_tests_dynload_refused(
                                    _suite, &env, &loader, "fixture",
                                    D_DYNLOAD_STATUS_DIGEST, 0)),
                               "a changed byte is DIGEST") && result;
     result = D_TEST_CHECK_MSG(_suite, "grown",
                               (d_tests_dynload_ready(&env, "fixture",
-                                                     "fixture", NULL)) &&
+                                                     "fixture", NULL))  &&
                               (d_tests_dynload_poke(&env, module, 100000000u,
-                                                    0x00u)) &&
+                                                    0x00u))             &&
                               (d_tests_dynload_refused(
                                    _suite, &env, &loader, "fixture",
                                    D_DYNLOAD_STATUS_DIGEST, 0)),
                               "an added byte is DIGEST") && result;
     result = D_TEST_CHECK_MSG(_suite, "swapped",
                               (d_tests_dynload_ready(&env, "fixture",
-                                                     "fixture", NULL)) &&
+                                                     "fixture", NULL))  &&
                               (d_tests_dynload_place(&env, "fixture_old",
-                                                     "fixture")) &&
+                                                     "fixture"))        &&
                               (d_tests_dynload_refused(
                                    _suite, &env, &loader, "fixture",
                                    D_DYNLOAD_STATUS_DIGEST, 0)),
@@ -389,9 +389,9 @@ d_tests_dynload_refuse_bytes(
                                                      "junk"
                                                      D_ENV_DYNLOAD_SUFFIX,
                                                      JUNK,
-                                                     sizeof(JUNK) - 1u)) &&
+                                                     sizeof(JUNK) - 1u))  &&
                               (d_tests_dynload_sign(&env, "junk", NULL, NULL,
-                                                    NULL, NULL)) &&
+                                                    NULL, NULL))          &&
                               (d_tests_dynload_refused(
                                    _suite, &env, &loader, "junk",
                                    D_DYNLOAD_STATUS_LOAD, 0)),

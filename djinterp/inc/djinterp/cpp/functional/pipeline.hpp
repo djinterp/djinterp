@@ -31,14 +31,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it; below C++11 it is empty. Its concepts need
-* C++20.
+*   None: no knob of its own changes it. Below C++11 it is empty. Its concepts
+* need C++20.
 *
 *
 * path:      /inc/djinterp/cpp/functional/pipeline.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -250,8 +250,7 @@ public:
              typename = typename std::enable_if<
                  is_predicate<Pred, const Type&>::value
              >::type>
-    D_NODISCARD
-    D_CONSTEXPR_CPP14
+    D_NODISCARD D_CONSTEXPR_CPP14
     DFunctionPipeline filter(
         Pred&& _pred
     ) const
@@ -280,8 +279,7 @@ public:
              typename = typename std::enable_if<
                  is_predicate<Pred, const Type&>::value
              >::type>
-    D_NODISCARD
-    D_CONSTEXPR
+    D_NODISCARD D_CONSTEXPR
     DFunctionPipeline filter_not(
         Pred&& _pred
     ) const
@@ -299,8 +297,7 @@ public:
              typename = typename std::enable_if<
                  is_callable<Fn, const Acc&, const Type&>::value
              >::type>
-    D_NODISCARD
-    D_CONSTEXPR_CPP14
+    D_NODISCARD D_CONSTEXPR_CPP14
     Acc fold(
         Acc  _init,
         Fn&& _fn
@@ -344,8 +341,7 @@ public:
 
     // take
     //   method: keeps only the first _n elements.
-    D_NODISCARD
-    D_CONSTEXPR_CPP14
+    D_NODISCARD D_CONSTEXPR_CPP14
     DFunctionPipeline take(
         std::size_t _n
     ) const
@@ -365,8 +361,7 @@ public:
 
     // take_last
     //   method: keeps only the last _n elements.
-    D_NODISCARD
-    D_CONSTEXPR_CPP14
+    D_NODISCARD D_CONSTEXPR_CPP14
     DFunctionPipeline take_last(
         std::size_t _n
     ) const
@@ -394,8 +389,7 @@ public:
              typename = typename std::enable_if<
                  is_predicate<Pred, const Type&>::value
              >::type>
-    D_NODISCARD
-    D_CONSTEXPR_CPP14
+    D_NODISCARD D_CONSTEXPR_CPP14
     DFunctionPipeline take_while(
         Pred&& _pred
     ) const
@@ -422,8 +416,7 @@ public:
 
     // skip
     //   method: removes the first _n elements.
-    D_NODISCARD
-    D_CONSTEXPR_CPP14
+    D_NODISCARD D_CONSTEXPR_CPP14
     DFunctionPipeline skip(
         std::size_t _n
     ) const
@@ -450,8 +443,7 @@ public:
              typename = typename std::enable_if<
                  is_predicate<Pred, const Type&>::value
              >::type>
-    D_NODISCARD
-    D_CONSTEXPR_CPP14
+    D_NODISCARD D_CONSTEXPR_CPP14
     DFunctionPipeline skip_while(
         Pred&& _pred
     ) const
@@ -480,8 +472,7 @@ public:
 
     // slice
     //   method: takes elements in range [start, end) with given step.
-    D_NODISCARD
-    D_CONSTEXPR_CPP14
+    D_NODISCARD D_CONSTEXPR_CPP14
     DFunctionPipeline slice(
         std::size_t _start,
         std::size_t _end,
@@ -507,8 +498,7 @@ public:
 
     // distinct
     //   method: removes duplicate elements using operator==.
-    D_NODISCARD
-    D_CONSTEXPR_CPP14
+    D_NODISCARD D_CONSTEXPR_CPP14
     DFunctionPipeline distinct() const
     {
         if (m_has_error)
@@ -546,8 +536,7 @@ public:
              typename = typename std::enable_if<
                  is_callable<Eq, const Type&, const Type&>::value
              >::type>
-    D_NODISCARD
-    D_CONSTEXPR_CPP14
+    D_NODISCARD D_CONSTEXPR_CPP14
     DFunctionPipeline distinct(
         Eq&& _eq
     ) const
@@ -583,8 +572,7 @@ public:
 
     // reversed
     //   method: returns a pipeline with elements in reverse order.
-    D_NODISCARD
-    D_CONSTEXPR_CPP14
+    D_NODISCARD D_CONSTEXPR_CPP14
     DFunctionPipeline reversed() const
     {
         if (m_has_error)
@@ -603,8 +591,7 @@ public:
              typename = typename std::enable_if<
                  is_callable<Compare, const Type&, const Type&>::value
              >::type>
-    D_NODISCARD
-    D_CONSTEXPR_CPP14
+    D_NODISCARD D_CONSTEXPR_CPP14
     DFunctionPipeline sorted(
         Compare&& _cmp
     ) const
@@ -624,8 +611,7 @@ public:
 
     // sorted (default ordering)
     //   method: returns a pipeline sorted with operator<.
-    D_NODISCARD
-    D_CONSTEXPR
+    D_NODISCARD D_CONSTEXPR
     DFunctionPipeline sorted() const
     {
         return sorted([](const Type& _a, const Type& _b)
@@ -644,8 +630,7 @@ public:
              typename = typename std::enable_if<
                  is_callable<Fn, const Type&>::value
              >::type>
-    D_NODISCARD
-    D_CONSTEXPR_CPP14
+    D_NODISCARD D_CONSTEXPR_CPP14
     DFunctionPipeline<ResultType> flat_map(
         Fn&& _fn
     ) const
@@ -676,8 +661,7 @@ public:
              typename = typename std::enable_if<
                  is_predicate<Pred, const Type&>::value
              >::type>
-    D_NODISCARD
-    D_CONSTEXPR_CPP14
+    D_NODISCARD D_CONSTEXPR_CPP14
     std::pair<DFunctionPipeline, DFunctionPipeline> partition_pipe(
         Pred&& _pred
     ) const
@@ -716,8 +700,7 @@ public:
              typename = typename std::enable_if<
                  is_callable<KeyFn, const Type&>::value
              >::type>
-    D_NODISCARD
-    D_CONSTEXPR_CPP14
+    D_NODISCARD D_CONSTEXPR_CPP14
     std::map<KeyType, std::vector<Type>> group_by(
         KeyFn&& _key_fn
     ) const
@@ -745,8 +728,7 @@ public:
              typename = typename std::enable_if<
                  is_callable<Fn, const Type&, const Other&>::value
              >::type>
-    D_NODISCARD
-    D_CONSTEXPR_CPP14
+    D_NODISCARD D_CONSTEXPR_CPP14
     DFunctionPipeline<ResultType> zip_with(
         const DFunctionPipeline<Other>& _other,
         Fn&&                            _fn
@@ -784,8 +766,7 @@ public:
     // can coexist with the rvalue (&&) overload; the original left it
     // unqualified, which is ill-formed against a ref-qualified sibling.
     // (fixed 2026-05-27)
-    D_NODISCARD
-    D_CONSTEXPR
+    D_NODISCARD D_CONSTEXPR
     std::vector<Type> to_vector() const &
     {
         return m_data;
@@ -793,8 +774,7 @@ public:
 
     // to_vector (move)
     //   method: moves the pipeline data out.
-    D_NODISCARD
-    D_CONSTEXPR_CPP14
+    D_NODISCARD D_CONSTEXPR_CPP14
     std::vector<Type> to_vector() &&
     {
         return std::move(m_data);
@@ -807,8 +787,7 @@ public:
              typename = typename std::enable_if<
                  is_callable<Fn, const Type&, const Type&>::value
              >::type>
-    D_NODISCARD
-    D_CONSTEXPR_CPP14
+    D_NODISCARD D_CONSTEXPR_CPP14
     Type reduce(
         Fn&& _fn
     ) const
@@ -830,8 +809,7 @@ public:
              typename = typename std::enable_if<
                  is_predicate<Pred, const Type&>::value
              >::type>
-    D_NODISCARD
-    D_CONSTEXPR_CPP14
+    D_NODISCARD D_CONSTEXPR_CPP14
     bool any(
         Pred&& _pred
     ) const
@@ -855,8 +833,7 @@ public:
              typename = typename std::enable_if<
                  is_predicate<Pred, const Type&>::value
              >::type>
-    D_NODISCARD
-    D_CONSTEXPR_CPP14
+    D_NODISCARD D_CONSTEXPR_CPP14
     bool all(
         Pred&& _pred
     ) const
@@ -880,8 +857,7 @@ public:
              typename = typename std::enable_if<
                  is_predicate<Pred, const Type&>::value
              >::type>
-    D_NODISCARD
-    D_CONSTEXPR
+    D_NODISCARD D_CONSTEXPR
     bool none(
         Pred&& _pred
     ) const
@@ -895,8 +871,7 @@ public:
              typename = typename std::enable_if<
                  is_predicate<Pred, const Type&>::value
              >::type>
-    D_NODISCARD
-    D_CONSTEXPR_CPP14
+    D_NODISCARD D_CONSTEXPR_CPP14
     std::size_t count(
         Pred&& _pred
     ) const
@@ -950,8 +925,7 @@ public:
         return m_data;
     }
 
-    D_NODISCARD
-    D_CONSTEXPR
+    D_NODISCARD D_CONSTEXPR
     const Type& operator[](
         std::size_t _idx
     ) const { return m_data[_idx]; }

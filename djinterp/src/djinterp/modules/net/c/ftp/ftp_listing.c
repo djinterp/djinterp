@@ -114,8 +114,8 @@ d_ftp_internal_read_clock(
     const struct dj_pack_text minutes = { _token.data + colon + 1u, 2u };
 
     // digits on either side of the colon
-    if ( (_token.data[colon] != ':')           ||
-         (!d_ftp_internal_is_number(hours))    ||
+    if ( (_token.data[colon] != ':')         ||
+         (!d_ftp_internal_is_number(hours))  ||
          (!d_ftp_internal_is_number(minutes)) )
     {
         return false;

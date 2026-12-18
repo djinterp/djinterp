@@ -456,8 +456,8 @@ d_internal_json_skip_space(
             _reader->offset += 1u;
 
             // CR LF is one line break
-            if ( (c == '\r')                          &&
-                 (d_internal_json_left(_reader) > 0u) &&
+            if ( (c == '\r')                           &&
+                 (d_internal_json_left(_reader) > 0u)  &&
                  (d_internal_json_byte(_reader,
                                        0u) == '\n') )
             {
@@ -599,9 +599,9 @@ d_internal_json_unexpected(
         {
             _why = "JSON quotes a string with '\"'";
         }
-        else if ( (code_point == 0x0Bu) ||
-                  (code_point == 0x0Cu) ||
-                  (code_point == 0xA0u) ||
+        else if ( (code_point == 0x0Bu)  ||
+                  (code_point == 0x0Cu)  ||
+                  (code_point == 0xA0u)  ||
                   (code_point == 0xFEFFu) )
         {
             _why = "JSON's space is space, tab, line feed and carriage return";
@@ -692,11 +692,11 @@ d_internal_json_scan_word(
 
         // a byte outside the run ends it
         if ( !( ( (c >= 'a') &&
-                  (c <= 'z') ) ||
+                  (c <= 'z') )  ||
                 ( (c >= 'A') &&
-                  (c <= 'Z') ) ||
+                  (c <= 'Z') )  ||
                 ( (c >= '0') &&
-                  (c <= '9') ) ||
+                  (c <= '9') )  ||
                 (c == '_') ) )
         {
             break;
@@ -928,8 +928,8 @@ d_internal_json_digits(
     uint32_t n = 0u;
 
     // the run of decimal digits
-    while ( (n < _size)       &&
-            (_text[n] >= '0') &&
+    while ( (n < _size)        &&
+            (_text[n] >= '0')  &&
             (_text[n] <= '9') )
     {
         n += 1u;
@@ -1299,10 +1299,9 @@ d_internal_json_bad_escape(
                                     0u);
     }
 
-    const struct dj_parse_diag_fact fact =
-        d_parse_diag_fact_text("escape",
-                               _text,
-                               1u + length);
+    const struct dj_parse_diag_fact fact = d_parse_diag_fact_text("escape",
+                                                                  _text,
+                                                                  1u + length);
 
     return d_internal_json_fail(_reader,
                                 _event,
@@ -1352,10 +1351,9 @@ d_internal_json_bad_hex(
 
     shown += (n > 0u) ? n : 1u;
 
-    const struct dj_parse_diag_fact fact =
-        d_parse_diag_fact_text("escape",
-                               _text,
-                               shown);
+    const struct dj_parse_diag_fact fact = d_parse_diag_fact_text("escape",
+                                                                  _text,
+                                                                  shown);
 
     return d_internal_json_fail(_reader,
                                 _event,
@@ -1476,10 +1474,10 @@ d_internal_json_escape_u(
     const uint32_t    left = d_internal_json_left(_reader);
 
     // a high surrogate followed by another `\u` escape may begin a pair
-    if ( (_value >= 0xD800u) &&
-         (_value <= 0xDBFFu) &&
-         (left >= 12u)       &&
-         (text[6] == '\\')   &&
+    if ( (_value >= 0xD800u)  &&
+         (_value <= 0xDBFFu)  &&
+         (left >= 12u)        &&
+         (text[6] == '\\')    &&
          (text[7] == 'u') )
     {
         const long low = d_internal_json_u4(text + 6,
@@ -1919,9 +1917,9 @@ d_internal_json_value(
                                       _event,
                                       (int)D_PARSE_JSON_EVENT_STRING);
     }
-    else if ( (c == '-')     ||
+    else if ( (c == '-')      ||
               ( (c >= '0') &&
-                (c <= '9') ) ||
+                (c <= '9') )  ||
               (c == '.') )
     {
         kind = d_internal_json_number(_reader,
@@ -2369,9 +2367,9 @@ d_parse_json_next(
 
     // RFC 8259 lets a reader pass over a byte-order mark at the start; it is
     // no character a person sees, so the column stays where it was
-    if ( (_reader->state == (uint8_t)D_INTERNAL_JSON_TOP) &&
-         (_reader->offset == 0u)                          &&
-         (d_internal_json_left(_reader) >= 3u)            &&
+    if ( (_reader->state == (uint8_t)D_INTERNAL_JSON_TOP)  &&
+         (_reader->offset == 0u)                           &&
+         (d_internal_json_left(_reader) >= 3u)             &&
          (memcmp(_reader->source->text,
                  "\xEF\xBB\xBF",
                  3u) == 0) )
@@ -2468,11 +2466,11 @@ d_parse_json_event_decode(
 {
     // refuse what cannot be decoded: no reader, no event, an event with no
     // string, or too little room
-    if ( (_reader == NULL)                                        ||
-         (_event == NULL)                                         ||
+    if ( (_reader == NULL)                                         ||
+         (_event == NULL)                                          ||
          ( (_event->kind != (uint8_t)D_PARSE_JSON_EVENT_NAME) &&
-           (_event->kind != (uint8_t)D_PARSE_JSON_EVENT_STRING) ) ||
-         (_capacity < _event->size)                               ||
+           (_event->kind != (uint8_t)D_PARSE_JSON_EVENT_STRING) )  ||
+         (_capacity < _event->size)                                ||
          ( (_out == NULL) &&
            (_event->size > 0u) ) )
     {

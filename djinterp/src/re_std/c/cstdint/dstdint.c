@@ -61,15 +61,15 @@
 // <signal.h> is an #error unless the build asks for its emulation. The two
 // headers are included at the end of this unit, where their types are
 // needed, and not here (see "The C library's types")
-#if ( (defined(__STDC_HOSTED__)) &&                                           \
+#if ( defined(__STDC_HOSTED__) &&                                             \
       (__STDC_HOSTED__ == 0) )
     #define D_INTERNAL_STDINT_VERIFY_SIGNAL 0
     #define D_INTERNAL_STDINT_VERIFY_WCHAR  0
 #elif defined(__has_include)
     #if ( (__has_include(<signal.h>))  &&                                     \
-          (!defined(__AVR__))          &&                                     \
-          ( (!defined(__wasi__)) ||                                           \
-            (defined(_WASI_EMULATED_SIGNAL)) ) )
+          !defined(__AVR__)            &&                                     \
+          ( !defined(__wasi__) ||                                             \
+            defined(_WASI_EMULATED_SIGNAL) ) )
         #define D_INTERNAL_STDINT_VERIFY_SIGNAL 1
     #else
         #define D_INTERNAL_STDINT_VERIFY_SIGNAL 0
@@ -133,11 +133,11 @@ it implemented _Generic, in 4.9 (4.8.5 is the system compiler of CentOS 7);
 a C11 build there checks what a C99 build does.
 */
 #if ( (RE_STD_LANG_IS_CPP == 1)       ||                                      \
-      (!defined(__STDC_VERSION__)) )
+      !defined(__STDC_VERSION__) )
     #define D_INTERNAL_STDINT_HAS_GENERIC 0
 #elif (__STDC_VERSION__ < 201112L)
     #define D_INTERNAL_STDINT_HAS_GENERIC 0
-#elif ( (defined(RE_STD_COMPILER_GCC)) &&                                     \
+#elif ( defined(RE_STD_COMPILER_GCC) &&                                       \
         (!RE_STD_COMPILER_VERSION_AT_LEAST(4, 9, 0)) )
     #define D_INTERNAL_STDINT_HAS_GENERIC 0
 #else
@@ -319,12 +319,12 @@ RE_STD_HAS_HEADER_INTTYPES as 1 where it is there and was not found; add the
 library's row to dstdint.h, 2.4.2; or pin the header's own backend
 (RE_STD_CFG_STDINT_BACKEND), which declares the compiler's types.
 */
-#if ( (RE_STD_STDINT_BACKEND == RE_STD_CFG_STDINT_BACKEND_PLATFORM) &&        \
-      (RE_STD_INTERNAL_STDINT_FAST_FROM == 0)                       &&        \
-      ( ( (defined(INT_FAST8_MAX))  && (!defined(PRIdFAST8)) )  ||            \
-        ( (defined(INT_FAST16_MAX)) && (!defined(PRIdFAST16)) ) ||            \
-        ( (defined(INT_FAST32_MAX)) && (!defined(PRIdFAST32)) ) ||            \
-        ( (defined(INT_FAST64_MAX)) && (!defined(PRIdFAST64)) ) ) )
+#if ( (RE_STD_STDINT_BACKEND == RE_STD_CFG_STDINT_BACKEND_PLATFORM)  &&       \
+      (RE_STD_INTERNAL_STDINT_FAST_FROM == 0)                        &&       \
+      ( ( defined(INT_FAST8_MAX)  && !defined(PRIdFAST8) )   ||               \
+        ( defined(INT_FAST16_MAX) && !defined(PRIdFAST16) )  ||               \
+        ( defined(INT_FAST32_MAX) && !defined(PRIdFAST32) )  ||               \
+        ( defined(INT_FAST64_MAX) && !defined(PRIdFAST64) ) ) )
     #error "dstdint.h: the int_fastN_t types of this <stdint.h> have no formats"
 #endif
 
@@ -336,177 +336,177 @@ test. An exact-width family also implies the minimum-width family of its
 width. The 8-bit families' scanf formats are required only where the language
 has their `hh` modifier.
 */
-#if ( (defined(INT8_MAX))                                   &&                \
-      ( (!defined(INT8_MIN))   || (!defined(UINT8_MAX))     ||                \
-        (!defined(PRId8))      || (!defined(PRIi8))         ||                \
-        (!defined(PRIo8))      || (!defined(PRIu8))         ||                \
-        (!defined(PRIx8))      || (!defined(PRIX8))         ||                \
-        (!defined(INT_LEAST8_MAX)) ) )
+#if ( defined(INT8_MAX)                                   &&                  \
+      ( !defined(INT8_MIN)   || !defined(UINT8_MAX)  ||                       \
+        !defined(PRId8)      || !defined(PRIi8)      ||                       \
+        !defined(PRIo8)      || !defined(PRIu8)      ||                       \
+        !defined(PRIx8)      || !defined(PRIX8)      ||                       \
+        !defined(INT_LEAST8_MAX) ) )
     #error "dstdint.h: the int8_t family is incomplete"
 #endif
 
-#if ( (defined(INT16_MAX))                                  &&                \
-      ( (!defined(INT16_MIN))  || (!defined(UINT16_MAX))    ||                \
-        (!defined(PRId16))     || (!defined(PRIi16))        ||                \
-        (!defined(PRIo16))     || (!defined(PRIu16))        ||                \
-        (!defined(PRIx16))     || (!defined(PRIX16))        ||                \
-        (!defined(SCNd16))     || (!defined(SCNi16))        ||                \
-        (!defined(SCNo16))     || (!defined(SCNu16))        ||                \
-        (!defined(SCNx16))     || (!defined(INT_LEAST16_MAX)) ) )
+#if ( defined(INT16_MAX)                                  &&                  \
+      ( !defined(INT16_MIN)  || !defined(UINT16_MAX)  ||                      \
+        !defined(PRId16)     || !defined(PRIi16)      ||                      \
+        !defined(PRIo16)     || !defined(PRIu16)      ||                      \
+        !defined(PRIx16)     || !defined(PRIX16)      ||                      \
+        !defined(SCNd16)     || !defined(SCNi16)      ||                      \
+        !defined(SCNo16)     || !defined(SCNu16)      ||                      \
+        !defined(SCNx16)     || !defined(INT_LEAST16_MAX) ) )
     #error "dstdint.h: the int16_t family is incomplete"
 #endif
 
-#if ( (defined(INT32_MAX))                                  &&                \
-      ( (!defined(INT32_MIN))  || (!defined(UINT32_MAX))    ||                \
-        (!defined(PRId32))     || (!defined(PRIi32))        ||                \
-        (!defined(PRIo32))     || (!defined(PRIu32))        ||                \
-        (!defined(PRIx32))     || (!defined(PRIX32))        ||                \
-        (!defined(SCNd32))     || (!defined(SCNi32))        ||                \
-        (!defined(SCNo32))     || (!defined(SCNu32))        ||                \
-        (!defined(SCNx32))     || (!defined(INT_LEAST32_MAX)) ) )
+#if ( defined(INT32_MAX)                                  &&                  \
+      ( !defined(INT32_MIN)  || !defined(UINT32_MAX)  ||                      \
+        !defined(PRId32)     || !defined(PRIi32)      ||                      \
+        !defined(PRIo32)     || !defined(PRIu32)      ||                      \
+        !defined(PRIx32)     || !defined(PRIX32)      ||                      \
+        !defined(SCNd32)     || !defined(SCNi32)      ||                      \
+        !defined(SCNo32)     || !defined(SCNu32)      ||                      \
+        !defined(SCNx32)     || !defined(INT_LEAST32_MAX) ) )
     #error "dstdint.h: the int32_t family is incomplete"
 #endif
 
 #if ( (RE_STD_HAS_INT64)                                  &&                \
-      ( (!defined(INT64_MIN))  || (!defined(UINT64_MAX))    ||                \
-        (!defined(PRId64))     || (!defined(PRIi64))        ||                \
-        (!defined(PRIo64))     || (!defined(PRIu64))        ||                \
-        (!defined(PRIx64))     || (!defined(PRIX64))        ||                \
-        (!defined(SCNd64))     || (!defined(SCNi64))        ||                \
-        (!defined(SCNo64))     || (!defined(SCNu64))        ||                \
-        (!defined(SCNx64))     || (!defined(INT_LEAST64_MAX)) ) )
+      ( !defined(INT64_MIN)  || !defined(UINT64_MAX)  ||                      \
+        !defined(PRId64)     || !defined(PRIi64)      ||                      \
+        !defined(PRIo64)     || !defined(PRIu64)      ||                      \
+        !defined(PRIx64)     || !defined(PRIX64)      ||                      \
+        !defined(SCNd64)     || !defined(SCNi64)      ||                      \
+        !defined(SCNo64)     || !defined(SCNu64)      ||                      \
+        !defined(SCNx64)     || !defined(INT_LEAST64_MAX) ) )
     #error "dstdint.h: the int64_t family is incomplete"
 #endif
 
-#if ( (defined(INT_LEAST8_MAX))                             &&                \
-      ( (!defined(INT_LEAST8_MIN))  || (!defined(UINT_LEAST8_MAX))  ||        \
-        (!defined(INT8_C))          || (!defined(UINT8_C))          ||        \
-        (!defined(PRIdLEAST8))      || (!defined(PRIiLEAST8))       ||        \
-        (!defined(PRIoLEAST8))      || (!defined(PRIuLEAST8))       ||        \
-        (!defined(PRIxLEAST8))      || (!defined(PRIXLEAST8)) ) )
+#if ( defined(INT_LEAST8_MAX)                             &&                  \
+      ( !defined(INT_LEAST8_MIN)  || !defined(UINT_LEAST8_MAX)  ||            \
+        !defined(INT8_C)          || !defined(UINT8_C)          ||            \
+        !defined(PRIdLEAST8)      || !defined(PRIiLEAST8)       ||            \
+        !defined(PRIoLEAST8)      || !defined(PRIuLEAST8)       ||            \
+        !defined(PRIxLEAST8)      || !defined(PRIXLEAST8) ) )
     #error "dstdint.h: the int_least8_t family is incomplete"
 #endif
 
-#if ( (defined(INT_LEAST16_MAX))                            &&                \
-      ( (!defined(INT_LEAST16_MIN)) || (!defined(UINT_LEAST16_MAX)) ||        \
-        (!defined(INT16_C))         || (!defined(UINT16_C))         ||        \
-        (!defined(PRIdLEAST16))     || (!defined(PRIiLEAST16))      ||        \
-        (!defined(PRIoLEAST16))     || (!defined(PRIuLEAST16))      ||        \
-        (!defined(PRIxLEAST16))     || (!defined(PRIXLEAST16))      ||        \
-        (!defined(SCNdLEAST16))     || (!defined(SCNiLEAST16))      ||        \
-        (!defined(SCNoLEAST16))     || (!defined(SCNuLEAST16))      ||        \
-        (!defined(SCNxLEAST16)) ) )
+#if ( defined(INT_LEAST16_MAX)                            &&                  \
+      ( !defined(INT_LEAST16_MIN) || !defined(UINT_LEAST16_MAX)  ||           \
+        !defined(INT16_C)         || !defined(UINT16_C)          ||           \
+        !defined(PRIdLEAST16)     || !defined(PRIiLEAST16)       ||           \
+        !defined(PRIoLEAST16)     || !defined(PRIuLEAST16)       ||           \
+        !defined(PRIxLEAST16)     || !defined(PRIXLEAST16)       ||           \
+        !defined(SCNdLEAST16)     || !defined(SCNiLEAST16)       ||           \
+        !defined(SCNoLEAST16)     || !defined(SCNuLEAST16)       ||           \
+        !defined(SCNxLEAST16) ) )
     #error "dstdint.h: the int_least16_t family is incomplete"
 #endif
 
-#if ( (defined(INT_LEAST32_MAX))                            &&                \
-      ( (!defined(INT_LEAST32_MIN)) || (!defined(UINT_LEAST32_MAX)) ||        \
-        (!defined(INT32_C))         || (!defined(UINT32_C))         ||        \
-        (!defined(PRIdLEAST32))     || (!defined(PRIiLEAST32))      ||        \
-        (!defined(PRIoLEAST32))     || (!defined(PRIuLEAST32))      ||        \
-        (!defined(PRIxLEAST32))     || (!defined(PRIXLEAST32))      ||        \
-        (!defined(SCNdLEAST32))     || (!defined(SCNiLEAST32))      ||        \
-        (!defined(SCNoLEAST32))     || (!defined(SCNuLEAST32))      ||        \
-        (!defined(SCNxLEAST32)) ) )
+#if ( defined(INT_LEAST32_MAX)                            &&                  \
+      ( !defined(INT_LEAST32_MIN) || !defined(UINT_LEAST32_MAX)  ||           \
+        !defined(INT32_C)         || !defined(UINT32_C)          ||           \
+        !defined(PRIdLEAST32)     || !defined(PRIiLEAST32)       ||           \
+        !defined(PRIoLEAST32)     || !defined(PRIuLEAST32)       ||           \
+        !defined(PRIxLEAST32)     || !defined(PRIXLEAST32)       ||           \
+        !defined(SCNdLEAST32)     || !defined(SCNiLEAST32)       ||           \
+        !defined(SCNoLEAST32)     || !defined(SCNuLEAST32)       ||           \
+        !defined(SCNxLEAST32) ) )
     #error "dstdint.h: the int_least32_t family is incomplete"
 #endif
 
-#if ( (defined(INT_LEAST64_MAX))                            &&                \
-      ( (!defined(INT_LEAST64_MIN)) || (!defined(UINT_LEAST64_MAX)) ||        \
-        (!defined(INT64_C))         || (!defined(UINT64_C))         ||        \
-        (!defined(PRIdLEAST64))     || (!defined(PRIiLEAST64))      ||        \
-        (!defined(PRIoLEAST64))     || (!defined(PRIuLEAST64))      ||        \
-        (!defined(PRIxLEAST64))     || (!defined(PRIXLEAST64))      ||        \
-        (!defined(SCNdLEAST64))     || (!defined(SCNiLEAST64))      ||        \
-        (!defined(SCNoLEAST64))     || (!defined(SCNuLEAST64))      ||        \
-        (!defined(SCNxLEAST64)) ) )
+#if ( defined(INT_LEAST64_MAX)                            &&                  \
+      ( !defined(INT_LEAST64_MIN) || !defined(UINT_LEAST64_MAX)  ||           \
+        !defined(INT64_C)         || !defined(UINT64_C)          ||           \
+        !defined(PRIdLEAST64)     || !defined(PRIiLEAST64)       ||           \
+        !defined(PRIoLEAST64)     || !defined(PRIuLEAST64)       ||           \
+        !defined(PRIxLEAST64)     || !defined(PRIXLEAST64)       ||           \
+        !defined(SCNdLEAST64)     || !defined(SCNiLEAST64)       ||           \
+        !defined(SCNoLEAST64)     || !defined(SCNuLEAST64)       ||           \
+        !defined(SCNxLEAST64) ) )
     #error "dstdint.h: the int_least64_t family is incomplete"
 #endif
 
-#if ( (defined(INTPTR_MAX))                                 &&                \
-      ( (!defined(INTPTR_MIN)) || (!defined(UINTPTR_MAX))   ||                \
-        (!defined(PRIdPTR))    || (!defined(PRIiPTR))       ||                \
-        (!defined(PRIoPTR))    || (!defined(PRIuPTR))       ||                \
-        (!defined(PRIxPTR))    || (!defined(PRIXPTR))       ||                \
-        (!defined(SCNdPTR))    || (!defined(SCNiPTR))       ||                \
-        (!defined(SCNoPTR))    || (!defined(SCNuPTR))       ||                \
-        (!defined(SCNxPTR)) ) )
+#if ( defined(INTPTR_MAX)                                 &&                  \
+      ( !defined(INTPTR_MIN) || !defined(UINTPTR_MAX)  ||                     \
+        !defined(PRIdPTR)    || !defined(PRIiPTR)      ||                     \
+        !defined(PRIoPTR)    || !defined(PRIuPTR)      ||                     \
+        !defined(PRIxPTR)    || !defined(PRIXPTR)      ||                     \
+        !defined(SCNdPTR)    || !defined(SCNiPTR)      ||                     \
+        !defined(SCNoPTR)    || !defined(SCNuPTR)      ||                     \
+        !defined(SCNxPTR) ) )
     #error "dstdint.h: the intptr_t family is incomplete"
 #endif
 
-#if ( (defined(INTMAX_MAX))                                 &&                \
-      ( (!defined(INTMAX_MIN)) || (!defined(UINTMAX_MAX))   ||                \
-        (!defined(INTMAX_C))   || (!defined(UINTMAX_C))     ||                \
-        (!defined(PRIdMAX))    || (!defined(PRIiMAX))       ||                \
-        (!defined(PRIoMAX))    || (!defined(PRIuMAX))       ||                \
-        (!defined(PRIxMAX))    || (!defined(PRIXMAX))       ||                \
-        (!defined(SCNdMAX))    || (!defined(SCNiMAX))       ||                \
-        (!defined(SCNoMAX))    || (!defined(SCNuMAX))       ||                \
-        (!defined(SCNxMAX)) ) )
+#if ( defined(INTMAX_MAX)                                 &&                  \
+      ( !defined(INTMAX_MIN) || !defined(UINTMAX_MAX)  ||                     \
+        !defined(INTMAX_C)   || !defined(UINTMAX_C)    ||                     \
+        !defined(PRIdMAX)    || !defined(PRIiMAX)      ||                     \
+        !defined(PRIoMAX)    || !defined(PRIuMAX)      ||                     \
+        !defined(PRIxMAX)    || !defined(PRIXMAX)      ||                     \
+        !defined(SCNdMAX)    || !defined(SCNiMAX)      ||                     \
+        !defined(SCNoMAX)    || !defined(SCNuMAX)      ||                     \
+        !defined(SCNxMAX) ) )
     #error "dstdint.h: the intmax_t family is incomplete"
 #endif
 
 #if (RE_STD_INTERNAL_STDINT_HAS_HH == 1)
-    #if ( (defined(INT8_MAX))           &&                                    \
-          ( (!defined(SCNd8)) || (!defined(SCNi8)) ||                         \
-            (!defined(SCNo8)) || (!defined(SCNu8)) ||                         \
-            (!defined(SCNx8)) ) )
+    #if ( defined(INT8_MAX)           &&                                      \
+          ( !defined(SCNd8) || !defined(SCNi8)  ||                            \
+            !defined(SCNo8) || !defined(SCNu8)  ||                            \
+            !defined(SCNx8) ) )
         #error "dstdint.h: the int8_t family lacks its scanf formats"
     #endif
 
-    #if ( (defined(INT_LEAST8_MAX))     &&                                    \
-          ( (!defined(SCNdLEAST8)) || (!defined(SCNiLEAST8)) ||               \
-            (!defined(SCNoLEAST8)) || (!defined(SCNuLEAST8)) ||               \
-            (!defined(SCNxLEAST8)) ) )
+    #if ( defined(INT_LEAST8_MAX)     &&                                      \
+          ( !defined(SCNdLEAST8) || !defined(SCNiLEAST8)  ||                  \
+            !defined(SCNoLEAST8) || !defined(SCNuLEAST8)  ||                  \
+            !defined(SCNxLEAST8) ) )
         #error "dstdint.h: the int_least8_t family lacks its scanf formats"
     #endif
 
-    #if ( (defined(INT_FAST8_MAX))      &&                                    \
-          ( (!defined(SCNdFAST8)) || (!defined(SCNiFAST8)) ||                 \
-            (!defined(SCNoFAST8)) || (!defined(SCNuFAST8)) ||                 \
-            (!defined(SCNxFAST8)) ) )
+    #if ( defined(INT_FAST8_MAX)      &&                                      \
+          ( !defined(SCNdFAST8) || !defined(SCNiFAST8)  ||                    \
+            !defined(SCNoFAST8) || !defined(SCNuFAST8)  ||                    \
+            !defined(SCNxFAST8) ) )
         #error "dstdint.h: the int_fast8_t family lacks its scanf formats"
     #endif
 #endif  // RE_STD_INTERNAL_STDINT_HAS_HH == 1
 
-#if ( (defined(INT_FAST8_MAX))                            &&                  \
-      ( (!defined(INT_FAST8_MIN)) || (!defined(UINT_FAST8_MAX)) ||            \
-        (!defined(PRIdFAST8))      || (!defined(PRIiFAST8))       ||          \
-        (!defined(PRIoFAST8))      || (!defined(PRIuFAST8))       ||          \
-        (!defined(PRIxFAST8))      || (!defined(PRIXFAST8)) ) )
+#if ( defined(INT_FAST8_MAX)                            &&                    \
+      ( !defined(INT_FAST8_MIN) || !defined(UINT_FAST8_MAX)  ||               \
+        !defined(PRIdFAST8)      || !defined(PRIiFAST8)      ||               \
+        !defined(PRIoFAST8)      || !defined(PRIuFAST8)      ||               \
+        !defined(PRIxFAST8)      || !defined(PRIXFAST8) ) )
     #error "dstdint.h: the int_fast8_t family is incomplete"
 #endif
 
-#if ( (defined(INT_FAST16_MAX))                           &&                  \
-      ( (!defined(INT_FAST16_MIN)) || (!defined(UINT_FAST16_MAX)) ||          \
-        (!defined(PRIdFAST16))      || (!defined(PRIiFAST16))       ||        \
-        (!defined(PRIoFAST16))      || (!defined(PRIuFAST16))       ||        \
-        (!defined(PRIxFAST16))      || (!defined(PRIXFAST16))       ||        \
-        (!defined(SCNdFAST16))      || (!defined(SCNiFAST16))       ||        \
-        (!defined(SCNoFAST16))      || (!defined(SCNuFAST16))       ||        \
-        (!defined(SCNxFAST16)) ) )
+#if ( defined(INT_FAST16_MAX)                           &&                    \
+      ( !defined(INT_FAST16_MIN) || !defined(UINT_FAST16_MAX)  ||             \
+        !defined(PRIdFAST16)      || !defined(PRIiFAST16)      ||             \
+        !defined(PRIoFAST16)      || !defined(PRIuFAST16)      ||             \
+        !defined(PRIxFAST16)      || !defined(PRIXFAST16)      ||             \
+        !defined(SCNdFAST16)      || !defined(SCNiFAST16)      ||             \
+        !defined(SCNoFAST16)      || !defined(SCNuFAST16)      ||             \
+        !defined(SCNxFAST16) ) )
     #error "dstdint.h: the int_fast16_t family is incomplete"
 #endif
 
-#if ( (defined(INT_FAST32_MAX))                           &&                  \
-      ( (!defined(INT_FAST32_MIN)) || (!defined(UINT_FAST32_MAX)) ||          \
-        (!defined(PRIdFAST32))      || (!defined(PRIiFAST32))       ||        \
-        (!defined(PRIoFAST32))      || (!defined(PRIuFAST32))       ||        \
-        (!defined(PRIxFAST32))      || (!defined(PRIXFAST32))       ||        \
-        (!defined(SCNdFAST32))      || (!defined(SCNiFAST32))       ||        \
-        (!defined(SCNoFAST32))      || (!defined(SCNuFAST32))       ||        \
-        (!defined(SCNxFAST32)) ) )
+#if ( defined(INT_FAST32_MAX)                           &&                    \
+      ( !defined(INT_FAST32_MIN) || !defined(UINT_FAST32_MAX)  ||             \
+        !defined(PRIdFAST32)      || !defined(PRIiFAST32)      ||             \
+        !defined(PRIoFAST32)      || !defined(PRIuFAST32)      ||             \
+        !defined(PRIxFAST32)      || !defined(PRIXFAST32)      ||             \
+        !defined(SCNdFAST32)      || !defined(SCNiFAST32)      ||             \
+        !defined(SCNoFAST32)      || !defined(SCNuFAST32)      ||             \
+        !defined(SCNxFAST32) ) )
     #error "dstdint.h: the int_fast32_t family is incomplete"
 #endif
 
-#if ( (defined(INT_FAST64_MAX))                           &&                  \
-      ( (!defined(INT_FAST64_MIN)) || (!defined(UINT_FAST64_MAX)) ||          \
-        (!defined(PRIdFAST64))      || (!defined(PRIiFAST64))       ||        \
-        (!defined(PRIoFAST64))      || (!defined(PRIuFAST64))       ||        \
-        (!defined(PRIxFAST64))      || (!defined(PRIXFAST64))       ||        \
-        (!defined(SCNdFAST64))      || (!defined(SCNiFAST64))       ||        \
-        (!defined(SCNoFAST64))      || (!defined(SCNuFAST64))       ||        \
-        (!defined(SCNxFAST64)) ) )
+#if ( defined(INT_FAST64_MAX)                           &&                    \
+      ( !defined(INT_FAST64_MIN) || !defined(UINT_FAST64_MAX)  ||             \
+        !defined(PRIdFAST64)      || !defined(PRIiFAST64)      ||             \
+        !defined(PRIoFAST64)      || !defined(PRIuFAST64)      ||             \
+        !defined(PRIxFAST64)      || !defined(PRIXFAST64)      ||             \
+        !defined(SCNdFAST64)      || !defined(SCNiFAST64)      ||             \
+        !defined(SCNoFAST64)      || !defined(SCNuFAST64)      ||             \
+        !defined(SCNxFAST64) ) )
     #error "dstdint.h: the int_fast64_t family is incomplete"
 #endif
 
@@ -518,162 +518,162 @@ a type the header does not declare - the fastest minimum-width formats once
 were, on the own backend - would make a program that tests the limit macro
 right and one that tests any other name wrong.
 */
-#if ( (!defined(INT8_MAX))                                  &&                \
-      ( (defined(INT8_MIN))  || (defined(UINT8_MAX)) ||                       \
-        (defined(PRId8))     || (defined(PRIi8))     ||                       \
-        (defined(PRIo8))     || (defined(PRIu8))     ||                       \
-        (defined(PRIx8))     || (defined(PRIX8))     ||                       \
-        (defined(SCNd8))     || (defined(SCNi8))     ||                       \
-        (defined(SCNo8))     || (defined(SCNu8))     ||                       \
-        (defined(SCNx8)) ) )
+#if ( !defined(INT8_MAX)                                  &&                  \
+      ( defined(INT8_MIN)  || defined(UINT8_MAX)  ||                          \
+        defined(PRId8)     || defined(PRIi8)      ||                          \
+        defined(PRIo8)     || defined(PRIu8)      ||                          \
+        defined(PRIx8)     || defined(PRIX8)      ||                          \
+        defined(SCNd8)     || defined(SCNi8)      ||                          \
+        defined(SCNo8)     || defined(SCNu8)      ||                          \
+        defined(SCNx8) ) )
     #error "dstdint.h: the int8_t family is defined in part"
 #endif
 
-#if ( (!defined(INT16_MAX))                                 &&                \
-      ( (defined(INT16_MIN))  || (defined(UINT16_MAX)) ||                     \
-        (defined(PRId16))     || (defined(PRIi16))     ||                     \
-        (defined(PRIo16))     || (defined(PRIu16))     ||                     \
-        (defined(PRIx16))     || (defined(PRIX16))     ||                     \
-        (defined(SCNd16))     || (defined(SCNi16))     ||                     \
-        (defined(SCNo16))     || (defined(SCNu16))     ||                     \
-        (defined(SCNx16)) ) )
+#if ( !defined(INT16_MAX)                                 &&                  \
+      ( defined(INT16_MIN)  || defined(UINT16_MAX)  ||                        \
+        defined(PRId16)     || defined(PRIi16)      ||                        \
+        defined(PRIo16)     || defined(PRIu16)      ||                        \
+        defined(PRIx16)     || defined(PRIX16)      ||                        \
+        defined(SCNd16)     || defined(SCNi16)      ||                        \
+        defined(SCNo16)     || defined(SCNu16)      ||                        \
+        defined(SCNx16) ) )
     #error "dstdint.h: the int16_t family is defined in part"
 #endif
 
-#if ( (!defined(INT32_MAX))                                 &&                \
-      ( (defined(INT32_MIN))  || (defined(UINT32_MAX)) ||                     \
-        (defined(PRId32))     || (defined(PRIi32))     ||                     \
-        (defined(PRIo32))     || (defined(PRIu32))     ||                     \
-        (defined(PRIx32))     || (defined(PRIX32))     ||                     \
-        (defined(SCNd32))     || (defined(SCNi32))     ||                     \
-        (defined(SCNo32))     || (defined(SCNu32))     ||                     \
-        (defined(SCNx32)) ) )
+#if ( !defined(INT32_MAX)                                 &&                  \
+      ( defined(INT32_MIN)  || defined(UINT32_MAX)  ||                        \
+        defined(PRId32)     || defined(PRIi32)      ||                        \
+        defined(PRIo32)     || defined(PRIu32)      ||                        \
+        defined(PRIx32)     || defined(PRIX32)      ||                        \
+        defined(SCNd32)     || defined(SCNi32)      ||                        \
+        defined(SCNo32)     || defined(SCNu32)      ||                        \
+        defined(SCNx32) ) )
     #error "dstdint.h: the int32_t family is defined in part"
 #endif
 
 #if ( (!RE_STD_HAS_INT64)                                 &&                \
-      ( (defined(INT64_MIN))  || (defined(UINT64_MAX)) ||                     \
-        (defined(PRId64))     || (defined(PRIi64))     ||                     \
-        (defined(PRIo64))     || (defined(PRIu64))     ||                     \
-        (defined(PRIx64))     || (defined(PRIX64))     ||                     \
-        (defined(SCNd64))     || (defined(SCNi64))     ||                     \
-        (defined(SCNo64))     || (defined(SCNu64))     ||                     \
-        (defined(SCNx64)) ) )
+      ( defined(INT64_MIN)  || defined(UINT64_MAX)  ||                        \
+        defined(PRId64)     || defined(PRIi64)      ||                        \
+        defined(PRIo64)     || defined(PRIu64)      ||                        \
+        defined(PRIx64)     || defined(PRIX64)      ||                        \
+        defined(SCNd64)     || defined(SCNi64)      ||                        \
+        defined(SCNo64)     || defined(SCNu64)      ||                        \
+        defined(SCNx64) ) )
     #error "dstdint.h: the int64_t family is defined in part"
 #endif
 
-#if ( (!defined(INT_LEAST8_MAX))                            &&                \
-      ( (defined(INT_LEAST8_MIN))  || (defined(UINT_LEAST8_MAX)) ||           \
-        (defined(INT8_C))          || (defined(UINT8_C))         ||           \
-        (defined(PRIdLEAST8))      || (defined(PRIiLEAST8))      ||           \
-        (defined(PRIoLEAST8))      || (defined(PRIuLEAST8))      ||           \
-        (defined(PRIxLEAST8))      || (defined(PRIXLEAST8))      ||           \
-        (defined(SCNdLEAST8))      || (defined(SCNiLEAST8))      ||           \
-        (defined(SCNoLEAST8))      || (defined(SCNuLEAST8))      ||           \
-        (defined(SCNxLEAST8)) ) )
+#if ( !defined(INT_LEAST8_MAX)                            &&                  \
+      ( defined(INT_LEAST8_MIN)  || defined(UINT_LEAST8_MAX)  ||              \
+        defined(INT8_C)          || defined(UINT8_C)          ||              \
+        defined(PRIdLEAST8)      || defined(PRIiLEAST8)       ||              \
+        defined(PRIoLEAST8)      || defined(PRIuLEAST8)       ||              \
+        defined(PRIxLEAST8)      || defined(PRIXLEAST8)       ||              \
+        defined(SCNdLEAST8)      || defined(SCNiLEAST8)       ||              \
+        defined(SCNoLEAST8)      || defined(SCNuLEAST8)       ||              \
+        defined(SCNxLEAST8) ) )
     #error "dstdint.h: the int_least8_t family is defined in part"
 #endif
 
-#if ( (!defined(INT_LEAST16_MAX))                           &&                \
-      ( (defined(INT_LEAST16_MIN))  || (defined(UINT_LEAST16_MAX)) ||         \
-        (defined(INT16_C))          || (defined(UINT16_C))         ||         \
-        (defined(PRIdLEAST16))      || (defined(PRIiLEAST16))      ||         \
-        (defined(PRIoLEAST16))      || (defined(PRIuLEAST16))      ||         \
-        (defined(PRIxLEAST16))      || (defined(PRIXLEAST16))      ||         \
-        (defined(SCNdLEAST16))      || (defined(SCNiLEAST16))      ||         \
-        (defined(SCNoLEAST16))      || (defined(SCNuLEAST16))      ||         \
-        (defined(SCNxLEAST16)) ) )
+#if ( !defined(INT_LEAST16_MAX)                           &&                  \
+      ( defined(INT_LEAST16_MIN)  || defined(UINT_LEAST16_MAX)  ||            \
+        defined(INT16_C)          || defined(UINT16_C)          ||            \
+        defined(PRIdLEAST16)      || defined(PRIiLEAST16)       ||            \
+        defined(PRIoLEAST16)      || defined(PRIuLEAST16)       ||            \
+        defined(PRIxLEAST16)      || defined(PRIXLEAST16)       ||            \
+        defined(SCNdLEAST16)      || defined(SCNiLEAST16)       ||            \
+        defined(SCNoLEAST16)      || defined(SCNuLEAST16)       ||            \
+        defined(SCNxLEAST16) ) )
     #error "dstdint.h: the int_least16_t family is defined in part"
 #endif
 
-#if ( (!defined(INT_LEAST32_MAX))                           &&                \
-      ( (defined(INT_LEAST32_MIN))  || (defined(UINT_LEAST32_MAX)) ||         \
-        (defined(INT32_C))          || (defined(UINT32_C))         ||         \
-        (defined(PRIdLEAST32))      || (defined(PRIiLEAST32))      ||         \
-        (defined(PRIoLEAST32))      || (defined(PRIuLEAST32))      ||         \
-        (defined(PRIxLEAST32))      || (defined(PRIXLEAST32))      ||         \
-        (defined(SCNdLEAST32))      || (defined(SCNiLEAST32))      ||         \
-        (defined(SCNoLEAST32))      || (defined(SCNuLEAST32))      ||         \
-        (defined(SCNxLEAST32)) ) )
+#if ( !defined(INT_LEAST32_MAX)                           &&                  \
+      ( defined(INT_LEAST32_MIN)  || defined(UINT_LEAST32_MAX)  ||            \
+        defined(INT32_C)          || defined(UINT32_C)          ||            \
+        defined(PRIdLEAST32)      || defined(PRIiLEAST32)       ||            \
+        defined(PRIoLEAST32)      || defined(PRIuLEAST32)       ||            \
+        defined(PRIxLEAST32)      || defined(PRIXLEAST32)       ||            \
+        defined(SCNdLEAST32)      || defined(SCNiLEAST32)       ||            \
+        defined(SCNoLEAST32)      || defined(SCNuLEAST32)       ||            \
+        defined(SCNxLEAST32) ) )
     #error "dstdint.h: the int_least32_t family is defined in part"
 #endif
 
-#if ( (!defined(INT_LEAST64_MAX))                           &&                \
-      ( (defined(INT_LEAST64_MIN))  || (defined(UINT_LEAST64_MAX)) ||         \
-        (defined(INT64_C))          || (defined(UINT64_C))         ||         \
-        (defined(PRIdLEAST64))      || (defined(PRIiLEAST64))      ||         \
-        (defined(PRIoLEAST64))      || (defined(PRIuLEAST64))      ||         \
-        (defined(PRIxLEAST64))      || (defined(PRIXLEAST64))      ||         \
-        (defined(SCNdLEAST64))      || (defined(SCNiLEAST64))      ||         \
-        (defined(SCNoLEAST64))      || (defined(SCNuLEAST64))      ||         \
-        (defined(SCNxLEAST64)) ) )
+#if ( !defined(INT_LEAST64_MAX)                           &&                  \
+      ( defined(INT_LEAST64_MIN)  || defined(UINT_LEAST64_MAX)  ||            \
+        defined(INT64_C)          || defined(UINT64_C)          ||            \
+        defined(PRIdLEAST64)      || defined(PRIiLEAST64)       ||            \
+        defined(PRIoLEAST64)      || defined(PRIuLEAST64)       ||            \
+        defined(PRIxLEAST64)      || defined(PRIXLEAST64)       ||            \
+        defined(SCNdLEAST64)      || defined(SCNiLEAST64)       ||            \
+        defined(SCNoLEAST64)      || defined(SCNuLEAST64)       ||            \
+        defined(SCNxLEAST64) ) )
     #error "dstdint.h: the int_least64_t family is defined in part"
 #endif
 
-#if ( (!defined(INT_FAST8_MAX))                             &&                \
-      ( (defined(INT_FAST8_MIN))  || (defined(UINT_FAST8_MAX)) ||             \
-        (defined(PRIdFAST8))      || (defined(PRIiFAST8))      ||             \
-        (defined(PRIoFAST8))      || (defined(PRIuFAST8))      ||             \
-        (defined(PRIxFAST8))      || (defined(PRIXFAST8))      ||             \
-        (defined(SCNdFAST8))      || (defined(SCNiFAST8))      ||             \
-        (defined(SCNoFAST8))      || (defined(SCNuFAST8))      ||             \
-        (defined(SCNxFAST8)) ) )
+#if ( !defined(INT_FAST8_MAX)                             &&                  \
+      ( defined(INT_FAST8_MIN)  || defined(UINT_FAST8_MAX)  ||                \
+        defined(PRIdFAST8)      || defined(PRIiFAST8)       ||                \
+        defined(PRIoFAST8)      || defined(PRIuFAST8)       ||                \
+        defined(PRIxFAST8)      || defined(PRIXFAST8)       ||                \
+        defined(SCNdFAST8)      || defined(SCNiFAST8)       ||                \
+        defined(SCNoFAST8)      || defined(SCNuFAST8)       ||                \
+        defined(SCNxFAST8) ) )
     #error "dstdint.h: the int_fast8_t family is defined in part"
 #endif
 
-#if ( (!defined(INT_FAST16_MAX))                            &&                \
-      ( (defined(INT_FAST16_MIN))  || (defined(UINT_FAST16_MAX)) ||           \
-        (defined(PRIdFAST16))      || (defined(PRIiFAST16))      ||           \
-        (defined(PRIoFAST16))      || (defined(PRIuFAST16))      ||           \
-        (defined(PRIxFAST16))      || (defined(PRIXFAST16))      ||           \
-        (defined(SCNdFAST16))      || (defined(SCNiFAST16))      ||           \
-        (defined(SCNoFAST16))      || (defined(SCNuFAST16))      ||           \
-        (defined(SCNxFAST16)) ) )
+#if ( !defined(INT_FAST16_MAX)                            &&                  \
+      ( defined(INT_FAST16_MIN)  || defined(UINT_FAST16_MAX)  ||              \
+        defined(PRIdFAST16)      || defined(PRIiFAST16)       ||              \
+        defined(PRIoFAST16)      || defined(PRIuFAST16)       ||              \
+        defined(PRIxFAST16)      || defined(PRIXFAST16)       ||              \
+        defined(SCNdFAST16)      || defined(SCNiFAST16)       ||              \
+        defined(SCNoFAST16)      || defined(SCNuFAST16)       ||              \
+        defined(SCNxFAST16) ) )
     #error "dstdint.h: the int_fast16_t family is defined in part"
 #endif
 
-#if ( (!defined(INT_FAST32_MAX))                            &&                \
-      ( (defined(INT_FAST32_MIN))  || (defined(UINT_FAST32_MAX)) ||           \
-        (defined(PRIdFAST32))      || (defined(PRIiFAST32))      ||           \
-        (defined(PRIoFAST32))      || (defined(PRIuFAST32))      ||           \
-        (defined(PRIxFAST32))      || (defined(PRIXFAST32))      ||           \
-        (defined(SCNdFAST32))      || (defined(SCNiFAST32))      ||           \
-        (defined(SCNoFAST32))      || (defined(SCNuFAST32))      ||           \
-        (defined(SCNxFAST32)) ) )
+#if ( !defined(INT_FAST32_MAX)                            &&                  \
+      ( defined(INT_FAST32_MIN)  || defined(UINT_FAST32_MAX)  ||              \
+        defined(PRIdFAST32)      || defined(PRIiFAST32)       ||              \
+        defined(PRIoFAST32)      || defined(PRIuFAST32)       ||              \
+        defined(PRIxFAST32)      || defined(PRIXFAST32)       ||              \
+        defined(SCNdFAST32)      || defined(SCNiFAST32)       ||              \
+        defined(SCNoFAST32)      || defined(SCNuFAST32)       ||              \
+        defined(SCNxFAST32) ) )
     #error "dstdint.h: the int_fast32_t family is defined in part"
 #endif
 
-#if ( (!defined(INT_FAST64_MAX))                            &&                \
-      ( (defined(INT_FAST64_MIN))  || (defined(UINT_FAST64_MAX)) ||           \
-        (defined(PRIdFAST64))      || (defined(PRIiFAST64))      ||           \
-        (defined(PRIoFAST64))      || (defined(PRIuFAST64))      ||           \
-        (defined(PRIxFAST64))      || (defined(PRIXFAST64))      ||           \
-        (defined(SCNdFAST64))      || (defined(SCNiFAST64))      ||           \
-        (defined(SCNoFAST64))      || (defined(SCNuFAST64))      ||           \
-        (defined(SCNxFAST64)) ) )
+#if ( !defined(INT_FAST64_MAX)                            &&                  \
+      ( defined(INT_FAST64_MIN)  || defined(UINT_FAST64_MAX)  ||              \
+        defined(PRIdFAST64)      || defined(PRIiFAST64)       ||              \
+        defined(PRIoFAST64)      || defined(PRIuFAST64)       ||              \
+        defined(PRIxFAST64)      || defined(PRIXFAST64)       ||              \
+        defined(SCNdFAST64)      || defined(SCNiFAST64)       ||              \
+        defined(SCNoFAST64)      || defined(SCNuFAST64)       ||              \
+        defined(SCNxFAST64) ) )
     #error "dstdint.h: the int_fast64_t family is defined in part"
 #endif
 
-#if ( (!defined(INTPTR_MAX))                                &&                \
-      ( (defined(INTPTR_MIN))  || (defined(UINTPTR_MAX)) ||                   \
-        (defined(PRIdPTR))     || (defined(PRIiPTR))     ||                   \
-        (defined(PRIoPTR))     || (defined(PRIuPTR))     ||                   \
-        (defined(PRIxPTR))     || (defined(PRIXPTR))     ||                   \
-        (defined(SCNdPTR))     || (defined(SCNiPTR))     ||                   \
-        (defined(SCNoPTR))     || (defined(SCNuPTR))     ||                   \
-        (defined(SCNxPTR)) ) )
+#if ( !defined(INTPTR_MAX)                                &&                  \
+      ( defined(INTPTR_MIN)  || defined(UINTPTR_MAX)  ||                      \
+        defined(PRIdPTR)     || defined(PRIiPTR)      ||                      \
+        defined(PRIoPTR)     || defined(PRIuPTR)      ||                      \
+        defined(PRIxPTR)     || defined(PRIXPTR)      ||                      \
+        defined(SCNdPTR)     || defined(SCNiPTR)      ||                      \
+        defined(SCNoPTR)     || defined(SCNuPTR)      ||                      \
+        defined(SCNxPTR) ) )
     #error "dstdint.h: the intptr_t family is defined in part"
 #endif
 
-#if ( (!defined(INTMAX_MAX))                                &&                \
-      ( (defined(INTMAX_MIN))  || (defined(UINTMAX_MAX)) ||                   \
-        (defined(INTMAX_C))    || (defined(UINTMAX_C))   ||                   \
-        (defined(PRIdMAX))     || (defined(PRIiMAX))     ||                   \
-        (defined(PRIoMAX))     || (defined(PRIuMAX))     ||                   \
-        (defined(PRIxMAX))     || (defined(PRIXMAX))     ||                   \
-        (defined(SCNdMAX))     || (defined(SCNiMAX))     ||                   \
-        (defined(SCNoMAX))     || (defined(SCNuMAX))     ||                   \
-        (defined(SCNxMAX)) ) )
+#if ( !defined(INTMAX_MAX)                                &&                  \
+      ( defined(INTMAX_MIN)  || defined(UINTMAX_MAX)  ||                      \
+        defined(INTMAX_C)    || defined(UINTMAX_C)    ||                      \
+        defined(PRIdMAX)     || defined(PRIiMAX)      ||                      \
+        defined(PRIoMAX)     || defined(PRIuMAX)      ||                      \
+        defined(PRIxMAX)     || defined(PRIXMAX)      ||                      \
+        defined(SCNdMAX)     || defined(SCNiMAX)      ||                      \
+        defined(SCNoMAX)     || defined(SCNuMAX)      ||                      \
+        defined(SCNxMAX) ) )
     #error "dstdint.h: the intmax_t family is defined in part"
 #endif
 
@@ -685,34 +685,34 @@ there against literal values; a wrong suffix or spelling fails here or does
 not preprocess at all.
 */
 #ifdef INT8_MAX
-    #if ( (INT8_MAX  != 127)      ||                                          \
-          (INT8_MIN  != -127 - 1) ||                                          \
+    #if ( (INT8_MAX  != 127)       ||                                         \
+          (INT8_MIN  != -127 - 1)  ||                                         \
           (UINT8_MAX != 255) )
         #error "dstdint.h: an 8-bit limit is wrong in #if"
     #endif
 #endif  // INT8_MAX
 
 #ifdef INT16_MAX
-    #if ( (INT16_MAX  != 32767)        ||                                     \
-          (INT16_MIN  != -32767 - 1)   ||                                     \
+    #if ( (INT16_MAX  != 32767)       ||                                      \
+          (INT16_MIN  != -32767 - 1)  ||                                      \
           (UINT16_MAX != 65535) )
         #error "dstdint.h: a 16-bit limit is wrong in #if"
     #endif
 #endif  // INT16_MAX
 
 #ifdef INT32_MAX
-    #if ( (INT32_MAX  != 2147483647)      ||                                  \
-          (INT32_MIN  != -2147483647 - 1) ||                                  \
+    #if ( (INT32_MAX  != 2147483647)       ||                                 \
+          (INT32_MIN  != -2147483647 - 1)  ||                                 \
           (UINT32_MAX != 4294967295U) )
         #error "dstdint.h: a 32-bit limit is wrong in #if"
     #endif
 #endif  // INT32_MAX
 
 #if RE_STD_HAS_INT64
-    #if ( ((INT64_MAX >> 62)  != 1)              ||                           \
-          (((INT64_MAX >> 31) >> 31) != 1)        ||                          \
-          (INT64_MIN != -INT64_MAX - 1)           ||                          \
-          ((UINT64_MAX >> 63) != 1)               ||                          \
+    #if ( ((INT64_MAX >> 62)  != 1)         ||                                \
+          (((INT64_MAX >> 31) >> 31) != 1)  ||                                \
+          (INT64_MIN != -INT64_MAX - 1)     ||                                \
+          ((UINT64_MAX >> 63) != 1)         ||                                \
           ((UINT64_MAX & 0xffffffffU) != 0xffffffffU) )
         #error "dstdint.h: a 64-bit limit is wrong in #if"
     #endif
@@ -735,16 +735,16 @@ not preprocess at all.
 #endif  // INT_LEAST16_MAX
 
 #ifdef INT_LEAST32_MAX
-    #if ( (INT32_C(2147483647)  != 2147483647)  ||                            \
-          (UINT32_C(4294967295) != 4294967295U) ||                            \
+    #if ( (INT32_C(2147483647)  != 2147483647)   ||                           \
+          (UINT32_C(4294967295) != 4294967295U)  ||                           \
           (INT_LEAST32_MIN != -INT_LEAST32_MAX - 1) )
         #error "dstdint.h: a 32-bit constant is wrong in #if"
     #endif
 #endif  // INT_LEAST32_MAX
 
 #ifdef INT_LEAST64_MAX
-    #if ( ((INT64_C(9223372036854775807) >> 62)   != 1) ||                    \
-          ((UINT64_C(18446744073709551615) >> 63) != 1) ||                    \
+    #if ( ((INT64_C(9223372036854775807) >> 62)   != 1)  ||                   \
+          ((UINT64_C(18446744073709551615) >> 63) != 1)  ||                   \
           (INT_LEAST64_MIN != -INT_LEAST64_MAX - 1) )
         #error "dstdint.h: a 64-bit constant is wrong in #if"
     #endif
@@ -758,10 +758,10 @@ not preprocess at all.
 #endif  // INTPTR_MAX
 
 #ifdef INTMAX_MAX
-    #if ( (INTMAX_MIN != -INTMAX_MAX - 1)     ||                              \
-          (INTMAX_MAX < LONG_MAX)             ||                              \
-          (UINTMAX_MAX < ULONG_MAX)           ||                              \
-          (INTMAX_C(2147483647) != 2147483647) ||                             \
+    #if ( (INTMAX_MIN != -INTMAX_MAX - 1)       ||                            \
+          (INTMAX_MAX < LONG_MAX)               ||                            \
+          (UINTMAX_MAX < ULONG_MAX)             ||                            \
+          (INTMAX_C(2147483647) != 2147483647)  ||                            \
           (UINTMAX_C(4294967295) != 4294967295U) )
         #error "dstdint.h: a greatest-width limit or constant is wrong in #if"
     #endif
@@ -921,7 +921,7 @@ Pointer-holding and greatest-width families
 
 // derived from <limits.h>, intptr_t is chosen by the pointer's width, so it
 // has exactly that width
-#if ( (defined(INTPTR_MAX))                                     &&            \
+#if ( defined(INTPTR_MAX)                                       &&            \
       (RE_STD_STDINT_BACKEND == RE_STD_CFG_STDINT_BACKEND_OWN)  &&            \
       (RE_STD_INTERNAL_STDINT_PREDEFINED == 0) )
     D_INTERNAL_STDINT_VERIFY(intptr_is_pointer_wide,
@@ -982,7 +982,7 @@ ISO strict C++98 build, having no such type, cannot compile.
     #define D_INTERNAL_STDINT_HELD_WCHAR    RE_STD_INTERNAL_STDINT_OWN_WCHAR
 #endif
 
-#if ( (defined(SIZE_MAX)) &&                                                  \
+#if ( defined(SIZE_MAX) &&                                                    \
       (D_INTERNAL_STDINT_HELD_SIZE == 1) )
     D_INTERNAL_STDINT_VERIFY(size_max, SIZE_MAX == (size_t)-1);
     D_INTERNAL_STDINT_VERIFY_OWN(size_max_type,
@@ -990,14 +990,14 @@ ISO strict C++98 build, having no such type, cannot compile.
                                                             size_t));
 #endif
 
-#if ( (defined(PTRDIFF_MAX)) &&                                               \
+#if ( defined(PTRDIFF_MAX) &&                                                 \
       (D_INTERNAL_STDINT_HELD_PTRDIFF == 1) )
     D_INTERNAL_STDINT_VERIFY(ptrdiff_signed, ((ptrdiff_t)-1) < 0);
     D_INTERNAL_STDINT_VERIFY_OTHER(ptrdiff, ptrdiff_t, ptrdiff_t,
                                    PTRDIFF_MIN, PTRDIFF_MAX);
 #endif
 
-#if ( (defined(WCHAR_MAX)) &&                                                 \
+#if ( defined(WCHAR_MAX) &&                                                   \
       (D_INTERNAL_STDINT_HELD_WCHAR == 1) )
     #ifdef __WCHAR_TYPE__
         D_INTERNAL_STDINT_VERIFY_OTHER(wchar, wchar_t, __WCHAR_TYPE__,
@@ -1031,78 +1031,78 @@ family it describes would go missing without a word.
 */
 #if ( (RE_STD_STDINT_BACKEND == RE_STD_CFG_STDINT_BACKEND_OWN) &&             \
       (RE_STD_INTERNAL_STDINT_PREDEFINED == 1) )
-    #if ( (defined(__INT8_MAX__))                   &&                        \
-          (defined(__UINT8_MAX__))                  &&                        \
+    #if ( defined(__INT8_MAX__)   &&                                          \
+          defined(__UINT8_MAX__)  &&                                          \
           ( (RE_STD_INTERNAL_STDINT_CLASS(__INT8_MAX__) == 0)        ||       \
             (RE_STD_INTERNAL_STDINT_CLASS(__UINT8_MAX__) == 0) ) )
         #error "dstdint.h: int8_t: a maximum has an unknown spelling"
     #endif
 
-    #if ( (defined(__INT16_MAX__))                  &&                        \
-          (defined(__UINT16_MAX__))                 &&                        \
+    #if ( defined(__INT16_MAX__)   &&                                         \
+          defined(__UINT16_MAX__)  &&                                         \
           ( (RE_STD_INTERNAL_STDINT_CLASS(__INT16_MAX__) == 0)       ||       \
             (RE_STD_INTERNAL_STDINT_CLASS(__UINT16_MAX__) == 0) ) )
         #error "dstdint.h: int16_t: a maximum has an unknown spelling"
     #endif
 
-    #if ( (defined(__INT32_MAX__))                  &&                        \
-          (defined(__UINT32_MAX__))                 &&                        \
+    #if ( defined(__INT32_MAX__)   &&                                         \
+          defined(__UINT32_MAX__)  &&                                         \
           ( (RE_STD_INTERNAL_STDINT_CLASS(__INT32_MAX__) == 0)       ||       \
             (RE_STD_INTERNAL_STDINT_CLASS(__UINT32_MAX__) == 0) ) )
         #error "dstdint.h: int32_t: a maximum has an unknown spelling"
     #endif
 
-    #if ( (defined(__INT64_MAX__))                  &&                        \
-          (defined(__UINT64_MAX__))                 &&                        \
+    #if ( defined(__INT64_MAX__)   &&                                         \
+          defined(__UINT64_MAX__)  &&                                         \
           ( (RE_STD_INTERNAL_STDINT_CLASS(__INT64_MAX__) == 0)       ||       \
             (RE_STD_INTERNAL_STDINT_CLASS(__UINT64_MAX__) == 0) ) )
         #error "dstdint.h: int64_t: a maximum has an unknown spelling"
     #endif
 
-    #if ( (defined(__INT_LEAST8_MAX__))             &&                        \
-          (defined(__UINT_LEAST8_MAX__))            &&                        \
+    #if ( defined(__INT_LEAST8_MAX__)   &&                                    \
+          defined(__UINT_LEAST8_MAX__)  &&                                    \
           ( (RE_STD_INTERNAL_STDINT_CLASS(__INT_LEAST8_MAX__) == 0)  ||       \
             (RE_STD_INTERNAL_STDINT_CLASS(__UINT_LEAST8_MAX__) == 0) ) )
         #error "dstdint.h: int_least8_t: a maximum has an unknown spelling"
     #endif
 
-    #if ( (defined(__INT_LEAST16_MAX__))            &&                        \
-          (defined(__UINT_LEAST16_MAX__))           &&                        \
+    #if ( defined(__INT_LEAST16_MAX__)   &&                                   \
+          defined(__UINT_LEAST16_MAX__)  &&                                   \
           ( (RE_STD_INTERNAL_STDINT_CLASS(__INT_LEAST16_MAX__) == 0) ||       \
             (RE_STD_INTERNAL_STDINT_CLASS(__UINT_LEAST16_MAX__) == 0) ) )
         #error "dstdint.h: int_least16_t: a maximum has an unknown spelling"
     #endif
 
-    #if ( (defined(__INT_LEAST32_MAX__))            &&                        \
-          (defined(__UINT_LEAST32_MAX__))           &&                        \
+    #if ( defined(__INT_LEAST32_MAX__)   &&                                   \
+          defined(__UINT_LEAST32_MAX__)  &&                                   \
           ( (RE_STD_INTERNAL_STDINT_CLASS(__INT_LEAST32_MAX__) == 0) ||       \
             (RE_STD_INTERNAL_STDINT_CLASS(__UINT_LEAST32_MAX__) == 0) ) )
         #error "dstdint.h: int_least32_t: a maximum has an unknown spelling"
     #endif
 
-    #if ( (defined(__INT_LEAST64_MAX__))            &&                        \
-          (defined(__UINT_LEAST64_MAX__))           &&                        \
+    #if ( defined(__INT_LEAST64_MAX__)   &&                                   \
+          defined(__UINT_LEAST64_MAX__)  &&                                   \
           ( (RE_STD_INTERNAL_STDINT_CLASS(__INT_LEAST64_MAX__) == 0) ||       \
             (RE_STD_INTERNAL_STDINT_CLASS(__UINT_LEAST64_MAX__) == 0) ) )
         #error "dstdint.h: int_least64_t: a maximum has an unknown spelling"
     #endif
 
-    #if ( (defined(__INTPTR_MAX__))                 &&                        \
-          (defined(__UINTPTR_MAX__))                &&                        \
+    #if ( defined(__INTPTR_MAX__)   &&                                        \
+          defined(__UINTPTR_MAX__)  &&                                        \
           ( (RE_STD_INTERNAL_STDINT_CLASS(__INTPTR_MAX__) == 0)      ||       \
             (RE_STD_INTERNAL_STDINT_CLASS(__UINTPTR_MAX__) == 0) ) )
         #error "dstdint.h: intptr_t: a maximum has an unknown spelling"
     #endif
 
-    #if ( (defined(__INTMAX_MAX__))                 &&                        \
-          (defined(__UINTMAX_MAX__))                &&                        \
+    #if ( defined(__INTMAX_MAX__)   &&                                        \
+          defined(__UINTMAX_MAX__)  &&                                        \
           ( (RE_STD_INTERNAL_STDINT_CLASS(__INTMAX_MAX__) == 0)      ||       \
             (RE_STD_INTERNAL_STDINT_CLASS(__UINTMAX_MAX__) == 0) ) )
         #error "dstdint.h: intmax_t: a maximum has an unknown spelling"
     #endif
 
-    #if ( (defined(__PTRDIFF_MAX__))                &&                        \
-          (defined(__SIZE_MAX__))                   &&                        \
+    #if ( defined(__PTRDIFF_MAX__)  &&                                        \
+          defined(__SIZE_MAX__)     &&                                        \
           ( (RE_STD_INTERNAL_STDINT_CLASS(__PTRDIFF_MAX__) == 0)     ||       \
             (RE_STD_INTERNAL_STDINT_CLASS(__SIZE_MAX__) == 0) ) )
         #error "dstdint.h: ptrdiff_t, size_t: a maximum has an unknown spelling"
@@ -1229,7 +1229,7 @@ relies on the checks above.
 
         //   but where the compiler is overruled by the platform's choice
         // (dstdint.h, 2.2.2): 32-bit MIPS Linux, whose intptr_t is `int`
-        #if ( (defined(INTPTR_MAX)) &&                                        \
+        #if ( defined(INTPTR_MAX) &&                                          \
               (RE_STD_INTERNAL_STDINT_PTR_OVERRULED == 1) )
             D_INTERNAL_STDINT_VERIFY(intptr_identity,
                 D_INTERNAL_STDINT_SAME(intptr_t, int) &&
@@ -1261,9 +1261,9 @@ contradicts on any target this unit is compiled for fails here. (Not where
 the types were derived from <limits.h>, which may choose `int` where the
 platform has `long`.)
 */
-#if ( (defined(__GNUC__))            &&                                       \
-      (!defined(__clang__))          &&                                       \
-      (!defined(__INTEL_COMPILER))   &&                                       \
+#if ( defined(__GNUC__)           &&                                          \
+      !defined(__clang__)         &&                                          \
+      !defined(__INTEL_COMPILER)  &&                                          \
       (RE_STD_INTERNAL_STDINT_PREDEFINED == 1) )
     #define D_INTERNAL_STDINT_VERIFY_GCC 1
 #else
@@ -1271,7 +1271,7 @@ platform has `long`.)
 #endif
 
 #if ( (RE_STD_STDINT_BACKEND == RE_STD_CFG_STDINT_BACKEND_OWN) &&             \
-      (defined(D_INTERNAL_STDINT_SAME)) )
+      defined(D_INTERNAL_STDINT_SAME) )
     #ifdef INT_FAST8_MAX
         #if (RE_STD_INTERNAL_STDINT_FAST_FROM == 2)
             D_INTERNAL_STDINT_VERIFY(fast8_identity,
@@ -1356,8 +1356,8 @@ types are Clang's own choice.
 */
 #if ( (RE_STD_LANG_IS_CPP == 1)         &&                                    \
       (RE_STD_LANG_IS_CPP11_OR_HIGHER)  &&                                    \
-      (defined(__clang__))              &&                                    \
-      (defined(__INT32_FMTd__))         &&                                    \
+      defined(__clang__)                &&                                    \
+      defined(__INT32_FMTd__)           &&                                    \
       ( (RE_STD_STDINT_BACKEND == RE_STD_CFG_STDINT_BACKEND_OWN) ||           \
         (RE_STD_INTERNAL_STDINT_FAST_HEADER == 2) ) )
 
@@ -1381,50 +1381,50 @@ types are Clang's own choice.
     #define D_INTERNAL_STDINT_VERIFY_FORMATS(_f, _sfx, _s, _cs, _cu)          \
         static_assert(                                                        \
             (!D_INTERNAL_STDINT_SAME_TYPE(+(_s)0, (_s)0)) ||                  \
-            ( d_internal_stdint_same_text(PRId##_sfx, _cs##FMTd__) &&         \
-              d_internal_stdint_same_text(PRIi##_sfx, _cs##FMTi__) &&         \
-              d_internal_stdint_same_text(PRIo##_sfx, _cu##FMTo__) &&         \
-              d_internal_stdint_same_text(PRIu##_sfx, _cu##FMTu__) &&         \
-              d_internal_stdint_same_text(PRIx##_sfx, _cu##FMTx__) &&         \
+            ( d_internal_stdint_same_text(PRId##_sfx, _cs##FMTd__)  &&        \
+              d_internal_stdint_same_text(PRIi##_sfx, _cs##FMTi__)  &&        \
+              d_internal_stdint_same_text(PRIo##_sfx, _cu##FMTo__)  &&        \
+              d_internal_stdint_same_text(PRIu##_sfx, _cu##FMTu__)  &&        \
+              d_internal_stdint_same_text(PRIx##_sfx, _cu##FMTx__)  &&        \
               d_internal_stdint_same_text(PRIX##_sfx, _cu##FMTX__) ),         \
             "dstdint.h: a printf format of the " #_f " family is not the "    \
             "compiler's");                                                    \
         static_assert(                                                        \
-            d_internal_stdint_same_text(SCNd##_sfx, _cs##FMTd__) &&           \
-            d_internal_stdint_same_text(SCNi##_sfx, _cs##FMTi__) &&           \
-            d_internal_stdint_same_text(SCNo##_sfx, _cu##FMTo__) &&           \
-            d_internal_stdint_same_text(SCNu##_sfx, _cu##FMTu__) &&           \
+            d_internal_stdint_same_text(SCNd##_sfx, _cs##FMTd__)  &&          \
+            d_internal_stdint_same_text(SCNi##_sfx, _cs##FMTi__)  &&          \
+            d_internal_stdint_same_text(SCNo##_sfx, _cu##FMTo__)  &&          \
+            d_internal_stdint_same_text(SCNu##_sfx, _cu##FMTu__)  &&          \
             d_internal_stdint_same_text(SCNx##_sfx, _cu##FMTx__),             \
             "dstdint.h: a scanf format of the " #_f " family is not the "     \
             "compiler's")
 
-    #if ( (defined(INT8_MAX)) &&                                              \
-          (defined(__INT8_FMTd__)) )
+    #if ( defined(INT8_MAX) &&                                                \
+          defined(__INT8_FMTd__) )
         D_INTERNAL_STDINT_VERIFY_FORMATS(int8, 8, int8_t,
                                          __INT8_, __UINT8_);
     #endif
 
-    #if ( (defined(INT16_MAX)) &&                                             \
-          (defined(__INT16_FMTd__)) )
+    #if ( defined(INT16_MAX) &&                                               \
+          defined(__INT16_FMTd__) )
         D_INTERNAL_STDINT_VERIFY_FORMATS(int16, 16, int16_t,
                                          __INT16_, __UINT16_);
     #endif
 
-    #if ( (defined(INT32_MAX)) &&                                             \
-          (defined(__INT32_FMTd__)) )
+    #if ( defined(INT32_MAX) &&                                               \
+          defined(__INT32_FMTd__) )
         D_INTERNAL_STDINT_VERIFY_FORMATS(int32, 32, int32_t,
                                          __INT32_, __UINT32_);
     #endif
 
     #if ( (RE_STD_HAS_INT64) &&                                             \
-          (defined(__INT64_FMTd__)) )
+          defined(__INT64_FMTd__) )
         D_INTERNAL_STDINT_VERIFY_FORMATS(int64, 64, int64_t,
                                          __INT64_, __UINT64_);
     #endif
 
     #ifdef INT_LEAST8_MAX
-        #if ( (defined(INT8_MAX)) &&                                          \
-              (defined(__INT8_FMTd__)) )
+        #if ( defined(INT8_MAX) &&                                            \
+              defined(__INT8_FMTd__) )
             D_INTERNAL_STDINT_VERIFY_FORMATS(least8, LEAST8, int_least8_t,
                                              __INT8_, __UINT8_);
         #elif defined(__INT_LEAST8_FMTd__)
@@ -1434,8 +1434,8 @@ types are Clang's own choice.
     #endif  // INT_LEAST8_MAX
 
     #ifdef INT_LEAST16_MAX
-        #if ( (defined(INT16_MAX)) &&                                         \
-              (defined(__INT16_FMTd__)) )
+        #if ( defined(INT16_MAX) &&                                           \
+              defined(__INT16_FMTd__) )
             D_INTERNAL_STDINT_VERIFY_FORMATS(least16, LEAST16, int_least16_t,
                                              __INT16_, __UINT16_);
         #elif defined(__INT_LEAST16_FMTd__)
@@ -1445,8 +1445,8 @@ types are Clang's own choice.
     #endif  // INT_LEAST16_MAX
 
     #ifdef INT_LEAST32_MAX
-        #if ( (defined(INT32_MAX)) &&                                         \
-              (defined(__INT32_FMTd__)) )
+        #if ( defined(INT32_MAX) &&                                           \
+              defined(__INT32_FMTd__) )
             D_INTERNAL_STDINT_VERIFY_FORMATS(least32, LEAST32, int_least32_t,
                                              __INT32_, __UINT32_);
         #elif defined(__INT_LEAST32_FMTd__)
@@ -1457,7 +1457,7 @@ types are Clang's own choice.
 
     #ifdef INT_LEAST64_MAX
         #if ( (RE_STD_HAS_INT64) &&                                         \
-              (defined(__INT64_FMTd__)) )
+              defined(__INT64_FMTd__) )
             D_INTERNAL_STDINT_VERIFY_FORMATS(least64, LEAST64, int_least64_t,
                                              __INT64_, __UINT64_);
         #elif defined(__INT_LEAST64_FMTd__)
@@ -1468,23 +1468,23 @@ types are Clang's own choice.
 
     //   not where the compiler's intptr_t is overruled (dstdint.h, 2.2.2):
     // its formats are then for a type the platform does not use
-    #if ( (defined(INTPTR_MAX))                         &&                    \
-          (defined(__INTPTR_FMTd__))                    &&                    \
+    #if ( defined(INTPTR_MAX)       &&                                        \
+          defined(__INTPTR_FMTd__)  &&                                        \
           (RE_STD_INTERNAL_STDINT_PTR_OVERRULED == 0) )
         D_INTERNAL_STDINT_VERIFY_FORMATS(intptr, PTR, intptr_t,
                                          __INTPTR_, __UINTPTR_);
     #endif
 
-    #if ( (defined(INTMAX_MAX)) &&                                            \
-          (defined(__INTMAX_FMTd__)) )
+    #if ( defined(INTMAX_MAX) &&                                              \
+          defined(__INTMAX_FMTd__) )
         D_INTERNAL_STDINT_VERIFY_FORMATS(intmax, MAX, intmax_t,
                                          __INTMAX_, __UINTMAX_);
     #endif
 
     #if (RE_STD_INTERNAL_STDINT_FAST_FROM == 2)
         #ifdef INT_FAST8_MAX
-            #if ( (defined(INT8_MAX)) &&                                      \
-                  (defined(__INT8_FMTd__)) )
+            #if ( defined(INT8_MAX) &&                                        \
+                  defined(__INT8_FMTd__) )
                 D_INTERNAL_STDINT_VERIFY_FORMATS(fast8, FAST8, int_fast8_t,
                                                  __INT8_, __UINT8_);
             #elif defined(__INT_LEAST8_FMTd__)
@@ -1494,8 +1494,8 @@ types are Clang's own choice.
         #endif  // INT_FAST8_MAX
 
         #ifdef INT_FAST16_MAX
-            #if ( (defined(INT16_MAX)) &&                                     \
-                  (defined(__INT16_FMTd__)) )
+            #if ( defined(INT16_MAX) &&                                       \
+                  defined(__INT16_FMTd__) )
                 D_INTERNAL_STDINT_VERIFY_FORMATS(fast16, FAST16, int_fast16_t,
                                                  __INT16_, __UINT16_);
             #elif defined(__INT_LEAST16_FMTd__)
@@ -1506,8 +1506,8 @@ types are Clang's own choice.
         #endif  // INT_FAST16_MAX
 
         #ifdef INT_FAST32_MAX
-            #if ( (defined(INT32_MAX)) &&                                     \
-                  (defined(__INT32_FMTd__)) )
+            #if ( defined(INT32_MAX) &&                                       \
+                  defined(__INT32_FMTd__) )
                 D_INTERNAL_STDINT_VERIFY_FORMATS(fast32, FAST32, int_fast32_t,
                                                  __INT32_, __UINT32_);
             #elif defined(__INT_LEAST32_FMTd__)
@@ -1519,7 +1519,7 @@ types are Clang's own choice.
 
         #ifdef INT_FAST64_MAX
             #if ( (RE_STD_HAS_INT64) &&                                     \
-                  (defined(__INT64_FMTd__)) )
+                  defined(__INT64_FMTd__) )
                 D_INTERNAL_STDINT_VERIFY_FORMATS(fast64, FAST64, int_fast64_t,
                                                  __INT64_, __UINT64_);
             #elif defined(__INT_LEAST64_FMTd__)

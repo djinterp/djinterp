@@ -73,9 +73,9 @@ d_tests_dynload_load_basic(
     d_test_suite_describe(_suite, "loaded, looked into, referenced");
 
     result = D_TEST_CHECK_MSG(_suite, "setup",
-                              (d_tests_dynload_env_open(&env)) &&
+                              (d_tests_dynload_env_open(&env))          &&
                               (d_tests_dynload_ready(&env, "fixture",
-                                                     "fixture", NULL)) &&
+                                                     "fixture", NULL))  &&
                               (d_tests_dynload_loader(&env, &loader, room, 4,
                                                       0) == 0),
                               "a module signed, a loader made") && result;
@@ -83,8 +83,8 @@ d_tests_dynload_load_basic(
     result = D_TEST_CHECK_MSG(_suite, "loaded",
                               (d_tests_dynload_load(_suite, &loader,
                                                     "fixture", NULL, 0,
-                                                    &ref) == 0) &&
-                              (env.inits == 1u) &&
+                                                    &ref) == 0)  &&
+                              (env.inits == 1u)                  &&
                               (d_dynload_count(&loader) == 1u),
                               "it loads, and its init runs") && result;
 
@@ -94,58 +94,58 @@ d_tests_dynload_load_basic(
                d_dynload_interface(&ref, "fixture.text", 2u, sizeof(*text));
 
     result = D_TEST_CHECK_MSG(_suite, "interfaces",
-                              (math) && (text) &&
-                              (math->add(2, 40) == 42) &&
-                              (math->loads() == 1) &&
+                              (math) && (text)          &&
+                              (math->add(2, 40) == 42)  &&
+                              (math->loads() == 1)      &&
                               (strcmp(text->name(), "fixture") == 0),
                               "its interfaces work") && result;
     result = D_TEST_CHECK_MSG(_suite, "interfaces_missing",
                               (d_dynload_interface(&ref, "fixture.text", 1u,
-                                                   1) == NULL) &&
+                                                   1) == NULL)      &&
                               (d_dynload_interface(&ref, "fixture.math", 1u,
                                                    sizeof(*math) + 1u) ==
-                               NULL) &&
+                               NULL)                                &&
                               (d_dynload_interface(&ref, "fixture.nothing",
-                                                   1u, 1) == NULL) &&
+                                                   1u, 1) == NULL)  &&
                               (d_dynload_interface(&ref, NULL, 1u, 1) ==
                                NULL),
-                              "another version, size or name is not found") &&
+                              "another version, size or name is not found")   &&
              result;
     result = D_TEST_CHECK_MSG(_suite, "info",
-                              (d_dynload_info(&ref, &info) == 0) &&
-                              (strcmp(info.name, "fixture") == 0) &&
-                              (strcmp(info.version, "1.2.3") == 0) &&
-                              (strcmp(info.key, "suite") == 0) &&
-                              (strstr(info.path, env.dir) == info.path) &&
-                              (info.refs == 1u) &&
+                              (d_dynload_info(&ref, &info) == 0)         &&
+                              (strcmp(info.name, "fixture") == 0)        &&
+                              (strcmp(info.version, "1.2.3") == 0)       &&
+                              (strcmp(info.key, "suite") == 0)           &&
+                              (strstr(info.path, env.dir) == info.path)  &&
+                              (info.refs == 1u)                          &&
                               (info.flags == 0u),
-                              "info names it, its file and its key") &&
+                              "info names it, its file and its key")          &&
              result;
     result = D_TEST_CHECK_MSG(_suite, "references",
                               (d_tests_dynload_load(_suite, &loader,
                                                     "fixture", NULL, 0,
-                                                    &again) == 0) &&
-                              (again.slot == ref.slot) &&
-                              (d_dynload_acquire(&ref, &copy) == 0) &&
-                              (d_dynload_info(&ref, &info) == 0) &&
-                              (info.refs == 3u) &&
+                                                    &again) == 0)    &&
+                              (again.slot == ref.slot)               &&
+                              (d_dynload_acquire(&ref, &copy) == 0)  &&
+                              (d_dynload_info(&ref, &info) == 0)     &&
+                              (info.refs == 3u)                      &&
                               (env.inits == 1u),
-                              "loading again and acquiring add references") &&
+                              "loading again and acquiring add references")   &&
              result;
     result = D_TEST_CHECK_MSG(_suite, "released",
-                              (d_dynload_release(&copy) == 0) &&
-                              (d_dynload_release(&again) == 0) &&
-                              (d_dynload_release(&ref) == 0) &&
-                              (d_dynload_count(&loader) == 1u) &&
+                              (d_dynload_release(&copy) == 0)   &&
+                              (d_dynload_release(&again) == 0)  &&
+                              (d_dynload_release(&ref) == 0)    &&
+                              (d_dynload_count(&loader) == 1u)  &&
                               (env.finis == 0u),
                               "released, it stays loaded") && result;
     result = D_TEST_CHECK_MSG(_suite, "unloaded",
-                              (d_dynload_unload(&loader, "fixture") == 0) &&
-                              (d_dynload_count(&loader) == 0u) &&
-                              (env.finis == 1u) &&
-                              (env.wrong == 0u) &&
+                              (d_dynload_unload(&loader, "fixture") == 0)  &&
+                              (d_dynload_count(&loader) == 0u)             &&
+                              (env.finis == 1u)                            &&
+                              (env.wrong == 0u)                            &&
                               (d_dynload_fini(&loader) == 0),
-                              "unloaded, its fini runs once with its state") &&
+                              "unloaded, its fini runs once with its state")  &&
              result;
 
     d_tests_dynload_env_close(&env);
@@ -187,9 +187,9 @@ d_tests_dynload_load_unload(
     d_test_suite_describe(_suite, "unloaded only when free, then gone");
 
     result = D_TEST_CHECK_MSG(_suite, "setup",
-                              (d_tests_dynload_env_open(&env)) &&
+                              (d_tests_dynload_env_open(&env))          &&
                               (d_tests_dynload_ready(&env, "fixture",
-                                                     "fixture", NULL)) &&
+                                                     "fixture", NULL))  &&
                               (d_tests_dynload_loader(&env, &loader, room, 2,
                                                       0) == 0),
                               "a module signed, a loader made") && result;
@@ -205,24 +205,24 @@ d_tests_dynload_load_unload(
                               "loaded, it is mapped") && result;
     result = D_TEST_CHECK_MSG(_suite, "busy",
                               (d_dynload_unload(&loader, "fixture") ==
-                               D_DYNLOAD_STATUS_BUSY) &&
-                              (env.finis == 0u) &&
+                               D_DYNLOAD_STATUS_BUSY)  &&
+                              (env.finis == 0u)        &&
                               (d_dynload_count(&loader) == 1u),
                               "a referenced module is not unloaded") &&
              result;
     result = D_TEST_CHECK_MSG(_suite, "unloaded",
-                              (d_dynload_release(&ref) == 0) &&
-                              (d_dynload_unload(&loader, "fixture") == 0) &&
-                              (env.finis == 1u) &&
+                              (d_dynload_release(&ref) == 0)               &&
+                              (d_dynload_unload(&loader, "fixture") == 0)  &&
+                              (env.finis == 1u)                            &&
                               (d_tests_dynload_mapped(needle) == before),
                               "unloaded, it is gone from memory") && result;
     result = D_TEST_CHECK_MSG(_suite, "stale",
                               (d_dynload_interface(&old, "fixture.math", 1u,
-                                                   1) == NULL) &&
+                                                   1) == NULL)  &&
                               (d_dynload_info(&old, &info) ==
-                               D_DYNLOAD_STATUS_STALE) &&
+                               D_DYNLOAD_STATUS_STALE)          &&
                               (d_dynload_acquire(&old, &copy) ==
-                               D_DYNLOAD_STATUS_STALE) &&
+                               D_DYNLOAD_STATUS_STALE)          &&
                               (d_dynload_release(&old) ==
                                D_DYNLOAD_STATUS_STALE),
                               "an old reference is refused") && result;
@@ -237,17 +237,17 @@ d_tests_dynload_load_unload(
                d_dynload_interface(&ref, "fixture.math", 1u, sizeof(*math));
 
     result = D_TEST_CHECK_MSG(_suite, "fresh",
-                              (math) &&
-                              (math->loads() == 1) &&
+                              (math)                &&
+                              (math->loads() == 1)  &&
                               (env.inits == 2u),
                               "loaded again, it is a fresh copy") && result;
     result = D_TEST_CHECK_MSG(_suite, "fini_busy",
                               (d_dynload_fini(&loader) ==
-                               D_DYNLOAD_STATUS_BUSY) &&
-                              (d_dynload_count(&loader) == 1u) &&
-                              (d_dynload_release(&ref) == 0) &&
-                              (d_dynload_fini(&loader) == 0) &&
-                              (env.finis == 2u) &&
+                               D_DYNLOAD_STATUS_BUSY)           &&
+                              (d_dynload_count(&loader) == 1u)  &&
+                              (d_dynload_release(&ref) == 0)    &&
+                              (d_dynload_fini(&loader) == 0)    &&
+                              (env.finis == 2u)                 &&
                               (d_tests_dynload_mapped(needle) == before),
                               "a loader in use is not finished") && result;
 
@@ -281,9 +281,9 @@ d_tests_dynload_load_auto_unload(
     d_test_suite_describe(_suite, "the last release unloads");
 
     result = D_TEST_CHECK_MSG(_suite, "setup",
-                              (d_tests_dynload_env_open(&env)) &&
+                              (d_tests_dynload_env_open(&env))          &&
                               (d_tests_dynload_ready(&env, "fixture",
-                                                     "fixture", NULL)) &&
+                                                     "fixture", NULL))  &&
                               (d_tests_dynload_loader(&env, &loader, room, 2,
                                                       D_DYNLOAD_AUTO_UNLOAD) ==
                                0),
@@ -295,16 +295,16 @@ d_tests_dynload_load_auto_unload(
     result = D_TEST_CHECK_MSG(_suite, "held",
                               (d_tests_dynload_load(_suite, &loader,
                                                     "fixture", NULL, 0,
-                                                    &ref) == 0) &&
-                              (d_dynload_acquire(&ref, &copy) == 0) &&
-                              (d_dynload_release(&copy) == 0) &&
-                              (d_dynload_count(&loader) == 1u) &&
+                                                    &ref) == 0)      &&
+                              (d_dynload_acquire(&ref, &copy) == 0)  &&
+                              (d_dynload_release(&copy) == 0)        &&
+                              (d_dynload_count(&loader) == 1u)       &&
                               (env.finis == 0u),
                               "while referenced, it stays") && result;
     result = D_TEST_CHECK_MSG(_suite, "released",
-                              (d_dynload_release(&ref) == 0) &&
-                              (d_dynload_count(&loader) == 0u) &&
-                              (env.finis == 1u) &&
+                              (d_dynload_release(&ref) == 0)    &&
+                              (d_dynload_count(&loader) == 0u)  &&
+                              (env.finis == 1u)                 &&
                               (d_tests_dynload_mapped(needle) == before),
                               "the last release unloads it") && result;
 
@@ -340,9 +340,9 @@ d_tests_dynload_load_resident(
     d_test_suite_describe(_suite, "a resident module is never unloaded");
 
     result = D_TEST_CHECK_MSG(_suite, "setup",
-                              (d_tests_dynload_env_open(&env)) &&
+                              (d_tests_dynload_env_open(&env))           &&
                               (d_tests_dynload_ready(&env, "resident",
-                                                     "resident", NULL)) &&
+                                                     "resident", NULL))  &&
                               (d_tests_dynload_loader(&env, &loader, room, 2,
                                                       D_DYNLOAD_AUTO_UNLOAD) ==
                                0),
@@ -354,23 +354,23 @@ d_tests_dynload_load_resident(
     result = D_TEST_CHECK_MSG(_suite, "loaded",
                               (d_tests_dynload_load(_suite, &loader,
                                                     "resident", NULL, 0,
-                                                    &ref) == 0) &&
-                              (d_dynload_info(&ref, &info) == 0) &&
+                                                    &ref) == 0)   &&
+                              (d_dynload_info(&ref, &info) == 0)  &&
                               (info.flags == D_DYNLOAD_MODULE_RESIDENT),
                               "it loads, resident") && result;
     result = D_TEST_CHECK_MSG(_suite, "kept",
-                              (d_dynload_release(&ref) == 0) &&
-                              (d_dynload_count(&loader) == 1u) &&
+                              (d_dynload_release(&ref) == 0)    &&
+                              (d_dynload_count(&loader) == 1u)  &&
                               (d_dynload_unload(&loader, "resident") ==
-                               D_DYNLOAD_STATUS_RESIDENT) &&
+                               D_DYNLOAD_STATUS_RESIDENT)       &&
                               (env.finis == 0u),
-                              "neither releasing nor unloading removes it") &&
+                              "neither releasing nor unloading removes it")  &&
              result;
     result = D_TEST_CHECK_MSG(_suite, "fini",
-                              (d_dynload_fini(&loader) == 0) &&
-                              (env.finis == 0u) &&
+                              (d_dynload_fini(&loader) == 0)  &&
+                              (env.finis == 0u)               &&
                               (d_tests_dynload_mapped(needle) > before),
-                              "the loader finishes; the module stays") &&
+                              "the loader finishes; the module stays")       &&
              result;
 
     d_tests_dynload_env_close(&env);
@@ -406,9 +406,9 @@ d_tests_dynload_load_versions(
     d_test_suite_describe(_suite, "the oldest version taken, no rollback");
 
     result = D_TEST_CHECK_MSG(_suite, "setup",
-                              (d_tests_dynload_env_open(&env)) &&
+                              (d_tests_dynload_env_open(&env))          &&
                               (d_tests_dynload_ready(&env, "fixture",
-                                                     "fixture", NULL)) &&
+                                                     "fixture", NULL))  &&
                               (d_tests_dynload_loader(&env, &loader, room, 2,
                                                       D_DYNLOAD_AUTO_UNLOAD) ==
                                0),
@@ -416,11 +416,11 @@ d_tests_dynload_load_versions(
     result = D_TEST_CHECK_MSG(_suite, "met",
                               (d_tests_dynload_load(_suite, &loader,
                                                     "fixture", "1.2.3", 0,
-                                                    &ref) == 0) &&
-                              (d_dynload_release(&ref) == 0) &&
+                                                    &ref) == 0)  &&
+                              (d_dynload_release(&ref) == 0)     &&
                               (d_tests_dynload_load(_suite, &loader,
                                                     "fixture", "0.9.99", 0,
-                                                    &ref) == 0) &&
+                                                    &ref) == 0)  &&
                               (d_dynload_release(&ref) == 0),
                               "a minimum met loads") && result;
     result = D_TEST_CHECK_MSG(_suite, "not_met",
@@ -428,29 +428,29 @@ d_tests_dynload_load_versions(
                                                     "fixture", "1.2.4",
                                                     D_DYNLOAD_STATUS_VERSION,
                                                     &ref) ==
-                               D_DYNLOAD_STATUS_VERSION) &&
+                               D_DYNLOAD_STATUS_VERSION)  &&
                               (d_tests_dynload_load(_suite, &loader,
                                                     "fixture", "1.10.0",
                                                     D_DYNLOAD_STATUS_VERSION,
                                                     &ref) ==
-                               D_DYNLOAD_STATUS_VERSION) &&
+                               D_DYNLOAD_STATUS_VERSION)  &&
                               (d_tests_dynload_load(_suite, &loader,
                                                     "fixture", "1.2",
                                                     D_DYNLOAD_STATUS_INVALID,
                                                     &ref) ==
-                               D_DYNLOAD_STATUS_INVALID) &&
+                               D_DYNLOAD_STATUS_INVALID)  &&
                               (d_dynload_count(&loader) == 0u),
                               "a minimum not met is refused") && result;
 
     // an older, rightly signed module in the newer one's place
     result = D_TEST_CHECK_MSG(_suite, "rollback",
                               (d_tests_dynload_ready(&env, "fixture_old",
-                                                     "fixture", "1.0.0")) &&
+                                                     "fixture", "1.0.0"))  &&
                               (d_tests_dynload_load(_suite, &loader,
                                                     "fixture", "1.2.0",
                                                     D_DYNLOAD_STATUS_VERSION,
                                                     &ref) ==
-                               D_DYNLOAD_STATUS_VERSION) &&
+                               D_DYNLOAD_STATUS_VERSION)                   &&
                               (env.inits == 2u),
                               "an older module is not taken for a newer") &&
              result;
@@ -459,15 +459,15 @@ d_tests_dynload_load_versions(
     result = D_TEST_CHECK_MSG(_suite, "loaded_older",
                               (d_tests_dynload_load(_suite, &loader,
                                                     "fixture", NULL, 0,
-                                                    &ref) == 0) &&
+                                                    &ref) == 0)     &&
                               (d_tests_dynload_load(_suite, &loader,
                                                     "fixture", "1.0.1",
                                                     D_DYNLOAD_STATUS_VERSION,
                                                     &other) ==
-                               D_DYNLOAD_STATUS_VERSION) &&
-                              (d_dynload_info(&ref, &info) == 0) &&
-                              (info.refs == 1u) &&
-                              (strcmp(info.version, "1.0.0") == 0) &&
+                               D_DYNLOAD_STATUS_VERSION)            &&
+                              (d_dynload_info(&ref, &info) == 0)    &&
+                              (info.refs == 1u)                     &&
+                              (strcmp(info.version, "1.0.0") == 0)  &&
                               (d_dynload_release(&ref) == 0),
                               "a loaded module too old is refused, its "
                               "references kept") && result;
@@ -503,23 +503,23 @@ d_tests_dynload_load_capacity(
     d_test_suite_describe(_suite, "a loader's room");
 
     result = D_TEST_CHECK_MSG(_suite, "setup",
-                              (d_tests_dynload_env_open(&env)) &&
+                              (d_tests_dynload_env_open(&env))  &&
                               (d_tests_dynload_ready(&env, "alpha", "alpha",
-                                                     NULL)) &&
+                                                     NULL))     &&
                               (d_tests_dynload_ready(&env, "beta", "beta",
-                                                     NULL)) &&
+                                                     NULL))     &&
                               (d_tests_dynload_ready(&env, "fixture",
                                                      "fixture", NULL)),
                               "three modules signed") && result;
     result = D_TEST_CHECK_MSG(_suite, "init_refused",
                               (d_tests_dynload_loader(&env, &loader, room, 0,
                                                       0) ==
-                               D_DYNLOAD_STATUS_INVALID) &&
+                               D_DYNLOAD_STATUS_INVALID)  &&
                               (d_tests_dynload_loader(&env, &loader, NULL, 2,
                                                       0) ==
-                               D_DYNLOAD_STATUS_INVALID) &&
+                               D_DYNLOAD_STATUS_INVALID)  &&
                               (d_dynload_init(NULL, NULL, room, 2) ==
-                               D_DYNLOAD_STATUS_INVALID) &&
+                               D_DYNLOAD_STATUS_INVALID)  &&
                               (d_dynload_count(NULL) == 0u),
                               "no room is refused") && result;
 
@@ -527,14 +527,14 @@ d_tests_dynload_load_capacity(
 
     result = D_TEST_CHECK_MSG(_suite, "full",
                               (d_tests_dynload_load(_suite, &loader, "alpha",
-                                                    NULL, 0, &a) == 0) &&
+                                                    NULL, 0, &a) == 0)  &&
                               (d_tests_dynload_load(_suite, &loader, "beta",
-                                                    NULL, 0, &b) == 0) &&
+                                                    NULL, 0, &b) == 0)  &&
                               (d_tests_dynload_load(_suite, &loader,
                                                     "fixture", NULL,
                                                     D_DYNLOAD_STATUS_FULL,
                                                     &c) ==
-                               D_DYNLOAD_STATUS_FULL) &&
+                               D_DYNLOAD_STATUS_FULL)                   &&
                               (c.loader == NULL),
                               "a full loader refuses another") && result;
     result = D_TEST_CHECK_MSG(_suite, "each_its_own",
@@ -543,21 +543,21 @@ d_tests_dynload_load_capacity(
                               "each module loaded is its own, not one "
                               "loaded before it") && result;
     result = D_TEST_CHECK_MSG(_suite, "room_again",
-                              (d_dynload_release(&a) == 0) &&
-                              (d_dynload_unload(&loader, "alpha") == 0) &&
+                              (d_dynload_release(&a) == 0)               &&
+                              (d_dynload_unload(&loader, "alpha") == 0)  &&
                               (d_tests_dynload_load(_suite, &loader,
                                                     "fixture", NULL, 0,
-                                                    &c) == 0) &&
+                                                    &c) == 0)            &&
                               (d_dynload_count(&loader) == 2u),
                               "an unload makes room") && result;
 
     (void)d_dynload_release(&b);
     (void)d_dynload_release(&c);
     result = D_TEST_CHECK_MSG(_suite, "fini",
-                              (d_dynload_fini(&loader) == 0) &&
-                              (env.inits == 3u) &&
-                              (env.finis == 3u) &&
-                              (d_dynload_count(&loader) == 0u) &&
+                              (d_dynload_fini(&loader) == 0)    &&
+                              (env.inits == 3u)                 &&
+                              (env.finis == 3u)                 &&
+                              (d_dynload_count(&loader) == 0u)  &&
                               (d_dynload_fini(&loader) ==
                                D_DYNLOAD_STATUS_INVALID),
                               "finished, every fini ran; twice is refused") &&
@@ -620,10 +620,10 @@ d_tests_dynload_worker(
                    d_dynload_interface(&mine, "fixture.math", 1u,
                                        sizeof(*math));
 
-        if ( (!math) ||
+        if ( (!math)                              ||
              (math->add((int)i, (int)worker->index) !=
-              (int)(i + worker->index)) ||
-             (d_dynload_info(&mine, &info) != 0) ||
+              (int)(i + worker->index))           ||
+             (d_dynload_info(&mine, &info) != 0)  ||
              (info.refs < 2u) )
         {
             ++worker->errors;
@@ -667,11 +667,11 @@ d_tests_dynload_load_threads(
     d_test_suite_describe(_suite, "one loader, eight threads");
 
     result = D_TEST_CHECK_MSG(_suite, "setup",
-                              (d_tests_dynload_env_open(&env)) &&
+                              (d_tests_dynload_env_open(&env))          &&
                               (d_tests_dynload_ready(&env, "fixture",
-                                                     "fixture", NULL)) &&
+                                                     "fixture", NULL))  &&
                               (d_tests_dynload_loader(&env, &loader, room, 2,
-                                                      0) == 0) &&
+                                                      0) == 0)          &&
                               (d_tests_dynload_load(_suite, &loader,
                                                     "fixture", NULL, 0,
                                                     &ref) == 0),
@@ -702,18 +702,18 @@ d_tests_dynload_load_threads(
     }
 
     result = D_TEST_CHECK_MSG(_suite, "no_errors", errors == 0u,
-                              "every thread's every call succeeded") &&
+                              "every thread's every call succeeded")  &&
              result;
     result = D_TEST_CHECK_MSG(_suite, "balanced",
-                              (d_dynload_info(&ref, &info) == 0) &&
-                              (info.refs == 1u) &&
+                              (d_dynload_info(&ref, &info) == 0)  &&
+                              (info.refs == 1u)                   &&
                               (env.inits == 1u),
-                              "every reference taken was released") &&
+                              "every reference taken was released")   &&
              result;
     result = D_TEST_CHECK_MSG(_suite, "unloaded",
-                              (d_dynload_release(&ref) == 0) &&
-                              (d_dynload_unload(&loader, "fixture") == 0) &&
-                              (env.finis == 1u) &&
+                              (d_dynload_release(&ref) == 0)               &&
+                              (d_dynload_unload(&loader, "fixture") == 0)  &&
+                              (env.finis == 1u)                            &&
                               (d_dynload_fini(&loader) == 0),
                               "then it unloads") && result;
 
@@ -756,11 +756,11 @@ d_tests_dynload_load_kept(
     d_test_suite_describe(_suite, "a module the system keeps is not reused");
 
     result = D_TEST_CHECK_MSG(_suite, "setup",
-                              (d_tests_dynload_env_open(&env)) &&
+                              (d_tests_dynload_env_open(&env))         &&
                               (d_tests_dynload_ready(&env, "sticky",
-                                                     "sticky", NULL)) &&
+                                                     "sticky", NULL))  &&
                               (d_tests_dynload_ready(&env, "alpha", "alpha",
-                                                     NULL)) &&
+                                                     NULL))            &&
                               (d_tests_dynload_loader(&env, &loader, room, 2,
                                                       D_DYNLOAD_AUTO_UNLOAD) ==
                                0),
@@ -772,17 +772,17 @@ d_tests_dynload_load_kept(
     result = D_TEST_CHECK_MSG(_suite, "kept",
                               (d_tests_dynload_load(_suite, &loader,
                                                     "sticky", NULL, 0,
-                                                    &ref) == 0) &&
-                              (d_tests_dynload_named(&ref, "sticky")) &&
-                              (d_dynload_release(&ref) == 0) &&
-                              (d_dynload_count(&loader) == 0u) &&
-                              (env.finis == 1u) &&
+                                                    &ref) == 0)        &&
+                              (d_tests_dynload_named(&ref, "sticky"))  &&
+                              (d_dynload_release(&ref) == 0)           &&
+                              (d_dynload_count(&loader) == 0u)         &&
+                              (env.finis == 1u)                        &&
                               (d_tests_dynload_mapped(needle) > before),
                               "unloaded, it stays mapped") && result;
     result = D_TEST_CHECK_MSG(_suite, "next_is_itself",
                               (d_tests_dynload_load(_suite, &loader, "alpha",
-                                                    NULL, 0, &ref) == 0) &&
-                              (d_tests_dynload_named(&ref, "alpha")) &&
+                                                    NULL, 0, &ref) == 0)  &&
+                              (d_tests_dynload_named(&ref, "alpha"))      &&
                               (d_dynload_release(&ref) == 0),
                               "the next module is not the kept one") &&
              result;
@@ -792,13 +792,13 @@ d_tests_dynload_load_kept(
         result = D_TEST_CHECK_MSG(_suite, "again",
                                   (d_tests_dynload_load(_suite, &loader,
                                                         "sticky", NULL, 0,
-                                                        &ref) == 0) &&
+                                                        &ref) == 0)  &&
                                   ((math = (const struct
                                             dj_tests_fixture_math*)
                                        d_dynload_interface(
                                            &ref, "fixture.math", 1u,
-                                           sizeof(*math))) != NULL) &&
-                                  (math->loads() == 1) &&
+                                           sizeof(*math))) != NULL)  &&
+                                  (math->loads() == 1)               &&
                                   (d_dynload_release(&ref) == 0),
                                   "loaded again, a fresh copy") && result;
     }

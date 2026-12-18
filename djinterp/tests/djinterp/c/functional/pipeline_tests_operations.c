@@ -347,14 +347,14 @@ d_tests_pipeline_map(
     bool all_passed = true;
 
     // ---- basic map: double each element ----
-    struct dj_functional_pipeline pipe = d_functional_pipeline_begin(
-                                             data,
-                                             5,
-                                             sizeof(int));
-    struct dj_functional_pipeline mapped = d_functional_pipeline_map(
-                                               pipe,
-                                               test_helper_double_int,
-                                               NULL);
+    struct dj_functional_pipeline pipe =
+        d_functional_pipeline_begin(data,
+                                    5,
+                                    sizeof(int));
+    struct dj_functional_pipeline mapped =
+        d_functional_pipeline_map(pipe,
+                                  test_helper_double_int,
+                                  NULL);
 
     all_passed &= D_TEST_CHECK_MSG(_suite,
                                    "map: valid transform produces error_code 0",
@@ -375,10 +375,10 @@ d_tests_pipeline_map(
 
     all_passed &= D_TEST_CHECK_MSG(_suite,
                                    "map: each element doubled correctly",
-                                   ( (result[0] == 2) &&
-                                     (result[1] == 4) &&
-                                     (result[2] == 6) &&
-                                     (result[3] == 8) &&
+                                   ( (result[0] == 2)  &&
+                                     (result[1] == 4)  &&
+                                     (result[2] == 6)  &&
+                                     (result[3] == 8)  &&
                                      (result[4] == 10) ),
                                    "values should be 2,4,6,8,10");
 
@@ -484,10 +484,10 @@ d_tests_pipeline_map(
                           copy_pipe.owns_data == true,
                           "precondition: copy pipeline should own data");
 
-        struct dj_functional_pipeline mapped2 = d_functional_pipeline_map(
-                                                    copy_pipe,
-                                                    test_helper_double_int,
-                                                    NULL);
+        struct dj_functional_pipeline mapped2 =
+            d_functional_pipeline_map(copy_pipe,
+                                      test_helper_double_int,
+                                      NULL);
 
         all_passed &=
             D_TEST_CHECK_MSG(
@@ -501,8 +501,8 @@ d_tests_pipeline_map(
 
         all_passed &= D_TEST_CHECK_MSG(_suite,
                                        "map: copy-then-map values correct",
-                                       ( (result[0] == 14) &&
-                                         (result[1] == 16) &&
+                                       ( (result[0] == 14)  &&
+                                         (result[1] == 16)  &&
                                          (result[2] == 18) ),
                                        "values should be 14,16,18");
 
@@ -539,14 +539,14 @@ d_tests_pipeline_filter(
     bool all_passed = true;
 
     // ---- basic filter: keep even numbers ----
-    struct dj_functional_pipeline pipe = d_functional_pipeline_begin(
-                                             data,
-                                             6,
-                                             sizeof(int));
-    struct dj_functional_pipeline filtered = d_functional_pipeline_filter(
-                                                 pipe,
-                                                 test_helper_is_even,
-                                                 NULL);
+    struct dj_functional_pipeline pipe =
+        d_functional_pipeline_begin(data,
+                                    6,
+                                    sizeof(int));
+    struct dj_functional_pipeline filtered =
+        d_functional_pipeline_filter(pipe,
+                                     test_helper_is_even,
+                                     NULL);
 
     all_passed &= D_TEST_CHECK_MSG(
                       _suite,
@@ -568,8 +568,8 @@ d_tests_pipeline_filter(
 
     all_passed &= D_TEST_CHECK_MSG(_suite,
                                    "filter: even values correct",
-                                   ( (result[0] == 2) &&
-                                     (result[1] == 4) &&
+                                   ( (result[0] == 2)  &&
+                                     (result[1] == 4)  &&
                                      (result[2] == 6) ),
                                    "filtered values should be 2, 4, 6");
 
@@ -601,8 +601,8 @@ d_tests_pipeline_filter(
 
     all_passed &= D_TEST_CHECK_MSG(_suite,
                                    "filter: context threshold values correct",
-                                   ( (result[0] == 4) &&
-                                     (result[1] == 5) &&
+                                   ( (result[0] == 4)  &&
+                                     (result[1] == 5)  &&
                                      (result[2] == 6) ),
                                    "values should be 4, 5, 6");
 
@@ -697,8 +697,8 @@ d_tests_pipeline_filter(
         all_passed &= D_TEST_CHECK_MSG(
                           _suite,
                           "filter: copy-then-filter values correct",
-                          ( (result[0] == 10) &&
-                            (result[1] == 20) &&
+                          ( (result[0] == 10)  &&
+                            (result[1] == 20)  &&
                             (result[2] == 30) ),
                           "values should be 10, 20, 30");
 
@@ -734,20 +734,20 @@ d_tests_pipeline_fold_int(
 )
 {
 
-    struct dj_functional_pipeline folded = d_functional_pipeline_fold(
-                                               d_functional_pipeline_begin(
-                                                   _data,
-                                                   _count,
-                                                   sizeof(int)),
-                                               _init,
-                                               sizeof(int),
-                                               _combine,
-                                               NULL);
+    struct dj_functional_pipeline folded =
+        d_functional_pipeline_fold(d_functional_pipeline_begin(
+                                       _data,
+                                       _count,
+                                       sizeof(int)),
+                                   _init,
+                                   sizeof(int),
+                                   _combine,
+                                   NULL);
 
-    *_ok  = ( (folded.error_code == 0)             &&
-              (folded.count == 1)                  &&
-              (folded.element_size == sizeof(int)) &&
-              (folded.owns_data)                   &&
+    *_ok  = ( (folded.error_code == 0)              &&
+              (folded.count == 1)                   &&
+              (folded.element_size == sizeof(int))  &&
+              (folded.owns_data)                    &&
               (folded.data != (void*)_init) );
     int value = (*_ok) ? *(int*)folded.data : 0;
 
@@ -793,8 +793,8 @@ d_tests_pipeline_fold(
                                           &ok);
     all_passed &= D_TEST_CHECK_MSG(_suite,
                                    "fold: sum of 1..5 is 15",
-                                   ( (ok) &&
-                                     (value == 15) &&
+                                   ( (ok)           &&
+                                     (value == 15)  &&
                                      (init == 0) ),
                                    "one owned int; *_initial unchanged");
 
@@ -847,16 +847,16 @@ d_tests_pipeline_fold(
 
     // an owned input is released when the fold replaces it (ASan sees it)
     init   = 0;
-    struct dj_functional_pipeline pipe = d_functional_pipeline_begin_copy(
-                                             src,
-                                             3,
-                                             sizeof(int));
-    struct dj_functional_pipeline folded = d_functional_pipeline_fold(
-                                               pipe,
-                                               &init,
-                                               sizeof(int),
-                                               test_helper_sum_accumulator,
-                                               NULL);
+    struct dj_functional_pipeline pipe =
+        d_functional_pipeline_begin_copy(src,
+                                         3,
+                                         sizeof(int));
+    struct dj_functional_pipeline folded =
+        d_functional_pipeline_fold(pipe,
+                                   &init,
+                                   sizeof(int),
+                                   test_helper_sum_accumulator,
+                                   NULL);
     all_passed &= D_TEST_CHECK_MSG(_suite,
                                    "fold: owned input replaced, sum 60",
                                    (folded.error_code == 0) &&
@@ -887,19 +887,19 @@ d_tests_pipeline_fold_errors(
 
     bool all_passed = true;
 
-    struct dj_functional_pipeline pipe = d_functional_pipeline_begin(
-                                             data,
-                                             5,
-                                             sizeof(int));
+    struct dj_functional_pipeline pipe =
+        d_functional_pipeline_begin(data,
+                                    5,
+                                    sizeof(int));
 
     int init = 0;
 
-    struct dj_functional_pipeline folded = d_functional_pipeline_fold(
-                                               pipe,
-                                               &init,
-                                               sizeof(int),
-                                               NULL,
-                                               NULL);
+    struct dj_functional_pipeline folded =
+        d_functional_pipeline_fold(pipe,
+                                   &init,
+                                   sizeof(int),
+                                   NULL,
+                                   NULL);
     all_passed &= D_TEST_CHECK_MSG(_suite,
                                    "fold: NULL combine returns error",
                                    folded.error_code == EINVAL,
@@ -966,17 +966,17 @@ d_tests_pipeline_for_each(
     bool all_passed = true;
 
     // ---- count visits ----
-    struct dj_functional_pipeline pipe = d_functional_pipeline_begin(
-                                             data,
-                                             5,
-                                             sizeof(int));
+    struct dj_functional_pipeline pipe =
+        d_functional_pipeline_begin(data,
+                                    5,
+                                    sizeof(int));
 
     size_t visit_count = 0;
 
-    struct dj_functional_pipeline result = d_functional_pipeline_for_each(
-                                               pipe,
-                                               test_helper_count_consumer,
-                                               &visit_count);
+    struct dj_functional_pipeline result =
+        d_functional_pipeline_for_each(pipe,
+                                       test_helper_count_consumer,
+                                       &visit_count);
 
     all_passed &= D_TEST_CHECK_MSG(
                       _suite,
@@ -1036,8 +1036,8 @@ d_tests_pipeline_for_each(
 
         all_passed &= D_TEST_CHECK_MSG(_suite,
                                        "for_each: elements negated in-place",
-                                       ( (mutable_data[0] == -10) &&
-                                         (mutable_data[1] == -20) &&
+                                       ( (mutable_data[0] == -10)  &&
+                                         (mutable_data[1] == -20)  &&
                                          (mutable_data[2] == -30) ),
                                        "values should be -10, -20, -30");
     }
@@ -1127,10 +1127,10 @@ d_tests_pipeline_take(
     bool all_passed = true;
 
     // ---- take fewer than count ----
-    struct dj_functional_pipeline pipe = d_functional_pipeline_begin(
-                                             data,
-                                             5,
-                                             sizeof(int));
+    struct dj_functional_pipeline pipe =
+        d_functional_pipeline_begin(data,
+                                    5,
+                                    sizeof(int));
     struct dj_functional_pipeline taken = d_functional_pipeline_take(pipe,
                                                                      3);
 
@@ -1250,10 +1250,10 @@ d_tests_pipeline_skip(
     bool all_passed = true;
 
     // ---- skip fewer than count ----
-    struct dj_functional_pipeline pipe = d_functional_pipeline_begin(
-                                             data,
-                                             5,
-                                             sizeof(int));
+    struct dj_functional_pipeline pipe =
+        d_functional_pipeline_begin(data,
+                                    5,
+                                    sizeof(int));
     struct dj_functional_pipeline skipped = d_functional_pipeline_skip(pipe,
                                                                        2);
 
@@ -1275,8 +1275,8 @@ d_tests_pipeline_skip(
 
     all_passed &= D_TEST_CHECK_MSG(_suite,
                                    "skip(2): remaining elements are 30,40,50",
-                                   ( (((int*)skipped.data)[0] == 30) &&
-                                     (((int*)skipped.data)[1] == 40) &&
+                                   ( (((int*)skipped.data)[0] == 30)  &&
+                                     (((int*)skipped.data)[1] == 40)  &&
                                      (((int*)skipped.data)[2] == 50) ),
                                    "first visible element should be data[2]");
 
@@ -1394,10 +1394,10 @@ d_tests_pipeline_chaining(
 
     // ---- map then filter: double, then keep evens ----
     // doubling any int gives an even, so all should pass
-    struct dj_functional_pipeline pipe = d_functional_pipeline_begin(
-                                             data,
-                                             8,
-                                             sizeof(int));
+    struct dj_functional_pipeline pipe =
+        d_functional_pipeline_begin(data,
+                                    8,
+                                    sizeof(int));
     pipe = d_functional_pipeline_map(pipe,
                                      test_helper_double_int,
                                      NULL);
@@ -1446,8 +1446,8 @@ d_tests_pipeline_chaining(
     // stays 0
     all_passed &= D_TEST_CHECK_MSG(_suite,
                                    "chain: filter(even) -> fold(sum) = 20",
-                                   (pipe.error_code == 0) &&
-                                   (*(int*)pipe.data == 20) &&
+                                   (pipe.error_code == 0)    &&
+                                   (*(int*)pipe.data == 20)  &&
                                    (sum == 0),
                                    "2+4+6+8 = 20");
 
@@ -1474,8 +1474,8 @@ d_tests_pipeline_chaining(
 
     all_passed &= D_TEST_CHECK_MSG(_suite,
                                    "chain: take(3) -> map(double) values 2,4,6",
-                                   ( (result[0] == 2) &&
-                                     (result[1] == 4) &&
+                                   ( (result[0] == 2)  &&
+                                     (result[1] == 4)  &&
                                      (result[2] == 6) ),
                                    "1*2=2, 2*2=4, 3*2=6");
 
@@ -1552,10 +1552,10 @@ d_tests_pipeline_chaining(
 
     // ---- D_FUNCTIONAL_PIPELINE macro ----
     {
-        struct dj_functional_pipeline macro_pipe = D_FUNCTIONAL_PIPELINE(
-                                                       data,
-                                                       8,
-                                                       sizeof(int));
+        struct dj_functional_pipeline macro_pipe =
+            D_FUNCTIONAL_PIPELINE(data,
+                                  8,
+                                  sizeof(int));
 
         all_passed &= D_TEST_CHECK_MSG(
                           _suite,

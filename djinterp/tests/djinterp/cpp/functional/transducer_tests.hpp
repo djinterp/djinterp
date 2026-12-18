@@ -385,7 +385,7 @@ bool test_parity_c_kernel();
 inline
 bool run_all_transducer_tests()
 {
-    return ( run_state_tests()       &&
+    return ( run_state_tests()        &&
              run_core_tests()         &&
              run_core2_tests()        &&
              run_composition_tests()  &&

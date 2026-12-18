@@ -130,8 +130,8 @@ bool succeeded(
     const DRunRecord& _run
 )
 {
-    return ( (_run.m_read_ok) &&
-             (_run.m_built) &&
+    return ( (_run.m_read_ok)  &&
+             (_run.m_built)    &&
              (_run.m_recognition.m_matched) );
 }
 
@@ -349,8 +349,8 @@ element_template detail(
 
     const DRunRecord& run   = _wb.runs[static_cast<std::size_t>(_wb.selected)];
     const bool        other_ok =
-        ( (_wb.compare >= 0) &&
-          (static_cast<std::size_t>(_wb.compare) < _wb.runs.size()) &&
+        ( (_wb.compare >= 0)                                         &&
+          (static_cast<std::size_t>(_wb.compare) < _wb.runs.size())  &&
           (_wb.compare != _wb.selected) );
     const int         other = other_ok
         ? _wb.runs[static_cast<std::size_t>(_wb.compare)].m_id : -1;
@@ -781,8 +781,8 @@ void update(
         set_status(wb, "Found " + std::to_string(wb.saved.size()) +
                        " saved runs under " + wb.root, false);
     }
-    else if ( (kind == "load_saved") &&
-              (index >= 0) &&
+    else if ( (kind == "load_saved")  &&
+              (index >= 0)            &&
               (static_cast<std::size_t>(index) < wb.saved.size()) )
     {
         load_folder(wb,

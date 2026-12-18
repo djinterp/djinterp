@@ -98,8 +98,8 @@ d_tests_vector_reserve(
         // test 4: elements preserved
         {
             int* arr = (int*)vec->elements;
-            bool preserved = ( (arr[0] == 100) &&
-                               (arr[1] == 200) &&
+            bool preserved = ( (arr[0] == 100)  &&
+                               (arr[1] == 200)  &&
                                (arr[2] == 300) );
 
             result &= D_TEST_CHECK_MSG(
@@ -183,8 +183,8 @@ d_tests_vector_shrink_to_fit(
         // test 3: elements preserved
         {
             int* arr = (int*)vec->elements;
-            bool preserved = ( (arr[0] == 10) &&
-                               (arr[1] == 20) &&
+            bool preserved = ( (arr[0] == 10)  &&
+                               (arr[1] == 20)  &&
                                (arr[2] == 30) );
 
             result &= D_TEST_CHECK_MSG(

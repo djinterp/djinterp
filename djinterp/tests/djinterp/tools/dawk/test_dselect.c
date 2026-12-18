@@ -466,11 +466,11 @@ d_tests_select_refusals(void)
     uint32_t                   line     = 0;
     const char*                name     = NULL;
 
-    d_tests_check( ( (sheet)                            &&
+    d_tests_check( ( (sheet)                       &&
                      (d_match_unsupported(sheet,
                                           &line,
-                                          &name))           &&
-                     (name)                             &&
+                                          &name))  &&
+                     (name)                        &&
                      (!strcmp(name,
                               "frist-child")) ),
                    "a misspelt pseudo-class inside :not is reported");
@@ -510,8 +510,8 @@ d_tests_select_warnings(void)
                                                     strlen(broken),
                                                     &error);
 
-    d_tests_check( ( (sheet)                             &&
-                     (d_dss_warning_count(sheet) == 1)   &&
+    d_tests_check( ( (sheet)                            &&
+                     (d_dss_warning_count(sheet) == 1)  &&
                      (d_dss_warning_at(sheet,
                                        0)->line == 2) ),
                    "a compound broken across a line warns, on the line of the "

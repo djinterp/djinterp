@@ -139,8 +139,8 @@ TABLE OF CONTENTS
 //   feature: 1 when <boost/test/unit_test.hpp>, or the header-only variant
 // <boost/test/included/unit_test.hpp>, was read before this header.
 #ifndef D_ENV_BOOST_TEST_INCLUDED
-    #if ( (defined(BOOST_TEST_UNIT_TEST_HPP_071894GER)) ||                     \
-          (defined(BOOST_INCLUDED_UNIT_TEST_FRAMEWORK_HPP_071894GER)) )
+    #if ( defined(BOOST_TEST_UNIT_TEST_HPP_071894GER) ||                       \
+          defined(BOOST_INCLUDED_UNIT_TEST_FRAMEWORK_HPP_071894GER) )
         #define D_ENV_BOOST_TEST_INCLUDED 1
     #else
         #define D_ENV_BOOST_TEST_INCLUDED 0

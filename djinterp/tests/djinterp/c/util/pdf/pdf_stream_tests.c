@@ -131,8 +131,8 @@ d_tests_pdf_num_is(
                                       0u);
 
     return ( (strcmp(buffer,
-                     _expected) == 0)       &&
-             (written == strlen(_expected)) &&
+                     _expected) == 0)        &&
+             (written == strlen(_expected))  &&
              (measured == written) );
 }
 
@@ -164,8 +164,8 @@ d_tests_pdf_color_is(
                                             0u);
 
     return ( (strcmp(buffer,
-                     _expected) == 0)       &&
-             (written == strlen(_expected)) &&
+                     _expected) == 0)        &&
+             (written == strlen(_expected))  &&
              (measured == written) );
 }
 

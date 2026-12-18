@@ -149,12 +149,11 @@ bool tests_integration_tree_shape()
 
     // structural: 1 suite + 1 module + 2 blocks + 3 units + 3 test_fn leaves =
     // 10 typed nodes (the walk also carries a root holder, so size() == 11).
-    const std::size_t logical =
-        count_kind(t, dt::test_kind_test_suite)  +
-        count_kind(t, dt::test_kind_test_module) +
-        count_kind(t, dt::test_kind_test_block)  +
-        count_kind(t, dt::test_kind_unit_test)   +
-        count_kind(t, dt::test_kind_test_fn);
+    const std::size_t logical = count_kind(t, dt::test_kind_test_suite)  +
+                                count_kind(t, dt::test_kind_test_module) +
+                                count_kind(t, dt::test_kind_test_block)  +
+                                count_kind(t, dt::test_kind_unit_test)   +
+                                count_kind(t, dt::test_kind_test_fn);
     ok = D_TD_CHECK(logical == 10)             && ok;
     // the walk spans the whole tree
     ok = D_TD_CHECK(iterated(t) == t.size())   && ok;

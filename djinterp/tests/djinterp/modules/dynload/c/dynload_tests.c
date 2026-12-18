@@ -35,8 +35,8 @@ d_tests_dynload_run_all(
 
     usable = d_tests_dynload_env_open(&env);
 
-    if ( (usable) &&
-         (d_tests_dynload_method() == D_TESTS_DYNLOAD_METHOD_PATH) &&
+    if ( (usable)                                                   &&
+         (d_tests_dynload_method() == D_TESTS_DYNLOAD_METHOD_PATH)  &&
          (!d_tests_dynload_ancestors_safe(&env)) )
     {
         (void)d_test_suite_test(_suite, "ancestors");

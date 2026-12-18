@@ -669,11 +669,18 @@ has no system or project file: a project file is one an untrusted
 checkout could carry, so it waits for rows that refuse it (section
 2).</li>
 </ul></li>
-<li><strong>Threads.</strong> Settings are written before the program
-starts its threads; <code>d_option_env_cached</code> is not
-synchronised, so a read concurrent with a write is a race. Proposed for
-0.9: publish the generation with release/acquire where C11 atomics exist
-(c/sync), and keep "configure, then run" as the rule until then.
+<li><strong>Threads.</strong> By default
+(<code>D_CFG_OPTION_THREADSAFE</code> 0) settings are written before the
+program starts its threads, and a read concurrent with a write is a
+race. With 1, a sequence lock: a change takes the lock and waits for any
+other, and a read, <code>d_option_env_cached</code>'s among them, takes
+none: it reads again when a change ran across it, so it never answers
+half of one. With 2, a mutex around every read and change; 1 builds as 2
+where the platform has no atomics, and the build says so. With either, a
+frame's text stays where it was written until the frame is initialized
+again, so text a reader was given never moves, and text that no longer
+fits is refused. A build with 1 or 2 links c/sync's
+<code>datomic.c</code> and <code>dmutex.c</code>.
 <ul>
 <li>Agreed by the kit: the program configures and then runs; 0.8 has no
 threads of its own.</li>

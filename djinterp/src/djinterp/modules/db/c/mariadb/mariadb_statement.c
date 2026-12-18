@@ -65,7 +65,7 @@
 // FILE-LOCAL DEFINITIONS
 //==============================================================================
 
-// D_INTERNAL_MARIADB_FIRST_CAPACITY, D_INTERNAL_MARIADB_LEAST_CAPACITY
+// D_INTERNAL_MARIADB_FIRST_CAPACITY / D_INTERNAL_MARIADB_LEAST_CAPACITY
 //   constants: the bytes a column's buffer starts with, its terminator among
 // them, when rows are read as they arrive and no longest value is known: the
 // column's declared width, but no more than the first and no less than the
@@ -163,9 +163,9 @@ bool d_internal_mariadb_own_call(
     const struct dj_mariadb_statement* _statement
 )
 {
-    return ( (_statement->db)                              &&
-             (_statement->db->async)                       &&
-             (_statement->db->async->advance)              &&
+    return ( (_statement->db)                  &&
+             (_statement->db->async)           &&
+             (_statement->db->async->advance)  &&
              (_statement->db->async->statement == _statement) );
 }
 
@@ -545,8 +545,8 @@ int d_internal_mariadb_take_row(
     // the client keeps a copy of the binds, which a grown buffer left
     // pointing at freed memory: given again, before the next fetch, whatever
     // else happened
-    if ( (grown) &&
-         (mysql_stmt_bind_result(_native, _binds)) &&
+    if ( (grown)                                    &&
+         (mysql_stmt_bind_result(_native, _binds))  &&
          (result == 0) )
     {
         result = (int)mysql_stmt_errno(_native);
@@ -559,6 +559,16 @@ int d_internal_mariadb_take_row(
  * @brief Fetches the next row of a result into rows under construction, as
  *        d_internal_mariadb_take_row takes it.
  *
+ * @param[in]     _native   the statement, its result stored or arriving.
+ * @param[in]     _connection
+ *                          the client's connection, the statement's.
+ * @param[in]     _fields   the result's fields.
+ * @param[in]     _count    how many.
+ * @param[in,out] _columns  the buffers, as d_internal_mariadb_take_row
+ *                          grows them.
+ * @param[in,out] _binds    the binds, given to the client.
+ * @param[in,out] _rows     the builder, its columns described.
+ * @param[out]    _ended    receives whether the result has ended.
  * @return as d_internal_mariadb_take_row.
  */
 static
@@ -729,12 +739,12 @@ int d_internal_mariadb_run_begin(
     }
 
     run->count = mysql_num_fields(run->metadata);
-    result     = d_internal_mariadb_columns_make(
-                     mysql_fetch_fields(run->metadata),
-                     run->count,
-                     false,
-                     &run->columns,
-                     &run->binds);
+    result     =
+        d_internal_mariadb_columns_make(mysql_fetch_fields(run->metadata),
+                                        run->count,
+                                        false,
+                                        &run->columns,
+                                        &run->binds);
 
     // no buffers, so none to release
     if (result != 0)
@@ -1242,8 +1252,7 @@ int d_internal_mariadb_prepare_text(
 
 #if (D_INTERNAL_MARIADB_ASYNC == 2)
 
-// D_INTERNAL_MARIADB_GIVES_NONE, D_INTERNAL_MARIADB_GIVES_COUNT,
-// D_INTERNAL_MARIADB_GIVES_ROWS
+// D_INTERNAL_MARIADB_GIVES_<NONE, COUNT, ROWS>
 //   constants: what a run that does not block gives, its record's `mode`:
 // nothing chosen yet, the count d_mariadb_execute_update gives, or the rows
 // d_mariadb_execute_query gives.
@@ -1473,11 +1482,11 @@ int d_internal_mariadb_prepare_advance(
     // the prepare begun
     if (async->stage == 2)
     {
-        const int stepped = d_internal_mariadb_call_step(
-                                _db,
-                                D_INTERNAL_MARIADB_STEP_PREPARE,
-                                3,
-                                _pending);
+        const int stepped =
+            d_internal_mariadb_call_step(_db,
+                                         D_INTERNAL_MARIADB_STEP_PREPARE,
+                                         3,
+                                         _pending);
 
         if (stepped != 0)
         {
@@ -1597,9 +1606,8 @@ void d_internal_mariadb_execute_stored(
 
         if (_async->mode == D_INTERNAL_MARIADB_GIVES_ROWS)
         {
-            _async->failure = d_internal_mariadb_stored_rows(
-                                  statement,
-                                  &_async->page);
+            _async->failure = d_internal_mariadb_stored_rows(statement,
+                                                             &_async->page);
         }
     }
 
@@ -1874,16 +1882,15 @@ int d_internal_mariadb_fetch_take(
     struct dj_internal_mariadb_run* const   run       = &statement->run;
 
     bool      ended = false;
-    const int taken = d_internal_mariadb_take_row(
-                          native,
-                          _db->native,
-                          _fields,
-                          run->count,
-                          run->columns,
-                          run->binds,
-                          &async->page,
-                          async->ret,
-                          &ended);
+    const int taken = d_internal_mariadb_take_row(native,
+                                                  _db->native,
+                                                  _fields,
+                                                  run->count,
+                                                  run->columns,
+                                                  run->binds,
+                                                  &async->page,
+                                                  async->ret,
+                                                  &ended);
 
     // a failure ends the run, read to its end where rows remain
     if (taken != 0)
@@ -2061,11 +2068,11 @@ int d_internal_mariadb_fetch_advance(
                     break;
                 }
 
-                stepped = d_internal_mariadb_call_step(
-                              _db,
-                              D_INTERNAL_MARIADB_STEP_FETCH,
-                              1,
-                              _pending);
+                stepped =
+                    d_internal_mariadb_call_step(_db,
+                                                 D_INTERNAL_MARIADB_STEP_FETCH,
+                                                 1,
+                                                 _pending);
 
                 break;
 
@@ -2118,8 +2125,8 @@ struct dj_internal_mariadb_async* d_internal_mariadb_call_of(
 )
 {
     // parameter validation
-    if ( (!_statement) ||
-         (!_pending)   ||
+    if ( (!_statement)  ||
+         (!_pending)    ||
          (!d_internal_mariadb_own_call(_statement)) )
     {
         return NULL;
@@ -2423,9 +2430,9 @@ int d_mariadb_prepare_start(
     }
 
     // parameter validation
-    if ( (!_db)        ||
-         (!_statement) ||
-         (!_sql)       ||
+    if ( (!_db)         ||
+         (!_statement)  ||
+         (!_sql)        ||
          (!_pending) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -2480,10 +2487,10 @@ int d_mariadb_prepare_start(
     async->statement = made;
     async->stmt      = made->native;
 
-    const int result = d_internal_mariadb_begin(
-                           _db,
-                           d_internal_mariadb_prepare_advance,
-                           _pending);
+    const int result =
+        d_internal_mariadb_begin(_db,
+                                 d_internal_mariadb_prepare_advance,
+                                 _pending);
 
     // a failure at once leaves no statement
     if ( (result != 0) &&
@@ -2765,8 +2772,8 @@ int d_mariadb_execute_query(
     int64_t changes = 0;
 
     // parameter validation; a statement whose connection closed cannot run
-    if ( (!_statement)     ||
-         (!_statement->db) ||
+    if ( (!_statement)      ||
+         (!_statement->db)  ||
          (!_rows) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -2856,10 +2863,10 @@ int d_mariadb_fetch_rows(
     size_t fetched = 0u;
 
     // parameter validation; only a run still open has rows to give
-    if ( (!_statement)                     ||
-         (!_rows)                          ||
-         (_max == 0u)                      ||
-         (!_statement->db)                 ||
+    if ( (!_statement)      ||
+         (!_rows)           ||
+         (_max == 0u)       ||
+         (!_statement->db)  ||
          (_statement->db->cursor != _statement) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -2883,8 +2890,8 @@ int d_mariadb_fetch_rows(
             : D_INTERNAL_MARIADB_OUT_OF_MEMORY;
 
     // up to the rows asked for, each kept as it arrives
-    while ( (result == 0) &&
-            (!ended)      &&
+    while ( (result == 0)  &&
+            (!ended)       &&
             (fetched < _max) )
     {
         result = d_internal_mariadb_fetch_row(native, db->native, fields,
@@ -2998,8 +3005,8 @@ int d_internal_mariadb_starting(
     }
 
     // parameter validation; a statement whose connection closed cannot run
-    if ( (!_statement)     ||
-         (!_pending)       ||
+    if ( (!_statement)  ||
+         (!_pending)    ||
          (!_statement->db) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -3232,11 +3239,11 @@ int d_mariadb_fetch_rows_start(
     }
 
     // parameter validation; only a run still open has rows to give
-    if ( (!_statement)                     ||
-         (!_pending)                       ||
-         (!_rows)                          ||
-         (_max == 0u)                      ||
-         (!_statement->db)                 ||
+    if ( (!_statement)      ||
+         (!_pending)        ||
+         (!_rows)           ||
+         (_max == 0u)       ||
+         (!_statement->db)  ||
          (_statement->db->cursor != _statement) )
     {
         return D_DB_INVALID_ARGUMENT;

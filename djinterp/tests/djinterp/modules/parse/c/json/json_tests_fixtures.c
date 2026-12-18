@@ -143,11 +143,11 @@ d_tests_json_diag_is(
     const struct dj_parse_diagnostic* d = d_parse_diag_at(&_run->sink,
                                                           _index);
 
-    return ( (d != NULL)                                       &&
-             (d->domain == (uint16_t)D_PARSE_DIAG_DOMAIN_JSON) &&
-             (d->code == _code)                                &&
-             ((int)d->severity == _severity)                   &&
-             (d->span.line == _line)                           &&
+    return ( (d != NULL)                                        &&
+             (d->domain == (uint16_t)D_PARSE_DIAG_DOMAIN_JSON)  &&
+             (d->code == _code)                                 &&
+             ((int)d->severity == _severity)                    &&
+             (d->span.line == _line)                            &&
              (d->span.column == _column) );
 }
 
@@ -223,8 +223,8 @@ d_tests_json_event_is(
         return true;
     }
 
-    return ( (e->text != NULL)          &&
-             (e->size == strlen(_text)) &&
+    return ( (e->text != NULL)           &&
+             (e->size == strlen(_text))  &&
              (memcmp(e->text,
                      _text,
                      e->size) == 0) );
@@ -243,8 +243,8 @@ d_tests_json_span_is(
     uint32_t                    _column
 )
 {
-    return ( (_span->offset == _offset) &&
-             (_span->length == _length) &&
-             (_span->line == _line)     &&
+    return ( (_span->offset == _offset)  &&
+             (_span->length == _length)  &&
+             (_span->line == _line)      &&
              (_span->column == _column) );
 }

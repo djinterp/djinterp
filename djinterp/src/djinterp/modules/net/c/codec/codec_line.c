@@ -49,8 +49,8 @@ d_net_line_find(
 )
 {
     // parameter validation, and bytes left to search
-    if ( (_out == NULL)                        ||
-         (!d_internal_net_line_text_ok(_text)) ||
+    if ( (_out == NULL)                         ||
+         (!d_internal_net_line_text_ok(_text))  ||
          (_from >= _text.length) )
     {
         return false;
@@ -92,9 +92,9 @@ d_net_line_next(
 )
 {
     // parameter validation; an exhausted cursor has no lines left
-    if ( (_cursor == NULL)       ||
-         (_out_line == NULL)     ||
-         (_cursor->data == NULL) ||
+    if ( (_cursor == NULL)        ||
+         (_out_line == NULL)      ||
+         (_cursor->data == NULL)  ||
          (_cursor->length == 0u) )
     {
         return false;
@@ -197,8 +197,8 @@ d_net_line_is_clean(
     // no CR, LF, or NUL
     for (size_t i = 0u; i < _text.length; i++)
     {
-        if ( (_text.data[i] == '\r') ||
-             (_text.data[i] == '\n') ||
+        if ( (_text.data[i] == '\r')  ||
+             (_text.data[i] == '\n')  ||
              (_text.data[i] == '\0') )
         {
             return false;
@@ -246,8 +246,8 @@ d_net_line_buffer_find(
 )
 {
     // parameter validation
-    if ( (_buffer == NULL)  ||
-         (_storage == NULL) ||
+    if ( (_buffer == NULL)   ||
+         (_storage == NULL)  ||
          (_out == NULL) )
     {
         return D_NET_LINE_FULL;
@@ -325,8 +325,8 @@ d_net_line_buffer_room(
 )
 {
     // parameter validation
-    if ( (_buffer == NULL)  ||
-         (_storage == NULL) ||
+    if ( (_buffer == NULL)   ||
+         (_storage == NULL)  ||
          (_room == NULL) )
     {
         return NULL;

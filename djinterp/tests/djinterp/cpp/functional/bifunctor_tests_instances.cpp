@@ -160,7 +160,7 @@ bool tests_kv_key_only_eq_value_map()
     const ::djinterp::DKvPair<int, int> mapped =
         ::djinterp::map_second(base, [](int _v) -> int { return _v + 999; });
 
-    return ( (mapped == base)          &&   // key-only equality: keys unchanged
+    return ( (mapped == base)        &&   // key-only equality: keys unchanged
              (base.value == 1)       &&
              (mapped.value == 1000)  &&   // value really did change
              (mapped.key == 5) );
@@ -180,7 +180,7 @@ bool tests_kv_key_only_eq_key_map()
     const ::djinterp::DKvPair<int, int> mapped =
         ::djinterp::map_first(base, DIncInt());
 
-    return ( (mapped != base)     &&   // key changed -> not equal
+    return ( (mapped != base)   &&   // key changed -> not equal
              (mapped.key == 6)  &&
              (mapped.value == 1) );   // value untouched
 }

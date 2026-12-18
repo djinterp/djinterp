@@ -78,7 +78,7 @@
 * path:      /inc/djinterp/cpp/util/document/document_bundle.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.27
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -295,8 +295,7 @@ NS_INTERNAL
  * @param[out] _out    the compressed bytes.
  * @return the facade's status.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 status
 dispatch_compress(
     DCodecId                _codec,
@@ -323,8 +322,7 @@ dispatch_compress(
  * @param[out] _out      the container's bytes.
  * @return the facade's status.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 status
 dispatch_archive(
     format_id              _format,
@@ -354,8 +352,7 @@ dispatch_archive(
  * @param[in] _total  how many documents the run writes.
  * @return the file name.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 std::string
 resolve_name(
     const DOutputConfig& _cfg,
@@ -401,8 +398,7 @@ NS_END  // internal
  * @return true if every document rendered, packaged and wrote; false at the
  *         first sink refusal or facade error.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 bool
 write(
     const DDocumentBundle& _bundle,
@@ -512,8 +508,7 @@ write(
  * @param[in] _path    the policy from a file name to its path.
  * @return what write() returns.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 bool
 write_to_disk(
     const DDocumentBundle&    _bundle,
@@ -539,8 +534,7 @@ write_to_disk(
  *                            modes; archive mode writes one container.
  * @return what write() returns.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 bool
 write_to_buffer(
     const DDocumentBundle& _bundle,
@@ -566,8 +560,7 @@ write_to_buffer(
  * @param[in,out] _sink    the sink.
  * @return what write() returns.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 bool
 write_custom(
     const DDocumentBundle& _bundle,

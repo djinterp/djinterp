@@ -19,8 +19,8 @@
 *
 * OPTIONS
 * -------
-*   None at run time: the threshold changes only speed, and
-* quick_sort_traits::insertion_threshold holds it as a constant.
+*   None: nothing in this header is chosen at run time. The threshold changes
+* only speed, and quick_sort_traits::insertion_threshold holds it as a constant.
 *
 * CONFIGURATION
 * -------------
@@ -30,7 +30,7 @@
 * path:      /inc/djinterp/config/cpp/util/sort/cfg_sort.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

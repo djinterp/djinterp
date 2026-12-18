@@ -870,10 +870,10 @@ d_internal_desc_json_value(
     }
 
     // NaN is the one value unequal to itself; an infinity, past every finite
-    if ( (_value->kind == (int32_t)D_OSTREAM_VALUE_REAL)             &&
-         ((_state->flags & D_DESC_JSON_NONFINITE_STRINGS) != 0u)     &&
-         ( (_value->real != _value->real) ||
-           (_value->real > 1.7976931348623157e308) ||
+    if ( (_value->kind == (int32_t)D_OSTREAM_VALUE_REAL)          &&
+         ((_state->flags & D_DESC_JSON_NONFINITE_STRINGS) != 0u)  &&
+         ( (_value->real != _value->real)           ||
+           (_value->real > 1.7976931348623157e308)  ||
            (_value->real < -1.7976931348623157e308) ) )
     {
         (void)d_ostream_write_cstr(_state->os,
@@ -1604,11 +1604,11 @@ d_desc_write(
 )
 {
     struct dj_desc_output out = { 0 };
-    const int             units = ( (D_CFG_DESC_UNITS) &&
-                                    (_type != NULL)    &&
+    const int             units = ( (D_CFG_DESC_UNITS)  &&
+                                    (_type != NULL)     &&
                                     (_type->unit_count != 0u) );
-    const int             facts = ( (D_CFG_DESC_FACTS) &&
-                                    (_type != NULL)    &&
+    const int             facts = ( (D_CFG_DESC_FACTS)  &&
+                                    (_type != NULL)     &&
                                     ( (_type->field_count != 0u) ||
                                       (_type->contents != NULL) ) );
 
@@ -1623,12 +1623,12 @@ d_desc_write(
     uint32_t style = (_style == D_DESC_CHOICE_OPTION)
                          ? d_desc_option_style(_type)
                          : _style;
-    style = ( (style == D_DESC_STYLE_UNITS) &&
-              (units == 0) &&
+    style = ( (style == D_DESC_STYLE_UNITS)  &&
+              (units == 0)                   &&
               (facts != 0) )
                 ? D_DESC_STYLE_FACTS
-          : ( (style == D_DESC_STYLE_FACTS) &&
-              (facts == 0) &&
+          : ( (style == D_DESC_STYLE_FACTS)  &&
+              (facts == 0)                   &&
               (units != 0) )
                 ? D_DESC_STYLE_UNITS
                 : style;

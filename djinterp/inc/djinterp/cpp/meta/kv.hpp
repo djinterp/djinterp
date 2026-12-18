@@ -51,13 +51,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it; below C++11 it is empty.
+*   None: no knob of its own changes it. Below C++11 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/meta/kv.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.06
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -271,8 +271,7 @@ struct DMemberField
 
     // get
     //   function: the field of a record, by reference and by its own type.
-    static
-    D_CONSTEXPR
+    static D_CONSTEXPR
     const Member& get(
         const Record& _record
     ) D_NOEXCEPT

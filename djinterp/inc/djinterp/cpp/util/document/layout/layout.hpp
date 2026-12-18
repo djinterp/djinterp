@@ -57,13 +57,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/cpp/util/document/layout/layout.hpp
 * link(s):   ch-recursion.tex, ch-synthesis.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.22
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -161,8 +161,7 @@ struct DLayoutAtom
      * @param[in] _key  the key.
      * @return the atom.
      */
-    D_NODISCARD
-    static
+    D_NODISCARD static
     DLayoutAtom body_ref(
         std::string _key
     )
@@ -181,8 +180,7 @@ struct DLayoutAtom
      * @param[in] _key  the key.
      * @return the atom.
      */
-    D_NODISCARD
-    static
+    D_NODISCARD static
     DLayoutAtom meta_ref(
         std::string _key
     )
@@ -200,8 +198,7 @@ struct DLayoutAtom
      * @param[in] _value  the text.
      * @return the atom.
      */
-    D_NODISCARD
-    static
+    D_NODISCARD static
     DLayoutAtom literal(
         std::string _value
     )

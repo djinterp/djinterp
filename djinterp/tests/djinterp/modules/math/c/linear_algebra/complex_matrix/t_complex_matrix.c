@@ -432,14 +432,14 @@ d_tests_systems_##S(void)                                                      \
         for (i = 0; i < 6; ++i)                                                \
             b[i] = d_complex_make_##S((T)(int)i, (T)1);                        \
         det = d_complex_matrix_determinant_##S(a, scratch, 3);                 \
-        ok = (det.part[0] == (T)0) && (det.part[1] == (T)0) &&                 \
-             !d_complex_matrix_inverse_##S(inv, scratch, a, 3) &&              \
-             !d_complex_matrix_solve_fast_##S(x, scratch, a, b, 3, 2) &&       \
+        ok = (det.part[0] == (T)0) && (det.part[1] == (T)0)              &&    \
+             !d_complex_matrix_inverse_##S(inv, scratch, a, 3)           &&    \
+             !d_complex_matrix_solve_fast_##S(x, scratch, a, b, 3, 2)    &&    \
              !d_complex_matrix_solve_##S(xr, scratch, perm, a, b, 3, 2);       \
         for (i = 0; i < 9; ++i)                                                \
             ok = ok && (inv[i].part[0] == (T)0) && (inv[i].part[1] == (T)0);   \
         for (i = 0; i < 6; ++i)                                                \
-            ok = ok && (x[i].part[0] == (T)0) && (x[i].part[1] == (T)0) &&     \
+            ok = ok && (x[i].part[0] == (T)0) && (x[i].part[1] == (T)0)  &&    \
                  (xr[i].part[0] == (T)0) && (xr[i].part[1] == (T)0);           \
         memcpy(scratch, a, sizeof(a));                                         \
         ok = ok && d_complex_matrix_lu_##S(scratch, 3, perm, &sign);           \
@@ -529,9 +529,9 @@ d_tests_hermitian_##S(void)                                                    \
         for (i = 0; i < 4; ++i)                                                \
             vec[i] = d_complex_make_##S(((i % 3) == 0) ? (T)1 : (T)0, (T)0);   \
         d_complex_matrix_hermitian_eigensystem_##S(w, val, vec, 2, (T)0);      \
-        D_TESTS_EXPECT((val[0] == (T)1) && (val[1] == (T)2) &&                 \
+        D_TESTS_EXPECT((val[0] == (T)1) && (val[1] == (T)2)    &&              \
                        (d_tests_abs_##S(vec[1].part[0]) +                      \
-                        d_tests_abs_##S(vec[1].part[1]) == e) &&               \
+                        d_tests_abs_##S(vec[1].part[1]) == e)  &&              \
                        (d_tests_abs_##S(vec[2].part[0]) +                      \
                         d_tests_abs_##S(vec[2].part[1]) == e),                 \
                        #S " hermitian_eigen: the tangent past 2^(EMAX/2), "    \
@@ -663,7 +663,7 @@ d_tests_general_case_##S(const struct dj_tests_complex_matrix_case* _c)        \
                                                &ihic);                         \
     ok = (ilo == iloc) && (ihi == ihic);                                       \
     for (i = 0; i < n; ++i)                                                    \
-        ok = ok && (perm[i] == permc[i]) &&                                    \
+        ok = ok && (perm[i] == permc[i])                   &&                  \
              d_tests_same_##S(scale[i], scalec[i]);                            \
     for (i = 0; i < n * n; ++i) ok = ok && d_tests_csame_##S(b[i], bc[i]);     \
     D_TESTS_EXPECT(ok, #S " balance_c is balance, bit for bit");               \
@@ -697,7 +697,7 @@ d_tests_general_case_##S(const struct dj_tests_complex_matrix_case* _c)        \
     for (i = 0; i < n; ++i)                                                    \
         for (j = 0; j < i; ++j)                                                \
             if ((i > ihi) || (j < ilo))                                        \
-                ok = ok && (b[i * n + j].part[0] == (T)0) &&                   \
+                ok = ok && (b[i * n + j].part[0] == (T)0)  &&                  \
                      (b[i * n + j].part[1] == (T)0);                           \
     D_TESTS_EXPECT(ok, #S " balance: D^-1 P^T A P D exactly, isolated rows "   \
                        "and columns triangular");                              \
@@ -719,8 +719,8 @@ d_tests_general_case_##S(const struct dj_tests_complex_matrix_case* _c)        \
             if (re * re + im * im > big) big = re * re + im * im;              \
         }                                                                      \
         for (i = 0; i < n; ++i)                                                \
-            top = top || ((x[i * n + k].part[1] == (T)0) &&                    \
-                          (x[i * n + k].part[0] > (T)0) &&                     \
+            top = top || ((x[i * n + k].part[1] == (T)0)  &&                   \
+                          (x[i * n + k].part[0] > (T)0)   &&                   \
                           ((long double)x[i * n + k].part[0] *                 \
                            (long double)x[i * n + k].part[0] >=                \
                            big * (1.0L - (long double)(8 * n) * eps)));        \
@@ -743,10 +743,10 @@ d_tests_general_case_##S(const struct dj_tests_complex_matrix_case* _c)        \
         const T p2 = d_internal_math_pow2_##S((m == 0) ? SHIFT : -SHIFT);      \
         for (i = 0; i < n * n; ++i)                                            \
             sa[i] = d_complex_make_##S(a[i].part[0] * p2, a[i].part[1] * p2);  \
-        ok = d_tests_eigensystem_both_##S(sa, n, v3, x3, &conv3, 1000u) &&     \
+        ok = d_tests_eigensystem_both_##S(sa, n, v3, x3, &conv3, 1000u)    &&  \
              (conv3 == conv);                                                  \
         for (k = 0; k < n; ++k)                                                \
-            ok = ok && d_tests_same_##S(v3[k].part[0], v[k].part[0] * p2) &&   \
+            ok = ok && d_tests_same_##S(v3[k].part[0], v[k].part[0] * p2)  &&  \
                  d_tests_same_##S(v3[k].part[1], v[k].part[1] * p2);           \
         for (i = 0; i < n * n; ++i)                                            \
             ok = ok && d_tests_csame_##S(x3[i], x[i]);                         \
@@ -764,13 +764,13 @@ d_tests_general_case_##S(const struct dj_tests_complex_matrix_case* _c)        \
     d_internal_complex_matrix_hessenberg_q_pure_##S(hc, n, ilo, ihi, qc);      \
     ok = true;                                                                 \
     for (i = 0; i < n * n; ++i)                                                \
-        ok = ok && d_tests_csame_##S(h[i], hc[i]) &&                           \
+        ok = ok && d_tests_csame_##S(h[i], hc[i])          &&                  \
              d_tests_csame_##S(q[i], qc[i]);                                   \
     D_TESTS_EXPECT(ok, #S " hessenberg_q_c is hessenberg_q, bit for bit");     \
     ok = true;                                                                 \
     for (i = 0; i < n; ++i)                                                    \
         for (j = 0; j + 1 < i; ++j)                                            \
-            ok = ok && (h[i * n + j].part[0] == (T)0) &&                       \
+            ok = ok && (h[i * n + j].part[0] == (T)0)      &&                  \
                  (h[i * n + j].part[1] == (T)0);                               \
     worst = d_tests_unitarity_##S(q, n) / (eps * (long double)n);              \
     if (d_tests_similar_##S(q, h, b, n) / (eps * (long double)n * norm_b) >    \
@@ -791,7 +791,7 @@ d_tests_general_case_##S(const struct dj_tests_complex_matrix_case* _c)        \
                                                    1000u, (T)0);               \
     okc = (ok == okc);                                                         \
     for (i = 0; i < n * n; ++i)                                                \
-        okc = okc && d_tests_csame_##S(t[i], tc[i]) &&                         \
+        okc = okc && d_tests_csame_##S(t[i], tc[i])        &&                  \
               d_tests_csame_##S(z[i], zc[i]);                                  \
     for (i = 0; i < n; ++i) okc = okc && d_tests_csame_##S(sval[i], svalc[i]); \
     D_TESTS_EXPECT(okc, #S " schur_c is schur, bit for bit");                  \
@@ -865,7 +865,7 @@ d_tests_general_##S(void)                                                      \
                                                                                \
         ok = d_tests_eigensystem_both_##S(zero3, 0, v, x, &conv, 1000u);       \
         D_TESTS_EXPECT(ok && conv, #S " eigen: order 0, nothing to find");     \
-        ok = d_tests_eigensystem_both_##S(zero3, 3, v, x, &conv, 1000u) &&     \
+        ok = d_tests_eigensystem_both_##S(zero3, 3, v, x, &conv, 1000u)  &&    \
              conv;                                                             \
         for (i = 0; i < 3; ++i)                                                \
             ok = ok && (v[i].part[0] == (T)0) && (v[i].part[1] == (T)0);       \
@@ -877,34 +877,34 @@ d_tests_general_##S(void)                                                      \
             ok = ok && (v[i].part[0] == (T)1) && (v[i].part[1] == (T)0);       \
         for (i = 0; i < 9; ++i) ok = ok && d_tests_csame_##S(x[i], id3[i]);    \
         D_TESTS_EXPECT(ok, #S " eigen: the identity, exactly");                \
-        ok = d_tests_eigensystem_both_##S(big2, 2, v, x, &conv, 1000u) &&      \
-        conv &&                                                                \
-             (v[0].part[0] == -BIG) && (v[0].part[1] == (T)0) &&               \
+        ok = d_tests_eigensystem_both_##S(big2, 2, v, x, &conv, 1000u)   &&    \
+        conv                                                             &&    \
+             (v[0].part[0] == -BIG) && (v[0].part[1] == (T)0)            &&    \
              (v[1].part[0] == BIG) && (v[1].part[1] == BIG);                   \
         D_TESTS_EXPECT(ok, #S " eigen: the largest power of two, exactly");    \
-        ok = d_tests_eigensystem_both_##S(tiny2, 2, v, x, &conv, 1000u) &&     \
-        conv &&                                                                \
-             (v[0].part[0] == -SMALL) && (v[0].part[1] == (T)0) &&             \
+        ok = d_tests_eigensystem_both_##S(tiny2, 2, v, x, &conv, 1000u)  &&    \
+        conv                                                             &&    \
+             (v[0].part[0] == -SMALL) && (v[0].part[1] == (T)0)          &&    \
              (v[1].part[0] == SMALL) && (v[1].part[1] == SMALL);               \
         D_TESTS_EXPECT(ok, #S " eigen: the smallest normal, exactly");         \
         ok = d_tests_eigensystem_both_##S(cyc3, 3, v, x, &conv, 0u) && !conv;  \
         for (i = 0; i < 9; ++i)                                                \
-            nan = nan && (x[i].part[0] != x[i].part[0]) &&                     \
+            nan = nan && (x[i].part[0] != x[i].part[0])                  &&    \
                   (x[i].part[1] != x[i].part[1]);                              \
         D_TESTS_EXPECT(ok && nan, #S " eigen: no steps allowed, not "          \
                                      "converged, NaN vectors");                \
         memcpy(bad, id3, sizeof(bad));                                         \
         bad[5].part[1] = d_internal_math_nan_##S();                            \
-        ok = d_tests_eigensystem_both_##S(bad, 3, v, x, &conv, 1000u) &&       \
+        ok = d_tests_eigensystem_both_##S(bad, 3, v, x, &conv, 1000u)    &&    \
              !conv;                                                            \
         for (i = 0; i < 3; ++i)                                                \
-            ok = ok && (v[i].part[0] != v[i].part[0]) &&                       \
+            ok = ok && (v[i].part[0] != v[i].part[0])                    &&    \
                  (v[i].part[1] != v[i].part[1]);                               \
         for (i = 0; i < 9; ++i) ok = ok && (x[i].part[0] != x[i].part[0]);     \
         D_TESTS_EXPECT(ok, #S " eigen: a NaN, every result NaN, flagged");     \
         bad[5].part[1] = -(T)HUGE_VAL;                                         \
-        ok = d_tests_eigensystem_both_##S(bad, 3, v, x, &conv, 1000u) &&       \
-        !conv &&                                                               \
+        ok = d_tests_eigensystem_both_##S(bad, 3, v, x, &conv, 1000u)    &&    \
+        !conv                                                            &&    \
              (v[1].part[0] != v[1].part[0]);                                   \
         D_TESTS_EXPECT(ok, #S " eigen: an infinity, every result NaN, "        \
                            "flagged");                                         \
@@ -962,14 +962,14 @@ d_tests_cguard_schur_##S(const struct dj_complex_##S* _h, size_t _n)           \
                                                    1000u, (T)0);               \
     form = (ok == okc);                                                        \
     for (i = 0; i < _n * _n; ++i)                                              \
-        form = form && d_tests_csame_##S(t[i], tc[i]) &&                       \
+        form = form && d_tests_csame_##S(t[i], tc[i])   &&                     \
                d_tests_csame_##S(z[i], zc[i]);                                 \
     for (i = 0; i < _n; ++i)                                                   \
-        form = form && d_tests_csame_##S(v[i], vc[i]) &&                       \
+        form = form && d_tests_csame_##S(v[i], vc[i])   &&                     \
                d_tests_csame_##S(v[i], t[i * _n + i]);                         \
     for (i = 0; i < _n; ++i)                                                   \
         for (j = 0; j < i; ++j)                                                \
-            ok = ok && (t[i * _n + j].part[0] == (T)0) &&                      \
+            ok = ok && (t[i * _n + j].part[0] == (T)0)  &&                     \
                  (t[i * _n + j].part[1] == (T)0);                              \
     if (norm == 0.0L) norm = 1.0L;                                             \
     worst = d_tests_unitarity_##S(z, _n) /                                     \
@@ -1095,7 +1095,7 @@ d_tests_cguard_balance_##S(const struct dj_complex_##S* _a, size_t _n,         \
                                                &ihic);                         \
     ok = (ilo == iloc) && (ihi == ihic) && (ilo <= ihi) && (ihi < _n);         \
     for (i = 0; i < _n; ++i)                                                   \
-        ok = ok && (perm[i] == permc[i]) &&                                    \
+        ok = ok && (perm[i] == permc[i])                    &&                 \
              d_tests_same_##S(scale[i], scalec[i]);                            \
     for (i = 0; i < _n * _n; ++i)                                              \
     {                                                                          \
@@ -1132,7 +1132,7 @@ d_tests_cguard_balance_##S(const struct dj_complex_##S* _a, size_t _n,         \
     for (i = 0; i < _n; ++i)                                                   \
         for (j = 0; j < i; ++j)                                                \
             if ((i > ihi) || (j < ilo))                                        \
-                ok = ok && (b[i * _n + j].part[0] == (T)0) &&                  \
+                ok = ok && (b[i * _n + j].part[0] == (T)0)  &&                 \
                      (b[i * _n + j].part[1] == (T)0);                          \
     return ok;                                                                 \
 }                                                                              \
@@ -1156,19 +1156,19 @@ d_tests_cguard_##S(void)                                                       \
         d_complex_matrix_balance_back_##S(a, 0, 0, perm, scale, 0, 0);         \
         d_complex_matrix_schur_vectors_##S(a, 0, a, x, nm);                    \
         d_internal_complex_matrix_schur_vectors_pure_##S(a, 0, a, x, nm);      \
-        ok = (ilo == 0) && (ihi == 0) && (iloc == 0) && (ihic == 0) &&         \
-             d_complex_matrix_schur_##S(a, 0, 0, 0, a, v, 10u, (T)0) &&        \
+        ok = (ilo == 0) && (ihi == 0) && (iloc == 0) && (ihic == 0)       &&   \
+             d_complex_matrix_schur_##S(a, 0, 0, 0, a, v, 10u, (T)0)      &&   \
              d_internal_complex_matrix_schur_pure_##S(a, 0, 0, 0, a, v, 10u,   \
-                                                      (T)0) &&                 \
+                                                      (T)0)               &&   \
              (a[0].part[0] == (T)0) && (a[0].part[1] == (T)0);                 \
         D_TESTS_EXPECT(ok, #S " balance, balance_back, schur, "                \
                            "schur_vectors: order 0, nothing to do");           \
         ok = (d_internal_complex_matrix_hypot3_##S((T)0, (T)0, (T)0) ==        \
-              (T)0) &&                                                         \
+              (T)0)                                                       &&   \
              (d_internal_complex_matrix_hypot3_pure_##S((T)0, (T)0, (T)0) ==   \
-              (T)0) &&                                                         \
+              (T)0)                                                       &&   \
              (d_internal_complex_matrix_hypot3_##S((T)1, -(T)HUGE_VAL,         \
-                                                   (T)2) == (T)HUGE_VAL) &&    \
+                                                   (T)2) == (T)HUGE_VAL)  &&   \
              (d_internal_complex_matrix_hypot3_pure_##S((T)1, -(T)HUGE_VAL,    \
                                                         (T)2) == (T)HUGE_VAL); \
         D_TESTS_EXPECT(ok, #S " hypot3: of zeros 0, of an infinity "           \
@@ -1568,10 +1568,10 @@ d_tests_constant_##S(void)                                                     \
     (void)d_complex_matrix_inverse_##S(inv, sc, s, 2);                         \
     d_complex_matrix_multiply_##S(ps, s, b, 2, 2, 1);                          \
     for (k = 0; k < 2; ++k)                                                    \
-        ok = ok && d_tests_csame_##S(g_constant_eigen_##S[k], v[k]) &&         \
-             d_tests_csame_##S(g_constant_eigen_##S[k + 2], x[k * 2]) &&       \
-             d_tests_same_##S(g_constant_hermitian_##S[k], hv[k]) &&           \
-             d_tests_csame_##S(g_constant_solve_##S[k], xs[k]) &&              \
+        ok = ok && d_tests_csame_##S(g_constant_eigen_##S[k], v[k])    &&      \
+             d_tests_csame_##S(g_constant_eigen_##S[k + 2], x[k * 2])  &&      \
+             d_tests_same_##S(g_constant_hermitian_##S[k], hv[k])      &&      \
+             d_tests_csame_##S(g_constant_solve_##S[k], xs[k])         &&      \
              d_tests_csame_##S(g_constant_solve_##S[k + 7], ps[k]);            \
     for (k = 0; k < 4; ++k)                                                    \
         ok = ok && d_tests_csame_##S(g_constant_solve_##S[k + 2], inv[k]);     \

@@ -319,8 +319,8 @@ d_libc_drain(
     struct dj_libc_out* _out
 )
 {
-    if ( (_out->held > 0u) &&
-         (!_out->failed) &&
+    if ( (_out->held > 0u)  &&
+         (!_out->failed)    &&
          (d_libc_write(_out->stream,
                        _out->buffer,
                        _out->held) !=
@@ -732,8 +732,8 @@ d_libc_convert_integer(
                                         : "0123456789abcdef";
 
     if ( (conv == 'p') ||
-         ( _spec->alt &&
-           (m != 0u) &&
+         ( _spec->alt  &&
+           (m != 0u)   &&
            (base == 16u) ) )
     {
         prefix = (conv == 'X') ? "0X" : "0x";
@@ -766,9 +766,9 @@ d_libc_convert_integer(
     int zeros = (_spec->precision > n) ? _spec->precision - n : 0;
 
     // '#' with %o: the first digit a 0
-    if ( _spec->alt &&
-         (conv == 'o') &&
-         (zeros == 0) &&
+    if ( _spec->alt     &&
+         (conv == 'o')  &&
+         (zeros == 0)   &&
          ( (n == 0) ||
            (digits[0] != '0') ) )
     {
@@ -840,8 +840,8 @@ d_libc_convert_real(
     int         skip   = 0;
 
     if ( (made > 0) &&
-         ( (text[0] == '-') ||
-           (text[0] == '+') ||
+         ( (text[0] == '-')  ||
+           (text[0] == '+')  ||
            (text[0] == ' ') ) )
     {
         prefix = (text[0] == '-') ? "-"

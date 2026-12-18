@@ -45,13 +45,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it; below C++14 it is empty.
+*   None: no knob of its own changes it. Below C++14 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/table/sorted_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.05
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -259,8 +259,7 @@ public:
     // D_TABLE_STATUS_SHAPE when a row does not reach the key column or its
     // width differs from the first's. It is the one way to build a sorted
     // table from rows.
-    D_NODISCARD
-    static
+    D_NODISCARD static
     sorted_result from_rows(
         std::initializer_list<std::initializer_list<Type>> _rows
     )
@@ -547,8 +546,8 @@ public:
 
         // unique-key overlay: an equivalent key already present is overwritten
         // in place (no allocation, and the row keeps its sorted position)
-        if ( UniqueKeys &&
-             (pos < m_base.rows()) &&
+        if ( UniqueKeys             &&
+             (pos < m_base.rows())  &&
              (!m_cmp(key, key_at(pos))) )
         {
             std::copy(_row.begin(), _row.end(), m_base.row(pos).begin());

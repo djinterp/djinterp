@@ -23,7 +23,7 @@
 * path:      /tests/djinterp/tools/cli/c/probe/cli_tests_probe.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 // std
 #include <stdio.h>    // fopen, fopen_s, fprintf, fclose
@@ -101,7 +101,7 @@
  */
 static
 int
-d_tests_cli_probe_hello(
+d_internal_cli_probe_hello(
     struct dj_cli_program* _program,
     struct dj_arg_command* _command,
     void*                  _context
@@ -143,10 +143,10 @@ d_tests_cli_probe_hello(
     return D_CLI_EXIT_OK;
 }
 
-// D_TESTS_CLI_PROBE_BUILD
+// dj_internal_tests_cli_probe_build
 //   constant: how KIT says it was built, the same text wherever the suite
 // runs.
-static const struct dj_cli_build D_TESTS_CLI_PROBE_BUILD =
+static const struct dj_cli_build dj_internal_tests_cli_probe_build =
 {
     "Probe CC",
     4,
@@ -168,7 +168,7 @@ static const struct dj_cli_build D_TESTS_CLI_PROBE_BUILD =
  */
 static
 bool
-d_tests_cli_probe_define(
+d_internal_cli_probe_define(
     struct dj_cli_program* _program,
     struct dj_arg_command* _root
 )
@@ -186,16 +186,16 @@ d_tests_cli_probe_define(
     }
 
     d_cli_program_set_build(_program,
-                            &D_TESTS_CLI_PROBE_BUILD);
+                            &dj_internal_tests_cli_probe_build);
 
-    return ( (name != NULL)                                         &&
+    return ( (name != NULL)                                          &&
              (d_arg_command_add_flag(_root,
                                      "--shout",
-                                     "say it in capitals") != NULL) &&
+                                     "say it in capitals") != NULL)  &&
              (d_cli_program_set_main(_program,
-                                     d_tests_cli_probe_hello,
+                                     d_internal_cli_probe_hello,
                                      NULL,
-                                     NULL) == D_ARG_OK)             &&
+                                     NULL) == D_ARG_OK)              &&
              (d_cli_program_add_build(_program,
                                       "probe",
                                       "kit") == D_ARG_OK) );
@@ -212,7 +212,7 @@ d_tests_cli_probe_define(
  */
 static
 int
-d_tests_cli_probe_kit(
+d_internal_cli_probe_kit(
     const struct dj_cli_plugin_host* _host,
     int                              _argc,
     const char* const*               _argv
@@ -235,8 +235,8 @@ d_tests_cli_probe_kit(
                                     &parser,
                                     _host,
                                     0u) == D_ARG_OK) &&
-         (d_tests_cli_probe_define(&program,
-                                   &parser.command)) )
+         (d_internal_cli_probe_define(&program,
+                                      &parser.command)) )
     {
         status = d_cli_program_run(&program,
                                    _argc,
@@ -253,7 +253,7 @@ D_CLI_PLUGIN("prog",
              "1.2",
              "kit",
              "say hello, through the kit",
-             d_tests_cli_probe_kit)
+             d_internal_cli_probe_kit)
 
 #elif (D_TESTS_CLI_PROBE == D_TESTS_CLI_PROBE_NONE)
 
@@ -262,8 +262,7 @@ D_CLI_PLUGIN("prog",
  *
  * @return 0.
  */
-D_EXTERN_C
-D_EXPORT
+D_EXTERN_C D_EXPORT
 int
 d_tests_cli_probe_nothing(void);
 
@@ -271,8 +270,7 @@ d_tests_cli_probe_nothing(void);
 d_tests_cli_probe_nothing
   A function by another name, so that a host finds no entry point.
 */
-D_EXTERN_C
-D_EXPORT
+D_EXTERN_C D_EXPORT
 int
 d_tests_cli_probe_nothing(void)
 {
@@ -291,7 +289,7 @@ d_tests_cli_probe_nothing(void)
  */
 static
 const char*
-d_tests_cli_probe_base(
+d_internal_cli_probe_base(
     const char* _path
 )
 {
@@ -319,17 +317,19 @@ d_tests_cli_probe_base(
     return (slash != NULL) ? (slash + 1) : _path;
 }
 
+#if D_ENV_COMPILER_MSVC_FAMILY
+
 /**
  * @brief Opens the report for writing. Most of the probes link nothing of
  *        the kit, so filesys's portable form is not theirs to call: the
- *        Microsoft runtime's fopen_s where it refuses fopen, fopen elsewhere.
+ *        Microsoft runtime's fopen_s, as it refuses fopen.
  *
  * @param[in] _name  the report's file name; may be NULL.
  * @return the stream, or NULL for no name or no file.
  */
 static
 FILE*
-d_tests_cli_probe_open(
+d_internal_cli_probe_open(
     const char* _name
 )
 {
@@ -341,7 +341,6 @@ d_tests_cli_probe_open(
 
     FILE* report = NULL;
 
-#if D_ENV_COMPILER_MSVC_FAMILY
     // the Microsoft runtime's own open
     if (fopen_s(&report,
                 _name,
@@ -349,13 +348,36 @@ d_tests_cli_probe_open(
     {
         report = NULL;
     }
-#else
-    report = fopen(_name,
-                   "wb");
-#endif
 
     return report;
 }
+
+#else
+
+/**
+ * @brief Opens the report for writing. Most of the probes link nothing of
+ *        the kit, so filesys's portable form is not theirs to call: fopen.
+ *
+ * @param[in] _name  the report's file name; may be NULL.
+ * @return the stream, or NULL for no name or no file.
+ */
+static
+FILE*
+d_internal_cli_probe_open(
+    const char* _name
+)
+{
+    // nowhere to write
+    if (!_name)
+    {
+        return NULL;
+    }
+
+    return fopen(_name,
+                 "wb");
+}
+
+#endif  // D_ENV_COMPILER_MSVC_FAMILY
 
 /**
  * @brief PROBE's run: what the host gave it, written to the file its first
@@ -369,13 +391,13 @@ d_tests_cli_probe_open(
  */
 static
 int
-d_tests_cli_probe_run(
+d_internal_cli_probe_run(
     const struct dj_cli_plugin_host* _host,
     int                              _argc,
     const char* const*               _argv
 )
 {
-    FILE* const report = d_tests_cli_probe_open((_argc > 1) ? _argv[1]
+    FILE* const report = d_internal_cli_probe_open((_argc > 1) ? _argv[1]
                                                             : NULL);
 
     // nowhere to write
@@ -394,7 +416,7 @@ d_tests_cli_probe_run(
                   _host->program,
                   _host->version,
                   _host->command,
-                  d_tests_cli_probe_base(_host->module),
+                  d_internal_cli_probe_base(_host->module),
                   (_host->executable != NULL) ? "given" : "(none)",
                   _host->verbosity,
                   _host->colour,
@@ -428,7 +450,7 @@ D_CLI_PLUGIN("prog",
              "1.2",
              "probe",
              "write what the host gave it",
-             d_tests_cli_probe_run)
+             d_internal_cli_probe_run)
 
 #elif (D_TESTS_CLI_PROBE == D_TESTS_CLI_PROBE_OTHER)
 
@@ -436,7 +458,7 @@ D_CLI_PLUGIN("other",
              "1.2",
              "other",
              "belong to another program",
-             d_tests_cli_probe_run)
+             d_internal_cli_probe_run)
 
 #elif (D_TESTS_CLI_PROBE == D_TESTS_CLI_PROBE_OLD)
 
@@ -444,7 +466,7 @@ D_CLI_PLUGIN("prog",
              "0.9",
              "old",
              "belong to another version",
-             d_tests_cli_probe_run)
+             d_internal_cli_probe_run)
 
 #else
 
@@ -469,11 +491,10 @@ D_CLI_PLUGIN("prog",
 #if (D_TESTS_CLI_PROBE == D_TESTS_CLI_PROBE_IDLE)
     #define D_TESTS_CLI_PROBE_RUN     NULL
 #else
-    #define D_TESTS_CLI_PROBE_RUN     d_tests_cli_probe_run
+    #define D_TESTS_CLI_PROBE_RUN     d_internal_cli_probe_run
 #endif
 
-D_EXTERN_C
-D_EXPORT
+D_EXTERN_C D_EXPORT
 const struct dj_cli_plugin*
 d_cli_plugin_entry(void);
 
@@ -482,8 +503,7 @@ d_cli_plugin_entry
   The record as D_CLI_PLUGIN makes it, but for the field the kind gets
 wrong; NULL's returns none.
 */
-D_EXTERN_C
-D_EXPORT
+D_EXTERN_C D_EXPORT
 const struct dj_cli_plugin*
 d_cli_plugin_entry(void)
 {

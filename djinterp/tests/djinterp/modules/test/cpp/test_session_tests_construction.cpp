@@ -25,10 +25,10 @@ bool tests_session_default_state()
 {
     session_type s;
 
-    return ( (s.state() == DSessionState::idle) &&
-             (s.is_idle()     == true)          &&
-             (s.is_running()  == false)         &&
-             (s.is_paused()   == false)         &&
+    return ( (s.state() == DSessionState::idle)  &&
+             (s.is_idle()     == true)           &&
+             (s.is_running()  == false)          &&
+             (s.is_paused()   == false)          &&
              (s.is_finished() == false) );
 }
 
@@ -43,11 +43,11 @@ bool tests_session_default_counters_zero()
 {
     session_type s;
 
-    return ( (s.passed().value()  == 0) &&
-             (s.failed().value()  == 0) &&
-             (s.skipped().value() == 0) &&
-             (s.pending().value() == 0) &&
-             (s.errors().value()  == 0) &&
+    return ( (s.passed().value()  == 0)  &&
+             (s.failed().value()  == 0)  &&
+             (s.skipped().value() == 0)  &&
+             (s.pending().value() == 0)  &&
+             (s.errors().value()  == 0)  &&
              (s.total()           == 0) );
 }
 
@@ -63,8 +63,8 @@ bool tests_session_default_tree_and_timer()
 {
     session_type s;
 
-    return ( (s.tree().size()        == 0)     &&
-             (s.timer().running()    == false) &&
+    return ( (s.tree().size()        == 0)      &&
+             (s.timer().running()    == false)  &&
              (s.elapsed().count()    == 0) );
 }
 

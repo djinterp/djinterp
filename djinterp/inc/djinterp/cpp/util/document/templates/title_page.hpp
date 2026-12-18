@@ -43,13 +43,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/cpp/util/document/templates/title_page.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -387,8 +387,7 @@ private:
      * @param[in] _style  the style's name; empty for none.
      * @return the hints.
      */
-    D_NODISCARD
-    static
+    D_NODISCARD static
     DDocAttributes centred(
         const std::string& _style
     )

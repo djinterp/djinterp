@@ -105,9 +105,9 @@ d_tests_expr_core_table(void)
                               D_TESTS_EXPR_CORE_ROWS[k].name) != 0) );
         }
 
-        classed = ( (classed)                 &&
+        classed = ( (classed)                  &&
                     (strcmp(row->cls,
-                            CLASSES[i]) == 0) &&
+                            CLASSES[i]) == 0)  &&
                     (strcmp(row->grade,
                             GRADES[i]) == 0) );
 
@@ -121,9 +121,9 @@ d_tests_expr_core_table(void)
         }
     }
 
-    named = ( (named)                   &&
+    named = ( (named)                    &&
               (strcmp(D_TESTS_EXPR_CORE_ROWS[D_PARSE_DIAG_CAPACITY].name,
-                      "capacity") == 0) &&
+                      "capacity") == 0)  &&
               (strcmp(D_TESTS_EXPR_CORE_ROWS[D_PARSE_DIAG_TRUNCATED].name,
                       "truncated") == 0) );
 
@@ -244,19 +244,19 @@ d_tests_expr_diag_write(void)
                                                    8u,
                                                    128u,
                                                    "a hi b",
-                                                   6u))  &&
+                                                   6u))   &&
                               (d_tests_expr_writes("{n} {u} {s}",
                                                    facts,
                                                    8u,
                                                    128u,
                                                    "0 4294967295 -5",
-                                                   15u)) &&
+                                                   15u))  &&
                               (d_tests_expr_writes("{yes}/{no}",
                                                    facts,
                                                    8u,
                                                    128u,
                                                    "true/false",
-                                                   10u)) &&
+                                                   10u))  &&
                               (d_tests_expr_writes("[{none}{empty}{missing}]",
                                                    facts,
                                                    8u,
@@ -306,31 +306,31 @@ d_tests_expr_diag_write(void)
                              __LINE__);
 
     ok = d_tests_expr_expect(
-             ( (ok)                      &&
+             ( (ok)                       &&
                (d_tests_expr_writes("{?t}y{:}n{/}{?empty}y{:}n{/}{?none}y{/}",
                                     facts,
                                     8u,
                                     128u,
                                     "yn",
-                                    2u)) &&
+                                    2u))  &&
                (d_tests_expr_writes("{?u}y{/}{?n}y{:}n{/}{?yes}y{/}{?no}y{/}",
                                     facts,
                                     8u,
                                     128u,
                                     "yny",
-                                    3u)) &&
+                                    3u))  &&
                (d_tests_expr_writes("{^no}not{/no}{^yes}x{:}so{/yes}",
                                     facts,
                                     8u,
                                     128u,
                                     "notso",
-                                    5u)) &&
+                                    5u))  &&
                (d_tests_expr_writes("{?yes}A{?no}B{:}C{?t}{t}{/}{/}D{:}E{/}!",
                                     facts,
                                     8u,
                                     128u,
                                     "AChiD!",
-                                    6u)) &&
+                                    6u))  &&
                (d_tests_expr_writes("{?no}A{?yes}B{/}C{:}D{/}",
                                     facts,
                                     8u,
@@ -340,13 +340,13 @@ d_tests_expr_diag_write(void)
              "blocks shown as their facts hold, nested",
              __LINE__);
 
-    ok = d_tests_expr_expect(( (ok)                      &&
+    ok = d_tests_expr_expect(( (ok)                       &&
                                (d_tests_expr_writes("{{t}} {t",
                                                     facts,
                                                     8u,
                                                     128u,
                                                     "{t} {t",
-                                                    6u)) &&
+                                                    6u))  &&
                                (d_tests_expr_writes("<{t:>5}>",
                                                     facts,
                                                     8u,
@@ -356,24 +356,24 @@ d_tests_expr_diag_write(void)
                              "braces, an unclosed brace, a specification",
                              __LINE__);
 
-    ok = d_tests_expr_expect(( (ok)                           &&
+    ok = d_tests_expr_expect(( (ok)                            &&
                                (d_tests_expr_writes("abcdef",
                                                     NULL,
                                                     0u,
                                                     4u,
                                                     "abc",
-                                                    6u))      &&
+                                                    6u))       &&
                                (d_tests_expr_writes("a {t} b",
                                                     facts,
                                                     8u,
                                                     4u,
                                                     "a h",
-                                                    6u))      &&
+                                                    6u))       &&
                                (d_parse_diag_write("a {t} b",
                                                    facts,
                                                    8u,
                                                    NULL,
-                                                   0u) == 6u) &&
+                                                   0u) == 6u)  &&
                                (d_parse_diag_write(NULL,
                                                    facts,
                                                    8u,
@@ -458,9 +458,9 @@ d_tests_expr_diag_check(void)
     ok = d_tests_expr_expect(ok,
                              "each template's soundness at its byte",
                              __LINE__);
-    ok = d_tests_expr_expect(( (ok)                                     &&
+    ok = d_tests_expr_expect(( (ok)                                      &&
                                (d_parse_diag_template_check(NULL,
-                                                            "()") == 0) &&
+                                                            "()") == 0)  &&
                                (d_parse_diag_template_check("{a}",
                                                             NULL) == 0) ),
                              "no template, and no facts list, refused",
@@ -549,71 +549,70 @@ d_tests_expr_diag_facts(void)
                                   D_PARSE_DIAG_CARRY_TEXT |
                                   D_PARSE_DIAG_CARRY_FACTS);
 
-    bool ok = d_tests_expr_expect(( (d_tests_expr_report_one(&sink) == 0) &&
-                                    (sink.count == 1u)                    &&
-                                    (items[0].fact_count == 4u)           &&
-                                    (items[0].facts == 0u)                &&
-                                    (sink.facts_used > 4u * 16u)          &&
+    bool ok = d_tests_expr_expect(( (d_tests_expr_report_one(&sink) == 0)  &&
+                                    (sink.count == 1u)                     &&
+                                    (items[0].fact_count == 4u)            &&
+                                    (items[0].facts == 0u)                 &&
+                                    (sink.facts_used > 4u * 16u)           &&
                                     (!d_parse_diag_truncated(&sink)) ),
                                   "a record's four facts are stored with it",
                                   __LINE__);
 
-    ok =
-        d_tests_expr_expect(
-            ( (ok)                                              &&
-              (d_parse_diag_fact_at(&sink,
-                                    &items[0],
-                                    0u,
-                                    &fact) == 1)                &&
-              (strcmp(fact.name,
-                      "token") == 0)                            &&
-              (fact.kind == (uint8_t)D_PARSE_DIAG_FACT_TEXT)    &&
-              (fact.size == 2u)                                 &&
-              (strcmp(fact.text,
-                      "+=") == 0)                               &&
-              (d_parse_diag_fact_at(&sink,
-                                    &items[0],
-                                    1u,
-                                    &fact) == 1)                &&
-              (fact.kind == (uint8_t)D_PARSE_DIAG_FACT_INTEGER) &&
-              (fact.low == 7u)                                  &&
-              (fact.high == 0u)                                 &&
-              (d_parse_diag_fact_at(&sink,
-                                    &items[0],
-                                    2u,
-                                    &fact) == 1)                &&
-              (fact.kind == (uint8_t)D_PARSE_DIAG_FACT_FLAG)    &&
-              (fact.low == 1u)                                  &&
-              (d_parse_diag_fact_at(&sink,
-                                    &items[0],
-                                    3u,
-                                    &fact) == 1)                &&
-              (strcmp(fact.name,
-                      "open") == 0)                             &&
-              (fact.kind == (uint8_t)D_PARSE_DIAG_FACT_NONE) ),
-            "each fact read back by its place",
-            __LINE__);
+    ok = d_tests_expr_expect(
+             ( (ok)                                               &&
+               (d_parse_diag_fact_at(&sink,
+                                     &items[0],
+                                     0u,
+                                     &fact) == 1)                 &&
+               (strcmp(fact.name,
+                       "token") == 0)                             &&
+               (fact.kind == (uint8_t)D_PARSE_DIAG_FACT_TEXT)     &&
+               (fact.size == 2u)                                  &&
+               (strcmp(fact.text,
+                       "+=") == 0)                                &&
+               (d_parse_diag_fact_at(&sink,
+                                     &items[0],
+                                     1u,
+                                     &fact) == 1)                 &&
+               (fact.kind == (uint8_t)D_PARSE_DIAG_FACT_INTEGER)  &&
+               (fact.low == 7u)                                   &&
+               (fact.high == 0u)                                  &&
+               (d_parse_diag_fact_at(&sink,
+                                     &items[0],
+                                     2u,
+                                     &fact) == 1)                 &&
+               (fact.kind == (uint8_t)D_PARSE_DIAG_FACT_FLAG)     &&
+               (fact.low == 1u)                                   &&
+               (d_parse_diag_fact_at(&sink,
+                                     &items[0],
+                                     3u,
+                                     &fact) == 1)                 &&
+               (strcmp(fact.name,
+                       "open") == 0)                              &&
+               (fact.kind == (uint8_t)D_PARSE_DIAG_FACT_NONE) ),
+             "each fact read back by its place",
+             __LINE__);
 
-    ok = d_tests_expr_expect(( (ok)                              &&
+    ok = d_tests_expr_expect(( (ok)                               &&
                                (d_parse_diag_fact_find(&sink,
                                                        &items[0],
                                                        "at_end",
                                                        &fact) ==
-                                2)                               &&
-                               (fact.low == 1u)                  &&
+                                2)                                &&
+                               (fact.low == 1u)                   &&
                                (d_parse_diag_fact_find(&sink,
                                                        &items[0],
                                                        "first",
                                                        NULL) ==
-                                -1)                              &&
+                                -1)                               &&
                                (d_parse_diag_fact_at(&sink,
                                                      &items[0],
                                                      4u,
-                                                     NULL) == 0) &&
+                                                     NULL) == 0)  &&
                                (d_parse_diag_fact_at(NULL,
                                                      &items[0],
                                                      0u,
-                                                     NULL) == 0) &&
+                                                     NULL) == 0)  &&
                                (d_parse_diag_fact_find(&sink,
                                                        &items[0],
                                                        NULL,
@@ -636,10 +635,10 @@ d_tests_expr_diag_facts(void)
                             0u);
     d_parse_diag_sink_reset(&sink);
     ok = d_tests_expr_expect(
-             ( (ok)                                      &&
-               (d_tests_expr_report_one(&sink) == 0)     &&
-               (items[0].fact_count == 0u)               &&
-               (items[0].facts == D_PARSE_DIAG_NO_FACTS) &&
+             ( (ok)                                       &&
+               (d_tests_expr_report_one(&sink) == 0)      &&
+               (items[0].fact_count == 0u)                &&
+               (items[0].facts == D_PARSE_DIAG_NO_FACTS)  &&
                (!d_parse_diag_truncated(&sink)) ),
              "a sink with no room keeps no facts, and is not truncated",
              __LINE__);
@@ -650,15 +649,15 @@ d_tests_expr_diag_facts(void)
                             40u);
     d_parse_diag_sink_reset(&sink);
     ok = d_tests_expr_expect(
-             ( (ok)                                               &&
-               (d_tests_expr_report_one(&sink) == 0)              &&
-               (sink.count == 1u)                                 &&
-               (items[0].fact_count == 0u)                        &&
-               (items[0].facts == D_PARSE_DIAG_NO_FACTS)          &&
-               (sink.facts_used == 0u)                            &&
-               (d_parse_diag_truncated(&sink))                    &&
+             ( (ok)                                                &&
+               (d_tests_expr_report_one(&sink) == 0)               &&
+               (sink.count == 1u)                                  &&
+               (items[0].fact_count == 0u)                         &&
+               (items[0].facts == D_PARSE_DIAG_NO_FACTS)           &&
+               (sink.facts_used == 0u)                             &&
+               (d_parse_diag_truncated(&sink))                     &&
                (d_parse_diag_tally(&sink,
-                                   D_PARSE_SEVERITY_ERROR) == 1u) &&
+                                   D_PARSE_SEVERITY_ERROR) == 1u)  &&
                ( (D_INTERNAL_PARSE_DIAG_TEXT == 0) ||
                  (items[0].message != D_PARSE_DIAG_NO_MESSAGE) ) ),
              "too little room: no facts, the record and its text kept",
@@ -670,8 +669,8 @@ d_tests_expr_diag_facts(void)
                             (uint32_t)sizeof(room));
     (void)d_tests_expr_report_one(&sink);
     d_parse_diag_sink_reset(&sink);
-    ok = d_tests_expr_expect(( (ok)                    &&
-                               (sink.facts_used == 0u) &&
+    ok = d_tests_expr_expect(( (ok)                     &&
+                               (sink.facts_used == 0u)  &&
                                (sink.count == 0u) ),
                              "a reset empties the facts arena",
                              __LINE__);
@@ -912,24 +911,24 @@ d_tests_expr_diag_stream(void)
                                              D_PARSE_DIAG_STREAM_FACTS);
 
     bool ok = d_tests_expr_expect(
-                  ( (given == (built & D_PARSE_DIAG_STREAM_FACTS))      &&
+                  ( (given == (built & D_PARSE_DIAG_STREAM_FACTS))       &&
                     (d_tests_expr_report_noted(&sink,
-                                               1u) == 0)                &&
-                    (seen.events == 1u)                                 &&
-                    (seen.records == 2u)                                &&
-                    (seen.records_at_event == 2u)                       &&
-                    (seen.code == (uint16_t)D_PARSE_EXPR_DIAG_UNCLOSED) &&
-                    (seen.note_count == 1u)                             &&
-                    (seen.note_continues)                               &&
+                                               1u) == 0)                 &&
+                    (seen.events == 1u)                                  &&
+                    (seen.records == 2u)                                 &&
+                    (seen.records_at_event == 2u)                        &&
+                    (seen.code == (uint16_t)D_PARSE_EXPR_DIAG_UNCLOSED)  &&
+                    (seen.note_count == 1u)                              &&
+                    (seen.note_continues)                                &&
                     ( (!has_text) ||
                       (strcmp(seen.note,
                               "the expression ends here") == 0) ) ),
                   "once for a diagnostic and its note, after both records",
                   __LINE__);
 
-    ok = d_tests_expr_expect(( (ok)                                         &&
-                               (!seen.text_given)                           &&
-                               (seen.fact_count == ((has_facts) ? 1u : 0u)) &&
+    ok = d_tests_expr_expect(( (ok)                                          &&
+                               (!seen.text_given)                            &&
+                               (seen.fact_count == ((has_facts) ? 1u : 0u))  &&
                                ( (!has_facts) ||
                                  (strcmp(seen.first_fact,
                                          "open") == 0) ) ),
@@ -944,11 +943,11 @@ d_tests_expr_diag_stream(void)
                                      D_PARSE_DIAG_STREAM_FACTS);
     (void)d_tests_expr_report_noted(&sink,
                                     0u);
-    ok = d_tests_expr_expect(( (ok)                          &&
-                               (given == built)              &&
-                               (seen.events == 2u)           &&
-                               (seen.note_count == 0u)       &&
-                               (seen.text_given == has_text) &&
+    ok = d_tests_expr_expect(( (ok)                           &&
+                               (given == built)               &&
+                               (seen.events == 2u)            &&
+                               (seen.note_count == 0u)        &&
+                               (seen.text_given == has_text)  &&
                                ( (!has_text) ||
                                  (strcmp(seen.text,
                                          "'(' is never closed") == 0) ) ),
@@ -970,12 +969,12 @@ d_tests_expr_diag_stream(void)
     (void)d_tests_expr_report_noted(&sink,
                                     1u);
     ok = d_tests_expr_expect(
-             ( (ok)                                     &&
-               (seen.events == 3u)                      &&
-               (seen.text_given == has_text)            &&
+             ( (ok)                                      &&
+               (seen.events == 3u)                       &&
+               (seen.text_given == has_text)             &&
                ( (!has_text) ||
                  (strcmp(seen.text,
-                         "'(' is never closed") == 0) ) &&
+                         "'(' is never closed") == 0) )  &&
                (seen.fact_count == 0u) ),
              "on a sink that stores no text, the text written for it",
              __LINE__);
@@ -990,11 +989,11 @@ d_tests_expr_diag_stream(void)
                                      D_PARSE_DIAG_STREAM_FACTS);
     (void)d_tests_expr_report_noted(&sink,
                                     1u);
-    ok = d_tests_expr_expect(( (ok)                    &&
-                               (given == 0u)           &&
-                               (seen.events == 4u)     &&
-                               (!seen.text_given)      &&
-                               (seen.fact_count == 0u) &&
+    ok = d_tests_expr_expect(( (ok)                     &&
+                               (given == 0u)            &&
+                               (seen.events == 4u)      &&
+                               (!seen.text_given)       &&
+                               (seen.fact_count == 0u)  &&
                                (seen.note[0] == '\0') ),
                              "carrying nothing, given nothing, and told so",
                              __LINE__);
@@ -1010,12 +1009,12 @@ d_tests_expr_diag_stream(void)
                                    &seen,
                                    0u);
     ok = d_tests_expr_expect(
-             ( (ok)                                        &&
+             ( (ok)                                         &&
                (d_tests_expr_report_noted(&sink,
-                                          10u) == 0)       &&
-               (seen.events == 5u)                         &&
-               (seen.note_count == D_PARSE_DIAG_NOTES_MAX) &&
-               (sink.count == 11u)                         &&
+                                          10u) == 0)        &&
+               (seen.events == 5u)                          &&
+               (seen.note_count == D_PARSE_DIAG_NOTES_MAX)  &&
+               (sink.count == 11u)                          &&
                (d_parse_diag_tally(&sink,
                                    D_PARSE_SEVERITY_NOTE) == 10u) ),
              "notes past the most are stored, not streamed",
@@ -1039,17 +1038,17 @@ d_tests_expr_diag_stream(void)
         warning.severity = (uint8_t)D_PARSE_SEVERITY_NOTE;
         d_parse_diag_sink_filter(&sink,
                                  D_PARSE_SEVERITY_WARNING);
-        ok = d_tests_expr_expect(( (ok)                            &&
+        ok = d_tests_expr_expect(( (ok)                             &&
                                    (d_parse_diag_report(&sink,
                                                         &warning,
-                                                        1u) == -1) &&
+                                                        1u) == -1)  &&
                                    (d_parse_diag_report(&sink,
                                                         NULL,
-                                                        1u) == -1) &&
+                                                        1u) == -1)  &&
                                    (d_parse_diag_report(NULL,
                                                         &warning,
-                                                        1u) == -1) &&
-                                   (seen.events == 5u)             &&
+                                                        1u) == -1)  &&
+                                   (seen.events == 5u)              &&
                                    (sink.count == 0u) ),
                                  "below the filter: not streamed, not stored",
                                  __LINE__);
@@ -1131,9 +1130,9 @@ d_tests_expr_diag_carry(void)
                             (uint32_t)sizeof(room));
 
     bool ok = d_tests_expr_expect(
-                  ( (sink.carry == built)                     &&
+                  ( (sink.carry == built)                      &&
                     (d_parse_diag_sink_carry(&sink,
-                                             0xFFu) == built) &&
+                                             0xFFu) == built)  &&
                     (d_parse_diag_sink_carry(NULL,
                                              D_PARSE_DIAG_CARRY_TEXT) ==
                      (built & D_PARSE_DIAG_CARRY_TEXT)) ),
@@ -1142,13 +1141,13 @@ d_tests_expr_diag_carry(void)
 
     (void)d_parse_diag_sink_carry(&sink,
                                   0u);
-    ok = d_tests_expr_expect(( (ok)                                          &&
+    ok = d_tests_expr_expect(( (ok)                                           &&
                                (d_parse_diag_report(&sink,
                                                     &report,
-                                                    1u) == 0)                &&
-                               (items[0].message == D_PARSE_DIAG_NO_MESSAGE) &&
-                               (items[0].facts == D_PARSE_DIAG_NO_FACTS)     &&
-                               (sink.text_used == 0u)                        &&
+                                                    1u) == 0)                 &&
+                               (items[0].message == D_PARSE_DIAG_NO_MESSAGE)  &&
+                               (items[0].facts == D_PARSE_DIAG_NO_FACTS)      &&
+                               (sink.text_used == 0u)                         &&
                                (sink.facts_used == 0u) ),
                              "carrying nothing, nothing stored",
                              __LINE__);
@@ -1156,15 +1155,15 @@ d_tests_expr_diag_carry(void)
     (void)d_parse_diag_sink_carry(&sink,
                                   built);
     ok = d_tests_expr_expect(
-             ( (ok)                           &&
+             ( (ok)                            &&
                (d_parse_diag_report(&sink,
                                     &report,
-                                    1u) == 0) &&
+                                    1u) == 0)  &&
                ( (D_INTERNAL_PARSE_DIAG_TEXT == 0) ||
                  (strcmp(d_parse_diag_message(&sink,
                                               &items[1]),
                          "n is 3") ==
-                  0) )                        &&
+                  0) )                         &&
                (items[1].fact_count ==
                 ((D_INTERNAL_PARSE_DIAG_FACTS == 1) ? 1u : 0u)) ),
              "carrying what the build has, it is stored",
@@ -1174,9 +1173,9 @@ d_tests_expr_diag_carry(void)
     d_parse_diag_settings_from(NULL);
     d_parse_diag_settings(&settings);
     ok = d_tests_expr_expect(
-             ( (ok)                                                     &&
-               (settings.text == (uint8_t)D_INTERNAL_PARSE_DIAG_TEXT)   &&
-               (settings.facts == (uint8_t)D_INTERNAL_PARSE_DIAG_FACTS) &&
+             ( (ok)                                                      &&
+               (settings.text == (uint8_t)D_INTERNAL_PARSE_DIAG_TEXT)    &&
+               (settings.facts == (uint8_t)D_INTERNAL_PARSE_DIAG_FACTS)  &&
                (settings.log == (uint8_t)D_INTERNAL_PARSE_LOG) ),
              "without a reader, the knobs",
              __LINE__);
@@ -1192,10 +1191,10 @@ d_tests_expr_diag_carry(void)
                            text,
                            (uint32_t)sizeof(text));
     ok = d_tests_expr_expect(
-             ( (ok)                                                     &&
-               (settings.text == 0u)                                    &&
-               (settings.facts == (uint8_t)D_INTERNAL_PARSE_DIAG_FACTS) &&
-               (settings.log == (uint8_t)D_INTERNAL_PARSE_LOG)          &&
+             ( (ok)                                                      &&
+               (settings.text == 0u)                                     &&
+               (settings.facts == (uint8_t)D_INTERNAL_PARSE_DIAG_FACTS)  &&
+               (settings.log == (uint8_t)D_INTERNAL_PARSE_LOG)           &&
                (sink.carry == (built & D_PARSE_DIAG_CARRY_FACTS)) ),
              "with a reader, its switches, of what the build has",
              __LINE__);
@@ -1298,8 +1297,8 @@ d_tests_expr_from_facts(
                                  out,
                                  sizeof(out));
 
-        ok = ( (d->domain == (uint16_t)D_PARSE_DIAG_DOMAIN_EXPR) &&
-               (n == (uint32_t)d->fact_count)                    &&
+        ok = ( (d->domain == (uint16_t)D_PARSE_DIAG_DOMAIN_EXPR)  &&
+               (n == (uint32_t)d->fact_count)                     &&
                (strcmp(out,
                        d_parse_diag_message(&_run->sink,
                                             d)) == 0) );
@@ -1394,22 +1393,22 @@ d_tests_expr_one_source(void)
                              &math,
                              "f([1, 2)",
                              0u);
-    ok = d_tests_expr_expect(( (ok)                                 &&
+    ok = d_tests_expr_expect(( (ok)                                  &&
                                (d_parse_diag_fact_find(&run.sink,
                                                        &run.items[0],
                                                        "token",
-                                                       &fact) == 0) &&
-                               (fact.size == 1u)                    &&
-                               (fact.text[0] == ')')                &&
+                                                       &fact) == 0)  &&
+                               (fact.size == 1u)                     &&
+                               (fact.text[0] == ')')                 &&
                                (d_parse_diag_fact_find(&run.sink,
                                                        &run.items[0],
                                                        "open",
-                                                       &fact) == 1) &&
-                               (fact.text[0] == '[')                &&
+                                                       &fact) == 1)  &&
+                               (fact.text[0] == '[')                 &&
                                (d_parse_diag_fact_find(&run.sink,
                                                        &run.items[0],
                                                        "outer",
-                                                       &fact) == 2) &&
+                                                       &fact) == 2)  &&
                                (fact.text[0] == '(') ),
                              "an outer close's token, open and outer, unquoted",
                              __LINE__);

@@ -308,8 +308,8 @@ d_tests_text_buffer_new_from_string_n(
             "from_string_n_null_zero",
             ( (d_container_yes(d_text_buffer_new_from_string_n(NULL,
                                                                0,
-                                                               &buffer))) &&
-              (buffer != NULL) &&
+                                                               &buffer)))  &&
+              (buffer != NULL)                                             &&
               (d_text_buffer_length(buffer) == 0) ),
             "A NULL string with no characters should give an empty buffer");
 
@@ -361,10 +361,10 @@ d_tests_text_buffer_new_from_string_n(
         result &= D_TEST_CHECK_MSG(
                       _suite,
                       "from_string_n_partial_content",
-                      ( (str != NULL) &&
+                      ( (str != NULL)            &&
                         (d_strncasecmp(str,
                                        "Hello",
-                                       5) == 0) &&
+                                       5) == 0)  &&
                         (str[5] == '\0') ),
                       "Content should be 'Hello' and null-terminated");
 
@@ -493,8 +493,8 @@ d_tests_text_buffer_new_from_buffer(
             "from_buffer_null_zero",
             ( (d_container_yes(d_text_buffer_new_from_buffer(NULL,
                                                              0,
-                                                             &buffer))) &&
-              (buffer != NULL) &&
+                                                             &buffer)))  &&
+              (buffer != NULL)                                           &&
               (d_text_buffer_length(buffer) == 0) ),
             "A NULL buffer data with no characters should give an empty buffer");
 
@@ -555,10 +555,10 @@ d_tests_text_buffer_new_from_buffer(
                                        (char**)&str);
         result &= D_TEST_CHECK_MSG(_suite,
                                    "from_buffer_raw_content",
-                                   ( (str != NULL) &&
-                                     (str[0] == 'A') &&
-                                     (str[1] == 'B') &&
-                                     (str[3] == 'C') &&
+                                   ( (str != NULL)    &&
+                                     (str[0] == 'A')  &&
+                                     (str[1] == 'B')  &&
+                                     (str[3] == 'C')  &&
                                      (str[4] == 'D') ),
                                    "Raw data content should match");
 

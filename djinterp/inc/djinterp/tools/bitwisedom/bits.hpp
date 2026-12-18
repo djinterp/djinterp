@@ -31,15 +31,15 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own: MAX_WIDTH is how wide a sheet may be. None of its own.
-* Below C++17 the file is empty rather than an error
+*   None: no knob of its own changes it. MAX_WIDTH is how wide a sheet may be.
+* None of its own. Below C++17 the file is empty rather than an error
 * (D_ENV_LANG_IS_CPP17_OR_HIGHER), as every header of bitwisedom's is.
 *
 *
 * path:      /inc/djinterp/tools/bitwisedom/bits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -317,8 +317,7 @@ public:
      * @param[in] _index  the bit.
      * @return the value; zero for a bit past the widest sheet.
      */
-    D_NODISCARD
-    static
+    D_NODISCARD static
     DWide bit(
         int _index
     );
@@ -330,8 +329,7 @@ public:
      * @param[in] _width  its width.
      * @return the value, the run held to the widest sheet.
      */
-    D_NODISCARD
-    static
+    D_NODISCARD static
     DWide run(
         int _lsb,
         int _width

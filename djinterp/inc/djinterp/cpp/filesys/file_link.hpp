@@ -35,13 +35,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own: cfg_file_link.h's knob shapes the calls it makes.
+*   None: no knob of its own changes it. cfg_file_link.h's knob shapes the calls
+* it makes.
 *
 *
 * path:      /inc/djinterp/cpp/filesys/file_link.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.18
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

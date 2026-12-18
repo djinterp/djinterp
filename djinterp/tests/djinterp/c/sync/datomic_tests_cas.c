@@ -315,10 +315,10 @@ bool d_tests_datomic_compare_exchange_explicit(
     do
     {
         expected   = 50;
-        cas_result = d_atomic_compare_exchange_weak_int_explicit(
-                         &val, &expected, 75,
-                         D_MEMORY_ORDER_SEQ_CST,
-                         D_MEMORY_ORDER_SEQ_CST);
+        cas_result =
+            d_atomic_compare_exchange_weak_int_explicit(&val, &expected, 75,
+                                                        D_MEMORY_ORDER_SEQ_CST,
+                                                        D_MEMORY_ORDER_SEQ_CST);
         attempts++;
     }
     while (!cas_result && attempts < 100);

@@ -44,14 +44,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+*   None: no knob of its own changes it. The language level config.hpp finds
 * chooses what it declares.
 *
 *
 * path:      /inc/re_std/cpp/ranges/join_view.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -366,8 +366,8 @@ public:
         ) const
         {
             return ( (m_outer == _rhs.m_outer) &&
-                     ( (m_parent == RE_STD_NULLPTR) ||
-                       (m_outer == re_std::end(m_parent->m_base)) ||
+                     ( (m_parent == RE_STD_NULLPTR)                ||
+                       (m_outer == re_std::end(m_parent->m_base))  ||
                        (m_inner == _rhs.m_inner) ) );
         }
 

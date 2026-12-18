@@ -26,13 +26,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/cpp/util/document/templates/table_model_dialect.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.23
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 #ifndef DJINTERP_UTIL_DOCUMENT_TEMPLATES_TABLE_MODEL_DIALECT_HPP
@@ -72,8 +72,7 @@ NS_DJINTERP
  * @return the document.
  */
 template<typename Model>
-D_NODISCARD
-inline
+D_NODISCARD inline
 std::string
 render_table_model_to_string(
     const Model&          _model,

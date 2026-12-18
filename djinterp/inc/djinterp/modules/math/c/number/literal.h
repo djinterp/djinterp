@@ -45,19 +45,20 @@
 *
 * OPTIONS
 * -------
-*   None: the syntax is fixed (S83, S95); nothing is chosen at run time.
+*   None: nothing in this header is chosen at run time. The syntax is fixed
+* (S83, S95).
 *
 * CONFIGURATION
 * -------------
-*   None of its own: it is C, and compiles as C from C89's headers on and as
-* C++ from C++98; its kernels are constant expressions from C++14
-* (the root's D_CONSTEXPR_CPP14_INLINE).
+*   None: no knob of its own changes it. It is C, and compiles as C from C89's
+* headers on and as C++ from C++98; its kernels are constant expressions from
+* C++14 (the root's D_CONSTEXPR_CPP14_INLINE).
 *
 *
 * path:      /inc/djinterp/modules/math/c/number/literal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -366,8 +367,8 @@ d_internal_math_literal_mul(
 
     // two high words, or a cross product past one word: past two words
     if ( ( (_a.hi != 0u) &&
-           (_b.hi != 0u) ) ||
-         (cross.hi != 0u) ||
+           (_b.hi != 0u) )  ||
+         (cross.hi != 0u)   ||
          (low.hi > (D_MATH_UMAX_MAX - cross.lo)) )
     {
         *_overflow = true;
@@ -440,8 +441,8 @@ d_internal_math_literal_scan(
     first = d_internal_math_literal_run(_text, _length, i);
 
     // a fraction: digits, a slash, digits
-    if ( (first > i) &&
-         (first < _length) &&
+    if ( (first > i)        &&
+         (first < _length)  &&
          (_text[first] == '/') )
     {
         over = d_internal_math_literal_run(_text, _length, first + 1u);
@@ -463,8 +464,8 @@ d_internal_math_literal_scan(
     gap = first;
 
     // a mixed number: digits, spaces, then a fraction
-    while ( (first > i) &&
-            (gap < _length) &&
+    while ( (first > i)      &&
+            (gap < _length)  &&
             (_text[gap] == ' ') )
     {
         ++gap;
@@ -473,9 +474,9 @@ d_internal_math_literal_scan(
     mid = d_internal_math_literal_run(_text, _length, gap);
 
     // the fraction after the spaces
-    if ( (gap > first) &&
-         (mid > gap) &&
-         (mid < _length) &&
+    if ( (gap > first)    &&
+         (mid > gap)      &&
+         (mid < _length)  &&
          (_text[mid] == '/') )
     {
         over = d_internal_math_literal_run(_text, _length, mid + 1u);
@@ -812,8 +813,8 @@ d_internal_math_literal_fraction(
     }
 
     // a term past two words
-    if ( (n_past) ||
-         (d_past) ||
+    if ( (n_past)  ||
+         (d_past)  ||
          (w_past) )
     {
         return d_math_value_from_error(D_MATH_VALUE_ERROR_RANGE);

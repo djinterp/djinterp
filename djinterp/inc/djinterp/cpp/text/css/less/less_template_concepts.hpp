@@ -28,17 +28,18 @@
 *
 * OPTIONS
 * -------
-*   None: the traits are answered at compile time.
+*   None: nothing in this header is chosen at run time. The traits are answered
+* at compile time.
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/cpp/text/css/less/less_template_concepts.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.10
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -250,8 +251,8 @@ concept compilable_less_stylesheet =
 // full_less_stylesheet
 //   concept: a stylesheet exposing both Less render targets.
 template<typename Type>
-concept full_less_stylesheet = ( ( less_stylesheet_type<Type> )              &&
-                                 ( less_source_renderable_stylesheet<Type> ) &&
+concept full_less_stylesheet = ( ( less_stylesheet_type<Type> )               &&
+                                 ( less_source_renderable_stylesheet<Type> )  &&
                                  ( compilable_less_stylesheet<Type> ) );
 
 

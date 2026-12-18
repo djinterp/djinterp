@@ -170,6 +170,7 @@ bool d_mariadb_has_table(
     const char*        _schema,
     const char*        _table
 ) D_NOTHROW;
+
 int d_mariadb_has_table_s(
     struct dj_mariadb* _db,
     const char*        _schema,
@@ -211,6 +212,7 @@ int d_mariadb_create_table(
     size_t                     _count,
     unsigned                   _flags
 ) D_NOTHROW;
+
 /**
  * @brief Creates a table from its definition, written as SQL.
  *
@@ -231,6 +233,7 @@ int d_mariadb_create_table_sql(
     const char*        _definition,
     unsigned           _flags
 ) D_NOTHROW;
+
 // drops a table, with its indexes and triggers; D_DB_IF_EXISTS makes a
 // missing one a success. 0, the client's error number (1051, unknown table),
 // or D_DB_INVALID_ARGUMENT.
@@ -263,6 +266,7 @@ int d_mariadb_truncate_table(
     const char*        _schema,
     const char*        _table
 ) D_NOTHROW;
+
 int d_mariadb_count_rows(
     struct dj_mariadb* _db,
     const char*        _schema,
@@ -305,6 +309,7 @@ bool d_mariadb_has_column(
     const char*        _table,
     const char*        _column
 ) D_NOTHROW;
+
 int d_mariadb_has_column_s(
     struct dj_mariadb* _db,
     const char*        _schema,
@@ -325,12 +330,14 @@ int d_mariadb_add_column(
     const char*                _table,
     const struct dj_db_column* _column
 ) D_NOTHROW;
+
 int d_mariadb_add_column_sql(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _table,
     const char*        _definition
 ) D_NOTHROW;
+
 // redefining - the column the description names given that type and those
 // attributes, as MODIFY COLUMN gives them: an attribute left out, a default
 // or NOT NULL, is dropped, and the column keeps its place and the keys and
@@ -345,6 +352,7 @@ int d_mariadb_modify_column(
     const char*                _table,
     const struct dj_db_column* _column
 ) D_NOTHROW;
+
 // renaming and dropping - RENAME COLUMN arrived in MySQL 8.0.3 and MariaDB
 // 10.5.2, and an older server answers D_DB_UNSUPPORTED rather than have the
 // layer restate the column's whole definition. 0, the client's error number
@@ -357,6 +365,7 @@ int d_mariadb_rename_column(
     const char*        _column,
     const char*        _new_name
 ) D_NOTHROW;
+
 int d_mariadb_drop_column(
     struct dj_mariadb* _db,
     const char*        _schema,
@@ -409,6 +418,7 @@ bool d_mariadb_has_index(
     const char*        _index,
     const char*        _table
 ) D_NOTHROW;
+
 int d_mariadb_has_index_s(
     struct dj_mariadb* _db,
     const char*        _schema,
@@ -446,6 +456,7 @@ int d_mariadb_create_index(
     const char*        _columns,
     unsigned           _flags
 ) D_NOTHROW;
+
 // drops an index from its table; D_DB_IF_EXISTS makes a missing one a
 // success. 0, the client's error number (1091, no such index), or
 // D_DB_INVALID_ARGUMENT.
@@ -483,6 +494,7 @@ bool d_mariadb_has_view(
     const char*        _schema,
     const char*        _view
 ) D_NOTHROW;
+
 int d_mariadb_has_view_s(
     struct dj_mariadb* _db,
     const char*        _schema,
@@ -505,6 +517,7 @@ int d_mariadb_create_view(
     const char*        _select,
     unsigned           _flags
 ) D_NOTHROW;
+
 int d_mariadb_drop_view(
     struct dj_mariadb* _db,
     const char*        _schema,
@@ -535,6 +548,7 @@ bool d_mariadb_has_trigger(
     const char*        _schema,
     const char*        _trigger
 ) D_NOTHROW;
+
 int d_mariadb_has_trigger_s(
     struct dj_mariadb* _db,
     const char*        _schema,
@@ -559,6 +573,7 @@ int d_mariadb_create_trigger(
     const char*        _definition,
     unsigned           _flags
 ) D_NOTHROW;
+
 int d_mariadb_drop_trigger(
     struct dj_mariadb* _db,
     const char*        _schema,

@@ -11,7 +11,7 @@
 * path:      /src/djinterp/c/util/document/document_template.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.10
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/document/document_template.h"  // corresponding header
 // std
@@ -107,11 +107,11 @@ d_internal_doc_env_lookup(
                                  _out);
     }
 
-    if ( (env->kind == (int32_t)D_INTERNAL_DOC_ENV_SCOPE) &&
-         (_length > prefix) &&
+    if ( (env->kind == (int32_t)D_INTERNAL_DOC_ENV_SCOPE)  &&
+         (_length > prefix)                                &&
          (memcmp(_key,
                  env->scope,
-                 env->scope_length) == 0) &&
+                 env->scope_length) == 0)                  &&
          (_key[env->scope_length] == '.') )
     {
         if (env->item.lookup == NULL)
@@ -125,8 +125,8 @@ d_internal_doc_env_lookup(
                                 _out);
     }
 
-    if ( (env->kind != (int32_t)D_INTERNAL_DOC_ENV_SCOPE) ||
-         (env->outer == NULL) ||
+    if ( (env->kind != (int32_t)D_INTERNAL_DOC_ENV_SCOPE)  ||
+         (env->outer == NULL)                              ||
          (env->outer->kind == (int32_t)D_INTERNAL_DOC_ENV_NONE) )
     {
         return 1;
@@ -357,11 +357,11 @@ d_internal_doc_element(
         }
     }
 
-    if ( (_elements->count == _elements->capacity) ||
+    if ( (_elements->count == _elements->capacity)  ||
          (!d_internal_doc_copy(_text,
-                               &e->text)) ||
+                               &e->text))           ||
          (!d_internal_doc_copy(_secondary,
-                               &e->secondary)) ||
+                               &e->secondary))      ||
          (!d_internal_doc_copy(_style,
                                &e->style)) )
     {
@@ -428,6 +428,16 @@ d_internal_doc_sequenced(
 // 3.  INTERNAL: RENDERING
 //==============================================================================
 
+// forward declarations
+/**
+ * @brief render_elements: each element in order.
+ *
+ * @param[in,out] _run       the run.
+ * @param[in]     _elements  the elements.
+ * @param[in]     _env       the bindings in force.
+ *
+ * @return 1, or 0 when a call failed.
+ */
 static int32_t
 d_internal_doc_render(
     struct dj_internal_doc_run*       _run,
@@ -611,9 +621,9 @@ d_internal_doc_table_row(
 
         if ( (!d_internal_doc_interpolate(_row,
                                           column->secondary,
-                                          &_run->first)) ||
+                                          &_run->first))  ||
              (!d_internal_doc_hints(_run,
-                                    column)) ||
+                                    column))              ||
              (!d_doc_render_cell(_run->renderer,
                                  d_internal_doc_text(&_run->first),
                                  _run->first.size,
@@ -661,9 +671,9 @@ d_internal_doc_table(
 
         if ( (!d_internal_doc_interpolate(_env,
                                           column->text,
-                                          &_run->first)) ||
+                                          &_run->first))  ||
              (!d_internal_doc_hints(_run,
-                                    column)) ||
+                                    column))              ||
              (!d_doc_render_table_column(_run->renderer,
                                          d_internal_doc_text(&_run->first),
                                          _run->first.size,
@@ -733,9 +743,9 @@ d_internal_doc_list(
 
         if ( (!d_internal_doc_interpolate(_env,
                                           item->text,
-                                          &_run->first)) ||
+                                          &_run->first))  ||
              (!d_internal_doc_hints(_run,
-                                    item)) ||
+                                    item))                ||
              (!d_doc_render_list_item(_run->renderer,
                                       d_internal_doc_text(&_run->first),
                                       _run->first.size,
@@ -788,10 +798,10 @@ d_internal_doc_simple(
         case D_DOC_ELEMENT_KEY_VALUE:
             return ( (d_internal_doc_interpolate(_env,
                                                  _element->text,
-                                                 &_run->first)) &&
+                                                 &_run->first))   &&
                      (d_internal_doc_interpolate(_env,
                                                  _element->secondary,
-                                                 &_run->second)) &&
+                                                 &_run->second))  &&
                      (d_doc_render_key_value(r,
                                              d_internal_doc_text(&_run->first),
                                              _run->first.size,
@@ -822,15 +832,6 @@ d_internal_doc_simple(
     }
 }
 
-/**
- * @brief render_elements: each element in order.
- *
- * @param[in,out] _run       the run.
- * @param[in]     _elements  the elements.
- * @param[in]     _env       the bindings in force.
- *
- * @return 1, or 0 when a call failed.
- */
 static int32_t
 d_internal_doc_render(
     struct dj_internal_doc_run*       _run,
@@ -1299,9 +1300,9 @@ d_doc_render_template(
     }
 
     return ( (d_doc_render_begin_document(_renderer,
-                                          &_template->frame)) &&
+                                          &_template->frame))  &&
              (d_doc_render_elements(&_template->elements,
                                     _context,
-                                    _renderer)) &&
+                                    _renderer))                &&
              (d_doc_render_end_document(_renderer)) ) ? 1 : 0;
 }

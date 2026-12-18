@@ -508,9 +508,9 @@ d_internal_smtp_on_hello(
                                           length };
 
     // a domain argument, of a length and form SMTP accepts
-    if ( (length == 0)                    ||
-         (length > D_SMTP_DOMAIN_MAX)     ||
-         (!d_net_line_is_clean(argument)) ||
+    if ( (length == 0)                     ||
+         (length > D_SMTP_DOMAIN_MAX)      ||
+         (!d_net_line_is_clean(argument))  ||
          (memchr(_command->argument,
                  ' ',
                  length)) )
@@ -845,9 +845,9 @@ d_internal_smtp_verify(
                                                     length };
 
     // a user name that fits, and credentials the handler accepts
-    if ( (length == 0)                      ||
-         (length >= sizeof(_session->user)) ||
-         (!d_net_line_is_clean(user))       ||
+    if ( (length == 0)                       ||
+         (length >= sizeof(_session->user))  ||
+         (!d_net_line_is_clean(user))        ||
          (!handler->auth(handler->context,
                          _user,
                          _secret)) )
@@ -1071,8 +1071,8 @@ d_internal_smtp_on_auth(
     size_t             name    = 0;
 
     // AUTH after EHLO, outside a transaction, and only once
-    if ( (!_session->extended) ||
-         (_session->in_mail)   ||
+    if ( (!_session->extended)  ||
+         (_session->in_mail)    ||
          (_session->info.user) )
     {
         return d_internal_smtp_fault(_session,
@@ -1301,8 +1301,8 @@ d_internal_smtp_mail_sender(
 
     struct dj_internal_smtp_verdict verdict = { 0u, NULL, NULL };
 
-    while ( (verdict.code == 0) &&
-            (cursor) &&
+    while ( (verdict.code == 0)  &&
+            (cursor)             &&
             (d_smtp_parameter_next(&cursor,
                                    end,
                                    &parameter)) )
@@ -1312,8 +1312,8 @@ d_internal_smtp_mail_sender(
     }
 
     // the null reverse-path is legal; anything else must be a mailbox
-    if ( (verdict.code == 0)         &&
-         (_path->address_length > 0) &&
+    if ( (verdict.code == 0)          &&
+         (_path->address_length > 0)  &&
          (!d_smtp_address_is_valid(_path->address,
                                    _path->address_length,
                                    _session->info.utf8)) )
@@ -1650,8 +1650,8 @@ d_internal_smtp_store(
     const size_t needed = _session->message_length + _length + 2u;
 
     // a body already refused is read through, not kept
-    if ( (_intake->oversize) ||
-         (_intake->overlong) ||
+    if ( (_intake->oversize)  ||
+         (_intake->overlong)  ||
          (_intake->no_memory) )
     {
         return;
@@ -1733,9 +1733,9 @@ d_internal_smtp_receive(
                                                 &size);
 
         // the end marker, on a line of its own after CRLF
-        if ( (read == D_SMTP_OK)       &&
-             (marker)                  &&
-             (previous_crlf)           &&
+        if ( (read == D_SMTP_OK)  &&
+             (marker)             &&
+             (previous_crlf)      &&
              (_session->reader.crlf) )
         {
             return D_SMTP_OK;
@@ -2294,7 +2294,7 @@ d_internal_smtp_config_ok(
              (_config->dialect <= D_SMTP_DIALECT_LMTP)  &&
              (d_smtp_domain_is_valid(_config->domain,
                                      strlen(_config->domain),
-                                     false)) &&
+                                     false))            &&
              ( (!_config->tls) ||
                ( (_config->tls->engine) &&
                  (_config->tls->plan.role == D_TLS_ROLE_SERVER) ) ) );
@@ -2315,9 +2315,9 @@ d_smtp_server_session(
 )
 {
     // parameter validation first
-    if ( (!d_net_connection_is_complete(_connection)) ||
-         (!_config)                                   ||
-         (!_handler)                                  ||
+    if ( (!d_net_connection_is_complete(_connection))  ||
+         (!_config)                                    ||
+         (!_handler)                                   ||
          (!d_internal_smtp_config_ok(_config)) )
     {
         return D_SMTP_ERROR_INVALID_ARGUMENT;

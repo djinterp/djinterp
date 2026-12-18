@@ -16,6 +16,7 @@
 #if ( (D_INTERNAL_PARSE_EXPR_RENDER == 1) && \
       (D_INTERNAL_PARSE_EXPR_HEAP == 1) )
 
+
 // the terms a round trip names before it stops naming them
 // D_INTERNAL_STRESS_SHOWN
 //   constant: the texts a test names before it stops naming them.
@@ -357,13 +358,13 @@ d_tests_stress_roundtrip(
         bytes += (unsigned long)n;
 
         const bool same =
-            ( (n < sizeof(text))                                       &&
+            ( (n < sizeof(text))                     &&
               (d_tests_expr_parse(&run,
                                   &s,
                                   text,
                                   0u) ==
-               D_PARSE_EXPR_OK)                                        &&
-              (d_parse_expr_term_verify(&run.term))                    &&
+               D_PARSE_EXPR_OK)                      &&
+              (d_parse_expr_term_verify(&run.term))  &&
               (d_parse_expr_term_equal(&t,
                                        root,
                                        &run.term,

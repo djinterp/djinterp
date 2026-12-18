@@ -42,13 +42,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/modules/test/cpp/output/test_report_pdf.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.24
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -174,8 +174,7 @@ apply_report_pdf_palette(
  * Its signature is that of the header it replaced, so the runner's calls are
  * unchanged.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 std::string
 render_report_pdf_bytes_table(
     const DTestReport&            _report,
@@ -207,8 +206,7 @@ render_report_pdf_bytes_table(
  * @param[in] _report  the report.
  * @return the PDF's bytes.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 std::string
 render_report_pdf_bytes(
     const DTestReport& _report

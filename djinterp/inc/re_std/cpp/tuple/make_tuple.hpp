@@ -36,14 +36,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+*   None: no knob of its own changes it. The language level config.hpp finds
 * chooses what it declares.
 *
 *
 * path:      /inc/re_std/cpp/tuple/make_tuple.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.30
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -67,6 +67,7 @@ TABLE OF CONTENTS
 #include "../type_traits/decay.hpp"  // decay
 // decay + reference_wrapper unwrap, per [tuple.creation]/p2
 #include "../functional/unwrap_ref_decay.hpp"  // unwrap_ref_decay
+
 
 namespace re_std
 {

@@ -79,15 +79,15 @@ d_tests_doc_f_catalogue_group(void)
             static_cast<djinterp::DDocumentFormat>(f);
         const char* const name = djinterp::format_name(format);
 
-        same += ( (d_doc_format_is_valid(f) == 1) &&
-                  (std::strcmp(name, d_doc_format_name(f)) == 0) &&
+        same += ( (d_doc_format_is_valid(f) == 1)                 &&
+                  (std::strcmp(name, d_doc_format_name(f)) == 0)  &&
                   (std::strcmp(djinterp::format_extension(format),
-                               d_doc_format_extension(f)) == 0) &&
+                               d_doc_format_extension(f)) == 0)   &&
                   (djinterp::format_is_markup(format) ==
-                   (d_doc_format_is_markup(f) != 0)) &&
+                   (d_doc_format_is_markup(f) != 0))              &&
                   (djinterp::format_is_binary(format) ==
-                   (d_doc_format_is_binary(f) != 0)) &&
-                  (djinterp::format_from_name(name) == format) &&
+                   (d_doc_format_is_binary(f) != 0))              &&
+                  (djinterp::format_from_name(name) == format)    &&
                   (d_doc_format_from_name_z(name, -1) == f) )
                     ? 1
                     : 0;
@@ -181,8 +181,8 @@ d_tests_doc_f_dialects_group(void)
             static_cast<djinterp::DDocumentFormat>(f));
         const int served = d_doc_dialect_init(&d, f);
 
-        same += ( (cpp.valid() == (served != 0)) &&
-                  (cpp.valid() == (d_doc_dialect_valid(&d) != 0)) &&
+        same += ( (cpp.valid() == (served != 0))                   &&
+                  (cpp.valid() == (d_doc_dialect_valid(&d) != 0))  &&
                   (static_cast<int>(cpp.format()) ==
                    d_doc_dialect_format(&d)) )
                     ? 1

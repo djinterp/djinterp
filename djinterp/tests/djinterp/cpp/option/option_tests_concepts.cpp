@@ -61,8 +61,8 @@ bool concept_option_tracks_trait()
         option_type<DOption<opt_key::alpha>&>               &&   // cleans
         option_type<const DOption<opt_key::alpha>>          &&
         option_type<const DOption<opt_key::alpha, DArgA>&>  &&
-        !option_type<int>                                  &&
-        !option_type<void>                                 &&
+        !option_type<int>                                   &&
+        !option_type<void>                                  &&
         !option_type<DOptionDecoy>;
 
     static_assert(ok, "Option tracks is_option_v (cleans cv/ref)");
@@ -75,9 +75,9 @@ bool concept_option_tracks_trait()
 bool concept_unary_positive_negative()
 {
     constexpr bool ok =
-        unary_option_type<DOption<opt_key::alpha>>       &&
-        unary_option_type<DOption<nullptr>>              &&
-        !unary_option_type<DOption<opt_key::alpha, DArgA>>   &&
+        unary_option_type<DOption<opt_key::alpha>>          &&
+        unary_option_type<DOption<nullptr>>                 &&
+        !unary_option_type<DOption<opt_key::alpha, DArgA>>  &&
         !unary_option_type<int>;
 
     static_assert(ok, "UnaryOption: true for unary, false otherwise");
@@ -90,9 +90,9 @@ bool concept_unary_positive_negative()
 bool concept_args_positive_negative()
 {
     constexpr bool ok =
-        args_option_type<DOption<opt_key::alpha, DArgA>>            &&
-        args_option_type<DOption<opt_key::alpha, DArgA, DArgB>>     &&
-        !args_option_type<DOption<opt_key::alpha>>                  &&
+        args_option_type<DOption<opt_key::alpha, DArgA>>         &&
+        args_option_type<DOption<opt_key::alpha, DArgA, DArgB>>  &&
+        !args_option_type<DOption<opt_key::alpha>>               &&
         !args_option_type<int>;
 
     static_assert(ok, "ArgsOption: true for args form, false otherwise");
@@ -107,9 +107,9 @@ bool concept_unary_args_exclusive()
 {
     constexpr bool ok =
         (unary_option_type<DOption<opt_key::alpha>>
-             != args_option_type<DOption<opt_key::alpha>>)                 &&
+             != args_option_type<DOption<opt_key::alpha>>)         &&
         (unary_option_type<DOption<opt_key::alpha, DArgA>>
-             != args_option_type<DOption<opt_key::alpha, DArgA>>)          &&
+             != args_option_type<DOption<opt_key::alpha, DArgA>>)  &&
         (!unary_option_type<int> && !args_option_type<int>);
 
     static_assert(ok, "UnaryOption and ArgsOption partition option<> types");
@@ -124,9 +124,9 @@ bool concept_unary_args_exclusive()
 bool concept_reference_edge()
 {
     constexpr bool ok =
-        option_type<DOption<opt_key::alpha>&>            &&   // cleans -> true
+        option_type<DOption<opt_key::alpha>&>         &&   // cleans -> true
         // member access on ref -> false
-        !unary_option_type<DOption<opt_key::alpha>&>      &&
+        !unary_option_type<DOption<opt_key::alpha>&>  &&
         // member access on ref -> false
         !args_option_type<DOption<opt_key::alpha, DArgA>&>;
 

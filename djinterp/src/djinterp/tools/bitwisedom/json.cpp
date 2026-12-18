@@ -149,9 +149,9 @@ private:
     {
         // a blank
         while ( (m_at < m_text.size()) &&
-                ( (m_text[m_at] == ' ')  ||
-                  (m_text[m_at] == '\t') ||
-                  (m_text[m_at] == '\n') ||
+                ( (m_text[m_at] == ' ')   ||
+                  (m_text[m_at] == '\t')  ||
+                  (m_text[m_at] == '\n')  ||
                   (m_text[m_at] == '\r') ) )
         {
             ++m_at;
@@ -254,11 +254,11 @@ private:
         // a number's characters
         while ( (m_at < m_text.size()) &&
                 ( ( (m_text[m_at] >= '0') &&
-                    (m_text[m_at] <= '9') ) ||
-                  (m_text[m_at] == '-')     ||
-                  (m_text[m_at] == '+')     ||
-                  (m_text[m_at] == '.')     ||
-                  (m_text[m_at] == 'e')     ||
+                    (m_text[m_at] <= '9') )  ||
+                  (m_text[m_at] == '-')      ||
+                  (m_text[m_at] == '+')      ||
+                  (m_text[m_at] == '.')      ||
+                  (m_text[m_at] == 'e')      ||
                   (m_text[m_at] == 'E') ) )
         {
             ++m_at;
@@ -370,9 +370,9 @@ private:
                         return m_fail("a \\u escape needs four digits");
                     }
 
-                    const DParsedInteger code = parse_integer(
-                        "0x" + std::string(m_text.substr(m_at,
-                                                         4)));
+                    const DParsedInteger code =
+                        parse_integer("0x" + std::string(m_text.substr(m_at,
+                                                                       4)));
 
                     // not four hexadecimal digits
                     if (!code.ok)

@@ -267,12 +267,12 @@ d_parsegen_abnf_reader_build(
     struct dj_parse_diag_sink*        _diag
 )
 {
-    if ( (!_spec)       ||
-         (!_scratch)    ||
-         (!_arena)      ||
-         (!_reader)     ||
+    if ( (!_spec)        ||
+         (!_scratch)     ||
+         (!_arena)       ||
+         (!_reader)      ||
          ( (_start_count > 0u) &&
-           (!_starts) ) ||
+           (!_starts) )  ||
          ( (_rule_count > 0u) &&
            (!_rules) ) )
     {
@@ -363,9 +363,9 @@ d_parsegen_abnf_conflicts(
     struct dj_parse_diag_sink*        _diag
 )
 {
-    if ( (!_spec)    ||
-         (!_scratch) ||
-         (!_arena)   ||
+    if ( (!_spec)     ||
+         (!_scratch)  ||
+         (!_arena)    ||
          ( (_start_count > 0u) &&
            (!_starts) ) )
     {
@@ -409,8 +409,8 @@ d_parsegen_abnf_match_name(
     const struct dj_parsegen_abnf_match*  _match
 )
 {
-    if ( (!_reader)         ||
-         (!_reader->tables) ||
+    if ( (!_reader)          ||
+         (!_reader->tables)  ||
          (!_match) )
     {
         return "";
@@ -976,10 +976,10 @@ d_parsegen_abnf_parse(
     struct dj_parse_diag_sink*              _diag
 )
 {
-    if ( (!_reader)         ||
-         (!_reader->tables) ||
-         (!_reader->report) ||
-         (!_arena)          ||
+    if ( (!_reader)          ||
+         (!_reader->tables)  ||
+         (!_reader->report)  ||
+         (!_arena)           ||
          (!_result) )
     {
         return -1;

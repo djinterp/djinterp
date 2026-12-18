@@ -320,8 +320,8 @@
     )                                                                         \
     {                                                                         \
         /* the source is read once, before the destination moves */           \
-        return ( (_destination) &&                                            \
-                 (_source) &&                                                 \
+        return ( (_destination)  &&                                           \
+                 (_source)       &&                                           \
                  (d_timer_atomic_##SFX##_add(                                 \
                       _destination,                                           \
                       d_timer_atomic_##SFX##_elapsed(_source))) );            \
@@ -333,8 +333,8 @@
         const struct dj_timer_##SFX*  _source                                 \
     )                                                                         \
     {                                                                         \
-        return ( (_destination) &&                                            \
-                 (_source) &&                                                 \
+        return ( (_destination)  &&                                           \
+                 (_source)       &&                                           \
                  (d_timer_atomic_##SFX##_add(                                 \
                       _destination,                                           \
                       d_timer_##SFX##_elapsed(_source))) );                   \
@@ -347,8 +347,8 @@
         U                                   _now                              \
     )                                                                         \
     {                                                                         \
-        return ( (_destination) &&                                            \
-                 (_source) &&                                                 \
+        return ( (_destination)  &&                                           \
+                 (_source)       &&                                           \
                  (d_timer_atomic_##SFX##_add(                                 \
                       _destination,                                           \
                       d_timer_atomic_##SFX##_elapsed_at(_source,              \
@@ -362,8 +362,8 @@
         U                             _now                                    \
     )                                                                         \
     {                                                                         \
-        return ( (_destination) &&                                            \
-                 (_source) &&                                                 \
+        return ( (_destination)  &&                                           \
+                 (_source)       &&                                           \
                  (d_timer_atomic_##SFX##_add(                                 \
                       _destination,                                           \
                       d_timer_##SFX##_elapsed_at(_source,                     \

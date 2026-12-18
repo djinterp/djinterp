@@ -87,8 +87,8 @@ NS_TESTING
             auto ch = ::djinterp::DOptionator<env>{} | stage<DSrcTag>();
             using chain = decltype(ch);
             constexpr bool ok =
-                same_v< typename chain::options_t,  env >           &&
-                same_v< typename chain::producer_t, DTestProducer > &&
+                same_v< typename chain::options_t,  env >            &&
+                same_v< typename chain::producer_t, DTestProducer >  &&
                 same_v< typename chain::xform_t,    osi::DIdentityXform >;
             static_assert(ok, "seeded chain typedefs");
             (void)ch;
@@ -155,8 +155,8 @@ NS_TESTING
                    | stage<DOverTag>()
                    | collect<int>();
 
-            return (a == ivec{40, 50}) &&
-                   (b == ivec{10, 20, 30, 40, 50}) &&
+            return (a == ivec{40, 50})              &&
+                   (b == ivec{10, 20, 30, 40, 50})  &&
                    (a != b);
         } });
 

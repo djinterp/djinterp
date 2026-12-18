@@ -16,17 +16,17 @@
 *
 * OPTIONS
 * -------
-*   None: nothing in this file is chosen at run time.
+*   None: nothing in this header is chosen at run time.
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this file.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/modules/net/c/ftp/ftp_endpoint_codes.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.13
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

@@ -1120,8 +1120,8 @@ d_crypto_ed25519_sign(
     unsigned char*       _signature
 )
 {
-    if ( (!_seed) ||
-         (!_signature) ||
+    if ( (!_seed)       ||
+         (!_signature)  ||
          ( (!_message) &&
            (_size > 0) ) )
     {
@@ -1238,8 +1238,8 @@ d_crypto_ed25519_verify(
     const unsigned char* _signature
 )
 {
-    if ( (!_public_key) ||
-         (!_signature) ||
+    if ( (!_public_key)  ||
+         (!_signature)   ||
          ( (!_message) &&
            (_size > 0) ) )
     {

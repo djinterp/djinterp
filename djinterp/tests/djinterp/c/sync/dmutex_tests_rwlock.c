@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/c/sync/dmutex_tests_rwlock.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.11.06
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 // djinterp
 #include "dmutex_tests.h"
@@ -22,7 +22,7 @@ struct dj_test_tryrd_data
 };
 
 static
-dj_thread_result_t d_test_tryrd_worker(
+dj_thread_result_t d_internal_tests_tryrd_worker(
     void* _arg
 )
 {
@@ -43,7 +43,7 @@ struct dj_test_trywr_data
 };
 
 static
-dj_thread_result_t d_test_trywr_worker(
+dj_thread_result_t d_internal_tests_trywr_worker(
     void* _arg
 )
 {
@@ -66,7 +66,7 @@ struct dj_test_reader_data
 };
 
 static
-dj_thread_result_t d_test_reader_thread(
+dj_thread_result_t d_internal_tests_reader_thread(
     void* _arg
 )
 {
@@ -302,7 +302,7 @@ bool d_tests_rwlock_tryrdlock(
             shared.result_code = D_MUTEX_SUCCESS;
 
             rc = d_thread_create(&thd,
-                                 d_test_tryrd_worker,
+                                 d_internal_tests_tryrd_worker,
                                  &shared);
 
             if (rc == D_MUTEX_SUCCESS)
@@ -369,7 +369,7 @@ bool d_tests_rwlock_trywrlock(
             shared.result_code = D_MUTEX_SUCCESS;
 
             rc = d_thread_create(&thd,
-                                 d_test_trywr_worker,
+                                 d_internal_tests_trywr_worker,
                                  &shared);
 
             if (rc == D_MUTEX_SUCCESS)
@@ -579,7 +579,7 @@ bool d_tests_rwlock_concurrent_readers(
     for (i = 0; i < 4; i++)
     {
         rc = d_thread_create(&threads[i],
-                                 d_test_reader_thread,
+                                 d_internal_tests_reader_thread,
                              &rdata[i]);
 
         if (rc == D_MUTEX_SUCCESS)

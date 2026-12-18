@@ -20,9 +20,9 @@
 *
 * OPTIONS
 * -------
-*   None at run time: a connection string or options that name a timeout win
-* over the knob, and a connection made with the client's own calls and adopted
-* gets none of it.
+*   None: nothing in this header is chosen at run time. A connection string or
+* options that name a timeout win over the knob, and a connection made with the
+* client's own calls and adopted gets none of it.
 *
 * CONFIGURATION
 * -------------
@@ -34,7 +34,7 @@
 * path:      /inc/djinterp/modules/db/config/c/mariadb/cfg_mariadb_connection.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.11.01
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

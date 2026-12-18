@@ -34,14 +34,15 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own: every flag, _VAL and rollup is #ifndef-guarded, so a build
-* or a test pins one by pre-defining it; a _VAL of 0 turns its feature off.
+*   None: no knob of its own changes it. Every flag, _VAL and rollup is
+* #ifndef-guarded, so a build or a test pins one by pre-defining it; a _VAL of 0
+* turns its feature off.
 *
 *
 * path:      /inc/djinterp/env/cpp/env_cpp_features.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.01.15
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -254,8 +255,8 @@ TABLE OF CONTENTS
 #define DJINTERP_ENV_CPP_FEATURES_H 1
 
 // std
-#if ( (defined(__cplusplus)) &&                                                \
-      (defined(__has_include)) )
+#if ( defined(__cplusplus) &&                                                  \
+      defined(__has_include) )
     #if __has_include(<version>)
         #include <version>  // __cpp_lib_*
     #endif
@@ -1914,7 +1915,7 @@ TABLE OF CONTENTS
 // D_ENV_CPP_FEATURE_LANG_CONCEPTS_TS
 //   feature: 1 when __cpp_concepts is 201507L, the Concepts TS, 0 otherwise.
 #ifndef D_ENV_CPP_FEATURE_LANG_CONCEPTS_TS
-    #if ( (defined(__cpp_concepts)) &&                                         \
+    #if ( defined(__cpp_concepts) &&                                           \
           (__cpp_concepts == 201507L) )
         #define D_ENV_CPP_FEATURE_LANG_CONCEPTS_TS 1
     #else
@@ -1925,7 +1926,7 @@ TABLE OF CONTENTS
 //   feature: 1 when __cpp_concepts is 201907L or later, C++20's concepts, 0
 // otherwise.
 #ifndef D_ENV_CPP_FEATURE_LANG_CONCEPTS_CPP20
-    #if ( (defined(__cpp_concepts)) &&                                         \
+    #if ( defined(__cpp_concepts) &&                                           \
           (__cpp_concepts >= 201907L) )
         #define D_ENV_CPP_FEATURE_LANG_CONCEPTS_CPP20 1
     #else
@@ -5817,24 +5818,24 @@ TABLE OF CONTENTS
 //   feature: 1 if all C++11 language features are available.
 #ifndef D_ENV_CPP_FEATURE_HAS_ALL_LANG_CPP11
     #define D_ENV_CPP_FEATURE_HAS_ALL_LANG_CPP11                               \
-        ( (D_ENV_CPP_FEATURE_LANG_ALIAS_TEMPLATES)         &&                  \
-          (D_ENV_CPP_FEATURE_LANG_ATTRIBUTES)              &&                  \
-          (D_ENV_CPP_FEATURE_LANG_CONSTEXPR)               &&                  \
-          (D_ENV_CPP_FEATURE_LANG_DECLTYPE)                &&                  \
-          (D_ENV_CPP_FEATURE_LANG_DELEGATING_CONSTRUCTORS) &&                  \
-          (D_ENV_CPP_FEATURE_LANG_INHERITING_CONSTRUCTORS) &&                  \
-          (D_ENV_CPP_FEATURE_LANG_INITIALIZER_LISTS)       &&                  \
-          (D_ENV_CPP_FEATURE_LANG_LAMBDAS)                 &&                  \
-          (D_ENV_CPP_FEATURE_LANG_NSDMI)                   &&                  \
-          (D_ENV_CPP_FEATURE_LANG_RANGE_BASED_FOR)         &&                  \
-          (D_ENV_CPP_FEATURE_LANG_RAW_STRINGS)             &&                  \
-          (D_ENV_CPP_FEATURE_LANG_REF_QUALIFIERS)          &&                  \
-          (D_ENV_CPP_FEATURE_LANG_RVALUE_REFERENCES)       &&                  \
-          (D_ENV_CPP_FEATURE_LANG_STATIC_ASSERT)           &&                  \
-          (D_ENV_CPP_FEATURE_LANG_THREADSAFE_STATIC_INIT)  &&                  \
-          (D_ENV_CPP_FEATURE_LANG_UNICODE_CHARACTERS)      &&                  \
-          (D_ENV_CPP_FEATURE_LANG_UNICODE_LITERALS)        &&                  \
-          (D_ENV_CPP_FEATURE_LANG_USER_DEFINED_LITERALS)   &&                  \
+        ( (D_ENV_CPP_FEATURE_LANG_ALIAS_TEMPLATES)          &&                 \
+          (D_ENV_CPP_FEATURE_LANG_ATTRIBUTES)               &&                 \
+          (D_ENV_CPP_FEATURE_LANG_CONSTEXPR)                &&                 \
+          (D_ENV_CPP_FEATURE_LANG_DECLTYPE)                 &&                 \
+          (D_ENV_CPP_FEATURE_LANG_DELEGATING_CONSTRUCTORS)  &&                 \
+          (D_ENV_CPP_FEATURE_LANG_INHERITING_CONSTRUCTORS)  &&                 \
+          (D_ENV_CPP_FEATURE_LANG_INITIALIZER_LISTS)        &&                 \
+          (D_ENV_CPP_FEATURE_LANG_LAMBDAS)                  &&                 \
+          (D_ENV_CPP_FEATURE_LANG_NSDMI)                    &&                 \
+          (D_ENV_CPP_FEATURE_LANG_RANGE_BASED_FOR)          &&                 \
+          (D_ENV_CPP_FEATURE_LANG_RAW_STRINGS)              &&                 \
+          (D_ENV_CPP_FEATURE_LANG_REF_QUALIFIERS)           &&                 \
+          (D_ENV_CPP_FEATURE_LANG_RVALUE_REFERENCES)        &&                 \
+          (D_ENV_CPP_FEATURE_LANG_STATIC_ASSERT)            &&                 \
+          (D_ENV_CPP_FEATURE_LANG_THREADSAFE_STATIC_INIT)   &&                 \
+          (D_ENV_CPP_FEATURE_LANG_UNICODE_CHARACTERS)       &&                 \
+          (D_ENV_CPP_FEATURE_LANG_UNICODE_LITERALS)         &&                 \
+          (D_ENV_CPP_FEATURE_LANG_USER_DEFINED_LITERALS)    &&                 \
           (D_ENV_CPP_FEATURE_LANG_VARIADIC_TEMPLATES) )
 #endif  // D_ENV_CPP_FEATURE_HAS_ALL_LANG_CPP11
 
@@ -5853,16 +5854,16 @@ TABLE OF CONTENTS
 //   feature: 1 if all C++14 language features are available.
 #ifndef D_ENV_CPP_FEATURE_HAS_ALL_LANG_CPP14
     #define D_ENV_CPP_FEATURE_HAS_ALL_LANG_CPP14                               \
-        ( (D_ENV_CPP_FEATURE_LANG_AGGREGATE_NSDMI)       &&                    \
-          (D_ENV_CPP_FEATURE_LANG_BINARY_LITERALS)       &&                    \
-          (D_ENV_CPP_FEATURE_LANG_DECLTYPE_AUTO)         &&                    \
-          (D_ENV_CPP_FEATURE_LANG_ENUMERATOR_ATTRIBUTES) &&                    \
-          (D_ENV_CPP_FEATURE_LANG_GENERIC_LAMBDAS)       &&                    \
-          (D_ENV_CPP_FEATURE_LANG_INIT_CAPTURES)         &&                    \
-          (D_ENV_CPP_FEATURE_LANG_NAMESPACE_ATTRIBUTES)  &&                    \
-          (D_ENV_CPP_FEATURE_LANG_NONTYPE_TEMPLATE_ARGS) &&                    \
-          (D_ENV_CPP_FEATURE_LANG_RETURN_TYPE_DEDUCTION) &&                    \
-          (D_ENV_CPP_FEATURE_LANG_SIZED_DEALLOCATION)    &&                    \
+        ( (D_ENV_CPP_FEATURE_LANG_AGGREGATE_NSDMI)        &&                   \
+          (D_ENV_CPP_FEATURE_LANG_BINARY_LITERALS)        &&                   \
+          (D_ENV_CPP_FEATURE_LANG_DECLTYPE_AUTO)          &&                   \
+          (D_ENV_CPP_FEATURE_LANG_ENUMERATOR_ATTRIBUTES)  &&                   \
+          (D_ENV_CPP_FEATURE_LANG_GENERIC_LAMBDAS)        &&                   \
+          (D_ENV_CPP_FEATURE_LANG_INIT_CAPTURES)          &&                   \
+          (D_ENV_CPP_FEATURE_LANG_NAMESPACE_ATTRIBUTES)   &&                   \
+          (D_ENV_CPP_FEATURE_LANG_NONTYPE_TEMPLATE_ARGS)  &&                   \
+          (D_ENV_CPP_FEATURE_LANG_RETURN_TYPE_DEDUCTION)  &&                   \
+          (D_ENV_CPP_FEATURE_LANG_SIZED_DEALLOCATION)     &&                   \
           (D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES) )
 #endif  // D_ENV_CPP_FEATURE_HAS_ALL_LANG_CPP14
 
@@ -5891,20 +5892,20 @@ TABLE OF CONTENTS
 //   feature: 1 if all C++17 language features are available.
 #ifndef D_ENV_CPP_FEATURE_HAS_ALL_LANG_CPP17
     #define D_ENV_CPP_FEATURE_HAS_ALL_LANG_CPP17                               \
-        ( (D_ENV_CPP_FEATURE_LANG_AGGREGATE_BASES)                 &&          \
-          (D_ENV_CPP_FEATURE_LANG_ALIGNED_NEW)                     &&          \
-          (D_ENV_CPP_FEATURE_LANG_CAPTURE_STAR_THIS)               &&          \
-          (D_ENV_CPP_FEATURE_LANG_CONSTEXPR_IN_DECLTYPE)           &&          \
-          (D_ENV_CPP_FEATURE_LANG_DEDUCTION_GUIDES)                &&          \
-          (D_ENV_CPP_FEATURE_LANG_FOLD_EXPRESSIONS)                &&          \
-          (D_ENV_CPP_FEATURE_LANG_GUARANTEED_COPY_ELISION)         &&          \
-          (D_ENV_CPP_FEATURE_LANG_HEX_FLOAT)                       &&          \
-          (D_ENV_CPP_FEATURE_LANG_IF_CONSTEXPR)                    &&          \
-          (D_ENV_CPP_FEATURE_LANG_INLINE_VARIABLES)                &&          \
-          (D_ENV_CPP_FEATURE_LANG_NOEXCEPT_FUNCTION_TYPE)          &&          \
-          (D_ENV_CPP_FEATURE_LANG_NONTYPE_TEMPLATE_PARAMETER_AUTO) &&          \
-          (D_ENV_CPP_FEATURE_LANG_STRUCTURED_BINDINGS)             &&          \
-          (D_ENV_CPP_FEATURE_LANG_TEMPLATE_TEMPLATE_ARGS)          &&          \
+        ( (D_ENV_CPP_FEATURE_LANG_AGGREGATE_BASES)                  &&         \
+          (D_ENV_CPP_FEATURE_LANG_ALIGNED_NEW)                      &&         \
+          (D_ENV_CPP_FEATURE_LANG_CAPTURE_STAR_THIS)                &&         \
+          (D_ENV_CPP_FEATURE_LANG_CONSTEXPR_IN_DECLTYPE)            &&         \
+          (D_ENV_CPP_FEATURE_LANG_DEDUCTION_GUIDES)                 &&         \
+          (D_ENV_CPP_FEATURE_LANG_FOLD_EXPRESSIONS)                 &&         \
+          (D_ENV_CPP_FEATURE_LANG_GUARANTEED_COPY_ELISION)          &&         \
+          (D_ENV_CPP_FEATURE_LANG_HEX_FLOAT)                        &&         \
+          (D_ENV_CPP_FEATURE_LANG_IF_CONSTEXPR)                     &&         \
+          (D_ENV_CPP_FEATURE_LANG_INLINE_VARIABLES)                 &&         \
+          (D_ENV_CPP_FEATURE_LANG_NOEXCEPT_FUNCTION_TYPE)           &&         \
+          (D_ENV_CPP_FEATURE_LANG_NONTYPE_TEMPLATE_PARAMETER_AUTO)  &&         \
+          (D_ENV_CPP_FEATURE_LANG_STRUCTURED_BINDINGS)              &&         \
+          (D_ENV_CPP_FEATURE_LANG_TEMPLATE_TEMPLATE_ARGS)           &&         \
           (D_ENV_CPP_FEATURE_LANG_VARIADIC_USING) )
 #endif  // D_ENV_CPP_FEATURE_HAS_ALL_LANG_CPP17
 
@@ -5913,17 +5914,17 @@ TABLE OF CONTENTS
 //   feature: 1 if all C++17 library features are available.
 #ifndef D_ENV_CPP_FEATURE_HAS_ALL_STL_CPP17
     #define D_ENV_CPP_FEATURE_HAS_ALL_STL_CPP17                                \
-        ( (D_ENV_CPP_FEATURE_STL_ADDRESSOF_CONSTEXPR)  &&                      \
-          (D_ENV_CPP_FEATURE_STL_ANY)                  &&                      \
-          (D_ENV_CPP_FEATURE_STL_APPLY)                &&                      \
-          (D_ENV_CPP_FEATURE_STL_ARRAY_CONSTEXPR)      &&                      \
-          (D_ENV_CPP_FEATURE_STL_AS_CONST)             &&                      \
-          (D_ENV_CPP_FEATURE_STL_BOOL_CONSTANT)        &&                      \
-          (D_ENV_CPP_FEATURE_STL_BOYER_MOORE_SEARCHER) &&                      \
-          (D_ENV_CPP_FEATURE_STL_BYTE)                 &&                      \
-          (D_ENV_CPP_FEATURE_STL_CLAMP)                &&                      \
-          (D_ENV_CPP_FEATURE_STL_FILESYSTEM)           &&                      \
-          (D_ENV_CPP_FEATURE_STL_OPTIONAL)             &&                      \
+        ( (D_ENV_CPP_FEATURE_STL_ADDRESSOF_CONSTEXPR)   &&                     \
+          (D_ENV_CPP_FEATURE_STL_ANY)                   &&                     \
+          (D_ENV_CPP_FEATURE_STL_APPLY)                 &&                     \
+          (D_ENV_CPP_FEATURE_STL_ARRAY_CONSTEXPR)       &&                     \
+          (D_ENV_CPP_FEATURE_STL_AS_CONST)              &&                     \
+          (D_ENV_CPP_FEATURE_STL_BOOL_CONSTANT)         &&                     \
+          (D_ENV_CPP_FEATURE_STL_BOYER_MOORE_SEARCHER)  &&                     \
+          (D_ENV_CPP_FEATURE_STL_BYTE)                  &&                     \
+          (D_ENV_CPP_FEATURE_STL_CLAMP)                 &&                     \
+          (D_ENV_CPP_FEATURE_STL_FILESYSTEM)            &&                     \
+          (D_ENV_CPP_FEATURE_STL_OPTIONAL)              &&                     \
           (D_ENV_CPP_FEATURE_STL_VARIANT) )
 #endif  // D_ENV_CPP_FEATURE_HAS_ALL_STL_CPP17
 
@@ -5943,18 +5944,18 @@ TABLE OF CONTENTS
 //   feature: 1 if all C++20 language features are available.
 #ifndef D_ENV_CPP_FEATURE_HAS_ALL_LANG_CPP20
     #define D_ENV_CPP_FEATURE_HAS_ALL_LANG_CPP20                               \
-        ( (D_ENV_CPP_FEATURE_LANG_AGGREGATE_PAREN_INIT)      &&                \
-          (D_ENV_CPP_FEATURE_LANG_CHAR8_T)                   &&                \
-          (D_ENV_CPP_FEATURE_LANG_CONCEPTS)                  &&                \
-          (D_ENV_CPP_FEATURE_LANG_CONDITIONAL_EXPLICIT)      &&                \
-          (D_ENV_CPP_FEATURE_LANG_CONSTEVAL)                 &&                \
-          (D_ENV_CPP_FEATURE_LANG_CONSTEXPR_DYNAMIC_ALLOC)   &&                \
-          (D_ENV_CPP_FEATURE_LANG_CONSTINIT)                 &&                \
-          (D_ENV_CPP_FEATURE_LANG_DESIGNATED_INITIALIZERS)   &&                \
-          (D_ENV_CPP_FEATURE_LANG_IMPL_COROUTINE)            &&                \
-          (D_ENV_CPP_FEATURE_LANG_IMPL_DESTROYING_DELETE)    &&                \
-          (D_ENV_CPP_FEATURE_LANG_IMPL_THREE_WAY_COMPARISON) &&                \
-          (D_ENV_CPP_FEATURE_LANG_MODULES)                   &&                \
+        ( (D_ENV_CPP_FEATURE_LANG_AGGREGATE_PAREN_INIT)       &&               \
+          (D_ENV_CPP_FEATURE_LANG_CHAR8_T)                    &&               \
+          (D_ENV_CPP_FEATURE_LANG_CONCEPTS)                   &&               \
+          (D_ENV_CPP_FEATURE_LANG_CONDITIONAL_EXPLICIT)       &&               \
+          (D_ENV_CPP_FEATURE_LANG_CONSTEVAL)                  &&               \
+          (D_ENV_CPP_FEATURE_LANG_CONSTEXPR_DYNAMIC_ALLOC)    &&               \
+          (D_ENV_CPP_FEATURE_LANG_CONSTINIT)                  &&               \
+          (D_ENV_CPP_FEATURE_LANG_DESIGNATED_INITIALIZERS)    &&               \
+          (D_ENV_CPP_FEATURE_LANG_IMPL_COROUTINE)             &&               \
+          (D_ENV_CPP_FEATURE_LANG_IMPL_DESTROYING_DELETE)     &&               \
+          (D_ENV_CPP_FEATURE_LANG_IMPL_THREE_WAY_COMPARISON)  &&               \
+          (D_ENV_CPP_FEATURE_LANG_MODULES)                    &&               \
           (D_ENV_CPP_FEATURE_LANG_USING_ENUM) )
 #endif  // D_ENV_CPP_FEATURE_HAS_ALL_LANG_CPP20
 
@@ -5963,34 +5964,34 @@ TABLE OF CONTENTS
 //   feature: 1 if all C++20 library features are available.
 #ifndef D_ENV_CPP_FEATURE_HAS_ALL_STL_CPP20
     #define D_ENV_CPP_FEATURE_HAS_ALL_STL_CPP20                                \
-        ( (D_ENV_CPP_FEATURE_STL_ASSUME_ALIGNED)          &&                   \
-          (D_ENV_CPP_FEATURE_STL_ATOMIC_FLAG_TEST)        &&                   \
-          (D_ENV_CPP_FEATURE_STL_ATOMIC_FLOAT)            &&                   \
-          (D_ENV_CPP_FEATURE_STL_ATOMIC_REF)              &&                   \
-          (D_ENV_CPP_FEATURE_STL_ATOMIC_WAIT)             &&                   \
-          (D_ENV_CPP_FEATURE_STL_BARRIER)                 &&                   \
-          (D_ENV_CPP_FEATURE_STL_BIND_FRONT)              &&                   \
-          (D_ENV_CPP_FEATURE_STL_BIT_CAST)                &&                   \
-          (D_ENV_CPP_FEATURE_STL_BITOPS)                  &&                   \
-          (D_ENV_CPP_FEATURE_STL_BOUNDED_ARRAY_TRAITS)    &&                   \
-          (D_ENV_CPP_FEATURE_STL_CHAR8_T)                 &&                   \
-          (D_ENV_CPP_FEATURE_STL_CONCEPTS)                &&                   \
-          (D_ENV_CPP_FEATURE_STL_CONSTEXPR_ALGORITHMS)    &&                   \
-          (D_ENV_CPP_FEATURE_STL_CONSTEXPR_COMPLEX)       &&                   \
-          (D_ENV_CPP_FEATURE_STL_CONSTEXPR_DYNAMIC_ALLOC) &&                   \
-          (D_ENV_CPP_FEATURE_STL_CONSTEXPR_STRING)        &&                   \
-          (D_ENV_CPP_FEATURE_STL_CONSTEXPR_VECTOR)        &&                   \
-          (D_ENV_CPP_FEATURE_STL_COROUTINE)               &&                   \
-          (D_ENV_CPP_FEATURE_STL_ENDIAN)                  &&                   \
-          (D_ENV_CPP_FEATURE_STL_FORMAT)                  &&                   \
-          (D_ENV_CPP_FEATURE_STL_JTHREAD)                 &&                   \
-          (D_ENV_CPP_FEATURE_STL_LATCH)                   &&                   \
-          (D_ENV_CPP_FEATURE_STL_MATH_CONSTANTS)          &&                   \
-          (D_ENV_CPP_FEATURE_STL_RANGES)                  &&                   \
-          (D_ENV_CPP_FEATURE_STL_SEMAPHORE)               &&                   \
-          (D_ENV_CPP_FEATURE_STL_SOURCE_LOCATION)         &&                   \
-          (D_ENV_CPP_FEATURE_STL_SPAN)                    &&                   \
-          (D_ENV_CPP_FEATURE_STL_THREE_WAY_COMPARISON)    &&                   \
+        ( (D_ENV_CPP_FEATURE_STL_ASSUME_ALIGNED)           &&                  \
+          (D_ENV_CPP_FEATURE_STL_ATOMIC_FLAG_TEST)         &&                  \
+          (D_ENV_CPP_FEATURE_STL_ATOMIC_FLOAT)             &&                  \
+          (D_ENV_CPP_FEATURE_STL_ATOMIC_REF)               &&                  \
+          (D_ENV_CPP_FEATURE_STL_ATOMIC_WAIT)              &&                  \
+          (D_ENV_CPP_FEATURE_STL_BARRIER)                  &&                  \
+          (D_ENV_CPP_FEATURE_STL_BIND_FRONT)               &&                  \
+          (D_ENV_CPP_FEATURE_STL_BIT_CAST)                 &&                  \
+          (D_ENV_CPP_FEATURE_STL_BITOPS)                   &&                  \
+          (D_ENV_CPP_FEATURE_STL_BOUNDED_ARRAY_TRAITS)     &&                  \
+          (D_ENV_CPP_FEATURE_STL_CHAR8_T)                  &&                  \
+          (D_ENV_CPP_FEATURE_STL_CONCEPTS)                 &&                  \
+          (D_ENV_CPP_FEATURE_STL_CONSTEXPR_ALGORITHMS)     &&                  \
+          (D_ENV_CPP_FEATURE_STL_CONSTEXPR_COMPLEX)        &&                  \
+          (D_ENV_CPP_FEATURE_STL_CONSTEXPR_DYNAMIC_ALLOC)  &&                  \
+          (D_ENV_CPP_FEATURE_STL_CONSTEXPR_STRING)         &&                  \
+          (D_ENV_CPP_FEATURE_STL_CONSTEXPR_VECTOR)         &&                  \
+          (D_ENV_CPP_FEATURE_STL_COROUTINE)                &&                  \
+          (D_ENV_CPP_FEATURE_STL_ENDIAN)                   &&                  \
+          (D_ENV_CPP_FEATURE_STL_FORMAT)                   &&                  \
+          (D_ENV_CPP_FEATURE_STL_JTHREAD)                  &&                  \
+          (D_ENV_CPP_FEATURE_STL_LATCH)                    &&                  \
+          (D_ENV_CPP_FEATURE_STL_MATH_CONSTANTS)           &&                  \
+          (D_ENV_CPP_FEATURE_STL_RANGES)                   &&                  \
+          (D_ENV_CPP_FEATURE_STL_SEMAPHORE)                &&                  \
+          (D_ENV_CPP_FEATURE_STL_SOURCE_LOCATION)          &&                  \
+          (D_ENV_CPP_FEATURE_STL_SPAN)                     &&                  \
+          (D_ENV_CPP_FEATURE_STL_THREE_WAY_COMPARISON)     &&                  \
           (D_ENV_CPP_FEATURE_STL_TO_ARRAY) )
 #endif  // D_ENV_CPP_FEATURE_HAS_ALL_STL_CPP20
 
@@ -6010,13 +6011,13 @@ TABLE OF CONTENTS
 //   feature: 1 if all C++23 language features are available.
 #ifndef D_ENV_CPP_FEATURE_HAS_ALL_LANG_CPP23
     #define D_ENV_CPP_FEATURE_HAS_ALL_LANG_CPP23                               \
-        ( (D_ENV_CPP_FEATURE_LANG_AUTO_CAST)                  &&               \
-          (D_ENV_CPP_FEATURE_LANG_EXPLICIT_THIS_PARAMETER)    &&               \
-          (D_ENV_CPP_FEATURE_LANG_IF_CONSTEVAL)               &&               \
-          (D_ENV_CPP_FEATURE_LANG_IMPLICIT_MOVE)              &&               \
-          (D_ENV_CPP_FEATURE_LANG_MULTIDIMENSIONAL_SUBSCRIPT) &&               \
-          (D_ENV_CPP_FEATURE_LANG_NAMED_CHARACTER_ESCAPES)    &&               \
-          (D_ENV_CPP_FEATURE_LANG_SIZE_T_SUFFIX)              &&               \
+        ( (D_ENV_CPP_FEATURE_LANG_AUTO_CAST)                   &&              \
+          (D_ENV_CPP_FEATURE_LANG_EXPLICIT_THIS_PARAMETER)     &&              \
+          (D_ENV_CPP_FEATURE_LANG_IF_CONSTEVAL)                &&              \
+          (D_ENV_CPP_FEATURE_LANG_IMPLICIT_MOVE)               &&              \
+          (D_ENV_CPP_FEATURE_LANG_MULTIDIMENSIONAL_SUBSCRIPT)  &&              \
+          (D_ENV_CPP_FEATURE_LANG_NAMED_CHARACTER_ESCAPES)     &&              \
+          (D_ENV_CPP_FEATURE_LANG_SIZE_T_SUFFIX)               &&              \
           (D_ENV_CPP_FEATURE_LANG_STATIC_CALL_OPERATOR) )
 #endif  // D_ENV_CPP_FEATURE_HAS_ALL_LANG_CPP23
 
@@ -6025,26 +6026,26 @@ TABLE OF CONTENTS
 //   feature: 1 if all C++23 library features are available.
 #ifndef D_ENV_CPP_FEATURE_HAS_ALL_STL_CPP23
     #define D_ENV_CPP_FEATURE_HAS_ALL_STL_CPP23                                \
-        ( (D_ENV_CPP_FEATURE_STL_ADAPTOR_ITERATOR_PAIR_CONSTRUCTOR) &&         \
-          (D_ENV_CPP_FEATURE_STL_ASSOCIATIVE_HETEROGENEOUS_ERASURE) &&         \
-          (D_ENV_CPP_FEATURE_STL_BIND_BACK)                         &&         \
-          (D_ENV_CPP_FEATURE_STL_BYTESWAP)                          &&         \
-          (D_ENV_CPP_FEATURE_STL_CONSTEXPR_BITSET)                  &&         \
-          (D_ENV_CPP_FEATURE_STL_CONSTEXPR_CHARCONV)                &&         \
-          (D_ENV_CPP_FEATURE_STL_CONSTEXPR_CMATH)                   &&         \
-          (D_ENV_CPP_FEATURE_STL_EXPECTED)                          &&         \
-          (D_ENV_CPP_FEATURE_STL_FLAT_MAP)                          &&         \
-          (D_ENV_CPP_FEATURE_STL_FLAT_SET)                          &&         \
-          (D_ENV_CPP_FEATURE_STL_GENERATOR)                         &&         \
-          (D_ENV_CPP_FEATURE_STL_MDSPAN)                            &&         \
-          (D_ENV_CPP_FEATURE_STL_MOVE_ONLY_FUNCTION)                &&         \
-          (D_ENV_CPP_FEATURE_STL_PRINT)                             &&         \
-          (D_ENV_CPP_FEATURE_STL_RANGES_TO_CONTAINER)               &&         \
-          (D_ENV_CPP_FEATURE_STL_SPANSTREAM)                        &&         \
-          (D_ENV_CPP_FEATURE_STL_STACKTRACE)                        &&         \
-          (D_ENV_CPP_FEATURE_STL_STDATOMIC_H)                       &&         \
-          (D_ENV_CPP_FEATURE_STL_STRING_CONTAINS)                   &&         \
-          (D_ENV_CPP_FEATURE_STL_STRING_RESIZE_AND_OVERWRITE)       &&         \
+        ( (D_ENV_CPP_FEATURE_STL_ADAPTOR_ITERATOR_PAIR_CONSTRUCTOR)  &&        \
+          (D_ENV_CPP_FEATURE_STL_ASSOCIATIVE_HETEROGENEOUS_ERASURE)  &&        \
+          (D_ENV_CPP_FEATURE_STL_BIND_BACK)                          &&        \
+          (D_ENV_CPP_FEATURE_STL_BYTESWAP)                           &&        \
+          (D_ENV_CPP_FEATURE_STL_CONSTEXPR_BITSET)                   &&        \
+          (D_ENV_CPP_FEATURE_STL_CONSTEXPR_CHARCONV)                 &&        \
+          (D_ENV_CPP_FEATURE_STL_CONSTEXPR_CMATH)                    &&        \
+          (D_ENV_CPP_FEATURE_STL_EXPECTED)                           &&        \
+          (D_ENV_CPP_FEATURE_STL_FLAT_MAP)                           &&        \
+          (D_ENV_CPP_FEATURE_STL_FLAT_SET)                           &&        \
+          (D_ENV_CPP_FEATURE_STL_GENERATOR)                          &&        \
+          (D_ENV_CPP_FEATURE_STL_MDSPAN)                             &&        \
+          (D_ENV_CPP_FEATURE_STL_MOVE_ONLY_FUNCTION)                 &&        \
+          (D_ENV_CPP_FEATURE_STL_PRINT)                              &&        \
+          (D_ENV_CPP_FEATURE_STL_RANGES_TO_CONTAINER)                &&        \
+          (D_ENV_CPP_FEATURE_STL_SPANSTREAM)                         &&        \
+          (D_ENV_CPP_FEATURE_STL_STACKTRACE)                         &&        \
+          (D_ENV_CPP_FEATURE_STL_STDATOMIC_H)                        &&        \
+          (D_ENV_CPP_FEATURE_STL_STRING_CONTAINS)                    &&        \
+          (D_ENV_CPP_FEATURE_STL_STRING_RESIZE_AND_OVERWRITE)        &&        \
           (D_ENV_CPP_FEATURE_STL_UNREACHABLE) )
 #endif  // D_ENV_CPP_FEATURE_HAS_ALL_STL_CPP23
 
@@ -6064,15 +6065,15 @@ TABLE OF CONTENTS
 //   feature: 1 if all C++26 language features are available.
 #ifndef D_ENV_CPP_FEATURE_HAS_ALL_LANG_CPP26
     #define D_ENV_CPP_FEATURE_HAS_ALL_LANG_CPP26                               \
-        ( (D_ENV_CPP_FEATURE_LANG_CONSTEXPR_EXCEPTIONS)   &&                   \
-          (D_ENV_CPP_FEATURE_LANG_CONTRACTS)              &&                   \
-          (D_ENV_CPP_FEATURE_LANG_DELETED_FUNCTION)       &&                   \
-          (D_ENV_CPP_FEATURE_LANG_PACK_INDEXING)          &&                   \
-          (D_ENV_CPP_FEATURE_LANG_PLACEHOLDER_VARIABLES)  &&                   \
-          (D_ENV_CPP_FEATURE_LANG_PP_EMBED)               &&                   \
-          (D_ENV_CPP_FEATURE_LANG_TEMPLATE_PARAMETERS)    &&                   \
-          (D_ENV_CPP_FEATURE_LANG_TRIVIAL_RELOCATABILITY) &&                   \
-          (D_ENV_CPP_FEATURE_LANG_TRIVIAL_UNION)          &&                   \
+        ( (D_ENV_CPP_FEATURE_LANG_CONSTEXPR_EXCEPTIONS)    &&                  \
+          (D_ENV_CPP_FEATURE_LANG_CONTRACTS)               &&                  \
+          (D_ENV_CPP_FEATURE_LANG_DELETED_FUNCTION)        &&                  \
+          (D_ENV_CPP_FEATURE_LANG_PACK_INDEXING)           &&                  \
+          (D_ENV_CPP_FEATURE_LANG_PLACEHOLDER_VARIABLES)   &&                  \
+          (D_ENV_CPP_FEATURE_LANG_PP_EMBED)                &&                  \
+          (D_ENV_CPP_FEATURE_LANG_TEMPLATE_PARAMETERS)     &&                  \
+          (D_ENV_CPP_FEATURE_LANG_TRIVIAL_RELOCATABILITY)  &&                  \
+          (D_ENV_CPP_FEATURE_LANG_TRIVIAL_UNION)           &&                  \
           (D_ENV_CPP_FEATURE_LANG_VARIADIC_FRIEND) )
 #endif  // D_ENV_CPP_FEATURE_HAS_ALL_LANG_CPP26
 
@@ -6081,25 +6082,25 @@ TABLE OF CONTENTS
 //   feature: 1 if all C++26 library features are available.
 #ifndef D_ENV_CPP_FEATURE_HAS_ALL_STL_CPP26
     #define D_ENV_CPP_FEATURE_HAS_ALL_STL_CPP26                                \
-        ( (D_ENV_CPP_FEATURE_STL_ALGORITHM_DEFAULT_VALUE_TYPE)        &&       \
-          (D_ENV_CPP_FEATURE_STL_ASSOCIATIVE_HETEROGENEOUS_INSERTION) &&       \
-          (D_ENV_CPP_FEATURE_STL_ATOMIC_MIN_MAX)                      &&       \
-          (D_ENV_CPP_FEATURE_STL_CONSTEXPR_ATOMIC)                    &&       \
-          (D_ENV_CPP_FEATURE_STL_CONSTEXPR_DEQUE)                     &&       \
-          (D_ENV_CPP_FEATURE_STL_CONTRACTS)                           &&       \
-          (D_ENV_CPP_FEATURE_STL_COPYABLE_FUNCTION)                   &&       \
-          (D_ENV_CPP_FEATURE_STL_DEBUGGING)                           &&       \
-          (D_ENV_CPP_FEATURE_STL_FORMAT_PATH)                         &&       \
-          (D_ENV_CPP_FEATURE_STL_FUNCTION_REF)                        &&       \
-          (D_ENV_CPP_FEATURE_STL_HAZARD_POINTER)                      &&       \
-          (D_ENV_CPP_FEATURE_STL_HIVE)                                &&       \
-          (D_ENV_CPP_FEATURE_STL_INPLACE_VECTOR)                      &&       \
-          (D_ENV_CPP_FEATURE_STL_LINALG)                              &&       \
-          (D_ENV_CPP_FEATURE_STL_POLYMORPHIC)                         &&       \
-          (D_ENV_CPP_FEATURE_STL_RCU)                                 &&       \
-          (D_ENV_CPP_FEATURE_STL_SATURATION_ARITHMETIC)               &&       \
-          (D_ENV_CPP_FEATURE_STL_SENDERS)                             &&       \
-          (D_ENV_CPP_FEATURE_STL_SIMD)                                &&       \
+        ( (D_ENV_CPP_FEATURE_STL_ALGORITHM_DEFAULT_VALUE_TYPE)         &&      \
+          (D_ENV_CPP_FEATURE_STL_ASSOCIATIVE_HETEROGENEOUS_INSERTION)  &&      \
+          (D_ENV_CPP_FEATURE_STL_ATOMIC_MIN_MAX)                       &&      \
+          (D_ENV_CPP_FEATURE_STL_CONSTEXPR_ATOMIC)                     &&      \
+          (D_ENV_CPP_FEATURE_STL_CONSTEXPR_DEQUE)                      &&      \
+          (D_ENV_CPP_FEATURE_STL_CONTRACTS)                            &&      \
+          (D_ENV_CPP_FEATURE_STL_COPYABLE_FUNCTION)                    &&      \
+          (D_ENV_CPP_FEATURE_STL_DEBUGGING)                            &&      \
+          (D_ENV_CPP_FEATURE_STL_FORMAT_PATH)                          &&      \
+          (D_ENV_CPP_FEATURE_STL_FUNCTION_REF)                         &&      \
+          (D_ENV_CPP_FEATURE_STL_HAZARD_POINTER)                       &&      \
+          (D_ENV_CPP_FEATURE_STL_HIVE)                                 &&      \
+          (D_ENV_CPP_FEATURE_STL_INPLACE_VECTOR)                       &&      \
+          (D_ENV_CPP_FEATURE_STL_LINALG)                               &&      \
+          (D_ENV_CPP_FEATURE_STL_POLYMORPHIC)                          &&      \
+          (D_ENV_CPP_FEATURE_STL_RCU)                                  &&      \
+          (D_ENV_CPP_FEATURE_STL_SATURATION_ARITHMETIC)                &&      \
+          (D_ENV_CPP_FEATURE_STL_SENDERS)                              &&      \
+          (D_ENV_CPP_FEATURE_STL_SIMD)                                 &&      \
           (D_ENV_CPP_FEATURE_STL_TEXT_ENCODING) )
 #endif  // D_ENV_CPP_FEATURE_HAS_ALL_STL_CPP26
 

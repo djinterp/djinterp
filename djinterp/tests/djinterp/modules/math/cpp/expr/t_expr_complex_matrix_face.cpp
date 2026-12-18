@@ -214,8 +214,8 @@ namespace
     {
         dj_math_value_error code = D_MATH_VALUE_ERROR_MEMORY;
 
-        return ( (_x.kind() == D_MATH_VALUE_ERROR) &&
-                 (_x.to(code)) &&
+        return ( (_x.kind() == D_MATH_VALUE_ERROR)  &&
+                 (_x.to(code))                      &&
                  (code == _error) );
     }
 
@@ -300,11 +300,11 @@ namespace
         const storage               want_storage =
             m::internal::expr_matrix_storage_for<m::complex<Type> >();
         const std::vector<m::value> got = d_tests_elements(_x);
-        bool                        ok  = ( (m::expr_is_matrix(_x)) &&
+        bool                        ok  = ( (m::expr_is_matrix(_x))        &&
                                             (m::expr_shape_of(_x).value() ==
                                                  m::expr_shape(_rows,
-                                                               _columns)) &&
-                                            (got.size() == _want.size()) &&
+                                                               _columns))  &&
+                                            (got.size() == _want.size())   &&
                                             (d_tests_storage_of(_x) ==
                                                  want_storage) );
 
@@ -312,8 +312,8 @@ namespace
         {
             m::complex<Type> z;
 
-            ok = ( (m::expr_is_complex(got[i])) &&
-                   (m::expr_complex_to(got[i], z)) &&
+            ok = ( (m::expr_is_complex(got[i]))     &&
+                   (m::expr_complex_to(got[i], z))  &&
                    (d_tests_same_complex(z, _want[i])) );
         }
 
@@ -411,24 +411,24 @@ namespace
         m::complex<double>          first;
 
         D_TESTS_EXPECT( (d_tests_storage_of(made) ==
-                             storage::complex_doubles) &&
-                        (e.size() == 3) &&
-                        (m::expr_is_complex(e[0])) &&
-                        (m::expr_complex_to(e[0], first)) &&
+                             storage::complex_doubles)                        &&
+                        (e.size() == 3)                                       &&
+                        (m::expr_is_complex(e[0]))                            &&
+                        (m::expr_complex_to(e[0], first))                     &&
                         (d_tests_same_complex(first,
-                                              m::complex<double>(2.0, 0.0))) &&
-                        (e[1] == cd) &&
+                                              m::complex<double>(2.0, 0.0)))  &&
+                        (e[1] == cd)                                          &&
                         (e[2] == cf),
                         "a float, a complex double and a complex float: "
                         "complex doubles, the float 2 + 0i (S348)");
         D_TESTS_EXPECT( (d_tests_storage_of(d_tests_value_of("[1, im]")) ==
-                             storage::values) &&
+                             storage::values)                &&
                         (d_tests_storage_of(m::expr_matrix(
                              1, 2, { m::value(1), cd }).value()) ==
-                             storage::values) &&
+                             storage::values)                &&
                         (d_tests_storage_of(m::expr_matrix(
                              1, 2, { m::value(1.0L), cf }).value()) ==
-                             storage::complex_long_doubles) &&
+                             storage::complex_long_doubles)  &&
                         (d_tests_storage_of(m::expr_matrix(
                              1, 2, { cf, cf }).value()) ==
                              storage::complex_floats),
@@ -438,15 +438,15 @@ namespace
 
         const m::value text = d_tests_value_of("[1, 2im; 3, 1/2 - im]");
 
-        D_TESTS_EXPECT( (m::expr_is_matrix(text)) &&
+        D_TESTS_EXPECT( (m::expr_is_matrix(text))                            &&
                         (m::expr_element(text, 0, 1).value() ==
-                             d_tests_value_of("2im")) &&
+                             d_tests_value_of("2im"))                        &&
                         (m::expr_element(text, 1, 1).value() ==
-                             d_tests_value_of("1/2 - im")) &&
+                             d_tests_value_of("1/2 - im"))                   &&
                         (d_tests_value_of("[1, 2im; 3, 1/2 - im]") ==
-                             d_tests_value_of("[1, 0 + 2im; 3, 1/2 - im]")) &&
+                             d_tests_value_of("[1, 0 + 2im; 3, 1/2 - im]"))  &&
                         (d_tests_value_of("[1, 2im] = [1, 2im]") ==
-                             m::value(true)) &&
+                             m::value(true))                                 &&
                         (d_tests_value_of("[1, 2im] = [1, -2im]") ==
                              m::value(false)),
                         "a literal of complex elements a matrix, each "
@@ -568,25 +568,25 @@ namespace
             // the real operand's elements as themselves
             d_tests_real_by_complex<Type>(real_product, r, c);
 
-            ok = ( (ok) &&
-                   (d_tests_holds<Type>(A + B, 2, 3, sum)) &&
-                   (d_tests_holds<Type>(A - B, 2, 3, difference)) &&
-                   (d_tests_holds<Type>(A + R, 2, 3, plus_real)) &&
-                   (d_tests_holds<Type>(R - A, 2, 3, real_less)) &&
-                   (d_tests_holds<Type>(-A, 2, 3, negated)) &&
-                   (d_tests_holds<Type>(A * Z, 2, 3, by_z)) &&
-                   (d_tests_holds<Type>(Z * A, 2, 3, by_z)) &&
-                   (d_tests_holds<Type>(A / Z, 2, 3, over_z)) &&
-                   (d_tests_holds<Type>(A * S, 2, 3, by_s)) &&
-                   (d_tests_holds<Type>(A / S, 2, 3, over_s)) &&
-                   (d_tests_holds<Type>(R * Z, 2, 3, real_by_z)) &&
-                   (d_tests_holds<Type>(A * C, 2, 2, product)) &&
-                   (d_tests_holds<Type>(R * C, 2, 2, real_product)) &&
+            ok = ( (ok)                                                  &&
+                   (d_tests_holds<Type>(A + B, 2, 3, sum))               &&
+                   (d_tests_holds<Type>(A - B, 2, 3, difference))        &&
+                   (d_tests_holds<Type>(A + R, 2, 3, plus_real))         &&
+                   (d_tests_holds<Type>(R - A, 2, 3, real_less))         &&
+                   (d_tests_holds<Type>(-A, 2, 3, negated))              &&
+                   (d_tests_holds<Type>(A * Z, 2, 3, by_z))              &&
+                   (d_tests_holds<Type>(Z * A, 2, 3, by_z))              &&
+                   (d_tests_holds<Type>(A / Z, 2, 3, over_z))            &&
+                   (d_tests_holds<Type>(A * S, 2, 3, by_s))              &&
+                   (d_tests_holds<Type>(A / S, 2, 3, over_s))            &&
+                   (d_tests_holds<Type>(R * Z, 2, 3, real_by_z))         &&
+                   (d_tests_holds<Type>(A * C, 2, 2, product))           &&
+                   (d_tests_holds<Type>(R * C, 2, 2, real_product))      &&
                    (d_tests_holds<Type>(m::expr_transpose(A).value(), 3, 2,
-                                        adjoint)) &&
+                                        adjoint))                        &&
                    (d_tests_holds<Type>(m::expr_transpose(A, false).value(),
-                                        3, 2, transposed)) &&
-                   (d_tests_is_error(A + Z, D_MATH_VALUE_ERROR_DOMAIN)) &&
+                                        3, 2, transposed))               &&
+                   (d_tests_is_error(A + Z, D_MATH_VALUE_ERROR_DOMAIN))  &&
                    (d_tests_is_error(A * B, D_MATH_VALUE_ERROR_DOMAIN)) );
         }
 
@@ -601,8 +601,8 @@ namespace
     {
         d_tests_rng rng = { 0x43c0ffee43ULL };
 
-        D_TESTS_EXPECT( (d_tests_dense_arithmetic<float>(rng)) &&
-                        (d_tests_dense_arithmetic<double>(rng)) &&
+        D_TESTS_EXPECT( (d_tests_dense_arithmetic<float>(rng))   &&
+                        (d_tests_dense_arithmetic<double>(rng))  &&
                         (d_tests_dense_arithmetic<long double>(rng)),
                         "dense arithmetic in each type, 50 random rounds: "
                         "A + B, A - B, A + R, R - A, -A, A z, z A, A / z, "
@@ -618,10 +618,10 @@ namespace
         m::complex<double> got;
 
         D_TESTS_EXPECT( (d_tests_storage_of(mixed) ==
-                             storage::complex_doubles) &&
+                             storage::complex_doubles)  &&
                         (m::expr_complex_to(m::expr_element(mixed, 0, 0)
                                                 .value(),
-                                            got)) &&
+                                            got))       &&
                         (d_tests_same_complex(got,
                                               m::complex<double>(0.75, 1.0))),
                         "a complex float matrix plus a double one: complex "
@@ -655,18 +655,18 @@ namespace
         const cld         sum(d_vector_dot(left_re, y, 2),
                               d_vector_dot(left_im, y, 2));
 
-        D_TESTS_EXPECT( (d_tests_storage_of(R) == storage::long_doubles) &&
+        D_TESTS_EXPECT( (d_tests_storage_of(R) == storage::long_doubles)  &&
                         (d_tests_holds<long double>(
                              d_tests_value_of("[sqrt(2), sqrt(3)] * im"),
                              1, 2,
                              std::vector<cld>({ x[0] * i_unit,
-                                                x[1] * i_unit }))) &&
+                                                x[1] * i_unit })))        &&
                         (d_tests_holds<long double>(
                              d_tests_value_of("[sqrt(2), sqrt(3)] / "
                                               "(1 + im)"),
                              1, 2,
                              std::vector<cld>({ x[0] / one_i,
-                                                x[1] / one_i }))) &&
+                                                x[1] / one_i })))         &&
                         (d_tests_holds<long double>(
                              d_tests_value_of("[exp(im), sqrt(2)] * "
                                               "[sqrt(5); sqrt(7)]"),
@@ -677,19 +677,19 @@ namespace
                         "long doubles, each element by math::complex's "
                         "operators, the real operand as itself (S412)");
         D_TESTS_EXPECT( (d_tests_value_of("[1, im] + [im, 1]") ==
-                             d_tests_value_of("[1 + im, 1 + im]")) &&
+                             d_tests_value_of("[1 + im, 1 + im]"))    &&
                         (d_tests_value_of("[1, im] * [1; im]") ==
-                             d_tests_value_of("[0]")) &&
+                             d_tests_value_of("[0]"))                 &&
                         (d_tests_value_of("[1, im; 2, 3] * [im; 1/2]") ==
-                             d_tests_value_of("[3/2im; 3/2 + 2im]")) &&
+                             d_tests_value_of("[3/2im; 3/2 + 2im]"))  &&
                         (d_tests_value_of("(1 + im) * [2, im]") ==
-                             d_tests_value_of("[2 + 2im, -1 + im]")) &&
+                             d_tests_value_of("[2 + 2im, -1 + im]"))  &&
                         (d_tests_value_of("[2, 2im] / (1 + im)") ==
-                             d_tests_value_of("[1 - im, 1 + im]")) &&
+                             d_tests_value_of("[1 - im, 1 + im]"))    &&
                         (d_tests_value_of("[1, im; -im, 1] ^ 2") ==
-                             d_tests_value_of("[2, 2im; -2im, 2]")) &&
+                             d_tests_value_of("[2, 2im; -2im, 2]"))   &&
                         (d_tests_value_of("[1, im; 0, 1] ^ -1") ==
-                             d_tests_value_of("[1, -im; 0, 1]")) &&
+                             d_tests_value_of("[1, -im; 0, 1]"))      &&
                         (d_tests_value_of("-[im, 1]") ==
                              d_tests_value_of("[-im, -1]")),
                         "exact arithmetic of Gaussian rationals exactly: "
@@ -719,18 +719,18 @@ namespace
             z[0], z[2], z[1], z[3] };
 
         D_TESTS_EXPECT( (d_tests_holds<double>(m::expr_transpose(A).value(),
-                                               2, 2, adjoint)) &&
+                                               2, 2, adjoint))       &&
                         (d_tests_holds<double>(
                              m::expr_transpose(A, false).value(),
-                             2, 2, plain)) &&
+                             2, 2, plain))                           &&
                         (d_tests_value_of("[1, 2im; im, 3]'") ==
-                             d_tests_value_of("[1, -im; -2im, 3]")) &&
+                             d_tests_value_of("[1, -im; -2im, 3]"))  &&
                         (d_tests_value_of("transpose([1, 2im; im, 3])") ==
-                             d_tests_value_of("[1, im; 2im, 3]")) &&
+                             d_tests_value_of("[1, im; 2im, 3]"))    &&
                         (d_tests_value_of("transpose(1 + im)") ==
-                             d_tests_value_of("1 + im")) &&
+                             d_tests_value_of("1 + im"))             &&
                         (d_tests_value_of("(1 + im)'") ==
-                             d_tests_value_of("1 - im")) &&
+                             d_tests_value_of("1 - im"))             &&
                         (d_tests_value_of("[1, 2; 3, 4]'") ==
                              d_tests_value_of("transpose([1, 2; 3, 4])")),
                         "A' the conjugate transpose, each complex element "
@@ -745,8 +745,8 @@ namespace
         const std::vector<m::value> res = d_tests_elements(re);
         const std::vector<m::value> ims = d_tests_elements(im);
         const std::vector<m::value> ags = d_tests_elements(ag);
-        bool                        each = ( (res.size() == 4) &&
-                                             (ims.size() == 4) &&
+        bool                        each = ( (res.size() == 4)  &&
+                                             (ims.size() == 4)  &&
                                              (ags.size() == 4) );
 
         for (std::size_t i = 0; ( (each) && (i < 4) ); ++i)
@@ -755,31 +755,31 @@ namespace
             double y = 0.0;
             double t = 0.0;
 
-            each = ( (res[i].kind() == D_MATH_VALUE_DOUBLE) &&
-                     (res[i].to(x)) &&
-                     (ims[i].to(y)) &&
-                     (ags[i].to(t)) &&
-                     (d_tests_same_bits(x, z[i].real())) &&
-                     (d_tests_same_bits(y, z[i].imag())) &&
+            each = ( (res[i].kind() == D_MATH_VALUE_DOUBLE)  &&
+                     (res[i].to(x))                          &&
+                     (ims[i].to(y))                          &&
+                     (ags[i].to(t))                          &&
+                     (d_tests_same_bits(x, z[i].real()))     &&
+                     (d_tests_same_bits(y, z[i].imag()))     &&
                      (d_tests_same_bits(t, arg(z[i]))) );
         }
 
-        D_TESTS_EXPECT( (each) &&
-                        (d_tests_storage_of(re) == storage::doubles) &&
+        D_TESTS_EXPECT( (each)                                          &&
+                        (d_tests_storage_of(re) == storage::doubles)    &&
                         (d_tests_holds<double>(cj, 2, 2, std::vector<
                              m::complex<double> >({ conj(z[0]), conj(z[1]),
                                                     conj(z[2]),
-                                                    conj(z[3]) }))) &&
+                                                    conj(z[3]) })))     &&
                         (d_tests_value_of("complex([1, 2], [3, 1/2])") ==
-                             d_tests_value_of("[1 + 3im, 2 + 1/2im]")) &&
+                             d_tests_value_of("[1 + 3im, 2 + 1/2im]"))  &&
                         (d_tests_value_of("complex([1, 0], [0, 0])") ==
-                             d_tests_value_of("[1, 0]")) &&
+                             d_tests_value_of("[1, 0]"))                &&
                         (d_tests_is_error(
                              d_tests_value_of("complex([1, 2], [1])"),
-                             D_MATH_VALUE_ERROR_DOMAIN)) &&
+                             D_MATH_VALUE_ERROR_DOMAIN))                &&
                         (d_tests_is_error(
                              d_tests_value_of("complex([1, 2], [1; 2])"),
-                             D_MATH_VALUE_ERROR_DOMAIN)) &&
+                             D_MATH_VALUE_ERROR_DOMAIN))                &&
                         (d_tests_is_error(
                              d_tests_value_of("complex([1, im], [1, 1])"),
                              D_MATH_VALUE_ERROR_DOMAIN)),
@@ -803,15 +803,15 @@ namespace
                         "the first, as the language's fold passes it first "
                         "(S350)");
         D_TESTS_EXPECT( (d_tests_value_of("[1, 2im; 3, 4][1, 2]") ==
-                             d_tests_value_of("2im")) &&
+                             d_tests_value_of("2im"))             &&
                         (d_tests_value_of("[1, 2im; 3, 4][1]") ==
-                             d_tests_value_of("[1, 2im]")) &&
+                             d_tests_value_of("[1, 2im]"))        &&
                         (d_tests_value_of("[im, 2, 3][3]") ==
-                             d_tests_value_of("3")) &&
+                             d_tests_value_of("3"))               &&
                         (d_tests_value_of("[[1, im], 2]") ==
-                             d_tests_value_of("[1, im, 2]")) &&
+                             d_tests_value_of("[1, im, 2]"))      &&
                         (d_tests_value_of("[[1, im]; [im, 1]]") ==
-                             d_tests_value_of("[1, im; im, 1]")) &&
+                             d_tests_value_of("[1, im; im, 1]"))  &&
                         (d_tests_value_of("[[1; im], [2; 3]]") ==
                              d_tests_value_of("[1, 2; im, 3]")),
                         "indexing a complex element, a row of them; blocks "
@@ -944,36 +944,36 @@ namespace
             Type         got_norm   = Type(0);
             Type         got_vnorm  = Type(0);
 
-            ok = ( (ok) &&
-                   (inverted) &&
-                   (solved) &&
-                   (real_ok) &&
-                   (m::expr_complex_to(m::expr_det(A).value(), got_det)) &&
-                   (d_tests_same_complex(got_det, det)) &&
-                   (d_tests_holds<Type>(m::expr_inv(A).value(), 3, 3, inv)) &&
+            ok = ( (ok)                                                       &&
+                   (inverted)                                                 &&
+                   (solved)                                                   &&
+                   (real_ok)                                                  &&
+                   (m::expr_complex_to(m::expr_det(A).value(), got_det))      &&
+                   (d_tests_same_complex(got_det, det))                       &&
+                   (d_tests_holds<Type>(m::expr_inv(A).value(), 3, 3, inv))   &&
                    (d_tests_holds<Type>(m::expr_solve(A, B).value(), 3, 2,
-                                        x)) &&
+                                        x))                                   &&
                    (d_tests_holds<Type>(m::expr_solve(R, B).value(), 3, 2,
-                                        rx)) &&
-                   (m::expr_complex_to(m::expr_trace(A).value(), got_trace)) &&
+                                        rx))                                  &&
+                   (m::expr_complex_to(m::expr_trace(A).value(), got_trace))  &&
                    (d_tests_same_complex(got_trace,
-                                         kernel::trace(a.data(), 3))) &&
-                   (m::expr_norm(A).value().to(got_norm)) &&
-                   (d_tests_same_bits(got_norm, la::frobenius_norm(face))) &&
-                   (m::expr_norm(U).value().to(got_vnorm)) &&
-                   (d_tests_same_bits(got_vnorm, la::norm(u))) &&
-                   (m::expr_complex_to(m::expr_dot(U, V).value(), got_dot)) &&
-                   (d_tests_same_complex(got_dot, la::vdot(u, v))) &&
+                                         kernel::trace(a.data(), 3)))         &&
+                   (m::expr_norm(A).value().to(got_norm))                     &&
+                   (d_tests_same_bits(got_norm, la::frobenius_norm(face)))    &&
+                   (m::expr_norm(U).value().to(got_vnorm))                    &&
+                   (d_tests_same_bits(got_vnorm, la::norm(u)))                &&
+                   (m::expr_complex_to(m::expr_dot(U, V).value(), got_dot))   &&
+                   (d_tests_same_complex(got_dot, la::vdot(u, v)))            &&
                    (d_tests_holds<Type>(m::expr_cross(U, V).value(), 1, 3,
-                                        crossed)) &&
+                                        crossed))                             &&
                    (m::expr_complex_to(m::expr_dot(W, V).value(),
-                                       got_real_dot)) &&
-                   (d_tests_same_complex(got_real_dot, real_dot)) &&
+                                       got_real_dot))                         &&
+                   (d_tests_same_complex(got_real_dot, real_dot))             &&
                    (m::expr_complex_to(m::expr_dot(U, W).value(),
-                                       got_dot_real)) &&
-                   (d_tests_same_complex(got_dot_real, dot_real)) &&
+                                       got_dot_real))                         &&
+                   (d_tests_same_complex(got_dot_real, dot_real))             &&
                    (d_tests_holds<Type>(m::expr_cross(W, V).value(), 1, 3,
-                                        real_crossed)) &&
+                                        real_crossed))                        &&
                    (d_tests_holds<Type>(m::expr_cross(U, W).value(), 1, 3,
                                         crossed_real)) );
         }
@@ -984,9 +984,9 @@ namespace
             complex_type(Type(2), Type(2)), complex_type(Type(4), Type(4)) };
         const m::value singular = d_tests_complex_matrix<Type>(2, 2, twice);
 
-        return ( (ok) &&
+        return ( (ok)                                         &&
                  (d_tests_is_error(m::expr_inv(singular).value(),
-                                   D_MATH_VALUE_ERROR_POLE)) &&
+                                   D_MATH_VALUE_ERROR_POLE))  &&
                  (d_tests_is_error(m::expr_solve(singular,
                                                  singular).value(),
                                    D_MATH_VALUE_ERROR_POLE)) );
@@ -1096,12 +1096,12 @@ namespace
             const m::value W = m::expr_matrix(3, 2, we).value();
 
             held += ( ( (la::norm_squared(u) ==
-                             m::expr_dot(U, U).value()) &&
-                        (la::norm(u) == m::expr_norm(U).value()) &&
+                             m::expr_dot(U, U).value())           &&
+                        (la::norm(u) == m::expr_norm(U).value())  &&
                         (la::distance(u, v) ==
-                             m::expr_norm(U - V).value()) &&
+                             m::expr_norm(U - V).value())         &&
                         (la::frobenius_norm(w) ==
-                             m::expr_norm(W).value()) &&
+                             m::expr_norm(W).value())             &&
                         (la::norm_squared(r) == la::dot(r, r)) )
                           ? 1 : 0 );
         }
@@ -1116,8 +1116,8 @@ namespace
     {
         d_tests_rng rng = { 0x5351a1eb7aULL };
 
-        D_TESTS_EXPECT( (d_tests_dense_algebra<float>(rng)) &&
-                        (d_tests_dense_algebra<double>(rng)) &&
+        D_TESTS_EXPECT( (d_tests_dense_algebra<float>(rng))   &&
+                        (d_tests_dense_algebra<double>(rng))  &&
                         (d_tests_dense_algebra<long double>(rng)),
                         "each dense type's algebra, 30 random rounds: det, "
                         "inv and solve complex_matrix.h's bit for bit, a real "
@@ -1178,26 +1178,26 @@ namespace
             }
         }
 
-        D_TESTS_EXPECT( (determined == static_cast<std::size_t>(count)) &&
+        D_TESTS_EXPECT( (determined == static_cast<std::size_t>(count))  &&
                         (inverted + singular ==
-                             static_cast<std::size_t>(count)) &&
-                        (solved == inverted) &&
+                             static_cast<std::size_t>(count))            &&
+                        (solved == inverted)                             &&
                         (inverted > 0),
                         "200 random exact matrices of Gaussian rationals: "
                         "det the test's own cofactor expansion, exactly; inv "
                         "and solve exact, inv(A) A = I and A x = b; a "
                         "singular one's a pole (S351)");
         D_TESTS_EXPECT( (d_tests_value_of("norm([3im, 4])") ==
-                             m::value(5)) &&
-                        (d_tests_value_of("norm([3im, 4])").is_exact()) &&
+                             m::value(5))                                &&
+                        (d_tests_value_of("norm([3im, 4])").is_exact())  &&
                         (d_tests_value_of("norm([1, im])").kind() ==
-                             D_MATH_VALUE_LONG_DOUBLE) &&
+                             D_MATH_VALUE_LONG_DOUBLE)                   &&
                         (d_tests_value_of("dot([im, 1], [im, 2])") ==
-                             m::value(3)) &&
+                             m::value(3))                                &&
                         (d_tests_value_of("dot([1, 1], [im, 2])") ==
-                             d_tests_value_of("2 + im")) &&
+                             d_tests_value_of("2 + im"))                 &&
                         (d_tests_value_of("trace([im, 1; 2, 3 - im])") ==
-                             m::value(3)) &&
+                             m::value(3))                                &&
                         (d_tests_value_of("cross([im, 0, 0], [0, im, 0])") ==
                              d_tests_value_of("[0, 0, -1]")),
                         "exact norms, the root exact where it is rational; "
@@ -1242,20 +1242,20 @@ namespace
         cld                    got_det;
         double                 got_far = 0.0;
 
-        D_TESTS_EXPECT( (solved_ok) &&
+        D_TESTS_EXPECT( (solved_ok)                                      &&
                         (m::expr_complex_to(
                              d_tests_value_of("det([sqrt(2), im; 1, 2])"),
-                             got_det)) &&
-                        (d_tests_same_complex(got_det, mixed_det)) &&
+                             got_det))                                   &&
+                        (d_tests_same_complex(got_det, mixed_det))       &&
                         (d_tests_holds<long double>(
                              d_tests_value_of("solve([sqrt(2), 1; 0, 2], "
                                               "[2im; 4])"),
                              2, 1,
                              std::vector<cld>({ cld(solved_ld[0]),
-                                                cld(solved_ld[1]) }))) &&
-                        (d_tests_storage_of(far) == storage::values) &&
-                        (m::expr_norm(far).value().to(got_far)) &&
-                        (got_far <= std::numeric_limits<double>::max()) &&
+                                                cld(solved_ld[1]) })))   &&
+                        (d_tests_storage_of(far) == storage::values)     &&
+                        (m::expr_norm(far).value().to(got_far))          &&
+                        (got_far <= std::numeric_limits<double>::max())  &&
                         (d_tests_same_bits(got_far, la::norm(far_face))),
                         "a matrix of values with an inexact element and an "
                         "exact complex one computed in complex long double, "
@@ -1267,8 +1267,8 @@ namespace
         const la::vector<m::value, 2> pair(d_tests_value_of("1 + im"),
                                            d_tests_value_of("1 - im"));
 
-        D_TESTS_EXPECT( (d_tests_face_moduli(rng, 100) == 100u) &&
-                        (la::norm(pair) == m::value(2)) &&
+        D_TESTS_EXPECT( (d_tests_face_moduli(rng, 100) == 100u)  &&
+                        (la::norm(pair) == m::value(2))          &&
                         (la::norm(pair).is_exact()),
                         "the face's norm, norm_squared, distance and "
                         "frobenius_norm of values holding complex numbers, "
@@ -1330,9 +1330,9 @@ namespace
 
                 all_real = ( (all_real) &&
                              (!m::expr_is_complex(values[i])) );
-                ok = ( (m::expr_complex_to(values[i], z)) &&
+                ok = ( (m::expr_complex_to(values[i], z))             &&
                        (std::fabs(z.real() - re) <=
-                            (std::ldexp(1.0L, -56) * (1.0L + size))) &&
+                            (std::ldexp(1.0L, -56) * (1.0L + size)))  &&
                        (std::fabs(z.imag() - im) <=
                             (std::ldexp(1.0L, -56) * (1.0L + size))) );
             }
@@ -1346,8 +1346,8 @@ namespace
             real += ( ( (!hermitian) || (all_real) ) ? 1 : 0 );
         }
 
-        D_TESTS_EXPECT( (near == count) &&
-                        (real == count) &&
+        D_TESTS_EXPECT( (near == count)  &&
+                        (real == count)  &&
                         (count >= 14),
                         "14 exact matrices' eigenvalues against mpmath's at "
                         "400 bits, each within 2^-56 of 1 + |A|, by real "
@@ -1417,9 +1417,9 @@ namespace
                 want_general[i] = complex_type(general[i]);
             }
 
-            ok = ( (ok) &&
+            ok = ( (ok)                              &&
                    (d_tests_holds<Type>(m::expr_eig(R).value(), 1, 3,
-                                        want_real)) &&
+                                        want_real))  &&
                    (d_tests_holds<Type>(m::expr_eig(A).value(), 1, 3,
                                         want_general)) );
 
@@ -1452,8 +1452,8 @@ namespace
             {
                 Type x = Type(0);
 
-                rising = ( (!m::expr_is_complex(ev[i])) &&
-                           (ev[i].to(x)) &&
+                rising = ( (!m::expr_is_complex(ev[i]))  &&
+                           (ev[i].to(x))                 &&
                            (x >= previous) );
                 previous = x;
                 sum     += x;
@@ -1461,10 +1461,10 @@ namespace
 
             const Type trace = ( h[0].real() + h[4].real() + h[8].real() );
 
-            ok = ( (ok) &&
-                   (rising) &&
+            ok = ( (ok)                                                &&
+                   (rising)                                            &&
                    (d_tests_storage_of(eh) ==
-                        m::internal::expr_matrix_storage_for<Type>()) &&
+                        m::internal::expr_matrix_storage_for<Type>())  &&
                    (std::fabs(sum - trace) <=
                         (Type(64) * std::numeric_limits<Type>::epsilon() *
                          (Type(1) + std::fabs(trace)))) );
@@ -1478,9 +1478,9 @@ namespace
             d_tests_complex_matrix<Type>(2, 2, with_nan)).value());
         m::complex<Type> first;
 
-        return ( (ok) &&
-                 (nans.size() == 2) &&
-                 (m::expr_complex_to(nans[0], first)) &&
+        return ( (ok)                                  &&
+                 (nans.size() == 2)                    &&
+                 (m::expr_complex_to(nans[0], first))  &&
                  (first.real() != first.real()) );
     }
 
@@ -1494,8 +1494,8 @@ namespace
 
         d_tests_references();
 
-        D_TESTS_EXPECT( (d_tests_dense_eig<float>(rng)) &&
-                        (d_tests_dense_eig<double>(rng)) &&
+        D_TESTS_EXPECT( (d_tests_dense_eig<float>(rng))   &&
+                        (d_tests_dense_eig<double>(rng))  &&
                         (d_tests_dense_eig<long double>(rng)),
                         "each dense type, 20 random rounds: a real matrix "
                         "with a complex pair d_decomp_eigensystem's, a general "
@@ -1511,23 +1511,23 @@ namespace
                         (zero_eig == d_tests_value_of("[0, 0]")),
                         "a dense complex zero matrix, Hermitian: its "
                         "eigenvalues real zeros (S352)");
-        D_TESTS_EXPECT( (m::internal::expr_eigen_budget(2) == 1000u) &&
-                        (m::internal::expr_eigen_budget(33) == 1000u) &&
-                        (m::internal::expr_eigen_budget(34) == 1020u) &&
+        D_TESTS_EXPECT( (m::internal::expr_eigen_budget(2) == 1000u)   &&
+                        (m::internal::expr_eigen_budget(33) == 1000u)  &&
+                        (m::internal::expr_eigen_budget(34) == 1020u)  &&
                         (m::internal::expr_eigen_budget(700) == 21000u),
                         "the solvers' steps: 30 a row, at least 1000, so "
                         "that a matrix of 700 rows has its eigenvalues "
                         "(S352)");
         D_TESTS_EXPECT( (d_tests_value_of("eig([0, -1; 1, 0])") ==
-                             d_tests_value_of("[-im, im]")) &&
+                             d_tests_value_of("[-im, im]"))    &&
                         (d_tests_value_of("eig([1, 2im; 0, 1 + im])") ==
-                             d_tests_value_of("[1, 1 + im]")) &&
+                             d_tests_value_of("[1, 1 + im]"))  &&
                         (d_tests_value_of("eig([2, im; -im, 2])") ==
-                             d_tests_value_of("[1, 3]")) &&
+                             d_tests_value_of("[1, 3]"))       &&
                         (d_tests_value_of("eig([0, -1, 0, 0; 1, 0, 0, 0; "
                                           "0, 0, 1, -2; 0, 0, 2, 1])") ==
                              d_tests_value_of("[-im, im, 1 - 2im, "
-                                              "1 + 2im]")) &&
+                                              "1 + 2im]"))     &&
                         (d_tests_value_of("eig(1 + im)") ==
                              d_tests_value_of("1 + im")),
                         "an exact matrix's Gaussian rational eigenvalues "
@@ -1569,10 +1569,10 @@ namespace
             const m::value low   = ( first ? d2 : d1 );
             const m::value high  = ( first ? d1 : d2 );
 
-            exact += ( ( (got.size() == 2) &&
-                         (got[0] == low) &&
-                         (got[1] == high) &&
-                         (got[0].is_exact()) &&
+            exact += ( ( (got.size() == 2)    &&
+                         (got[0] == low)      &&
+                         (got[1] == high)     &&
+                         (got[0].is_exact())  &&
                          (got[1].is_exact()) ) ? 1 : 0 );
         }
 
@@ -1583,11 +1583,11 @@ namespace
         D_TESTS_EXPECT( (d_tests_value_of("eig([-1008999/1009, 0, -1000; "
                                           "-1000, 1009001/1009, 0; "
                                           "1000, -1000, 1/1009])") ==
-                             d_tests_value_of("[1/1009, 1/1009, 1/1009]")) &&
+                             d_tests_value_of("[1/1009, 1/1009, 1/1009]"))  &&
                         (d_tests_value_of("eig([1009002/1009, 0, -1000; "
                                           "-1000, 1009002/1009, 2000; "
                                           "1000, -1000, -2017998/1009])") ==
-                             d_tests_value_of("[2/1009, 2/1009, 2/1009]")) &&
+                             d_tests_value_of("[2/1009, 2/1009, 2/1009]"))  &&
                         (d_tests_value_of("eig([-1008995/1009, 2000, -1000; "
                                           "1000, -1008995/1009, 1000; "
                                           "2000, -3000, 2018005/1009])") ==
@@ -1606,11 +1606,11 @@ namespace
                              d_tests_value_of("eig([0, -1; 1, 0])",
                                               m::value(0),
                                               real_results),
-                             D_MATH_VALUE_ERROR_DOMAIN)) &&
+                             D_MATH_VALUE_ERROR_DOMAIN))  &&
                         (d_tests_value_of("eig([2, 1; 1, 2])",
                                           m::value(0),
                                           real_results) ==
-                             d_tests_value_of("[1, 3]")) &&
+                             d_tests_value_of("[1, 3]"))  &&
                         (d_tests_value_of("eig([1, 2im; 0, 1 + im])",
                                           m::value(0),
                                           real_results) ==

@@ -290,7 +290,7 @@ bool d_tests_dtime_monotonic_time_us(struct dj_test_suite* _suite)
     t2 = d_monotonic_time_us();
     elapsed = t2 - t1;
     // allow tolerance of 50ms (50000us)
-    test_elapsed_accuracy = (elapsed >= expected_min_us) &&
+    test_elapsed_accuracy = (elapsed >= expected_min_us)  &&
                             (elapsed <= expected_min_us +
                                         (D_TEST_DTIME_SLEEP_TOLERANCE_MS *
                                          D_TIME_USEC_PER_MSEC));
@@ -300,7 +300,7 @@ bool d_tests_dtime_monotonic_time_us(struct dj_test_suite* _suite)
     t_us = d_monotonic_time_us();
     // us should be approximately ms * 1000 (within reasonable margin)
     // allow 100ms margin for timing differences
-    test_ms_relationship = (t_us >= (t_ms - 100) * 1000) &&
+    test_ms_relationship = (t_us >= (t_ms - 100) * 1000)  &&
                            (t_us <= (t_ms + 100) * 1000);
 
     // test 8: handles rapid successive calls without issues
@@ -469,7 +469,7 @@ bool d_tests_dtime_monotonic_time_ns(struct dj_test_suite* _suite)
     t2 = d_monotonic_time_ns();
     elapsed = t2 - t1;
     // allow tolerance
-    test_elapsed_accuracy = (elapsed >= expected_min_ns) &&
+    test_elapsed_accuracy = (elapsed >= expected_min_ns)    &&
                             (elapsed <= expected_min_ns +
                                         (D_TEST_DTIME_SLEEP_TOLERANCE_MS *
                                          D_TIME_NSEC_PER_MSEC));
@@ -479,7 +479,7 @@ bool d_tests_dtime_monotonic_time_ns(struct dj_test_suite* _suite)
     t_ns = d_monotonic_time_ns();
     // ns should be approximately us * 1000 (within reasonable margin)
     // allow 10ms margin for timing differences
-    test_us_relationship = (t_ns >= (t_us - 10000) * 1000) &&
+    test_us_relationship = (t_ns >= (t_us - 10000) * 1000)  &&
                            (t_ns <= (t_us + 10000) * 1000);
 
     // test 8: handles large values gracefully

@@ -51,16 +51,16 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own: it compiles from C++11 and is empty below it (N1). Where
-* the target may fuse a multiply and an add, or evaluates float and double
-* wider, the elements are fenced (D_LINALG_LAZY_FENCED, D_LINALG_LAZY_WIDE,
-* read from the build; S464).
+*   None: no knob of its own changes it. It compiles from C++11 and is empty
+* below it (N1). Where the target may fuse a multiply and an add, or evaluates
+* float and double wider, the elements are fenced (D_LINALG_LAZY_FENCED,
+* D_LINALG_LAZY_WIDE, read from the build; S464).
 *
 *
 * path:      /inc/djinterp/modules/math/cpp/linear_algebra/lazy.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -120,8 +120,8 @@ namespace linalg
 // on a target with a fused multiply-add (the C core's math_common.h, section
 // 5, says which fuse and when); 0 elsewhere, where the fence is nothing.
 #if ( ( defined(__GNUC__) || defined(__clang__) ) &&                           \
-      ( defined(__FP_FAST_FMA)  || defined(__FP_FAST_FMAF) ||                  \
-        defined(__FMA__)        || defined(__ARM_FEATURE_FMA) ||               \
+      ( defined(__FP_FAST_FMA)  || defined(__FP_FAST_FMAF)     ||              \
+        defined(__FMA__)        || defined(__ARM_FEATURE_FMA)  ||              \
         defined(__aarch64__) ) )
     #define D_LINALG_LAZY_FENCED 1
 #else
@@ -690,7 +690,7 @@ void lazy(const Value&& _value) = delete;
 
 template<typename Left,
          typename Right,
-         typename std::enable_if<is_lazy<Left>::value &&
+         typename std::enable_if<is_lazy<Left>::value                       &&
                                  is_lazy<Right>::value, int>::type = 0>
 lazy_binary<internal::lazy_add, Left, Right>
 operator+(
@@ -703,7 +703,7 @@ operator+(
 
 template<typename Left,
          typename Right,
-         typename std::enable_if<is_lazy<Left>::value &&
+         typename std::enable_if<is_lazy<Left>::value                       &&
                                  is_lazy<Right>::value, int>::type = 0>
 lazy_binary<internal::lazy_sub, Left, Right>
 operator-(
@@ -726,7 +726,7 @@ operator-(
 
 template<typename Arg,
          typename Scalar,
-         typename std::enable_if<is_lazy<Arg>::value &&
+         typename std::enable_if<is_lazy<Arg>::value                        &&
                                  std::is_arithmetic<Scalar>::value,
                                  int>::type = 0>
 lazy_scaled<Arg>
@@ -741,7 +741,7 @@ operator*(
 
 template<typename Scalar,
          typename Arg,
-         typename std::enable_if<std::is_arithmetic<Scalar>::value &&
+         typename std::enable_if<std::is_arithmetic<Scalar>::value          &&
                                  is_lazy<Arg>::value, int>::type = 0>
 lazy_scaled<Arg>
 operator*(
@@ -756,9 +756,9 @@ operator*(
 // a vector divided by a scalar, as vector's operator/ is; a matrix has none
 template<typename Arg,
          typename Scalar,
-         typename std::enable_if<is_lazy<Arg>::value &&
+         typename std::enable_if<is_lazy<Arg>::value                        &&
                                  internal::lazy_shape<
-                                     typename Arg::result_type>::is_vector &&
+                                     typename Arg::result_type>::is_vector  &&
                                  std::is_arithmetic<Scalar>::value,
                                  int>::type = 0>
 lazy_divided<Arg>
@@ -774,7 +774,7 @@ operator/(
 // the matrix product, of two lazy nodes whose values eager operator* takes
 template<typename Left,
          typename Right,
-         typename std::enable_if<is_lazy<Left>::value &&
+         typename std::enable_if<is_lazy<Left>::value                       &&
                                  is_lazy<Right>::value, int>::type = 0>
 lazy_product<Left, Right>
 operator*(
@@ -788,7 +788,7 @@ operator*(
 // hadamard: the entry-wise product of two nodes of one shape.
 template<typename Left,
          typename Right,
-         typename std::enable_if<is_lazy<Left>::value &&
+         typename std::enable_if<is_lazy<Left>::value                       &&
                                  is_lazy<Right>::value, int>::type = 0>
 lazy_binary<internal::lazy_hadamard, Left, Right>
 hadamard(

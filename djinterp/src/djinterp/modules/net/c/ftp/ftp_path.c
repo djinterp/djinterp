@@ -9,7 +9,7 @@
 * path:      /src/djinterp/modules/net/c/ftp/ftp_path.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_path.h"  // corresponding header
 // std
@@ -130,8 +130,8 @@ d_ftp_pathname_unquote(
     while (position < _length)
     {
         const char c        = _text[position];
-        const bool doubled  = ( (c == '"')                       &&
-                                ((position + 1u) < _length)      &&
+        const bool doubled  = ( (c == '"')                   &&
+                                ((position + 1u) < _length)  &&
                                 (_text[position + 1u] == '"') );
 
         // a lone quote closes the name
@@ -161,7 +161,7 @@ d_ftp_pathname_unquote(
 }
 
 /*
-d_ftp_internal_path_push
+d_internal_path_push
   File-local: applies one segment to a resolution in progress. Empty and "."
 segments do nothing, ".." drops the last segment but never the root, and any
 other segment is appended after a '/'. `_root` is the offset just past the
@@ -169,7 +169,7 @@ leading '/'.
 */
 D_STATIC
 bool
-d_ftp_internal_path_push(
+d_internal_path_push(
     struct dj_ftp_buffer* _out,
     size_t                _root,
     const char*           _segment,
@@ -233,12 +233,12 @@ d_ftp_internal_path_push(
 }
 
 /*
-d_ftp_internal_path_walk
+d_internal_path_walk
   File-local: pushes every '/'-separated segment of a NUL-terminated path.
 */
 D_STATIC
 bool
-d_ftp_internal_path_walk(
+d_internal_path_walk(
     struct dj_ftp_buffer* _out,
     size_t                _root,
     const char*           _path
@@ -259,10 +259,10 @@ d_ftp_internal_path_walk(
         }
 
         // a segment that does not fit fails the walk
-        if (!d_ftp_internal_path_push(_out,
-                                      _root,
-                                      segment,
-                                      length))
+        if (!d_internal_path_push(_out,
+                                  _root,
+                                  segment,
+                                  length))
         {
             return false;
         }
@@ -322,12 +322,12 @@ d_ftp_path_resolve(
     const size_t root = _out->length;
 
     // the working directory, then the path relative to it
-    if ( (!d_ftp_internal_path_walk(_out,
-                                    root,
-                                    base)) ||
-         (!d_ftp_internal_path_walk(_out,
-                                    root,
-                                    _path)) )
+    if ( (!d_internal_path_walk(_out,
+                                root,
+                                base)) ||
+         (!d_internal_path_walk(_out,
+                                root,
+                                _path)) )
     {
         d_ftp_internal_rollback(_out,
                                 mark);

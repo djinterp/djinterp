@@ -111,17 +111,17 @@ namespace
 
         D_TESTS_EXPECT( (d_tests_near(so.closed_form_volume(),
                                       a * a * a * std::sqrt(T(2)) / 8,
-                                      _tol)) &&
-                        (so.contains(c)) &&
+                                      _tol))  &&
+                        (so.contains(c))      &&
                         (!so.contains(c.plus(p3(2, 0, 0)))),
                         "the stella octangula");
 
         D_TESTS_EXPECT( (d_tests_hull_holds_centre(
-                             dm::small_stellated_dodecahedron<car>(c, 1))) &&
+                             dm::small_stellated_dodecahedron<car>(c, 1)))  &&
                         (d_tests_hull_holds_centre(
-                             dm::great_dodecahedron<car>(c, 1))) &&
+                             dm::great_dodecahedron<car>(c, 1)))            &&
                         (d_tests_hull_holds_centre(
-                             dm::great_stellated_dodecahedron<car>(c, 1))) &&
+                             dm::great_stellated_dodecahedron<car>(c, 1)))  &&
                         (d_tests_hull_holds_centre(
                              dm::great_icosahedron<car>(c, 1))),
                         "the Kepler-Poinsot solids' hulls");

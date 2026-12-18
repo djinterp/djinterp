@@ -154,11 +154,11 @@ d_tests_vector_append_elements(
 
         {
             int* arr = (int*)vec->elements;
-            bool correct = ( (arr[0] == 10) &&
-                             (arr[1] == 20) &&
-                             (arr[2] == 30) &&
-                             (arr[3] == 40) &&
-                             (arr[4] == 50) &&
+            bool correct = ( (arr[0] == 10)  &&
+                             (arr[1] == 20)  &&
+                             (arr[2] == 30)  &&
+                             (arr[3] == 40)  &&
+                             (arr[4] == 50)  &&
                              (arr[5] == 60) );
 
             result &= D_TEST_CHECK_MSG(
@@ -302,10 +302,10 @@ d_tests_vector_append_vector(
 
         {
             int* arr = (int*)dest->elements;
-            bool correct = ( (arr[0] == 10) &&
-                             (arr[1] == 20) &&
-                             (arr[2] == 30) &&
-                             (arr[3] == 40) &&
+            bool correct = ( (arr[0] == 10)  &&
+                             (arr[1] == 20)  &&
+                             (arr[2] == 30)  &&
+                             (arr[3] == 40)  &&
                              (arr[4] == 50) );
 
             result &= D_TEST_CHECK_MSG(
@@ -465,10 +465,10 @@ d_tests_vector_prepend_elements(
 
         {
             int* arr = (int*)vec->elements;
-            bool correct = ( (arr[0] == 1) &&
-                             (arr[1] == 2) &&
-                             (arr[2] == 10) &&
-                             (arr[3] == 20) &&
+            bool correct = ( (arr[0] == 1)   &&
+                             (arr[1] == 2)   &&
+                             (arr[2] == 10)  &&
+                             (arr[3] == 20)  &&
                              (arr[4] == 30) );
 
             result &= D_TEST_CHECK_MSG(_suite,
@@ -570,9 +570,9 @@ d_tests_vector_prepend_vector(
 
         {
             int* arr = (int*)dest->elements;
-            bool correct = ( (arr[0] == 10) &&
-                             (arr[1] == 20) &&
-                             (arr[2] == 30) &&
+            bool correct = ( (arr[0] == 10)  &&
+                             (arr[1] == 20)  &&
+                             (arr[2] == 30)  &&
                              (arr[3] == 40) );
 
             result &= D_TEST_CHECK_MSG(_suite,

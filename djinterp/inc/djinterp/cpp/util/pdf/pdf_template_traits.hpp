@@ -30,17 +30,18 @@
 *
 * OPTIONS
 * -------
-*   None: the traits are answered at compile time.
+*   None: nothing in this header is chosen at run time. The traits are answered
+* at compile time.
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/cpp/util/pdf/pdf_template_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -279,8 +280,8 @@ template<typename Type>
 struct has_drawing_protocol
 {
     static D_CONSTEXPR_VAR bool value =
-        ( (has_draw_text_method<clean_t<Type>>::value) &&
-          (has_draw_line_method<clean_t<Type>>::value) &&
+        ( (has_draw_text_method<clean_t<Type>>::value)  &&
+          (has_draw_line_method<clean_t<Type>>::value)  &&
           (has_draw_rect_method<clean_t<Type>>::value) );
 };
 
@@ -304,11 +305,11 @@ template<typename Type>
 struct is_pdf_backend
 {
     static D_CONSTEXPR_VAR bool value =
-        ( (pdf::has_document_lifecycle<clean_t<Type>>::value) &&
-          (pdf::has_page_lifecycle<clean_t<Type>>::value) &&
-          (pdf::has_drawing_protocol<clean_t<Type>>::value) &&
-          (pdf::has_set_metadata_method<clean_t<Type>>::value) &&
-          (pdf::has_capabilities_method<clean_t<Type>>::value) &&
+        ( (pdf::has_document_lifecycle<clean_t<Type>>::value)   &&
+          (pdf::has_page_lifecycle<clean_t<Type>>::value)       &&
+          (pdf::has_drawing_protocol<clean_t<Type>>::value)     &&
+          (pdf::has_set_metadata_method<clean_t<Type>>::value)  &&
+          (pdf::has_capabilities_method<clean_t<Type>>::value)  &&
           (pdf::has_output_protocol<clean_t<Type>>::value) );
 };
 
@@ -402,10 +403,10 @@ template<typename Type>
 struct is_pdf_document
 {
     static D_CONSTEXPR_VAR bool value =
-        ( (pdf::has_open_method<clean_t<Type>>::value) &&
-          (pdf::has_close_method<clean_t<Type>>::value) &&
-          (pdf::has_add_page_method<clean_t<Type>>::value) &&
-          (pdf::has_text_method<clean_t<Type>>::value) &&
+        ( (pdf::has_open_method<clean_t<Type>>::value)      &&
+          (pdf::has_close_method<clean_t<Type>>::value)     &&
+          (pdf::has_add_page_method<clean_t<Type>>::value)  &&
+          (pdf::has_text_method<clean_t<Type>>::value)      &&
           (pdf::has_save_method<clean_t<Type>>::value) );
 };
 

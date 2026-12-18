@@ -360,8 +360,8 @@ d_internal_complex_matrix_dot2_dbl(
     {
         const double c    = _c.part[p];
         const bool far =
-            ( (reach == 1) &&
-              (c != (double)0) &&
+            ( (reach == 1)      &&
+              (c != (double)0)  &&
               (d_internal_vector_exponent_of_dbl(c) >
                (ka + kx + bits + DBL_MANT_DIG + 3)) );
         struct dj_internal_vector_acc_dbl acc = d_internal_vector_acc_of_dbl(
@@ -1010,8 +1010,8 @@ d_internal_complex_matrix_refine_dbl(
                                                  _sb, _lu, _perm, _n);
 
         // no progress: neither the correction nor its relative size halved
-        if ( (step > 0u) &&
-             (largest > (last_largest / (double)2)) &&
+        if ( (step > 0u)                             &&
+             (largest > (last_largest / (double)2))  &&
              (relative > (last_relative / (double)2)) )
         {
             break;

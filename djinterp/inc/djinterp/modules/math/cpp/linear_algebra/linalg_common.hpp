@@ -177,8 +177,8 @@ NS_INTERNAL
     {
         enum
         {
-            value = ( (re_std::is_same<Type, float>::value)       ||
-                      (re_std::is_same<Type, double>::value)      ||
+            value = ( (re_std::is_same<Type, float>::value)   ||
+                      (re_std::is_same<Type, double>::value)  ||
                       (re_std::is_same<Type, long double>::value) ) ? 1 : 0
         };
     };
@@ -520,8 +520,8 @@ NS_INTERNAL
             {
                 const int  top = ka + kx + bits +
                                  std::numeric_limits<T>::digits + 3;
-                const bool far = ( (reach == 1) &&
-                                   (c[p] != T(0)) &&
+                const bool far = ( (reach == 1)    &&
+                                   (c[p] != T(0))  &&
                                    (d_internal_vector_exponent_of(c[p]) >
                                     top) );
                 acc run = d_internal_vector_acc_of(
@@ -2510,8 +2510,8 @@ NS_INTERNAL
                 substitute(_scratch, _n, x, _m);
 
                 // finite throughout: refined
-                if ( (a_ok) &&
-                     (sums::finite(_b + col, _m, _n)) &&
+                if ( (a_ok)                            &&
+                     (sums::finite(_b + col, _m, _n))  &&
                      (sums::finite(x, _m, _n)) )
                 {
                     refine(x, _m, tail, fix, _a, _b + col, _m, _scratch,
@@ -2721,8 +2721,8 @@ NS_INTERNAL
 
                 // no progress: neither the correction nor its relative size
                 // halved
-                if ( (step > 0) &&
-                     (largest > (last_largest / magnitude(2))) &&
+                if ( (step > 0)                                 &&
+                     (largest > (last_largest / magnitude(2)))  &&
                      (relative > (last_relative / magnitude(2))) )
                 {
                     break;
@@ -3181,9 +3181,9 @@ NS_INTERNAL
             }
 
             // exactly opposed: an axis perpendicular to a
-            if ( (q[0] == traits::zero()) &&
-                 (q[1] == traits::zero()) &&
-                 (q[2] == traits::zero()) &&
+            if ( (q[0] == traits::zero())  &&
+                 (q[1] == traits::zero())  &&
+                 (q[2] == traits::zero())  &&
                  (q[3] == traits::zero()) )
             {
                 const Type x = traits::abs(_a[0]);

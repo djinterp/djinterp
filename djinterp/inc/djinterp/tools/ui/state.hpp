@@ -21,13 +21,13 @@
 *
 * OPTIONS
 * -------
-*   None; a state source is data, and a visualization's settings are
-* config.hpp's.
+*   None: nothing in this header is chosen at run time. A state source is data,
+* and a visualization's settings are config.hpp's.
 *
 * CONFIGURATION
 * -------------
-*   None of its own: no knob or macro changes it. Below C++17 the file is empty
-* rather than an error (D_ENV_LANG_IS_CPP17_OR_HIGHER), as every header of
+*   None: no knob of its own changes it. Below C++17 the file is empty rather
+* than an error (D_ENV_LANG_IS_CPP17_OR_HIGHER), as every header of
 * djinterp::ui's is, though the module's own floor is C++11: the FLOOR note
 * below says why.
 *
@@ -35,7 +35,7 @@
 * path:      /inc/djinterp/tools/ui/state.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.18
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 #ifndef DJINTERP_TOOLS_UI_STATE_HPP
@@ -142,8 +142,7 @@ public:
      *
      * @return how many.
      */
-    D_NODISCARD
-    virtual
+    D_NODISCARD virtual
     std::size_t axis_count() const = 0;
 
     /**
@@ -151,8 +150,7 @@ public:
      *
      * @return how many.
      */
-    D_NODISCARD
-    virtual
+    D_NODISCARD virtual
     std::size_t frame_count() const = 0;
 
     /**
@@ -161,8 +159,7 @@ public:
      * @param[in] _index  the index, from 0.
      * @return the axis.
      */
-    D_NODISCARD
-    virtual
+    D_NODISCARD virtual
     const DAxis& axis_at(
         std::size_t _index
     ) const = 0;
@@ -174,8 +171,7 @@ public:
      * @param[in] _frame  the frame, from 0 to `frame_count() - 1`.
      * @return the metric, or nothing where the source has none for the cell.
      */
-    D_NODISCARD
-    virtual
+    D_NODISCARD virtual
     maybe<DScalar> value_at(
         const DCellAddress& _cell,
         std::size_t         _frame
@@ -187,8 +183,7 @@ public:
      * @param[in] _frame  the frame, from 0.
      * @return the path.
      */
-    D_NODISCARD
-    virtual
+    D_NODISCARD virtual
     const DPath& current_path(
         std::size_t _frame
     ) const = 0;

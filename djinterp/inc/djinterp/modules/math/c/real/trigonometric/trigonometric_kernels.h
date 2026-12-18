@@ -473,8 +473,8 @@ d_internal_math_reduce_ldbl(
         // is 2^-(P+30) of r while |r| is 2^-53 or more; nearer a multiple of
         // pi/2 - in a quad, where the cancellation can pass 100 bits - x
         // takes the exact way
-        if ( (n != 0.0L) &&
-             (result.r < tiny) &&
+        if ( (n != 0.0L)        &&
+             (result.r < tiny)  &&
              (result.r > -tiny) )
         {
             return d_internal_math_reduce_far_ldbl(_x);

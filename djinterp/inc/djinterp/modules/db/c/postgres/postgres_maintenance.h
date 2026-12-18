@@ -95,6 +95,7 @@ int d_postgres_vacuum(
     const char*     _table,
     unsigned        _flags
 ) D_NOTHROW;
+
 // analyze - updates the planner's statistics for a table, or, with _table
 // NULL (and _schema then NULL too), for every table of the database. 0, the
 // SQLSTATE of a failure (42P01, no such table), or D_DB_INVALID_ARGUMENT.
@@ -118,6 +119,7 @@ int d_postgres_reindex(
     const char*     _table,
     unsigned        _flags
 ) D_NOTHROW;
+
 // checkpoint - writes every changed page to disk at once, as CHECKPOINT
 // does, which needs a superuser, or from PostgreSQL 15 the pg_checkpoint
 // role. 0, the SQLSTATE of a failure (42501, no privilege), or
@@ -140,6 +142,7 @@ int d_postgres_table_size(
     const char*     _table,
     int64_t*        _bytes
 ) D_NOTHROW;
+
 int d_postgres_database_size(
     struct pg_conn* _db,
     const char*     _name,

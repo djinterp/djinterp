@@ -14,8 +14,8 @@
 *
 * OPTIONS
 * -------
-*   None at run time: every function takes its color and its operands by value
-* and returns the result.
+*   None: nothing in this header is chosen at run time. Every function takes its
+* color and its operands by value and returns the result.
 *
 * CONFIGURATION
 * -------------
@@ -28,7 +28,7 @@
 * path:      /inc/djinterp/c/util/color/color_ycbcr.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.20
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -49,6 +49,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../djinterp.h"  // framework root
 #include "./color_common.h"  // D_COLOR_NS_OPEN, D_COLOR_FN, D_COLOR_LITERAL
+
 
 D_COLOR_NS_OPEN
 
@@ -95,11 +96,11 @@ d_color_ycbcr_is_valid(
     struct dj_color_ycbcr _ycbcr
 )
 {
-    return ( (_ycbcr.y  >=  0.0f) &&
-             (_ycbcr.y  <= 1.0f)  &&
-             (_ycbcr.cb >= -0.5f) &&
-             (_ycbcr.cb <= 0.5f)  &&
-             (_ycbcr.cr >= -0.5f) &&
+    return ( (_ycbcr.y  >=  0.0f)  &&
+             (_ycbcr.y  <= 1.0f)   &&
+             (_ycbcr.cb >= -0.5f)  &&
+             (_ycbcr.cb <= 0.5f)   &&
+             (_ycbcr.cr >= -0.5f)  &&
              (_ycbcr.cr <= 0.5f) );
 }
 

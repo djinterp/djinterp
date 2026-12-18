@@ -104,8 +104,8 @@ bool tests_selector_maps_std_mutex_to_condition_variable()
     static_assert(mutex_maps_to_the_real_one && the_policy_agrees,
                   "std::mutex must select std::condition_variable");
 
-    return ( mutex_maps_to_the_real_one &&
-             and_not_to_the_any         &&
+    return ( mutex_maps_to_the_real_one  &&
+             and_not_to_the_any          &&
              the_policy_agrees );
 }
 
@@ -161,9 +161,9 @@ bool tests_selector_falls_back_to_condition_variable_any()
     static_assert(timed_falls_back && a_foreign_mutex_falls_back,
                   "an unrecognized mutex must select condition_variable_any");
 
-    return ( timed_falls_back           &&
-             recursive_falls_back       &&
-             a_foreign_mutex_falls_back &&
+    return ( timed_falls_back            &&
+             recursive_falls_back        &&
+             a_foreign_mutex_falls_back  &&
              the_policy_agrees );
 }
 
@@ -248,9 +248,9 @@ bool tests_every_policy_selects_its_condvar()
 {
     D_CONSTEXPR bool core_policies =
         ( std::is_same<condvar_of<DNullLockPolicy>::type,
-                       null_condvar>::value      &&
+                       null_condvar>::value  &&
           std::is_same<condvar_of<DExclusiveLockPolicy>::type,
-                       real_condvar>::value      &&
+                       real_condvar>::value  &&
           std::is_same<condvar_of<DTimedLockPolicy>::type,
                        any_condvar>::value );
 
@@ -282,8 +282,8 @@ tests_every_condvar_can_notify
 bool tests_every_condvar_can_notify()
 {
     D_CONSTEXPR bool all_three_notify =
-        ( has_notify<real_condvar>::value &&
-          has_notify<any_condvar>::value  &&
+        ( has_notify<real_condvar>::value  &&
+          has_notify<any_condvar>::value   &&
           has_notify<null_condvar>::value );
 
     real_condvar real;
@@ -291,11 +291,11 @@ bool tests_every_condvar_can_notify()
     null_condvar null;
 
     D_CONSTEXPR bool all_three_are_noexcept =
-        ( noexcept(real.notify_one()) &&
-          noexcept(real.notify_all()) &&
-          noexcept(any.notify_one())  &&
-          noexcept(any.notify_all())  &&
-          noexcept(null.notify_one()) &&
+        ( noexcept(real.notify_one())  &&
+          noexcept(real.notify_all())  &&
+          noexcept(any.notify_one())   &&
+          noexcept(any.notify_all())   &&
+          noexcept(null.notify_one())  &&
           noexcept(null.notify_all()) );
 
     static_assert(all_three_notify && all_three_are_noexcept,
@@ -315,15 +315,15 @@ tests_every_condvar_can_wait
 bool tests_every_condvar_can_wait()
 {
     D_CONSTEXPR bool bare_wait =
-        ( has_wait<real_condvar, real_lock>::value &&
-          has_wait<any_condvar, any_lock>::value   &&
+        ( has_wait<real_condvar, real_lock>::value  &&
+          has_wait<any_condvar, any_lock>::value    &&
           has_wait<null_condvar, null_lock>::value );
 
     D_CONSTEXPR bool predicate_wait =
         ( has_wait_predicate<real_condvar, real_lock,
-                             constant_predicate>::value &&
+                             constant_predicate>::value  &&
           has_wait_predicate<any_condvar, any_lock,
-                             constant_predicate>::value &&
+                             constant_predicate>::value  &&
           has_wait_predicate<null_condvar, null_lock,
                              constant_predicate>::value );
 
@@ -344,8 +344,8 @@ tests_every_condvar_can_wait_for
 bool tests_every_condvar_can_wait_for()
 {
     D_CONSTEXPR bool timed_wait =
-        ( has_wait_for<real_condvar, real_lock>::value &&
-          has_wait_for<any_condvar, any_lock>::value   &&
+        ( has_wait_for<real_condvar, real_lock>::value  &&
+          has_wait_for<any_condvar, any_lock>::value    &&
           has_wait_for<null_condvar, null_lock>::value );
 
     static_assert(timed_wait,
@@ -416,8 +416,8 @@ bool tests_only_condition_variable_any_takes_a_stop_token()
     static_assert(the_any_takes_one,
                   "condition_variable_any must take a stop_token");
 
-    return ( the_any_takes_one     &&
-             the_real_one_does_not &&
+    return ( the_any_takes_one      &&
+             the_real_one_does_not  &&
              the_no_op_does_not );
 #else
     // std::stop_token is C++20; DPortableCondvar's overload is gated with it

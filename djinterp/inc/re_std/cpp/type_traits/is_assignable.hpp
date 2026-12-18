@@ -31,14 +31,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+*   None: no knob of its own changes it. The language level config.hpp finds
 * chooses what it declares.
 *
 *
 * path:      /inc/re_std/cpp/type_traits/is_assignable.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.28
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -71,9 +71,9 @@ TABLE OF CONTENTS
         #else
             #define RE_STD_HAS_IS_ASSIGNABLE   0
         #endif
-    #elif ( defined(RE_STD_COMPILER_GCC)   ||                                  \
-            defined(RE_STD_COMPILER_CLANG) ||                                  \
-            defined(RE_STD_COMPILER_MSVC)  ||                                  \
+    #elif ( defined(RE_STD_COMPILER_GCC)    ||                                 \
+            defined(RE_STD_COMPILER_CLANG)  ||                                 \
+            defined(RE_STD_COMPILER_MSVC)   ||                                 \
             defined(RE_STD_COMPILER_INTEL) )
         #define RE_STD_HAS_IS_ASSIGNABLE       1
     #else

@@ -928,8 +928,8 @@ d_option_set_intersection(
     uint32_t j = 0u;
 
     // the output and both sets are needed
-    if ( (_out == NULL) ||
-         (_lhs == NULL) ||
+    if ( (_out == NULL)  ||
+         (_lhs == NULL)  ||
          (_rhs == NULL) )
     {
         return d_option_fail((int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
@@ -967,12 +967,12 @@ d_option_set_intersection(
             continue;
         }
 
-        struct dj_option_result added = d_option_set_add_cell(
-                                            _out,
-                                            &_lhs->options[i],
-                                            d_option_slot_const(
-                                                &_lhs->options[i],
-                                                _lhs->values));
+        struct dj_option_result added =
+            d_option_set_add_cell(_out,
+                                  &_lhs->options[i],
+                                  d_option_slot_const(
+                                      &_lhs->options[i],
+                                      _lhs->values));
 
         if (!added.is_ok)
         {
@@ -1000,8 +1000,8 @@ d_option_set_union(
 )
 {
     // the output and both sets are needed
-    if ( (_out == NULL) ||
-         (_lhs == NULL) ||
+    if ( (_out == NULL)  ||
+         (_lhs == NULL)  ||
          (_rhs == NULL) )
     {
         return d_option_fail((int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
@@ -1055,12 +1055,12 @@ d_option_set_union(
             continue;
         }
 
-        struct dj_option_result added = d_option_set_add_cell(
-                                            _out,
-                                            &_rhs->options[i],
-                                            d_option_slot_const(
-                                                &_rhs->options[i],
-                                                _rhs->values));
+        struct dj_option_result added =
+            d_option_set_add_cell(_out,
+                                  &_rhs->options[i],
+                                  d_option_slot_const(
+                                      &_rhs->options[i],
+                                      _rhs->values));
 
         if (!added.is_ok)
         {
@@ -1312,9 +1312,9 @@ d_option_set_compact(
             const struct dj_option* const cell = &_set->options[i];
 
             // the next value up from the last placed
-            if ( (cell->value_size != 0u)                         &&
+            if ( (cell->value_size != 0u)         &&
                  ( (started == 0) ||
-                   (cell->value_offset > last) )                  &&
+                   (cell->value_offset > last) )  &&
                  ( (next == _set->count) ||
                    (cell->value_offset <
                     _set->options[next].value_offset) ) )

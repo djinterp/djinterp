@@ -969,8 +969,8 @@ d_internal_file_read_shrink(
     const size_t keep = _used + (size_t)D_INTERNAL_FILE_READ_NUL_EXTRA;
 
     // nothing to hand back, or nothing a shrink may safely ask for
-    if ( (D_INTERNAL_FILE_READ_SHRINK == 0) ||
-         (_used == _capacity)               ||
+    if ( (D_INTERNAL_FILE_READ_SHRINK == 0)  ||
+         (_used == _capacity)                ||
          (keep == 0) )
     {
         return _buffer;
@@ -1029,9 +1029,9 @@ d_internal_file_read_some(
     size_t* _used
 )
 {
-    const size_t chunk      = d_internal_file_io_clamp(
-                                  _capacity - *_used,
-                                  (size_t)D_INTERNAL_FILE_READ_CHUNK_SIZE);
+    const size_t chunk      =
+        d_internal_file_io_clamp(_capacity - *_used,
+                                 (size_t)D_INTERNAL_FILE_READ_CHUNK_SIZE);
     const size_t bytes_read = fread(_buffer + *_used,
                                     1,
                                     chunk,
@@ -1315,9 +1315,9 @@ d_internal_file_write_stream(
     // keep pushing until the buffer is gone or the stream refuses to move
     while (remaining > 0)
     {
-        const size_t chunk = d_internal_file_io_clamp(
-                                 remaining,
-                                 (size_t)D_INTERNAL_FILE_WRITE_CHUNK_SIZE);
+        const size_t chunk =
+            d_internal_file_io_clamp(remaining,
+                                     (size_t)D_INTERNAL_FILE_WRITE_CHUNK_SIZE);
         const size_t written = fwrite(cursor,
                                       1,
                                       chunk,
@@ -2319,9 +2319,9 @@ d_file_read_fd(
         return 0;
     }
 
-    const size_t chunk  = d_internal_file_io_clamp(
-                              _count,
-                              (size_t)D_INTERNAL_FILE_READ_CHUNK_SIZE);
+    const size_t chunk  =
+        d_internal_file_io_clamp(_count,
+                                 (size_t)D_INTERNAL_FILE_READ_CHUNK_SIZE);
     ssize_t      result = -1;
 
     D_INTERNAL_FILE_RETRY_EINTR(result,
@@ -2470,9 +2470,9 @@ d_file_pread_fd64(
         return 0;
     }
 
-    const size_t chunk  = d_internal_file_io_clamp(
-                              _count,
-                              (size_t)D_INTERNAL_FILE_READ_CHUNK_SIZE);
+    const size_t chunk  =
+        d_internal_file_io_clamp(_count,
+                                 (size_t)D_INTERNAL_FILE_READ_CHUNK_SIZE);
     ssize_t      result = -1;
 
     D_INTERNAL_FILE_RETRY_EINTR(result,
@@ -2558,9 +2558,9 @@ d_file_write_fd(
         return 0;
     }
 
-    const size_t chunk  = d_internal_file_io_clamp(
-                              _count,
-                              (size_t)D_INTERNAL_FILE_WRITE_CHUNK_SIZE);
+    const size_t chunk  =
+        d_internal_file_io_clamp(_count,
+                                 (size_t)D_INTERNAL_FILE_WRITE_CHUNK_SIZE);
     ssize_t      result = -1;
 
     D_INTERNAL_FILE_RETRY_EINTR(result,
@@ -2716,9 +2716,9 @@ d_file_pwrite_fd64(
         return 0;
     }
 
-    const size_t chunk  = d_internal_file_io_clamp(
-                              _count,
-                              (size_t)D_INTERNAL_FILE_WRITE_CHUNK_SIZE);
+    const size_t chunk  =
+        d_internal_file_io_clamp(_count,
+                                 (size_t)D_INTERNAL_FILE_WRITE_CHUNK_SIZE);
     ssize_t      result = -1;
 
     D_INTERNAL_FILE_RETRY_EINTR(result,

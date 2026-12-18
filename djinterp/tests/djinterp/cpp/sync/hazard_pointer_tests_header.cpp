@@ -142,9 +142,9 @@ tests_header_provides_the_std_facilities
 bool tests_header_provides_the_std_facilities()
 {
     const bool nameable =
-        ( (sizeof(std::atomic<void*>) > 0) &&
-          (sizeof(std::size_t) > 0)        &&
-          (sizeof(std::uint64_t) == 8)     &&
+        ( (sizeof(std::atomic<void*>) > 0)  &&
+          (sizeof(std::size_t) > 0)         &&
+          (sizeof(std::uint64_t) == 8)      &&
           (sizeof(std::vector<void*>) > 0) );
 
     // <atomic>'s ordering enum is here too
@@ -223,15 +223,15 @@ bool tests_entities_live_in_the_djinterp_namespace()
 {
 #if D_HAS_CUSTOM_HAZARD
     D_CONSTEXPR bool flat =
-        ( std::is_same<DHazardRecord, ::djinterp::DHazardRecord>::value &&
-          std::is_same<DHazardDomain, ::djinterp::DHazardDomain>::value &&
-          std::is_same<DScopedHazard, ::djinterp::DScopedHazard>::value &&
+        ( std::is_same<DHazardRecord, ::djinterp::DHazardRecord>::value  &&
+          std::is_same<DHazardDomain, ::djinterp::DHazardDomain>::value  &&
+          std::is_same<DScopedHazard, ::djinterp::DScopedHazard>::value  &&
           std::is_same<DTypedHazardPtr<int>,
-                       ::djinterp::DTypedHazardPtr<int> >::value        &&
+                       ::djinterp::DTypedHazardPtr<int> >::value         &&
           std::is_same<DRetiredList<int>,
                        ::djinterp::DRetiredList<int> >::value            &&
           std::is_same<DMultiHazardDomain<2>,
-                       ::djinterp::DMultiHazardDomain<2> >::value       &&
+                       ::djinterp::DMultiHazardDomain<2> >::value        &&
           std::is_same<DScopedMultiHazard<2>,
                        ::djinterp::DScopedMultiHazard<2> >::value );
 
@@ -258,11 +258,11 @@ tests_header_defines_no_stray_macros
 */
 bool tests_header_defines_no_stray_macros()
 {
-#if ( defined(DHazardRecord)      || \
-      defined(DHazardDomain)      || \
-      defined(DScopedHazard)      || \
-      defined(typed_hazard_ptr)   || \
-      defined(retired_list)       || \
+#if ( defined(DHazardRecord)     || \
+      defined(DHazardDomain)     || \
+      defined(DScopedHazard)     || \
+      defined(typed_hazard_ptr)  || \
+      defined(retired_list)      || \
       defined(multi_hazard_domain) )
     const bool names_are_types = false;
 #else

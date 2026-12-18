@@ -105,7 +105,7 @@ TABLE OF CONTENTS
          4.  D_ENV_DB2_HAS_GROUPING_SETS
          5.  D_ENV_DB2_HAS_MQT
          6.  D_ENV_DB2_HAS_TEMPORAL_TABLES
-         7.  D_ENV_DB2_HAS_OLAP_LIMIT
+         7.  D_ENV_DB2_HAS_ROW_LIMITING
 9.  DATA TYPES
     ----------
     1.  Data types
@@ -171,7 +171,7 @@ TABLE OF CONTENTS
 18. CONSUMER COMPATIBILITY LAYER
     ----------------------------
     1.  Consumer vocabulary
-         1.  D_ENV_DB2_VERSION_*
+         1.  D_ENV_DB2_VERSION_<PART>
          2.  Consumer feature aliases
 */
 
@@ -300,8 +300,12 @@ TABLE OF CONTENTS
 
     #if D_ENV_DB2_HEADER_INCLUDED
         #define D_ENV_DB2_CLIENT_DETECTED      1
+
+        // D_ENV_DB2_CLIENT_VERSION_RAW
+        // D_ENV_DB2_CLIENT_VERSION_KNOWN
+        //   detection: SQLCLI_VER, an integer such as 1150, where the CLI
+        // header defines it, and whether it does.
         #if defined(SQLCLI_VER)
-            // SQLCLI_VER, when present, is an integer such as 1150.
             #define D_ENV_DB2_CLIENT_VERSION_RAW   SQLCLI_VER
             #define D_ENV_DB2_CLIENT_VERSION_KNOWN 1
         #else
@@ -558,7 +562,7 @@ TABLE OF CONTENTS
         D_ENV_DB2_SERVER_AT_LEAST(10, 1, 0)
 
     // 8.1.7
-    // D_ENV_DB2_HAS_OLAP_LIMIT
+    // D_ENV_DB2_HAS_ROW_LIMITING
     //   feature: FETCH FIRST n ROWS ONLY / OFFSET row-limiting clauses.
     // Core feature.
     #define D_ENV_DB2_HAS_ROW_LIMITING                                         \
@@ -839,8 +843,8 @@ TABLE OF CONTENTS
     //   macro: evaluates to 1 if transactions, savepoints, and two-phase
     // commit are all available.
     #define D_ENV_DB2_HAS_FULL_ACID                                            \
-        ( (D_ENV_DB2_HAS_TRANSACTIONS) &&                                      \
-          (D_ENV_DB2_HAS_SAVEPOINTS)   &&                                      \
+        ( (D_ENV_DB2_HAS_TRANSACTIONS)  &&                                     \
+          (D_ENV_DB2_HAS_SAVEPOINTS)    &&                                     \
           (D_ENV_DB2_HAS_TWO_PHASE_COMMIT) )
 
     // 16.1.2
@@ -848,8 +852,8 @@ TABLE OF CONTENTS
     //   macro: evaluates to 1 if column-organized tables (BLU) and the
     // OLAP windowing surface are both available (LUW 10.5+).
     #define D_ENV_DB2_HAS_ANALYTICS                                            \
-        ( (D_ENV_DB2_HAS_COLUMN_ORGANIZED) &&                                  \
-          (D_ENV_DB2_HAS_WINDOW_FUNCTIONS) &&                                  \
+        ( (D_ENV_DB2_HAS_COLUMN_ORGANIZED)  &&                                 \
+          (D_ENV_DB2_HAS_WINDOW_FUNCTIONS)  &&                                 \
           (D_ENV_DB2_HAS_GROUPING_SETS) )
 
     // 16.1.3
@@ -857,8 +861,8 @@ TABLE OF CONTENTS
     //   macro: evaluates to 1 if LBAC, RCAC, and native encryption are
     // all available.
     #define D_ENV_DB2_HAS_ADVANCED_SECURITY                                    \
-        ( (D_ENV_DB2_HAS_LBAC) &&                                              \
-          (D_ENV_DB2_HAS_RCAC) &&                                              \
+        ( (D_ENV_DB2_HAS_LBAC)  &&                                             \
+          (D_ENV_DB2_HAS_RCAC)  &&                                             \
           (D_ENV_DB2_HAS_NATIVE_ENCRYPTION) )
 
     // 16.1.4
@@ -875,9 +879,9 @@ TABLE OF CONTENTS
     // feature set (roughly LUW 11.5+ with analytics, JSON, advanced
     // security, and temporal tables).
     #define D_ENV_DB2_IS_FULLY_MODERN                                          \
-        ( (D_ENV_DB2_HAS_ANALYTICS)         &&                                 \
-          (D_ENV_DB2_HAS_JSON_FUNCTIONS)    &&                                 \
-          (D_ENV_DB2_HAS_ADVANCED_SECURITY) &&                                 \
+        ( (D_ENV_DB2_HAS_ANALYTICS)          &&                                \
+          (D_ENV_DB2_HAS_JSON_FUNCTIONS)     &&                                \
+          (D_ENV_DB2_HAS_ADVANCED_SECURITY)  &&                                \
           (D_ENV_DB2_HAS_TEMPORAL_TABLES) )
 
 
@@ -914,7 +918,7 @@ TABLE OF CONTENTS
 // 18.1   Consumer vocabulary
 //------------------------------------------------------------------------------
     // 18.1.1
-    // D_ENV_DB2_VERSION_*
+    // D_ENV_DB2_VERSION_<PART>
     //   macro: the public version: D_ENV_DB2_VERSION_ID, _MAJOR, _MINOR, _MOD
     // (Db2's modification level, where others say patch) and _STRING. They take
     // the target server version when known, otherwise the manually supplied
@@ -926,8 +930,8 @@ TABLE OF CONTENTS
         #define D_ENV_DB2_VERSION_MINOR D_ENV_DB2_SERVER_MINOR
         #define D_ENV_DB2_VERSION_MOD                                          \
             D_ENV_DB2_DECODE_PATCH(D_ENV_DB2_SERVER_VERSION_ID)
-    #elif ( (D_ENV_DB2_CLIENT_DETECTED)      &&                                \
-            (D_ENV_DB2_CLIENT_VERSION_KNOWN) &&                                \
+    #elif ( (D_ENV_DB2_CLIENT_DETECTED)       &&                               \
+            (D_ENV_DB2_CLIENT_VERSION_KNOWN)  &&                               \
             (D_CFG_IS_ON(D_CFG_ENV_DB2_CUSTOM)) )
         #define D_ENV_DB2_VERSION_ID    D_ENV_DB2_CLIENT_VERSION_ID
         #define D_ENV_DB2_VERSION_MAJOR D_ENV_DB2_CLIENT_MAJOR
@@ -939,6 +943,10 @@ TABLE OF CONTENTS
         #define D_ENV_DB2_VERSION_MINOR 0
         #define D_ENV_DB2_VERSION_MOD   0
     #endif
+
+    // D_ENV_DB2_VERSION_STRING
+    //   macro: "unknown": neither the server's settings nor the client
+    // give the release as text.
     #define D_ENV_DB2_VERSION_STRING "unknown"
 
     // 18.1.2
@@ -946,21 +954,24 @@ TABLE OF CONTENTS
     //   macro: D_ENV_DB2_HAS_BOOLEAN, D_ENV_DB2_HAS_COMPOUND_SQL,
     // D_ENV_DB2_HAS_LOB_STREAMING and D_ENV_DB2_HAS_ARRAY_INPUT, the names the
     // connection layer uses for flags defined above.
-    // SQL / type feature aliases
+
+    // D_ENV_DB2_HAS_BOOLEAN
+    //   macro: the BOOLEAN type, D_ENV_DB2_HAS_BOOLEAN_TYPE.
     #define D_ENV_DB2_HAS_BOOLEAN       D_ENV_DB2_HAS_BOOLEAN_TYPE
 
-    // compound SQL
-    //   compound SQL blocks (BEGIN ... END atomic/non-atomic) are part of
-    // the SQL PL surface and are available wherever SQL PL is.
+    // D_ENV_DB2_HAS_COMPOUND_SQL
+    //   macro: compound SQL blocks (BEGIN ... END, atomic or not), part of
+    // SQL PL and available wherever it is (D_ENV_DB2_HAS_SQL_PL).
     #define D_ENV_DB2_HAS_COMPOUND_SQL  D_ENV_DB2_HAS_SQL_PL
 
-    // LOB streaming
+    // D_ENV_DB2_HAS_LOB_STREAMING
+    //   macro: LOB streaming, D_ENV_DB2_HAS_LOB.
     #define D_ENV_DB2_HAS_LOB_STREAMING D_ENV_DB2_HAS_LOB
 
-    // row-set array input
-    //   array (row-set) INSERT is a CLI binding capability; expose it
-    // whenever the CLI client is present, otherwise fall back to server
-    // detection so server-only builds still advertise it.
+    // D_ENV_DB2_HAS_ARRAY_INPUT
+    //   macro: row-set (array) INSERT, a CLI binding capability: 1 wherever
+    // the CLI client is present, and otherwise the server's detection, so
+    // that builds with only a server version still have it.
     #if D_ENV_DB2_CLIENT_DETECTED
         #define D_ENV_DB2_HAS_ARRAY_INPUT 1
     #else

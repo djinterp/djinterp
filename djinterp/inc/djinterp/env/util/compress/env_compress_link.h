@@ -93,7 +93,7 @@ TABLE OF CONTENTS
 // relies on the build system for linking. The test reads _MSC_VER, not
 // D_ENV_COMPILER_MSVC_FAMILY: a link pragma needs the real toolchain, and the
 // env macro also follows a simulated one.
-#if ( (defined(_MSC_VER)) &&                                                   \
+#if ( defined(_MSC_VER) &&                                                     \
       (D_CFG_ENV_AUTOLINK) )
 
     // 1.1.1
@@ -121,7 +121,7 @@ TABLE OF CONTENTS
         // static linking. It must precede <lzma.h>: include this header
         // ahead of it.
         #if ( (D_CFG_ENV_AUTOLINK_LZMA_STATIC) &&                              \
-              (!defined(LZMA_API_STATIC)) )
+              !defined(LZMA_API_STATIC) )
             #define LZMA_API_STATIC 1
         #endif
 

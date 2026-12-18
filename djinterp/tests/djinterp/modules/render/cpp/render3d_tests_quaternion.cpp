@@ -51,8 +51,8 @@ bool tests_quaternion_rotation()
     const la::vector<double, 4> by_m4 =
         m4 * la::vector<double, 4>(v[0], v[1], v[2], 1.0);
 
-    if ( (!near_vec(by_m3, la::rotate(q, v))) ||
-         (!near_vec(vec3(by_m4[0], by_m4[1], by_m4[2]), by_m3)) ||
+    if ( (!near_vec(by_m3, la::rotate(q, v)))                    ||
+         (!near_vec(vec3(by_m4[0], by_m4[1], by_m4[2]), by_m3))  ||
          (!near(by_m4[3], 1.0)) )
     {
         return false;
@@ -87,9 +87,9 @@ bool tests_quaternion_rotation()
     const la::quaternion<double> none =
         la::from_axis_angle(vec3(0.0, 0.0, 0.0), half_pi);
 
-    return ( (near(la::norm(scaled), 1.0)) &&
+    return ( (near(la::norm(scaled), 1.0))    &&
              (near_vec(la::rotate(scaled, vec3(1.0, 0.0, 0.0)),
-                       vec3(0.0, 1.0, 0.0))) &&
+                       vec3(0.0, 1.0, 0.0)))  &&
              (near_vec(la::rotate(none, v), v)) );
 }
 

@@ -52,10 +52,11 @@
 *   Default-construct a set, change what matters, and pass it to a call:
 *
 *     DCompressOptions opt;
+*     byte_blob        packed;
 *
 *     opt.level        = 9;
 *     opt.zstd.workers = 4;
-*     byte_blob packed = compress<codecs::zstd>(data, opt);
+*     status s         = try_compress<codecs::zstd>(data, packed, opt);
 *
 * OPTIONS
 * -------
@@ -75,7 +76,7 @@
 * path:      /inc/djinterp/cpp/util/compress/compress_options.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 /*

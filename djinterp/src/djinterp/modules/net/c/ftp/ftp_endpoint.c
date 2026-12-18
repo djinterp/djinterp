@@ -10,7 +10,7 @@
 * path:      /src/djinterp/modules/net/c/ftp/ftp_endpoint.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_endpoint.h"  // corresponding header
 // std
@@ -35,13 +35,13 @@
 //==============================================================================
 
 /*
-d_ftp_internal_parse_ipv4
+d_internal_parse_ipv4
   File-local: parses exactly a dotted quad - four fields of one to three
 digits, each at most 255 - with nothing before or after it.
 */
 D_STATIC
 bool
-d_ftp_internal_parse_ipv4(
+d_internal_parse_ipv4(
     const char* _text,
     size_t      _length,
     uint8_t     _out_octets[4]
@@ -94,7 +94,7 @@ d_ftp_internal_parse_ipv4(
 }
 
 /*
-d_ftp_internal_is_ipv6_text
+d_internal_is_ipv6_text
   File-local: a shape check on a textual IPv6 address: hex digits, colons, and
 an embedded IPv4 tail's dots, with at least two colons and short enough for
 an endpoint. The backend's inet_pton() is the real validator; this keeps
@@ -102,7 +102,7 @@ delimiters and junk out of the fixed-size address field.
 */
 D_STATIC
 bool
-d_ftp_internal_is_ipv6_text(
+d_internal_is_ipv6_text(
     const char* _text,
     size_t      _length
 )
@@ -140,14 +140,14 @@ d_ftp_internal_is_ipv6_text(
 }
 
 /*
-d_ftp_internal_address_length
+d_internal_address_length
   File-local: the length of an endpoint's address text. An array with no
 terminator holds no valid text and reports its full size, which no address
 check accepts.
 */
 D_STATIC
 size_t
-d_ftp_internal_address_length(
+d_internal_address_length(
     const struct dj_ftp_endpoint* _endpoint
 )
 {
@@ -165,13 +165,13 @@ d_ftp_internal_address_length(
 }
 
 /*
-d_ftp_internal_set_ipv4
+d_internal_set_ipv4
   File-local: fills `_out` with an IPv4 endpoint. A dotted quad always fits
 the address field, so the appends below cannot fail.
 */
 D_STATIC
 void
-d_ftp_internal_set_ipv4(
+d_internal_set_ipv4(
     struct dj_ftp_endpoint* _out,
     const uint8_t           _octets[4],
     uint16_t                _port
@@ -203,13 +203,13 @@ d_ftp_internal_set_ipv4(
 }
 
 /*
-d_ftp_internal_endpoint_octets
+d_internal_endpoint_octets
   File-local: reads an endpoint back into address bytes, failing for anything
 PORT and PASV cannot carry: another family, a malformed address, port 0.
 */
 D_STATIC
 bool
-d_ftp_internal_endpoint_octets(
+d_internal_endpoint_octets(
     const struct dj_ftp_endpoint* _endpoint,
     uint8_t                       _out_octets[4]
 )
@@ -221,20 +221,20 @@ d_ftp_internal_endpoint_octets(
         return false;
     }
 
-    return d_ftp_internal_parse_ipv4(_endpoint->address,
-                                     d_ftp_internal_address_length(_endpoint),
-                                     _out_octets);
+    return d_internal_parse_ipv4(_endpoint->address,
+                                 d_internal_address_length(_endpoint),
+                                 _out_octets);
 }
 
 /*
-d_ftp_internal_write_tuple
+d_internal_write_tuple
   File-local: writes the six comma-separated bytes PORT and PASV share - the
 address bytes, then the port's high and low bytes - into scratch storage
 sized for them.
 */
 D_STATIC
 void
-d_ftp_internal_write_tuple(
+d_internal_write_tuple(
     struct dj_ftp_buffer* _local,
     const uint8_t         _octets[4],
     uint16_t              _port
@@ -269,14 +269,14 @@ d_ftp_internal_write_tuple(
 }
 
 /*
-d_ftp_internal_parse_tuple
+d_internal_parse_tuple
   File-local: reads "h1,h2,h3,h4,p1,p2" from the start of the text: six
 fields of one to three digits, each at most 255, and reports how many bytes
 it spanned. A fourth digit on any field fails it.
 */
 D_STATIC
 bool
-d_ftp_internal_parse_tuple(
+d_internal_parse_tuple(
     const char* _text,
     size_t      _length,
     uint8_t     _out_values[6],
@@ -332,12 +332,12 @@ d_ftp_internal_parse_tuple(
 }
 
 /*
-d_ftp_internal_tuple_port
+d_internal_tuple_port
   File-local: the port a tuple's last two bytes encode, high byte first.
 */
 D_STATIC
 uint16_t
-d_ftp_internal_tuple_port(
+d_internal_tuple_port(
     const uint8_t _values[6]
 )
 {
@@ -345,19 +345,19 @@ d_ftp_internal_tuple_port(
 }
 
 /*
-d_ftp_internal_is_delimiter
+d_internal_is_delimiter
   File-local: reports whether `_c` may delimit EPSV and EPRT fields: printable
 ASCII from 33 to 126 (RFC 2428 2), excluding digits, which would make the
 fields ambiguous.
 */
 D_STATIC
 bool
-d_ftp_internal_is_delimiter(
+d_internal_is_delimiter(
     char _c
 )
 {
-    return ( (_c >= '!')                 &&
-             (_c <= '~')                 &&
+    return ( (_c >= '!')  &&
+             (_c <= '~')  &&
              (!d_net_ascii_is_digit(_c)) );
 }
 
@@ -393,18 +393,18 @@ d_ftp_parse_pasv(
 
         uint8_t    values[6] = { 0 };
         size_t     end       = 0;
-        const bool parsed    = d_ftp_internal_parse_tuple(_text + start,
-                                                          _length - start,
-                                                          values,
-                                                          &end);
+        const bool parsed    = d_internal_parse_tuple(_text + start,
+                                                      _length - start,
+                                                      values,
+                                                      &end);
 
         // a valid tuple with a usable port ends the search
         if ( (parsed) &&
-             (d_ftp_internal_tuple_port(values) != 0u) )
+             (d_internal_tuple_port(values) != 0u) )
         {
-            d_ftp_internal_set_ipv4(_out,
-                                    values,
-                                    d_ftp_internal_tuple_port(values));
+            d_internal_set_ipv4(_out,
+                                values,
+                                d_internal_tuple_port(values));
 
             return D_FTP_OK;
         }
@@ -438,9 +438,9 @@ d_ftp_parse_epsv(
         const char delimiter = _text[open + 1u];
 
         // "(" and three equal delimiters
-        if ( (_text[open] != '(')                           ||
-             (!d_ftp_internal_is_delimiter(delimiter))      ||
-             (_text[open + 2u] != delimiter)                ||
+        if ( (_text[open] != '(')                   ||
+             (!d_internal_is_delimiter(delimiter))  ||
+             (_text[open + 2u] != delimiter)        ||
              (_text[open + 3u] != delimiter) )
         {
             continue;
@@ -464,9 +464,9 @@ d_ftp_parse_epsv(
                                                       &port);
 
         // a port of 1 to 65535, closed by the same delimiter
-        if ( (parsed)                        &&
-             (port != 0u)                    &&
-             (digits_end < _length)          &&
+        if ( (parsed)                &&
+             (port != 0u)            &&
+             (digits_end < _length)  &&
              (_text[digits_end] == delimiter) )
         {
             _out->family     = D_FTP_FAMILY_NONE;
@@ -503,34 +503,34 @@ d_ftp_parse_port(
     uint8_t                   values[6] = { 0 };
     size_t                    end       = 0;
 
-    const bool parsed = d_ftp_internal_parse_tuple(text.data,
-                                                   text.length,
-                                                   values,
-                                                   &end);
+    const bool parsed = d_internal_parse_tuple(text.data,
+                                               text.length,
+                                               values,
+                                               &end);
 
     // exactly one tuple, with a usable port
-    if ( (!parsed)                                  ||
-         (end != text.length)                       ||
-         (d_ftp_internal_tuple_port(values) == 0u) )
+    if ( (!parsed)             ||
+         (end != text.length)  ||
+         (d_internal_tuple_port(values) == 0u) )
     {
         return D_FTP_ERROR_MALFORMED;
     }
 
-    d_ftp_internal_set_ipv4(_out,
-                            values,
-                            d_ftp_internal_tuple_port(values));
+    d_internal_set_ipv4(_out,
+                        values,
+                        d_internal_tuple_port(values));
 
     return D_FTP_OK;
 }
 
 /*
-d_ftp_internal_eprt_fields
+d_internal_eprt_fields
   File-local: cuts an EPRT argument, wrapped in its delimiter, into exactly
 three fields: protocol, address, and port.
 */
 D_STATIC
 bool
-d_ftp_internal_eprt_fields(
+d_internal_eprt_fields(
     struct dj_pack_text  _text,
     struct dj_pack_text* _fields
 )
@@ -577,7 +577,7 @@ d_ftp_internal_eprt_fields(
  */
 D_STATIC
 enum dj_ftp_error
-d_ftp_internal_eprt_store(
+d_internal_eprt_store(
     const struct dj_pack_text* _fields,
     uint64_t                   _protocol,
     struct dj_ftp_endpoint*    _out
@@ -586,18 +586,18 @@ d_ftp_internal_eprt_store(
     uint8_t    octets[4]  = { 0 };
     uint64_t   port       = 0u;
     const bool address_ok = (_protocol == 1u)
-                            ? d_ftp_internal_parse_ipv4(_fields[1].data,
-                                                        _fields[1].length,
-                                                        octets)
-                            : d_ftp_internal_is_ipv6_text(_fields[1].data,
-                                                          _fields[1].length);
+                            ? d_internal_parse_ipv4(_fields[1].data,
+                                                    _fields[1].length,
+                                                    octets)
+                            : d_internal_is_ipv6_text(_fields[1].data,
+                                                      _fields[1].length);
 
     // a well-formed address and a port of 1 to 65535
-    if ( (!address_ok)                                 ||
+    if ( (!address_ok)                        ||
          (!d_ftp_internal_parse_uint(_fields[2].data,
                                      _fields[2].length,
                                      65535u,
-                                     &port))           ||
+                                     &port))  ||
          (port == 0u) )
     {
         return D_FTP_ERROR_MALFORMED;
@@ -639,11 +639,11 @@ d_ftp_parse_eprt(
     uint64_t                  protocol  = 0u;
 
     // one delimiter, no digit, around three fields, the first a number
-    if ( (text.length < 2u)                                   ||
-         (!d_ftp_internal_is_delimiter(text.data[0]))         ||
-         (text.data[text.length - 1u] != text.data[0])        ||
-         (!d_ftp_internal_eprt_fields(text,
-                                      fields))                ||
+    if ( (text.length < 2u)                             ||
+         (!d_internal_is_delimiter(text.data[0]))       ||
+         (text.data[text.length - 1u] != text.data[0])  ||
+         (!d_internal_eprt_fields(text,
+                                  fields))              ||
          (!d_ftp_internal_parse_uint(fields[0].data,
                                      fields[0].length,
                                      255u,
@@ -659,9 +659,9 @@ d_ftp_parse_eprt(
         return D_FTP_ERROR_PROTOCOL_UNSUPPORTED;
     }
 
-    return d_ftp_internal_eprt_store(fields,
-                                     protocol,
-                                     _out);
+    return d_internal_eprt_store(fields,
+                                 protocol,
+                                 _out);
 }
 
 /*
@@ -682,8 +682,8 @@ d_ftp_format_port(
     }
 
     uint8_t    octets[4] = { 0 };
-    const bool usable    = d_ftp_internal_endpoint_octets(_endpoint,
-                                                          octets);
+    const bool usable    = d_internal_endpoint_octets(_endpoint,
+                                                      octets);
 
     // PORT carries IPv4 only
     if (!usable)
@@ -695,9 +695,9 @@ d_ftp_format_port(
 
     struct dj_ftp_buffer local = { text, sizeof(text), 0u };
 
-    d_ftp_internal_write_tuple(&local,
-                               octets,
-                               _endpoint->port);
+    d_internal_write_tuple(&local,
+                           octets,
+                           _endpoint->port);
 
     return d_ftp_internal_commit(_out,
                                  &local);
@@ -721,21 +721,21 @@ d_ftp_format_eprt(
         return D_FTP_ERROR_INVALID_ARGUMENT;
     }
 
-    const size_t length    = d_ftp_internal_address_length(_endpoint);
+    const size_t length    = d_internal_address_length(_endpoint);
     uint8_t      octets[4] = { 0 };
     bool         valid     = false;
 
     // the address must suit its family
     if (_endpoint->family == D_FTP_FAMILY_IPV4)
     {
-        valid = d_ftp_internal_parse_ipv4(_endpoint->address,
-                                          length,
-                                          octets);
+        valid = d_internal_parse_ipv4(_endpoint->address,
+                                      length,
+                                      octets);
     }
     else if (_endpoint->family == D_FTP_FAMILY_IPV6)
     {
-        valid = d_ftp_internal_is_ipv6_text(_endpoint->address,
-                                            length);
+        valid = d_internal_is_ipv6_text(_endpoint->address,
+                                        length);
     }
 
     // and a zero port names no connection
@@ -790,8 +790,8 @@ d_ftp_format_pasv(
     }
 
     uint8_t    octets[4] = { 0 };
-    const bool usable    = d_ftp_internal_endpoint_octets(_endpoint,
-                                                          octets);
+    const bool usable    = d_internal_endpoint_octets(_endpoint,
+                                                      octets);
 
     // PASV carries IPv4 only
     if (!usable)
@@ -804,9 +804,9 @@ d_ftp_format_pasv(
 
     d_ftp_internal_append_text(&local,
                                "Entering Passive Mode (");
-    d_ftp_internal_write_tuple(&local,
-                               octets,
-                               _endpoint->port);
+    d_internal_write_tuple(&local,
+                           octets,
+                           _endpoint->port);
     d_ftp_internal_append_text(&local,
                                ").");
 
@@ -825,8 +825,8 @@ d_ftp_format_epsv(
 )
 {
     // parameter validation; a zero port names no connection
-    if ( (!_endpoint)                      ||
-         (!d_ftp_internal_buffer_ok(_out)) ||
+    if ( (!_endpoint)                       ||
+         (!d_ftp_internal_buffer_ok(_out))  ||
          (_endpoint->port == 0u) )
     {
         return D_FTP_ERROR_INVALID_ARGUMENT;

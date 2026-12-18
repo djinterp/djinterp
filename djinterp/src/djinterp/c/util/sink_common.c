@@ -223,8 +223,8 @@ d_internal_buffer_write(
                                                     : (size_t)-1;
 
     // written never exceeds capacity, so the room left cannot wrap
-    if ( (!b->overflow)      &&
-         (b->buffer != NULL) &&
+    if ( (!b->overflow)       &&
+         (b->buffer != NULL)  &&
          (_size <= (b->capacity - b->written)) )
     {
         if (_size != 0u)
@@ -345,8 +345,8 @@ d_internal_compare_write(
 
     // past the end, or other bytes
     if ( (!c->differs)                           &&
-         ( (c->seen > c->expected_size)          ||
-           (_size > (c->expected_size - c->seen)) ||
+         ( (c->seen > c->expected_size)            ||
+           (_size > (c->expected_size - c->seen))  ||
            (memcmp(c->expected + c->seen,
                    _data,
                    _size) != 0) ) )

@@ -28,7 +28,8 @@
 *
 * OPTIONS
 * -------
-*   None: whether a peer offers the upgrade is a run-time fact.
+*   None: nothing in this header is chosen at run time. Whether a peer offers
+* the upgrade is a run-time fact.
 *
 * CONFIGURATION
 * -------------
@@ -39,7 +40,7 @@
 * path:      /inc/djinterp/modules/net/env/starttls/env_starttls.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

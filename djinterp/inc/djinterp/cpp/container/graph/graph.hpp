@@ -83,7 +83,7 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header. C++98 or later; moving,
+*   None: no knob of its own changes it. It compiles from C++98; moving,
 * emplacing, the kinds' names, the bounds' intervals and std::hash for the
 * handles exist from C++11, as the lock policies that lock do.
 *
@@ -91,7 +91,7 @@
 * path:      /inc/djinterp/cpp/container/graph/graph.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.27
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -4207,8 +4207,8 @@ public:
         index_type first = index_traits::nil;
 
         // no edge joins what is not there
-        if ( (!m_contains(_from)) ||
-             (!m_contains(_to)) ||
+        if ( (!m_contains(_from))  ||
+             (!m_contains(_to))    ||
              (m_between(m_at(_from),
                         m_at(_to),
                         index_traits::nil,
@@ -4290,14 +4290,14 @@ public:
         read_lock_type guard(m_mutex);
 
         // each edge leaving it
-        for (edge_id current = m_walk_first(
-                 _from,
-                 m_walk_of(internal::GRAPH_WALK_OUT));
+        for (edge_id current =
+            m_walk_first(_from,
+                         m_walk_of(internal::GRAPH_WALK_OUT));
              !current.is_none();
-             current = m_walk_next(
-                 _from,
-                 current,
-                 m_walk_of(internal::GRAPH_WALK_OUT)))
+             current =
+                 m_walk_next(_from,
+                             current,
+                             m_walk_of(internal::GRAPH_WALK_OUT)))
         {
             if (_predicate(current,
                            *m_edge_store.at(current.index())))
@@ -4778,8 +4778,8 @@ public:
         read_lock_type guard(m_mutex);
 
         // a live vertex, and a live edge that leaves it
-        if ( (!m_contains(_vertex)) ||
-             (!m_contains(_edge)) ||
+        if ( (!m_contains(_vertex))  ||
+             (!m_contains(_edge))    ||
              (m_edge_slots[m_at(_edge)].m_source != m_at(_vertex)) )
         {
             return edge_id();
@@ -5166,9 +5166,9 @@ private:
         vertex_id _vertex
     ) const D_NOEXCEPT
     {
-        return ( (_vertex.index() < m_vertex_slots.size()) &&
+        return ( (_vertex.index() < m_vertex_slots.size())  &&
                  (m_vertex_slots[_vertex.index()].m_state ==
-                  internal::GRAPH_LIVE) &&
+                  internal::GRAPH_LIVE)                     &&
                  (static_cast<re_std::uint32_t>(
                       m_vertex_slots[_vertex.index()].m_generation) ==
                   _vertex.generation()) );
@@ -5184,9 +5184,9 @@ private:
         edge_id _edge
     ) const D_NOEXCEPT
     {
-        return ( (_edge.index() < m_edge_slots.size()) &&
+        return ( (_edge.index() < m_edge_slots.size())  &&
                  (m_edge_slots[_edge.index()].m_state ==
-                  internal::GRAPH_LIVE) &&
+                  internal::GRAPH_LIVE)                 &&
                  (static_cast<re_std::uint32_t>(
                       m_edge_slots[_edge.index()].m_generation) ==
                   _edge.generation()) );
@@ -5247,8 +5247,8 @@ private:
     )
     {
         // a live edge, and live vertices to move it to
-        if ( (!m_contains(_edge)) ||
-             (!m_contains(_from)) ||
+        if ( (!m_contains(_edge))  ||
+             (!m_contains(_from))  ||
              (!m_contains(_to)) )
         {
             return re_std::unexpected<error_type>(
@@ -6323,8 +6323,8 @@ private:
 
         // a bounded multigraph takes no more edges between two vertices than
         // its bound
-        if ( (bound_helper::parallel != 0u) &&
-             (m_has(DGraphFlag::parallel)) &&
+        if ( (bound_helper::parallel != 0u)  &&
+             (m_has(DGraphFlag::parallel))   &&
              (m_between(_from,
                         _to,
                         _ignored,

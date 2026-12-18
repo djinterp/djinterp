@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/modules/test/cpp/sync/test_sync_tests_parity.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.14
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 // std
@@ -460,9 +460,11 @@ bool tests_sync_parity_wait_bounds()
 
     D_HY_CHECK(!closed.wait_for(std::chrono::milliseconds(0)));
     D_HY_CHECK(!closed.wait_for(std::chrono::milliseconds(-5)));
-    D_HY_CHECK(!closed.wait_for(std::chrono::nanoseconds::min()));
-    D_HY_CHECK(open.wait_for(std::chrono::hours::max()));
-    D_HY_CHECK(open.wait_for(std::chrono::nanoseconds::max()));
+    // the parentheses keep windows.h's min and max macros, which dcoord.h
+    // brings in on Windows, off the names
+    D_HY_CHECK(!closed.wait_for((std::chrono::nanoseconds::min)()));
+    D_HY_CHECK(open.wait_for((std::chrono::hours::max)()));
+    D_HY_CHECK(open.wait_for((std::chrono::nanoseconds::max)()));
     D_HY_CHECK(open.wait_for(std::chrono::duration<double>(1.0e300)));
 
     // 50 ms, waited

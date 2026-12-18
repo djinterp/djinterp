@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/c/text/number_to_string_tests_djin.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.25
-*                                                            revised: 2026.12.01
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "./number_to_string_tests.h"  // corresponding header
 // std
@@ -19,8 +19,8 @@
 #include "../../../../inc/djinterp/c/option/option_env_registry.h"  // dj_option_env_registry
 #include "../../../../inc/djinterp/c/text/number_to_string_la.h"    // dj_nts_la_large
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"     // d_test_suite_require
-#include "../../../../inc/djinterp/c/text/number_to_string_en.h"    // nts_program_flags
-#include "../../../../inc/djinterp/c/text/number_to_string_es.h"    // nts_es_program_flags
+#include "../../../../inc/djinterp/c/text/number_to_string_en.h"    // d_nts_program_flags
+#include "../../../../inc/djinterp/c/text/number_to_string_es.h"    // d_nts_es_program_flags
 #include "../../../../inc/djinterp/c/option/option_env.h"           // D_OPTION_ENV_SOURCE_COMMAND_LINE
 
 
@@ -64,12 +64,12 @@ d_tests_number_to_string_djin(void)
            (ok) );
 
     d_nts_apply();
-    nts_la_program_large(&large);
+    d_nts_la_program_large(&large);
     ok = ( (d_test_suite_require(
-        ( (nts_program_flags() == D_NTS_FLAGS_DEFAULT)                 &&
-          (nts_es_program_flags() == (unsigned)D_NTS_ES_FLAGS_DEFAULT) &&
-          (nts_la_program_flags() == (unsigned)D_NTS_LA_FLAGS_DEFAULT) &&
-          (large.form == D_NTS_LA_LARGE_DIGITS)                        &&
+        ( (d_nts_program_flags() == D_NTS_FLAGS_DEFAULT)                  &&
+          (d_nts_es_program_flags() == (unsigned)D_NTS_ES_FLAGS_DEFAULT)  &&
+          (d_nts_la_program_flags() == (unsigned)D_NTS_LA_FLAGS_DEFAULT)  &&
+          (large.form == D_NTS_LA_LARGE_DIGITS)                           &&
           (large.m_limit == 4u) ),
         "applied with nothing set: the knobs'",
         __FILE__,
@@ -80,19 +80,19 @@ d_tests_number_to_string_djin(void)
                 ( (d_option_env_registry_put(
                        registry,
                        "nts_en.and=0",
-                       D_OPTION_ENV_SOURCE_COMMAND_LINE).is_ok) &&
+                       D_OPTION_ENV_SOURCE_COMMAND_LINE).is_ok)  &&
                   (d_option_env_registry_put(
                        registry,
                        "nts_es.group_dots=1",
-                       D_OPTION_ENV_SOURCE_COMMAND_LINE).is_ok) &&
+                       D_OPTION_ENV_SOURCE_COMMAND_LINE).is_ok)  &&
                   (d_option_env_registry_put(
                        registry,
                        "nts_la.and=1",
-                       D_OPTION_ENV_SOURCE_COMMAND_LINE).is_ok) &&
+                       D_OPTION_ENV_SOURCE_COMMAND_LINE).is_ok)  &&
                   (d_option_env_registry_put(
                        registry,
                        "nts_la.large=vinculum",
-                       D_OPTION_ENV_SOURCE_COMMAND_LINE).is_ok) &&
+                       D_OPTION_ENV_SOURCE_COMMAND_LINE).is_ok)  &&
                   (d_option_env_registry_put(
                        registry,
                        "nts_la.large_fallback=refuse",
@@ -105,11 +105,11 @@ d_tests_number_to_string_djin(void)
                 ( (!d_option_env_registry_put(
                         registry,
                         "nts_la.large=octal",
-                        D_OPTION_ENV_SOURCE_COMMAND_LINE).is_ok) &&
+                        D_OPTION_ENV_SOURCE_COMMAND_LINE).is_ok)  &&
                   (!d_option_env_registry_put(
                         registry,
                         "nts_la.m_limit=3",
-                        D_OPTION_ENV_SOURCE_COMMAND_LINE).is_ok) &&
+                        D_OPTION_ENV_SOURCE_COMMAND_LINE).is_ok)  &&
                   (!d_option_env_registry_put(
                         registry,
                         "nts_fr.group_dots=1",
@@ -121,46 +121,46 @@ d_tests_number_to_string_djin(void)
 
     d_nts_apply();
 
-    n  = nts_cardinal_i64(text,
-                          sizeof(text),
-                          101,
-                          D_NTS_FLAGS_PROGRAM);
+    n  = d_nts_cardinal_i64(text,
+                            sizeof(text),
+                            101,
+                            D_NTS_FLAGS_PROGRAM);
     ok = ( (d_tests_number_to_string_text_is("nts_en.and=0",
                                              text,
                                              n,
                                              "one hundred one")) &&
            (ok) );
-    n  = nts_es_ordinal_abbrev_i64(text,
-                                   sizeof(text),
-                                   1234,
-                                   D_NTS_ES_FLAGS_PROGRAM);
+    n  = d_nts_es_ordinal_abbrev_i64(text,
+                                     sizeof(text),
+                                     1234,
+                                     D_NTS_ES_FLAGS_PROGRAM);
     ok = ( (d_tests_number_to_string_text_is("nts_es.group_dots=1",
                                              text,
                                              n,
                                              "1.234.\xC2\xBA")) &&
            (ok) );
-    n  = nts_la_cardinal_i64(text,
-                             sizeof(text),
-                             21,
-                             D_NTS_LA_FLAGS_PROGRAM);
+    n  = d_nts_la_cardinal_i64(text,
+                               sizeof(text),
+                               21,
+                               D_NTS_LA_FLAGS_PROGRAM);
     ok = ( (d_tests_number_to_string_text_is("nts_la.and=1",
                                              text,
                                              n,
                                              "viginti et unus")) &&
            (ok) );
-    n  = nts_la_ordinal_abbrev_i64(text,
-                                   sizeof(text),
-                                   4000,
-                                   0u);
+    n  = d_nts_la_ordinal_abbrev_i64(text,
+                                     sizeof(text),
+                                     4000,
+                                     0u);
     ok = ( (d_tests_number_to_string_text_is("nts_la.large=vinculum",
                                              text,
                                              n,
                                              "I\xCC\x85V\xCC\x85.")) &&
            (ok) );
-    n  = nts_la_ordinal_abbrev_i64(text,
-                                   sizeof(text),
-                                   4000000,
-                                   0u);
+    n  = d_nts_la_ordinal_abbrev_i64(text,
+                                     sizeof(text),
+                                     4000000,
+                                     0u);
     ok = ( (d_test_suite_require(n == 0u,
                                  "nts_la.large_fallback=refuse",
                                  __FILE__,
@@ -180,12 +180,12 @@ d_tests_number_to_string_djin(void)
     }
 
     d_nts_apply();
-    nts_la_program_large(&large);
+    d_nts_la_program_large(&large);
     ok = ( (d_test_suite_require(
-        ( (nts_program_flags() == D_NTS_FLAGS_DEFAULT)                 &&
-          (nts_es_program_flags() == (unsigned)D_NTS_ES_FLAGS_DEFAULT) &&
-          (nts_la_program_flags() == (unsigned)D_NTS_LA_FLAGS_DEFAULT) &&
-          (large.form == D_NTS_LA_LARGE_DIGITS)                        &&
+        ( (d_nts_program_flags() == D_NTS_FLAGS_DEFAULT)                  &&
+          (d_nts_es_program_flags() == (unsigned)D_NTS_ES_FLAGS_DEFAULT)  &&
+          (d_nts_la_program_flags() == (unsigned)D_NTS_LA_FLAGS_DEFAULT)  &&
+          (large.form == D_NTS_LA_LARGE_DIGITS)                           &&
           (large.fallback == D_NTS_LA_LARGE_DIGITS) ),
         "cleared and applied: the knobs' again",
         __FILE__,

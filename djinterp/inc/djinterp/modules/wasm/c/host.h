@@ -25,17 +25,18 @@
 *
 * OPTIONS
 * -------
-*   None: a host's own defaults decide what each import does.
+*   None: nothing in this header is chosen at run time. A host's own defaults
+* decide what each import does.
 *
 * CONFIGURATION
 * -------------
-*   None of its own.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/modules/wasm/c/host.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.18
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 #ifndef DJINTERP_C_WASM_HOST_H

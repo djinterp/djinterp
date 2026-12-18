@@ -78,10 +78,10 @@ namespace
 
         const dm::circle<car> unit(o, 1);
 
-        D_TESTS_EXPECT( (unit.closed_form_area() == pi) &&
-                        (unit.closed_form_perimeter() == 2 * pi) &&
+        D_TESTS_EXPECT( (unit.closed_form_area() == pi)           &&
+                        (unit.closed_form_perimeter() == 2 * pi)  &&
                         (unit.contains(p2(static_cast<T>(0.6),
-                                          static_cast<T>(0.6)))) &&
+                                          static_cast<T>(0.6))))  &&
                         (!unit.contains(p2(static_cast<T>(0.8),
                                            static_cast<T>(0.8)))),
                         "a unit circle");
@@ -89,29 +89,29 @@ namespace
         // 2 by 1, turned a quarter: (0, 1.5) inside, (1.5, 0) outside
         const dm::ellipse<car> e(o, 2, 1, pi / 2);
 
-        D_TESTS_EXPECT( (d_tests_near(e.closed_form_area(), 2 * pi, _tol)) &&
-                        (e.contains(p2(0, static_cast<T>(1.5)))) &&
+        D_TESTS_EXPECT( (d_tests_near(e.closed_form_area(), 2 * pi, _tol))  &&
+                        (e.contains(p2(0, static_cast<T>(1.5))))            &&
                         (!e.contains(p2(static_cast<T>(1.5), 0))),
                         "a rotated ellipse");
 
         const dm::rectangle<car> rect(p2(1, 1), 4, 2);
         const dm::square<car>    sq(p2(1, 1), 3);
 
-        D_TESTS_EXPECT( (rect.closed_form_area() == 8) &&
-                        (rect.closed_form_perimeter() == 12) &&
-                        (rect.closed_form_centroid() == p2(3, 2)) &&
-                        (sq.closed_form_area() == 9) &&
-                        (sq.contains(p2(4, 4))) &&
+        D_TESTS_EXPECT( (rect.closed_form_area() == 8)             &&
+                        (rect.closed_form_perimeter() == 12)       &&
+                        (rect.closed_form_centroid() == p2(3, 2))  &&
+                        (sq.closed_form_area() == 9)               &&
+                        (sq.contains(p2(4, 4)))                    &&
                         (!sq.contains(p2(static_cast<T>(4.5), 4))),
                         "a rectangle and a square");
 
         const dm::triangle<car> tri(o, p2(3, 0), p2(0, 4));
 
-        D_TESTS_EXPECT( (tri.closed_form_area() == 6) &&
-                        (tri.closed_form_perimeter() == 12) &&
+        D_TESTS_EXPECT( (tri.closed_form_area() == 6)             &&
+                        (tri.closed_form_perimeter() == 12)       &&
                         (tri.closed_form_centroid() == p2(1, static_cast<T>(4) /
-                                                             3)) &&
-                        (tri.contains(p2(1, 1))) &&
+                                                             3))  &&
+                        (tri.contains(p2(1, 1)))                  &&
                         (!tri.contains(p2(3, 3))),
                         "a 3-4-5 triangle");
 
@@ -120,10 +120,10 @@ namespace
 
         D_TESTS_EXPECT( (d_tests_near(hex.closed_form_area(),
                                       static_cast<T>(2.598076211353316),
-                                      _tol)) &&
+                                      _tol))                        &&
                         (d_tests_near(hex.closed_form_perimeter(),
-                                      static_cast<T>(6), _tol)) &&
-                        (hex.contains(p2(static_cast<T>(0.8), 0))) &&
+                                      static_cast<T>(6), _tol))     &&
+                        (hex.contains(p2(static_cast<T>(0.8), 0)))  &&
                         (!hex.contains(p2(0, static_cast<T>(0.9)))),
                         "a regular hexagon");
 
@@ -139,10 +139,10 @@ namespace
         const dm::circular_segment<car> half_segment(o, 1, 0, pi);
 
         D_TESTS_EXPECT( (d_tests_near(half_sector.closed_form_area(), pi / 2,
-                                      _tol)) &&
+                                      _tol))                                &&
                         (d_tests_near(half_segment.closed_form_area(), pi / 2,
-                                      _tol)) &&
-                        (half_sector.contains(p2(0, static_cast<T>(0.5)))) &&
+                                      _tol))                                &&
+                        (half_sector.contains(p2(0, static_cast<T>(0.5))))  &&
                         (!half_sector.contains(p2(0, static_cast<T>(-0.5)))),
                         "a half-disc sector and segment");
 
@@ -150,9 +150,9 @@ namespace
     }
 }  // namespace
 
-D_STATIC_ASSERT((dm::is_shape<dm::circle<> >::value) &&
+D_STATIC_ASSERT((dm::is_shape<dm::circle<> >::value)  &&
                 (dm::has_closed_form_area<dm::regular_polygon<
-                     dm::cartesian<2>, 7> >::value) &&
+                     dm::cartesian<2>, 7> >::value)   &&
                 (!dm::has_closed_form_centroid<dm::circular_sector<> >::value),
                 "the traits");
 

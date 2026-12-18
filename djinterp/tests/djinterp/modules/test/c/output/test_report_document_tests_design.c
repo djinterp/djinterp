@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/test/c/output/test_report_document_tests_design.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.13
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 #include "./test_report_document_tests.h"  // corresponding header
@@ -24,31 +24,33 @@
 // 1.  HELPERS
 //==============================================================================
 
-// d_tests_report_doc_options_now
+// dj_internal_tests_report_doc_options_now
 //   the options the next design emitter composes with.
-static struct dj_test_report_document_options d_tests_report_doc_options_now;
+static struct dj_test_report_document_options
+dj_internal_tests_report_doc_options_now;
 
 /*
-d_tests_report_doc_design
+d_internal_tests_report_doc_design
   Composes the whole report with the options set above.
 */
 static bool
-d_tests_report_doc_design(
+d_internal_tests_report_doc_design(
     const struct dj_test_report*  _report,
     const struct dj_doc_renderer* _renderer
 )
 {
-    return d_test_report_render_document(_report,
-                                         _renderer,
-                                         &d_tests_report_doc_options_now);
+    return d_test_report_render_document(
+               _report,
+               _renderer,
+               &dj_internal_tests_report_doc_options_now);
 }
 
 /*
-d_tests_report_doc_count
+d_internal_tests_report_doc_count
   How many times `_needle` is in `_text`.
 */
 static size_t
-d_tests_report_doc_count(
+d_internal_tests_report_doc_count(
     const char* _text,
     const char* _needle
 )
@@ -67,18 +69,18 @@ d_tests_report_doc_count(
 }
 
 /*
-d_tests_report_doc_is_pdf
+d_internal_tests_report_doc_is_pdf
   Whether `_bytes` look like a whole PDF: its header and its end.
 */
 static bool
-d_tests_report_doc_is_pdf(
+d_internal_tests_report_doc_is_pdf(
     const struct dj_string* _bytes
 )
 {
-    return ( (_bytes->size > 16u) &&
+    return ( (_bytes->size > 16u)  &&
              (memcmp(_bytes->text,
                      "%PDF-",
-                     5u) == 0) &&
+                     5u) == 0)     &&
              (strstr(_bytes->text + _bytes->size - 8u,
                      "%%EOF") != NULL) );
 }
@@ -140,8 +142,9 @@ d_tests_test_report_document_design(void)
     D_TEST_REQUIRE(d_tests_report_doc_sample(&report));
 
     // every block
-    d_test_report_document_options_init(&d_tests_report_doc_options_now);
-    D_TEST_REQUIRE(d_tests_report_doc_plain(&d_tests_report_doc_design,
+    d_test_report_document_options_init(
+        &dj_internal_tests_report_doc_options_now);
+    D_TEST_REQUIRE(d_tests_report_doc_plain(&d_internal_tests_report_doc_design,
                                             &report,
                                             &full));
     D_TEST_REQUIRE(strstr(d_test_report_text(&full),
@@ -160,12 +163,12 @@ d_tests_test_report_document_design(void)
                           '\f') == NULL);
 
     // none of the blocks
-    d_tests_report_doc_options_now.title_block      = false;
-    d_tests_report_doc_options_now.run_summary      = false;
-    d_tests_report_doc_options_now.suite_bands      = false;
-    d_tests_report_doc_options_now.card_bands       = false;
-    d_tests_report_doc_options_now.module_summaries = false;
-    D_TEST_REQUIRE(d_tests_report_doc_plain(&d_tests_report_doc_design,
+    dj_internal_tests_report_doc_options_now.title_block      = false;
+    dj_internal_tests_report_doc_options_now.run_summary      = false;
+    dj_internal_tests_report_doc_options_now.suite_bands      = false;
+    dj_internal_tests_report_doc_options_now.card_bands       = false;
+    dj_internal_tests_report_doc_options_now.module_summaries = false;
+    D_TEST_REQUIRE(d_tests_report_doc_plain(&d_internal_tests_report_doc_design,
                                             &report,
                                             &bare));
     D_TEST_REQUIRE(strstr(d_test_report_text(&bare),
@@ -181,13 +184,14 @@ d_tests_test_report_document_design(void)
     D_TEST_REQUIRE(bare.size < full.size);
 
     // a break before the second module, and none before the first
-    d_test_report_document_options_init(&d_tests_report_doc_options_now);
-    d_tests_report_doc_options_now.page_break_per_module = true;
-    D_TEST_REQUIRE(d_tests_report_doc_plain(&d_tests_report_doc_design,
+    d_test_report_document_options_init(
+        &dj_internal_tests_report_doc_options_now);
+    dj_internal_tests_report_doc_options_now.page_break_per_module = true;
+    D_TEST_REQUIRE(d_tests_report_doc_plain(&d_internal_tests_report_doc_design,
                                             &report,
                                             &text));
-    D_TEST_REQUIRE(d_tests_report_doc_count(d_test_report_text(&text),
-                                            "\f") == 1u);
+    D_TEST_REQUIRE(d_internal_tests_report_doc_count(d_test_report_text(&text),
+                                                     "\f") == 1u);
     D_TEST_REQUIRE(strchr(d_test_report_text(&text),
                           '\f') < strstr(d_test_report_text(&text),
                                          "beta"));
@@ -242,10 +246,10 @@ d_tests_test_report_document_pdf(void)
     D_TEST_REQUIRE(d_test_report_render_pdf_table(&report,
                                                   NULL,
                                                   &whole));
-    D_TEST_REQUIRE(d_tests_report_doc_is_pdf(&whole));
+    D_TEST_REQUIRE(d_internal_tests_report_doc_is_pdf(&whole));
     D_TEST_REQUIRE(d_test_report_render_pdf(&report,
                                             &paged));
-    D_TEST_REQUIRE(d_tests_report_doc_is_pdf(&paged));
+    D_TEST_REQUIRE(d_internal_tests_report_doc_is_pdf(&paged));
     D_TEST_REQUIRE(strstr(whole.text,
                           "/Count 1 >>") != NULL);
     D_TEST_REQUIRE(strstr(paged.text,

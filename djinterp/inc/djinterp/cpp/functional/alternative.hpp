@@ -51,14 +51,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it; below C++11 it is empty. Its concepts need
-* C++20.
+*   None: no knob of its own changes it. Below C++11 it is empty. Its concepts
+* need C++20.
 *
 *
 * path:      /inc/djinterp/cpp/functional/alternative.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.11
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -227,8 +227,7 @@ using alternative_value_type_t =
 //
 //   Example: aempty<maybe<int>>() -> nothing
 template<typename Alternative>
-D_NODISCARD
-D_CONSTEXPR
+D_NODISCARD D_CONSTEXPR
 auto
 aempty() -> decltype(alternative_traits<Alternative>::empty())
 {
@@ -245,8 +244,7 @@ aempty() -> decltype(alternative_traits<Alternative>::empty())
 //   Example: alt(nothing<int>(), just(7)) -> just(7)
 template<typename AlternativeA,
          typename AlternativeB>
-D_NODISCARD
-D_CONSTEXPR
+D_NODISCARD D_CONSTEXPR
 auto
 alt(
     AlternativeA&& _a,

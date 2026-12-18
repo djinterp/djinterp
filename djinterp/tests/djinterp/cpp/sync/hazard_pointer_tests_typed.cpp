@@ -230,8 +230,8 @@ bool tests_validate_clears_protection_when_it_gives_up()
 
     const bool first_now_cleared = (!domain.is_protected(&first_node));
 
-    return ( published_first    &&
-             (result == nullptr) &&
+    return ( published_first      &&
+             (result == nullptr)  &&
              first_now_cleared );
 #else
     return true;
@@ -285,8 +285,8 @@ bool tests_typed_clear_unpublishes()
 
     const bool cleared_after = (!domain.is_protected(&node));
 
-    return ( protected_before &&
-             cleared_after    &&
+    return ( protected_before  &&
+             cleared_after     &&
              hazard.valid() );
 #else
     return true;
@@ -321,8 +321,8 @@ bool tests_typed_on_an_exhausted_domain_is_invalid()
     starved.protect(&node);
     starved.clear();
 
-    return ( (!starved.valid())               &&
-             (!domain.is_protected(&node))    &&
+    return ( (!starved.valid())             &&
+             (!domain.is_protected(&node))  &&
              (result == &node) );   // it still returns the re-read value
 #else
     return true;

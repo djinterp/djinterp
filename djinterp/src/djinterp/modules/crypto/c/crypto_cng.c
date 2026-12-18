@@ -74,16 +74,16 @@ d_internal_cng_hash_begin(
 {
     struct dj_internal_cng* cng    = (struct dj_internal_cng*)_self;
     BCRYPT_HASH_HANDLE      handle = NULL;
-    const NTSTATUS          status = BCryptCreateHash(
-                                         (_alg == D_CRYPTO_ALG_SHA256)
-                                             ? cng->sha256
-                                             : cng->sha512,
-                                         &handle,
-                                         NULL,
-                                         0,
-                                         NULL,
-                                         0,
-                                         0);
+    const NTSTATUS          status =
+        BCryptCreateHash((_alg == D_CRYPTO_ALG_SHA256)
+                             ? cng->sha256
+                             : cng->sha512,
+                         &handle,
+                         NULL,
+                         0,
+                         NULL,
+                         0,
+                         0);
 
     if (!BCRYPT_SUCCESS(status))
     {
@@ -158,11 +158,11 @@ d_internal_cng_hash_finish(
 )
 {
     BCRYPT_HASH_HANDLE handle = d_internal_cng_handle(_state);
-    const NTSTATUS     status = BCryptFinishHash(
-                                    handle,
-                                    _digest,
-                                    (ULONG)d_crypto_digest_size(_alg),
-                                    0);
+    const NTSTATUS     status =
+        BCryptFinishHash(handle,
+                         _digest,
+                         (ULONG)d_crypto_digest_size(_alg),
+                         0);
 
     (void)_self;
     (void)BCryptDestroyHash(handle);

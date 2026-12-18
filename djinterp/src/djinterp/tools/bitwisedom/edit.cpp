@@ -39,10 +39,10 @@ namespace bitwisedom
 namespace
 {
 
-// BASES
+// bases
 //   constant: the names a new symbol takes, by its definition, in
 // DDefKind's order.
-const char* const BASES[DEF_KIND_COUNT] = {
+const char* const bases[DEF_KIND_COUNT] = {
     "FLAG", "FIELD", "VALUE", "VALUE", "COMBINED", "MACRO" };
 
 /**
@@ -98,8 +98,8 @@ judge(
     for (const DResolvedRow& each : _trial.named.rows)
     {
         // another symbol already has the name
-        if ( (each.id != _trial.added)       &&
-             (each.kind == DRowKind::symbol) &&
+        if ( (each.id != _trial.added)        &&
+             (each.kind == DRowKind::symbol)  &&
              (each.full == found->full) )
         {
             _trial.refused = found->full + " is already another symbol's "
@@ -222,7 +222,7 @@ fresh_name(
     return unique_name(_sheet,
                        (_kind == DRowKind::group)
                            ? std::string("Group")
-                           : std::string(BASES[index]));
+                           : std::string(bases[index]));
 }
 
 /*
@@ -524,8 +524,8 @@ move_by(
         const long target = static_cast<long>(i) + _step;
 
         // past either end
-        if ( (target < 0)                                           ||
-             (target >= static_cast<long>(parent->children.size())) ||
+        if ( (target < 0)                                            ||
+             (target >= static_cast<long>(parent->children.size()))  ||
              (_step == 0) )
         {
             return false;

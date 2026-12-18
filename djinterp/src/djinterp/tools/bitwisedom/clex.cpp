@@ -223,8 +223,8 @@ prefix_length(
 )
 {
     // 0x or 0b before a hexadecimal or binary number
-    if ( (_text.size() >= 2) &&
-         (_text[0] == '0')   &&
+    if ( (_text.size() >= 2)  &&
+         (_text[0] == '0')    &&
          ( (_base == 16) ||
            (_base == 2) ) )
     {
@@ -232,8 +232,8 @@ prefix_length(
     }
 
     // an octal number's prefix
-    if ( (_base == 8)        &&
-         (_text.size() >= 2) &&
+    if ( (_base == 8)         &&
+         (_text.size() >= 2)  &&
          (_text[0] == '0') )
     {
         // C2y's 0o prefix, or the plain leading zero
@@ -286,8 +286,8 @@ read_spelling(
     // the suffix, and whether it is upper-case
     for (std::size_t i = _suffix_at; i < _text.size(); ++i)
     {
-        _out.upper_suffix = ( (_out.upper_suffix) ||
-                              (_text[i] == 'U')   ||
+        _out.upper_suffix = ( (_out.upper_suffix)  ||
+                              (_text[i] == 'U')    ||
                               (_text[i] == 'L') );
     }
 
@@ -533,9 +533,9 @@ decode_literal(
            said);
     context.dialect = cpp_level(_level) ? d_lex_cpp_dialect(year)
                                         : d_lex_c_dialect(year);
-    context.target  = d_lex_target_preset(
-        (_model == DDataModel::llp64) ? D_LEX_TARGET_WINDOWS
-                                      : D_LEX_TARGET_UNIX);
+    context.target  =
+        d_lex_target_preset((_model == DDataModel::llp64) ? D_LEX_TARGET_WINDOWS
+                                                          : D_LEX_TARGET_UNIX);
     context.sink    = &sink;
 
     out.ok          = d_lex_literal_decode(&context,

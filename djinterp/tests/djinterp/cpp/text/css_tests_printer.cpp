@@ -51,13 +51,13 @@ d_tests_css_printer(void)
     sheet.add_style_rule("p").add_declaration("color",
                                               "red");
 
-    auto printer = make_css_printer(
-                       [&sunk](const char* _data, std::size_t _size)
-                       {
-                           sunk.append(_data,
-                                       _size);
-                       },
-                       DCssRenderMode::minified);
+    auto printer =
+        make_css_printer([&sunk](const char* _data, std::size_t _size)
+                         {
+                             sunk.append(_data,
+                                         _size);
+                         },
+                         DCssRenderMode::minified);
 
     printer.print(sheet);
     D_TESTS_TEXT_CHECK(sunk == sheet.render_to_minified_css());

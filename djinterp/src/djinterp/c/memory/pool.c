@@ -9,7 +9,7 @@
 * path:      /src/djinterp/c/memory/pool.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 #include "../../../../inc/djinterp/c/memory/pool.h"  // corresponding header
@@ -782,10 +782,9 @@ d_internal_pool_grow(
         return sized;
     }
 
-    const dj_mem_size block_bytes =
-        d_internal_pool_block_bytes(slots,
-                                    _pool->stride,
-                                    _pool->align);
+    const dj_mem_size block_bytes = d_internal_pool_block_bytes(slots,
+                                                                _pool->stride,
+                                                                _pool->align);
 
     // a block too large to count
     if (block_bytes == 0)
@@ -952,8 +951,8 @@ d_internal_pool_policy_accept(
     }
 #endif
 
-    return ( (_policy == D_POOL_POLICY_MONOTONIC) ||
-             (_policy == D_POOL_POLICY_FREE_LIST) ||
+    return ( (_policy == D_POOL_POLICY_MONOTONIC)  ||
+             (_policy == D_POOL_POLICY_FREE_LIST)  ||
              (_policy == D_POOL_POLICY_GENERATIONAL) );
 }
 
@@ -1454,13 +1453,12 @@ d_internal_pool_release_check(
     // FREE_LIST_FIRST and EXACT: the free list first
     if (_pool->double_release != (uint8_t)D_POOL_DOUBLE_RELEASE_BANDS_FIRST)
     {
-        const enum dj_mem_status status =
-            d_internal_pool_free_check(_pool,
-                                       *_index);
+        const enum dj_mem_status status = d_internal_pool_free_check(_pool,
+                                                                     *_index);
 
         // EXACT: released, and its bands damaged too
-        if ( (status == D_MEM_ERR_RELEASED) &&
-             (_pool->double_release == (uint8_t)D_POOL_DOUBLE_RELEASE_EXACT) &&
+        if ( (status == D_MEM_ERR_RELEASED)                                   &&
+             (_pool->double_release == (uint8_t)D_POOL_DOUBLE_RELEASE_EXACT)  &&
              (!d_internal_pool_bands_past_link(_pool,
                                                _slot)) )
         {
@@ -1999,8 +1997,8 @@ d_pool_cursor_valid(
     const struct dj_pool_cursor* _cursor
 )
 {
-    if ( (!_pool) ||
-         (!_cursor) ||
+    if ( (!_pool)    ||
+         (!_cursor)  ||
          (!_cursor->block) )
     {
         return false;
@@ -2044,8 +2042,8 @@ d_pool_next(
     struct dj_pool_cursor* _cursor
 )
 {
-    if ( (!_pool) ||
-         (!_cursor) ||
+    if ( (!_pool)    ||
+         (!_cursor)  ||
          (!_cursor->block) )
     {
         return;
@@ -2338,12 +2336,12 @@ static const struct dj_option_env_name d_internal_pool_readings[] =
 #   endif
 };
 
-// d_internal_pool_unbuilt
+// dj_internal_pool_unbuilt
 //   constant: the readings ruled but not built here, refused by name; none
 // when both the guard bands and the free-list walk are built.
 #   if !( (D_INTERNAL_MEM_REDZONE == 1) &&                                    \
           (D_INTERNAL_POOL_DOUBLE_FREE_CHECK == 1) )
-static const struct dj_option_env_name d_internal_pool_unbuilt[] =
+static const struct dj_option_env_name dj_internal_pool_unbuilt[] =
 {
 #       if (D_INTERNAL_MEM_REDZONE == 1)
     { "free_list_first", (int64_t)D_POOL_DOUBLE_RELEASE_FREE_LIST_FIRST },
@@ -2363,7 +2361,7 @@ static const struct dj_option_env_name d_internal_pool_unbuilt[] =
 #   if (D_INTERNAL_MEM_REDZONE == 1) && (D_INTERNAL_POOL_DOUBLE_FREE_CHECK == 1)
 #       define D_INTERNAL_POOL_UNBUILT        NULL
 #   else
-#       define D_INTERNAL_POOL_UNBUILT        d_internal_pool_unbuilt
+#       define D_INTERNAL_POOL_UNBUILT        dj_internal_pool_unbuilt
 #   endif
 
 // D_INTERNAL_POOL_UNBUILT_COUNT
@@ -2372,14 +2370,14 @@ static const struct dj_option_env_name d_internal_pool_unbuilt[] =
 #       define D_INTERNAL_POOL_UNBUILT_COUNT  0u
 #   else
 #       define D_INTERNAL_POOL_UNBUILT_COUNT                                  \
-            (sizeof(d_internal_pool_unbuilt) /                                \
-             sizeof(d_internal_pool_unbuilt[0]))
+            (sizeof(dj_internal_pool_unbuilt) /                               \
+             sizeof(dj_internal_pool_unbuilt[0]))
 #   endif
 
-// d_internal_pool_env_vars
+// dj_internal_pool_env_vars
 //   constant: the schema; the row's default is the knob's reading.
 static const struct dj_option_env_var
-d_internal_pool_env_vars[D_POOL_ENV_VAR_COUNT] =
+dj_internal_pool_env_vars[D_POOL_ENV_VAR_COUNT] =
 {
     D_OPTION_ENV_ROW_REFUSING(D_OPTION_ENV_KIND_CHOICE,
                               "double_release",
@@ -2406,7 +2404,7 @@ d_pool_env_vars
 const struct dj_option_env_var*
 d_pool_env_vars(void)
 {
-    return d_internal_pool_env_vars;
+    return dj_internal_pool_env_vars;
 }
 
 /*

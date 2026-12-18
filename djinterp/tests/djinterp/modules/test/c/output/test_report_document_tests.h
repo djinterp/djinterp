@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/modules/test/c/output/test_report_document_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.13
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 /*
@@ -151,9 +151,10 @@ d_tests_test_report_document_emit(void);
 
 #ifdef DTEST_SPEC_MODE
 
-// d_tests_report_document_content_rows
+// dj_internal_tests_report_document_content_rows
 //   constant: the content block's rows.
-static const struct dj_test_case_spec d_tests_report_document_content_rows[] =
+static const struct dj_test_case_spec
+dj_internal_tests_report_document_content_rows[] =
 {
     D_TEST_CASE(d_tests_test_report_document_keys,
                 "the three keys, to the widest places; NULL buffers"),
@@ -167,9 +168,10 @@ static const struct dj_test_case_spec d_tests_report_document_content_rows[] =
                 "plain renderer")
 };
 
-// d_tests_report_document_design_rows
+// dj_internal_tests_report_document_design_rows
 //   constant: the page design's block's rows.
-static const struct dj_test_case_spec d_tests_report_document_design_rows[] =
+static const struct dj_test_case_spec
+dj_internal_tests_report_document_design_rows[] =
 {
     D_TEST_CASE(d_tests_test_report_document_options,
                 "the defaults: every block, the slate palette, no breaks"),
@@ -181,9 +183,10 @@ static const struct dj_test_case_spec d_tests_report_document_design_rows[] =
                 "and one with a page a module")
 };
 
-// d_tests_report_document_layout_rows
+// dj_internal_tests_report_document_layout_rows
 //   constant: the layout tree's block's rows.
-static const struct dj_test_case_spec d_tests_report_document_layout_rows[] =
+static const struct dj_test_case_spec
+dj_internal_tests_report_document_layout_rows[] =
 {
     D_TEST_CASE(d_tests_test_report_document_tree,
                 "the frame, a section a module and one a unit, each with its "
@@ -198,9 +201,10 @@ static const struct dj_test_case_spec d_tests_report_document_layout_rows[] =
                 "checks all pass")
 };
 
-// d_tests_report_document_packaging_rows
+// dj_internal_tests_report_document_packaging_rows
 //   constant: the packaging block's rows.
-static const struct dj_test_case_spec d_tests_report_document_packaging_rows[] =
+static const struct dj_test_case_spec
+dj_internal_tests_report_document_packaging_rows[] =
 {
     D_TEST_CASE(d_tests_test_report_document_packaging_defaults,
                 "DTest's knobs over the library's; the container's name"),
@@ -211,57 +215,59 @@ static const struct dj_test_case_spec d_tests_report_document_packaging_rows[] =
                 "disk")
 };
 
-// d_tests_test_report_document_blocks
+// dj_internal_tests_test_report_document_blocks
 //   constant: the suite's blocks.
-static const struct dj_test_block_spec d_tests_test_report_document_blocks[] =
+static const struct dj_test_block_spec
+dj_internal_tests_test_report_document_blocks[] =
 {
     { "content",
       "the content keys, their formatting and their emitters",
-      d_tests_report_document_content_rows,
-      sizeof(d_tests_report_document_content_rows) /
-          sizeof(d_tests_report_document_content_rows[0]),
+      dj_internal_tests_report_document_content_rows,
+      sizeof(dj_internal_tests_report_document_content_rows) /
+          sizeof(dj_internal_tests_report_document_content_rows[0]),
       NULL,
       NULL,
       NULL,
       NULL },
     { "design",
       "the page design and the PDF",
-      d_tests_report_document_design_rows,
-      sizeof(d_tests_report_document_design_rows) /
-          sizeof(d_tests_report_document_design_rows[0]),
+      dj_internal_tests_report_document_design_rows,
+      sizeof(dj_internal_tests_report_document_design_rows) /
+          sizeof(dj_internal_tests_report_document_design_rows[0]),
       NULL,
       NULL,
       NULL,
       NULL },
     { "layout",
       "the report as a layout tree, through the interpreter",
-      d_tests_report_document_layout_rows,
-      sizeof(d_tests_report_document_layout_rows) /
-          sizeof(d_tests_report_document_layout_rows[0]),
+      dj_internal_tests_report_document_layout_rows,
+      sizeof(dj_internal_tests_report_document_layout_rows) /
+          sizeof(dj_internal_tests_report_document_layout_rows[0]),
       NULL,
       NULL,
       NULL,
       NULL },
     { "packaging",
       "the packaging's defaults, the bundle and the emitters",
-      d_tests_report_document_packaging_rows,
-      sizeof(d_tests_report_document_packaging_rows) /
-          sizeof(d_tests_report_document_packaging_rows[0]),
+      dj_internal_tests_report_document_packaging_rows,
+      sizeof(dj_internal_tests_report_document_packaging_rows) /
+          sizeof(dj_internal_tests_report_document_packaging_rows[0]),
       NULL,
       NULL,
       NULL,
       NULL }
 };
 
-// d_tests_test_report_document_module
+// dj_internal_tests_test_report_document_module
 //   constant: the suite.
-static const struct dj_test_module_spec d_tests_test_report_document_module =
+static const struct dj_test_module_spec
+dj_internal_tests_test_report_document_module =
 {
     "test_report_document",
     "test.output: DTest's C documents",
-    d_tests_test_report_document_blocks,
-    sizeof(d_tests_test_report_document_blocks) /
-        sizeof(d_tests_test_report_document_blocks[0]),
+    dj_internal_tests_test_report_document_blocks,
+    sizeof(dj_internal_tests_test_report_document_blocks) /
+        sizeof(dj_internal_tests_test_report_document_blocks[0]),
     NULL,
     NULL
 };
@@ -272,7 +278,7 @@ D_STATIC_INLINE
 const struct dj_test_module_spec*
 d_tests_test_report_document_spec(void)
 {
-    return &d_tests_test_report_document_module;
+    return &dj_internal_tests_test_report_document_module;
 }
 
 #endif  // DTEST_SPEC_MODE

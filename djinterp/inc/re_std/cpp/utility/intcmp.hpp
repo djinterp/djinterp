@@ -46,14 +46,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+*   None: no knob of its own changes it. The language level config.hpp finds
 * chooses what it declares.
 *
 *
 * path:      /inc/re_std/cpp/utility/intcmp.hpp
 * link(s):   TBA
 * author(s): re_std team                                     created: 2026.05.09
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 #ifndef RE_STD_UTILITY_INTCMP_HPP

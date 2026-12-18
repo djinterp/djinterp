@@ -41,12 +41,13 @@
 * HOW TO USE
 * ----------
 *   Start from a preset or a default-constructed set, change what matters, and
-* pass it to archive():
+* pass it to try_archive():
 *
 *     DArchiveOptions opt = level_options(9);
+*     byte_blob       blob;
 *
 *     opt.comment = "nightly";
-*     byte_blob blob = archive<formats::zip>(entries, opt);
+*     status s    = try_archive<formats::zip>(entries, blob, opt);
 *
 *   describe_diff_from_default says what a set changes.
 *
@@ -69,7 +70,7 @@
 * path:      /inc/djinterp/cpp/util/archive/archive_options.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 /*

@@ -20,14 +20,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+*   None: no knob of its own changes it. The language level config.hpp finds
 * chooses what it declares.
 *
 *
 * path:      /inc/re_std/cpp/functional/invoke_r.hpp
 * link(s):   TBA
 * author(s): re_std                                          created: 2026.05.07
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 #ifndef RE_STD_FUNCTIONAL_INVOKE_R_HPP
@@ -42,6 +42,7 @@
 #include "../type_traits/type_traits.hpp"  // enable_if, is_same
 #include "../utility/forward.hpp"          // forward
 #include "./invoke.hpp"                    // invoke
+
 
 namespace re_std
 {

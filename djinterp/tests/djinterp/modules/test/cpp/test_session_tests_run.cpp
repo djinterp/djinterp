@@ -37,14 +37,14 @@ bool tests_session_run_handler_empty_tree()
 
     const DSessionVerdict v = s.run(h);
 
-    return ( (v == DSessionVerdict::empty) &&
-             (s.passed().value()  == 0)    &&
-             (s.failed().value()  == 0)    &&
-             (s.skipped().value() == 0)    &&
-             (s.pending().value() == 0)    &&
-             (s.errors().value()  == 0)    &&
-             (s.total()           == 0)    &&
-             (s.is_finished()     == true) &&
+    return ( (v == DSessionVerdict::empty)  &&
+             (s.passed().value()  == 0)     &&
+             (s.failed().value()  == 0)     &&
+             (s.skipped().value() == 0)     &&
+             (s.pending().value() == 0)     &&
+             (s.errors().value()  == 0)     &&
+             (s.total()           == 0)     &&
+             (s.is_finished()     == true)  &&
              (s.timer().running() == false) );
 }
 
@@ -71,13 +71,13 @@ bool tests_session_run_handler_all_statuses()
 
     const DSessionVerdict v = s.run(h);
 
-    return ( (s.passed().value()  == 1)     &&
-             (s.failed().value()  == 1)     &&
-             (s.skipped().value() == 1)     &&
-             (s.errors().value()  == 1)     &&
-             (s.pending().value() == 1)     &&   // the conjunctive root
-             (s.total()           == 5)     &&
-             (v == DSessionVerdict::failed) &&
+    return ( (s.passed().value()  == 1)      &&
+             (s.failed().value()  == 1)      &&
+             (s.skipped().value() == 1)      &&
+             (s.errors().value()  == 1)      &&
+             (s.pending().value() == 1)      &&   // the conjunctive root
+             (s.total()           == 5)      &&
+             (v == DSessionVerdict::failed)  &&
              (s.is_finished()     == true) );
 }
 
@@ -100,12 +100,12 @@ bool tests_session_run_handler_all_pass_pending_root()
 
     const DSessionVerdict v = s.run(h);
 
-    return ( (s.passed().value()  == 2)      &&
-             (s.failed().value()  == 0)      &&
-             (s.skipped().value() == 0)      &&
-             (s.errors().value()  == 0)      &&
-             (s.pending().value() == 1)      &&   // the conjunctive root
-             (v == DSessionVerdict::pending) &&
+    return ( (s.passed().value()  == 2)       &&
+             (s.failed().value()  == 0)       &&
+             (s.skipped().value() == 0)       &&
+             (s.errors().value()  == 0)       &&
+             (s.pending().value() == 1)       &&   // the conjunctive root
+             (v == DSessionVerdict::pending)  &&
              (s.is_finished()     == true) );
 }
 
@@ -135,10 +135,10 @@ bool tests_session_run_handler_and_tree_prebuilt_passed()
     const DSessionVerdict v =
         s.run(h, static_cast<session_type::tree_type&&>(built));
 
-    return ( (s.tree().size()     == 2)     &&
-             (s.passed().value()  == 2)     &&
-             (s.pending().value() == 0)     &&
-             (v == DSessionVerdict::passed) &&
+    return ( (s.tree().size()     == 2)      &&
+             (s.passed().value()  == 2)      &&
+             (s.pending().value() == 0)      &&
+             (v == DSessionVerdict::passed)  &&
              (s.is_finished()     == true) );
 }
 
@@ -168,9 +168,9 @@ bool tests_session_run_handler_not_idle_skips_walk()
 
     const DSessionVerdict v = s.run(h);
 
-    return ( (v == DSessionVerdict::passed) &&   // from passed==5, not a walk
-             (s.passed().value() == 5)      &&   // counters untouched
-             (s.failed().value() == 0)      &&   // failing leaf NOT counted
+    return ( (v == DSessionVerdict::passed)  &&   // from passed==5, not a walk
+             (s.passed().value() == 5)       &&   // counters untouched
+             (s.failed().value() == 0)       &&   // failing leaf NOT counted
              (s.is_running()     == true) );      // state unchanged
 }
 
@@ -201,8 +201,8 @@ bool tests_session_run_handler_and_tree_not_idle_no_move()
     const DSessionVerdict v =
         s.run(h, static_cast<session_type::tree_type&&>(built));
 
-    return ( (v == DSessionVerdict::empty) &&   // counters still 0
-             (s.tree().size() == 0)        &&   // built NOT moved in
+    return ( (v == DSessionVerdict::empty)  &&   // counters still 0
+             (s.tree().size() == 0)         &&   // built NOT moved in
              (s.is_running()  == true) );        // state unchanged
 }
 

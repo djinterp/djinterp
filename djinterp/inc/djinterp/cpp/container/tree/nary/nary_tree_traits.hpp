@@ -38,13 +38,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it; below C++17 it is empty.
+*   None: no knob of its own changes it. Below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/tree/nary/nary_tree_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.08
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -808,8 +808,8 @@ struct DUsesIndexHandles
     using handle = root_handle_type_t<Type>;
 
     static D_CONSTEXPR bool value =
-        ( std::is_integral<handle>::value &&
-          !std::is_same<handle, bool>::value &&
+        ( std::is_integral<handle>::value     &&
+          !std::is_same<handle, bool>::value  &&
           !std::is_void<handle>::value );
 };
 
@@ -959,8 +959,8 @@ template<typename Type>
 struct is_arena_backed
 {
     static D_CONSTEXPR bool value =
-        ( has_payload_type<Type>::value    &&
-          has_link_policy_type<Type>::value &&
+        ( has_payload_type<Type>::value      &&
+          has_link_policy_type<Type>::value  &&
           DUsesIndexHandles<Type>::value );
 };
 
@@ -1144,8 +1144,8 @@ NS_INTERNAL
 
         // binary: left + right, no LCRS
         static D_CONSTEXPR bool has_bin =
-            ( !has_lcrs &&
-              !has_cont &&
+            ( !has_lcrs  &&
+              !has_cont  &&
               !has_edge );
         // (binary detection deferred to node_traits for left/right; here we
         // only mark it if nothing else applies)
@@ -1290,8 +1290,8 @@ template<typename Type>
 struct has_o1_detach
 {
     static D_CONSTEXPR bool value =
-        ( has_prev_sibling_access<Type>::value &&
-          has_next_sibling_access<Type>::value &&
+        ( has_prev_sibling_access<Type>::value  &&
+          has_next_sibling_access<Type>::value  &&
           has_parent_access<const Type&>::value );
 };
 
@@ -1335,7 +1335,7 @@ struct is_nary_tree
 
     static D_CONSTEXPR bool value =
         ( has_root_method<Type>::value &&
-          ( strategy == DNaryChildAccess::lcrs      ||
+          ( strategy == DNaryChildAccess::lcrs       ||
             strategy == DNaryChildAccess::container  ||
             strategy == DNaryChildAccess::edges      ||
             strategy == DNaryChildAccess::hybrid ) );
@@ -1431,8 +1431,8 @@ struct DNaryTreeClass
     static D_CONSTEXPR bool bidirectional_siblings =
         ( has_next_sibling && has_prev_sibling );
     static D_CONSTEXPR bool fully_navigable =
-        ( has_first_child && has_last_child &&
-          has_next_sibling && has_prev_sibling &&
+        ( has_first_child && has_last_child     &&
+          has_next_sibling && has_prev_sibling  &&
           has_parent );
 
     // 13.5   Handle Form

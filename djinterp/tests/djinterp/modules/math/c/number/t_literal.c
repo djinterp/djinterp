@@ -342,9 +342,9 @@ d_tests_ref_decimal(
     }
 
     // more digits than an exact decimal has, or past the reference
-    if ( (many) ||
-         (count > D_TESTS_EXACT_MOST) ||
-         (e >= 20) ||
+    if ( (many)                        ||
+         (count > D_TESTS_EXACT_MOST)  ||
+         (e >= 20)                     ||
          (e <= -118) )
     {
         result.kind = D_TESTS_REF_BEYOND;
@@ -482,9 +482,9 @@ d_tests_ref_of(
     common = (n_zeros < d_zeros) ? n_zeros : d_zeros;
 
     // a term past the reference's digits is past two words
-    if ( (d_tests_significant(_text, n_start, slash - common, &first) > 75u) ||
+    if ( (d_tests_significant(_text, n_start, slash - common, &first) > 75u)  ||
          (d_tests_significant(_text, d_start, _length - common, &first) >
-          75u) ||
+          75u)                                                                ||
          ( (mixed) &&
            (d_tests_significant(_text, w_start, w_end, &first) > 75u) ) )
     {
@@ -585,8 +585,8 @@ d_tests_is_error(
     enum dj_math_value_error _code
 )
 {
-    return ( (_v.kind == D_MATH_VALUE_ERROR) &&
-             (_v.code == (int)_code) &&
+    return ( (_v.kind == D_MATH_VALUE_ERROR)  &&
+             (_v.code == (int)_code)          &&
              (_v.flags == 0u) );
 }
 
@@ -605,10 +605,10 @@ d_tests_exact_value(
 
     // the kind and the form
     if ( ( (_v.kind != D_MATH_VALUE_INTEGER) &&
-           (_v.kind != D_MATH_VALUE_RATIONAL) ) ||
-         ( (_v.kind == D_MATH_VALUE_INTEGER) != (_v.exact.den == 1) ) ||
-         (!d_tests_in_one_form(_v.exact)) ||
-         (_v.flags != 0u) ||
+           (_v.kind != D_MATH_VALUE_RATIONAL) )                        ||
+         ( (_v.kind == D_MATH_VALUE_INTEGER) != (_v.exact.den == 1) )  ||
+         (!d_tests_in_one_form(_v.exact))                              ||
+         (_v.flags != 0u)                                              ||
          (_v.real != 0.0L) )
     {
         return false;
@@ -659,8 +659,8 @@ d_tests_check_decimal_types(
     (void)d_math_decimal_to_ld(&ld_text, _text, _length);
 
     // an exact 0 has no sign; the text's 0 may
-    return ( (f_value == f_text) &&
-             (d_value == d_text) &&
+    return ( (f_value == f_text)  &&
+             (d_value == d_text)  &&
              (ld_value == ld_text) );
 }
 
@@ -708,8 +708,8 @@ d_tests_check(
         ok = (d_math_decimal_to_ld(&nearest, _text, _length) ==
               D_MATH_DECIMAL_OVERFLOW)
                  ? d_tests_is_error(value, D_MATH_VALUE_ERROR_RANGE)
-                 : ( (value.kind == D_MATH_VALUE_LONG_DOUBLE) &&
-                     (value.flags == D_MATH_VALUE_FLAG_INEXACT) &&
+                 : ( (value.kind == D_MATH_VALUE_LONG_DOUBLE)    &&
+                     (value.flags == D_MATH_VALUE_FLAG_INEXACT)  &&
                      (d_tests_same(value.real, nearest)) );
     }
     else if (d_tests_ref_fits(&ref))
@@ -721,8 +721,8 @@ d_tests_check(
     else
     {
         // the nearest long double, flagged; for a decimal, decimal.h's
-        ok = ( (value.kind == D_MATH_VALUE_LONG_DOUBLE) &&
-               (value.flags == D_MATH_VALUE_FLAG_INEXACT) &&
+        ok = ( (value.kind == D_MATH_VALUE_LONG_DOUBLE)    &&
+               (value.flags == D_MATH_VALUE_FLAG_INEXACT)  &&
                ( (d_tests_big_is_zero(ref.n))
                      ? d_tests_is_plus_zero(value.real)
                      : d_tests_nearest_ldbl(ref.negative, ref.n, ref.d,
@@ -748,9 +748,9 @@ d_tests_check(
         longer[_length] = ';';
         value           = d_math_value_from_bool(true);
         d_tests_expect( (d_math_literal_length(longer, _length + 1u) ==
-                         _length) &&
+                         _length)                                 &&
                         (!d_math_literal_to_value(&value, longer,
-                                                  _length + 1u)) &&
+                                                  _length + 1u))  &&
                         (value.kind == D_MATH_VALUE_BOOLEAN),
                         "a character after it: measured apart, no value",
                         _text, _length, _line );
@@ -826,8 +826,8 @@ d_tests_syntax(void)
         }
         else
         {
-            D_TESTS_EXPECT( (!d_math_literal_to_value(&value, text, length)) &&
-                            (value.kind == D_MATH_VALUE_BOOLEAN) &&
+            D_TESTS_EXPECT( (!d_math_literal_to_value(&value, text, length))  &&
+                            (value.kind == D_MATH_VALUE_BOOLEAN)              &&
                             (value.code == 1),
                             "no literal: no value, nothing stored", text,
                             length );
@@ -835,8 +835,8 @@ d_tests_syntax(void)
     }
 
     // the length given, not the NUL, ends the text
-    D_TESTS_EXPECT( (d_math_literal_length("1/23", 3u) == 3u) &&
-                    (d_math_literal_length("1 1/2", 4u) == 1u) &&
+    D_TESTS_EXPECT( (d_math_literal_length("1/23", 3u) == 3u)   &&
+                    (d_math_literal_length("1 1/2", 4u) == 1u)  &&
                     (d_math_literal_length("12/", 2u) == 2u),
                     "a length short of the NUL", "1/23", 4u );
     d_tests_check("1/23", 3u, __LINE__);
@@ -863,8 +863,8 @@ d_tests_known_exact(
 
     (void)d_math_literal_to_value(&value, _text, length);
     d_tests_expect( ( (value.kind == D_MATH_VALUE_INTEGER) ||
-                      (value.kind == D_MATH_VALUE_RATIONAL) ) &&
-                    (value.exact.num == _num) &&
+                      (value.kind == D_MATH_VALUE_RATIONAL) )  &&
+                    (value.exact.num == _num)                  &&
                     (value.exact.den == _den),
                     "the known exact value", _text, length, _line );
     d_tests_check(_text, length, _line);
@@ -892,8 +892,8 @@ d_tests_known_other(
     d_tests_expect( (_code != 0)
                         ? ( (value.kind == D_MATH_VALUE_ERROR) &&
                             (value.code == _code) )
-                        : ( (value.kind == D_MATH_VALUE_LONG_DOUBLE) &&
-                            (value.flags == D_MATH_VALUE_FLAG_INEXACT) &&
+                        : ( (value.kind == D_MATH_VALUE_LONG_DOUBLE)    &&
+                            (value.flags == D_MATH_VALUE_FLAG_INEXACT)  &&
                             (d_tests_same(value.real, real)) ),
                     "the known value", _text, length, _line );
 
@@ -1217,8 +1217,8 @@ d_tests_plain(
     for (i = 0; i < count; ++i)
     {
         // the point
-        if ( (_k > 0) &&
-             (_k < count) &&
+        if ( (_k > 0)      &&
+             (_k < count)  &&
              (i == (count - _k)) )
         {
             *_at++ = '.';
@@ -1598,8 +1598,8 @@ d_tests_fractions(
         const bool          mixed = (i >= _count);
         struct dj_tests_big n     = d_tests_random_big(top);
         struct dj_tests_big d     = d_tests_random_big(top);
-        struct dj_tests_big w     = d_tests_random_big(
-                                        (mixed) ? (D_TESTS_WORD + 4) : 0);
+        struct dj_tests_big w     =
+            d_tests_random_big((mixed) ? (D_TESTS_WORD + 4) : 0);
         struct dj_tests_big g     = d_tests_random_big(24);
         const int           zeros = (d_tests_below(5L) == 0)
                                         ? (int)d_tests_below(45L) : 0;
@@ -1607,8 +1607,8 @@ d_tests_fractions(
 
         // a common factor, where the terms stay small enough; or, now and
         // then, one of two words, over small cofactors
-        if ( (d_tests_big_bits(n) < 100) &&
-             (d_tests_big_bits(d) < 100) &&
+        if ( (d_tests_big_bits(n) < 100)  &&
+             (d_tests_big_bits(d) < 100)  &&
              (!d_tests_big_is_zero(g)) )
         {
             n = d_tests_big_mul(n, g);
@@ -1728,8 +1728,8 @@ d_tests_long_texts(void)
 
     length = d_tests_long_text("-", "3/", true, "6");
     (void)d_math_literal_to_value(&value, g_long, length);
-    D_TESTS_EXPECT( (value.kind == D_MATH_VALUE_RATIONAL) &&
-                    (value.exact.num == -1) &&
+    D_TESTS_EXPECT( (value.kind == D_MATH_VALUE_RATIONAL)  &&
+                    (value.exact.num == -1)                &&
                     (value.exact.den == 2),
                     "a million leading zeros on both terms: -1/2", g_long,
                     length );
@@ -1739,8 +1739,8 @@ d_tests_long_texts(void)
     length = length + (size_t)D_TESTS_LONG_ZEROS;
     g_long[length] = '\0';
     (void)d_math_literal_to_value(&value, g_long, length);
-    D_TESTS_EXPECT( (value.kind == D_MATH_VALUE_RATIONAL) &&
-                    (value.exact.num == 7) &&
+    D_TESTS_EXPECT( (value.kind == D_MATH_VALUE_RATIONAL)  &&
+                    (value.exact.num == 7)                 &&
                     (value.exact.den == 2),
                     "a million zeros ending both terms: 7/2", g_long,
                     length );
@@ -1782,8 +1782,8 @@ d_tests_constexpr_literal(
 }
 
 static_assert( (d_tests_constexpr_literal("0.1", 3u).kind ==
-                D_MATH_VALUE_RATIONAL) &&
-               (d_tests_constexpr_literal("0.1", 3u).exact.num == 1) &&
+                D_MATH_VALUE_RATIONAL)                                &&
+               (d_tests_constexpr_literal("0.1", 3u).exact.num == 1)  &&
                (d_tests_constexpr_literal("0.1", 3u).exact.den == 10),
                "0.1 is 1/10 as a constant expression" );
 static_assert( (d_tests_constexpr_literal("-1 1/2", 6u).exact.num == -3) &&
@@ -1807,13 +1807,13 @@ static_assert( d_math_literal_length("12 3/4x", 7u) == 6u,
 static void
 d_tests_constant_evaluation(void)
 {
-    D_TESTS_EXPECT( (d_tests_constexpr_literal("0.1", 3u).exact.den == 10) &&
+    D_TESTS_EXPECT( (d_tests_constexpr_literal("0.1", 3u).exact.den == 10)  &&
                     (d_tests_constexpr_literal("-1 1/2", 6u).exact.num ==
-                     -3) &&
+                     -3)                                                    &&
                     (d_tests_constexpr_literal("1/0", 3u).code ==
-                     (int)D_MATH_VALUE_ERROR_POLE) &&
+                     (int)D_MATH_VALUE_ERROR_POLE)                          &&
                     (d_tests_constexpr_literal("1e30", 4u).flags ==
-                     D_MATH_VALUE_FLAG_INEXACT) &&
+                     D_MATH_VALUE_FLAG_INEXACT)                             &&
                     (d_math_literal_length("12 3/4x", 7u) == 6u),
                     "the constant expressions, at run time", "", 0u );
 

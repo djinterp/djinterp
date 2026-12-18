@@ -285,9 +285,9 @@ peg::DProgram assemble(
 
         ins.m_op = it.m_op;
 
-        const bool branches = ( (it.m_op == peg::CHOICE) ||
-                                (it.m_op == peg::JUMP)   ||
-                                (it.m_op == peg::CALL)   ||
+        const bool branches = ( (it.m_op == peg::CHOICE)  ||
+                                (it.m_op == peg::JUMP)    ||
+                                (it.m_op == peg::CALL)    ||
                                 (it.m_op == peg::COMMIT) );
 
         if (branches)
@@ -614,10 +614,10 @@ struct DParser
     {
         std::vector<DNodePtr> items;
 
-        while (!( (peek().m_kind == DTk::end) ||
-                  is_pun("|")              ||
-                  is_pun(";")              ||
-                  is_pun(")")              ))
+        while (!( (peek().m_kind == DTk::end)  ||
+                  is_pun("|")                  ||
+                  is_pun(";")                  ||
+                  is_pun(")")                  ))
         {
             items.push_back(postfix());
         }

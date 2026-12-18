@@ -53,11 +53,11 @@ d_crypto_pbkdf2(
     static const unsigned char NOTHING[1] = { 0 };
     const size_t               digest_size = d_crypto_digest_size(_alg);
 
-    if ( (digest_size == 0) ||
-         (!_out) ||
-         (_iterations == 0) ||
+    if ( (digest_size == 0)        ||
+         (!_out)                   ||
+         (_iterations == 0)        ||
          ( (!_password) &&
-           (_password_size > 0) ) ||
+           (_password_size > 0) )  ||
          ( (!_salt) &&
            (_salt_size > 0) ) )
     {
@@ -430,16 +430,16 @@ d_crypto_scrypt(
     size_t                  _out_size
 )
 {
-    if ( (!_out) ||
+    if ( (!_out)                                     ||
          ( (!_password) &&
-           (_password_size > 0) ) ||
+           (_password_size > 0) )                    ||
          ( (!_salt) &&
-           (_salt_size > 0) ) ||
-         (_log2_n < 1u) ||
-         (_log2_n > 63u) ||
-         (_r < 1u) ||
-         (_p < 1u) ||
-         ((uint64_t)_r * _p >= ((uint64_t)1 << 30)) ||
+           (_salt_size > 0) )                        ||
+         (_log2_n < 1u)                              ||
+         (_log2_n > 63u)                             ||
+         (_r < 1u)                                   ||
+         (_p < 1u)                                   ||
+         ((uint64_t)_r * _p >= ((uint64_t)1 << 30))  ||
          ((uint64_t)_log2_n >= 16u * (uint64_t)_r) )
     {
         return D_CRYPTO_STATUS_INVALID;
@@ -457,9 +457,9 @@ d_crypto_scrypt(
     const uint64_t block_bytes = 128u * (uint64_t)_r;
     const uint64_t cap         = D_INTERNAL_CRYPTO_SCRYPT_BYTES_MAX;
 
-    if ( (block_bytes > (cap >> _log2_n)) ||
-         (block_bytes * _p > cap) ||
-         ((block_bytes << _log2_n) > (uint64_t)((size_t)-1)) ||
+    if ( (block_bytes > (cap >> _log2_n))                     ||
+         (block_bytes * _p > cap)                             ||
+         ((block_bytes << _log2_n) > (uint64_t)((size_t)-1))  ||
          (block_bytes * _p > (uint64_t)((size_t)-1)) )
     {
         return D_CRYPTO_STATUS_SIZE;
@@ -479,8 +479,8 @@ d_crypto_scrypt(
     xy    = (uint32_t*)malloc(2u * words * sizeof(uint32_t));
     b     = (unsigned char*)malloc(b_bytes);
 
-    if ( (!table) ||
-         (!xy) ||
+    if ( (!table)  ||
+         (!xy)     ||
          (!b) )
     {
         free(table);

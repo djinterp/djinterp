@@ -171,7 +171,7 @@ bool tests_ana_produces_structure()
     ok = ok && (n.out().m_is_zero == false);
     ok = ok && (n.out().m_succ.out().m_is_zero == false);
     ok = ok && (n.out().m_succ.out().m_succ.out().m_is_zero == false);
-    ok = ok &&
+    ok = ok  &&
          (n.out().m_succ.out().m_succ.out().m_succ.out().m_is_zero == true);
 
     auto down = [](int _n) -> list_f<int>
@@ -182,7 +182,7 @@ bool tests_ana_produces_structure()
     ok = ok && (l.out().m_head == 3);
     ok = ok && (l.out().m_tail.out().m_head == 2);
     ok = ok && (l.out().m_tail.out().m_tail.out().m_head == 1);
-    ok = ok &&
+    ok = ok  &&
          (l.out().m_tail.out().m_tail.out().m_tail.out().m_is_nil == true);
 
     return ok;

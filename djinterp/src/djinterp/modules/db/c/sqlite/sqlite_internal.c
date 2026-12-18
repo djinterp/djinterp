@@ -294,11 +294,11 @@ bool d_internal_sqlite_only_space(
     // each character, comment or separator, until something else
     while (*at != '\0')
     {
-        if ( (*at == ' ')  ||
-             (*at == '\t') ||
-             (*at == '\n') ||
-             (*at == '\f') ||
-             (*at == '\r') ||
+        if ( (*at == ' ')   ||
+             (*at == '\t')  ||
+             (*at == '\n')  ||
+             (*at == '\f')  ||
+             (*at == '\r')  ||
              (*at == ';') )
         {
             ++at;
@@ -719,8 +719,8 @@ int d_internal_sqlite_finish(
     const int finalized = sqlite3_finalize(_statement);
 
     // SQLITE_ROW and SQLITE_DONE are a step's successes
-    if ( (_result == SQLITE_OK)  ||
-         (_result == SQLITE_ROW) ||
+    if ( (_result == SQLITE_OK)   ||
+         (_result == SQLITE_ROW)  ||
          (_result == SQLITE_DONE) )
     {
         return finalized;
@@ -1197,8 +1197,8 @@ d_internal_sqlite_declared_type(
         return D_DB_TYPE_BIG_INTEGER;
     }
 
-    if ( (d_internal_sqlite_names_word(_declared, "CHAR")) ||
-         (d_internal_sqlite_names_word(_declared, "CLOB")) ||
+    if ( (d_internal_sqlite_names_word(_declared, "CHAR"))  ||
+         (d_internal_sqlite_names_word(_declared, "CLOB"))  ||
          (d_internal_sqlite_names_word(_declared, "TEXT")) )
     {
         return D_DB_TYPE_STRING;
@@ -1209,8 +1209,8 @@ d_internal_sqlite_declared_type(
         return D_DB_TYPE_BINARY;
     }
 
-    if ( (d_internal_sqlite_names_word(_declared, "REAL")) ||
-         (d_internal_sqlite_names_word(_declared, "FLOA")) ||
+    if ( (d_internal_sqlite_names_word(_declared, "REAL"))  ||
+         (d_internal_sqlite_names_word(_declared, "FLOA"))  ||
          (d_internal_sqlite_names_word(_declared, "DOUB")) )
     {
         return D_DB_TYPE_FLOATING_POINT;

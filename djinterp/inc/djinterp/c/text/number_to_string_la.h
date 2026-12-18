@@ -11,9 +11,9 @@
 * HOW TO USE
 * ----------
 *   Size a buffer with D_NTS_LA_I64_BUFFER_SIZE and pass it with the value and
-* the flags: nts_la_cardinal_i64(buffer, sizeof(buffer), 1234,
+* the flags: d_nts_la_cardinal_i64(buffer, sizeof(buffer), 1234,
 * D_NTS_LA_FLAGS_DEFAULT) writes "mille ducenti triginta quattuor", and
-* nts_la_ordinal_abbrev_i64 with 21 writes "XXI.". Each function returns the
+* d_nts_la_ordinal_abbrev_i64 with 21 writes "XXI.". Each function returns the
 * length the text needs, so a NULL buffer measures it first.
 *
 * OPTIONS
@@ -21,9 +21,9 @@
 *   Each call's flags: D_NTS_LA_FLAG_COMMAS, D_NTS_LA_FLAG_ET, and the forms
 * past 3999 in D_NTS_LA_FLAG_LARGE and D_NTS_LA_FLAG_FALLBACK; or
 * D_NTS_LA_FLAGS_PROGRAM, for the program's. A struct dj_nts_la_large given to
-* nts_la_ordinal_abbrev_i64_with chooses the forms past 3999 for one call. The
-* program's flags and forms are what nts_la_set_program_flags,
-* nts_la_set_program_large and the djin nts_la (number_to_string_djin.h) set.
+* d_nts_la_ordinal_abbrev_i64_with chooses the forms past 3999 for one call. The
+* program's flags and forms are what d_nts_la_set_program_flags,
+* d_nts_la_set_program_large and the djin nts_la (number_to_string_djin.h) set.
 *
 * CONFIGURATION
 * -------------
@@ -37,7 +37,7 @@
 * path:      /inc/djinterp/c/text/number_to_string_la.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -105,7 +105,7 @@ enum dj_nts_la_flag
 // 1.1.2
 // D_NTS_LA_FLAGS_PROGRAM
 //   constant: passed as a call's flags, takes the program's in their place
-// (nts_la_program_flags).
+// (d_nts_la_program_flags).
 #define D_NTS_LA_FLAGS_PROGRAM 0x80000000u
 
 // 1.2    Forms past 3999
@@ -194,7 +194,7 @@ struct dj_nts_la_large
  *         more when the text was cut short.
  */
 size_t
-nts_la_cardinal_i64(
+d_nts_la_cardinal_i64(
     char*    _dst,
     size_t   _dst_cap,
     int64_t  _value,
@@ -215,7 +215,7 @@ nts_la_cardinal_i64(
  *         more when the text was cut short.
  */
 size_t
-nts_la_ordinal_i64(
+d_nts_la_ordinal_i64(
     char*    _dst,
     size_t   _dst_cap,
     int64_t  _value,
@@ -240,7 +240,7 @@ nts_la_ordinal_i64(
  *         when the form refuses the value.
  */
 size_t
-nts_la_ordinal_abbrev_i64(
+d_nts_la_ordinal_abbrev_i64(
     char*    _dst,
     size_t   _dst_cap,
     int64_t  _value,
@@ -248,8 +248,8 @@ nts_la_ordinal_abbrev_i64(
 );
 
 /**
- * @brief nts_la_ordinal_abbrev_i64, with the forms past 3999 given by a record
- *        as well.
+ * @brief d_nts_la_ordinal_abbrev_i64, with the forms past 3999 given by a
+ *        record as well.
  *
  * @note Each field of _large that is given wins over the flags', and each of
  *       the flags' fields that is given wins over the program's.
@@ -265,7 +265,7 @@ nts_la_ordinal_abbrev_i64(
  *         when the form refuses the value.
  */
 size_t
-nts_la_ordinal_abbrev_i64_with(
+d_nts_la_ordinal_abbrev_i64_with(
     char*                         _dst,
     size_t                        _dst_cap,
     int64_t                       _value,
@@ -294,7 +294,7 @@ nts_la_ordinal_abbrev_i64_with(
  *                   to do nothing.
  */
 void
-nts_la_program_large(
+d_nts_la_program_large(
     struct dj_nts_la_large* _out
 );
 
@@ -309,7 +309,7 @@ nts_la_program_large(
  *         out of range.
  */
 int
-nts_la_set_program_large(
+d_nts_la_set_program_large(
     const struct dj_nts_la_large* _large
 );
 
@@ -321,7 +321,7 @@ nts_la_set_program_large(
  * @return the flags; D_CFG_NTS_LA_FLAGS's until they are set.
  */
 unsigned
-nts_la_program_flags(void);
+d_nts_la_program_flags(void);
 
 /**
  * @brief Sets the program's flags: the module's own (commas and et) of
@@ -332,7 +332,7 @@ nts_la_program_flags(void);
  * @param[in] _flags  the flags.
  */
 void
-nts_la_set_program_flags(
+d_nts_la_set_program_flags(
     unsigned _flags
 );
 

@@ -274,9 +274,9 @@ d_tests_building(void)
                       &records->elements[5],
                       content);
     d_tests_check( ( (strcmp(content,
-                             "1 < 2 && 3 > 2") == 0) &&
-                     (records->bom)                  &&
-                     (records->crlf)                 &&
+                             "1 < 2 && 3 > 2") == 0)  &&
+                     (records->bom)                   &&
+                     (records->crlf)                  &&
                      (d_msvs_doc_changes(doc) == 5u) ),
                    "the text read back, the mark and the line endings kept");
 
@@ -318,11 +318,11 @@ d_tests_building(void)
                                            D_MSVS_NONE,
                                            &project);
 
-    d_tests_check( (added == 3u) &&
+    d_tests_check( (added == 3u)                           &&
                    (d_msvs_doc_insert(solution,
                                       added,
                                       D_MSVS_NONE,
-                                      &dependency) == 4u) &&
+                                      &dependency) == 4u)  &&
                    (d_tests_text_is(solution,
                                     tabbed_built)),
                    "the file's own step: a tab");
@@ -374,11 +374,11 @@ d_tests_changing(void)
     d_tests_check( (d_msvs_doc_set_attribute(doc,
                                              1u,
                                              "Label",
-                                             "It's")) &&
+                                             "It's"))  &&
                    (d_msvs_doc_set_attribute(doc,
                                              1u,
                                              "Id",
-                                             "7")) &&
+                                             "7"))     &&
                    (d_msvs_doc_remove_attribute(doc,
                                                 1u,
                                                 "Condition")),
@@ -449,10 +449,10 @@ d_tests_handles(void)
     const size_t d = d_msvs_doc_handle(doc,
                                        4u);
 
-    d_tests_check( ( (a != 0u)                     &&
-                     (b != a)                      &&
-                     (c != b)                      &&
-                     (d != c)                      &&
+    d_tests_check( ( (a != 0u)  &&
+                     (b != a)   &&
+                     (c != b)   &&
+                     (d != c)   &&
                      (d_msvs_doc_handle(doc,
                                         5u) == 0u) ),
                    "each element its own handle, and none past the last");
@@ -465,27 +465,27 @@ d_tests_handles(void)
     const size_t made  = d_msvs_doc_handle(doc,
                                            added);
 
-    d_tests_check( (added == 1u) &&
+    d_tests_check( (added == 1u)                  &&
                    (d_msvs_doc_element(doc,
-                                       a) == 2u) &&
+                                       a) == 2u)  &&
                    (d_msvs_doc_element(doc,
-                                       b) == 3u) &&
+                                       b) == 3u)  &&
                    (d_msvs_doc_element(doc,
-                                       c) == 4u) &&
+                                       c) == 4u)  &&
                    (d_msvs_doc_element(doc,
-                                       d) == 5u) &&
+                                       d) == 5u)  &&
                    (made > d),
                    "every handle after an insertion follows its element");
 
     d_tests_check( (d_msvs_doc_remove(doc,
                                       d_msvs_doc_element(doc,
-                                                         b))) &&
+                                                         b)))  &&
                    (d_msvs_doc_element(doc,
-                                       b) == D_MSVS_NONE) &&
+                                       b) == D_MSVS_NONE)      &&
                    (d_msvs_doc_element(doc,
-                                       c) == D_MSVS_NONE) &&
+                                       c) == D_MSVS_NONE)      &&
                    (d_msvs_doc_element(doc,
-                                       d) == 3u) &&
+                                       d) == 3u)               &&
                    (d_msvs_doc_element(doc,
                                        made) == 1u),
                    "the handles of what was removed name nothing");
@@ -493,11 +493,11 @@ d_tests_handles(void)
     d_tests_check( (d_msvs_doc_set_text(doc,
                                         d_msvs_doc_element(doc,
                                                            a),
-                                        "x")) &&
+                                        "x"))     &&
                    (d_msvs_doc_element(doc,
-                                       a) == 2u) &&
+                                       a) == 2u)  &&
                    (d_msvs_doc_element(doc,
-                                       d) == 3u) &&
+                                       d) == 3u)  &&
                    (d_msvs_doc_handle(doc,
                                       3u) == d),
                    "an empty element opened keeps its handle");
@@ -542,11 +542,11 @@ d_tests_refusals(void)
                                        10u,
                                        10u,
                                        "<",
-                                       1u)) &&
+                                       1u))        &&
                    (strstr(d_msvs_doc_problem(doc),
-                           "unreadable") != NULL) &&
+                           "unreadable") != NULL)  &&
                    (d_tests_text_is(doc,
-                                    text)) &&
+                                    text))         &&
                    (d_msvs_doc_changes(doc) == 0u),
                    "a change leaving the file unreadable is not kept");
     d_tests_check( (!d_msvs_doc_splice(doc,
@@ -561,12 +561,12 @@ d_tests_refusals(void)
                                       0u,
                                       D_MSVS_NONE,
                                       &bad)
-                    == D_MSVS_NONE) &&
+                    == D_MSVS_NONE)  &&
                    (d_msvs_doc_insert(doc,
                                       0u,
                                       D_MSVS_NONE,
                                       &worse)
-                    == D_MSVS_NONE) &&
+                    == D_MSVS_NONE)  &&
                    (!d_msvs_doc_set_attribute(doc,
                                               1u,
                                               "=",
@@ -583,14 +583,14 @@ d_tests_refusals(void)
     d_tests_check( (d_msvs_doc_insert(doc,
                                       0u,
                                       3u,
-                                      &fine) == D_MSVS_NONE) &&
+                                      &fine) == D_MSVS_NONE)  &&
                    (!d_msvs_doc_set_text(doc,
                                          2u,
-                                         "t")) &&
+                                         "t"))                &&
                    (!d_msvs_doc_remove(doc,
-                                       0u)) &&
+                                       0u))                   &&
                    (!d_msvs_doc_remove(doc,
-                                       99u)) &&
+                                       99u))                  &&
                    (d_tests_text_is(doc,
                                     text)),
                    "a grandchild is no sibling; text is not set over elements; "
@@ -650,9 +650,9 @@ d_tests_saving(
                                   NULL) == D_MSVS_SAVE_UNCHANGED,
                   "a file holding the text already left alone");
     d_tests_check( (d_msvs_doc_save(doc,
-                                    other) == D_MSVS_SAVE_FAILED) &&
+                                    other) == D_MSVS_SAVE_FAILED)  &&
                    (strstr(d_msvs_doc_problem(doc),
-                           "kind") != NULL) &&
+                           "kind") != NULL)                        &&
                    (strcmp(d_msvs_doc_path(doc),
                            path) == 0),
                    "a project is not saved as a solution");
@@ -661,8 +661,8 @@ d_tests_saving(
     char* const read   = d_text_read(path,
                                      &length);
 
-    d_tests_check( ( (read)                   &&
-                     (length == strlen(text)) &&
+    d_tests_check( ( (read)                    &&
+                     (length == strlen(text))  &&
                      (memcmp(read,
                              text,
                              length) == 0) ),
@@ -990,8 +990,8 @@ d_tests_fuzz_file(
             const size_t now = d_msvs_doc_element(doc,
                                                   shapes[at].handle);
 
-            const bool below = ( (touched != D_MSVS_NONE) &&
-                                 (shapes[at].start >= shapes[touched].start) &&
+            const bool below = ( (touched != D_MSVS_NONE)                     &&
+                                 (shapes[at].start >= shapes[touched].start)  &&
                                  (shapes[at].end <= shapes[touched].end) );
 
             // the touched element, and a parent given a child, may differ
@@ -1025,9 +1025,9 @@ d_tests_fuzz_file(
 
             // its name, its attributes and its text as they were
             if ( (strcmp(shape.name,
-                         shapes[at].name) != 0) ||
+                         shapes[at].name) != 0)        ||
                  (strcmp(shape.attributes,
-                         shapes[at].attributes) != 0) ||
+                         shapes[at].attributes) != 0)  ||
                  (strcmp(shape.text,
                          shapes[at].text) != 0) )
             {

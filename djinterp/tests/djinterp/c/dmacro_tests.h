@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/c/dmacro_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.30
-*                                                            revised: 2026.11.06
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -351,7 +351,7 @@ bool d_tests_dmacro_first_second_third(
     struct dj_test_suite* _suite
 );
 
-bool d_tests_dmacro_head_rest_tail(
+bool d_tests_dmacro_tail(
     struct dj_test_suite* _suite
 );
 

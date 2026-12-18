@@ -361,8 +361,8 @@ d_internal_complex_matrix_dot2_ldbl(
     {
         const long double c    = _c.part[p];
         const bool far =
-            ( (reach == 1) &&
-              (c != (long double)0) &&
+            ( (reach == 1)           &&
+              (c != (long double)0)  &&
               (d_internal_vector_exponent_of_ldbl(c) >
                (ka + kx + bits + LDBL_MANT_DIG + 3)) );
         struct dj_internal_vector_acc_ldbl acc = d_internal_vector_acc_of_ldbl(
@@ -1013,8 +1013,8 @@ d_internal_complex_matrix_refine_ldbl(
                                                   _sb, _lu, _perm, _n);
 
         // no progress: neither the correction nor its relative size halved
-        if ( (step > 0u) &&
-             (largest > (last_largest / (long double)2)) &&
+        if ( (step > 0u)                                  &&
+             (largest > (last_largest / (long double)2))  &&
              (relative > (last_relative / (long double)2)) )
         {
             break;

@@ -111,8 +111,8 @@ int64_t d_internal_mongodb_size_at(
     bson_iter_t top;
     bson_iter_t found;
 
-    return ( (bson_iter_init(&top, _document))                &&
-             (bson_iter_find_descendant(&top, _path, &found)) &&
+    return ( (bson_iter_init(&top, _document))                 &&
+             (bson_iter_find_descendant(&top, _path, &found))  &&
              (BSON_ITER_HOLDS_NUMBER(&found)) )
                ? bson_iter_as_int64(&found)
                : 0;
@@ -196,12 +196,12 @@ int d_internal_mongodb_storage_total(
     bson_append_document_end(&stage, &stats);
     bson_append_document_end(&pipeline, &stage);
 
-    mongoc_cursor_t* const cursor = mongoc_collection_aggregate(
-                                        collection,
-                                        MONGOC_QUERY_NONE,
-                                        &pipeline,
-                                        NULL,
-                                        NULL);
+    mongoc_cursor_t* const cursor =
+        mongoc_collection_aggregate(collection,
+                                    MONGOC_QUERY_NONE,
+                                    &pipeline,
+                                    NULL,
+                                    NULL);
     const bson_t*          entry  = NULL;
     int64_t                total  = 0;
     bson_error_t           error;

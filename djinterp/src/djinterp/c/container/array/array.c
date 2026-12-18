@@ -846,9 +846,9 @@ d_array_s_new(
 
     void* out_ptr = NULL;
 
-    dj_container_status_t status = d_array_common_alloc(
-                                       sizeof(struct dj_array_s),
-                                       &out_ptr);
+    dj_container_status_t status =
+        d_array_common_alloc(sizeof(struct dj_array_s),
+                             &out_ptr);
     struct dj_array_s* arr = out_ptr;
 
     // ensure that memory allocation was successful
@@ -936,9 +936,9 @@ d_array_s_new_from_arr(
 
     void* out_ptr = NULL;
 
-    dj_container_status_t status = d_array_common_alloc(
-                                       sizeof(struct dj_array_s),
-                                       &out_ptr);
+    dj_container_status_t status =
+        d_array_common_alloc(sizeof(struct dj_array_s),
+                             &out_ptr);
     struct dj_array_s* arr = out_ptr;
 
     // ensure that memory allocation was successful
@@ -993,9 +993,9 @@ d_array_s_new_from_args(
 
     void* out_ptr = NULL;
 
-    dj_container_status_t status = d_array_common_alloc(
-                                       sizeof(struct dj_array_s),
-                                       &out_ptr);
+    dj_container_status_t status =
+        d_array_common_alloc(sizeof(struct dj_array_s),
+                             &out_ptr);
     struct dj_array_s* arr = out_ptr;
 
     // ensure that memory allocation was successful
@@ -1061,9 +1061,9 @@ d_array_s_new_copy(
 
     void* out_ptr = NULL;
 
-    dj_container_status_t status = d_array_common_alloc(
-                                       sizeof(struct dj_array_s),
-                                       &out_ptr);
+    dj_container_status_t status =
+        d_array_common_alloc(sizeof(struct dj_array_s),
+                             &out_ptr);
     struct dj_array_s* arr = out_ptr;
 
     // ensure that memory allocation was successful
@@ -1125,9 +1125,9 @@ d_array_s_new_copy_through(
 
     void* out_ptr = NULL;
 
-    dj_container_status_t status = d_array_common_alloc(
-                                       sizeof(struct dj_array_s),
-                                       &out_ptr);
+    dj_container_status_t status =
+        d_array_common_alloc(sizeof(struct dj_array_s),
+                             &out_ptr);
     struct dj_array_s* arr = out_ptr;
 
     // ensure that memory allocation was successful
@@ -1191,9 +1191,9 @@ d_array_s_new_copy_through_reverse(
 
     void* out_ptr = NULL;
 
-    dj_container_status_t status = d_array_common_alloc(
-                                       sizeof(struct dj_array_s),
-                                       &out_ptr);
+    dj_container_status_t status =
+        d_array_common_alloc(sizeof(struct dj_array_s),
+                             &out_ptr);
     struct dj_array_s* arr = out_ptr;
 
     // ensure that memory allocation was successful
@@ -1258,9 +1258,9 @@ d_array_s_new_fill(
 
     void* out_ptr = NULL;
 
-    dj_container_status_t status = d_array_common_alloc(
-                                       sizeof(struct dj_array_s),
-                                       &out_ptr);
+    dj_container_status_t status =
+        d_array_common_alloc(sizeof(struct dj_array_s),
+                             &out_ptr);
     struct dj_array_s* arr = out_ptr;
 
     // ensure that memory allocation was successful
@@ -1429,9 +1429,9 @@ d_array_s_new_slice(
 
     void* out_ptr = NULL;
 
-    dj_container_status_t status = d_array_common_alloc(
-                                       sizeof(struct dj_array_s),
-                                       &out_ptr);
+    dj_container_status_t status =
+        d_array_common_alloc(sizeof(struct dj_array_s),
+                             &out_ptr);
     struct dj_array_s* arr = out_ptr;
 
     // ensure that memory allocation was successful
@@ -1493,9 +1493,9 @@ d_array_s_new_slice_reverse(
 
     void* out_ptr = NULL;
 
-    dj_container_status_t status = d_array_common_alloc(
-                                       sizeof(struct dj_array_s),
-                                       &out_ptr);
+    dj_container_status_t status =
+        d_array_common_alloc(sizeof(struct dj_array_s),
+                             &out_ptr);
     struct dj_array_s* arr = out_ptr;
 
     // ensure that memory allocation was successful
@@ -1571,9 +1571,9 @@ d_array_s_new_slice_through(
 
     void* out_ptr = NULL;
 
-    dj_container_status_t status = d_array_common_alloc(
-                                       sizeof(struct dj_array_s),
-                                       &out_ptr);
+    dj_container_status_t status =
+        d_array_common_alloc(sizeof(struct dj_array_s),
+                             &out_ptr);
     struct dj_array_s* arr = out_ptr;
 
     // ensure that memory allocation was successful
@@ -1637,9 +1637,9 @@ d_array_s_new_slice_through_reverse(
 
     void* out_ptr = NULL;
 
-    dj_container_status_t status = d_array_common_alloc(
-                                       sizeof(struct dj_array_s),
-                                       &out_ptr);
+    dj_container_status_t status =
+        d_array_common_alloc(sizeof(struct dj_array_s),
+                             &out_ptr);
     struct dj_array_s* arr = out_ptr;
 
     // ensure that memory allocation was successful
@@ -1755,7 +1755,10 @@ d_array_append_array(
         return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
     }
 
-    // for append, ignore the index parameter and append at the end
+    // an append goes at the end: the index, which the family's signature
+    // carries, is not read
+    (void)_index;
+
     return d_array_append_elements(_array,
                                    _element_size,
                                    _source,
@@ -2123,12 +2126,12 @@ d_array_resize_amount(
 
     size_t new_count = 0;
 
-    dj_container_status_t status = d_array_common_resize_amount(
-                                       _array->elements,
-                                       _array->count,
-                                       _element_size,
-                                       _amount,
-                                       &new_count);
+    dj_container_status_t status =
+        d_array_common_resize_amount(_array->elements,
+                                     _array->count,
+                                     _element_size,
+                                     _amount,
+                                     &new_count);
 
     if (d_container_failed(status))
     {
@@ -2164,12 +2167,12 @@ d_array_resize_factor(
 
     size_t new_count = 0;
 
-    dj_container_status_t status = d_array_common_resize_factor(
-                                       _array->elements,
-                                       _array->count,
-                                       _element_size,
-                                       _factor,
-                                       &new_count);
+    dj_container_status_t status =
+        d_array_common_resize_factor(_array->elements,
+                                     _array->count,
+                                     _element_size,
+                                     _factor,
+                                     &new_count);
 
     if (d_container_failed(status))
     {
@@ -2466,10 +2469,10 @@ d_array_slice_range(
 
     if ( (!d_array_internal_position(_start,
                                      _length,
-                                     &start_index)) ||
+                                     &start_index))  ||
          (!d_array_internal_position(_end,
                                      _length,
-                                     &end_index)) ||
+                                     &end_index))    ||
          (start_index > end_index) )
     {
         return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
@@ -2524,8 +2527,8 @@ d_array_sort(
     fn_comparator    _comparator
 )
 {
-    if ( (!_array)        ||
-         (!_element_size) ||
+    if ( (!_array)         ||
+         (!_element_size)  ||
          (!_comparator) )
     {
         return;

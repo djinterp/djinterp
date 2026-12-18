@@ -58,8 +58,8 @@ tests_iteration_enumerator_values
 bool tests_iteration_enumerator_values()
 {
     D_CONSTEXPR bool values =
-        ( (underlying(consistency::inconsistent)      == 0) &&
-          (underlying(consistency::weakly_consistent) == 1) &&
+        ( (underlying(consistency::inconsistent)      == 0)  &&
+          (underlying(consistency::weakly_consistent) == 1)  &&
           (underlying(consistency::snapshot)          == 2) );
 
     static_assert(values,
@@ -137,13 +137,13 @@ tests_iteration_orders_the_overlap_semantics
 bool tests_iteration_orders_the_overlap_semantics()
 {
     D_CONSTEXPR bool ascending =
-        ( (consistency::inconsistent      < consistency::weakly_consistent) &&
-          (consistency::weakly_consistent < consistency::snapshot)          &&
+        ( (consistency::inconsistent      < consistency::weakly_consistent)  &&
+          (consistency::weakly_consistent < consistency::snapshot)           &&
           (consistency::inconsistent      < consistency::snapshot) );
 
     D_CONSTEXPR bool not_descending =
-        ( !(consistency::weakly_consistent < consistency::inconsistent)      &&
-          !(consistency::snapshot          < consistency::weakly_consistent) &&
+        ( !(consistency::weakly_consistent < consistency::inconsistent)       &&
+          !(consistency::snapshot          < consistency::weakly_consistent)  &&
           !(consistency::snapshot          < consistency::inconsistent) );
 
     D_CONSTEXPR bool reflexive =
@@ -153,8 +153,8 @@ bool tests_iteration_orders_the_overlap_semantics()
     static_assert(ascending,
                   "inconsistent < weakly_consistent < snapshot");
 
-    return ( ascending      &&
-             not_descending &&
+    return ( ascending       &&
+             not_descending  &&
              reflexive );
 }
 
@@ -178,15 +178,15 @@ bool tests_iteration_the_degenerate_is_the_floor()
         (underlying(consistency::inconsistent) == 0);
 
     D_CONSTEXPR bool only_the_others_survive_overlap =
-        ( !survives_overlap<consistency::inconsistent>::value     &&
-          survives_overlap<consistency::weakly_consistent>::value &&
+        ( !survives_overlap<consistency::inconsistent>::value      &&
+          survives_overlap<consistency::weakly_consistent>::value  &&
           survives_overlap<consistency::snapshot>::value );
 
     static_assert(is_zero && is_the_minimum,
                   "the degenerate must be the zero and the floor");
 
-    return ( is_the_minimum &&
-             is_zero        &&
+    return ( is_the_minimum  &&
+             is_zero         &&
              only_the_others_survive_overlap );
 }
 
@@ -200,10 +200,10 @@ bool tests_iteration_round_trips_through_the_underlying_type()
 {
     D_CONSTEXPR bool round_trips =
         ( (static_cast<consistency>(underlying(consistency::inconsistent)) ==
-           consistency::inconsistent) &&
+           consistency::inconsistent)       &&
           (static_cast<consistency>(
                underlying(consistency::weakly_consistent)) ==
-           consistency::weakly_consistent) &&
+           consistency::weakly_consistent)  &&
           (static_cast<consistency>(underlying(consistency::snapshot)) ==
            consistency::snapshot) );
 
@@ -246,16 +246,13 @@ tests_iteration_switch_covers_every_semantics
 */
 bool tests_iteration_switch_covers_every_semantics()
 {
-    const char* const inconsistent =
-        iteration_name(consistency::inconsistent);
-    const char* const weakly =
-        iteration_name(consistency::weakly_consistent);
-    const char* const snapshot =
-        iteration_name(consistency::snapshot);
+    const char* const inconsistent = iteration_name(consistency::inconsistent);
+    const char* const weakly = iteration_name(consistency::weakly_consistent);
+    const char* const snapshot = iteration_name(consistency::snapshot);
 
     const bool all_named =
-        ( (inconsistent != nullptr) &&
-          (weakly       != nullptr) &&
+        ( (inconsistent != nullptr)  &&
+          (weakly       != nullptr)  &&
           (snapshot     != nullptr) );
 
     // check if any semantics fell through before comparing the arms
@@ -265,8 +262,8 @@ bool tests_iteration_switch_covers_every_semantics()
     }
 
     const bool correct_arms =
-        ( (std::strcmp(inconsistent, "inconsistent")      == 0) &&
-          (std::strcmp(weakly,       "weakly_consistent") == 0) &&
+        ( (std::strcmp(inconsistent, "inconsistent")      == 0)  &&
+          (std::strcmp(weakly,       "weakly_consistent") == 0)  &&
           (std::strcmp(snapshot,     "snapshot")          == 0) );
 
     return correct_arms;
@@ -282,8 +279,8 @@ tests_iteration_has_exactly_three_semantics
 bool tests_iteration_has_exactly_three_semantics()
 {
     const bool three_named =
-        ( (iteration_name(static_cast<consistency>(0)) != nullptr) &&
-          (iteration_name(static_cast<consistency>(1)) != nullptr) &&
+        ( (iteration_name(static_cast<consistency>(0)) != nullptr)  &&
+          (iteration_name(static_cast<consistency>(1)) != nullptr)  &&
           (iteration_name(static_cast<consistency>(2)) != nullptr) );
 
     const bool no_fourth =
@@ -292,8 +289,8 @@ bool tests_iteration_has_exactly_three_semantics()
     D_CONSTEXPR bool snapshot_is_the_ceiling =
         (underlying(consistency::snapshot) == 2);
 
-    return ( three_named            &&
-             no_fourth              &&
+    return ( three_named  &&
+             no_fourth    &&
              snapshot_is_the_ceiling );
 }
 
@@ -317,8 +314,8 @@ bool tests_iteration_unnamed_value_falls_through()
     const bool falls_through  = (iteration_name(unnamed) == nullptr);
     const bool still_ordered  = (unnamed > consistency::snapshot);
 
-    return ( value_survives &&
-             falls_through  &&
+    return ( value_survives  &&
+             falls_through   &&
              still_ordered );
 }
 

@@ -4,8 +4,8 @@
 * djinterp SQLite connection module:
 *   The SQLite connection, sqlite_connection, over the SQLite layer's C++
 * face (modules/db/cpp/sqlite/sqlite_face.hpp), whose connection it holds: every
-* operation is the layer's, and core/db adds exceptions, result sets that
-* outlive their query, and prepared statements that close with the
+* operation is the layer's, and core/db adds failures as values, result sets
+* that outlive their query, and prepared statements that close with the
 * connection. With it, the data types SQLite has and how they map to
 * field_type: the five storage classes, the declared types and their
 * affinities, the open flags (SQLite's SQLITE_OPEN_*), the journal and
@@ -172,6 +172,7 @@ TABLE OF CONTENTS
 #include "./sqlite_codes.hpp"                     // its enums' values
 #include "../../env/sqlite/env_sqlite.h"          // D_ENV_SQLITE_*
 #include "../../../../cpp/meta/type_utility.hpp"  // clean_t
+#include "../db_failure.hpp"                      // DFailure, DResult
 #include "../database_connection.hpp"             // database_connection
 #include "../database_statement.hpp"              // prepared_statement,
                                                   // failure_kind
@@ -1113,18 +1114,17 @@ struct sqlite_layer
     }
 
     /**
-     * @brief Throws the exception for a failed call of the SQLite layer.
+     * @brief The failure for a failed call of the SQLite layer.
      *
      * @param[in] _db         the connection the call ran on; may be `NULL`.
-     * @param[in] _kind       which exception to throw.
+     * @param[in] _kind       the failure's kind.
      * @param[in] _operation  the operation's name, for the message.
      * @param[in] _result     the call's result.
-     * @throws connection_exception, query_exception or transaction_exception,
-     *         as `_kind` says, with `_result` as its error_code() and, for a
-     *         code of SQLite's, the connection's message (sqlite3_errmsg).
+     * @return a failure of `_kind`, `_result` its code and, for a code of
+     *         SQLite's, the connection's message (sqlite3_errmsg) in its own.
      */
-    [[noreturn]] static
-    void raise(
+    static
+    DFailure fail(
         handle_type  _db,
         failure_kind _kind,
         const char*  _operation,
@@ -1161,15 +1161,17 @@ namespace sqlite {
 // which lets a connection in shared-cache mode read the rows other
 // connections sharing its cache have not committed. Each member the
 // connection adds - PRAGMAs, the journal, attached databases, the schema,
-// backups, databases as bytes, extensions - throws as the operations do
-// (database_connection.hpp): connection_exception when the connection is
-// not open, and otherwise the exception its contract names, with SQLite's
-// result or a negative D_DB_* as its error_code(). Not copyable; movable.
+// backups, databases as bytes, extensions - fails as the operations do
+// (database_connection.hpp): a connection failure when the connection is
+// not open, and otherwise the failure its contract names, with SQLite's
+// result or a negative D_DB_* as its code. Not copyable; movable.
 //
 // Usage:
 //   sqlite_connection conn("app.db");
-//   conn.connect();
-//   auto rs = conn.execute_query("SELECT id, name FROM users");
+//   if (conn.connect())
+//   {
+//       auto rs = conn.execute_query("SELECT id, name FROM users");
+//   }
 class sqlite_connection : public database_connection<sqlite_connection,
                                                      database_type::sqlite>
 {
@@ -1228,10 +1230,10 @@ public:
      *
      * @param[in] _file_path  the file, in UTF-8; ":memory:" for a private
      *                        in-memory database.
-     * @throws as connect(): connection_exception, with SQLite's result -
+     * @return as connect(): a connection failure, with SQLite's result -
      *         SQLITE_CANTOPEN for a path that cannot be opened.
      */
-    void open(
+    D_NODISCARD DResult<void> open(
         const std::string& _file_path
     );
 
@@ -1242,9 +1244,9 @@ public:
      * @param[in] _file_path  the file, as open(_file_path) takes it.
      * @param[in] _flags      sqlite3_open_v2's flags, which replace the
      *                        configured ones.
-     * @throws as open(_file_path).
+     * @return as open(_file_path).
      */
-    void open(
+    D_NODISCARD DResult<void> open(
         const std::string& _file_path,
         sqlite_open_flag   _flags
     );
@@ -1257,38 +1259,38 @@ public:
      *        TRUNCATE, PERSIST, MEMORY, WAL or OFF.
      *
      * @param[in] _mode  the mode's name.
-     * @throws query_exception with D_DB_INVALID_ARGUMENT for another name;
-     *         with D_DB_UNSUPPORTED when the database keeps its mode, as an
-     *         in-memory one keeps any but MEMORY and OFF; with SQLite's
-     *         result for another failure, SQLITE_ERROR to enter or leave WAL
-     *         inside a transaction among them.
+     * @return nothing; a query failure, D_DB_INVALID_ARGUMENT, for another
+     *         name; D_DB_UNSUPPORTED when the database keeps its mode, as an
+     *         in-memory one keeps any but MEMORY and OFF; SQLite's result
+     *         for another failure, SQLITE_ERROR to enter or leave WAL inside
+     *         a transaction among them.
      * @post On success the configuration's journal_mode is the mode set.
      */
-    void set_journal_mode(
+    D_NODISCARD DResult<void> set_journal_mode(
         const std::string& _mode
     );
 
     /**
      * @brief Reads the journal mode.
      *
-     * @return the mode's name, in lower case, as SQLite writes it.
-     * @throws query_exception with SQLite's result when SQLite cannot say,
-     *         and with D_DB_UNSUPPORTED for a mode the layer does not name.
+     * @return the mode's name, in lower case, as SQLite writes it; a query
+     *         failure with SQLite's result when SQLite cannot say, and with
+     *         D_DB_UNSUPPORTED for a mode the layer does not name.
      */
-    std::string get_journal_mode() const;
+    D_NODISCARD DResult<std::string> get_journal_mode() const;
 
     /**
      * @brief Copies the write-ahead log's committed pages into the database;
      *        a database not in WAL mode has no log, and succeeds at once.
      *
      * @param[in] _mode  0 passive, 1 full, 2 restart, 3 truncate.
-     * @throws query_exception with D_DB_INVALID_ARGUMENT for another mode;
-     *         with SQLITE_BUSY when full, restart or truncate could not
+     * @return nothing; a query failure, D_DB_INVALID_ARGUMENT, for another
+     *         mode; SQLITE_BUSY when full, restart or truncate could not
      *         finish for other connections, with as much done as could be;
-     *         with D_DB_UNSUPPORTED for truncate before SQLite 3.8.8; with
-     *         SQLite's result for another failure.
+     *         D_DB_UNSUPPORTED for truncate before SQLite 3.8.8; SQLite's
+     *         result for another failure.
      */
-    void checkpoint(
+    D_NODISCARD DResult<void> checkpoint(
         int _mode = 0
     );
 
@@ -1296,9 +1298,9 @@ public:
      * @brief Puts the database in write-ahead-log mode, as
      *        set_journal_mode("WAL") does.
      *
-     * @throws as set_journal_mode.
+     * @return as set_journal_mode.
      */
-    void enable_wal();
+    D_NODISCARD DResult<void> enable_wal();
 
     /**
      * @brief Sets any PRAGMA, as PRAGMA name = 'value'.
@@ -1309,11 +1311,11 @@ public:
      * @param[in] _value   the value, passed as a string literal, which every
      *                     PRAGMA taking a number, a keyword or a name
      *                     accepts.
-     * @throws query_exception with D_DB_INVALID_ARGUMENT for text holding a
-     *         NUL; with SQLITE_MISUSE for a name that is not a PRAGMA's; with
+     * @return nothing; a query failure, D_DB_INVALID_ARGUMENT, for text
+     *         holding a NUL; SQLITE_MISUSE for a name that is not a PRAGMA's;
      *         SQLite's result for another failure.
      */
-    void set_pragma(
+    D_NODISCARD DResult<void> set_pragma(
         const std::string& _pragma,
         const std::string& _value
     );
@@ -1322,11 +1324,11 @@ public:
      * @brief Reads any PRAGMA: the first column of its first row, as text.
      *
      * @param[in] _pragma  the PRAGMA's name, as set_pragma takes it.
-     * @return the value; "" for a NULL value.
-     * @throws query_exception with D_DB_NOT_FOUND for a PRAGMA that reports
-     *         nothing, as an unknown one does; and as set_pragma.
+     * @return the value; "" for a NULL value. A query failure,
+     *         D_DB_NOT_FOUND, for a PRAGMA that reports nothing, as an unknown
+     *         one does; and as set_pragma's.
      */
-    std::string get_pragma(
+    D_NODISCARD DResult<std::string> get_pragma(
         const std::string& _pragma
     ) const;
 
@@ -1334,12 +1336,12 @@ public:
      * @brief Turns foreign-key enforcement on or off for the connection.
      *
      * @param[in] _enabled  whether to enforce.
-     * @throws query_exception with D_DB_UNSUPPORTED when the setting did not
-     *         take - inside a transaction, or in a library built without
-     *         foreign keys - and with SQLite's result for another failure.
+     * @return nothing; a query failure, D_DB_UNSUPPORTED, when the setting
+     *         did not take - inside a transaction, or in a library built
+     *         without foreign keys - and SQLite's result for another failure.
      * @post On success the configuration's enable_foreign_keys is `_enabled`.
      */
-    void set_foreign_keys(
+    D_NODISCARD DResult<void> set_foreign_keys(
         bool _enabled
     );
 
@@ -1348,11 +1350,11 @@ public:
      *        connection holds before SQLITE_BUSY.
      *
      * @param[in] _timeout_ms  the wait, in milliseconds; 0 does not wait.
-     * @throws query_exception with SQLITE_MISUSE for a negative wait, and
-     *         with SQLite's result for another failure.
+     * @return nothing; a query failure, SQLITE_MISUSE, for a negative wait,
+     *         and SQLite's result for another failure.
      * @post On success the configuration's busy_timeout_ms is `_timeout_ms`.
      */
-    void set_busy_timeout(
+    D_NODISCARD DResult<void> set_busy_timeout(
         int _timeout_ms
     );
 
@@ -1365,12 +1367,12 @@ public:
      * @param[in] _file_path  the file, in UTF-8; ":memory:" or "" attach a
      *                        private in-memory or temporary database.
      * @param[in] _name       the name to attach it as.
-     * @throws query_exception with D_DB_INVALID_ARGUMENT for text holding a
-     *         NUL; with SQLITE_MISUSE for an empty name; with SQLite's result
+     * @return nothing; a query failure, D_DB_INVALID_ARGUMENT, for text
+     *         holding a NUL; SQLITE_MISUSE for an empty name; SQLite's result
      *         for another failure, SQLITE_ERROR for a name already in use, or
      *         too many attached, among them.
      */
-    void attach_database(
+    D_NODISCARD DResult<void> attach_database(
         const std::string& _file_path,
         const std::string& _name
     );
@@ -1380,10 +1382,10 @@ public:
      *
      * @param[in] _name  the name it was attached as; "main" and "temp"
      *                   cannot be detached.
-     * @throws query_exception as attach_database does, SQLITE_ERROR when no
-     *         such database is attached, or it is in use.
+     * @return as attach_database, SQLITE_ERROR when no such database is
+     *         attached, or it is in use.
      */
-    void detach_database(
+    D_NODISCARD DResult<void> detach_database(
         const std::string& _name
     );
 
@@ -1393,11 +1395,11 @@ public:
      *        case.
      *
      * @param[in] _table_name  the name.
-     * @return whether the table exists.
-     * @throws query_exception with D_DB_INVALID_ARGUMENT for a name holding a
-     *         NUL, and with SQLite's result when SQLite cannot tell.
+     * @return whether the table exists; a query failure,
+     *         D_DB_INVALID_ARGUMENT, for a name holding a NUL, and with
+     *         SQLite's result when SQLite cannot tell.
      */
-    bool has_table(
+    D_NODISCARD DResult<bool> has_table(
         const std::string& _table_name
     ) const;
 
@@ -1405,32 +1407,32 @@ public:
      * @brief Lists the main database's tables, virtual tables included, but
      *        not SQLite's own (sqlite_*).
      *
-     * @return the names, sorted.
-     * @throws query_exception with SQLite's result when SQLite cannot list
-     *         them.
+     * @return the names, sorted; a query failure with SQLite's result when
+     *         SQLite cannot list them.
      */
-    std::vector<std::string> list_tables() const;
+    D_NODISCARD DResult<std::vector<std::string>> list_tables() const;
 
     // transaction modes - begin a transaction that takes its write lock at
-    // its first write, at once, or at once keeping readers out. Each throws
-    // transaction_exception with SQLite's result: SQLITE_BUSY when another
-    // connection holds the lock an immediate or exclusive begin needs,
-    // beyond the busy timeout; SQLITE_ERROR inside a transaction already
-    void begin_deferred();
-    void begin_immediate();
-    void begin_exclusive();
+    // its first write, at once, or at once keeping readers out. Each fails
+    // with a transaction failure, SQLite's result its code: SQLITE_BUSY when
+    // another connection holds the lock an immediate or exclusive begin
+    // needs, beyond the busy timeout; SQLITE_ERROR inside a transaction
+    // already
+    D_NODISCARD DResult<void> begin_deferred();
+    D_NODISCARD DResult<void> begin_immediate();
+    D_NODISCARD DResult<void> begin_exclusive();
 
     /**
      * @brief Copies the main database to a file, with SQLite's online
      *        backup.
      *
      * @param[in] _dest_path  the file written; whatever it held is replaced.
-     * @throws query_exception with D_DB_INVALID_ARGUMENT for a path holding a
-     *         NUL; with SQLite's result for a failure: SQLITE_CANTOPEN for a
-     *         file that cannot be opened, SQLITE_BUSY or SQLITE_LOCKED when a
-     *         database is in use, either worth a retry.
+     * @return nothing; a query failure, D_DB_INVALID_ARGUMENT, for a path
+     *         holding a NUL; SQLite's result for a failure: SQLITE_CANTOPEN
+     *         for a file that cannot be opened, SQLITE_BUSY or SQLITE_LOCKED
+     *         when a database is in use, either worth a retry.
      */
-    void backup_to(
+    D_NODISCARD DResult<void> backup_to(
         const std::string& _dest_path
     );
 
@@ -1439,9 +1441,9 @@ public:
      *        backup.
      *
      * @param[in] _source_path  the file read.
-     * @throws as backup_to; SQLITE_NOTADB for a file that is not a database.
+     * @return as backup_to; SQLITE_NOTADB for a file that is not a database.
      */
-    void backup_from(
+    D_NODISCARD DResult<void> backup_from(
         const std::string& _source_path
     );
 
@@ -1603,40 +1605,41 @@ public:
     const face::sqlite& get_face() const noexcept;
 
     // hooks (sqlite.cpp) - database_connection calls these, programs the
-    // operations they implement, whose contracts they keep
-    void connect_impl();
+    // operations they implement, whose contracts they keep; the server's
+    // version and the latest id cannot fail, and are returned plainly
+    DResult<void> connect_impl();
     void disconnect_impl() noexcept;
     bool is_connected_impl() const noexcept;
     bool ping_impl() const noexcept;
-    face::rows execute_query_impl(
+    DResult<face::rows> execute_query_impl(
         const std::string& _query
     );
-    re_std::int64_t execute_update_impl(
+    DResult<re_std::int64_t> execute_update_impl(
         const std::string& _query
     );
-    face::sqlite_statement prepare_impl(
+    DResult<face::sqlite_statement> prepare_impl(
         const std::string& _query
     );
     std::string get_server_version_impl() const;
     re_std::int64_t get_last_insert_id_impl() const noexcept;
-    void begin_transaction_impl();
-    void begin_transaction_impl(
+    DResult<void> begin_transaction_impl();
+    DResult<void> begin_transaction_impl(
         isolation_level _isolation
     );
-    void commit_impl();
-    void rollback_impl();
+    DResult<void> commit_impl();
+    DResult<void> rollback_impl();
     bool in_transaction_impl() const noexcept;
-    isolation_level get_isolation_level_impl() const;
-    void set_isolation_level_impl(
+    DResult<isolation_level> get_isolation_level_impl() const;
+    DResult<void> set_isolation_level_impl(
         isolation_level _level
     );
-    void create_savepoint_impl(
+    DResult<void> create_savepoint_impl(
         const std::string& _name
     );
-    void release_savepoint_impl(
+    DResult<void> release_savepoint_impl(
         const std::string& _name
     );
-    void rollback_to_savepoint_impl(
+    DResult<void> rollback_to_savepoint_impl(
         const std::string& _name
     );
     struct ::sqlite3* native_handle_impl() const noexcept;
@@ -1652,15 +1655,14 @@ public:
      *
      * @param[in] _schema  the database: "main", "temp", or an attached one's
      *                     name.
-     * @return the bytes.
-     * @throws query_exception with D_DB_NOT_FOUND for no such database; with
-     *         D_DB_UNSUPPORTED where SQLite cannot (supports_serialization);
-     *         with D_DB_INVALID_ARGUMENT for a name holding a NUL; with
-     *         SQLite's result for a database that cannot be read, SQLITE_BUSY
-     *         while another connection's lock keeps it, SQLITE_NOMEM when
-     *         memory runs out.
+     * @return the bytes; a query failure, D_DB_NOT_FOUND, for no such
+     *         database; D_DB_UNSUPPORTED where SQLite cannot
+     *         (supports_serialization); D_DB_INVALID_ARGUMENT for a name
+     *         holding a NUL; SQLite's result for a database that cannot be
+     *         read, SQLITE_BUSY while another connection's lock keeps it,
+     *         SQLITE_NOMEM when memory runs out.
      */
-    std::vector<re_std::uint8_t> serialize(
+    D_NODISCARD DResult<std::vector<re_std::uint8_t>> serialize(
         const std::string& _schema = "main"
     );
 
@@ -1678,14 +1680,13 @@ public:
      *                        database file holds them.
      * @param[in] _schema     "main", or an attached one's name; never "temp".
      * @param[in] _read_only  whether the database is to refuse writes.
-     * @throws query_exception with SQLITE_ERROR for "temp" or no such
-     *         database; with SQLITE_BUSY inside a read transaction, or while
-     *         the database is being backed up; with D_DB_UNSUPPORTED where
-     *         SQLite cannot (supports_serialization); with
-     *         D_DB_INVALID_ARGUMENT for a name holding a NUL; with
-     *         SQLITE_NOMEM when memory runs out.
+     * @return nothing; a query failure, SQLITE_ERROR, for "temp" or no such
+     *         database; SQLITE_BUSY inside a read transaction, or while the
+     *         database is being backed up; D_DB_UNSUPPORTED where SQLite
+     *         cannot (supports_serialization); D_DB_INVALID_ARGUMENT for a
+     *         name holding a NUL; SQLITE_NOMEM when memory runs out.
      */
-    void deserialize(
+    D_NODISCARD DResult<void> deserialize(
         const std::vector<re_std::uint8_t>& _data,
         const std::string&                  _schema = "main",
         bool                                _read_only = false
@@ -1707,14 +1708,14 @@ public:
      * @param[in] _entry_point  the extension's initialization function; ""
      *                          for the one SQLite derives from the file's
      *                          name, or else sqlite3_extension_init.
-     * @throws query_exception with SQLITE_ERROR and SQLite's description when
-     *         the library cannot be loaded, has no such entry point, or fails
-     *         to initialize, and before 3.13.0 when loading is off; with
-     *         D_DB_UNSUPPORTED where SQLite cannot
-     *         (supports_extension_loading); with D_DB_INVALID_ARGUMENT for
-     *         text holding a NUL.
+     * @return nothing; a query failure, SQLITE_ERROR, with SQLite's
+     *         description when the library cannot be loaded, has no such
+     *         entry point, or fails to initialize, and before 3.13.0 when
+     *         loading is off; D_DB_UNSUPPORTED where SQLite cannot
+     *         (supports_extension_loading); D_DB_INVALID_ARGUMENT for text
+     *         holding a NUL.
      */
-    void load_extension(
+    D_NODISCARD DResult<void> load_extension(
         const std::string& _path,
         const std::string& _entry_point = ""
     );
@@ -1728,28 +1729,35 @@ public:
      *          load_extension needs it only before SQLite 3.13.0.
      *
      * @param[in] _enabled  whether to allow loading.
-     * @throws query_exception with D_DB_UNSUPPORTED where SQLite cannot
+     * @return nothing; a query failure, D_DB_UNSUPPORTED, where SQLite cannot
      *         (supports_extension_loading).
      */
-    void enable_load_extension(
+    D_NODISCARD DResult<void> enable_load_extension(
         bool _enabled
     );
 
 private:
     /**
-     * @brief Raises a failure of the SQLite layer, as sqlite_layer::raise
-     *        does; a success returns.
+     * @brief Describes a failure of the SQLite layer, as sqlite_layer::fail
+     *        does.
      *
      * @param[in] _result     the call's result.
-     * @param[in] _kind       which exception a failure throws.
+     * @param[in] _kind       a failure's kind.
      * @param[in] _operation  the operation's name, for the message.
-     * @throws as sqlite_layer::raise, unless `_result` is SQLITE_OK.
+     * @return nothing for SQLITE_OK; otherwise sqlite_layer::fail's failure.
      */
-    void m_check(
+    DResult<void> m_check(
         int          _result,
         failure_kind _kind,
         const char*  _operation
     ) const;
+
+    // m_begin - begins a transaction in one of SQLite's modes, as the three
+    // transaction-mode members do
+    DResult<void> m_begin(
+        enum dj_sqlite_transaction_mode _mode,
+        const char*                     _operation
+    );
 
     sqlite_connect_config m_sqlite_config;
     face::sqlite          m_db;
@@ -1792,9 +1800,8 @@ using sqlite_close_t = decltype(std::declval<T&>().close());
 // sqlite_set_journal_mode_t
 //   detector: set_journal_mode(const std::string&) method.
 template<typename T>
-using sqlite_set_journal_mode_t =
-    decltype(std::declval<T&>().set_journal_mode(
-        std::declval<const std::string&>()));
+using sqlite_set_journal_mode_t = decltype(std::declval<T&>().set_journal_mode(
+                                      std::declval<const std::string&>()));
 
 // sqlite_get_journal_mode_t
 //   detector: get_journal_mode() const method.
@@ -1815,17 +1822,15 @@ using sqlite_checkpoint_t = decltype(std::declval<T&>().checkpoint(
 //   detector: set_pragma(const std::string&, const std::string&)
 // method.
 template<typename T>
-using sqlite_set_pragma_t =
-    decltype(std::declval<T&>().set_pragma(
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>()));
+using sqlite_set_pragma_t = decltype(std::declval<T&>().set_pragma(
+                                std::declval<const std::string&>(),
+                                std::declval<const std::string&>()));
 
 // sqlite_get_pragma_t
 //   detector: get_pragma(const std::string&) const method.
 template<typename T>
-using sqlite_get_pragma_t =
-    decltype(std::declval<const T&>().get_pragma(
-        std::declval<const std::string&>()));
+using sqlite_get_pragma_t = decltype(std::declval<const T&>().get_pragma(
+                                std::declval<const std::string&>()));
 
 // 9.4    Backup API
 //------------------------------------------------------------------------------
@@ -1846,9 +1851,8 @@ using sqlite_backup_from_t = decltype(std::declval<T&>().backup_from(
 // sqlite_set_busy_timeout_t
 //   detector: set_busy_timeout(int) method.
 template<typename T>
-using sqlite_set_busy_timeout_t =
-    decltype(std::declval<T&>().set_busy_timeout(
-        std::declval<int>()));
+using sqlite_set_busy_timeout_t = decltype(std::declval<T&>().set_busy_timeout(
+                                      std::declval<int>()));
 
 // 9.6    Database attachment
 //------------------------------------------------------------------------------
@@ -1871,24 +1875,21 @@ using sqlite_detach_t = decltype(std::declval<T&>().detach_database(
 // sqlite_has_table_t
 //   detector: has_table(const std::string&) const method.
 template<typename T>
-using sqlite_has_table_t =
-    decltype(std::declval<const T&>().has_table(
-        std::declval<const std::string&>()));
+using sqlite_has_table_t = decltype(std::declval<const T&>().has_table(
+                               std::declval<const std::string&>()));
 
 // sqlite_list_tables_t
 //   detector: list_tables() const method.
 template<typename T>
-using sqlite_list_tables_t =
-    decltype(std::declval<const T&>().list_tables());
+using sqlite_list_tables_t = decltype(std::declval<const T&>().list_tables());
 
 // 9.8    Extension loading
 //------------------------------------------------------------------------------
 // sqlite_load_extension_t
 //   detector: load_extension(const std::string&) method.
 template<typename T>
-using sqlite_load_extension_t =
-    decltype(std::declval<T&>().load_extension(
-        std::declval<const std::string&>()));
+using sqlite_load_extension_t = decltype(std::declval<T&>().load_extension(
+                                    std::declval<const std::string&>()));
 
 // sqlite_enable_load_extension_t
 //   detector: enable_load_extension(bool) method.
@@ -1902,8 +1903,7 @@ using sqlite_enable_load_extension_t =
 // sqlite_serialize_t
 //   detector: serialize() method.
 template<typename T>
-using sqlite_serialize_t =
-    decltype(std::declval<T&>().serialize());
+using sqlite_serialize_t = decltype(std::declval<T&>().serialize());
 
 // sqlite_deserialize_t
 //   detector: deserialize(const std::vector<re_std::uint8_t>&) method.
@@ -1916,20 +1916,17 @@ using sqlite_deserialize_t = decltype(std::declval<T&>().deserialize(
 // sqlite_begin_deferred_t
 //   detector: begin_deferred() method.
 template<typename T>
-using sqlite_begin_deferred_t =
-    decltype(std::declval<T&>().begin_deferred());
+using sqlite_begin_deferred_t = decltype(std::declval<T&>().begin_deferred());
 
 // sqlite_begin_immediate_t
 //   detector: begin_immediate() method.
 template<typename T>
-using sqlite_begin_immediate_t =
-    decltype(std::declval<T&>().begin_immediate());
+using sqlite_begin_immediate_t = decltype(std::declval<T&>().begin_immediate());
 
 // sqlite_begin_exclusive_t
 //   detector: begin_exclusive() method.
 template<typename T>
-using sqlite_begin_exclusive_t =
-    decltype(std::declval<T&>().begin_exclusive());
+using sqlite_begin_exclusive_t = decltype(std::declval<T&>().begin_exclusive());
 
 
 //==============================================================================
@@ -2244,11 +2241,11 @@ constexpr bool sqlite_does_attach<T, std::void_t<
 // interface.
 template<typename T>
 constexpr bool sqlite_is_full_connection =
-    ( can_connect<clean_t<T>>               &&
-      can_disconnect<clean_t<T>>            &&
-      can_execute_query<clean_t<T>>         &&
-      sqlite_does_journal<clean_t<T>>       &&
-      sqlite_does_pragma<clean_t<T>>        &&
+    ( can_connect<clean_t<T>>          &&
+      can_disconnect<clean_t<T>>       &&
+      can_execute_query<clean_t<T>>    &&
+      sqlite_does_journal<clean_t<T>>  &&
+      sqlite_does_pragma<clean_t<T>>   &&
       sqlite_can_query_schema<clean_t<T>> );
 
 

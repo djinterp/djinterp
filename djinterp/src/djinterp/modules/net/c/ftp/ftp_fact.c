@@ -9,7 +9,7 @@
 * path:      /src/djinterp/modules/net/c/ftp/ftp_fact.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_fact.h"  // corresponding header
 // std
@@ -42,12 +42,12 @@ static const int64_t SECONDS_PER_DAY = 86400;
 //==============================================================================
 
 /*
-d_ftp_internal_is_leap_year
+d_internal_is_leap_year
   File-local: the proleptic Gregorian leap-year rule.
 */
 D_STATIC
 bool
-d_ftp_internal_is_leap_year(
+d_internal_is_leap_year(
     unsigned _year
 )
 {
@@ -57,12 +57,12 @@ d_ftp_internal_is_leap_year(
 }
 
 /*
-d_ftp_internal_days_in_month
+d_internal_days_in_month
   File-local: the length of a month; `_month` must already be 1 through 12.
 */
 D_STATIC
 unsigned
-d_ftp_internal_days_in_month(
+d_internal_days_in_month(
     unsigned _year,
     unsigned _month
 )
@@ -74,7 +74,7 @@ d_ftp_internal_days_in_month(
 
     // February gains a day in leap years
     if ( (_month == 2u) &&
-         (d_ftp_internal_is_leap_year(_year)) )
+         (d_internal_is_leap_year(_year)) )
     {
         return 29u;
     }
@@ -92,33 +92,33 @@ d_ftp_time_is_valid(
 )
 {
     // four-digit years and real months only
-    if ( (!_time)              ||
-         (_time->year == 0u)   ||
-         (_time->year > 9999u) ||
-         (_time->month == 0u)  ||
+    if ( (!_time)               ||
+         (_time->year == 0u)    ||
+         (_time->year > 9999u)  ||
+         (_time->month == 0u)   ||
          (_time->month > 12u) )
     {
         return false;
     }
 
-    const unsigned days = d_ftp_internal_days_in_month(_time->year,
-                                                       _time->month);
+    const unsigned days = d_internal_days_in_month(_time->year,
+                                                   _time->month);
 
-    return ( (_time->day >= 1u)           &&
-             (_time->day <= days)         &&
-             (_time->hour <= 23u)         &&
-             (_time->minute <= 59u)       &&
-             (_time->second <= 60u)       &&
+    return ( (_time->day >= 1u)      &&
+             (_time->day <= days)    &&
+             (_time->hour <= 23u)    &&
+             (_time->minute <= 59u)  &&
+             (_time->second <= 60u)  &&
              (_time->millisecond <= 999u) );
 }
 
 /*
-d_ftp_internal_time_stamp
+d_internal_time_stamp
   File-local: reads the fourteen digits "YYYYMMDDHHMMSS" into `_time`.
 */
 D_STATIC
 void
-d_ftp_internal_time_stamp(
+d_internal_time_stamp(
     const char*         _digits,
     struct dj_ftp_time* _time
 )
@@ -140,14 +140,14 @@ d_ftp_internal_time_stamp(
 }
 
 /*
-d_ftp_internal_time_fraction
+d_internal_time_fraction
   File-local: reads the optional fraction after the fourteen digits: a dot
 and at least one digit, read to three digits and scaled, so ".5" is 500
 milliseconds and ".123456" is 123.
 */
 D_STATIC
 bool
-d_ftp_internal_time_fraction(
+d_internal_time_fraction(
     struct dj_pack_text _text,
     struct dj_ftp_time* _time
 )
@@ -214,12 +214,12 @@ d_ftp_time_parse(
         return D_FTP_ERROR_MALFORMED;
     }
 
-    d_ftp_internal_time_stamp(text.data,
-                              &time);
+    d_internal_time_stamp(text.data,
+                          &time);
 
     // an optional fraction, then a date and time that exist
-    if ( (!d_ftp_internal_time_fraction(text,
-                                        &time)) ||
+    if ( (!d_internal_time_fraction(text,
+                                    &time)) ||
          (!d_ftp_time_is_valid(&time)) )
     {
         return D_FTP_ERROR_MALFORMED;

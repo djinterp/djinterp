@@ -1832,8 +1832,8 @@ d_tests_arg_formatter_put(
             (void)d_arg_buffer_append_cstr(&_run->transcript,
                                            "$\n");
         }
-        else if ( (byte >= 0x20)   &&
-                  (byte < 0x7f)    &&
+        else if ( (byte >= 0x20)  &&
+                  (byte < 0x7f)   &&
                   (byte != '\\') )
         {
             (void)d_arg_buffer_append_char(&_run->transcript,
@@ -6146,8 +6146,8 @@ d_tests_arg_formatter_each_width(
             const int    status  = d_tests_arg_formatter_make(_command,
                                                               mode,
                                                               &help);
-            const size_t longest = d_tests_arg_formatter_longest(
-                                       d_arg_buffer_text(&help));
+            const size_t longest =
+                d_tests_arg_formatter_longest(d_arg_buffer_text(&help));
 
             // help not made, or a line past the width
             if ( (status != D_ARG_OK) ||
@@ -6301,8 +6301,8 @@ d_tests_arg_formatter_as_terminal(
     d_arg_buffer_release(&measured);
     d_arg_buffer_release(&expected);
 
-    return ( (measured_status == D_ARG_OK) &&
-             (expected_status == D_ARG_OK) &&
+    return ( (measured_status == D_ARG_OK)  &&
+             (expected_status == D_ARG_OK)  &&
              (same) );
 }
 
@@ -6358,13 +6358,13 @@ d_tests_arg_formatter_switching(
     d_arg_buffer_release(&plain);
     d_arg_buffer_release(&off);
 
-    return ( (unset)              &&
-             (made == D_ARG_OK)   &&
-             (bare)               &&
-             (sixty)              &&
-             (measured)           &&
-             (narrower)           &&
-             (remade == D_ARG_OK) &&
+    return ( (unset)               &&
+             (made == D_ARG_OK)    &&
+             (bare)                &&
+             (sixty)               &&
+             (measured)            &&
+             (narrower)            &&
+             (remade == D_ARG_OK)  &&
              (ignored) );
 }
 
@@ -6455,10 +6455,10 @@ d_tests_arg_formatter_terminal(void)
     const bool columns   = d_tests_arg_formatter_columns();
     const bool restored  = d_tests_arg_setenv("COLUMNS",
                                               (had) ? saved.data : NULL);
-    const bool held      = ( (switching)   &&
-                             (columns)     &&
-                             (restored)    &&
-                             (!run.failed) &&
+    const bool held      = ( (switching)    &&
+                             (columns)      &&
+                             (restored)     &&
+                             (!run.failed)  &&
                              (saved.failed == 0) );
 
     d_arg_buffer_release(&saved);
@@ -6620,9 +6620,9 @@ d_tests_arg_formatter_refusals(void)
     struct dj_arg_command* const app   = d_tests_arg_begin(&run);
     const struct dj_pack_text    empty = d_pack_text_from_cstr("");
     const bool                   bad   =
-        ( (app != NULL)                                    &&
-          (d_tests_arg_formatter_help_refusals(&run))      &&
-          (d_tests_arg_formatter_step_refusals(&run))      &&
+        ( (app != NULL)                                &&
+          (d_tests_arg_formatter_help_refusals(&run))  &&
+          (d_tests_arg_formatter_step_refusals(&run))  &&
           (d_tests_arg_same("output",
                             d_arg_buffer_text(&run.out),
                             NULL)) );
@@ -6652,10 +6652,10 @@ d_tests_arg_formatter_refusals(void)
                                                     (int)D_ARG_HELP_NORMAL,
                                                     refusing);
     const bool                held     =
-        ( (bad)                                &&
-          (unusable == D_ARG_ERROR_CONVERSION) &&
-          (quiet)                              &&
-          (refused == D_ARG_ERROR_FILE)        &&
+        ( (bad)                                 &&
+          (unusable == D_ARG_ERROR_CONVERSION)  &&
+          (quiet)                               &&
+          (refused == D_ARG_ERROR_FILE)         &&
           (!run.failed) );
 
     d_tests_arg_end(&run);
@@ -6692,18 +6692,18 @@ d_tests_arg_formatter_labelling(
                                                     "x",
                                                     NULL);
     const bool set      =
-        d_tests_arg_formatter_held(( (first == D_ARG_OK)                    &&
-                                     (replaced == D_ARG_OK)                 &&
-                                     (_formatter->label_keys.count == 1u)   &&
+        d_tests_arg_formatter_held(( (first == D_ARG_OK)                   &&
+                                     (replaced == D_ARG_OK)                &&
+                                     (_formatter->label_keys.count == 1u)  &&
                                      (_formatter->label_values.count == 1u) ),
                                    "a label set, then replaced, held once");
     const bool found    = d_tests_arg_formatter_held(
                               ( (d_tests_arg_formatter_labelled(_formatter,
                                                                 "REQUIRED",
-                                                                "(must)")) &&
+                                                                "(must)"))  &&
                                 (d_tests_arg_formatter_labelled(_formatter,
                                                                 "OTHER",
-                                                                "OTHER"))  &&
+                                                                "OTHER"))   &&
                                 (d_tests_arg_formatter_labelled(NULL,
                                                                 "X",
                                                                 "X")) ),
@@ -6713,8 +6713,8 @@ d_tests_arg_formatter_labelling(
                                      (no_value == D_ARG_ERROR_BAD_ARGUMENT) ),
                                    "a label without a word or a text");
 
-    return ( (set)   &&
-             (found) &&
+    return ( (set)    &&
+             (found)  &&
              (refused) );
 }
 
@@ -6749,12 +6749,12 @@ d_tests_arg_formatter_copies(
     const bool one      = ( (copy.label_keys.count == 1u)   &&
                             (copy.label_values.count == 1u) );
     const bool own      =
-        d_tests_arg_formatter_held(( (labelled == D_ARG_OK)          &&
-                                     (copied == D_ARG_OK)            &&
-                                     (copy.column_width == 12u)      &&
-                                     (one)                           &&
+        d_tests_arg_formatter_held(( (labelled == D_ARG_OK)       &&
+                                     (copied == D_ARG_OK)         &&
+                                     (copy.column_width == 12u)   &&
+                                     (one)                        &&
                                      (copy.label_keys.items !=
-                                      _source->label_keys.items)     &&
+                                      _source->label_keys.items)  &&
                                      (strcmp(copy.label_values.items[0],
                                              "(must)") == 0) ),
                                    "a copy of the settings and the labels");
@@ -6763,8 +6763,8 @@ d_tests_arg_formatter_copies(
     const int  nowhere  = d_arg_formatter_copy(NULL,
                                                &copy);
     const bool itself   =
-        d_tests_arg_formatter_held(( (onto == D_ARG_OK)              &&
-                                     (copy.label_keys.count == 1u)   &&
+        d_tests_arg_formatter_held(( (onto == D_ARG_OK)             &&
+                                     (copy.label_keys.count == 1u)  &&
                                      (nowhere == D_ARG_ERROR_BAD_ARGUMENT) ),
                                    "a copy into itself, and into nothing");
 
@@ -6775,8 +6775,8 @@ d_tests_arg_formatter_copies(
                                 (copy.column_width == fresh.column_width) ),
                               "a copy released back to the defaults");
 
-    return ( (own)    &&
-             (itself) &&
+    return ( (own)     &&
+             (itself)  &&
              (released) );
 }
 
@@ -6812,8 +6812,8 @@ d_tests_arg_formatter_ratios(
     const bool defaulted = (_formatter->long_option_alignment_ratio ==
                             fresh.long_option_alignment_ratio);
 
-    return d_tests_arg_formatter_held(( (inverted)  &&
-                                        (magnitude) &&
+    return d_tests_arg_formatter_held(( (inverted)   &&
+                                        (magnitude)  &&
                                         (defaulted) ),
                                       "ratios of 4, -0.5 and not a number");
 }
@@ -6849,8 +6849,8 @@ d_tests_arg_formatter_resolution(
     d_arg_command_set_formatter(sub,
                                 _formatter);
 
-    const bool ancestors = ( (d_arg_command_formatter(deep) == _formatter) &&
-                             (d_arg_command_formatter(sub) == _formatter)  &&
+    const bool ancestors = ( (d_arg_command_formatter(deep) == _formatter)  &&
+                             (d_arg_command_formatter(sub) == _formatter)   &&
                              (d_arg_command_formatter(app) == parser) );
     const bool nothing   = (d_arg_command_formatter(NULL) == NULL);
 
@@ -6858,10 +6858,10 @@ d_tests_arg_formatter_resolution(
                                 NULL);
 
     return ( (d_tests_arg_formatter_held(parsers,
-                                         "a subcommand's, its parser's")) &&
+                                         "a subcommand's, its parser's"))  &&
              (d_tests_arg_formatter_held(ancestors,
                                          "its own, an ancestor's, and "
-                                         "never a child's"))              &&
+                                         "never a child's"))               &&
              (d_tests_arg_formatter_held(nothing,
                                          "no command's")) );
 }
@@ -6894,8 +6894,8 @@ d_tests_arg_formatter_written(
     const int  made    = d_tests_arg_formatter_make(app,
                                                     D_ARG_HELP_NORMAL,
                                                     &help);
-    const bool written = ( (made == D_ARG_OK)                  &&
-                           (help.data != NULL)                 &&
+    const bool written = ( (made == D_ARG_OK)   &&
+                           (help.data != NULL)  &&
                            (strstr(help.data,
                                    "  -z, --zed ") != NULL) );
 
@@ -6930,15 +6930,15 @@ d_tests_arg_formatter_settings(void)
     const bool labels     = d_tests_arg_formatter_labelling(&formatter);
     const bool copies     = d_tests_arg_formatter_copies(&formatter);
     const bool ratios     = d_tests_arg_formatter_ratios(&formatter);
-    const bool resolution = ( (app != NULL)                                  &&
+    const bool resolution = ( (app != NULL)                                   &&
                               (d_tests_arg_formatter_resolution(&run,
-                                                                &formatter)) &&
+                                                                &formatter))  &&
                               (d_tests_arg_formatter_written(&run,
                                                              &formatter)) );
-    const bool held       = ( (labels)     &&
-                              (copies)     &&
-                              (ratios)     &&
-                              (resolution) &&
+    const bool held       = ( (labels)      &&
+                              (copies)      &&
+                              (ratios)      &&
+                              (resolution)  &&
                               (!run.failed) );
 
     d_tests_arg_end(&run);

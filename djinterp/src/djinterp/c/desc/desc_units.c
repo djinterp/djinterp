@@ -502,8 +502,8 @@ d_internal_desc_unit(
 
     // each of the unit's ops in turn, until its end or the run stops
     for (const struct dj_desc_op* op = _unit->ops;
-         ( (op != NULL) &&
-           (op->kind != D_DESC_OP_END) &&
+         ( (op != NULL)                 &&
+           (op->kind != D_DESC_OP_END)  &&
            (_run->stopped == 0u) );
          ++op)
     {
@@ -911,8 +911,8 @@ d_desc_run_facts(
 {
     int result = 0;
 
-    if ( (_sink == NULL) ||
-         (_type == NULL) ||
+    if ( (_sink == NULL)  ||
+         (_type == NULL)  ||
          (_object == NULL) )
     {
         return -1;

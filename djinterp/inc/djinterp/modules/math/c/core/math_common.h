@@ -90,15 +90,16 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own. It reads the build: the language and its level (constexpr
-* kernels from C++14), FLT_EVAL_METHOD for the evaluation widths, and the
-* compiler's fused multiply-add macros; djinterp's D_ENV_ detection gives each.
+*   None: no knob of its own changes it. It reads the build: the language and
+* its level (constexpr kernels from C++14), FLT_EVAL_METHOD for the evaluation
+* widths, and the compiler's fused multiply-add macros; djinterp's D_ENV_
+* detection gives each.
 *
 *
 * path:      /inc/djinterp/modules/math/c/core/math_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -234,8 +235,8 @@ TABLE OF CONTENTS
 // never to inline, and both of a static one a translation unit never calls.
 #if defined(__cplusplus)
     #define D_MATH_FN_COLD          D_NOINLINE D_CONSTEXPR_CPP14 inline
-#elif ( (defined(D_ENV_COMPILER_GCC)) ||                                       \
-        (defined(D_ENV_COMPILER_CLANG)) )
+#elif ( defined(D_ENV_COMPILER_GCC) ||                                         \
+        defined(D_ENV_COMPILER_CLANG) )
     #define D_MATH_FN_COLD          __attribute__((noinline, unused)) static
 #else
     #define D_MATH_FN_COLD          D_NOINLINE static D_ENV_COMPILER_INLINE
@@ -335,8 +336,8 @@ struct dj_math_ratio
 // D_MATH_FLT_EVAL_WIDE
 //   constant: 1 where the target evaluates float wider than float, or cannot
 // say; 0 where it evaluates float in float.
-#if ( (D_MATH_EVAL_METHOD == 0)  ||                                            \
-      (D_MATH_EVAL_METHOD == 16) ||                                            \
+#if ( (D_MATH_EVAL_METHOD == 0)   ||                                           \
+      (D_MATH_EVAL_METHOD == 16)  ||                                           \
       (D_MATH_EVAL_METHOD == 32) )
     #define D_MATH_FLT_EVAL_WIDE    0
 #else
@@ -347,10 +348,10 @@ struct dj_math_ratio
 // D_MATH_DBL_EVAL_WIDE
 //   constant: 1 where the target evaluates double wider than double, or
 // cannot say; 0 where it evaluates double in double.
-#if ( (D_MATH_EVAL_METHOD == 0)  ||                                            \
-      (D_MATH_EVAL_METHOD == 1)  ||                                            \
-      (D_MATH_EVAL_METHOD == 16) ||                                            \
-      (D_MATH_EVAL_METHOD == 32) ||                                            \
+#if ( (D_MATH_EVAL_METHOD == 0)   ||                                           \
+      (D_MATH_EVAL_METHOD == 1)   ||                                           \
+      (D_MATH_EVAL_METHOD == 16)  ||                                           \
+      (D_MATH_EVAL_METHOD == 32)  ||                                           \
       (D_MATH_EVAL_METHOD == 64) )
     #define D_MATH_DBL_EVAL_WIDE    0
 #else
@@ -491,8 +492,8 @@ struct dj_math_ratio
 // D_MATH_<F>_FMA_OF(a, b, c) is then a b + c, rounded once.
 
 #if ( ( defined(__GNUC__) || defined(__clang__) ) &&                           \
-      ( !defined(__cplusplus)              ||                                  \
-        !D_ENV_LANG_IS_CPP14_OR_HIGHER     ||                                  \
+      ( !defined(__cplusplus)           ||                                     \
+        !D_ENV_LANG_IS_CPP14_OR_HIGHER  ||                                     \
         defined(D_MATH_CONSTANT_EVALUATED) ) )
     #define D_INTERNAL_MATH_FMA_CALLABLE    1
 #else
@@ -517,10 +518,10 @@ struct dj_math_ratio
 // D_MATH_DBL_FMA
 //   constant: 1 where double's fused multiply-add can be called; see above.
 #if ( D_INTERNAL_MATH_FMA_CALLABLE &&                                          \
-      ( defined(__FP_FAST_FMA)      ||                                         \
-        defined(__FMA__)            ||                                         \
+      ( defined(__FP_FAST_FMA)     ||                                          \
+        defined(__FMA__)           ||                                          \
         ( defined(__ARM_FEATURE_FMA) && defined(__ARM_FP) &&                   \
-          ((__ARM_FP & 8) != 0) )   ||                                         \
+          ((__ARM_FP & 8) != 0) )  ||                                          \
         defined(__aarch64__) ) )
     #define D_MATH_DBL_FMA              1
     #define D_MATH_DBL_FMA_OF(a, b, c)  __builtin_fma((a), (b), (c))
@@ -590,8 +591,8 @@ struct dj_math_ratio
 // x87), the double family's then refuse to build, as ours do there (4.2):
 // build with -msse2 -mfpmath=sse. 1: the C library's wherever it has the
 // function.
-#if ( defined(D_CFG_MATH_LIBRARY) &&                                           \
-      (D_CFG_MATH_LIBRARY != 0) &&                                             \
+#if ( defined(D_CFG_MATH_LIBRARY)  &&                                          \
+      (D_CFG_MATH_LIBRARY != 0)    &&                                          \
       (D_CFG_MATH_LIBRARY != 1) )
     #error "D_CFG_MATH_LIBRARY is 0 (ours) or 1 (the C library's), or undefined"
 #endif

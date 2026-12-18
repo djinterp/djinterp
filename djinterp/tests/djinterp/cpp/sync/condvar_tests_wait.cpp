@@ -124,8 +124,8 @@ bool tests_wait_blocks_until_notified()
     ch.rescue();
     waiter.join();
 
-    return ( reached_the_wait &&
-             still_blocked    &&
+    return ( reached_the_wait  &&
+             still_blocked     &&
              woke );
 }
 
@@ -174,8 +174,8 @@ bool tests_wait_releases_the_mutex_while_blocked()
     ch.rescue();
     waiter.join();
 
-    return ( reached_the_wait &&
-             acquired         &&
+    return ( reached_the_wait  &&
+             acquired          &&
              woke );
 }
 
@@ -203,8 +203,8 @@ bool tests_wait_reacquires_the_mutex_before_returning()
     ch.rescue();
     waiter.join();
 
-    return ( reached_the_wait      &&
-             woke                  &&
+    return ( reached_the_wait  &&
+             woke              &&
              ch.relocked.load() );
 }
 
@@ -236,9 +236,9 @@ bool tests_wait_with_a_predicate_returns_when_it_holds()
     ch.rescue();
     waiter.join();
 
-    return ( reached_the_wait                 &&
-             still_blocked                    &&
-             woke                             &&
+    return ( reached_the_wait  &&
+             still_blocked     &&
+             woke              &&
              (ch.pred_calls.load() >= 1) );
 }
 
@@ -311,8 +311,8 @@ bool tests_wait_ignores_a_notification_while_the_predicate_is_false()
     ch.rescue();
     waiter.join();
 
-    return ( reached_the_wait                 &&
-             ignored_the_empty_notification   &&
+    return ( reached_the_wait                &&
+             ignored_the_empty_notification  &&
              woke );
 }
 
@@ -337,8 +337,8 @@ bool tests_notify_one_wakes_a_waiter()
     ch.rescue();
     waiter.join();
 
-    return ( reached_the_wait &&
-             woke             &&
+    return ( reached_the_wait  &&
+             woke              &&
              (ch.wakes.load() == 1) );
 }
 
@@ -372,8 +372,7 @@ bool tests_notify_all_wakes_every_waiter()
 
     ch.publish_and_notify_all();
 
-    const bool all_woke =
-        spin_until_count(ch.wakes, k_waiters, k_deadline_ms);
+    const bool all_woke = spin_until_count(ch.wakes, k_waiters, k_deadline_ms);
 
     ch.rescue();
 
@@ -382,8 +381,8 @@ bool tests_notify_all_wakes_every_waiter()
         waiters[static_cast<std::size_t>(i)].join();
     }
 
-    return ( all_waiting &&
-             all_woke    &&
+    return ( all_waiting  &&
+             all_woke     &&
              (ch.wakes.load() == k_waiters) );
 }
 
@@ -415,8 +414,7 @@ bool tests_notify_one_wakes_at_least_one_of_many()
 
     ch.publish_and_notify_one();
 
-    const bool at_least_one_woke =
-        spin_until_count(ch.wakes, 1, k_deadline_ms);
+    const bool at_least_one_woke = spin_until_count(ch.wakes, 1, k_deadline_ms);
 
     // release whoever is left, however many that is
     ch.rescue();
@@ -429,8 +427,8 @@ bool tests_notify_one_wakes_at_least_one_of_many()
         waiters[static_cast<std::size_t>(i)].join();
     }
 
-    return ( all_waiting       &&
-             at_least_one_woke &&
+    return ( all_waiting        &&
+             at_least_one_woke  &&
              all_returned );
 }
 

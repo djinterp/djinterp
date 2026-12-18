@@ -21,7 +21,7 @@
 *
 * OPTIONS
 * -------
-*   None: a term is a value.
+*   None: nothing in this header is chosen at run time. A term is a value.
 *
 * CONFIGURATION
 * -------------
@@ -44,7 +44,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/expr/term.hpp
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.11.27
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

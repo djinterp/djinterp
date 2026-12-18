@@ -39,20 +39,20 @@
 *
 * OPTIONS
 * -------
-*   None: nothing here is chosen at run time.
+*   None: nothing in this header is chosen at run time.
 *
 * CONFIGURATION
 * -------------
-*   None of its own. From C++20 - the pack of auto non-type parameters, the
-* partial specializations told apart by requires-clauses, and the class-type
-* non-type parameters a string value is written with; below it, the header
-* is empty.
+*   None: no knob of its own changes it. It compiles from C++20 - the pack of
+* auto non-type parameters, the partial specializations told apart by
+* requires-clauses, and the class-type non-type parameters a string value is
+* written with; below it, the header is empty.
 *
 *
 * path:      /inc/djinterp/cpp/option/option_generator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.25
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -136,8 +136,7 @@ NS_INTERNAL
          *
          * @return Value.
          */
-        static
-        D_CONSTEXPR
+        static D_CONSTEXPR
         auto initial()
         {
             return Value;
@@ -158,8 +157,7 @@ NS_INTERNAL
          *
          * @return DUnit{}.
          */
-        static
-        D_CONSTEXPR
+        static D_CONSTEXPR
         DUnit initial()
         {
             return DUnit{};
@@ -280,8 +278,7 @@ NS_INTERNAL
          *
          * @return the set.
          */
-        static
-        D_CONSTEXPR
+        static D_CONSTEXPR
         type make()
         {
             return type(Specs::initial()...);
@@ -325,8 +322,7 @@ struct DOptionGenerator
      *
      * @return the set.
      */
-    static
-    D_CONSTEXPR
+    static D_CONSTEXPR
     type make()
     {
         return internal::emit_set<specs>::make();
@@ -346,8 +342,7 @@ using option_set_t = typename DOptionGenerator<Args...>::type;
  * @return the DOptionSet, its slots seeded with the stream's values.
  */
 template<auto... Args>
-D_NODISCARD
-D_CONSTEXPR
+D_NODISCARD D_CONSTEXPR
 auto
 make_option_set()
 {

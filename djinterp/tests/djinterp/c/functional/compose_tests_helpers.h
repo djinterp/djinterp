@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/c/functional/compose_tests_helpers.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.10
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_COMPOSE_HELPERS_
@@ -29,8 +29,7 @@
  * @param[in]  _context  unused.
  * @return true, or false if _input or _output is NULL.
  */
-static
-inline
+static inline
 bool
 transform_double(
     const void* _input,
@@ -62,8 +61,7 @@ transform_double(
  * @param[in]  _context  unused.
  * @return true, or false if _input or _output is NULL.
  */
-static
-inline
+static inline
 bool
 transform_add_10(
     const void* _input,
@@ -95,8 +93,7 @@ transform_add_10(
  * @param[in]  _context  unused.
  * @return true, or false if _input or _output is NULL.
  */
-static
-inline
+static inline
 bool
 transform_negate(
     const void* _input,
@@ -128,8 +125,7 @@ transform_negate(
  * @param[in]  _context  the factor, an int.
  * @return true, or false if any pointer is NULL.
  */
-static
-inline
+static inline
 bool
 transform_multiply_by_context(
     const void* _input,
@@ -137,8 +133,8 @@ transform_multiply_by_context(
     void*       _context
 )
 {
-    if ( (!_input)  ||
-         (!_output) ||
+    if ( (!_input)   ||
+         (!_output)  ||
          (!_context) )
     {
         return false;
@@ -161,8 +157,7 @@ transform_multiply_by_context(
  * @param[in]  _context  the addend, an int.
  * @return true, or false if any pointer is NULL.
  */
-static
-inline
+static inline
 bool
 transform_add_context(
     const void* _input,
@@ -170,8 +165,8 @@ transform_add_context(
     void*       _context
 )
 {
-    if ( (!_input)  ||
-         (!_output) ||
+    if ( (!_input)   ||
+         (!_output)  ||
          (!_context) )
     {
         return false;
@@ -194,8 +189,7 @@ transform_add_context(
  * @param[in]  _context  unused.
  * @return false.
  */
-static
-inline
+static inline
 bool
 transform_always_fails(
     const void* _input,
@@ -218,8 +212,7 @@ transform_always_fails(
  * @param[in]  _context  unused.
  * @return true, or false if _input or _output is NULL.
  */
-static
-inline
+static inline
 bool
 transform_identity(
     const void* _input,
@@ -251,8 +244,7 @@ transform_identity(
  * @param[in]  _context  unused.
  * @return true, or false if _input or _output is NULL.
  */
-static
-inline
+static inline
 bool
 transform_square(
     const void* _input,
@@ -297,8 +289,7 @@ struct dj_test_consumer_context
  * @param[in,out] _context  the running sum and count, a
  *                          dj_test_consumer_context.
  */
-static
-inline
+static inline
 void
 consumer_accumulate(
     void* _element,
@@ -328,8 +319,7 @@ consumer_accumulate(
  * @param[in,out] _element  the int.
  * @param[in]     _context  unused.
  */
-static
-inline
+static inline
 void
 consumer_double_in_place(
     void* _element,
@@ -356,8 +346,7 @@ consumer_double_in_place(
  * @param[in,out] _element  the int.
  * @param[in]     _context  the addend, an int.
  */
-static
-inline
+static inline
 void
 consumer_add_context(
     void* _element,
@@ -384,8 +373,7 @@ consumer_add_context(
  * @param[in] _element  unused.
  * @param[in] _context  unused.
  */
-static
-inline
+static inline
 void
 consumer_noop(
     void* _element,

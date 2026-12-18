@@ -1379,11 +1379,11 @@ bool d_tests_env_compiler_consistency_check(
 
     // check that compiler flag is defined
     has_flag = false;
-    #if ( defined(D_ENV_COMPILER_CLANG)   ||  \
-          defined(D_ENV_COMPILER_GCC)     ||  \
-          defined(D_ENV_COMPILER_MSVC)    ||  \
-          defined(D_ENV_COMPILER_INTEL)   ||  \
-          defined(D_ENV_COMPILER_BORLAND) ||  \
+    #if ( defined(D_ENV_COMPILER_CLANG)    || \
+          defined(D_ENV_COMPILER_GCC)      || \
+          defined(D_ENV_COMPILER_MSVC)     || \
+          defined(D_ENV_COMPILER_INTEL)    || \
+          defined(D_ENV_COMPILER_BORLAND)  || \
           defined(D_ENV_COMPILER_UNKNOWN) )
         has_flag = true;
     #endif
@@ -1412,9 +1412,9 @@ bool d_tests_env_compiler_consistency_check(
 
     // check version macros
     has_version = false;
-    #if ( defined(D_ENV_COMPILER_MAJOR)          &&  \
-          defined(D_ENV_COMPILER_MINOR)          &&  \
-          defined(D_ENV_COMPILER_PATCHLEVEL)     &&  \
+    #if ( defined(D_ENV_COMPILER_MAJOR)       &&     \
+          defined(D_ENV_COMPILER_MINOR)       &&     \
+          defined(D_ENV_COMPILER_PATCHLEVEL)  &&     \
           defined(D_ENV_COMPILER_VERSION_STRING) )
         has_version = true;
     #endif
@@ -1428,19 +1428,19 @@ bool d_tests_env_compiler_consistency_check(
     }
 
     // verify version comparison macros work with current version
-    #if ( defined(D_ENV_COMPILER_MAJOR) &&  \
-          defined(D_ENV_COMPILER_MINOR) &&  \
+    #if ( defined(D_ENV_COMPILER_MAJOR)  && \
+          defined(D_ENV_COMPILER_MINOR)  && \
           defined(D_ENV_COMPILER_PATCHLEVEL) )
     {
-        bool at_least_self = D_ENV_COMPILER_VERSION_AT_LEAST(
-            D_ENV_COMPILER_MAJOR,
-            D_ENV_COMPILER_MINOR,
-            D_ENV_COMPILER_PATCHLEVEL);
+        bool at_least_self =
+            D_ENV_COMPILER_VERSION_AT_LEAST(D_ENV_COMPILER_MAJOR,
+                                            D_ENV_COMPILER_MINOR,
+                                            D_ENV_COMPILER_PATCHLEVEL);
 
-        bool at_most_self = D_ENV_COMPILER_VERSION_AT_MOST(
-            D_ENV_COMPILER_MAJOR,
-            D_ENV_COMPILER_MINOR,
-            D_ENV_COMPILER_PATCHLEVEL);
+        bool at_most_self =
+            D_ENV_COMPILER_VERSION_AT_MOST(D_ENV_COMPILER_MAJOR,
+                                           D_ENV_COMPILER_MINOR,
+                                           D_ENV_COMPILER_PATCHLEVEL);
 
         if (!D_TEST_CHECK_MSG(_suite,
                               "version is both at_least and at_most itself",

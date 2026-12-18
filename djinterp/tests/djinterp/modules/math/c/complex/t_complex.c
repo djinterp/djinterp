@@ -756,8 +756,8 @@ d_tests_check_ref(
 
             // one form, measured once, where long double measures it
             if ( ( (_op == D_TESTS_MUL) ||
-                   (_op == D_TESTS_DIV) )       &&
-                 (pure)                         &&
+                   (_op == D_TESTS_DIV) )  &&
+                 (pure)                    &&
                  ( (family == 0) ||
                    ( (family == 1) &&
                      (LDBL_MANT_DIG >= (DBL_MANT_DIG + 8)) ) ) )
@@ -1276,8 +1276,8 @@ d_tests_power_part(
         return true;
     }
 
-    if ( (_got == _got) &&
-         (_allowance > 0.0L) &&
+    if ( (_got == _got)       &&
+         (_allowance > 0.0L)  &&
          ((error / _allowance) > _tally->share) )
     {
         _tally->share = error / _allowance;
@@ -1962,9 +1962,9 @@ d_tests_annex_g(void)
     for (k = 0u; k < D_TESTS_COUNT(g_specials); ++k)
     {
         const struct dj_tests_special* s = &g_specials[k];
-        const bool odd  = ( (s->op == D_TESTS_ASINH) ||
-                            (s->op == D_TESTS_ATANH) ||
-                            (s->op == D_TESTS_SINH) ||
+        const bool odd  = ( (s->op == D_TESTS_ASINH)  ||
+                            (s->op == D_TESTS_ATANH)  ||
+                            (s->op == D_TESTS_SINH)   ||
                             (s->op == D_TESTS_TANH) );
         const bool even = (s->op == D_TESTS_COSH);
         char       in[3]  = { '\0', '\0', '\0' };
@@ -2014,18 +2014,18 @@ d_tests_alike(
     const long double inf = d_internal_math_infinity_ldbl();
 
     if ( (_loose) &&
-         ( (_a == 0.0L) ||
-           (_a == inf) ||
+         ( (_a == 0.0L)  ||
+           (_a == inf)   ||
            (_a == -inf) ) )
     {
         return ( (_a == _b) ||
                  (_a == -_b) );
     }
 
-    if ( (_steps > 0ul) &&
-         (_a != 0.0L) &&
-         (_a == _a) &&
-         (_a != inf) &&
+    if ( (_steps > 0ul)  &&
+         (_a != 0.0L)    &&
+         (_a == _a)      &&
+         (_a != inf)     &&
          (_a != -inf) )
     {
         return (d_tests_steps(_family, _a, _b) <= _steps);
@@ -2116,9 +2116,9 @@ d_tests_definitions(void)
                         // a NaN is among the parts, G.6 leaves the signs of
                         // the zeros and infinities beside it free
                         const bool loose =
-                            ( (in[0] != in[0]) ||
-                              (in[1] != in[1]) ||
-                              (h.part[0] != h.part[0]) ||
+                            ( (in[0] != in[0])          ||
+                              (in[1] != in[1])          ||
+                              (h.part[0] != h.part[0])  ||
                               (h.part[1] != h.part[1]) );
 
                         const unsigned long slack =
@@ -2378,8 +2378,8 @@ d_tests_exact_values(void)
                         d_tests_steps(family, got.part[j], want[j]);
 
                     if ( (steps > (unsigned long)e->steps) ||
-                         ( (e->signs) &&
-                           (want[j] == 0.0L) &&
+                         ( (e->signs)         &&
+                           (want[j] == 0.0L)  &&
                            (d_internal_math_negative_ldbl(got.part[j]) !=
                             d_internal_math_negative_ldbl(want[j])) ) )
                     {
@@ -2588,8 +2588,8 @@ d_tests_underflow(void)
     {
         const struct dj_tests_result got =
             d_tests_call(2, D_TESTS_EXPM1, (form == 0), in);
-        const bool ok = ( (got.part[0] == 0.0L) &&
-                          (d_internal_math_negative_ldbl(got.part[0])) &&
+        const bool ok = ( (got.part[0] == 0.0L)                         &&
+                          (d_internal_math_negative_ldbl(got.part[0]))  &&
                           (got.part[1] == in[1]) );
 
         D_TESTS_EXPECT(ok, "expm1(i 2^-8250): -0 + i 2^-8250");
@@ -2729,17 +2729,17 @@ d_tests_infinities(void)
                     d_tests_call(family, D_TESTS_POW, (form == 0), far);
 
                 D_TESTS_EXPECT( ( (p.part[0] ==
-                                   d_internal_math_pow2_ldbl(-144)) &&
+                                   d_internal_math_pow2_ldbl(-144))   &&
                                   (p.part[1] ==
-                                   d_internal_math_pow2_ldbl(-144)) &&
+                                   d_internal_math_pow2_ldbl(-144))   &&
                                   (q.part[0] ==
-                                   d_internal_math_pow2_ldbl(100)) &&
-                                  (q.part[1] == 0.0L) &&
+                                   d_internal_math_pow2_ldbl(100))    &&
+                                  (q.part[1] == 0.0L)                 &&
                                   (r.part[0] ==
-                                   -d_internal_math_pow2_ldbl(-130)) &&
-                                  (r.part[1] == 0.0L) &&
+                                   -d_internal_math_pow2_ldbl(-130))  &&
+                                  (r.part[1] == 0.0L)                 &&
                                   (f.part[0] ==
-                                   d_tests_point(1L, -emax[family])) &&
+                                   d_tests_point(1L, -emax[family]))  &&
                                   (f.part[1] == 0.0L) ),
                                 "whole powers, rescaled as they are formed" );
             }
@@ -2752,9 +2752,9 @@ d_tests_infinities(void)
 
         D_TESTS_EXPECT(
             (!d_complex_equal_dbl(d_complex_make_dbl((double)nan, 0.0),
-                                  d_complex_make_dbl((double)nan, 0.0))) &&
+                                  d_complex_make_dbl((double)nan, 0.0)))  &&
             (d_complex_equal_f(d_complex_make_f(0.0f, -0.0f),
-                               d_complex_make_f(-0.0f, 0.0f))) &&
+                               d_complex_make_f(-0.0f, 0.0f)))            &&
             (!d_complex_equal_ldbl(d_complex_make_ldbl(1.0L, 2.0L),
                                    d_complex_make_ldbl(1.0L, -2.0L))),
             "equality of the parts" );
@@ -2871,31 +2871,31 @@ d_tests_paths(void)
             const struct dj_tests_result onem =
                 d_tests_call(family, D_TESTS_ACOS, pure, in_onem);
 
-            D_TESTS_EXPECT( ( (d_tests_matches(family, up.part[0], 'I')) &&
-                              (d_tests_matches(family, up.part[1], 'z')) &&
-                              (d_tests_matches(family, down.part[0], 'z')) &&
-                              (d_tests_matches(family, down.part[1], 'z')) &&
-                              (d_tests_matches(family, small.part[0], 'z')) &&
+            D_TESTS_EXPECT( ( (d_tests_matches(family, up.part[0], 'I'))     &&
+                              (d_tests_matches(family, up.part[1], 'z'))     &&
+                              (d_tests_matches(family, down.part[0], 'z'))   &&
+                              (d_tests_matches(family, down.part[1], 'z'))   &&
+                              (d_tests_matches(family, small.part[0], 'z'))  &&
                               (d_tests_matches(family, small.part[1], 'z')) ),
                             "(1 + i)^(+-2^20) and ((1 + i)/4)^(2^20), past"
                             " either end" );
             D_TESTS_EXPECT( ( (d_tests_matches(family, pnan.part[0], 'n')) &&
                               (d_tests_matches(family, pnan.part[1], 'n')) ),
                             "pow of a NaN is NaNs" );
-            D_TESTS_EXPECT( ( (d_tests_matches(family, zneg.part[0], 'I')) &&
-                              (d_tests_matches(family, zneg.part[1], '0')) &&
-                              (d_tests_matches(family, zcpx.part[0], 'n')) &&
-                              (d_tests_matches(family, zcpx.part[1], 'n')) &&
-                              (d_tests_matches(family, zimg.part[0], 'n')) &&
+            D_TESTS_EXPECT( ( (d_tests_matches(family, zneg.part[0], 'I'))  &&
+                              (d_tests_matches(family, zneg.part[1], '0'))  &&
+                              (d_tests_matches(family, zcpx.part[0], 'n'))  &&
+                              (d_tests_matches(family, zcpx.part[1], 'n'))  &&
+                              (d_tests_matches(family, zimg.part[0], 'n'))  &&
                               (d_tests_matches(family, zimg.part[1], 'n')) ),
                             "0 to a negative power is +inf, to a complex one"
                             " NaNs" );
             D_TESTS_EXPECT( ( (d_tests_matches(family, pinf.part[0], 'J')) &&
                               (d_tests_matches(family, pinf.part[1], 'n')) ),
                             "inf^(1 + i) is exp(+inf + i inf), +-inf + i NaN" );
-            D_TESTS_EXPECT( ( (d_tests_matches(family, one.part[0], '0')) &&
-                              (d_tests_matches(family, one.part[1], 'o')) &&
-                              (d_tests_matches(family, onem.part[0], '0')) &&
+            D_TESTS_EXPECT( ( (d_tests_matches(family, one.part[0], '0'))   &&
+                              (d_tests_matches(family, one.part[1], 'o'))   &&
+                              (d_tests_matches(family, onem.part[0], '0'))  &&
                               (d_tests_matches(family, onem.part[1], '0')) ),
                             "acos(1 + i0) is 0 - i0, acos(1 - i0) 0 + i0" );
         }
@@ -2909,9 +2909,9 @@ d_tests_paths(void)
 // 5.  C99'S _Complex (C ONLY)
 //==============================================================================
 
-#if ( (!defined(__cplusplus))          &&                                     \
-      (!defined(__STDC_NO_COMPLEX__)) &&                                     \
-      (!defined(D_ENV_COMPILER_MSVC)) )
+#if ( !defined(__cplusplus)          &&                                       \
+      !defined(__STDC_NO_COMPLEX__)  &&                                      \
+      !defined(D_ENV_COMPILER_MSVC) )
 
 // d_tests_complex
 //   each family's struct to _Complex and back, its parts in place.
@@ -2932,16 +2932,16 @@ d_tests_complex(void)
     memcpy(dp, &dc, sizeof(dp));
     memcpy(lp, &lc, sizeof(lp));
 
-    D_TESTS_EXPECT( (fp[0] == 1.5f) &&
-                    (d_internal_math_negative_f(fp[1])) &&
-                    (dp[0] == -2.25) &&
-                    (dp[1] == 3.0) &&
-                    (lp[0] == 0.125L) &&
+    D_TESTS_EXPECT( (fp[0] == 1.5f)                      &&
+                    (d_internal_math_negative_f(fp[1]))  &&
+                    (dp[0] == -2.25)                     &&
+                    (dp[1] == 3.0)                       &&
+                    (lp[0] == 0.125L)                    &&
                     (lp[1] == -7.0L),
                     "to _Complex, the real part first" );
     D_TESTS_EXPECT( (d_tests_same(d_complex_from_complex_f(fc).part[1],
-                                  -0.0L)) &&
-                    (d_complex_equal_dbl(d_complex_from_complex_dbl(dc), d)) &&
+                                  -0.0L))                                     &&
+                    (d_complex_equal_dbl(d_complex_from_complex_dbl(dc), d))  &&
                     (d_complex_equal_ldbl(d_complex_from_complex_ldbl(lc), l)),
                     "from _Complex, the parts kept" );
 
@@ -3130,9 +3130,9 @@ main(void)
     d_tests_underflow();
     d_tests_infinities();
     d_tests_paths();
-#if ( (!defined(__cplusplus))          &&                                     \
-      (!defined(__STDC_NO_COMPLEX__)) &&                                     \
-      (!defined(D_ENV_COMPILER_MSVC)) )
+#if ( !defined(__cplusplus)          &&                                       \
+      !defined(__STDC_NO_COMPLEX__)  &&                                      \
+      !defined(D_ENV_COMPILER_MSVC) )
     d_tests_complex();
 #endif
 #if defined(__cplusplus)

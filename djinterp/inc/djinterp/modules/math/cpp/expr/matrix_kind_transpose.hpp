@@ -13,17 +13,18 @@
 *
 * OPTIONS
 * -------
-*   None: nothing here is chosen at run time.
+*   None: nothing in this header is chosen at run time.
 *
 * CONFIGURATION
 * -------------
-*   None of its own: from C++11, as the language is (S237).
+*   None: no knob of its own changes it. It compiles from C++11, as the language
+* is (S237).
 *
 *
 * path:      /inc/djinterp/modules/math/cpp/expr/matrix_kind_transpose.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -213,8 +214,8 @@ NS_INTERNAL
         }
 
         // two matrices of one shape
-        if ( (!expr_matrix_held(_a.c_value())) ||
-             (!expr_matrix_held(_b.c_value())) ||
+        if ( (!expr_matrix_held(_a.c_value()))  ||
+             (!expr_matrix_held(_b.c_value()))  ||
              (expr_matrix_box_of(_a.c_value()).shape !=
                   expr_matrix_box_of(_b.c_value()).shape) )
         {
@@ -405,8 +406,7 @@ NS_INTERNAL
                 return value(D_MATH_VALUE_ERROR_DOMAIN);
             }
 
-            const std::vector<value> elements =
-                expr_block_elements(_rows[i]);
+            const std::vector<value> elements = expr_block_elements(_rows[i]);
 
             begun    = true;
             rows    += shape.rows;

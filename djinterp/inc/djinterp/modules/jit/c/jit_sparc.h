@@ -53,13 +53,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own: jit.h's and env_jit.h's serve every encoder.
+*   None: no knob of its own changes it. The knobs that reach it are jit.h's and
+* env_jit.h's, which serve every encoder.
 *
 *
 * path:      /inc/djinterp/modules/jit/c/jit_sparc.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.16
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

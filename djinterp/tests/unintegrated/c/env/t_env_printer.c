@@ -174,12 +174,12 @@ d_internal_env_printer_run(
                                sizeof(dj_internal_env_printer_text),
                                1);
 
-    const int32_t printed = d_env_printer_print(
-                                _printer,
-                                &os,
-                                (dj_internal_env_printer_source != NULL)
-                                    ? dj_internal_env_printer_source
-                                    : d_env_report_here());
+    const int32_t printed =
+        d_env_printer_print(_printer,
+                            &os,
+                            (dj_internal_env_printer_source != NULL)
+                                ? dj_internal_env_printer_source
+                                : d_env_report_here());
 
     return ( (d_ostream_close(&os) != 0) &&
              (printed != 0) ) ? 1 : 0;
@@ -291,11 +291,11 @@ d_tests_env_printer_report(void)
         {
             const char* const name = section->entries[i].name;
 
-            names &= ( (name != NULL)                              &&
-                       (name[0] != '\0')                           &&
+            names &= ( (name != NULL)                       &&
+                       (name[0] != '\0')                    &&
                        (strpbrk(name,
-                                ". ,*?") == NULL)            &&
-                       (section->entries[i].label != NULL)         &&
+                                ". ,*?") == NULL)           &&
+                       (section->entries[i].label != NULL)  &&
                        (section->entries[i].label[0] != '\0') );
 
             // and no name is used twice in a section
@@ -521,9 +521,9 @@ d_tests_env_printer_styles(void)
                              "sections=build,architecture; key_width=14;"
                              "build.key_width=11",
                              NULL);
-    D_TESTS_ENV_PRINTER_CHECK( (d_internal_env_printer_run(&printer) == 1) &&
+    D_TESTS_ENV_PRINTER_CHECK( (d_internal_env_printer_run(&printer) == 1)  &&
                                (strstr(dj_internal_env_printer_text,
-                                       "  Bit Width       64\n") != NULL) &&
+                                       "  Bit Width       64\n") != NULL)   &&
                                (strstr(dj_internal_env_printer_text,
                                        "  Build Type   Debug\n") != NULL) );
 
@@ -657,9 +657,9 @@ d_tests_env_printer_templates(void)
                                    "[{sektion}]").is_ok);
     D_TESTS_ENV_PRINTER_CHECK(
         (d_env_printer_last_error(&printer)->part ==
-         D_ENV_TEMPLATE_SECTION_BEGIN)                                &&
+         D_ENV_TEMPLATE_SECTION_BEGIN)      &&
         (d_env_printer_last_error(&printer)->status ==
-         D_OSTREAM_TEMPLATE_UNKNOWN_FIELD)                            &&
+         D_OSTREAM_TEMPLATE_UNKNOWN_FIELD)  &&
         (d_env_printer_last_error(&printer)->offset == 2u) );
     D_TESTS_ENV_PRINTER_CHECK( (d_internal_env_printer_run(&printer) == 1) &&
                                (strcmp(dj_internal_env_printer_text,
@@ -688,9 +688,8 @@ d_tests_env_printer_templates(void)
                                        "  Debug       yes\n") != NULL) );
 
     // a program's own variable, set by text, and used
-    const struct dj_option_result declared =
-        d_env_printer_declare(&printer,
-                              &MARKER[0]);
+    const struct dj_option_result declared = d_env_printer_declare(&printer,
+                                                                   &MARKER[0]);
 
     D_TESTS_ENV_PRINTER_CHECK( (declared.is_ok) &&
                                (declared.payload.value ==
@@ -737,8 +736,8 @@ d_internal_env_printer_hide_false(
 {
     ++*(int*)_context;
 
-    return !( (_item->entry != NULL) &&
-              (_item->entry->kind == D_ENV_VALUE_BOOLEAN) &&
+    return !( (_item->entry != NULL)                       &&
+              (_item->entry->kind == D_ENV_VALUE_BOOLEAN)  &&
               (_item->entry->integer == 0L) );
 }
 
@@ -764,10 +763,10 @@ d_internal_env_printer_rename(
     (void)_context;
 
     // the compiler's name is labelled Toolchain
-    if ( (_field == D_ENV_FIELD_LABEL)            &&
-         (_item->entry != NULL)                   &&
+    if ( (_field == D_ENV_FIELD_LABEL)  &&
+         (_item->entry != NULL)         &&
          (strcmp(_item->section->slug,
-                 "compiler") == 0) &&
+                 "compiler") == 0)      &&
          (strcmp(_item->entry->name,
                  "name") == 0) )
     {
@@ -777,8 +776,8 @@ d_internal_env_printer_rename(
     }
 
     // the os section stops the print
-    if ( (_field == D_ENV_FIELD_FIRST) &&
-         (_item->section != NULL)      &&
+    if ( (_field == D_ENV_FIELD_FIRST)  &&
+         (_item->section != NULL)       &&
          (strcmp(_item->section->slug,
                  "os") == 0) )
     {
@@ -814,10 +813,10 @@ d_tests_env_printer_hooks(void)
     d_env_printer_set_filter(&printer,
                              d_internal_env_printer_hide_false,
                              &asked);
-    D_TESTS_ENV_PRINTER_CHECK( (d_internal_env_printer_run(&printer) == 1) &&
-                               (asked > 0)                                 &&
+    D_TESTS_ENV_PRINTER_CHECK( (d_internal_env_printer_run(&printer) == 1)  &&
+                               (asked > 0)                                  &&
                                (strstr(dj_internal_env_printer_text,
-                                       "Windows") == NULL)              &&
+                                       "Windows") == NULL)                  &&
                                (strstr(dj_internal_env_printer_text,
                                        "Platform") != NULL) );
     d_env_printer_set_filter(&printer,
@@ -1028,16 +1027,15 @@ d_tests_env_printer_djin_reads(void)
 
     for (uint32_t i = 0u; i < (uint32_t)D_ENV_PRINTER_VARS; ++i)
     {
-        const struct dj_option_env_var* const mine =
-            d_option_env_var_at(djin,
-                                i);
+        const struct dj_option_env_var* const mine = d_option_env_var_at(djin,
+                                                                         i);
         const struct dj_option_env_var* const its  =
             d_option_env_var_at(d_env_printer_env(alone),
                                 i);
 
-        same = ( (same != 0)    &&
-                 (mine != NULL) &&
-                 (its != NULL)  &&
+        same = ( (same != 0)     &&
+                 (mine != NULL)  &&
+                 (its != NULL)   &&
                  (mine == its) ) ? 1 : 0;
     }
 
@@ -1309,7 +1307,7 @@ d_tests_env_printer_djin_last(void)
     D_TESTS_ENV_PRINTER_CHECK(d_internal_env_printer_run(shared) == 0);
     D_TESTS_ENV_PRINTER_CHECK(d_option_env_registry_remove(registry,
                                                            djin).is_ok);
-    D_TESTS_ENV_PRINTER_CHECK( (d_option_env_registry_count(registry) == 0u) &&
+    D_TESTS_ENV_PRINTER_CHECK( (d_option_env_registry_count(registry) == 0u)  &&
                                (djin->parent == NULL)                         &&
                                (djin->set.count == 0u) );
     D_TESTS_ENV_PRINTER_CHECK(d_env_printer_init_in(shared,

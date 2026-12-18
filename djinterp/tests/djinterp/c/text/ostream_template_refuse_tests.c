@@ -197,8 +197,8 @@ d_tests_template_refuse_refused(void)
                                   &error,
                                   &written);
     D_TESTS_TEMPLATE_REFUSE_CHECK( (strcmp(out,
-                                           "[") == 0) &&
-                                   (written == 1u)    &&
+                                           "[") == 0)  &&
+                                   (written == 1u)     &&
                                    (status == D_OSTREAM_INVALID) );
 
     d_tests_template_refuse_write("a<b\xE2\x82",
@@ -209,9 +209,9 @@ d_tests_template_refuse_refused(void)
                                   &error,
                                   &written);
     D_TESTS_TEMPLATE_REFUSE_CHECK( (strcmp(out,
-                                           "[") == 0)            &&
-                                   (written == 1u)               &&
-                                   (status == D_OSTREAM_INVALID) &&
+                                           "[") == 0)             &&
+                                   (written == 1u)                &&
+                                   (status == D_OSTREAM_INVALID)  &&
                                    (error == EILSEQ) );
 
     return;

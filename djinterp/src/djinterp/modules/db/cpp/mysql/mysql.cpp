@@ -48,9 +48,9 @@ namespace
  * @param[in] _set    whether the setting differs from its default.
  * @param[in] _field  the configuration's field.
  * @param[in] _why    why no client can.
- * @throws connection_exception with D_DB_UNSUPPORTED when `_set`.
+ * @return nothing; a connection failure, D_DB_UNSUPPORTED, when `_set`.
  */
-void refuse_if_set(
+DResult<void> refuse_if_set(
     bool        _set,
     const char* _field,
     const char* _why
@@ -59,12 +59,13 @@ void refuse_if_set(
     // a setting left as it was made needs nothing
     if (_set)
     {
-        throw connection_exception(std::string("MySQL connect: ") + _field +
-                                   " is not supported: " + _why,
-                                   D_DB_UNSUPPORTED);
+        return db::internal::fail(failure_kind::connection,
+                                  D_DB_UNSUPPORTED,
+                                  std::string("MySQL connect: ") + _field +
+                                      " is not supported: " + _why);
     }
 
-    return;
+    return DResult<void>();
 }
 
 /**
@@ -193,10 +194,10 @@ bool mysql_connection::is_lts_release() const noexcept
                      (series == 907ul) );
 
         case D_MARIADB_FLAVOR_MARIADB:
-            return ( (series == 1006ul) ||
-                     (series == 1011ul) ||
-                     (series == 1104ul) ||
-                     (series == 1108ul) ||
+            return ( (series == 1006ul)  ||
+                     (series == 1011ul)  ||
+                     (series == 1104ul)  ||
+                     (series == 1108ul)  ||
                      (series == 1203ul) );
 
         case D_MARIADB_FLAVOR_UNKNOWN:
@@ -210,40 +211,47 @@ mysql_connection::set_query_attribute
   The layer keeps its own copies until the next query is sent, so the
 strings need not outlive the call; a NUL would end them early.
 */
-void mysql_connection::set_query_attribute(
+DResult<void> mysql_connection::set_query_attribute(
     const std::string& _name,
     const std::string& _value
 )
 {
-    this->run_guarded(
-        [this, &_name, &_value]() -> void
+    return this->run_guarded(
+        [this, &_name, &_value]() -> DResult<void>
         {
-            db::internal::refuse_nul(_name, "set_query_attribute", "the name");
-            db::internal::refuse_nul(_value, "set_query_attribute",
-                                     "the value");
-            this->m_check(this->get_face().set_query_attribute(_name, _value),
-                          failure_kind::query,
-                          "set_query_attribute");
+            DResult<void> clean =
+                db::internal::refuse_nul(_name, "set_query_attribute",
+                                         "the name");
 
-            return;
+            // a name and a value the client reads whole
+            if (clean)
+            {
+                clean = db::internal::refuse_nul(_value,
+                                                 "set_query_attribute",
+                                                 "the value");
+            }
+
+            if (!clean)
+            {
+                return clean;
+            }
+
+            return this->m_check(
+                this->get_face().set_query_attribute(_name, _value),
+                failure_kind::query,
+                "set_query_attribute");
         });
-
-    return;
 }
 
-void mysql_connection::clear_query_attributes()
+DResult<void> mysql_connection::clear_query_attributes()
 {
-    this->run_guarded(
-        [this]() -> void
+    return this->run_guarded(
+        [this]() -> DResult<void>
         {
-            this->m_check(this->get_face().clear_query_attributes(),
-                          failure_kind::query,
-                          "clear_query_attributes");
-
-            return;
+            return this->m_check(this->get_face().clear_query_attributes(),
+                                 failure_kind::query,
+                                 "clear_query_attributes");
         });
-
-    return;
 }
 
 /*
@@ -257,16 +265,27 @@ the client's own option, which the layer refuses, D_DB_UNSUPPORTED, where the
 client has none. Session tracking is the server's, asked of it by an init
 command, which a reset runs again.
 */
-void mysql_connection::add_settings_impl(
+DResult<void> mysql_connection::add_settings_impl(
     internal::mariadb_settings& _settings
 ) const
 {
-    refuse_if_set(m_oracle_config.use_x_protocol,
-                  "use_x_protocol",
-                  "neither client speaks the X protocol");
-    refuse_if_set(m_oracle_config.statement_cache_size != 0u,
-                  "statement_cache_size",
-                  "neither client keeps a cache of statements");
+    DResult<void> refused = refuse_if_set(m_oracle_config.use_x_protocol,
+                                          "use_x_protocol",
+                                          "neither client speaks the X "
+                                          "protocol");
+
+    // the two settings no client applies, before any other
+    if (refused)
+    {
+        refused = refuse_if_set(m_oracle_config.statement_cache_size != 0u,
+                                "statement_cache_size",
+                                "neither client keeps a cache of statements");
+    }
+
+    if (!refused)
+    {
+        return refused;
+    }
 
     // a TLS mode of MySQL's own, which replaces enable_ssl's
     if (m_oracle_config.ssl_mode != mysql_ssl_mode::preferred)
@@ -333,16 +352,16 @@ void mysql_connection::add_settings_impl(
         _settings.add_attribute(attribute.first, attribute.second);
     }
 
-    return;
+    return DResult<void>();
 }
 
-void mysql_connection::on_connected_impl(
+DResult<void> mysql_connection::on_connected_impl(
     face::mariadb& _db
 )
 {
     static_cast<void>(_db);
 
-    return;
+    return DResult<void>();
 }
 
 }  // namespace mysql

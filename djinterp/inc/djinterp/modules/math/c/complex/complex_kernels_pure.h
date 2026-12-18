@@ -389,8 +389,8 @@ d_internal_complex_log_modulus_pure_ldbl(
     const long double small = (a > b) ? b : a;
 
     // near the unit circle: |z|^2 - 1 exactly as far as it goes
-    if ( (big >= (long double)0.5) &&
-         (big <= (long double)1.5) &&
+    if ( (big >= (long double)0.5)  &&
+         (big <= (long double)1.5)  &&
          (small < (long double)1.0) )
     {
         const struct dj_internal_math_pair_ldbl bb =
@@ -728,11 +728,11 @@ d_internal_complex_pow_general_pure_ldbl(
     const long double big = d_internal_math_pow2_ldbl(LDBL_MAX_EXP / 2);
 
     // what the pairs do not take: C99's formula, Annex G's values
-    if ( (!d_internal_complex_finite_ldbl(_z)) ||
-         (!d_internal_complex_finite_ldbl(_w)) ||
+    if ( (!d_internal_complex_finite_ldbl(_z))   ||
+         (!d_internal_complex_finite_ldbl(_w))   ||
          ( (x == (long double)0) &&
-           (y == (long double)0) ) ||
-         (d_internal_complex_abs_ldbl(a) > big) ||
+           (y == (long double)0) )               ||
+         (d_internal_complex_abs_ldbl(a) > big)  ||
          (d_internal_complex_abs_ldbl(b) > big) )
     {
         return d_internal_complex_exp_kernel_pure_ldbl(
@@ -1160,9 +1160,9 @@ d_internal_complex_pow_kernel_pure_ldbl(
     }
 
     // a NaN anywhere: NaNs
-    if ( (x != x) ||
-         (y != y) ||
-         (a != a) ||
+    if ( (x != x)  ||
+         (y != y)  ||
+         (a != a)  ||
          (b != b) )
     {
         return d_internal_complex_make_ldbl(nan, nan);
@@ -1172,10 +1172,10 @@ d_internal_complex_pow_kernel_pure_ldbl(
     if (b == (long double)0)
     {
         // whole, of an int: repeated squaring of a finite z not 0
-        if ( (d_internal_complex_real_floor_ldbl(a) == a) &&
-             (a >= (long double)-1073741824.0L) &&
-             (a <= (long double)1073741824.0L) &&
-             (d_internal_complex_finite_ldbl(_z)) &&
+        if ( (d_internal_complex_real_floor_ldbl(a) == a)  &&
+             (a >= (long double)-1073741824.0L)            &&
+             (a <= (long double)1073741824.0L)             &&
+             (d_internal_complex_finite_ldbl(_z))          &&
              ( (x != (long double)0) ||
                (y != (long double)0) ) )
         {
@@ -1205,8 +1205,8 @@ d_internal_complex_pow_kernel_pure_ldbl(
         }
 
         // an imaginary z: |y|^w (cos + i sin)(+-w pi/2)
-        if ( (x == (long double)0) &&
-             (y != (long double)0) &&
+        if ( (x == (long double)0)  &&
+             (y != (long double)0)  &&
              (!d_internal_complex_is_inf_ldbl(y)) )
         {
             const long double r = d_internal_complex_real_pow_ldbl(

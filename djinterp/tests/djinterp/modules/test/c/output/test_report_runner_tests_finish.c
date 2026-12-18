@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/test/c/output/test_report_runner_tests_finish.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.12
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 #include "./test_report_runner_tests.h"  // corresponding header
@@ -19,21 +19,21 @@
 
 
 /*
-d_tests_report_runner_finish_passes
+d_internal_tests_report_runner_finish_passes
   A test for the table runner: it passes.
 */
 static bool
-d_tests_report_runner_finish_passes(void)
+d_internal_tests_report_runner_finish_passes(void)
 {
     return true;
 }
 
 /*
-d_tests_report_runner_finish_fails
+d_internal_tests_report_runner_finish_fails
   A test for the table runner: it fails.
 */
 static bool
-d_tests_report_runner_finish_fails(void)
+d_internal_tests_report_runner_finish_fails(void)
 {
     return false;
 }
@@ -138,11 +138,11 @@ d_tests_test_report_runner_finish_passed(void)
 }
 
 /*
-d_tests_report_runner_finish_row
+d_internal_tests_report_runner_finish_row
   Takes a counted row into the builder's open unit.
 */
 static bool
-d_tests_report_runner_finish_row(
+d_internal_tests_report_runner_finish_row(
     struct dj_test_report_builder* _builder,
     const char*                    _name,
     dj_test_status                 _status,
@@ -210,38 +210,42 @@ d_tests_test_report_runner_finish_failed(void)
     d_test_report_builder_open_unit(&b,
                                     "spec",
                                     NULL);
-    D_TEST_REQUIRE(d_tests_report_runner_finish_row(&b,
-                                                    "tests_ok",
-                                                    D_TEST_STATUS_PASSED,
-                                                    5,
-                                                    0,
-                                                    2000.0,
-                                                    false));
-    D_TEST_REQUIRE(d_tests_report_runner_finish_row(&b,
-                                                    "tests_bad",
-                                                    D_TEST_STATUS_FAILED,
-                                                    3,
-                                                    1,
-                                                    1000.0,
-                                                    false));
-    D_TEST_REQUIRE(d_tests_report_runner_finish_row(&b,
-                                                    "tests_never",
-                                                    D_TEST_STATUS_PENDING,
-                                                    0,
-                                                    0,
-                                                    -1.0,
-                                                    true));
+    D_TEST_REQUIRE(d_internal_tests_report_runner_finish_row(
+                       &b,
+                       "tests_ok",
+                       D_TEST_STATUS_PASSED,
+                       5,
+                       0,
+                       2000.0,
+                       false));
+    D_TEST_REQUIRE(d_internal_tests_report_runner_finish_row(
+                       &b,
+                       "tests_bad",
+                       D_TEST_STATUS_FAILED,
+                       3,
+                       1,
+                       1000.0,
+                       false));
+    D_TEST_REQUIRE(d_internal_tests_report_runner_finish_row(
+                       &b,
+                       "tests_never",
+                       D_TEST_STATUS_PENDING,
+                       0,
+                       0,
+                       -1.0,
+                       true));
     d_test_report_builder_close_unit(&b);
     d_test_report_builder_open_unit(&b,
                                     "more",
                                     NULL);
-    D_TEST_REQUIRE(d_tests_report_runner_finish_row(&b,
-                                                    "tests_more",
-                                                    D_TEST_STATUS_PASSED,
-                                                    1,
-                                                    0,
-                                                    500.0,
-                                                    false));
+    D_TEST_REQUIRE(d_internal_tests_report_runner_finish_row(
+                       &b,
+                       "tests_more",
+                       D_TEST_STATUS_PASSED,
+                       1,
+                       0,
+                       500.0,
+                       false));
     d_test_report_builder_close_unit(&b);
     d_tests_report_capture_clear(&cap);
 
@@ -291,13 +295,13 @@ d_tests_test_report_runner_named_tests(void)
     static const char* const names[3] =
         { "first", "second", "third" };
     static const fn_test_case passing[3] =
-        { &d_tests_report_runner_finish_passes,
-          &d_tests_report_runner_finish_passes,
-          &d_tests_report_runner_finish_passes };
+        { &d_internal_tests_report_runner_finish_passes,
+          &d_internal_tests_report_runner_finish_passes,
+          &d_internal_tests_report_runner_finish_passes };
     static const fn_test_case failing[3] =
-        { &d_tests_report_runner_finish_passes,
-          &d_tests_report_runner_finish_fails,
-          &d_tests_report_runner_finish_passes };
+        { &d_internal_tests_report_runner_finish_passes,
+          &d_internal_tests_report_runner_finish_fails,
+          &d_internal_tests_report_runner_finish_passes };
     struct dj_test_suite_options options;
 
     d_test_suite_options_init(&options);

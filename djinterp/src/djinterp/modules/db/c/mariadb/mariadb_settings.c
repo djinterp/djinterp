@@ -48,10 +48,10 @@
 // own ceiling is lower, and it clamps to it.
 #define D_INTERNAL_MARIADB_LOCK_WAIT_MAX 1073741824u
 
-// d_internal_mariadb_isolation_names
+// dj_internal_mariadb_isolation_names
 //   table: each dj_mariadb_isolation as the server spells its value, in the
 // enum's order.
-static const char* const d_internal_mariadb_isolation_names[] =
+static const char* const dj_internal_mariadb_isolation_names[] =
 {
     "READ-UNCOMMITTED",
     "READ-COMMITTED",
@@ -204,8 +204,8 @@ d_mariadb_get_isolation_level(
     enum dj_mariadb_isolation* _level
 )
 {
-    const size_t count = sizeof(d_internal_mariadb_isolation_names) /
-                         sizeof(d_internal_mariadb_isolation_names[0]);
+    const size_t count = sizeof(dj_internal_mariadb_isolation_names) /
+                         sizeof(dj_internal_mariadb_isolation_names[0]);
     char*        text  = NULL;
 
     // parameter validation
@@ -235,7 +235,7 @@ d_mariadb_get_isolation_level(
 
     for (size_t i = 0u; (text) && (i < count); ++i)
     {
-        if (strcmp(text, d_internal_mariadb_isolation_names[i]) == 0)
+        if (strcmp(text, dj_internal_mariadb_isolation_names[i]) == 0)
         {
             *_level = (enum dj_mariadb_isolation)i;
             result  = 0;
@@ -292,8 +292,8 @@ int d_mariadb_set_lock_wait_timeout(
 )
 {
     // parameter validation
-    if ( (!_db)          ||
-         (_seconds == 0u) ||
+    if ( (!_db)            ||
+         (_seconds == 0u)  ||
          (_seconds > D_INTERNAL_MARIADB_LOCK_WAIT_MAX) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -493,8 +493,8 @@ int d_mariadb_set_variable(
 )
 {
     // parameter validation
-    if ( (!_db)                                   ||
-         (!d_internal_mariadb_variable_ok(_name)) ||
+    if ( (!_db)                                    ||
+         (!d_internal_mariadb_variable_ok(_name))  ||
          (!_value) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -548,8 +548,8 @@ d_mariadb_session_track(
 )
 {
     // parameter validation
-    if ( (!_db)      ||
-         (!_entries) ||
+    if ( (!_db)       ||
+         (!_entries)  ||
          ((unsigned)_kind >
           (unsigned)D_MARIADB_TRACK_TRANSACTION_STATE) )
     {
@@ -591,8 +591,8 @@ d_mariadb_session_track(
         ok           = ( (d_internal_db_buffer_append(&entry,
                                                       data,
                                                       (data) ? length
-                                                             : 0u)) &&
-                         (d_internal_db_buffer_append(&entry, "", 1u)) &&
+                                                             : 0u))     &&
+                         (d_internal_db_buffer_append(&entry, "", 1u))  &&
                          (d_internal_db_names_add(&builder, entry.data)) );
     }
 

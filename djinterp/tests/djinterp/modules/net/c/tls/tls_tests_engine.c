@@ -322,9 +322,9 @@ d_tests_tls_names_handed(
                               _context,
                               d_net_pipe_connection(&pipe,
                                                     D_NET_PIPE_A),
-                              host) == D_TLS_OK) &&
+                              host) == D_TLS_OK)  &&
           (strcmp(dj_internal_tests_tls_the_switch.host,
-                  _name) == 0)                   &&
+                  _name) == 0)                    &&
           (strcmp(dj_internal_tests_tls_the_switch.sni,
                   _sni) == 0) );
 
@@ -356,27 +356,27 @@ d_tests_tls_engine_names(
                           (d_tests_tls_switched_open(&set,
                                                      world)) );
     const bool handed =
-        ( (opened)                                &&
+        ( (opened)                                 &&
           (d_tests_tls_names_handed(&set.checking,
                                     "localhost",
                                     "localhost",
-                                    "localhost")) &&
+                                    "localhost"))  &&
           (d_tests_tls_names_handed(&set.checking,
                                     "h",
                                     "h",
-                                    "h"))         &&
+                                    "h"))          &&
           (d_tests_tls_names_handed(&set.checking,
                                     "127.0.0.1",
                                     "127.0.0.1",
-                                    "(null)"))    &&
+                                    "(null)"))     &&
           (d_tests_tls_names_handed(&set.checking,
                                     "localhost.",
                                     "localhost",
-                                    "localhost")) &&
+                                    "localhost"))  &&
           (d_tests_tls_names_handed(&set.trusting,
                                     "localhost",
                                     "(null)",
-                                    "localhost")) &&
+                                    "localhost"))  &&
           (d_tests_tls_names_handed(&set.serving,
                                     "",
                                     "(null)",
@@ -433,9 +433,9 @@ d_tests_tls_create_refused(
     d_tests_tls_switch_throw(D_TESTS_TLS_SWITCHED_NONE,
                              D_TLS_OK);
 
-    const bool refused = ( (status == _expected)     &&
-                           (session.context == NULL) &&
-                           (session.host[0] == '\0') &&
+    const bool refused = ( (status == _expected)      &&
+                           (session.context == NULL)  &&
+                           (session.host[0] == '\0')  &&
                            (!d_net_connection_is_open(&session.base)) );
 
     d_tls_session_destroy(&session);
@@ -465,13 +465,13 @@ d_tests_tls_engine_creates(
                            (d_tests_tls_switched_open(&set,
                                                       world)) );
     const bool refused =
-        ( (opened)                                          &&
+        ( (opened)                                           &&
           (d_tests_tls_create_refused(&set.checking,
                                       D_TLS_ERROR_WANT_READ,
-                                      D_TLS_ERROR_BACKEND)) &&
+                                      D_TLS_ERROR_BACKEND))  &&
           (d_tests_tls_create_refused(&set.checking,
                                       D_TLS_ERROR_CLOSED,
-                                      D_TLS_ERROR_BACKEND)) &&
+                                      D_TLS_ERROR_BACKEND))  &&
           (d_tests_tls_create_refused(&set.checking,
                                       D_TLS_ERROR_OUT_OF_MEMORY,
                                       D_TLS_ERROR_OUT_OF_MEMORY)) );
@@ -519,8 +519,8 @@ d_tests_tls_fed(
                              _answer);
 
     const bool failed =
-        ( (hello)                                              &&
-          (d_tls_session_handshake(&pair.server) == _expected) &&
+        ( (hello)                                               &&
+          (d_tls_session_handshake(&pair.server) == _expected)  &&
           (d_tls_session_failure(&pair.server) == _expected) );
 
     d_tests_tls_switch_throw(D_TESTS_TLS_SWITCHED_NONE,
@@ -559,8 +559,8 @@ d_tests_tls_drained(
                              _answer);
 
     const bool failed =
-        ( (opened)                                                       &&
-          (d_tls_session_handshake(&pair.client) == D_TLS_ERROR_BACKEND) &&
+        ( (opened)                                                        &&
+          (d_tls_session_handshake(&pair.client) == D_TLS_ERROR_BACKEND)  &&
           (d_tls_session_failure(&pair.client) == D_TLS_ERROR_BACKEND) );
 
     d_tests_tls_switch_throw(D_TESTS_TLS_SWITCHED_NONE,
@@ -593,24 +593,24 @@ d_tests_tls_engine_steps(
                            (d_tests_tls_switched_open(&set,
                                                       world)) );
     const bool fed     =
-        ( (opened)                               &&
+        ( (opened)                                &&
           (d_tests_tls_fed(&world->client,
                            &set.serving,
                            D_TLS_ERROR_WANT_READ,
-                           D_TLS_ERROR_BACKEND)) &&
+                           D_TLS_ERROR_BACKEND))  &&
           (d_tests_tls_fed(&world->client,
                            &set.serving,
                            D_TLS_ERROR_CLOSED,
-                           D_TLS_ERROR_BACKEND)) &&
+                           D_TLS_ERROR_BACKEND))  &&
           (d_tests_tls_fed(&world->client,
                            &set.serving,
                            D_TLS_ERROR_OUT_OF_MEMORY,
                            D_TLS_ERROR_OUT_OF_MEMORY)) );
     const bool drained =
-        ( (opened)                                   &&
+        ( (opened)                                    &&
           (d_tests_tls_drained(&set.checking,
                                &world->server,
-                               D_TLS_ERROR_BACKEND)) &&
+                               D_TLS_ERROR_BACKEND))  &&
           (d_tests_tls_drained(&set.checking,
                                &world->server,
                                D_TLS_OK)) );

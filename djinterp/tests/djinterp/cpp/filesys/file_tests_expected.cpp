@@ -57,8 +57,8 @@ void tests_fs_expected(
           {
               auto result = status(fs_test_path(D_CF_TEST_FILE));
 
-              return ( (result.has_value())              &&
-                       (result->is_regular_file())       &&
+              return ( (result.has_value())         &&
+                       (result->is_regular_file())  &&
                        (result->size() == std::strlen(D_CF_TEST_CONTENT)) );
           });
 
@@ -69,8 +69,8 @@ void tests_fs_expected(
 
               // absence is an answer in both forms; making it an unexpected
               // here would put the two spellings at odds
-              return ( (result.has_value()) &&
-                       (!result->exists())  &&
+              return ( (result.has_value())  &&
+                       (!result->exists())   &&
                        (result->type() == DFileStatus::type_not_found) );
           });
 
@@ -93,8 +93,8 @@ void tests_fs_expected(
               auto        by_expected = status(missing);
 
               // both must say "found nothing, nothing went wrong"
-              return ( (!ec.failed())                          &&
-                       (by_expected.has_value())               &&
+              return ( (!ec.failed())             &&
+                       (by_expected.has_value())  &&
                        (by_ec.type() == by_expected->type()) );
           });
 
@@ -152,9 +152,9 @@ void tests_fs_expected(
           {
               auto result = space(fs_test_root());
 
-              return ( (result.has_value())            &&
-                       (result->capacity > 0)          &&
-                       (result->available <= result->free) &&
+              return ( (result.has_value())                 &&
+                       (result->capacity > 0)               &&
+                       (result->available <= result->free)  &&
                        (result->free <= result->capacity) );
           });
 

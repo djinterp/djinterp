@@ -76,10 +76,9 @@ d_tests_graph_walk_vertices
 bool
 d_tests_graph_walk_vertices(void)
 {
-    struct dj_graph*          graph = d_tests_graph_make(
-                                          D_GRAPH_FLAG_DIRECTED,
-                                          0u,
-                                          0u);
+    struct dj_graph*          graph = d_tests_graph_make(D_GRAPH_FLAG_DIRECTED,
+                                                         0u,
+                                                         0u);
     struct dj_graph_vertex_id v[4]  = { { 0u, 0u } };
     struct dj_graph_vertex_id at    = d_graph_vertex_none();
 
@@ -284,12 +283,12 @@ d_tests_graph_walk_undirected
 bool
 d_tests_graph_walk_undirected(void)
 {
-    struct dj_graph*          graph    = d_tests_graph_make(
-                                             D_GRAPH_FLAG_UNDIRECTED |
-                                                 D_GRAPH_FLAG_PARALLEL |
-                                                 D_GRAPH_FLAG_LOOPS,
-                                             0u,
-                                             0u);
+    struct dj_graph*          graph    =
+        d_tests_graph_make(D_GRAPH_FLAG_UNDIRECTED |
+                               D_GRAPH_FLAG_PARALLEL |
+                               D_GRAPH_FLAG_LOOPS,
+                           0u,
+                           0u);
     struct dj_graph_vertex_id v[3]     = { { 0u, 0u } };
     struct dj_graph_edge_id   e[4]     = { { 0u, 0u } };
     struct dj_graph_edge_id   at       = d_graph_edge_none();
@@ -329,9 +328,9 @@ d_tests_graph_walk_undirected(void)
     D_TEST_REQUIRE(d_tests_graph_walk_out(graph,
                                           v[0],
                                           slots) == 4u);
-    D_TEST_REQUIRE( (slots[0] == e[1].index) &&
-                    (slots[1] == e[2].index) &&
-                    (slots[2] == e[0].index) &&
+    D_TEST_REQUIRE( (slots[0] == e[1].index)  &&
+                    (slots[1] == e[2].index)  &&
+                    (slots[2] == e[0].index)  &&
                     (slots[3] == e[3].index) );
 
     // the in-walk is the same walk

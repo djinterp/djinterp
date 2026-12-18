@@ -157,8 +157,8 @@ d_internal_text_intern_slot(
         const uint32_t symbol = _table->buckets[slot];
 
         // hash and length first: text is compared only on a likely match
-        if ( (_table->hashes[symbol] == _hash)    &&
-             (_table->lengths[symbol] == _length) &&
+        if ( (_table->hashes[symbol] == _hash)     &&
+             (_table->lengths[symbol] == _length)  &&
              ( (_length == 0u) ||
                (memcmp(_table->text + _table->offsets[symbol],
                        _text,
@@ -372,9 +372,9 @@ d_text_intern_add(
 
     size_t needed;  // filled before it is read
     // a new name: its number, its offset and its length must fit 32 bits
-    if ( (_table->count >= (size_t)(D_TEXT_INTERN_NONE - 1u)) ||
-         (_length >= (size_t)UINT32_MAX)                      ||
-         (_table->text_used > (size_t)UINT32_MAX)             ||
+    if ( (_table->count >= (size_t)(D_TEXT_INTERN_NONE - 1u))  ||
+         (_length >= (size_t)UINT32_MAX)                       ||
+         (_table->text_used > (size_t)UINT32_MAX)              ||
          (d_ckd_add(&needed,
                     _length,
                     1u)) )
@@ -434,8 +434,8 @@ d_text_intern_find(
     size_t                       _length
 )
 {
-    if ( (!_table) ||
-         (!_text)  ||
+    if ( (!_table)  ||
+         (!_text)   ||
          (_table->bucket_mask == 0u) )
     {
         return D_TEXT_INTERN_NONE;

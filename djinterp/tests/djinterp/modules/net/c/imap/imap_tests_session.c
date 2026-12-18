@@ -187,11 +187,11 @@ d_tests_imap_begin(
 )
 {
     return ( (d_imap_tagger_next(_tagger,
-                                 _tag) == D_IMAP_OK)            &&
+                                 _tag) == D_IMAP_OK)  &&
              (d_tests_imap_put(_sink,
-                               _tag->text))                     &&
+                               _tag->text))           &&
              (d_tests_imap_put(_sink,
-                               " "))                            &&
+                               " "))                  &&
              (d_tests_imap_put(_sink,
                                d_imap_command_name(_command))) );
 }
@@ -215,56 +215,56 @@ d_tests_imap_client_open(
     return ( (d_tests_imap_begin(_sink,
                                  _tagger,
                                  &tag,
-                                 D_IMAP_COMMAND_CAPABILITY))           &&
+                                 D_IMAP_COMMAND_CAPABILITY))              &&
              (d_tests_imap_put(_sink,
-                               "\r\n"))                         &&
+                               "\r\n"))                                   &&
              (d_tests_imap_begin(_sink,
                                  _tagger,
                                  &tag,
-                                 D_IMAP_COMMAND_LOGIN))                &&
+                                 D_IMAP_COMMAND_LOGIN))                   &&
              (d_tests_imap_put(_sink,
-                               " "))                            &&
+                               " "))                                      &&
              (d_imap_astring_write(_sink,
                                    d_pack_text_from_cstr("fred"),
                                    0u,
-                                   NULL) == D_IMAP_OK)                 &&
+                                   NULL) == D_IMAP_OK)                    &&
              (d_tests_imap_put(_sink,
-                               " "))                            &&
+                               " "))                                      &&
              (d_imap_astring_write(_sink,
                                    d_pack_text_from_cstr("s3cret pass"),
                                    0u,
-                                   NULL) == D_IMAP_OK)                 &&
+                                   NULL) == D_IMAP_OK)                    &&
              (d_tests_imap_put(_sink,
-                               "\r\n"))                         &&
+                               "\r\n"))                                   &&
              (d_tests_imap_begin(_sink,
                                  _tagger,
                                  &tag,
-                                 D_IMAP_COMMAND_SELECT))               &&
+                                 D_IMAP_COMMAND_SELECT))                  &&
              (d_tests_imap_put(_sink,
-                               " "))                            &&
+                               " "))                                      &&
              (d_imap_mailbox_write(_sink,
                                    d_pack_text_from_cstr("INBOX"),
                                    0u,
-                                   NULL) == D_IMAP_OK)                 &&
+                                   NULL) == D_IMAP_OK)                    &&
              (d_tests_imap_put(_sink,
-                               "\r\n"))                         &&
+                               "\r\n"))                                   &&
              (d_tests_imap_begin(_sink,
                                  _tagger,
                                  &tag,
-                                 D_IMAP_COMMAND_STATUS))               &&
+                                 D_IMAP_COMMAND_STATUS))                  &&
              (d_tests_imap_put(_sink,
-                               " "))                            &&
+                               " "))                                      &&
              (d_imap_mailbox_write(_sink,
                                    d_pack_text_from_cstr("Entw\xc3\xbcrfe"),
                                    0u,
-                                   NULL) == D_IMAP_OK)                 &&
+                                   NULL) == D_IMAP_OK)                    &&
              (d_tests_imap_put(_sink,
-                               " "))                            &&
+                               " "))                                      &&
              (d_imap_status_items_write(
                   _sink,
                   D_IMAP_STATUS_BIT(D_IMAP_STATUS_MESSAGES) |
                   D_IMAP_STATUS_BIT(D_IMAP_STATUS_UIDNEXT)  |
-                  D_IMAP_STATUS_BIT(D_IMAP_STATUS_UNSEEN)) == D_IMAP_OK) &&
+                  D_IMAP_STATUS_BIT(D_IMAP_STATUS_UNSEEN)) == D_IMAP_OK)  &&
              (d_tests_imap_put(_sink,
                                "\r\n")) );
 }
@@ -293,39 +293,39 @@ d_tests_imap_client_work(
     return ( (d_tests_imap_begin(_sink,
                                  _tagger,
                                  &tag,
-                                 D_IMAP_COMMAND_UID)) &&
+                                 D_IMAP_COMMAND_UID))     &&
              (d_tests_imap_put(_sink,
-                               " FETCH ")) &&
+                               " FETCH "))                &&
              (d_imap_seqset_write(_sink,
                                   SET,
-                                  3u) == D_IMAP_OK) &&
+                                  3u) == D_IMAP_OK)       &&
              (d_tests_imap_put(_sink,
-                               " (FLAGS)\r\n")) &&
+                               " (FLAGS)\r\n"))           &&
              (d_tests_imap_begin(_sink,
                                  _tagger,
                                  &tag,
-                                 D_IMAP_COMMAND_STORE)) &&
+                                 D_IMAP_COMMAND_STORE))   &&
              (d_tests_imap_put(_sink,
-                               " ")) &&
+                               " "))                      &&
              (d_imap_seqset_write(_sink,
                                   RANGE,
-                                  1u) == D_IMAP_OK) &&
+                                  1u) == D_IMAP_OK)       &&
              (d_tests_imap_put(_sink,
-                               " +FLAGS.SILENT ")) &&
+                               " +FLAGS.SILENT "))        &&
              (d_imap_flags_write(_sink,
                                  D_IMAP_FLAG_BIT(D_IMAP_FLAG_SEEN) |
                                  D_IMAP_FLAG_BIT(D_IMAP_FLAG_DELETED)) ==
-              D_IMAP_OK) &&
+              D_IMAP_OK)                                  &&
              (d_tests_imap_put(_sink,
-                               "\r\n")) &&
+                               "\r\n"))                   &&
              (d_tests_imap_begin(_sink,
                                  _tagger,
                                  &tag,
-                                 D_IMAP_COMMAND_SEARCH)) &&
+                                 D_IMAP_COMMAND_SEARCH))  &&
              (d_tests_imap_put(_sink,
-                               " SINCE ")) &&
+                               " SINCE "))                &&
              (d_imap_date_write(_sink,
-                                WHEN) == D_IMAP_OK) &&
+                                WHEN) == D_IMAP_OK)       &&
              (d_tests_imap_put(_sink,
                                "\r\n")) );
 }
@@ -350,46 +350,46 @@ d_tests_imap_client_close(
     return ( (d_tests_imap_begin(_sink,
                                  _tagger,
                                  &tag,
-                                 D_IMAP_COMMAND_APPEND)) &&
+                                 D_IMAP_COMMAND_APPEND))        &&
              (d_tests_imap_put(_sink,
-                               " ")) &&
+                               " "))                            &&
              (d_imap_mailbox_write(_sink,
                                    d_pack_text_from_cstr("Sent Items"),
                                    0u,
-                                   &form) == D_IMAP_OK) &&
+                                   &form) == D_IMAP_OK)         &&
              (d_tests_imap_put(_sink,
-                               " ")) &&
+                               " "))                            &&
              (d_imap_flags_write(_sink,
                                  D_IMAP_FLAG_BIT(D_IMAP_FLAG_SEEN)) ==
-              D_IMAP_OK) &&
+              D_IMAP_OK)                                        &&
              (d_tests_imap_put(_sink,
-                               " ")) &&
+                               " "))                            &&
              (d_imap_datetime_write(_sink,
-                                    WHEN) == D_IMAP_OK) &&
+                                    WHEN) == D_IMAP_OK)         &&
              (d_tests_imap_put(_sink,
-                               " ")) &&
+                               " "))                            &&
              (d_imap_literal_prefix_write(_sink,
                                           13u,
                                           0u,
-                                          &form) == D_IMAP_OK) &&
-             (form == D_IMAP_STRING_LITERAL) &&
+                                          &form) == D_IMAP_OK)  &&
+             (form == D_IMAP_STRING_LITERAL)                    &&
              (d_tests_imap_begin(_sink,
                                  _tagger,
                                  &tag,
-                                 D_IMAP_COMMAND_CREATE)) &&
+                                 D_IMAP_COMMAND_CREATE))        &&
              (d_tests_imap_put(_sink,
-                               " ")) &&
+                               " "))                            &&
              (d_imap_mailbox_write(_sink,
                                    d_pack_text_from_cstr(
                                        "\xe5\x8f\xb0\xe5\x8c\x97"),
                                    0u,
-                                   NULL) == D_IMAP_OK) &&
+                                   NULL) == D_IMAP_OK)          &&
              (d_tests_imap_put(_sink,
-                               "\r\n")) &&
+                               "\r\n"))                         &&
              (d_tests_imap_begin(_sink,
                                  _tagger,
                                  &tag,
-                                 D_IMAP_COMMAND_LOGOUT)) &&
+                                 D_IMAP_COMMAND_LOGOUT))        &&
              (d_tests_imap_put(_sink,
                                "\r\n")) );
 }
@@ -418,9 +418,9 @@ d_tests_imap_session_client(
     const struct dj_pack_sink sink    = d_tests_imap_capture_sink(&capture);
     const bool                written =
         ( (d_tests_imap_client_open(sink,
-                                    &tagger)) &&
+                                    &tagger))  &&
           (d_tests_imap_client_work(sink,
-                                    &tagger)) &&
+                                    &tagger))  &&
           (d_tests_imap_client_close(sink,
                                      &tagger)) );
 
@@ -521,16 +521,16 @@ d_tests_imap_announced(
     size_t first = digits;
 
     // the count's digits, back to the opening brace
-    while ( (first > 0u)                 &&
-            (_line[first - 1u] >= '0') &&
+    while ( (first > 0u)                &&
+            (_line[first - 1u] >= '0')  &&
             (_line[first - 1u] <= '9') )
     {
         --first;
     }
 
     // a count, and the brace that opens it
-    if ( (first == digits) ||
-         (first == 0u)     ||
+    if ( (first == digits)  ||
+         (first == 0u)      ||
          (_line[first - 1u] != '{') )
     {
         return false;
@@ -869,12 +869,12 @@ d_tests_imap_on_status(
 
     return ( (d_imap_lexer_next(&lexer,
                                 D_IMAP_LEX_ASTRING,
-                                &name) == D_IMAP_OK)                  &&
+                                &name) == D_IMAP_OK)       &&
              (d_imap_mailbox_decode(d_tests_imap_capture_sink(&decoded),
                                     &name,
-                                    0u) == D_IMAP_OK)                 &&
+                                    0u) == D_IMAP_OK)      &&
              (d_tests_imap_capture_is(&decoded,
-                                      "Entw\xc3\xbcrfe"))             &&
+                                      "Entw\xc3\xbcrfe"))  &&
              (d_imap_status_data_parse(d_imap_lexer_rest(&lexer),
                                        &_session->status) == D_IMAP_OK) );
 }
@@ -1015,8 +1015,8 @@ d_tests_imap_await(
         const bool handled =
             (tagged)
                 ? ( (d_imap_tag_matches(&_session->tag,
-                                        response.tag))          &&
-                    (response.condition == D_IMAP_CONDITION_OK) &&
+                                        response.tag))           &&
+                    (response.condition == D_IMAP_CONDITION_OK)  &&
                     (d_tests_imap_on_code(_session,
                                           &response)) )
                 : d_tests_imap_handle(_session,
@@ -1050,9 +1050,9 @@ d_tests_imap_greet(
     const size_t            length   = d_tests_imap_receive(_session,
                                                             &response);
     const bool              handled  =
-        ( (length > 0u)                                     &&
-          (response.kind == D_IMAP_RESPONSE_UNTAGGED)       &&
-          (response.code == D_IMAP_CODE_CAPABILITY)         &&
+        ( (length > 0u)                                &&
+          (response.kind == D_IMAP_RESPONSE_UNTAGGED)  &&
+          (response.code == D_IMAP_CODE_CAPABILITY)    &&
           (d_tests_imap_handle(_session,
                                &response)) );
 
@@ -1064,11 +1064,11 @@ d_tests_imap_greet(
     }
 
     _session->greeted =
-        ( (handled)                                                 &&
+        ( (handled)                                                  &&
           (d_imap_capabilities_has_auth(_session->capabilities,
-                                        D_IMAP_AUTH_PLAIN))         &&
+                                        D_IMAP_AUTH_PLAIN))          &&
           (d_imap_capabilities_has(_session->capabilities,
-                                   D_IMAP_CAPABILITY_LITERAL_PLUS)) &&
+                                   D_IMAP_CAPABILITY_LITERAL_PLUS))  &&
           (!d_imap_capabilities_has(_session->capabilities,
                                     D_IMAP_CAPABILITY_MOVE)) );
 
@@ -1092,34 +1092,34 @@ d_tests_imap_login(
     return ( (d_tests_imap_begin(sink,
                                  &_session->tagger,
                                  &_session->tag,
-                                 D_IMAP_COMMAND_LOGIN))                &&
+                                 D_IMAP_COMMAND_LOGIN))   &&
              (d_tests_imap_put(sink,
-                               " "))                             &&
+                               " "))                      &&
              (d_imap_astring_write(sink,
                                    d_pack_text_from_cstr("fred"),
                                    0u,
-                                   NULL) == D_IMAP_OK)                 &&
+                                   NULL) == D_IMAP_OK)    &&
              (d_tests_imap_put(sink,
-                               " "))                             &&
+                               " "))                      &&
              (d_imap_astring_write(sink,
                                    d_pack_text_from_cstr("s3cret pass"),
                                    0u,
-                                   NULL) == D_IMAP_OK)                 &&
+                                   NULL) == D_IMAP_OK)    &&
              (d_tests_imap_put(sink,
-                               "\r\n"))                          &&
-             (d_tests_imap_await(_session))                            &&
+                               "\r\n"))                   &&
+             (d_tests_imap_await(_session))               &&
              (d_tests_imap_begin(sink,
                                  &_session->tagger,
                                  &_session->tag,
-                                 D_IMAP_COMMAND_SELECT))               &&
+                                 D_IMAP_COMMAND_SELECT))  &&
              (d_tests_imap_put(sink,
-                               " "))                             &&
+                               " "))                      &&
              (d_imap_mailbox_write(sink,
                                    d_pack_text_from_cstr("INBOX"),
                                    0u,
-                                   NULL) == D_IMAP_OK)                 &&
+                                   NULL) == D_IMAP_OK)    &&
              (d_tests_imap_put(sink,
-                               "\r\n"))                          &&
+                               "\r\n"))                   &&
              (d_tests_imap_await(_session)) );
 }
 
@@ -1141,31 +1141,31 @@ d_tests_imap_read(
     return ( (d_tests_imap_begin(sink,
                                  &_session->tagger,
                                  &_session->tag,
-                                 D_IMAP_COMMAND_UID))                  &&
+                                 D_IMAP_COMMAND_UID))            &&
              (d_tests_imap_put(sink,
                                " FETCH "))                       &&
              (d_imap_seqset_write(sink,
                                   TWO,
-                                  1u) == D_IMAP_OK)         &&
+                                  1u) == D_IMAP_OK)              &&
              (d_tests_imap_put(sink,
                                " (FLAGS BODY.PEEK[TEXT])\r\n"))  &&
-             (d_tests_imap_await(_session))                            &&
+             (d_tests_imap_await(_session))                      &&
              (d_tests_imap_begin(sink,
                                  &_session->tagger,
                                  &_session->tag,
-                                 D_IMAP_COMMAND_LIST))                 &&
+                                 D_IMAP_COMMAND_LIST))           &&
              (d_tests_imap_put(sink,
                                " "))                             &&
              (d_imap_astring_write(sink,
                                    d_pack_text_from_cstr(""),
                                    0u,
-                                   NULL) == D_IMAP_OK)                 &&
+                                   NULL) == D_IMAP_OK)           &&
              (d_tests_imap_put(sink,
                                " "))                             &&
              (d_imap_astring_write(sink,
                                    d_pack_text_from_cstr("%"),
                                    D_IMAP_STRING_LIST_WILDCARDS,
-                                   NULL) == D_IMAP_OK)                 &&
+                                   NULL) == D_IMAP_OK)           &&
              (d_tests_imap_put(sink,
                                "\r\n"))                          &&
              (d_tests_imap_await(_session)) );
@@ -1188,33 +1188,33 @@ d_tests_imap_query(
     return ( (d_tests_imap_begin(sink,
                                  &_session->tagger,
                                  &_session->tag,
-                                 D_IMAP_COMMAND_STATUS))               &&
+                                 D_IMAP_COMMAND_STATUS))                  &&
              (d_tests_imap_put(sink,
-                               " "))                             &&
+                               " "))                                      &&
              (d_imap_mailbox_write(sink,
                                    d_pack_text_from_cstr("Entw\xc3\xbcrfe"),
                                    0u,
-                                   NULL) == D_IMAP_OK)                 &&
+                                   NULL) == D_IMAP_OK)                    &&
              (d_tests_imap_put(sink,
-                               " "))                             &&
+                               " "))                                      &&
              (d_imap_status_items_write(
                   sink,
                   D_IMAP_STATUS_BIT(D_IMAP_STATUS_MESSAGES) |
                   D_IMAP_STATUS_BIT(D_IMAP_STATUS_UIDNEXT)  |
-                  D_IMAP_STATUS_BIT(D_IMAP_STATUS_UNSEEN)) == D_IMAP_OK) &&
+                  D_IMAP_STATUS_BIT(D_IMAP_STATUS_UNSEEN)) == D_IMAP_OK)  &&
              (d_tests_imap_put(sink,
-                               "\r\n"))                          &&
-             (d_tests_imap_await(_session))                            &&
+                               "\r\n"))                                   &&
+             (d_tests_imap_await(_session))                               &&
              (d_tests_imap_begin(sink,
                                  &_session->tagger,
                                  &_session->tag,
-                                 D_IMAP_COMMAND_SEARCH))               &&
+                                 D_IMAP_COMMAND_SEARCH))                  &&
              (d_tests_imap_put(sink,
-                               " SINCE "))                       &&
+                               " SINCE "))                                &&
              (d_imap_date_write(sink,
-                                WHEN) == D_IMAP_OK)              &&
+                                WHEN) == D_IMAP_OK)                       &&
              (d_tests_imap_put(sink,
-                               " UNSEEN\r\n"))                   &&
+                               " UNSEEN\r\n"))                            &&
              (d_tests_imap_await(_session)) );
 }
 
@@ -1239,36 +1239,36 @@ d_tests_imap_append(
         ( (d_tests_imap_begin(sink,
                               &_session->tagger,
                               &_session->tag,
-                              D_IMAP_COMMAND_APPEND))                  &&
+                              D_IMAP_COMMAND_APPEND))        &&
           (d_tests_imap_put(sink,
-                            " "))                                &&
+                            " "))                            &&
           (d_imap_mailbox_write(sink,
                                 d_pack_text_from_cstr("Sent Items"),
                                 0u,
-                                &form) == D_IMAP_OK)                   &&
+                                &form) == D_IMAP_OK)         &&
           (d_tests_imap_put(sink,
-                            " "))                                &&
+                            " "))                            &&
           (d_imap_flags_write(sink,
                               D_IMAP_FLAG_BIT(D_IMAP_FLAG_SEEN)) ==
-           D_IMAP_OK)                                                  &&
+           D_IMAP_OK)                                        &&
           (d_tests_imap_put(sink,
-                            " "))                                &&
+                            " "))                            &&
           (d_imap_datetime_write(sink,
-                                 WHEN) == D_IMAP_OK)             &&
+                                 WHEN) == D_IMAP_OK)         &&
           (d_tests_imap_put(sink,
-                            " "))                                &&
+                            " "))                            &&
           (d_imap_literal_prefix_write(sink,
                                        13u,
                                        0u,
-                                       &form) == D_IMAP_OK)            &&
+                                       &form) == D_IMAP_OK)  &&
           (form == D_IMAP_STRING_LITERAL) );
     const size_t length    = (announced)
                                  ? d_tests_imap_receive(_session,
                                                         &prompt)
                                  : 0u;
     const bool   prompted  =
-        ( (length > 0u)                                    &&
-          (prompt.kind == D_IMAP_RESPONSE_CONTINUATION)    &&
+        ( (length > 0u)                                  &&
+          (prompt.kind == D_IMAP_RESPONSE_CONTINUATION)  &&
           (d_tests_imap_handle(_session,
                                &prompt)) );
 
@@ -1279,7 +1279,7 @@ d_tests_imap_append(
                              length);
     }
 
-    return ( (prompted)                                 &&
+    return ( (prompted)                           &&
              (d_tests_imap_put(sink,
                                "Hello, world!"))  &&
              (d_tests_imap_put(sink,
@@ -1305,49 +1305,49 @@ d_tests_imap_session_learned(
     bool                              result = true;
 
     const bool capabilities =
-        ( (_session->greeted)                                        &&
+        ( (_session->greeted)                                &&
           (d_imap_capabilities_has(_session->capabilities,
-                                   D_IMAP_CAPABILITY_MOVE))          &&
+                                   D_IMAP_CAPABILITY_MOVE))  &&
           (d_imap_capabilities_has(_session->capabilities,
-                                   D_IMAP_CAPABILITY_SORT))          &&
+                                   D_IMAP_CAPABILITY_SORT))  &&
           (!d_imap_capabilities_has_auth(_session->capabilities,
                                          D_IMAP_AUTH_PLAIN)) );
     const bool selected =
-        ( (_session->exists == 3u)                                   &&
-          (_session->uidvalidity == 1700000000u)                     &&
-          (_session->uidnext == 4u)                                  &&
-          (_session->flags == 0x1Fu)                                 &&
+        ( (_session->exists == 3u)                     &&
+          (_session->uidvalidity == 1700000000u)       &&
+          (_session->uidnext == 4u)                    &&
+          (_session->flags == 0x1Fu)                   &&
           (_session->permanent ==
            ( D_IMAP_FLAG_BIT(D_IMAP_FLAG_DELETED) |
              D_IMAP_FLAG_BIT(D_IMAP_FLAG_SEEN)    |
-             D_IMAP_FLAG_BIT(D_IMAP_FLAG_WILDCARD) ))                &&
+             D_IMAP_FLAG_BIT(D_IMAP_FLAG_WILDCARD) ))  &&
           (_session->read_write) );
     const bool fetched =
-        ( (_session->uid == 2u)                                      &&
+        ( (_session->uid == 2u)                         &&
           (d_tests_imap_capture_is(&_session->body,
-                                   "Hello, world!"))                 &&
-          (_session->listed == 2u)                                   &&
+                                   "Hello, world!"))    &&
+          (_session->listed == 2u)                      &&
           (d_tests_imap_capture_is(&_session->names[0],
-                                   "Entw\xc3\xbcrfe"))               &&
+                                   "Entw\xc3\xbcrfe"))  &&
           (d_tests_imap_capture_is(&_session->names[1],
-                                   "My Box!x"))                      &&
+                                   "My Box!x"))         &&
           (_session->special ==
            D_IMAP_MAILBOX_BIT(D_IMAP_MAILBOX_DRAFTS)) );
     const bool queried =
         ( (status->present ==
            ( D_IMAP_STATUS_BIT(D_IMAP_STATUS_MESSAGES) |
              D_IMAP_STATUS_BIT(D_IMAP_STATUS_UIDNEXT)  |
-             D_IMAP_STATUS_BIT(D_IMAP_STATUS_UNSEEN) ))              &&
-          (status->messages == 2u)                                   &&
-          (status->uidnext == 9u)                                    &&
-          (status->unseen == 1u)                                     &&
-          (_session->found_count == 2u)                              &&
-          (_session->found[0] == 1u)                                 &&
+             D_IMAP_STATUS_BIT(D_IMAP_STATUS_UNSEEN) ))  &&
+          (status->messages == 2u)                       &&
+          (status->uidnext == 9u)                        &&
+          (status->unseen == 1u)                         &&
+          (_session->found_count == 2u)                  &&
+          (_session->found[0] == 1u)                     &&
           (_session->found[1] == 3u) );
     const bool appended =
-        ( (_session->continued)                                      &&
+        ( (_session->continued)                      &&
           (d_tests_imap_capture_is(&_session->appended,
-                                   "1700000000 4"))                  &&
+                                   "1700000000 4"))  &&
           (_session->bye) );
 
     result = D_TESTS_NET_ASSERT(capabilities,
@@ -1410,22 +1410,22 @@ d_tests_imap_session_stream(
     (void)d_imap_tagger_init(&session.tagger,
                              d_pack_text_from_cstr("A"));
 
-    const bool ran      = ( (d_tests_imap_greet(&session))  &&
-                            (d_tests_imap_login(&session))  &&
-                            (d_tests_imap_read(&session))   &&
-                            (d_tests_imap_query(&session))  &&
-                            (d_tests_imap_append(&session)) &&
+    const bool ran      = ( (d_tests_imap_greet(&session))               &&
+                            (d_tests_imap_login(&session))               &&
+                            (d_tests_imap_read(&session))                &&
+                            (d_tests_imap_query(&session))               &&
+                            (d_tests_imap_append(&session))              &&
                             (d_tests_imap_begin(d_tests_imap_wire(&session),
                                                 &session.tagger,
                                                 &session.tag,
-                                                D_IMAP_COMMAND_LOGOUT))    &&
+                                                D_IMAP_COMMAND_LOGOUT))  &&
                             (d_tests_imap_put(d_tests_imap_wire(&session),
-                                              "\r\n"))      &&
+                                              "\r\n"))                   &&
                             (d_tests_imap_await(&session)) );
     const bool streamed =
-        ( (session.responses == 21u)                             &&
-          (session.held_length == 0u)                            &&
-          (session.reads >= ((sizeof(SCRIPT) - 1u) / 7u))        &&
+        ( (session.responses == 21u)                       &&
+          (session.held_length == 0u)                      &&
+          (session.reads >= ((sizeof(SCRIPT) - 1u) / 7u))  &&
           (session.stream.input_offset == session.stream.input_size) );
 
     result = D_TESTS_NET_ASSERT(ran,

@@ -191,8 +191,8 @@ bool tests_published_compare_publish_fails_and_reports()
     const bool swapped  = pointer.compare_publish(expected, wanted);
 
     const bool rejected =
-        ( (!swapped)                    &&
-          (pointer.load() == current)   &&
+        ( (!swapped)                   &&
+          (pointer.load() == current)  &&
           (expected == current) );      // updated to what was really there
 
     delete current;
@@ -217,9 +217,9 @@ bool tests_published_is_pinned()
     typedef DPublishedPtr<int> pointer_type;
 
     const bool pinned =
-        ( !std::is_copy_constructible<pointer_type>::value &&
-          !std::is_copy_assignable<pointer_type>::value    &&
-          !std::is_move_constructible<pointer_type>::value &&
+        ( !std::is_copy_constructible<pointer_type>::value  &&
+          !std::is_copy_assignable<pointer_type>::value     &&
+          !std::is_move_constructible<pointer_type>::value  &&
           !std::is_move_assignable<pointer_type>::value );
 
     static_assert(!std::is_move_constructible<pointer_type>::value,
@@ -335,9 +335,9 @@ bool tests_published_pairs_with_the_reclaim_list()
     const std::size_t drained = list.force_reclaim();
 
     const bool freed_in_order =
-        ( (drained == 5)      &&
-          (log.count() == 5)  &&
-          (log.freed[0] == 0) &&
+        ( (drained == 5)       &&
+          (log.count() == 5)   &&
+          (log.freed[0] == 0)  &&
           (log.freed[4] == 4) );
 
     // the live node is not the list's to free

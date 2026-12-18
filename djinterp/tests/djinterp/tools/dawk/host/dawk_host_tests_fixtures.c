@@ -157,8 +157,8 @@ d_tests_dawk_wrote(
 {
     const size_t length = strlen(_expected);
 
-    return ( (!_run->out.overflowed)                           &&
-             (_run->out.length == length)                      &&
+    return ( (!_run->out.overflowed)       &&
+             (_run->out.length == length)  &&
              (memcmp(_run->out.bytes,
                      _expected,
                      length) == 0) );

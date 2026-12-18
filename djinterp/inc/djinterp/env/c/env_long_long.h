@@ -53,12 +53,12 @@
     #elif D_CFG_IS_ON(D_CFG_ENV_ISO_STRICT)
         // below C99 and C++11 the type is not ISO, and the build asked for ISO
         #define D_ENV_HAS_LONG_LONG 0
-    #elif ( (defined(__GNUC__))         ||                                     \
-            (defined(__clang__))        ||                                     \
-            (defined(_MSC_VER))         ||                                     \
-            (defined(__INTEL_COMPILER)) ||                                     \
-            (defined(__IBMCPP__))       ||                                     \
-            (defined(__SUNPRO_CC)) )
+    #elif ( defined(__GNUC__)          ||                                      \
+            defined(__clang__)         ||                                      \
+            defined(_MSC_VER)          ||                                      \
+            defined(__INTEL_COMPILER)  ||                                      \
+            defined(__IBMCPP__)        ||                                      \
+            defined(__SUNPRO_CC) )
         // before C99 and C++11: a common compiler extension
         #define D_ENV_HAS_LONG_LONG 1
     #else

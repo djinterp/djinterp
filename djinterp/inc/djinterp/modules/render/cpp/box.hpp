@@ -24,13 +24,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it; below C++17 it is empty.
+*   None: no knob of its own changes it. Below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/modules/render/cpp/box.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.23
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -121,8 +121,7 @@ D_CONSTEXPR_INLINE_VAR std::array<std::array<int, 4>, 6> box_faces =
  * @return the corner's position.
  */
 template<typename T>
-D_NODISCARD
-D_CONSTEXPR
+D_NODISCARD D_CONSTEXPR
 math::linalg::vector<T, 3>
 box_corner(
     const math::linalg::vector<T, 3>& _center,
@@ -244,8 +243,7 @@ project_box(
  * @return the mean of its four corners' depths.
  */
 template<typename T>
-D_NODISCARD
-D_CONSTEXPR_CPP14
+D_NODISCARD D_CONSTEXPR_CPP14
 T
 face_depth(
     const projected_box<T>& _box,

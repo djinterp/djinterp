@@ -215,9 +215,9 @@ d_arg_internal_option_take_positional(
 {
     // the reserved words
     if ( (d_arg_internal_equal_cstr(_name,
-                                    "-"))  ||
+                                    "-"))   ||
          (d_arg_internal_equal_cstr(_name,
-                                    "--")) ||
+                                    "--"))  ||
          (d_arg_internal_equal_cstr(_name,
                                     "++")) )
     {
@@ -283,8 +283,8 @@ d_arg_internal_option_take_name(
 )
 {
     // a single dash and no second one
-    if ( (_name.length > 1u)      &&
-         (_name.data[0] == '-')   &&
+    if ( (_name.length > 1u)     &&
+         (_name.data[0] == '-')  &&
          (_name.data[1] != '-') )
     {
         return d_arg_internal_option_take_short(_option,
@@ -293,8 +293,8 @@ d_arg_internal_option_take_name(
     }
 
     // two dashes and more
-    if ( (_name.length > 2u)      &&
-         (_name.data[0] == '-')   &&
+    if ( (_name.length > 2u)     &&
+         (_name.data[0] == '-')  &&
          (_name.data[1] == '-') )
     {
         return d_arg_internal_option_take_long(_option,
@@ -341,10 +341,10 @@ d_arg_internal_option_take_names(
         const size_t              end   = (comma != NULL)
                                           ? (size_t)(comma - _names.data)
                                           : _names.length;
-        const struct dj_pack_text piece = d_arg_internal_trim(
-                                              d_arg_internal_span(
-                                                  _names.data + start,
-                                                  end - start));
+        const struct dj_pack_text piece =
+            d_arg_internal_trim(d_arg_internal_span(
+                                    _names.data + start,
+                                    end - start));
 
         // an empty piece names nothing; the first bad one fails the option
         if (piece.length > 0u)
@@ -546,8 +546,8 @@ d_arg_internal_option_append_names(
     // each name of the list
     for (size_t index = 0u; index < _names->count; ++index)
     {
-        const struct dj_pack_text name = d_arg_internal_text_of(
-                                             _names->items[index]);
+        const struct dj_pack_text name =
+            d_arg_internal_text_of(_names->items[index]);
 
         // a comma before every name but the first
         if (!_writer->first)
@@ -611,8 +611,8 @@ d_arg_internal_option_name_all(
 )
 {
     const bool                         flag_values =
-        ( (d_arg_option_items_expected_min(_option) == 0) &&
-          (_option->flag_names.count > 0u)                &&
+        ( (d_arg_option_items_expected_min(_option) == 0)  &&
+          (_option->flag_names.count > 0u)                 &&
           ((_form & D_ARG_NAME_NO_FLAG_VALUES) == 0u) );
     struct dj_arg_internal_name_writer writer      = { _out,
                                                        true,
@@ -906,8 +906,8 @@ d_arg_internal_option_matching_dashed(
 
         if ( (d_arg_option_check_long_name(_other,
                                            text)) ||
-             ( (text.length == 1u)      &&
-               (_both_configurable)     &&
+             ( (text.length == 1u)   &&
+               (_both_configurable)  &&
                (d_arg_option_check_short_name(_other,
                                               text)) ) )
         {
@@ -938,20 +938,20 @@ d_arg_internal_option_matching_positional(
     const struct dj_arg_option* _other
 )
 {
-    const struct dj_pack_text mine   = d_arg_internal_text_of(
-                                           _option->positional_name);
-    const struct dj_pack_text theirs = d_arg_internal_text_of(
-                                           _other->positional_name);
+    const struct dj_pack_text mine   =
+        d_arg_internal_text_of(_option->positional_name);
+    const struct dj_pack_text theirs =
+        d_arg_internal_text_of(_other->positional_name);
 
     // this option has only its positional name
-    if ( (_option->short_names.count == 0u) &&
-         (_option->long_names.count == 0u)  &&
+    if ( (_option->short_names.count == 0u)  &&
+         (_option->long_names.count == 0u)   &&
          (_option->positional_name != NULL) )
     {
         if ( (d_arg_option_check_short_name(_other,
-                                            mine)) ||
+                                            mine))  ||
              (d_arg_option_check_long_name(_other,
-                                           mine))  ||
+                                           mine))   ||
              (d_arg_internal_equal(mine,
                                    theirs)) )
         {
@@ -960,14 +960,14 @@ d_arg_internal_option_matching_positional(
     }
 
     // the other has only its positional name, as CLI11 judges it
-    if ( (_other->short_names.count == 0u) &&
-         (_other->flag_names.count == 0u)  &&
+    if ( (_other->short_names.count == 0u)  &&
+         (_other->flag_names.count == 0u)   &&
          (_other->positional_name != NULL) )
     {
         if ( (d_arg_option_check_short_name(_option,
-                                            theirs)) ||
+                                            theirs))  ||
              (d_arg_option_check_long_name(_option,
-                                           theirs))  ||
+                                           theirs))   ||
              (d_arg_internal_equal(mine,
                                    theirs)) )
         {

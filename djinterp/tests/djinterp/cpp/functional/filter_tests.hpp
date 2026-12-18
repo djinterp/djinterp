@@ -331,12 +331,12 @@ inline
 bool run_all_filter_tests()
 {
     return ( run_result_tests()       &&
-             run_chain_tests()         &&
-             run_combinators_tests()   &&
-             run_iterator_tests()      &&
-             run_builder_tests()       &&
-             run_typed_tests()         &&
-             run_filterable_tests()    &&
+             run_chain_tests()        &&
+             run_combinators_tests()  &&
+             run_iterator_tests()     &&
+             run_builder_tests()      &&
+             run_typed_tests()        &&
+             run_filterable_tests()   &&
              run_traits_tests() );
 }
 

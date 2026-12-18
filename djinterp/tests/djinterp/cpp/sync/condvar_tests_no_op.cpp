@@ -58,8 +58,8 @@ tests_no_op_condvar_is_empty
 bool tests_no_op_condvar_is_empty()
 {
     D_CONSTEXPR bool empty =
-        ( std::is_empty<null_condvar>::value          &&
-          std::is_class<null_condvar>::value          &&
+        ( std::is_empty<null_condvar>::value  &&
+          std::is_class<null_condvar>::value  &&
           !std::is_polymorphic<null_condvar>::value );
 
     const bool one_byte = (sizeof(null_condvar) == 1);
@@ -70,8 +70,8 @@ bool tests_no_op_condvar_is_empty()
 
     static_assert(empty, "the no-op condvar must be an empty class");
 
-    return ( empty         &&
-             one_byte      &&
+    return ( empty     &&
+             one_byte  &&
              constructible );
 }
 
@@ -260,10 +260,9 @@ bool tests_no_op_wait_for_with_a_predicate_returns_it()
     std::atomic<int> true_calls(0);
     std::atomic<int> false_calls(0);
 
-    const bool said_true =
-        cv.wait_for(lock,
-                    std::chrono::milliseconds(k_wait_ms),
-                    constant_predicate(true, &true_calls));
+    const bool said_true = cv.wait_for(lock,
+                                       std::chrono::milliseconds(k_wait_ms),
+                                       constant_predicate(true, &true_calls));
 
     const test_clock::time_point start = test_clock::now();
 
@@ -274,10 +273,10 @@ bool tests_no_op_wait_for_with_a_predicate_returns_it()
 
     const long long elapsed = elapsed_ms(start);
 
-    return ( said_true                     &&
-             (!said_false)                 &&
-             (true_calls.load()  == 1)     &&
-             (false_calls.load() == 1)     &&
+    return ( said_true                  &&
+             (!said_false)              &&
+             (true_calls.load()  == 1)  &&
+             (false_calls.load() == 1)  &&
              (elapsed < static_cast<long long>(k_immediate_ceiling_ms)) );
 }
 
@@ -345,9 +344,9 @@ bool tests_the_null_policy_condvar_is_free()
 
     const long long elapsed = elapsed_ms(start);
 
-    return ( costs_one_byte                        &&
-             (status == std::cv_status::no_timeout) &&
-             satisfied                             &&
+    return ( costs_one_byte                          &&
+             (status == std::cv_status::no_timeout)  &&
+             satisfied                               &&
              (elapsed < static_cast<long long>(k_immediate_ceiling_ms)) );
 }
 

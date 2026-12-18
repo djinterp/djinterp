@@ -49,10 +49,9 @@ d_tests_graph_vertex_add
 bool
 d_tests_graph_vertex_add(void)
 {
-    struct dj_graph*          graph = d_tests_graph_make(
-                                          D_GRAPH_FLAG_DIRECTED,
-                                          sizeof(int),
-                                          0u);
+    struct dj_graph*          graph = d_tests_graph_make(D_GRAPH_FLAG_DIRECTED,
+                                                         sizeof(int),
+                                                         0u);
     struct dj_graph_vertex_id a     = d_graph_vertex_none();
     struct dj_graph_vertex_id b     = d_graph_vertex_none();
     struct dj_graph_vertex_id last  = d_graph_vertex_none();
@@ -107,11 +106,11 @@ d_tests_graph_vertex_remove
 bool
 d_tests_graph_vertex_remove(void)
 {
-    struct dj_graph*          graph  = d_tests_graph_make(
-                                           D_GRAPH_FLAG_DIRECTED |
-                                               D_GRAPH_FLAG_LOOPS,
-                                           0u,
-                                           0u);
+    struct dj_graph*          graph  =
+        d_tests_graph_make(D_GRAPH_FLAG_DIRECTED |
+                               D_GRAPH_FLAG_LOOPS,
+                           0u,
+                           0u);
     struct dj_graph_vertex_id a      = d_graph_vertex_none();
     struct dj_graph_vertex_id b      = d_graph_vertex_none();
     struct dj_graph_vertex_id reused = d_graph_vertex_none();
@@ -184,10 +183,10 @@ d_tests_graph_vertex_data
 bool
 d_tests_graph_vertex_data(void)
 {
-    struct dj_graph*          graph   = d_tests_graph_make(
-                                            D_GRAPH_FLAG_DIRECTED,
-                                            sizeof(int),
-                                            0u);
+    struct dj_graph*          graph   =
+        d_tests_graph_make(D_GRAPH_FLAG_DIRECTED,
+                           sizeof(int),
+                           0u);
     struct dj_graph_vertex_id first   = d_graph_vertex_none();
     struct dj_graph_vertex_id other   = d_graph_vertex_none();
     void*                     data    = NULL;
@@ -263,10 +262,9 @@ d_tests_graph_vertex_index
 bool
 d_tests_graph_vertex_index(void)
 {
-    struct dj_graph*          graph = d_tests_graph_make(
-                                          D_GRAPH_FLAG_DIRECTED,
-                                          0u,
-                                          0u);
+    struct dj_graph*          graph = d_tests_graph_make(D_GRAPH_FLAG_DIRECTED,
+                                                         0u,
+                                                         0u);
     struct dj_graph_vertex_id a     = d_graph_vertex_none();
     struct dj_graph_vertex_id b     = d_graph_vertex_none();
     struct dj_graph_vertex_id found = d_graph_vertex_none();
@@ -316,11 +314,11 @@ d_tests_graph_vertex_degree
 bool
 d_tests_graph_vertex_degree(void)
 {
-    struct dj_graph*          graph  = d_tests_graph_make(
-                                           D_GRAPH_FLAG_DIRECTED |
-                                               D_GRAPH_FLAG_LOOPS,
-                                           0u,
-                                           0u);
+    struct dj_graph*          graph  =
+        d_tests_graph_make(D_GRAPH_FLAG_DIRECTED |
+                               D_GRAPH_FLAG_LOOPS,
+                           0u,
+                           0u);
     struct dj_graph_vertex_id a      = d_graph_vertex_none();
     struct dj_graph_vertex_id b      = d_graph_vertex_none();
     struct dj_graph_edge_id   e      = d_graph_edge_none();
@@ -417,10 +415,10 @@ d_tests_graph_vertex_find
 bool
 d_tests_graph_vertex_find(void)
 {
-    struct dj_graph*          graph     = d_tests_graph_make(
-                                              D_GRAPH_FLAG_DIRECTED,
-                                              sizeof(int),
-                                              0u);
+    struct dj_graph*          graph     =
+        d_tests_graph_make(D_GRAPH_FLAG_DIRECTED,
+                           sizeof(int),
+                           0u);
     struct dj_graph_vertex_id v[4]      = { { 0u, 0u } };
     struct dj_graph_vertex_id found     = d_graph_vertex_none();
     const int                 values[4] = { 5, 8, 8, 1 };

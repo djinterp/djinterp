@@ -9,7 +9,7 @@
 * path:      /src/djinterp/modules/net/c/ftp/ftp_listing_mlsx.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_listing.h"  // corresponding header
 // std
@@ -65,8 +65,8 @@ d_ftp_internal_mlsx_split(
                                       length);
 
     // at least one fact, and the last one terminated
-    if ( (length == 0u)                                  ||
-         (!equals)                                       ||
+    if ( (length == 0u)  ||
+         (!equals)       ||
          (_line.data[start + length - 1u] != ';') )
     {
         return false;
@@ -81,12 +81,12 @@ d_ftp_internal_mlsx_split(
 }
 
 /*
-d_ftp_internal_parse_octal
+d_internal_parse_octal
   File-local: reads one to six octal digits, at most 07777, as mode bits.
 */
 D_STATIC
 bool
-d_ftp_internal_parse_octal(
+d_internal_parse_octal(
     struct dj_pack_text _text,
     uint32_t*           _out_value
 )
@@ -126,13 +126,13 @@ d_ftp_internal_parse_octal(
 }
 
 /*
-d_ftp_internal_mlsx_type
+d_internal_mlsx_type
   File-local: reads the "type" fact, including the OS.unix symbolic-link forms
 ("OS.unix=slink:target" and "OS.unix=symlink") that servers use.
 */
 D_STATIC
 void
-d_ftp_internal_mlsx_type(
+d_internal_mlsx_type(
     struct dj_pack_text  _value,
     struct dj_ftp_entry* _out
 )
@@ -191,14 +191,14 @@ d_ftp_internal_mlsx_type(
 }
 
 /*
-d_ftp_internal_mlsx_text_fact
+d_internal_mlsx_text_fact
   File-local: records a fact whose value is kept as text - "unique",
 "perm", "unix.owner", or "unix.group" - and reports whether `_name` was
 one of them.
 */
 D_STATIC
 bool
-d_ftp_internal_mlsx_text_fact(
+d_internal_mlsx_text_fact(
     struct dj_pack_text  _name,
     struct dj_pack_text  _value,
     struct dj_ftp_entry* _out
@@ -246,14 +246,14 @@ d_ftp_internal_mlsx_text_fact(
 }
 
 /*
-d_ftp_internal_mlsx_value_fact
+d_internal_mlsx_value_fact
   File-local: records a fact whose value is read: "size" for files and
 "sizd" for directories, "modify" in UTC, and "unix.mode" in octal. A value
 that does not read leaves its field unknown.
 */
 D_STATIC
 void
-d_ftp_internal_mlsx_value_fact(
+d_internal_mlsx_value_fact(
     struct dj_pack_text  _name,
     struct dj_pack_text  _value,
     struct dj_ftp_entry* _out
@@ -289,8 +289,8 @@ d_ftp_internal_mlsx_value_fact(
     }
     else if ( (d_net_ascii_ieq_cstr(_name,
                                     "unix.mode"))    &&
-              (d_ftp_internal_parse_octal(_value,
-                                          &mode)) )
+              (d_internal_parse_octal(_value,
+                                      &mode)) )
     {
         _out->mode   = mode;
         _out->known |= D_FTP_ENTRY_KNOWN_MODE;
@@ -300,14 +300,14 @@ d_ftp_internal_mlsx_value_fact(
 }
 
 /*
-d_ftp_internal_mlsx_fact
+d_internal_mlsx_fact
   File-local: records one fact. Unknown facts are ignored, as RFC 3659 7.5
 requires, and a malformed value leaves its field unknown rather than
 discarding the entry.
 */
 D_STATIC
 void
-d_ftp_internal_mlsx_fact(
+d_internal_mlsx_fact(
     struct dj_pack_text  _name,
     struct dj_pack_text  _value,
     struct dj_ftp_entry* _out
@@ -317,34 +317,34 @@ d_ftp_internal_mlsx_fact(
     if (d_net_ascii_ieq_cstr(_name,
                              "type"))
     {
-        d_ftp_internal_mlsx_type(_value,
-                                 _out);
+        d_internal_mlsx_type(_value,
+                             _out);
 
         return;
     }
 
     // a fact kept as text, or else one with a value to read
-    if (!d_ftp_internal_mlsx_text_fact(_name,
-                                       _value,
-                                       _out))
+    if (!d_internal_mlsx_text_fact(_name,
+                                   _value,
+                                   _out))
     {
-        d_ftp_internal_mlsx_value_fact(_name,
-                                       _value,
-                                       _out);
+        d_internal_mlsx_value_fact(_name,
+                                   _value,
+                                   _out);
     }
 
     return;
 }
 
 /*
-d_ftp_internal_mlsx_facts
+d_internal_mlsx_facts
   File-local: records each fact of a fact list: "name=value;", split at its
 first '=' so values such as "OS.unix=slink:x" keep their own. ";;" leaves
 an empty fact, which says nothing; a fact without '=' fails the line.
 */
 D_STATIC
 bool
-d_ftp_internal_mlsx_facts(
+d_internal_mlsx_facts(
     struct dj_pack_text  _facts,
     struct dj_ftp_entry* _out
 )
@@ -381,13 +381,13 @@ d_ftp_internal_mlsx_facts(
 
         const size_t name_length = (size_t)(equals - fact.data);
 
-        d_ftp_internal_mlsx_fact(d_ftp_internal_span_at(fact,
-                                                        0u,
-                                                        name_length),
-                                 d_ftp_internal_span_at(fact,
-                                                        name_length + 1u,
-                                                        fact.length),
-                                 _out);
+        d_internal_mlsx_fact(d_ftp_internal_span_at(fact,
+                                                    0u,
+                                                    name_length),
+                             d_ftp_internal_span_at(fact,
+                                                    name_length + 1u,
+                                                    fact.length),
+                             _out);
     }
 
     return true;
@@ -422,8 +422,8 @@ d_ftp_internal_parse_mlsx(
 
     // a name, which the line exists to carry, and well-formed facts
     if ( (name.length == 0u) ||
-         (!d_ftp_internal_mlsx_facts(facts,
-                                     _out)) )
+         (!d_internal_mlsx_facts(facts,
+                                 _out)) )
     {
         return D_FTP_LINE_MALFORMED;
     }

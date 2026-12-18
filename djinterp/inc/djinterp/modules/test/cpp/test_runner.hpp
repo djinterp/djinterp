@@ -61,13 +61,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/modules/test/cpp/test_runner.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.20
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -226,8 +226,8 @@ NS_INTERNAL
 
             case DTestShow::failures_and_skipped:
             {
-                return ( (_status == DTestStatus::failed) ||
-                         (_status == DTestStatus::error)  ||
+                return ( (_status == DTestStatus::failed)  ||
+                         (_status == DTestStatus::error)   ||
                          (_status == DTestStatus::skipped) );
             }
 
@@ -496,12 +496,11 @@ public:
         m_open_file_if_needed();
 
         // colour, as the options ask and where the console goes
-        m_color = d_test_suite_color_on(
-            static_cast<int>(color(m_options)),
-            (m_console == &std::cout) ? stdout
-            : (m_console == &std::cerr) ? stderr
-                                        : nullptr,
-            report_ostream(m_options));
+        m_color = d_test_suite_color_on(static_cast<int>(color(m_options)),
+                                        (m_console == &std::cout) ? stdout
+                                        : (m_console == &std::cerr) ? stderr
+                                                                    : nullptr,
+                                        report_ostream(m_options));
 
         m_handler.run(_nodes);
 

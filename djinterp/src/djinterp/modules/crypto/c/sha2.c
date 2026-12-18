@@ -456,8 +456,8 @@ d_crypto_sha256_update(
     size_t                   _size
 )
 {
-    if ( (!_state) ||
-         (_size == 0) ||
+    if ( (!_state)     ||
+         (_size == 0)  ||
          (!_data) )
     {
         return;
@@ -658,8 +658,8 @@ d_crypto_sha512_update(
     size_t                   _size
 )
 {
-    if ( (!_state) ||
-         (_size == 0) ||
+    if ( (!_state)     ||
+         (_size == 0)  ||
          (!_data) )
     {
         return;

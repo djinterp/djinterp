@@ -86,9 +86,9 @@ d_tests_markdown_traits(void)
     D_TESTS_TEXT_CHECK(is_markdown_document<md_document>::value);
     D_TESTS_TEXT_CHECK( (document_class::is_doc) &&
                         (document_class::has_flavor) );
-    D_TESTS_TEXT_CHECK( (document_class::renders_markdown) &&
-                        (document_class::renders_html)     &&
-                        (document_class::renders_xml)      &&
+    D_TESTS_TEXT_CHECK( (document_class::renders_markdown)  &&
+                        (document_class::renders_html)      &&
+                        (document_class::renders_xml)       &&
                         (document_class::renders_plaintext) );
     D_TESTS_TEXT_CHECK(is_markdown_backend_complete<md_backend>::value);
     D_TESTS_TEXT_CHECK(has_make_markdown_document_method<md_backend>::value);
@@ -101,9 +101,9 @@ d_tests_markdown_traits(void)
     D_TESTS_TEXT_CHECK(
         is_markdown_document_loose<DTestsMarkdownRenderOnly>::value);
     D_TESTS_TEXT_CHECK(!is_markdown_document<DTestsMarkdownRenderOnly>::value);
-    D_TESTS_TEXT_CHECK( (!is_markdown_block_loose<int>::value)    &&
-                        (!is_markdown_inline_loose<int>::value)   &&
-                        (!is_markdown_document_loose<int>::value) &&
+    D_TESTS_TEXT_CHECK( (!is_markdown_block_loose<int>::value)     &&
+                        (!is_markdown_inline_loose<int>::value)    &&
+                        (!is_markdown_document_loose<int>::value)  &&
                         (!is_markdown_backend_complete<int>::value) );
 
     return;

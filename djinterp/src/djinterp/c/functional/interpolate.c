@@ -30,11 +30,11 @@ d_internal_interp_is_key_byte(
     // classified directly rather than through <ctype.h>, whose functions are
     // locale-dependent and would make the syntax vary by environment
     if ( ( (_byte >= 'a') &&
-           (_byte <= 'z') ) ||
+           (_byte <= 'z') )  ||
          ( (_byte >= 'A') &&
-           (_byte <= 'Z') ) ||
+           (_byte <= 'Z') )  ||
          ( (_byte >= '0') &&
-           (_byte <= '9') ) ||
+           (_byte <= '9') )  ||
          (_byte == '_')                     )
     {
         return true;
@@ -57,9 +57,9 @@ d_internal_interp_is_space(
     char _byte
 )
 {
-    return ( (_byte == ' ')  ||
-             (_byte == '\t') ||
-             (_byte == '\n') ||
+    return ( (_byte == ' ')   ||
+             (_byte == '\t')  ||
+             (_byte == '\n')  ||
              (_byte == '\r') );
 }
 
@@ -123,9 +123,9 @@ d_internal_interp_next_brace(
     }
 
     // a doubled delimiter is one literal delimiter
-    if ( ((state->cursor + 1) < state->end)               &&
+    if ( ((state->cursor + 1) < state->end)      &&
          ( (*(state->cursor) == state->open)  ||
-           (*(state->cursor) == state->close) )            &&
+           (*(state->cursor) == state->close) )  &&
          (state->cursor[1] == *(state->cursor))            )
     {
         d_internal_interp_literal(piece,
@@ -183,11 +183,11 @@ d_internal_interp_next_brace(
     // opening delimiter never closed, a lone closing one, or plain text
     const char* run = state->cursor + 1;
 
-    while ( (run < state->end)                         &&
-            (*run != state->open)                      &&
-            (!( (*run == state->close)         &&
-                ((run + 1) < state->end)       &&
-                (run[1] == state->close)       ))      )
+    while ( (run < state->end)                &&
+            (*run != state->open)             &&
+            (!( (*run == state->close)    &&
+                ((run + 1) < state->end)  &&
+                (run[1] == state->close)  ))  )
     {
         run = run + 1;
     }
@@ -333,8 +333,8 @@ d_interp_sigil_scanner(
 )
 {
     // a zero sigil would match the string terminator, so it is refused
-    if ( (!_state)     ||
-         (!_text)      ||
+    if ( (!_state)  ||
+         (!_text)   ||
          (_sigil == 0) )
     {
         return d_producer_empty(sizeof(struct dj_interp_piece));

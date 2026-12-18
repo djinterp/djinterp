@@ -257,18 +257,18 @@ namespace
         la::dynamic_matrix<double> d(2, 3);
 
         const bool lazy_ones =
-            la::is_lazy<decltype(la::lazy(v))>::value &&
-            la::is_lazy<decltype(la::lazy(v) * 2.0 + la::lazy(v))>::value &&
+            la::is_lazy<decltype(la::lazy(v))>::value                      &&
+            la::is_lazy<decltype(la::lazy(v) * 2.0 + la::lazy(v))>::value  &&
             (!la::is_lazy<la::vector<double, 3> >::value);
         const bool evaluated =
             std::is_same<decltype(la::eval(la::lazy(v) + la::lazy(v))),
-                         la::vector<double, 3> >::value &&
+                         la::vector<double, 3> >::value                    &&
             std::is_same<decltype(la::eval(la::lazy(m) * la::lazy(n))),
-                         la::matrix<double, 2, 2> >::value &&
+                         la::matrix<double, 2, 2> >::value                 &&
             std::is_same<decltype(la::eval(la::lazy(m) * la::lazy(v))),
-                         la::vector<double, 2> >::value &&
+                         la::vector<double, 2> >::value                    &&
             std::is_same<decltype(la::eval(la::transpose(la::lazy(m)))),
-                         la::matrix<double, 3, 2> >::value &&
+                         la::matrix<double, 3, 2> >::value                 &&
             std::is_same<decltype(la::eval(la::lazy(d) * 3)),
                          la::dynamic_matrix<double> >::value;
 
@@ -277,9 +277,9 @@ namespace
                         "a vector is not");
         D_TESTS_EXPECT( evaluated,
                         "each evaluates to the type eager arithmetic gives");
-        D_TESTS_EXPECT( (la::lazy(d).rows() == 2) &&
-                        (la::lazy(d).cols() == 3) &&
-                        (la::lazy(v).rows() == 3) &&
+        D_TESTS_EXPECT( (la::lazy(d).rows() == 2)  &&
+                        (la::lazy(d).cols() == 3)  &&
+                        (la::lazy(v).rows() == 3)  &&
                         (la::lazy(v).cols() == 1),
                         "a leaf's shape");
 
@@ -310,13 +310,13 @@ namespace
             const double k = d_tests_draw() * 3.7;
             const double q = d_tests_draw() + 2.0;
 
-            dbl = dbl &&
+            dbl = dbl                                         &&
                   d_tests_same_vectors(la::eval(la::lazy(a) * k +
                                                 la::lazy(b) - la::lazy(c)),
-                                       a * k + b - c) &&
+                                       a * k + b - c)         &&
                   d_tests_same_vectors((-(la::lazy(a) - la::lazy(b) * q) +
                                         la::lazy(c) / k).eval(),
-                                       -(a - b * q) + c / k) &&
+                                       -(a - b * q) + c / k)  &&
                   d_tests_same_vectors(la::eval(la::hadamard(la::lazy(a),
                                                              la::lazy(b)) +
                                                 q * la::lazy(c)),
@@ -327,7 +327,7 @@ namespace
 
             d_tests_fill(fa, 10.0);
             d_tests_fill(fb, 1.0);
-            flt = flt &&
+            flt = flt                                         &&
                   d_tests_same_vectors(la::eval(la::lazy(fa) * k +
                                                 la::lazy(fb)),
                                        fa * k + fb);
@@ -337,7 +337,7 @@ namespace
 
             d_tests_fill(la_, 10.0);
             d_tests_fill(lb, 1.0);
-            ldb = ldb &&
+            ldb = ldb                                         &&
                   d_tests_same_vectors(la::eval(la::lazy(la_) * q -
                                                 la::lazy(lb) / k),
                                        la_ * q - lb / k);
@@ -347,10 +347,10 @@ namespace
 
             d_tests_fill(za, 1.0);
             d_tests_fill(zb, 2.0);
-            cpx = cpx &&
+            cpx = cpx                                         &&
                   d_tests_same_vectors(la::eval(la::lazy(za) * k +
                                                 la::lazy(zb)),
-                                       za * k + zb) &&
+                                       za * k + zb)           &&
                   d_tests_same_vectors(la::eval(la::hadamard(la::lazy(za),
                                                              la::lazy(zb)) -
                                                 la::lazy(za)),
@@ -401,15 +401,15 @@ namespace
             const double k = d_tests_draw() * 3.7;
             const double q = d_tests_draw() + 2.0;
 
-            same = same &&
+            same = same                                            &&
                    d_tests_same_matrices(la::eval(la::lazy(a) * la::lazy(c) *
                                                   k +
                                                   (la::lazy(a) - la::lazy(b)) *
                                                   la::lazy(c)),
-                                         a * c * k + (a - b) * c) &&
+                                         a * c * k + (a - b) * c)  &&
                    d_tests_same_matrices(la::eval(la::transpose(la::lazy(a)) *
                                                   q + la::lazy(c)),
-                                         a.transposed() * q + c) &&
+                                         a.transposed() * q + c)   &&
                    d_tests_same_vectors(la::eval(la::lazy(a) * la::lazy(v) -
                                                  la::lazy(b) * la::lazy(v)),
                                         a * v - b * v);
@@ -450,20 +450,20 @@ namespace
             const double k = d_tests_draw() * 3.7;
             const double q = d_tests_draw() + 2.0;
 
-            elements = elements &&
+            elements = elements                                     &&
                        d_tests_same_dynamic(la::eval(la::lazy(a) * k +
                                                      la::lazy(b) * q -
                                                      la::lazy(a)),
-                                            a * k + b * q - a) &&
+                                            a * k + b * q - a)      &&
                        d_tests_same_dynamic(la::eval(-la::hadamard(
                                                 la::lazy(a), la::lazy(b))),
                                             -(a.hadamard(b)));
-            products = products &&
+            products = products                                     &&
                        d_tests_same_dynamic(la::eval(la::lazy(a) *
                                                      la::lazy(c) * k +
                                                      la::lazy(a) *
                                                      la::lazy(c)),
-                                            (a * c) * k + (a * c)) &&
+                                            (a * c) * k + (a * c))  &&
                        d_tests_same_dynamic(la::eval(la::transpose(
                                                 la::lazy(a)) - la::lazy(c)),
                                             a.transposed() - c);
@@ -474,8 +474,8 @@ namespace
 
             la::assign(g, la::lazy(g) * k + la::lazy(b));
             (la::transpose(la::lazy(a)) * q).assign_to(h);
-            assigned = assigned &&
-                       d_tests_same_dynamic(g, a * k + b) &&
+            assigned = assigned                                     &&
+                       d_tests_same_dynamic(g, a * k + b)           &&
                        d_tests_same_dynamic(h, a.transposed() * q);
         }
 

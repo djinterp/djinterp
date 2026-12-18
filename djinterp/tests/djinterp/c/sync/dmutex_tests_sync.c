@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/c/sync/dmutex_tests_sync.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.11.06
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 // djinterp
 #include "dmutex_tests.h"
@@ -16,19 +16,19 @@
 ///////////////////////////////////////////////////////////////////////////////
 
 // global state for call_once tests
-static volatile int g_once_counter      = 0;
-static volatile int g_once_conc_counter = 0;
+static volatile int dj_internal_tests_once_counter      = 0;
+static volatile int dj_internal_tests_once_conc_counter = 0;
 
 static
-void d_test_once_increment(void)
+void d_internal_tests_once_increment(void)
 {
-    g_once_counter++;
+    dj_internal_tests_once_counter++;
 }
 
 static
-void d_test_once_conc_increment(void)
+void d_internal_tests_once_conc_increment(void)
 {
-    g_once_conc_counter++;
+    dj_internal_tests_once_conc_counter++;
 }
 
 // helper struct for concurrent call_once test
@@ -39,14 +39,14 @@ struct dj_test_once_conc_data
 
 // helper: worker that calls d_call_once
 static
-dj_thread_result_t d_test_once_conc_worker(
+dj_thread_result_t d_internal_tests_once_conc_worker(
     void* _arg
 )
 {
     struct dj_test_once_conc_data* data;
 
     data = (struct dj_test_once_conc_data*)_arg;
-    d_call_once(data->flag, d_test_once_conc_increment);
+    d_call_once(data->flag, d_internal_tests_once_conc_increment);
 
     return D_THREAD_SUCCESS;
 }
@@ -76,41 +76,41 @@ bool d_tests_call_once(
     result = true;
 
     // reset global counter
-    g_once_counter = 0;
+    dj_internal_tests_once_counter = 0;
 
     // test 1: first call invokes the function
-    d_call_once(&flag, d_test_once_increment);
+    d_call_once(&flag, d_internal_tests_once_increment);
 
     result = D_TEST_CHECK_MSG(_suite,
                               "call_once_first",
-                              g_once_counter == 1,
+                              dj_internal_tests_once_counter == 1,
                               "First d_call_once should invoke the function") && result;
 
     // test 2: second call with same flag does NOT re-invoke
-    d_call_once(&flag, d_test_once_increment);
+    d_call_once(&flag, d_internal_tests_once_increment);
 
     result = D_TEST_CHECK_MSG(_suite,
                               "call_once_second_noop",
-                              g_once_counter == 1,
+                              dj_internal_tests_once_counter == 1,
                               "Second d_call_once should not re-invoke function") && result;
 
     // test 3: third call still no re-invoke
-    d_call_once(&flag, d_test_once_increment);
+    d_call_once(&flag, d_internal_tests_once_increment);
 
     result = D_TEST_CHECK_MSG(_suite,
                               "call_once_third_noop",
-                              g_once_counter == 1,
+                              dj_internal_tests_once_counter == 1,
                               "Third d_call_once should not re-invoke function") && result;
 
     // test 4: different flag invokes again
     {
         dj_once_flag_t flag2 = D_ONCE_FLAG_INIT;
 
-        d_call_once(&flag2, d_test_once_increment);
+        d_call_once(&flag2, d_internal_tests_once_increment);
 
         result = D_TEST_CHECK_MSG(_suite,
                                   "call_once_different_flag",
-                                  g_once_counter == 2,
+                                  dj_internal_tests_once_counter == 2,
                                   "Different flag should allow re-invocation") && result;
     }
 
@@ -140,14 +140,14 @@ bool d_tests_call_once_concurrent(
 
     result = true;
 
-    g_once_conc_counter = 0;
-    shared.flag         = &flag;
-    created             = 0;
+    dj_internal_tests_once_conc_counter = 0;
+    shared.flag                         = &flag;
+    created                             = 0;
 
     for (i = 0; i < 8; i++)
     {
         rc = d_thread_create(&threads[i],
-                                 d_test_once_conc_worker,
+                                 d_internal_tests_once_conc_worker,
                              &shared);
 
         if (rc == D_MUTEX_SUCCESS)
@@ -163,7 +163,7 @@ bool d_tests_call_once_concurrent(
 
     result = D_TEST_CHECK_MSG(_suite,
                               "call_once_concurrent_single",
-                              g_once_conc_counter == 1,
+                              dj_internal_tests_once_conc_counter == 1,
                               "Function should be called exactly once across 8 threads") && result;
 
     result = D_TEST_CHECK_MSG(_suite,

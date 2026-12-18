@@ -148,9 +148,9 @@ bool populate(
     DRegistry& _registry
 )
 {
-    return ( (_registry.add(peg_family()))                              &&
-             (_registry.add(frontend("peg-notation", PEG_NOTATION)))    &&
-             (_registry.add(frontend("bnf", BNF_NOTATION)))             );
+    return ( (_registry.add(peg_family()))                            &&
+             (_registry.add(frontend("peg-notation", PEG_NOTATION)))  &&
+             (_registry.add(frontend("bnf", BNF_NOTATION)))           );
 }
 
 // chose
@@ -186,8 +186,8 @@ bool d_tests_parsegen_features_algebra(void)
         return false;
     }
 
-    return ( (PEG_NOTATION.has(wanted))                 &&
-             (absent.has(DFeature::left_recursion))      &&
+    return ( (PEG_NOTATION.has(wanted))              &&
+             (absent.has(DFeature::left_recursion))  &&
              (!absent.any(DFeature::ordered_choice))     );
 }
 
@@ -237,11 +237,11 @@ bool d_tests_parsegen_registry_kinds(void)
 {
     DFixedRegistry<8u> reg;
 
-    return ( (populate(reg))                                 &&
-             (reg.size() == 3u)                              &&
-             (reg.count_of(DStageKind::family) == 1u)        &&
-             (reg.count_of(DStageKind::frontend) == 2u)      &&
-             (reg.count_of(DStageKind::backend) == 0u)       );
+    return ( (populate(reg))                             &&
+             (reg.size() == 3u)                          &&
+             (reg.count_of(DStageKind::family) == 1u)    &&
+             (reg.count_of(DStageKind::frontend) == 2u)  &&
+             (reg.count_of(DStageKind::backend) == 0u)   );
 }
 
 /*
@@ -266,9 +266,9 @@ bool d_tests_parsegen_registry_select(void)
 
     const DStage* const chosen = reg.select(DStageKind::family, ORDERED, &diag);
 
-    if ( (!chose(chosen, "peg"))           ||
-         (chosen->table != &PEG_TABLE)     ||
-         (diag.failed())                   )
+    if ( (!chose(chosen, "peg"))        ||
+         (chosen->table != &PEG_TABLE)  ||
+         (diag.failed())                )
     {
         return false;
     }
@@ -282,13 +282,13 @@ bool d_tests_parsegen_registry_select(void)
     }
 
     return ( (diag[0].is(D_PARSEGEN_DIAG_DOMAIN_REGISTRY,
-                         D_PARSEGEN_DIAG_REGISTRY_NONE_ACCEPTS))     &&
+                         D_PARSEGEN_DIAG_REGISTRY_NONE_ACCEPTS))  &&
              (diag[1].is(D_PARSEGEN_DIAG_DOMAIN_REGISTRY,
-                         D_PARSEGEN_DIAG_REGISTRY_REJECTED))         &&
-             (diag[1].continuation())                                &&
-             (std::strstr(diag[0].text(), "LEFT_RECURSION"))         &&
-             (std::strstr(diag[1].text(), "peg"))                    &&
-             (std::strstr(diag[1].text(), "rejects"))                );
+                         D_PARSEGEN_DIAG_REGISTRY_REJECTED))      &&
+             (diag[1].continuation())                             &&
+             (std::strstr(diag[0].text(), "LEFT_RECURSION"))      &&
+             (std::strstr(diag[1].text(), "peg"))                 &&
+             (std::strstr(diag[1].text(), "rejects"))             );
 }
 
 /*
@@ -313,9 +313,9 @@ bool d_tests_parsegen_registry_extend(void)
 
     const DStage* const now = reg.select(DStageKind::family, RECURSIVE, &diag);
 
-    if ( (!chose(now, "lr"))           ||
-         (now->table != &LR_TABLE)     ||
-         (diag.failed())               )
+    if ( (!chose(now, "lr"))        ||
+         (now->table != &LR_TABLE)  ||
+         (diag.failed())            )
     {
         return false;
     }
@@ -344,10 +344,10 @@ bool d_tests_parsegen_registry_flags(void)
     earlier.provides = RECURSIVE;
     preferred.flags  = D_PARSEGEN_STAGE_DEFAULT;
 
-    if ( (!populate(reg))            ||
-         (!reg.add(glr_family()))    ||
-         (!reg.add(earlier))         ||
-         (!reg.add(lr_family()))     )
+    if ( (!populate(reg))          ||
+         (!reg.add(glr_family()))  ||
+         (!reg.add(earlier))       ||
+         (!reg.add(lr_family()))   )
     {
         return false;
     }
@@ -357,20 +357,20 @@ bool d_tests_parsegen_registry_flags(void)
     // glr was registered first and accepts, yet it is passed over; of the two
     // that remain, the one registered first is chosen
     if ( (!chose(reg.select(DStageKind::family, RECURSIVE, &diag),
-                 "earley"))                                         ||
-         (!named)                                                   ||
-         (named->table != &GLR_TABLE)                               ||
-         (diag.failed())                                            )
+                 "earley"))            ||
+         (!named)                      ||
+         (named->table != &GLR_TABLE)  ||
+         (diag.failed())               )
     {
         return false;
     }
 
     // the same kind and name again: four families still, not five - and the
     // one now marked default wins over the one that merely accepts first
-    return ( (reg.add(preferred))                                         &&
-             (reg.count_of(DStageKind::family) == 4u)                     &&
+    return ( (reg.add(preferred))                      &&
+             (reg.count_of(DStageKind::family) == 4u)  &&
              (chose(reg.select(DStageKind::family, RECURSIVE, &diag),
-                    "lr"))                                                );
+                    "lr"))                             );
 }
 
 /*
@@ -390,12 +390,12 @@ bool d_tests_parsegen_registry_needs(void)
 
     backend.needs = DFeatureSet(DFeature::token_stream);
 
-    if ( (!reg.add(backend))                                 ||
-         (reg.select(DStageKind::backend, ORDERED, &diag))   ||
+    if ( (!reg.add(backend))                                ||
+         (reg.select(DStageKind::backend, ORDERED, &diag))  ||
          (!diag[1].is(D_PARSEGEN_DIAG_DOMAIN_REGISTRY,
-                      D_PARSEGEN_DIAG_REGISTRY_REJECTED))    ||
-         (!std::strstr(diag[1].text(), "needs"))             ||
-         (!std::strstr(diag[1].text(), "TOKEN_STREAM"))      )
+                      D_PARSEGEN_DIAG_REGISTRY_REJECTED))   ||
+         (!std::strstr(diag[1].text(), "needs"))            ||
+         (!std::strstr(diag[1].text(), "TOKEN_STREAM"))     )
     {
         return false;
     }
@@ -426,11 +426,11 @@ bool d_tests_parsegen_registry_find(void)
         return false;
     }
 
-    return ( (!reg.find(DStageKind::frontend, "abnf", &diag))          &&
+    return ( (!reg.find(DStageKind::frontend, "abnf", &diag))      &&
              (diag[0].is(D_PARSEGEN_DIAG_DOMAIN_REGISTRY,
-                         D_PARSEGEN_DIAG_REGISTRY_NO_SUCH_STAGE))      &&
-             (std::strstr(diag[0].text(), "abnf"))                     &&
-             (std::strstr(diag[0].text(), "bnf"))                      );
+                         D_PARSEGEN_DIAG_REGISTRY_NO_SUCH_STAGE))  &&
+             (std::strstr(diag[0].text(), "abnf"))                 &&
+             (std::strstr(diag[0].text(), "bnf"))                  );
 }
 
 /*
@@ -480,9 +480,9 @@ bool d_tests_parsegen_storage_grown(void)
         }
     }
 
-    return ( (grown.size() == 40u)                                  &&
-             (std::strcmp(grown.begin()->name, "s00") == 0)         &&
-             (std::strcmp((grown.end() - 1)->name, "s39") == 0)     );
+    return ( (grown.size() == 40u)                               &&
+             (std::strcmp(grown.begin()->name, "s00") == 0)      &&
+             (std::strcmp((grown.end() - 1)->name, "s39") == 0)  );
 }
 #endif  // D_INTERNAL_PARSEGEN_REGISTRY_HEAP
 

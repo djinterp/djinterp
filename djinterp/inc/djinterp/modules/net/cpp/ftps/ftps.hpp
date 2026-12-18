@@ -33,16 +33,16 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own: ftps.h's. Where D_INTERNAL_NET_HAS_INT64 is 0, with no
-* 64-bit integer type, it compiles to nothing, unless
-* D_CFG_NET_REQUIRE_BACKENDS asks for an #error (decision 101 of the
-* register).
+*   None: no knob of its own changes it. ftps.h's. Where
+* D_INTERNAL_NET_HAS_INT64 is 0, with no 64-bit integer type, it compiles to
+* nothing, unless D_CFG_NET_REQUIRE_BACKENDS asks for an #error (decision 101 of
+* the register).
 *
 *
 * path:      /inc/djinterp/modules/net/cpp/ftps/ftps.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.20
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

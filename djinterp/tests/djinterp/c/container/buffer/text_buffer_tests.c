@@ -36,18 +36,18 @@ d_tests_text_buffer_run_all(
 )
 {
     // run all test categories
-    return d_tests_text_buffer_creation_all(_suite)        &&
-           d_tests_text_buffer_capacity_all(_suite)        &&
-           d_tests_text_buffer_string_ops_all(_suite)      &&
-           d_tests_text_buffer_append_mode_all(_suite)     &&
-           d_tests_text_buffer_modification_all(_suite)    &&
-           d_tests_text_buffer_access_all(_suite)          &&
-           d_tests_text_buffer_search_all(_suite)          &&
-           d_tests_text_buffer_comparison_all(_suite)      &&
-           d_tests_text_buffer_text_processing_all(_suite) &&
-           d_tests_text_buffer_filter_all(_suite)          &&
-           d_tests_text_buffer_utility_all(_suite)         &&
-           d_tests_text_buffer_conversion_all(_suite)      &&
-           d_tests_text_buffer_memory_all(_suite)          &&
+    return d_tests_text_buffer_creation_all(_suite)         &&
+           d_tests_text_buffer_capacity_all(_suite)         &&
+           d_tests_text_buffer_string_ops_all(_suite)       &&
+           d_tests_text_buffer_append_mode_all(_suite)      &&
+           d_tests_text_buffer_modification_all(_suite)     &&
+           d_tests_text_buffer_access_all(_suite)           &&
+           d_tests_text_buffer_search_all(_suite)           &&
+           d_tests_text_buffer_comparison_all(_suite)       &&
+           d_tests_text_buffer_text_processing_all(_suite)  &&
+           d_tests_text_buffer_filter_all(_suite)           &&
+           d_tests_text_buffer_utility_all(_suite)          &&
+           d_tests_text_buffer_conversion_all(_suite)       &&
+           d_tests_text_buffer_memory_all(_suite)           &&
            d_tests_text_buffer_storage_all(_suite);
 }

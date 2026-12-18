@@ -106,8 +106,8 @@ bool tests_report_report_add_module_and_the_module_convenience()
 {
     dt::DTestReport _r;
 
-    dt::DReportModule& _a = _r.add_module(
-        dt::DReportModule("a", "the a module"));
+    dt::DReportModule& _a =
+        _r.add_module(dt::DReportModule("a", "the a module"));
 
     D_RT_CHECK(_r.total_modules() == 1u);
     D_RT_CHECK(&_a == &_r.modules[0]);
@@ -326,22 +326,22 @@ bool tests_report_report_unit_tally_sums_across_modules()
 // line is built from.
 bool tests_report_report_check_tally_sums_across_modules()
 {
-    const dt::DTestReport _r = report_of(
-    {
-        module_of("a",
-        {
-            unit_of("1", { dt::DTestStatus::passed,
-                           dt::DTestStatus::passed,
-                           dt::DTestStatus::failed })
-        }),
-        module_of("b",
-        {
-            unit_of("2", { dt::DTestStatus::error,
-                           dt::DTestStatus::skipped,
-                           dt::DTestStatus::pending }),
-            dt::DReportUnit("empty")
-        })
-    });
+    const dt::DTestReport _r =
+        report_of({
+                      module_of("a",
+                      {
+                          unit_of("1", { dt::DTestStatus::passed,
+                                         dt::DTestStatus::passed,
+                                         dt::DTestStatus::failed })
+                      }),
+                      module_of("b",
+                      {
+                          unit_of("2", { dt::DTestStatus::error,
+                                         dt::DTestStatus::skipped,
+                                         dt::DTestStatus::pending }),
+                          dt::DReportUnit("empty")
+                      })
+                  });
 
     D_RT_CHECK(_r.total_checks()  == 6u);
     D_RT_CHECK(_r.passed_checks() == 2u);

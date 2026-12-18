@@ -28,14 +28,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+*   None: no knob of its own changes it. The language level config.hpp finds
 * chooses what it declares.
 *
 *
 * path:      /inc/re_std/cpp/type_traits/alignment_of.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.28
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -67,8 +67,8 @@ TABLE OF CONTENTS
     #if RE_STD_LANG_IS_CPP11_OR_HIGHER
         #define RE_STD_HAS_ALIGNOF             1
         #define RE_STD_ALIGNOF_(T)             alignof(T)
-    #elif ( defined(RE_STD_COMPILER_GCC)   ||                                  \
-            defined(RE_STD_COMPILER_CLANG) ||                                  \
+    #elif ( defined(RE_STD_COMPILER_GCC)    ||                                 \
+            defined(RE_STD_COMPILER_CLANG)  ||                                 \
             defined(RE_STD_COMPILER_INTEL) )
         #define RE_STD_HAS_ALIGNOF             1
         #define RE_STD_ALIGNOF_(T)             __alignof__(T)

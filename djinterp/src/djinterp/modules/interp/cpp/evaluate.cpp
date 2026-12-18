@@ -9,13 +9,15 @@
 * the rest are to be skipped. Entering a node gives it its input from its
 * parent's frame; leaving it folds what its children came to and gives that
 * back. A command is run where it is entered, its words read from its
-* leaves, which the walk then skips; a literal is its value.
+* leaves and its blocks from its `block` nodes, which the walk then skips;
+* a literal is its value. A block the command runs is folded by a walk of
+* its own, from its sequence, the item its seed.
 *
 *
 * path:      /src/djinterp/modules/interp/cpp/evaluate.cpp
 * link(s):   /docs/djinterp/modules/interp/cpp/DESIGN.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.22
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/interp/cpp/evaluate.hpp"  // corresponding header
 
@@ -284,10 +286,9 @@ DValue DValue::of_record(
     // each field, into its slot
     for (const auto& field : _fields)
     {
-        struct dj_value* const slot =
-            d_value_table_insert(&out.m_value,
-                                 field.first.data(),
-                                 field.first.size());
+        struct dj_value* const slot = d_value_table_insert(&out.m_value,
+                                                           field.first.data(),
+                                                           field.first.size());
 
         value_must( ( (slot != nullptr) &&
                       (d_value_copy(slot,
@@ -596,14 +597,32 @@ std::string DValue::show() const
 
 /*
 DCommands::add
-  A command under its name; a name put again takes the later command.
+  A command under its name; a name put again takes the later command, and one
+of the name that takes blocks goes.
 */
 void DCommands::add(
     const std::string& _name,
     DCommandFn         _run
 )
 {
+    m_blocks.erase(_name);
     m_table[_name] = std::move(_run);
+
+    return;
+}
+
+/*
+DCommands::add_blocks
+  A command that takes blocks under its name, as add puts one that takes none;
+one of the name that takes none goes.
+*/
+void DCommands::add_blocks(
+    const std::string& _name,
+    DBlockCommandFn    _run
+)
+{
+    m_table.erase(_name);
+    m_blocks[_name] = std::move(_run);
 
     return;
 }
@@ -620,6 +639,21 @@ const DCommandFn* DCommands::find(
         m_table.find(_name);
 
     return ( (found != m_table.end()) &&
+             (found->second) ) ? &found->second : nullptr;
+}
+
+/*
+DCommands::find_blocks
+  As find, over the commands that take blocks.
+*/
+const DBlockCommandFn* DCommands::find_blocks(
+    const std::string& _name
+) const
+{
+    const std::map<std::string, DBlockCommandFn>::const_iterator found =
+        m_blocks.find(_name);
+
+    return ( (found != m_blocks.end()) &&
              (found->second) ) ? &found->second : nullptr;
 }
 
@@ -820,8 +854,8 @@ number_at(
     }
 
     // not a text, or texts not counted
-    if ( (!_text)                              ||
-         (d_value_tag(_value) != D_VALUE_TEXT) ||
+    if ( (!_text)                               ||
+         (d_value_tag(_value) != D_VALUE_TEXT)  ||
          ((text = d_value_text(_value,
                                &length)) == nullptr) )
     {
@@ -945,8 +979,8 @@ matches(
     const DValue& _b
 )
 {
-    const bool        texts   = ( ( (_a.kind() == DValue::text)    ||
-                                    (_a.kind() == DValue::integer) ||
+    const bool        texts   = ( ( (_a.kind() == DValue::text)     ||
+                                    (_a.kind() == DValue::integer)  ||
                                     (_a.kind() == DValue::real) ) &&
                                   (_b.kind() == DValue::text) );
     const std::string subject = (_a.kind() == DValue::text) ? _a.as_text()
@@ -1004,9 +1038,9 @@ compared(
 )
 {
     static const char* const SPELLED[] = { "<", "<=", ">", ">=" };
-    const bool               numeric   = ( (_a.kind() == DValue::integer) ||
-                                           (_a.kind() == DValue::real)    ||
-                                           (_b.kind() == DValue::integer) ||
+    const bool               numeric   = ( (_a.kind() == DValue::integer)  ||
+                                           (_a.kind() == DValue::real)     ||
+                                           (_b.kind() == DValue::integer)  ||
                                            (_b.kind() == DValue::real) );
     DNumber                  a         = {};
     DNumber                  b         = {};
@@ -1032,10 +1066,10 @@ compared(
     }
 
     // two numbers, or texts that read as numbers: by their order
-    if ( (numeric)      &&
+    if ( (numeric)       &&
          (number_of(_a,
                     true,
-                    a)) &&
+                    a))  &&
          (number_of(_b,
                     true,
                     b)) )
@@ -1163,12 +1197,15 @@ trouble(
  * @param[in] _walk   the walk.
  * @param[in] _node   the node.
  * @param[in] _input  the input.
- * @return the command's outcome; trouble for a verb no command has, and for a
- *         command that throws.
+ * @return the command's outcome; trouble for a verb no command has, for a
+ *         block given to a command that takes none, and for a command that
+ *         throws.
  *
- * A command node: its words from its leaves, the verb first; the command the
- * verb names, run with them and the input; trouble for a verb no command has,
- * and for a command that throws.
+ * A command node: its words from its leaves, the verb first, and its blocks
+ * from its `block` nodes, in the order written; the command the verb names,
+ * run with them and the input. Trouble the command comes to is said at the
+ * command's span, but where it carries a span of its own: a block's, which a
+ * command that takes blocks passes on.
  */
 static
 DOutcome
@@ -1179,31 +1216,69 @@ run_command(
 )
 {
     const struct dj_parse_expr_term* const term = _walk.code->term();
-    const struct dj_parse_expr_node* const node =
-        d_parse_expr_term_node(term,
-                               _node);
+    const struct dj_parse_expr_node* const node = d_parse_expr_term_node(term,
+                                                                         _node);
     std::vector<std::string>               argv;
+    std::vector<DBlock>                    blocks;
 
-    // each word of the command
+    // each word and each block of the command
     for (re_std::uint32_t i = 0u; i < node->count; ++i)
     {
-        argv.push_back(_walk.code->word(d_parse_expr_term_child(term,
-                                                                _node,
-                                                                i)));
+        const re_std::uint32_t                 child =
+            d_parse_expr_term_child(term,
+                                    _node,
+                                    i);
+        const struct dj_parse_expr_node* const part  =
+            d_parse_expr_term_node(term,
+                                   child);
+
+        // a block: kept apart from the words
+        if ( (part != nullptr)                        &&
+             (part->kind == D_PARSE_EXPR_NODE_APPLY)  &&
+             (part->op == (re_std::uint32_t)op_block) )
+        {
+            blocks.push_back(DBlock(*_walk.code,
+                                    *_walk.table,
+                                    child));
+
+            continue;
+        }
+
+        argv.push_back(_walk.code->word(child));
     }
 
-    const DCommandFn* const run = _walk.table->find(argv[0]);
+    const DBlockCommandFn* const run_blocks = _walk.table->find_blocks(argv[0]);
+    const DCommandFn* const      run        = _walk.table->find(argv[0]);
 
     // no command of the verb's name
-    if (run == nullptr)
+    if ( (run == nullptr) &&
+         (run_blocks == nullptr) )
     {
         return trouble("no command is named '" + argv[0] + "'",
                        node);
     }
 
+    // a block given to a command that takes none
+    if ( (run_blocks == nullptr) &&
+         (!blocks.empty()) )
+    {
+        return trouble("'" + argv[0] + "' takes no block",
+                       node);
+    }
+
     try
     {
-        DOutcome out = (*run)(argv, _input);
+        DOutcome out = (run_blocks != nullptr)
+                       ? (*run_blocks)(argv, blocks, _input)
+                       : (*run)(argv, _input);
+
+        // trouble a block came to, passed on: its own span kept
+        if ( (out.status == STATUS_TROUBLE)  &&
+             (run_blocks != nullptr)         &&
+             (out.length > 0u) )
+        {
+            return out;
+        }
 
         out.offset = (out.status == STATUS_TROUBLE) ? node->offset : 0u;
         out.length = (out.status == STATUS_TROUBLE) ? node->length : 0u;
@@ -1284,12 +1359,12 @@ give(
     parent.first  = (parent.any) ? parent.first : _outcome;
     parent.last   = _outcome;
     parent.any    = true;
-    parent.broken = ( (parent.broken)           ||
+    parent.broken = ( (parent.broken)            ||
                       ( (trouble) &&
                         ( (parent.op == (re_std::uint32_t)op_pipe) ||
-                          (logic) ) )           ||
+                          (logic) ) )            ||
                       ( (parent.op == (re_std::uint32_t)op_and) &&
-                        (!truth_of(_outcome)) ) ||
+                        (!truth_of(_outcome)) )  ||
                       ( (parent.op == (re_std::uint32_t)op_or) &&
                         (truth_of(_outcome)) ) );
 
@@ -1317,8 +1392,8 @@ folded(
     const re_std::uint32_t op = _frame.op;
 
     // a sequence, a pipeline, or trouble: the last outcome
-    if ( (op == (re_std::uint32_t)op_seq)  ||
-         (op == (re_std::uint32_t)op_pipe) ||
+    if ( (op == (re_std::uint32_t)op_seq)   ||
+         (op == (re_std::uint32_t)op_pipe)  ||
          (_frame.last.status == STATUS_TROUBLE) )
     {
         return _frame.last;
@@ -1410,8 +1485,8 @@ enter(
     // a construct with operands: a frame for it
     if ( (node->kind == D_PARSE_EXPR_NODE_APPLY) &&
          ( (node->op == (re_std::uint32_t)op_seq) ||
-           ( (node->op >= (re_std::uint32_t)op_pipe)  &&
-             (node->op <= (re_std::uint32_t)op_match) &&
+           ( (node->op >= (re_std::uint32_t)op_pipe)   &&
+             (node->op <= (re_std::uint32_t)op_match)  &&
              (node->op != (re_std::uint32_t)op_group) ) ) )
     {
         const DOutcome none{ DValue(), STATUS_YES, std::string(), 0u, 0u };
@@ -1483,11 +1558,105 @@ leave(
     return D_PARSE_EXPR_WALK_CONTINUE;
 }
 
+/**
+ * @brief Folds a script's term from a node, with the commands and an input.
+ *
+ * @param[in] _script    the script, read without an error.
+ * @param[in] _commands  the commands it may run.
+ * @param[in] _root      the node the walk starts from: the root, or a block's
+ *                       sequence.
+ * @param[in] _input     the value it is given.
+ * @return what the node came to; trouble where the walk could not finish.
+ *
+ * The term walked from the node, enter and leave folding each node into its
+ * frame.
+ */
+static
+DOutcome
+fold(
+    const DScript&   _script,
+    const DCommands& _commands,
+    re_std::uint32_t _root,
+    const DValue&    _input
+)
+{
+    DWalk state{ &_script, &_commands, _input, std::vector<DFrame>(),
+                 DOutcome{ DValue(), STATUS_YES, std::string(), 0u, 0u },
+                 false };
+
+    // the walk did not finish
+    if ( (!d_parse_expr_walk(_script.term(),
+                             _root,
+                             enter,
+                             leave,
+                             &state)) ||
+         (!state.finished) )
+    {
+        return (state.finished)
+               ? state.done
+               : DOutcome{ DValue(), STATUS_TROUBLE,
+                           "the script could not be walked", 0u, 0u };
+    }
+
+    return state.done;
+}
+
+/*
+DBlock::DBlock
+  Keeps what run needs and runs nothing: a copy of the script, cheap since its
+copies share one held term, the table's address, and the node.
+*/
+DBlock::DBlock(
+    const DScript&   _script,
+    const DCommands& _commands,
+    re_std::uint32_t _node
+)
+    : m_script(_script),
+      m_commands(&_commands),
+      m_node(_node)
+{}
+
+/*
+DBlock::empty
+  A `block` node of no child.
+*/
+bool DBlock::empty() const
+{
+    const struct dj_parse_expr_node* const node =
+        d_parse_expr_term_node(m_script.term(),
+                               m_node);
+
+    return ( (node == nullptr) ||
+             (node->count == 0u) );
+}
+
+/*
+DBlock::run
+  The block's one child, its sequence, folded with the item as its seed;
+nothing, status 0, for braces holding nothing.
+*/
+DOutcome DBlock::run(
+    const DValue& _item
+) const
+{
+    // braces holding nothing: nothing, done
+    if (empty())
+    {
+        return DOutcome{ DValue(), STATUS_YES, std::string(), 0u, 0u };
+    }
+
+    return fold(m_script,
+                *m_commands,
+                d_parse_expr_term_child(m_script.term(),
+                                        m_node,
+                                        0u),
+                _item);
+}
+
 /*
 evaluate
   A script with errors is trouble, its first error the message. Otherwise the
-term is walked from its root, enter and leave folding each node into its frame;
-a walk that could not finish is trouble.
+term is folded from its root.
 */
 DOutcome
 evaluate(
@@ -1507,25 +1676,10 @@ evaluate(
                          first.length };
     }
 
-    DWalk state{ &_script, &_commands, _input, std::vector<DFrame>(),
-                 DOutcome{ DValue(), STATUS_YES, std::string(), 0u, 0u },
-                 false };
-
-    // the walk did not finish
-    if ( (!d_parse_expr_walk(_script.term(),
-                             _script.root(),
-                             enter,
-                             leave,
-                             &state)) ||
-         (!state.finished) )
-    {
-        return (state.finished)
-               ? state.done
-               : DOutcome{ DValue(), STATUS_TROUBLE,
-                           "the script could not be walked", 0u, 0u };
-    }
-
-    return state.done;
+    return fold(_script,
+                _commands,
+                _script.root(),
+                _input);
 }
 
 NS_END  // interp

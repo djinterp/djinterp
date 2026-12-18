@@ -29,8 +29,9 @@
 *
 * OPTIONS
 * -------
-*   None: a code's meaning is fixed when it compiles. The log's options (log.h)
-* choose how records are written.
+*   None: nothing in this header is chosen at run time. A code's meaning is
+* fixed when it compiles. The log's options (log.h) choose how records are
+* written.
 *
 * CONFIGURATION
 * -------------

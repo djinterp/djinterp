@@ -63,13 +63,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it; below C++17 it is empty.
+*   None: no knob of its own changes it. Below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/map/enum_map_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.30
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -446,8 +446,8 @@ template<typename E>
 struct has_any_enum_sentinel
 {
     static constexpr bool value =
-        ( has_enum_sentinel_count_v<E>     ||
-          has_enum_sentinel_count_alt_v<E> ||
+        ( has_enum_sentinel_count_v<E>      ||
+          has_enum_sentinel_count_alt_v<E>  ||
           has_enum_sentinel_range_v<E> );
 };
 
@@ -476,10 +476,10 @@ template<typename E>
 struct has_known_enum_count
 {
     static constexpr bool value =
-        ( has_enum_info_count_v<E>         ||
-          has_enum_sentinel_count_v<E>     ||
-          has_enum_sentinel_count_alt_v<E> ||
-          has_enum_sentinel_range_v<E>     ||
+        ( has_enum_info_count_v<E>          ||
+          has_enum_sentinel_count_v<E>      ||
+          has_enum_sentinel_count_alt_v<E>  ||
+          has_enum_sentinel_range_v<E>      ||
           has_enum_info_range_v<E> );
 };
 
@@ -680,9 +680,9 @@ template<typename E>
 struct is_dense_enum
 {
     static constexpr bool value =
-        ( std::is_enum_v<E>               &&
-          has_known_enum_count_v<E>       &&
-          enum_count_of_v<E> > 0          &&
+        ( std::is_enum_v<E>          &&
+          has_known_enum_count_v<E>  &&
+          enum_count_of_v<E> > 0     &&
           ( has_known_enum_first_v<E>     ||
             has_enum_sentinel_count_v<E>  ||
             has_enum_sentinel_count_alt_v<E> ) );

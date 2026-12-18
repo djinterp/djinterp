@@ -43,20 +43,20 @@
 *
 * OPTIONS
 * -------
-*   None: the rounding is always to nearest, ties to even, whatever the
-* environment's rounding mode (S76); nothing else is chosen.
+*   None: nothing in this header is chosen at run time. The rounding is always
+* to nearest, ties to even, whatever the environment's rounding mode (S76).
 *
 * CONFIGURATION
 * -------------
-*   None of its own: it is C, and compiles as C from C89's headers on and as
-* C++ from C++98; its kernels are constant expressions from C++14
-* (the root's D_CONSTEXPR_CPP14_INLINE).
+*   None: no knob of its own changes it. It is C, and compiles as C from C89's
+* headers on and as C++ from C++98; its kernels are constant expressions from
+* C++14 (the root's D_CONSTEXPR_CPP14_INLINE).
 *
 *
 * path:      /inc/djinterp/modules/math/c/number/decimal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.14
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -726,11 +726,10 @@ d_internal_math_decimal_read(
     // the point in place
     if (_d != NULL)
     {
-        _d->point = d_internal_math_decimal_place(
-                        (whole > 0u) ? whole : zeros,
-                        (whole == 0u),
-                        size,
-                        below);
+        _d->point = d_internal_math_decimal_place((whole > 0u) ? whole : zeros,
+                                                  (whole == 0u),
+                                                  size,
+                                                  below);
         d_internal_math_decimal_trim(_d);
     }
 

@@ -44,8 +44,8 @@ bool operator==(
     const rgb& _rhs
 )
 {
-    return ( (_lhs.r == _rhs.r) &&
-             (_lhs.g == _rhs.g) &&
+    return ( (_lhs.r == _rhs.r)  &&
+             (_lhs.g == _rhs.g)  &&
              (_lhs.b == _rhs.b) );
 }
 
@@ -291,9 +291,9 @@ using DCmap = DTestOptionMap<diff_key, rgb>;
             DCmap diff;
             diff.with(DDk::alpha, rgb{ 1, 1, 1 })
                 .with(DDk::beta, rgb{ 5, 5, 5 });
-            return ( ::djinterp::option_sets_equal(base, copy)      &&
-                     ::djinterp::option_diff_count(base, copy) == 0u &&
-                     ::djinterp::option_diff_count(base, diff) == 1u &&
+            return ( ::djinterp::option_sets_equal(base, copy)        &&
+                     ::djinterp::option_diff_count(base, copy) == 0u  &&
+                     ::djinterp::option_diff_count(base, diff) == 1u  &&
                      !::djinterp::option_sets_equal(base, diff) );
         } });
 

@@ -6,14 +6,15 @@
 *   The signature is built once, at the first parse, and sealed: core v2's
 * table for djinterp.peg's section III, as far as this step goes. A
 * command is a custom role on the word's class, which takes the words,
-* numbers and strings after its verb; a number and a string are atoms where
-* a command could stand; core v2 does the rest.
+* numbers, strings and blocks after its verb, a block's sequence read by a
+* sub-parse; a number and a string are atoms where a command could stand;
+* core v2 does the rest.
 *
 *
 * path:      /src/djinterp/modules/interp/cpp/language.cpp
 * link(s):   /docs/djinterp/modules/interp/cpp/DESIGN.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.22
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/interp/cpp/language.hpp"  // corresponding header
 
@@ -41,9 +42,9 @@ NS_INTERP
 // 1.  THE SCRIPT
 //==============================================================================
 
-// script::held
+// DScript::DHeld
 //   struct: what a script holds: its tokens, its text, its errors, and the
-// term with its root.
+// term with its root; whether the text ended before what it opened closed.
 struct DScript::DHeld
 {
     std::vector<DToken>       tokens;
@@ -51,12 +52,14 @@ struct DScript::DHeld
     std::vector<DDiagnostic>  errors;
     struct dj_parse_expr_term term;
     re_std::uint32_t          root;
+    bool                      incomplete;
 
     /**
      * @brief Makes an empty term on the heap, with no root yet.
      */
     DHeld()
-        : root(D_PARSE_EXPR_NO_NODE)
+        : root(D_PARSE_EXPR_NO_NODE),
+          incomplete(false)
     {
         d_parse_expr_term_init_heap(&term);
     }
@@ -105,6 +108,15 @@ DScript::errors
 const std::vector<DDiagnostic>& DScript::errors() const
 {
     return m_held->errors;
+}
+
+/*
+DScript::incomplete
+  m_held's, as parse_tokens found it.
+*/
+bool DScript::incomplete() const
+{
+    return m_held->incomplete;
 }
 
 /*
@@ -158,8 +170,8 @@ const std::string& DScript::word(
         d_parse_expr_term_node(&m_held->term,
                                _node);
 
-    return ( (node != nullptr)                      &&
-             (node->kind == D_PARSE_EXPR_NODE_LEAF) &&
+    return ( (node != nullptr)                       &&
+             (node->kind == D_PARSE_EXPR_NODE_LEAF)  &&
              (node->first < m_held->tokens.size()) )
            ? m_held->tokens[node->first].text
            : none;
@@ -189,7 +201,7 @@ sexpr_of(
 {
     static const char* const               NAMES[] =
         { "?", "seq", "pipe", "cmd", "group", "or", "and", "not", "==", "!=",
-          "<", "<=", ">", ">=", "=~" };
+          "<", "<=", ">", ">=", "=~", "block" };
     const struct dj_parse_expr_node* const node    =
         d_parse_expr_term_node(_script.term(),
                                _node);
@@ -213,7 +225,7 @@ sexpr_of(
         return;
     }
 
-    _out += (node->op <= (re_std::uint32_t)op_match) ? NAMES[node->op] : "?";
+    _out += (node->op <= (re_std::uint32_t)op_block) ? NAMES[node->op] : "?";
     _out += '(';
 
     // each operand, after a comma
@@ -274,8 +286,8 @@ is_number(
     std::size_t digits = 0u;
 
     // the whole part's digits
-    while ( (at < _word.size()) &&
-            (_word[at] >= '0')  &&
+    while ( (at < _word.size())  &&
+            (_word[at] >= '0')   &&
             (_word[at] <= '9') )
     {
         ++at;
@@ -283,16 +295,16 @@ is_number(
     }
 
     // a '.' with a digit after it: the fraction
-    if ( (digits > 0u)            &&
-         (at + 1u < _word.size()) &&
+    if ( (digits > 0u)             &&
+         (at + 1u < _word.size())  &&
          (_word[at] == '.') )
     {
         digits = 0u;
         ++at;
 
         // the fraction's digits
-        while ( (at < _word.size()) &&
-                (_word[at] >= '0')  &&
+        while ( (at < _word.size())  &&
+                (_word[at] >= '0')   &&
                 (_word[at] <= '9') )
         {
             ++at;
@@ -369,15 +381,15 @@ is_meta(
     char _c
 )
 {
-    return ( (_c == ' ')  ||
-             (_c == '\t') ||
-             (_c == '\r') ||
-             (_c == '\n') ||
-             (_c == ';')  ||
-             (_c == '|')  ||
-             (_c == '(')  ||
-             (_c == ')')  ||
-             (_c == '{')  ||
+    return ( (_c == ' ')   ||
+             (_c == '\t')  ||
+             (_c == '\r')  ||
+             (_c == '\n')  ||
+             (_c == ';')   ||
+             (_c == '|')   ||
+             (_c == '(')   ||
+             (_c == ')')   ||
+             (_c == '{')   ||
              (_c == '}') );
 }
 
@@ -411,9 +423,9 @@ lex_quoted(
             (_text[at] != quote) )
     {
         // in double quotes, an escaped quote or backslash: the character
-        if ( (quote == '"')           &&
-             (_text[at] == '\\')      &&
-             (at + 1u < _text.size()) &&
+        if ( (quote == '"')            &&
+             (_text[at] == '\\')       &&
+             (at + 1u < _text.size())  &&
              ( (_text[at + 1u] == '"') ||
                (_text[at + 1u] == '\\') ) )
         {
@@ -489,8 +501,8 @@ lex_word(
         _word += _text[at++];
     }
 
-    *_string = ( (*_quoted) &&
-                 (!bare)    &&
+    *_string = ( (*_quoted)  &&
+                 (!bare)     &&
                  (parts == 1u) );
 
     return at;
@@ -523,8 +535,8 @@ lex_line(
         const char c = _text[at];
 
         // a blank: passed over, noted
-        if ( (c == ' ')  ||
-             (c == '\t') ||
+        if ( (c == ' ')   ||
+             (c == '\t')  ||
              (c == '\r') )
         {
             space = true;
@@ -615,11 +627,11 @@ is_separator(
  * @return the tokens.
  *
  * The separators as the grammar reads them: a newline at the start, at the end,
- * after `(`, `|`, a keyword, a comparison or another separator, or before `)`,
- * is passed over - blank lines, and a pipeline or a predicate continued on the
- * next line after its operator; a `;` at the end, or before `)`, ends its
- * sequence, and is passed over too. Two `;` in a row stay, for the parse to
- * refuse.
+ * after `(`, `{`, `|`, a keyword, a comparison or another separator, or before
+ * `)` or `}`, is passed over - blank lines, and a pipeline or a predicate
+ * continued on the next line after its operator; a `;` at the end, or before
+ * `)` or `}`, ends its sequence, and is passed over too. Two `;` in a row stay,
+ * for the parse to refuse.
  */
 static
 std::vector<DToken>
@@ -637,26 +649,29 @@ tidy(
         const DTokenClass next = (i + 1u < _tokens.size())
                                  ? _tokens[i + 1u].cls
                                  : token_end;
-        const bool        lead = ( (last == token_end)       ||
-                                   (last == token_lparen)    ||
-                                   (last == token_bar)       ||
-                                   (last == token_and)       ||
-                                   (last == token_or)        ||
-                                   (last == token_not)       ||
+        const bool        lead = ( (last == token_end)        ||
+                                   (last == token_lparen)     ||
+                                   (last == token_lbrace)     ||
+                                   (last == token_bar)        ||
+                                   (last == token_and)        ||
+                                   (last == token_or)         ||
+                                   (last == token_not)        ||
                                    ( (last >= token_eq) &&
-                                     (last <= token_match) ) ||
+                                     (last <= token_match) )  ||
                                    (is_separator(last)) );
-        const bool        tail = ( (next == token_end)    ||
-                                   (next == token_rparen) ||
+        const bool        tail = ( (next == token_end)     ||
+                                   (next == token_rparen)  ||
+                                   (next == token_rbrace)  ||
                                    (next == token_newline) );
 
-        // a newline at either end, or a `;` before a `)`: dropped
+        // a newline at either end, or a `;` before a `)` or a `}`: dropped
         if ( ( (cls == token_newline) &&
                ( (lead) ||
                  (tail) ) ) ||
              ( (cls == token_semi) &&
-               ( (next == token_end) ||
-                 (next == token_rparen) ) ) )
+               ( (next == token_end)     ||
+                 (next == token_rparen)  ||
+                 (next == token_rbrace) ) ) )
         {
             continue;
         }
@@ -673,6 +688,83 @@ tidy(
 //==============================================================================
 
 /**
+ * @brief Reads a block, its `{` taken: the sequence inside, and its `}`.
+ *
+ * @param[in,out] _parser  the parser.
+ * @param[in]     _open    the `{`, taken.
+ * @param[out]    _end     where the block ends: after its `}`, or after what
+ *                         was read inside it where no `}` follows.
+ * @return the `block` node; none where the term refused a node or the
+ *         sub-parse stopped.
+ *
+ * The sequence is a sub-parse with no floor, which ends at the first token it
+ * cannot go on with: the `}`, which is taken, or a token the parse then
+ * refuses where it stands. Braces holding nothing make a `block` node of no
+ * child.
+ */
+static
+re_std::uint32_t
+take_block(
+    struct dj_parse_expr_parser*      _parser,
+    const struct dj_parse_expr_token& _open,
+    re_std::uint32_t*                 _end
+)
+{
+    struct dj_parse_expr_term* const term  = d_parse_expr_parser_term(_parser);
+    re_std::uint32_t                 inner = D_PARSE_EXPR_NO_NODE;
+    re_std::uint32_t                 count = 0u;
+    // filled before it is read
+    struct dj_parse_expr_token       next;
+
+    *_end = _open.offset + _open.length;
+
+    // a sequence before the `}`: read by a sub-parse
+    if ( (d_parse_expr_peek(_parser,
+                            D_PARSE_EXPR_OPERAND,
+                            0u,
+                            &next) > 0) &&
+         (next.cls != (re_std::uint32_t)token_rbrace) )
+    {
+        // the sub-parse stopped the parse
+        if (d_parse_expr_sub(_parser,
+                             D_PARSE_EXPR_FLOOR_NONE,
+                             0u,
+                             &inner) < 0)
+        {
+            return D_PARSE_EXPR_NO_NODE;
+        }
+
+        const struct dj_parse_expr_node* const read =
+            d_parse_expr_term_node(term,
+                                   inner);
+
+        count = 1u;
+        *_end = (read != nullptr) ? read->offset + read->length : *_end;
+    }
+
+    // the `}`: taken, the block ending after it
+    if ( (d_parse_expr_peek(_parser,
+                            D_PARSE_EXPR_OPERATOR,
+                            0u,
+                            &next) > 0) &&
+         (next.cls == (re_std::uint32_t)token_rbrace) )
+    {
+        (void)d_parse_expr_take(_parser,
+                                D_PARSE_EXPR_OPERATOR,
+                                0u,
+                                &next);
+        *_end = next.offset + next.length;
+    }
+
+    return d_parse_expr_term_apply(term,
+                                   (re_std::uint32_t)op_block,
+                                   (count > 0u) ? &inner : nullptr,
+                                   count,
+                                   _open.offset,
+                                   *_end - _open.offset);
+}
+
+/**
  * @brief The command's role, for the parser.
  *
  * @param[in]     _ctx     unused.
@@ -683,8 +775,9 @@ tidy(
  * @return 1 if the node was made; -1 if the term refused a node.
  *
  * The verb's leaf, then a leaf for each argument after it while the next
- * token is a word, a number or a string; one `cmd` node over them, spanning
- * them. A leaf's value is its token's place, so the script can give its word.
+ * token is a word, a number or a string, and a `block` node for each block;
+ * one `cmd` node over them, spanning them. A leaf's value is its token's
+ * place, so the script can give its word.
  */
 static
 int
@@ -711,19 +804,37 @@ take_command(
                                            _token->offset,
                                            _token->length));
 
-    // the words, numbers and strings that are the command's
+    // the words, numbers, strings and blocks that are the command's
     while ( (d_parse_expr_peek(_parser,
                                D_PARSE_EXPR_OPERATOR,
                                0u,
                                &next) > 0) &&
-            ( (next.cls == (re_std::uint32_t)token_word)   ||
-              (next.cls == (re_std::uint32_t)token_number) ||
-              (next.cls == (re_std::uint32_t)token_string) ) )
+            ( (next.cls == (re_std::uint32_t)token_word)    ||
+              (next.cls == (re_std::uint32_t)token_number)  ||
+              (next.cls == (re_std::uint32_t)token_string)  ||
+              (next.cls == (re_std::uint32_t)token_lbrace) ) )
     {
         (void)d_parse_expr_take(_parser,
                                 D_PARSE_EXPR_OPERATOR,
                                 0u,
                                 &next);
+
+        // a block: its sequence, read to its `}`
+        if (next.cls == (re_std::uint32_t)token_lbrace)
+        {
+            parts.push_back(take_block(_parser,
+                                       next,
+                                       &end));
+
+            // the parse stopped inside it
+            if (parts.back() == D_PARSE_EXPR_NO_NODE)
+            {
+                return -1;
+            }
+
+            continue;
+        }
+
         parts.push_back(d_parse_expr_term_leaf(term,
                                                next.cls,
                                                next.value,
@@ -786,42 +897,42 @@ define_operators(
                                      10,
                                      D_PARSE_EXPR_ASSOC_LEFT,
                                      D_PARSE_EXPR_OP_FLATTEN,
-                                     ";"))        &&
+                                     ";"))         &&
              (d_parse_expr_define_op(_s,
                                      op_pipe,
                                      D_PARSE_EXPR_FORM_INFIX,
                                      20,
                                      D_PARSE_EXPR_ASSOC_LEFT,
                                      D_PARSE_EXPR_OP_FLATTEN,
-                                     "|"))        &&
+                                     "|"))         &&
              (d_parse_expr_define_op(_s,
                                      op_cmd,
                                      D_PARSE_EXPR_FORM_INFIX,
                                      90,
                                      D_PARSE_EXPR_ASSOC_LEFT,
                                      D_PARSE_EXPR_OP_FLATTEN,
-                                     ""))         &&
+                                     ""))          &&
              (d_parse_expr_define_mixfix(_s,
                                          op_group,
                                          0,
                                          0u,
                                          D_PARSE_EXPR_OP_TRANSPARENT,
-                                         &group)) &&
+                                         &group))  &&
              (d_parse_expr_define_token(_s,
                                         token_semi,
                                         D_PARSE_EXPR_OPERATOR,
                                         op_seq,
-                                        0u))      &&
+                                        0u))       &&
              (d_parse_expr_define_token(_s,
                                         token_newline,
                                         D_PARSE_EXPR_OPERATOR,
                                         op_seq,
-                                        0u))      &&
+                                        0u))       &&
              (d_parse_expr_define_token(_s,
                                         token_bar,
                                         D_PARSE_EXPR_OPERATOR,
                                         op_pipe,
-                                        0u))      &&
+                                        0u))       &&
              (d_parse_expr_define_token(_s,
                                         token_lparen,
                                         D_PARSE_EXPR_OPERAND,
@@ -856,7 +967,7 @@ define_logic(
                                   D_PARSE_EXPR_ASSOC_LEFT,
                                   D_PARSE_EXPR_OP_FLATTEN |
                                   D_PARSE_EXPR_OP_WORD,
-                                  "or"))  &&
+                                  "or"))   &&
           (d_parse_expr_define_op(_s,
                                   op_and,
                                   D_PARSE_EXPR_FORM_INFIX,
@@ -864,32 +975,32 @@ define_logic(
                                   D_PARSE_EXPR_ASSOC_LEFT,
                                   D_PARSE_EXPR_OP_FLATTEN |
                                   D_PARSE_EXPR_OP_WORD,
-                                  "and")) &&
+                                  "and"))  &&
           (d_parse_expr_define_op(_s,
                                   op_not,
                                   D_PARSE_EXPR_FORM_PREFIX,
                                   50,
                                   D_PARSE_EXPR_ASSOC_RIGHT,
                                   D_PARSE_EXPR_OP_WORD,
-                                  "not")) &&
+                                  "not"))  &&
           (d_parse_expr_define_token(_s,
                                      token_or,
                                      D_PARSE_EXPR_OPERATOR,
                                      op_or,
-                                     0u)) &&
+                                     0u))  &&
           (d_parse_expr_define_token(_s,
                                      token_and,
                                      D_PARSE_EXPR_OPERATOR,
                                      op_and,
-                                     0u)) &&
+                                     0u))  &&
           (d_parse_expr_define_token(_s,
                                      token_not,
                                      D_PARSE_EXPR_OPERAND,
                                      op_not,
-                                     0u)) &&
+                                     0u))  &&
           (d_parse_expr_define_atom(_s,
                                     token_number,
-                                    0u))  &&
+                                    0u))   &&
           (d_parse_expr_define_atom(_s,
                                     token_string,
                                     0u)) );
@@ -946,10 +1057,10 @@ signature()
             command.custom   = take_command;
 
             d_parse_expr_signature_init_heap(&table);
-            ok = ( (define_operators(&table))           &&
-                   (define_logic(&table))               &&
+            ok = ( (define_operators(&table))            &&
+                   (define_logic(&table))                &&
                    (d_parse_expr_define_role(&table,
-                                             &command)) &&
+                                             &command))  &&
                    (d_parse_expr_signature_seal(&table,
                                                 nullptr)) );
         }
@@ -972,12 +1083,14 @@ signature()
  * @param[in]     _result  the parse's result, whose own error is taken where
  *                         the sink kept none.
  * @param[in,out] _errors  the errors, added to.
+ * @return `true` where there were errors and each was one the text's end left
+ *         open, as core v2 marks it (D_PARSE_DIAG_FLAG_INCOMPLETE).
  *
  * The parse's errors, from its sink, each with its words and span; the result's
- * own where the sink kept none.
+ * own where the sink kept none, which is not marked.
  */
 static
-void
+bool
 collect(
     const struct dj_parse_diag_sink*   _sink,
     const struct dj_parse_expr_result& _result,
@@ -985,13 +1098,13 @@ collect(
 )
 {
     const std::size_t before = _errors.size();
+    bool              open   = true;
 
     // each diagnostic the sink kept
     for (re_std::uint32_t i = 0u; i < _sink->count; ++i)
     {
-        const struct dj_parse_diagnostic* const each =
-            d_parse_diag_at(_sink,
-                            i);
+        const struct dj_parse_diagnostic* const each = d_parse_diag_at(_sink,
+                                                                       i);
 
         // an error
         if ( (each != nullptr) &&
@@ -1001,6 +1114,8 @@ collect(
                                                                 each),
                                            each->span.offset,
                                            each->span.length });
+            open = ( (open) &&
+                     ((each->flags & D_PARSE_DIAG_FLAG_INCOMPLETE) != 0u) );
         }
     }
 
@@ -1011,16 +1126,62 @@ collect(
         _errors.push_back(DDiagnostic{ "the text could not be read",
                                        _result.span.offset,
                                        _result.span.length });
+        open = false;
     }
 
-    return;
+    return ( (open) &&
+             (_errors.size() > before) );
+}
+
+/**
+ * @brief Finds a brace the tokens leave open at their end.
+ *
+ * @param[in]  _tokens  the tidied tokens.
+ * @param[out] _at      the innermost open brace's offset, where there is one.
+ * @return `true` where a `{` has no `}` after it to close it. A `}` with no
+ *         `{` before it is left for the parse to refuse.
+ */
+static
+bool
+open_brace(
+    const std::vector<DToken>& _tokens,
+    re_std::uint32_t*          _at
+)
+{
+    std::vector<re_std::uint32_t> opened;
+
+    // each brace, an opening one kept until one closes it
+    for (const DToken& each : _tokens)
+    {
+        // an opening brace: kept
+        if (each.cls == token_lbrace)
+        {
+            opened.push_back(each.offset);
+
+            continue;
+        }
+
+        // a closing one: the last kept closed
+        if ( (each.cls == token_rbrace) &&
+             (!opened.empty()) )
+        {
+            opened.pop_back();
+        }
+    }
+
+    *_at = (opened.empty()) ? 0u : opened.back();
+
+    return !opened.empty();
 }
 
 /*
 parse_tokens
   The tidied tokens go to the C parser, each as its token record, the space and
 the line before it as flags; the term it makes, and its errors, are kept with
-the tokens and the text.
+the tokens and the text. The reader's errors are quotes left open at the end,
+and a brace left open at the end is said before the parse: either leaves the
+script incomplete, with no parse; the parse's errors leave it so where each is
+one its end left open.
 */
 DScript
 parse_tokens(
@@ -1033,15 +1194,17 @@ parse_tokens(
     DScript::DHeld&                             held = *out.m_held;
     const struct dj_parse_expr_signature* const s    = signature();
 
-    held.tokens = tidy(std::move(_tokens));
-    held.text   = std::move(_text);
-    held.errors = std::move(_errors);
+    held.tokens     = tidy(std::move(_tokens));
+    held.text       = std::move(_text);
+    held.errors     = std::move(_errors);
+    held.incomplete = !held.errors.empty();
 
     // no signature: the language could not be made
     if (s == nullptr)
     {
         held.errors.push_back(DDiagnostic{ "the language could not be made",
                                            0u, 0u });
+        held.incomplete = false;
 
         return out;
     }
@@ -1049,6 +1212,18 @@ parse_tokens(
     // the reader's errors: no parse
     if (!held.errors.empty())
     {
+        return out;
+    }
+
+    re_std::uint32_t brace = 0u;
+
+    // a brace left open at the end: the reader's error, and no parse
+    if (open_brace(held.tokens,
+                   &brace))
+    {
+        held.errors.push_back(DDiagnostic{ "unclosed brace", brace, 1u });
+        held.incomplete = true;
+
         return out;
     }
 
@@ -1097,9 +1272,10 @@ parse_tokens(
                              &held.term,
                              &sink,
                              &result);
-    collect(&sink,
-            result,
-            held.errors);
+    held.incomplete = collect(&sink,
+                              result,
+                              held.errors);
+
     held.root = (held.errors.empty()) ? result.root : D_PARSE_EXPR_NO_NODE;
     d_parse_diag_sink_release(&sink);
 

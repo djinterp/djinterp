@@ -40,13 +40,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header. Below C++17 it is empty.
+*   None: no knob of its own changes it. Below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/arena/arena.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.18
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -845,8 +845,8 @@ struct DArenaNode
         }
 
         // identity, then the payloads where both hold one
-        if ( (_a.stable_id != _b.stable_id) ||
-             (_a.version != _b.version)     ||
+        if ( (_a.stable_id != _b.stable_id)  ||
+             (_a.version != _b.version)      ||
              (_a.m_has_payload != _b.m_has_payload) )
         {
             return false;
@@ -2006,9 +2006,9 @@ public:
         const DNodeArena& _b
     )
     {
-        return ( (_a.m_live_count == _b.m_live_count)         &&
-                 (_a.m_free_head == _b.m_free_head)           &&
-                 (_a.m_next_stable_id == _b.m_next_stable_id) &&
+        return ( (_a.m_live_count == _b.m_live_count)          &&
+                 (_a.m_free_head == _b.m_free_head)            &&
+                 (_a.m_next_stable_id == _b.m_next_stable_id)  &&
                  (_a.m_nodes == _b.m_nodes) );
     }
 

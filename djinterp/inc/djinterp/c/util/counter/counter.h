@@ -76,13 +76,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/c/util/counter/counter.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -731,15 +731,15 @@ d_internal_counter_add32(
 )
 {
     bool           whole = false;
-    const uint32_t moved = d_internal_counter_step32(
-                               _type,
-                               d_internal_counter_load32(_value,
-                                                         _type),
-                               true,
-                               _amount,
-                               _lower_gap,
-                               _upper_gap,
-                               &whole);
+    const uint32_t moved =
+        d_internal_counter_step32(_type,
+                                  d_internal_counter_load32(_value,
+                                                            _type),
+                                  true,
+                                  _amount,
+                                  _lower_gap,
+                                  _upper_gap,
+                                  &whole);
 
     d_internal_counter_store32(_value,
                                _type,
@@ -772,15 +772,15 @@ d_internal_counter_sub32(
 )
 {
     bool           whole = false;
-    const uint32_t moved = d_internal_counter_step32(
-                               _type,
-                               d_internal_counter_load32(_value,
-                                                         _type),
-                               false,
-                               _amount,
-                               _lower_gap,
-                               _upper_gap,
-                               &whole);
+    const uint32_t moved =
+        d_internal_counter_step32(_type,
+                                  d_internal_counter_load32(_value,
+                                                            _type),
+                                  false,
+                                  _amount,
+                                  _lower_gap,
+                                  _upper_gap,
+                                  &whole);
 
     d_internal_counter_store32(_value,
                                _type,
@@ -978,15 +978,15 @@ d_internal_counter_add64(
 )
 {
     bool           whole = false;
-    const uint64_t moved = d_internal_counter_step64(
-                               _type,
-                               d_internal_counter_load64(_value,
-                                                         _type),
-                               true,
-                               _amount,
-                               _lower_gap,
-                               _upper_gap,
-                               &whole);
+    const uint64_t moved =
+        d_internal_counter_step64(_type,
+                                  d_internal_counter_load64(_value,
+                                                            _type),
+                                  true,
+                                  _amount,
+                                  _lower_gap,
+                                  _upper_gap,
+                                  &whole);
 
     d_internal_counter_store64(_value,
                                _type,
@@ -1018,15 +1018,15 @@ d_internal_counter_sub64(
 )
 {
     bool           whole = false;
-    const uint64_t moved = d_internal_counter_step64(
-                               _type,
-                               d_internal_counter_load64(_value,
-                                                         _type),
-                               false,
-                               _amount,
-                               _lower_gap,
-                               _upper_gap,
-                               &whole);
+    const uint64_t moved =
+        d_internal_counter_step64(_type,
+                                  d_internal_counter_load64(_value,
+                                                            _type),
+                                  false,
+                                  _amount,
+                                  _lower_gap,
+                                  _upper_gap,
+                                  &whole);
 
     d_internal_counter_store64(_value,
                                _type,
@@ -1253,8 +1253,8 @@ d_internal_counter_at_max64(
         const struct dj_counter_##SFX* _source                                \
     )                                                                         \
     {                                                                         \
-        return ( (_destination != NULL) &&                                    \
-                 (_source != NULL) &&                                         \
+        return ( (_destination != NULL)  &&                                   \
+                 (_source != NULL)       &&                                   \
                  (d_internal_counter_merge##CLASS(&_destination->value,       \
                                                   TYPE,                       \
                                                   &_source->value,            \
@@ -1270,8 +1270,8 @@ d_internal_counter_at_max64(
         const struct dj_counter_##SFX##_bounded* _source                      \
     )                                                                         \
     {                                                                         \
-        return ( (_destination != NULL) &&                                    \
-                 (_source != NULL) &&                                         \
+        return ( (_destination != NULL)  &&                                   \
+                 (_source != NULL)       &&                                   \
                  (d_internal_counter_merge##CLASS(&_destination->value,       \
                                                   TYPE,                       \
                                                   &_source->value,            \
@@ -1415,8 +1415,8 @@ d_internal_counter_at_max64(
             return false;                                                     \
         }                                                                     \
                                                                               \
-        if ( (_lower > _upper) ||                                             \
-             (_initial < _lower) ||                                           \
+        if ( (_lower > _upper)    ||                                          \
+             (_initial < _lower)  ||                                          \
              (_initial > _upper) )                                            \
         {                                                                     \
             _counter->initial   = 0;                                          \
@@ -1478,8 +1478,8 @@ d_internal_counter_at_max64(
         const struct dj_counter_##SFX##_bounded* _source                      \
     )                                                                         \
     {                                                                         \
-        return ( (_destination != NULL) &&                                    \
-                 (_source != NULL) &&                                         \
+        return ( (_destination != NULL)  &&                                   \
+                 (_source != NULL)       &&                                   \
                  (d_internal_counter_merge##CLASS(                            \
                       &_destination->value,                                   \
                       TYPE,                                                   \
@@ -1496,8 +1496,8 @@ d_internal_counter_at_max64(
         const struct dj_counter_##SFX*     _source                            \
     )                                                                         \
     {                                                                         \
-        return ( (_destination != NULL) &&                                    \
-                 (_source != NULL) &&                                         \
+        return ( (_destination != NULL)  &&                                   \
+                 (_source != NULL)       &&                                   \
                  (d_internal_counter_merge##CLASS(                            \
                       &_destination->value,                                   \
                       TYPE,                                                   \

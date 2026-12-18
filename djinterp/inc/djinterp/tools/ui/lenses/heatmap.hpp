@@ -27,8 +27,8 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own: no knob or macro changes it. Below C++17 the file is empty
-* rather than an error (D_ENV_LANG_IS_CPP17_OR_HIGHER), as every header of
+*   None: no knob of its own changes it. Below C++17 the file is empty rather
+* than an error (D_ENV_LANG_IS_CPP17_OR_HIGHER), as every header of
 * djinterp::ui's is, though the module's own floor is C++11: the FLOOR note
 * below says why.
 *
@@ -36,7 +36,7 @@
 * path:      /inc/djinterp/tools/ui/lenses/heatmap.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.18
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 #ifndef DJINTERP_TOOLS_UI_LENSES_HEATMAP_HPP
@@ -382,9 +382,8 @@ private:
                 cell.level       = 0;
                 cell.position    = pos;
                 cell.size        = static_cast<DScalar>(1);
-                cell.color       =
-                    _config.colors.sample(t,
-                                          _config.shape.color.a);
+                cell.color       = _config.colors.sample(t,
+                                                         _config.shape.color.a);
                 cell.highlighted = false;
                 cell.value       = just(val);
                 cell.source      = m_address(_grid,

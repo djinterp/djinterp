@@ -27,8 +27,8 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own: no knob or macro changes it. Below C++17 the file is empty
-* rather than an error (D_ENV_LANG_IS_CPP17_OR_HIGHER), as every header of
+*   None: no knob of its own changes it. Below C++17 the file is empty rather
+* than an error (D_ENV_LANG_IS_CPP17_OR_HIGHER), as every header of
 * djinterp::ui's is, though the module's own floor is C++11: the FLOOR note
 * below says why.
 *
@@ -36,7 +36,7 @@
 * path:      /inc/djinterp/tools/ui/coordinate_mapper.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.18
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 #ifndef DJINTERP_TOOLS_UI_COORDINATE_MAPPER_HPP
@@ -78,8 +78,7 @@ public:
      * @param[in] _coords  the point, in the system's coordinates.
      * @return the position.
      */
-    D_NODISCARD
-    virtual
+    D_NODISCARD virtual
     DVec<3, DScalar> to_cartesian(
         const DVec<3, DScalar>& _coords
     ) const = 0;
@@ -89,8 +88,7 @@ public:
      *
      * @return the system.
      */
-    D_NODISCARD
-    virtual
+    D_NODISCARD virtual
     DCoordinateSystem system() const noexcept = 0;
 };
 
@@ -198,8 +196,7 @@ public:
  * @return the mapper, owned by the caller: Cartesian for any system with no
  *         mapper of its own.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 std::unique_ptr<DCoordinateMapper>
 make_coordinate_mapper(
     DCoordinateSystem _system

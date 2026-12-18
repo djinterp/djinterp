@@ -127,12 +127,12 @@ d_tests_dvalue_alloc_keys_are(
                                           "k%lu",
                                           (unsigned long)seen);
 
-        if ( (length != n)                  ||
+        if ( (length != n)                   ||
              (memcmp(key,
                      want,
-                     n) != 0)               ||
+                     n) != 0)                ||
              (!d_value_get_integer(value,
-                                   &whole)) ||
+                                   &whole))  ||
              (whole != (int64_t)seen) )
         {
             return false;
@@ -175,10 +175,10 @@ d_tests_dvalue_alloc_setters(void)
     D_TEST_EXPECT(!d_value_set_table(&value));
     d_tests_dvalue_alloc_left = SIZE_MAX;
 
-    kept = ( (d_value_tag(&value) == D_VALUE_TEXT) &&
+    kept = ( (d_value_tag(&value) == D_VALUE_TEXT)  &&
              (d_value_text(&value,
-                           &length) != NULL)       &&
-             (length == 4u)                        &&
+                           &length) != NULL)        &&
+             (length == 4u)                         &&
              (memcmp(d_value_text(&value,
                                   NULL),
                      "kept",
@@ -282,10 +282,10 @@ d_tests_dvalue_alloc_insert(void)
             }
 
             ++tried;
-            right = ( (right)                        &&
+            right = ( (right)                         &&
                       (d_value_table_get(&table,
                                          key,
-                                         n) == NULL) &&
+                                         n) == NULL)  &&
                       (d_tests_dvalue_alloc_keys_are(&table,
                                                      count)) );
         }

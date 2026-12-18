@@ -117,8 +117,7 @@ namespace
         {
             // a synchronized read: modify() holds the write lock across the
             // callable, so this observation of the value cannot race the writer
-            const int value =
-                _state->modify([](int& _v) { return _v; });
+            const int value = _state->modify([](int& _v) { return _v; });
 
             // the writer only ever stores values in [0, k_writes]
             if ( (value < 0) ||
@@ -273,10 +272,10 @@ bool tests_concurrent_copies_keep_the_refcount_exact()
         workers[static_cast<std::size_t>(i)].join();
     }
 
-    return ( all_ready               &&
-             all_done                &&
-             (base.use_count() == 1) &&
-             base.is_unique()        &&
+    return ( all_ready                &&
+             all_done                 &&
+             (base.use_count() == 1)  &&
+             base.is_unique()         &&
              (probe_live().load() == 1) );
 }
 
@@ -358,9 +357,9 @@ bool tests_concurrent_snapshots_never_see_a_torn_value()
         readers[static_cast<std::size_t>(i)].join();
     }
 
-    return ( all_ready             &&
-             (bad.load() == 0)     &&
-             (reads.load() > 0)    &&
+    return ( all_ready           &&
+             (bad.load() == 0)   &&
+             (reads.load() > 0)  &&
              (state.read() == k_writes) );
 }
 
@@ -389,9 +388,9 @@ bool tests_a_held_snapshot_is_stable_under_writes()
     go.store(true);
     writer.join();
 
-    return ( writer_ready              &&
-             (snapshot.get() == 0)     &&
-             (snapshot.version() == 0) &&
+    return ( writer_ready               &&
+             (snapshot.get() == 0)      &&
+             (snapshot.version() == 0)  &&
              (state.read() == k_writes) );
 }
 
@@ -438,8 +437,8 @@ bool tests_concurrent_writers_serialize()
 
     const int expected = k_agents * increments;
 
-    return ( all_ready                                          &&
-             (state.read() == expected)                        &&
+    return ( all_ready                   &&
+             (state.read() == expected)  &&
              (state.version() == static_cast<std::uint64_t>(expected)) );
 }
 
@@ -485,8 +484,7 @@ bool tests_concurrent_readers_and_writers_leak_nothing()
 
                     while (!stop.load())
                     {
-                        DImmutableSnapshot<tracked> snapshot =
-                            state.snapshot();
+                        DImmutableSnapshot<tracked> snapshot = state.snapshot();
 
                         // hold it a moment, then drop it
                         if (snapshot.get().first < -1)
@@ -497,8 +495,7 @@ bool tests_concurrent_readers_and_writers_leak_nothing()
                 }));
         }
 
-        const bool all_ready =
-            spin_until_count(ready, k_agents, k_deadline_ms);
+        const bool all_ready = spin_until_count(ready, k_agents, k_deadline_ms);
 
         // check if the readers failed to come up
         if (!all_ready)
@@ -641,8 +638,8 @@ bool tests_shared_policy_read_after_snapshot_is_unlocked()
 
     const int copied_out = state.snapshot().get();   // single-threaded here
 
-    return ( snapshot_returns_by_value      &&
-             get_is_an_unlocked_accessor    &&
+    return ( snapshot_returns_by_value    &&
+             get_is_an_unlocked_accessor  &&
              (copied_out == 7) );
 }
 

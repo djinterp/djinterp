@@ -147,8 +147,8 @@ d_internal_openssl_hash_begin(
                                           : ssl->sha512();
     void*                       ctx = ssl->md_ctx_new();
 
-    if ( (!ctx) ||
-         (!md) ||
+    if ( (!ctx)  ||
+         (!md)   ||
          (ssl->digest_init(ctx, md, NULL) != 1) )
     {
         if (ctx)
@@ -284,18 +284,18 @@ d_internal_openssl_sign_public(
 )
 {
     struct dj_internal_openssl* ssl  = (struct dj_internal_openssl*)_self;
-    void*                       pkey = ssl->pkey_private(
-                                           D_INTERNAL_OPENSSL_ED25519,
-                                           NULL,
-                                           _seed,
-                                           32);
+    void*                       pkey =
+        ssl->pkey_private(D_INTERNAL_OPENSSL_ED25519,
+                          NULL,
+                          _seed,
+                          32);
     size_t                      size = 32;
     int                         status = D_CRYPTO_STATUS_SYSTEM;
 
     (void)_alg;
 
-    if ( (pkey) &&
-         (ssl->pkey_get_public(pkey, _public_key, &size) == 1) &&
+    if ( (pkey)                                                 &&
+         (ssl->pkey_get_public(pkey, _public_key, &size) == 1)  &&
          (size == 32) )
     {
         status = D_CRYPTO_STATUS_OK;
@@ -337,21 +337,21 @@ d_internal_openssl_sign(
 )
 {
     struct dj_internal_openssl* ssl    = (struct dj_internal_openssl*)_self;
-    void*                       pkey   = ssl->pkey_private(
-                                             D_INTERNAL_OPENSSL_ED25519,
-                                             NULL,
-                                             _seed,
-                                             32);
+    void*                       pkey   =
+        ssl->pkey_private(D_INTERNAL_OPENSSL_ED25519,
+                          NULL,
+                          _seed,
+                          32);
     void*                       ctx    = ssl->md_ctx_new();
     size_t                      size   = 64;
     int                         status = D_CRYPTO_STATUS_SYSTEM;
 
     (void)_alg;
 
-    if ( (pkey) &&
-         (ctx) &&
-         (ssl->sign_init(ctx, NULL, NULL, NULL, pkey) == 1) &&
-         (ssl->sign(ctx, _signature, &size, _message, _size) == 1) &&
+    if ( (pkey)                                                     &&
+         (ctx)                                                      &&
+         (ssl->sign_init(ctx, NULL, NULL, NULL, pkey) == 1)         &&
+         (ssl->sign(ctx, _signature, &size, _message, _size) == 1)  &&
          (size == 64) )
     {
         status = D_CRYPTO_STATUS_OK;
@@ -399,11 +399,11 @@ d_internal_openssl_verify(
 )
 {
     struct dj_internal_openssl* ssl  = (struct dj_internal_openssl*)_self;
-    void*                       pkey = ssl->pkey_public(
-                                           D_INTERNAL_OPENSSL_ED25519,
-                                           NULL,
-                                           _public_key,
-                                           32);
+    void*                       pkey =
+        ssl->pkey_public(D_INTERNAL_OPENSSL_ED25519,
+                         NULL,
+                         _public_key,
+                         32);
 
     (void)_alg;
 
@@ -417,8 +417,8 @@ d_internal_openssl_verify(
     void* ctx    = ssl->md_ctx_new();
     int   status = D_CRYPTO_STATUS_BAD_SIGNATURE;
 
-    if ( (ctx) &&
-         (ssl->verify_init(ctx, NULL, NULL, NULL, pkey) == 1) &&
+    if ( (ctx)                                                 &&
+         (ssl->verify_init(ctx, NULL, NULL, NULL, pkey) == 1)  &&
          (ssl->verify(ctx, _signature, 64, _message, _size) == 1) )
     {
         status = D_CRYPTO_STATUS_OK;
@@ -564,10 +564,10 @@ d_internal_openssl_algorithms(
 {
     uint32_t algorithms = 0;
 
-    if ( (_ssl->md_ctx_new) &&
-         (_ssl->md_ctx_free) &&
-         (_ssl->digest_init) &&
-         (_ssl->digest_update) &&
+    if ( (_ssl->md_ctx_new)     &&
+         (_ssl->md_ctx_free)    &&
+         (_ssl->digest_init)    &&
+         (_ssl->digest_update)  &&
          (_ssl->digest_final) )
     {
         if (_ssl->sha256)
@@ -580,13 +580,13 @@ d_internal_openssl_algorithms(
             algorithms |= D_CRYPTO_ALG_BIT(D_CRYPTO_ALG_SHA512);
         }
 
-        if ( (_ssl->pkey_public) &&
-             (_ssl->pkey_private) &&
-             (_ssl->pkey_get_public) &&
-             (_ssl->pkey_free) &&
-             (_ssl->sign_init) &&
-             (_ssl->sign) &&
-             (_ssl->verify_init) &&
+        if ( (_ssl->pkey_public)      &&
+             (_ssl->pkey_private)     &&
+             (_ssl->pkey_get_public)  &&
+             (_ssl->pkey_free)        &&
+             (_ssl->sign_init)        &&
+             (_ssl->sign)             &&
+             (_ssl->verify_init)      &&
              (_ssl->verify) )
         {
             algorithms |= D_CRYPTO_ALG_BIT(D_CRYPTO_ALG_ED25519);

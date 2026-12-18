@@ -60,8 +60,8 @@ d_tests_dawk_errors_held(
 {
     const size_t length = strlen(_expected);
 
-    return ( (!_sink->overflowed)                           &&
-             (_sink->length == length)                      &&
+    return ( (!_sink->overflowed)       &&
+             (_sink->length == length)  &&
              (memcmp(_sink->bytes,
                      _expected,
                      length) == 0) );

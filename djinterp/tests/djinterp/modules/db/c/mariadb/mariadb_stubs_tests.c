@@ -228,10 +228,10 @@ bool d_tests_mariadb_stubs_pending(
     const struct dj_db_pending* _pending
 )
 {
-    return ( (_pending->socket == D_DB_SOCKET_NONE) &&
-             (_pending->events == 0u)               &&
-             (_pending->timeout_ms == 0u)           &&
-             (_pending->deadline == 0.0)            &&
+    return ( (_pending->socket == D_DB_SOCKET_NONE)  &&
+             (_pending->events == 0u)                &&
+             (_pending->timeout_ms == 0u)            &&
+             (_pending->deadline == 0.0)             &&
              (_pending->state == 0u) );
 }
 
@@ -280,8 +280,8 @@ void d_tests_mariadb_stubs_nonblocking(void)
                                                                    &db,
                                                                    &pending,
                                                                    &reason));
-    D_TESTS_MARIADB_STUBS_CHECK( (db == NULL)     &&
-                                 (reason == NULL) &&
+    D_TESTS_MARIADB_STUBS_CHECK( (db == NULL)      &&
+                                 (reason == NULL)  &&
                                  (d_tests_mariadb_stubs_pending(&pending)) );
     db     = marker;
     reason = (char*)(void*)&g_marker;
@@ -291,8 +291,8 @@ void d_tests_mariadb_stubs_nonblocking(void)
                                           D_DB_WAIT_READ,
                                           &pending,
                                           &reason));
-    D_TESTS_MARIADB_STUBS_CHECK( (db == marker)   &&
-                                 (reason == NULL) &&
+    D_TESTS_MARIADB_STUBS_CHECK( (db == marker)    &&
+                                 (reason == NULL)  &&
                                  (d_tests_mariadb_stubs_pending(&pending)) );
 
     // the session
@@ -338,9 +338,9 @@ void d_tests_mariadb_stubs_nonblocking(void)
                                           &pending,
                                           &rows,
                                           &changes));
-    D_TESTS_MARIADB_STUBS_CHECK( (d_tests_mariadb_stubs_pending(&pending)) &&
-                                 (rows.column_count == 7u)                 &&
-                                 (rows.row_count == 7u)                    &&
+    D_TESTS_MARIADB_STUBS_CHECK( (d_tests_mariadb_stubs_pending(&pending))  &&
+                                 (rows.column_count == 7u)                  &&
+                                 (rows.row_count == 7u)                     &&
                                  (changes == 7) );
 
     // statements
@@ -382,9 +382,9 @@ void d_tests_mariadb_stubs_nonblocking(void)
         D_TESTS_MARIADB_STUBS_UNSUPPORTED(
             d_mariadb_fetch_rows_continue(statement, 0u, &pending, &rows));
         D_TESTS_MARIADB_STUBS_CHECK( (d_tests_mariadb_stubs_pending(
-                                          &pending))  &&
-                                     (rows.column_count == 7u) &&
-                                     (rows.row_count == 7u)    &&
+                                          &pending))            &&
+                                     (rows.column_count == 7u)  &&
+                                     (rows.row_count == 7u)     &&
                                      (changes == 7) );
     }
 
@@ -399,8 +399,8 @@ void d_tests_mariadb_stubs_nonblocking(void)
                                                              &db,
                                                              &pending,
                                                              &reason));
-    D_TESTS_MARIADB_STUBS_CHECK( (db == NULL)     &&
-                                 (reason == NULL) &&
+    D_TESTS_MARIADB_STUBS_CHECK( (db == NULL)      &&
+                                 (reason == NULL)  &&
                                  (d_tests_mariadb_stubs_pending(&pending)) );
     db     = marker;
     reason = (char*)(void*)&g_marker;
@@ -409,8 +409,8 @@ void d_tests_mariadb_stubs_nonblocking(void)
                                                                 0u,
                                                                 &pending,
                                                                 &reason));
-    D_TESTS_MARIADB_STUBS_CHECK( (db == marker)   &&
-                                 (reason == NULL) &&
+    D_TESTS_MARIADB_STUBS_CHECK( (db == marker)    &&
+                                 (reason == NULL)  &&
                                  (d_tests_mariadb_stubs_pending(&pending)) );
 
     return;
@@ -922,9 +922,9 @@ void d_tests_mariadb_stubs_kinds(void)
     d_mariadb_kind_set(d_tests_mariadb_stubs_kind_fn, &marker);
     D_TESTS_MARIADB_STUBS_CHECK(
         d_mariadb_kind(NULL, 1062) == D_DB_VENDOR_KIND_DATA);
-    D_TESTS_MARIADB_STUBS_CHECK( (g_kind_calls == 1)       &&
-                                 (g_kind_code == 1062)     &&
-                                 (g_kind_sqlstate == NULL) &&
+    D_TESTS_MARIADB_STUBS_CHECK( (g_kind_calls == 1)        &&
+                                 (g_kind_code == 1062)      &&
+                                 (g_kind_sqlstate == NULL)  &&
                                  (g_kind_user == &marker) );
     D_TESTS_MARIADB_STUBS_CHECK(
         d_mariadb_kind(NULL, 0) == D_DB_VENDOR_KIND_NONE);

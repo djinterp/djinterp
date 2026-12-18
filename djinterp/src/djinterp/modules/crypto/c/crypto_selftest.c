@@ -184,27 +184,27 @@ d_internal_selftest_ed25519(
     if ( (d_crypto_hex_decode(D_INTERNAL_SELFTEST_ED25519_SEED,
                               64,
                               seed,
-                              32) == D_CRYPTO_STATUS_OK) &&
+                              32) == D_CRYPTO_STATUS_OK)             &&
          (d_crypto_hex_decode(D_INTERNAL_SELFTEST_ED25519_PUBLIC,
                               64,
                               public_expected,
-                              32) == D_CRYPTO_STATUS_OK) &&
+                              32) == D_CRYPTO_STATUS_OK)             &&
          (d_crypto_hex_decode(D_INTERNAL_SELFTEST_ED25519_SIGNATURE,
                               128,
                               signature_expected,
-                              64) == D_CRYPTO_STATUS_OK) &&
+                              64) == D_CRYPTO_STATUS_OK)             &&
          (_provider->sign_public(_provider->self,
                                  D_CRYPTO_ALG_ED25519,
                                  seed,
-                                 public_key) == D_CRYPTO_STATUS_OK) &&
-         (d_crypto_equal(public_key, public_expected, 32)) &&
+                                 public_key) == D_CRYPTO_STATUS_OK)  &&
+         (d_crypto_equal(public_key, public_expected, 32))           &&
          (_provider->sign(_provider->self,
                           D_CRYPTO_ALG_ED25519,
                           seed,
                           message,
                           1,
-                          signature) == D_CRYPTO_STATUS_OK) &&
-         (d_crypto_equal(signature, signature_expected, 64)) &&
+                          signature) == D_CRYPTO_STATUS_OK)          &&
+         (d_crypto_equal(signature, signature_expected, 64))         &&
          (_provider->verify(_provider->self,
                             D_CRYPTO_ALG_ED25519,
                             public_key,
@@ -264,11 +264,11 @@ d_internal_selftest_random(
     memset(second, 0, sizeof(second));
 
     passed = ( (_provider->random(_provider->self, first, sizeof(first)) ==
-                D_CRYPTO_STATUS_OK) &&
+                D_CRYPTO_STATUS_OK)                             &&
                (_provider->random(_provider->self, second, sizeof(second)) ==
-                D_CRYPTO_STATUS_OK) &&
-               (!d_crypto_equal(first, second, sizeof(first))) &&
-               (!d_crypto_equal(first, ZEROS, sizeof(first))) &&
+                D_CRYPTO_STATUS_OK)                             &&
+               (!d_crypto_equal(first, second, sizeof(first)))  &&
+               (!d_crypto_equal(first, ZEROS, sizeof(first)))   &&
                (!d_crypto_equal(second, ZEROS, sizeof(second))) );
 
     d_crypto_wipe(first, sizeof(first));

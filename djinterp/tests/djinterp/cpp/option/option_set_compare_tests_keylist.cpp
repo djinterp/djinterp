@@ -44,8 +44,8 @@ namespace  // internal-helper alias, local to this TU
 bool keylist_key_list_size()
 {
     constexpr bool ok =
-        (DKeyList<cmp_key::a, cmp_key::b, cmp_key::c>::size == 3u) &&
-        (DKeyList<cmp_key::a>::size == 1u) &&
+        (DKeyList<cmp_key::a, cmp_key::b, cmp_key::c>::size == 3u)  &&
+        (DKeyList<cmp_key::a>::size == 1u)                          &&
         (DKeyList<>::size == 0u);
 
     static_assert(ok, "key_list::size == number of keys (incl. empty)");
@@ -61,10 +61,10 @@ bool keylist_option_set_keys()
     constexpr bool ok =
         std::is_same<option_set_keys_t<DOptionSet<DOption<cmp_key::a>,
                                                   DOption<cmp_key::b>>>,
-                     DKeyList<cmp_key::a, cmp_key::b>>::value &&
-        std::is_same<option_set_keys_t<DOptionSet<>>, DKeyList<>>::value &&
+                     DKeyList<cmp_key::a, cmp_key::b>>::value             &&
+        std::is_same<option_set_keys_t<DOptionSet<>>, DKeyList<>>::value  &&
         std::is_same<option_set_keys_t<DOptionSet<DCmpExpanderAb>>,
-                     DKeyList<cmp_key::a, cmp_key::b>>::value &&
+                     DKeyList<cmp_key::a, cmp_key::b>>::value             &&
         std::is_same<option_set_keys_t<DOptionSet<DOption<cmp_key::a>,
                                                   DOption<cmp_key::b, int>>>,
                      DKeyList<cmp_key::a, cmp_key::b>>::value;
@@ -80,8 +80,8 @@ bool keylist_option_set_keys()
 bool keylist_value_in_pack()
 {
     constexpr bool ok =
-        ic::value_in_pack<cmp_key::a, cmp_key::a, cmp_key::b>::value &&
-        !ic::value_in_pack<cmp_key::d, cmp_key::a, cmp_key::b>::value &&
+        ic::value_in_pack<cmp_key::a, cmp_key::a, cmp_key::b>::value   &&
+        !ic::value_in_pack<cmp_key::d, cmp_key::a, cmp_key::b>::value  &&
         !ic::value_in_pack<cmp_key::a>::value;
 
     static_assert(ok,
@@ -97,10 +97,10 @@ bool keylist_subset()
 {
     constexpr bool ok =
         key_list_subset_v<DKeyList<cmp_key::a>,
-                          DKeyList<cmp_key::a, cmp_key::b>> &&
+                          DKeyList<cmp_key::a, cmp_key::b>>              &&
         !key_list_subset_v<DKeyList<cmp_key::a, cmp_key::c>,
-                           DKeyList<cmp_key::a, cmp_key::b>> &&
-        key_list_subset_v<DKeyList<>, DKeyList<cmp_key::a, cmp_key::b>> &&
+                           DKeyList<cmp_key::a, cmp_key::b>>             &&
+        key_list_subset_v<DKeyList<>, DKeyList<cmp_key::a, cmp_key::b>>  &&
         !key_list_subset_v<DKeyList<cmp_key::a, cmp_key::b>, DKeyList<>>;
 
     static_assert(ok,
@@ -115,9 +115,9 @@ bool keylist_equal()
 {
     constexpr bool ok =
         key_list_equal_v<DKeyList<cmp_key::a, cmp_key::b>,
-                         DKeyList<cmp_key::b, cmp_key::a>> &&
+                         DKeyList<cmp_key::b, cmp_key::a>>  &&
         !key_list_equal_v<DKeyList<cmp_key::a, cmp_key::b>,
-                          DKeyList<cmp_key::a>> &&
+                          DKeyList<cmp_key::a>>             &&
         key_list_equal_v<DKeyList<>, DKeyList<>>;
 
     static_assert(ok,

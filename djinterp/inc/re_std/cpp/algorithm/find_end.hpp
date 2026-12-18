@@ -27,14 +27,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+*   None: no knob of its own changes it. The language level config.hpp finds
 * chooses what it declares.
 *
 *
 * path:      /inc/re_std/cpp/algorithm/find_end.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -96,8 +96,8 @@ find_end(
         ForwardIt1 _it1 = _first1;
         ForwardIt2 _it2 = _first2;
 
-        while ( (_it1 != _last1) &&
-                (_it2 != _last2) &&
+        while ( (_it1 != _last1)  &&
+                (_it2 != _last2)  &&
                 (*_it1 == *_it2) )
         {
             ++_it1;
@@ -148,8 +148,8 @@ find_end(
         ForwardIt1 _it1 = _first1;
         ForwardIt2 _it2 = _first2;
 
-        while ( (_it1 != _last1) &&
-                (_it2 != _last2) &&
+        while ( (_it1 != _last1)  &&
+                (_it2 != _last2)  &&
                 _pred(*_it1, *_it2) )
         {
             ++_it1;

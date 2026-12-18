@@ -41,14 +41,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it; below C++11 it is empty. Its concepts need
-* C++20.
+*   None: no knob of its own changes it. Below C++11 it is empty. Its concepts
+* need C++20.
 *
 *
 * path:      /inc/djinterp/cpp/functional/accumulator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -351,42 +351,41 @@ NS_INTERNAL
     // acc_step_method_expr
     //   trait: expression alias detecting .step(const input_type&).
     template<typename Type>
-    using acc_step_method_expr = decltype(
-        std::declval<Type&>().step(
-            std::declval<const typename Type::input_type&>()));
+    using acc_step_method_expr =
+        decltype(std::declval<Type&>().step(
+                     std::declval<const typename Type::input_type&>()));
 
     // acc_finalize_method_expr
     //   trait: expression alias detecting .finalize() const.
     template<typename Type>
-    using acc_finalize_method_expr = decltype(
-        std::declval<const Type&>().finalize());
+    using acc_finalize_method_expr =
+        decltype(std::declval<const Type&>().finalize());
 
     // acc_run_method_expr
     //   trait: expression alias detecting .run(container) over a
     // vector of input_type.
     template<typename Type>
-    using acc_run_method_expr = decltype(
-        std::declval<Type&>().run(
-            std::declval<
-                const std::vector<typename Type::input_type>&>()));
+    using acc_run_method_expr =
+        decltype(std::declval<Type&>().run(
+                     std::declval<
+                         const std::vector<typename Type::input_type>&>()));
 
     // acc_state_method_expr
     //   trait: expression alias detecting .state() const.
     template<typename Type>
-    using acc_state_method_expr = decltype(
-        std::declval<const Type&>().state());
+    using acc_state_method_expr = decltype(std::declval<const Type&>().state());
 
     // acc_step_fn_method_expr
     //   trait: expression alias detecting .step_fn() const.
     template<typename Type>
-    using acc_step_fn_method_expr = decltype(
-        std::declval<const Type&>().step_fn());
+    using acc_step_fn_method_expr =
+        decltype(std::declval<const Type&>().step_fn());
 
     // acc_finalize_fn_method_expr
     //   trait: expression alias detecting .finalize_fn() const.
     template<typename Type>
-    using acc_finalize_fn_method_expr = decltype(
-        std::declval<const Type&>().finalize_fn());
+    using acc_finalize_fn_method_expr =
+        decltype(std::declval<const Type&>().finalize_fn());
 
 NS_END  // internal
 
@@ -490,10 +489,10 @@ template<typename Type>
 struct has_accumulator_typedefs
 {
     static constexpr bool value =
-        ( has_state_type<Type>::value  &&
-          has_input_type<Type>::value  &&
-          has_output_type<Type>::value &&
-          has_step_type<Type>::value   &&
+        ( has_state_type<Type>::value   &&
+          has_input_type<Type>::value   &&
+          has_output_type<Type>::value  &&
+          has_step_type<Type>::value    &&
           has_final_type<Type>::value );
 };
 
@@ -522,10 +521,10 @@ private:
 
 public:
     static constexpr bool value =
-        ( has_accumulator_typedefs<clean_type>::value  &&
-          has_accumulator_interface<clean_type>::value &&
-          has_state_method<clean_type>::value          &&
-          has_step_fn_method<clean_type>::value        &&
+        ( has_accumulator_typedefs<clean_type>::value   &&
+          has_accumulator_interface<clean_type>::value  &&
+          has_state_method<clean_type>::value           &&
+          has_step_fn_method<clean_type>::value         &&
           has_finalize_fn_method<clean_type>::value );
 };
 
@@ -543,11 +542,11 @@ private:
 
 public:
     static constexpr bool value =
-        ( has_input_type<clean_type>::value      &&
-          has_output_type<clean_type>::value     &&
-          has_step_method<clean_type>::value     &&
-          has_finalize_method<clean_type>::value &&
-          has_run_method<clean_type>::value      &&
+        ( has_input_type<clean_type>::value       &&
+          has_output_type<clean_type>::value      &&
+          has_step_method<clean_type>::value      &&
+          has_finalize_method<clean_type>::value  &&
+          has_run_method<clean_type>::value       &&
           !has_state_type<clean_type>::value );
 };
 
@@ -621,9 +620,9 @@ concept accumulator_typedefs = requires
 // accumulator_steppable
 //   concept: satisfied when Type can consume one input via .step().
 template<typename Type>
-concept accumulator_steppable = requires(
-    Type&                              _acc,
-    const typename Type::input_type&   _value)
+concept accumulator_steppable =
+    requires(Type&                              _acc,
+             const typename Type::input_type&   _value)
 {
     _acc.step(_value);
 };
@@ -641,8 +640,8 @@ concept accumulator_finalizable = requires(const Type& _acc)
 // contract (typedefs + steppable + finalizable).
 template<typename Type>
 concept accumulator_like =
-    ( accumulator_typedefs<Type>    &&
-      accumulator_steppable<Type>   &&
+    ( accumulator_typedefs<Type>   &&
+      accumulator_steppable<Type>  &&
       accumulator_finalizable<Type> );
 
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
@@ -1992,8 +1991,7 @@ NS_INTERNAL
                           std::integral_constant<std::size_t, 0>());
         }
 
-        D_NODISCARD
-        D_CONSTEXPR_CPP14
+        D_NODISCARD D_CONSTEXPR_CPP14
         output_tuple finalize() const
         {
             return m_finalize_helper(
@@ -2002,8 +2000,7 @@ NS_INTERNAL
         }
 
         template<typename Container>
-        D_NODISCARD
-        D_CONSTEXPR_CPP14
+        D_NODISCARD D_CONSTEXPR_CPP14
         output_tuple run(
             const Container& _container
         )
@@ -2017,8 +2014,7 @@ NS_INTERNAL
         }
 
         template<typename InputIt>
-        D_NODISCARD
-        D_CONSTEXPR_CPP14
+        D_NODISCARD D_CONSTEXPR_CPP14
         output_tuple run(
             InputIt _first,
             InputIt _last

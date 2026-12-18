@@ -16,7 +16,7 @@
 * path:      /src/djinterp/modules/parse/c/lex/lex_literal.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.22
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/parse/c/lex/lex_literal.h"  // corresponding header
 // std
@@ -290,11 +290,11 @@ d_internal_run(
         }
 
         // a separator, standing between two digits of the run
-        if ( (at > _at)                                         &&
-             ((at + 1u) < _d->length)                           &&
-             (_d->text[at] == '\'')                             &&
+        if ( (at > _at)                                          &&
+             ((at + 1u) < _d->length)                            &&
+             (_d->text[at] == '\'')                              &&
              (d_lex_dialect_has(_d->dialect,
-                                D_LEX_FEATURE_DIGIT_SEPARATOR)) &&
+                                D_LEX_FEATURE_DIGIT_SEPARATOR))  &&
              (d_internal_is_run_digit(_d->text[at + 1u],
                                       _base)) )
         {
@@ -373,11 +373,11 @@ d_internal_user_suffix(
     if ( (!d_lex_dialect_has(_d->dialect,
                              D_LEX_FEATURE_USER_SUFFIX)) ||
          !( ( (first >= 'a') &&
-              (first <= 'z') ) ||
+              (first <= 'z') )  ||
             ( (first >= 'A') &&
-              (first <= 'Z') ) ||
-            (first == '_')     ||
-            (first == '\\')    ||
+              (first <= 'Z') )  ||
+            (first == '_')      ||
+            (first == '\\')     ||
             (first >= 0x80) ) )
     {
         return false;
@@ -430,8 +430,8 @@ d_internal_length_suffix(
 
     // `ll` must be one case: `lL` is not a suffix
     if ( ( (c == 'l') ||
-           (c == 'L') ) &&
-         (next == c)    &&
+           (c == 'L') )  &&
+         (next == c)     &&
          (d_lex_dialect_has(_dialect,
                             D_LEX_FEATURE_LONG_LONG)) )
     {
@@ -584,17 +584,17 @@ d_internal_floating_suffix(
             const char want = entry->text[at];
 
             match = ( _suffix[at] ==
-                      ( ( (upper)       &&
-                          (want >= 'a') &&
-                          (want <= 'z') &&
+                      ( ( (upper)        &&
+                          (want >= 'a')  &&
+                          (want <= 'z')  &&
                           (want != 'x') )
                         ? (char)(want - 'a' + 'A')
                         : want ) );
         }
 
         // one this language and dialect accept
-        if ( (match)                               &&
-             ((entry->languages & language) != 0u) &&
+        if ( (match)                                &&
+             ((entry->languages & language) != 0u)  &&
              ( (entry->feature == 0u) ||
                (d_lex_dialect_has(_dialect,
                                   entry->feature)) ) )
@@ -780,8 +780,8 @@ d_internal_number_tail(
     *_out_exp   = false;
 
     // a fraction, only in bases that have one
-    if ( (at < _d->length)     &&
-         (_d->text[at] == '.') &&
+    if ( (at < _d->length)      &&
+         (_d->text[at] == '.')  &&
          (_d->out->base != 2u) )
     {
         *_out_float = true;
@@ -791,9 +791,9 @@ d_internal_number_tail(
     }
 
     // an exponent, `e` for decimal and `p` for hexadecimal
-    if ( (at < _d->length)                               &&
+    if ( (at < _d->length)                                &&
          ( (_d->text[at] == lower) ||
-           (_d->text[at] == (char)(lower - 'a' + 'A')) ) &&
+           (_d->text[at] == (char)(lower - 'a' + 'A')) )  &&
          (_d->out->base != 2u) )
     {
         const size_t sign = at + 1u;
@@ -938,8 +938,8 @@ d_internal_integer(
     _d->out->category = D_LEX_LITERAL_INTEGER;
 
     // a leading zero followed by more digits makes it octal
-    if ( (_d->out->base == 10u) &&
-         (_d->text[0] == '0')   &&
+    if ( (_d->out->base == 10u)  &&
+         (_d->text[0] == '0')    &&
          (_end > 1u) )
     {
         _d->out->base = 8u;
@@ -1019,11 +1019,11 @@ d_internal_number(
 
     // a prefix needs digits of its own: `0x` and `0b` alone are not numbers,
     // nor is a separator where a digit should be
-    if ( ( (first > 0u)      &&
-           (digits == first) &&
-           (!( (floating)               &&
-               (first < _d->length)     &&
-               (_d->text[first] == '.') &&
+    if ( ( (first > 0u)       &&
+           (digits == first)  &&
+           (!( (floating)                &&
+               (first < _d->length)      &&
+               (_d->text[first] == '.')  &&
                (d_internal_is_run_digit(_d->text[first + 1u],
                                         16u)) )) ) ||
          ( (end < _d->length) &&
@@ -1189,8 +1189,8 @@ d_internal_braced(
 
     *_out_value = value;
 
-    return ( (at > (_at + 1u)) &&
-             (at < _end)       &&
+    return ( (at > (_at + 1u))  &&
+             (at < _end)        &&
              (_d->text[at] == '}') )
            ? (at + 1u)
            : 0u;
@@ -1303,10 +1303,10 @@ d_internal_ucn_allowed(
         return false;
     }
 
-    return ( (_code >= 0xA0u) ||
-             (_code == 0x24u) ||
-             (_code == 0x40u) ||
-             (_code == 0x60u) ||
+    return ( (_code >= 0xA0u)  ||
+             (_code == 0x24u)  ||
+             (_code == 0x40u)  ||
+             (_code == 0x60u)  ||
              (d_lex_dialect_has(_d->dialect,
                                 D_LEX_FEATURE_UCN_ANY_LITERAL)) );
 }
@@ -1346,8 +1346,8 @@ d_internal_ucn(
                                              _at + 2u,
                                              _end) : 0u;
     }
-    else if ( (marker == 'u') &&
-              (braced)        &&
+    else if ( (marker == 'u')  &&
+              (braced)         &&
               (d_lex_dialect_has(_d->dialect,
                                  D_LEX_FEATURE_DELIMITED_ESCAPE)) )
     {
@@ -1420,10 +1420,10 @@ d_internal_numeric_escape(
 {
     const char     marker = _d->text[_at + 1u];
     const bool     hex    = (marker == 'x');
-    const bool     braced = ( ((_at + 2u) < _end)         &&
-                              (_d->text[_at + 2u] == '{') &&
+    const bool     braced = ( ((_at + 2u) < _end)          &&
+                              (_d->text[_at + 2u] == '{')  &&
                               ( (hex) ||
-                                (marker == 'o') )         &&
+                                (marker == 'o') )          &&
                               (d_lex_dialect_has(
                                    _d->dialect,
                                    D_LEX_FEATURE_DELIMITED_ESCAPE)) );
@@ -1513,9 +1513,9 @@ d_internal_escape(
     }
 
     // an octal or hex escape, `\o{}` where the dialect has it
-    if ( (marker == 'x')     ||
+    if ( (marker == 'x')      ||
          ( (marker >= '0') &&
-           (marker <= '7') ) ||
+           (marker <= '7') )  ||
          ( (marker == 'o') &&
            (d_lex_dialect_has(_d->dialect,
                               D_LEX_FEATURE_DELIMITED_ESCAPE)) ) )
@@ -1527,8 +1527,8 @@ d_internal_escape(
     }
 
     // a universal character name, `\N{}` where the dialect has it
-    if ( (marker == 'u') ||
-         (marker == 'U') ||
+    if ( (marker == 'u')  ||
+         (marker == 'U')  ||
          ( (marker == 'N') &&
            (d_lex_dialect_has(_d->dialect,
                               D_LEX_FEATURE_NAMED_ESCAPE)) ) )
@@ -1559,7 +1559,11 @@ d_internal_escape(
 }
 
 /**
- * @brief Reads one c-char or s-char: an escape, or a source character.
+ * @brief Reads one c-char or s-char: an escape, or a source character. A
+ *        line ending in a raw literal is one newline, as phase 1 reads every
+ *        line ending ([lex.string]: a source-file new-line in a raw string
+ *        literal is a new-line in the literal), so CR LF and a lone CR read
+ *        as LF, whatever the checkout.
  *
  * @param[in,out] _d    the decode.
  * @param[in]     _at   where it begins.
@@ -1578,14 +1582,30 @@ d_internal_c_char(
 )
 {
     // an escape, outside a raw literal
-    if ( (!_raw)                 &&
-         (_d->text[_at] == '\\') &&
+    if ( (!_raw)                  &&
+         (_d->text[_at] == '\\')  &&
          ((_at + 1u) < _end) )
     {
         return d_internal_escape(_d,
                                  _at,
                                  _end,
                                  _out);
+    }
+
+    // a line ending, which only a raw literal holds: one newline
+    if ( (_raw)  &&
+         (_d->text[_at] == '\r') )
+    {
+        const bool paired = ( ((_at + 1u) < _end)  &&
+                              (_d->text[_at + 1u] == '\n') );
+
+        _out->value       = (uint32_t)'\n';
+        _out->units       = d_internal_units_of(_d,
+                                                _d->out->encoding,
+                                                (uint32_t)'\n');
+        _out->unit_escape = false;
+
+        return _at + (paired ? 2u : 1u);
     }
 
     uint32_t     code  = (uint32_t)(unsigned char)_d->text[_at];
@@ -1617,8 +1637,8 @@ d_internal_encoding_prefix(
 )
 {
     // `u8`
-    if ( (_d->length > 2u)    &&
-         (_d->text[0] == 'u') &&
+    if ( (_d->length > 2u)     &&
+         (_d->text[0] == 'u')  &&
          (_d->text[1] == '8') )
     {
         _d->out->encoding = D_LEX_ENCODING_UTF8;
@@ -1835,9 +1855,9 @@ d_internal_accumulate(
     // clang do; the caller counts units, so two units mean a pair
     if (_encoding != D_LEX_ENCODING_ORDINARY)
     {
-        return ( (_char->units == 2u)     &&
-                 (!_char->unit_escape)    &&
-                 (_char->value > 0xFFFFu) &&
+        return ( (_char->units == 2u)      &&
+                 (!_char->unit_escape)     &&
+                 (_char->value > 0xFFFFu)  &&
                  (_char->value != D_INTERNAL_UNKNOWN) )
                ? (0xDC00u | ((_char->value - 0x10000u) & 0x3FFu))
                : _char->value;
@@ -1849,8 +1869,8 @@ d_internal_accumulate(
     bytes[0] = (unsigned char)(_char->value & 0xFFu);
 
     // a character, rather than a unit escape, contributes its UTF-8 bytes
-    if ( (!_char->unit_escape) &&
-         (_char->units > 1u)   &&
+    if ( (!_char->unit_escape)  &&
+         (_char->units > 1u)    &&
          (_char->value != D_INTERNAL_UNKNOWN) )
     {
         const uint32_t code = _char->value;
@@ -1987,11 +2007,11 @@ d_lex_literal_decode(
 )
 {
     // parameter validation first
-    if ( (!_context)          ||
-         (!_context->dialect) ||
-         (!_token)            ||
-         (!_spelling)         ||
-         (!_out)              ||
+    if ( (!_context)           ||
+         (!_context->dialect)  ||
+         (!_token)             ||
+         (!_spelling)          ||
+         (!_out)               ||
          (_length == 0u) )
     {
         return false;

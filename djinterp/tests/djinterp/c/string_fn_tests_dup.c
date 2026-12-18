@@ -43,8 +43,8 @@ bool d_tests_string_fn_strdup(struct dj_test_suite* _suite)
     // test 1: normal duplication
     const char* source1 = D_TEST_DSTRING_MEDIUM_STR;
     dup1 = d_strdup(source1);
-    test_normal_dup = (dup1 != NULL) &&
-                     (strcmp(dup1, source1) == 0) &&
+    test_normal_dup = (dup1 != NULL)               &&
+                     (strcmp(dup1, source1) == 0)  &&
                      (dup1 != source1);
 
     // test 2: NULL input
@@ -53,8 +53,8 @@ bool d_tests_string_fn_strdup(struct dj_test_suite* _suite)
 
     // test 3: empty string
     dup3 = d_strdup("");
-    test_empty_string = (dup3 != NULL) &&
-                       (dup3[0] == '\0') &&
+    test_empty_string = (dup3 != NULL)             &&
+                       (dup3[0] == '\0')           &&
                        (strlen(dup3) == 0);
 
     // test 4: independence (modify original after dup)
@@ -71,13 +71,13 @@ bool d_tests_string_fn_strdup(struct dj_test_suite* _suite)
     // test 5: special characters
     char special[] = "Tab\there\nNewline\r\nCRLF";
     char* dup5 = d_strdup(special);
-    test_special_chars = (dup5 != NULL) &&
+    test_special_chars = (dup5 != NULL)            &&
                          (strcmp(dup5, special) == 0);
 
     // test 6: memory is actually allocated (different pointers)
     const char* source6 = D_TEST_DSTRING_SHORT_STR;
     char* dup6 = d_strdup(source6);
-    test_memory_allocated = (dup6 != NULL) &&
+    test_memory_allocated = (dup6 != NULL)         &&
                            (dup6 != source6);
 
     // cleanup
@@ -145,20 +145,20 @@ bool d_tests_string_fn_strndup(struct dj_test_suite* _suite)
 
     // test 1: partial duplication (first 5 chars of "Hello, World!")
     dup1 = d_strndup(D_TEST_DSTRING_MEDIUM_STR, 5);
-    test_partial_dup = (dup1 != NULL) &&
-                      (strcmp(dup1, "Hello") == 0) &&
+    test_partial_dup = (dup1 != NULL)                             &&
+                      (strcmp(dup1, "Hello") == 0)                &&
                       (strlen(dup1) == 5);
 
     // test 2: null termination
     dup2 = d_strndup("Testing123", 4);
-    test_null_termination = (dup2 != NULL) &&
-                           (dup2[4] == '\0') &&
+    test_null_termination = (dup2 != NULL)                        &&
+                           (dup2[4] == '\0')                      &&
                            (strcmp(dup2, "Test") == 0);
 
     // test 3: n larger than string length
     dup3 = d_strndup(D_TEST_DSTRING_SHORT_STR, 100);
-    test_n_larger = (dup3 != NULL) &&
-                   (strcmp(dup3, D_TEST_DSTRING_SHORT_STR) == 0) &&
+    test_n_larger = (dup3 != NULL)                                &&
+                   (strcmp(dup3, D_TEST_DSTRING_SHORT_STR) == 0)  &&
                    (strlen(dup3) == strlen(D_TEST_DSTRING_SHORT_STR));
 
     // test 4: NULL input
@@ -171,8 +171,8 @@ bool d_tests_string_fn_strndup(struct dj_test_suite* _suite)
 
     // test 6: proper truncation
     char* dup6 = d_strndup(D_TEST_DSTRING_LONG_STR, 20);
-    test_truncation = (dup6 != NULL) &&
-                     (strlen(dup6) == 20) &&
+    test_truncation = (dup6 != NULL)                              &&
+                     (strlen(dup6) == 20)                         &&
                      (strncmp(dup6, D_TEST_DSTRING_LONG_STR, 20) == 0);
 
     // cleanup

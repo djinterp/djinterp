@@ -181,19 +181,19 @@ d_tests_settings_depth(
     // the signature: a name, and negation as a prefix
     if ( (d_parse_expr_define_atom(&s,
                                    D_TESTS_SETTINGS_NAME,
-                                   0u))  &&
+                                   0u))   &&
          (d_parse_expr_define_op(&s,
                                  D_TESTS_SETTINGS_NEG,
                                  D_PARSE_EXPR_FORM_PREFIX,
                                  20,
                                  D_PARSE_EXPR_ASSOC_RIGHT,
                                  0u,
-                                 "-"))   &&
+                                 "-"))    &&
          (d_parse_expr_define_token(&s,
                                     D_TESTS_SETTINGS_MINUS,
                                     D_PARSE_EXPR_OPERAND,
                                     D_TESTS_SETTINGS_NEG,
-                                    0u)) &&
+                                    0u))  &&
          (d_parse_expr_signature_seal(&s,
                                       NULL)) )
     {
@@ -276,8 +276,8 @@ d_tests_settings_defaults(void)
     D_TEST_REQUIRE(read);
     D_TEST_REQUIRE(value.integer == (int64_t)D_CFG_PARSE_EXPR_MAX_DEPTH);
     D_TEST_REQUIRE(value.source == D_OPTION_ENV_SOURCE_DEFAULT);
-    D_TEST_REQUIRE( (row)       &&
-                    (row->knob) &&
+    D_TEST_REQUIRE( (row)        &&
+                    (row->knob)  &&
                     (strcmp(row->knob,
                             "D_CFG_PARSE_EXPR_MAX_DEPTH") == 0) );
     D_TEST_REQUIRE(in_force.max_depth == (uint32_t)D_CFG_PARSE_EXPR_MAX_DEPTH);
@@ -320,12 +320,11 @@ d_tests_settings_sources(void)
     const bool environment =
         d_option_env_registry_import(&registry,
                                      "DJINTERP_").is_ok;
-    const int  command     =
-        d_option_env_registry_take_option(&registry,
-                                          2,
-                                          argv,
-                                          &at,
-                                          &taken);
+    const int  command     = d_option_env_registry_take_option(&registry,
+                                                               2,
+                                                               argv,
+                                                               &at,
+                                                               &taken);
 
     d_tests_settings_putenv("DJINTERP_PARSE_EXPR_MAX_ERRORS",
                             NULL);
@@ -361,8 +360,8 @@ d_tests_settings_standing(void)
 
     D_TEST_REQUIRE(d_tests_settings_open(&registry));
 
-    const uint32_t errors = d_tests_settings_id(
-                                D_PARSE_SETTING_EXPR_MAX_ERRORS);
+    const uint32_t errors =
+        d_tests_settings_id(D_PARSE_SETTING_EXPR_MAX_ERRORS);
 
     memset(&forced,
            0,
@@ -532,8 +531,8 @@ d_tests_settings_parse(void)
     d_tests_settings_close();
 
     // under the limit, past it, and as given
-    if ( (under != D_PARSE_EXPR_OK)                ||
-         (over != (int)D_PARSE_EXPR_DIAG_TOO_DEEP) ||
+    if ( (under != D_PARSE_EXPR_OK)                 ||
+         (over != (int)D_PARSE_EXPR_DIAG_TOO_DEEP)  ||
          (given != D_PARSE_EXPR_OK) )
     {
         D_TEST_NOTE("under %d, over %d, given %d",
@@ -644,12 +643,11 @@ d_tests_settings_switches(void)
     const bool environment =
         d_option_env_registry_import(&registry,
                                      "DJINTERP_").is_ok;
-    const int  command     =
-        d_option_env_registry_take_option(&registry,
-                                          2,
-                                          argv,
-                                          &at,
-                                          &taken);
+    const int  command     = d_option_env_registry_take_option(&registry,
+                                                               2,
+                                                               argv,
+                                                               &at,
+                                                               &taken);
 
     d_tests_settings_putenv("DJINTERP_PARSE_DIAG_TEXT",
                             NULL);
@@ -666,12 +664,12 @@ d_tests_settings_switches(void)
     D_TEST_REQUIRE( (value.integer != 0) ==
                     (D_CFG_PARSE_DIAG_TEXT != 0) );
     D_TEST_REQUIRE(value.source == D_OPTION_ENV_SOURCE_DEFAULT);
-    D_TEST_REQUIRE( (row)       &&
-                    (row->knob) &&
+    D_TEST_REQUIRE( (row)        &&
+                    (row->knob)  &&
                     (strcmp(row->knob,
                             "D_CFG_PARSE_DIAG_TEXT") == 0) );
-    D_TEST_REQUIRE( (log)       &&
-                    (log->knob) &&
+    D_TEST_REQUIRE( (log)        &&
+                    (log->knob)  &&
                     (strcmp(log->knob,
                             "D_CFG_PARSE_LOG") == 0) );
     D_TEST_REQUIRE(file);

@@ -50,8 +50,16 @@
 * d_option_env_generation and reads again when it moves, which covers the
 * frame's parents too.
 *
-*   A frame belongs to one thread at a time while it is written; frames that
-* are only read may be shared. Nothing here allocates.
+*   By default (D_CFG_OPTION_THREADSAFE 0) a frame belongs to one thread at a
+* time while it is written; frames that are only read may be shared: set
+* them up, then run. With 1 a change takes a lock and waits for any other,
+* and a read takes none: it reads again when a change ran across it, so it
+* never answers half of one. With 2 a mutex covers every read and change.
+* Either way the lock covers every frame at once, a read walks parents
+* under it, and a frame's text stays where it was written until the frame
+* is initialized again, so a reader may keep what d_option_env_text gave
+* it. A frame is still made, declared and given its parent before it is
+* shared, and outlives its readers. Nothing here allocates.
 *
 *   The option core's 64-bit floor holds here: below it this header compiles
 * to nothing (option_common.h).
@@ -78,13 +86,14 @@
 * D_CFG_OPTION_ENV_GETENV, the build's reader; D_CFG_OPTION_ENV_IMPORT_REPORT,
 * the stock report of an import's failures; D_CFG_OPTION_ENV_SCOPED_IMPORT,
 * scopes read from scoped names; D_CFG_OPTION_ENV_DJIN_TEXT, a djin's text
-* arena.
+* arena; D_CFG_OPTION_THREADSAFE, reading while a thread changes a frame
+* (with 1 or 2, a build links c/sync's datomic.c and dmutex.c).
 *
 *
 * path:      /inc/djinterp/c/option/option_env.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -173,7 +182,8 @@ TABLE OF CONTENTS
 #include "./option_common.h"                       // struct dj_option,
                                                    // dj_option_result
 #include "./option_set_common.h"                   // struct dj_option_set
-#include "../../config/c/option/cfg_option_env.h"  // the import's report
+#include "../../config/c/option/cfg_option_env.h"  // the import's report,
+                                                   // the threads' lock
 // re_std
 #include "../../../re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64: the floor;
                                                 // int64_t, uint32_t, int32_t,

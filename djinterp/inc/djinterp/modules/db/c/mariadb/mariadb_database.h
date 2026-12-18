@@ -75,6 +75,7 @@ bool d_mariadb_has_database(
     struct dj_mariadb* _db,
     const char*        _name
 ) D_NOTHROW;
+
 int d_mariadb_has_database_s(
     struct dj_mariadb* _db,
     const char*        _name,
@@ -98,6 +99,7 @@ int d_mariadb_create_database(
     const char*        _name,
     unsigned           _flags
 ) D_NOTHROW;
+
 /**
  * @brief Drops a database and everything in it.
  *
@@ -150,6 +152,7 @@ int d_mariadb_use_database(
     struct dj_mariadb* _db,
     const char*        _name
 ) D_NOTHROW;
+
 int d_mariadb_current_database(
     struct dj_mariadb* _db,
     char**             _name

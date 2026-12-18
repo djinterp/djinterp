@@ -25,7 +25,7 @@
 *
 * OPTIONS
 * -------
-*   None.
+*   None: nothing in this header is chosen at run time.
 *
 * CONFIGURATION
 * -------------
@@ -37,7 +37,7 @@
 * path:      /inc/djinterp/modules/db/c/mariadb/mariadb_maintenance.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.10.23
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -87,6 +87,7 @@ int d_mariadb_analyze_table(
     const char*        _schema,
     const char*        _table
 ) D_NOTHROW;
+
 int d_mariadb_optimize_table(
     struct dj_mariadb* _db,
     const char*        _schema,
@@ -104,6 +105,7 @@ int d_mariadb_check_table(
     const char*        _table,
     bool*              _ok
 ) D_NOTHROW;
+
 int d_mariadb_checksum_table(
     struct dj_mariadb* _db,
     const char*        _schema,

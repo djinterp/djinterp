@@ -145,9 +145,9 @@ bool tests_scoped_clear_unpublishes()
 
     const bool reusable = domain.is_protected(&object);
 
-    return ( protected_before &&
-             cleared_after    &&
-             guard.valid()    &&
+    return ( protected_before  &&
+             cleared_after     &&
+             guard.valid()     &&
              reusable );
 #else
     return true;

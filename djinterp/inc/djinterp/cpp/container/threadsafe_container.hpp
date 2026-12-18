@@ -823,8 +823,8 @@ struct is_seqlock_container<Container, std::void_t<
                      typename Container::value_type*>::value
     >::type
 >> : std::integral_constant<bool,
-         ( (is_seqlock_element<typename Container::value_type>::value) &&
-           (std::is_default_constructible<Container>::value) &&
+         ( (is_seqlock_element<typename Container::value_type>::value)  &&
+           (std::is_default_constructible<Container>::value)            &&
            (Container::extent > 0) )>
 {};
 
@@ -1232,9 +1232,9 @@ private:
     static
     void m_spin_pause() noexcept
     {
-    #if defined(__x86_64__) || \
-        defined(_M_X64)     || \
-        defined(__i386__)   || \
+    #if defined(__x86_64__)  || \
+        defined(_M_X64)      || \
+        defined(__i386__)    || \
         defined(_M_IX86)
         #if defined(_MSC_VER)
             _mm_pause();
@@ -1280,8 +1280,7 @@ cas_loop(
 {
     DExponentialBackoff backoff{};
 
-    Type current = _target.load(
-        std::memory_order_acquire);
+    Type current = _target.load(std::memory_order_acquire);
 
     unsigned attempt = 0;
 
@@ -1563,9 +1562,8 @@ template<typename Container,
 class DLockedRange
 {
 public:
-    using const_iterator =
-        decltype(std::begin(
-            std::declval<const Container&>()));
+    using const_iterator = decltype(std::begin(
+                               std::declval<const Container&>()));
 
     DLockedRange(
         const Container&             _c,

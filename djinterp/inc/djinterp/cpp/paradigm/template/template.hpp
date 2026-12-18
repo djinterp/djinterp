@@ -43,13 +43,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it; below C++14 it is empty.
+*   None: no knob of its own changes it. Below C++14 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/paradigm/template/template.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.13
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -335,8 +335,7 @@ struct is_source_transformer
  */
 template<typename Transformer,
          typename Source>
-D_NODISCARD
-D_CONSTEXPR
+D_NODISCARD D_CONSTEXPR
 auto
 evaluate(
     Transformer&& _g,
@@ -855,8 +854,7 @@ NS_END  // internal
  */
 template<typename    First,
          typename... Rest>
-D_NODISCARD
-D_CONSTEXPR
+D_NODISCARD D_CONSTEXPR
 internal::reader_chain_helper<clean_t<First>, clean_t<Rest>...>
 reader_stages(
     First&&   _first,
@@ -954,8 +952,7 @@ public:
      *
      * @return `true` if it did.
      */
-    D_NODISCARD
-    D_CONSTEXPR
+    D_NODISCARD D_CONSTEXPR
     bool is_ok() const
     {
         return m_ok;
@@ -967,8 +964,7 @@ public:
      *
      * @return `true` if it did.
      */
-    D_NODISCARD
-    D_CONSTEXPR
+    D_NODISCARD D_CONSTEXPR
     bool is_err() const
     {
         return !m_ok;
@@ -980,9 +976,7 @@ public:
      *
      * @return `true` if it did.
      */
-    D_NODISCARD
-    D_CONSTEXPR
-    explicit
+    D_NODISCARD explicit D_CONSTEXPR
     operator bool() const
     {
         return m_ok;
@@ -996,8 +990,7 @@ public:
      *
      * Defined only when is_ok().
      */
-    D_NODISCARD
-    D_CONSTEXPR
+    D_NODISCARD D_CONSTEXPR
     const Result& value() const
     {
         return m_value;
@@ -1009,8 +1002,7 @@ public:
      *
      * @return a const reference to it.
      */
-    D_NODISCARD
-    D_CONSTEXPR
+    D_NODISCARD D_CONSTEXPR
     const Source& remaining() const
     {
         return m_remaining;
@@ -1024,8 +1016,7 @@ public:
      *
      * Defined only when is_err().
      */
-    D_NODISCARD
-    D_CONSTEXPR
+    D_NODISCARD D_CONSTEXPR
     const Error& error() const
     {
         return m_error;

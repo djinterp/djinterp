@@ -73,30 +73,30 @@ namespace
     D_CONSTEXPR
     bool every_distinct_pair()
     {
-        return ( both_ways<_Rel, DNoneStrategyTag, DLockedStrategyTag>()   &&
-                 both_ways<_Rel, DNoneStrategyTag, DCowStrategyTag>()      &&
-                 both_ways<_Rel, DNoneStrategyTag, DRcuStrategyTag>()      &&
-                 both_ways<_Rel, DNoneStrategyTag, DAtomicStrategyTag>()   &&
-                 both_ways<_Rel, DNoneStrategyTag, DHazardStrategyTag>()   &&
-                 both_ways<_Rel, DNoneStrategyTag, DHybridStrategyTag>()   &&
+        return ( both_ways<_Rel, DNoneStrategyTag, DLockedStrategyTag>()    &&
+                 both_ways<_Rel, DNoneStrategyTag, DCowStrategyTag>()       &&
+                 both_ways<_Rel, DNoneStrategyTag, DRcuStrategyTag>()       &&
+                 both_ways<_Rel, DNoneStrategyTag, DAtomicStrategyTag>()    &&
+                 both_ways<_Rel, DNoneStrategyTag, DHazardStrategyTag>()    &&
+                 both_ways<_Rel, DNoneStrategyTag, DHybridStrategyTag>()    &&
 
-                 both_ways<_Rel, DLockedStrategyTag, DCowStrategyTag>()    &&
-                 both_ways<_Rel, DLockedStrategyTag, DRcuStrategyTag>()    &&
-                 both_ways<_Rel, DLockedStrategyTag, DAtomicStrategyTag>() &&
-                 both_ways<_Rel, DLockedStrategyTag, DHazardStrategyTag>() &&
-                 both_ways<_Rel, DLockedStrategyTag, DHybridStrategyTag>() &&
+                 both_ways<_Rel, DLockedStrategyTag, DCowStrategyTag>()     &&
+                 both_ways<_Rel, DLockedStrategyTag, DRcuStrategyTag>()     &&
+                 both_ways<_Rel, DLockedStrategyTag, DAtomicStrategyTag>()  &&
+                 both_ways<_Rel, DLockedStrategyTag, DHazardStrategyTag>()  &&
+                 both_ways<_Rel, DLockedStrategyTag, DHybridStrategyTag>()  &&
 
-                 both_ways<_Rel, DCowStrategyTag, DRcuStrategyTag>()       &&
-                 both_ways<_Rel, DCowStrategyTag, DAtomicStrategyTag>()    &&
-                 both_ways<_Rel, DCowStrategyTag, DHazardStrategyTag>()    &&
-                 both_ways<_Rel, DCowStrategyTag, DHybridStrategyTag>()    &&
+                 both_ways<_Rel, DCowStrategyTag, DRcuStrategyTag>()        &&
+                 both_ways<_Rel, DCowStrategyTag, DAtomicStrategyTag>()     &&
+                 both_ways<_Rel, DCowStrategyTag, DHazardStrategyTag>()     &&
+                 both_ways<_Rel, DCowStrategyTag, DHybridStrategyTag>()     &&
 
-                 both_ways<_Rel, DRcuStrategyTag, DAtomicStrategyTag>()    &&
-                 both_ways<_Rel, DRcuStrategyTag, DHazardStrategyTag>()    &&
-                 both_ways<_Rel, DRcuStrategyTag, DHybridStrategyTag>()    &&
+                 both_ways<_Rel, DRcuStrategyTag, DAtomicStrategyTag>()     &&
+                 both_ways<_Rel, DRcuStrategyTag, DHazardStrategyTag>()     &&
+                 both_ways<_Rel, DRcuStrategyTag, DHybridStrategyTag>()     &&
 
-                 both_ways<_Rel, DAtomicStrategyTag, DHazardStrategyTag>() &&
-                 both_ways<_Rel, DAtomicStrategyTag, DHybridStrategyTag>() &&
+                 both_ways<_Rel, DAtomicStrategyTag, DHazardStrategyTag>()  &&
+                 both_ways<_Rel, DAtomicStrategyTag, DHybridStrategyTag>()  &&
 
                  both_ways<_Rel, DHazardStrategyTag, DHybridStrategyTag>() );
     }
@@ -153,14 +153,14 @@ tests_tags_are_identical_to_themselves
 bool tests_tags_are_identical_to_themselves()
 {
     D_CONSTEXPR bool reflexive =
-        ( std::is_same<DNoneStrategyTag, DNoneStrategyTag>::value          &&
-          std::is_same<DLockedStrategyTag, DLockedStrategyTag>::value      &&
-          std::is_same<DCowStrategyTag, DCowStrategyTag>::value            &&
-          std::is_same<DRcuStrategyTag, DRcuStrategyTag>::value            &&
-          std::is_same<DAtomicStrategyTag, DAtomicStrategyTag>::value      &&
-          std::is_same<DHazardStrategyTag, DHazardStrategyTag>::value      &&
-          std::is_same<DHybridStrategyTag, DHybridStrategyTag>::value      &&
-          std::is_convertible<DCowStrategyTag, DCowStrategyTag>::value     &&
+        ( std::is_same<DNoneStrategyTag, DNoneStrategyTag>::value       &&
+          std::is_same<DLockedStrategyTag, DLockedStrategyTag>::value   &&
+          std::is_same<DCowStrategyTag, DCowStrategyTag>::value         &&
+          std::is_same<DRcuStrategyTag, DRcuStrategyTag>::value         &&
+          std::is_same<DAtomicStrategyTag, DAtomicStrategyTag>::value   &&
+          std::is_same<DHazardStrategyTag, DHazardStrategyTag>::value   &&
+          std::is_same<DHybridStrategyTag, DHybridStrategyTag>::value   &&
+          std::is_convertible<DCowStrategyTag, DCowStrategyTag>::value  &&
           std::is_base_of<DHybridStrategyTag, DHybridStrategyTag>::value );
 
     static_assert(reflexive, "a tag must be identical to itself");
@@ -212,12 +212,12 @@ tests_tag_dispatch_selects_the_matching_overload
 bool tests_tag_dispatch_selects_the_matching_overload()
 {
     const bool selected =
-        ( (dispatch_on(DNoneStrategyTag())   == 0) &&
-          (dispatch_on(DLockedStrategyTag()) == 1) &&
-          (dispatch_on(DCowStrategyTag())    == 2) &&
-          (dispatch_on(DRcuStrategyTag())    == 3) &&
-          (dispatch_on(DAtomicStrategyTag()) == 4) &&
-          (dispatch_on(DHazardStrategyTag()) == 5) &&
+        ( (dispatch_on(DNoneStrategyTag())   == 0)  &&
+          (dispatch_on(DLockedStrategyTag()) == 1)  &&
+          (dispatch_on(DCowStrategyTag())    == 2)  &&
+          (dispatch_on(DRcuStrategyTag())    == 3)  &&
+          (dispatch_on(DAtomicStrategyTag()) == 4)  &&
+          (dispatch_on(DHazardStrategyTag()) == 5)  &&
           (dispatch_on(DHybridStrategyTag()) == 6) );
 
     return selected;
@@ -258,12 +258,12 @@ tests_tags_key_template_specializations
 bool tests_tags_key_template_specializations()
 {
     D_CONSTEXPR bool keyed =
-        ( (strategy_tag_index<DNoneStrategyTag>::value   == 0) &&
-          (strategy_tag_index<DLockedStrategyTag>::value == 1) &&
-          (strategy_tag_index<DCowStrategyTag>::value    == 2) &&
-          (strategy_tag_index<DRcuStrategyTag>::value    == 3) &&
-          (strategy_tag_index<DAtomicStrategyTag>::value == 4) &&
-          (strategy_tag_index<DHazardStrategyTag>::value == 5) &&
+        ( (strategy_tag_index<DNoneStrategyTag>::value   == 0)  &&
+          (strategy_tag_index<DLockedStrategyTag>::value == 1)  &&
+          (strategy_tag_index<DCowStrategyTag>::value    == 2)  &&
+          (strategy_tag_index<DRcuStrategyTag>::value    == 3)  &&
+          (strategy_tag_index<DAtomicStrategyTag>::value == 4)  &&
+          (strategy_tag_index<DHazardStrategyTag>::value == 5)  &&
           (strategy_tag_index<DHybridStrategyTag>::value == 6) );
 
     D_CONSTEXPR bool primary_answers =
@@ -290,12 +290,12 @@ tests_the_header_declares_exactly_seven_tags
 bool tests_the_header_declares_exactly_seven_tags()
 {
     D_CONSTEXPR bool all_are_tags =
-        ( is_strategy_tag<DNoneStrategyTag>::value   &&
-          is_strategy_tag<DLockedStrategyTag>::value &&
-          is_strategy_tag<DCowStrategyTag>::value    &&
-          is_strategy_tag<DRcuStrategyTag>::value    &&
-          is_strategy_tag<DAtomicStrategyTag>::value &&
-          is_strategy_tag<DHazardStrategyTag>::value &&
+        ( is_strategy_tag<DNoneStrategyTag>::value    &&
+          is_strategy_tag<DLockedStrategyTag>::value  &&
+          is_strategy_tag<DCowStrategyTag>::value     &&
+          is_strategy_tag<DRcuStrategyTag>::value     &&
+          is_strategy_tag<DAtomicStrategyTag>::value  &&
+          is_strategy_tag<DHazardStrategyTag>::value  &&
           is_strategy_tag<DHybridStrategyTag>::value );
 
     // the seven indices, summed: 0+1+2+3+4+5+6 == 21 only if each slot is hit
@@ -311,8 +311,8 @@ bool tests_the_header_declares_exactly_seven_tags()
           strategy_tag_index<DHybridStrategyTag>::value );
 
     D_CONSTEXPR bool closed =
-        ( all_are_tags               &&
-          (index_sum == 21)          &&
+        ( all_are_tags       &&
+          (index_sum == 21)  &&
           (k_strategy_tag_count == 7) );
 
     static_assert(closed, "the header must declare exactly seven tags");
@@ -372,8 +372,8 @@ bool tests_tags_compose_by_multiple_inheritance()
     static_assert(derives_from_both && still_empty,
                   "two empty tags must compose into an empty type");
 
-    return ( derives_from_both &&
-             still_empty       &&
+    return ( derives_from_both  &&
+             still_empty        &&
              not_itself_a_tag );
 }
 
@@ -390,11 +390,11 @@ tests_hybrid_is_a_peer_not_a_composite
 bool tests_hybrid_is_a_peer_not_a_composite()
 {
     D_CONSTEXPR bool no_base =
-        ( !std::is_base_of<DNoneStrategyTag, DHybridStrategyTag>::value   &&
-          !std::is_base_of<DLockedStrategyTag, DHybridStrategyTag>::value &&
-          !std::is_base_of<DCowStrategyTag, DHybridStrategyTag>::value    &&
-          !std::is_base_of<DRcuStrategyTag, DHybridStrategyTag>::value    &&
-          !std::is_base_of<DAtomicStrategyTag, DHybridStrategyTag>::value &&
+        ( !std::is_base_of<DNoneStrategyTag, DHybridStrategyTag>::value    &&
+          !std::is_base_of<DLockedStrategyTag, DHybridStrategyTag>::value  &&
+          !std::is_base_of<DCowStrategyTag, DHybridStrategyTag>::value     &&
+          !std::is_base_of<DRcuStrategyTag, DHybridStrategyTag>::value     &&
+          !std::is_base_of<DAtomicStrategyTag, DHybridStrategyTag>::value  &&
           !std::is_base_of<DHazardStrategyTag, DHybridStrategyTag>::value );
 
     D_CONSTEXPR bool shaped_like_its_peers =
@@ -406,8 +406,8 @@ bool tests_hybrid_is_a_peer_not_a_composite()
 
     static_assert(no_base, "hybrid must not derive from another tag");
 
-    return ( no_base                  &&
-             shaped_like_its_peers    &&
+    return ( no_base                &&
+             shaped_like_its_peers  &&
              dispatches_unambiguously );
 }
 
@@ -424,14 +424,14 @@ tests_the_tag_predicate_rejects_non_tags
 bool tests_the_tag_predicate_rejects_non_tags()
 {
     D_CONSTEXPR bool rejected =
-        ( !is_strategy_tag<int>::value                &&
-          !is_strategy_tag<void>::value               &&
-          !is_strategy_tag<std::size_t>::value        &&
-          !is_strategy_tag<DNoneStrategyTag*>::value  &&
-          !is_strategy_tag<DCowStrategyTag&>::value   &&
-          !is_strategy_tag<const DRcuStrategyTag>::value &&
-          !is_strategy_tag<mock_untagged>::value       &&
-          !is_strategy_tag<locked_and_cow>::value      &&
+        ( !is_strategy_tag<int>::value                    &&
+          !is_strategy_tag<void>::value                   &&
+          !is_strategy_tag<std::size_t>::value            &&
+          !is_strategy_tag<DNoneStrategyTag*>::value      &&
+          !is_strategy_tag<DCowStrategyTag&>::value       &&
+          !is_strategy_tag<const DRcuStrategyTag>::value  &&
+          !is_strategy_tag<mock_untagged>::value          &&
+          !is_strategy_tag<locked_and_cow>::value         &&
           !is_strategy_tag<derived_cow>::value );
 
     static_assert(rejected, "only the seven tags may satisfy is_strategy_tag");

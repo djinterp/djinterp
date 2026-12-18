@@ -267,12 +267,12 @@ d_internal_sodium_sign(
 
     (void)_alg;
 
-    if ( (na->seed_keypair(public_key, secret, _seed) == 0) &&
+    if ( (na->seed_keypair(public_key, secret, _seed) == 0)  &&
          (na->sign(_signature,
                    &written,
                    _message,
                    (unsigned long long)_size,
-                   secret) == 0) &&
+                   secret) == 0)                             &&
          (written == 64u) )
     {
         status = D_CRYPTO_STATUS_OK;
@@ -414,9 +414,9 @@ d_internal_sodium_algorithms(
 {
     uint32_t algorithms = 0;
 
-    if ( (_na->sha256_bytes) &&
-         (_na->sha256_init) &&
-         (_na->sha256_update) &&
+    if ( (_na->sha256_bytes)   &&
+         (_na->sha256_init)    &&
+         (_na->sha256_update)  &&
          (_na->sha256_final) )
     {
         _na->state256 = _na->sha256_bytes();
@@ -427,9 +427,9 @@ d_internal_sodium_algorithms(
         }
     }
 
-    if ( (_na->sha512_bytes) &&
-         (_na->sha512_init) &&
-         (_na->sha512_update) &&
+    if ( (_na->sha512_bytes)   &&
+         (_na->sha512_init)    &&
+         (_na->sha512_update)  &&
          (_na->sha512_final) )
     {
         _na->state512 = _na->sha512_bytes();
@@ -440,8 +440,8 @@ d_internal_sodium_algorithms(
         }
     }
 
-    if ( (_na->seed_keypair) &&
-         (_na->sign) &&
+    if ( (_na->seed_keypair)  &&
+         (_na->sign)          &&
          (_na->verify) )
     {
         algorithms |= D_CRYPTO_ALG_BIT(D_CRYPTO_ALG_ED25519);

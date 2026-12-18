@@ -317,8 +317,8 @@ d_nts_register(
 {
     struct dj_option_env_registry* const registry =
         (_registry != NULL) ? _registry : d_option_env_registry();
-    struct dj_option_result result = d_option_fail(
-                                         D_OPTION_STATUS_INVALID_ARGUMENT);
+    struct dj_option_result result =
+        d_option_fail(D_OPTION_STATUS_INVALID_ARGUMENT);
 
     for (int id = 0; id < (int)D_NTS_DJINS; ++id)
     {
@@ -382,36 +382,36 @@ d_internal_nts_int(
 d_nts_apply
   Each flag variable becomes its module's bit by multiplying the bool, 0 or
 1, by the bit, so no branch is needed. Latin's forms go through
-nts_la_set_program_large, which checks them once more: a value its djin
+d_nts_la_set_program_large, which checks them once more: a value its djin
 accepted is always in range, so the call cannot refuse.
 */
 void
 d_nts_apply(void)
 {
-    nts_set_program_flags(
+    d_nts_set_program_flags(
         (d_internal_nts_bool(D_NTS_DJIN_EN,
                              0u) * (unsigned)D_NTS_FLAG_HYPHENS) |
         (d_internal_nts_bool(D_NTS_DJIN_EN,
                              1u) * (unsigned)D_NTS_FLAG_COMMAS) |
         (d_internal_nts_bool(D_NTS_DJIN_EN,
                              2u) * (unsigned)D_NTS_FLAG_AND));
-    nts_es_set_program_flags(d_internal_nts_bool(D_NTS_DJIN_ES,
-                                                 0u) *
-                             (unsigned)D_NTS_ES_FLAG_GROUP_DOTS);
-    nts_fr_set_program_flags(
+    d_nts_es_set_program_flags(d_internal_nts_bool(D_NTS_DJIN_ES,
+                                                   0u) *
+                               (unsigned)D_NTS_ES_FLAG_GROUP_DOTS);
+    d_nts_fr_set_program_flags(
         (d_internal_nts_bool(D_NTS_DJIN_FR,
                              0u) *
          (unsigned)D_NTS_FR_FLAG_HYPHENS) |
         (d_internal_nts_bool(D_NTS_DJIN_FR,
                              1u) *
          (unsigned)D_NTS_FR_FLAG_COMMAS));
-    nts_it_set_program_flags(d_internal_nts_bool(D_NTS_DJIN_IT,
-                                                 0u) *
-                             (unsigned)D_NTS_IT_FLAG_GROUP_DOTS);
-    nts_pt_set_program_flags(d_internal_nts_bool(D_NTS_DJIN_PT,
-                                                 0u) *
-                             (unsigned)D_NTS_PT_FLAG_GROUP_DOTS);
-    nts_la_set_program_flags(
+    d_nts_it_set_program_flags(d_internal_nts_bool(D_NTS_DJIN_IT,
+                                                   0u) *
+                               (unsigned)D_NTS_IT_FLAG_GROUP_DOTS);
+    d_nts_pt_set_program_flags(d_internal_nts_bool(D_NTS_DJIN_PT,
+                                                   0u) *
+                               (unsigned)D_NTS_PT_FLAG_GROUP_DOTS);
+    d_nts_la_set_program_flags(
         (d_internal_nts_bool(D_NTS_DJIN_LA,
                              0u) *
          (unsigned)D_NTS_LA_FLAG_COMMAS) |
@@ -425,7 +425,7 @@ d_nts_apply(void)
                                                            3u);
     large.m_limit                = (unsigned)d_internal_nts_int(D_NTS_DJIN_LA,
                                                                 4u);
-    (void)nts_la_set_program_large(&large);
+    (void)d_nts_la_set_program_large(&large);
 
     return;
 }

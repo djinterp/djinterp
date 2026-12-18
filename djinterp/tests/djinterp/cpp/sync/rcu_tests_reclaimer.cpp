@@ -106,8 +106,8 @@ bool tests_reclaimer_scan_reclaims_with_no_readers()
 
     const std::size_t reclaimed = reclaimer.scan();
 
-    return ( (reclaimed == 1) &&
-             (deleted == 1)   &&
+    return ( (reclaimed == 1)  &&
+             (deleted == 1)    &&
              (reclaimer.pending() == 0) );
 }
 
@@ -141,8 +141,8 @@ bool tests_reclaimer_active_reader_blocks_reclamation()
 
         const std::size_t reclaimed = reclaimer.scan();
 
-        ok = ( (reclaimed == 0)          &&
-               (deleted == 0)            &&
+        ok = ( (reclaimed == 0)  &&
+               (deleted == 0)    &&
                (reclaimer.pending() == 1) );
     }
 
@@ -191,8 +191,8 @@ bool tests_reclaimer_reclaims_after_reader_exits()
 
     reclaimer.unregister_reader(slot);
 
-    return ( (reclaimed == 1) &&
-             (deleted == 1)   &&
+    return ( (reclaimed == 1)  &&
+             (deleted == 1)    &&
              (reclaimer.pending() == 0) );
 }
 
@@ -283,8 +283,8 @@ bool tests_reclaimer_force_reclaim_ignores_readers()
         const std::size_t blocked = reclaimer.scan();  // reader blocks all
         reclaimer.force_reclaim();                     // ... but this does not
 
-        ok = ( (blocked == 0)             &&
-               (deleted == 3)             &&
+        ok = ( (blocked == 0)  &&
+               (deleted == 3)  &&
                (reclaimer.pending() == 0) );
     }
 
@@ -385,9 +385,9 @@ bool tests_reclaimer_scan_compacts_and_keeps_survivors()
 
         const std::size_t reclaimed = reclaimer.scan();   // frees {0,1}
 
-        first_ok = ( (reclaimed == 2)             &&
-                     (reclaimer.pending() == 2)   &&
-                     (deleted_order[0] == 0)      &&
+        first_ok = ( (reclaimed == 2)            &&
+                     (reclaimer.pending() == 2)  &&
+                     (deleted_order[0] == 0)     &&
                      (deleted_order[1] == 1) );
     }   // reader exits
 
@@ -395,9 +395,9 @@ bool tests_reclaimer_scan_compacts_and_keeps_survivors()
 
     reclaimer.unregister_reader(slot);
 
-    const bool second_ok = ( (rest == 2)                &&
-                             (reclaimer.pending() == 0) &&
-                             (deleted_order[2] == 2)    &&
+    const bool second_ok = ( (rest == 2)                 &&
+                             (reclaimer.pending() == 0)  &&
+                             (deleted_order[2] == 2)     &&
                              (deleted_order[3] == 3) );
 
     return (first_ok && second_ok);
@@ -418,9 +418,9 @@ bool tests_reclaimer_is_not_copyable_or_movable()
     typedef DDeferredReclaimer<int> reclaimer_type;
 
     D_CONSTEXPR bool pinned =
-        ( !std::is_copy_constructible<reclaimer_type>::value &&
-          !std::is_copy_assignable<reclaimer_type>::value    &&
-          !std::is_move_constructible<reclaimer_type>::value &&
+        ( !std::is_copy_constructible<reclaimer_type>::value  &&
+          !std::is_copy_assignable<reclaimer_type>::value     &&
+          !std::is_move_constructible<reclaimer_type>::value  &&
           !std::is_move_assignable<reclaimer_type>::value );
 
     static_assert(pinned,

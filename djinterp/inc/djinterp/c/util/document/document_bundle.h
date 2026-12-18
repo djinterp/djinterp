@@ -36,14 +36,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own; output packaging's knobs set a new configuration's
-* defaults.
+*   None: no knob of its own changes it. Output packaging's knobs set a new
+* configuration's defaults.
 *
 *
 * path:      /inc/djinterp/c/util/document/document_bundle.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.10
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

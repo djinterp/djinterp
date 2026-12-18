@@ -1047,8 +1047,8 @@ d_tests_ssh_toy_connect(
     dj_internal_tests_ssh_toy_starting = _toy;
 
     const bool authenticated =
-        ( (made)                                &&
-          (d_ssh_connect(_session) == D_SSH_OK) &&
+        ( (made)                                 &&
+          (d_ssh_connect(_session) == D_SSH_OK)  &&
           (d_ssh_authenticate(_session,
                               &credentials) == D_SSH_OK) );
 

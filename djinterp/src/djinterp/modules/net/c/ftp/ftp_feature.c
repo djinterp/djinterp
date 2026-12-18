@@ -7,7 +7,7 @@
 * path:      /src/djinterp/modules/net/c/ftp/ftp_feature.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_feature.h"  // corresponding header
 // std
@@ -63,14 +63,14 @@ static const struct dj_ftp_internal_feature_name FEATURES[] =
 //==============================================================================
 
 /*
-d_ftp_internal_has_token
+d_internal_has_token
   File-local: reports whether a FEAT parameter list holds a token beginning
 with `_word`, case-insensitively. Tokens split at ';', ',', and blanks,
 covering "TLS;SSL", "TLS SSL", and "TLS-C, TLS-P" alike.
 */
 D_STATIC
 bool
-d_ftp_internal_has_token(
+d_internal_has_token(
     struct dj_pack_text _list,
     const char*         _word
 )
@@ -83,9 +83,9 @@ d_ftp_internal_has_token(
         size_t end = position;
 
         // the token runs to the next separator
-        while ( (end < _list.length)                     &&
-                (_list.data[end] != ';')                 &&
-                (_list.data[end] != ',')                 &&
+        while ( (end < _list.length)      &&
+                (_list.data[end] != ';')  &&
+                (_list.data[end] != ',')  &&
                 (!d_net_ascii_is_blank(_list.data[end])) )
         {
             end++;
@@ -110,14 +110,14 @@ d_ftp_internal_has_token(
 }
 
 /*
-d_ftp_internal_feature_tokens
+d_internal_feature_tokens
   File-local: records a feature whose parameters name what it offers: AUTH's
 mechanisms - "TLS", "SSL", or variants such as "TLS-C" - "REST STREAM",
 and "MODE Z". Reports whether `_name` was one of them.
 */
 D_STATIC
 bool
-d_ftp_internal_feature_tokens(
+d_internal_feature_tokens(
     struct dj_pack_text     _name,
     struct dj_pack_text     _parameters,
     struct dj_ftp_features* _features
@@ -127,11 +127,11 @@ d_ftp_internal_feature_tokens(
     if (d_net_ascii_ieq_cstr(_name,
                              "AUTH"))
     {
-        _features->flags |= (d_ftp_internal_has_token(_parameters,
-                                                      "TLS"))
+        _features->flags |= (d_internal_has_token(_parameters,
+                                                  "TLS"))
                             ? (uint32_t)D_FTP_FEATURE_AUTH_TLS : 0u;
-        _features->flags |= (d_ftp_internal_has_token(_parameters,
-                                                      "SSL"))
+        _features->flags |= (d_internal_has_token(_parameters,
+                                                  "SSL"))
                             ? (uint32_t)D_FTP_FEATURE_AUTH_SSL : 0u;
 
         return true;
@@ -141,8 +141,8 @@ d_ftp_internal_feature_tokens(
     if (d_net_ascii_ieq_cstr(_name,
                              "REST"))
     {
-        _features->flags |= (d_ftp_internal_has_token(_parameters,
-                                                      "STREAM"))
+        _features->flags |= (d_internal_has_token(_parameters,
+                                                  "STREAM"))
                             ? (uint32_t)D_FTP_FEATURE_REST_STREAM : 0u;
 
         return true;
@@ -152,8 +152,8 @@ d_ftp_internal_feature_tokens(
     if (d_net_ascii_ieq_cstr(_name,
                              "MODE"))
     {
-        _features->flags |= (d_ftp_internal_has_token(_parameters,
-                                                      "Z"))
+        _features->flags |= (d_internal_has_token(_parameters,
+                                                  "Z"))
                             ? (uint32_t)D_FTP_FEATURE_MODE_Z : 0u;
 
         return true;
@@ -163,13 +163,13 @@ d_ftp_internal_feature_tokens(
 }
 
 /*
-d_ftp_internal_feature_lists
+d_internal_feature_lists
   File-local: records a feature whose parameters are a list kept for the
 caller: MLST's facts and LANG's languages.
 */
 D_STATIC
 void
-d_ftp_internal_feature_lists(
+d_internal_feature_lists(
     struct dj_pack_text     _name,
     struct dj_pack_text     _parameters,
     struct dj_ftp_features* _features
@@ -193,13 +193,13 @@ d_ftp_internal_feature_lists(
 }
 
 /*
-d_ftp_internal_feature
+d_internal_feature
   File-local: records one FEAT line. Names that stand alone come from the
 table; the five that carry parameters are read by the helpers above.
 */
 D_STATIC
 void
-d_ftp_internal_feature(
+d_internal_feature(
     struct dj_pack_text     _name,
     struct dj_pack_text     _parameters,
     struct dj_ftp_features* _features
@@ -220,13 +220,13 @@ d_ftp_internal_feature(
     }
 
     // names whose parameters say what is offered, else lists kept whole
-    if (!d_ftp_internal_feature_tokens(_name,
-                                       _parameters,
-                                       _features))
+    if (!d_internal_feature_tokens(_name,
+                                   _parameters,
+                                   _features))
     {
-        d_ftp_internal_feature_lists(_name,
-                                     _parameters,
-                                     _features);
+        d_internal_feature_lists(_name,
+                                 _parameters,
+                                 _features);
     }
 
     return;
@@ -281,9 +281,9 @@ d_ftp_features_parse(
             d_ftp_internal_trim(entry.data + name_length,
                                 entry.length - name_length);
 
-        d_ftp_internal_feature(name,
-                               parameters,
-                               &features);
+        d_internal_feature(name,
+                           parameters,
+                           &features);
     }
 
     *_out = features;

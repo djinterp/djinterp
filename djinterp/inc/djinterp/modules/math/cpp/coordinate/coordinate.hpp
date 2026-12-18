@@ -48,15 +48,15 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own: it compiles at every level from ISO strict C++98, as
-* coordinate.hpp's LEVELS paragraph says; its _v variable templates are from
-* C++14.
+*   None: no knob of its own changes it. It compiles at every level from ISO
+* strict C++98, as coordinate.hpp's LEVELS paragraph says; its _v variable
+* templates are from C++14.
 *
 *
 * path:      /inc/djinterp/modules/math/cpp/coordinate/coordinate.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.06
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -265,8 +265,8 @@ struct coord_convert
     typedef typename From::point_type from_point;
     typedef typename To::point_type   to_point;
 
-    D_STATIC_ASSERT(( (From::dimension == To::dimension) ||
-                      (From::is_cartesian) ||
+    D_STATIC_ASSERT(( (From::dimension == To::dimension)  ||
+                      (From::is_cartesian)                ||
                       (To::is_cartesian) ),
                     "coord_convert: dimension mismatch between coordinate "
                     "systems.");

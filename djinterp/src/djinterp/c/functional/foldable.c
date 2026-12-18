@@ -416,9 +416,9 @@ d_foldable_fold(
 )
 {
     // an unusable request folds nothing
-    if ( (!d_foldable_is_valid(_foldable)) ||
-         (!_accumulator)                   ||
-         (!_step)                          )
+    if ( (!d_foldable_is_valid(_foldable))  ||
+         (!_accumulator)                    ||
+         (!_step)                           )
     {
         return false;
     }
@@ -539,9 +539,9 @@ d_foldable_mconcat(
 )
 {
     // an unusable request writes nothing
-    if ( (!d_foldable_is_valid(_foldable)) ||
-         (!d_monoid_is_valid(_monoid))     ||
-         (!_out)                           )
+    if ( (!d_foldable_is_valid(_foldable))  ||
+         (!d_monoid_is_valid(_monoid))      ||
+         (!_out)                            )
     {
         return false;
     }

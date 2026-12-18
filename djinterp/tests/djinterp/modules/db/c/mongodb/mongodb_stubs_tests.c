@@ -144,10 +144,10 @@ bool d_tests_mongodb_stubs_no_counts(
     const struct dj_mongodb_write_counts* _counts
 )
 {
-    return ( (_counts->inserted == 0) &&
-             (_counts->matched == 0)  &&
-             (_counts->modified == 0) &&
-             (_counts->deleted == 0)  &&
+    return ( (_counts->inserted == 0)  &&
+             (_counts->matched == 0)   &&
+             (_counts->modified == 0)  &&
+             (_counts->deleted == 0)   &&
              (_counts->upserted == 0) );
 }
 
@@ -188,20 +188,20 @@ void d_tests_mongodb_stubs_results(void)
         (unsigned)D_MONGODB_DOMAIN_LAYER);
     D_TESTS_MONGODB_STUBS_CHECK(
         d_mongodb_result_code(D_MONGODB_LAYER_UNDESCRIBED) == 3u);
-    D_TESTS_MONGODB_STUBS_CHECK( (d_mongodb_result_is_client(bson)) &&
+    D_TESTS_MONGODB_STUBS_CHECK( (d_mongodb_result_is_client(bson))       &&
                                  (d_mongodb_result_domain(bson) ==
-                                  (unsigned)(D_MONGODB_DOMAIN_BSON + 1)) &&
+                                  (unsigned)(D_MONGODB_DOMAIN_BSON + 1))  &&
                                  (d_mongodb_result_code(bson) == 2u) );
     D_TESTS_MONGODB_STUBS_CHECK(
-        (!d_mongodb_result_is_client(D_DB_INVALID_ARGUMENT)) &&
-        (d_mongodb_result_domain(D_DB_INVALID_ARGUMENT) == 0u) &&
+        (!d_mongodb_result_is_client(D_DB_INVALID_ARGUMENT))    &&
+        (d_mongodb_result_domain(D_DB_INVALID_ARGUMENT) == 0u)  &&
         (d_mongodb_result_code(D_DB_INVALID_ARGUMENT) == 0u));
     D_TESTS_MONGODB_STUBS_CHECK(d_mongodb_result_code(0) == 0u);
     D_TESTS_MONGODB_STUBS_CHECK(
         (d_mongodb_result_is_unreachable(
              (int)(D_MONGODB_CLIENT_ERRORS +
-                   D_MONGODB_DOMAIN_SERVER_SELECTION * 65536u + 2u))) &&
-        (!d_mongodb_result_is_unreachable(bson)) &&
+                   D_MONGODB_DOMAIN_SERVER_SELECTION * 65536u + 2u)))  &&
+        (!d_mongodb_result_is_unreachable(bson))                       &&
         (!d_mongodb_result_is_unreachable(D_DB_UNSUPPORTED)));
     D_TESTS_MONGODB_STUBS_CHECK(
         strstr(d_mongodb_result_message(D_DB_UNSUPPORTED), "no driver") !=
@@ -303,9 +303,9 @@ void d_tests_mongodb_stubs_connection(void)
     db = marker;
     D_TESTS_MONGODB_STUBS_UNSUPPORTED(
         d_mongodb_connect_with(&options, &setting, 1u, &db, &message));
-    D_TESTS_MONGODB_STUBS_CHECK( (db == NULL) &&
-                                 (message)    &&
-                                 (message != D_TESTS_MONGODB_STUBS_TEXT) &&
+    D_TESTS_MONGODB_STUBS_CHECK( (db == NULL)                             &&
+                                 (message)                                &&
+                                 (message != D_TESTS_MONGODB_STUBS_TEXT)  &&
                                  (strstr(message, "no driver")) );
 
     // the message is the caller's

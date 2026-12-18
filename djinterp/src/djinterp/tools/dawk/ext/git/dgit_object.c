@@ -428,9 +428,9 @@ d_internal_alternate_line(
     char* const whole = (path.text) ? d_internal_resolve_path(_objects,
                                                               path.text)
                                     : NULL;
-    const bool  added = ( (whole) &&
+    const bool  added = ( (whole)                        &&
                           (d_internal_store_add(_repo,
-                                                whole)) &&
+                                                whole))  &&
                           (d_internal_alternates(_repo,
                                                  whole,
                                                  _depth + 1u)) );
@@ -476,8 +476,8 @@ d_internal_alternates(
 
     // each line
     for (size_t at = 0u;
-         ( (text)        &&
-           (added)       &&
+         ( (text)   &&
+           (added)  &&
            (at < length) );)
     {
         const char* const end  = memchr(&text[at],
@@ -525,8 +525,8 @@ d_internal_environment_alternates(
     bool        added = true;
 
     // each path
-    while ( (at) &&
-            (*at != '\0') &&
+    while ( (at)           &&
+            (*at != '\0')  &&
             (added) )
     {
         const char* const end  = strchr(at,
@@ -614,12 +614,12 @@ d_internal_stores(
                               : d_git_path_join(_repo->common_dir,
                                                 "objects");
     const char        sep   = d_internal_list_separator();
-    const bool        found = ( (own) &&
+    const bool        found = ( (own)                        &&
                                 (d_internal_store_add(_repo,
-                                                      own)) &&
+                                                      own))  &&
                                 (d_internal_alternates(_repo,
                                                        own,
-                                                       1u)) &&
+                                                       1u))  &&
                                 (d_internal_environment_alternates(_repo,
                                                                    sep)) );
 
@@ -820,8 +820,8 @@ d_internal_pack_load(
     free(idx_path);
 
     // an index that reads, and is laid out as it says
-    if ( (!pack.path) ||
-         (!pack.idx)  ||
+    if ( (!pack.path)  ||
+         (!pack.idx)   ||
          (!d_internal_index_layout(&pack,
                                    d_git_repo_hash_size(_repo))) )
     {
@@ -901,10 +901,10 @@ d_internal_packs(
     _store->packs_read = true;
 
     // the directory's names, ordered
-    if ( (pack_dir) &&
+    if ( (pack_dir)            &&
          (d_fs_names(pack_dir,
                      &names,
-                     &count)) &&
+                     &count))  &&
          (count > 1u) )
     {
         qsort(names,
@@ -1075,15 +1075,15 @@ d_internal_pack_open(
                            * sizeof(*_pack->sorted));
 
     // the pack, its header, and room for its places
-    if ( (!_pack->file)                                           ||
-         (!_pack->sorted)                                         ||
+    if ( (!_pack->file)              ||
+         (!_pack->sorted)            ||
          (!d_git_file_read_at(_pack->file,
                               0u,
                               header,
-                              12u))      ||
+                              12u))  ||
          (memcmp(header,
                  "PACK",
-                 4u) != 0)                        ||
+                 4u) != 0)           ||
          (d_internal_be32(&header[8]) != _pack->count) )
     {
         d_git_file_close(_pack->file);
@@ -1282,8 +1282,8 @@ d_internal_entry_header(
 
     _out->stream = _offset + at;
 
-    return ( (_out->type != 0u) &&
-             (_out->type != 5u) &&
+    return ( (_out->type != 0u)  &&
+             (_out->type != 5u)  &&
              (_out->stream < end) );
 }
 
@@ -1479,12 +1479,12 @@ d_internal_delta_apply(
     if ( (!d_internal_varint(_delta,
                              _length,
                              &at,
-                             &base_size)) ||
+                             &base_size))    ||
          (!d_internal_varint(_delta,
                              _length,
                              &at,
-                             &result_size)) ||
-         (base_size != _base_size) ||
+                             &result_size))  ||
+         (base_size != _base_size)           ||
          (result_size > (uint64_t)((size_t)-1 / 2u)) )
     {
         return false;
@@ -1515,8 +1515,8 @@ d_internal_delta_apply(
                                          &at,
                                          command,
                                          &offset,
-                                         &size)) ||
-                 ((offset + size) > _base_size) ||
+                                         &size))  ||
+                 ((offset + size) > _base_size)   ||
                  ((filled + size) > result_size) )
             {
                 free(out);
@@ -1528,8 +1528,8 @@ d_internal_delta_apply(
                    &_base[offset],
                    (size_t)size);
         }
-        else if ( (command == 0u) ||
-                  ((at + size) > _length) ||
+        else if ( (command == 0u)          ||
+                  ((at + size) > _length)  ||
                   ((filled + size) > result_size) )
         {
             free(out);
@@ -1611,9 +1611,9 @@ d_internal_cache_find(
                                             _offset)];
 
     // the place's
-    if ( (!cached->data)           ||
-         (cached->store != _store) ||
-         (cached->pack != _pack)   ||
+    if ( (!cached->data)            ||
+         (cached->store != _store)  ||
+         (cached->pack != _pack)    ||
          (cached->offset != _offset) )
     {
         return false;
@@ -2047,9 +2047,9 @@ d_internal_loose_header(
     char                 type[16] = {0};
 
     // a type, a space, digits, and a NUL
-    if ( (!space) ||
-         (!nul)   ||
-         (nul < space) ||
+    if ( (!space)       ||
+         (!nul)         ||
+         (nul < space)  ||
          ((size_t)(space - _bytes) >= sizeof(type)) )
     {
         return false;
@@ -2066,8 +2066,8 @@ d_internal_loose_header(
     for (const uint8_t* at = space + 1; at < nul; ++at)
     {
         // a digit
-        if ( (*at < '0') ||
-             (*at > '9') ||
+        if ( (*at < '0')  ||
+             (*at > '9')  ||
              (*_out_size > ((size_t)-1 / 10u)) )
         {
             return false;
@@ -2134,12 +2134,12 @@ d_internal_loose_read(
     free(bytes);
 
     // a stream, a header, and the size it says
-    if ( (!read) ||
+    if ( (!read)                            ||
          (!d_internal_loose_header(inflated.bytes,
                                    inflated.length,
                                    &_out->type,
                                    &size,
-                                   &used)) ||
+                                   &used))  ||
          ((used + size) != inflated.length) )
     {
         free(inflated.bytes);
@@ -2297,8 +2297,8 @@ d_git_repo_read(
     // the object, of a type there is
     if ( (!d_internal_read_any(_repo,
                                _oid,
-                               &raw)) ||
-         (raw.type < D_GIT_OBJECT_COMMIT) ||
+                               &raw))      ||
+         (raw.type < D_GIT_OBJECT_COMMIT)  ||
          (raw.type > D_GIT_OBJECT_TAG) )
     {
         free(raw.data);
@@ -2334,8 +2334,8 @@ d_git_repo_has(
     const size_t hash = d_git_repo_hash_size(_repo);
 
     // a repository, a name, and the stores
-    if ( (!_repo) ||
-         (!_oid) ||
+    if ( (!_repo)  ||
+         (!_oid)   ||
          (!d_internal_stores(_repo)) )
     {
         return false;
@@ -2491,8 +2491,8 @@ d_internal_parse_person(
     }
 
     // the time's digits
-    while ( (at < end) &&
-            (*at >= '0') &&
+    while ( (at < end)    &&
+            (*at >= '0')  &&
             (*at <= '9') )
     {
         _out->time = (_out->time * 10) + (*at - '0');
@@ -2693,8 +2693,8 @@ d_git_repo_parse_commit(
            sizeof(*_out));
 
     // a commit's content
-    if ( (!_object) ||
-         (_object->type != D_GIT_OBJECT_COMMIT) ||
+    if ( (!_object)                              ||
+         (_object->type != D_GIT_OBJECT_COMMIT)  ||
          (strncmp((const char*)_object->data,
                   "tree ",
                   5u) != 0) )
@@ -2869,8 +2869,8 @@ d_git_repo_tree_next(
     size_t at = *_at;
 
     // the mode, in octal, to its space
-    while ( (at < length) &&
-            (text[at] >= '0') &&
+    while ( (at < length)      &&
+            (text[at] >= '0')  &&
             (text[at] <= '7') )
     {
         _out->mode = (_out->mode << 3) | (uint32_t)(text[at] - '0');
@@ -2878,8 +2878,8 @@ d_git_repo_tree_next(
     }
 
     // a space, a name, its NUL, and the name's bytes
-    if ( (at == *_at) ||
-         (at >= length) ||
+    if ( (at == *_at)    ||
+         (at >= length)  ||
          (text[at] != ' ') )
     {
         return false;
@@ -2891,8 +2891,8 @@ d_git_repo_tree_next(
                                     length - at - 1u);
 
     // a name of something, and a whole name after it
-    if ( (!nul) ||
-         (nul == name) ||
+    if ( (!nul)         ||
+         (nul == name)  ||
          ((size_t)(nul - text) + 1u + hash > length) )
     {
         return false;
@@ -2972,8 +2972,8 @@ d_git_tree_find(
 
         // the entry, a tree when more of the path follows
         if ( (!found)                    ||
-             ( (slash)                 &&
-               (slash[1] != '\0')      &&
+             ( (slash)             &&
+               (slash[1] != '\0')  &&
                (entry.mode != 040000u) ) )
         {
             return false;
@@ -3180,8 +3180,8 @@ d_internal_prefix_pack(
 
     // each that matches
     for (size_t at = low;
-         ( (_prefix->found < 2u) &&
-           (at < _pack->count) &&
+         ( (_prefix->found < 2u)  &&
+           (at < _pack->count)    &&
            (d_internal_prefix_matches(_prefix,
                                       &_pack->oids[at * _pack->stride])) );
          ++at)
@@ -3372,13 +3372,13 @@ d_internal_midx_layer(
     const unsigned hash   = (d_git_repo_hash_size(_repo) == 32u) ? 2u : 1u;
 
     // the header: its signature, a version git reads, the repository's hash
-    if ( (data)              &&
-         (length >= 12u)     &&
+    if ( (data)               &&
+         (length >= 12u)      &&
          (memcmp(data,
                  "MIDX",
-                 4u) == 0)   &&
+                 4u) == 0)    &&
          ( (data[4] == 1u) ||
-           (data[4] == 2u) ) &&
+           (data[4] == 2u) )  &&
          (data[5] == hash) )
     {
         const size_t chunks = data[6];
@@ -3552,9 +3552,9 @@ d_internal_midx(
                                                 &set);
 
     // set aside
-    if ( (set) &&
+    if ( (set)                    &&
          (d_git_text_bool(value,
-                          &use)) &&
+                          &use))  &&
          (!use) )
     {
         return false;
@@ -3625,11 +3625,11 @@ d_internal_midx_covers(
         const size_t      length = strlen(name);
 
         // pack-<name>.idx
-        if ( (stem > 0u) &&
-             (length == stem + 4u) &&
+        if ( (stem > 0u)            &&
+             (length == stem + 4u)  &&
              (memcmp(name,
                      base,
-                     stem) == 0) &&
+                     stem) == 0)    &&
              (strcmp(&name[stem],
                      ".idx") == 0) )
         {
@@ -3744,17 +3744,17 @@ d_internal_least_abbrev(
     {
         return (_least > most) ? most : _least;
     }
-    else if ( (set) &&
-              (value) &&
+    else if ( (set)    &&
+              (value)  &&
               (strcmp(value,
                       "no") == 0) )
     {
         return most;
     }
-    else if ( (set) &&
-              (value) &&
+    else if ( (set)                     &&
+              (value)                   &&
               (d_git_text_int(value,
-                              &count)) &&
+                              &count))  &&
               (count >= 4) )
     {
         return ((size_t)count > most) ? most : (size_t)count;

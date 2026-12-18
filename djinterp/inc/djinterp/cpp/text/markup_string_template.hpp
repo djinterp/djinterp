@@ -73,13 +73,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/cpp/text/markup_string_template.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.09
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*
@@ -152,13 +152,13 @@ struct DMarkupStringTemplateSyntaxTag
 struct DMarkupStringTemplateSyntaxDefault
 :   DMarkupStringTemplateSyntaxTag
 {
-    D_STATIC_CONSTEXPR const char*  open_tag             = "{";
-    D_STATIC_CONSTEXPR const char*  close_tag            = "}";
-    D_STATIC_CONSTEXPR const char*  raw_marker           = "&";
-    D_STATIC_CONSTEXPR const char*  partial_marker       = ">";
-    D_STATIC_CONSTEXPR const char*  section_open_marker  = "#";
-    D_STATIC_CONSTEXPR const char*  section_close_marker = "/";
-    D_STATIC_CONSTEXPR const char*  comment_marker       = "!";
+    static D_CONSTEXPR_VAR const char*  open_tag             = "{";
+    static D_CONSTEXPR_VAR const char*  close_tag            = "}";
+    static D_CONSTEXPR_VAR const char*  raw_marker           = "&";
+    static D_CONSTEXPR_VAR const char*  partial_marker       = ">";
+    static D_CONSTEXPR_VAR const char*  section_open_marker  = "#";
+    static D_CONSTEXPR_VAR const char*  section_close_marker = "/";
+    static D_CONSTEXPR_VAR const char*  comment_marker       = "!";
 };
 
 // DMarkupStringTemplateSyntaxHandlebars
@@ -166,13 +166,13 @@ struct DMarkupStringTemplateSyntaxDefault
 struct DMarkupStringTemplateSyntaxHandlebars
 :   DMarkupStringTemplateSyntaxTag
 {
-    D_STATIC_CONSTEXPR const char*  open_tag             = "{{";
-    D_STATIC_CONSTEXPR const char*  close_tag            = "}}";
-    D_STATIC_CONSTEXPR const char*  raw_marker           = "&";
-    D_STATIC_CONSTEXPR const char*  partial_marker       = ">";
-    D_STATIC_CONSTEXPR const char*  section_open_marker  = "#";
-    D_STATIC_CONSTEXPR const char*  section_close_marker = "/";
-    D_STATIC_CONSTEXPR const char*  comment_marker       = "!";
+    static D_CONSTEXPR_VAR const char*  open_tag             = "{{";
+    static D_CONSTEXPR_VAR const char*  close_tag            = "}}";
+    static D_CONSTEXPR_VAR const char*  raw_marker           = "&";
+    static D_CONSTEXPR_VAR const char*  partial_marker       = ">";
+    static D_CONSTEXPR_VAR const char*  section_open_marker  = "#";
+    static D_CONSTEXPR_VAR const char*  section_close_marker = "/";
+    static D_CONSTEXPR_VAR const char*  comment_marker       = "!";
 };
 
 // DMarkupStringTemplateSyntaxErb
@@ -180,13 +180,13 @@ struct DMarkupStringTemplateSyntaxHandlebars
 struct DMarkupStringTemplateSyntaxErb
 :   DMarkupStringTemplateSyntaxTag
 {
-    D_STATIC_CONSTEXPR const char*  open_tag             = "<%=";
-    D_STATIC_CONSTEXPR const char*  close_tag            = "%>";
-    D_STATIC_CONSTEXPR const char*  raw_marker           = "==";
-    D_STATIC_CONSTEXPR const char*  partial_marker       = "include ";
-    D_STATIC_CONSTEXPR const char*  section_open_marker  = "begin ";
-    D_STATIC_CONSTEXPR const char*  section_close_marker = "end ";
-    D_STATIC_CONSTEXPR const char*  comment_marker       = "#";
+    static D_CONSTEXPR_VAR const char*  open_tag             = "<%=";
+    static D_CONSTEXPR_VAR const char*  close_tag            = "%>";
+    static D_CONSTEXPR_VAR const char*  raw_marker           = "==";
+    static D_CONSTEXPR_VAR const char*  partial_marker       = "include ";
+    static D_CONSTEXPR_VAR const char*  section_open_marker  = "begin ";
+    static D_CONSTEXPR_VAR const char*  section_close_marker = "end ";
+    static D_CONSTEXPR_VAR const char*  comment_marker       = "#";
 };
 
 // DMarkupStringTemplateSyntaxDollar
@@ -194,13 +194,13 @@ struct DMarkupStringTemplateSyntaxErb
 struct DMarkupStringTemplateSyntaxDollar
 :   DMarkupStringTemplateSyntaxTag
 {
-    D_STATIC_CONSTEXPR const char*  open_tag             = "$";
-    D_STATIC_CONSTEXPR const char*  close_tag            = "$";
-    D_STATIC_CONSTEXPR const char*  raw_marker           = "&";
-    D_STATIC_CONSTEXPR const char*  partial_marker       = ">";
-    D_STATIC_CONSTEXPR const char*  section_open_marker  = "#";
-    D_STATIC_CONSTEXPR const char*  section_close_marker = "/";
-    D_STATIC_CONSTEXPR const char*  comment_marker       = "!";
+    static D_CONSTEXPR_VAR const char*  open_tag             = "$";
+    static D_CONSTEXPR_VAR const char*  close_tag            = "$";
+    static D_CONSTEXPR_VAR const char*  raw_marker           = "&";
+    static D_CONSTEXPR_VAR const char*  partial_marker       = ">";
+    static D_CONSTEXPR_VAR const char*  section_open_marker  = "#";
+    static D_CONSTEXPR_VAR const char*  section_close_marker = "/";
+    static D_CONSTEXPR_VAR const char*  comment_marker       = "!";
 };
 
 // DMarkupStringTemplateSyntaxAngle
@@ -208,13 +208,13 @@ struct DMarkupStringTemplateSyntaxDollar
 struct DMarkupStringTemplateSyntaxAngle
 :   DMarkupStringTemplateSyntaxTag
 {
-    D_STATIC_CONSTEXPR const char*  open_tag             = "<<";
-    D_STATIC_CONSTEXPR const char*  close_tag            = ">>";
-    D_STATIC_CONSTEXPR const char*  raw_marker           = "&";
-    D_STATIC_CONSTEXPR const char*  partial_marker       = ">";
-    D_STATIC_CONSTEXPR const char*  section_open_marker  = "#";
-    D_STATIC_CONSTEXPR const char*  section_close_marker = "/";
-    D_STATIC_CONSTEXPR const char*  comment_marker       = "!";
+    static D_CONSTEXPR_VAR const char*  open_tag             = "<<";
+    static D_CONSTEXPR_VAR const char*  close_tag            = ">>";
+    static D_CONSTEXPR_VAR const char*  raw_marker           = "&";
+    static D_CONSTEXPR_VAR const char*  partial_marker       = ">";
+    static D_CONSTEXPR_VAR const char*  section_open_marker  = "#";
+    static D_CONSTEXPR_VAR const char*  section_close_marker = "/";
+    static D_CONSTEXPR_VAR const char*  comment_marker       = "!";
 };
 
 // DMarkupStringTemplateSyntaxSquare
@@ -222,13 +222,13 @@ struct DMarkupStringTemplateSyntaxAngle
 struct DMarkupStringTemplateSyntaxSquare
 :   DMarkupStringTemplateSyntaxTag
 {
-    D_STATIC_CONSTEXPR const char*  open_tag             = "[[";
-    D_STATIC_CONSTEXPR const char*  close_tag            = "]]";
-    D_STATIC_CONSTEXPR const char*  raw_marker           = "&";
-    D_STATIC_CONSTEXPR const char*  partial_marker       = ">";
-    D_STATIC_CONSTEXPR const char*  section_open_marker  = "#";
-    D_STATIC_CONSTEXPR const char*  section_close_marker = "/";
-    D_STATIC_CONSTEXPR const char*  comment_marker       = "!";
+    static D_CONSTEXPR_VAR const char*  open_tag             = "[[";
+    static D_CONSTEXPR_VAR const char*  close_tag            = "]]";
+    static D_CONSTEXPR_VAR const char*  raw_marker           = "&";
+    static D_CONSTEXPR_VAR const char*  partial_marker       = ">";
+    static D_CONSTEXPR_VAR const char*  section_open_marker  = "#";
+    static D_CONSTEXPR_VAR const char*  section_close_marker = "/";
+    static D_CONSTEXPR_VAR const char*  comment_marker       = "!";
 };
 
 // DMarkupStringTemplateSyntaxPhp
@@ -236,13 +236,13 @@ struct DMarkupStringTemplateSyntaxSquare
 struct DMarkupStringTemplateSyntaxPhp
 :   DMarkupStringTemplateSyntaxTag
 {
-    D_STATIC_CONSTEXPR const char*  open_tag             = "<?=";
-    D_STATIC_CONSTEXPR const char*  close_tag            = "?>";
-    D_STATIC_CONSTEXPR const char*  raw_marker           = "&";
-    D_STATIC_CONSTEXPR const char*  partial_marker       = "include ";
-    D_STATIC_CONSTEXPR const char*  section_open_marker  = "if ";
-    D_STATIC_CONSTEXPR const char*  section_close_marker = "endif ";
-    D_STATIC_CONSTEXPR const char*  comment_marker       = "//";
+    static D_CONSTEXPR_VAR const char*  open_tag             = "<?=";
+    static D_CONSTEXPR_VAR const char*  close_tag            = "?>";
+    static D_CONSTEXPR_VAR const char*  raw_marker           = "&";
+    static D_CONSTEXPR_VAR const char*  partial_marker       = "include ";
+    static D_CONSTEXPR_VAR const char*  section_open_marker  = "if ";
+    static D_CONSTEXPR_VAR const char*  section_close_marker = "endif ";
+    static D_CONSTEXPR_VAR const char*  comment_marker       = "//";
 };
 
 // DMarkupStringTemplateSyntaxCurlyDollar
@@ -251,13 +251,13 @@ struct DMarkupStringTemplateSyntaxPhp
 struct DMarkupStringTemplateSyntaxCurlyDollar
 :   DMarkupStringTemplateSyntaxTag
 {
-    D_STATIC_CONSTEXPR const char*  open_tag             = "${";
-    D_STATIC_CONSTEXPR const char*  close_tag            = "}";
-    D_STATIC_CONSTEXPR const char*  raw_marker           = "&";
-    D_STATIC_CONSTEXPR const char*  partial_marker       = ">";
-    D_STATIC_CONSTEXPR const char*  section_open_marker  = "#";
-    D_STATIC_CONSTEXPR const char*  section_close_marker = "/";
-    D_STATIC_CONSTEXPR const char*  comment_marker       = "!";
+    static D_CONSTEXPR_VAR const char*  open_tag             = "${";
+    static D_CONSTEXPR_VAR const char*  close_tag            = "}";
+    static D_CONSTEXPR_VAR const char*  raw_marker           = "&";
+    static D_CONSTEXPR_VAR const char*  partial_marker       = ">";
+    static D_CONSTEXPR_VAR const char*  section_open_marker  = "#";
+    static D_CONSTEXPR_VAR const char*  section_close_marker = "/";
+    static D_CONSTEXPR_VAR const char*  comment_marker       = "!";
 };
 
 // DMarkupStringTemplateSyntaxXmlPi
@@ -268,13 +268,13 @@ struct DMarkupStringTemplateSyntaxCurlyDollar
 struct DMarkupStringTemplateSyntaxXmlPi
 :   DMarkupStringTemplateSyntaxTag
 {
-    D_STATIC_CONSTEXPR const char*  open_tag             = "<?tpl";
-    D_STATIC_CONSTEXPR const char*  close_tag            = "?>";
-    D_STATIC_CONSTEXPR const char*  raw_marker           = "raw ";
-    D_STATIC_CONSTEXPR const char*  partial_marker       = "include ";
-    D_STATIC_CONSTEXPR const char*  section_open_marker  = "begin ";
-    D_STATIC_CONSTEXPR const char*  section_close_marker = "end ";
-    D_STATIC_CONSTEXPR const char*  comment_marker       = "rem ";
+    static D_CONSTEXPR_VAR const char*  open_tag             = "<?tpl";
+    static D_CONSTEXPR_VAR const char*  close_tag            = "?>";
+    static D_CONSTEXPR_VAR const char*  raw_marker           = "raw ";
+    static D_CONSTEXPR_VAR const char*  partial_marker       = "include ";
+    static D_CONSTEXPR_VAR const char*  section_open_marker  = "begin ";
+    static D_CONSTEXPR_VAR const char*  section_close_marker = "end ";
+    static D_CONSTEXPR_VAR const char*  comment_marker       = "rem ";
 };
 
 
@@ -441,18 +441,18 @@ NS_INTERNAL
         const std::size_t   n = _in.size();
         std::size_t         a = 0;
         while ( (a < n) &&
-                ( (_in[a] == ' ')  ||
-                  (_in[a] == '\t') ||
-                  (_in[a] == '\n') ||
+                ( (_in[a] == ' ')   ||
+                  (_in[a] == '\t')  ||
+                  (_in[a] == '\n')  ||
                   (_in[a] == '\r') ) )
         {
             ++a;
         }
         std::size_t         b = n;
         while ( (b > a) &&
-                ( (_in[b - 1] == ' ')  ||
-                  (_in[b - 1] == '\t') ||
-                  (_in[b - 1] == '\n') ||
+                ( (_in[b - 1] == ' ')   ||
+                  (_in[b - 1] == '\t')  ||
+                  (_in[b - 1] == '\n')  ||
                   (_in[b - 1] == '\r') ) )
         {
             --b;
@@ -635,8 +635,8 @@ public:
 
         const std::string&  v = this->get(_key);
 
-        return ( (!v.empty())   &&
-                 (v != "false") &&
+        return ( (!v.empty())    &&
+                 (v != "false")  &&
                  (v != "0") );
     }
 
@@ -1197,9 +1197,8 @@ private:
 
             // find matching close delimiter.
             const std::size_t   inner_start = open_pos + m_open_tag.size();
-            const std::size_t   close_pos   =
-                m_source.find(m_close_tag,
-                              inner_start);
+            const std::size_t   close_pos   = m_source.find(m_close_tag,
+                                                            inner_start);
             if (close_pos == std::string::npos)
             {
                 // unterminated; treat the rest (including the

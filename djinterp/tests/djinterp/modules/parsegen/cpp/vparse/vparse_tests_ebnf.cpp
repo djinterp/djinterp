@@ -149,9 +149,9 @@ bool tests_ebnf_arithmetic()
     const vp::peg::DProgram by_literals = build(literals, ok_literals);
     const vp::peg::DProgram by_klass    = build(klass, ok_klass);
 
-    if ( (!ok_literals)                             ||
-         (!ok_klass)                                ||
-         (by_klass.size() >= by_literals.size())    )
+    if ( (!ok_literals)                           ||
+         (!ok_klass)                              ||
+         (by_klass.size() >= by_literals.size())  )
     {
         return false;
     }
@@ -181,8 +181,7 @@ bool tests_ebnf_grouping()
 
     const vp::peg::DProgram optional =
         build("S = \"a\" (\"b\" | \"c\")? \"d\" ;", ok_optional);
-    const vp::peg::DProgram repeated =
-        build("S = (\"ab\")+ ;", ok_repeated);
+    const vp::peg::DProgram repeated = build("S = (\"ab\")+ ;", ok_repeated);
     const vp::peg::DProgram any =
         build("S = \"<\" . \">\" ;  # any one symbol", ok_any);
 
@@ -195,13 +194,13 @@ bool tests_ebnf_grouping()
 
     return ( (agrees(optional,
                      { "ad", "abd", "acd" },
-                     { "abcd", "abbd", "a", "d", "" }))     &&
+                     { "abcd", "abbd", "a", "d", "" }))  &&
              (agrees(repeated,
                      { "ab", "abab" },
-                     { "aba", "", "ba" }))                  &&
+                     { "aba", "", "ba" }))               &&
              (agrees(any,
                      { "<x>" },
-                     { "<>", "<xy>" }))                     );
+                     { "<>", "<xy>" }))                  );
 }
 
 /*

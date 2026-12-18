@@ -48,10 +48,10 @@ namespace  // internal-helper alias, local to this TU
 bool checks_are_all_options()
 {
     constexpr bool ok =
-        ic::are_all_options<>::value &&
+        ic::are_all_options<>::value                                   &&
         ic::are_all_options<DOption<os_key::a>,
-                            DOption<os_key::b, int>>::value &&
-        !ic::are_all_options<DOption<os_key::a>, DOsNotOption>::value &&
+                            DOption<os_key::b, int>>::value            &&
+        !ic::are_all_options<DOption<os_key::a>, DOsNotOption>::value  &&
         !ic::are_all_options<int>::value;
 
     static_assert(ok,
@@ -66,11 +66,11 @@ bool checks_are_all_options()
 bool checks_all_same_type()
 {
     constexpr bool ok =
-        ic::all_same_type<>::value &&
-        ic::all_same_type<int>::value &&
-        ic::all_same_type<int, int, int>::value &&
-        !ic::all_same_type<int, int, char>::value &&
-        ic::all_same_type<os_key, os_key>::value &&
+        ic::all_same_type<>::value                 &&
+        ic::all_same_type<int>::value              &&
+        ic::all_same_type<int, int, int>::value    &&
+        !ic::all_same_type<int, int, char>::value  &&
+        ic::all_same_type<os_key, os_key>::value   &&
         !ic::all_same_type<os_key, DOsKey2>::value;
 
     static_assert(ok,

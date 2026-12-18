@@ -41,13 +41,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it; below C++17 it is empty.
+*   None: no knob of its own changes it. Below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/array/array.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.25
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -404,8 +404,8 @@ public:
 #if D_ENV_CPP_FEATURE_LANG_CONDITIONAL_EXPLICIT
     template<typename... Args,
              typename = typename std::enable_if<
-                 ( !internal::array_is_self_arg<DArray, Args...>::value &&
-                   (sizeof...(Args) <= extent)                         &&
+                 ( !internal::array_is_self_arg<DArray, Args...>::value  &&
+                   (sizeof...(Args) <= extent)                           &&
                    internal::array_args_cast<value_type,
                                              Args...>::value )
              >::type>
@@ -420,8 +420,8 @@ public:
     // before C++20 the one-value case is its own constructor: explicit
     template<typename Arg,
              typename = typename std::enable_if<
-                 ( !internal::array_is_self_arg<DArray, Arg>::value &&
-                   (1 <= extent)                                    &&
+                 ( !internal::array_is_self_arg<DArray, Arg>::value  &&
+                   (1 <= extent)                                     &&
                    internal::array_args_cast<value_type, Arg>::value )
              >::type>
     constexpr explicit
@@ -434,8 +434,8 @@ public:
     // and two or more values, implicit
     template<typename... Args,
              typename = typename std::enable_if<
-                 ( (sizeof...(Args) >= 2)     &&
-                   (sizeof...(Args) <= extent) &&
+                 ( (sizeof...(Args) >= 2)       &&
+                   (sizeof...(Args) <= extent)  &&
                    internal::array_args_cast<value_type,
                                              Args...>::value )
              >::type>

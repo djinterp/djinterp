@@ -751,7 +751,7 @@ d_atomic_load_ptr_explicit(
     return __atomic_load_n((void* const volatile*)_obj,
                            D_INTERNAL_ATOMIC_LOAD_ORDER(_order));
 #elif D_ATOMIC_USE_WINDOWS
-    #if (defined(_WIN64))
+    #if defined(_WIN64)
         return (void*)InterlockedCompareExchange64(
                    (long long volatile*)_obj,
                    0,
@@ -812,7 +812,7 @@ d_atomic_store_ptr_explicit(
                      _value,
                      D_INTERNAL_ATOMIC_STORE_ORDER(_order));
 #elif D_ATOMIC_USE_WINDOWS
-    #if (defined(_WIN64))
+    #if defined(_WIN64)
         InterlockedExchange64(
             (long long volatile*)_obj,
             (long long)(size_t)_value);
@@ -878,7 +878,7 @@ d_atomic_exchange_ptr_explicit(
                                _value,
                                (int)_order);
 #elif D_ATOMIC_USE_WINDOWS
-    #if (defined(_WIN64))
+    #if defined(_WIN64)
         return (void*)InterlockedExchange64(
                    (long long volatile*)_obj,
                    (long long)(size_t)_value);
@@ -958,7 +958,7 @@ d_atomic_compare_exchange_strong_ptr_explicit(
     (void)_success;
     (void)_failure;
 
-    #if (defined(_WIN64))
+    #if defined(_WIN64)
         old_val = (void*)InterlockedCompareExchange64(
                       (long long volatile*)_obj,
                       (long long)(size_t)_desired,
@@ -1322,7 +1322,7 @@ d_atomic_is_lock_free_8(void)
     return __atomic_always_lock_free(8,
                                      0);
 #elif D_ATOMIC_USE_WINDOWS
-    #if (defined(_WIN64))
+    #if defined(_WIN64)
         return true;
     #else
         return false;

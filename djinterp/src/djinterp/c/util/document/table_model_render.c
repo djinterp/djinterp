@@ -152,8 +152,8 @@ d_internal_doc_tm_aligned(
     d_doc_attributes_free(&_tm->bag);
     d_doc_attributes_init(&_tm->bag);
 
-    if ( (_tm->ok) &&
-         (_tm->options->column_aligns != NULL) &&
+    if ( (_tm->ok)                              &&
+         (_tm->options->column_aligns != NULL)  &&
          (_column < _tm->options->column_align_count) )
     {
         _tm->ok = d_doc_attributes_set(
@@ -598,8 +598,8 @@ d_doc_render_table_model(
     size_t                   l         = 0u;
     size_t                   r         = 0u;
 
-    if ( (_model == NULL) ||
-         (_renderer == NULL) ||
+    if ( (_model == NULL)     ||
+         (_renderer == NULL)  ||
          (_model->raw_at == NULL) )
     {
         return 0;
@@ -626,8 +626,8 @@ d_doc_render_table_model(
     }
 
     // every level above the finest, outermost first, as a leading row
-    if ( (tm.options->header_levels == (int32_t)D_DOC_HEADER_LEVELS_ROWS) &&
-         (_model->has_column_headers) &&
+    if ( (tm.options->header_levels == (int32_t)D_DOC_HEADER_LEVELS_ROWS)  &&
+         (_model->has_column_headers)                                      &&
          (_model->column_headers.count > 1u) )
     {
         for (l = 0u; (l + 1u) < _model->column_headers.count; ++l)

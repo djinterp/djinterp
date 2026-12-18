@@ -50,12 +50,12 @@ tests_merge_sort_pass_short_and_lone_runs()
                     dst,
                     2);
 
-    result.check( (dst[0] == 1) &&
-                  (dst[1] == 4) &&
-                  (dst[2] == 7) &&
+    result.check( (dst[0] == 1)  &&
+                  (dst[1] == 4)  &&
+                  (dst[2] == 7)  &&
                   (dst[3] == 9) );
-    result.check( (dst[4] == 0) &&
-                  (dst[5] == 2) &&
+    result.check( (dst[4] == 0)  &&
+                  (dst[5] == 2)  &&
                   (dst[6] == 8) );
 
     //   Width 4 over the same seven: one pair, [0,4)+[4,7).  Then width 8:

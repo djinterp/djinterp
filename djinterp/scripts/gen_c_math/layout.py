@@ -283,8 +283,10 @@ def umbrella(name, banner):
     sections = (
         "Include it from C or C++ in place of its headers one by one; each "
         "header's own banner says what it gives.",
-        "None of its own; each header's options are its own.",
-        "None of its own; each header's knobs are its own.",
+        "None: nothing in this header is chosen at run time. Each header's "
+        "options are its own.",
+        "None: no knob of its own changes it. Each header's knobs are its "
+        "own.",
     )
     width = max(len(m) for m in members)
     body = "".join(

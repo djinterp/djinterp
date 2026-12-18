@@ -69,8 +69,8 @@ DPath make_walk_dir(
         return DPath();
     }
 
-    if ( (!fs_test_write(dir / DPath("one.txt"), "1", 1)) ||
-         (!fs_test_write(dir / DPath("two.txt"), "22", 2)) ||
+    if ( (!fs_test_write(dir / DPath("one.txt"), "1", 1))   ||
+         (!fs_test_write(dir / DPath("two.txt"), "22", 2))  ||
          (!fs_test_write(dir / DPath("three.txt"), "333", 3)) )
     {
         return DPath();
@@ -458,8 +458,8 @@ void tests_fs_dir(
           {
               DDirectoryEntry entry;
 
-              return ( (entry.name().empty()) &&
-                       (!entry.is_regular_file()) &&
+              return ( (entry.name().empty())      &&
+                       (!entry.is_regular_file())  &&
                        (!entry.is_directory()) );
           });
 
@@ -580,9 +580,9 @@ void tests_fs_dir(
 
               remove_all(p, ec);
 
-              ok = create_directory(p, ec) &&
-                   (!ec.failed())          &&
-                   fs_test_exists(p)       &&
+              ok = create_directory(p, ec)  &&
+                   (!ec.failed())           &&
+                   fs_test_exists(p)        &&
                    is_directory(p, ec);
 
               remove_directory(p, ec);
@@ -626,8 +626,8 @@ void tests_fs_dir(
               remove_all(p, ec);
               create_directory(p, ec);
 
-              return ( (remove_directory(p, ec)) &&
-                       (!ec.failed())            &&
+              return ( (remove_directory(p, ec))  &&
+                       (!ec.failed())             &&
                        (!fs_test_exists(p)) );
           });
 
@@ -653,8 +653,8 @@ void tests_fs_dir(
               }
 
               // the narrow promise: this cannot delete a tree by surprise
-              ok = (!remove_directory(dir, ec)) &&
-                   (ec.failed())                &&
+              ok = (!remove_directory(dir, ec))  &&
+                   (ec.failed())                 &&
                    fs_test_exists(dir / DPath("one.txt"));
 
               remove_all(dir, ec);

@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/c/filesys/file_tests_seek.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.11.06
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 // std
@@ -27,7 +27,7 @@
  *****************************************************************************/
 
 static
-void d_fs_tests_seek_fseeko(
+void d_internal_tests_fs_seek_fseeko(
     struct dj_test_suite* _suite
 )
 {
@@ -85,7 +85,7 @@ void d_fs_tests_seek_fseeko(
  *****************************************************************************/
 
 static
-void d_fs_tests_seek_ftello(
+void d_internal_tests_fs_seek_ftello(
     struct dj_test_suite* _suite
 )
 {
@@ -128,7 +128,7 @@ void d_fs_tests_seek_ftello(
  *****************************************************************************/
 
 static
-void d_fs_tests_seek_rewind(
+void d_internal_tests_fs_seek_rewind(
     struct dj_test_suite* _suite
 )
 {
@@ -166,7 +166,7 @@ void d_fs_tests_seek_rewind(
  *****************************************************************************/
 
 static
-void d_fs_tests_seek_ftruncate(
+void d_internal_tests_fs_seek_ftruncate(
     struct dj_test_suite* _suite
 )
 {
@@ -242,7 +242,7 @@ void d_fs_tests_seek_ftruncate(
  *****************************************************************************/
 
 static
-void d_fs_tests_seek_ftruncate_stream(
+void d_internal_tests_fs_seek_ftruncate_stream(
     struct dj_test_suite* _suite
 )
 {
@@ -312,11 +312,11 @@ void d_fs_tests_seek(
 {
     d_test_suite_module(_suite, "V. file_seek");
 
-    d_fs_tests_seek_fseeko(_suite);
-    d_fs_tests_seek_ftello(_suite);
-    d_fs_tests_seek_rewind(_suite);
-    d_fs_tests_seek_ftruncate(_suite);
-    d_fs_tests_seek_ftruncate_stream(_suite);
+    d_internal_tests_fs_seek_fseeko(_suite);
+    d_internal_tests_fs_seek_ftello(_suite);
+    d_internal_tests_fs_seek_rewind(_suite);
+    d_internal_tests_fs_seek_ftruncate(_suite);
+    d_internal_tests_fs_seek_ftruncate_stream(_suite);
 
     return;
 }
@@ -330,11 +330,11 @@ void d_fs_tests_seek(
  *****************************************************************************/
 
 /*
-d_tests_file_seek_tell
+d_internal_tests_file_seek_tell
   Tests d_file_seek_stream / d_file_tell_stream / d_file_rewind_stream.
 */
 static
-bool d_tests_file_seek_tell(struct dj_test_suite* _suite)
+bool d_internal_tests_file_seek_tell(struct dj_test_suite* _suite)
 {
     char                  path[D_TEST_FILE_PATH_BUF];
     FILE*                 file;
@@ -408,11 +408,11 @@ bool d_tests_file_seek_tell(struct dj_test_suite* _suite)
 }
 
 /*
-d_tests_file_truncate
+d_internal_tests_file_truncate
   Tests d_file_truncate_fd and d_file_truncate_stream - including the dirty-buffer trap.
 */
 static
-bool d_tests_file_truncate(struct dj_test_suite* _suite)
+bool d_internal_tests_file_truncate(struct dj_test_suite* _suite)
 {
     char                  path[D_TEST_FILE_PATH_BUF];
     int                   fd;
@@ -518,8 +518,8 @@ bool d_tests_file_seek_all(struct dj_test_suite* _suite)
 {
     d_test_suite_block(_suite, "V. file_seek");
 
-    d_tests_file_seek_tell(_suite);
-    d_tests_file_truncate(_suite);
+    d_internal_tests_file_seek_tell(_suite);
+    d_internal_tests_file_truncate(_suite);
 
     return true;
 }

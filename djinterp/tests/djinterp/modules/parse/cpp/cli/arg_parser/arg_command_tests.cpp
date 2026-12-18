@@ -1855,11 +1855,10 @@ void flags_values(
     static const char* const LAST[]    = { "--no-color", "--color" };
     static const char* const GIVEN[]   = { "--color=false" };
     bool                     color     = true;
-    cli::DOption              flag      = _run.watch(
-                                             "color",
-                                             _run.app().add_flag(
-                                                 "--color,!--no-color",
-                                                 color));
+    cli::DOption              flag      = _run.watch("color",
+                                                     _run.app().add_flag(
+                                                         "--color,!--no-color",
+                                                         color));
 
     _run.parse(NEGATED,
                1u);
@@ -2454,8 +2453,7 @@ const step_fn GROUPS_STEPS[] =
 
 // GROUPS_COUNT
 //   constant: how many steps GROUPS_STEPS holds.
-const std::size_t GROUPS_COUNT =
-    sizeof(GROUPS_STEPS) / sizeof(GROUPS_STEPS[0]);
+const std::size_t GROUPS_COUNT = sizeof(GROUPS_STEPS) / sizeof(GROUPS_STEPS[0]);
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
@@ -3311,8 +3309,7 @@ const step_fn LISTED_STEPS[] =
 
 // LISTED_COUNT
 //   constant: how many steps LISTED_STEPS holds.
-const std::size_t LISTED_COUNT =
-    sizeof(LISTED_STEPS) / sizeof(LISTED_STEPS[0]);
+const std::size_t LISTED_COUNT = sizeof(LISTED_STEPS) / sizeof(LISTED_STEPS[0]);
 
 /**
  * @brief TEXT 1: help, in each mode and with a prefix, a subcommand's help,

@@ -95,13 +95,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/modules/test/cpp/test_builder.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.17
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -258,8 +258,8 @@ struct DTestSummary
     D_CONSTEXPR
     bool all_passed() const D_NOEXCEPT
     {
-        return ( (failed  == 0) &&
-                 (errored == 0) &&
+        return ( (failed  == 0)  &&
+                 (errored == 0)  &&
                  (pending == 0) );
     }
 

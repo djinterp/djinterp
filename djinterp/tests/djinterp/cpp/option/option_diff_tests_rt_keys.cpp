@@ -235,9 +235,9 @@ using DDk   = diff_key;
             DImap base;  base.with(DDk::alpha, 1).with(DDk::beta, 2);
             DImap deriv; deriv.with(DDk::gamma, 3).with(DDk::beta, 9);
             return ( ::djinterp::option_added_keys(base, deriv)
-                         == std::vector<DDk>{ DDk::gamma } &&
+                         == std::vector<DDk>{ DDk::gamma }  &&
                      ::djinterp::option_removed_keys(base, deriv)
-                         == std::vector<DDk>{ DDk::alpha } &&
+                         == std::vector<DDk>{ DDk::alpha }  &&
                      ::djinterp::option_common_keys(base, deriv)
                          == std::vector<DDk>{ DDk::beta } );
         } });

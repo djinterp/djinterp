@@ -108,8 +108,8 @@ bool tests_ap_apply_sequence_consumes()
 
     const DParseResult<int> r = run(dp::ap_apply(pf, pa), "ab");
 
-    return ( r.ok() &&
-             (r.value() == static_cast<int>('b')) &&
+    return ( r.ok()                                &&
+             (r.value() == static_cast<int>('b'))  &&
              (run_pos(dp::ap_apply(pf, pa), "ab") == 2) );
 }
 

@@ -753,12 +753,12 @@ d_parse_expr_term_copy_with(
 )
 {
     // both terms, a node of `_from`, and room for the marks and the map
-    if ( (!_to)                                                       ||
-         (!_from)                                                     ||
-         (_to == _from)                                               ||
-         (_node >= _from->node_count)                                 ||
-         (!_scratch)                                                  ||
-         (_size < d_parse_expr_term_copy_scratch(_node))              ||
+    if ( (!_to)                                           ||
+         (!_from)                                         ||
+         (_to == _from)                                   ||
+         (_node >= _from->node_count)                     ||
+         (!_scratch)                                      ||
+         (_size < d_parse_expr_term_copy_scratch(_node))  ||
          (d_parse_expr_term_copy_scratch(_node) == 0u) )
     {
         return D_PARSE_EXPR_NO_NODE;
@@ -793,9 +793,9 @@ d_parse_expr_term_copy(
 )
 {
     // both terms are required, and the node must be one of `_from`'s
-    if ( (!_to)                          ||
-         (!_from)                        ||
-         (_to == _from)                  ||
+    if ( (!_to)          ||
+         (!_from)        ||
+         (_to == _from)  ||
          (_node >= _from->node_count) )
     {
         return D_PARSE_EXPR_NO_NODE;
@@ -888,10 +888,10 @@ d_internal_expr_node_sound(
     }
 
     // an application's children lie inside `args`
-    if ( (node->kind != D_PARSE_EXPR_NODE_APPLY) ||
+    if ( (node->kind != D_PARSE_EXPR_NODE_APPLY)  ||
          (d_ckd_add(&end,
                     (size_t)node->first,
-                    (size_t)node->count))        ||
+                    (size_t)node->count))         ||
          (end > (size_t)_term->arg_count) )
     {
         return false;
@@ -932,12 +932,12 @@ d_parse_expr_term_verify(
 )
 {
     // a term, with its arrays where it has nodes or children
-    if ( (!_term)                                   ||
+    if ( (!_term)                                    ||
          ( (_term->node_count > 0u) &&
-           (!_term->nodes) )                        ||
+           (!_term->nodes) )                         ||
          ( (_term->arg_count > 0u) &&
-           (!_term->args) )                         ||
-         (_term->node_count > _term->node_capacity) ||
+           (!_term->args) )                          ||
+         (_term->node_count > _term->node_capacity)  ||
          (_term->arg_count > _term->arg_capacity) )
     {
         return false;
@@ -984,12 +984,12 @@ d_internal_expr_nodes_match(
     const uint8_t ignore = (_spans) ? 0u : D_PARSE_EXPR_NODE_GROUPED;
     const bool    leaf   = (_a->kind == D_PARSE_EXPR_NODE_LEAF);
 
-    return ( (_a->kind == _b->kind)                           &&
-             (_a->op == _b->op)                               &&
-             (_a->count == _b->count)                         &&
+    return ( (_a->kind == _b->kind)                            &&
+             (_a->op == _b->op)                                &&
+             (_a->count == _b->count)                          &&
              ( (!leaf) ||
-               (_a->first == _b->first) )                     &&
-             ((_a->flags & ~ignore) == (_b->flags & ~ignore)) &&
+               (_a->first == _b->first) )                      &&
+             ((_a->flags & ~ignore) == (_b->flags & ~ignore))  &&
              ( (!_spans) ||
                ( (_a->offset == _b->offset) &&
                  (_a->length == _b->length) ) ) );

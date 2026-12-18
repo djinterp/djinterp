@@ -44,13 +44,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/cpp/util/sort/merge_sort_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.10
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -149,8 +149,8 @@ NS_INTERNAL
         // one run only, or a pair already in order: the span is a copy.  The
         // second test asks whether the right run's first element precedes the
         // left run's last; when it does not, every left element belongs first
-        if ( (_mid <= _begin) ||
-             (_mid >= _end)   ||
+        if ( (_mid <= _begin)  ||
+             (_mid >= _end)    ||
              (!_comparator(_src[_mid],
                            _src[_mid - 1])) )
         {

@@ -39,7 +39,8 @@
 *
 * OPTIONS
 * -------
-*   None: it declares no operation.
+*   None: nothing in this header is chosen at run time. It declares no
+* operation.
 *
 * CONFIGURATION
 * -------------
@@ -49,7 +50,7 @@
 * path:      /inc/djinterp/modules/parsegen/c/parsegen.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.13
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

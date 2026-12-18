@@ -36,10 +36,10 @@
 // FILE-LOCAL DEFINITIONS
 //==============================================================================
 
-// d_internal_postgres_begins
+// dj_internal_postgres_begins
 //   table: the BEGIN each dj_postgres_transaction_mode sends, in the enum's
 // order.
-static const char* const d_internal_postgres_begins[] =
+static const char* const dj_internal_postgres_begins[] =
 {
     "BEGIN",
     "BEGIN READ ONLY",
@@ -49,8 +49,8 @@ static const char* const d_internal_postgres_begins[] =
     "BEGIN ISOLATION LEVEL READ COMMITTED"
 };
 
-D_STATIC_ASSERT( (sizeof(d_internal_postgres_begins) /
-                  sizeof(d_internal_postgres_begins[0])) ==
+D_STATIC_ASSERT( (sizeof(dj_internal_postgres_begins) /
+                  sizeof(dj_internal_postgres_begins[0])) ==
                  ((size_t)D_POSTGRES_TRANSACTION_READ_COMMITTED + 1u),
                  "every dj_postgres_transaction_mode has a BEGIN" );
 
@@ -111,7 +111,7 @@ d_postgres_begin_transaction(
     }
 
     return d_internal_postgres_send(_db,
-                                    d_internal_postgres_begins[_mode],
+                                    dj_internal_postgres_begins[_mode],
                                     NULL);
 }
 

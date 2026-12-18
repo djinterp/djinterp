@@ -55,13 +55,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it; below C++14 it is empty.
+*   None: no knob of its own changes it. Below C++14 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/meta/tuple_partition.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.24
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -979,8 +979,7 @@ partition_tuples(
         static constexpr std::size_t size = sizeof...(Vs);
 
         template<std::size_t I>
-        static
-        constexpr
+        static constexpr
         auto get() noexcept
         {
             return std::get<I>(std::tuple{Vs...});

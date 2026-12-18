@@ -422,18 +422,18 @@ d_tests_long_double(void)
         const T half = (T)0.5;                                                 \
         const T top  = (T)1 / (EPS);                                           \
                                                                                \
-        D_TESTS_EXPECT( SAME(d_internal_math_floor_pure_##S((T)0), (T)0) &&    \
-                        SAME(d_internal_math_floor_pure_##S(-(T)0), -(T)0) &&  \
-                        SAME(d_internal_math_ceil_pure_##S(-(T)0), -(T)0) &&   \
-                        SAME(d_internal_math_trunc_pure_##S(-(T)0), -(T)0) &&  \
-                        SAME(d_internal_math_round_pure_##S(-(T)0), -(T)0) &&  \
-                        SAME(d_internal_math_floor_pure_##S(inf), inf) &&      \
-                        SAME(d_internal_math_ceil_pure_##S(-inf), -inf) &&     \
-                        SAME(d_internal_math_trunc_pure_##S(-inf), -inf) &&    \
-                        SAME(d_internal_math_round_pure_##S(inf), inf) &&      \
-                        isnan(d_internal_math_floor_pure_##S(qnan)) &&         \
-                        isnan(d_internal_math_ceil_pure_##S(qnan)) &&          \
-                        isnan(d_internal_math_trunc_pure_##S(qnan)) &&         \
+        D_TESTS_EXPECT( SAME(d_internal_math_floor_pure_##S((T)0), (T)0)    && \
+                        SAME(d_internal_math_floor_pure_##S(-(T)0), -(T)0)  && \
+                        SAME(d_internal_math_ceil_pure_##S(-(T)0), -(T)0)   && \
+                        SAME(d_internal_math_trunc_pure_##S(-(T)0), -(T)0)  && \
+                        SAME(d_internal_math_round_pure_##S(-(T)0), -(T)0)  && \
+                        SAME(d_internal_math_floor_pure_##S(inf), inf)      && \
+                        SAME(d_internal_math_ceil_pure_##S(-inf), -inf)     && \
+                        SAME(d_internal_math_trunc_pure_##S(-inf), -inf)    && \
+                        SAME(d_internal_math_round_pure_##S(inf), inf)      && \
+                        isnan(d_internal_math_floor_pure_##S(qnan))         && \
+                        isnan(d_internal_math_ceil_pure_##S(qnan))          && \
+                        isnan(d_internal_math_trunc_pure_##S(qnan))         && \
                         isnan(d_internal_math_round_pure_##S(qnan)),           \
                         #S ": the zeros, the infinities, NaN", 0);             \
         D_TESTS_EXPECT( SAME(d_internal_math_floor_pure_##S(-half), -(T)1) &&  \
@@ -459,17 +459,17 @@ d_tests_long_double(void)
                         SAME(d_internal_math_round_pure_##S(-LEAST), -(T)0),   \
                         #S ": halves, quarters, the least values", 0);         \
         D_TESTS_EXPECT( SAME(d_internal_math_floor_pure_##S(top - half),       \
-                             top - (T)1) &&                                    \
+                             top - (T)1)     &&                                \
                         SAME(d_internal_math_ceil_pure_##S(top - half),        \
-                             top) &&                                           \
+                             top)            &&                                \
                         SAME(d_internal_math_round_pure_##S(top - half),       \
-                             top) &&                                           \
+                             top)            &&                                \
                         SAME(d_internal_math_trunc_pure_##S(-(top - half)),    \
-                             -(top - (T)1)) &&                                 \
+                             -(top - (T)1))  &&                                \
                         SAME(d_internal_math_round_pure_##S(-(top - half)),    \
-                             -top) &&                                          \
+                             -top)           &&                                \
                         SAME(d_internal_math_floor_pure_##S(top + (T)1),       \
-                             top + (T)1) &&                                    \
+                             top + (T)1)     &&                                \
                         SAME(d_internal_math_round_pure_##S(-(top + (T)3)),    \
                              -(top + (T)3)),                                   \
                         #S ": the last half below 2^(P-1), past it", 0);       \
@@ -502,11 +502,11 @@ d_tests_specials(void)
         const long double lbig = 1e19L;
         const float       fbig = 1e30f;
 
-        D_TESTS_EXPECT( (d_internal_math_floor_pure_dbl(n5) == n5) &&
-                        (d_internal_math_floor_pure_dbl(big) == big) &&
-                        (d_internal_math_ceil_pure_dbl(-big) == -big) &&
-                        (d_internal_math_round_pure_dbl(n5) == n5) &&
-                        (d_internal_math_trunc_pure_ldbl(lbig) == lbig) &&
+        D_TESTS_EXPECT( (d_internal_math_floor_pure_dbl(n5) == n5)       &&
+                        (d_internal_math_floor_pure_dbl(big) == big)     &&
+                        (d_internal_math_ceil_pure_dbl(-big) == -big)    &&
+                        (d_internal_math_round_pure_dbl(n5) == n5)       &&
+                        (d_internal_math_trunc_pure_ldbl(lbig) == lbig)  &&
                         (d_internal_math_floor_pure_f(fbig) == fbig),
                         "past 2^63 a value is its own", 0);
     }
@@ -514,25 +514,25 @@ d_tests_specials(void)
     // the plain names are the C library's; under D_CFG_MATH_LIBRARY 0, ours
 #if D_MATH_OURS
     D_TESTS_EXPECT( (d_tests_same_dbl(d_math_floor_dbl(v),
-                                      d_internal_math_floor_pure_dbl(v))) &&
+                                      d_internal_math_floor_pure_dbl(v)))  &&
                     (d_tests_same_dbl(d_math_ceil_dbl(v),
-                                      d_internal_math_ceil_pure_dbl(v))) &&
+                                      d_internal_math_ceil_pure_dbl(v)))   &&
                     (d_tests_same_dbl(d_math_trunc_dbl(v),
-                                      d_internal_math_trunc_pure_dbl(v))) &&
+                                      d_internal_math_trunc_pure_dbl(v)))  &&
                     (d_tests_same_dbl(d_math_round_dbl(v),
-                                      d_internal_math_round_pure_dbl(v))) &&
+                                      d_internal_math_round_pure_dbl(v)))  &&
                     (d_tests_same_f(d_math_round_f(w),
-                                    d_internal_math_round_pure_f(w))) &&
+                                    d_internal_math_round_pure_f(w)))      &&
                     (d_tests_same_ldbl(
                          d_math_floor_ldbl((long double)v),
                          d_internal_math_floor_pure_ldbl((long double)v))),
                     "the plain names are ours", 0);
 #else
-    D_TESTS_EXPECT( (d_tests_same_dbl(d_math_floor_dbl(v), g_floor(v))) &&
-                    (d_tests_same_dbl(d_math_ceil_dbl(v), g_ceil(v))) &&
-                    (d_tests_same_dbl(d_math_trunc_dbl(v), g_trunc(v))) &&
-                    (d_tests_same_dbl(d_math_round_dbl(v), g_round(v))) &&
-                    (d_tests_same_f(d_math_round_f(w), g_roundf(w))) &&
+    D_TESTS_EXPECT( (d_tests_same_dbl(d_math_floor_dbl(v), g_floor(v)))  &&
+                    (d_tests_same_dbl(d_math_ceil_dbl(v), g_ceil(v)))    &&
+                    (d_tests_same_dbl(d_math_trunc_dbl(v), g_trunc(v)))  &&
+                    (d_tests_same_dbl(d_math_round_dbl(v), g_round(v)))  &&
+                    (d_tests_same_f(d_math_round_f(w), g_roundf(w)))     &&
                     (d_tests_same_ldbl(d_math_floor_ldbl((long double)v),
                                        g_floorl((long double)v))),
                     "the plain names are the C library's", 0);

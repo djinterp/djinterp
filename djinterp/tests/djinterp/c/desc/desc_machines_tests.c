@@ -227,20 +227,20 @@ static const struct dj_desc_type dj_desc_type_dj_tests_box =
 //   constant: 1 when this build's knobs that choose what describe writes are
 // their defaults, so its output is the one expected.
 #define D_TESTS_DESC_DEFAULTS                                                  \
-    ( (D_CFG_DESC_ENABLED) &&                                                  \
-      (D_CFG_DESC_UNITS) &&                                                    \
-      (D_CFG_DESC_FACTS) &&                                                    \
-      (D_CFG_DESC_RING_MAX == 3) &&                                            \
-      (D_CFG_DESC_LAYERS_BUILT == 0x1FF) &&                                    \
-      (D_CFG_DESC_LAYERS == 0x1FF) &&                                          \
-      (D_CFG_DESC_ARTICLES) &&                                                 \
-      (D_CFG_DESC_RING == 1) &&                                                \
-      (D_CFG_DESC_STYLE == 0) &&                                               \
-      (D_CFG_DESC_FORM == 0) &&                                                \
-      (D_CFG_DESC_FORMAT == 0) &&                                              \
-      (D_CFG_DESC_TEXT_PRESET == 0) &&                                         \
-      (D_CFG_DESC_MACHINES == 0x7) &&                                          \
-      (D_CFG_DESC_JSON_INTEGERS == 0) &&                                       \
+    ( (D_CFG_DESC_ENABLED)                &&                                   \
+      (D_CFG_DESC_UNITS)                  &&                                   \
+      (D_CFG_DESC_FACTS)                  &&                                   \
+      (D_CFG_DESC_RING_MAX == 3)          &&                                   \
+      (D_CFG_DESC_LAYERS_BUILT == 0x1FF)  &&                                   \
+      (D_CFG_DESC_LAYERS == 0x1FF)        &&                                   \
+      (D_CFG_DESC_ARTICLES)               &&                                   \
+      (D_CFG_DESC_RING == 1)              &&                                   \
+      (D_CFG_DESC_STYLE == 0)             &&                                   \
+      (D_CFG_DESC_FORM == 0)              &&                                   \
+      (D_CFG_DESC_FORMAT == 0)            &&                                   \
+      (D_CFG_DESC_TEXT_PRESET == 0)       &&                                   \
+      (D_CFG_DESC_MACHINES == 0x7)        &&                                   \
+      (D_CFG_DESC_JSON_INTEGERS == 0)     &&                                   \
       (D_CFG_DESC_JSON_NONFINITE == 0) )
 
 // D_TESTS_BOX_FACTS
@@ -731,9 +731,9 @@ d_tests_desc_machines_collect(
                               &box,
                               &sink) == 0);
     D_TEST_CHECK(_suite,
-                 ( (state.count == 7u) &&
-                   (state.dropped == 0u) &&
-                   (items[5].kind == D_DESC_ITEM_FACT) &&
+                 ( (state.count == 7u)                  &&
+                   (state.dropped == 0u)                &&
+                   (items[5].kind == D_DESC_ITEM_FACT)  &&
                    (items[4].kind == D_DESC_ITEM_ENTER) ));
 
     d_desc_json_init(&json,
@@ -840,9 +840,9 @@ d_tests_desc_machines_options(
 
     D_TEST_CHECK(
         _suite,
-        ( (d_desc_option_style(NULL) == (uint32_t)D_CFG_DESC_STYLE) &&
-          (d_desc_option_form(NULL) == (uint32_t)D_CFG_DESC_FORM) &&
-          (d_desc_option_format(NULL) == (uint32_t)D_CFG_DESC_FORMAT) &&
+        ( (d_desc_option_style(NULL) == (uint32_t)D_CFG_DESC_STYLE)    &&
+          (d_desc_option_form(NULL) == (uint32_t)D_CFG_DESC_FORM)      &&
+          (d_desc_option_format(NULL) == (uint32_t)D_CFG_DESC_FORMAT)  &&
           (d_desc_option_text(NULL) == (uint32_t)D_CFG_DESC_TEXT_PRESET) ));
     D_TEST_CHECK(_suite,
                  ( (d_desc_write(NULL,
@@ -1172,11 +1172,11 @@ d_tests_desc_machines_utf8(
                             "invalid UTF-8 in JSON: desc.json_utf8");
 
     // the machine's own switch wins over the stream's
-    struct dj_ostream* os = d_tests_desc_machines_utf8_fact(
-                                &out,
-                                &state,
-                                D_DESC_JSON_UTF8_REPLACE,
-                                D_OSTREAM_UTF8_REFUSE);
+    struct dj_ostream* os =
+        d_tests_desc_machines_utf8_fact(&out,
+                                        &state,
+                                        D_DESC_JSON_UTF8_REPLACE,
+                                        D_OSTREAM_UTF8_REFUSE);
     D_TEST_CHECK(_suite,
                  ( (d_tests_out_is(&out,
                                    "\"a\":\"x\xEF\xBF\xBDy\"")) &&
@@ -1239,9 +1239,9 @@ d_tests_desc_machines_utf8(
                  (uint32_t)D_CFG_DESC_JSON_UTF8);
     D_TEST_CHECK(_suite,
                  ( (d_option_env_put(d_desc_djin(),
-                                     "format=json").is_ok) &&
+                                     "format=json").is_ok)       &&
                    (d_option_env_put(d_desc_djin(),
-                                     "json_utf8=refuse").is_ok) &&
+                                     "json_utf8=refuse").is_ok)  &&
                    (!d_option_env_put(d_desc_djin(),
                                       "json_utf8=escape").is_ok) ));
     D_TEST_CHECK(_suite,
@@ -1363,9 +1363,9 @@ d_tests_desc_machines_frame(
                                              "7",
                                              1u,
                                              D_OPTION_ENV_SOURCE_FILE)
-                       .is_ok) &&
+                       .is_ok)                                 &&
                    (d_option_env_put(&env,
-                                     "mode=fast|safe").is_ok) &&
+                                     "mode=fast|safe").is_ok)  &&
                    (d_option_env_put(&env,
                                      "inner.depth=unbounded").is_ok) ));
 
@@ -1409,15 +1409,15 @@ d_tests_desc_machines_frame(
     D_TEST_CHECK(_suite,
                  ( (strstr(out.text,
                            "\"minimum\":1,\"maximum\":9,\"names\":"
-                           "{\"unbounded\":-1}") != NULL) &&
+                           "{\"unbounded\":-1}") != NULL)  &&
                    (strstr(out.text,
                            "\"layers\":{\"0\":{\"source\":\"file\","
                            "\"value\":7,\"in_force\":true},\"1\":{\"source\":"
                            "\"default\",\"value\":5,\"in_force\":false}}")
-                    != NULL) &&
+                    != NULL)                               &&
                    (strstr(out.text,
                            "\"inner\":{\"depth\":{\"value\":7,\"source\":"
-                           "\"file\"") != NULL) &&
+                           "\"file\"") != NULL)            &&
                    (strstr(out.text,
                            "\"1\":{\"source\":\"program\",\"value\":"
                            "\"unbounded\",\"in_force\":false}") != NULL) ));

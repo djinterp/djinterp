@@ -499,8 +499,8 @@ d_internal_file(
     const size_t handle = d_internal_index(_handle);
 
     // a handle in the list, to a file not closed
-    if ( (handle == 0u) ||
-         (handle > _host->file_count) ||
+    if ( (handle == 0u)                ||
+         (handle > _host->file_count)  ||
          (!_host->files[handle - 1u]) )
     {
         (void)snprintf(_host->error,
@@ -787,8 +787,8 @@ d_internal_ninja_close(
     (void)_capacity;
 
     // a file open, freed, its place kept
-    if ( (handle == 0u) ||
-         (handle > host->file_count) ||
+    if ( (handle == 0u)               ||
+         (handle > host->file_count)  ||
          (!host->files[handle - 1u]) )
     {
         return d_internal_set_number(_out,
@@ -1418,9 +1418,9 @@ d_internal_names(
     {
         const struct dj_ninja_path* const path =
             &_ninja->paths[_statement->first_path + at];
-        char* const text = (path->section != D_NINJA_INPUT) &&
-                           (path->section != D_NINJA_IMPLICIT) &&
-                           (path->section != D_NINJA_ORDER_ONLY) &&
+        char* const text = (path->section != D_NINJA_INPUT)       &&
+                           (path->section != D_NINJA_IMPLICIT)    &&
+                           (path->section != D_NINJA_ORDER_ONLY)  &&
                            (path->section != D_NINJA_VALIDATION)
                                ? d_internal_unparsed(_ninja,
                                                      path->value)
@@ -1477,8 +1477,8 @@ d_internal_ninja_find(
     (void)_capacity;
 
     // a file, and the names copied
-    if ( (!doc)      ||
-         (!kind)     ||
+    if ( (!doc)   ||
+         (!kind)  ||
          ( (_count > 2u) &&
            (!name) ) )
     {
@@ -1509,8 +1509,8 @@ d_internal_ninja_find(
         // the kind's, and the name's when one is given
         if ( (strcmp(d_ninja_kind_name(statement->kind),
                      kind) == 0)          &&
-             ( (!name)                  ||
-               (name[0] == '\0')        ||
+             ( (!name)            ||
+               (name[0] == '\0')  ||
                (d_internal_names(records,
                                  statement,
                                  name)) ) )
@@ -1664,8 +1664,8 @@ d_internal_ninja_path_at(
         d_internal_index(_args[2]);
 
     // a path the statement has
-    if ( (!statement) ||
-         (k == 0u) ||
+    if ( (!statement)  ||
+         (k == 0u)     ||
          (k > statement->path_count) )
     {
         free(field);
@@ -1832,8 +1832,8 @@ d_internal_ninja_binding(
         d_internal_index(_args[2]);
 
     // a binding the statement has
-    if ( (!statement) ||
-         (k == 0u) ||
+    if ( (!statement)  ||
+         (k == 0u)     ||
          (k > statement->binding_count) )
     {
         free(field);
@@ -2022,8 +2022,8 @@ d_internal_ninja_comment(
     (void)_capacity;
 
     // a comment the file has
-    if ( (!doc) ||
-         (index == 0u) ||
+    if ( (!doc)         ||
+         (index == 0u)  ||
          (index > d_ninja_doc_records(doc)->comment_count) )
     {
         return d_internal_fail(host,
@@ -2983,8 +2983,8 @@ d_internal_graph(
     const size_t handle = d_internal_index(_handle);
 
     // a handle in the list, to a build not let go
-    if ( (handle == 0u) ||
-         (handle > _host->graph_count) ||
+    if ( (handle == 0u)                 ||
+         (handle > _host->graph_count)  ||
          (!_host->graphs[handle - 1u]) )
     {
         (void)snprintf(_host->error,
@@ -3135,8 +3135,8 @@ d_internal_ninja_unload(
     (void)_capacity;
 
     // a build loaded, let go, its place kept
-    if ( (handle == 0u) ||
-         (handle > host->graph_count) ||
+    if ( (handle == 0u)                ||
+         (handle > host->graph_count)  ||
          (!host->graphs[handle - 1u]) )
     {
         return d_internal_set_number(_out,
@@ -3350,8 +3350,8 @@ d_internal_edge_at(
     const size_t                 e     = d_internal_index(_index);
 
     // a build loaded, and an edge it has
-    if ( (!graph) ||
-         (e == 0u) ||
+    if ( (!graph)   ||
+         (e == 0u)  ||
          (e > d_ninja_edge_count(graph)) )
     {
         // an edge not there says so
@@ -3613,8 +3613,8 @@ d_internal_ninja_node(
     (void)_capacity;
 
     // a node the build has
-    if ( (!graph) ||
-         (n == 0u) ||
+    if ( (!graph)   ||
+         (n == 0u)  ||
          (n > d_ninja_node_count(graph)) )
     {
         return d_internal_fail(host,

@@ -458,10 +458,9 @@ d_parsegen_lr_internal_symbols(
         d_parsegen_lr_internal_names(_build,
                                      tnames,
                                      G->terminal_count);
-    const uint32_t* const rorder =
-        d_parsegen_lr_internal_names(_build,
-                                     rnames,
-                                     G->rule_count);
+    const uint32_t* const rorder = d_parsegen_lr_internal_names(_build,
+                                                                rnames,
+                                                                G->rule_count);
 
     if ( (!torder) ||
          (!rorder) )
@@ -543,11 +542,11 @@ d_parsegen_lr_internal_record(
 {
     const struct dj_parsegen_grammar* const G     = _build->grammar;
     const struct dj_parsegen_node* const    node  = &G->nodes[_node];
-    const uint32_t                          count = d_parsegen_bnf_symbols(
-                                                        G,
-                                                        _node,
-                                                        NULL,
-                                                        0u);
+    const uint32_t                          count =
+        d_parsegen_bnf_symbols(G,
+                               _node,
+                               NULL,
+                               0u);
 
     _out->lhs      = _lhs;
     _out->rhs      = _rhs->count;
@@ -606,8 +605,8 @@ d_parsegen_lr_internal_starts(
     const struct dj_parsegen_lr_options* const options = _build->options;
     struct dj_parsegen_lr_grammar* const       g       = &_build->g;
 
-    g->start_count  = ( (options != NULL)         &&
-                        (options->starts != NULL) &&
+    g->start_count  = ( (options != NULL)          &&
+                        (options->starts != NULL)  &&
                         (options->start_count > 0u) )
                       ? options->start_count
                       : 1u;
@@ -620,8 +619,8 @@ d_parsegen_lr_internal_starts(
         return -1;
     }
 
-    const int named = ( (options != NULL)         &&
-                        (options->starts != NULL) &&
+    const int named = ( (options != NULL)          &&
+                        (options->starts != NULL)  &&
                         (options->start_count > 0u) );
 
     // each start rule, which must be a rule of the grammar
@@ -844,13 +843,13 @@ d_parsegen_lr_internal_production_arrays(
                                                            4u);
 
     // every array must have been made
-    if ( (!g->lhs)       ||
-         (!g->rhs_index) ||
-         (!g->rhs)       ||
-         (!g->handle)    ||
-         (!g->priority)  ||
-         (!g->offset)    ||
-         (!g->length)    ||
+    if ( (!g->lhs)        ||
+         (!g->rhs_index)  ||
+         (!g->rhs)        ||
+         (!g->handle)     ||
+         (!g->priority)   ||
+         (!g->offset)     ||
+         (!g->length)     ||
          (!g->source) )
     {
         return -1;
@@ -1258,8 +1257,8 @@ d_parsegen_lr_internal_bytemap(
         (const unsigned char*)d_parse_pool_data(&G->pool,
                                                 G->bytemap);
 
-    if ( (G->bytemap == D_PARSE_POOL_NONE)         ||
-         (!blob)                                   ||
+    if ( (G->bytemap == D_PARSE_POOL_NONE)  ||
+         (!blob)                            ||
          (d_parse_pool_length(&G->pool,
                               G->bytemap) != 512u) )
     {
@@ -1337,26 +1336,26 @@ d_parsegen_lr_internal_grammar(
                                                 G->rule_count,
                                                 4u);
 
-    if ( (!g->name)                                           ||
-         (!g->flags)                                          ||
-         (!term_map)                                          ||
-         (!rule_map)                                          ||
+    if ( (!g->name)                                            ||
+         (!g->flags)                                           ||
+         (!term_map)                                           ||
+         (!rule_map)                                           ||
          (d_parsegen_lr_internal_vec_init(_build,
                                           &names,
                                           1u,
-                                          1024u) != 0)        ||
+                                          1024u) != 0)         ||
          (d_parsegen_lr_internal_symbols(_build,
                                          &names,
                                          term_map,
-                                         rule_map) != 0)      ||
+                                         rule_map) != 0)       ||
          (d_parsegen_lr_internal_starts(_build,
-                                        rule_map) != 0)       ||
+                                        rule_map) != 0)        ||
          (d_parsegen_lr_internal_productions(_build,
                                              &names,
                                              term_map,
-                                             rule_map) != 0)  ||
-         (d_parsegen_lr_internal_nullable_first(_build) != 0) ||
-         (d_parsegen_lr_internal_items(_build) != 0)          ||
+                                             rule_map) != 0)   ||
+         (d_parsegen_lr_internal_nullable_first(_build) != 0)  ||
+         (d_parsegen_lr_internal_items(_build) != 0)           ||
          (d_parsegen_lr_internal_bytemap(_build,
                                          term_map) != 0) )
     {

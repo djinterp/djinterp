@@ -56,20 +56,20 @@
 *
 * OPTIONS
 * -------
-*   None: division truncates as C's does (S117), and the conversions round to
-* nearest; nothing is chosen at run time.
+*   None: nothing in this header is chosen at run time. Division truncates as
+* C's does (S117), and the conversions round to nearest.
 *
 * CONFIGURATION
 * -------------
-*   None of its own: it is C, and compiles as C from C89's headers on and as
-* C++ from C++98; its kernels are constant expressions from C++14
-* (the root's D_CONSTEXPR_CPP14_INLINE).
+*   None: no knob of its own changes it. It is C, and compiles as C from C89's
+* headers on and as C++ from C++98; its kernels are constant expressions from
+* C++14 (the root's D_CONSTEXPR_CPP14_INLINE).
 *
 *
 * path:      /inc/djinterp/modules/math/c/number/wide.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -782,8 +782,8 @@ d_internal_math_wide_any_below(
     }
 
     // the low bits of the next
-    return ( (part != 0u) &&
-             (whole < _n) &&
+    return ( (part != 0u)  &&
+             (whole < _n)  &&
              (((dj_math_umax)_x[whole] &
                (((dj_math_umax)1 << part) - 1u)) != 0u) );
 }
@@ -1050,10 +1050,8 @@ d_math_wide_mul(
     struct dj_math_wide  _b
 )
 {
-    const size_t na =
-        d_internal_math_wide_length(_a.limb, D_MATH_WIDE_LIMBS);
-    const size_t nb =
-        d_internal_math_wide_length(_b.limb, D_MATH_WIDE_LIMBS);
+    const size_t na = d_internal_math_wide_length(_a.limb, D_MATH_WIDE_LIMBS);
+    const size_t nb = d_internal_math_wide_length(_b.limb, D_MATH_WIDE_LIMBS);
 
     dj_math_wide_limb   product[2u * D_MATH_WIDE_LIMBS] = { 0u };
     struct dj_math_wide result = { { 0u }, false };
@@ -1099,10 +1097,8 @@ d_math_wide_divmod(
     struct dj_math_wide  _b
 )
 {
-    const size_t na =
-        d_internal_math_wide_length(_a.limb, D_MATH_WIDE_LIMBS);
-    const size_t nb =
-        d_internal_math_wide_length(_b.limb, D_MATH_WIDE_LIMBS);
+    const size_t na = d_internal_math_wide_length(_a.limb, D_MATH_WIDE_LIMBS);
+    const size_t nb = d_internal_math_wide_length(_b.limb, D_MATH_WIDE_LIMBS);
 
     struct dj_math_wide q = { { 0u }, false };
     struct dj_math_wide r = { { 0u }, false };
@@ -1597,8 +1593,8 @@ d_math_wide_to_text(
         // the highest group stops at its own highest digit
         for (k = 0u; k < D_INTERNAL_MATH_WIDE_TEN_DIGITS; ++k)
         {
-            if ( (n == 0u) &&
-                 (group == 0u) &&
+            if ( (n == 0u)      &&
+                 (group == 0u)  &&
                  (k > 0u) )
             {
                 break;

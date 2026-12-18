@@ -156,8 +156,8 @@ TABLE OF CONTENTS
     #include <windows.h>  // GetFileAttributesExW, MultiByteToWideChar
 #endif
 
-#if ( D_FILESYS_ENABLE_POSIX || D_FILESYS_ENABLE_BSD   || \
-      D_FILESYS_ENABLE_LINUX || D_FILESYS_ENABLE_APPLE || \
+#if ( D_FILESYS_ENABLE_POSIX || D_FILESYS_ENABLE_BSD    || \
+      D_FILESYS_ENABLE_LINUX || D_FILESYS_ENABLE_APPLE  || \
       D_FILESYS_ENABLE_IOS ) && !defined(_WIN32)
     // posix
     #include <sys/stat.h>  // lstat, stat, S_ISDIR, S_ISLNK
@@ -1112,9 +1112,9 @@ struct DWin32AttrPopulator
         // case-insensitive compare for common extensions.
         auto eq3 = [](const char* a, const char* b) -> bool
         {
-            return ((a[0] | 0x20) == b[0] &&
-                    (a[1] | 0x20) == b[1] &&
-                    (a[2] | 0x20) == b[2] &&
+            return ((a[0] | 0x20) == b[0]  &&
+                    (a[1] | 0x20) == b[1]  &&
+                    (a[2] | 0x20) == b[2]  &&
                     a[3] == '\0');
         };
 
@@ -1154,12 +1154,9 @@ struct DWin32AttrPopulator
             static_cast<re_std::uint64_t>(fad.nFileSizeLow);
 
         // timestamps
-        _out.m_timestamps.m_created  =
-            filetime_to_ns(fad.ftCreationTime);
-        _out.m_timestamps.m_modified =
-            filetime_to_ns(fad.ftLastWriteTime);
-        _out.m_timestamps.m_accessed =
-            filetime_to_ns(fad.ftLastAccessTime);
+        _out.m_timestamps.m_created  = filetime_to_ns(fad.ftCreationTime);
+        _out.m_timestamps.m_modified = filetime_to_ns(fad.ftLastWriteTime);
+        _out.m_timestamps.m_accessed = filetime_to_ns(fad.ftLastAccessTime);
         _out.m_timestamps.m_changed  =
             _out.m_timestamps.m_modified; // Win32 has no ctime
 
@@ -1223,8 +1220,8 @@ using win32_attr_populator = DWin32AttrPopulator;
 // 11.  posix_attr_populator
 //==============================================================================
 
-#if ( D_FILESYS_ENABLE_POSIX || D_FILESYS_ENABLE_BSD   || \
-      D_FILESYS_ENABLE_LINUX || D_FILESYS_ENABLE_APPLE || \
+#if ( D_FILESYS_ENABLE_POSIX || D_FILESYS_ENABLE_BSD    || \
+      D_FILESYS_ENABLE_LINUX || D_FILESYS_ENABLE_APPLE  || \
       D_FILESYS_ENABLE_IOS ) && !defined(_WIN32)
 
 // DPosixAttrPopulator

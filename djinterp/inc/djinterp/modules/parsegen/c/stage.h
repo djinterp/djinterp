@@ -45,14 +45,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own. The header declares only where the build has a 64-bit
-* integer (INT64_MAX).
+*   None: no knob of its own changes it. The header declares only where the
+* build has a 64-bit integer (INT64_MAX).
 *
 *
 * path:      /inc/djinterp/modules/parsegen/c/stage.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

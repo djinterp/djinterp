@@ -37,8 +37,8 @@ d_vector_common_init(
     size_t  _initial_capacity
 )
 {
-    if ( (!_elements) ||
-         (!_count) ||
+    if ( (!_elements)  ||
+         (!_count)     ||
          (!_capacity) )
     {
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
@@ -91,8 +91,8 @@ d_vector_common_init_from_array(
 )
 {
 
-    if ( (!_destination) ||
-         (!_count) ||
+    if ( (!_destination)  ||
+         (!_count)        ||
          (!_capacity) )
     {
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
@@ -168,8 +168,8 @@ d_vector_common_init_from_args(
     va_list _args
 )
 {
-    if ( (!_elements) ||
-         (!_count) ||
+    if ( (!_elements)  ||
+         (!_count)     ||
          (!_capacity) )
     {
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
@@ -284,8 +284,8 @@ d_vector_common_init_copy(
 )
 {
 
-    if ( (!_elements) ||
-         (!_count) ||
+    if ( (!_elements)  ||
+         (!_count)     ||
          (!_capacity) )
     {
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
@@ -360,8 +360,8 @@ d_vector_common_init_fill(
     const void* _value
 )
 {
-    if ( (!_elements) ||
-         (!_count) ||
+    if ( (!_elements)  ||
+         (!_count)     ||
          (!_capacity) )
     {
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
@@ -662,10 +662,10 @@ d_vector_common_next_capacity(
     // only a true result past SIZE_MAX counts as an overflow
     else if ( d_ckd_mul(&high,
                         (_current / (size_t)(D_VECTOR_GROWTH_DEN)),
-                        (size_t)(D_VECTOR_GROWTH_NUM)) ||
+                        (size_t)(D_VECTOR_GROWTH_NUM))  ||
               d_ckd_mul(&low,
                         (_current % (size_t)(D_VECTOR_GROWTH_DEN)),
-                        (size_t)(D_VECTOR_GROWTH_NUM)) ||
+                        (size_t)(D_VECTOR_GROWTH_NUM))  ||
               d_ckd_add(&grown,
                         high,
                         (low / (size_t)(D_VECTOR_GROWTH_DEN))) )
@@ -848,8 +848,8 @@ d_vector_common_push_back(
 )
 {
 
-    if ( (!_elements) ||
-         (!_count) ||
+    if ( (!_elements)  ||
+         (!_count)     ||
          (!_capacity) )
     {
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
@@ -865,12 +865,12 @@ d_vector_common_push_back(
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    dj_container_status_t status = d_vector_common_ensure_capacity(
-                                       _elements,
-                                       *(_count),
-                                       _capacity,
-                                       _element_size,
-                                       *(_count) + 1);
+    dj_container_status_t status =
+        d_vector_common_ensure_capacity(_elements,
+                                        *(_count),
+                                        _capacity,
+                                        _element_size,
+                                        *(_count) + 1);
 
     if (d_container_failed(status))
     {
@@ -901,8 +901,8 @@ d_vector_common_push_front(
 )
 {
 
-    if ( (!_elements) ||
-         (!_count) ||
+    if ( (!_elements)  ||
+         (!_count)     ||
          (!_capacity) )
     {
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
@@ -919,12 +919,12 @@ d_vector_common_push_front(
     }
 
     // ensure we have space for one more element
-    dj_container_status_t status = d_vector_common_ensure_capacity(
-                                       _elements,
-                                       *(_count),
-                                       _capacity,
-                                       _element_size,
-                                       *(_count) + 1);
+    dj_container_status_t status =
+        d_vector_common_ensure_capacity(_elements,
+                                        *(_count),
+                                        _capacity,
+                                        _element_size,
+                                        *(_count) + 1);
 
     if (d_container_failed(status))
     {
@@ -1075,9 +1075,9 @@ d_vector_common_insert_element(
     const void* _value
 )
 {
-    if ( (!_destination) ||
-         (!_count)       ||
-         (!_capacity)    ||
+    if ( (!_destination)  ||
+         (!_count)        ||
+         (!_capacity)     ||
          (!_value) )
     {
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
@@ -1105,12 +1105,12 @@ d_vector_common_insert_element(
         return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
     }
 
-    dj_container_status_t status = d_vector_common_ensure_capacity(
-                                       _destination,
-                                       *(_count),
-                                       _capacity,
-                                       _element_size,
-                                       *(_count) + 1);
+    dj_container_status_t status =
+        d_vector_common_ensure_capacity(_destination,
+                                        *(_count),
+                                        _capacity,
+                                        _element_size,
+                                        *(_count) + 1);
 
     if (d_container_failed(status))
     {
@@ -1155,8 +1155,8 @@ d_vector_common_insert_elements(
     size_t      _source_count
 )
 {
-    if ( (!_destination) ||
-         (!_count) ||
+    if ( (!_destination)  ||
+         (!_count)        ||
          (!_capacity) )
     {
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
@@ -1195,12 +1195,12 @@ d_vector_common_insert_elements(
         return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
     }
 
-    dj_container_status_t status = d_vector_common_ensure_capacity(
-                                       _destination,
-                                       *(_count),
-                                       _capacity,
-                                       _element_size,
-                                       *(_count) + _source_count);
+    dj_container_status_t status =
+        d_vector_common_ensure_capacity(_destination,
+                                        *(_count),
+                                        _capacity,
+                                        _element_size,
+                                        *(_count) + _source_count);
 
     if (d_container_failed(status))
     {
@@ -1388,8 +1388,8 @@ d_vector_common_append_element(
 
     // all parameters must be non-NULL or non-zero EXCEPT `_element`, and there
     // must be sufficient space
-    if ( (!_destination) ||
-         (!_count) ||
+    if ( (!_destination)  ||
+         (!_count)        ||
          (!_capacity) )
     {
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
@@ -1400,12 +1400,12 @@ d_vector_common_append_element(
         return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
     }
 
-    dj_container_status_t status = d_vector_common_ensure_capacity(
-                                       _destination,
-                                       *(_count),
-                                       _capacity,
-                                       _element_size,
-                                       (*(_count) + 1));
+    dj_container_status_t status =
+        d_vector_common_ensure_capacity(_destination,
+                                        *(_count),
+                                        _capacity,
+                                        _element_size,
+                                        (*(_count) + 1));
 
     if (d_container_failed(status))
     {
@@ -1441,8 +1441,8 @@ d_vector_common_append_elements(
 {
 
     // all parameters must be non-NULL or non-zero
-    if ( (!_destination) ||
-         (!_count) ||
+    if ( (!_destination)  ||
+         (!_count)        ||
          (!_capacity) )
     {
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
@@ -1465,12 +1465,12 @@ d_vector_common_append_elements(
     }
 
     // ensure there is space for the new elements
-    dj_container_status_t status = d_vector_common_ensure_capacity(
-                                       _destination,
-                                       *(_count),
-                                       _capacity,
-                                       _element_size,
-                                       (*(_count) + _source_count));
+    dj_container_status_t status =
+        d_vector_common_ensure_capacity(_destination,
+                                        *(_count),
+                                        _capacity,
+                                        _element_size,
+                                        (*(_count) + _source_count));
 
     if (d_container_failed(status))
     {
@@ -1568,8 +1568,8 @@ d_vector_common_resize(
 )
 {
 
-    if ( (!_elements) ||
-         (!_count) ||
+    if ( (!_elements)  ||
+         (!_count)     ||
          (!_capacity) )
     {
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
@@ -1589,12 +1589,12 @@ d_vector_common_resize(
     }
 
     // growing: ensure capacity and zero-initialize new elements
-    dj_container_status_t status = d_vector_common_ensure_capacity(
-                                       _elements,
-                                       *(_count),
-                                       _capacity,
-                                       _element_size,
-                                       _new_count);
+    dj_container_status_t status =
+        d_vector_common_ensure_capacity(_elements,
+                                        *(_count),
+                                        _capacity,
+                                        _element_size,
+                                        _new_count);
 
     if (d_container_failed(status))
     {
@@ -1627,8 +1627,8 @@ d_vector_common_resize_fill(
     const void* _fill_value
 )
 {
-    if ( (!_destination) ||
-         (!_count) ||
+    if ( (!_destination)  ||
+         (!_count)        ||
          (!_capacity) )
     {
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
@@ -1654,12 +1654,12 @@ d_vector_common_resize_fill(
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    dj_container_status_t status = d_vector_common_ensure_capacity(
-                                       _destination,
-                                       *(_count),
-                                       _capacity,
-                                       _element_size,
-                                       _new_count);
+    dj_container_status_t status =
+        d_vector_common_ensure_capacity(_destination,
+                                        *(_count),
+                                        _capacity,
+                                        _element_size,
+                                        _new_count);
 
     if (d_container_failed(status))
     {

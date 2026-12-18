@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/c/dmacro_tests_selection.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.04.19
-*                                                            revised: 2026.11.06
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 // djinterp
 #include "./dmacro_tests.h"
@@ -172,25 +172,24 @@ bool d_tests_dmacro_first_second_third(
 }
 
 /******************************************************************************
- * HEAD/REST/TAIL ALIAS TESTS
+ * TAIL TESTS
  *****************************************************************************/
 
 /*
-d_tests_dmacro_head_rest_tail
-  Tests D_HEAD, D_REST, and D_TAIL macros for list manipulation.
+d_tests_dmacro_tail
+  Tests D_TAIL for list manipulation, with D_VARG_GET_FIRST for the head.
   Tests the following:
-  - D_HEAD returns the first element (alias for D_VARG_GET_FIRST)
-  - D_REST returns all elements except the first
-  - D_TAIL is an alias for D_REST
-  - These macros work with various argument counts
+  - D_VARG_GET_FIRST returns the first element, alone or among others
+  - D_TAIL returns all elements except the first
+  - the first element of D_TAIL is the second of the original list
+  - D_TAIL of two elements is the second alone
 */
-bool d_tests_dmacro_head_rest_tail(
+bool d_tests_dmacro_tail(
     struct dj_test_suite* _suite
 )
 {
     bool   all_assertions_passed;
     int    head_result;
-    int    rest_count;
     int    tail_count;
 
     if (!_suite)
@@ -198,59 +197,35 @@ bool d_tests_dmacro_head_rest_tail(
         return false;
     }
 
-    d_test_suite_test(_suite, "dmacro_head_rest_tail");
+    d_test_suite_test(_suite, "dmacro_tail");
 
     all_assertions_passed = true;
 
-    // test D_HEAD
-    head_result = D_HEAD(100, 200, 300);
+    // test D_VARG_GET_FIRST
+    head_result = D_VARG_GET_FIRST(100, 200, 300);
 
     if (!D_TEST_CHECK_MSG(_suite,
-                          "D_HEAD(100, 200, 300) == 100",
+                          "D_VARG_GET_FIRST(100, 200, 300) == 100",
                           head_result == 100,
-                          "HEAD should return first element"))
+                          "the first element should be returned"))
     {
         all_assertions_passed = false;
         (void)d_test_suite_note(_suite, "Got: %d", head_result);
     }
 
-    // test D_HEAD with single element
-    head_result = D_HEAD(42);
+    // test D_VARG_GET_FIRST with single element
+    head_result = D_VARG_GET_FIRST(42);
 
     if (!D_TEST_CHECK_MSG(_suite,
-                          "D_HEAD(42) == 42",
+                          "D_VARG_GET_FIRST(42) == 42",
                           head_result == 42,
-                          "HEAD with single element should work"))
+                          "a single element should work"))
     {
         all_assertions_passed = false;
         (void)d_test_suite_note(_suite, "Got: %d", head_result);
     }
 
-    // test D_REST - count remaining args
-    rest_count = D_VARG_COUNT(D_REST(1, 2, 3, 4, 5));
-
-    if (!D_TEST_CHECK_MSG(_suite,
-                          "D_VARG_COUNT(D_REST(1,2,3,4,5)) == 4",
-                          rest_count == 4,
-                          "REST should return all but first"))
-    {
-        all_assertions_passed = false;
-        (void)d_test_suite_note(_suite, "Got: %d", rest_count);
-    }
-
-    // test D_REST - verify first element of rest
-    head_result = D_HEAD(D_REST(10, 20, 30, 40));
-
-    if (!D_TEST_CHECK_MSG(_suite,
-                          "D_HEAD(D_REST(10,20,30,40)) == 20",
-                          head_result == 20,
-                          "HEAD of REST should be second original"))
-    {
-        all_assertions_passed = false;
-        (void)d_test_suite_note(_suite, "Got: %d", head_result);
-    }
-
-    // test D_TAIL - should be same as D_REST
+    // test D_TAIL - count remaining args
     tail_count = D_VARG_COUNT(D_TAIL(1, 2, 3, 4, 5));
 
     if (!D_TEST_CHECK_MSG(_suite,
@@ -263,41 +238,27 @@ bool d_tests_dmacro_head_rest_tail(
     }
 
     // test D_TAIL - verify first element
-    head_result = D_HEAD(D_TAIL(100, 200, 300));
+    head_result = D_VARG_GET_FIRST(D_TAIL(100, 200, 300));
 
     if (!D_TEST_CHECK_MSG(_suite,
-                          "D_HEAD(D_TAIL(100,200,300)) == 200",
+                          "D_VARG_GET_FIRST(D_TAIL(100,200,300)) == 200",
                           head_result == 200,
-                          "HEAD of TAIL should be second original"))
+                          "the head of TAIL should be second original"))
     {
         all_assertions_passed = false;
         (void)d_test_suite_note(_suite, "Got: %d", head_result);
     }
 
-    // Note: Chained D_REST(D_REST(...)) doesn't work without D_EXPAND
-    // because the inner macro result isn't re-scanned. Test the concept
-    // using D_VARG_GET_THIRD instead.
-    head_result = D_VARG_GET_THIRD(1, 2, 3, 4, 5);
+    // test D_TAIL with two elements (should return single element)
+    tail_count = D_VARG_COUNT(D_TAIL(1, 2));
 
     if (!D_TEST_CHECK_MSG(_suite,
-                          "D_VARG_GET_THIRD(1,2,3,4,5) == 3",
-                          head_result == 3,
-                          "positional accessor for third element"))
+                          "D_VARG_COUNT(D_TAIL(1, 2)) == 1",
+                          tail_count == 1,
+                          "TAIL of two elements should return one"))
     {
         all_assertions_passed = false;
-        (void)d_test_suite_note(_suite, "Got: %d", head_result);
-    }
-
-    // test D_REST with two elements (should return single element)
-    rest_count = D_VARG_COUNT(D_REST(1, 2));
-
-    if (!D_TEST_CHECK_MSG(_suite,
-                          "D_VARG_COUNT(D_REST(1, 2)) == 1",
-                          rest_count == 1,
-                          "REST of two elements should return one"))
-    {
-        all_assertions_passed = false;
-        (void)d_test_suite_note(_suite, "Got: %d", rest_count);
+        (void)d_test_suite_note(_suite, "Got: %d", tail_count);
     }
 
     return all_assertions_passed;
@@ -345,22 +306,24 @@ bool d_tests_dmacro_remove_parentheses(
     }
 
     // test D_VARGS_REMOVE_PARENTHESES - get first after removal
-    result = D_HEAD(D_VARGS_REMOVE_PARENTHESES((10, 20, 30)));
+    result = D_VARG_GET_FIRST(D_VARGS_REMOVE_PARENTHESES((10, 20, 30)));
 
     if (!D_TEST_CHECK_MSG(_suite,
-                          "D_HEAD(D_VARGS_REMOVE_PARENTHESES((10,20,30))) == 10",
+                          "D_VARG_GET_FIRST(D_VARGS_REMOVE_PARENTHESES((10,20,"
+                          "30))) == 10",
                           result == 10,
-                          "HEAD after remove parens should be first inner"))
+                          "the first after remove parens is the first inner"))
     {
         all_assertions_passed = false;
         (void)d_test_suite_note(_suite, "Got: %d", result);
     }
 
     // test D_VARGS_REMOVE_PARENTHESES with single element
-    result = D_HEAD(D_VARGS_REMOVE_PARENTHESES((42)));
+    result = D_VARG_GET_FIRST(D_VARGS_REMOVE_PARENTHESES((42)));
 
     if (!D_TEST_CHECK_MSG(_suite,
-                          "D_HEAD(D_VARGS_REMOVE_PARENTHESES((42))) == 42",
+                          "D_VARG_GET_FIRST(D_VARGS_REMOVE_PARENTHESES((42))) "
+                          "== 42",
                           result == 42,
                           "remove parens with single element"))
     {
@@ -428,7 +391,7 @@ d_tests_dmacro_selection_all
   Runs all argument selection tests.
   Tests the following sections:
   - D_VARG_GET_FIRST through D_VARG_GET_TENTH
-  - D_HEAD, D_REST, D_TAIL
+  - D_TAIL
   - D_VARGS_REMOVE_PARENTHESES, D_VARG_LAST
 */
 bool d_tests_dmacro_selection_all(
@@ -438,7 +401,7 @@ bool d_tests_dmacro_selection_all(
     d_test_suite_block(_suite, "dmacro_selection_all");
 
     d_tests_dmacro_first_second_third(_suite);
-    d_tests_dmacro_head_rest_tail(_suite);
+    d_tests_dmacro_tail(_suite);
     d_tests_dmacro_remove_parentheses(_suite);
 
     return true;

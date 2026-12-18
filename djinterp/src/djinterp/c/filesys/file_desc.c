@@ -271,8 +271,8 @@ d_internal_desc_noinherit(
     const HANDLE handle = (HANDLE)_get_osfhandle(_fd);
 
     // nothing to change on a console, and nothing that can be
-    if ( (D_INTERNAL_FILE_DESC_DUP_CLOEXEC == 0) ||
-         (GetFileType(handle) == FILE_TYPE_CHAR) ||
+    if ( (D_INTERNAL_FILE_DESC_DUP_CLOEXEC == 0)  ||
+         (GetFileType(handle) == FILE_TYPE_CHAR)  ||
          (SetHandleInformation(handle,
                                HANDLE_FLAG_INHERIT,
                                0)) )

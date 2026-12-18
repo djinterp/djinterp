@@ -77,8 +77,8 @@ d_internal_url_scheme_entry_of(
         size_t       same  = 0u;
 
         // compare letter by letter, folding ASCII case
-        while ( (same < count)          &&
-                (same < _scheme.length) &&
+        while ( (same < count)           &&
+                (same < _scheme.length)  &&
                 (d_net_ascii_lower(_scheme.data[same]) == name[same]) )
         {
             same += 1u;
@@ -247,10 +247,10 @@ d_net_url_endpoint(
     char host[D_NET_HOST_MAX + 1] = { 0 };
 
     // no host, an unusable one, or no port at all
-    if ( (!_url->has_authority)                          ||
-         (_url->host.length == 0u)                       ||
-         (_url->host_kind == D_NET_URL_HOST_IPVFUTURE)   ||
-         (port == 0u)                                    ||
+    if ( (!_url->has_authority)                         ||
+         (_url->host.length == 0u)                      ||
+         (_url->host_kind == D_NET_URL_HOST_IPVFUTURE)  ||
+         (port == 0u)                                   ||
          (d_net_url_decode(_url->host,
                            host,
                            sizeof(host),

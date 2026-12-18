@@ -56,10 +56,10 @@ bool tests_session_counter_accessors_mutable_and_const()
 
     const session_type& cs = s;
 
-    return ( (cs.passed().value()  == 1) &&
-             (cs.failed().value()  == 2) &&
-             (cs.skipped().value() == 3) &&
-             (cs.pending().value() == 4) &&
+    return ( (cs.passed().value()  == 1)  &&
+             (cs.failed().value()  == 2)  &&
+             (cs.skipped().value() == 3)  &&
+             (cs.pending().value() == 4)  &&
              (cs.errors().value()  == 5) );
 }
 
@@ -139,8 +139,8 @@ bool tests_session_save_load_are_noops()
     s.save();
     s.load();
 
-    return ( (s.is_idle()         == true) &&
-             (s.passed().value()  == 7)    &&
+    return ( (s.is_idle()         == true)  &&
+             (s.passed().value()  == 7)     &&
              (s.tree().size()     == 2) );
 }
 

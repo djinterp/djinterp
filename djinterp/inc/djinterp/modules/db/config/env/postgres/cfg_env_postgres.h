@@ -24,7 +24,8 @@
 *
 * OPTIONS
 * -------
-*   None: detection is fixed when the build compiles.
+*   None: nothing in this header is chosen at run time. Detection is fixed when
+* the build compiles.
 *
 * CONFIGURATION
 * -------------
@@ -40,7 +41,7 @@
 * path:      /inc/djinterp/modules/db/config/env/postgres/cfg_env_postgres.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.22
-*                                                            revised: 2026.11.01
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -118,20 +119,20 @@ TABLE OF CONTENTS
 // A pre-defined D_ENV_*_DETECTED_* result makes 1 the default, and an
 // explicit setting still wins (decision 118 of the register).
 #ifndef D_CFG_ENV_PG_CUSTOM
-    #if ( (defined(D_ENV_PG_DETECTED_VERSION)) ||                              \
-          (defined(D_ENV_PG_DETECTED_9_4))     ||                              \
-          (defined(D_ENV_PG_DETECTED_9_5))     ||                              \
-          (defined(D_ENV_PG_DETECTED_9_6))     ||                              \
-          (defined(D_ENV_PG_DETECTED_10))      ||                              \
-          (defined(D_ENV_PG_DETECTED_11))      ||                              \
-          (defined(D_ENV_PG_DETECTED_12))      ||                              \
-          (defined(D_ENV_PG_DETECTED_13))      ||                              \
-          (defined(D_ENV_PG_DETECTED_14))      ||                              \
-          (defined(D_ENV_PG_DETECTED_15))      ||                              \
-          (defined(D_ENV_PG_DETECTED_16))      ||                              \
-          (defined(D_ENV_PG_DETECTED_17))      ||                              \
-          (defined(D_ENV_PG_DETECTED_18))      ||                              \
-          (defined(D_ENV_PG_DETECTED_19)) )
+    #if ( defined(D_ENV_PG_DETECTED_VERSION)  ||                               \
+          defined(D_ENV_PG_DETECTED_9_4)      ||                               \
+          defined(D_ENV_PG_DETECTED_9_5)      ||                               \
+          defined(D_ENV_PG_DETECTED_9_6)      ||                               \
+          defined(D_ENV_PG_DETECTED_10)       ||                               \
+          defined(D_ENV_PG_DETECTED_11)       ||                               \
+          defined(D_ENV_PG_DETECTED_12)       ||                               \
+          defined(D_ENV_PG_DETECTED_13)       ||                               \
+          defined(D_ENV_PG_DETECTED_14)       ||                               \
+          defined(D_ENV_PG_DETECTED_15)       ||                               \
+          defined(D_ENV_PG_DETECTED_16)       ||                               \
+          defined(D_ENV_PG_DETECTED_17)       ||                               \
+          defined(D_ENV_PG_DETECTED_18)       ||                               \
+          defined(D_ENV_PG_DETECTED_19) )
         #define D_CFG_ENV_PG_CUSTOM 1
     #else
         #define D_CFG_ENV_PG_CUSTOM 0

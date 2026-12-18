@@ -142,8 +142,8 @@ d_tests_less_sheet_build(void)
     D_TESTS_TEXT_CHECK(mixin.parameters() == "@c: rgb(0, 0, 0)");
     D_TESTS_TEXT_CHECK( (mixin.guard_clause() == "iscolor(@c)") &&
                         (mixin.is_guarded()) );
-    D_TESTS_TEXT_CHECK( (plain.selector() == ".plain()") &&
-                        (plain.parameters().empty())     &&
+    D_TESTS_TEXT_CHECK( (plain.selector() == ".plain()")  &&
+                        (plain.parameters().empty())      &&
                         (!plain.is_guarded()) );
     D_TESTS_TEXT_CHECK(sheet.less_rule_at(3).import_options() ==
                        (lio_reference | lio_optional));

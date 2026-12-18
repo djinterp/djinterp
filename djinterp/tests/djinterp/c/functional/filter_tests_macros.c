@@ -153,8 +153,8 @@ d_tests_filter_macros_single(
         elems  = (int*)res->elements;
         result &= D_TEST_CHECK_MSG(_suite,
                                    "macro_d_filter_values",
-                                   ( (elems[0] == 10) &&
-                                     (elems[1] == 20) &&
+                                   ( (elems[0] == 10)  &&
+                                     (elems[1] == 20)  &&
                                      (elems[2] == 30) ),
                                    "D_FILTER should return {10, 20, 30}");
     }
@@ -329,9 +329,9 @@ d_tests_filter_macros_single(
             result &= D_TEST_CHECK_MSG(
                           _suite,
                           "macro_chain_result",
-                          ( (elems[0] == 40) &&
-                            (elems[1] == 30) &&
-                            (elems[2] == 20) &&
+                          ( (elems[0] == 40)  &&
+                            (elems[1] == 30)  &&
+                            (elems[2] == 20)  &&
                             (elems[3] == 10) ),
                           "take(4)->reverse should return {40,30,20,10}");
         }
@@ -473,8 +473,8 @@ d_tests_filter_macros_fluent(
             elems  = (int*)res->elements;
             result &= D_TEST_CHECK_MSG(_suite,
                                        "macro_fluent_take_last_values",
-                                       ( (elems[0] == 6) &&
-                                         (elems[1] == 7) &&
+                                       ( (elems[0] == 6)  &&
+                                         (elems[1] == 7)  &&
                                          (elems[2] == 8) ),
                                        "take_last(3) should return {6, 7, 8}");
         }
@@ -546,9 +546,9 @@ d_tests_filter_macros_fluent(
             result &= D_TEST_CHECK_MSG(
                           _suite,
                           "macro_fluent_where_not_values",
-                          ( (elems[0] == 1) &&
-                            (elems[1] == 3) &&
-                            (elems[2] == 5) &&
+                          ( (elems[0] == 1)  &&
+                            (elems[1] == 3)  &&
+                            (elems[2] == 5)  &&
                             (elems[3] == 7) ),
                           "where_not(even) should return {1, 3, 5, 7}");
         }
@@ -584,8 +584,8 @@ d_tests_filter_macros_fluent(
             elems  = (int*)res->elements;
             result &= D_TEST_CHECK_MSG(_suite,
                                        "macro_fluent_range_values",
-                                       ( (elems[0] == 3) &&
-                                         (elems[1] == 4) &&
+                                       ( (elems[0] == 3)  &&
+                                         (elems[1] == 4)  &&
                                          (elems[2] == 5) ),
                                        "range(2,5) should return {3, 4, 5}");
         }
@@ -622,9 +622,9 @@ d_tests_filter_macros_fluent(
             result &= D_TEST_CHECK_MSG(
                           _suite,
                           "macro_fluent_reverse_values",
-                          ( (elems[0] == 4) &&
-                            (elems[1] == 3) &&
-                            (elems[2] == 2) &&
+                          ( (elems[0] == 4)  &&
+                            (elems[1] == 3)  &&
+                            (elems[2] == 2)  &&
                             (elems[3] == 1) ),
                           "take(4)->reverse should return {4,3,2,1}");
         }
@@ -671,9 +671,9 @@ d_tests_filter_macros_fluent(
                 result &= D_TEST_CHECK_MSG(
                               _suite,
                               "macro_fluent_distinct_values",
-                              ( (elems[0] == 1) &&
-                                (elems[1] == 2) &&
-                                (elems[2] == 3) &&
+                              ( (elems[0] == 1)  &&
+                                (elems[1] == 2)  &&
+                                (elems[2] == 3)  &&
                                 (elems[3] == 4) ),
                               "distinct should return {1, 2, 3, 4}");
             }
@@ -719,9 +719,9 @@ d_tests_filter_macros_fluent(
                           res_b->count == 2,
                           "pipeline B (take_last 2) should produce 2");
 
-            if ( (res_a->elements) &&
-                 (res_b->elements) &&
-                 (res_a->count == 2) &&
+            if ( (res_a->elements)    &&
+                 (res_b->elements)    &&
+                 (res_a->count == 2)  &&
                  (res_b->count == 2) )
             {
                 result &= D_TEST_CHECK_MSG(_suite,

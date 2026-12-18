@@ -49,8 +49,8 @@ d_internal_timer_mutex_take(
     dj_mutex_t* lock = (dj_mutex_t*)_lock;
 
     // only a ready timer has a lock to take
-    if ( (!lock)   ||
-         (!_ready) ||
+    if ( (!lock)    ||
+         (!_ready)  ||
          (d_mutex_lock(lock) != D_MUTEX_SUCCESS) )
     {
         return NULL;
@@ -602,9 +602,9 @@ d_internal_timer_mutex_ops_add(
     {
         const bool whole = (_amount <= UINT32_MAX);
 
-        const bool moved = d_timer_mutex_us32_add(
-                               (struct dj_timer_mutex_us32*)_timer,
-                               whole ? (uint32_t)_amount : UINT32_MAX);
+        const bool moved =
+            d_timer_mutex_us32_add((struct dj_timer_mutex_us32*)_timer,
+                                   whole ? (uint32_t)_amount : UINT32_MAX);
 
         return ( (moved) &&
                  (whole) );
@@ -636,9 +636,9 @@ d_internal_timer_mutex_ops_sub(
     {
         const bool whole = (_amount <= UINT32_MAX);
 
-        const bool moved = d_timer_mutex_us32_sub(
-                               (struct dj_timer_mutex_us32*)_timer,
-                               whole ? (uint32_t)_amount : UINT32_MAX);
+        const bool moved =
+            d_timer_mutex_us32_sub((struct dj_timer_mutex_us32*)_timer,
+                                   whole ? (uint32_t)_amount : UINT32_MAX);
 
         return ( (moved) &&
                  (whole) );

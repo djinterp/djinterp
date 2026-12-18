@@ -37,13 +37,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it; below C++14 it is empty.
+*   None: no knob of its own changes it. Below C++14 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/table/fixed_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.04
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -549,8 +549,7 @@ public:
     // when the element type changes (its fixed inline store cannot hold a
     // re-typed image in place), so the retyped result is built fresh here.
     template<typename Fn>
-    D_NODISCARD
-    constexpr
+    D_NODISCARD constexpr
     DFixedTable<
         clean_t<decltype(std::declval<Fn&>()(std::declval<const Type&>()))>,
         Rows,
@@ -796,8 +795,7 @@ template<typename    Type,
          typename    I,
          typename    CI,
          typename... O>
-D_NODISCARD
-constexpr
+D_NODISCARD constexpr
 bool
 operator==(
     const DFixedTable<Type, Rows, Cols, D, S, I, CI, O...>& _a,
@@ -815,8 +813,7 @@ template<typename    Type,
          typename    I,
          typename    CI,
          typename... O>
-D_NODISCARD
-constexpr
+D_NODISCARD constexpr
 bool
 operator!=(
     const DFixedTable<Type, Rows, Cols, D, S, I, CI, O...>& _a,

@@ -450,8 +450,8 @@ d_min_enum_map_merge(
     //    `dj_min_enum_map` addresses in memory,
     // 2. `_source` cannot NULL,
     // 3. `_source` cannot be non-NULL and empty.
-    if ( (_destination == _source) ||
-         (!_source)                ||
+    if ( (_destination == _source)  ||
+         (!_source)                 ||
          (_source->count == 0) )
     {
         return d_container_status_of(D_CONTAINER_STATUS_OK);
@@ -497,13 +497,13 @@ d_min_enum_map_merge(
         return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
     }
 
-    const size_t out_count = d_internal_min_enum_map_merge_into(
-                                 new_entries,
-                                 _destination->entries,
-                                 _destination->count,
-                                 _source->entries,
-                                 _source->count,
-                                 _overwrite);
+    const size_t out_count =
+        d_internal_min_enum_map_merge_into(new_entries,
+                                           _destination->entries,
+                                           _destination->count,
+                                           _source->entries,
+                                           _source->count,
+                                           _overwrite);
 
     // commit (swap arrays)
     free(_destination->entries);

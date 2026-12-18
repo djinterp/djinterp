@@ -139,13 +139,13 @@ d_tests_coord_##S(void)                                                        \
                                                                                \
         /* the pure bodies near the library ones */                            \
         d_internal_coord_spherical_to_cartesian_pure_##S(w, p);                \
-        D_TESTS_EXPECT( (d_tests_near_##S(w[0], c[0], (T)E)) &&                \
-                        (d_tests_near_##S(w[1], c[1], (T)E)) &&                \
+        D_TESTS_EXPECT( (d_tests_near_##S(w[0], c[0], (T)E))  &&               \
+                        (d_tests_near_##S(w[1], c[1], (T)E))  &&               \
                         (d_tests_near_##S(w[2], c[2], (T)E)),                  \
                         #S " spherical_to_cartesian_pure near the library's"); \
         d_internal_coord_spherical_from_cartesian_pure_##S(w, c);              \
-        D_TESTS_EXPECT( (d_tests_near_##S(w[0], q[0], (T)E)) &&                \
-                        (d_tests_near_##S(w[1], q[1], (T)E)) &&                \
+        D_TESTS_EXPECT( (d_tests_near_##S(w[0], q[0], (T)E))  &&               \
+                        (d_tests_near_##S(w[1], q[1], (T)E))  &&               \
                         (d_tests_near_##S(w[2], q[2], (T)E)),                  \
                         #S " spherical_from_cartesian_pure near the "          \
                            "library's");                                       \
@@ -157,23 +157,23 @@ d_tests_coord_##S(void)                                                        \
         d_coord_spherical_canonicalize_##S(q, q);                              \
         /* (phi only away from the poles, where it is ill-conditioned: */      \
         /* its error grows as 1 / sin(theta))                              */  \
-        D_TESTS_EXPECT( (d_tests_near_##S(q[0], w[0], (T)(E * 16))) &&         \
-                        (d_tests_near_##S(q[1], w[1], (T)(E * 16))) &&         \
-                        ( (SIN(w[1]) < (T)0.01) ||                             \
-                          (d_tests_near_##S(q[2], w[2], (T)(E * 1600))) ||     \
+        D_TESTS_EXPECT( (d_tests_near_##S(q[0], w[0], (T)(E * 16)))  &&        \
+                        (d_tests_near_##S(q[1], w[1], (T)(E * 16)))  &&        \
+                        ( (SIN(w[1]) < (T)0.01)                          ||    \
+                          (d_tests_near_##S(q[2], w[2], (T)(E * 1600)))  ||    \
                           (d_tests_near_##S(q[2] + (T)2 * pi, w[2],            \
-                                            (T)(E * 1600))) ||                 \
+                                            (T)(E * 1600)))              ||    \
                           (d_tests_near_##S(q[2], w[2] + (T)2 * pi,            \
                                             (T)(E * 1600))) ),                 \
                         #S " spherical round trip");                           \
-        D_TESTS_EXPECT( (w[0] >= (T)0) &&                                      \
-                        (w[1] >= (T)0) && (w[1] <= pi) &&                      \
+        D_TESTS_EXPECT( (w[0] >= (T)0)                  &&                     \
+                        (w[1] >= (T)0) && (w[1] <= pi)  &&                     \
                         (w[2] >= (T)0) && (w[2] < (T)2 * pi),                  \
                         #S " the spherical canonical ranges");                 \
         d_coord_cylindrical_to_spherical_##S(q, p);                            \
         d_coord_spherical_to_cylindrical_##S(w, q);                            \
-        D_TESTS_EXPECT( (d_tests_near_##S(w[0], p[0], (T)(E * 16))) &&         \
-                        (w[1] == p[1]) &&                                      \
+        D_TESTS_EXPECT( (d_tests_near_##S(w[0], p[0], (T)(E * 16)))  &&        \
+                        (w[1] == p[1])                               &&        \
                         (d_tests_near_##S(w[2], p[2], (T)(E * 16))),           \
                         #S " cylindrical to spherical and back");              \
                                                                                \

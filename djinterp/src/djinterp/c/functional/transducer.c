@@ -763,8 +763,8 @@ d_transducer_emit(
 )
 {
     // a latched state stops the chain wherever it currently is
-    if ( (!_transducer) ||
-         (!_state)      ||
+    if ( (!_transducer)  ||
+         (!_state)       ||
          (_state->done) )
     {
         return;
@@ -829,8 +829,8 @@ d_array_sink_init(
 )
 {
     // an unusable request leaves the sink untouched
-    if ( (!_sink)                            ||
-         (_element_size == 0)                ||
+    if ( (!_sink)              ||
+         (_element_size == 0)  ||
          ( (!_out_array) &&
            (_capacity > 0) ) )
     {

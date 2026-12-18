@@ -290,9 +290,9 @@ d_tests_fn_utilities(void)
     const bool no = false;
 
     D_TESTS_FN_CHECK(( (d_functional_identity_predicate(&yes,
-                                                        NULL)) &&
+                                                        NULL))   &&
                        (!d_functional_identity_predicate(&no,
-                                                         NULL)) &&
+                                                         NULL))  &&
                        (!d_functional_identity_predicate(NULL,
                                                          NULL)) ));
     D_TESTS_FN_CHECK(( (d_functional_constant_true(NULL,
@@ -301,46 +301,46 @@ d_tests_fn_utilities(void)
                                                      NULL)) ));
     D_TESTS_FN_CHECK(( (d_functional_compare_int(&a,
                                                  &b,
-                                                 NULL) < 0) &&
+                                                 NULL) < 0)   &&
                        (d_functional_compare_int(&b,
                                                  &a,
-                                                 NULL) > 0) &&
+                                                 NULL) > 0)   &&
                        (d_functional_compare_int(&a,
                                                  &a,
-                                                 NULL) == 0) &&
+                                                 NULL) == 0)  &&
                        (d_functional_compare_int(NULL,
                                                  &a,
-                                                 NULL) < 0) &&
+                                                 NULL) < 0)   &&
                        (d_functional_compare_int(NULL,
                                                  NULL,
                                                  NULL) == 0) ));
     D_TESTS_FN_CHECK(( (d_functional_compare_double(&one,
                                                     &nan_value,
-                                                    NULL) < 0) &&
+                                                    NULL) < 0)  &&
                        (d_functional_compare_double(&nan_value,
                                                     &one,
-                                                    NULL) > 0) &&
+                                                    NULL) > 0)  &&
                        (d_functional_compare_double(&nan_value,
                                                     &nan_value,
                                                     NULL) == 0) ));
     D_TESTS_FN_CHECK(( (d_functional_compare_size_t(&s1,
                                                     &s2,
-                                                    NULL) == 0) &&
+                                                    NULL) == 0)  &&
                        (d_functional_equal_size_t(&s1,
                                                   &s2,
-                                                  NULL)) &&
+                                                  NULL))         &&
                        (d_functional_equal_int(&a,
                                                &a,
-                                               NULL)) &&
+                                               NULL))            &&
                        (!d_functional_equal_int(&a,
                                                 &b,
                                                 NULL)) ));
     D_TESTS_FN_CHECK(( (!d_functional_is_null(&pointers[0],
-                                              NULL)) &&
+                                              NULL))  &&
                        (d_functional_is_null(&pointers[1],
-                                             NULL)) &&
+                                             NULL))   &&
                        (d_functional_is_null(NULL,
-                                             NULL)) &&
+                                             NULL))   &&
                        (d_functional_is_not_null(&pointers[0],
                                                  NULL)) ));
 
@@ -373,8 +373,8 @@ d_tests_fn_higher_order(void)
                                           5u,
                                           sizeof(int),
                                           &d_tests_fn_fail_on_three,
-                                          NULL)) &&
-                       (out[1] == 2) &&
+                                          NULL))  &&
+                       (out[1] == 2)              &&
                        (out[3] == 0) ));
     D_TESTS_FN_CHECK(!d_functional_map(values,
                                        out,
@@ -423,12 +423,12 @@ d_tests_fn_higher_order(void)
                                          3u,
                                          sizeof(int),
                                          &d_tests_fn_even,
-                                         NULL)) &&
+                                         NULL))   &&
                        (!d_functional_all(values,
                                           5u,
                                           sizeof(int),
                                           &d_tests_fn_even,
-                                          NULL)) &&
+                                          NULL))  &&
                        (d_functional_all(NULL,
                                          0u,
                                          sizeof(int),
@@ -470,15 +470,15 @@ d_tests_fn_higher_order(void)
         ( (d_functional_index_of(values,
                                  5u,
                                  sizeof(int),
-                                 &d_tests_fn_even) == 1u) &&
+                                 &d_tests_fn_even) == 1u)           &&
           (d_functional_last_index_of(values,
                                       5u,
                                       sizeof(int),
-                                      &d_tests_fn_even) == 3u) &&
+                                      &d_tests_fn_even) == 3u)      &&
           (d_functional_find_last(values,
                                   5u,
                                   sizeof(int),
-                                  &d_tests_fn_even) == &values[3]) &&
+                                  &d_tests_fn_even) == &values[3])  &&
           (d_functional_index_of(values,
                                  0u,
                                  sizeof(int),
@@ -490,15 +490,15 @@ d_tests_fn_higher_order(void)
         D_TESTS_FN_CHECK(( (d_functional_is_sorted(values,
                                                    5u,
                                                    sizeof(int),
-                                                   &d_tests_fn_by_value)) &&
+                                                   &d_tests_fn_by_value))   &&
                            (d_functional_is_sorted(flat,
                                                    3u,
                                                    sizeof(int),
-                                                   &d_tests_fn_by_value)) &&
+                                                   &d_tests_fn_by_value))   &&
                            (!d_functional_is_sorted(unsorted,
                                                     3u,
                                                     sizeof(int),
-                                                    &d_tests_fn_by_value)) &&
+                                                    &d_tests_fn_by_value))  &&
                            (!d_functional_is_sorted(values,
                                                     5u,
                                                     sizeof(int),
@@ -530,14 +530,14 @@ d_tests_fn_combinators(void)
     struct dj_predicate_not* odd = d_predicate_not_new(&d_tests_fn_even,
                                                        NULL);
 
-    D_TESTS_FN_CHECK(( (both != NULL) &&
-                       (either != NULL) &&
-                       (one_of != NULL) &&
+    D_TESTS_FN_CHECK(( (both != NULL)    &&
+                       (either != NULL)  &&
+                       (one_of != NULL)  &&
                        (odd != NULL) ));
     D_TESTS_FN_CHECK(( (d_predicate_and_eval(both,
-                                             &two)) &&
+                                             &two))     &&
                        (!d_predicate_and_eval(both,
-                                              &minus)) &&
+                                              &minus))  &&
                        (!d_predicate_and_eval(both,
                                               &three)) ));
 
@@ -556,15 +556,15 @@ d_tests_fn_combinators(void)
                        (d_predicate_or_eval(either,
                                             &minus)) ));
     D_TESTS_FN_CHECK(( (!d_predicate_xor_eval(one_of,
-                                              &two)) &&
+                                              &two))   &&
                        (d_predicate_xor_eval(one_of,
-                                             &three)) &&
+                                             &three))  &&
                        (d_predicate_xor_eval(one_of,
                                              &minus)) ));
     D_TESTS_FN_CHECK(( (d_predicate_not_eval(odd,
-                                             &three)) &&
+                                             &three))  &&
                        (!d_predicate_not_eval(odd,
-                                              &two)) &&
+                                              &two))   &&
                        (!d_predicate_and_eval(NULL,
                                               &two)) ));
     D_TESTS_FN_CHECK(d_predicate_and_new(NULL,
@@ -579,18 +579,18 @@ d_tests_fn_combinators(void)
     // composition: second(first(x)), and nothing after a failed first
     {
         int factor = 3;
-        struct dj_composed_transformer* c = d_functional_compose_new(
-                                                &d_tests_fn_times,
-                                                &factor,
-                                                &d_tests_fn_plus_one,
-                                                NULL,
-                                                sizeof(int));
-        struct dj_composed_transformer* f = d_functional_compose_new(
-                                                &d_tests_fn_fail_on_three,
-                                                NULL,
-                                                &d_tests_fn_plus_one,
-                                                NULL,
-                                                sizeof(int));
+        struct dj_composed_transformer* c =
+            d_functional_compose_new(&d_tests_fn_times,
+                                     &factor,
+                                     &d_tests_fn_plus_one,
+                                     NULL,
+                                     sizeof(int));
+        struct dj_composed_transformer* f =
+            d_functional_compose_new(&d_tests_fn_fail_on_three,
+                                     NULL,
+                                     &d_tests_fn_plus_one,
+                                     NULL,
+                                     sizeof(int));
 
         int out = 0;
 
@@ -612,9 +612,9 @@ d_tests_fn_combinators(void)
         int element = 5;
         int total   = 0;
 
-        struct dj_partial_consumer* partial = d_functional_partial_consumer_new(
-                                                  (fn_consumer)NULL,
-                                                  &total);
+        struct dj_partial_consumer* partial =
+            d_functional_partial_consumer_new((fn_consumer)NULL,
+                                              &total);
 
         D_TESTS_FN_CHECK(partial == NULL);
         partial = d_functional_partial_consumer_new(&d_tests_fn_double_it,
@@ -650,9 +650,9 @@ d_tests_fn_builder(void)
                                              6u,
                                              sizeof(int),
                                              output,
-                                             &written)) &&
-                       (written == 3u) &&
-                       (output[0] == 21) &&
+                                             &written))  &&
+                       (written == 3u)                   &&
+                       (output[0] == 21)                 &&
                        (output[2] == 61) ));
 
     // growing past the initial capacity keeps every stage, in order
@@ -667,8 +667,8 @@ d_tests_fn_builder(void)
                                              6u,
                                              sizeof(int),
                                              output,
-                                             &written)) &&
-                       (written == 3u) &&
+                                             &written))  &&
+                       (written == 3u)                   &&
                        (output[0] == 31) ));
 
     // a failing transformer stops the run and reports how far it got
@@ -704,10 +704,10 @@ d_tests_fn_pipeline(void)
     size_t    count     = 99u;
 
     // filter, map and take over a view leave the caller's array alone
-    struct dj_functional_pipeline pipe = d_functional_pipeline_begin(
-                                             input,
-                                             6u,
-                                             sizeof(int));
+    struct dj_functional_pipeline pipe =
+        d_functional_pipeline_begin(input,
+                                    6u,
+                                    sizeof(int));
     pipe = d_functional_pipeline_filter(pipe,
                                         &d_tests_fn_even,
                                         NULL);
@@ -718,9 +718,9 @@ d_tests_fn_pipeline(void)
                                       2u);
     int* result = d_functional_pipeline_end(pipe,
                                             &count);
-    D_TESTS_FN_CHECK(( (result != NULL) &&
-                       (count == 2u) &&
-                       (result[0] == 4) &&
+    D_TESTS_FN_CHECK(( (result != NULL)  &&
+                       (count == 2u)     &&
+                       (result[0] == 4)  &&
                        (result[1] == 8) ));
     D_TESTS_FN_CHECK(memcmp(input,
                             before,
@@ -734,9 +734,9 @@ d_tests_fn_pipeline(void)
                                       4u);
     result = d_functional_pipeline_end(pipe,
                                        &count);
-    D_TESTS_FN_CHECK(( (count == 2u) &&
-                       (result != NULL) &&
-                       (result[0] == 5) &&
+    D_TESTS_FN_CHECK(( (count == 2u)     &&
+                       (result != NULL)  &&
+                       (result[0] == 5)  &&
                        (result != &input[4]) ));
     free(result);
 
@@ -754,8 +754,8 @@ d_tests_fn_pipeline(void)
                                       sizeof(int),
                                       &d_tests_fn_digits,
                                       NULL);
-    D_TESTS_FN_CHECK(( (pipe.error_code == 0) &&
-                       (pipe.count == 1u) &&
+    D_TESTS_FN_CHECK(( (pipe.error_code == 0)  &&
+                       (pipe.count == 1u)      &&
                        (*(int*)pipe.data == 23456) ));
     d_functional_pipeline_free(&pipe);
     D_TESTS_FN_CHECK(pipe.data == NULL);
@@ -767,8 +767,8 @@ d_tests_fn_pipeline(void)
     pipe = d_functional_pipeline_for_each(pipe,
                                           &d_tests_fn_double_it,
                                           NULL);
-    D_TESTS_FN_CHECK(( (input[0] == 2) &&
-                       (input[2] == 6) &&
+    D_TESTS_FN_CHECK(( (input[0] == 2)  &&
+                       (input[2] == 6)  &&
                        (input[3] == 4) ));
 
     // the first failure sticks, and end yields nothing

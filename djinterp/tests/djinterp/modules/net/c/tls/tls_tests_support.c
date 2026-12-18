@@ -174,12 +174,12 @@ d_tests_tls_pair_open(
                               _pair->to_server,
                               sizeof(_pair->to_server),
                               _pair->to_client,
-                              sizeof(_pair->to_client)) == D_NET_OK) &&
+                              sizeof(_pair->to_client)) == D_NET_OK)  &&
              (d_tls_session_init(&_pair->client,
                                  _client,
                                  d_net_pipe_connection(&_pair->pipe,
                                                        D_NET_PIPE_A),
-                                 host) == D_TLS_OK)                  &&
+                                 host) == D_TLS_OK)                   &&
              (d_tls_session_init(&_pair->server,
                                  _server,
                                  d_net_pipe_connection(&_pair->pipe,
@@ -382,8 +382,8 @@ d_tests_tls_pair_move(
 
     // turn by turn, until everything has arrived
     for (unsigned int round = 0u;
-         ( (going)            &&
-           (received < _size) &&
+         ( (going)             &&
+           (received < _size)  &&
            (round < D_TESTS_TLS_ROUNDS) );
          ++round)
     {

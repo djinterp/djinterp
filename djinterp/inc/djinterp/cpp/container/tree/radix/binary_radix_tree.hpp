@@ -48,13 +48,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it; below C++14 it is empty.
+*   None: no knob of its own changes it. Below C++14 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/tree/radix/binary_radix_tree.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.29
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -1311,9 +1311,9 @@ private:
     {
         node_type* n = _node;
 
-        while (n != nullptr &&
-               n != m_root_ptr() &&
-               !n->m_terminal.m_present &&
+        while (n != nullptr              &&
+               n != m_root_ptr()         &&
+               !n->m_terminal.m_present  &&
                n->child_count() == 1u)
         {
             node_type* parent = n->parent;
@@ -1381,8 +1381,8 @@ private:
         bool             _is_root
     ) const D_NOEXCEPT
     {
-        if (!_is_root &&
-            (_node->m_bit_index < k_key_bits) &&
+        if (!_is_root                          &&
+            (_node->m_bit_index < k_key_bits)  &&
             (_node->child_count() < 2u))
         {
             return false;   // a bit range with nothing to choose between

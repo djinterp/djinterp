@@ -444,21 +444,21 @@ bool tests_life_listeners()
     ok = D_TD_CHECK( (h.passed == 1) && (h.failed == 1) )             && ok;
 
     // the module and its first block, by their nodes
-    ok = D_TD_CHECK( (h.kinds[1] == D_TEST_EVENT_MODULE_START) &&
-                     (h.nodes[1] == D_TEST_SUITE_NODE_MODULE) &&
+    ok = D_TD_CHECK( (h.kinds[1] == D_TEST_EVENT_MODULE_START)  &&
+                     (h.nodes[1] == D_TEST_SUITE_NODE_MODULE)   &&
                      (h.names[1] == "life") )                          && ok;
-    ok = D_TD_CHECK( (h.kinds[2] == D_TEST_EVENT_MODULE_START) &&
-                     (h.nodes[2] == D_TEST_SUITE_NODE_BLOCK) &&
+    ok = D_TD_CHECK( (h.kinds[2] == D_TEST_EVENT_MODULE_START)  &&
+                     (h.nodes[2] == D_TEST_SUITE_NODE_BLOCK)    &&
                      (h.names[2] == "blk") )                           && ok;
 
     // a test: start, verdict, end, one id; a failed check inside its test
-    ok = D_TD_CHECK( (h.kinds[3] == D_TEST_EVENT_TEST_START) &&
-                     (h.kinds[4] == D_TEST_EVENT_TEST_PASSED) &&
-                     (h.kinds[5] == D_TEST_EVENT_TEST_END) &&
+    ok = D_TD_CHECK( (h.kinds[3] == D_TEST_EVENT_TEST_START)   &&
+                     (h.kinds[4] == D_TEST_EVENT_TEST_PASSED)  &&
+                     (h.kinds[5] == D_TEST_EVENT_TEST_END)     &&
                      (h.ids[3] == h.ids[5]) )                          && ok;
-    ok = D_TD_CHECK( (h.kinds[6] == D_TEST_EVENT_TEST_START) &&
-                     (h.kinds[7] == D_TEST_EVENT_CHECK_FAILED) &&
-                     (h.kinds[8] == D_TEST_EVENT_TEST_FAILED) &&
+    ok = D_TD_CHECK( (h.kinds[6] == D_TEST_EVENT_TEST_START)    &&
+                     (h.kinds[7] == D_TEST_EVENT_CHECK_FAILED)  &&
+                     (h.kinds[8] == D_TEST_EVENT_TEST_FAILED)   &&
                      (h.ids[7] == h.ids[6]) )                          && ok;
     ok = D_TD_CHECK(has(h.check, "1 + 1 == 3"))                        && ok;
 
@@ -517,8 +517,8 @@ bool tests_life_hooks()
     // every hook, each holding
     life_reset();
     c  = run_of(hooked(), o);
-    ok = D_TD_CHECK( (g_life.setups == 1) && (g_life.teardowns == 1) &&
-                     (g_life.befores == 3) && (g_life.afters == 3) &&
+    ok = D_TD_CHECK( (g_life.setups == 1) && (g_life.teardowns == 1)  &&
+                     (g_life.befores == 3) && (g_life.afters == 3)    &&
                      (g_life.ran == 3) && (c.passed == 3) )            && ok;
 
     // a failed setup: skipped, naming it, and no teardown; failed; not run
@@ -602,8 +602,8 @@ bool tests_life_module_hooks()
     // the module's, once each; each block's own
     life_reset();
     c  = run_of(m, o);
-    ok = D_TD_CHECK( (g_life.setups == 1) && (g_life.teardowns == 1) &&
-                     (g_life.befores == 1) && (fixture == 42) &&
+    ok = D_TD_CHECK( (g_life.setups == 1) && (g_life.teardowns == 1)  &&
+                     (g_life.befores == 1) && (fixture == 42)         &&
                      (c.passed == 2) )                                 && ok;
 
     // a failed module setup guards every block; theirs do not run
@@ -611,8 +611,8 @@ bool tests_life_module_hooks()
     fixture         = 0;
     g_life.setup_ok = false;
     c  = run_of(m, o);
-    ok = D_TD_CHECK( (g_life.ran == 0) && (g_life.befores == 0) &&
-                     (fixture == 0) && (g_life.teardowns == 0) &&
+    ok = D_TD_CHECK( (g_life.ran == 0) && (g_life.befores == 0)  &&
+                     (fixture == 0) && (g_life.teardowns == 0)   &&
                      (c.skipped == 2) )                                && ok;
     ok = D_TD_CHECK(has(c.said, "setup of module set failed"))         && ok;
 

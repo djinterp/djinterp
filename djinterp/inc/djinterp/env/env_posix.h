@@ -242,15 +242,15 @@ TABLE OF CONTENTS
             // posix
             #include <unistd.h>  // _POSIX_VERSION, _XOPEN_VERSION, _POSIX_*
         #endif
-    #elif ( (defined(__unix__))    ||                                          \
-            (defined(__unix))      ||                                          \
-            (defined(unix))        ||                                          \
-            (defined(__linux__))   ||                                          \
-            (defined(__APPLE__))   ||                                          \
-            (defined(__FreeBSD__)) ||                                          \
-            (defined(__OpenBSD__)) ||                                          \
-            (defined(__NetBSD__))  ||                                          \
-            (defined(__sun)) )
+    #elif ( defined(__unix__)     ||                                           \
+            defined(__unix)       ||                                           \
+            defined(unix)         ||                                           \
+            defined(__linux__)    ||                                           \
+            defined(__APPLE__)    ||                                           \
+            defined(__FreeBSD__)  ||                                           \
+            defined(__OpenBSD__)  ||                                           \
+            defined(__NetBSD__)   ||                                           \
+            defined(__sun) )
         // posix
         #include <unistd.h>  // _POSIX_VERSION, _XOPEN_VERSION, _POSIX_*
     #endif
@@ -445,15 +445,15 @@ TABLE OF CONTENTS
             #endif
 
         // check for basic POSIX symbols if no version macros
-        #elif ( (defined(__unix__))    ||                                      \
-                (defined(__unix))      ||                                      \
-                (defined(unix))        ||                                      \
-                (defined(__linux__))   ||                                      \
-                (defined(__APPLE__))   ||                                      \
-                (defined(__FreeBSD__)) ||                                      \
-                (defined(__OpenBSD__)) ||                                      \
-                (defined(__NetBSD__))  ||                                      \
-                (defined(__sun)) )
+        #elif ( defined(__unix__)     ||                                       \
+                defined(__unix)       ||                                       \
+                defined(unix)         ||                                       \
+                defined(__linux__)    ||                                       \
+                defined(__APPLE__)    ||                                       \
+                defined(__FreeBSD__)  ||                                       \
+                defined(__OpenBSD__)  ||                                       \
+                defined(__NetBSD__)   ||                                       \
+                defined(__sun) )
             #define D_ENV_POSIX_LIKELY      1
             // D_ENV_POSIX_VERSION
             //   constant: the POSIX version, as _POSIX_VERSION gives it, or 0L.
@@ -573,10 +573,10 @@ TABLE OF CONTENTS
     // 2.1.5
     // D_ENV_POSIX_FEATURE_REALTIME
     //   feature: POSIX real-time extensions support detection.
-    #if ( (defined(_POSIX_REALTIME_SIGNALS)) ||                                \
-          (defined(_POSIX_TIMERS))           ||                                \
-          (defined(_POSIX_ASYNCHRONOUS_IO))  ||                                \
-          (defined(_POSIX_PRIORITY_SCHEDULING)) )
+    #if ( defined(_POSIX_REALTIME_SIGNALS)  ||                                 \
+          defined(_POSIX_TIMERS)            ||                                 \
+          defined(_POSIX_ASYNCHRONOUS_IO)   ||                                 \
+          defined(_POSIX_PRIORITY_SCHEDULING) )
         #define D_ENV_POSIX_FEATURE_REALTIME 1
     #else
         #define D_ENV_POSIX_FEATURE_REALTIME 0
@@ -585,13 +585,13 @@ TABLE OF CONTENTS
     // 2.1.6
     // D_ENV_POSIX_FEATURE_SOCKETS
     //   feature: POSIX sockets/networking support detection.
-    #if ( (defined(_POSIX_NETWORKING)) ||                                      \
-          (defined(__unix__))          ||                                      \
-          (defined(__linux__))         ||                                      \
-          (defined(__APPLE__))         ||                                      \
-          (defined(__FreeBSD__))       ||                                      \
-          (defined(__OpenBSD__))       ||                                      \
-          (defined(__NetBSD__)) )
+    #if ( defined(_POSIX_NETWORKING)  ||                                       \
+          defined(__unix__)           ||                                       \
+          defined(__linux__)          ||                                       \
+          defined(__APPLE__)          ||                                       \
+          defined(__FreeBSD__)        ||                                       \
+          defined(__OpenBSD__)        ||                                       \
+          defined(__NetBSD__) )
         #define D_ENV_POSIX_FEATURE_SOCKETS 1
     #else
         #define D_ENV_POSIX_FEATURE_SOCKETS 0

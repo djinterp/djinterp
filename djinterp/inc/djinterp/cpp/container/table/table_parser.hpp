@@ -102,6 +102,7 @@ TABLE OF CONTENTS
                                                  // render_options
 #include "./table_options.hpp"                   // the strictness vocabulary
 
+
 NS_DJINTERP
 
 

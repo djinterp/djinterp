@@ -38,13 +38,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it; below C++17 it is empty.
+*   None: no knob of its own changes it. Below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/container_overlay.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.28
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -438,8 +438,7 @@ public:
     //   forwarder: random-access element read (preserves random_access).
     template<typename Index,
              typename C = underlying_container_type>
-    D_NODISCARD
-    D_CONSTEXPR_INLINE
+    D_NODISCARD D_CONSTEXPR_INLINE
     auto operator[](
         Index _index
     ) const

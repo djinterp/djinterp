@@ -74,7 +74,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 1.  KNOBS
 //==============================================================================
-// Each is #ifndef-guarded, so a value defined earlier - by -D, a prefix
+// each is #ifndef-guarded, so a value defined earlier - by -D, a prefix
 // header, or cfg_custom.h - wins.
 
 // 1.1    Settings' keys

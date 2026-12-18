@@ -17,7 +17,7 @@
 * path:      /src/djinterp/c/memory/test/t_pool.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.10.31
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 /*   Pool conformance harness.
@@ -31,8 +31,8 @@
 #include "../../../../../inc/djinterp/c/memory/arena.h"
 
 
-static int fails   = 0;
-static int skipped = 0;
+static int dj_internal_tests_fails   = 0;
+static int dj_internal_tests_skipped = 0;
 
 #define CHECK(c)                                                              \
     do                                                                        \
@@ -40,24 +40,24 @@ static int skipped = 0;
         if (!(c))                                                             \
         {                                                                     \
             printf("  FAIL %s:%d  %s\n", __FILE__, __LINE__, #c);             \
-            ++fails;                                                          \
+            ++dj_internal_tests_fails;                                        \
         }                                                                     \
     } while (0)
 
 /* a payload with a strict alignment and a recognisable shape */
-struct node
+struct dj_internal_tests_node
 {
     double   value;
     void*    link;
     unsigned tag;
 };
 
-/* exercise_basic
+/* d_internal_tests_exercise_basic
  *   The behaviour every policy shares: slots are distinct, aligned, writable,
  * and do not overlap.
  */
 static
-void exercise_basic(
+void d_internal_tests_exercise_basic(
     struct dj_pool* _p,
     int             _count
 )
@@ -79,7 +79,10 @@ void exercise_basic(
         if (slots[i])
         {
             CHECK(d_mem_is_aligned(slots[i], d_pool_slot_align(_p)));
-            memset(slots[i], (unsigned char)(i + 1), sizeof(struct node));
+            memset(
+                slots[i],
+                (unsigned char)(i + 1),
+                sizeof(struct dj_internal_tests_node));
         }
     }
 
@@ -94,7 +97,8 @@ void exercise_basic(
         }
 
         CHECK(((unsigned char*)slots[i])[0] == (unsigned char)(i + 1));
-        CHECK(((unsigned char*)slots[i])[sizeof(struct node) - 1] ==
+        CHECK(((unsigned char*)slots[i])
+                  [sizeof(struct dj_internal_tests_node) - 1] ==
               (unsigned char)(i + 1));
 
         for (j = i + 1; j < _count; ++j)
@@ -129,20 +133,20 @@ void exercise_basic(
 }
 
 static
-void test_monotonic(void)
+void d_internal_tests_monotonic(void)
 {
     struct dj_pool        p;
     struct dj_pool_config cfg;
     void*                s;
 
-    cfg = d_pool_config_default(sizeof(struct node), 16);
+    cfg = d_pool_config_default(sizeof(struct dj_internal_tests_node), 16);
     cfg.policy         = D_POOL_POLICY_MONOTONIC;
     cfg.slots_per_block = 8;
 
     CHECK(d_pool_init(&p, &cfg) == D_MEM_OK);
     CHECK(d_pool_capacity(&p) == 0);   /* nothing until asked */
 
-    exercise_basic(&p, 40);
+    d_internal_tests_exercise_basic(&p, 40);
     CHECK(d_pool_block_count(&p) >= 5);
 
     /* a monotonic pool says so rather than pretending to free */
@@ -163,7 +167,7 @@ void test_monotonic(void)
 }
 
 static
-void test_free_list(void)
+void d_internal_tests_free_list(void)
 {
 #if (D_INTERNAL_POOL_FREE_LIST == 1)
     struct dj_pool        p;
@@ -173,12 +177,12 @@ void test_free_list(void)
     void*                c;
     dj_pool_index         cap;
 
-    cfg = d_pool_config_default(sizeof(struct node), 16);
+    cfg = d_pool_config_default(sizeof(struct dj_internal_tests_node), 16);
     cfg.policy         = D_POOL_POLICY_FREE_LIST;
     cfg.slots_per_block = 16;
 
     CHECK(d_pool_init(&p, &cfg) == D_MEM_OK);
-    exercise_basic(&p, 32);
+    d_internal_tests_exercise_basic(&p, 32);
 
     cap = d_pool_capacity(&p);
 
@@ -228,19 +232,19 @@ void test_free_list(void)
     CHECK(d_pool_release_slot(&p, a) == D_MEM_OK);
     CHECK(d_pool_release_slot(&p, a) == D_MEM_ERR_RELEASED);
 #else
-    ++skipped;
+    ++dj_internal_tests_skipped;
 #endif
 
     d_pool_release(&p);
 #else
-    ++skipped;
+    ++dj_internal_tests_skipped;
 #endif
 
     return;
 }
 
 static
-void test_generational(void)
+void d_internal_tests_generational(void)
 {
 #if (D_INTERNAL_POOL_GENERATIONAL == 1)
     struct dj_pool        p;
@@ -251,7 +255,7 @@ void test_generational(void)
     void*                s;
     int                  i;
 
-    cfg = d_pool_config_default(sizeof(struct node), 16);
+    cfg = d_pool_config_default(sizeof(struct dj_internal_tests_node), 16);
     cfg.policy         = D_POOL_POLICY_GENERATIONAL;
     cfg.slots_per_block = 8;
 
@@ -264,7 +268,7 @@ void test_generational(void)
     s = d_pool_resolve(&p, h1);
     CHECK(s != NULL);
     CHECK(d_mem_is_aligned(s, d_pool_slot_align(&p)));
-    memset(s, 0x7C, sizeof(struct node));
+    memset(s, 0x7C, sizeof(struct dj_internal_tests_node));
 
     /* THE POINT OF THE POLICY: a handle held across a release goes stale
        rather than silently naming the next occupant */
@@ -310,7 +314,7 @@ void test_generational(void)
 
         if (s)
         {
-            memset(s, (unsigned char)i, sizeof(struct node));
+            memset(s, (unsigned char)i, sizeof(struct dj_internal_tests_node));
         }
     }
 
@@ -337,14 +341,14 @@ void test_generational(void)
 
     d_pool_release(&p);
 #else
-    ++skipped;
+    ++dj_internal_tests_skipped;
 #endif
 
     return;
 }
 
 static
-void test_ceiling_and_geometry(void)
+void d_internal_tests_ceiling_and_geometry(void)
 {
     struct dj_pool        p;
     struct dj_pool_config cfg;
@@ -372,15 +376,15 @@ void test_ceiling_and_geometry(void)
         dj_mem_size stride;
         dj_mem_size align;
 
-        stride = d_pool_stride_for(sizeof(struct node), 16,
+        stride = d_pool_stride_for(sizeof(struct dj_internal_tests_node), 16,
                                    D_POOL_POLICY_MONOTONIC);
         align  = d_pool_align_for(16, D_POOL_POLICY_MONOTONIC);
 
-        CHECK(stride >= sizeof(struct node));
+        CHECK(stride >= sizeof(struct dj_internal_tests_node));
         CHECK((stride % align) == 0);
         CHECK(align >= 16);
 
-        cfg = d_pool_config_default(sizeof(struct node), 16);
+        cfg = d_pool_config_default(sizeof(struct dj_internal_tests_node), 16);
         cfg.policy = D_POOL_POLICY_MONOTONIC;
         CHECK(d_pool_init(&p, &cfg) == D_MEM_OK);
         CHECK(d_pool_slot_align(&p) == align);
@@ -423,14 +427,14 @@ void test_ceiling_and_geometry(void)
     cfg = d_pool_config_default(16, (dj_mem_size)D_MEM_ALIGN_MAX * 2);
     CHECK(d_pool_init(&p, &cfg) == D_MEM_ERR_INVALID);
 #else
-    ++skipped;
+    ++dj_internal_tests_skipped;
 #endif
 
     return;
 }
 
 static
-void test_over_arena(void)
+void d_internal_tests_over_arena(void)
 {
 #if (D_INTERNAL_ARENA_AS_SOURCE == 1)
     static char           buffer[262144];
@@ -443,12 +447,12 @@ void test_over_arena(void)
     CHECK(d_arena_init_buffer(&arena, buffer, (dj_mem_size)sizeof(buffer)) ==
           D_MEM_OK);
 
-    cfg = d_pool_config_default(sizeof(struct node), 16);
+    cfg = d_pool_config_default(sizeof(struct dj_internal_tests_node), 16);
     cfg.source          = d_arena_as_source(&arena);
     cfg.slots_per_block = 32;
 
     CHECK(d_pool_init(&p, &cfg) == D_MEM_OK);
-    exercise_basic(&p, 64);
+    d_internal_tests_exercise_basic(&p, 64);
 
 #if (D_INTERNAL_ARENA_OWNS == 1)
     {
@@ -462,14 +466,14 @@ void test_over_arena(void)
     d_pool_release(&p);
     d_arena_release(&arena);
 #else
-    ++skipped;
+    ++dj_internal_tests_skipped;
 #endif
 
     return;
 }
 
 static
-void test_iteration(void)
+void d_internal_tests_iteration(void)
 {
 #if (D_INTERNAL_POOL_ITERATE == 1)
     struct dj_pool        p;
@@ -478,7 +482,7 @@ void test_iteration(void)
     dj_pool_index         seen;
     int                  i;
 
-    cfg = d_pool_config_default(sizeof(struct node), 8);
+    cfg = d_pool_config_default(sizeof(struct dj_internal_tests_node), 8);
     cfg.policy         = D_POOL_POLICY_MONOTONIC;
     cfg.slots_per_block = 5;   /* deliberately not a power of two */
 
@@ -492,7 +496,7 @@ void test_iteration(void)
 
         if (s)
         {
-            memset(s, (unsigned char)i, sizeof(struct node));
+            memset(s, (unsigned char)i, sizeof(struct dj_internal_tests_node));
         }
     }
 
@@ -521,7 +525,7 @@ void test_iteration(void)
 
     d_pool_release(&p);
 #else
-    ++skipped;
+    ++dj_internal_tests_skipped;
 #endif
 
     return;
@@ -552,27 +556,31 @@ int main(void)
            (int)D_INTERNAL_POOL_GENERATION_BITS);
 
     /* this section needs no heap in any configuration */
-    test_over_arena();
+    d_internal_tests_over_arena();
 
     if (!heap)
     {
         printf("pool harness: no heap in this configuration; "
                "heap sections skipped\n");
-        printf(fails ? "POOL: %d FAILURE(S)\n" : "POOL: all checks passed\n",
-               fails);
+        printf(dj_internal_tests_fails ? "POOL: %d FAILURE(S)\n"
+                                       : "POOL: all checks passed\n",
+               dj_internal_tests_fails);
 
-        return fails ? 1 : 0;
+        return dj_internal_tests_fails ? 1 : 0;
     }
 
-    test_monotonic();
-    test_free_list();
-    test_generational();
-    test_ceiling_and_geometry();
-    test_iteration();
+    d_internal_tests_monotonic();
+    d_internal_tests_free_list();
+    d_internal_tests_generational();
+    d_internal_tests_ceiling_and_geometry();
+    d_internal_tests_iteration();
 
-    printf("pool harness: %d section(s) skipped by configuration\n", skipped);
-    printf(fails ? "POOL: %d FAILURE(S)\n" : "POOL: all checks passed\n",
-           fails);
+    printf(
+        "pool harness: %d section(s) skipped by configuration\n",
+        dj_internal_tests_skipped);
+    printf(dj_internal_tests_fails ? "POOL: %d FAILURE(S)\n"
+                                   : "POOL: all checks passed\n",
+           dj_internal_tests_fails);
 
-    return fails ? 1 : 0;
+    return dj_internal_tests_fails ? 1 : 0;
 }

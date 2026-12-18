@@ -152,22 +152,22 @@ bool policy_arg_union_delta_hooks()
         std::is_same<
             typename DArgUnionDelta::template on_both<
                 DOption<ov_key::b, DOvQ>, DOption<ov_key::b, DOvR>>,
-            DOption<ov_key::b, DOvR, DOvQ>>::value &&
+            DOption<ov_key::b, DOvR, DOvQ>>::value  &&
         // on_base_only: inherited DKeepDelta -> the base option unchanged
         std::is_same<
             typename DArgUnionDelta::template on_base_only<DOption<ov_key::a,
                                                                    DOvP>>,
-            DOption<ov_key::a, DOvP>>::value &&
+            DOption<ov_key::a, DOvP>>::value        &&
         // on_delta_only: inherited DKeepDelta -> the delta option unchanged
         std::is_same<
             typename DArgUnionDelta::template on_delta_only<DOption<ov_key::c,
                                                                     DOvS>>,
-            DOption<ov_key::c, DOvS>>::value &&
+            DOption<ov_key::c, DOvS>>::value        &&
         // unary base: merge yields the delta args
         std::is_same<
             typename DArgUnionDelta::template on_both<
                 DOption<ov_key::b>, DOption<ov_key::b, DOvR>>,
-            DOption<ov_key::b, DOvR>>::value &&
+            DOption<ov_key::b, DOvR>>::value        &&
         // unary delta: merge yields the base args
         std::is_same<
             typename DArgUnionDelta::template on_both<

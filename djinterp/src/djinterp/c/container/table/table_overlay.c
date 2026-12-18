@@ -10,7 +10,7 @@
 * path:      /src/djinterp/c/container/table/table_overlay.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/table/table_overlay.h"  // corresponding header
 
@@ -35,8 +35,8 @@ d_table_overlay_admits_row(
     size_t                         _width
 )
 {
-    if ( (!_table) ||
-         (!_overlay) ||
+    if ( (!_table)    ||
+         (!_overlay)  ||
          (!_row) )
     {
         return D_TABLE_STATUS_INVALID_ARGUMENT;
@@ -79,9 +79,9 @@ d_table_overlay_admits_row(
 
     // sigma: the seam between the last existing row and this one
     if ( (d_table_overlay_wears(_overlay,
-                                D_TABLE_RESTRICTION_SORTED)) &&
-         (_overlay->compare != NULL)                                   &&
-         (_table->extent[0] != 0)                                           &&
+                                D_TABLE_RESTRICTION_SORTED))  &&
+         (_overlay->compare != NULL)                          &&
+         (_table->extent[0] != 0)                             &&
          (_width != 0) )
     {
         const void* last = d_table_cell_const(_table,
@@ -98,8 +98,8 @@ d_table_overlay_admits_row(
 
     // mu_m^E: a repeated key, counted over the first column
     if ( (d_table_overlay_wears(_overlay,
-                                D_TABLE_RESTRICTION_MULTIPLICITY)) &&
-         (_overlay->compare != NULL)                                         &&
+                                D_TABLE_RESTRICTION_MULTIPLICITY))  &&
+         (_overlay->compare != NULL)                                &&
          (_width != 0) )
     {
         const void* candidate = d_table_overlay_key(_overlay,
@@ -184,8 +184,8 @@ d_table_overlay_holds(
 
     // sigma along the row positions
     if ( (d_table_overlay_wears(_overlay,
-                                D_TABLE_RESTRICTION_SORTED)) &&
-         (_overlay->compare != NULL)                                   &&
+                                D_TABLE_RESTRICTION_SORTED))  &&
+         (_overlay->compare != NULL)                          &&
          (_table->extent[1] != 0) )
     {
         for (r = 1; r < (size_t)_table->extent[0]; ++r)
@@ -205,8 +205,8 @@ d_table_overlay_holds(
 
     // mu_m^E over the keys of the first column
     if ( (d_table_overlay_wears(_overlay,
-                                D_TABLE_RESTRICTION_MULTIPLICITY)) &&
-         (_overlay->compare != NULL)                                         &&
+                                D_TABLE_RESTRICTION_MULTIPLICITY))  &&
+         (_overlay->compare != NULL)                                &&
          (_table->extent[1] != 0) )
     {
         for (r = 0; r < (size_t)_table->extent[0]; ++r)
@@ -443,8 +443,7 @@ d_table_overlay_stronger_than(
 d_table_overlay_wears
   whether the bundle declares a given restriction.
 */
-D_NODISCARD
-D_INLINE_DEF
+D_NODISCARD D_INLINE_DEF
 int
 d_table_overlay_wears(
     const struct dj_table_overlay* _overlay,
@@ -459,8 +458,7 @@ d_table_overlay_capacity_of
   kappa, or the largest representable extent when the bundle declares no
 capacity - an undeclared ceiling does not bind.
 */
-D_NODISCARD
-D_INLINE_DEF
+D_NODISCARD D_INLINE_DEF
 size_t
 d_table_overlay_capacity_of(
     const struct dj_table_overlay* _overlay
@@ -481,8 +479,7 @@ d_table_overlay_in_domain
 the restriction is absent, and also when the bundle carries no comparator, since
 an unreadable restriction is not a failed one.
 */
-D_NODISCARD
-D_INLINE_DEF
+D_NODISCARD D_INLINE_DEF
 int
 d_table_overlay_in_domain(
     const struct dj_table_overlay* _overlay,
@@ -511,8 +508,7 @@ d_table_overlay_key
   eta's projection of a cell, or the cell itself when the bundle is not keyed -
 an unkeyed duplicate-equivalence is over whole values.
 */
-D_NODISCARD
-D_INLINE_DEF
+D_NODISCARD D_INLINE_DEF
 const void*
 d_table_overlay_key(
     const struct dj_table_overlay* _overlay,

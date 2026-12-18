@@ -156,6 +156,12 @@ TABLE OF CONTENTS
 #include "../../../../re_std/c/cstdint/dstdint.h"          // uint32_t
 
 
+// forward declarations
+struct dj_cli_json;         // the description's writer (cli_help.h)
+struct dj_cli_plugin_host;  // a plugin's host (cli_plugin.h)
+struct dj_cli_program;      // the program (2.3)
+
+
 //==============================================================================
 // 1.  VOCABULARY
 //==============================================================================
@@ -256,8 +262,6 @@ enum dj_cli_severity
 // returns the status the program exits with - D_CLI_EXIT_OK, D_CLI_EXIT_NO
 // or D_CLI_EXIT_TROUBLE - having said what went wrong, if anything, through
 // the reports of section 7.
-struct dj_cli_program;
-
 typedef int (*dj_cli_command_fn)(struct dj_cli_program* _program,
                                 struct dj_arg_command* _command,
                                 void*                 _context);
@@ -268,8 +272,6 @@ typedef int (*dj_cli_command_fn)(struct dj_cli_program* _program,
 // it was set with, the program, and the writer, in the description's object,
 // where it writes members of the program's own after the kit's. It returns
 // D_ARG_OK, or a status that ends the description with it.
-struct dj_cli_json;
-
 typedef int (*dj_cli_help_json_fn)(void*                        _context,
                                    const struct dj_cli_program* _program,
                                    struct dj_cli_json*          _json);
@@ -320,8 +322,8 @@ struct dj_cli_build
 // actually compiling rather than one a build simulates; any other compiler
 // the environment layer's (env.h); NULL for a compiler the layer does not
 // know.
-#if ( (defined(__clang__)) &&                                                  \
-      (defined(__apple_build_version__)) )
+#if ( defined(__clang__) &&                                                    \
+      defined(__apple_build_version__) )
     #define D_INTERNAL_CLI_BUILD_COMPILER "Apple Clang"
 #elif defined(__clang__)
     #define D_INTERNAL_CLI_BUILD_COMPILER "Clang"
@@ -329,8 +331,8 @@ struct dj_cli_build
     #define D_INTERNAL_CLI_BUILD_COMPILER "GCC"
 #elif defined(_MSC_FULL_VER)
     #define D_INTERNAL_CLI_BUILD_COMPILER "MSVC"
-#elif ( (defined(D_ENV_COMPILER_NAME)) &&                                      \
-        (!defined(D_ENV_COMPILER_UNKNOWN)) )
+#elif ( defined(D_ENV_COMPILER_NAME) &&                                        \
+        !defined(D_ENV_COMPILER_UNKNOWN) )
     #define D_INTERNAL_CLI_BUILD_COMPILER D_ENV_COMPILER_NAME
 #else
     #define D_INTERNAL_CLI_BUILD_COMPILER NULL
@@ -352,9 +354,9 @@ struct dj_cli_build
     #define D_INTERNAL_CLI_BUILD_VERSION                                       \
         (_MSC_FULL_VER / 10000000), ((_MSC_FULL_VER / 100000) % 100),          \
         (_MSC_FULL_VER % 100000)
-#elif ( (!defined(D_ENV_COMPILER_NAME))   ||                                   \
-        (defined(D_ENV_COMPILER_UNKNOWN)) ||                                   \
-        (!defined(D_ENV_COMPILER_MAJOR)) )
+#elif ( !defined(D_ENV_COMPILER_NAME)    ||                                    \
+        defined(D_ENV_COMPILER_UNKNOWN)  ||                                    \
+        !defined(D_ENV_COMPILER_MAJOR) )
     #define D_INTERNAL_CLI_BUILD_VERSION  -1, -1, -1
 #elif (D_ENV_COMPILER_MAJOR > 0)
     #define D_INTERNAL_CLI_BUILD_VERSION                                       \
@@ -366,10 +368,10 @@ struct dj_cli_build
 // D_INTERNAL_CLI_BUILD_LANGUAGE
 //   constant: the language and level the kit is built as, or NULL.
 #if ( (D_ENV_LANG_USING_CPP) &&                                                \
-      (defined(D_ENV_LANG_CPP_STANDARD_NAME)) )
+      defined(D_ENV_LANG_CPP_STANDARD_NAME) )
     #define D_INTERNAL_CLI_BUILD_LANGUAGE D_ENV_LANG_CPP_STANDARD_NAME
 #elif ( (!D_ENV_LANG_USING_CPP) &&                                             \
-        (defined(D_ENV_LANG_C_STANDARD_NAME)) )
+        defined(D_ENV_LANG_C_STANDARD_NAME) )
     #define D_INTERNAL_CLI_BUILD_LANGUAGE D_ENV_LANG_C_STANDARD_NAME
 #else
     #define D_INTERNAL_CLI_BUILD_LANGUAGE NULL
@@ -420,8 +422,6 @@ struct dj_cli_build
 
 // 2.3    The program
 //------------------------------------------------------------------------------
-struct dj_cli_plugin_host;
-
 // 2.3.1
 // dj_cli_program
 //   struct: a program over a parser it does not own. `name` is the program's

@@ -96,17 +96,17 @@ d_tests_desc_of_filesys_status(
     D_TESTS_FACT(_suite,
                  ( (d_tests_of_text(&keep,
                                     "kind",
-                                    "regular")) &&
+                                    "regular"))  &&
                    (d_tests_of_is(&keep,
                                   "size",
                                   0u,
-                                  1234u)) &&
+                                  1234u))        &&
                    (d_tests_of_text(&keep,
                                     "owner",
-                                    "rw-")) &&
+                                    "rw-"))      &&
                    (d_tests_of_text(&keep,
                                     "group",
-                                    "r--")) &&
+                                    "r--"))      &&
                    (d_tests_of_text(&keep,
                                     "other",
                                     "r--")) ));
@@ -114,13 +114,13 @@ d_tests_desc_of_filesys_status(
                  ( (d_tests_of_is(&keep,
                                   "modified",
                                   0u,
-                                  1700000000u)) &&
+                                  1700000000u))  &&
                    (d_tests_of_text(&keep,
                                     "changed",
-                                    NULL)) &&
+                                    NULL))       &&
                    (d_tests_of_text(&keep,
                                     "created",
-                                    NULL)) &&
+                                    NULL))       &&
                    (d_tests_of_is(&keep,
                                   "inode",
                                   0u,
@@ -213,15 +213,15 @@ d_tests_desc_of_filesys_wide(
     D_TESTS_FACT(_suite,
                  ( (d_tests_of_facts(D_DESC_OF(dj_stat64_t),
                                      &status,
-                                     &keep) == 0) &&
+                                     &keep) == 0)  &&
                    (d_tests_of_is(&keep,
                                   "size",
                                   0u,
-                                  5000000000u)) &&
+                                  5000000000u))    &&
                    (d_tests_of_is(&keep,
                                   "modified",
                                   0u,
-                                  4102444800u)) &&
+                                  4102444800u))    &&
                    (d_tests_of_text(&keep,
                                     "group",
                                     "---")) ));
@@ -229,8 +229,8 @@ d_tests_desc_of_filesys_wide(
                                                       "accessed",
                                                       0u);
     D_TESTS_FACT(_suite,
-                 ( (fact != NULL) &&
-                   (fact->value.negative == 1) &&
+                 ( (fact != NULL)               &&
+                   (fact->value.negative == 1)  &&
                    (fact->value.low == 86400u) ));
 
     return;
@@ -268,13 +268,13 @@ d_tests_desc_of_filesys_entry(
     D_TESTS_FACT(_suite,
                  ( (d_tests_of_facts(D_DESC_OF(dj_dirent32_t),
                                      &entry,
-                                     &keep) == 0) &&
+                                     &keep) == 0)  &&
                    (d_tests_of_text(&keep,
                                     "name",
-                                    "src")) &&
+                                    "src"))        &&
                    (d_tests_of_text(&keep,
                                     "kind",
-                                    "directory")) &&
+                                    "directory"))  &&
                    (d_tests_of_is(&keep,
                                   "inode",
                                   0u,
@@ -298,10 +298,10 @@ d_tests_desc_of_filesys_entry(
     D_TESTS_FACT(_suite,
                  ( (d_tests_of_facts(D_DESC_OF(dj_dirent32_t),
                                      &entry,
-                                     &keep) == 0) &&
+                                     &keep) == 0)  &&
                    (d_tests_of_text(&keep,
                                     "name",
-                                    NULL)) &&
+                                    NULL))         &&
                    (d_tests_of_text(&keep,
                                     "kind",
                                     "unknown")) ));
@@ -350,14 +350,14 @@ d_tests_desc_of_filesys_notice(
     D_TESTS_FACT(_suite,
                  ( (d_tests_of_facts(D_DESC_OF(dj_file_notice),
                                      &notice,
-                                     &keep) == 0) &&
+                                     &keep) == 0)  &&
                    (d_tests_of_text(&keep,
                                     "level",
-                                    "error")) &&
+                                    "error"))      &&
                    (d_tests_of_is(&keep,
                                   "error",
                                   0u,
-                                  2u)) &&
+                                  2u))             &&
                    (d_tests_of_text(&keep,
                                     "path",
                                     "/tmp/x")) ));
@@ -431,8 +431,8 @@ d_tests_desc_of_filesys_declare(
     bool declared = ( (d_desc_declare(D_DESC_OF(dj_stat32_t)) == 0) &&
                       (d_desc_declare(D_DESC_OF(dj_dirent32_t)) == 0) );
 #if D_FILE_64_IS_AVAILABLE
-    declared = ( (declared) &&
-                 (d_desc_declare(D_DESC_OF(dj_stat64_t)) == 0) &&
+    declared = ( (declared)                                     &&
+                 (d_desc_declare(D_DESC_OF(dj_stat64_t)) == 0)  &&
                  (d_desc_declare(D_DESC_OF(dj_dirent64_t)) == 0) );
 #endif
     declared = ( (declared) &&

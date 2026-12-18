@@ -358,8 +358,8 @@ d_internal_tracker_dfs(
         }
 
         // a white node, from which a cycle was closed
-        if ( (to < _count)       &&
-             (_color[to] == 0)   &&
+        if ( (to < _count)      &&
+             (_color[to] == 0)  &&
              (d_internal_tracker_dfs(_tracker,
                                      to,
                                      _nodes,
@@ -498,9 +498,9 @@ d_test_deadlock_report_ok(
     const struct dj_test_deadlock_report* _report
 )
 {
-    return ( (_report != NULL)              &&
-             (!_report->fired)              &&
-             (_report->timeout_count == 0u) &&
+    return ( (_report != NULL)               &&
+             (!_report->fired)               &&
+             (_report->timeout_count == 0u)  &&
              (_report->cycle_count == 0u) );
 }
 
@@ -1061,8 +1061,8 @@ d_test_lock_tracker_analyze(
                              sizeof(int));
     }
 
-    if ( (nodes != NULL) &&
-         (path != NULL)  &&
+    if ( (nodes != NULL)  &&
+         (path != NULL)   &&
          (color != NULL) )
     {
         for (i = 0; i < _tracker->edge_count; ++i)

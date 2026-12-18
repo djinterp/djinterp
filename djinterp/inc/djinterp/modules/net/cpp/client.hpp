@@ -41,13 +41,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/modules/net/cpp/client.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.17
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -196,8 +196,7 @@ connect(
  *         unreachable host, a network down, or an interrupted call; false
  *         otherwise.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 bool
 is_retryable(
     DIoError::value _error

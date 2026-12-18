@@ -12,8 +12,8 @@
 *   Every djinterp header includes it first, as // framework root; a unit
 * gets it through the module header it uses. Its macros and types need no
 * setup: D_STATIC_ASSERT(cond, "message"), D_INLINE on a header's function,
-* dj_index with d_index_convert_safe for a negative index, D_ARRAY_STATIC_SIZE
-* for an array's length.
+* dj_index with d_index_convert_safe for a negative index, D_ARRAY_COUNT for
+* an array's length.
 *
 * OPTIONS
 * -------
@@ -30,7 +30,7 @@
 * path:      /inc/djinterp/c/djinterp.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2023.11.12
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -106,13 +106,11 @@ TABLE OF CONTENTS
 5.  INDEXING MACROS AND UTILITIES
     -----------------------------
     1.  Array size macros
-         1.  D_ARRAY_STATIC_SIZE
+         1.  D_ARRAY_COUNT
          2.  D_ARRAY_TOTAL_SIZE
     2.  Index clamping and bounds tests
          1.  D_CLAMP_INDEX
-         2.  D_INDEX_IN_BOUNDS
-         3.  D_IS_VALID_INDEX
-         4.  D_IS_VALID_INDEX_N
+         2.  D_IS_VALID_INDEX
     3.  Negative-index access macros
          1.  D_SAFE_ARR_IDX
          2.  D_NEG_IDX
@@ -377,11 +375,11 @@ TABLE OF CONTENTS
 // the type, not the macro it may come from.
 //   pre-definable: define both before including this header to override.
 #ifndef D_LONG_LONG_DIAG_PUSH
-    #if ( (D_ENV_HAS_LONG_LONG)                &&                             \
-          (D_ENV_LANG_USING_CPP)               &&                             \
-          (!D_ENV_LANG_IS_CPP11_OR_HIGHER)     &&                             \
-          ( (defined(D_ENV_COMPILER_GCC)) ||                                  \
-            (defined(D_ENV_COMPILER_CLANG)) ) )
+    #if ( (D_ENV_HAS_LONG_LONG)             &&                                \
+          (D_ENV_LANG_USING_CPP)            &&                                \
+          (!D_ENV_LANG_IS_CPP11_OR_HIGHER)  &&                                \
+          ( defined(D_ENV_COMPILER_GCC) ||                                    \
+            defined(D_ENV_COMPILER_CLANG) ) )
         #define D_LONG_LONG_DIAG_PUSH                                         \
             _Pragma("GCC diagnostic push")                                    \
             _Pragma("GCC diagnostic ignored \"-Wlong-long\"")
@@ -414,8 +412,8 @@ TABLE OF CONTENTS
 // syntax the compiler itself must accept.
 #if defined(__clang__)
     #define D_INTERNAL_STATIC_ASSERT_EXTENSION 1
-#elif ( (defined(__GNUC__))                    &&                              \
-        (!defined(__cplusplus))                &&                              \
+#elif ( defined(__GNUC__)      &&                                              \
+        !defined(__cplusplus)  &&                                              \
         ( (__GNUC__ > 4) ||                                                    \
           ( (__GNUC__ == 4) && (__GNUC_MINOR__ >= 6) ) ) )
     #define D_INTERNAL_STATIC_ASSERT_EXTENSION 1
@@ -730,8 +728,8 @@ TABLE OF CONTENTS
 
     // D_CONSTEXPR_INLINE_VAR
     //   qualifier: D_CONSTEXPR alone, since C has no inline variables.
-    #if ( !defined(D_CONSTEXPR_INLINE_VAR) &&                                 \
-          (D_INTERNAL_CFG_CONSTEXPR == 1)  &&                                 \
+    #if ( !defined(D_CONSTEXPR_INLINE_VAR)  &&                                \
+          (D_INTERNAL_CFG_CONSTEXPR == 1)   &&                                \
           (D_INTERNAL_CFG_INLINE == 1) )
         #define D_CONSTEXPR_INLINE_VAR      D_CONSTEXPR
     #endif
@@ -939,12 +937,12 @@ D_EXTERN_C_END
 // 5.1    Array size macros
 //------------------------------------------------------------------------------
 // 5.1.1
-// D_ARRAY_STATIC_SIZE
+// D_ARRAY_COUNT
 //   macro: the number of ELEMENTS in a stack-allocated array whose size is
 // known at compile time. Equal to the quotient of the array's total size and
 // the size of one element: a count, not a byte total.
 //   note: decays to nonsense if handed a pointer rather than an array.
-#define D_ARRAY_STATIC_SIZE(_array)                                           \
+#define D_ARRAY_COUNT(_array)                                                 \
     ((size_t)(sizeof(_array) / sizeof((_array)[0])))
 
 // 5.1.2
@@ -972,27 +970,12 @@ D_EXTERN_C_END
             : (index) ) )
 
 // 5.2.2
-// D_INDEX_IN_BOUNDS
-//   macro: alias for D_IS_VALID_INDEX_N for compatibility.
-#define D_INDEX_IN_BOUNDS(_index, _arr_size)                                  \
-    D_IS_VALID_INDEX_N((_index),                                              \
-                       (_arr_size))
-
-// 5.2.3
 // D_IS_VALID_INDEX
 //   macro: whether `_index` addresses one of `_count` elements, by
 // d_index_is_valid: each argument is evaluated once, and nothing is negated,
 // so the most negative index gets an answer, not undefined behavior
 // (decision 21 of the register).
 #define D_IS_VALID_INDEX(_index, _count)                                      \
-    d_index_is_valid((dj_index)(_index),                                       \
-                     (size_t)(_count))
-
-// 5.2.4
-// D_IS_VALID_INDEX_N
-//   macro: the same test as D_IS_VALID_INDEX: d_index_is_valid's range, -
-// `_count` to `_count` - 1, is the symmetric negative-index range this named.
-#define D_IS_VALID_INDEX_N(_index, _count)                                    \
     d_index_is_valid((dj_index)(_index),                                       \
                      (size_t)(_count))
 
@@ -1008,9 +991,9 @@ D_EXTERN_C_END
 //   note: only to be used on stack-allocated arrays whose size is known at
 // compile time. Evaluates `_index` more than once.
 #define D_SAFE_ARR_IDX(_arr, _index)                                          \
-    ( (_arr)[ D_IS_VALID_INDEX_N((_index),                                    \
-                                 sizeof(_arr) / sizeof((_arr)[0]))            \
-              ? D_NEG_IDX((_index), sizeof(_arr) / sizeof((_arr)[0]))         \
+    ( (_arr)[ D_IS_VALID_INDEX((_index),                                      \
+                               D_ARRAY_COUNT(_arr))                           \
+              ? D_NEG_IDX((_index), D_ARRAY_COUNT(_arr))                      \
               : (size_t)0 ] )
 
 // 5.3.2
@@ -1036,6 +1019,6 @@ D_EXTERN_C_END
 //   note: only to be used on stack-allocated arrays whose size is known at
 // compile time. Evaluates `_index` more than once.
 #define D_ARR_IDX(_array, _index)                                             \
-    ( (_array)[D_NEG_IDX((_index), sizeof(_array) / sizeof((_array)[0]))] )
+    ( (_array)[D_NEG_IDX((_index), D_ARRAY_COUNT(_array))] )
 
 #endif  // DJINTERP

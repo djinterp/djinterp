@@ -78,11 +78,11 @@ d_tests_codec_line_is(
     bool                      _crlf
 )
 {
-    return ( (_line->text.length == strlen(_expected)) &&
+    return ( (_line->text.length == strlen(_expected))  &&
              (memcmp(_line->text.data,
                      _expected,
-                     _line->text.length) == 0)         &&
-             (_line->size == _size)                    &&
+                     _line->text.length) == 0)          &&
+             (_line->size == _size)                     &&
              (_line->crlf == _crlf) );
 }
 
@@ -143,22 +143,22 @@ d_tests_codec_line_find(
                                         0u,
                                         "abc",
                                         5u,
-                                        true))  &&
+                                        true))   &&
                    (d_tests_codec_found("abc\ndef",
                                         0u,
                                         "abc",
                                         4u,
-                                        false)) &&
+                                        false))  &&
                    (d_tests_codec_found("\r\n",
                                         0u,
                                         "",
                                         2u,
-                                        true))  &&
+                                        true))   &&
                    (d_tests_codec_found("\n",
                                         0u,
                                         "",
                                         1u,
-                                        false)) &&
+                                        false))  &&
                    (d_tests_codec_found("a\rb\n",
                                         0u,
                                         "a\rb",
@@ -183,14 +183,14 @@ d_tests_codec_line_find(
     result =
         D_TESTS_NET_ASSERT(( (!d_net_line_find(d_tests_codec_line_text("abc"),
                                                0u,
-                                               &line)) &&
+                                               &line))  &&
                              (!d_net_line_find(d_tests_codec_line_text("ab\n"),
                                                3u,
-                                               &line)) &&
+                                               &line))  &&
                              (!d_net_line_find(d_tests_codec_line_text("ab\n"),
                                                9u,
-                                               &line)) &&
-                             (line.size == 9u)         &&
+                                               &line))  &&
+                             (line.size == 9u)          &&
                              (line.crlf) ),
                            TEST,
                            "no LF, or nothing to search: nothing found",
@@ -237,8 +237,8 @@ d_tests_codec_splits_to(
     for (size_t i = 0u; i < _count; i++)
     {
         if ( (!d_net_line_next(&cursor,
-                               &line))          ||
-             (line.length != strlen(_lines[i])) ||
+                               &line))           ||
+             (line.length != strlen(_lines[i]))  ||
              (memcmp(line.data,
                      _lines[i],
                      line.length) != 0) )
@@ -248,8 +248,8 @@ d_tests_codec_splits_to(
     }
 
     return ( (!d_net_line_next(&cursor,
-                               &line)) &&
-             (cursor.length == 0u)     &&
+                               &line))  &&
+             (cursor.length == 0u)      &&
              (cursor.data == _text + _length) );
 }
 
@@ -282,15 +282,15 @@ d_tests_codec_line_next(
         D_TESTS_NET_ASSERT(( (d_tests_codec_splits_to("a\r\nb\nc",
                                                       6u,
                                                       MIXED,
-                                                      3u)) &&
+                                                      3u))  &&
                              (d_tests_codec_splits_to("a\r",
                                                       2u,
                                                       ONE,
-                                                      1u)) &&
+                                                      1u))  &&
                              (d_tests_codec_splits_to("a\r\n",
                                                       3u,
                                                       ONE,
-                                                      1u)) &&
+                                                      1u))  &&
                              (d_tests_codec_splits_to("a\n",
                                                       2u,
                                                       ONE,
@@ -312,11 +312,11 @@ d_tests_codec_line_next(
     result = D_TESTS_NET_ASSERT(( (d_tests_codec_splits_to("",
                                                            0u,
                                                            NULL,
-                                                           0u)) &&
+                                                           0u))  &&
                                   (!d_net_line_next(&none,
-                                                    &line))     &&
+                                                    &line))      &&
                                   (!d_net_line_next(NULL,
-                                                    &line))     &&
+                                                    &line))      &&
                                   (!d_net_line_next(&none,
                                                     NULL)) ),
                                 TEST,
@@ -370,33 +370,33 @@ d_tests_codec_line_checks(
     bool                      result = true;
 
     result = D_TESTS_NET_ASSERT(( (d_tests_codec_chomps_to("abc\r\n\r\n",
-                                                           3u)) &&
+                                                           3u))  &&
                                   (d_tests_codec_chomps_to("ab \r\n",
-                                                           3u)) &&
+                                                           3u))  &&
                                   (d_tests_codec_chomps_to("\r\n",
-                                                           0u)) &&
+                                                           0u))  &&
                                   (d_tests_codec_chomps_to("a\rb",
-                                                           3u)) &&
+                                                           3u))  &&
                                   (d_net_line_chomp(broken).length == 2u) ),
                                 TEST,
                                 "chomping: the line-ending bytes at the end",
                                 _suite) && result;
     result = D_TESTS_NET_ASSERT(
-                 ( (!d_net_line_has_break(d_tests_codec_line_text("plain"))) &&
-                   (d_net_line_has_break(d_tests_codec_line_text("a\rb")))   &&
-                   (d_net_line_has_break(d_tests_codec_line_text("a\nb")))   &&
-                   (!d_net_line_has_break(nul))                              &&
-                   (!d_net_line_has_break(none))                             &&
+                 ( (!d_net_line_has_break(d_tests_codec_line_text("plain")))  &&
+                   (d_net_line_has_break(d_tests_codec_line_text("a\rb")))    &&
+                   (d_net_line_has_break(d_tests_codec_line_text("a\nb")))    &&
+                   (!d_net_line_has_break(nul))                               &&
+                   (!d_net_line_has_break(none))                              &&
                    (d_net_line_has_break(broken)) ),
                  TEST,
                  "a break is a CR or an LF",
                  _suite) && result;
     result = D_TESTS_NET_ASSERT(
-                 ( (d_net_line_is_clean(d_tests_codec_line_text("plain"))) &&
-                   (!d_net_line_is_clean(d_tests_codec_line_text("a\rb"))) &&
-                   (!d_net_line_is_clean(d_tests_codec_line_text("a\nb"))) &&
-                   (!d_net_line_is_clean(nul))                             &&
-                   (d_net_line_is_clean(none))                             &&
+                 ( (d_net_line_is_clean(d_tests_codec_line_text("plain")))  &&
+                   (!d_net_line_is_clean(d_tests_codec_line_text("a\rb")))  &&
+                   (!d_net_line_is_clean(d_tests_codec_line_text("a\nb")))  &&
+                   (!d_net_line_is_clean(nul))                              &&
+                   (d_net_line_is_clean(none))                              &&
                    (!d_net_line_is_clean(broken)) ),
                  TEST,
                  "clean text holds no CR, LF, or NUL",
@@ -469,20 +469,20 @@ d_tests_codec_line_buffer(
     result = D_TESTS_NET_ASSERT(
                  ( (d_net_line_buffer_find(&buffer,
                                            storage,
-                                           &line) == D_NET_LINE_MORE)  &&
+                                           &line) == D_NET_LINE_MORE)   &&
                    (d_tests_codec_line_put(&buffer,
                                            storage,
-                                           "ab\r"))                    &&
+                                           "ab\r"))                     &&
                    (d_net_line_buffer_find(&buffer,
                                            storage,
-                                           &line) == D_NET_LINE_MORE)  &&
-                   (buffer.scanned == 3u)                              &&
+                                           &line) == D_NET_LINE_MORE)   &&
+                   (buffer.scanned == 3u)                               &&
                    (d_tests_codec_line_put(&buffer,
                                            storage,
-                                           "\nc"))                     &&
+                                           "\nc"))                      &&
                    (d_net_line_buffer_find(&buffer,
                                            storage,
-                                           &line) == D_NET_LINE_FOUND) &&
+                                           &line) == D_NET_LINE_FOUND)  &&
                    (d_tests_codec_line_is(&line,
                                           "ab",
                                           4u,
@@ -493,16 +493,16 @@ d_tests_codec_line_buffer(
     d_net_line_buffer_consume(&buffer,
                               line.size);
     result = D_TESTS_NET_ASSERT(
-                 ( (d_net_line_buffer_pending(&buffer) == 1u)         &&
+                 ( (d_net_line_buffer_pending(&buffer) == 1u)          &&
                    (d_tests_codec_line_put(&buffer,
                                            storage,
-                                           "123"))                    &&
+                                           "123"))                     &&
                    (d_net_line_buffer_find(&buffer,
                                            storage,
-                                           &line) == D_NET_LINE_MORE) &&
+                                           &line) == D_NET_LINE_MORE)  &&
                    (d_tests_codec_line_put(&buffer,
                                            storage,
-                                           "4567"))                   &&
+                                           "4567"))                    &&
                    (d_net_line_buffer_find(&buffer,
                                            storage,
                                            &line) == D_NET_LINE_FULL) ),
@@ -511,11 +511,11 @@ d_tests_codec_line_buffer(
                  _suite) && result;
     spilled = d_net_line_buffer_spill(&buffer,
                                       storage);
-    result = D_TESTS_NET_ASSERT(( (spilled.length == 8u)                     &&
+    result = D_TESTS_NET_ASSERT(( (spilled.length == 8u)                      &&
                                   (memcmp(spilled.data,
                                           "c1234567",
-                                          8u) == 0)                          &&
-                                  (d_net_line_buffer_pending(&buffer) == 0u) &&
+                                          8u) == 0)                           &&
+                                  (d_net_line_buffer_pending(&buffer) == 0u)  &&
                                   (d_tests_codec_line_put(&buffer,
                                                           storage,
                                                           "xyz\r")) ),
@@ -525,14 +525,14 @@ d_tests_codec_line_buffer(
     spilled = d_net_line_buffer_spill(&buffer,
                                       storage);
     result = D_TESTS_NET_ASSERT(
-                 ( (spilled.length == 3u)                              &&
-                   (d_net_line_buffer_pending(&buffer) == 1u)          &&
+                 ( (spilled.length == 3u)                               &&
+                   (d_net_line_buffer_pending(&buffer) == 1u)           &&
                    (d_tests_codec_line_put(&buffer,
                                            storage,
-                                           "\n"))                      &&
+                                           "\n"))                       &&
                    (d_net_line_buffer_find(&buffer,
                                            storage,
-                                           &line) == D_NET_LINE_FOUND) &&
+                                           &line) == D_NET_LINE_FOUND)  &&
                    (d_tests_codec_line_is(&line,
                                           "",
                                           2u,
@@ -578,20 +578,20 @@ d_tests_codec_line_room(
     result = D_TESTS_NET_ASSERT(
                  ( (d_net_line_buffer_find(&buffer,
                                            storage,
-                                           &line) == D_NET_LINE_MORE)  &&
+                                           &line) == D_NET_LINE_MORE)   &&
                    (d_net_line_buffer_room(&buffer,
                                            storage,
-                                           &room) == storage + 3)      &&
-                   (room == 5u)                                        &&
+                                           &room) == storage + 3)       &&
+                   (room == 5u)                                         &&
                    (memcmp(storage,
                            "efg",
-                           3u) == 0)                                   &&
+                           3u) == 0)                                    &&
                    (d_tests_codec_line_put(&buffer,
                                            storage,
-                                           "h\n"))                     &&
+                                           "h\n"))                      &&
                    (d_net_line_buffer_find(&buffer,
                                            storage,
-                                           &line) == D_NET_LINE_FOUND) &&
+                                           &line) == D_NET_LINE_FOUND)  &&
                    (d_tests_codec_line_is(&line,
                                           "efgh",
                                           5u,
@@ -611,18 +611,18 @@ d_tests_codec_line_room(
     d_net_line_buffer_consume(&buffer,
                               100u);
     result = D_TESTS_NET_ASSERT(
-                 ( (d_net_line_buffer_pending(&buffer) == 0u)         &&
-                   (buffer.start == 0u)                               &&
+                 ( (d_net_line_buffer_pending(&buffer) == 0u)          &&
+                   (buffer.start == 0u)                                &&
                    (d_net_line_buffer_find(NULL,
                                            storage,
-                                           &line) == D_NET_LINE_FULL) &&
+                                           &line) == D_NET_LINE_FULL)  &&
                    (d_net_line_buffer_room(&buffer,
                                            NULL,
-                                           &room) == NULL)            &&
+                                           &room) == NULL)             &&
                    (d_net_line_buffer_spill(NULL,
-                                            storage).length == 0u)    &&
+                                            storage).length == 0u)     &&
                    (d_net_line_buffer_held(NULL,
-                                           storage).length == 0u)     &&
+                                           storage).length == 0u)      &&
                    (d_net_line_buffer_pending(NULL) == 0u) ),
                  TEST,
                  "a consume stops at what is held; nothing missing works",
@@ -662,16 +662,16 @@ d_tests_codec_line_edges(
     bool                      result     = true;
 
     result = D_TESTS_NET_ASSERT(
-                 ( ((int)D_NET_LINE_FOUND == 0)     &&
-                   ((int)D_NET_LINE_MORE == 1)      &&
-                   ((int)D_NET_LINE_FULL == 2)      &&
-                   (d_net_line_has_break(lead_cr))  &&
-                   (d_net_line_has_break(lead_lf))  &&
-                   (!d_net_line_is_clean(lead_cr))  &&
-                   (!d_net_line_is_clean(lead_nul)) &&
+                 ( ((int)D_NET_LINE_FOUND == 0)      &&
+                   ((int)D_NET_LINE_MORE == 1)       &&
+                   ((int)D_NET_LINE_FULL == 2)       &&
+                   (d_net_line_has_break(lead_cr))   &&
+                   (d_net_line_has_break(lead_lf))   &&
+                   (!d_net_line_is_clean(lead_cr))   &&
+                   (!d_net_line_is_clean(lead_nul))  &&
                    (!d_net_line_find(none,
                                      0u,
-                                     &line))        &&
+                                     &line))         &&
                    (!d_net_line_find(lead_lf,
                                      3u,
                                      &line)) ),
@@ -683,10 +683,10 @@ d_tests_codec_line_edges(
     result = D_TESTS_NET_ASSERT(
                  ( (d_tests_codec_line_put(&buffer,
                                            storage,
-                                           "\na\n"))                   &&
+                                           "\na\n"))                    &&
                    (d_net_line_buffer_find(&buffer,
                                            storage,
-                                           &line) == D_NET_LINE_FOUND) &&
+                                           &line) == D_NET_LINE_FOUND)  &&
                    (d_tests_codec_line_is(&line,
                                           "",
                                           1u,
@@ -704,17 +704,17 @@ d_tests_codec_line_edges(
     result = D_TESTS_NET_ASSERT(
                  ( (d_tests_codec_line_put(&buffer,
                                            storage,
-                                           "\n"))                      &&
+                                           "\n"))                       &&
                    (d_net_line_buffer_find(&buffer,
                                            storage,
-                                           &line) == D_NET_LINE_FOUND) &&
+                                           &line) == D_NET_LINE_FOUND)  &&
                    (d_tests_codec_line_is(&line,
                                           "",
                                           1u,
-                                          false))                      &&
+                                          false))                       &&
                    (d_net_line_buffer_find(&buffer,
                                            NULL,
-                                           &line) == D_NET_LINE_FULL)  &&
+                                           &line) == D_NET_LINE_FULL)   &&
                    (d_net_line_buffer_find(&buffer,
                                            storage,
                                            NULL) == D_NET_LINE_FULL) ),
@@ -761,19 +761,19 @@ d_tests_codec_line_held(
     held   = d_net_line_buffer_held(&buffer,
                                     storage);
     result =
-        D_TESTS_NET_ASSERT(( (held.data == storage + 3)                     &&
-                             (held.length == 2u)                            &&
+        D_TESTS_NET_ASSERT(( (held.data == storage + 3)                      &&
+                             (held.length == 2u)                             &&
                              (d_net_line_buffer_room(&buffer,
                                                      NULL,
-                                                     &room) == NULL)        &&
+                                                     &room) == NULL)         &&
                              (d_net_line_buffer_room(&buffer,
                                                      storage,
-                                                     NULL) == NULL)         &&
-                             (room == 99u)                                  &&
+                                                     NULL) == NULL)          &&
+                             (room == 99u)                                   &&
                              (d_net_line_buffer_room(&buffer,
                                                      storage,
-                                                     &room) == storage + 5) &&
-                             (room == 3u)                                   &&
+                                                     &room) == storage + 5)  &&
+                             (room == 3u)                                    &&
                              (buffer.start == 3u) ),
                            TEST,
                            "what follows a line, in place; room moves nothing",
@@ -781,8 +781,8 @@ d_tests_codec_line_held(
     d_net_line_buffer_consume(&buffer,
                               100u);
     result =
-        D_TESTS_NET_ASSERT(( (d_net_line_buffer_pending(&buffer) == 0u) &&
-                             (buffer.start == 0u)                       &&
+        D_TESTS_NET_ASSERT(( (d_net_line_buffer_pending(&buffer) == 0u)  &&
+                             (buffer.start == 0u)                        &&
                              (buffer.end == 0u) ),
                            TEST,
                            "a consume past what is held empties the buffer",
@@ -829,19 +829,19 @@ d_tests_codec_line_spill(
     taken  = d_net_line_buffer_spill(&buffer,
                                      storage);
     result = D_TESTS_NET_ASSERT(
-                 ( (taken.data == storage + 3)                        &&
-                   (taken.length == 2u)                               &&
-                   (d_net_line_buffer_pending(&buffer) == 0u)         &&
+                 ( (taken.data == storage + 3)                         &&
+                   (taken.length == 2u)                                &&
+                   (d_net_line_buffer_pending(&buffer) == 0u)          &&
                    (d_net_line_buffer_spill(&buffer,
-                                            storage).length == 0u)    &&
+                                            storage).length == 0u)     &&
                    (d_tests_codec_line_put(&buffer,
                                            storage,
-                                           "\r"))                     &&
+                                           "\r"))                      &&
                    (d_net_line_buffer_find(&buffer,
                                            storage,
-                                           &line) == D_NET_LINE_MORE) &&
+                                           &line) == D_NET_LINE_MORE)  &&
                    (d_net_line_buffer_spill(&buffer,
-                                            storage).length == 0u)    &&
+                                            storage).length == 0u)     &&
                    (d_net_line_buffer_pending(&buffer) == 1u) ),
                  TEST,
                  "what follows a line; nothing, and a lone CR, stay",
@@ -856,13 +856,13 @@ d_tests_codec_line_spill(
     taken  = d_net_line_buffer_spill(&buffer,
                                      storage);
     result = D_TESTS_NET_ASSERT(
-                 ( (taken.length == 3u)                                &&
+                 ( (taken.length == 3u)                                 &&
                    (d_tests_codec_line_put(&buffer,
                                            storage,
-                                           "\n"))                      &&
+                                           "\n"))                       &&
                    (d_net_line_buffer_find(&buffer,
                                            storage,
-                                           &line) == D_NET_LINE_FOUND) &&
+                                           &line) == D_NET_LINE_FOUND)  &&
                    (d_tests_codec_line_is(&line,
                                           "",
                                           2u,
@@ -935,8 +935,8 @@ d_tests_codec_line_generate(
                                                               8u)];
             const bool last = (i + 1u == length);
 
-            _stream->bytes[_stream->size++] = ( (c == '\r') &&
-                                                (!crlf)     &&
+            _stream->bytes[_stream->size++] = ( (c == '\r')  &&
+                                                (!crlf)      &&
                                                 (last) ) ? 'r'
                                                          : c;
         }
@@ -1018,9 +1018,9 @@ d_tests_codec_line_take(
 
     _reader->length = 0u;
 
-    return ( (index < stream->count)               &&
-             (stream->lengths[index] == length)    &&
-             (stream->crlf[index] == _found->crlf) &&
+    return ( (index < stream->count)                &&
+             (stream->lengths[index] == length)     &&
+             (stream->crlf[index] == _found->crlf)  &&
              (memcmp(stream->bytes + stream->starts[index],
                      _reader->line,
                      length) == 0) );

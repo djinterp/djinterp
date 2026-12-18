@@ -374,8 +374,8 @@ d_tests_vector_new_from_args(
 
         {
             int* arr = (int*)vec->elements;
-            bool correct = ( (arr[0] == 100) &&
-                             (arr[1] == 200) &&
+            bool correct = ( (arr[0] == 100)  &&
+                             (arr[1] == 200)  &&
                              (arr[2] == 300) );
 
             result &= D_TEST_CHECK_MSG(_suite,
@@ -461,8 +461,8 @@ d_tests_vector_new_copy(
             {
                 int* orig_arr = (int*)original->elements;
                 int* copy_arr = (int*)copy->elements;
-                bool match    = (copy_arr[0] == orig_arr[0]) &&
-                                (copy_arr[1] == orig_arr[1]) &&
+                bool match    = (copy_arr[0] == orig_arr[0])  &&
+                                (copy_arr[1] == orig_arr[1])  &&
                                 (copy_arr[2] == orig_arr[2]);
 
                 result &= D_TEST_CHECK_MSG(

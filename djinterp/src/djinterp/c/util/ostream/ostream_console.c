@@ -13,7 +13,7 @@
 * path:      /src/djinterp/c/util/ostream/ostream_console.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.07
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/ostream/ostream_console.h"  // corresponding header
 // std
@@ -340,8 +340,8 @@ d_internal_console_term_has_vt(void)
 {
     const char* const term = getenv("TERM");
 
-    return ( (term != NULL)    &&
-             (term[0] != '\0') &&
+    return ( (term != NULL)     &&
+             (term[0] != '\0')  &&
              (strcmp(term,
                      "dumb") != 0) ) ? 1 : 0;
 }
@@ -463,15 +463,15 @@ d_internal_console_errno(
 {
     switch (_code)
     {
-        case ERROR_INVALID_HANDLE:         { return EBADF;  }
+        case ERROR_INVALID_HANDLE:         return EBADF;
         case ERROR_BROKEN_PIPE:
-        case ERROR_NO_DATA:                { return EPIPE;  }
+        case ERROR_NO_DATA:                return EPIPE;
         case ERROR_NOT_ENOUGH_MEMORY:
-        case ERROR_OUTOFMEMORY:            { return ENOMEM; }
+        case ERROR_OUTOFMEMORY:            return ENOMEM;
         case ERROR_DISK_FULL:
-        case ERROR_HANDLE_DISK_FULL:       { return ENOSPC; }
-        case ERROR_NO_UNICODE_TRANSLATION: { return EILSEQ; }
-        default:                           { return EIO;    }
+        case ERROR_HANDLE_DISK_FULL:       return ENOSPC;
+        case ERROR_NO_UNICODE_TRANSLATION: return EILSEQ;
+        default:                           return EIO;
     }
 }
 
@@ -527,8 +527,8 @@ d_internal_console_utf8_prefix(
 {
     size_t back = 0u;
 
-    while ( (back < 3u)    &&
-            (back < _size) &&
+    while ( (back < 3u)     &&
+            (back < _size)  &&
             ((_data[_size - 1u - back] & 0xC0u) == 0x80u) )
     {
         ++back;
@@ -627,8 +627,8 @@ d_internal_console_carry(
     const size_t need = d_internal_console_utf8_length(_console->pending[0]);
     size_t       used = 0u;
 
-    while ( ((size_t)_console->pending_count < need) &&
-            (used < _size)                           &&
+    while ( ((size_t)_console->pending_count < need)  &&
+            (used < _size)                            &&
             ((_data[used] & 0xC0u) == 0x80u) )
     {
         _console->pending[_console->pending_count] = _data[used];

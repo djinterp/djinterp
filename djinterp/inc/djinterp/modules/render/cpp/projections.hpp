@@ -29,13 +29,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it; below C++14 it is empty.
+*   None: no knob of its own changes it. Below C++14 it is empty.
 *
 *
 * path:      /inc/djinterp/modules/render/cpp/projections.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.18
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -184,8 +184,7 @@ perspective(
  * @return the matrix that maps view space to clip space.
  */
 template<typename T>
-D_NODISCARD
-D_CONSTEXPR_CPP14
+D_NODISCARD D_CONSTEXPR_CPP14
 math::linalg::matrix<T, 4, 4>
 orthographic(
     T _left,

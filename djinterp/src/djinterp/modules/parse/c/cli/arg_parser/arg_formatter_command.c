@@ -149,8 +149,8 @@ d_arg_format_description_default(
 )
 {
     // validate the parameters
-    if ( (!_formatter) ||
-         (!_command)   ||
+    if ( (!_formatter)  ||
+         (!_command)    ||
          (!_out) )
     {
         return D_ARG_ERROR_BAD_ARGUMENT;
@@ -473,8 +473,8 @@ d_arg_format_usage_default(
 )
 {
     // validate the parameters
-    if ( (!_formatter) ||
-         (!_command)   ||
+    if ( (!_formatter)  ||
+         (!_command)    ||
          (!_out) )
     {
         return D_ARG_ERROR_BAD_ARGUMENT;
@@ -522,8 +522,8 @@ d_arg_format_footer_default(
 )
 {
     // validate the parameters
-    if ( (!_formatter) ||
-         (!_command)   ||
+    if ( (!_formatter)  ||
+         (!_command)    ||
          (!_out) )
     {
         return D_ARG_ERROR_BAD_ARGUMENT;
@@ -574,8 +574,8 @@ d_arg_format_positionals_default(
 )
 {
     // validate the parameters
-    if ( (!_formatter) ||
-         (!_command)   ||
+    if ( (!_formatter)  ||
+         (!_command)    ||
          (!_out) )
     {
         return D_ARG_ERROR_BAD_ARGUMENT;
@@ -643,8 +643,8 @@ d_arg_internal_help_in_group(
         (const struct dj_arg_internal_help_groups*)_context;
 
     return ( (d_arg_internal_equal_cstr(groups->group,
-                                        d_arg_option_group(_option))) &&
-             (d_arg_option_is_nonpositional(_option))                 &&
+                                        d_arg_option_group(_option)))  &&
+             (d_arg_option_is_nonpositional(_option))                  &&
              ( (groups->mode != (int)D_ARG_HELP_SUB)  ||
                ( (_option != groups->command->help) &&
                  (_option != groups->command->help_all) ) ) );
@@ -683,8 +683,8 @@ d_arg_internal_help_group_visit(
                                              &chosen);
 
     // shown when named and not empty
-    if ( (status == D_ARG_OK) &&
-         (_group.length > 0u) &&
+    if ( (status == D_ARG_OK)  &&
+         (_group.length > 0u)  &&
          (chosen.count > 0u) )
     {
         status = d_arg_format_group(groups->formatter,
@@ -714,9 +714,9 @@ d_arg_format_groups(
 )
 {
     // validate the parameters
-    if ( (!_formatter)                      ||
-         (!_command)                        ||
-         (!_out)                            ||
+    if ( (!_formatter)  ||
+         (!_command)    ||
+         (!_out)        ||
          (!d_arg_internal_help_mode(_mode)) )
     {
         return D_ARG_ERROR_BAD_ARGUMENT;
@@ -756,8 +756,8 @@ d_arg_format_subcommand_default(
 )
 {
     // validate the parameters
-    if ( (!_formatter) ||
-         (!_command)   ||
+    if ( (!_formatter)  ||
+         (!_command)    ||
          (!_out) )
     {
         return D_ARG_ERROR_BAD_ARGUMENT;
@@ -953,8 +953,8 @@ d_arg_internal_help_gather(
          ++index)
     {
         const struct dj_arg_command* sub   = _command->subcommands.items[index];
-        const struct dj_pack_text    group = d_arg_internal_text_of(
-                                                 d_arg_command_group(sub));
+        const struct dj_pack_text    group =
+            d_arg_internal_text_of(d_arg_command_group(sub));
 
         // an option group in place; a named one's group, if new
         if (d_arg_command_name(sub)[0] == '\0')
@@ -993,9 +993,9 @@ d_arg_format_subcommands_default(
 )
 {
     // validate the parameters
-    if ( (!_formatter)                      ||
-         (!_command)                        ||
-         (!_out)                            ||
+    if ( (!_formatter)  ||
+         (!_command)    ||
+         (!_out)        ||
          (!d_arg_internal_help_mode(_mode)) )
     {
         return D_ARG_ERROR_BAD_ARGUMENT;
@@ -1336,9 +1336,9 @@ d_arg_internal_help_expanded_footer(
                                                       &footer);
 
     // the parent's footer, to compare
-    if ( (status == D_ARG_OK)              &&
-         (_mode == (int)D_ARG_HELP_SUB)    &&
-         (footer.length > 0u)              &&
+    if ( (status == D_ARG_OK)            &&
+         (_mode == (int)D_ARG_HELP_SUB)  &&
+         (footer.length > 0u)            &&
          (_command->parent != NULL) )
     {
         status = d_arg_format_footer(_formatter,
@@ -1404,8 +1404,8 @@ d_arg_internal_help_heading(
                                              _out)
              : status;
 
-    return ( (status == D_ARG_OK)                           &&
-             (d_arg_command_name(_command)[0] == '\0')      &&
+    return ( (status == D_ARG_OK)                       &&
+             (d_arg_command_name(_command)[0] == '\0')  &&
              (_command->aliases.count > 0u) )
            ? d_arg_internal_help_aliases(_out,
                                          &_command->aliases,
@@ -1429,9 +1429,9 @@ d_arg_format_expanded_default(
 )
 {
     // validate the parameters
-    if ( (!_formatter)                      ||
-         (!_command)                        ||
-         (!_out)                            ||
+    if ( (!_formatter)  ||
+         (!_command)    ||
+         (!_out)        ||
          (!d_arg_internal_help_mode(_mode)) )
     {
         return D_ARG_ERROR_BAD_ARGUMENT;
@@ -1548,8 +1548,8 @@ d_arg_internal_help_group_name(
     const char* group = d_arg_command_group(_command);
 
     // only a nameless command with a parent
-    if ( (d_arg_command_name(_command)[0] != '\0') ||
-         (_command->parent == NULL)                ||
+    if ( (d_arg_command_name(_command)[0] != '\0')  ||
+         (_command->parent == NULL)                 ||
          (strcmp(group,
                  "SUBCOMMANDS") == 0) )
     {
@@ -1581,9 +1581,9 @@ d_arg_format_help_default(
 )
 {
     // validate the parameters
-    if ( (!_formatter)                      ||
-         (!_command)                        ||
-         (!_out)                            ||
+    if ( (!_formatter)  ||
+         (!_command)    ||
+         (!_out)        ||
          (!d_arg_internal_help_mode(_mode)) )
     {
         return D_ARG_ERROR_BAD_ARGUMENT;

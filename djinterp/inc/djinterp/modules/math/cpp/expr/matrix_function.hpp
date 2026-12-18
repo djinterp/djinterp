@@ -58,15 +58,15 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own: it compiles from C++11, as the run-time language does, and
-* is empty below it. The dense solves refine as matrix.h's do, by
-* D_CFG_MATH_MATRIX_REFINE_STEPS (cfg_mat.h).
+*   None: no knob of its own changes it. It compiles from C++11, as the run-time
+* language does, and is empty below it. The dense solves refine as matrix.h's
+* do, by D_CFG_MATH_MATRIX_REFINE_STEPS (cfg_mat.h).
 *
 *
 * path:      /inc/djinterp/modules/math/cpp/expr/matrix_function.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.14
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -211,8 +211,8 @@ NS_INTERNAL
     )
     {
         // one row, or one column, or no element
-        if ( (_shape.rows == 1) ||
-             (_shape.columns == 1) ||
+        if ( (_shape.rows == 1)     ||
+             (_shape.columns == 1)  ||
              ( (_shape.rows == 0) &&
                (_shape.columns == 0) ) )
         {
@@ -582,8 +582,8 @@ NS_INTERNAL
     {
         const bool b_matrix = expr_matrix_held(_b.c_value());
         const bool skew     = ( (!expr_complex_real_number(_a)) &&
-                                ( (expr_is_quaternion(_a)) ||
-                                  (expr_is_quaternion(_b)) ||
+                                ( (expr_is_quaternion(_a))  ||
+                                  (expr_is_quaternion(_b))  ||
                                   ( (b_matrix) &&
                                     (expr_matrix_has_quaternion(_b)) ) ) );
 
@@ -1192,12 +1192,12 @@ NS_INTERNAL
         typedef linalg::internal::linalg_kernel<value> kernel;
 
         const std::vector<value> x    = expr_matrix_values_of(_a);
-        const value              norm = expr_matrix_root(
-            ( (expr_matrix_has_complex(_a)) ||
-              (expr_matrix_has_quaternion(_a)) )
-                ? expr_matrix_moduli_squared(x)
-                : kernel::norm_squared(x.data(),
-                                       x.size()));
+        const value              norm =
+            expr_matrix_root(( (expr_matrix_has_complex(_a)) ||
+                               (expr_matrix_has_quaternion(_a)) )
+                                 ? expr_matrix_moduli_squared(x)
+                                 : kernel::norm_squared(x.data(),
+                                                        x.size()));
 
         // in floating point, scaled where a square overflowed or underflowed
         switch (norm.kind())
@@ -1442,9 +1442,9 @@ NS_INTERNAL
 
         // of complex numbers or quaternions: conj(a_i) b_i; of real ones,
         // the kernels'
-        if ( (expr_matrix_has_complex(_a)) ||
-             (expr_matrix_has_complex(_b)) ||
-             (expr_matrix_has_quaternion(_a)) ||
+        if ( (expr_matrix_has_complex(_a))     ||
+             (expr_matrix_has_complex(_b))     ||
+             (expr_matrix_has_quaternion(_a))  ||
              (expr_matrix_has_quaternion(_b)) )
         {
             return expr_matrix_dot_values(y,
@@ -1627,10 +1627,10 @@ NS_INTERNAL
         }
 
         // two vectors of 3 elements
-        if ( (!expr_matrix_held(_a.c_value())) ||
-             (!expr_matrix_held(_b.c_value())) ||
+        if ( (!expr_matrix_held(_a.c_value()))                   ||
+             (!expr_matrix_held(_b.c_value()))                   ||
              (expr_vector_length(
-                  expr_matrix_box_of(_a.c_value()).shape) != 3) ||
+                  expr_matrix_box_of(_a.c_value()).shape) != 3)  ||
              (expr_vector_length(
                   expr_matrix_box_of(_b.c_value()).shape) != 3) )
         {
@@ -1931,8 +1931,8 @@ NS_INTERNAL
                 const math::complex<Type>& x = _a[(i * _n) + j];
                 const math::complex<Type>& y = _a[(j * _n) + i];
 
-                _hermitian = ( (_hermitian) &&
-                               (x.real() == y.real()) &&
+                _hermitian = ( (_hermitian)            &&
+                               (x.real() == y.real())  &&
                                (x.imag() == -y.imag()) );
             }
         }
@@ -2291,9 +2291,9 @@ NS_INTERNAL
                                           0.5L);
 
         // each multiple within the exact integers
-        if (!( (re > -9.0e18L) &&
-               (re < 9.0e18L) &&
-               (im > -9.0e18L) &&
+        if (!( (re > -9.0e18L)  &&
+               (re < 9.0e18L)   &&
+               (im > -9.0e18L)  &&
                (im < 9.0e18L) ))
         {
             return false;
@@ -3056,9 +3056,9 @@ NS_INTERNAL
         // cross: two vectors of 3 elements
         if (name == "cross")
         {
-            return ( ( (a) &&
-                       (b) &&
-                       (expr_vector_length(x) == 3) &&
+            return ( ( (a)                           &&
+                       (b)                           &&
+                       (expr_vector_length(x) == 3)  &&
                        (expr_vector_length(y) == 3) )
                          ? std::string()
                          : ("expr_cross: two vectors of 3 elements, not " +
@@ -3069,8 +3069,8 @@ NS_INTERNAL
         // solve: a number and anything; or A square and B of its rows, or
         // a vector of as many elements
         return ( ( (!a) ||
-                   ( (b) &&
-                     (x.rows == x.columns) &&
+                   ( (b)                    &&
+                     (x.rows == x.columns)  &&
                      ( (y.rows == x.rows) ||
                        (expr_vector_length(y) == x.rows) ) ) )
                      ? std::string()

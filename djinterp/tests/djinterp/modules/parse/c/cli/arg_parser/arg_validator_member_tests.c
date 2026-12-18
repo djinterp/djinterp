@@ -1341,8 +1341,8 @@ d_tests_arg_member_lower_convert(
     (void)_context;
 
     // one value, of a length a LOWER holds
-    if ( (_count != 1u)                          ||
-         (_values[0].length == 0u)               ||
+    if ( (_count != 1u)             ||
+         (_values[0].length == 0u)  ||
          (_values[0].length > (size_t)LOWER_MAX) )
     {
         return D_ARG_ERROR_CONVERSION;
@@ -1895,25 +1895,25 @@ d_tests_arg_member_unmade_text(void)
                                             NULL,
                                             2u,
                                             NULL),
-                  bad))                                    &&
+                  bad))  &&
              (d_tests_arg_member_unmade(
                   d_arg_validator_transformer(NULL,
                                               NULL,
                                               1u,
                                               NULL),
-                  bad))                                    &&
+                  bad))  &&
              (d_tests_arg_member_unmade(
                   d_arg_validator_is_member(NULL,
                                             HOLED,
                                             2u,
                                             NULL),
-                  bad))                                    &&
+                  bad))  &&
              (d_tests_arg_member_unmade(
                   d_arg_validator_transformer(NULL,
                                               NO_TO,
                                               1u,
                                               NULL),
-                  bad))                                    &&
+                  bad))  &&
              (d_tests_arg_member_unmade(
                   d_arg_validator_checked_transformer(NULL,
                                                       NO_FROM,
@@ -1950,25 +1950,25 @@ d_tests_arg_member_unmade_types(void)
                                             UNREAD,
                                             2u,
                                             NULL),
-                  bad))                                    &&
+                  bad))  &&
              (d_tests_arg_member_unmade(
                   d_arg_validator_transformer(whole,
                                               UNREAD_KEY,
                                               1u,
                                               NULL),
-                  bad))                                    &&
+                  bad))  &&
              (d_tests_arg_member_unmade(
                   d_arg_validator_is_member(&mute,
                                             MEMBERS,
                                             MEMBER_COUNT,
                                             NULL),
-                  bad))                                    &&
+                  bad))  &&
              (d_tests_arg_member_unmade(
                   d_arg_validator_is_member(&list,
                                             MEMBERS,
                                             MEMBER_COUNT,
                                             NULL),
-                  bad))                                    &&
+                  bad))  &&
              (d_tests_arg_member_unmade(d_arg_validator_is_member(&blank,
                                                                   MEMBERS,
                                                                   MEMBER_COUNT,
@@ -2080,10 +2080,10 @@ d_tests_arg_member_refused(void)
     d_arg_validator_release(&copy);
     d_arg_validator_release(&set);
 
-    return ( (unmade)                                                      &&
-             (once)                                                        &&
-             (counts.copies == 1)                                          &&
-             (counts.releases == 1)                                        &&
+    return ( (unmade)                &&
+             (once)                  &&
+             (counts.copies == 1)    &&
+             (counts.releases == 1)  &&
              (d_tests_arg_member_runs_as(d_arg_validator_is_member(NULL,
                                                                    MEMBERS,
                                                                    MEMBER_COUNT,
@@ -2127,28 +2127,28 @@ d_tests_arg_member_filter_fails(void)
                                             MEMBER_COUNT,
                                             &on_value),
                   "alpha",
-                  D_ARG_ERROR_CONVERSION))                  &&
+                  D_ARG_ERROR_CONVERSION))  &&
              (d_tests_arg_member_runs_as(
                   d_arg_validator_transformer(NULL,
                                               PAIRS,
                                               PAIR_COUNT,
                                               &on_value),
                   "one",
-                  D_ARG_ERROR_CONVERSION))                  &&
+                  D_ARG_ERROR_CONVERSION))  &&
              (d_tests_arg_member_runs_as(
                   d_arg_validator_checked_transformer(NULL,
                                                       PAIRS,
                                                       PAIR_COUNT,
                                                       &on_value),
                   "one",
-                  D_ARG_ERROR_CONVERSION))                  &&
+                  D_ARG_ERROR_CONVERSION))  &&
              (d_tests_arg_member_runs_as(
                   d_arg_validator_is_member(NULL,
                                             MEMBERS,
                                             MEMBER_COUNT,
                                             &on_member),
                   "delta",
-                  D_ARG_ERROR_CONVERSION))                  &&
+                  D_ARG_ERROR_CONVERSION))  &&
              (d_tests_arg_member_runs_as(d_arg_validator_is_member(NULL,
                                                                    MEMBERS,
                                                                    MEMBER_COUNT,
@@ -2183,20 +2183,20 @@ d_tests_arg_member_set_choices(void)
                                             MEMBERS,
                                             MEMBER_COUNT,
                                             &CASE),
-                  "alpha|Beta|gamma_ray|"))                      &&
+                  "alpha|Beta|gamma_ray|"))  &&
              (d_tests_arg_member_listed(
                   d_arg_validator_is_member(
                       d_arg_type_builtin(D_ARG_BUILTIN_INT),
                       INTEGERS,
                       4u,
                       NULL),
-                  "1|2|3|10|"))                                  &&
+                  "1|2|3|10|"))              &&
              (d_tests_arg_member_listed(
                   d_arg_validator_is_member(NULL,
                                             NULL,
                                             0u,
                                             NULL),
-                  ""))                                           &&
+                  ""))                       &&
              (stops) );
 }
 
@@ -2222,25 +2222,25 @@ d_tests_arg_member_map_choices(void)
                                               PAIRS,
                                               PAIR_COUNT,
                                               NULL),
-                  "one|two|Three|"))                             &&
+                  "one|two|Three|"))        &&
              (d_tests_arg_member_listed(
                   d_arg_validator_checked_transformer(NULL,
                                                       PAIRS,
                                                       PAIR_COUNT,
                                                       NULL),
-                  "one|two|Three|1|2|3|"))                       &&
+                  "one|two|Three|1|2|3|"))  &&
              (d_tests_arg_member_listed(
                   d_arg_validator_checked_transformer(NULL,
                                                       CHAINED,
                                                       3u,
                                                       NULL),
-                  "a|b|d|c|"))                                   &&
+                  "a|b|d|c|"))              &&
              (d_tests_arg_kind_of(
                   d_arg_validator_is_member(
                       d_arg_type_builtin(D_ARG_BUILTIN_INT),
                       ONE_TWO,
                       2u,
-                      NULL)) == 0u)                              &&
+                      NULL)) == 0u)         &&
              (d_tests_arg_kind_of(
                   d_arg_validator_checked_transformer(NULL,
                                                       PAIRS,
@@ -2377,9 +2377,9 @@ d_tests_arg_member_filters(void)
                                               &SPACE,
                                               M_SPACE);
 
-    return ( (lower) &&
-             (under) &&
-             (both)  &&
+    return ( (lower)  &&
+             (under)  &&
+             (both)   &&
              (space) );
 }
 
@@ -2491,8 +2491,8 @@ d_tests_arg_member_transformer(void)
                                      NULL),
                                  X_INT);
 
-    return ( (text)  &&
-             (lower) &&
+    return ( (text)   &&
+             (lower)  &&
              (whole) );
 }
 
@@ -2532,8 +2532,8 @@ d_tests_arg_member_checked(void)
                                      NULL),
                                  C_INT);
 
-    return ( (text)  &&
-             (lower) &&
+    return ( (text)   &&
+             (lower)  &&
              (whole) );
 }
 
@@ -2627,9 +2627,9 @@ d_tests_arg_member_filter_function(void)
                                       &prefix),
                                   FC_PREFIX);
 
-    return ( (alone)  &&
-             (after)  &&
-             (mapped) &&
+    return ( (alone)   &&
+             (after)   &&
+             (mapped)  &&
              (held) );
 }
 
@@ -2657,9 +2657,9 @@ d_tests_arg_member_filter_context(void)
     const bool refused  = d_tests_arg_member_refused();
     const bool fails    = d_tests_arg_member_filter_fails();
 
-    return ( (borrowed) &&
-             (owned)    &&
-             (refused)  &&
+    return ( (borrowed)  &&
+             (owned)     &&
+             (refused)   &&
              (fails) );
 }
 
@@ -2762,8 +2762,8 @@ d_tests_arg_member_construction(void)
     const bool copied = d_tests_arg_member_listed(set,
                                                   "alpha|");
 
-    return ( (d_tests_arg_member_unmade_text())  &&
-             (d_tests_arg_member_unmade_types()) &&
+    return ( (d_tests_arg_member_unmade_text())   &&
+             (d_tests_arg_member_unmade_types())  &&
              (copied) );
 }
 
@@ -2815,15 +2815,15 @@ d_tests_arg_member_in_a_parse(void)
     const bool empty       = d_tests_arg_member_whole("",
                                                       P_MEMBER_INT_EMPTY);
 
-    return ( (picked)      &&
-             (refused)     &&
-             (transformed) &&
-             (key)         &&
-             (value)       &&
-             (other)       &&
-             (word)        &&
-             (out)         &&
-             (in)          &&
+    return ( (picked)       &&
+             (refused)      &&
+             (transformed)  &&
+             (key)          &&
+             (value)        &&
+             (other)        &&
+             (word)         &&
+             (out)          &&
+             (in)           &&
              (empty) );
 }
 

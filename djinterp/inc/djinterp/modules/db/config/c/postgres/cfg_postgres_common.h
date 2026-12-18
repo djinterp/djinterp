@@ -39,8 +39,9 @@
 *
 * OPTIONS
 * -------
-*   None: whether the layer is built over libpq is fixed by the build: built as
-* stubs, each call answers D_DB_UNSUPPORTED.
+*   None: nothing in this header is chosen at run time. Whether the layer is
+* built over libpq is fixed by the build: built as stubs, each call answers
+* D_DB_UNSUPPORTED.
 *
 * CONFIGURATION
 * -------------
@@ -53,7 +54,7 @@
 * path:      /inc/djinterp/modules/db/config/c/postgres/cfg_postgres_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.10.16
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -141,7 +142,7 @@ TABLE OF CONTENTS
 // D_INTERNAL_POSTGRES_SOURCE before its first include; everything else keeps
 // env's default. A value the build gave first wins.
 #if ( (D_CFG_IS_ON(D_CFG_POSTGRES)) &&                                         \
-      (defined(D_INTERNAL_POSTGRES_SOURCE)) )
+      defined(D_INTERNAL_POSTGRES_SOURCE) )
     #ifndef D_CFG_ENV_USING_POSTGRESQL
         #define D_CFG_ENV_USING_POSTGRESQL 1
     #endif  // D_CFG_ENV_USING_POSTGRESQL

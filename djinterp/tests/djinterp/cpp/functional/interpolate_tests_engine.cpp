@@ -132,8 +132,7 @@ bool test_engine_sigil()
 // a replay scanner over a scanned cache renders identically
 bool test_engine_replay()
 {
-    const auto _cache =
-        scan_all(::djinterp::DBraceScanner<char>("{a}!"));
+    const auto _cache = scan_all(::djinterp::DBraceScanner<char>("{a}!"));
 
     std::string _out;
     ::djinterp::DInterpStringSink<char> _sink(_out);

@@ -43,10 +43,10 @@
 // FILE-LOCAL DEFINITIONS
 //==============================================================================
 
-// d_internal_postgres_levels
+// dj_internal_postgres_levels
 //   table: each dj_postgres_isolation as SQL writes it, in the enum's order,
 // which is also how the server reports it, in lowercase.
-static const char* const d_internal_postgres_levels[] =
+static const char* const dj_internal_postgres_levels[] =
 {
     "READ UNCOMMITTED",
     "READ COMMITTED",
@@ -54,10 +54,10 @@ static const char* const d_internal_postgres_levels[] =
     "SERIALIZABLE"
 };
 
-// d_internal_postgres_reported_levels
+// dj_internal_postgres_reported_levels
 //   table: each level as default_transaction_isolation reads, in the enum's
 // order.
-static const char* const d_internal_postgres_reported_levels[] =
+static const char* const dj_internal_postgres_reported_levels[] =
 {
     "read uncommitted",
     "read committed",
@@ -65,13 +65,13 @@ static const char* const d_internal_postgres_reported_levels[] =
     "serializable"
 };
 
-D_STATIC_ASSERT( (sizeof(d_internal_postgres_levels) /
-                  sizeof(d_internal_postgres_levels[0])) ==
+D_STATIC_ASSERT( (sizeof(dj_internal_postgres_levels) /
+                  sizeof(dj_internal_postgres_levels[0])) ==
                  ((size_t)D_POSTGRES_ISOLATION_SERIALIZABLE + 1u),
                  "every dj_postgres_isolation has a spelling" );
 
-D_STATIC_ASSERT( (sizeof(d_internal_postgres_reported_levels) /
-                  sizeof(d_internal_postgres_reported_levels[0])) ==
+D_STATIC_ASSERT( (sizeof(dj_internal_postgres_reported_levels) /
+                  sizeof(dj_internal_postgres_reported_levels[0])) ==
                  ((size_t)D_POSTGRES_ISOLATION_SERIALIZABLE + 1u),
                  "every dj_postgres_isolation has a reported spelling" );
 
@@ -201,8 +201,8 @@ int d_internal_postgres_set_config(
 )
 {
     // parameter validation
-    if ( (!_db) ||
-         (!d_internal_postgres_name_ok(_name)) ||
+    if ( (!_db)                                 ||
+         (!d_internal_postgres_name_ok(_name))  ||
          (!_value) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -230,18 +230,18 @@ int d_internal_postgres_current_setting(
     char* value = NULL;
 
     // parameter validation
-    if ( (!_db) ||
-         (!d_internal_postgres_name_ok(_name)) ||
+    if ( (!_db)                                 ||
+         (!d_internal_postgres_name_ok(_name))  ||
          (!_value) )
     {
         return D_DB_INVALID_ARGUMENT;
     }
 
-    const int result = d_internal_postgres_query(
-                           _db,
-                           &value,
-                           "SELECT pg_catalog.current_setting(%Q)",
-                           _name);
+    const int result =
+        d_internal_postgres_query(_db,
+                                  &value,
+                                  "SELECT pg_catalog.current_setting(%Q)",
+                                  _name);
 
     // a failure, or a setting no server leaves NULL
     if (result != 0)
@@ -367,7 +367,7 @@ d_postgres_set_isolation_level(
                                    NULL,
                                    "SET SESSION CHARACTERISTICS AS "
                                    "TRANSACTION ISOLATION LEVEL %s",
-                                   d_internal_postgres_levels[_level]);
+                                   dj_internal_postgres_levels[_level]);
 }
 
 /*
@@ -389,10 +389,10 @@ d_postgres_get_isolation_level(
         return D_DB_INVALID_ARGUMENT;
     }
 
-    int result = d_internal_postgres_current_setting(
-                     _db,
-                     "default_transaction_isolation",
-                     &value);
+    int result =
+        d_internal_postgres_current_setting(_db,
+                                            "default_transaction_isolation",
+                                            &value);
 
     // the spelling, then its level
     if (result != 0)
@@ -404,7 +404,7 @@ d_postgres_get_isolation_level(
 
     for (size_t i = 0u; i <= (size_t)D_POSTGRES_ISOLATION_SERIALIZABLE; ++i)
     {
-        if (strcmp(value, d_internal_postgres_reported_levels[i]) == 0)
+        if (strcmp(value, dj_internal_postgres_reported_levels[i]) == 0)
         {
             *_level = (enum dj_postgres_isolation)i;
             result  = 0;

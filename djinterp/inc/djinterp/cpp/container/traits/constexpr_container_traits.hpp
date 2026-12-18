@@ -49,13 +49,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it; below C++17 it is empty.
+*   None: no knob of its own changes it. Below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/traits/constexpr_container_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.25
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -149,6 +149,10 @@ NS_INTERNAL
     // stated here, and the value is never converted: a std::size_t template
     // argument left the negative and the pointer results to the narrowing
     // rule, which compilers apply differently. Never an error; false instead.
+    // Every evaluation of `Type{}.size()` stands in the specialization's own
+    // arguments, where a size that is not a constant fails the match; none is
+    // left to the base, where MSVC, having matched std::list<int>, could only
+    // stop on it (C2975).
     template<typename Type,
              typename = void>
     struct DConstexprSizeValue : std::false_type
@@ -161,9 +165,8 @@ NS_INTERNAL
                 ( std::is_integral_v<std::decay_t<decltype(Type{}.size())>> &&
                   !std::is_same_v<std::decay_t<decltype(Type{}.size())>,
                                   bool> )>,
-            std::integral_constant<std::decay_t<decltype(Type{}.size())>,
-                                   Type{}.size()>>>
-        : std::bool_constant<d_constexpr_size_nonnegative(Type{}.size())>
+            std::enable_if_t<d_constexpr_size_nonnegative(Type{}.size())>>>
+        : std::true_type
     {};
 
 NS_END  // internal
@@ -211,10 +214,10 @@ private:
 
 public:
     static constexpr DLifetime::value value =
-        ( ( has_constexpr_container_tag<clean_type>::value   ||
-            has_constexpr_extent<clean_type>::value          ||
-            has_tuple_size<clean_type>::value                ||
-            has_constexpr_size_expression<clean_type>::value ||
+        ( ( has_constexpr_container_tag<clean_type>::value    ||
+            has_constexpr_extent<clean_type>::value           ||
+            has_tuple_size<clean_type>::value                 ||
+            has_constexpr_size_expression<clean_type>::value  ||
             has_constexpr_iteration<clean_type>::value )
               ? DLifetime::both
               : DLifetime::runtime );

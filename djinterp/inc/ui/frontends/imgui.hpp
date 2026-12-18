@@ -292,8 +292,8 @@ NS_INTERNAL
         const ImVec2 drag = ImGui::GetMouseDragDelta(ImGuiMouseButton_Left,
                                                      click_eps);
 
-        if (_hovered &&
-            ImGui::IsMouseReleased(ImGuiMouseButton_Left) &&
+        if (_hovered                                       &&
+            ImGui::IsMouseReleased(ImGuiMouseButton_Left)  &&
             (drag.x == 0.0f) && (drag.y == 0.0f))
         {
             _view.selected = _view.hovered;
@@ -398,9 +398,8 @@ void draw_scene(
     dl->PushClipRect(origin, canvas_end, true);
     dl->AddRectFilled(origin, canvas_end, IM_COL32(20, 22, 28, 255));
 
-    DDrawList list =
-        project_scene(_scene, _view.cam, vp, _config,
-                      _view.hovered, _view.selected);
+    DDrawList list = project_scene(_scene, _view.cam, vp, _config,
+                                   _view.hovered, _view.selected);
     render_draw_list(list, dl, origin);
 
     dl->PopClipRect();

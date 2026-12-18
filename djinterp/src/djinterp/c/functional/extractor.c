@@ -60,9 +60,9 @@ d_extract(
 )
 {
     // an unusable request projects nothing
-    if ( (!d_extractor_is_valid(_extractor)) ||
-         (!_source)                          ||
-         (!_target)                          )
+    if ( (!d_extractor_is_valid(_extractor))  ||
+         (!_source)                           ||
+         (!_target)                           )
     {
         return false;
     }
@@ -150,10 +150,10 @@ d_contramap_predicate_init(
 )
 {
     // an unusable request leaves the binding untouched
-    if ( (!_binding)                          ||
-         (!_predicate)                        ||
-         (!_scratch)                          ||
-         (!d_extractor_is_valid(&_extract))   )
+    if ( (!_binding)                         ||
+         (!_predicate)                       ||
+         (!_scratch)                         ||
+         (!d_extractor_is_valid(&_extract))  )
     {
         return false;
     }
@@ -216,11 +216,11 @@ d_contramap_comparator_init(
 )
 {
     // two distinct slots are required, since both operands are projected
-    if ( (!_binding)                        ||
-         (!_precedes)                       ||
-         (!_left)                           ||
-         (!_right)                          ||
-         (_left == _right)                  ||
+    if ( (!_binding)        ||
+         (!_precedes)       ||
+         (!_left)           ||
+         (!_right)          ||
+         (_left == _right)  ||
          (!d_extractor_is_valid(&_extract)) )
     {
         return false;

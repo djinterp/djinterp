@@ -26,13 +26,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header. Below C++17 it is empty.
+*   None: no knob of its own changes it. Below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/arena/tree/arena_tree.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.07
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -101,8 +101,8 @@ public:
     //   value: whether the policy links children left and right, with no
     // list of children: such a tree links them with set_left and set_right.
     static D_CONSTEXPR_VAR bool is_binary =
-        ( link_policy::has_left  &&
-          link_policy::has_right &&
+        ( link_policy::has_left   &&
+          link_policy::has_right  &&
           (!( link_policy::has_first_child &&
               link_policy::has_next_sibling )) );
 

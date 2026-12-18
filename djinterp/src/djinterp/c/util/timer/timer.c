@@ -163,9 +163,9 @@ d_internal_timer_plain_add(
     {
         const bool whole = (_amount <= UINT32_MAX);
 
-        const bool moved = d_timer_us32_add(
-                               (struct dj_timer_us32*)_timer,
-                               whole ? (uint32_t)_amount : UINT32_MAX);
+        const bool moved =
+            d_timer_us32_add((struct dj_timer_us32*)_timer,
+                             whole ? (uint32_t)_amount : UINT32_MAX);
 
         return ( (moved) &&
                  (whole) );
@@ -195,9 +195,9 @@ d_internal_timer_plain_sub(
     {
         const bool whole = (_amount <= UINT32_MAX);
 
-        const bool moved = d_timer_us32_sub(
-                               (struct dj_timer_us32*)_timer,
-                               whole ? (uint32_t)_amount : UINT32_MAX);
+        const bool moved =
+            d_timer_us32_sub((struct dj_timer_us32*)_timer,
+                             whole ? (uint32_t)_amount : UINT32_MAX);
 
         return ( (moved) &&
                  (whole) );
@@ -321,8 +321,8 @@ d_timer_ref_is_valid(
     struct dj_timer_ref _ref
 )
 {
-    return ( (_ref.ops != NULL)   &&
-             (_ref.timer != NULL) &&
+    return ( (_ref.ops != NULL)    &&
+             (_ref.timer != NULL)  &&
              ( (_ref.type == (unsigned char)D_COUNTER_U32) ||
                (_ref.type == (unsigned char)D_COUNTER_U64) ) );
 }

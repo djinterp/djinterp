@@ -35,8 +35,8 @@ d_functional_compose_new(
 )
 {
     // both stages, and room for what passes between them
-    if ( (!_first)  ||
-         (!_second) ||
+    if ( (!_first)   ||
+         (!_second)  ||
          (_temp_size == 0u) )
     {
         return NULL;
@@ -82,11 +82,11 @@ d_functional_compose_apply(
     // stages or buffer are missing (one that was not built by
     // d_functional_compose_new, or was altered after): a call through it
     // would jump to or write through NULL
-    if ( (!_composed)           ||
-         (!_composed->first)    ||
-         (!_composed->second)   ||
-         (!_composed->temp_buf) ||
-         (!_input)              ||
+    if ( (!_composed)            ||
+         (!_composed->first)     ||
+         (!_composed->second)    ||
+         (!_composed->temp_buf)  ||
+         (!_input)               ||
          (!_output) )
     {
         return false;

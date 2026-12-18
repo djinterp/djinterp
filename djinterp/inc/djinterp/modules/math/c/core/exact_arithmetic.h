@@ -215,8 +215,8 @@ d_internal_math_round_pair_f(
 
     // a finite _hi the conversion took past the largest finite value
     if ( ( (near > FLT_MAX) ||
-           (near < -FLT_MAX) ) &&
-         (_hi <= LDBL_MAX) &&
+           (near < -FLT_MAX) )  &&
+         (_hi <= LDBL_MAX)      &&
          (_hi >= -LDBL_MAX) )
     {
         const long double gap = (long double)FLT_MAX -
@@ -420,8 +420,8 @@ d_internal_math_sqrt_settle_f(
 
     // ...down while it lies short of the midpoint below (from 1 it cannot)
     for (tries = 0;
-         ( (tries < 4) &&
-           (r > s) &&
+         ( (tries < 4)  &&
+           (r > s)      &&
            (d_internal_math_wide_less_f(
                 four_s_m,
                 d_internal_math_wide_square_f((2u * r) - 1u))) );
@@ -737,8 +737,8 @@ d_internal_math_sqrt_settle_digits_f(
 
     // ...down while it lies short of the midpoint below (from 1 it cannot)
     for (tries = 0;
-         ( (tries < 4) &&
-           (d_internal_math_digits_negative_f(g)) &&
+         ( (tries < 4)                             &&
+           (d_internal_math_digits_negative_f(g))  &&
            (d_internal_math_digits_less_f(s, r)) );
          ++tries)
     {
@@ -870,8 +870,8 @@ d_internal_math_round_pair_dbl(
 
     // a finite _hi the conversion took past the largest finite value
     if ( ( (near > DBL_MAX) ||
-           (near < -DBL_MAX) ) &&
-         (_hi <= LDBL_MAX) &&
+           (near < -DBL_MAX) )  &&
+         (_hi <= LDBL_MAX)      &&
          (_hi >= -LDBL_MAX) )
     {
         const long double gap = (long double)DBL_MAX -
@@ -1075,8 +1075,8 @@ d_internal_math_sqrt_settle_dbl(
 
     // ...down while it lies short of the midpoint below (from 1 it cannot)
     for (tries = 0;
-         ( (tries < 4) &&
-           (r > s) &&
+         ( (tries < 4)  &&
+           (r > s)      &&
            (d_internal_math_wide_less_dbl(
                 four_s_m,
                 d_internal_math_wide_square_dbl((2u * r) - 1u))) );
@@ -1392,8 +1392,8 @@ d_internal_math_sqrt_settle_digits_dbl(
 
     // ...down while it lies short of the midpoint below (from 1 it cannot)
     for (tries = 0;
-         ( (tries < 4) &&
-           (d_internal_math_digits_negative_dbl(g)) &&
+         ( (tries < 4)                               &&
+           (d_internal_math_digits_negative_dbl(g))  &&
            (d_internal_math_digits_less_dbl(s, r)) );
          ++tries)
     {
@@ -1703,8 +1703,8 @@ d_internal_math_sqrt_settle_ldbl(
 
     // ...down while it lies short of the midpoint below (from 1 it cannot)
     for (tries = 0;
-         ( (tries < 4) &&
-           (r > s) &&
+         ( (tries < 4)  &&
+           (r > s)      &&
            (d_internal_math_wide_less_ldbl(
                 four_s_m,
                 d_internal_math_wide_square_ldbl((2u * r) - 1u))) );
@@ -2020,8 +2020,8 @@ d_internal_math_sqrt_settle_digits_ldbl(
 
     // ...down while it lies short of the midpoint below (from 1 it cannot)
     for (tries = 0;
-         ( (tries < 4) &&
-           (d_internal_math_digits_negative_ldbl(g)) &&
+         ( (tries < 4)                                &&
+           (d_internal_math_digits_negative_ldbl(g))  &&
            (d_internal_math_digits_less_ldbl(s, r)) );
          ++tries)
     {

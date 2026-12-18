@@ -73,11 +73,11 @@ struct dj_internal_mariadb_kind
     enum dj_internal_mariadb_case name_case;  // how the server matches names
 };
 
-// d_internal_mariadb_kinds
+// dj_internal_mariadb_kinds
 //   table: each dj_internal_mariadb_object's kind, in the enum's order. A
 // table is a base table, which MariaDB's system-versioned tables are too;
 // STATISTICS has a row per key part, and its first stands for the index.
-static const struct dj_internal_mariadb_kind d_internal_mariadb_kinds[] =
+static const struct dj_internal_mariadb_kind dj_internal_mariadb_kinds[] =
 {
     { "SCHEMATA", NULL, NULL, "SCHEMA_NAME", NULL, NULL,
       D_INTERNAL_MARIADB_CASE_TABLE },
@@ -100,8 +100,8 @@ static const struct dj_internal_mariadb_kind d_internal_mariadb_kinds[] =
       D_INTERNAL_MARIADB_CASE_TRIGGER }
 };
 
-D_STATIC_ASSERT( (sizeof(d_internal_mariadb_kinds) /
-                  sizeof(d_internal_mariadb_kinds[0])) ==
+D_STATIC_ASSERT( (sizeof(dj_internal_mariadb_kinds) /
+                  sizeof(dj_internal_mariadb_kinds[0])) ==
                  ((size_t)D_INTERNAL_MARIADB_TRIGGER + 1u),
                  "every dj_internal_mariadb_object has a kind" );
 
@@ -316,8 +316,8 @@ int d_internal_mariadb_read_int64(
     }
 
     // any other number, truncated, where it fits
-    if ( (d_internal_db_parse_real(_text, &real)) &&
-         (real >= -9223372036854775808.0)         &&
+    if ( (d_internal_db_parse_real(_text, &real))  &&
+         (real >= -9223372036854775808.0)          &&
          (real < 9223372036854775808.0) )
     {
         *_value = (int64_t)real;
@@ -417,9 +417,9 @@ d_internal_mariadb_path_ok(
         return false;
     }
 
-    return ( (d_internal_mariadb_schema_ok(_path->schema))           &&
+    return ( (d_internal_mariadb_schema_ok(_path->schema))  &&
              ( (!_named) ||
-               (d_internal_mariadb_name_ok(_path->name)) )           &&
+               (d_internal_mariadb_name_ok(_path->name)) )  &&
              ( (_path->table)
                    ? ( (takes_table) &&
                        (d_internal_mariadb_name_ok(_path->table)) )
@@ -534,8 +534,8 @@ d_internal_mariadb_lookup_sql(
                                       _kind->condition);
     }
 
-    if ( (status == D_INTERNAL_DB_FORMAT_OK) &&
-         (!_path->name)                      &&
+    if ( (status == D_INTERNAL_DB_FORMAT_OK)  &&
+         (!_path->name)                       &&
          (_kind->listing) )
     {
         status = d_internal_db_format(_sql,
@@ -593,7 +593,7 @@ d_internal_mariadb_lookup(
     result = d_internal_mariadb_format_result(
         d_internal_mariadb_lookup_sql(_db,
                                       &sql,
-                                      &d_internal_mariadb_kinds[_object],
+                                      &dj_internal_mariadb_kinds[_object],
                                       _path,
                                       rule));
 
@@ -652,10 +652,10 @@ int d_internal_mariadb_case_rule(
         return 0;
     }
 
-    const int result = d_internal_mariadb_query_int64(
-        _db,
-        &value,
-        "SELECT @@lower_case_table_names");
+    const int result =
+        d_internal_mariadb_query_int64(_db,
+                                       &value,
+                                       "SELECT @@lower_case_table_names");
 
     // the failure is the caller's to report
     if (result != 0)
@@ -1713,8 +1713,8 @@ int d_internal_mariadb_step_continue(
     (void)_events;
 
     // a connect past its timeout
-    if ( (async->step == D_INTERNAL_MARIADB_STEP_CONNECT) &&
-         (async->deadline != 0) &&
+    if ( (async->step == D_INTERNAL_MARIADB_STEP_CONNECT)  &&
+         (async->deadline != 0)                            &&
          (time(NULL) > async->deadline) )
     {
         async->step    = D_INTERNAL_MARIADB_STEP_NONE;
@@ -2043,8 +2043,8 @@ bool d_internal_mariadb_variable_ok(
     // then letters, digits and underscores
     for (size_t i = 1u; _name[i] != '\0'; ++i)
     {
-        if ( (!d_internal_mariadb_ascii_letter(_name[i])) &&
-             ( (_name[i] < '0') || (_name[i] > '9') )     &&
+        if ( (!d_internal_mariadb_ascii_letter(_name[i]))  &&
+             ( (_name[i] < '0') || (_name[i] > '9') )      &&
              (_name[i] != '_') )
         {
             return false;
@@ -2117,8 +2117,8 @@ bool d_internal_mariadb_quote_value(
     const size_t            length = strlen(_text);
 
     // a length whose worst case neither size_t nor the client can carry
-    if ( (length > ((SIZE_MAX - 3u) / 2u))                       ||
-         (length > (D_INTERNAL_MARIADB_LENGTH_MAX / 2u))          ||
+    if ( (length > ((SIZE_MAX - 3u) / 2u))                ||
+         (length > (D_INTERNAL_MARIADB_LENGTH_MAX / 2u))  ||
          (!d_internal_db_buffer_reserve(_out, (2u * length) + 3u)) )
     {
         return false;
@@ -2128,11 +2128,11 @@ bool d_internal_mariadb_quote_value(
 
     at[0] = '\'';
 
-    const unsigned long written = d_internal_mariadb_escape(
-                                      db->native,
-                                      at + 1,
-                                      _text,
-                                      (unsigned long)length);
+    const unsigned long written =
+        d_internal_mariadb_escape(db->native,
+                                  at + 1,
+                                  _text,
+                                  (unsigned long)length);
 
     // a refusal leaves the length as it was
     if (written == (unsigned long)-1)
@@ -2976,8 +2976,8 @@ d_internal_mariadb_list(
     MYSQL_RES* rows = NULL;
 
     // parameter validation
-    if ( (!_db)    ||
-         (!_names) ||
+    if ( (!_db)     ||
+         (!_names)  ||
          (!d_internal_mariadb_path_ok(_object, _path, false)) )
     {
         return D_DB_INVALID_ARGUMENT;

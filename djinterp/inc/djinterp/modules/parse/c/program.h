@@ -37,7 +37,7 @@
 *
 * OPTIONS
 * -------
-*   None: a program is data.
+*   None: nothing in this header is chosen at run time. A program is data.
 *
 * CONFIGURATION
 * -------------
@@ -49,7 +49,7 @@
 * path:      /inc/djinterp/modules/parse/c/program.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -397,10 +397,10 @@ d_parse_program_at(
 )
 {
     // reject a missing program, absent code, and a counter outside the stream
-    if ( (!_program)                            ||
-         (!_program->code)                      ||
-         (_pc < 0)                              ||
-         ((uint32_t)_pc >= _program->count)     )
+    if ( (!_program)                         ||
+         (!_program->code)                   ||
+         (_pc < 0)                           ||
+         ((uint32_t)_pc >= _program->count)  )
     {
         return NULL;
     }

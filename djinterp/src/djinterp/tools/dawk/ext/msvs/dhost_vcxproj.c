@@ -421,8 +421,8 @@ d_internal_find(
     const size_t global = d_internal_number(_value);
 
     // a handle never given, or into a file closed, names nothing
-    if ( (global == 0u) ||
-         (global >= _host->handle_count) ||
+    if ( (global == 0u)                   ||
+         (global >= _host->handle_count)  ||
          (!_host->files[_host->handles[global].file].doc) )
     {
         return false;
@@ -472,9 +472,8 @@ d_internal_take(
     {
         const size_t wanted = (_host->file_capacity == 0u)
                             ? 8u : (_host->file_capacity * 2u);
-        struct dj_internal_file* const grown =
-            realloc(_host->files,
-                    wanted * sizeof(*grown));
+        struct dj_internal_file* const grown = realloc(_host->files,
+                                                       wanted * sizeof(*grown));
 
         if (!grown)
         {
@@ -1412,11 +1411,11 @@ d_internal_vcxproj_find(
     size_t                      from    = within.element + 1u;
 
     // a search after an element of the same file goes on from it
-    if ( (_count > 2u) &&
+    if ( (_count > 2u)                &&
          (d_internal_find(host,
                           _args[2],
-                          &after)) &&
-         (after.file == within.file) &&
+                          &after))    &&
+         (after.file == within.file)  &&
          (after.element > within.element) )
     {
         from = after.element + 1u;
@@ -2016,10 +2015,10 @@ d_internal_item(
         const struct dj_msvs_element* const element = &_records->elements[at];
 
         // an item of the type, in an item group
-        if ( (element->parent == D_MSVS_NONE) ||
+        if ( (element->parent == D_MSVS_NONE)  ||
              (!d_msvs_is(_records,
                          element,
-                         _type)) ||
+                         _type))               ||
              (!d_msvs_is(_records,
                          &_records->elements[element->parent],
                          "ItemGroup")) )
@@ -2135,8 +2134,8 @@ d_internal_group_for(
         const struct dj_msvs_element* const element = &records->elements[at];
 
         // the import an item group goes before, in a project
-        if ( (before == D_MSVS_NONE) &&
-             (d_msvs_doc_kind(_doc) == D_MSVS_PROJECT) &&
+        if ( (before == D_MSVS_NONE)                    &&
+             (d_msvs_doc_kind(_doc) == D_MSVS_PROJECT)  &&
              (d_msvs_is(records,
                         element,
                         "Import")) )
@@ -2716,8 +2715,8 @@ d_internal_add_element(
     const struct dj_msvs_new_element element =
     {
         (_count > 1u) ? texts[1] : "",
-        ( (_count > 2u)         &&
-          (texts[2])            &&
+        ( (_count > 2u)  &&
+          (texts[2])     &&
           (texts[2][0] != '\0') ) ? texts[2]
                                                                  : NULL,
         (const char* const*)&texts[3],

@@ -105,8 +105,8 @@ d_parsegen_forest_internal_order(
     *_cyclic = 0;
     *_order  = order;
 
-    if ( (!color) ||
-         (!order) ||
+    if ( (!color)  ||
+         (!order)  ||
          (!stack) )
     {
         return -1;
@@ -188,9 +188,9 @@ d_parsegen_forest_recognized(
     const struct dj_parsegen_forest* _forest
 )
 {
-    return ( (_forest != NULL)                                        &&
-             (_forest->status == (uint32_t)D_PARSEGEN_PARSE_OK)       &&
-             (_forest->top < _forest->node_count)                     )
+    return ( (_forest != NULL)                                   &&
+             (_forest->status == (uint32_t)D_PARSEGEN_PARSE_OK)  &&
+             (_forest->top < _forest->node_count)                )
            ? 1 : 0;
 }
 
@@ -260,8 +260,8 @@ d_parsegen_forest_count(
     int*                             _infinite
 )
 {
-    if ( (!_forest) ||
-         (!_arena)  ||
+    if ( (!_forest)  ||
+         (!_arena)   ||
          (!_count) )
     {
         return -1;
@@ -465,16 +465,16 @@ d_parsegen_forest_evaluate(
     void*                              _out
 )
 {
-    if ( (!_forest)                               ||
-         (!_semiring)                             ||
-         (!_arena)                                ||
-         (!_out)                                  ||
-         (_semiring->size == 0u)                  ||
-         (!_semiring->zero)                       ||
-         (!_semiring->one)                        ||
-         (!_semiring->sum)                        ||
-         (!_semiring->product)                    ||
-         (!d_parsegen_forest_recognized(_forest)) ||
+    if ( (!_forest)                                ||
+         (!_semiring)                              ||
+         (!_arena)                                 ||
+         (!_out)                                   ||
+         (_semiring->size == 0u)                   ||
+         (!_semiring->zero)                        ||
+         (!_semiring->one)                         ||
+         (!_semiring->sum)                         ||
+         (!_semiring->product)                     ||
+         (!d_parsegen_forest_recognized(_forest))  ||
          (_forest->cyclic) )
     {
         return -1;

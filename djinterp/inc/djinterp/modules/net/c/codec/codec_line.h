@@ -27,18 +27,19 @@
 *
 * OPTIONS
 * -------
-*   None: whether a bare LF may end a line is the caller's protocol's rule; each
-* found line says whether CR LF ended it.
+*   None: nothing in this header is chosen at run time. Whether a bare LF may
+* end a line is the caller's protocol's rule; each found line says whether CR LF
+* ended it.
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/modules/net/c/codec/codec_line.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

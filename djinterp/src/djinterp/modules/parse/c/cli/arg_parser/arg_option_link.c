@@ -864,8 +864,8 @@ d_arg_internal_option_write_target(
     (void)_context;
 
     // a type without a format writes nothing
-    if ( (_option->type == NULL)         ||
-         (_option->type->format == NULL) ||
+    if ( (_option->type == NULL)          ||
+         (_option->type->format == NULL)  ||
          (_option->target == NULL) )
     {
         return D_ARG_OK;

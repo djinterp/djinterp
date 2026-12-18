@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/c/util/counter/counter_tests_mutex.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 #include "./counter_tests.h"  // corresponding header
@@ -373,7 +373,7 @@ struct dj_tests_counter_mutex_shared
  */
 static
 dj_thread_result_t
-d_tests_counter_mutex_worker(
+d_internal_tests_counter_mutex_worker(
     void* _shared
 )
 {
@@ -432,7 +432,7 @@ d_tests_counter_mutex_threads(void)
     D_TEST_REQUIRE(d_counter_mutex_u32_init(&shared.held_whole,
                                             0));
 
-    ok = d_tests_counter_run_threads(d_tests_counter_mutex_worker,
+    ok = d_tests_counter_run_threads(d_internal_tests_counter_mutex_worker,
                                      &shared);
 
     D_TEST_REQUIRE(ok);

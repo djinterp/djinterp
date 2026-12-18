@@ -264,10 +264,10 @@ d_tests_vector_##S(void)                                                       \
             }                                                                  \
             D_TESTS_EXPECT(                                                    \
                 (d_tests_stored_##S(d_vector_sum_fast_##S(a, n)) ==            \
-                             d_tests_stored_##S(sum)) &&                       \
+                             d_tests_stored_##S(sum))   &&                     \
                 (d_tests_stored_##S(d_vector_product_##S(a, n)) ==             \
-                             d_tests_stored_##S(prod)) &&                      \
-                (d_vector_min_##S(a, n) == lo) &&                              \
+                             d_tests_stored_##S(prod))  &&                     \
+                (d_vector_min_##S(a, n) == lo)          &&                     \
                 (d_vector_max_##S(a, n) == hi),                                \
                             #S " reductions");                                 \
         }                                                                      \
@@ -369,11 +369,11 @@ d_tests_vector_##S(void)                                                       \
         d_vector_normalize_##S(ut, tt, 2u);                                    \
         d_internal_vector_normalize_pure_##S(utc, tt, 2u);                     \
         D_TESTS_EXPECT( (d_tests_stored_##S(u[0]) ==                           \
-                         d_tests_stored_##S((T)3 / (T)5)) &&                   \
+                         d_tests_stored_##S((T)3 / (T)5))  &&                  \
                         (d_tests_stored_##S(u[1]) ==                           \
-                         d_tests_stored_##S((T)4 / (T)5)) &&                   \
-                        (d_tests_same_##S(u, uc, 2u)) &&                       \
-                        (d_tests_same_##S(u, ut, 2u)) &&                       \
+                         d_tests_stored_##S((T)4 / (T)5))  &&                  \
+                        (d_tests_same_##S(u, uc, 2u))      &&                  \
+                        (d_tests_same_##S(u, ut, 2u))      &&                  \
                         (d_tests_same_##S(u, utc, 2u)),                        \
                         #S " normalize at either end: (3/5, 4/5)");            \
         D_TESTS_EXPECT( (c == cc) &&                                           \
@@ -479,10 +479,10 @@ d_tests_projection_##S(long* _moved)                                           \
         {                                                                      \
             const T wp = d_tests_stored_##S(p[i] * ps);                        \
             const T wr = d_tests_stored_##S(r[i] * ps);                        \
-            normal = normal && d_tests_normal_##S(wp) &&                       \
-                     d_tests_normal_##S(wr) && d_tests_normal_##S(p[i]) &&     \
+            normal = normal && d_tests_normal_##S(wp)                    &&    \
+                     d_tests_normal_##S(wr) && d_tests_normal_##S(p[i])  &&    \
                      d_tests_normal_##S(r[i]);                                 \
-            same = same && (d_tests_stored_##S(mp[i]) == wp) &&                \
+            same = same && (d_tests_stored_##S(mp[i]) == wp)             &&    \
                    (d_tests_stored_##S(mr[i]) == wr);                          \
         }                                                                      \
         *_moved   += normal ? 1 : 0;                                           \
@@ -501,9 +501,9 @@ d_tests_projection_##S(long* _moved)                                           \
         d_vector_reject_##S(rej, hb, hb, 2u);                                  \
         d_vector_project_##S(tout, tt, tt, 2u);                                \
         d_vector_reject_##S(trej, tt, tt, 2u);                                 \
-        D_TESTS_EXPECT( (out[0] == hb[0]) && (out[1] == hb[1]) &&              \
-                        (rej[0] == (T)0) && (rej[1] == (T)0) &&                \
-                        (tout[0] == tt[0]) && (tout[1] == tt[1]) &&            \
+        D_TESTS_EXPECT( (out[0] == hb[0]) && (out[1] == hb[1])    &&           \
+                        (rej[0] == (T)0) && (rej[1] == (T)0)      &&           \
+                        (tout[0] == tt[0]) && (tout[1] == tt[1])  &&           \
                         (trej[0] == (T)0) && (trej[1] == (T)0),                \
                         #S " a vector onto itself at either end: itself, "     \
                            "and nothing rejected");                            \

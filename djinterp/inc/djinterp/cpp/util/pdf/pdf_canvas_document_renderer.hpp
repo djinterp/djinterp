@@ -71,7 +71,7 @@
 * path:      /inc/djinterp/cpp/util/pdf/pdf_canvas_document_renderer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.23
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -683,10 +683,9 @@ private:
     )
     {
         const DCanvasStyle _style = resolve(_attrs);
-        const std::string  _bg    =
-            attr_or(_attrs,
-                    doc_attr_background,
-                    std::string());
+        const std::string  _bg    = attr_or(_attrs,
+                                            doc_attr_background,
+                                            std::string());
 
         // no ground: the ordinary flow path
         if (_bg.empty())
@@ -759,10 +758,9 @@ private:
             }
         }
 
-        const std::string _color =
-            attr_or(_attrs,
-                    doc_attr_color,
-                    std::string());
+        const std::string _color = attr_or(_attrs,
+                                           doc_attr_color,
+                                           std::string());
 
         if (!_color.empty())
         {
@@ -787,8 +785,7 @@ private:
      * @param[in] _base   the face to start from.
      * @return the face.
      */
-    D_NODISCARD
-    static
+    D_NODISCARD static
     DPdfBaseFont resolve_family(
         const DDocAttributes& _attrs,
         DPdfBaseFont          _base
@@ -810,12 +807,12 @@ private:
         // a font hint names a FAMILY; the exact face comes from the flags
         if (!_font.empty())
         {
-            _mono  = ( (_font == "mono")      ||
-                       (_font == "monospace") ||
-                       (_font == "Courier")   ||
+            _mono  = ( (_font == "mono")       ||
+                       (_font == "monospace")  ||
+                       (_font == "Courier")    ||
                        (_font == "courier") );
-            _serif = ( (_font == "serif") ||
-                       (_font == "Times") ||
+            _serif = ( (_font == "serif")  ||
+                       (_font == "Times")  ||
                        (_font == "times") );
         }
 
@@ -878,8 +875,8 @@ private:
         }
 
         // no hint at all keeps whatever the base style carried
-        if ( (_font.empty()) &&
-             (!_bold)        &&
+        if ( (_font.empty())  &&
+             (!_bold)         &&
              (!_ital) )
         {
             return _base;
@@ -894,15 +891,14 @@ private:
      * @param[in] _f  the face.
      * @return true if it is.
      */
-    D_NODISCARD
-    static
+    D_NODISCARD static
     bool is_courier(
         DPdfBaseFont _f
     ) D_NOEXCEPT
     {
-        return ( (_f == DPdfBaseFont::courier)         ||
-                 (_f == DPdfBaseFont::courier_bold)    ||
-                 (_f == DPdfBaseFont::courier_oblique) ||
+        return ( (_f == DPdfBaseFont::courier)          ||
+                 (_f == DPdfBaseFont::courier_bold)     ||
+                 (_f == DPdfBaseFont::courier_oblique)  ||
                  (_f == DPdfBaseFont::courier_bold_oblique) );
     }
 
@@ -912,15 +908,14 @@ private:
      * @param[in] _f  the face.
      * @return true if it is.
      */
-    D_NODISCARD
-    static
+    D_NODISCARD static
     bool is_times(
         DPdfBaseFont _f
     ) D_NOEXCEPT
     {
-        return ( (_f == DPdfBaseFont::times_roman)  ||
-                 (_f == DPdfBaseFont::times_bold)   ||
-                 (_f == DPdfBaseFont::times_italic) ||
+        return ( (_f == DPdfBaseFont::times_roman)   ||
+                 (_f == DPdfBaseFont::times_bold)    ||
+                 (_f == DPdfBaseFont::times_italic)  ||
                  (_f == DPdfBaseFont::times_bold_italic) );
     }
 
@@ -952,8 +947,8 @@ private:
                                 _text[6]);
 
         // a malformed digit pair leaves the base colour alone
-        if ( (_r < 0) ||
-             (_g < 0) ||
+        if ( (_r < 0)  ||
+             (_g < 0)  ||
              (_b < 0) )
         {
             return;
@@ -973,8 +968,7 @@ private:
      * @param[in] _lo  the low digit.
      * @return the byte, 0 to 255, or -1 if either is not a hexadecimal digit.
      */
-    D_NODISCARD
-    static
+    D_NODISCARD static
     int hex_byte(
         char _hi,
         char _lo
@@ -998,8 +992,7 @@ private:
      * @param[in] _c  the digit.
      * @return its value, 0 to 15, or -1 if it is not one.
      */
-    D_NODISCARD
-    static
+    D_NODISCARD static
     int hex_digit(
         char _c
     ) D_NOEXCEPT
@@ -1049,8 +1042,8 @@ private:
                                   (_r == std::size_t(0)) );
 
         // the stripe is the weakest layer: data rows only, alternating
-        if ( (m_zebra)     &&
-             (!_is_header) &&
+        if ( (m_zebra)      &&
+             (!_is_header)  &&
              ((_r % std::size_t(2)) == std::size_t(0)) )
         {
             _fmt.has_fill = true;
@@ -1087,10 +1080,9 @@ private:
         }
 
         // an explicit background beats the stripe
-        const std::string _bg =
-            attr_or(_bag,
-                    doc_attr_background,
-                    std::string());
+        const std::string _bg = attr_or(_bag,
+                                        doc_attr_background,
+                                        std::string());
 
         if (!_bg.empty())
         {

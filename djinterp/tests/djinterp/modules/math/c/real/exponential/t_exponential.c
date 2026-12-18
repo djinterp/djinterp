@@ -712,17 +712,17 @@ d_tests_double_edges(void)
 
     // the specials: NaN and the negatives to NaN, the zeros to -inf, +inf
     // to +inf, 1 to +0
-    D_TESTS_EXPECT( (isnan(d_internal_math_log_pure_dbl(nan("")))) &&
-                    (isnan(d_internal_math_log_pure_dbl(-1.0))) &&
-                    (isnan(d_internal_math_log_pure_dbl(-inf))) &&
+    D_TESTS_EXPECT( (isnan(d_internal_math_log_pure_dbl(nan(""))))  &&
+                    (isnan(d_internal_math_log_pure_dbl(-1.0)))     &&
+                    (isnan(d_internal_math_log_pure_dbl(-inf)))     &&
                     (isnan(d_internal_math_log_pure_dbl(
-                               -4.9406564584124654e-324))) &&
+                               -4.9406564584124654e-324)))          &&
                     (d_tests_same_dbl(d_internal_math_log_pure_dbl(0.0),
-                                      -inf)) &&
+                                      -inf))                        &&
                     (d_tests_same_dbl(d_internal_math_log_pure_dbl(-0.0),
-                                      -inf)) &&
+                                      -inf))                        &&
                     (d_tests_same_dbl(d_internal_math_log_pure_dbl(inf),
-                                      inf)) &&
+                                      inf))                         &&
                     (d_tests_same_dbl(d_internal_math_log_pure_dbl(1.0), 0.0)),
                     "d log_pure's specials", 0);
 
@@ -767,17 +767,17 @@ d_tests_double_exp_edges(void)
     }
 
     // the specials: NaN to NaN, +inf to +inf, -inf to +0, either zero to 1
-    D_TESTS_EXPECT( (isnan(d_internal_math_exp_pure_dbl(nan("")))) &&
+    D_TESTS_EXPECT( (isnan(d_internal_math_exp_pure_dbl(nan(""))))  &&
                     (d_tests_same_dbl(d_internal_math_exp_pure_dbl(inf),
-                                      inf)) &&
+                                      inf))                         &&
                     (d_tests_same_dbl(d_internal_math_exp_pure_dbl(-inf),
-                                      0.0)) &&
+                                      0.0))                         &&
                     (d_tests_same_dbl(d_internal_math_exp_pure_dbl(0.0),
-                                      1.0)) &&
+                                      1.0))                         &&
                     (d_tests_same_dbl(d_internal_math_exp_pure_dbl(-0.0),
-                                      1.0)) &&
+                                      1.0))                         &&
                     (d_tests_same_dbl(d_internal_math_exp_pure_dbl(1e300),
-                                      inf)) &&
+                                      inf))                         &&
                     (d_tests_same_dbl(d_internal_math_exp_pure_dbl(-1e300),
                                       0.0)),
                     "d exp_pure of NaN, the infinities, the zeros, and far "
@@ -935,8 +935,8 @@ d_tests_double_exp_paths(void)
                 outside[j]);
         }
 
-        D_TESTS_EXPECT( (isnan(d_tests_exp_fast_own(nan("")))) &&
-                        (d_tests_same_dbl(d_tests_exp_fast_own(inf), inf)) &&
+        D_TESTS_EXPECT( (isnan(d_tests_exp_fast_own(nan(""))))              &&
+                        (d_tests_same_dbl(d_tests_exp_fast_own(inf), inf))  &&
                         (d_tests_same_dbl(d_tests_exp_fast_own(-inf), 0.0)),
                         "d exp_fast of NaN and the infinities", 0);
     }
@@ -1002,9 +1002,9 @@ d_tests_log_reduction_same(
         d_math_dd_two_product(m, d_internal_math_ln_t_dbl(3 * i));
     const struct dj_math_dd r = d_math_dd_fast_two_sum(p.high - 1.0, p.low);
 
-    return ( (a.e == ((e - 1) + ((i >= 53) ? 1 : 0))) &&
-             (a.i == i) &&
-             (d_tests_same_dbl(a.rh, r.high)) &&
+    return ( (a.e == ((e - 1) + ((i >= 53) ? 1 : 0)))  &&
+             (a.i == i)                                &&
+             (d_tests_same_dbl(a.rh, r.high))          &&
              (d_tests_same_dbl(a.rl, r.low)) );
 }
 
@@ -1217,10 +1217,10 @@ d_tests_double_log_fast(void)
                 where[j]);
         }
 
-        D_TESTS_EXPECT( (isnan(d_tests_log_fast_own(nan("")))) &&
-                        (isnan(d_tests_log_fast_own(-inf))) &&
-                        (d_tests_same_dbl(d_tests_log_fast_own(inf), inf)) &&
-                        (d_tests_same_dbl(d_tests_log_fast_own(0.0), -inf)) &&
+        D_TESTS_EXPECT( (isnan(d_tests_log_fast_own(nan(""))))               &&
+                        (isnan(d_tests_log_fast_own(-inf)))                  &&
+                        (d_tests_same_dbl(d_tests_log_fast_own(inf), inf))   &&
+                        (d_tests_same_dbl(d_tests_log_fast_own(0.0), -inf))  &&
                         (d_tests_same_dbl(d_tests_log_fast_own(1.0), 0.0)),
                         "d log_fast of NaN, the infinities, 0 and 1", 0);
     }
@@ -2083,8 +2083,8 @@ d_tests_expm1_first(
             d_internal_math_expm1_near_dbl(_x));
     }
 
-    one = d_internal_math_expm1_test_dbl(
-        d_internal_math_expm1_from_exp_dbl(_a));
+    one =
+        d_internal_math_expm1_test_dbl(d_internal_math_expm1_from_exp_dbl(_a));
 
     if ( (!one.decided) && ( (_a.e == 0) || (_a.e == -1) ) )
     {
@@ -2288,8 +2288,8 @@ d_tests_double_expm1_paths(void)
         D_TESTS_EXPECT( (d_internal_math_expm1_pure_dbl(zero) == 0.0) &&
                         (signbit(d_internal_math_expm1_pure_dbl(zero)) != 0),
                         "d expm1_pure(-0) is -0", 0);
-        D_TESTS_EXPECT( (d_internal_math_expm1_pure_dbl(inf) == inf) &&
-                        (d_internal_math_expm1_pure_dbl(-inf) == -1.0) &&
+        D_TESTS_EXPECT( (d_internal_math_expm1_pure_dbl(inf) == inf)    &&
+                        (d_internal_math_expm1_pure_dbl(-inf) == -1.0)  &&
                         (d_internal_math_expm1_pure_dbl(inf - inf) !=
                          d_internal_math_expm1_pure_dbl(inf - inf)),
                         "d expm1_pure at +inf, -inf and NaN", 0);
@@ -2686,12 +2686,12 @@ d_tests_specials(void)
                     (isnan(d_internal_math_exp_pure_ldbl(nanl("")))),
                     "exp_pure(NaN) is NaN", 0);
     D_TESTS_EXPECT( (d_tests_same_f(d_internal_math_exp_pure_f((float)inf),
-                                    (float)inf)) &&
+                                    (float)inf))  &&
                     (d_tests_same_f(d_internal_math_exp_pure_f(-(float)inf),
-                                    0.0f)) &&
+                                    0.0f))        &&
                     (d_tests_same_ldbl(
                          d_internal_math_exp_pure_ldbl((long double)inf),
-                         (long double)inf)) &&
+                         (long double)inf))       &&
                     (d_tests_same_ldbl(
                          d_internal_math_exp_pure_ldbl(-(long double)inf),
                          0.0L)),
@@ -2729,8 +2729,8 @@ d_tests_specials(void)
 
     // exp2: NaN to NaN, +inf to +inf, -inf to +0, either zero to 1, far
     // past either end to +inf and +0
-    D_TESTS_EXPECT( (isnan(d_internal_math_exp2_pure_f(nanf("")))) &&
-                    (isnan(d_internal_math_exp2_pure_dbl(nan("")))) &&
+    D_TESTS_EXPECT( (isnan(d_internal_math_exp2_pure_f(nanf(""))))   &&
+                    (isnan(d_internal_math_exp2_pure_dbl(nan(""))))  &&
                     (isnan(d_internal_math_exp2_pure_ldbl(nanl("")))),
                     "exp2_pure(NaN) is NaN", 0);
     D_TESTS_EXPECT(
@@ -2743,56 +2743,56 @@ d_tests_specials(void)
         (d_tests_same_ldbl(d_internal_math_exp2_pure_ldbl(-(long double)inf),
                            0.0L)), "exp2_pure of the infinities", 0);
     D_TESTS_EXPECT( (d_tests_same_dbl(d_internal_math_exp2_pure_dbl(0.0),
-                                      1.0)) &&
+                                      1.0))       &&
                     (d_tests_same_dbl(d_internal_math_exp2_pure_dbl(-0.0),
-                                      1.0)) &&
+                                      1.0))       &&
                     (d_tests_same_f(d_internal_math_exp2_pure_f(-0.0f),
-                                    1.0f)) &&
+                                    1.0f))        &&
                     (d_tests_same_ldbl(d_internal_math_exp2_pure_ldbl(-0.0L),
-                                       1.0L)) &&
+                                       1.0L))     &&
                     (d_tests_same_dbl(d_internal_math_exp2_pure_dbl(1e300),
-                                      inf)) &&
+                                      inf))       &&
                     (d_tests_same_dbl(d_internal_math_exp2_pure_dbl(-1e300),
-                                      0.0)) &&
+                                      0.0))       &&
                     (d_tests_same_f(d_internal_math_exp2_pure_f(1e30f),
-                                    (float)inf)) &&
+                                    (float)inf))  &&
                     (d_tests_same_ldbl(d_internal_math_exp2_pure_ldbl(1e4000L),
                                        (long double)inf)),
                     "exp2_pure of the zeros, and far past either end", 0);
 
     // log2 and log10: NaN and the negatives to NaN, the zeros to -inf, +inf
     // to +inf, 1 to +0
-    D_TESTS_EXPECT( (isnan(d_internal_math_log2_pure_dbl(nan("")))) &&
-                    (isnan(d_internal_math_log2_pure_dbl(-1.0))) &&
-                    (isnan(d_internal_math_log10_pure_dbl(-inf))) &&
+    D_TESTS_EXPECT( (isnan(d_internal_math_log2_pure_dbl(nan(""))))  &&
+                    (isnan(d_internal_math_log2_pure_dbl(-1.0)))     &&
+                    (isnan(d_internal_math_log10_pure_dbl(-inf)))    &&
                     (isnan(d_internal_math_log10_pure_dbl(
-                               -4.9406564584124654e-324))) &&
-                    (isnan(d_internal_math_log2_pure_f(-1.0f))) &&
-                    (isnan(d_internal_math_log10_pure_f(-1.0f))) &&
-                    (isnan(d_internal_math_log2_pure_ldbl(-1.0L))) &&
-                    (isnan(d_internal_math_log10_pure_ldbl(-1.0L))) &&
+                               -4.9406564584124654e-324)))           &&
+                    (isnan(d_internal_math_log2_pure_f(-1.0f)))      &&
+                    (isnan(d_internal_math_log10_pure_f(-1.0f)))     &&
+                    (isnan(d_internal_math_log2_pure_ldbl(-1.0L)))   &&
+                    (isnan(d_internal_math_log10_pure_ldbl(-1.0L)))  &&
                     (isnan(d_internal_math_log10_pure_ldbl(nanl("")))),
                     "log2_pure and log10_pure of NaN and of a negative are NaN",
                     0);
     D_TESTS_EXPECT( (d_tests_same_dbl(d_internal_math_log2_pure_dbl(0.0),
-                                      -inf)) &&
+                                      -inf))                &&
                     (d_tests_same_dbl(d_internal_math_log10_pure_dbl(-0.0),
-                                      -inf)) &&
+                                      -inf))                &&
                     (d_tests_same_f(d_internal_math_log2_pure_f(-0.0f),
-                                    -(float)inf)) &&
+                                    -(float)inf))           &&
                     (d_tests_same_f(d_internal_math_log10_pure_f(0.0f),
-                                    -(float)inf)) &&
+                                    -(float)inf))           &&
                     (d_tests_same_ldbl(d_internal_math_log2_pure_ldbl(0.0L),
-                                       -(long double)inf)) &&
+                                       -(long double)inf))  &&
                     (d_tests_same_ldbl(d_internal_math_log10_pure_ldbl(-0.0L),
                                        -(long double)inf)),
                     "log2_pure and log10_pure of the zeros are -inf", 0);
     D_TESTS_EXPECT( (d_tests_same_dbl(d_internal_math_log2_pure_dbl(inf),
-                                      inf)) &&
+                                      inf))       &&
                     (d_tests_same_dbl(d_internal_math_log10_pure_dbl(inf),
-                                      inf)) &&
+                                      inf))       &&
                     (d_tests_same_f(d_internal_math_log10_pure_f((float)inf),
-                                    (float)inf)) &&
+                                    (float)inf))  &&
                     (d_tests_same_ldbl(
                          d_internal_math_log2_pure_ldbl((long double)inf),
                          (long double)inf)),
@@ -2976,13 +2976,13 @@ d_tests_log1p_expm1_refs(void)
                 worst[j] = (u[j] > worst[j]) ? u[j] : worst[j];
             }
 
-            D_TESTS_EXPECT( (u[0] <= 1.0) &&
-                            (u[2] <= 1.0) &&
+            D_TESTS_EXPECT( (u[0] <= 1.0)  &&
+                            (u[2] <= 1.0)  &&
                             (u[4] <= 1.0),
                             "log1p_pure and expm1_pure within an ulp of the"
                             " reference", x );
-            D_TESTS_EXPECT( (u[1] <= 3.0) &&
-                            (u[3] <= 3.0) &&
+            D_TESTS_EXPECT( (u[1] <= 3.0)  &&
+                            (u[3] <= 3.0)  &&
                             (u[5] <= 3.0),
                             "log1p and expm1 within 3 ulps of the reference",
                             x );
@@ -3291,60 +3291,60 @@ d_tests_log1p_expm1_specials(void)
      d_internal_math_expm1_pure_##S((T)(x)) : d_math_expm1_##S((T)(x)))
 
         D_TESTS_EXPECT( (d_tests_same_f(D_TESTS_LOG1P(f, float, 0.0f),
-                                        0.0f)) &&
+                                        0.0f))    &&
                         (d_tests_same_f(D_TESTS_LOG1P(f, float, -0.0f),
-                                        -0.0f)) &&
+                                        -0.0f))   &&
                         (d_tests_same_dbl(D_TESTS_LOG1P(dbl, double, 0.0),
-                                          0.0)) &&
+                                          0.0))   &&
                         (d_tests_same_dbl(D_TESTS_LOG1P(dbl, double, -0.0),
-                                          -0.0)) &&
+                                          -0.0))  &&
                         (d_tests_same_ldbl(D_TESTS_LOG1P(ldbl, long double,
                                                          -0.0L), -0.0L)),
                         "log1p of the zeros", form );
         D_TESTS_EXPECT( (d_tests_same_f(D_TESTS_LOG1P(f, float, -1.0f),
-                                        -(float)inf)) &&
+                                        -(float)inf))                     &&
                         (d_tests_same_dbl(D_TESTS_LOG1P(dbl, double, -1.0),
-                                          -(double)inf)) &&
+                                          -(double)inf))                  &&
                         (d_tests_same_ldbl(D_TESTS_LOG1P(ldbl, long double,
-                                                         -1.0L), -inf)) &&
-                        (isnan(D_TESTS_LOG1P(f, float, -2.0f))) &&
-                        (isnan(D_TESTS_LOG1P(dbl, double, -inf))) &&
-                        (isnan(D_TESTS_LOG1P(ldbl, long double, -1.5L))) &&
-                        (isnan(D_TESTS_LOG1P(dbl, double, nan("")))) &&
+                                                         -1.0L), -inf))   &&
+                        (isnan(D_TESTS_LOG1P(f, float, -2.0f)))           &&
+                        (isnan(D_TESTS_LOG1P(dbl, double, -inf)))         &&
+                        (isnan(D_TESTS_LOG1P(ldbl, long double, -1.5L)))  &&
+                        (isnan(D_TESTS_LOG1P(dbl, double, nan(""))))      &&
                         (d_tests_same_dbl(D_TESTS_LOG1P(dbl, double, inf),
-                                          (double)inf)) &&
+                                          (double)inf))                   &&
                         (d_tests_same_f(D_TESTS_LOG1P(f, float, minf),
-                                        minf)) &&
+                                        minf))                            &&
                         (d_tests_same_dbl(D_TESTS_LOG1P(dbl, double, mind),
                                           mind)),
                         "log1p at -1, below it, the infinities, NaN and the"
                         " least subnormal", form );
         D_TESTS_EXPECT( (d_tests_same_f(D_TESTS_EXPM1(f, float, -0.0f),
-                                        -0.0f)) &&
+                                        -0.0f))                            &&
                         (d_tests_same_dbl(D_TESTS_EXPM1(dbl, double, 0.0),
-                                          0.0)) &&
+                                          0.0))                            &&
                         (d_tests_same_ldbl(D_TESTS_EXPM1(ldbl, long double,
-                                                         -0.0L), -0.0L)) &&
+                                                         -0.0L), -0.0L))   &&
                         (d_tests_same_f(D_TESTS_EXPM1(f, float, -inf),
-                                        -1.0f)) &&
+                                        -1.0f))                            &&
                         (d_tests_same_dbl(D_TESTS_EXPM1(dbl, double, -inf),
-                                          -1.0)) &&
+                                          -1.0))                           &&
                         (d_tests_same_ldbl(D_TESTS_EXPM1(ldbl, long double,
                                                          -inf),
-                                           -1.0L)) &&
+                                           -1.0L))                         &&
                         (d_tests_same_dbl(D_TESTS_EXPM1(dbl, double, -800.0),
-                                          -1.0)) &&
+                                          -1.0))                           &&
                         (d_tests_same_f(D_TESTS_EXPM1(f, float, 89.0f),
-                                        (float)inf)) &&
+                                        (float)inf))                       &&
                         (d_tests_same_dbl(D_TESTS_EXPM1(dbl, double, 710.0),
-                                          (double)inf)) &&
+                                          (double)inf))                    &&
                         (d_tests_same_ldbl(D_TESTS_EXPM1(ldbl, long double,
-                                                         11357.0L), inf)) &&
+                                                         11357.0L), inf))  &&
                         (d_tests_same_dbl(D_TESTS_EXPM1(dbl, double, inf),
-                                          (double)inf)) &&
-                        (isnan(D_TESTS_EXPM1(f, float, nanf("")))) &&
+                                          (double)inf))                    &&
+                        (isnan(D_TESTS_EXPM1(f, float, nanf(""))))         &&
                         (d_tests_same_f(D_TESTS_EXPM1(f, float, minf),
-                                        minf)) &&
+                                        minf))                             &&
                         (d_tests_same_dbl(D_TESTS_EXPM1(dbl, double, -mind),
                                           -mind)),
                         "expm1 at the zeros, the infinities, its overflow,"
@@ -3647,11 +3647,11 @@ d_tests_constant_evaluation_exp2_d(void)
 
     D_TESTS_EXPECT(
         (d_tests_same_dbl(g_cexp2_two,
-                          d_internal_math_exp2_pure_dbl(two))) &&
+                          d_internal_math_exp2_pure_dbl(two)))      &&
         (d_tests_same_dbl(g_cexp2_two_sub,
-                          d_internal_math_exp2_pure_dbl(two_sub))) &&
+                          d_internal_math_exp2_pure_dbl(two_sub)))  &&
         (d_tests_same_dbl(g_cexp2_three,
-                          d_internal_math_exp2_pure_dbl(hard))) &&
+                          d_internal_math_exp2_pure_dbl(hard)))     &&
         (d_tests_same_dbl(g_cexp2_three_below,
                           d_internal_math_exp2_pure_dbl(hard_neg))),
         "constant evaluation agrees with the run time: d exp2_pure, through "
@@ -3699,13 +3699,13 @@ d_tests_constant_evaluation_log2_d(void)
 
     D_TESTS_EXPECT(
         (d_tests_same_dbl(g_clog2_two,
-                          d_internal_math_log2_pure_dbl(two2))) &&
+                          d_internal_math_log2_pure_dbl(two2)))      &&
         (d_tests_same_dbl(g_clog2_three,
-                          d_internal_math_log2_pure_dbl(hard2))) &&
+                          d_internal_math_log2_pure_dbl(hard2)))     &&
         (d_tests_same_dbl(g_clog2_three_below,
-                          d_internal_math_log2_pure_dbl(hard2_lo))) &&
+                          d_internal_math_log2_pure_dbl(hard2_lo)))  &&
         (d_tests_same_dbl(g_clog10_two,
-                          d_internal_math_log10_pure_dbl(two10))) &&
+                          d_internal_math_log10_pure_dbl(two10)))    &&
         (d_tests_same_dbl(g_clog10_three,
                           d_internal_math_log10_pure_dbl(hard10))),
         "constant evaluation agrees with the run time: d log2_pure and "
@@ -3779,13 +3779,13 @@ d_tests_constant_evaluation_log1p_d(void)
 
     D_TESTS_EXPECT(
         (d_tests_same_dbl(g_clog1p_two_near,
-                          d_internal_math_log1p_pure_dbl(two_near))) &&
+                          d_internal_math_log1p_pure_dbl(two_near)))   &&
         (d_tests_same_dbl(g_clog1p_two_far,
-                          d_internal_math_log1p_pure_dbl(two_far))) &&
+                          d_internal_math_log1p_pure_dbl(two_far)))    &&
         (d_tests_same_dbl(g_clog1p_two_below,
-                          d_internal_math_log1p_pure_dbl(two_below))) &&
+                          d_internal_math_log1p_pure_dbl(two_below)))  &&
         (d_tests_same_dbl(g_clog1p_three,
-                          d_internal_math_log1p_pure_dbl(three))) &&
+                          d_internal_math_log1p_pure_dbl(three)))      &&
         (d_tests_same_dbl(g_clog1p_three_tie,
                           d_internal_math_log1p_pure_dbl(tie))),
         "constant evaluation agrees with the run time: d log1p_pure, "
@@ -3808,13 +3808,13 @@ d_tests_constant_evaluation_expm1_d(void)
 
     D_TESTS_EXPECT(
         (d_tests_same_dbl(g_cexpm1_two_near,
-                          d_internal_math_expm1_pure_dbl(two_near))) &&
+                          d_internal_math_expm1_pure_dbl(two_near)))     &&
         (d_tests_same_dbl(g_cexpm1_two_precise,
-                          d_internal_math_expm1_pure_dbl(two_precise))) &&
+                          d_internal_math_expm1_pure_dbl(two_precise)))  &&
         (d_tests_same_dbl(g_cexpm1_two_far,
-                          d_internal_math_expm1_pure_dbl(two_far))) &&
+                          d_internal_math_expm1_pure_dbl(two_far)))      &&
         (d_tests_same_dbl(g_cexpm1_two_below,
-                          d_internal_math_expm1_pure_dbl(two_below))) &&
+                          d_internal_math_expm1_pure_dbl(two_below)))    &&
         (d_tests_same_dbl(g_cexpm1_three,
                           d_internal_math_expm1_pure_dbl(three))),
         "constant evaluation agrees with the run time: d expm1_pure, "
@@ -3838,17 +3838,17 @@ d_tests_constant_evaluation_log_d(void)
     volatile double hard_lo = 0.9999999999999998;
 
     D_TESTS_EXPECT( (d_tests_same_dbl(g_clog_d,
-                                      d_internal_math_log_pure_dbl(ten_d))) &&
+                                      d_internal_math_log_pure_dbl(ten_d)))  &&
                     (d_tests_same_dbl(g_clog_mid,
-                                      d_internal_math_log_pure_dbl(below))) &&
+                                      d_internal_math_log_pure_dbl(below)))  &&
                     (d_tests_same_dbl(g_clog_sub,
-                                      d_internal_math_log_pure_dbl(least))) &&
+                                      d_internal_math_log_pure_dbl(least)))  &&
                     (d_tests_same_dbl(g_clog_two,
-                                      d_internal_math_log_pure_dbl(two))) &&
+                                      d_internal_math_log_pure_dbl(two)))    &&
                     (d_tests_same_dbl(g_clog_two_small,
-                                      d_internal_math_log_pure_dbl(small))) &&
+                                      d_internal_math_log_pure_dbl(small)))  &&
                     (d_tests_same_dbl(g_clog_three,
-                                      d_internal_math_log_pure_dbl(hard))) &&
+                                      d_internal_math_log_pure_dbl(hard)))   &&
                     (d_tests_same_dbl(g_clog_three_below,
                                       d_internal_math_log_pure_dbl(hard_lo))),
                     "constant evaluation agrees with the run time: d "
@@ -3938,24 +3938,24 @@ d_tests_constant_evaluation(void)
         volatile double      em_far = -30.0;
 
         D_TESTS_EXPECT( (d_tests_same_f(g_clog1p_f,
-                                        d_internal_math_log1p_pure_f(lp_f))) &&
+                                        d_internal_math_log1p_pure_f(lp_f)))  &&
                         (d_tests_same_dbl(
                              g_clog1p_d,
-                             d_internal_math_log1p_pure_dbl(lp_d))) &&
+                             d_internal_math_log1p_pure_dbl(lp_d)))           &&
                         (d_tests_same_ldbl(
                              g_clog1p_ld,
-                             d_internal_math_log1p_pure_ldbl(lp_ld))) &&
+                             d_internal_math_log1p_pure_ldbl(lp_ld)))         &&
                         (d_tests_same_dbl(
                              g_clog1p_far,
-                             d_internal_math_log1p_pure_dbl(lp_far))) &&
+                             d_internal_math_log1p_pure_dbl(lp_far)))         &&
                         (d_tests_same_f(g_cexpm1_f,
-                                        d_internal_math_expm1_pure_f(em_f))) &&
+                                        d_internal_math_expm1_pure_f(em_f)))  &&
                         (d_tests_same_dbl(
                              g_cexpm1_d,
-                             d_internal_math_expm1_pure_dbl(em_d))) &&
+                             d_internal_math_expm1_pure_dbl(em_d)))           &&
                         (d_tests_same_ldbl(
                              g_cexpm1_ld,
-                             d_internal_math_expm1_pure_ldbl(em_ld))) &&
+                             d_internal_math_expm1_pure_ldbl(em_ld)))         &&
                         (d_tests_same_dbl(
                              g_cexpm1_far,
                              d_internal_math_expm1_pure_dbl(em_far))),

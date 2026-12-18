@@ -6,7 +6,7 @@
 * Latin's forms past 3999 as well.
 *   The modules do not read their djins: a number module needs no option tier,
 * and keeps the program's choice itself (nts_*_set_program_flags,
-* nts_la_set_program_large). d_nts_apply reads each djin and writes its values
+* d_nts_la_set_program_large). d_nts_apply reads each djin and writes its values
 * there. A setting is named for what it does, not for the word it writes, so
 * one behaviour has one name in every language: nts_la.and writes "et" as
 * nts_en.and writes "and". On the option core's 64-bit floor, as
@@ -39,7 +39,7 @@
 * path:      /inc/djinterp/c/text/number_to_string_djin.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.25
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

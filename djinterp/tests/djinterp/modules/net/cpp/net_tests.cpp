@@ -349,35 +349,35 @@ tests_net_vocabulary()
         const dj_net_error         c_error   = static_cast<dj_net_error>(i);
         const net::DIoError::value cpp_error = net::from_c(c_error);
 
-        same = ( (same)                             &&
-                 (static_cast<int>(cpp_error) == i) &&
-                 (net::to_c(cpp_error) == c_error)  &&
+        same = ( (same)                              &&
+                 (static_cast<int>(cpp_error) == i)  &&
+                 (net::to_c(cpp_error) == c_error)   &&
                  (std::strcmp(net::to_string(cpp_error),
                               ::d_net_error_string(c_error)) == 0) );
     }
 
-    const bool results = ( (c_torn.count == 3u)                            &&
-                           (c_torn.error == D_NET_ERROR_CONNECTION_RESET)  &&
-                           (back.count == 3u)                              &&
-                           (back.error == net::DIoError::connection_reset) &&
-                           (!back.ok())                                    &&
+    const bool results = ( (c_torn.count == 3u)                             &&
+                           (c_torn.error == D_NET_ERROR_CONNECTION_RESET)   &&
+                           (back.count == 3u)                               &&
+                           (back.error == net::DIoError::connection_reset)  &&
+                           (!back.ok())                                     &&
                            (net::DIoResult().eof()) );
     const bool modes   = ( (net::to_c(net::DShutdownMode::write) ==
-                            D_NET_SHUTDOWN_WRITE)     &&
+                            D_NET_SHUTDOWN_WRITE)      &&
                            (net::from_c(D_NET_SHUTDOWN_BOTH) ==
-                            net::DShutdownMode::both) &&
+                            net::DShutdownMode::both)  &&
                            (net::to_c(net::DProtocol::unix_socket) ==
-                            D_NET_PROTOCOL_UNIX)      &&
+                            D_NET_PROTOCOL_UNIX)       &&
                            (net::from_c(D_NET_PROTOCOL_UDP) ==
                             net::DProtocol::udp) );
 
     result = D_TESTS_NET_CHECK(same,
-                               "DIoError is dj_net_error, value and phrase") &&
+                               "DIoError is dj_net_error, value and phrase")  &&
              result;
     result = D_TESTS_NET_CHECK(results,
                                "results convert to C and back") && result;
     result = D_TESTS_NET_CHECK(modes,
-                               "modes and protocols convert to C and back") &&
+                               "modes and protocols convert to C and back")   &&
              result;
 
     return result;
@@ -403,52 +403,52 @@ tests_net_endpoints()
     bool                 result = true;
 
     const bool zoned   = ( (net::DEndpoint::parse("[fe80::1%e0]:443",
-                                                  parsed)) &&
-                           (parsed.host == "fe80::1%e0")  &&
-                           (parsed.port == 443u)          &&
+                                                  parsed))  &&
+                           (parsed.host == "fe80::1%e0")    &&
+                           (parsed.port == 443u)            &&
                            (parsed.to_string() == "[fe80::1%e0]:443") );
     const bool plain   = ( (net::DEndpoint::parse("example.com:80",
                                                   parsed,
-                                                  net::DProtocol::udp))    &&
+                                                  net::DProtocol::udp))     &&
                            (parsed == net::DEndpoint("example.com",
                                                      80u,
-                                                     net::DProtocol::udp)) &&
+                                                     net::DProtocol::udp))  &&
                            (parsed.to_string() == "example.com:80") );
     const bool refused = ( (!net::DEndpoint::parse("::1:80",
-                                                   parsed))   &&
+                                                   parsed))     &&
                            (!net::DEndpoint::parse(
                                  "h:1",
                                  parsed,
-                                 net::DProtocol::unix_socket)) &&
+                                 net::DProtocol::unix_socket))  &&
                            (!net::DEndpoint::parse("h:0",
-                                                   parsed))   &&
+                                                   parsed))     &&
                            (parsed.host == "example.com") );
-    const bool paths   = ( (local.is_unix())                    &&
-                           (local.port == 0u)                   &&
-                           (local.to_string() == "/run/d.sock") &&
+    const bool paths   = ( (local.is_unix())                     &&
+                           (local.port == 0u)                    &&
+                           (local.to_string() == "/run/d.sock")  &&
                            (local != parsed) );
     const bool bridged = ( (net::to_c(parsed,
-                                      record) == net::DIoError::none) &&
+                                      record) == net::DIoError::none)  &&
                            (std::strcmp(record.host,
-                                        "example.com") == 0)          &&
-                           (net::from_c(record) == parsed)            &&
+                                        "example.com") == 0)           &&
+                           (net::from_c(record) == parsed)             &&
                            (net::to_c(net::DEndpoint(longest,
                                                      1u),
                                       record) ==
-                            net::DIoError::address_invalid)           &&
+                            net::DIoError::address_invalid)            &&
                            (net::from_c(record) == parsed) );
 
     result = D_TESTS_NET_CHECK( ( (zoned) &&
                                   (plain) ),
-                                "text parses and formats through net.h") &&
+                                "text parses and formats through net.h")   &&
              result;
     result = D_TESTS_NET_CHECK(refused,
-                               "malformed text leaves the output alone") &&
+                               "malformed text leaves the output alone")   &&
              result;
     result = D_TESTS_NET_CHECK(paths,
                                "local() builds a bare path endpoint") && result;
     result = D_TESTS_NET_CHECK(bridged,
-                               "endpoints convert to C records and back") &&
+                               "endpoints convert to C records and back")  &&
              result;
 
     return result;
@@ -497,10 +497,10 @@ tests_net_bridge_from_c()
                                              std::string("world")) ==
                               net::DIoError::none) &&
                              (mock.output_length == 5u) );
-        const bool state = ( (wrapped.is_open())                         &&
+        const bool state = ( (wrapped.is_open())                          &&
                              (wrapped.shutdown(net::DShutdownMode::read) ==
-                              net::DIoError::none)                       &&
-                             (mock.last_shutdown == D_NET_SHUTDOWN_READ) &&
+                              net::DIoError::none)                        &&
+                             (mock.last_shutdown == D_NET_SHUTDOWN_READ)  &&
                              (wrapped.remote_endpoint() ==
                               net::DEndpoint("192.0.2.1",
                                              80u))                        &&
@@ -508,10 +508,10 @@ tests_net_bridge_from_c()
 
         result = D_TESTS_NET_CHECK( ( (read) &&
                                       (wrote) ),
-                                    "a C connection serves C++ algorithms") &&
+                                    "a C connection serves C++ algorithms")  &&
                  result;
         result = D_TESTS_NET_CHECK(state,
-                                   "C++ queries reach the C operations") &&
+                                   "C++ queries reach the C operations")     &&
                  result;
     }
 
@@ -546,21 +546,21 @@ tests_net_bridge_to_c()
     const bool read = ( (::d_net_read_exactly(adapter.get(),
                                               got,
                                               sizeof(got),
-                                              &done) == D_NET_OK)  &&
-                        (done == 4u)                               &&
+                                              &done) == D_NET_OK)   &&
+                        (done == 4u)                                &&
                         (std::memcmp(got,
                                      internal::bytes_of(target.input),
-                                     4u) == 0)                     &&
+                                     4u) == 0)                      &&
                         (::d_net_write_all(adapter.get(),
                                            "xyz",
                                            3u,
-                                           D_NULLPTR) == D_NET_OK) &&
+                                           D_NULLPTR) == D_NET_OK)  &&
                         (target.output.size() == 3u) );
     const bool known = ( (::d_net_connection_remote_endpoint(adapter.get(),
-                                                             &address)) &&
+                                                             &address))  &&
                          (std::strcmp(address.host,
-                                      "198.51.100.7") == 0)             &&
-                         (address.port == 443u)                         &&
+                                      "198.51.100.7") == 0)              &&
+                         (address.port == 443u)                          &&
                          (!::d_net_connection_local_endpoint(adapter.get(),
                                                              &address)) );
     const bool shut = ( (::d_net_connection_shutdown(adapter.get(),
@@ -571,10 +571,10 @@ tests_net_bridge_to_c()
     ::d_net_connection_destroy(adapter.get());
 
     result = D_TESTS_NET_CHECK(read,
-                               "a C++ connection serves C algorithms") &&
+                               "a C++ connection serves C algorithms")     &&
              result;
     result = D_TESTS_NET_CHECK(known,
-                               "C endpoint queries report what is known") &&
+                               "C endpoint queries report what is known")  &&
              result;
     result = D_TESTS_NET_CHECK( ( (shut) &&
                                   (!target.is_open()) ),
@@ -633,19 +633,19 @@ tests_net_wire()
                                                 &length) == D_NET_OK) &&
                             (back == payload) );
     const bool cpp_read = ( (net::read_frame(reader,
-                                             back) == net::DIoError::none) &&
-                            (back == payload)                              &&
+                                             back) == net::DIoError::none)  &&
+                            (back == payload)                               &&
                             (net::read_frame(reader,
-                                             text) == net::DIoError::none) &&
+                                             text) == net::DIoError::none)  &&
                             (text == "hi") );
 
     result = D_TESTS_NET_CHECK( ( (written) &&
                                   (identical) ),
-                                "C++ frames are the C writer's bytes") &&
+                                "C++ frames are the C writer's bytes")   &&
              result;
     result = D_TESTS_NET_CHECK( ( (c_read) &&
                                   (cpp_read) ),
-                                "each reader takes the other's frames") &&
+                                "each reader takes the other's frames")  &&
              result;
 
     return result;
@@ -706,14 +706,14 @@ tests_net_streams()
                                              1u) ==
                            net::DIoError::invalid_argument) );
 
-    result = D_TESTS_NET_CHECK( ( (vector_read) &&
-                                  (string_read) &&
+    result = D_TESTS_NET_CHECK( ( (vector_read)  &&
+                                  (string_read)  &&
                                   (filled) ),
-                                "read_all fills every kind of buffer") &&
+                                "read_all fills every kind of buffer")    &&
              result;
     result = D_TESTS_NET_CHECK( ( (pumped) &&
                                   (edges) ),
-                                "pump copies; bad requests are refused") &&
+                                "pump copies; bad requests are refused")  &&
              result;
 
     return result;

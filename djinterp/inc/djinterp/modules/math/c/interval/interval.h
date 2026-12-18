@@ -38,20 +38,20 @@
 *
 * OPTIONS
 * -------
-*   None: an interval's bounds, openness and stride are its arguments, not
-* options.
+*   None: nothing in this header is chosen at run time. An interval's bounds,
+* openness and stride are its arguments, not options.
 *
 * CONFIGURATION
 * -------------
-*   None of its own: it is C, and compiles as C from C89's headers on and as
-* C++ from C++98; its kernels are constant expressions from C++14
-* (the root's D_CONSTEXPR_CPP14_INLINE).
+*   None: no knob of its own changes it. It is C, and compiles as C from C89's
+* headers on and as C++ from C++98; its kernels are constant expressions from
+* C++14 (the root's D_CONSTEXPR_CPP14_INLINE).
 *
 *
 * path:      /inc/djinterp/modules/math/c/interval/interval.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

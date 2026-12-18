@@ -166,6 +166,7 @@ bool d_sqlite_has_table(
     const char*     _schema,
     const char*     _table
 ) D_NOTHROW;
+
 int d_sqlite_has_table_s(
     struct sqlite3* _db,
     const char*     _schema,
@@ -208,6 +209,7 @@ int d_sqlite_create_table(
     size_t                     _count,
     unsigned                   _flags
 ) D_NOTHROW;
+
 /**
  * @brief Creates a table from its definition, written as SQL.
  *
@@ -227,6 +229,7 @@ int d_sqlite_create_table_sql(
     const char*     _definition,
     unsigned        _flags
 ) D_NOTHROW;
+
 /**
  * @brief Drops a table, with its indexes and triggers.
  *
@@ -262,6 +265,7 @@ int d_sqlite_rename_table(
     const char*     _table,
     const char*     _new_name
 ) D_NOTHROW;
+
 /**
  * @brief Deletes every row of a table, and restarts its AUTOINCREMENT
  *        sequence, as MySQL's TRUNCATE does.
@@ -335,6 +339,7 @@ bool d_sqlite_has_column(
     const char*     _table,
     const char*     _column
 ) D_NOTHROW;
+
 int d_sqlite_has_column_s(
     struct sqlite3* _db,
     const char*     _schema,
@@ -366,6 +371,7 @@ int d_sqlite_add_column(
     const char*                _table,
     const struct dj_db_column* _column
 ) D_NOTHROW;
+
 /**
  * @brief Adds a column to a table, from its definition written as SQL.
  *
@@ -381,6 +387,7 @@ int d_sqlite_add_column_sql(
     const char*     _table,
     const char*     _definition
 ) D_NOTHROW;
+
 /**
  * @brief Renames a column, and every reference to it in the schema.
  *
@@ -399,6 +406,7 @@ int d_sqlite_rename_column(
     const char*     _column,
     const char*     _new_name
 ) D_NOTHROW;
+
 /**
  * @brief Drops a column from a table.
  *
@@ -459,6 +467,7 @@ bool d_sqlite_has_index(
     const char*     _schema,
     const char*     _index
 ) D_NOTHROW;
+
 int d_sqlite_has_index_s(
     struct sqlite3* _db,
     const char*     _schema,
@@ -497,6 +506,7 @@ int d_sqlite_create_index(
     const char*     _columns,
     unsigned        _flags
 ) D_NOTHROW;
+
 /**
  * @brief Drops an index.
  *
@@ -551,6 +561,7 @@ bool d_sqlite_has_view(
     const char*     _schema,
     const char*     _view
 ) D_NOTHROW;
+
 int d_sqlite_has_view_s(
     struct sqlite3* _db,
     const char*     _schema,
@@ -578,6 +589,7 @@ int d_sqlite_create_view(
     const char*     _select,
     unsigned        _flags
 ) D_NOTHROW;
+
 /**
  * @brief Drops a view.
  *
@@ -627,6 +639,7 @@ bool d_sqlite_has_trigger(
     const char*     _schema,
     const char*     _trigger
 ) D_NOTHROW;
+
 int d_sqlite_has_trigger_s(
     struct sqlite3* _db,
     const char*     _schema,
@@ -657,6 +670,7 @@ int d_sqlite_create_trigger(
     const char*     _definition,
     unsigned        _flags
 ) D_NOTHROW;
+
 /**
  * @brief Drops a trigger.
  *

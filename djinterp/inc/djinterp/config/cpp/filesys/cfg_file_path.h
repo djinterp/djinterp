@@ -139,7 +139,7 @@ TABLE OF CONTENTS
 //   resolved: 1 when path can define operator<=>. Gated on the language
 // feature-test macro - NOT on __cplusplus, whose C++23 value varies by
 // compiler; the feature-test macro is the portable signal.
-#if ( (defined(__cpp_impl_three_way_comparison)) &&                            \
+#if ( defined(__cpp_impl_three_way_comparison) &&                              \
       (__cpp_impl_three_way_comparison >= 201907L) )
     #define D_INTERNAL_PATH_HAS_SPACESHIP 1
 #else

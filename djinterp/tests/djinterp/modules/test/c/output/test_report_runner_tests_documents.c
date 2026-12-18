@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/test/c/output/test_report_runner_tests_documents.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.13
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 #include "./test_report_runner_tests.h"  // corresponding header
@@ -29,11 +29,11 @@
 //==============================================================================
 
 /*
-d_tests_report_runner_doc_head
+d_internal_tests_report_runner_doc_head
   Whether the file at `_path` starts with `_head`; at most 16 bytes.
 */
 static bool
-d_tests_report_runner_doc_head(
+d_internal_tests_report_runner_doc_head(
     const char* _path,
     const char* _head
 )
@@ -63,12 +63,12 @@ d_tests_report_runner_doc_head(
 }
 
 /*
-d_tests_report_runner_doc_run
+d_internal_tests_report_runner_doc_run
   Records a run of two modules, each of one passing unit, into a builder
 with its console caught.
 */
 static bool
-d_tests_report_runner_doc_run(
+d_internal_tests_report_runner_doc_run(
     struct d_tests_report_capture* _capture,
     struct dj_test_report_builder* _builder
 )
@@ -99,12 +99,12 @@ d_tests_report_runner_doc_run(
 }
 
 /*
-d_tests_report_runner_doc_between
+d_internal_tests_report_runner_doc_between
   Whether `_line` is in the console, after the assessment and before the
 last tally.
 */
 static bool
-d_tests_report_runner_doc_between(
+d_internal_tests_report_runner_doc_between(
     const char* _console,
     const char* _line
 )
@@ -116,10 +116,10 @@ d_tests_report_runner_doc_between(
     const char* tally      = strstr(_console,
                                     "passed: ");
 
-    return ( (line != NULL) &&
-             (assessment != NULL) &&
-             (tally != NULL) &&
-             (assessment < line) &&
+    return ( (line != NULL)        &&
+             (assessment != NULL)  &&
+             (tally != NULL)       &&
+             (assessment < line)   &&
              (line < tally) );
 }
 
@@ -311,23 +311,24 @@ d_tests_test_report_runner_document_loose(void)
     struct dj_test_report_builder b;
 
     // the whole run
-    D_TEST_REQUIRE(d_tests_report_runner_doc_run(&cap,
-                                                 &b));
+    D_TEST_REQUIRE(d_internal_tests_report_runner_doc_run(&cap,
+                                                          &b));
     d_test_report_builder_use_pdf(&b,
                                   "dtest_rr_doc_whole.pdf");
     D_TEST_REQUIRE(d_test_report_builder_finish(&b) == 0);
-    D_TEST_REQUIRE(d_tests_report_runner_doc_between(
+    D_TEST_REQUIRE(d_internal_tests_report_runner_doc_between(
                        d_tests_report_capture_text(&cap),
                        "\nwrote report: dtest_rr_doc_whole.pdf\n"));
-    D_TEST_REQUIRE(d_tests_report_runner_doc_head("dtest_rr_doc_whole.pdf",
-                                                  "%PDF-"));
+    D_TEST_REQUIRE(d_internal_tests_report_runner_doc_head(
+                       "dtest_rr_doc_whole.pdf",
+                       "%PDF-"));
     (void)remove("dtest_rr_doc_whole.pdf");
     d_tests_report_capture_close(&cap,
                                  &b);
 
     // one a module, by the pattern
-    D_TEST_REQUIRE(d_tests_report_runner_doc_run(&cap,
-                                                 &b));
+    D_TEST_REQUIRE(d_internal_tests_report_runner_doc_run(&cap,
+                                                          &b));
     d_test_report_builder_use_pdf(&b,
                                   NULL);
     d_test_report_builder_set_split(&b,
@@ -336,22 +337,24 @@ d_tests_test_report_runner_document_loose(void)
                        &b,
                        "dtest_rr_doc_{index}_{module}.{ext}"));
     D_TEST_REQUIRE(d_test_report_builder_finish(&b) == 0);
-    D_TEST_REQUIRE(d_tests_report_runner_doc_between(
+    D_TEST_REQUIRE(d_internal_tests_report_runner_doc_between(
                        d_tests_report_capture_text(&cap),
                        "\nwrote report: dtest_rr_doc_0_alpha.pdf\n"
                        "\nwrote report: dtest_rr_doc_1_beta.pdf\n"));
-    D_TEST_REQUIRE(d_tests_report_runner_doc_head("dtest_rr_doc_0_alpha.pdf",
-                                                  "%PDF-"));
-    D_TEST_REQUIRE(d_tests_report_runner_doc_head("dtest_rr_doc_1_beta.pdf",
-                                                  "%PDF-"));
+    D_TEST_REQUIRE(d_internal_tests_report_runner_doc_head(
+                       "dtest_rr_doc_0_alpha.pdf",
+                       "%PDF-"));
+    D_TEST_REQUIRE(d_internal_tests_report_runner_doc_head(
+                       "dtest_rr_doc_1_beta.pdf",
+                       "%PDF-"));
     (void)remove("dtest_rr_doc_0_alpha.pdf");
     (void)remove("dtest_rr_doc_1_beta.pdf");
     d_tests_report_capture_close(&cap,
                                  &b);
 
     // another format: nothing, and nothing said
-    D_TEST_REQUIRE(d_tests_report_runner_doc_run(&cap,
-                                                 &b));
+    D_TEST_REQUIRE(d_internal_tests_report_runner_doc_run(&cap,
+                                                          &b));
     d_test_report_builder_set_document(&b,
                                        (int)D_DOC_FORMAT_HTML);
     D_TEST_REQUIRE(d_test_report_builder_finish(&b) == 0);
@@ -361,12 +364,12 @@ d_tests_test_report_runner_document_loose(void)
                                  &b);
 
     // a path that cannot be written
-    D_TEST_REQUIRE(d_tests_report_runner_doc_run(&cap,
-                                                 &b));
+    D_TEST_REQUIRE(d_internal_tests_report_runner_doc_run(&cap,
+                                                          &b));
     d_test_report_builder_use_pdf(&b,
                                   "dtest_rr_no_such_dir/a.pdf");
     D_TEST_REQUIRE(d_test_report_builder_finish(&b) == 0);
-    D_TEST_REQUIRE(d_tests_report_runner_doc_between(
+    D_TEST_REQUIRE(d_internal_tests_report_runner_doc_between(
                        d_tests_report_capture_text(&cap),
                        "\n(report document was not written)\n"));
     d_tests_report_capture_close(&cap,
@@ -405,25 +408,26 @@ d_tests_test_report_runner_document_packed(void)
     // a container at the chosen path
     packed.pack   = (int32_t)D_PACK_MODE_ARCHIVE;
     packed.format = D_FORMAT_ID_ZIP;
-    D_TEST_REQUIRE(d_tests_report_runner_doc_run(&cap,
-                                                 &b));
+    D_TEST_REQUIRE(d_internal_tests_report_runner_doc_run(&cap,
+                                                          &b));
     d_test_report_builder_set_packaging(&b,
                                         &packed);
     d_test_report_builder_use_pdf(&b,
                                   "dtest_rr_doc_box.zip");
     D_TEST_REQUIRE(d_test_report_builder_finish(&b) == 0);
-    D_TEST_REQUIRE(d_tests_report_runner_doc_between(
+    D_TEST_REQUIRE(d_internal_tests_report_runner_doc_between(
                        d_tests_report_capture_text(&cap),
                        "\nwrote report: dtest_rr_doc_box.zip\n"));
-    D_TEST_REQUIRE(d_tests_report_runner_doc_head("dtest_rr_doc_box.zip",
-                                                  "PK"));
+    D_TEST_REQUIRE(d_internal_tests_report_runner_doc_head(
+                       "dtest_rr_doc_box.zip",
+                       "PK"));
     (void)remove("dtest_rr_doc_box.zip");
     d_tests_report_capture_close(&cap,
                                  &b);
 
     // a container named for the report, of one document a module
-    D_TEST_REQUIRE(d_tests_report_runner_doc_run(&cap,
-                                                 &b));
+    D_TEST_REQUIRE(d_internal_tests_report_runner_doc_run(&cap,
+                                                          &b));
     d_test_report_builder_set_packaging(&b,
                                         &packed);
     d_test_report_builder_use_pdf(&b,
@@ -431,11 +435,11 @@ d_tests_test_report_runner_document_packed(void)
     d_test_report_builder_set_split(&b,
                                     D_TEST_SUITE_SPLIT_PER_MODULE);
     D_TEST_REQUIRE(d_test_report_builder_finish(&b) == 0);
-    D_TEST_REQUIRE(d_tests_report_runner_doc_between(
+    D_TEST_REQUIRE(d_internal_tests_report_runner_doc_between(
                        d_tests_report_capture_text(&cap),
                        "\nwrote report: report.zip\n"));
-    D_TEST_REQUIRE(d_tests_report_runner_doc_head("report.zip",
-                                                  "PK"));
+    D_TEST_REQUIRE(d_internal_tests_report_runner_doc_head("report.zip",
+                                                           "PK"));
     (void)remove("report.zip");
     d_tests_report_capture_close(&cap,
                                  &b);
@@ -460,17 +464,17 @@ d_tests_test_report_runner_document_packed(void)
     // compressed, each with the codec's suffix
     packed.pack  = (int32_t)D_PACK_MODE_COMPRESS;
     packed.codec = D_CODEC_ID_GZIP;
-    D_TEST_REQUIRE(d_tests_report_runner_doc_run(&cap,
-                                                 &b));
+    D_TEST_REQUIRE(d_internal_tests_report_runner_doc_run(&cap,
+                                                          &b));
     d_test_report_builder_set_packaging(&b,
                                         &packed);
     d_test_report_builder_use_pdf(&b,
                                   "dtest_rr_doc_squeezed.pdf");
     D_TEST_REQUIRE(d_test_report_builder_finish(&b) == 0);
-    D_TEST_REQUIRE(d_tests_report_runner_doc_between(
+    D_TEST_REQUIRE(d_internal_tests_report_runner_doc_between(
                        d_tests_report_capture_text(&cap),
                        "\nwrote report: dtest_rr_doc_squeezed.pdf.gz\n"));
-    D_TEST_REQUIRE(d_tests_report_runner_doc_head(
+    D_TEST_REQUIRE(d_internal_tests_report_runner_doc_head(
                        "dtest_rr_doc_squeezed.pdf.gz",
                        "\x1f\x8b"));
     (void)remove("dtest_rr_doc_squeezed.pdf.gz");

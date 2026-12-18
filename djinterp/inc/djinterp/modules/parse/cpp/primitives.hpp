@@ -34,7 +34,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/primitives.hpp
 * link(s):   ch-parsing.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -634,8 +634,7 @@ private:
 
 // literal
 //   factory: builds a literal_parser.
-D_NODISCARD
-inline
+D_NODISCARD inline
 DLiteralParser literal(
     char _c
 )
@@ -679,8 +678,8 @@ NS_INTERNAL
             char _c
         ) const D_NOEXCEPT
         {
-            return ( ( (_c >= 'a') && (_c <= 'z') ) ||
-                     ( (_c >= 'A') && (_c <= 'Z') ) ||
+            return ( ( (_c >= 'a') && (_c <= 'z') )  ||
+                     ( (_c >= 'A') && (_c <= 'Z') )  ||
                      ( (_c >= '0') && (_c <= '9') ) );
         }
     };
@@ -700,8 +699,7 @@ NS_END  // internal
 
 // digit
 //   factory: matches an ASCII decimal digit.
-D_NODISCARD
-inline
+D_NODISCARD inline
 DSatisfyParser<internal::DDigitPredicate, char> digit()
 {
     return DSatisfyParser<internal::DDigitPredicate, char>(
@@ -711,8 +709,7 @@ DSatisfyParser<internal::DDigitPredicate, char> digit()
 
 // alpha
 //   factory: matches an ASCII letter.
-D_NODISCARD
-inline
+D_NODISCARD inline
 DSatisfyParser<internal::DAlphaPredicate, char> alpha()
 {
     return DSatisfyParser<internal::DAlphaPredicate, char>(
@@ -722,8 +719,7 @@ DSatisfyParser<internal::DAlphaPredicate, char> alpha()
 
 // alnum
 //   factory: matches an ASCII letter or decimal digit.
-D_NODISCARD
-inline
+D_NODISCARD inline
 DSatisfyParser<internal::DAlnumPredicate, char> alnum()
 {
     return DSatisfyParser<internal::DAlnumPredicate, char>(
@@ -733,8 +729,7 @@ DSatisfyParser<internal::DAlnumPredicate, char> alnum()
 
 // space
 //   factory: matches an ASCII whitespace character.
-D_NODISCARD
-inline
+D_NODISCARD inline
 DSatisfyParser<internal::DSpacePredicate, char> space()
 {
     return DSatisfyParser<internal::DSpacePredicate, char>(

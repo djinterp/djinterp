@@ -724,10 +724,10 @@ d_internal_take_options(
 
     // a settings registry that cannot be built, or an environment it
     // refuses, stops the run before anything is read
-    if ( (!settings) ||
+    if ( (!settings)                 ||
          (!d_settings_register(settings,
                                interp_settings,
-                               2u)) ||
+                               2u))  ||
          (!d_settings_apply(settings,
                             getenv("DAWK_SETTINGS"),
                             D_SETTING_ENVIRONMENT,
@@ -745,9 +745,9 @@ d_internal_take_options(
     int status = -1;
 
     // options precede the program and the file operands
-    while ( (status < 0)                         &&
-            (*_at < _argc)                       &&
-            (_argv[*_at][0] == '-')              &&
+    while ( (status < 0)             &&
+            (*_at < _argc)           &&
+            (_argv[*_at][0] == '-')  &&
             (_argv[*_at][1] != '\0') )
     {
         // a lone `--` ends the options
@@ -770,9 +770,9 @@ d_internal_take_options(
 
         // --explain says what the program does, as text or as JSON
         if ( (strcmp(_argv[*_at],
-                     "--explain") == 0)      ||
+                     "--explain") == 0)       ||
              (strcmp(_argv[*_at],
-                     "--explain=text") == 0) ||
+                     "--explain=text") == 0)  ||
              (strcmp(_argv[*_at],
                      "--explain=json") == 0) )
         {
@@ -1013,10 +1013,10 @@ d_internal_report_parse_error(
     const size_t origin_length = strlen(_origin);
 
     // one file, or a message not led by the origin, is printed as it is
-    if ( (_source->file_count < 2u)                                 ||
+    if ( (_source->file_count < 2u)     ||
          (strncmp(_message,
                   _origin,
-                  origin_length) != 0)           ||
+                  origin_length) != 0)  ||
          (_message[origin_length] != ':') )
     {
         (void)fprintf(stderr,

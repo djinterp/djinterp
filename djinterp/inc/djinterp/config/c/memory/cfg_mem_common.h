@@ -506,8 +506,8 @@ TABLE OF CONTENTS
     D_CFG_IS_ON(D_CFG_MEM_PRESET_FULL)
 #   error "D_CFG_MEM_PRESET_MINIMAL and _FULL are mutually exclusive"
 #endif
-#if ( (D_CFG_NORM(D_CFG_MEM_SIZE_BITS) != D_CFG_MEM_SIZE_NATIVE) &&           \
-      (D_CFG_NORM(D_CFG_MEM_SIZE_BITS) != D_CFG_MEM_SIZE_32)     &&           \
+#if ( (D_CFG_NORM(D_CFG_MEM_SIZE_BITS) != D_CFG_MEM_SIZE_NATIVE)  &&          \
+      (D_CFG_NORM(D_CFG_MEM_SIZE_BITS) != D_CFG_MEM_SIZE_32)      &&          \
       (D_CFG_NORM(D_CFG_MEM_SIZE_BITS) != D_CFG_MEM_SIZE_64) )
 #   error "D_CFG_MEM_SIZE_BITS must be D_CFG_MEM_SIZE_NATIVE, _32 or _64"
 #endif

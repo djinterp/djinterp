@@ -8,7 +8,7 @@
 * path:      /src/djinterp/modules/net/c/ssh/ssh_session.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_session.h"  // corresponding header
 // std
@@ -55,43 +55,43 @@ D_STATIC_ASSERT(D_SSH_HOST_KEY_INSECURE_ACCEPT_ANY ==
                 "dj_ssh_host_key_policy is out of step with cfg_ssh.h");
 
 /*
-d_ssh_internal_engine_complete
+d_internal_engine_complete
   File-local: whether an engine provides every required operation;
 channel_pty and detail are optional.
 */
 D_STATIC
 bool
-d_ssh_internal_engine_complete(
+d_internal_engine_complete(
     const struct dj_ssh_engine_vtable* _engine
 )
 {
-    return ( (_engine->create)           &&
-             (_engine->handshake)        &&
-             (_engine->host_key)         &&
-             (_engine->auth_methods)     &&
-             (_engine->auth_password)    &&
-             (_engine->auth_key_file)    &&
-             (_engine->auth_agent)       &&
-             (_engine->auth_interactive) &&
-             (_engine->channel_open)     &&
-             (_engine->channel_request)  &&
-             (_engine->channel_read)     &&
-             (_engine->channel_write)    &&
-             (_engine->channel_send_eof) &&
-             (_engine->channel_close)    &&
-             (_engine->channel_free)     &&
-             (_engine->disconnect)       &&
+    return ( (_engine->create)            &&
+             (_engine->handshake)         &&
+             (_engine->host_key)          &&
+             (_engine->auth_methods)      &&
+             (_engine->auth_password)     &&
+             (_engine->auth_key_file)     &&
+             (_engine->auth_agent)        &&
+             (_engine->auth_interactive)  &&
+             (_engine->channel_open)      &&
+             (_engine->channel_request)   &&
+             (_engine->channel_read)      &&
+             (_engine->channel_write)     &&
+             (_engine->channel_send_eof)  &&
+             (_engine->channel_close)     &&
+             (_engine->channel_free)      &&
+             (_engine->disconnect)        &&
              (_engine->destroy) );
 }
 
 /*
-d_ssh_internal_list_valid
+d_internal_list_valid
   File-local: whether an optional algorithm list is absent, or a non-empty
 name-list.
 */
 D_STATIC
 bool
-d_ssh_internal_list_valid(
+d_internal_list_valid(
     const char* _list
 )
 {
@@ -102,12 +102,12 @@ d_ssh_internal_list_valid(
 }
 
 /*
-d_ssh_internal_pool_size
+d_internal_pool_size
   File-local: the bytes a string occupies in the session's string pool.
 */
 D_STATIC
 size_t
-d_ssh_internal_pool_size(
+d_internal_pool_size(
     const char* _text
 )
 {
@@ -126,7 +126,7 @@ d_ssh_internal_pool_size(
  */
 D_STATIC
 char*
-d_ssh_internal_pool_copy(
+d_internal_pool_copy(
     char**      _cursor,
     const char* _text
 )
@@ -148,13 +148,13 @@ d_ssh_internal_pool_copy(
 }
 
 /*
-d_ssh_internal_default_known_hosts
+d_internal_default_known_hosts
   File-local: the user's .ssh/known_hosts under the home directory, in a new
 allocation; NULL, with *_status still D_SSH_OK, when no home is set.
 */
 D_STATIC
 char*
-d_ssh_internal_default_known_hosts(
+d_internal_default_known_hosts(
     enum dj_ssh_error* _status
 )
 {
@@ -219,7 +219,7 @@ d_ssh_internal_default_known_hosts(
  */
 D_STATIC
 enum dj_ssh_error
-d_ssh_internal_copy_strings(
+d_internal_copy_strings(
     struct dj_ssh_session*       _session,
     const struct dj_ssh_options* _options,
     const char*                  _known_hosts
@@ -227,13 +227,13 @@ d_ssh_internal_copy_strings(
 {
     const struct dj_ssh_algorithms* const lists   = &_options->algorithms;
     const size_t                          total   =
-        d_ssh_internal_pool_size(_options->host)               +
-        d_ssh_internal_pool_size(_known_hosts)                 +
-        d_ssh_internal_pool_size(_options->system_known_hosts) +
-        d_ssh_internal_pool_size(lists->kex)                   +
-        d_ssh_internal_pool_size(lists->host_keys)             +
-        d_ssh_internal_pool_size(lists->ciphers)               +
-        d_ssh_internal_pool_size(lists->macs);
+        d_internal_pool_size(_options->host)               +
+        d_internal_pool_size(_known_hosts)                 +
+        d_internal_pool_size(_options->system_known_hosts) +
+        d_internal_pool_size(lists->kex)                   +
+        d_internal_pool_size(lists->host_keys)             +
+        d_internal_pool_size(lists->ciphers)               +
+        d_internal_pool_size(lists->macs);
     char* const                           strings = malloc(total);
 
     if (!strings)
@@ -242,8 +242,8 @@ d_ssh_internal_copy_strings(
     }
 
     char*       cursor = strings;
-    char* const host   = d_ssh_internal_pool_copy(&cursor,
-                                                  _options->host);
+    char* const host   = d_internal_pool_copy(&cursor,
+                                              _options->host);
 
     // host names compare without case: kept lower-case
     for (size_t i = 0; host[i] != '\0'; i++)
@@ -253,23 +253,19 @@ d_ssh_internal_copy_strings(
 
     _session->strings            = strings;
     _session->host               = host;
-    _session->known_hosts        = d_ssh_internal_pool_copy(&cursor,
-                                                            _known_hosts);
+    _session->known_hosts        = d_internal_pool_copy(&cursor,
+                                                        _known_hosts);
     _session->system_known_hosts =
-        d_ssh_internal_pool_copy(&cursor,
-                                 _options->system_known_hosts);
-    _session->algorithms.kex       =
-        d_ssh_internal_pool_copy(&cursor,
-                                 lists->kex);
-    _session->algorithms.host_keys =
-        d_ssh_internal_pool_copy(&cursor,
-                                 lists->host_keys);
-    _session->algorithms.ciphers   =
-        d_ssh_internal_pool_copy(&cursor,
-                                 lists->ciphers);
-    _session->algorithms.macs      =
-        d_ssh_internal_pool_copy(&cursor,
-                                 lists->macs);
+        d_internal_pool_copy(&cursor,
+                             _options->system_known_hosts);
+    _session->algorithms.kex       = d_internal_pool_copy(&cursor,
+                                                          lists->kex);
+    _session->algorithms.host_keys = d_internal_pool_copy(&cursor,
+                                                          lists->host_keys);
+    _session->algorithms.ciphers   = d_internal_pool_copy(&cursor,
+                                                          lists->ciphers);
+    _session->algorithms.macs      = d_internal_pool_copy(&cursor,
+                                                          lists->macs);
 
     return D_SSH_OK;
 }
@@ -277,14 +273,14 @@ d_ssh_internal_copy_strings(
 #if ( (D_INTERNAL_SSH_BSD == 1) && defined(SO_NOSIGPIPE) )
 
 /*
-d_ssh_internal_socket_prepare
+d_internal_socket_prepare
   File-local: sets SO_NOSIGPIPE, so that writing to a vanished peer is an
 error rather than a SIGPIPE that ends the process. libssh2 passes
 MSG_NOSIGNAL where it exists; this covers the platforms where it does not.
 */
 D_STATIC
 void
-d_ssh_internal_socket_prepare(
+d_internal_socket_prepare(
     dj_ssh_socket _socket
 )
 {
@@ -302,12 +298,12 @@ d_ssh_internal_socket_prepare(
 #else
 
 /*
-d_ssh_internal_socket_prepare
+d_internal_socket_prepare
   File-local: nothing to set where SO_NOSIGPIPE does not exist.
 */
 D_STATIC
 void
-d_ssh_internal_socket_prepare(
+d_internal_socket_prepare(
     dj_ssh_socket _socket
 )
 {
@@ -329,7 +325,7 @@ d_ssh_internal_socket_prepare(
  */
 D_STATIC
 void
-d_ssh_internal_socket_close(
+d_internal_socket_close(
     dj_ssh_socket _socket
 )
 {
@@ -349,7 +345,7 @@ d_ssh_internal_socket_close(
  */
 D_STATIC
 void
-d_ssh_internal_socket_close(
+d_internal_socket_close(
     dj_ssh_socket _socket
 )
 {
@@ -369,7 +365,7 @@ d_ssh_internal_socket_close(
  */
 D_STATIC
 void
-d_ssh_internal_socket_close(
+d_internal_socket_close(
     dj_ssh_socket _socket
 )
 {
@@ -481,7 +477,7 @@ d_ssh_internal_settle(
  */
 D_STATIC
 void
-d_ssh_internal_release(
+d_internal_release(
     struct dj_ssh_session* _session
 )
 {
@@ -496,7 +492,7 @@ d_ssh_internal_release(
     if ( (_session->owns_socket) &&
          (_session->socket != D_SSH_SOCKET_INVALID) )
     {
-        d_ssh_internal_socket_close(_session->socket);
+        d_internal_socket_close(_session->socket);
     }
 
     _session->socket      = D_SSH_SOCKET_INVALID;
@@ -523,7 +519,7 @@ d_ssh_internal_release(
  */
 D_STATIC
 enum dj_ssh_error
-d_ssh_internal_scan_host(
+d_internal_scan_host(
     const struct dj_ssh_session* _session,
     const unsigned char*         _key,
     size_t                       _key_size,
@@ -579,14 +575,14 @@ d_ssh_internal_scan_host(
 }
 
 /*
-d_ssh_internal_algorithm_known
+d_internal_algorithm_known
   File-local: whether a host-key algorithm signs with a key type in `_types`.
 rsa-sha2-256 and rsa-sha2-512 use "ssh-rsa" keys; every other algorithm is
 named after its key type.
 */
 D_STATIC
 bool
-d_ssh_internal_algorithm_known(
+d_internal_algorithm_known(
     const char* _algorithm,
     size_t      _length,
     const char* _types
@@ -624,7 +620,7 @@ d_ssh_internal_algorithm_known(
 }
 
 /*
-d_ssh_internal_order_host_keys
+d_internal_order_host_keys
   File-local: copies `_base` to `_ordered` with the algorithms for recorded
 key types first, keeping the order within each group. This is OpenSSH's
 defense against a server presenting a key of a type the client never
@@ -633,7 +629,7 @@ empty names are dropped, so `_ordered` needs no more room than `_base`.
 */
 D_STATIC
 void
-d_ssh_internal_order_host_keys(
+d_internal_order_host_keys(
     const char* _base,
     const char* _types,
     char*       _ordered
@@ -653,10 +649,9 @@ d_ssh_internal_order_host_keys(
                                               ',');
             const size_t      length = (end) ? (size_t)(end - cursor)
                                              : strlen(cursor);
-            const bool        known  =
-                d_ssh_internal_algorithm_known(cursor,
-                                               length,
-                                               _types);
+            const bool        known  = d_internal_algorithm_known(cursor,
+                                                                  length,
+                                                                  _types);
 
             // this pass's half only: recorded types first, the rest after
             if ( (length > 0) &&
@@ -695,7 +690,7 @@ d_ssh_internal_order_host_keys(
  */
 D_STATIC
 enum dj_ssh_error
-d_ssh_internal_start(
+d_internal_start(
     struct dj_ssh_session* _session
 )
 {
@@ -706,11 +701,11 @@ d_ssh_internal_start(
     // the insecure policy reads no file, so it has no types to prefer
     if (_session->policy != D_SSH_HOST_KEY_INSECURE_ACCEPT_ANY)
     {
-        status = d_ssh_internal_scan_host(_session,
-                                          NULL,
-                                          0,
-                                          &match,
-                                          types);
+        status = d_internal_scan_host(_session,
+                                      NULL,
+                                      0,
+                                      &match,
+                                      types);
     }
 
     if (status != D_SSH_OK)
@@ -736,9 +731,9 @@ d_ssh_internal_start(
     struct dj_ssh_algorithms algorithms = _session->algorithms;
     void*                    handle     = NULL;
 
-    d_ssh_internal_order_host_keys(base,
-                                   types,
-                                   ordered);
+    d_internal_order_host_keys(base,
+                               types,
+                               ordered);
     algorithms.host_keys = ordered;
 
     // a build may hold ciphers and MACs to net's list
@@ -786,16 +781,15 @@ d_ssh_internal_start(
  */
 D_STATIC
 enum dj_ssh_error
-d_ssh_internal_take_host_key(
+d_internal_take_host_key(
     struct dj_ssh_session* _session
 )
 {
     const unsigned char* key    = NULL;
     size_t               size   = 0;
-    enum dj_ssh_error    status =
-        _session->engine->host_key(_session->handle,
-                                   &key,
-                                   &size);
+    enum dj_ssh_error    status = _session->engine->host_key(_session->handle,
+                                                             &key,
+                                                             &size);
 
     // an engine that says OK must give a key
     if ( (status == D_SSH_OK) &&
@@ -864,7 +858,7 @@ d_ssh_internal_take_host_key(
  */
 D_STATIC
 enum dj_ssh_error
-d_ssh_internal_accept_new(
+d_internal_accept_new(
     struct dj_ssh_session* _session,
     const char**           _detail
 )
@@ -926,7 +920,7 @@ d_ssh_internal_accept_new(
  */
 D_STATIC
 enum dj_ssh_error
-d_ssh_internal_verify(
+d_internal_verify(
     struct dj_ssh_session* _session,
     const char**           _detail
 )
@@ -944,11 +938,11 @@ d_ssh_internal_verify(
     }
 
     const enum dj_ssh_error status =
-        d_ssh_internal_scan_host(_session,
-                                 _session->host_key,
-                                 _session->host_key_size,
-                                 &match,
-                                 types);
+        d_internal_scan_host(_session,
+                             _session->host_key,
+                             _session->host_key_size,
+                             &match,
+                             types);
 
     if (status != D_SSH_OK)
     {
@@ -981,8 +975,8 @@ d_ssh_internal_verify(
         return D_SSH_ERROR_HOST_CHANGED;
     }
 
-    return d_ssh_internal_accept_new(_session,
-                                     _detail);
+    return d_internal_accept_new(_session,
+                                 _detail);
 }
 
 /*
@@ -1028,13 +1022,13 @@ d_ssh_options_default(void)
  */
 D_STATIC
 enum dj_ssh_error
-d_ssh_internal_options_check(
+d_internal_options_check(
     const struct dj_ssh_options* _options,
     dj_ssh_socket                _socket
 )
 {
-    if ( (!_options)       ||
-         (!_options->host) ||
+    if ( (!_options)        ||
+         (!_options->host)  ||
          (_socket == D_SSH_SOCKET_INVALID) )
     {
         return D_SSH_ERROR_INVALID_ARGUMENT;
@@ -1048,17 +1042,17 @@ d_ssh_internal_options_check(
     const enum dj_ssh_host_key_policy policy = _options->host_key_policy;
 
     // the engine, the port, the policy, and the algorithm lists
-    if ( (!d_ssh_internal_engine_complete(_options->engine))          ||
-         (_options->port == 0)                                        ||
-         (_options->port > 65535)                                     ||
-         (policy < D_SSH_HOST_KEY_STRICT)                             ||
-         (policy > D_SSH_HOST_KEY_INSECURE_ACCEPT_ANY)                ||
+    if ( (!d_internal_engine_complete(_options->engine))           ||
+         (_options->port == 0)                                     ||
+         (_options->port > 65535)                                  ||
+         (policy < D_SSH_HOST_KEY_STRICT)                          ||
+         (policy > D_SSH_HOST_KEY_INSECURE_ACCEPT_ANY)             ||
          ( (policy == D_SSH_HOST_KEY_CALLBACK) &&
-           (!_options->decide) )                                      ||
-         (!d_ssh_internal_list_valid(_options->algorithms.kex))       ||
-         (!d_ssh_internal_list_valid(_options->algorithms.host_keys)) ||
-         (!d_ssh_internal_list_valid(_options->algorithms.ciphers))   ||
-         (!d_ssh_internal_list_valid(_options->algorithms.macs)) )
+           (!_options->decide) )                                   ||
+         (!d_internal_list_valid(_options->algorithms.kex))        ||
+         (!d_internal_list_valid(_options->algorithms.host_keys))  ||
+         (!d_internal_list_valid(_options->algorithms.ciphers))    ||
+         (!d_internal_list_valid(_options->algorithms.macs)) )
     {
         return D_SSH_ERROR_INVALID_ARGUMENT;
     }
@@ -1092,8 +1086,8 @@ d_ssh_init(
     _session->state      = D_SSH_STATE_CLOSED;
     _session->host_match = D_SSH_HOST_UNKNOWN;
 
-    enum dj_ssh_error status = d_ssh_internal_options_check(_options,
-                                                            _socket);
+    enum dj_ssh_error status = d_internal_options_check(_options,
+                                                        _socket);
 
     if (status != D_SSH_OK)
     {
@@ -1103,15 +1097,15 @@ d_ssh_init(
     // with no user file named, the default one under the home directory
     char* const home_path = (_options->known_hosts)
                                 ? NULL
-                                : d_ssh_internal_default_known_hosts(&status);
+                                : d_internal_default_known_hosts(&status);
 
     if (status == D_SSH_OK)
     {
-        status = d_ssh_internal_copy_strings(
+        status = d_internal_copy_strings(
                      _session,
                      _options,
                      (_options->known_hosts) ? _options->known_hosts
-                                             : home_path);
+                                         : home_path);
     }
 
     free(home_path);
@@ -1121,7 +1115,7 @@ d_ssh_init(
         return status;
     }
 
-    d_ssh_internal_socket_prepare(_socket);
+    d_internal_socket_prepare(_socket);
 
     _session->engine           = _options->engine;
     _session->socket           = _socket;
@@ -1159,11 +1153,11 @@ d_ssh_connect(
         return D_SSH_ERROR_STATE;
     }
 
-    enum dj_ssh_error status = d_ssh_internal_start(_session);
+    enum dj_ssh_error status = d_internal_start(_session);
 
     if (status == D_SSH_OK)
     {
-        status = d_ssh_internal_take_host_key(_session);
+        status = d_internal_take_host_key(_session);
     }
 
     // start and take_host_key have already failed the session
@@ -1174,8 +1168,8 @@ d_ssh_connect(
 
     const char* detail = NULL;
 
-    status = d_ssh_internal_verify(_session,
-                                   &detail);
+    status = d_internal_verify(_session,
+                               &detail);
 
     if (status != D_SSH_OK)
     {
@@ -1228,7 +1222,7 @@ d_ssh_disconnect(
         }
     }
 
-    d_ssh_internal_release(_session);
+    d_internal_release(_session);
     _session->state = D_SSH_STATE_CLOSED;
 
     return status;
@@ -1249,7 +1243,7 @@ d_ssh_destroy(
         return;
     }
 
-    d_ssh_internal_release(_session);
+    d_internal_release(_session);
     free(_session->strings);
     free(_session->host_key);
 

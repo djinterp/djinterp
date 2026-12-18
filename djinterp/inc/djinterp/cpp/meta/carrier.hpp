@@ -60,14 +60,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it. Below C++11 it is empty; the carrier
+*   None: no knob of its own changes it. Below C++11 it is empty; the carrier
 * objects and value recovery need C++17, and the concept faces concepts.
 *
 *
 * path:      /inc/djinterp/cpp/meta/carrier.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.05
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

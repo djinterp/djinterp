@@ -47,14 +47,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own. Each header it includes keeps its own level and knobs, as
-* its banner says.
+*   None: no knob of its own changes it. Each header it includes keeps its own
+* level and knobs, as its banner says.
 *
 *
 * path:      /inc/djinterp/modules/math/cpp/geometry/geometry.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 #ifndef DJINTERP_MATH_GEOMETRY_GEOMETRY_HPP

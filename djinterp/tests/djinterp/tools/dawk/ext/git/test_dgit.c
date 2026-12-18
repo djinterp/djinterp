@@ -142,8 +142,8 @@ d_tests_span_is(
     char span[512] = {0};
 
     // a span not there is nothing
-    if ( (_start == D_GIT_TEXT_NONE) ||
-         (_end < _start) ||
+    if ( (_start == D_GIT_TEXT_NONE)  ||
+         (_end < _start)              ||
          ( (_end - _start) >= sizeof(span) ) )
     {
         span[0] = '\0';
@@ -1173,8 +1173,8 @@ d_tests_ignoring(void)
                        (unsigned long)decision->line);
         d_tests_check( ( (decision->line == 0u) &&
                          (!decided) ) ||
-                       ( (decided)                        &&
-                         (match.scope == decision->scope) &&
+                       ( (decided)                         &&
+                         (match.scope == decision->scope)  &&
                          (line == decision->line) ),
                        what);
     }
@@ -1182,11 +1182,11 @@ d_tests_ignoring(void)
     const struct dj_git_text_query folded = { "A.LOG", 5u, false, true };
     struct dj_git_text_match       match  = {0};
 
-    d_tests_check( (read) &&
+    d_tests_check( (read)                        &&
                    (d_git_text_ignored(scopes,
                                        3u,
                                        &folded,
-                                       &match)) &&
+                                       &match))  &&
                    (match.ignored),
                    "A.LOG ignored when names compare in either case");
 
@@ -2579,12 +2579,12 @@ d_tests_world_make(
 
     const bool made = ( (d_tests_put_text(_world->git_dir,
                                           "HEAD",
-                                          "ref: refs/heads/main\n")) &&
+                                          "ref: refs/heads/main\n"))  &&
                         (d_tests_put_text(_world->git_dir,
                                           "config",
-                                          _config)) &&
-                        (d_fs_make_parent(objects)) &&
-                        (d_fs_make_parent(heads)) &&
+                                          _config))                   &&
+                        (d_fs_make_parent(objects))                   &&
+                        (d_fs_make_parent(heads))                     &&
                         (d_fs_make_parent(tags)) );
 
     _world->repo = (made) ? d_git_repo_open(_world->top,
@@ -3095,10 +3095,10 @@ d_tests_inflating(
                       "a vector written");
         d_tests_check( ( (d_git_repo_read(_world->repo,
                                           &oid,
-                                          &object))         &&
-                         (object.type == D_GIT_OBJECT_BLOB) &&
-                         (content)                          &&
-                         (object.size == length)            &&
+                                          &object))          &&
+                         (object.type == D_GIT_OBJECT_BLOB)  &&
+                         (content)                           &&
+                         (object.size == length)             &&
                          (memcmp(object.data,
                                  content,
                                  length) == 0) ),
@@ -3768,8 +3768,8 @@ d_tests_bases(
     d_tests_check( (d_git_repo_merge_base(_world->repo,
                                           &_history->commits[1],
                                           &_history->commits[2],
-                                          &oids)) &&
-                   (oids.count == 1u) &&
+                                          &oids))  &&
+                   (oids.count == 1u)              &&
                    (d_git_repo_same_oid(_world->repo,
                                         &oids.items[0],
                                         &_history->commits[0])),
@@ -3778,8 +3778,8 @@ d_tests_bases(
     d_tests_check( (d_git_repo_merge_base(_world->repo,
                                           &_history->commits[4],
                                           &_history->commits[2],
-                                          &oids)) &&
-                   (oids.count == 1u) &&
+                                          &oids))  &&
+                   (oids.count == 1u)              &&
                    (d_git_repo_same_oid(_world->repo,
                                         &oids.items[0],
                                         &_history->commits[2])),
@@ -3871,8 +3871,8 @@ d_tests_objects(
                                "A U Thor",
                                8u) == 0),
                        "its author's name");
-        d_tests_check( (commit.author.time == 1000004000LL) &&
-                       (commit.author.offset == 60) &&
+        d_tests_check( (commit.author.time == 1000004000LL)  &&
+                       (commit.author.offset == 60)          &&
                        (strcmp(commit.author.zone,
                                "+0100") == 0),
                        "its author's time and zone");
@@ -4003,10 +4003,10 @@ d_tests_refs(
     d_tests_check( ( (d_git_repo_resolve(_world->repo,
                                          "HEAD",
                                          &oid,
-                                         &target))                &&
-                     (target)                                     &&
+                                         &target))     &&
+                     (target)                          &&
                      (strcmp(target,
-                             "refs/heads/main") == 0)             &&
+                             "refs/heads/main") == 0)  &&
                      (d_git_repo_same_oid(_world->repo,
                                           &oid,
                                           &_history->commits[4])) ),
@@ -4121,28 +4121,28 @@ d_tests_work_tree(
     const bool written =
         ( (d_tests_index(_world,
                          staged,
-                         3u)) &&
+                         3u))                        &&
           (d_tests_put_text(_world->top,
                             "a.txt",
-                            "two\n")) &&
+                            "two\n"))                &&
           (d_tests_put_text(_world->top,
                             "b.txt",
-                            "b changed\n")) &&
+                            "b changed\n"))          &&
           (d_tests_put_text(_world->top,
                             "u.txt",
-                            "new\n")) &&
+                            "new\n"))                &&
           (d_tests_put_text(_world->top,
                             "x.log",
-                            "log\n")) &&
+                            "log\n"))                &&
           (d_tests_put_text(_world->top,
                             "new/f.txt",
-                            "f\n")) &&
+                            "f\n"))                  &&
           (d_tests_put_text(_world->top,
                             ".gitignore",
-                            "*.log\n")) &&
+                            "*.log\n"))              &&
           (d_tests_put_text(_world->top,
                             ".gitattributes",
-                            "*.txt text eol=lf\n")) &&
+                            "*.txt text eol=lf\n"))  &&
           (d_tests_world_reopen(_world)) );
 
     d_tests_check(written,
@@ -4185,9 +4185,9 @@ d_tests_work_tree(
                       "status -uno");
     d_tests_check( ( (d_git_repo_ignored(_world->repo,
                                          "x.log",
-                                         &match)) &&
-                     (match.ignored)              &&
-                     (match.line == 1u)           &&
+                                         &match))  &&
+                     (match.ignored)               &&
+                     (match.line == 1u)            &&
                      (strcmp(match.file,
                              ".gitignore") == 0) ),
                    "x.log ignored by .gitignore:1");
@@ -4200,10 +4200,10 @@ d_tests_work_tree(
 
     d_tests_check( (d_git_repo_attributes(_world->repo,
                                           "d/e.txt",
-                                          &values)) &&
+                                          &values))                &&
                    ( (eol = d_git_text_value_of(&values,
-                                                "eol")) != NULL ) &&
-                   (eol->value_length == 2u) &&
+                                                "eol")) != NULL )  &&
+                   (eol->value_length == 2u)                       &&
                    (memcmp(eol->value,
                            "lf",
                            2u) == 0),
@@ -4580,9 +4580,9 @@ d_tests_walk(
         {
             // objects and refs hold nothing a text walk reads
             if ( (strcmp(names[at],
-                         "objects") != 0) &&
+                         "objects") != 0)  &&
                  (strcmp(names[at],
-                         "refs") != 0) &&
+                         "refs") != 0)     &&
                  (strcmp(names[at],
                          "logs") != 0) )
             {
@@ -4634,9 +4634,9 @@ d_tests_sound(
         const struct dj_git_text_line* const record = &_text->lines[line];
 
         // in order, its parts within it
-        if ( (record->start != at) ||
-             (record->end < record->start) ||
-             (record->next < record->end) ||
+        if ( (record->start != at)          ||
+             (record->end < record->start)  ||
+             (record->next < record->end)   ||
              (record->next > _text->length) )
         {
             *_why = "lines out of order";
@@ -4661,10 +4661,10 @@ d_tests_sound(
         const struct dj_git_text_pattern* const pattern = &_text->patterns[p];
 
         // its line holds it
-        if ( (pattern->line >= _text->line_count) ||
-             (_text->lines[pattern->line].pattern != p) ||
-             (pattern->start < _text->lines[pattern->line].start) ||
-             (pattern->end > _text->lines[pattern->line].end) ||
+        if ( (pattern->line >= _text->line_count)                  ||
+             (_text->lines[pattern->line].pattern != p)            ||
+             (pattern->start < _text->lines[pattern->line].start)  ||
+             (pattern->end > _text->lines[pattern->line].end)      ||
              ( (pattern->first_attribute + pattern->attribute_count)
                    > _text->attribute_count ) )
         {
@@ -4680,12 +4680,12 @@ d_tests_sound(
         const struct dj_git_text_entry* const entry = &_text->entries[e];
 
         // its lines, its span and its section
-        if ( (entry->last_line < entry->line)                   ||
-             (entry->last_line >= _text->line_count)            ||
-             (entry->start < _text->lines[entry->line].start)   ||
-             (entry->end > _text->lines[entry->last_line].next) ||
+        if ( (entry->last_line < entry->line)                    ||
+             (entry->last_line >= _text->line_count)             ||
+             (entry->start < _text->lines[entry->line].start)    ||
+             (entry->end > _text->lines[entry->last_line].next)  ||
              ( (entry->section != D_GIT_TEXT_NONE)      &&
-               (entry->section >= _text->section_count) )       ||
+               (entry->section >= _text->section_count) )        ||
              ( (e > 0u)                                    &&
                (entry->start < _text->entries[e - 1u].end) ) )
         {
@@ -4787,9 +4787,9 @@ d_tests_corpus_file(
 
     // each of the first lines, set to itself, past a line git refused
     for (size_t at = 0u;
-         ( (doc)                             &&
-           (at < lines)                      &&
-           (at < 40u)                        &&
+         ( (doc)         &&
+           (at < lines)  &&
+           (at < 40u)    &&
            (text->broken == D_GIT_TEXT_NONE) );
          ++at)
     {
@@ -5025,8 +5025,8 @@ d_tests_corpus_repo(
     options.most      = 3000u;
 
     // the history walked, its commits and their trees read
-    if ( (revisions) &&
-         (options.revision_count > 0u) &&
+    if ( (revisions)                    &&
+         (options.revision_count > 0u)  &&
          (!d_git_repo_log(repo,
                           &options,
                           &commits)) )
@@ -5287,8 +5287,8 @@ d_tests_same_line(
                                                                  NULL);
     const size_t                         length = old->end - old->start;
 
-    return ( (old->kind == now->kind) &&
-             (length == (now->end - now->start)) &&
+    return ( (old->kind == now->kind)             &&
+             (length == (now->end - now->start))  &&
              (memcmp(&_before->text[old->start],
                      &text[now->start],
                      length)
@@ -5335,8 +5335,8 @@ d_tests_splice_kept(
 
     // the lines after, from the last
     for (size_t back = 1u;
-         ( (back <= _before->count) &&
-           (_before->lines[_before->count - back].start >= _end) &&
+         ( (back <= _before->count)                               &&
+           (_before->lines[_before->count - back].start >= _end)  &&
            (_before->lines[_before->count - back].start > 0u) );
          ++back)
     {
@@ -5380,11 +5380,11 @@ d_tests_fresh(
                                                                why,
                                                                sizeof(why));
 
-    same = ( (same) &&
-             (fresh.line_count == records->line_count) &&
-             (fresh.pattern_count == records->pattern_count) &&
-             (fresh.section_count == records->section_count) &&
-             (fresh.entry_count == records->entry_count) &&
+    same = ( (same)                                           &&
+             (fresh.line_count == records->line_count)        &&
+             (fresh.pattern_count == records->pattern_count)  &&
+             (fresh.section_count == records->section_count)  &&
+             (fresh.entry_count == records->entry_count)      &&
              (fresh.broken == records->broken) );
 
     // each line's kind and place
@@ -5393,8 +5393,8 @@ d_tests_fresh(
            (at < fresh.line_count) );
          ++at)
     {
-        same = ( (fresh.lines[at].kind == records->lines[at].kind) &&
-                 (fresh.lines[at].start == records->lines[at].start) &&
+        same = ( (fresh.lines[at].kind == records->lines[at].kind)    &&
+                 (fresh.lines[at].start == records->lines[at].start)  &&
                  (fresh.lines[at].next == records->lines[at].next) );
     }
 
@@ -5570,8 +5570,8 @@ d_tests_fuzz_text(
                          _name,
                          "the records are not the text's");
         }
-        else if ( (kept) &&
-                  (spliced) &&
+        else if ( (kept)     &&
+                  (spliced)  &&
                   (!d_tests_splice_kept(&before,
                                         doc,
                                         start,
@@ -5742,9 +5742,9 @@ d_tests_print_path(
                                 strlen(_path));
 
     // quoted for a blank too, when git's porcelain quotes one
-    if ( (_space) &&
-         (quoted.text) &&
-         (quoted.text[0] != '"') &&
+    if ( (_space)                 &&
+         (quoted.text)            &&
+         (quoted.text[0] != '"')  &&
          (strchr(_path,
                  ' ')) )
     {
@@ -6309,8 +6309,8 @@ d_tests_oracle_config(
 
     // each entry
     for (size_t at = 0u;
-         ( (text)                            &&
-           (text->broken == D_GIT_TEXT_NONE) &&
+         ( (text)                             &&
+           (text->broken == D_GIT_TEXT_NONE)  &&
            (at < text->entry_count) );
          ++at)
     {
@@ -6447,10 +6447,10 @@ d_tests_oracle(
     {
         status = ( (d_git_repo_rev(repo,
                                    _args[0],
-                                   &oid)) &&
+                                   &oid))      &&
                    (d_git_repo_read(repo,
                                     &oid,
-                                    &object)) &&
+                                    &object))  &&
                    (fwrite(object.data,
                            1u,
                            object.size,
@@ -6471,10 +6471,10 @@ d_tests_oracle(
     {
         status = ( (d_git_repo_rev(repo,
                                    _args[0],
-                                   &oid)) &&
+                                   &oid))    &&
                    (d_git_repo_rev(repo,
                                    _args[1],
-                                   &other)) &&
+                                   &other))  &&
                    (d_git_repo_merge_base(repo,
                                           &oid,
                                           &other,

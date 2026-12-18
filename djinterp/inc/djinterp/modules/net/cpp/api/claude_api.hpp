@@ -49,13 +49,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own: claude.hpp's.
+*   None: no knob of its own changes it. claude.hpp's.
 *
 *
 * path:      /inc/djinterp/modules/net/cpp/api/claude_api.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.17
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -263,8 +263,7 @@ struct DProcessingState
  * @param[in] _state  the state.
  * @return "in_progress", "canceling" or "ended"; "" for unknown.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 const char*
 to_string(
     DProcessingState::value _state
@@ -287,8 +286,7 @@ to_string(
  * @param[in] _token  the token.
  * @return the state; DProcessingState::unknown for a token it does not know.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DProcessingState::value
 processing_state_from_string(
     const std::string& _token
@@ -366,8 +364,7 @@ struct result_type
  * @param[in] _type  the type.
  * @return "succeeded", "errored", "canceled" or "expired"; "" for unknown.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 const char*
 to_string(
     result_type::value _type
@@ -391,8 +388,7 @@ to_string(
  * @param[in] _token  the token.
  * @return the type; result_type::unknown for a token it does not know.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 result_type::value
 result_type_from_string(
     const std::string& _token
@@ -787,8 +783,7 @@ struct DResult
  * Each line's custom_id and result type are extracted eagerly; the rest is read
  * lazily by the result accessors.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 std::vector<DResult>
 parse_results(
     const std::string& _jsonl
@@ -816,9 +811,9 @@ parse_results(
             r.line      = line;
             r.custom_id = internal::json_string(line,
                                                 "custom_id");
-            r.type      = result_type_from_string(
-                              internal::json_string(line,
-                                                    "type"));
+            r.type      =
+                result_type_from_string(internal::json_string(line,
+                                                              "type"));
 
             out.push_back(r);
         }
@@ -836,8 +831,7 @@ parse_results(
  *
  * Since batch results are unordered, callers reconcile by custom_id.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 const DResult*
 find_result(
     const std::vector<DResult>& _results,
@@ -900,8 +894,7 @@ struct DItem
  * @param[in] _id  the id.
  * @return true when it does.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 bool
 is_valid_custom_id(
     const std::string& _id
@@ -919,8 +912,8 @@ is_valid_custom_id(
     {
         const char c = _id[i];
 
-        const bool allowed = ( (::d_net_ascii_is_alnum(c)) ||
-                               (c == '-')                  ||
+        const bool allowed = ( (::d_net_ascii_is_alnum(c))  ||
+                               (c == '-')                   ||
                                (c == '_') );
 
         if (!allowed)
@@ -943,8 +936,7 @@ is_valid_custom_id(
  *
  * Ideal for bulk independent one-shot requests.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DItem
 user_item(
     const std::string& _custom_id,
@@ -972,8 +964,7 @@ user_item(
  * The streaming flag is forced off on each item's params, since batch requests
  * are never streamed.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 std::string
 build_create_body(
     const std::vector<DItem>& _items
@@ -1544,8 +1535,7 @@ struct DTurnResult
  * @return each turn sent and its response, in order, up to and including the
  *         first that failed.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 std::vector<DTurnResult>
 run_conversation(
     const DClient&                  _client,

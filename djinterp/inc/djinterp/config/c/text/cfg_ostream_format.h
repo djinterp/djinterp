@@ -48,8 +48,9 @@
 *
 * OPTIONS
 * -------
-*   None here: the locale for people is chosen per call (a dj_ostream_locale),
-* and the grouping per run (a dj_ostream_grouping).
+*   None: nothing in this header is chosen at run time. The locale for people is
+* chosen per call (a dj_ostream_locale), and the grouping per run (a
+* dj_ostream_grouping).
 *
 * CONFIGURATION
 * -------------
@@ -64,7 +65,7 @@
 * path:      /inc/djinterp/config/c/text/cfg_ostream_format.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

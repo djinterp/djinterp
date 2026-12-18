@@ -23,13 +23,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: it reads no knob.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/c/dmacro_token.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.01
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

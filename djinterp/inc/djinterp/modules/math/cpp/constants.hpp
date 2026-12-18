@@ -36,14 +36,15 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own: it compiles at every level from C++98, each constant a
-* constant expression from C++11 and a variable template from C++14.
+*   None: no knob of its own changes it. It compiles at every level from C++98,
+* each constant a constant expression from C++11 and a variable template from
+* C++14.
 *
 *
 * path:      /inc/djinterp/modules/math/cpp/constants.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.04
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

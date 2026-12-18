@@ -42,9 +42,9 @@ namespace
         const mock_signature& _s
     )
     {
-        return ( (progress_name(_s.progress)       != nullptr) &&
-                 (arity_name(_s.arity)             != nullptr) &&
-                 (iteration_name(_s.iteration)     != nullptr) &&
+        return ( (progress_name(_s.progress)       != nullptr)  &&
+                 (arity_name(_s.arity)             != nullptr)  &&
+                 (iteration_name(_s.iteration)     != nullptr)  &&
                  (reclamation_name(_s.reclamation) != nullptr) );
     }
 }
@@ -60,15 +60,15 @@ bool tests_the_four_enums_are_distinct_types()
 {
     D_CONSTEXPR bool distinct =
         ( !std::is_same<DConcurrencyProgress::value,
-                        DConcurrencyArity::value>::value              &&
+                        DConcurrencyArity::value>::value       &&
           !std::is_same<DConcurrencyProgress::value,
-                        DIterationConsistency::value>::value          &&
+                        DIterationConsistency::value>::value   &&
           !std::is_same<DConcurrencyProgress::value,
-                        DReclamationObligation::value>::value         &&
+                        DReclamationObligation::value>::value  &&
           !std::is_same<DConcurrencyArity::value,
-                        DIterationConsistency::value>::value          &&
+                        DIterationConsistency::value>::value   &&
           !std::is_same<DConcurrencyArity::value,
-                        DReclamationObligation::value>::value         &&
+                        DReclamationObligation::value>::value  &&
           !std::is_same<DIterationConsistency::value,
                         DReclamationObligation::value>::value );
 
@@ -106,26 +106,26 @@ bool tests_the_enums_do_not_interconvert()
 
     D_CONSTEXPR bool iteration_holds =
         ( !std::is_convertible<DIterationConsistency::value,
-                               DConcurrencyProgress::value>::value   &&
+                               DConcurrencyProgress::value>::value  &&
           !std::is_convertible<DIterationConsistency::value,
-                               DConcurrencyArity::value>::value      &&
+                               DConcurrencyArity::value>::value     &&
           !std::is_convertible<DIterationConsistency::value,
                                DReclamationObligation::value>::value );
 
     D_CONSTEXPR bool reclamation_holds =
         ( !std::is_convertible<DReclamationObligation::value,
-                               DConcurrencyProgress::value>::value   &&
+                               DConcurrencyProgress::value>::value  &&
           !std::is_convertible<DReclamationObligation::value,
-                               DConcurrencyArity::value>::value      &&
+                               DConcurrencyArity::value>::value     &&
           !std::is_convertible<DReclamationObligation::value,
                                DIterationConsistency::value>::value );
 
     static_assert(progress_holds && arity_holds,
                   "the coordinates must not interconvert");
 
-    return ( progress_holds  &&
-             arity_holds     &&
-             iteration_holds &&
+    return ( progress_holds   &&
+             arity_holds      &&
+             iteration_holds  &&
              reclamation_holds );
 }
 
@@ -144,29 +144,29 @@ tests_coincident_values_are_not_coincident_types
 bool tests_coincident_values_are_not_coincident_types()
 {
     D_CONSTEXPR bool zeros_coincide =
-        ( (underlying(DConcurrencyProgress::sequential)      == 0) &&
-          (underlying(DConcurrencyArity::swmr)               == 0) &&
-          (underlying(DIterationConsistency::inconsistent)   == 0) &&
+        ( (underlying(DConcurrencyProgress::sequential)      == 0)  &&
+          (underlying(DConcurrencyArity::swmr)               == 0)  &&
+          (underlying(DIterationConsistency::inconsistent)   == 0)  &&
           (underlying(DReclamationObligation::none)          == 0) );
 
     D_CONSTEXPR bool twos_coincide =
-        ( (underlying(DConcurrencyProgress::lock_free)       == 2) &&
-          (underlying(DIterationConsistency::snapshot)       == 2) &&
+        ( (underlying(DConcurrencyProgress::lock_free)       == 2)  &&
+          (underlying(DIterationConsistency::snapshot)       == 2)  &&
           (underlying(DReclamationObligation::reference_count) == 2) );
 
     D_CONSTEXPR bool but_the_types_differ =
         ( !std::is_same<decltype(DConcurrencyProgress::sequential),
-                        decltype(DConcurrencyArity::swmr)>::value       &&
+                        decltype(DConcurrencyArity::swmr)>::value          &&
           !std::is_same<decltype(DConcurrencyProgress::lock_free),
-                        decltype(DIterationConsistency::snapshot)>::value &&
+                        decltype(DIterationConsistency::snapshot)>::value  &&
           !std::is_same<decltype(DIterationConsistency::inconsistent),
                         decltype(DReclamationObligation::none)>::value );
 
     static_assert(zeros_coincide && but_the_types_differ,
                   "coincident values must not make coincident coordinates");
 
-    return ( zeros_coincide      &&
-             twos_coincide       &&
+    return ( zeros_coincide  &&
+             twos_coincide   &&
              but_the_types_differ );
 }
 
@@ -183,19 +183,19 @@ tests_the_enums_are_not_arithmetic
 bool tests_the_enums_are_not_arithmetic()
 {
     D_CONSTEXPR bool are_enums =
-        ( std::is_enum<DConcurrencyProgress::value>::value      &&
-          std::is_enum<DConcurrencyArity::value>::value         &&
-          std::is_enum<DIterationConsistency::value>::value     &&
+        ( std::is_enum<DConcurrencyProgress::value>::value   &&
+          std::is_enum<DConcurrencyArity::value>::value      &&
+          std::is_enum<DIterationConsistency::value>::value  &&
           std::is_enum<DReclamationObligation::value>::value );
 
     D_CONSTEXPR bool not_arithmetic =
-        ( !std::is_arithmetic<DConcurrencyProgress::value>::value      &&
-          !std::is_arithmetic<DConcurrencyArity::value>::value         &&
-          !std::is_arithmetic<DIterationConsistency::value>::value     &&
-          !std::is_arithmetic<DReclamationObligation::value>::value    &&
-          !std::is_integral<DConcurrencyProgress::value>::value        &&
-          !std::is_integral<DConcurrencyArity::value>::value           &&
-          !std::is_integral<DIterationConsistency::value>::value       &&
+        ( !std::is_arithmetic<DConcurrencyProgress::value>::value    &&
+          !std::is_arithmetic<DConcurrencyArity::value>::value       &&
+          !std::is_arithmetic<DIterationConsistency::value>::value   &&
+          !std::is_arithmetic<DReclamationObligation::value>::value  &&
+          !std::is_integral<DConcurrencyProgress::value>::value      &&
+          !std::is_integral<DConcurrencyArity::value>::value         &&
+          !std::is_integral<DIterationConsistency::value>::value     &&
           !std::is_integral<DReclamationObligation::value>::value );
 
     D_CONSTEXPR bool no_truth_value =
@@ -207,8 +207,8 @@ bool tests_the_enums_are_not_arithmetic()
     static_assert(are_enums && not_arithmetic && no_truth_value,
                   "a coordinate must be a name, not a number");
 
-    return ( are_enums      &&
-             not_arithmetic &&
+    return ( are_enums       &&
+             not_arithmetic  &&
              no_truth_value );
 }
 
@@ -231,21 +231,21 @@ bool tests_the_vocabulary_composes_into_a_signature()
           DReclamationObligation::grace_period };
 
     const bool reads_back =
-        ( (rcu_like.progress    == DConcurrencyProgress::lock_free)     &&
-          (rcu_like.arity       == DConcurrencyArity::mwmr)             &&
-          (rcu_like.iteration   == DIterationConsistency::snapshot)     &&
+        ( (rcu_like.progress    == DConcurrencyProgress::lock_free)  &&
+          (rcu_like.arity       == DConcurrencyArity::mwmr)          &&
+          (rcu_like.iteration   == DIterationConsistency::snapshot)  &&
           (rcu_like.reclamation == DReclamationObligation::grace_period) );
 
     D_CONSTEXPR bool well_shaped =
-        ( std::is_trivially_copyable<mock_signature>::value &&
-          std::is_standard_layout<mock_signature>::value    &&
+        ( std::is_trivially_copyable<mock_signature>::value  &&
+          std::is_standard_layout<mock_signature>::value     &&
           (sizeof(mock_signature) == (4 * sizeof(int))) );
 
     static_assert(well_shaped,
                   "four coordinates must bundle into four ints");
 
-    return ( reads_back &&
-             well_shaped &&
+    return ( reads_back   &&
+             well_shaped  &&
              named_signature(rcu_like) );
 }
 
@@ -267,12 +267,12 @@ tests_a_strategy_to_signature_mapping_is_expressible
 bool tests_a_strategy_to_signature_mapping_is_expressible()
 {
     const bool every_tag_maps =
-        ( named_signature(mock_signature_of<DNoneStrategyTag>::value())   &&
-          named_signature(mock_signature_of<DLockedStrategyTag>::value()) &&
-          named_signature(mock_signature_of<DCowStrategyTag>::value())    &&
-          named_signature(mock_signature_of<DRcuStrategyTag>::value())    &&
-          named_signature(mock_signature_of<DAtomicStrategyTag>::value()) &&
-          named_signature(mock_signature_of<DHazardStrategyTag>::value()) &&
+        ( named_signature(mock_signature_of<DNoneStrategyTag>::value())    &&
+          named_signature(mock_signature_of<DLockedStrategyTag>::value())  &&
+          named_signature(mock_signature_of<DCowStrategyTag>::value())     &&
+          named_signature(mock_signature_of<DRcuStrategyTag>::value())     &&
+          named_signature(mock_signature_of<DAtomicStrategyTag>::value())  &&
+          named_signature(mock_signature_of<DHazardStrategyTag>::value())  &&
           named_signature(mock_signature_of<DHybridStrategyTag>::value()) );
 
     D_CONSTEXPR mock_signature unsynchronized =
@@ -280,10 +280,10 @@ bool tests_a_strategy_to_signature_mapping_is_expressible()
 
     D_CONSTEXPR bool none_sits_on_the_floor =
         ( (unsynchronized.progress ==
-           DConcurrencyProgress::sequential)                   &&
-          (unsynchronized.arity == DConcurrencyArity::swmr)    &&
+           DConcurrencyProgress::sequential)                 &&
+          (unsynchronized.arity == DConcurrencyArity::swmr)  &&
           (unsynchronized.iteration ==
-           DIterationConsistency::inconsistent)                &&
+           DIterationConsistency::inconsistent)              &&
           (unsynchronized.reclamation ==
            DReclamationObligation::none) );
 
@@ -297,8 +297,8 @@ bool tests_a_strategy_to_signature_mapping_is_expressible()
                   "the unsynchronized strategy must sit on the floor of every "
                   "coordinate");
 
-    return ( every_tag_maps         &&
-             none_sits_on_the_floor &&
+    return ( every_tag_maps          &&
+             none_sits_on_the_floor  &&
              the_disciplines_are_named_for_their_strategies );
 }
 
@@ -342,47 +342,47 @@ tests_every_enumerator_is_reachable
 bool tests_every_enumerator_is_reachable()
 {
     D_CONSTEXPR bool values =
-        ( (underlying(DConcurrencyProgress::sequential)          == 0) &&
-          (underlying(DConcurrencyProgress::blocking)            == 1) &&
-          (underlying(DConcurrencyProgress::lock_free)           == 2) &&
-          (underlying(DConcurrencyProgress::wait_free)           == 3) &&
+        ( (underlying(DConcurrencyProgress::sequential)          == 0)  &&
+          (underlying(DConcurrencyProgress::blocking)            == 1)  &&
+          (underlying(DConcurrencyProgress::lock_free)           == 2)  &&
+          (underlying(DConcurrencyProgress::wait_free)           == 3)  &&
 
-          (underlying(DConcurrencyArity::swmr)                   == 0) &&
-          (underlying(DConcurrencyArity::mwmr)                   == 1) &&
+          (underlying(DConcurrencyArity::swmr)                   == 0)  &&
+          (underlying(DConcurrencyArity::mwmr)                   == 1)  &&
 
-          (underlying(DIterationConsistency::inconsistent)       == 0) &&
-          (underlying(DIterationConsistency::weakly_consistent)  == 1) &&
-          (underlying(DIterationConsistency::snapshot)           == 2) &&
+          (underlying(DIterationConsistency::inconsistent)       == 0)  &&
+          (underlying(DIterationConsistency::weakly_consistent)  == 1)  &&
+          (underlying(DIterationConsistency::snapshot)           == 2)  &&
 
-          (underlying(DReclamationObligation::none)              == 0) &&
-          (underlying(DReclamationObligation::individual)        == 1) &&
-          (underlying(DReclamationObligation::reference_count)   == 2) &&
-          (underlying(DReclamationObligation::grace_period)      == 3) &&
-          (underlying(DReclamationObligation::hazard)            == 4) &&
+          (underlying(DReclamationObligation::none)              == 0)  &&
+          (underlying(DReclamationObligation::individual)        == 1)  &&
+          (underlying(DReclamationObligation::reference_count)   == 2)  &&
+          (underlying(DReclamationObligation::grace_period)      == 3)  &&
+          (underlying(DReclamationObligation::hazard)            == 4)  &&
           (underlying(DReclamationObligation::collector)         == 5) );
 
     const bool names =
-        ( (progress_name(DConcurrencyProgress::sequential)       != nullptr) &&
-          (progress_name(DConcurrencyProgress::blocking)         != nullptr) &&
-          (progress_name(DConcurrencyProgress::lock_free)        != nullptr) &&
-          (progress_name(DConcurrencyProgress::wait_free)        != nullptr) &&
+        ( (progress_name(DConcurrencyProgress::sequential)       != nullptr)  &&
+          (progress_name(DConcurrencyProgress::blocking)         != nullptr)  &&
+          (progress_name(DConcurrencyProgress::lock_free)        != nullptr)  &&
+          (progress_name(DConcurrencyProgress::wait_free)        != nullptr)  &&
 
-          (arity_name(DConcurrencyArity::swmr)                   != nullptr) &&
-          (arity_name(DConcurrencyArity::mwmr)                   != nullptr) &&
+          (arity_name(DConcurrencyArity::swmr)                   != nullptr)  &&
+          (arity_name(DConcurrencyArity::mwmr)                   != nullptr)  &&
 
-          (iteration_name(DIterationConsistency::inconsistent)   != nullptr) &&
+          (iteration_name(DIterationConsistency::inconsistent)   != nullptr)  &&
           (iteration_name(
-               DIterationConsistency::weakly_consistent)         != nullptr) &&
-          (iteration_name(DIterationConsistency::snapshot)       != nullptr) &&
+               DIterationConsistency::weakly_consistent)         != nullptr)  &&
+          (iteration_name(DIterationConsistency::snapshot)       != nullptr)  &&
 
-          (reclamation_name(DReclamationObligation::none)        != nullptr) &&
+          (reclamation_name(DReclamationObligation::none)        != nullptr)  &&
           (reclamation_name(
-               DReclamationObligation::individual)               != nullptr) &&
+               DReclamationObligation::individual)               != nullptr)  &&
           (reclamation_name(
-               DReclamationObligation::reference_count)          != nullptr) &&
+               DReclamationObligation::reference_count)          != nullptr)  &&
           (reclamation_name(
-               DReclamationObligation::grace_period)             != nullptr) &&
-          (reclamation_name(DReclamationObligation::hazard)      != nullptr) &&
+               DReclamationObligation::grace_period)             != nullptr)  &&
+          (reclamation_name(DReclamationObligation::hazard)      != nullptr)  &&
           (reclamation_name(
                DReclamationObligation::collector)                != nullptr) );
 
@@ -406,10 +406,10 @@ tests_the_vocabulary_needs_no_trait_header
 */
 bool tests_the_vocabulary_needs_no_trait_header()
 {
-#if ( defined(DJINTERP_CONCURRENCY_STRATEGY_TRAITS_)           || \
-      defined(DJINTERP_SYNC_CONCURRENCY_STRATEGY_TRAITS_)      || \
-      defined(DJINTERP_CONTAINER_TRAITS_CONCURRENCY_STRATEGY_TRAITS_HPP) || \
-      defined(DJINTERP_CONTAINER_TRAITS_THREADSAFE_CONTAINER_TRAITS_HPP) ||    \
+#if ( defined(DJINTERP_CONCURRENCY_STRATEGY_TRAITS_)                      || \
+      defined(DJINTERP_SYNC_CONCURRENCY_STRATEGY_TRAITS_)                 || \
+      defined(DJINTERP_CONTAINER_TRAITS_CONCURRENCY_STRATEGY_TRAITS_HPP)  || \
+      defined(DJINTERP_CONTAINER_TRAITS_THREADSAFE_CONTAINER_TRAITS_HPP)  ||   \
       defined(DJINTERP_CONTAINER_THREADSAFE_CONTAINER_TRAITS_) )
     const bool no_trait_header = false;
 #else

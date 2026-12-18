@@ -29,7 +29,7 @@
 *
 * OPTIONS
 * -------
-*   None: a pool is storage.
+*   None: nothing in this header is chosen at run time. A pool is storage.
 *
 * CONFIGURATION
 * -------------
@@ -40,7 +40,7 @@
 * path:      /inc/djinterp/modules/parse/c/pool.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -283,9 +283,9 @@ d_parse_pool_length(
 )
 {
     // reject a missing pool, an unset index, and one past the table
-    if ( (!_pool)                   ||
-         (!_pool->entries)          ||
-         (_index >= _pool->count)   )
+    if ( (!_pool)                  ||
+         (!_pool->entries)         ||
+         (_index >= _pool->count)  )
     {
         return 0u;
     }
@@ -308,10 +308,10 @@ d_parse_pool_data(
 )
 {
     // reject a missing pool, absent storage, and an index past the table
-    if ( (!_pool)                   ||
-         (!_pool->entries)          ||
-         (!_pool->bytes)            ||
-         (_index >= _pool->count)   )
+    if ( (!_pool)                  ||
+         (!_pool->entries)         ||
+         (!_pool->bytes)           ||
+         (_index >= _pool->count)  )
     {
         return NULL;
     }

@@ -49,12 +49,9 @@
 *     }
 * face::rows (db_face.hpp) holds the rows a query or a statement returned.
 * Finalize a statement before closing its connection.
-*   The members that forward are generated, by scripts/gen_db_face.py from the
-* layer's prototypes and scripts/db_face/mariadb_face.hpp.in, and keep the C
-* functions' contracts, in the headers each part names; those written by
-* hand in the template - the ones that connect, close or hand over the
-* connection or the statement - carry their own. Edit the template, not
-* this file.
+*   The members that forward keep the C functions' contracts, in the headers
+* each part names; the ones that connect, close or hand over the connection or
+* the statement carry their own. Each is written by hand.
 *
 * HOW TO USE
 * ----------
@@ -1130,13 +1127,12 @@ public:
     ) D_NOEXCEPT
     {
         struct dj_mariadb* made   = D_NULLPTR;
-        const int         result = d_mariadb_connect_with_start(
-                                       _options,
-                                       _settings,
-                                       _count,
-                                       &made,
-                                       &_pending,
-                                       _message.out());
+        const int         result = d_mariadb_connect_with_start(_options,
+                                                                _settings,
+                                                                _count,
+                                                                &made,
+                                                                &_pending,
+                                                                _message.out());
 
         return m_take_started(result, made);
     }
@@ -1249,11 +1245,10 @@ public:
     ) D_NOEXCEPT
     {
         struct dj_mariadb* db     = m_db;
-        const int         result = d_mariadb_connect_continue(
-                                       &db,
-                                       _events,
-                                       &_pending,
-                                       _message.out());
+        const int         result = d_mariadb_connect_continue(&db,
+                                                              _events,
+                                                              &_pending,
+                                                              _message.out());
 
         m_db = db;
 
@@ -1366,11 +1361,10 @@ public:
     ) D_NOEXCEPT
     {
         struct dj_mariadb* db     = m_db;
-        const int         result = d_mariadb_cancel_continue(
-                                       &db,
-                                       _events,
-                                       &_pending,
-                                       _message.out());
+        const int         result = d_mariadb_cancel_continue(&db,
+                                                             _events,
+                                                             &_pending,
+                                                             _message.out());
 
         m_db = db;
 

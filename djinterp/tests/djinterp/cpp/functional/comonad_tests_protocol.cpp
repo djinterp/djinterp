@@ -115,9 +115,9 @@ bool tests_is_comonad_cvref_decays()
     const bool kv_volatile    = ::djinterp::is_comonad< volatile ::djinterp::DKvPair<int, int> >::value;
     const bool ident_cref     = ::djinterp::is_comonad< const ident<int>& >::value;
 
-    return ( pair_const_ref &&
-             pair_rvalue    &&
-             kv_volatile    &&
+    return ( pair_const_ref  &&
+             pair_rvalue     &&
+             kv_volatile     &&
              ident_cref );
 }
 
@@ -216,8 +216,8 @@ tests_is_comonad_v
 static
 bool tests_is_comonad_v()
 {
-    return ( ::djinterp::is_comonad_v< std::pair<std::string, int> > &&
-             ::djinterp::is_comonad_v< ident<int> >                  &&
+    return ( ::djinterp::is_comonad_v< std::pair<std::string, int> >  &&
+             ::djinterp::is_comonad_v< ident<int> >                   &&
              (!::djinterp::is_comonad_v<int>) );
 }
 

@@ -144,8 +144,7 @@ namespace arangodb {
             , m_wait_for_sync(false)
             , m_return_new(false)
             , m_return_old(false)
-        {
-        }
+        {}
 
         // arango_table(connection, name)
         //   constructor: binds to an ArangoDB connection and
@@ -162,8 +161,7 @@ namespace arangodb {
                 , m_wait_for_sync(false)
                 , m_return_new(false)
                 , m_return_old(false)
-        {
-        }
+        {}
 
         // arango_table(connection, schema)
         //   constructor: binds with an explicit projection schema.
@@ -179,8 +177,7 @@ namespace arangodb {
                 , m_wait_for_sync(false)
                 , m_return_new(false)
                 , m_return_old(false)
-        {
-        }
+        {}
 
         // arango_table(connection, schema, sync)
         //   constructor: binds with schema and sync policy.
@@ -198,8 +195,7 @@ namespace arangodb {
                 , m_wait_for_sync(false)
                 , m_return_new(false)
                 , m_return_old(false)
-        {
-        }
+        {}
 
         ~arango_table() override = default;
 
@@ -377,10 +373,16 @@ namespace arangodb {
 
         // document_count
         //   function: returns the total count of documents in the
-        // backing collection (unfiltered).
-        re_std::int64_t document_count()
+        // backing collection (unfiltered). Each of these operations fails
+        // as database_table's members do.
+        D_NODISCARD DResult<re_std::int64_t> document_count()
         {
-            this->validate_connected("document_count");
+            DResult<void> ready = this->validate_connected("document_count");
+
+            if (!ready)
+            {
+                return internal::fail(std::move(ready.error()));
+            }
 
             return this->m_connection->collection_count(
                 collection_name());
@@ -389,41 +391,50 @@ namespace arangodb {
         // truncate_collection
         //   function: removes all documents from the collection,
         // preserving indexes and collection metadata.
-        void truncate_collection()
+        D_NODISCARD DResult<void> truncate_collection()
         {
-            this->validate_connected("truncate_collection");
+            DResult<void> ready =
+                this->validate_connected("truncate_collection");
 
-            this->m_connection->truncate_collection(
+            if (!ready)
+            {
+                return ready;
+            }
+
+            return this->m_connection->truncate_collection(
                 collection_name());
-
-            return;
         }
 
         // drop_collection
         //   function: drops the backing collection. Analogous to
         // DROP TABLE.
-        void drop_collection()
+        D_NODISCARD DResult<void> drop_collection()
         {
-            this->validate_connected("drop_collection");
+            DResult<void> ready = this->validate_connected("drop_collection");
 
-            this->m_connection->drop_collection(collection_name());
+            if (!ready)
+            {
+                return ready;
+            }
 
-            return;
+            return this->m_connection->drop_collection(collection_name());
         }
 
         // create_index
         //   function: creates an ArangoDB index on the backing
         // collection. _index_json is the full index definition
         // document (e.g. '{"type": "persistent", "fields": ["name"]}').
-        void create_index(const std::string& _index_json)
+        D_NODISCARD DResult<void> create_index(const std::string& _index_json)
         {
-            this->validate_connected("create_index");
+            DResult<void> ready = this->validate_connected("create_index");
 
-            this->m_connection->create_index(
-                collection_name(),
-                _index_json);
+            if (!ready)
+            {
+                return ready;
+            }
 
-            return;
+            return this->m_connection->create_index(collection_name(),
+                                                    _index_json);
         }
 
     protected:

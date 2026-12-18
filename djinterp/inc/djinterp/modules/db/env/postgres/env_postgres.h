@@ -177,7 +177,7 @@ TABLE OF CONTENTS
          3.  D_ENV_PG_HAS_DEFAULT_PARTITION
          4.  D_ENV_PG_HAS_PARTITION_PRUNING
          5.  D_ENV_PG_HAS_PARTITION_FOREIGN_KEY
-         6.  D_ENV_PG_HAS_ATTACH_PARTITION_CONCURRENTLY
+         6.  D_ENV_PG_HAS_DETACH_PARTITION_CONCURRENTLY
 11. REPLICATION AND HIGH AVAILABILITY
     ---------------------------------
     1.  Replication and high availability
@@ -338,7 +338,7 @@ TABLE OF CONTENTS
 // where __has_include can find it. D_ENV_DB_HAS_POSTGRESQL_CLIENT_CPP follows
 // it unless pre-defined.
 #if ( (D_CFG_IS_ON(D_CFG_ENV_USING_POSTGRESQL)) &&                             \
-      (defined(__cplusplus)) )
+      defined(__cplusplus) )
 
     #if defined(__has_include)
         #if __has_include(D_CFG_ENV_POSTGRESQL_CPP_PATH)
@@ -462,14 +462,18 @@ TABLE OF CONTENTS
     // D_CFG_ENV_USING_POSTGRESQL was not enabled the sentinel is 0 and we
     // skip cleanly (no reference to PG_VERSION_NUM).
     #if ( (D_ENV_POSTGRESQL_HEADER_INCLUDED) &&                                \
-          (defined(PG_VERSION_NUM)) )
+          defined(PG_VERSION_NUM) )
         #define D_ENV_PG_DETECTED              1
         #define D_ENV_PG_VERSION_ID            PG_VERSION_NUM
         #define D_ENV_PG_VERSION_MAJOR                                         \
             D_ENV_PG_DECODE_MAJOR(PG_VERSION_NUM)
 
-        // post-10: "minor" in old sense does not exist; the second
-        // component is the patch release.
+        // D_ENV_PG_VERSION_RELEASE
+        // D_ENV_PG_VERSION_MINOR_LEGACY
+        // D_ENV_PG_IS_LEGACY_VERSIONING
+        //   detection: the release within the major version, PG_VERSION_NUM's
+        // last part; before 10, whose versions had three parts (9.6.24), the
+        // old minor version too, and 1 for legacy versioning.
         #if (PG_VERSION_NUM >= D_ENV_PG_VERSION_10)
             #define D_ENV_PG_VERSION_RELEASE                                   \
                 D_ENV_PG_DECODE_PATCH(PG_VERSION_NUM)
@@ -482,16 +486,24 @@ TABLE OF CONTENTS
             #define D_ENV_PG_IS_LEGACY_VERSIONING 1
         #endif
 
+        // D_ENV_PG_VERSION_STRING
+        //   detection: PG_VERSION, the release as text, or "unknown" where
+        // pg_config.h gives only the number.
         #ifdef PG_VERSION
             #define D_ENV_PG_VERSION_STRING    PG_VERSION
         #else
             #define D_ENV_PG_VERSION_STRING    "unknown"
         #endif  // PG_VERSION
     #elif ( (D_ENV_POSTGRESQL_HEADER_INCLUDED) &&                              \
-            (defined(LIBPQ_HAS_PIPELINING)) )
+            defined(LIBPQ_HAS_PIPELINING) )
         // libpq's header alone: the release its feature macros reach
         #define D_ENV_PG_DETECTED              1
         #define D_ENV_PG_VERSION_IS_LOWER_BOUND 1
+
+        // D_ENV_PG_VERSION_ID
+        // D_ENV_PG_VERSION_STRING
+        //   detection: the lowest release the header's LIBPQ_HAS_* macros
+        // reach, encoded and as text.
         #if defined(LIBPQ_HAS_GET_THREAD_LOCK)
             #define D_ENV_PG_VERSION_ID        D_ENV_PG_VERSION_19
             #define D_ENV_PG_VERSION_STRING    "19 or later"
@@ -508,6 +520,10 @@ TABLE OF CONTENTS
             #define D_ENV_PG_VERSION_ID        D_ENV_PG_VERSION_14
             #define D_ENV_PG_VERSION_STRING    "14 or later"
         #endif
+
+        // D_ENV_PG_VERSION_MAJOR
+        //   detection: that release's major version; _RELEASE reads 0, and
+        // _IS_LEGACY_VERSIONING 0, since the header is 14's or later.
         #define D_ENV_PG_VERSION_MAJOR                                         \
             D_ENV_PG_DECODE_MAJOR(D_ENV_PG_VERSION_ID)
         #define D_ENV_PG_VERSION_RELEASE       0
@@ -658,7 +674,6 @@ TABLE OF CONTENTS
 
 // 4.1    Comparisons
 //------------------------------------------------------------------------------
-
     // 4.1.1
     // D_ENV_PG_VERSION_AT_LEAST_NUM
     //   macro: 1 if the detected version is at least ver_num, a raw
@@ -839,8 +854,8 @@ TABLE OF CONTENTS
     //   feature: 1 unless pre-defined. USE_SSL or USE_OPENSSL confirm SSL
     // support; otherwise it is assumed, as most packages build libpq with SSL.
     #ifndef D_ENV_PG_HAS_SSL
-        #if ( (defined(USE_SSL)) ||                                            \
-              (defined(USE_OPENSSL)) )
+        #if ( defined(USE_SSL) ||                                              \
+              defined(USE_OPENSSL) )
             #define D_ENV_PG_HAS_SSL 1
         #else
             // assumed: most packages build libpq with SSL
@@ -1304,10 +1319,9 @@ TABLE OF CONTENTS
         D_ENV_PG_AT_LEAST(12)
 
     // 10.1.6
-    // D_ENV_PG_HAS_ATTACH_PARTITION_CONCURRENTLY
-    //   feature: ALTER TABLE ... ATTACH PARTITION ... CONCURRENTLY.
-    // Note: not yet available as of PostgreSQL 17; detach concurrently
-    // was introduced in 14.
+    // D_ENV_PG_HAS_DETACH_PARTITION_CONCURRENTLY
+    //   feature: ALTER TABLE ... DETACH PARTITION ... CONCURRENTLY, from
+    // PostgreSQL 14. ATTACH PARTITION has no CONCURRENTLY form.
     #define D_ENV_PG_HAS_DETACH_PARTITION_CONCURRENTLY                         \
         D_ENV_PG_AT_LEAST(14)
 
@@ -1544,8 +1558,8 @@ TABLE OF CONTENTS
     // D_ENV_PG_HAS_POSTGIS
     //   feature: detect if PostGIS extension headers are included.
     #ifndef D_ENV_PG_HAS_POSTGIS
-        #if ( (defined(POSTGIS_VERSION)) ||                                    \
-              (defined(POSTGIS_LIB_VERSION)) )
+        #if ( defined(POSTGIS_VERSION) ||                                      \
+              defined(POSTGIS_LIB_VERSION) )
             #define D_ENV_PG_HAS_POSTGIS 1
         #else
             #define D_ENV_PG_HAS_POSTGIS 0
@@ -1791,11 +1805,11 @@ TABLE OF CONTENTS
     //   macro: evaluates to 1 if CTEs, window functions, LATERAL,
     // UPSERT, MERGE, and row-level security are all available.
     #define D_ENV_PG_HAS_MODERN_SQL                                            \
-        ( (D_ENV_PG_HAS_CTE)              &&                                   \
-          (D_ENV_PG_HAS_WINDOW_FUNCTIONS) &&                                   \
-          (D_ENV_PG_HAS_LATERAL)          &&                                   \
-          (D_ENV_PG_HAS_UPSERT)           &&                                   \
-          (D_ENV_PG_HAS_MERGE)            &&                                   \
+        ( (D_ENV_PG_HAS_CTE)               &&                                  \
+          (D_ENV_PG_HAS_WINDOW_FUNCTIONS)  &&                                  \
+          (D_ENV_PG_HAS_LATERAL)           &&                                  \
+          (D_ENV_PG_HAS_UPSERT)            &&                                  \
+          (D_ENV_PG_HAS_MERGE)             &&                                  \
           (D_ENV_PG_HAS_ROW_LEVEL_SECURITY) )
 
     // 20.1.2
@@ -1803,9 +1817,9 @@ TABLE OF CONTENTS
     //   macro: evaluates to 1 if JSONB, JSON path queries, subscripting,
     // and SQL/JSON constructors are all available.
     #define D_ENV_PG_HAS_MODERN_JSON                                           \
-        ( (D_ENV_PG_HAS_JSONB)           &&                                    \
-          (D_ENV_PG_HAS_JSONPATH)        &&                                    \
-          (D_ENV_PG_HAS_JSONB_SUBSCRIPT) &&                                    \
+        ( (D_ENV_PG_HAS_JSONB)            &&                                   \
+          (D_ENV_PG_HAS_JSONPATH)         &&                                   \
+          (D_ENV_PG_HAS_JSONB_SUBSCRIPT)  &&                                   \
           (D_ENV_PG_HAS_SQLJSON_CONSTRUCTORS) )
 
     // 20.1.3
@@ -1813,9 +1827,9 @@ TABLE OF CONTENTS
     //   macro: evaluates to 1 if declarative partitioning with hash,
     // default partitions, and foreign keys are all available.
     #define D_ENV_PG_HAS_MODERN_PARTITIONING                                   \
-        ( (D_ENV_PG_HAS_DECLARATIVE_PARTITIONING) &&                           \
-          (D_ENV_PG_HAS_HASH_PARTITIONING)        &&                           \
-          (D_ENV_PG_HAS_DEFAULT_PARTITION)        &&                           \
+        ( (D_ENV_PG_HAS_DECLARATIVE_PARTITIONING)  &&                          \
+          (D_ENV_PG_HAS_HASH_PARTITIONING)         &&                          \
+          (D_ENV_PG_HAS_DEFAULT_PARTITION)         &&                          \
           (D_ENV_PG_HAS_PARTITION_FOREIGN_KEY) )
 
     // 20.1.4
@@ -1823,9 +1837,9 @@ TABLE OF CONTENTS
     //   macro: evaluates to 1 if logical replication with column lists,
     // row filters, and replication slots are all available.
     #define D_ENV_PG_HAS_MODERN_REPLICATION                                    \
-        ( (D_ENV_PG_HAS_LOGICAL_REPL)            &&                            \
-          (D_ENV_PG_HAS_LOGICAL_REPL_COLUMNS)    &&                            \
-          (D_ENV_PG_HAS_LOGICAL_REPL_ROW_FILTER) &&                            \
+        ( (D_ENV_PG_HAS_LOGICAL_REPL)             &&                           \
+          (D_ENV_PG_HAS_LOGICAL_REPL_COLUMNS)     &&                           \
+          (D_ENV_PG_HAS_LOGICAL_REPL_ROW_FILTER)  &&                           \
           (D_ENV_PG_HAS_REPLICATION_SLOTS) )
 
     // 20.1.5
@@ -1833,9 +1847,9 @@ TABLE OF CONTENTS
     //   macro: evaluates to 1 if parallel query, JIT, memoize, and
     // incremental sort are all available.
     #define D_ENV_PG_HAS_MODERN_OPTIMIZER                                      \
-        ( (D_ENV_PG_HAS_PARALLEL_QUERY) &&                                     \
-          (D_ENV_PG_HAS_JIT)            &&                                     \
-          (D_ENV_PG_HAS_MEMOIZE)        &&                                     \
+        ( (D_ENV_PG_HAS_PARALLEL_QUERY)  &&                                    \
+          (D_ENV_PG_HAS_JIT)             &&                                    \
+          (D_ENV_PG_HAS_MEMOIZE)         &&                                    \
           (D_ENV_PG_HAS_INCREMENTAL_SORT) )
 
     // 20.1.6
@@ -1851,18 +1865,18 @@ TABLE OF CONTENTS
     //   macro: evaluates to 1 if the PostgreSQL version has all "modern"
     // capabilities (roughly PostgreSQL 16+ with comprehensive features).
     #define D_ENV_PG_IS_FULLY_MODERN                                           \
-        ( (D_ENV_PG_HAS_MODERN_SQL)          &&                                \
-          (D_ENV_PG_HAS_MODERN_JSON)         &&                                \
-          (D_ENV_PG_HAS_MODERN_PARTITIONING) &&                                \
-          (D_ENV_PG_HAS_MODERN_REPLICATION)  &&                                \
-          (D_ENV_PG_HAS_MODERN_OPTIMIZER)    &&                                \
+        ( (D_ENV_PG_HAS_MODERN_SQL)           &&                               \
+          (D_ENV_PG_HAS_MODERN_JSON)          &&                               \
+          (D_ENV_PG_HAS_MODERN_PARTITIONING)  &&                               \
+          (D_ENV_PG_HAS_MODERN_REPLICATION)   &&                               \
+          (D_ENV_PG_HAS_MODERN_OPTIMIZER)     &&                               \
           (D_ENV_PG_HAS_MODERN_AUTH) )
 
 #else
-    // decision 92 of the register: without PostgreSQL, every macro sections
-    // 4 to 20 define is defined, as 0, the comparisons for any version among
-    // them, so that #if and code may read each whatever the build; a flag
-    // a build may pre-define keeps its value
+    // D_ENV_PG_<NAME>
+    //   macro: decision 92 of the register: without PostgreSQL, every macro
+    // sections 4 to 20 define is defined, as 0, the comparisons for any version
+    // among them, so that #if and code may read each whatever the build.
     #define D_ENV_PG_VERSION_AT_LEAST_NUM(ver_num) 0
     #define D_ENV_PG_VERSION_BELOW_NUM(ver_num) 0
     #define D_ENV_PG_VERSION_IN_RANGE_NUM(min_ver, max_ver) 0
@@ -1893,24 +1907,12 @@ TABLE OF CONTENTS
     #define D_ENV_PG_HAS_LIBPQ_PREPARE 0
     #define D_ENV_PG_HAS_LIBPQ_NOTICE_RECEIVER 0
     #define D_ENV_PG_HAS_LIBPQ_COPY_BOTH 0
-    #ifndef D_ENV_PG_HAS_SSL
-        #define D_ENV_PG_HAS_SSL 0
-    #endif  // D_ENV_PG_HAS_SSL
     #define D_ENV_PG_HAS_SCRAM_SHA_256 0
     #define D_ENV_PG_DEFAULT_AUTH_IS_SCRAM 0
     #define D_ENV_PG_HAS_AUTH_PEER 0
     #define D_ENV_PG_HAS_AUTH_CERT 0
-    #ifndef D_ENV_PG_HAS_AUTH_GSS
-        #define D_ENV_PG_HAS_AUTH_GSS 0
-    #endif  // D_ENV_PG_HAS_AUTH_GSS
     #define D_ENV_PG_HAS_GSS_ENC 0
-    #ifndef D_ENV_PG_HAS_AUTH_LDAP
-        #define D_ENV_PG_HAS_AUTH_LDAP 0
-    #endif  // D_ENV_PG_HAS_AUTH_LDAP
     #define D_ENV_PG_HAS_AUTH_RADIUS 0
-    #ifndef D_ENV_PG_HAS_AUTH_PAM
-        #define D_ENV_PG_HAS_AUTH_PAM 0
-    #endif  // D_ENV_PG_HAS_AUTH_PAM
     #define D_ENV_PG_HAS_CHANNEL_BINDING 0
     #define D_ENV_PG_HAS_CLIENTCERT_OPTION 0
     #define D_ENV_PG_HAS_JSON 0
@@ -1986,6 +1988,50 @@ TABLE OF CONTENTS
     #define D_ENV_PG_HAS_FDW_AGG_PUSH 0
     #define D_ENV_PG_HAS_PLPGSQL 0
     #define D_ENV_PG_HAS_EVENT_TRIGGERS 0
+    #define D_ENV_PG_HAS_VACUUM_FULL_CONCURRENT 0
+    #define D_ENV_PG_HAS_AUTOVACUUM 0
+    #define D_ENV_PG_HAS_TOAST 0
+    #define D_ENV_PG_HAS_HEAP_TABLE_AM 0
+    #define D_ENV_PG_HAS_WAL_COMPRESSION 0
+    #define D_ENV_PG_HAS_WAL_COMPRESSION_LZ4 0
+    #define D_ENV_PG_HAS_WAL_SUMMARIZER 0
+    #define D_ENV_PG_HAS_JIT 0
+    #define D_ENV_PG_HAS_EXTENDED_STATISTICS 0
+    #define D_ENV_PG_HAS_EXTENDED_STATISTICS_EXPRESSIONS 0
+    #define D_ENV_PG_HAS_MEMOIZE 0
+    #define D_ENV_PG_HAS_INCREMENTAL_SORT 0
+    #define D_ENV_PG_HAS_ASYNC_APPEND 0
+    #define D_ENV_PG_HAS_EXPLAIN_WAL 0
+    #define D_ENV_PG_HAS_ROLES 0
+    #define D_ENV_PG_HAS_DEFAULT_ROLES 0
+    #define D_ENV_PG_HAS_PREDEFINED_ROLES_EXPANDED 0
+    #define D_ENV_PG_HAS_PG_STAT_PROGRESS 0
+    #define D_ENV_PG_HAS_PG_STAT_WAL 0
+    #define D_ENV_PG_HAS_SECURITY_INVOKER_VIEWS 0
+    #define D_ENV_PG_HAS_LARGE_OBJECT 0
+    #define D_ENV_PG_HAS_LISTEN_NOTIFY 0
+    #define D_ENV_PG_HAS_ADVISORY_LOCKS 0
+    #define D_ENV_PG_HAS_MODERN_SQL 0
+    #define D_ENV_PG_HAS_MODERN_JSON 0
+    #define D_ENV_PG_HAS_MODERN_PARTITIONING 0
+    #define D_ENV_PG_HAS_MODERN_REPLICATION 0
+    #define D_ENV_PG_HAS_MODERN_OPTIMIZER 0
+    #define D_ENV_PG_HAS_MODERN_AUTH 0
+    #define D_ENV_PG_IS_FULLY_MODERN 0
+
+    // the flags a build may pre-define keep their value
+    #ifndef D_ENV_PG_HAS_SSL
+        #define D_ENV_PG_HAS_SSL 0
+    #endif  // D_ENV_PG_HAS_SSL
+    #ifndef D_ENV_PG_HAS_AUTH_GSS
+        #define D_ENV_PG_HAS_AUTH_GSS 0
+    #endif  // D_ENV_PG_HAS_AUTH_GSS
+    #ifndef D_ENV_PG_HAS_AUTH_LDAP
+        #define D_ENV_PG_HAS_AUTH_LDAP 0
+    #endif  // D_ENV_PG_HAS_AUTH_LDAP
+    #ifndef D_ENV_PG_HAS_AUTH_PAM
+        #define D_ENV_PG_HAS_AUTH_PAM 0
+    #endif  // D_ENV_PG_HAS_AUTH_PAM
     #ifndef D_ENV_PG_HAS_HSTORE
         #define D_ENV_PG_HAS_HSTORE 0
     #endif  // D_ENV_PG_HAS_HSTORE
@@ -2016,39 +2062,9 @@ TABLE OF CONTENTS
     #ifndef D_ENV_PG_HAS_TIMESCALEDB
         #define D_ENV_PG_HAS_TIMESCALEDB 0
     #endif  // D_ENV_PG_HAS_TIMESCALEDB
-    #define D_ENV_PG_HAS_VACUUM_FULL_CONCURRENT 0
-    #define D_ENV_PG_HAS_AUTOVACUUM 0
-    #define D_ENV_PG_HAS_TOAST 0
-    #define D_ENV_PG_HAS_HEAP_TABLE_AM 0
-    #define D_ENV_PG_HAS_WAL_COMPRESSION 0
-    #define D_ENV_PG_HAS_WAL_COMPRESSION_LZ4 0
-    #define D_ENV_PG_HAS_WAL_SUMMARIZER 0
-    #define D_ENV_PG_HAS_JIT 0
-    #define D_ENV_PG_HAS_EXTENDED_STATISTICS 0
-    #define D_ENV_PG_HAS_EXTENDED_STATISTICS_EXPRESSIONS 0
-    #define D_ENV_PG_HAS_MEMOIZE 0
-    #define D_ENV_PG_HAS_INCREMENTAL_SORT 0
-    #define D_ENV_PG_HAS_ASYNC_APPEND 0
-    #define D_ENV_PG_HAS_EXPLAIN_WAL 0
-    #define D_ENV_PG_HAS_ROLES 0
-    #define D_ENV_PG_HAS_DEFAULT_ROLES 0
-    #define D_ENV_PG_HAS_PREDEFINED_ROLES_EXPANDED 0
-    #define D_ENV_PG_HAS_PG_STAT_PROGRESS 0
-    #define D_ENV_PG_HAS_PG_STAT_WAL 0
-    #define D_ENV_PG_HAS_SECURITY_INVOKER_VIEWS 0
     #ifndef D_ENV_PG_HAS_UNIX_SOCKET
         #define D_ENV_PG_HAS_UNIX_SOCKET 0
     #endif  // D_ENV_PG_HAS_UNIX_SOCKET
-    #define D_ENV_PG_HAS_LARGE_OBJECT 0
-    #define D_ENV_PG_HAS_LISTEN_NOTIFY 0
-    #define D_ENV_PG_HAS_ADVISORY_LOCKS 0
-    #define D_ENV_PG_HAS_MODERN_SQL 0
-    #define D_ENV_PG_HAS_MODERN_JSON 0
-    #define D_ENV_PG_HAS_MODERN_PARTITIONING 0
-    #define D_ENV_PG_HAS_MODERN_REPLICATION 0
-    #define D_ENV_PG_HAS_MODERN_OPTIMIZER 0
-    #define D_ENV_PG_HAS_MODERN_AUTH 0
-    #define D_ENV_PG_IS_FULLY_MODERN 0
 #endif  // D_ENV_PG_DETECTED
 
 #endif  // DJINTERP_ENV_DB_POSTGRES_ENV_POSTGRES_H

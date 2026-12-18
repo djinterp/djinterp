@@ -363,8 +363,8 @@ d_tests_refused(
                d_ninja_doc_problem(_doc));
     }
 
-    return ( (!_kept) &&
-             (said) &&
+    return ( (!_kept)  &&
+             (said)    &&
              (d_tests_text_is(_doc,
                               _before)) );
 }
@@ -570,15 +570,15 @@ d_tests_reading(void)
 
     const struct dj_ninja_statement* const s = ninja.statements;
 
-    d_tests_check( ( (s[0].kind == D_NINJA_VARIABLE) &&
-                     (ninja.major == 1)              &&
+    d_tests_check( ( (s[0].kind == D_NINJA_VARIABLE)  &&
+                     (ninja.major == 1)               &&
                      (ninja.minor == 10) ),
                    "  the version it requires is 1.10");
-    d_tests_check( (s[1].kind == D_NINJA_VARIABLE) &&
+    d_tests_check( (s[1].kind == D_NINJA_VARIABLE)  &&
                    (d_tests_span_is(&ninja,
                                     s[1].name_start,
                                     s[1].name_end,
-                                    "cflags")) &&
+                                    "cflags"))      &&
                    (d_tests_is(d_tests_value(&ninja,
                                              s[1].value),
                                "-O2 -g")),
@@ -586,11 +586,11 @@ d_tests_reading(void)
     d_tests_check( ( (s[1].line == 3u)     &&
                      (s[1].end_line == 4u) ),
                    "  ...and its lines, 3 to 4");
-    d_tests_check( (s[2].kind == D_NINJA_RULE) &&
+    d_tests_check( (s[2].kind == D_NINJA_RULE)  &&
                    (d_tests_span_is(&ninja,
                                     s[2].name_start,
                                     s[2].name_end,
-                                    "cc")) &&
+                                    "cc"))      &&
                    (s[2].binding_count == 2u),
                    "  a rule, its name and two bindings");
     d_tests_check(d_tests_binding_is(&ninja,
@@ -605,23 +605,23 @@ d_tests_reading(void)
                                      "description",
                                      "CC ${out}"),
                   "  ...its description, past a comment among them");
-    d_tests_check( (s[3].kind == D_NINJA_BUILD) &&
+    d_tests_check( (s[3].kind == D_NINJA_BUILD)  &&
                    (d_tests_span_is(&ninja,
                                     s[3].name_start,
                                     s[3].name_end,
-                                    "cc")) &&
+                                    "cc"))       &&
                    (s[3].path_count == 7u),
                    "  a build, its rule and seven paths");
     d_tests_check( (d_tests_path_is(&ninja,
                                     3u,
                                     0u,
                                     D_NINJA_OUTPUT,
-                                    "a.o")) &&
+                                    "a.o"))    &&
                    (d_tests_path_is(&ninja,
                                     3u,
                                     1u,
                                     D_NINJA_OUTPUT,
-                                    "b c.o")) &&
+                                    "b c.o"))  &&
                    (d_tests_path_is(&ninja,
                                     3u,
                                     2u,
@@ -633,17 +633,17 @@ d_tests_reading(void)
                                     3u,
                                     3u,
                                     D_NINJA_INPUT,
-                                    "a.c")) &&
+                                    "a.c"))  &&
                    (d_tests_path_is(&ninja,
                                     3u,
                                     4u,
                                     D_NINJA_IMPLICIT,
-                                    "h.h")) &&
+                                    "h.h"))  &&
                    (d_tests_path_is(&ninja,
                                     3u,
                                     5u,
                                     D_NINJA_ORDER_ONLY,
-                                    "gen")) &&
+                                    "gen"))  &&
                    (d_tests_path_is(&ninja,
                                     3u,
                                     6u,
@@ -663,35 +663,35 @@ d_tests_reading(void)
                                        "depth",
                                        "4")),
                    "  a pool and its depth");
-    d_tests_check( (s[5].kind == D_NINJA_DEFAULT) &&
-                   (s[5].name_start == s[5].name_end) &&
+    d_tests_check( (s[5].kind == D_NINJA_DEFAULT)      &&
+                   (s[5].name_start == s[5].name_end)  &&
                    (d_tests_path_is(&ninja,
                                     5u,
                                     0u,
                                     D_NINJA_TARGET,
                                     "a.o")),
                    "  a default, no name, and its target");
-    d_tests_check( (s[6].kind == D_NINJA_INCLUDE) &&
+    d_tests_check( (s[6].kind == D_NINJA_INCLUDE)    &&
                    (d_tests_path_is(&ninja,
                                     6u,
                                     0u,
                                     D_NINJA_FILE,
-                                    "rules.ninja")) &&
-                   (s[7].kind == D_NINJA_SUBNINJA) &&
+                                    "rules.ninja"))  &&
+                   (s[7].kind == D_NINJA_SUBNINJA)   &&
                    (d_tests_path_is(&ninja,
                                     7u,
                                     0u,
                                     D_NINJA_FILE,
                                     "sub/build.ninja")),
                    "  an include and a subninja, and their files");
-    d_tests_check( (ninja.comment_count == 2u) &&
-                   (ninja.comments[0].line == 1u) &&
-                   (ninja.comments[0].within == D_NINJA_NONE) &&
-                   (ninja.comments[1].line == 7u) &&
+    d_tests_check( (ninja.comment_count == 2u)                 &&
+                   (ninja.comments[0].line == 1u)              &&
+                   (ninja.comments[0].within == D_NINJA_NONE)  &&
+                   (ninja.comments[1].line == 7u)              &&
                    (ninja.comments[1].within == 2u),
                    "  two comments: one at the top, one the rule's");
-    d_tests_check( (!ninja.crlf) &&
-                   (ninja.line_count == 15u) &&
+    d_tests_check( (!ninja.crlf)              &&
+                   (ninja.line_count == 15u)  &&
                    (d_ninja_line_of(&ninja,
                                     s[3].start) == 9u),
                    "  LF endings, fifteen lines, and a place's line");
@@ -704,12 +704,12 @@ d_tests_reading(void)
                                             NULL,
                                             0u);
 
-    d_tests_check( (both) &&
-                   (ninja.crlf) &&
-                   (ninja.statement_count == 2u) &&
+    d_tests_check( (both)                         &&
+                   (ninja.crlf)                   &&
+                   (ninja.statement_count == 2u)  &&
                    (d_tests_is(d_tests_value(&ninja,
                                              ninja.statements[0].value),
-                               "1")) &&
+                               "1"))              &&
                    (d_tests_binding_is(&ninja,
                                        1u,
                                        0u,
@@ -777,8 +777,8 @@ d_tests_reader_refusals(void)
                        "refused at line %zu: %s",
                        cases[at].line,
                        cases[at].error);
-        d_tests_check( (!read) &&
-                       (ninja.error_line == cases[at].line) &&
+        d_tests_check( (!read)                               &&
+                       (ninja.error_line == cases[at].line)  &&
                        (d_tests_is(ninja.error,
                                    cases[at].error)),
                        what);
@@ -850,12 +850,12 @@ d_tests_writers(void)
                                     3u,
                                     false,
                                     false,
-                                    NULL)) &&
+                                    NULL))  &&
                    (!d_ninja_escape("a|b",
                                     3u,
                                     true,
                                     false,
-                                    NULL)) &&
+                                    NULL))  &&
                    (!d_ninja_escape("a\rb",
                                     3u,
                                     false,
@@ -919,16 +919,16 @@ d_tests_writers(void)
     free(out);
 
     d_tests_check( (d_ninja_is_name("a.b-c_9",
-                                    7u)) &&
+                                    7u))   &&
                    (!d_ninja_is_name("a b",
-                                     3u)) &&
+                                     3u))  &&
                    (!d_ninja_is_name("",
                                      0u)),
                    "names: [A-Za-z0-9_.-]+");
     d_tests_check( (d_ninja_is_reserved("command",
-                                        7u)) &&
+                                        7u))   &&
                    (d_ninja_is_reserved("msvc_deps_prefix",
-                                        16u)) &&
+                                        16u))  &&
                    (!d_ninja_is_reserved("cflags",
                                          6u)),
                    "a rule may bind command and msvc_deps_prefix, not "
@@ -995,31 +995,31 @@ d_tests_loading(void)
         return;
     }
 
-    d_tests_check( (d_ninja_edge_count(graph) == 5u) &&
+    d_tests_check( (d_ninja_edge_count(graph) == 5u)  &&
                    (strcmp(d_ninja_edge_rule(graph,
                                              0u),
-                           "cc") == 0) &&
+                           "cc") == 0)                &&
                    (d_ninja_edge_phony(graph,
-                                       2u)) &&
+                                       2u))           &&
                    (!d_ninja_edge_phony(graph,
                                         0u)),
                    "five edges, two of cc and three phony");
     d_tests_check( (d_tests_section_is(graph,
                                        0u,
                                        D_NINJA_OUTPUT,
-                                       "out/a.o")) &&
+                                       "out/a.o"))    &&
                    (d_tests_section_is(graph,
                                        0u,
                                        D_NINJA_INPUT,
-                                       "a.c b c d")) &&
+                                       "a.c b c d"))  &&
                    (d_tests_section_is(graph,
                                        0u,
                                        D_NINJA_IMPLICIT,
-                                       "h.h")) &&
+                                       "h.h"))        &&
                    (d_tests_section_is(graph,
                                        0u,
                                        D_NINJA_ORDER_ONLY,
-                                       "gen")) &&
+                                       "gen"))        &&
                    (d_tests_section_is(graph,
                                        0u,
                                        D_NINJA_VALIDATION,
@@ -1028,11 +1028,11 @@ d_tests_loading(void)
     d_tests_check( (d_tests_section_is(graph,
                                        1u,
                                        D_NINJA_OUTPUT,
-                                       "out/b.o out/c.o")) &&
+                                       "out/b.o out/c.o"))  &&
                    (d_tests_section_is(graph,
                                        1u,
                                        D_NINJA_IMPLICIT_OUTPUT,
-                                       "out/b.d")) &&
+                                       "out/b.d"))          &&
                    (d_tests_section_is(graph,
                                        1u,
                                        D_NINJA_INPUT,
@@ -1054,12 +1054,12 @@ d_tests_loading(void)
                                        1u,
                                        "command",
                                        true,
-                                       "cc -g b.c -o out/b.o out/c.o")) &&
+                                       "cc -g b.c -o out/b.o out/c.o"))  &&
                    (d_tests_binding_of(graph,
                                        0u,
                                        "depfile",
                                        false,
-                                       "out/a.o.d")) &&
+                                       "out/a.o.d"))                     &&
                    (d_tests_binding_of(graph,
                                        2u,
                                        "command",
@@ -1068,11 +1068,11 @@ d_tests_loading(void)
                    "  the file's cflags; a depfile; a phony's command");
     d_tests_check( (strcmp(d_ninja_edge_pool(graph,
                                              0u),
-                           "") == 0) &&
+                           "") == 0)  &&
                    (strcmp(d_ninja_edge_file(graph,
                                              1u),
                            "build.ninja") ==
-                    0) &&
+                    0)                &&
                    (d_ninja_edge_line(graph,
                                       1u) == 9u),
                    "an edge's pool, file and line");
@@ -1081,17 +1081,17 @@ d_tests_loading(void)
                                        "./out//a.o",
                                        10u);
 
-    d_tests_check( (a != D_NINJA_NONE) &&
+    d_tests_check( (a != D_NINJA_NONE)       &&
                    (strcmp(d_ninja_node_path(graph,
                                              a),
-                           "out/a.o") == 0) &&
+                           "out/a.o") == 0)  &&
                    (d_ninja_node_in_edge(graph,
                                          a) == 0u),
                    "a node found by another spelling, and its in-edge");
-    d_tests_check( (a != D_NINJA_NONE) &&
+    d_tests_check( (a != D_NINJA_NONE)                     &&
                    (d_ninja_node_out_edges(graph,
                                            a,
-                                           &nodes) == 1u) &&
+                                           &nodes) == 1u)  &&
                    (nodes[0] == 2u),
                    "  ...and its out-edge, all's");
 
@@ -1099,12 +1099,12 @@ d_tests_loading(void)
                                            "check",
                                            5u);
 
-    d_tests_check( (check != D_NINJA_NONE) &&
+    d_tests_check( (check != D_NINJA_NONE)  &&
                    (d_ninja_node_validation_edges(graph,
                                                   check,
                                                   &nodes) ==
-                    1u) &&
-                   (nodes[0] == 0u) &&
+                    1u)                     &&
+                   (nodes[0] == 0u)         &&
                    (d_ninja_node_out_edges(graph,
                                            check,
                                            &nodes) == 0u),
@@ -1139,10 +1139,10 @@ d_tests_loading(void)
                                     roots,
                                     "out/c.o out/b.d all check"),
                   "the roots, as ninja's RootNodes finds them");
-    d_tests_check( (d_ninja_rule_count(graph) == 2u) &&
+    d_tests_check( (d_ninja_rule_count(graph) == 2u)  &&
                    (strcmp(d_ninja_rule_name(graph,
                                              0u),
-                           "cc") == 0) &&
+                           "cc") == 0)                &&
                    (strcmp(d_ninja_rule_name(graph,
                                              1u),
                            "phony") == 0),
@@ -1159,10 +1159,10 @@ d_tests_loading(void)
                                           "pool")),
                    "  a rule's binding unparsed; one it has not, NULL");
     free(command);
-    d_tests_check( (d_ninja_pool_count(graph) == 2u) &&
+    d_tests_check( (d_ninja_pool_count(graph) == 2u)  &&
                    (strcmp(d_ninja_pool_name(graph,
                                              1u),
-                           "console") == 0) &&
+                           "console") == 0)           &&
                    (d_ninja_pool_depth(graph,
                                        1u) == 1),
                    "the pools ninja defines: the default and console");
@@ -1277,8 +1277,8 @@ d_tests_load_refusals(void)
                          NULL,
                          why,
                          sizeof(why));
-    d_tests_check( (graph) &&
-                   (d_ninja_warning_count(graph) == 1u) &&
+    d_tests_check( (graph)                               &&
+                   (d_ninja_warning_count(graph) == 1u)  &&
                    (d_tests_is(d_ninja_warning(graph,
                                                0u),
                                "ninja executable version (1.14.0) greater "
@@ -1303,8 +1303,8 @@ d_tests_load_refusals(void)
                                                        sizeof(why))
                                 : NULL;
 
-    d_tests_check( (graph) &&
-                   (!value) &&
+    d_tests_check( (graph)   &&
+                   (!value)  &&
                    (d_tests_is(why,
                                "cycle in rule variables: description "
                                "-> command -> description")),
@@ -1417,12 +1417,12 @@ d_tests_scopes(
     char* const w = d_ninja_variable(graph,
                                      "w");
 
-    d_tests_check( (d_ninja_edge_count(graph) == 2u) &&
+    d_tests_check( (d_ninja_edge_count(graph) == 2u)         &&
                    (d_tests_binding_of(graph,
                                        0u,
                                        "command",
                                        true,
-                                       "echo sub sub.txt")) &&
+                                       "echo sub sub.txt"))  &&
                    (d_tests_binding_of(graph,
                                        1u,
                                        "command",
@@ -1433,14 +1433,14 @@ d_tests_scopes(
                              "inc"),
                   "  ...and its w the top scope's");
     free(w);
-    d_tests_check( (d_ninja_file_count(graph) == 3u) &&
+    d_tests_check( (d_ninja_file_count(graph) == 3u)  &&
                    (strcmp(d_ninja_file_path(graph,
                                              1u),
-                           "inc.ninja") == 0) &&
+                           "inc.ninja") == 0)         &&
                    (strcmp(d_ninja_file_path(graph,
                                              2u),
                            "sub/build.ninja") ==
-                    0) &&
+                    0)                                &&
                    (strcmp(d_ninja_edge_file(graph,
                                              0u),
                            "sub/build.ninja") ==
@@ -1517,12 +1517,12 @@ d_tests_documents(void)
     }
 
     d_tests_check( (strcmp(d_ninja_doc_path(doc),
-                           "t.ninja") == 0) &&
-                   (d_ninja_doc_changes(doc) == 0u) &&
+                           "t.ninja") == 0)          &&
+                   (d_ninja_doc_changes(doc) == 0u)  &&
                    (!d_ninja_doc_changed(doc,
                                          &start,
                                          &old_end,
-                                         &new_end)) &&
+                                         &new_end))  &&
                    (d_ninja_doc_records(doc)->statement_count == 3u),
                    "a document: its path, no changes, three statements");
     d_tests_check(d_tests_refused(doc,
@@ -1569,13 +1569,13 @@ d_tests_documents(void)
                                                   2u),
                                "a = 22\nbuild x: phony\ny = 2\n"),
                   "a splice within a value is kept");
-    d_tests_check( ( (d_ninja_doc_changes(doc) == 1u) &&
+    d_tests_check( ( (d_ninja_doc_changes(doc) == 1u)  &&
                      (d_ninja_doc_changed(doc,
                                           &start,
                                           &old_end,
-                                          &new_end))  &&
-                     (start == 4u)                    &&
-                     (old_end == 5u)                  &&
+                                          &new_end))   &&
+                     (start == 4u)                     &&
+                     (old_end == 5u)                   &&
                      (new_end == 6u) ),
                    "  ...counted, and where it was");
     d_ninja_doc_free(doc);
@@ -2009,17 +2009,17 @@ d_tests_paths(void)
     d_ninja_doc_free(doc);
 
     doc = d_tests_doc("build a.o: cc a.c | h.h || gen |@ chk\n");
-    d_tests_check( (doc) &&
+    d_tests_check( (doc)                                                &&
                    (d_tests_kept(doc,
                                  d_ninja_doc_remove_path(doc,
                                                          0u,
                                                          2u),
-                                 "build a.o: cc a.c || gen |@ chk\n")) &&
+                                 "build a.o: cc a.c || gen |@ chk\n"))  &&
                    (d_tests_kept(doc,
                                  d_ninja_doc_remove_path(doc,
                                                          0u,
                                                          2u),
-                                 "build a.o: cc a.c |@ chk\n")) &&
+                                 "build a.o: cc a.c |@ chk\n"))         &&
                    (d_tests_kept(doc,
                                  d_ninja_doc_remove_path(doc,
                                                          0u,
@@ -2044,12 +2044,12 @@ d_tests_paths(void)
     d_ninja_doc_free(doc);
 
     doc = d_tests_doc("build a b | c: cc\n");
-    d_tests_check( (doc) &&
+    d_tests_check( (doc)                              &&
                    (d_tests_kept(doc,
                                  d_ninja_doc_remove_path(doc,
                                                          0u,
                                                          2u),
-                                 "build a b: cc\n")) &&
+                                 "build a b: cc\n"))  &&
                    (d_tests_kept(doc,
                                  d_ninja_doc_remove_path(doc,
                                                          0u,
@@ -2067,14 +2067,14 @@ d_tests_paths(void)
                    "a path removed with the line it continued onto");
     d_ninja_doc_free(doc);
     doc = d_tests_doc("default a b\ninclude x.ninja\n");
-    d_tests_check( (doc) &&
+    d_tests_check( (doc)                                               &&
                    (d_tests_kept(doc,
                                  d_ninja_doc_insert_path(doc,
                                                          0u,
                                                          D_NINJA_TARGET,
                                                          2u,
                                                          "c"),
-                                 "default a b c\ninclude x.ninja\n")) &&
+                                 "default a b c\ninclude x.ninja\n"))  &&
                    (d_tests_kept(doc,
                                  d_ninja_doc_remove_path(doc,
                                                          0u,
@@ -2287,12 +2287,12 @@ d_tests_saving(
                   "  ...and not written again unchanged");
     d_tests_check( (d_ninja_doc_set_value(doc,
                                           0u,
-                                          "2")) &&
+                                          "2"))  &&
                    (d_ninja_doc_save(doc,
                                      NULL,
                                      why,
                                      sizeof(why)) ==
-                    D_NINJA_SAVE_WRITTEN) &&
+                    D_NINJA_SAVE_WRITTEN)        &&
                    (d_ninja_doc_save(doc,
                                      other,
                                      why,
@@ -2539,12 +2539,12 @@ d_tests_same_statement(
     const struct dj_ninja_statement* const b = &_new->statements[_b];
 
     // the same bytes, kind and counts
-    if ( ((a->end - a->start) != (b->end - b->start)) ||
+    if ( ((a->end - a->start) != (b->end - b->start))  ||
          (memcmp(&_old->text[a->start],
                  &_new->text[b->start],
-                 a->end - a->start) != 0) ||
-         (a->kind != b->kind) ||
-         (a->path_count != b->path_count) ||
+                 a->end - a->start) != 0)              ||
+         (a->kind != b->kind)                          ||
+         (a->path_count != b->path_count)              ||
          (a->binding_count != b->binding_count) )
     {
         return false;
@@ -2761,23 +2761,23 @@ d_tests_fuzz_holds(
                                            _before_length,
                                            NULL,
                                            0u);
-    const bool     held     = ( (read_now)                       &&
-                                (read_old)                       &&
+    const bool     held     = ( (read_now)                        &&
+                                (read_old)                        &&
                                 (d_ninja_doc_changed(_doc,
                                                      &start,
                                                      &old_end,
-                                                     &new_end))  &&
-                                (start <= old_end)               &&
-                                (old_end <= _before_length)      &&
-                                (new_end <= length)              &&
+                                                     &new_end))   &&
+                                (start <= old_end)                &&
+                                (old_end <= _before_length)       &&
+                                (new_end <= length)               &&
                                 ((length - new_end) ==
-                                     (_before_length - old_end)) &&
+                                     (_before_length - old_end))  &&
                                 (memcmp(text,
                                         _before,
-                                        start) == 0)             &&
+                                        start) == 0)              &&
                                 (memcmp(&text[new_end],
                                         &_before[old_end],
-                                        length - new_end) == 0)  &&
+                                        length - new_end) == 0)   &&
                                 (d_tests_same_outside(&old,
                                                       &now,
                                                       start,

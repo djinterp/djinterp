@@ -52,13 +52,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header. C++98 or later.
+*   None: no knob of its own changes it. It compiles from C++98.
 *
 *
 * path:      /inc/djinterp/cpp/container/graph/graph_traverse.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -280,8 +280,8 @@ NS_INTERNAL
         DGraphDirection::value _direction
     ) D_NOEXCEPT
     {
-        return ( (_direction == DGraphDirection::out) ||
-                 (_direction == DGraphDirection::in) ||
+        return ( (_direction == DGraphDirection::out)  ||
+                 (_direction == DGraphDirection::in)   ||
                  (_direction == DGraphDirection::both) );
     }
 

@@ -44,13 +44,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it; below C++11 it is empty.
+*   None: no knob of its own changes it. Below C++11 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/traits/container_multiplicity_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.30
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -319,16 +319,12 @@ public:
         multiplicity_kind_of<clean_type>::value;
     static constexpr std::size_t       bound =
         multiplicity_bound_of<clean_type>::value;
-    static constexpr const char*       kind_name =
-        multiplicity_kind_name(kind);
+    static constexpr const char*       kind_name = multiplicity_kind_name(kind);
 
     // shorthands
-    static constexpr bool is_sequence =
-        is_sequence_kind(kind);
-    static constexpr bool is_unique =
-        is_unique_kind(kind);
-    static constexpr bool is_multiset =
-        is_multiset_kind(kind);
+    static constexpr bool is_sequence = is_sequence_kind(kind);
+    static constexpr bool is_unique = is_unique_kind(kind);
+    static constexpr bool is_multiset = is_multiset_kind(kind);
 };
 
 NS_END  // djinterp

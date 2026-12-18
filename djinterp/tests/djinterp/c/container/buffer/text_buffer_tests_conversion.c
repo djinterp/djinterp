@@ -452,8 +452,8 @@ d_tests_text_buffer_conversion_all(
     d_test_suite_block(_suite,
                        "text_buffer_conversion_all");
 
-    return d_tests_text_buffer_to_cstring(_suite)       &&
-           d_tests_text_buffer_copy_to_buffer(_suite)   &&
-           d_tests_text_buffer_copy_to_buffer_n(_suite) &&
+    return d_tests_text_buffer_to_cstring(_suite)        &&
+           d_tests_text_buffer_copy_to_buffer(_suite)    &&
+           d_tests_text_buffer_copy_to_buffer_n(_suite)  &&
            d_tests_text_buffer_to_d_string(_suite);
 }

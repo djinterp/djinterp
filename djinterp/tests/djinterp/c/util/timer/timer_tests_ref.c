@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/c/util/timer/timer_tests_ref.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 #include "./timer_tests.h"  // corresponding header
@@ -41,13 +41,13 @@ d_tests_timer_ref_make_##SFX(void)                                            \
                                                                               \
     ref = d_timer_##SFX##_ref(&plain);                                        \
     D_TEST_REQUIRE( (ref.ops == &dj_timer_plain_ops)   &&                      \
-                    (ref.timer == &plain)             &&                      \
-                    (ref.type == (unsigned char)TYPE) &&                      \
+                    (ref.timer == &plain)              &&                     \
+                    (ref.type == (unsigned char)TYPE)  &&                     \
                     (d_timer_ref_is_valid(ref)) );                            \
     ref = d_timer_mutex_##SFX##_ref(&guarded);                                \
     D_TEST_REQUIRE( (ref.ops == &dj_timer_mutex_ops)   &&                      \
-                    (ref.timer == &guarded)           &&                      \
-                    (ref.type == (unsigned char)TYPE) &&                      \
+                    (ref.timer == &guarded)            &&                     \
+                    (ref.type == (unsigned char)TYPE)  &&                     \
                     (d_timer_ref_is_valid(ref)) );                            \
                                                                               \
     d_timer_mutex_##SFX##_destroy(&guarded);                                  \
@@ -71,8 +71,8 @@ d_tests_timer_ref_make_atomic_##SFX(void)                                     \
     d_timer_atomic_##SFX##_init(&shared);                                     \
     ref = d_timer_atomic_##SFX##_ref(&shared);                                \
     D_TEST_REQUIRE( (ref.ops == &dj_timer_atomic_ops)  &&                      \
-                    (ref.timer == &shared)            &&                      \
-                    (ref.type == (unsigned char)TYPE) &&                      \
+                    (ref.timer == &shared)             &&                     \
+                    (ref.type == (unsigned char)TYPE)  &&                     \
                     (d_timer_ref_is_valid(ref)) );                            \
                                                                               \
     return true;                                                              \
@@ -120,7 +120,7 @@ d_tests_timer_ref_make(void)
  */
 static
 bool
-d_tests_timer_ref_sequence(
+d_internal_tests_timer_ref_sequence(
     struct dj_timer_ref _ref
 )
 {
@@ -174,15 +174,15 @@ d_tests_timer_ref_operations(void)
     D_TEST_REQUIRE(d_timer_mutex_us32_init(&guarded_small));
     D_TEST_REQUIRE(d_timer_mutex_ns64_init(&guarded_large));
 
-    D_TEST_REQUIRE(d_tests_timer_ref_sequence(
+    D_TEST_REQUIRE(d_internal_tests_timer_ref_sequence(
                        d_timer_us32_ref(&plain_small)));
-    D_TEST_REQUIRE(d_tests_timer_ref_sequence(
+    D_TEST_REQUIRE(d_internal_tests_timer_ref_sequence(
                        d_timer_ns64_ref(&plain_large)));
-    D_TEST_REQUIRE(d_tests_timer_ref_sequence(
+    D_TEST_REQUIRE(d_internal_tests_timer_ref_sequence(
                        d_timer_atomic_us32_ref(&shared)));
-    D_TEST_REQUIRE(d_tests_timer_ref_sequence(
+    D_TEST_REQUIRE(d_internal_tests_timer_ref_sequence(
                        d_timer_mutex_us32_ref(&guarded_small)));
-    D_TEST_REQUIRE(d_tests_timer_ref_sequence(
+    D_TEST_REQUIRE(d_internal_tests_timer_ref_sequence(
                        d_timer_mutex_ns64_ref(&guarded_large)));
 
 #if D_ENV_HAS_LONG_LONG
@@ -190,7 +190,7 @@ d_tests_timer_ref_operations(void)
         struct dj_timer_atomic_ns64 shared_large;
 
         d_timer_atomic_ns64_init(&shared_large);
-        D_TEST_REQUIRE(d_tests_timer_ref_sequence(
+        D_TEST_REQUIRE(d_internal_tests_timer_ref_sequence(
                            d_timer_atomic_ns64_ref(&shared_large)));
     }
 #endif

@@ -38,12 +38,9 @@
 *         insert.execute_update(changes);
 *     }
 * face::rows (db_face.hpp) holds the rows a query or a statement returned.
-*   The members that forward are generated, by scripts/gen_db_face.py from the
-* layer's prototypes and scripts/db_face/sqlite_face.hpp.in, and keep the C
-* functions' contracts, in the headers each part names; those written by
-* hand in the template - the ones that open, close or hand over the
-* connection or the statement - carry their own. Edit the template, not
-* this file.
+*   The members that forward keep the C functions' contracts, in the headers
+* each part names; the ones that open, close or hand over the connection or
+* the statement carry their own. Each is written by hand.
 *
 * HOW TO USE
 * ----------
@@ -2618,10 +2615,10 @@ public:
     ) const D_NOEXCEPT
     {
         dj_sqlite_journal_mode value{};
-        const int              result = d_sqlite_get_journal_mode(
-            m_db,
-            _schema.c_str(),
-            &value);
+        const int              result =
+            d_sqlite_get_journal_mode(m_db,
+                                      _schema.c_str(),
+                                      &value);
 
         // the value, or the layer's result when it failed
         if (result != 0)

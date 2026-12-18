@@ -834,8 +834,8 @@ d_internal_put_cardinal_group(
     if (_group == 1u)
     {
         // millón, billón and trillón take "un"; the thousands do not
-        if ( (_index == 2u) ||
-             (_index == 4u) ||
+        if ( (_index == 2u)  ||
+             (_index == 4u)  ||
              (_index == 6u) )
         {
             d_internal_put_mem(_dst,
@@ -1142,8 +1142,8 @@ d_internal_ordinal_abbrev_i64_raw(
                             digits[idx]);
         n = idx;
 
-        if ( (_flags & D_NTS_ES_FLAG_GROUP_DOTS) &&
-             (n != 0u)                         &&
+        if ( (_flags & D_NTS_ES_FLAG_GROUP_DOTS)  &&
+             (n != 0u)                            &&
              ((n % 3u) == 0u) )
         {
             d_internal_put_char(_dst,
@@ -1190,24 +1190,24 @@ d_internal_flags(
 }
 
 /*
-nts_es_program_flags
+d_nts_es_program_flags
   Reads dj_internal_program, the file's one copy of them; nothing locks it, as
 the header warns.
 */
 unsigned
-nts_es_program_flags(void)
+d_nts_es_program_flags(void)
 {
     return dj_internal_program;
 }
 
 /*
-nts_es_set_program_flags
+d_nts_es_set_program_flags
   Keeps only the module's own flags, D_INTERNAL_NTS_ES_FLAGS_OWN, so a flag of
 another module, or D_NTS_ES_FLAGS_PROGRAM itself, never reaches
 dj_internal_program.
 */
 void
-nts_es_set_program_flags(
+d_nts_es_set_program_flags(
     unsigned _flags
 )
 {
@@ -1217,11 +1217,11 @@ nts_es_set_program_flags(
 }
 
 /*
-nts_es_cardinal_i64
+d_nts_es_cardinal_i64
   Resolves D_NTS_ES_FLAGS_PROGRAM, then writes with d_internal_cardinal_i64_raw.
 */
 size_t
-nts_es_cardinal_i64(
+d_nts_es_cardinal_i64(
     char*    _dst,
     size_t   _dst_cap,
     int64_t  _value,
@@ -1235,11 +1235,11 @@ nts_es_cardinal_i64(
 }
 
 /*
-nts_es_ordinal_i64
+d_nts_es_ordinal_i64
   Resolves D_NTS_ES_FLAGS_PROGRAM, then writes with d_internal_ordinal_i64_raw.
 */
 size_t
-nts_es_ordinal_i64(
+d_nts_es_ordinal_i64(
     char*    _dst,
     size_t   _dst_cap,
     int64_t  _value,
@@ -1253,12 +1253,12 @@ nts_es_ordinal_i64(
 }
 
 /*
-nts_es_ordinal_abbrev_i64
+d_nts_es_ordinal_abbrev_i64
   Resolves D_NTS_ES_FLAGS_PROGRAM, then writes with
 d_internal_ordinal_abbrev_i64_raw.
 */
 size_t
-nts_es_ordinal_abbrev_i64(
+d_nts_es_ordinal_abbrev_i64(
     char*    _dst,
     size_t   _dst_cap,
     int64_t  _value,

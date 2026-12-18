@@ -23,14 +23,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own: cfg_ssh.h's D_CFG_SSH_HASH_KNOWN_HOSTS sets a session's
-* default.
+*   None: no knob of its own changes it. cfg_ssh.h's D_CFG_SSH_HASH_KNOWN_HOSTS
+* sets a session's default.
 *
 *
 * path:      /inc/djinterp/modules/net/c/ssh/ssh_known_hosts.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

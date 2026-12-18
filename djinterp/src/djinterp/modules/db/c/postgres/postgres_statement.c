@@ -154,14 +154,14 @@ struct dj_postgres_statement
     struct dj_internal_db_rows         page;       // the page, as it fills
 };
 
-// d_internal_postgres_left_behind
+// dj_internal_postgres_left_behind
 //   flag: 1 once a statement's server copy has been left behind - released
 // while the connection could not take its Close, or in a failed transaction
 // before libpq 17 - anywhere in the process; never cleared. Each thread only
 // ever writes 1, so a thread that reads 0 a moment late merely skips one
 // lookup it did not yet need. sig_atomic_t, the one type C99 promises is
 // written whole.
-static volatile sig_atomic_t d_internal_postgres_left_behind = 0;
+static volatile sig_atomic_t dj_internal_postgres_left_behind = 0;
 
 /**
  * @brief Names a statement after its record's address, in hexadecimal.
@@ -279,7 +279,7 @@ int d_internal_postgres_held(
  * is tried, and a name still held (42P05) dropped and tried again. libpq's
  * PQclosePrepared, from 17, leaves no name behind, and needs neither - until
  * a statement is released while the connection cannot take its Close
- * (d_internal_postgres_left_behind).
+ * (dj_internal_postgres_left_behind).
  */
 static
 int d_internal_postgres_clear_stale(
@@ -293,7 +293,7 @@ int d_internal_postgres_clear_stale(
     // a closing that has left no name behind; or no transaction in
     // progress, the only one a PREPARE that fails would fail
     if ( ( (d_internal_postgres_closes()) &&
-           (d_internal_postgres_left_behind == 0) ) ||
+           (dj_internal_postgres_left_behind == 0) ) ||
          (PQtransactionStatus(_db) != PQTRANS_INTRANS) )
     {
         return 0;
@@ -781,9 +781,9 @@ int d_internal_postgres_room(
     _statement->lengths = (int*)malloc(int_bytes);
     _statement->formats = (int*)malloc(int_bytes);
 
-    if ( (!_statement->values)  ||
-         (!_statement->texts)   ||
-         (!_statement->lengths) ||
+    if ( (!_statement->values)   ||
+         (!_statement->texts)    ||
+         (!_statement->lengths)  ||
          (!_statement->formats) )
     {
         free(_statement->values);
@@ -883,10 +883,10 @@ int d_internal_postgres_prepare_text(
     PGresult* description = NULL;
 
     made->prepared = true;
-    result         = d_internal_postgres_take(
-                         _db,
-                         PQdescribePrepared(_db, made->name),
-                         &description);
+    result         =
+        d_internal_postgres_take(_db,
+                                 PQdescribePrepared(_db, made->name),
+                                 &description);
 
     // the parameters, counted, and room for their values
     if (result == 0)
@@ -1189,9 +1189,9 @@ int d_internal_postgres_advance(
         case D_INTERNAL_POSTGRES_LOOKING:
         {
             // the lookup's answer: a stale name to drop, or none
-            const bool stale = ( (failure == 0)                       &&
-                                 (_statement->held)                   &&
-                                 (PQntuples(_statement->held) > 0)    &&
+            const bool stale = ( (failure == 0)                     &&
+                                 (_statement->held)                 &&
+                                 (PQntuples(_statement->held) > 0)  &&
                                  (strcmp(PQgetvalue(_statement->held,
                                                     0,
                                                     0),
@@ -1295,11 +1295,10 @@ int d_internal_postgres_drive(
         // the exchange's send, written as far as the socket takes it
         if (_statement->sending)
         {
-            const int written = d_internal_postgres_flush(
-                                    db,
-                                    events,
-                                    _statement->turned_on,
-                                    _pending);
+            const int written = d_internal_postgres_flush(db,
+                                                          events,
+                                                          _statement->turned_on,
+                                                          _pending);
 
             if (written == D_DB_WAIT)
             {
@@ -1416,8 +1415,8 @@ bool d_internal_postgres_page_add(
         _statement->failure = D_POSTGRES_SQLSTATE_OUT_OF_MEMORY;
     }
 
-    return ( (kept)      &&
-             (code == 0) &&
+    return ( (kept)       &&
+             (code == 0)  &&
              (status == PGRES_SINGLE_TUPLE) );
 }
 
@@ -1546,8 +1545,8 @@ int d_internal_postgres_may_start(
 )
 {
     // its own run or call, which the start would have to wait for
-    if ( (_statement->running) ||
-         (_statement->phase != D_INTERNAL_POSTGRES_IDLE) ||
+    if ( (_statement->running)                            ||
+         (_statement->phase != D_INTERNAL_POSTGRES_IDLE)  ||
          (d_internal_postgres_pipelined(_statement->db)) )
     {
         return d_internal_postgres_answer(
@@ -1580,9 +1579,9 @@ d_internal_postgres_continue(
 )
 {
     // parameter validation
-    if ( (!_statement) ||
-         (!_pending)   ||
-         (_statement->phase < _first) ||
+    if ( (!_statement)                 ||
+         (!_pending)                   ||
+         (_statement->phase < _first)  ||
          (_statement->phase > _last) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -1723,7 +1722,7 @@ int d_postgres_finalize(
     // the server's copy kept: its name may come round again
     if (result != 0)
     {
-        d_internal_postgres_left_behind = 1;
+        dj_internal_postgres_left_behind = 1;
     }
 
     d_internal_postgres_free(_statement);
@@ -1818,9 +1817,9 @@ int d_postgres_prepare_start(
     }
 
     // parameter validation
-    if ( (!_db)        ||
-         (!_statement) ||
-         (!_sql)       ||
+    if ( (!_db)         ||
+         (!_statement)  ||
+         (!_sql)        ||
          (!_pending) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -1860,12 +1859,12 @@ int d_postgres_prepare_start(
     made->sql = text;
 
     const bool look = ( ( (!d_internal_postgres_closes()) ||
-                          (d_internal_postgres_left_behind != 0) ) &&
+                          (dj_internal_postgres_left_behind != 0) ) &&
                         (PQtransactionStatus(_db) == PQTRANS_INTRANS) );
-    const int  sent = d_internal_postgres_send_phase(
-                          made,
-                          (look) ? D_INTERNAL_POSTGRES_LOOKING
-                                 : D_INTERNAL_POSTGRES_PREPARING);
+    const int  sent =
+        d_internal_postgres_send_phase(made,
+                                       (look) ? D_INTERNAL_POSTGRES_LOOKING
+                                              : D_INTERNAL_POSTGRES_PREPARING);
 
     // refused before anything was sent
     if (sent != D_DB_WAIT)
@@ -2320,9 +2319,9 @@ int d_postgres_fetch_rows(
     }
 
     // parameter validation
-    if ( (!_statement)          ||
-         (!_rows)               ||
-         (_max == 0u)           ||
+    if ( (!_statement)  ||
+         (!_rows)       ||
+         (_max == 0u)   ||
          (!_statement->running) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -2423,9 +2422,9 @@ int d_postgres_execute_start(
         return ready;
     }
 
-    const int sent = d_internal_postgres_send_phase(
-                         _statement,
-                         D_INTERNAL_POSTGRES_EXECUTING);
+    const int sent =
+        d_internal_postgres_send_phase(_statement,
+                                       D_INTERNAL_POSTGRES_EXECUTING);
 
     // refused before anything was sent
     if (sent != D_DB_WAIT)
@@ -2474,12 +2473,12 @@ int d_postgres_execute_update_continue(
     int64_t*                      _changes
 )
 {
-    const int result = d_internal_postgres_continue(
-                           _statement,
-                           _events,
-                           _pending,
-                           D_INTERNAL_POSTGRES_EXECUTING,
-                           D_INTERNAL_POSTGRES_EXECUTING);
+    const int result =
+        d_internal_postgres_continue(_statement,
+                                     _events,
+                                     _pending,
+                                     D_INTERNAL_POSTGRES_EXECUTING,
+                                     D_INTERNAL_POSTGRES_EXECUTING);
 
     // still to come, or a failure
     if (result != 0)
@@ -2531,12 +2530,12 @@ int d_postgres_execute_query_continue(
         return D_DB_INVALID_ARGUMENT;
     }
 
-    const int result = d_internal_postgres_continue(
-                           _statement,
-                           _events,
-                           _pending,
-                           D_INTERNAL_POSTGRES_EXECUTING,
-                           D_INTERNAL_POSTGRES_EXECUTING);
+    const int result =
+        d_internal_postgres_continue(_statement,
+                                     _events,
+                                     _pending,
+                                     D_INTERNAL_POSTGRES_EXECUTING,
+                                     D_INTERNAL_POSTGRES_EXECUTING);
 
     // still to come, or a failure
     if (result != 0)
@@ -2583,9 +2582,9 @@ int d_postgres_open_cursor_start(
         return ready;
     }
 
-    const int sent = d_internal_postgres_send_phase(
-                         _statement,
-                         D_INTERNAL_POSTGRES_OPENING);
+    const int sent =
+        d_internal_postgres_send_phase(_statement,
+                                       D_INTERNAL_POSTGRES_OPENING);
 
     return (sent == D_DB_WAIT)
                ? d_internal_postgres_continue(_statement,
@@ -2632,10 +2631,10 @@ int d_postgres_fetch_rows_start(
     }
 
     // parameter validation
-    if ( (!_statement)          ||
-         (!_pending)            ||
-         (!_rows)               ||
-         (_max == 0u)           ||
+    if ( (!_statement)  ||
+         (!_pending)    ||
+         (!_rows)       ||
+         (_max == 0u)   ||
          (!_statement->running) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -2684,9 +2683,9 @@ int d_postgres_fetch_rows_continue(
     (void)_events;
 
     // parameter validation
-    if ( (!_statement) ||
-         (!_pending)   ||
-         (!_rows)      ||
+    if ( (!_statement)  ||
+         (!_pending)    ||
+         (!_rows)       ||
          ( (_statement->phase != D_INTERNAL_POSTGRES_FETCHING) &&
            (_statement->phase != D_INTERNAL_POSTGRES_ENDING) ) )
     {

@@ -213,8 +213,8 @@ d_tests_arg_smoke_ended(
                                        d_arg_buffer_text(&_run->err),
                                        _err);
 
-    return ( (code == _code) &&
-             (out)           &&
+    return ( (code == _code)  &&
+             (out)            &&
              (err) );
 }
 
@@ -352,8 +352,8 @@ d_tests_arg_smoke_refuses(
                          d_pack_text_from_cstr(d_arg_error_message(error)),
                          TAKEN);
 
-    return ( (again == NULL)                                          &&
-             (error->status == (int)D_ARG_ERROR_OPTION_ALREADY_ADDED) &&
+    return ( (again == NULL)                                           &&
+             (error->status == (int)D_ARG_ERROR_OPTION_ALREADY_ADDED)  &&
              (same) );
 }
 
@@ -580,12 +580,12 @@ d_tests_arg_smoke_bound(void)
                             sizeof(ARGS) / sizeof(ARGS[0]));
 
     // read before the run ends, which frees the text `name` points at
-    const bool converted = ( (values.count == 7)              &&
-                             (values.ratio == 0.25)           &&
-                             (values.verbosity == 3)          &&
-                             (values.name != NULL)            &&
+    const bool converted = ( (values.count == 7)         &&
+                             (values.ratio == 0.25)      &&
+                             (values.verbosity == 3)     &&
+                             (values.name != NULL)       &&
                              (strcmp(values.name,
-                                     "two words") == 0)       &&
+                                     "two words") == 0)  &&
                              (values.on) );
     const bool reported  = d_tests_arg_matches(&run,
                                                EXPECTED);
@@ -846,8 +846,8 @@ d_tests_arg_smoke_conversion(void)
 
     d_tests_arg_end(&run);
 
-    return ( (reported)    &&
-             (ended)       &&
+    return ( (reported)  &&
+             (ended)     &&
              (count == 5) );
 }
 
@@ -911,10 +911,10 @@ d_tests_arg_smoke_definition_error(void)
 
     d_tests_arg_end(&run);
 
-    return ( (bad == NULL) &&
-             (refused)     &&
-             (cleared)     &&
-             (taken)       &&
+    return ( (bad == NULL)  &&
+             (refused)      &&
+             (cleared)      &&
+             (taken)        &&
              (parsed) );
 }
 
@@ -1127,8 +1127,8 @@ d_tests_arg_smoke_main(void)
     const bool reported = d_tests_arg_matches(&run,
                                               EXPECTED);
     const bool named    = ( (strcmp(d_arg_command_name(app),
-                                    "./tool") == 0)               &&
-                            (run.parser.program != NULL)          &&
+                                    "./tool") == 0)       &&
+                            (run.parser.program != NULL)  &&
                             (strcmp(run.parser.program,
                                     "./tool") == 0) );
 

@@ -120,10 +120,10 @@ TABLE OF CONTENTS
 // it; or through ISO C's fseek where a long has 64 bits - which the compiler
 // says with __LP64__ or _LP64, since a configuration header cannot include
 // <limits.h>.
-#if ( (D_CFG_IS_ON(D_CFG_FILE_HAS_WIN32)) ||                                   \
-      (D_INTERNAL_FILE_HAS_FSEEKO == 1) ||                                     \
-      (defined(__LP64__)) ||                                                   \
-      (defined(_LP64)) )
+#if ( (D_CFG_IS_ON(D_CFG_FILE_HAS_WIN32))  ||                                  \
+      (D_INTERNAL_FILE_HAS_FSEEKO == 1)    ||                                  \
+      defined(__LP64__)                    ||                                  \
+      defined(_LP64) )
     #define D_INTERNAL_FILE_SEEK_64 1
 #else
     #define D_INTERNAL_FILE_SEEK_64 0

@@ -45,18 +45,20 @@
 *
 * OPTIONS
 * -------
-*   None: an explanation is the program's, read as dawk reads it.
+*   None: nothing in this header is chosen at run time. An explanation is the
+* program's, read as dawk reads it.
 *
 * CONFIGURATION
 * -------------
-*   None. It needs dawk's scanner and parser (dlex.c, dparse.c) and the
-* library's regular expressions (c/util/dregex.c), which the parser uses.
+*   None: no knob of its own changes it. It needs dawk's scanner and parser
+* (dlex.c, dparse.c) and the library's regular expressions (c/util/dregex.c),
+* which the parser uses.
 *
 *
 * path:      /inc/djinterp/tools/dawk/dexplain.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.03
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

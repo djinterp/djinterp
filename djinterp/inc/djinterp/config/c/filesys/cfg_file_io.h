@@ -361,8 +361,8 @@ TABLE OF CONTENTS
       (D_CFG_NORM(D_CFG_FILE_READ_GROW_INITIAL) <= 0) )
     #error "D_CFG_FILE_READ_GROW_INITIAL must be greater than 0"
 #endif
-#if ( (D_CFG_NORM(D_CFG_FILE_READ_MAX_SIZE) > 0) &&                            \
-      (D_CFG_NORM(D_CFG_FILE_MAX_ALLOC) > 0) &&                                \
+#if ( (D_CFG_NORM(D_CFG_FILE_READ_MAX_SIZE) > 0)  &&                           \
+      (D_CFG_NORM(D_CFG_FILE_MAX_ALLOC) > 0)      &&                           \
       (D_CFG_NORM(D_CFG_FILE_READ_MAX_SIZE) >                                  \
        D_CFG_NORM(D_CFG_FILE_MAX_ALLOC)) )
     #error "D_CFG_FILE_READ_MAX_SIZE exceeds D_CFG_FILE_MAX_ALLOC"
@@ -456,8 +456,8 @@ TABLE OF CONTENTS
 // D_INTERNAL_FILE_READ_HINT
 //   resolved: 1 when the whole-file path issues a sequential-access hint.
 // That takes a descriptor, so never on the ISO C backend.
-#if ( (D_CFG_IS_ON(D_CFG_FILE_READ_SEQUENTIAL_HINT)) &&                        \
-      (D_INTERNAL_FILE_HAS_FADVISE == 1) &&                                    \
+#if ( (D_CFG_IS_ON(D_CFG_FILE_READ_SEQUENTIAL_HINT))  &&                       \
+      (D_INTERNAL_FILE_HAS_FADVISE == 1)              &&                       \
       (D_INTERNAL_FILE_BACKEND != D_CFG_FILE_BACKEND_STDC) )
     #define D_INTERNAL_FILE_READ_HINT 1
 #else
@@ -542,8 +542,8 @@ TABLE OF CONTENTS
 // D_INTERNAL_FILE_WRITE_PREALLOC
 //   resolved: 1 when a known-size write reserves its extents first. That
 // takes a descriptor, so never on the ISO C backend.
-#if ( (D_CFG_IS_ON(D_CFG_FILE_WRITE_PREALLOCATE)) &&                           \
-      (D_CFG_IS_ON(D_CFG_FILE_HAS_FALLOCATE)) &&                               \
+#if ( (D_CFG_IS_ON(D_CFG_FILE_WRITE_PREALLOCATE))  &&                          \
+      (D_CFG_IS_ON(D_CFG_FILE_HAS_FALLOCATE))      &&                          \
       (D_INTERNAL_FILE_BACKEND != D_CFG_FILE_BACKEND_STDC) )
     #define D_INTERNAL_FILE_WRITE_PREALLOC 1
 #else

@@ -605,8 +605,8 @@ static const char* const dj_internal_test_desc_color_keys[] =
     "auto", "always", "never"
 };
 
-D_STATIC_ASSERT(( (D_TEST_SUITE_COLOR_AUTO == 0) &&
-                  (D_TEST_SUITE_COLOR_ALWAYS == 1) &&
+D_STATIC_ASSERT(( (D_TEST_SUITE_COLOR_AUTO == 0)    &&
+                  (D_TEST_SUITE_COLOR_ALWAYS == 1)  &&
                   (D_TEST_SUITE_COLOR_NEVER == 2) ),
                 "test_desc: dj_internal_test_desc_color_keys follows "
                 "D_TEST_SUITE_COLOR_*'s order");
@@ -618,10 +618,10 @@ static const char* const dj_internal_test_desc_time_keys[] =
     "ns", "us", "ms", "s", "auto"
 };
 
-D_STATIC_ASSERT(( (D_TEST_SUITE_TIME_NS == 0) &&
-                  (D_TEST_SUITE_TIME_US == 1) &&
-                  (D_TEST_SUITE_TIME_MS == 2) &&
-                  (D_TEST_SUITE_TIME_S == 3) &&
+D_STATIC_ASSERT(( (D_TEST_SUITE_TIME_NS == 0)  &&
+                  (D_TEST_SUITE_TIME_US == 1)  &&
+                  (D_TEST_SUITE_TIME_MS == 2)  &&
+                  (D_TEST_SUITE_TIME_S == 3)   &&
                   (D_TEST_SUITE_TIME_AUTO == 4) ),
                 "test_desc: dj_internal_test_desc_time_keys follows "
                 "D_TEST_SUITE_TIME_*'s order");
@@ -1450,8 +1450,8 @@ d_internal_test_desc_block_contents(
 
     // each test, until the sink stops
     for (size_t index = 0u;
-         ( (spec->tests != NULL) &&
-           (index < spec->count) &&
+         ( (spec->tests != NULL)  &&
+           (index < spec->count)  &&
            (stopped == 0) );
          ++index)
     {
@@ -1490,8 +1490,8 @@ d_internal_test_desc_module_contents(
 
     // each block, until the sink stops
     for (size_t index = 0u;
-         ( (spec->blocks != NULL) &&
-           (index < spec->count) &&
+         ( (spec->blocks != NULL)  &&
+           (index < spec->count)   &&
            (stopped == 0) );
          ++index)
     {

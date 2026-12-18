@@ -103,9 +103,9 @@ enum dj_internal_mongodb_modify_kind
 //   constant: the flags the functions that take flags read.
 #define D_INTERNAL_MONGODB_KNOWN_FLAGS  (D_MONGODB_UNORDERED)
 
-// d_internal_mongodb_empty_rows
+// dj_internal_mongodb_empty_rows
 //   constant: rows as nothing has written them.
-static const struct dj_db_rows d_internal_mongodb_empty_rows = { 0u, 0u,
+static const struct dj_db_rows dj_internal_mongodb_empty_rows = { 0u, 0u,
                                                                 NULL, NULL };
 
 
@@ -225,7 +225,7 @@ int d_internal_mongodb_drain(
     struct dj_db_rows* _rows
 )
 {
-    struct dj_db_rows rows   = d_internal_mongodb_empty_rows;
+    struct dj_db_rows rows   = dj_internal_mongodb_empty_rows;
     const int        result = d_internal_mongodb_cursor_rows(_db,
                                                              _cursor,
                                                              (size_t)-1,
@@ -266,10 +266,10 @@ int d_internal_mongodb_one_row(
                                           0u };
 
     // the column, the document, the rows
-    if ( (!d_internal_mongodb_rows_column(&builder, false))                ||
+    if ( (!d_internal_mongodb_rows_column(&builder, false))  ||
          (!d_internal_mongodb_rows_document(&builder,
                                             _document,
-                                            _db->format))                 ||
+                                            _db->format))    ||
          (!d_internal_db_rows_finish(&builder, _rows)) )
     {
         d_internal_db_rows_release(&builder);
@@ -295,8 +295,8 @@ bool d_internal_mongodb_has_operators(
 {
     bson_iter_t first;
 
-    return ( (bson_iter_init(&first, _update)) &&
-             (bson_iter_next(&first))          &&
+    return ( (bson_iter_init(&first, _update))  &&
+             (bson_iter_next(&first))           &&
              (bson_iter_key(&first)[0] == '$') );
 }
 
@@ -501,8 +501,8 @@ int d_internal_mongodb_documents_of(
     *_pointers  = (const bson_t**)malloc(count * sizeof(bson_t*));
 
     // room for them
-    if ( (!*_documents) ||
-         (!*_pointers)  ||
+    if ( (!*_documents)  ||
+         (!*_pointers)   ||
          (!bson_iter_init(&element, _array)) )
     {
         return d_internal_mongodb_answer(_db,
@@ -721,7 +721,7 @@ int d_mongodb_find_one(
 )
 {
     mongoc_cursor_t* cursor = NULL;
-    struct dj_db_rows rows   = d_internal_mongodb_empty_rows;
+    struct dj_db_rows rows   = dj_internal_mongodb_empty_rows;
 
     // a handle, and somewhere for the row
     if ( (!_db) ||
@@ -1476,13 +1476,12 @@ int d_internal_mongodb_value_rows(
                                           0u };
     bson_iter_t               field;
     bson_iter_t               value;
-    bool                      ok      = d_internal_mongodb_rows_column(
-                                            &builder,
-                                            true);
+    bool                      ok      = d_internal_mongodb_rows_column(&builder,
+                                                                       true);
 
     // each value of the array, as a row
     if ( (ok)                                           &&
-         (bson_iter_init_find(&field, _reply, _field)) &&
+         (bson_iter_init_find(&field, _reply, _field))  &&
          (BSON_ITER_HOLDS_ARRAY(&field))                &&
          (bson_iter_recurse(&field, &value)) )
     {
@@ -1790,8 +1789,8 @@ d_internal_mongodb_modify_option(
 
         *_timed = true;
 
-        return ( (value >= 0)                  &&
-                 (value <= (int64_t)UINT32_MAX) &&
+        return ( (value >= 0)                    &&
+                 (value <= (int64_t)UINT32_MAX)  &&
                  (mongoc_find_and_modify_opts_set_max_time_ms(
                       _opts,
                       (uint32_t)value)) );
@@ -1975,8 +1974,8 @@ d_internal_mongodb_modify_update(
                                                          &pipeline);
 
     // a document of operators updates; one of none replaces
-    if ( (result == 0) &&
-         (!pipeline)   &&
+    if ( (result == 0)  &&
+         (!pipeline)    &&
          (d_internal_mongodb_has_operators(_update) !=
           (_kind == D_INTERNAL_MONGODB_MODIFY_UPDATE)) )
     {
@@ -2026,10 +2025,10 @@ d_internal_mongodb_modified(
                                     &top,
                                     "lastErrorObject.upserted",
                                     &field)) );
-    const int64_t n        = ( (bson_iter_init(&top, _reply)) &&
+    const int64_t n        = ( (bson_iter_init(&top, _reply))       &&
                                (bson_iter_find_descendant(&top,
                                                           "lastErrorObject.n",
-                                                          &field)) &&
+                                                          &field))  &&
                                (BSON_ITER_HOLDS_NUMBER(&field)) )
                                  ? bson_iter_as_int64(&field)
                                  : 0;
@@ -2042,8 +2041,8 @@ d_internal_mongodb_modified(
     d_internal_mongodb_wrote(_db, &counts);
 
     // an upsert's new document
-    if ( (upserted) &&
-         (bson_iter_init(&top, _reply)) &&
+    if ( (upserted)                      &&
+         (bson_iter_init(&top, _reply))  &&
          (bson_iter_find_descendant(&top, "lastErrorObject.upserted", &field)) )
     {
         id = *bson_iter_value(&field);
@@ -2299,10 +2298,10 @@ int d_internal_mongodb_model_of(
     bson_iter_t first;
 
     // {name: {fields}}, and nothing else
-    if ( (!d_internal_mongodb_field_document(_write, &model)) ||
-         (bson_count_keys(&model) != 1u)                    ||
-         (!bson_iter_init(&first, &model))                  ||
-         (!bson_iter_next(&first))                          ||
+    if ( (!d_internal_mongodb_field_document(_write, &model))  ||
+         (bson_count_keys(&model) != 1u)                       ||
+         (!bson_iter_init(&first, &model))                     ||
+         (!bson_iter_next(&first))                             ||
          (!d_internal_mongodb_field_document(&first, _spec)) )
     {
         return d_internal_mongodb_answer(_db,
@@ -2490,10 +2489,10 @@ int d_internal_mongodb_bulk_add(
         return d_internal_mongodb_bulk_insert(_db, _bulk, _spec, _index);
     }
 
-    if ( ( (!update) &&
-           (!replace) &&
-           (!remove) )                                                    ||
-         (!d_internal_mongodb_model_field(_spec, "filter", false, &filter)) ||
+    if ( ( (!update)   &&
+           (!replace)  &&
+           (!remove) )                                                       ||
+         (!d_internal_mongodb_model_field(_spec, "filter", false, &filter))  ||
          ( (second) &&
            (!d_internal_mongodb_model_field(_spec, second, update, &body)) ) )
     {
@@ -2890,17 +2889,17 @@ bool d_internal_mongodb_model_options(
         const char* const key = bson_iter_key(&field);
 
         // the model's parts, which are not options
-        if ( (strcmp(key, "namespace") == 0) ||
-             (strcmp(key, "filter") == 0)    ||
-             (strcmp(key, "update") == 0)    ||
+        if ( (strcmp(key, "namespace") == 0)  ||
+             (strcmp(key, "filter") == 0)     ||
+             (strcmp(key, "update") == 0)     ||
              (strcmp(key, "replacement") == 0) )
         {
             continue;
         }
 
         // an option its kind takes, by its first letter, read
-        ok = ( (key[0] != '\0')              &&
-               (strchr(_allowed, key[0])) &&
+        ok = ( (key[0] != '\0')            &&
+               (strchr(_allowed, key[0]))  &&
                (d_internal_mongodb_model_option(&field, _options)) );
     }
 
@@ -3240,6 +3239,7 @@ int d_internal_mongodb_client_add(
                         : (update)                           ? "uach"
                         : (replace)                          ? "uchs"
                         : "ch";
+    // filled before it is read
     struct dj_internal_mongodb_model_options options;
     bson_iter_t                             ns;
     bson_t                                  filter;
@@ -3247,21 +3247,21 @@ int d_internal_mongodb_client_add(
     bson_error_t                            error;
 
     // a model of a name, its namespace, its parts, its options
-    if ( ( (!insert) && (!update) && (!replace) && (!remove) )       ||
-         (!bson_iter_init_find(&ns, _spec, "namespace"))             ||
-         (!BSON_ITER_HOLDS_UTF8(&ns))                                ||
+    if ( ( (!insert) && (!update) && (!replace) && (!remove) )  ||
+         (!bson_iter_init_find(&ns, _spec, "namespace"))        ||
+         (!BSON_ITER_HOLDS_UTF8(&ns))                           ||
          ( (!insert) &&
            (!d_internal_mongodb_model_field(_spec,
                                             "filter",
                                             false,
-                                            &filter)) )              ||
+                                            &filter)) )         ||
          ( (body_of) &&
            (!d_internal_mongodb_model_field(_spec,
                                             body_of,
                                             update,
-                                            &body)) )                ||
+                                            &body)) )           ||
          ( (insert) &&
-           (bson_count_keys(_spec) != 2u) )                          ||
+           (bson_count_keys(_spec) != 2u) )                     ||
          ( (!insert) &&
            (!d_internal_mongodb_model_options(_spec, allowed, &options)) ) )
     {
@@ -3340,8 +3340,8 @@ int d_internal_mongodb_client_options(
             {
                 mongoc_bulkwriteopts_set_let(_opts, &document);
             }
-            else if ( (strcmp(key, "writeConcern") == 0)                   &&
-                      (!*_concern)                                         &&
+            else if ( (strcmp(key, "writeConcern") == 0)  &&
+                      (!*_concern)                        &&
                       (d_internal_mongodb_field_document(&field, &document)) )
             {
                 result = d_internal_mongodb_write_concern(_db,
@@ -3503,8 +3503,8 @@ int d_internal_mongodb_client_failure(
     BSON_APPEND_ARRAY(&reply, "writeConcernErrors", concerns);
 
     // the first write concern error, as a command's one is written
-    if ( (bson_iter_init(&field, concerns)) &&
-         (bson_iter_next(&field))          &&
+    if ( (bson_iter_init(&field, concerns))  &&
+         (bson_iter_next(&field))            &&
          (BSON_ITER_HOLDS_DOCUMENT(&field)) )
     {
         (void)bson_append_iter(&reply, "writeConcernError", -1, &field);
@@ -3669,15 +3669,15 @@ int d_mongodb_client_bulk_write(
                                                   "MongoDB 8.0");
     }
 
-    mongoc_bulkwrite_t* const     write   = mongoc_client_bulkwrite_new(
-                                                _db->client);
+    mongoc_bulkwrite_t* const     write   =
+        mongoc_client_bulkwrite_new(_db->client);
     mongoc_bulkwriteopts_t* const opts    = mongoc_bulkwriteopts_new();
     mongoc_write_concern_t*       concern = NULL;
     bson_t                        operations;
     bson_t                        options;
-    int                           result  = d_internal_mongodb_check_flags(
-                                                _db,
-                                                _flags);
+    int                           result  =
+        d_internal_mongodb_check_flags(_db,
+                                       _flags);
 
     bson_init(&operations);
     bson_init(&options);

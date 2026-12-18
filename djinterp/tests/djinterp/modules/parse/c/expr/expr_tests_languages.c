@@ -224,8 +224,8 @@ d_tests_expr_awk_cases(void)
                              &s,
                              "a > b",
                              0u);
-    const bool refused = ( (run.status == D_PARSE_EXPR_ERROR)                &&
-                           (run.result.code == D_PARSE_EXPR_DIAG_UNEXPECTED) &&
+    const bool refused = ( (run.status == D_PARSE_EXPR_ERROR)                 &&
+                           (run.result.code == D_PARSE_EXPR_DIAG_UNEXPECTED)  &&
                            (run.result.span.offset == 2u) );
 
     ok = d_tests_expr_expect(( (ok) &&

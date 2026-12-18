@@ -146,8 +146,8 @@ namespace
     bool
     d_tests_plain_holds()
     {
-#if ( defined(__clang__) &&                                                   \
-      defined(__FLT_EVAL_METHOD__) &&                                         \
+#if ( defined(__clang__)            &&                                        \
+      defined(__FLT_EVAL_METHOD__)  &&                                        \
       (__FLT_EVAL_METHOD__ == 2) )
         return (std::numeric_limits<T>::digits ==
                 std::numeric_limits<long double>::digits);
@@ -279,13 +279,13 @@ namespace
         set.imag(-T(0));
 
         D_TESTS_EXPECT( (d_tests_same_type<typename C::value_type,
-                                           T>::value == 1) &&
-                        (d_tests_same(z0, d_complex_make(T(0), T(0)))) &&
-                        (d_tests_same(z1, d_complex_make(T(2), T(0)))) &&
-                        (d_tests_same(z2, d_complex_make(T(-1.5), T(0.25)))) &&
-                        (d_tests_same(zs, d_complex_make(T(3), -T(0)))) &&
-                        (d_tests_same(zk, core)) &&
-                        (d_tests_same(zf, d_complex_make(T(1.5), -T(0)))) &&
+                                           T>::value == 1)                    &&
+                        (d_tests_same(z0, d_complex_make(T(0), T(0))))        &&
+                        (d_tests_same(z1, d_complex_make(T(2), T(0))))        &&
+                        (d_tests_same(z2, d_complex_make(T(-1.5), T(0.25))))  &&
+                        (d_tests_same(zs, d_complex_make(T(3), -T(0))))       &&
+                        (d_tests_same(zk, core))                              &&
+                        (d_tests_same(zf, d_complex_make(T(1.5), -T(0))))     &&
                         (d_tests_same(set, d_complex_make(T(-4), -T(0)))),
                         "construction: 0, a real number with +0, two parts, "
                         "a std::complex, the core's struct, another type");
@@ -293,14 +293,14 @@ namespace
         const S out = z2.to_std();
         const C two = C(S(T(1), T(1))) + S(T(1), T(1));
 
-        D_TESTS_EXPECT( (d_tests_same_real(out.real(), T(-1.5))) &&
-                        (d_tests_same_real(out.imag(), T(0.25))) &&
-                        (d_tests_same_real(zs.to_std().imag(), -T(0))) &&
-                        (d_tests_same(two, d_complex_make(T(2), T(2)))) &&
-                        (d_tests_same_real(real(z2), T(-1.5))) &&
-                        (d_tests_same_real(imag(z2), T(0.25))) &&
+        D_TESTS_EXPECT( (d_tests_same_real(out.real(), T(-1.5)))         &&
+                        (d_tests_same_real(out.imag(), T(0.25)))         &&
+                        (d_tests_same_real(zs.to_std().imag(), -T(0)))   &&
+                        (d_tests_same(two, d_complex_make(T(2), T(2))))  &&
+                        (d_tests_same_real(real(z2), T(-1.5)))           &&
+                        (d_tests_same_real(imag(z2), T(0.25)))           &&
                         (d_tests_same_real(z2.c_value().part[0],
-                                           T(-1.5))) &&
+                                           T(-1.5)))                     &&
                         (sizeof(C) == sizeof(K)),
                         "the parts, the core's struct lent, to_std, a "
                         "std::complex operand taken as this type");
@@ -334,8 +334,8 @@ namespace
             const C z  = _p[i];
             const K zc = z.c_value();
 
-            unary = ( (unary) &&
-                      (d_tests_same(-z, d_complex_neg(zc))) &&
+            unary = ( (unary)                                &&
+                      (d_tests_same(-z, d_complex_neg(zc)))  &&
                       (d_tests_same(+z, zc)) );
 
             for (std::size_t j = 0; j < 40; ++j)
@@ -345,21 +345,21 @@ namespace
                 const T x  = w.real();
                 C       t  = z;
 
-                sums  = ( (sums) &&
-                          (d_tests_same(z + w, d_complex_add(zc, wc))) &&
+                sums  = ( (sums)                                        &&
+                          (d_tests_same(z + w, d_complex_add(zc, wc)))  &&
                           (d_tests_same(z - w, d_complex_sub(zc, wc))) );
                 prods = ( (prods) &&
                           (d_tests_same(z * w, d_complex_mul(zc, wc))) );
                 quots = ( (quots) &&
                           (d_tests_same(z / w, d_complex_div(zc, wc))) );
-                reals = ( (reals) &&
-                          (d_tests_same(z + x, d_complex_add_real(zc, x))) &&
-                          (d_tests_same(x + z, d_complex_add_real(zc, x))) &&
-                          (d_tests_same(z - x, d_complex_sub_real(zc, x))) &&
-                          (d_tests_same(x - z, d_complex_real_sub(x, zc))) &&
-                          (d_tests_same(z * x, d_complex_mul_real(zc, x))) &&
-                          (d_tests_same(x * z, d_complex_mul_real(zc, x))) &&
-                          (d_tests_same(z / x, d_complex_div_real(zc, x))) &&
+                reals = ( (reals)                                           &&
+                          (d_tests_same(z + x, d_complex_add_real(zc, x)))  &&
+                          (d_tests_same(x + z, d_complex_add_real(zc, x)))  &&
+                          (d_tests_same(z - x, d_complex_sub_real(zc, x)))  &&
+                          (d_tests_same(x - z, d_complex_real_sub(x, zc)))  &&
+                          (d_tests_same(z * x, d_complex_mul_real(zc, x)))  &&
+                          (d_tests_same(x * z, d_complex_mul_real(zc, x)))  &&
+                          (d_tests_same(z / x, d_complex_div_real(zc, x)))  &&
                           (d_tests_same(x / z, d_complex_real_div(x, zc))) );
 
                 t += w;
@@ -394,13 +394,13 @@ namespace
                 sets = ( (sets) &&
                          (d_tests_same(t, d_complex_div_real(zc, x))) );
 
-                eqs = ( (eqs) &&
-                        ((z == w) == d_complex_equal(zc, wc)) &&
-                        ((z != w) == !d_complex_equal(zc, wc)) &&
+                eqs = ( (eqs)                                                &&
+                        ((z == w) == d_complex_equal(zc, wc))                &&
+                        ((z != w) == !d_complex_equal(zc, wc))               &&
                         ((z == x) == d_complex_equal(zc,
-                                                  d_complex_make(x, T(0)))) &&
-                        ((x == z) == (z == x)) &&
-                        ((z != x) == !(z == x)) &&
+                                                  d_complex_make(x, T(0))))  &&
+                        ((x == z) == (z == x))                               &&
+                        ((z != x) == !(z == x))                              &&
                         ((x != z) == !(z == x)) );
             }
         }
@@ -421,12 +421,12 @@ namespace
         const T nan = std::numeric_limits<T>::quiet_NaN();
 
         D_TESTS_EXPECT( (d_tests_same(C(T(1), T(0)) * T(-1),
-                                      d_complex_make(T(-1), -T(0)))) &&
+                                      d_complex_make(T(-1), -T(0))))  &&
                         (d_tests_same(C(T(1), T(0)) * C(T(-1), T(0)),
-                                      d_complex_make(T(-1), T(0)))) &&
-                        (C(-T(0), T(0)) == C(T(0), -T(0))) &&
-                        (C(T(2), -T(0)) == T(2)) &&
-                        (!(C(nan, T(0)) == C(nan, T(0)))) &&
+                                      d_complex_make(T(-1), T(0))))   &&
+                        (C(-T(0), T(0)) == C(T(0), -T(0)))            &&
+                        (C(T(2), -T(0)) == T(2))                      &&
+                        (!(C(nan, T(0)) == C(nan, T(0))))             &&
                         (C(T(1), nan) != T(1)),
                         "a real operand as itself; -0 == 0; NaN != NaN");
 
@@ -723,26 +723,26 @@ namespace
                 const T x  = w.real();
                 const C zr = C(z.real());
 
-                pows = ( (pows) &&
+                pows = ( (pows)                                               &&
                          (d_tests_same(pow(z, w),
                                        d_complex_pow(z.c_value(),
-                                                     w.c_value()))) &&
+                                                     w.c_value())))           &&
                          (d_tests_same(pow(z, x),
                                        d_complex_pow(z.c_value(),
-                                                  d_complex_make(x, T(0))))) &&
+                                                  d_complex_make(x, T(0)))))  &&
                          (d_tests_same(pow(zr, x),
                                        d_complex_pow(zr.c_value(),
-                                                  d_complex_make(x, T(0))))) &&
+                                                  d_complex_make(x, T(0)))))  &&
                          (d_tests_same(pow(x, z),
                                        d_complex_pow(d_complex_make(x, T(0)),
-                                                     z.c_value()))) &&
+                                                     z.c_value())))           &&
                          (d_tests_same(pow_c(z, w),
                                        d_internal_complex_pow_pure(z.c_value(),
-                                                    w.c_value()))) &&
+                                                    w.c_value())))            &&
                          (d_tests_same(pow_c(z, x),
                                        d_internal_complex_pow_pure(
                                            z.c_value(),
-                                           d_complex_make(x, T(0))))) &&
+                                           d_complex_make(x, T(0)))))         &&
                          (d_tests_same(pow_c(x, z),
                                        d_internal_complex_pow_pure(
                                            d_complex_make(x, T(0)),
@@ -772,69 +772,69 @@ namespace
         // wider until it is (S336)
         const T pi = T(3.14159265358979323846264338327950288L);
 
-        D_TESTS_EXPECT( (abs(C(T(3), T(4))) == T(5)) &&
+        D_TESTS_EXPECT( (abs(C(T(3), T(4))) == T(5))                          &&
                         (d_tests_same(sqrt(C(T(0), T(2))),
-                                      d_complex_make(T(1), T(1)))) &&
+                                      d_complex_make(T(1), T(1))))            &&
                         (d_tests_same(sqrt(C(T(-4), T(0))),
-                                      d_complex_make(T(0), T(2)))) &&
+                                      d_complex_make(T(0), T(2))))            &&
                         (d_tests_same(sqrt(C(T(-4), -T(0))),
-                                      d_complex_make(T(0), T(-2)))) &&
-                        (d_tests_same(exp(C()), d_complex_make(T(1), T(0)))) &&
+                                      d_complex_make(T(0), T(-2))))           &&
+                        (d_tests_same(exp(C()), d_complex_make(T(1), T(0))))  &&
                         (d_tests_same(log(C(T(1))),
-                                      d_complex_make(T(0), T(0)))) &&
-                        (d_tests_same_real(arg(C(T(-1), T(0))), pi)) &&
-                        (d_tests_same_real(arg(C(T(-1), -T(0))), -pi)) &&
+                                      d_complex_make(T(0), T(0))))            &&
+                        (d_tests_same_real(arg(C(T(-1), T(0))), pi))          &&
+                        (d_tests_same_real(arg(C(T(-1), -T(0))), -pi))        &&
                         (C(T(0), T(2)) * C(T(0), T(2)) == T(-4)),
                         "exact values, the cuts' signs among them");
 
         // the five: log2(-8) 3 + i pi/ln 2, its real part exactly 3;
         // log2(8), log10(100) and exp2(3) the real values; log1p(-2) 0 + i
         // pi; expm1(0) 0
-        D_TESTS_EXPECT( (log2(C(T(-8))).real() == T(3)) &&
-                        (log2(C(T(-8))).imag() > T(4.53)) &&
-                        (log2(C(T(-8))).imag() < T(4.54)) &&
+        D_TESTS_EXPECT( (log2(C(T(-8))).real() == T(3))              &&
+                        (log2(C(T(-8))).imag() > T(4.53))            &&
+                        (log2(C(T(-8))).imag() < T(4.54))            &&
                         (d_tests_same(log2(C(T(8))),
-                                      d_complex_make(T(3), T(0)))) &&
+                                      d_complex_make(T(3), T(0))))   &&
                         (d_tests_same(log10(C(T(100), -T(0))),
-                                      d_complex_make(T(2), -T(0)))) &&
+                                      d_complex_make(T(2), -T(0))))  &&
                         (d_tests_same(exp2(C(T(3))),
-                                      d_complex_make(T(8), T(0)))) &&
-                        (log1p(C(T(-2))).real() == T(0)) &&
-                        (log1p(C(T(-2))).imag() == pi) &&
+                                      d_complex_make(T(8), T(0))))   &&
+                        (log1p(C(T(-2))).real() == T(0))             &&
+                        (log1p(C(T(-2))).imag() == pi)               &&
                         (d_tests_same(expm1(C()), d_complex_make(T(0), T(0)))),
                         "the five's exact values");
 
         // and the pure bodies': |3 + 4i| 5, sqrt(2i) 1 + i, sqrt(-4) 2i, exp(0)
         // 1, log(1) 0, arg(-1 + 0i) and arg(-1 - 0i) pi and -pi, (2i)^2 -4
-        D_TESTS_EXPECT( (abs_c(C(T(3), T(4))) == T(5)) &&
+        D_TESTS_EXPECT( (abs_c(C(T(3), T(4))) == T(5))               &&
                         (d_tests_same(sqrt_c(C(T(0), T(2))),
-                                      d_complex_make(T(1), T(1)))) &&
+                                      d_complex_make(T(1), T(1))))   &&
                         (d_tests_same(sqrt_c(C(T(-4), T(0))),
-                                      d_complex_make(T(0), T(2)))) &&
+                                      d_complex_make(T(0), T(2))))   &&
                         (d_tests_same(sqrt_c(C(T(-4), -T(0))),
-                                      d_complex_make(T(0), T(-2)))) &&
+                                      d_complex_make(T(0), T(-2))))  &&
                         (d_tests_same(exp_c(C()),
-                                      d_complex_make(T(1), T(0)))) &&
+                                      d_complex_make(T(1), T(0))))   &&
                         (d_tests_same(log_c(C(T(1))),
-                                      d_complex_make(T(0), T(0)))) &&
-                        (arg_c(C(T(-1), T(0))) == pi) &&
-                        (arg_c(C(T(-1), -T(0))) == -pi) &&
+                                      d_complex_make(T(0), T(0))))   &&
+                        (arg_c(C(T(-1), T(0))) == pi)                &&
+                        (arg_c(C(T(-1), -T(0))) == -pi)              &&
                         (C(T(0), T(2)) * C(T(0), T(2)) == T(-4)),
                         "the pure bodies' exact values, the cuts' signs among "
                         "them");
 
         // the five's, by the pure bodies
-        D_TESTS_EXPECT( (log2_c(C(T(-8))).real() == T(3)) &&
-                        (log2_c(C(T(-8))).imag() > T(4.53)) &&
-                        (log2_c(C(T(-8))).imag() < T(4.54)) &&
+        D_TESTS_EXPECT( (log2_c(C(T(-8))).real() == T(3))            &&
+                        (log2_c(C(T(-8))).imag() > T(4.53))          &&
+                        (log2_c(C(T(-8))).imag() < T(4.54))          &&
                         (d_tests_same(log2_c(C(T(8))),
-                                      d_complex_make(T(3), T(0)))) &&
+                                      d_complex_make(T(3), T(0))))   &&
                         (d_tests_same(log10_c(C(T(100), -T(0))),
-                                      d_complex_make(T(2), -T(0)))) &&
+                                      d_complex_make(T(2), -T(0))))  &&
                         (d_tests_same(exp2_c(C(T(3))),
-                                      d_complex_make(T(8), T(0)))) &&
-                        (log1p_c(C(T(-2))).real() == T(0)) &&
-                        (log1p_c(C(T(-2))).imag() == pi) &&
+                                      d_complex_make(T(8), T(0))))   &&
+                        (log1p_c(C(T(-2))).real() == T(0))           &&
+                        (log1p_c(C(T(-2))).imag() == pi)             &&
                         (d_tests_same(expm1_c(C()),
                                       d_complex_make(T(0), T(0)))),
                         "the five's pure bodies' exact values");
@@ -882,35 +882,35 @@ namespace
         typedef m::number_traits<C>      traits;
         typedef std::numeric_limits<T>   limits;
 
-        D_TESTS_EXPECT( (traits::is_specialized) &&
-                        (!traits::is_exact) &&
-                        (!traits::is_integer) &&
-                        (traits::is_field) &&
-                        (traits::is_commutative) &&
-                        (!traits::is_ordered) &&
+        D_TESTS_EXPECT( (traits::is_specialized)  &&
+                        (!traits::is_exact)       &&
+                        (!traits::is_integer)     &&
+                        (traits::is_field)        &&
+                        (traits::is_commutative)  &&
+                        (!traits::is_ordered)     &&
                         (d_tests_same_type<typename traits::magnitude_type,
                                            T>::value == 1),
                         "number_traits: a commutative field, inexact, with "
                         "no order, its magnitude a T");
         D_TESTS_EXPECT( (d_tests_same(traits::zero(),
-                                      d_complex_make(T(0), T(0)))) &&
+                                      d_complex_make(T(0), T(0))))         &&
                         (d_tests_same(traits::one(),
-                                      d_complex_make(T(1), T(0)))) &&
-                        (traits::magnitude(C(T(-3), T(4))) == T(7)) &&
-                        (traits::magnitude(C(-T(0), -T(0))) == T(0)) &&
-                        (traits::epsilon() == limits::epsilon()) &&
-                        (traits::epsilon(C(T(9))) == limits::epsilon()) &&
-                        (traits::tolerance() == T(4) * limits::epsilon()) &&
+                                      d_complex_make(T(1), T(0))))         &&
+                        (traits::magnitude(C(T(-3), T(4))) == T(7))        &&
+                        (traits::magnitude(C(-T(0), -T(0))) == T(0))       &&
+                        (traits::epsilon() == limits::epsilon())           &&
+                        (traits::epsilon(C(T(9))) == limits::epsilon())    &&
+                        (traits::tolerance() == T(4) * limits::epsilon())  &&
                         (traits::tolerance(C(T(1), T(1)), C(T(-3), T(4))) ==
                          T(4) * limits::epsilon() * T(7)),
                         "zero, one, the magnitude |re| + |im|, epsilon and "
                         "the tolerances, of T");
         D_TESTS_EXPECT( (d_tests_same_type<
                              typename m::common_number<C, C>::type,
-                             C>::value == 1) &&
+                             C>::value == 1)  &&
                         (d_tests_same_type<
                              typename m::common_number<C, T>::type,
-                             C>::value == 1) &&
+                             C>::value == 1)  &&
                         (d_tests_same_type<
                              typename m::common_number<T, C>::type,
                              C>::value == 1),
@@ -966,8 +966,8 @@ namespace
         // the cubes; each part of the diagonal, and the diagonal in order
         for (std::size_t i = 0; i < (N * N); ++i)
         {
-            ok = ( (ok) &&
-                   (d_tests_same(cube(i / N, i % N), k3[i])) &&
+            ok = ( (ok)                                       &&
+                   (d_tests_same(cube(i / N, i % N), k3[i]))  &&
                    (d_tests_same(cube_fast(i / N, i % N), f3[i])) );
         }
 
@@ -981,9 +981,9 @@ namespace
         // the fast solution and the products
         for (std::size_t i = 0; i < (N * 2); ++i)
         {
-            ok = ( (ok) &&
-                   (d_tests_same(xf(i / 2, i % 2), kf[i])) &&
-                   (d_tests_same(p(i / 2, i % 2), kp[i])) &&
+            ok = ( (ok)                                     &&
+                   (d_tests_same(xf(i / 2, i % 2), kf[i]))  &&
+                   (d_tests_same(p(i / 2, i % 2), kp[i]))   &&
                    (d_tests_same(q(i / 2, i % 2), kq[i])) );
         }
 
@@ -1053,8 +1053,8 @@ namespace
             const bool                kx_ok =
                 d_complex_matrix_solve(kx, ks, pivots, ka, kb, N, 2);
 
-            ok = ( (ok) &&
-                   (d_tests_same(d, kd)) &&
+            ok = ( (ok)                   &&
+                   (d_tests_same(d, kd))  &&
                    (d_tests_kernel_parity<T, N>(a, b, ka, kb)) );
 
             for (std::size_t i = 0; i < (N * N); ++i)
@@ -1071,8 +1071,8 @@ namespace
 
             // A well away from singular: A A^-1 the identity, within a few
             // thousand epsilons
-            if ( (ki) &&
-                 (kx_ok) &&
+            if ( (ki)     &&
+                 (kx_ok)  &&
                  (la::is_invertible(a, T(0.25))) )
             {
                 ok = ( (ok) &&
@@ -1094,10 +1094,10 @@ namespace
     {
         typedef m::complex<T> C;
 
-        D_TESTS_EXPECT( (d_tests_matrix_parity<T, 1>(100)) &&
-                        (d_tests_matrix_parity<T, 2>(300)) &&
-                        (d_tests_matrix_parity<T, 3>(300)) &&
-                        (d_tests_matrix_parity<T, 4>(200)) &&
+        D_TESTS_EXPECT( (d_tests_matrix_parity<T, 1>(100))  &&
+                        (d_tests_matrix_parity<T, 2>(300))  &&
+                        (d_tests_matrix_parity<T, 3>(300))  &&
+                        (d_tests_matrix_parity<T, 4>(200))  &&
                         (d_tests_matrix_parity<T, 5>(100)),
                         "the matrix kernels: complex_matrix.h's, bit for bit");
 
@@ -1110,13 +1110,13 @@ namespace
         const la::matrix<C, 2, 2> sq = a.times(a);
         const la::vector<C, 2>    av = a.times(v);
 
-        D_TESTS_EXPECT( (d_tests_same(v.dot(v), d_complex_make(T(0), T(0)))) &&
-                        (d_tests_same(sq(0, 0), d_complex_make(T(2), T(0)))) &&
-                        (d_tests_same(sq(0, 1), d_complex_make(T(0), T(3)))) &&
-                        (d_tests_same(av[0], d_complex_make(T(0), T(0)))) &&
-                        (d_tests_same(av[1], d_complex_make(T(0), T(1)))) &&
+        D_TESTS_EXPECT( (d_tests_same(v.dot(v), d_complex_make(T(0), T(0))))  &&
+                        (d_tests_same(sq(0, 0), d_complex_make(T(2), T(0))))  &&
+                        (d_tests_same(sq(0, 1), d_complex_make(T(0), T(3))))  &&
+                        (d_tests_same(av[0], d_complex_make(T(0), T(0))))     &&
+                        (d_tests_same(av[1], d_complex_make(T(0), T(1))))     &&
                         (d_tests_same((v + v)[1],
-                                      d_complex_make(T(0), T(2)))) &&
+                                      d_complex_make(T(0), T(2))))            &&
                         (d_tests_same(a.trace(), d_complex_make(T(3), T(0)))),
                         "products, sums and the trace; dot the bilinear sum, "
                         "the product's, as NumPy's dot");
@@ -1129,19 +1129,19 @@ namespace
         const la::matrix<C, 2, 2> near(near_e);
         const la::matrix<C, 2, 2> id = la::matrix<C, 2, 2>::identity();
 
-        D_TESTS_EXPECT( (near.equals(id)) &&
-                        (near.equals(id, T(2) * eps)) &&
-                        (!near.equals(id, eps / T(2))) &&
-                        (la::approx_equal(near, id, T(2) * eps)) &&
-                        (near.is_identity()) &&
-                        (!near.is_identity(eps / T(4))) &&
-                        (near.is_symmetric(T(0))) &&
-                        (!a.is_symmetric(T(1))) &&
-                        (la::is_invertible(a)) &&
-                        (la::is_invertible(a, T(0.5))) &&
-                        (la::is_singular(a, T(1))) &&
-                        (la::is_singular(la::matrix<C, 2, 2>())) &&
-                        (!la::is_invertible(la::matrix<C, 2, 2>(), T(0))) &&
+        D_TESTS_EXPECT( (near.equals(id))                                  &&
+                        (near.equals(id, T(2) * eps))                      &&
+                        (!near.equals(id, eps / T(2)))                     &&
+                        (la::approx_equal(near, id, T(2) * eps))           &&
+                        (near.is_identity())                               &&
+                        (!near.is_identity(eps / T(4)))                    &&
+                        (near.is_symmetric(T(0)))                          &&
+                        (!a.is_symmetric(T(1)))                            &&
+                        (la::is_invertible(a))                             &&
+                        (la::is_invertible(a, T(0.5)))                     &&
+                        (la::is_singular(a, T(1)))                         &&
+                        (la::is_singular(la::matrix<C, 2, 2>()))           &&
+                        (!la::is_invertible(la::matrix<C, 2, 2>(), T(0)))  &&
                         (v.equals(v, T(0))),
                         "tolerances of T, a magnitude |re| + |im|");
 
@@ -1175,43 +1175,43 @@ namespace
         const T                   shear[4] = { T(1), T(1), T(0), T(1) };
 
         D_TESTS_EXPECT( (d_tests_same(la::vdot(v, v),
-                                      d_complex_make(T(2), T(0)))) &&
+                                      d_complex_make(T(2), T(0))))         &&
                         (d_tests_same(la::vdot(w, v),
-                                      d_complex_make(T(-9), T(-4)))) &&
+                                      d_complex_make(T(-9), T(-4))))       &&
                         (d_tests_same(la::dot(v, v),
-                                      d_complex_make(T(0), T(0)))) &&
-                        (d_tests_same_real(la::norm(w), T(13))) &&
-                        (d_tests_same_real(la::length(w), T(13))) &&
-                        (d_tests_same_real(la::norm_squared(w), T(169))) &&
+                                      d_complex_make(T(0), T(0))))         &&
+                        (d_tests_same_real(la::norm(w), T(13)))            &&
+                        (d_tests_same_real(la::length(w), T(13)))          &&
+                        (d_tests_same_real(la::norm_squared(w), T(169)))   &&
                         (d_tests_same_real(
                              la::norm(w),
                              la::internal::linalg_kernel<T>::norm(parts,
-                                                                  4))) &&
-                        (d_tests_same_real(la::distance(w, w), T(0))) &&
+                                                                  4)))     &&
+                        (d_tests_same_real(la::distance(w, w), T(0)))      &&
                         (d_tests_same(unit[0],
                                       d_complex_make(T(3) / T(13),
-                                                     T(4) / T(13)))) &&
+                                                     T(4) / T(13))))       &&
                         (d_tests_same_real(
                              la::frobenius_norm(a),
                              la::internal::linalg_kernel<T>::norm(aparts,
-                                                                  8))) &&
-                        (la::norm(huge) <= std::numeric_limits<T>::max()) &&
+                                                                  8)))     &&
+                        (la::norm(huge) <= std::numeric_limits<T>::max())  &&
                         (la::norm(huge) >= (root3 * big) *
-                                               (T(1) - (T(4) * eps))) &&
+                                               (T(1) - (T(4) * eps)))      &&
                         (la::norm(huge) <= (root3 * big) *
-                                               (T(1) + (T(4) * eps))) &&
-                        (la::is_unitary(u)) &&
-                        (!la::is_orthogonal(u)) &&
-                        (!la::is_unitary(a)) &&
+                                               (T(1) + (T(4) * eps)))      &&
+                        (la::is_unitary(u))                                &&
+                        (!la::is_orthogonal(u))                            &&
+                        (!la::is_unitary(a))                               &&
                         (la::is_unitary(la::matrix<C, 2, 2>::identity(),
-                                        T(0))) &&
-                        (la::is_unitary(la::matrix<T, 2, 2>::identity())) &&
-                        (la::vdot(r, s) == T(11)) &&
-                        (la::vdot(r, s) == la::dot(r, s)) &&
-                        (!la::is_unitary(nearly)) &&
-                        (la::is_unitary(nearly, T(1) / T(1000))) &&
-                        (la::is_unitary(la::matrix<T, 2, 2>(rot))) &&
-                        (!la::is_unitary(la::matrix<T, 2, 2>(shear))) &&
+                                        T(0)))                             &&
+                        (la::is_unitary(la::matrix<T, 2, 2>::identity()))  &&
+                        (la::vdot(r, s) == T(11))                          &&
+                        (la::vdot(r, s) == la::dot(r, s))                  &&
+                        (!la::is_unitary(nearly))                          &&
+                        (la::is_unitary(nearly, T(1) / T(1000)))           &&
+                        (la::is_unitary(la::matrix<T, 2, 2>(rot)))         &&
+                        (!la::is_unitary(la::matrix<T, 2, 2>(shear)))      &&
                         (!la::is_unitary(la::matrix<T, 2, 2>(shear),
                                          T(1) / T(1000))),
                         "vdot conjugating its first operand, dot bilinear, "
@@ -1356,8 +1356,8 @@ namespace
     constexpr d_tests_table g_constant =
         d_tests_functions_c_at(cd(0.75, -2.5), cd(-3.0, 0.125));
 
-    static_assert( (cd(1, 2) * cd(3, 4) == cd(-5, 10)) &&
-                   (abs_c(cd(3, 4)) == 5.0) &&
+    static_assert( (cd(1, 2) * cd(3, 4) == cd(-5, 10))  &&
+                   (abs_c(cd(3, 4)) == 5.0)             &&
                    (sqrt_c(cd(0, 2)) == cd(1, 1)),
                    "the arithmetic and the pure bodies as constant "
                    "expressions, from C++14");
@@ -1370,8 +1370,8 @@ namespace
     constexpr d_tests_table g_constant_named =
         d_tests_functions_at(cd(0.75, -2.5), cd(-3.0, 0.125));
 
-    static_assert( (abs(cd(3, 4)) == 5.0) &&
-                   (sqrt(cd(0, 2)) == cd(1, 1)) &&
+    static_assert( (abs(cd(3, 4)) == 5.0)        &&
+                   (sqrt(cd(0, 2)) == cd(1, 1))  &&
                    (exp(m::complex<float>()) == 1.0f),
                    "the functions by their names as constant expressions, "
                    "from C++20");

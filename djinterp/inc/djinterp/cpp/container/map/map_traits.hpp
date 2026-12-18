@@ -56,13 +56,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it; below C++17 it is empty.
+*   None: no knob of its own changes it. Below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/map/map_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.30
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -151,8 +151,7 @@ using map_hasher_expr_t = typename Type::hasher;
 // map_overlay_strategy_expr_t
 //   detector: overlay_strategy static member.
 template<typename Type>
-using map_overlay_strategy_expr_t =
-    decltype(Type::overlay_strategy);
+using map_overlay_strategy_expr_t = decltype(Type::overlay_strategy);
 
 // map_backing_type_expr_t
 //   detector: backing_container_type nested alias.
@@ -165,16 +164,14 @@ using map_backing_type_expr_t =
 // map_find_expr_t
 //   detector: find(key_type const&) const method.
 template<typename Type>
-using map_find_expr_t =
-    decltype(std::declval<const Type&>().find(
-        std::declval<typename Type::key_type const&>()));
+using map_find_expr_t = decltype(std::declval<const Type&>().find(
+                            std::declval<typename Type::key_type const&>()));
 
 // map_count_expr_t
 //   detector: count(key_type const&) const method.
 template<typename Type>
-using map_count_expr_t =
-    decltype(std::declval<const Type&>().count(
-        std::declval<typename Type::key_type const&>()));
+using map_count_expr_t = decltype(std::declval<const Type&>().count(
+                             std::declval<typename Type::key_type const&>()));
 
 // map_contains_expr_t
 //   detector: contains(key_type const&) const method.
@@ -207,9 +204,8 @@ using map_equal_range_expr_t =
 // map_at_expr_t
 //   detector: at(key_type const&) const method.
 template<typename Type>
-using map_at_expr_t =
-    decltype(std::declval<const Type&>().at(
-        std::declval<typename Type::key_type const&>()));
+using map_at_expr_t = decltype(std::declval<const Type&>().at(
+                          std::declval<typename Type::key_type const&>()));
 
 // map_subscript_expr_t
 //   detector: operator[](key_type const&) method.
@@ -223,9 +219,8 @@ using map_subscript_expr_t =
 // map_insert_pair_expr_t
 //   detector: insert(value_type) method.
 template<typename Type>
-using map_insert_pair_expr_t =
-    decltype(std::declval<Type&>().insert(
-        std::declval<typename Type::value_type>()));
+using map_insert_pair_expr_t = decltype(std::declval<Type&>().insert(
+                                   std::declval<typename Type::value_type>()));
 
 // map_insert_or_assign_expr_t
 //   detector: insert_or_assign(key, value) method.
@@ -238,9 +233,8 @@ using map_insert_or_assign_expr_t =
 // map_try_emplace_expr_t
 //   detector: try_emplace(key, args...) method.
 template<typename Type>
-using map_try_emplace_expr_t =
-    decltype(std::declval<Type&>().try_emplace(
-        std::declval<typename Type::key_type>()));
+using map_try_emplace_expr_t = decltype(std::declval<Type&>().try_emplace(
+                                   std::declval<typename Type::key_type>()));
 
 // map_erase_key_expr_t
 //   detector: erase(key_type const&) method.
@@ -252,8 +246,7 @@ using map_erase_key_expr_t =
 // map_key_comp_expr_t
 //   detector: key_comp() const method.
 template<typename Type>
-using map_key_comp_expr_t =
-    decltype(std::declval<const Type&>().key_comp());
+using map_key_comp_expr_t = decltype(std::declval<const Type&>().key_comp());
 
 // map_value_comp_expr_t
 //   detector: value_comp() const method.
@@ -341,8 +334,8 @@ struct is_unique_key_map
 
     // detect insert returning pair<iter, bool>
     static constexpr bool value =
-        ( is_map_structured_v<C> &&
-          is_detected_v<map_find_expr_t, C> &&
+        ( is_map_structured_v<C>             &&
+          is_detected_v<map_find_expr_t, C>  &&
           is_detected_v<map_insert_pair_expr_t, C> );
 };
 
@@ -528,8 +521,8 @@ struct is_sorted_map
     using C = clean_t<Type>;
 
     static constexpr bool value =
-        ( is_map_structured_v<C>    &&
-          has_key_compare_v<C>      &&
+        ( is_map_structured_v<C>  &&
+          has_key_compare_v<C>    &&
           !has_hasher_type_v<C> );
 };
 
@@ -564,8 +557,8 @@ struct is_map_overlay
     using C = clean_t<Type>;
 
     static constexpr bool value =
-        ( is_map_structured_v<C>                      &&
-          is_detected_v<map_overlay_strategy_expr_t, C> &&
+        ( is_map_structured_v<C>                         &&
+          is_detected_v<map_overlay_strategy_expr_t, C>  &&
           is_detected_v<map_backing_type_expr_t, C> );
 };
 
@@ -875,8 +868,8 @@ constexpr bool map_can_erase_key<Type,
 //   tagless trait: true if find + count + contains are all available.
 template<typename Type>
 constexpr bool map_does_full_lookup =
-    ( map_can_find<Type>     &&
-      map_can_count<Type>    &&
+    ( map_can_find<Type>   &&
+      map_can_count<Type>  &&
       map_can_contains<Type> );
 
 // map_does_ordered_lookup
@@ -893,8 +886,8 @@ constexpr bool map_does_ordered_lookup =
 // available.
 template<typename Type>
 constexpr bool map_does_full_mutation =
-    ( map_can_insert<Type>            &&
-      map_can_erase_key<Type>         &&
+    ( map_can_insert<Type>     &&
+      map_can_erase_key<Type>  &&
       map_can_insert_or_assign<Type> );
 
 

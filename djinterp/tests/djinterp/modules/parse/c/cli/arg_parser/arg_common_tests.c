@@ -172,11 +172,11 @@ d_tests_arg_common_terminated(
 {
     const size_t length = strlen(_expected);
 
-    return ( (_buffer->data != NULL)                         &&
-             (_buffer->length == length)                     &&
+    return ( (_buffer->data != NULL)      &&
+             (_buffer->length == length)  &&
              (memcmp(_buffer->data,
                      _expected,
-                     length) == 0)                           &&
+                     length) == 0)        &&
              (_buffer->data[length] == '\0') );
 }
 
@@ -205,9 +205,9 @@ d_tests_arg_common_status_names(void)
                           STATUS_ROWS[index].name) == 0) );
     }
 
-    return ( (named)                                                  &&
+    return ( (named)                 &&
              (strcmp(d_arg_status_name(-1),
-                     "Error") == 0)                                   &&
+                     "Error") == 0)  &&
              (strcmp(d_arg_status_name((int)D_ARG_STATUS_COUNT),
                      "Error") == 0) );
 }
@@ -234,9 +234,9 @@ d_tests_arg_common_status_messages(void)
                               STATUS_ROWS[index].message) == 0) );
     }
 
-    return ( (described)                                          &&
+    return ( (described)             &&
              (strcmp(d_arg_status_message(-1),
-                     "Error") == 0)                               &&
+                     "Error") == 0)  &&
              (strcmp(d_arg_status_message((int)D_ARG_STATUS_COUNT),
                      "Error") == 0) );
 }
@@ -264,9 +264,9 @@ d_tests_arg_common_status_exit_codes(void)
                    STATUS_ROWS[index].exit_code) );
     }
 
-    return ( (coded)                                    &&
-             (d_arg_status_exit_code(-5) == 127)        &&
-             (d_arg_status_exit_code(1000) == 127)      &&
+    return ( (coded)                                &&
+             (d_arg_status_exit_code(-5) == 127)    &&
+             (d_arg_status_exit_code(1000) == 127)  &&
              ((int)D_ARG_EXIT_BASE_CLASS == 127) );
 }
 
@@ -317,48 +317,48 @@ d_tests_arg_common_vocabulary
 bool
 d_tests_arg_common_vocabulary(void)
 {
-    const bool policies   = ( (D_ARG_MULTI_THROW == 0)                &&
-                              (D_ARG_MULTI_TAKE_LAST == 1)            &&
-                              (D_ARG_MULTI_TAKE_FIRST == 2)           &&
-                              (D_ARG_MULTI_JOIN == 3)                 &&
-                              (D_ARG_MULTI_TAKE_ALL == 4)             &&
-                              (D_ARG_MULTI_SUM == 5)                  &&
+    const bool policies   = ( (D_ARG_MULTI_THROW == 0)       &&
+                              (D_ARG_MULTI_TAKE_LAST == 1)   &&
+                              (D_ARG_MULTI_TAKE_FIRST == 2)  &&
+                              (D_ARG_MULTI_JOIN == 3)        &&
+                              (D_ARG_MULTI_TAKE_ALL == 4)    &&
+                              (D_ARG_MULTI_SUM == 5)         &&
                               (D_ARG_MULTI_REVERSE == 6) );
     const bool priorities = ( (D_ARG_PRIORITY_FIRST_PRE_HELP == 0)    &&
                               (D_ARG_PRIORITY_FIRST == 1)             &&
                               (D_ARG_PRIORITY_PRE_REQUIREMENTS == 3)  &&
                               (D_ARG_PRIORITY_NORMAL == 5)            &&
                               (D_ARG_PRIORITY_LAST == 7) );
-    const bool extras     = ( (D_ARG_EXTRAS_ERROR == 0)               &&
-                              (D_ARG_EXTRAS_ERROR_IMMEDIATELY == 1)   &&
-                              (D_ARG_EXTRAS_IGNORE == 2)              &&
-                              (D_ARG_EXTRAS_ASSUME_SINGLE == 3)       &&
-                              (D_ARG_EXTRAS_ASSUME_MULTIPLE == 4)     &&
-                              (D_ARG_EXTRAS_CAPTURE == 5)             &&
-                              (D_ARG_CONFIG_EXTRAS_ERROR == 0)        &&
-                              (D_ARG_CONFIG_EXTRAS_IGNORE == 1)       &&
-                              (D_ARG_CONFIG_EXTRAS_IGNORE_ALL == 2)   &&
+    const bool extras     = ( (D_ARG_EXTRAS_ERROR == 0)              &&
+                              (D_ARG_EXTRAS_ERROR_IMMEDIATELY == 1)  &&
+                              (D_ARG_EXTRAS_IGNORE == 2)             &&
+                              (D_ARG_EXTRAS_ASSUME_SINGLE == 3)      &&
+                              (D_ARG_EXTRAS_ASSUME_MULTIPLE == 4)    &&
+                              (D_ARG_EXTRAS_CAPTURE == 5)            &&
+                              (D_ARG_CONFIG_EXTRAS_ERROR == 0)       &&
+                              (D_ARG_CONFIG_EXTRAS_IGNORE == 1)      &&
+                              (D_ARG_CONFIG_EXTRAS_IGNORE_ALL == 2)  &&
                               (D_ARG_CONFIG_EXTRAS_CAPTURE == 3) );
-    const bool modes      = ( (D_ARG_PREFIX_OFF == 0)                 &&
-                              (D_ARG_PREFIX_SEPARATOR_ONLY == 1)      &&
-                              (D_ARG_PREFIX_ON == 2)                  &&
-                              (D_ARG_PREFIX_POSITIONAL_ONLY == 3)     &&
-                              (D_ARG_HELP_NORMAL == 0)                &&
-                              (D_ARG_HELP_ALL == 1)                   &&
+    const bool modes      = ( (D_ARG_PREFIX_OFF == 0)              &&
+                              (D_ARG_PREFIX_SEPARATOR_ONLY == 1)   &&
+                              (D_ARG_PREFIX_ON == 2)               &&
+                              (D_ARG_PREFIX_POSITIONAL_ONLY == 3)  &&
+                              (D_ARG_HELP_NORMAL == 0)             &&
+                              (D_ARG_HELP_ALL == 1)                &&
                               (D_ARG_HELP_SUB == 2) );
-    const bool classes    = ( (D_ARG_CLASS_NONE == 0)                 &&
-                              (D_ARG_CLASS_POSITIONAL_MARK == 1)      &&
-                              (D_ARG_CLASS_SHORT == 2)                &&
-                              (D_ARG_CLASS_LONG == 3)                 &&
-                              (D_ARG_CLASS_WINDOWS_STYLE == 4)        &&
-                              (D_ARG_CLASS_SUBCOMMAND == 5)           &&
+    const bool classes    = ( (D_ARG_CLASS_NONE == 0)             &&
+                              (D_ARG_CLASS_POSITIONAL_MARK == 1)  &&
+                              (D_ARG_CLASS_SHORT == 2)            &&
+                              (D_ARG_CLASS_LONG == 3)             &&
+                              (D_ARG_CLASS_WINDOWS_STYLE == 4)    &&
+                              (D_ARG_CLASS_SUBCOMMAND == 5)       &&
                               (D_ARG_CLASS_SUBCOMMAND_TERMINATOR == 6) );
 
-    return ( (policies)                                &&
-             (priorities)                              &&
-             (extras)                                  &&
-             (modes)                                   &&
-             (classes)                                 &&
+    return ( (policies)    &&
+             (priorities)  &&
+             (extras)      &&
+             (modes)       &&
+             (classes)     &&
              (D_ARG_EXPECTED_UNLIMITED == 536870912) );
 }
 
@@ -397,9 +397,9 @@ d_tests_arg_common_buffer_empty(void)
     d_arg_buffer_release(NULL);
     d_arg_buffer_init(NULL);
 
-    return ( (empty)             &&
-             (text.length == 0u) &&
-             (taken == NULL)     &&
+    return ( (empty)              &&
+             (text.length == 0u)  &&
+             (taken == NULL)      &&
              (nothing == NULL) );
 }
 
@@ -419,15 +419,15 @@ d_tests_arg_common_buffer_append(void)
     bool                      added  =
         ( (d_arg_buffer_append(&buffer,
                                "ab_ignored",
-                               2u) == D_ARG_OK)                   &&
+                               2u) == D_ARG_OK)         &&
           (d_arg_buffer_append_cstr(&buffer,
-                                    "cd") == D_ARG_OK)            &&
+                                    "cd") == D_ARG_OK)  &&
           (d_arg_buffer_append_text(&buffer,
-                                    ef) == D_ARG_OK)              &&
+                                    ef) == D_ARG_OK)    &&
           (d_arg_buffer_append_char(&buffer,
-                                    'g') == D_ARG_OK)             &&
+                                    'g') == D_ARG_OK)   &&
           (d_arg_buffer_append_cstr(&buffer,
-                                    NULL) == D_ARG_OK)            &&
+                                    NULL) == D_ARG_OK)  &&
           (d_arg_buffer_append(&buffer,
                                NULL,
                                0u) == D_ARG_OK) );
@@ -454,8 +454,8 @@ d_tests_arg_common_buffer_append(void)
 
     d_arg_buffer_release(&buffer);
 
-    return ( (added)      &&
-             (short_text) &&
+    return ( (added)       &&
+             (short_text)  &&
              (long_text) );
 }
 
@@ -490,8 +490,8 @@ d_tests_arg_common_buffer_append_refused(void)
 
     d_arg_buffer_release(&buffer);
 
-    return ( (stored == D_ARG_OK) &&
-             (refused)            &&
+    return ( (stored == D_ARG_OK)  &&
+             (refused)             &&
              (kept) );
 }
 
@@ -509,11 +509,11 @@ d_tests_arg_common_buffer_printf(void)
     struct dj_arg_buffer buffer = D_ARG_BUFFER_INIT;
 
     const bool formatted = ( (d_arg_buffer_append_cstr(&buffer,
-                                                       "n=") == D_ARG_OK) &&
+                                                       "n=") == D_ARG_OK)  &&
                              (d_arg_buffer_printf(&buffer,
                                                   "%d, %s",
                                                   42,
-                                                  "two") == D_ARG_OK)     &&
+                                                  "two") == D_ARG_OK)      &&
                              (d_arg_buffer_printf(&buffer,
                                                   "%s",
                                                   "") == D_ARG_OK) );
@@ -530,8 +530,8 @@ d_tests_arg_common_buffer_printf(void)
 
     d_arg_buffer_release(&buffer);
 
-    return ( (formatted)  &&
-             (short_text) &&
+    return ( (formatted)   &&
+             (short_text)  &&
              (long_text) );
 }
 
@@ -566,8 +566,8 @@ d_tests_arg_common_buffer_truncate_clear(void)
     d_arg_buffer_clear(&buffer);
 
     const bool cleared = ( (d_tests_arg_common_terminated(&buffer,
-                                                          "")) &&
-                           (buffer.capacity == capacity)       &&
+                                                          ""))  &&
+                           (buffer.capacity == capacity)        &&
                            (capacity > 0u) );
 
     (void)d_arg_buffer_append_cstr(&buffer,
@@ -581,9 +581,9 @@ d_tests_arg_common_buffer_truncate_clear(void)
                           0u);
     d_arg_buffer_clear(NULL);
 
-    return ( (cut)     &&
-             (longer)  &&
-             (cleared) &&
+    return ( (cut)      &&
+             (longer)   &&
+             (cleared)  &&
              (reused) );
 }
 
@@ -618,9 +618,9 @@ d_tests_arg_common_buffer_detach(void)
 
     d_arg_buffer_release(&buffer);
 
-    return ( (content) &&
-             (emptied) &&
-             (reused)  &&
+    return ( (content)  &&
+             (emptied)  &&
+             (reused)   &&
              (d_arg_buffer_detach(NULL) == NULL) );
 }
 
@@ -639,11 +639,11 @@ d_tests_arg_common_buffer_sink(void)
 
     const bool written = ( (d_arg_sink_write(sink,
                                              "ab",
-                                             2u) == D_ARG_OK)     &&
+                                             2u) == D_ARG_OK)   &&
                            (d_arg_sink_cstr(sink,
-                                            "cd") == D_ARG_OK)    &&
+                                            "cd") == D_ARG_OK)  &&
                            (d_arg_sink_cstr(sink,
-                                            NULL) == D_ARG_OK)    &&
+                                            NULL) == D_ARG_OK)  &&
                            (d_arg_sink_printf(sink,
                                               "%c%d",
                                               'e',
@@ -734,8 +734,8 @@ d_tests_arg_common_sink_file(void)
 
     (void)fclose(stream);
 
-    return ( (written)      &&
-             (count == 11u) &&
+    return ( (written)       &&
+             (count == 11u)  &&
              (strcmp(got,
                      "to the file") == 0) );
 }
@@ -800,16 +800,16 @@ d_tests_arg_common_error_empty(void)
            sizeof(initialized));
     d_arg_error_init(&initialized);
 
-    const bool empty = ( (initialized.status == (int)D_ARG_OK)         &&
-                         (initialized.exit_code == 0)                  &&
-                         (initialized.message == NULL)                 &&
-                         (initialized.command == NULL)                 &&
-                         (initialized.option == NULL)                  &&
-                         (constant.status == (int)D_ARG_OK)            &&
+    const bool empty = ( (initialized.status == (int)D_ARG_OK)  &&
+                         (initialized.exit_code == 0)           &&
+                         (initialized.message == NULL)          &&
+                         (initialized.command == NULL)          &&
+                         (initialized.option == NULL)           &&
+                         (constant.status == (int)D_ARG_OK)     &&
                          (strcmp(d_arg_error_message(&constant),
-                                 "") == 0)                             &&
+                                 "") == 0)                      &&
                          (strcmp(d_arg_error_message(NULL),
-                                 "") == 0)                             &&
+                                 "") == 0)                      &&
                          (d_arg_error_exit_code(NULL) == 0) );
 
     d_arg_error_release(&initialized);
@@ -838,10 +838,10 @@ d_tests_arg_common_error_set(void)
                                           NULL,
                                           NULL,
                                           text);
-    const bool recorded = ( (first == (int)D_ARG_ERROR_REQUIRED)        &&
-                            (error.exit_code == 106)                    &&
-                            (error.message != NULL)                     &&
-                            (error.message != text)                     &&
+    const bool recorded = ( (first == (int)D_ARG_ERROR_REQUIRED)  &&
+                            (error.exit_code == 106)              &&
+                            (error.message != NULL)               &&
+                            (error.message != text)               &&
                             (strcmp(d_arg_error_message(&error),
                                     "--x req") == 0) );
 
@@ -854,17 +854,17 @@ d_tests_arg_common_error_set(void)
                                           NULL,
                                           NULL,
                                           "extra");
-    const bool replaced = ( (second == (int)D_ARG_ERROR_EXTRAS)         &&
-                            (d_arg_error_exit_code(&error) == 109)      &&
+    const bool replaced = ( (second == (int)D_ARG_ERROR_EXTRAS)     &&
+                            (d_arg_error_exit_code(&error) == 109)  &&
                             (strcmp(d_arg_error_message(&error),
                                     "extra") == 0) );
 
     d_arg_error_release(&error);
 
-    return ( (recorded)                              &&
-             (copied)                                &&
-             (replaced)                              &&
-             (error.status == (int)D_ARG_OK)         &&
+    return ( (recorded)                       &&
+             (copied)                         &&
+             (replaced)                       &&
+             (error.status == (int)D_ARG_OK)  &&
              (error.message == NULL) );
 }
 
@@ -891,10 +891,10 @@ d_tests_arg_common_error_setf(void)
     const int  again     = d_arg_error_setf(&error,
                                             (int)D_ARG_ERROR_CONFIG,
                                             NULL);
-    const bool fallback  = ( (again == (int)D_ARG_ERROR_CONFIG)         &&
-                             (error.message == NULL)                    &&
+    const bool fallback  = ( (again == (int)D_ARG_ERROR_CONFIG)  &&
+                             (error.message == NULL)             &&
                              (strcmp(d_arg_error_message(&error),
-                                     "Config error") == 0)              &&
+                                     "Config error") == 0)       &&
                              (d_arg_error_exit_code(&error) == 110) );
 
     d_arg_error_release(&error);
@@ -970,21 +970,21 @@ d_tests_arg_common_string_list(void)
                       == D_ARG_OK) );
     }
 
-    const bool copied = ( (list.count == 41u)                      &&
+    const bool copied = ( (list.count == 41u)         &&
                           (memcmp(list.items[0],
                                   HELD,
-                                  3u) == 0)                        &&
-                          (list.items[0][3] == '\0')               &&
-                          (list.items[0] != HELD)                  &&
+                                  3u) == 0)           &&
+                          (list.items[0][3] == '\0')  &&
+                          (list.items[0] != HELD)     &&
                           (strcmp(list.items[40],
                                   "n") == 0) );
 
     d_arg_string_list_release(&list);
 
-    return ( (appended)                                          &&
-             (copied)                                            &&
-             (list.items == NULL)                                &&
-             (list.count == 0u)                                  &&
+    return ( (appended)            &&
+             (copied)              &&
+             (list.items == NULL)  &&
+             (list.count == 0u)    &&
              (d_arg_string_list_append(NULL,
                                        d_pack_text_from_cstr("x"))
               == D_ARG_ERROR_BAD_ARGUMENT) );
@@ -1008,9 +1008,9 @@ d_tests_arg_common_lists_zeroed(void)
     d_arg_string_list_release(NULL);
     d_arg_text_list_release(NULL);
 
-    return ( (strings.items == NULL) &&
-             (strings.count == 0u)   &&
-             (texts.items == NULL)   &&
+    return ( (strings.items == NULL)  &&
+             (strings.count == 0u)    &&
+             (texts.items == NULL)    &&
              (texts.count == 0u) );
 }
 

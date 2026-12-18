@@ -11,7 +11,12 @@
 *******************************************************************************/
 #include "ui_tests.hpp"  // corresponding header
 // std
-#include <cstdio>  // std::snprintf
+#include <cstddef>  // std::size_t
+#include <cstdio>   // std::snprintf
+#include <string>   // std::string
+#include <vector>   // std::vector
+// re_std
+#include "../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t
 
 
 namespace djinterp
@@ -97,11 +102,11 @@ tests_field_picking()
     bool                held = true;
 
     held = ( (D_UI_CHECK(( (near(r.min[0],
-                                 20.0)) &&
+                                 20.0))  &&
                            (near(r.min[1],
-                                 40.0)) &&
+                                 40.0))  &&
                            (near(r.max[0],
-                                 40.0)) &&
+                                 40.0))  &&
                            (near(r.max[1],
                                  60.0)) ),
                          "row 0's cell lies along the bottom edge")) &&
@@ -124,8 +129,8 @@ tests_field_picking()
                                                      size,
                                                      (cr.min + cr.max) * 0.5);
 
-            held = ( (D_UI_CHECK(( (hit.has_value())        &&
-                                   (hit.value().col == col) &&
+            held = ( (D_UI_CHECK(( (hit.has_value())         &&
+                                   (hit.value().col == col)  &&
                                    (hit.value().row == row) ),
                                  "a cell's centre picks the cell")) &&
                      (held) );
@@ -155,8 +160,8 @@ tests_field_picking()
                                                              60.0)).has_value(),
                          "on its bottom edge picks nothing")) &&
              (held) );
-    held = ( (D_UI_CHECK(( (corner.has_value())      &&
-                           (corner.value().col == 4) &&
+    held = ( (D_UI_CHECK(( (corner.has_value())       &&
+                           (corner.value().col == 4)  &&
                            (corner.value().row == 0) ),
                          "just inside the corner picks the corner cell")) &&
              (held) );

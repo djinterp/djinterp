@@ -20,17 +20,18 @@
 *
 * OPTIONS
 * -------
-*   None: nothing here is chosen at run time.
+*   None: nothing in this header is chosen at run time.
 *
 * CONFIGURATION
 * -------------
-*   None of its own. From C++17; below it, the header is empty.
+*   None: no knob of its own changes it. It compiles from C++17; below it, the
+* header is empty.
 *
 *
 * path:      /inc/djinterp/cpp/option/option_record.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.22
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -385,8 +386,7 @@ private:
  * @param[in] _over  the record laid over it; its entries win.
  * @return the cascaded record.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DOptionRecord
 overlay(
     const DOptionRecord& _base,

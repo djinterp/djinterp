@@ -25,14 +25,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+*   None: no knob of its own changes it. The language level config.hpp finds
 * chooses what it declares.
 *
 *
 * path:      /inc/re_std/cpp/ranges/forward_range.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -57,6 +57,7 @@ TABLE OF CONTENTS
 #include "../iterator/iterator_traits.hpp"  // iterator_traits
 #include "./range.hpp"                      // range
 #include "./iterator_t.hpp"                 // iterator_t
+
 
 namespace re_std
 {

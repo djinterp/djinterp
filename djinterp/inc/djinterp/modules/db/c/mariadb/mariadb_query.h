@@ -141,11 +141,13 @@ int d_mariadb_exec(
     struct dj_mariadb* _db,
     const char*        _sql
 ) D_NOTHROW;
+
 int d_mariadb_execf(
     struct dj_mariadb* _db,
     const char*        _format,
     ...
 ) D_NOTHROW;
+
 int d_mariadb_exec_script(
     struct dj_mariadb* _db,
     const char*        _sql
@@ -163,6 +165,7 @@ int d_mariadb_exec_changes(
     int64_t*           _changes,
     const char*        _sql
 ) D_NOTHROW;
+
 int d_mariadb_execf_changes(
     struct dj_mariadb* _db,
     int64_t*           _changes,
@@ -186,28 +189,33 @@ int d_mariadb_query_int64(
     int64_t*           _value,
     const char*        _sql
 ) D_NOTHROW;
+
 int d_mariadb_query_int64f(
     struct dj_mariadb* _db,
     int64_t*           _value,
     const char*        _format,
     ...
 ) D_NOTHROW;
+
 int d_mariadb_query_double(
     struct dj_mariadb* _db,
     double*            _value,
     const char*        _sql
 ) D_NOTHROW;
+
 int d_mariadb_query_doublef(
     struct dj_mariadb* _db,
     double*            _value,
     const char*        _format,
     ...
 ) D_NOTHROW;
+
 int d_mariadb_query_text(
     struct dj_mariadb* _db,
     char**             _value,
     const char*        _sql
 ) D_NOTHROW;
+
 int d_mariadb_query_textf(
     struct dj_mariadb* _db,
     char**             _value,
@@ -237,6 +245,7 @@ int d_mariadb_query_rows(
     struct dj_db_rows* _rows,
     const char*        _sql
 ) D_NOTHROW;
+
 /**
  * @brief Formats a statement, runs it, and returns every row it produced, as
  *        d_mariadb_query_rows.
@@ -268,6 +277,7 @@ int d_mariadb_query_rowsf(
 char* d_mariadb_quote_identifier(
     const char* _name
 ) D_NOTHROW;
+
 /**
  * @brief Quotes a value for SQL, as the connection's character set and SQL
  *        mode require, quotes included; `NULL` becomes the keyword NULL.
@@ -316,6 +326,7 @@ int d_mariadb_set_query_attribute(
     const char*        _name,
     const char*        _value
 ) D_NOTHROW;
+
 // drops the attributes set and not yet sent: 0, whether any were, and
 // wherever there can be none; D_DB_INVALID_ARGUMENT for a NULL handle
 int d_mariadb_clear_query_attributes(
@@ -367,6 +378,7 @@ int d_mariadb_send_query_start(
     const char*           _sql,
     struct dj_db_pending* _pending
 ) D_NOTHROW;
+
 /**
  * @brief Gives the next result of the SQL sent once it has arrived, without
  *        waiting for it.
@@ -394,6 +406,7 @@ int d_mariadb_next_result_start(
     struct dj_db_rows*    _rows,
     int64_t*              _changes
 ) D_NOTHROW;
+
 // continuing - _send_query_continue goes on with a send, and
 // _next_result_continue with a result's read, given what came, as dj_db_wait,
 // and what the start or the last continuation wrote, which receives what to
@@ -404,6 +417,7 @@ int d_mariadb_send_query_continue(
     unsigned              _events,
     struct dj_db_pending* _pending
 ) D_NOTHROW;
+
 int d_mariadb_next_result_continue(
     struct dj_mariadb*    _db,
     unsigned              _events,

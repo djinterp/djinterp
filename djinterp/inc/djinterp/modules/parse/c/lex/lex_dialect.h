@@ -27,19 +27,19 @@
 *
 * OPTIONS
 * -------
-*   None: a descriptor is data, and its D_LEX_FEATURE_ bits are facts about
-* the language rather than choices; a caller's choices are lex_scan.h's
-* D_LEX_OPT_ flags.
+*   None: nothing in this header is chosen at run time. A descriptor is data,
+* and its D_LEX_FEATURE_ bits are facts about the language rather than choices;
+* a caller's choices are lex_scan.h's D_LEX_OPT_ flags.
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes this header.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/modules/parse/c/lex/lex_dialect.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

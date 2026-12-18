@@ -28,19 +28,20 @@
 *
 * OPTIONS
 * -------
-*   None of its own. Which facts a reader sees is the sink's choice: its
-* layers and importance, and its machine's settings (desc's djin).
+*   None: nothing in this header is chosen at run time. Which facts a reader
+* sees is the sink's choice: its layers and importance, and its machine's
+* settings (desc's djin).
 *
 * CONFIGURATION
 * -------------
-*   None of its own. It is built where the option core's 64-bit floor is
-* (RE_STD_HAS_INT64), as djin.h and option_env_desc.h are.
+*   None: no knob of its own changes it. It is built where the option core's
+* 64-bit floor is (RE_STD_HAS_INT64), as djin.h and option_env_desc.h are.
 *
 *
 * path:      /inc/djinterp/modules/interp/c/djin_desc.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.19
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

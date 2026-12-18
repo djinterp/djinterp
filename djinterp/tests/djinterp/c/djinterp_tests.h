@@ -22,7 +22,7 @@
 * path:      /tests/djinterp/c/djinterp_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.11.06
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_C_DJINTERP_TESTS_H
@@ -142,19 +142,11 @@ bool d_tests_djinterp_macro_clamp_index(
     struct dj_test_suite* _suite
 );
 
-bool d_tests_djinterp_macro_index_in_bounds(
-    struct dj_test_suite* _suite
-);
-
 bool d_tests_djinterp_macro_safe_arr_idx(
     struct dj_test_suite* _suite
 );
 
 bool d_tests_djinterp_macro_is_valid_index(
-    struct dj_test_suite* _suite
-);
-
-bool d_tests_djinterp_macro_is_valid_index_n(
     struct dj_test_suite* _suite
 );
 

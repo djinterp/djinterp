@@ -25,7 +25,8 @@
 *
 * OPTIONS
 * -------
-*   None: detection is fixed when the build compiles.
+*   None: nothing in this header is chosen at run time. Detection is fixed when
+* the build compiles.
 *
 * CONFIGURATION
 * -------------
@@ -40,7 +41,7 @@
 * path:      /inc/djinterp/modules/db/config/env/arangodb/cfg_env_arangodb.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.22
-*                                                            revised: 2026.11.01
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -110,17 +111,17 @@ TABLE OF CONTENTS
 // A pre-defined D_ENV_*_DETECTED_* result makes 1 the default, and an
 // explicit setting still wins (decision 118 of the register).
 #ifndef D_CFG_ENV_ARANGO_CUSTOM
-    #if ( (defined(D_ENV_ARANGO_DETECTED_VERSION)) ||                          \
-          (defined(D_ENV_ARANGO_DETECTED_3_4))     ||                          \
-          (defined(D_ENV_ARANGO_DETECTED_3_5))     ||                          \
-          (defined(D_ENV_ARANGO_DETECTED_3_6))     ||                          \
-          (defined(D_ENV_ARANGO_DETECTED_3_7))     ||                          \
-          (defined(D_ENV_ARANGO_DETECTED_3_8))     ||                          \
-          (defined(D_ENV_ARANGO_DETECTED_3_9))     ||                          \
-          (defined(D_ENV_ARANGO_DETECTED_3_10))    ||                          \
-          (defined(D_ENV_ARANGO_DETECTED_3_11))    ||                          \
-          (defined(D_ENV_ARANGO_DETECTED_3_12))    ||                          \
-          (defined(D_ENV_ARANGO_DETECTED_ENTERPRISE)) )
+    #if ( defined(D_ENV_ARANGO_DETECTED_VERSION)  ||                           \
+          defined(D_ENV_ARANGO_DETECTED_3_4)      ||                           \
+          defined(D_ENV_ARANGO_DETECTED_3_5)      ||                           \
+          defined(D_ENV_ARANGO_DETECTED_3_6)      ||                           \
+          defined(D_ENV_ARANGO_DETECTED_3_7)      ||                           \
+          defined(D_ENV_ARANGO_DETECTED_3_8)      ||                           \
+          defined(D_ENV_ARANGO_DETECTED_3_9)      ||                           \
+          defined(D_ENV_ARANGO_DETECTED_3_10)     ||                           \
+          defined(D_ENV_ARANGO_DETECTED_3_11)     ||                           \
+          defined(D_ENV_ARANGO_DETECTED_3_12)     ||                           \
+          defined(D_ENV_ARANGO_DETECTED_ENTERPRISE) )
         #define D_CFG_ENV_ARANGO_CUSTOM 1
     #else
         #define D_CFG_ENV_ARANGO_CUSTOM 0

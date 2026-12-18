@@ -53,13 +53,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/cpp/util/document/templates/document_dialect.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.23
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -263,8 +263,7 @@ NS_INTERNAL
  * @return the dialect.
  */
 template<typename Renderer>
-D_NODISCARD
-inline
+D_NODISCARD inline
 DDocumentDialect
 bind_dialect_helper(
     DDocumentFormat _format
@@ -296,8 +295,7 @@ NS_END  // internal
  * @param[in] _format  the format.
  * @return the dialect; check valid() before using it.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DDocumentDialect
 make_document_dialect(
     DDocumentFormat _format
@@ -368,8 +366,7 @@ make_document_dialect(
  *         not branch gets nothing rather than undefined behaviour.
  */
 template<typename Template>
-D_NODISCARD
-inline
+D_NODISCARD inline
 std::string
 render_to_string(
     DDocumentFormat       _format,

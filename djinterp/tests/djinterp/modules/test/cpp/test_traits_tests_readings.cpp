@@ -102,8 +102,8 @@ bool tests_yields_lvalue()
     D_TT_CHECK(!yields_lvalue<p_front, plain>::value);  // ill-formed
 
     // exactly one of the three categories holds for any well-formed probe
-    D_TT_CHECK(yields_lvalue<p_front, sized>::value &&
-               !yields_xvalue<p_front, sized>::value &&
+    D_TT_CHECK(yields_lvalue<p_front, sized>::value   &&
+               !yields_xvalue<p_front, sized>::value  &&
                !yields_prvalue<p_front, sized>::value);
 
     return ok;
@@ -127,8 +127,8 @@ bool tests_yields_xvalue()
     D_TT_CHECK(!yields_xvalue<DPSize, sized>::value);    // prvalue
     D_TT_CHECK(!yields_xvalue<p_take, plain>::value);    // ill-formed
 
-    D_TT_CHECK(!yields_lvalue<p_take, sized>::value &&
-               yields_xvalue<p_take, sized>::value &&
+    D_TT_CHECK(!yields_lvalue<p_take, sized>::value  &&
+               yields_xvalue<p_take, sized>::value   &&
                !yields_prvalue<p_take, sized>::value);
 
     return ok;
@@ -181,8 +181,8 @@ bool tests_yields_prvalue()
 
     // the three categories partition the well-formed probes and are all false
     // for the ill-formed ones
-    D_TT_CHECK(!yields_lvalue<DPSize, plain>::value &&
-               !yields_xvalue<DPSize, plain>::value &&
+    D_TT_CHECK(!yields_lvalue<DPSize, plain>::value  &&
+               !yields_xvalue<DPSize, plain>::value  &&
                !yields_prvalue<DPSize, plain>::value);
 
     return ok;

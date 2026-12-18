@@ -296,10 +296,9 @@ d_parsegen_identity_internal_children(
            (steps <= _grammar->node_count) );
          steps++)
     {
-        const uint64_t child =
-            d_parsegen_identity_internal_node(_grammar,
-                                              cursor,
-                                              _depth + 1u);
+        const uint64_t child = d_parsegen_identity_internal_node(_grammar,
+                                                                 cursor,
+                                                                 _depth + 1u);
 
         // an unordered choice's children count as a set, others in order
         if (unordered)
@@ -313,9 +312,8 @@ d_parsegen_identity_internal_children(
                                                        child);
         }
 
-        const struct dj_parsegen_node* const at =
-            d_parsegen_node_at(_grammar,
-                               cursor);
+        const struct dj_parsegen_node* const at = d_parsegen_node_at(_grammar,
+                                                                     cursor);
 
         cursor = (at != NULL) ? at->next : D_PARSEGEN_NO_NODE;
     }
@@ -412,9 +410,8 @@ d_parsegen_identity_internal_node(
     uint32_t                          _depth
 )
 {
-    const struct dj_parsegen_node* const node =
-        d_parsegen_node_at(_grammar,
-                           _node);
+    const struct dj_parsegen_node* const node = d_parsegen_node_at(_grammar,
+                                                                   _node);
     uint64_t digest = D_INTERNAL_IDENTITY_OFFSET;
 
     // a node that is not there, or nested past the limit, folds as a mark
@@ -471,9 +468,8 @@ d_parsegen_identity_internal_alternative(
     int32_t                           _node
 )
 {
-    const struct dj_parsegen_node* const node =
-        d_parsegen_node_at(_grammar,
-                           _node);
+    const struct dj_parsegen_node* const node = d_parsegen_node_at(_grammar,
+                                                                   _node);
     uint64_t digest = D_INTERNAL_IDENTITY_OFFSET;
     uint32_t source = (node != NULL) ? node->source : 0u;
 

@@ -165,9 +165,9 @@ d_internal_test_report_content_read(
 
         // its place, then the suffix, then nothing
         if ( (!d_internal_test_report_content_place(&at,
-                                                   _m)) ||
+                                                   _m))  ||
              (strcmp(at,
-                     ".summary") != 0) ||
+                     ".summary") != 0)                   ||
              (*_m >= _report->module_count) )
         {
             return D_INTERNAL_TEST_REPORT_CONTENT_NONE;
@@ -195,9 +195,9 @@ d_internal_test_report_content_read(
 
         // the unit's place ends the key, and both are in the report
         if ( (!d_internal_test_report_content_place(&at,
-                                                   _u)) ||
-             (*at != '\0') ||
-             (*_m >= _report->module_count) ||
+                                                   _u))  ||
+             (*at != '\0')                               ||
+             (*_m >= _report->module_count)              ||
              (*_u >= _report->modules[*_m].unit_count) )
         {
             return D_INTERNAL_TEST_REPORT_CONTENT_NONE;
@@ -342,8 +342,7 @@ d_internal_test_report_content_row(
 {
     char                     number[D_TEST_REPORT_TALLY_CAPACITY] = {0};
     struct dj_doc_attributes chip   = D_DOC_ATTRIBUTES_INIT;
-    const char*              status = d_test_report_status_text(
-                                          _check->status);
+    const char*              status = d_test_report_status_text(_check->status);
     bool                     ok     = true;
 
     // the status chip carries its style's name; a plain dialect drops it
@@ -351,7 +350,7 @@ d_internal_test_report_content_row(
                                D_DOC_ATTR_STYLE,
                                d_test_report_status_style(
                                    _check->status)) != 0);
-    ok = (ok) &&
+    ok = (ok)  &&
          (d_doc_attributes_set(&chip,
                                D_DOC_ATTR_ALIGN,
                                "center") != 0);
@@ -359,15 +358,15 @@ d_internal_test_report_content_row(
     d_internal_test_report_content_decimal(_place + 1u,
                                            number);
 
-    ok = (ok) &&
+    ok = (ok)  &&
          (d_doc_render_begin_row(_renderer,
                                  NULL) != 0);
-    ok = (ok) &&
+    ok = (ok)  &&
          (d_doc_render_cell(_renderer,
                             status,
                             strlen(status),
                             &chip) != 0);
-    ok = (ok) &&
+    ok = (ok)  &&
          (d_doc_render_cell(_renderer,
                             number,
                             strlen(number),
@@ -390,15 +389,15 @@ d_internal_test_report_content_row(
                                                  _renderer);
     }
 
-    ok = (ok) &&
+    ok = (ok)  &&
          d_internal_test_report_content_cell(&_check->expected,
                                              NULL,
                                              _renderer);
-    ok = (ok) &&
+    ok = (ok)  &&
          d_internal_test_report_content_cell(&_check->actual,
                                              NULL,
                                              _renderer);
-    ok = (ok) &&
+    ok = (ok)  &&
          (d_doc_render_end_row(_renderer) != 0);
 
     d_doc_attributes_free(&chip);
@@ -645,40 +644,40 @@ d_test_report_emit_unit_table(
     ok = (d_doc_attributes_set(&centre,
                                D_DOC_ATTR_ALIGN,
                                "center") != 0);
-    ok = (ok) &&
+    ok = (ok)  &&
          (d_doc_attributes_set(&right,
                                D_DOC_ATTR_ALIGN,
                                "right") != 0);
 
     // a unit's descriptor is prose above its assertions
-    ok = (ok) &&
+    ok = (ok)  &&
          d_internal_test_report_content_prose(&_unit->description,
                                               _renderer);
 
-    ok = (ok) &&
+    ok = (ok)  &&
          (d_doc_render_begin_table(_renderer,
                                    NULL) != 0);
-    ok = (ok) &&
+    ok = (ok)  &&
          (d_doc_render_table_column(_renderer,
                                     "RESULT",
                                     6u,
                                     &centre) != 0);
-    ok = (ok) &&
+    ok = (ok)  &&
          (d_doc_render_table_column(_renderer,
                                     "#",
                                     1u,
                                     &right) != 0);
-    ok = (ok) &&
+    ok = (ok)  &&
          (d_doc_render_table_column(_renderer,
                                     "ASSERTION",
                                     9u,
                                     NULL) != 0);
-    ok = (ok) &&
+    ok = (ok)  &&
          (d_doc_render_table_column(_renderer,
                                     "EXPECTED",
                                     8u,
                                     NULL) != 0);
-    ok = (ok) &&
+    ok = (ok)  &&
          (d_doc_render_table_column(_renderer,
                                     "ACTUAL",
                                     6u,
@@ -696,7 +695,7 @@ d_test_report_emit_unit_table(
                                                 _renderer);
     }
 
-    ok = (ok) &&
+    ok = (ok)  &&
          (d_doc_render_end_table(_renderer) != 0);
 
     d_doc_attributes_free(&right);
@@ -727,11 +726,11 @@ d_test_report_emit_module_summary(
     // a module's description is prose above its figures
     ok = d_internal_test_report_content_prose(&_module->description,
                                               _renderer);
-    ok = (ok) &&
+    ok = (ok)  &&
          d_internal_test_report_content_count("Tests",
                                               _module->unit_count,
                                               _renderer);
-    ok = (ok) &&
+    ok = (ok)  &&
          d_internal_test_report_content_tally(
              "Assertions",
              d_test_report_module_passed_checks(_module),
@@ -778,27 +777,27 @@ d_test_report_emit_run_summary(
                                              : D_TEST_STATUS_FAILED)) != 0);
 
     // the run's description, the figures, the verdict, the notes
-    ok = (ok) &&
+    ok = (ok)  &&
          d_internal_test_report_content_prose(&_report->description,
                                               _renderer);
-    ok = (ok) &&
+    ok = (ok)  &&
          d_internal_test_report_content_count("Modules",
                                               _report->module_count,
                                               _renderer);
-    ok = (ok) &&
+    ok = (ok)  &&
          d_internal_test_report_content_tally("Assertions",
                                               passed,
                                               total,
                                               NULL,
                                               _renderer);
-    ok = (ok) &&
+    ok = (ok)  &&
          (d_doc_render_key_value(_renderer,
                                  "Verdict",
                                  7u,
                                  word,
                                  6u,
                                  &verdict) != 0);
-    ok = (ok) &&
+    ok = (ok)  &&
          d_internal_test_report_content_prose(&_report->notes,
                                               _renderer);
 
@@ -862,8 +861,8 @@ d_test_report_resolve_content(
     }
 
     // parameter validation
-    if ( (_report == NULL) ||
-         (_key == NULL) ||
+    if ( (_report == NULL)  ||
+         (_key == NULL)     ||
          (_renderer == NULL) )
     {
         return false;

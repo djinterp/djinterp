@@ -87,10 +87,10 @@ bool core_args_single_members()
     using opt = DOption<opt_key::beta, DArgA>;
 
     constexpr bool ok =
-        std::is_same<opt::key_type, opt_key>::value          &&
-        (opt::key == opt_key::beta)                          &&
-        (opt::has_args == true)                              &&
-        (opt::arg_count == 1)                                &&
+        std::is_same<opt::key_type, opt_key>::value  &&
+        (opt::key == opt_key::beta)                  &&
+        (opt::has_args == true)                      &&
+        (opt::arg_count == 1)                        &&
         std::is_same<opt::args_type, std::tuple<DArgA>>::value;
 
     static_assert(ok, "single-arg option<K,A> member values");
@@ -124,9 +124,9 @@ bool core_args_multi_counts()
     using o3 = DOption<opt_key::alpha, DArgA, DArgB, DArgC>;
 
     constexpr bool ok =
-        (o2::arg_count == 2)                                              &&
-        std::is_same<o2::args_type, std::tuple<DArgA, DArgB>>::value      &&
-        (o3::arg_count == 3)                                              &&
+        (o2::arg_count == 2)                                          &&
+        std::is_same<o2::args_type, std::tuple<DArgA, DArgB>>::value  &&
+        (o3::arg_count == 3)                                          &&
         std::is_same<o3::args_type, std::tuple<DArgA, DArgB, DArgC>>::value;
 
     static_assert(ok, "multi-arg count + ordered args_type");
@@ -257,9 +257,9 @@ bool core_args_not_flattened()
     using opt = DOption<opt_key::alpha, std::tuple<int, char>>;
 
     constexpr bool ok =
-        (opt::arg_count == 1) &&
+        (opt::arg_count == 1)                                   &&
         std::is_same<opt::args_type,
-                     std::tuple<std::tuple<int, char>>>::value &&
+                     std::tuple<std::tuple<int, char>>>::value  &&
         !std::is_same<opt::args_type, std::tuple<int, char>>::value;
 
     static_assert(ok, "a tuple arg is nested, never flattened");
@@ -288,11 +288,11 @@ bool core_args_ref_cv_ptr()
 {
     constexpr bool ok =
         std::is_same<DOption<opt_key::alpha, int&>::args_type,
-                     std::tuple<int&>>::value &&
+                     std::tuple<int&>>::value       &&
         std::is_same<DOption<opt_key::alpha, const int>::args_type,
-                     std::tuple<const int>>::value &&
+                     std::tuple<const int>>::value  &&
         std::is_same<DOption<opt_key::alpha, int*>::args_type,
-                     std::tuple<int*>>::value &&
+                     std::tuple<int*>>::value       &&
         std::is_same<DOption<opt_key::alpha, const DArgA&>::args_type,
                      std::tuple<const DArgA&>>::value;
 

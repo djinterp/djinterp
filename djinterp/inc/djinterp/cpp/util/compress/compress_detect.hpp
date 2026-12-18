@@ -51,13 +51,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/cpp/util/compress/compress_detect.hpp
 * link(s):   compress_common.c
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.04
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

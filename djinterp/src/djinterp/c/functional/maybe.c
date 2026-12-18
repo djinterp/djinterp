@@ -47,9 +47,9 @@ d_maybe_is_valid(
         return false;
     }
 
-    return ( (_maybe->has_value != NULL) &&
-             (_maybe->value != NULL)     &&
-             (_maybe->value_size != 0)   );
+    return ( (_maybe->has_value != NULL)  &&
+             (_maybe->value != NULL)      &&
+             (_maybe->value_size != 0)    );
 }
 
 /*
@@ -197,9 +197,9 @@ d_maybe_map(
 )
 {
     // an unusable request leaves the destination alone
-    if ( (!d_maybe_is_valid(_in))  ||
-         (!d_maybe_is_valid(_out)) ||
-         (!_transform)             )
+    if ( (!d_maybe_is_valid(_in))   ||
+         (!d_maybe_is_valid(_out))  ||
+         (!_transform)              )
     {
         return false;
     }
@@ -238,9 +238,9 @@ d_maybe_bind(
 )
 {
     // an unusable request leaves the destination alone
-    if ( (!d_maybe_is_valid(_in))  ||
-         (!d_maybe_is_valid(_out)) ||
-         (!_arrow)                 )
+    if ( (!d_maybe_is_valid(_in))   ||
+         (!d_maybe_is_valid(_out))  ||
+         (!_arrow)                  )
     {
         return false;
     }

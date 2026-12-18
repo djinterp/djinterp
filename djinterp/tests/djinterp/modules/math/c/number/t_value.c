@@ -241,37 +241,37 @@ d_tests_canonical(
             return (no_code && no_exact && no_real);
 
         case D_MATH_VALUE_ERROR:
-            return ( (_x.code >= (int)D_MATH_VALUE_ERROR_DOMAIN) &&
-                     (_x.code <= (int)D_MATH_VALUE_ERROR_INVALID) &&
-                     (no_exact) &&
+            return ( (_x.code >= (int)D_MATH_VALUE_ERROR_DOMAIN)   &&
+                     (_x.code <= (int)D_MATH_VALUE_ERROR_INVALID)  &&
+                     (no_exact)                                    &&
                      (no_real) );
 
         case D_MATH_VALUE_BOOLEAN:
             return ( ( (_x.code == 0) ||
-                       (_x.code == 1) ) &&
-                     (no_exact) &&
+                       (_x.code == 1) )  &&
+                     (no_exact)          &&
                      (no_real) );
 
         case D_MATH_VALUE_INTEGER:
-            return ( (no_code) &&
-                     (_x.exact.den == 1) &&
+            return ( (no_code)            &&
+                     (_x.exact.den == 1)  &&
                      (no_real) );
 
         case D_MATH_VALUE_RATIONAL:
-            return ( (no_code) &&
-                     (d_tests_in_one_form(_x.exact)) &&
-                     (_x.exact.den != 1) &&
+            return ( (no_code)                        &&
+                     (d_tests_in_one_form(_x.exact))  &&
+                     (_x.exact.den != 1)              &&
                      (no_real) );
 
         case D_MATH_VALUE_FLOAT:
-            return ( (no_code) &&
-                     (no_exact) &&
+            return ( (no_code)   &&
+                     (no_exact)  &&
                      ( (_x.real != _x.real) ||
                        ((long double)(float)_x.real == _x.real) ) );
 
         case D_MATH_VALUE_DOUBLE:
-            return ( (no_code) &&
-                     (no_exact) &&
+            return ( (no_code)   &&
+                     (no_exact)  &&
                      ( (_x.real != _x.real) ||
                        ((long double)(double)_x.real == _x.real) ) );
 
@@ -310,9 +310,9 @@ d_tests_is_exactly(
     // too wide for the exact kinds
     if (!d_tests_exact_fits(_want))
     {
-        return ( (_r.kind == D_MATH_VALUE_LONG_DOUBLE) &&
-                 (_r.flags == (_flags | D_MATH_VALUE_FLAG_INEXACT)) &&
-                 (d_tests_canonical(_r)) &&
+        return ( (_r.kind == D_MATH_VALUE_LONG_DOUBLE)               &&
+                 (_r.flags == (_flags | D_MATH_VALUE_FLAG_INEXACT))  &&
+                 (d_tests_canonical(_r))                             &&
                  (d_tests_nearest_ldbl((_want.n.negative != 0),
                                        d_tests_big_abs(_want.n), _want.d,
                                        _r.real)) );
@@ -325,10 +325,10 @@ d_tests_is_exactly(
                == 0) );
 
     return ( (_r.kind == (whole ? D_MATH_VALUE_INTEGER
-                                : D_MATH_VALUE_RATIONAL)) &&
-             (_r.flags == _flags) &&
-             (d_tests_canonical(_r)) &&
-             (d_tests_in_one_form(_r.exact)) &&
+                                : D_MATH_VALUE_RATIONAL))  &&
+             (_r.flags == _flags)                          &&
+             (d_tests_canonical(_r))                       &&
+             (d_tests_in_one_form(_r.exact))               &&
              (d_tests_exact_cmp(d_tests_exact_of_value(_r), _want) == 0) );
 }
 
@@ -587,31 +587,31 @@ d_tests_check_binary(
         const struct dj_math_value first =
             (_a.kind == D_MATH_VALUE_ERROR) ? _a : _b;
 
-        ok = ( (r.kind == D_MATH_VALUE_ERROR) &&
-               (r.code == first.code) &&
-               (r.flags == flags) &&
+        ok = ( (r.kind == D_MATH_VALUE_ERROR)  &&
+               (r.code == first.code)          &&
+               (r.flags == flags)              &&
                (d_tests_canonical(r)) );
     }
     // a boolean or none: outside the domain
     else if ( (!d_math_value_is_number(_a)) ||
               (!d_math_value_is_number(_b)) )
     {
-        ok = ( (r.kind == D_MATH_VALUE_ERROR) &&
-               (r.code == (int)D_MATH_VALUE_ERROR_DOMAIN) &&
-               (r.flags == flags) &&
+        ok = ( (r.kind == D_MATH_VALUE_ERROR)              &&
+               (r.code == (int)D_MATH_VALUE_ERROR_DOMAIN)  &&
+               (r.flags == flags)                          &&
                (d_tests_canonical(r)) );
     }
     // exact over exact 0
-    else if ( (d_math_value_is_exact(_a)) &&
-              (d_math_value_is_exact(_b)) &&
-              (_op == D_TESTS_DIV) &&
+    else if ( (d_math_value_is_exact(_a))  &&
+              (d_math_value_is_exact(_b))  &&
+              (_op == D_TESTS_DIV)         &&
               (_b.exact.num == 0) )
     {
-        ok = ( (r.kind == D_MATH_VALUE_ERROR) &&
+        ok = ( (r.kind == D_MATH_VALUE_ERROR)                    &&
                (r.code == (int)((_a.exact.num == 0)
                                     ? D_MATH_VALUE_ERROR_INVALID
-                                    : D_MATH_VALUE_ERROR_POLE)) &&
-               (r.flags == flags) &&
+                                    : D_MATH_VALUE_ERROR_POLE))  &&
+               (r.flags == flags)                                &&
                (d_tests_canonical(r)) );
     }
     // exact and exact
@@ -626,9 +626,9 @@ d_tests_check_binary(
         const enum dj_math_value_kind kind = (_a.kind > _b.kind) ? _a.kind
                                                                  : _b.kind;
 
-        ok = ( (r.kind == kind) &&
-               (r.flags == flags) &&
-               (d_tests_canonical(r)) &&
+        ok = ( (r.kind == kind)        &&
+               (r.flags == flags)      &&
+               (d_tests_canonical(r))  &&
                (d_tests_same_real(r.real,
                                   d_tests_real_want(_op, kind, _a, _b))) );
     }
@@ -653,21 +653,21 @@ d_tests_check_unary(
     // an error passes through
     if (_x.kind == D_MATH_VALUE_ERROR)
     {
-        ok = ( (negated.kind == D_MATH_VALUE_ERROR) &&
-               (negated.code == _x.code) &&
-               (negated.flags == _x.flags) &&
-               (absolute.kind == D_MATH_VALUE_ERROR) &&
-               (absolute.code == _x.code) &&
+        ok = ( (negated.kind == D_MATH_VALUE_ERROR)   &&
+               (negated.code == _x.code)              &&
+               (negated.flags == _x.flags)            &&
+               (absolute.kind == D_MATH_VALUE_ERROR)  &&
+               (absolute.code == _x.code)             &&
                (absolute.flags == _x.flags) );
     }
     // a boolean or none
     else if (!d_math_value_is_number(_x))
     {
-        ok = ( (negated.kind == D_MATH_VALUE_ERROR) &&
-               (negated.code == (int)D_MATH_VALUE_ERROR_DOMAIN) &&
-               (negated.flags == _x.flags) &&
-               (absolute.kind == D_MATH_VALUE_ERROR) &&
-               (absolute.code == (int)D_MATH_VALUE_ERROR_DOMAIN) &&
+        ok = ( (negated.kind == D_MATH_VALUE_ERROR)               &&
+               (negated.code == (int)D_MATH_VALUE_ERROR_DOMAIN)   &&
+               (negated.flags == _x.flags)                        &&
+               (absolute.kind == D_MATH_VALUE_ERROR)              &&
+               (absolute.code == (int)D_MATH_VALUE_ERROR_DOMAIN)  &&
                (absolute.flags == _x.flags) );
     }
     // exact: -x and |x| by the reference
@@ -688,18 +688,18 @@ d_tests_check_unary(
             (_x.real < 0.0L) ? -_x.real
                              : ( (_x.real == 0.0L) ? 0.0L : _x.real );
 
-        ok = ( (negated.kind == _x.kind) &&
-               (negated.flags == _x.flags) &&
-               (d_tests_canonical(negated)) &&
-               (d_tests_same_real(negated.real, turned)) &&
-               (absolute.kind == _x.kind) &&
-               (absolute.flags == _x.flags) &&
-               (d_tests_canonical(absolute)) &&
+        ok = ( (negated.kind == _x.kind)                  &&
+               (negated.flags == _x.flags)                &&
+               (d_tests_canonical(negated))               &&
+               (d_tests_same_real(negated.real, turned))  &&
+               (absolute.kind == _x.kind)                 &&
+               (absolute.flags == _x.flags)               &&
+               (d_tests_canonical(absolute))              &&
                (d_tests_same_real(absolute.real, plain)) );
     }
 
-    D_TESTS_EXPECT( (ok) &&
-                    (d_tests_canonical(negated)) &&
+    D_TESTS_EXPECT( (ok)                          &&
+                    (d_tests_canonical(negated))  &&
                     (d_tests_canonical(absolute)),
                     "neg and abs", _x, _x);
 
@@ -720,8 +720,8 @@ d_tests_check_compare(
             ? D_MATH_VALUE_GREATER
             : ( (want == D_MATH_VALUE_GREATER) ? D_MATH_VALUE_LESS : want );
 
-    D_TESTS_EXPECT( (d_math_value_cmp(_a, _b) == want) &&
-                    (d_math_value_cmp(_b, _a) == back) &&
+    D_TESTS_EXPECT( (d_math_value_cmp(_a, _b) == want)  &&
+                    (d_math_value_cmp(_b, _a) == back)  &&
                     (d_math_value_eq(_a, _b) == (want == D_MATH_VALUE_EQUAL)),
                     "cmp and eq", _a, _b);
 
@@ -744,9 +744,9 @@ d_tests_check_convert(
     double             d   = 12345.0;
     long double        ld  = 12345.0L;
     struct dj_rational r   = { 12345, 0 };
-    const bool         got = ( (d_math_value_to_f(&f, _x) == number) &&
-                               (d_math_value_to_d(&d, _x) == number) &&
-                               (d_math_value_to_ld(&ld, _x) == number) &&
+    const bool         got = ( (d_math_value_to_f(&f, _x) == number)    &&
+                               (d_math_value_to_d(&d, _x) == number)    &&
+                               (d_math_value_to_ld(&ld, _x) == number)  &&
                                (d_math_value_to_rational(&r, _x) == exact) );
 
     bool ok = got;
@@ -754,13 +754,13 @@ d_tests_check_convert(
     // the values given, or the destinations untouched
     if (exact)
     {
-        ok = ( (ok) &&
+        ok = ( (ok)                                                         &&
                (d_tests_same_real((long double)f,
-                                  (long double)d_rational_to_f(_x.exact))) &&
+                                  (long double)d_rational_to_f(_x.exact)))  &&
                (d_tests_same_real((long double)d,
-                                  (long double)d_rational_to_d(_x.exact))) &&
-               (d_tests_same_real(ld, d_rational_to_ld(_x.exact))) &&
-               (r.num == _x.exact.num) &&
+                                  (long double)d_rational_to_d(_x.exact)))  &&
+               (d_tests_same_real(ld, d_rational_to_ld(_x.exact)))          &&
+               (r.num == _x.exact.num)                                      &&
                (r.den == _x.exact.den) );
     }
     else if (number)
@@ -768,20 +768,20 @@ d_tests_check_convert(
         volatile float  as_f = (float)_x.real;
         volatile double as_d = (double)_x.real;
 
-        ok = ( (ok) &&
-               (d_tests_same_real((long double)f, (long double)as_f)) &&
-               (d_tests_same_real((long double)d, (long double)as_d)) &&
-               (d_tests_same_real(ld, _x.real)) &&
-               (r.num == 12345) &&
+        ok = ( (ok)                                                    &&
+               (d_tests_same_real((long double)f, (long double)as_f))  &&
+               (d_tests_same_real((long double)d, (long double)as_d))  &&
+               (d_tests_same_real(ld, _x.real))                        &&
+               (r.num == 12345)                                        &&
                (r.den == 0) );
     }
     else
     {
-        ok = ( (ok) &&
-               (f == 12345.0f) &&
-               (d == 12345.0) &&
-               (ld == 12345.0L) &&
-               (r.num == 12345) &&
+        ok = ( (ok)              &&
+               (f == 12345.0f)   &&
+               (d == 12345.0)    &&
+               (ld == 12345.0L)  &&
+               (r.num == 12345)  &&
                (r.den == 0) );
     }
 
@@ -1056,11 +1056,11 @@ d_tests_construction(void)
             // over 0: a pole, or invalid for 0 / 0
             if (den == 0)
             {
-                D_TESTS_EXPECT( (x.kind == D_MATH_VALUE_ERROR) &&
+                D_TESTS_EXPECT( (x.kind == D_MATH_VALUE_ERROR)   &&
                                 (x.code == (int)((num == 0)
                                     ? D_MATH_VALUE_ERROR_INVALID
-                                    : D_MATH_VALUE_ERROR_POLE)) &&
-                                (x.flags == 0u) &&
+                                    : D_MATH_VALUE_ERROR_POLE))  &&
+                                (x.flags == 0u)                  &&
                                 (d_tests_canonical(x)),
                                 "from_ratio over 0", args, args);
             }
@@ -1110,29 +1110,29 @@ d_tests_construction(void)
         const struct dj_math_value third =
             d_math_value_from_rational(d_rational_from_int(3));
 
-        D_TESTS_EXPECT( (most.kind == D_MATH_VALUE_INTEGER) &&
-                        (most.exact.num == D_TESTS_MOST) &&
-                        (d_tests_canonical(most)) &&
-                        (f.kind == D_MATH_VALUE_FLOAT) &&
-                        (f.real == 0.25L) &&
-                        (d_tests_canonical(f)) &&
-                        (d.kind == D_MATH_VALUE_DOUBLE) &&
-                        (d.real == (long double)tenth) &&
-                        (d_tests_canonical(d)) &&
-                        (ld.kind == D_MATH_VALUE_LONG_DOUBLE) &&
-                        (ld.real == 0.1L) &&
-                        (d_tests_canonical(ld)) &&
-                        (yes.kind == D_MATH_VALUE_BOOLEAN) &&
-                        (yes.code == 1) &&
-                        (d_tests_canonical(yes)) &&
-                        (no.code == 0) &&
-                        (d_tests_canonical(no)) &&
-                        (none.kind == D_MATH_VALUE_NONE) &&
-                        (d_tests_canonical(none)) &&
-                        (range.kind == D_MATH_VALUE_ERROR) &&
-                        (range.code == (int)D_MATH_VALUE_ERROR_RANGE) &&
-                        (d_tests_canonical(range)) &&
-                        (third.kind == D_MATH_VALUE_INTEGER) &&
+        D_TESTS_EXPECT( (most.kind == D_MATH_VALUE_INTEGER)            &&
+                        (most.exact.num == D_TESTS_MOST)               &&
+                        (d_tests_canonical(most))                      &&
+                        (f.kind == D_MATH_VALUE_FLOAT)                 &&
+                        (f.real == 0.25L)                              &&
+                        (d_tests_canonical(f))                         &&
+                        (d.kind == D_MATH_VALUE_DOUBLE)                &&
+                        (d.real == (long double)tenth)                 &&
+                        (d_tests_canonical(d))                         &&
+                        (ld.kind == D_MATH_VALUE_LONG_DOUBLE)          &&
+                        (ld.real == 0.1L)                              &&
+                        (d_tests_canonical(ld))                        &&
+                        (yes.kind == D_MATH_VALUE_BOOLEAN)             &&
+                        (yes.code == 1)                                &&
+                        (d_tests_canonical(yes))                       &&
+                        (no.code == 0)                                 &&
+                        (d_tests_canonical(no))                        &&
+                        (none.kind == D_MATH_VALUE_NONE)               &&
+                        (d_tests_canonical(none))                      &&
+                        (range.kind == D_MATH_VALUE_ERROR)             &&
+                        (range.code == (int)D_MATH_VALUE_ERROR_RANGE)  &&
+                        (d_tests_canonical(range))                     &&
+                        (third.kind == D_MATH_VALUE_INTEGER)           &&
                         (third.exact.num == 3),
                         "from_int, from_f, from_d, from_ld, from_bool, none, "
                         "from_error, from_rational", most, d);
@@ -1162,24 +1162,24 @@ d_tests_named(void)
     const struct dj_math_value mixed = d_math_value_add(one, half);
 
     // 1/3 + 1/6 is the rational 1/2; 1/3 + 2/3 the integer 1
-    D_TESTS_EXPECT( (sum.kind == D_MATH_VALUE_RATIONAL) &&
-                    (sum.exact.num == 1) &&
-                    (sum.exact.den == 2) &&
-                    (whole.kind == D_MATH_VALUE_INTEGER) &&
+    D_TESTS_EXPECT( (sum.kind == D_MATH_VALUE_RATIONAL)   &&
+                    (sum.exact.num == 1)                  &&
+                    (sum.exact.den == 2)                  &&
+                    (whole.kind == D_MATH_VALUE_INTEGER)  &&
                     (whole.exact.num == 1),
                     "1/3 + 1/6 and 1/3 + 2/3", third, sixth);
 
     // MAX + 1 is the long double 2^(w-1), flagged, and the flag goes on
-    D_TESTS_EXPECT( (past.kind == D_MATH_VALUE_LONG_DOUBLE) &&
-                    (past.flags == D_MATH_VALUE_FLAG_INEXACT) &&
-                    (past.real == (long double)D_TESTS_MOST + 1.0L) &&
-                    (on.kind == D_MATH_VALUE_LONG_DOUBLE) &&
+    D_TESTS_EXPECT( (past.kind == D_MATH_VALUE_LONG_DOUBLE)          &&
+                    (past.flags == D_MATH_VALUE_FLAG_INEXACT)        &&
+                    (past.real == (long double)D_TESTS_MOST + 1.0L)  &&
+                    (on.kind == D_MATH_VALUE_LONG_DOUBLE)            &&
                     (on.flags == D_MATH_VALUE_FLAG_INEXACT),
                     "MAX + 1, and twice that", most, one);
 
     // 1 + 0.5 is the double 1.5
-    D_TESTS_EXPECT( (mixed.kind == D_MATH_VALUE_DOUBLE) &&
-                    (mixed.real == 1.5L) &&
+    D_TESTS_EXPECT( (mixed.kind == D_MATH_VALUE_DOUBLE)  &&
+                    (mixed.real == 1.5L)                 &&
                     (mixed.flags == 0u),
                     "1 + 0.5", one, half);
 
@@ -1205,9 +1205,9 @@ d_tests_named(void)
             (void)d_math_value_to_f(&near_f, odd[i]);
 
             D_TESTS_EXPECT( (!d_math_value_eq(odd[i],
-                                              d_math_value_from_d(near_d))) &&
+                                              d_math_value_from_d(near_d)))  &&
                             (!d_math_value_eq(odd[i],
-                                              d_math_value_from_f(near_f))) &&
+                                              d_math_value_from_f(near_f)))  &&
                             (d_math_value_eq(d_math_value_from_d(near_d),
                                              d_math_value_from_d(near_d))),
                             "a rational against its nearest floats",
@@ -1444,14 +1444,14 @@ d_tests_constexpr_uint()
     return d_math_value_from_uint(D_MATH_UMAX_MAX);
 }
 
-static_assert( (d_tests_constexpr_sum().kind == D_MATH_VALUE_RATIONAL) &&
-               (d_tests_constexpr_sum().exact.num == 1) &&
+static_assert( (d_tests_constexpr_sum().kind == D_MATH_VALUE_RATIONAL)  &&
+               (d_tests_constexpr_sum().exact.num == 1)                 &&
                (d_tests_constexpr_sum().exact.den == 2),
                "1/3 + 1/6 is the rational 1/2 as a constant expression");
 static_assert( (d_tests_constexpr_past().kind ==
-                D_MATH_VALUE_LONG_DOUBLE) &&
+                D_MATH_VALUE_LONG_DOUBLE)   &&
                (d_tests_constexpr_past().flags ==
-                D_MATH_VALUE_FLAG_INEXACT) &&
+                D_MATH_VALUE_FLAG_INEXACT)  &&
                (d_tests_constexpr_past().real == 9223372036854775808.0L),
                "MAX + 1 is a flagged long double as a constant expression");
 static_assert( (d_tests_constexpr_mixed().kind == D_MATH_VALUE_DOUBLE) &&
@@ -1464,9 +1464,9 @@ static_assert( (d_tests_constexpr_pole().kind == D_MATH_VALUE_ERROR) &&
                 (int)D_MATH_VALUE_ERROR_POLE),
                "1 / 0 is a pole as a constant expression");
 static_assert( (d_tests_constexpr_uint().kind ==
-                D_MATH_VALUE_LONG_DOUBLE) &&
+                D_MATH_VALUE_LONG_DOUBLE)   &&
                (d_tests_constexpr_uint().flags ==
-                D_MATH_VALUE_FLAG_INEXACT) &&
+                D_MATH_VALUE_FLAG_INEXACT)  &&
                (d_tests_constexpr_uint().real ==
                 (long double)D_MATH_UMAX_MAX),
                "the greatest dj_math_umax is a flagged long double as a "
@@ -1480,13 +1480,13 @@ d_tests_constant_evaluation(void)
     const struct dj_math_value sum  = d_tests_constexpr_sum();
     const struct dj_math_value past = d_tests_constexpr_past();
 
-    D_TESTS_EXPECT( (sum.kind == D_MATH_VALUE_RATIONAL) &&
-                    (sum.exact.den == 2) &&
-                    (past.flags == D_MATH_VALUE_FLAG_INEXACT) &&
-                    (d_tests_constexpr_mixed().real == 1.5L) &&
-                    (d_tests_constexpr_order() == D_MATH_VALUE_GREATER) &&
+    D_TESTS_EXPECT( (sum.kind == D_MATH_VALUE_RATIONAL)                  &&
+                    (sum.exact.den == 2)                                 &&
+                    (past.flags == D_MATH_VALUE_FLAG_INEXACT)            &&
+                    (d_tests_constexpr_mixed().real == 1.5L)             &&
+                    (d_tests_constexpr_order() == D_MATH_VALUE_GREATER)  &&
                     (d_tests_constexpr_pole().code ==
-                     (int)D_MATH_VALUE_ERROR_POLE) &&
+                     (int)D_MATH_VALUE_ERROR_POLE)                       &&
                     (d_tests_constexpr_uint().flags ==
                      D_MATH_VALUE_FLAG_INEXACT),
                     "the constant expressions, at run time", sum, past);

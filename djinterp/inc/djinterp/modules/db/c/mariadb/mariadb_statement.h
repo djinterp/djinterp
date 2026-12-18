@@ -149,6 +149,7 @@ int d_mariadb_prepare(
     struct dj_mariadb_statement** _statement,
     const char*                   _sql
 ) D_NOTHROW;
+
 /**
  * @brief Formats one SQL statement and has the server compile it, as
  *        d_mariadb_prepare.
@@ -199,6 +200,7 @@ int d_mariadb_finalize(
 size_t d_mariadb_parameter_count(
     const struct dj_mariadb_statement* _statement
 ) D_NOTHROW;
+
 struct dj_mariadb* d_mariadb_statement_connection(
     const struct dj_mariadb_statement* _statement
 ) D_NOTHROW;
@@ -236,6 +238,7 @@ int d_mariadb_prepare_start(
     const char*                   _sql,
     struct dj_db_pending*         _pending
 ) D_NOTHROW;
+
 /**
  * @brief Continues the prepare d_mariadb_prepare_start began.
  *
@@ -274,26 +277,31 @@ int d_mariadb_bind_null(
     struct dj_mariadb_statement* _statement,
     size_t                       _index
 ) D_NOTHROW;
+
 int d_mariadb_bind_bool(
     struct dj_mariadb_statement* _statement,
     size_t                       _index,
     bool                         _value
 ) D_NOTHROW;
+
 int d_mariadb_bind_int64(
     struct dj_mariadb_statement* _statement,
     size_t                       _index,
     int64_t                      _value
 ) D_NOTHROW;
+
 int d_mariadb_bind_double(
     struct dj_mariadb_statement* _statement,
     size_t                       _index,
     double                       _value
 ) D_NOTHROW;
+
 int d_mariadb_bind_text(
     struct dj_mariadb_statement* _statement,
     size_t                       _index,
     const char*                  _text
 ) D_NOTHROW;
+
 int d_mariadb_bind_blob(
     struct dj_mariadb_statement* _statement,
     size_t                       _index,
@@ -379,6 +387,7 @@ int d_mariadb_execute_query(
 int d_mariadb_open_cursor(
     struct dj_mariadb_statement* _statement
 ) D_NOTHROW;
+
 /**
  * @brief Reads the next rows of the run d_mariadb_open_cursor began.
  *
@@ -403,6 +412,7 @@ int d_mariadb_fetch_rows(
     size_t                       _max,
     struct dj_db_rows*           _rows
 ) D_NOTHROW;
+
 // ending a run - _close_cursor ends the run d_mariadb_open_cursor began,
 // reading away whatever rows and results it had left, so that the
 // connection is free again: 0, or the client's error number for a result
@@ -449,6 +459,7 @@ int d_mariadb_execute_start(
     struct dj_mariadb_statement* _statement,
     struct dj_db_pending*        _pending
 ) D_NOTHROW;
+
 /**
  * @brief Reads the results of the run d_mariadb_execute_start sent, once
  *        they have arrived, counting the rows it changed.
@@ -468,6 +479,7 @@ int d_mariadb_execute_update_continue(
     struct dj_db_pending*        _pending,
     int64_t*                     _changes
 ) D_NOTHROW;
+
 /**
  * @brief Reads the results of the run d_mariadb_execute_start sent, once
  *        they have arrived, returning the rows of the first.
@@ -488,6 +500,7 @@ int d_mariadb_execute_query_continue(
     struct dj_db_pending*        _pending,
     struct dj_db_rows*           _rows
 ) D_NOTHROW;
+
 /**
  * @brief Opens a run as d_mariadb_open_cursor does, without waiting.
  *
@@ -504,6 +517,7 @@ int d_mariadb_open_cursor_start(
     struct dj_mariadb_statement* _statement,
     struct dj_db_pending*        _pending
 ) D_NOTHROW;
+
 /**
  * @brief Continues the run d_mariadb_open_cursor_start began opening.
  *
@@ -519,6 +533,7 @@ int d_mariadb_open_cursor_continue(
     unsigned                     _events,
     struct dj_db_pending*        _pending
 ) D_NOTHROW;
+
 /**
  * @brief Begins reading the next page of the open run, without waiting.
  *
@@ -540,6 +555,7 @@ int d_mariadb_fetch_rows_start(
     struct dj_db_pending*        _pending,
     struct dj_db_rows*           _rows
 ) D_NOTHROW;
+
 /**
  * @brief Reads more of the page d_mariadb_fetch_rows_start began, giving it
  *        once it is whole.

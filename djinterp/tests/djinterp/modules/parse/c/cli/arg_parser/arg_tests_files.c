@@ -865,8 +865,8 @@ d_tests_arg_files_write(
 )
 {
     // parameter validation
-    if ( (!_files)                   ||
-         (!_name)                    ||
+    if ( (!_files)  ||
+         (!_name)   ||
          ( (!_data) &&
            (_size > 0u) ) )
     {
@@ -972,8 +972,8 @@ d_tests_arg_files_link(
 )
 {
     // parameter validation
-    if ( (!_files) ||
-         (!_name)  ||
+    if ( (!_files)  ||
+         (!_name)   ||
          (!_target) )
     {
         return false;

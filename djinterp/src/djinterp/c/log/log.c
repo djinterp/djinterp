@@ -232,8 +232,8 @@ d_log_level_find(
     // else the name may be a severity written in digits
     for (size_t index = 0u; index < _size; ++index)
     {
-        if ( (_name[index] < '0') ||
-             (_name[index] > '9') ||
+        if ( (_name[index] < '0')  ||
+             (_name[index] > '9')  ||
              (number > 24u) )
         {
             return 0u;
@@ -292,9 +292,9 @@ d_log_level_add(
     const size_t size  = (_name != NULL) ? strlen(_name) : 0u;
 
     // refused: an empty name, one starting with a digit, a bad severity
-    if ( (size == 0u) ||
-         (_severity < 1u) ||
-         (_severity > 24u) ||
+    if ( (size == 0u)       ||
+         (_severity < 1u)   ||
+         (_severity > 24u)  ||
          ( (_name[0] >= '0') &&
            (_name[0] <= '9') ) )
     {
@@ -307,11 +307,11 @@ d_log_level_add(
         const char c = _name[at];
 
         if ( !( ( (c >= 'a') &&
-                  (c <= 'z') ) ||
+                  (c <= 'z') )  ||
                 ( (c >= 'A') &&
-                  (c <= 'Z') ) ||
+                  (c <= 'Z') )  ||
                 ( (c >= '0') &&
-                  (c <= '9') ) ||
+                  (c <= '9') )  ||
                 (c == '_') ) )
         {
             return -1;
@@ -1203,9 +1203,9 @@ d_internal_log_names_bad(
     {
         const struct dj_msg_fact_name* const row = &_module->names[index];
 
-        if ( (row->key == NULL) ||
-             (row->key[0] == '\0') ||
-             (row->name == NULL) ||
+        if ( (row->key == NULL)     ||
+             (row->key[0] == '\0')  ||
+             (row->name == NULL)    ||
              (row->name[0] == '\0') )
         {
             return 1;
@@ -1288,10 +1288,10 @@ d_log_module_add(
 {
     size_t index = 0u;
 
-    if ( (_module == NULL) ||
-         (_module->name == NULL) ||
+    if ( (_module == NULL)           ||
+         (_module->name == NULL)     ||
          ( (_module->codes == NULL) &&
-           (_module->count != 0u) ) ||
+           (_module->count != 0u) )  ||
          (d_internal_log_names_bad(_module) != 0) )
     {
         return -1;
@@ -1347,8 +1347,8 @@ d_log_fact_otel_name(
     size_t                      _size
 )
 {
-    if ( (_module == NULL) ||
-         (_key == NULL) ||
+    if ( (_module == NULL)  ||
+         (_key == NULL)     ||
          (_module->names == NULL) )
     {
         return NULL;
@@ -1359,8 +1359,8 @@ d_log_fact_otel_name(
     {
         const char* const key = _module->names[index].key;
 
-        if ( (key != NULL) &&
-             (strlen(key) == _size) &&
+        if ( (key != NULL)           &&
+             (strlen(key) == _size)  &&
              (memcmp(key,
                      _key,
                      _size) == 0) )
@@ -1491,15 +1491,15 @@ d_log_settings(
                                                               D_LOG_VAR_TIME);
     _settings->severity_number = d_internal_log_bool(scope,
                                                      D_LOG_VAR_SEVERITY_NUMBER);
-    _settings->scope           = d_internal_log_bool(
-                                     scope,
-                                     D_LOG_VAR_SCOPE) & (D_CFG_LOG_SCOPE);
+    _settings->scope           =
+        d_internal_log_bool(scope,
+                            D_LOG_VAR_SCOPE) & (D_CFG_LOG_SCOPE);
     _settings->resource        = d_internal_log_bool(scope,
                                                      D_LOG_VAR_RESOURCE) &
                                  (D_CFG_LOG_RESOURCE);
-    _settings->context         = d_internal_log_bool(
-                                     scope,
-                                     D_LOG_VAR_CONTEXT) & (D_CFG_LOG_CONTEXT);
+    _settings->context         =
+        d_internal_log_bool(scope,
+                            D_LOG_VAR_CONTEXT) & (D_CFG_LOG_CONTEXT);
     _settings->observed_time   = d_internal_log_bool(scope,
                                                      D_LOG_VAR_OBSERVED_TIME) &
                                  (D_CFG_LOG_OBSERVED_TIME);
@@ -1881,8 +1881,8 @@ d_internal_log_levels_from_text(void)
     const char*   at = d_internal_log_text(D_LOG_VAR_LEVELS);
 
     // each name=severity pair, while the copies have room
-    while ( (at != NULL) &&
-            (*at != '\0') &&
+    while ( (at != NULL)   &&
+            (*at != '\0')  &&
             (used < sizeof(names) /
                     sizeof(names[0])) )
     {
@@ -2299,17 +2299,17 @@ d_internal_log_name_at(
         size_t size = 0u;
 
         // skip the list's punctuation
-        while ( (*at == '(') ||
-                (*at == ',') ||
-                (*at == ' ') ||
+        while ( (*at == '(')  ||
+                (*at == ',')  ||
+                (*at == ' ')  ||
                 (*at == ')') )
         {
             ++at;
         }
 
-        while ( (at[size] != '\0') &&
-                (at[size] != ',') &&
-                (at[size] != ' ') &&
+        while ( (at[size] != '\0')  &&
+                (at[size] != ',')   &&
+                (at[size] != ' ')   &&
                 (at[size] != ')') )
         {
             ++size;
@@ -2407,10 +2407,10 @@ d_internal_log_resolve(
     {
         const struct dj_desc_item* const item = &fields->facts->items[index];
 
-        if ( (item->kind == D_DESC_ITEM_FACT) &&
-             (item->fact.depth == 0u) &&
-             (item->fact.key != NULL) &&
-             (strlen(item->fact.key) == size) &&
+        if ( (item->kind == D_DESC_ITEM_FACT)  &&
+             (item->fact.depth == 0u)          &&
+             (item->fact.key != NULL)          &&
+             (strlen(item->fact.key) == size)  &&
              (memcmp(item->fact.key,
                      start,
                      size) == 0) )
@@ -2562,14 +2562,14 @@ d_log_module_check(
         }
 
         fields.names = code->facts;
-        status       = d_ostream_template_compile(
-                           &compiled,
-                           ops,
-                           (size_t)D_CFG_LOG_TEMPLATE_OPS,
-                           code->text,
-                           d_internal_log_lookup,
-                           &fields,
-                           &error);
+        status       =
+            d_ostream_template_compile(&compiled,
+                                       ops,
+                                       (size_t)D_CFG_LOG_TEMPLATE_OPS,
+                                       code->text,
+                                       d_internal_log_lookup,
+                                       &fields,
+                                       &error);
 
         if (status != (int32_t)D_OSTREAM_TEMPLATE_OK)
         {
@@ -2739,9 +2739,9 @@ d_internal_log_write(
     const int     own    = (_entry->settings->json_utf8 !=
                             D_LOG_JSON_UTF8_STREAM) ? 1 : 0;
 
-    if ( (policy == D_OSTREAM_UTF8_REFUSE) &&
-         (dj_internal_log.writer == NULL) &&
-         (_entry->settings->format != D_LOG_FORMAT_TEXT) &&
+    if ( (policy == D_OSTREAM_UTF8_REFUSE)                &&
+         (dj_internal_log.writer == NULL)                 &&
+         (_entry->settings->format != D_LOG_FORMAT_TEXT)  &&
          (d_internal_log_refused(_writer,
                                  _entry) != 0) )
     {
@@ -2817,9 +2817,9 @@ d_log_close(
     struct dj_ostream* os = d_internal_log_stream();
     const struct dj_log_writer* writer = d_internal_log_writer(settings.format);
 
-    if ( (os != NULL) &&
-         (writer != NULL) &&
-         (writer->record != NULL) &&
+    if ( (os != NULL)              &&
+         (writer != NULL)          &&
+         (writer->record != NULL)  &&
          (d_internal_log_write(os,
                                writer,
                                &entry) != 0) )

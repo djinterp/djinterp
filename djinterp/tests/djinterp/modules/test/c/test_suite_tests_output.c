@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/modules/test/c/test_suite_tests_output.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.30
-*                                                            revised: 2026.12.01
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 #include "./test_suite_tests.h"  // corresponding header
 
@@ -54,7 +54,7 @@ struct dj_tests_test_suite_held
  * @return `true` if the stream opened.
  */
 static bool
-d_tests_test_suite_held_open(
+d_internal_tests_test_suite_held_open(
     struct dj_tests_test_suite_held* _held
 )
 {
@@ -76,14 +76,14 @@ d_tests_test_suite_held_open(
  * @return `true` if the nodes were recorded.
  */
 static bool
-d_tests_test_suite_one_test(
+d_internal_tests_test_suite_one_test(
     struct dj_test_suite* _suite
 )
 {
     const bool opened = ( (d_test_suite_module(_suite,
-                                               "outmod")) &&
+                                               "outmod"))   &&
                           (d_test_suite_block(_suite,
-                                              "outblock")) &&
+                                              "outblock"))  &&
                           (d_test_suite_test(_suite,
                                              "outtest")) );
 
@@ -100,7 +100,7 @@ d_tests_test_suite_one_test(
  * @return its length, or -1.
  */
 static long
-d_tests_test_suite_length(
+d_internal_tests_test_suite_length(
     FILE* _stream
 )
 {
@@ -116,7 +116,7 @@ d_tests_test_suite_length(
  * @return `true` if it fit.
  */
 static bool
-d_tests_test_suite_out_path(
+d_internal_tests_test_suite_out_path(
     char*       _path,
     size_t      _size,
     const char* _name
@@ -145,7 +145,7 @@ d_tests_test_suite_output_ostream(void)
 {
     struct dj_tests_test_suite_held held = {0};
 
-    D_TEST_REQUIRE(d_tests_test_suite_held_open(&held));
+    D_TEST_REQUIRE(d_internal_tests_test_suite_held_open(&held));
 
     FILE* const           stream = d_tests_test_suite_scratch();
     struct dj_test_suite* suite  = d_test_suite_new();
@@ -161,7 +161,7 @@ d_tests_test_suite_output_ostream(void)
     options.ostream = &held.os;
     d_test_suite_set_options(suite,
                              &options);
-    D_TEST_REQUIRE(d_tests_test_suite_one_test(suite));
+    D_TEST_REQUIRE(d_internal_tests_test_suite_one_test(suite));
 
     const int code = d_test_suite_run(suite,
                                       &summary);
@@ -179,7 +179,7 @@ d_tests_test_suite_output_ostream(void)
     D_TEST_EXPECT(strstr(held.text,
                          "result:  PASSED") != NULL);
     D_TEST_EXPECT(d_ostream_fixed_truncated(&held.fixed) == 0);
-    D_TEST_EXPECT(d_tests_test_suite_length(stream) == 0);
+    D_TEST_EXPECT(d_internal_tests_test_suite_length(stream) == 0);
 
     fclose(stream);
 
@@ -198,7 +198,7 @@ d_tests_test_suite_output_none(void)
 {
     struct dj_tests_test_suite_held held = {0};
 
-    D_TEST_REQUIRE(d_tests_test_suite_held_open(&held));
+    D_TEST_REQUIRE(d_internal_tests_test_suite_held_open(&held));
 
     FILE* const           stream = d_tests_test_suite_scratch();
     struct dj_test_suite* suite  = d_test_suite_new();
@@ -215,7 +215,7 @@ d_tests_test_suite_output_none(void)
     options.output  = D_TEST_SUITE_OUTPUT_NONE;
     d_test_suite_set_options(suite,
                              &options);
-    D_TEST_REQUIRE(d_tests_test_suite_one_test(suite));
+    D_TEST_REQUIRE(d_internal_tests_test_suite_one_test(suite));
     D_TEST_CHECK(suite,
                  1 + 1 == 3);
 
@@ -229,7 +229,7 @@ d_tests_test_suite_output_none(void)
     D_TEST_EXPECT( (summary.tests == 1) &&
                    (summary.checks_failed == 1) );
     D_TEST_EXPECT(held.text[0] == '\0');
-    D_TEST_EXPECT(d_tests_test_suite_length(stream) == 0);
+    D_TEST_EXPECT(d_internal_tests_test_suite_length(stream) == 0);
 
     fclose(stream);
 
@@ -249,9 +249,10 @@ d_tests_test_suite_output_path(void)
 {
     char path[512] = {0};
 
-    D_TEST_REQUIRE(d_tests_test_suite_out_path(path,
-                                               sizeof(path),
-                                               "dtest_output_path.txt"));
+    D_TEST_REQUIRE(d_internal_tests_test_suite_out_path(
+                       path,
+                       sizeof(path),
+                       "dtest_output_path.txt"));
 
     FILE* const           stream = d_tests_test_suite_scratch();
     struct dj_test_suite* suite  = d_test_suite_new();
@@ -267,7 +268,7 @@ d_tests_test_suite_output_path(void)
     options.output = path;
     d_test_suite_set_options(suite,
                              &options);
-    D_TEST_REQUIRE(d_tests_test_suite_one_test(suite));
+    D_TEST_REQUIRE(d_internal_tests_test_suite_one_test(suite));
 
     D_TEST_EXPECT(d_test_suite_run(suite,
                                    NULL) == D_TEST_SUITE_EXIT_PASSED);
@@ -287,7 +288,7 @@ d_tests_test_suite_output_path(void)
     D_TEST_EXPECT( (summary_at != NULL) &&
                    (strstr(summary_at + 1,
                            "-- summary --") == NULL) );
-    D_TEST_EXPECT(d_tests_test_suite_length(stream) == 0);
+    D_TEST_EXPECT(d_internal_tests_test_suite_length(stream) == 0);
     free(text);
     (void)remove(path);
 
@@ -328,7 +329,7 @@ d_tests_test_suite_output_parse(void)
 {
     struct dj_tests_test_suite_held held = {0};
 
-    D_TEST_REQUIRE(d_tests_test_suite_held_open(&held));
+    D_TEST_REQUIRE(d_internal_tests_test_suite_held_open(&held));
 
     char  prog[]       = "runner";
     char  to_stdout[]  = "--output=stdout";
@@ -419,9 +420,10 @@ d_tests_test_suite_output_runner(void)
     char to_none[]    = "--output=none";
     char* argv[3]     = {NULL};
 
-    D_TEST_REQUIRE(d_tests_test_suite_out_path(path,
-                                               sizeof(path),
-                                               "dtest_output_runner.txt"));
+    D_TEST_REQUIRE(d_internal_tests_test_suite_out_path(
+                       path,
+                       sizeof(path),
+                       "dtest_output_runner.txt"));
     snprintf(option,
              sizeof(option),
              "--output=%s",
@@ -568,9 +570,8 @@ d_tests_test_suite_table_columns(void)
                                           '\n');
         const size_t      length = (end) ? (size_t)(end - line)
                                          : strlen(line);
-        const size_t      width  =
-            d_internal_test_suite_display_width(line,
-                                                length);
+        const size_t      width  = d_internal_test_suite_display_width(line,
+                                                                       length);
 
         // the first row sets the width the others must have
         if (rows == 0)

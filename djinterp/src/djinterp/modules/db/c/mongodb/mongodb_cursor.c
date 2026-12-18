@@ -349,8 +349,8 @@ int d_mongodb_cursor_fetch(
 )
 {
     // a cursor, a page, and somewhere for it
-    if ( (!_cursor) ||
-         (!_rows)   ||
+    if ( (!_cursor)  ||
+         (!_rows)    ||
          (_max == 0u) )
     {
         return (_cursor) ? d_internal_mongodb_answer(_cursor->db,
@@ -386,13 +386,13 @@ int d_mongodb_cursor_fetch(
                                         (_cursor->transaction ==
                                          db->transaction) );
     bool                    done    = false;
-    const int               result  = d_internal_mongodb_cursor_rows(
-                                          db,
-                                          _cursor->cursor,
-                                          _max,
-                                          _rows,
-                                          &done,
-                                          session);
+    const int               result  =
+        d_internal_mongodb_cursor_rows(db,
+                                       _cursor->cursor,
+                                       _max,
+                                       _rows,
+                                       &done,
+                                       session);
 
     _cursor->done = ( (done) ||
                       (result != 0) );
@@ -663,13 +663,13 @@ int d_mongodb_watch_collection(
     }
 
     mongoc_collection_destroy(collection);
-    result = d_internal_mongodb_watch(
-                 _db,
-                 d_internal_mongodb_database(_db, _database),
-                 _collection,
-                 _pipeline,
-                 _options,
-                 _stream);
+    result =
+        d_internal_mongodb_watch(_db,
+                                 d_internal_mongodb_database(_db, _database),
+                                 _collection,
+                                 _pipeline,
+                                 _options,
+                                 _stream);
 
     return result;
 }
@@ -742,8 +742,8 @@ int d_mongodb_change_stream_fetch(
 )
 {
     // a stream, a page, and somewhere for it
-    if ( (!_stream) ||
-         (!_rows)   ||
+    if ( (!_stream)  ||
+         (!_rows)    ||
          (_max == 0u) )
     {
         return (_stream) ? d_internal_mongodb_answer(_stream->db,
@@ -762,13 +762,12 @@ int d_mongodb_change_stream_fetch(
                                           0u };
     const bson_t*             event   = NULL;
     size_t                    count   = 0u;
-    bool                      ok      = d_internal_mongodb_rows_column(
-                                            &builder,
-                                            false);
+    bool                      ok      = d_internal_mongodb_rows_column(&builder,
+                                                                       false);
 
     // the events, until the page is full or a wait goes by
-    while ( (ok)           &&
-            (count < _max) &&
+    while ( (ok)            &&
+            (count < _max)  &&
             (mongoc_change_stream_next(_stream->stream, &event)) )
     {
         ok = d_internal_mongodb_rows_document(&builder, event, db->format);

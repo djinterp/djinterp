@@ -68,20 +68,20 @@ d_tests_starttls_defaults(
         d_starttls_options_default(D_STARTTLS_ROLE_SERVER);
 
     const bool options =
-        ( (client.role == D_STARTTLS_ROLE_CLIENT)                        &&
-          (server.role == D_STARTTLS_ROLE_SERVER)                        &&
-          ((int)client.policy == D_INTERNAL_STARTTLS_POLICY)             &&
-          (client.buffer_bytes == D_INTERNAL_STARTTLS_BUFFER_BYTES)      &&
+        ( (client.role == D_STARTTLS_ROLE_CLIENT)                         &&
+          (server.role == D_STARTTLS_ROLE_SERVER)                         &&
+          ((int)client.policy == D_INTERNAL_STARTTLS_POLICY)              &&
+          (client.buffer_bytes == D_INTERNAL_STARTTLS_BUFFER_BYTES)       &&
           (client.reject_leftover ==
-           (D_INTERNAL_STARTTLS_REJECT_LEFTOVER == 1))                   &&
-          (client.strict_crlf == (D_INTERNAL_STARTTLS_STRICT_CRLF == 1)) &&
-          (!client.owns_connection)                                      &&
-          (!client.tls)                                                  &&
-          (!client.server_name)                                          &&
-          (!client.on_upgrade)                                           &&
-          (!client.on_upgrade_context)                                   &&
-          (server.policy == client.policy)                               &&
-          (server.buffer_bytes == client.buffer_bytes)                   &&
+           (D_INTERNAL_STARTTLS_REJECT_LEFTOVER == 1))                    &&
+          (client.strict_crlf == (D_INTERNAL_STARTTLS_STRICT_CRLF == 1))  &&
+          (!client.owns_connection)                                       &&
+          (!client.tls)                                                   &&
+          (!client.server_name)                                           &&
+          (!client.on_upgrade)                                            &&
+          (!client.on_upgrade_context)                                    &&
+          (server.policy == client.policy)                                &&
+          (server.buffer_bytes == client.buffer_bytes)                    &&
           (!server.owns_connection) );
 
     return D_TESTS_NET_ASSERT(options,
@@ -247,21 +247,21 @@ d_tests_starttls_init_arguments(
         ( (d_starttls_init(NULL,
                            &fixture.options,
                            fixture.connection) ==
-           D_STARTTLS_ERROR_INVALID_ARGUMENT) &&
+           D_STARTTLS_ERROR_INVALID_ARGUMENT)  &&
           (d_starttls_init(&session,
                            NULL,
                            fixture.connection) ==
-           D_STARTTLS_ERROR_INVALID_ARGUMENT) &&
+           D_STARTTLS_ERROR_INVALID_ARGUMENT)  &&
           (d_starttls_init(&session,
                            &fixture.options,
                            NULL) == D_STARTTLS_ERROR_INVALID_ARGUMENT) );
     const bool streams =
         ( (d_tests_starttls_refused_with(&fixture.options,
                                          &nothing,
-                                         D_STARTTLS_ERROR_INVALID_ARGUMENT)) &&
+                                         D_STARTTLS_ERROR_INVALID_ARGUMENT))  &&
           (d_tests_starttls_refused_with(&fixture.options,
                                          &no_read,
-                                         D_STARTTLS_ERROR_INVALID_ARGUMENT)) &&
+                                         D_STARTTLS_ERROR_INVALID_ARGUMENT))  &&
           (d_tests_starttls_refused_with(&fixture.options,
                                          &no_write,
                                          D_STARTTLS_ERROR_INVALID_ARGUMENT)) );
@@ -440,12 +440,12 @@ d_tests_starttls_init_contexts(
     if (!D_TESTS_NET_ASSERT( (d_tests_starttls_fixture_open(
                                   &fixture,
                                   D_STARTTLS_ROLE_CLIENT,
-                                  D_STARTTLS_POLICY_REQUIRED)) &&
+                                  D_STARTTLS_POLICY_REQUIRED))  &&
                              (d_tests_net_toy_context(
                                   &server,
                                   &host,
                                   D_TLS_ROLE_SERVER,
-                                  false))                      &&
+                                  false))                       &&
                              (d_tests_net_toy_context(&trusting,
                                                       &plain,
                                                       D_TLS_ROLE_CLIENT,
@@ -524,18 +524,18 @@ d_tests_starttls_new_session(
     // the name is copied, so the caller's string may change
     name[0] = 'X';
 
-    const bool fresh = ( (opened)                                     &&
+    const bool fresh = ( (opened)                                      &&
                          (d_starttls_get_state(&session) ==
-                          D_STARTTLS_STATE_PLAINTEXT)                 &&
-                         (!d_starttls_is_secure(&session))            &&
-                         (!d_starttls_is_satisfied(&session))         &&
-                         (d_starttls_epoch(&session) == 0)            &&
-                         (d_starttls_buffered(&session) == 0)         &&
-                         (d_starttls_detail(&session) == NULL)        &&
-                         (d_starttls_net_error(&session) == D_NET_OK) &&
+                          D_STARTTLS_STATE_PLAINTEXT)                  &&
+                         (!d_starttls_is_secure(&session))             &&
+                         (!d_starttls_is_satisfied(&session))          &&
+                         (d_starttls_epoch(&session) == 0)             &&
+                         (d_starttls_buffered(&session) == 0)          &&
+                         (d_starttls_detail(&session) == NULL)         &&
+                         (d_starttls_net_error(&session) == D_NET_OK)  &&
                          (d_starttls_tls_session(&session) == NULL) );
-    const bool copied = ( (opened)                      &&
-                          (session.server_name != name) &&
+    const bool copied = ( (opened)                       &&
+                          (session.server_name != name)  &&
                           (strcmp(session.server_name,
                                   D_TESTS_NET_TOY_SERVER_NAME) == 0) );
 
@@ -573,17 +573,17 @@ d_tests_starttls_all_refused(
 
     return ( (d_starttls_send(_session,
                               &byte,
-                              1) == D_STARTTLS_ERROR_STATE)           &&
+                              1) == D_STARTTLS_ERROR_STATE)            &&
              (d_starttls_recv(_session,
                               &byte,
                               1,
-                              &count) == D_STARTTLS_ERROR_STATE)      &&
+                              &count) == D_STARTTLS_ERROR_STATE)       &&
              (d_starttls_recv_line(_session,
                                    &line,
-                                   &count) == D_STARTTLS_ERROR_STATE) &&
+                                   &count) == D_STARTTLS_ERROR_STATE)  &&
              (d_starttls_send_line(_session,
-                                   "NOOP") == D_STARTTLS_ERROR_STATE) &&
-             (d_starttls_upgrade(_session) == D_STARTTLS_ERROR_STATE) &&
+                                   "NOOP") == D_STARTTLS_ERROR_STATE)  &&
+             (d_starttls_upgrade(_session) == D_STARTTLS_ERROR_STATE)  &&
              (d_starttls_negotiate(_session,
                                    &dj_tests_starttls_smtp_negotiator,
                                    &smtp,
@@ -632,12 +632,12 @@ d_tests_starttls_close(
     const enum dj_starttls_error closed = d_starttls_close(&session);
     const enum dj_starttls_error again  = d_starttls_close(&session);
     const bool                   final  =
-        ( (closed == D_STARTTLS_OK)                                   &&
-          (again == D_STARTTLS_OK)                                    &&
-          (fixture.peer->closes == 1)                                 &&
-          (fixture.peer->sent == 0)                                   &&
-          (d_starttls_get_state(&session) == D_STARTTLS_STATE_CLOSED) &&
-          (!d_starttls_is_satisfied(&session))                        &&
+        ( (closed == D_STARTTLS_OK)                                    &&
+          (again == D_STARTTLS_OK)                                     &&
+          (fixture.peer->closes == 1)                                  &&
+          (fixture.peer->sent == 0)                                    &&
+          (d_starttls_get_state(&session) == D_STARTTLS_STATE_CLOSED)  &&
+          (!d_starttls_is_satisfied(&session))                         &&
           (d_tests_starttls_all_refused(&session)) );
 
     d_starttls_destroy(&session);
@@ -645,10 +645,10 @@ d_tests_starttls_close(
     d_starttls_destroy(NULL);
 
     const bool released =
-        ( (fixture.peer->closes == 2)   &&
-          (fixture.peer->destroys == 1) &&
-          (session.buffer == NULL)      &&
-          (session.server_name == NULL) &&
+        ( (fixture.peer->closes == 2)    &&
+          (fixture.peer->destroys == 1)  &&
+          (session.buffer == NULL)       &&
+          (session.server_name == NULL)  &&
           (d_starttls_get_state(&session) == D_STARTTLS_STATE_CLOSED) );
 
     d_tests_starttls_fixture_close(&fixture);
@@ -760,9 +760,9 @@ d_tests_starttls_ownership(
     const int  destroys  = fixture.peer->destroys;
 
     d_tests_starttls_fixture_close(&fixture);
-    result = D_TESTS_NET_ASSERT( (owned)       &&
-                                 (lent)        &&
-                                 (closes == 3) &&
+    result = D_TESTS_NET_ASSERT( (owned)        &&
+                                 (lent)         &&
+                                 (closes == 3)  &&
                                  (destroys == 3),
                                  TEST,
                                  "owned destroyed once each; borrowed never",
@@ -790,15 +790,15 @@ d_tests_starttls_null_queries(
     bool              result = true;
 
     const bool nulls =
-        ( (d_starttls_get_state(NULL) == D_STARTTLS_STATE_CLOSED)       &&
-          (!d_starttls_is_secure(NULL))                                 &&
-          (!d_starttls_is_satisfied(NULL))                              &&
-          (d_starttls_epoch(NULL) == 0)                                 &&
-          (d_starttls_detail(NULL) == NULL)                             &&
-          (d_starttls_net_error(NULL) == D_NET_OK)                      &&
-          (d_starttls_tls_session(NULL) == NULL)                        &&
-          (d_starttls_buffered(NULL) == 0)                              &&
-          (d_starttls_close(NULL) == D_STARTTLS_ERROR_INVALID_ARGUMENT) &&
+        ( (d_starttls_get_state(NULL) == D_STARTTLS_STATE_CLOSED)        &&
+          (!d_starttls_is_secure(NULL))                                  &&
+          (!d_starttls_is_satisfied(NULL))                               &&
+          (d_starttls_epoch(NULL) == 0)                                  &&
+          (d_starttls_detail(NULL) == NULL)                              &&
+          (d_starttls_net_error(NULL) == D_NET_OK)                       &&
+          (d_starttls_tls_session(NULL) == NULL)                         &&
+          (d_starttls_buffered(NULL) == 0)                               &&
+          (d_starttls_close(NULL) == D_STARTTLS_ERROR_INVALID_ARGUMENT)  &&
           (d_starttls_upgrade(NULL) == D_STARTTLS_ERROR_INVALID_ARGUMENT) );
 
     result = D_TESTS_NET_ASSERT(nulls,
@@ -827,11 +827,10 @@ d_tests_starttls_names_distinct(void)
            (i <= (int)D_STARTTLS_ERROR_VERIFY) );
          ++i)
     {
-        const char* text =
-            d_starttls_error_string((enum dj_starttls_error)i);
+        const char* text = d_starttls_error_string((enum dj_starttls_error)i);
 
-        distinct = ( (text != NULL)    &&
-                     (text[0] != '\0') &&
+        distinct = ( (text != NULL)     &&
+                     (text[0] != '\0')  &&
                      (strcmp(text,
                              "unknown status") != 0) );
 
@@ -868,24 +867,24 @@ d_tests_starttls_names(
 
     const bool unknown =
         ( (strcmp(d_starttls_error_string((enum dj_starttls_error)99),
-                  "unknown status") == 0) &&
+                  "unknown status") == 0)  &&
           (strcmp(d_starttls_state_string((enum dj_starttls_state)9),
-                  "unknown") == 0)        &&
+                  "unknown") == 0)         &&
           (strcmp(d_starttls_policy_string((enum dj_starttls_policy)0),
                   "unknown") == 0) );
     const bool named =
         ( (strcmp(d_starttls_state_string(D_STARTTLS_STATE_PLAINTEXT),
-                  "plaintext") == 0)     &&
+                  "plaintext") == 0)      &&
           (strcmp(d_starttls_state_string(D_STARTTLS_STATE_SECURE),
-                  "secure") == 0)        &&
+                  "secure") == 0)         &&
           (strcmp(d_starttls_state_string(D_STARTTLS_STATE_FAILED),
-                  "failed") == 0)        &&
+                  "failed") == 0)         &&
           (strcmp(d_starttls_state_string(D_STARTTLS_STATE_CLOSED),
-                  "closed") == 0)        &&
+                  "closed") == 0)         &&
           (strcmp(d_starttls_policy_string(D_STARTTLS_POLICY_DISABLED),
-                  "disabled") == 0)      &&
+                  "disabled") == 0)       &&
           (strcmp(d_starttls_policy_string(D_STARTTLS_POLICY_OPPORTUNISTIC),
-                  "opportunistic") == 0) &&
+                  "opportunistic") == 0)  &&
           (strcmp(d_starttls_policy_string(D_STARTTLS_POLICY_REQUIRED),
                   "required") == 0) );
 
@@ -1032,9 +1031,9 @@ d_tests_starttls_errors_from_net(
     // each row, in the enum's order
     for (size_t i = 0u; i < count; ++i)
     {
-        table = ( (FROM_NET[i].net == (enum dj_net_error)i) &&
+        table = ( (FROM_NET[i].net == (enum dj_net_error)i)  &&
                   (d_starttls_error_from_net(FROM_NET[i].net) ==
-                   FROM_NET[i].error)                      &&
+                   FROM_NET[i].error)                        &&
                   (table) );
     }
 
@@ -1044,13 +1043,13 @@ d_tests_starttls_errors_from_net(
     const bool back =
         ( (d_starttls_error_from_net(d_starttls_error_to_net(
                                          D_STARTTLS_ERROR_TIMED_OUT)) ==
-           D_STARTTLS_ERROR_TIMED_OUT) &&
+           D_STARTTLS_ERROR_TIMED_OUT)  &&
           (d_starttls_error_from_net(d_starttls_error_to_net(
                                          D_STARTTLS_ERROR_CLOSED)) ==
-           D_STARTTLS_ERROR_CLOSED)    &&
+           D_STARTTLS_ERROR_CLOSED)     &&
           (d_starttls_error_from_net(d_starttls_error_to_net(
                                          D_STARTTLS_ERROR_PROTOCOL)) ==
-           D_STARTTLS_ERROR_PROTOCOL)  &&
+           D_STARTTLS_ERROR_PROTOCOL)   &&
           (d_starttls_error_from_net(d_starttls_error_to_net(
                                          D_STARTTLS_ERROR_OUT_OF_MEMORY)) ==
            D_STARTTLS_ERROR_OUT_OF_MEMORY) );
@@ -1121,23 +1120,23 @@ d_tests_starttls_lines(
         ( (d_tests_starttls_plain(&session,
                                   peer,
                                   0,
-                                  true))                       &&
+                                  true))                        &&
           (d_tests_starttls_line_is(&session,
-                                    "220 mail.example ready")) &&
+                                    "220 mail.example ready"))  &&
           (d_tests_starttls_line_is(&session,
-                                    "250-first"))              &&
+                                    "250-first"))               &&
           (d_tests_starttls_line_is(&session,
-                                    "250 last"))               &&
+                                    "250 last"))                &&
           (d_tests_starttls_line_is(&session,
-                                    ""))                       &&
+                                    ""))                        &&
           (d_tests_starttls_line_is(&session,
                                     "250-PIPELINING")) );
     const bool ended =
         ( (d_starttls_recv_line(&session,
                                 &line,
-                                &length) == D_STARTTLS_ERROR_CLOSED) &&
-          (line == NULL)                                             &&
-          (length == 0)                                              &&
+                                &length) == D_STARTTLS_ERROR_CLOSED)  &&
+          (line == NULL)                                              &&
+          (length == 0)                                               &&
           (d_starttls_get_state(&session) ==
            D_STARTTLS_STATE_PLAINTEXT) );
 
@@ -1191,9 +1190,9 @@ d_tests_starttls_lines_trickled(
         ( (d_tests_starttls_plain(&session,
                                   peer,
                                   0,
-                                  true))                    &&
+                                  true))                     &&
           (d_tests_starttls_line_is(&session,
-                                    "EHLO client.example")) &&
+                                    "EHLO client.example"))  &&
           (d_tests_starttls_line_is(&session,
                                     "NOOP")) );
 
@@ -1247,11 +1246,11 @@ d_tests_starttls_first_line(
     const char*                    line    = NULL;
     size_t                         length  = 0;
 
-    if ( (peer)                                &&
+    if ( (peer)                                 &&
          (d_tests_net_peer_say_bytes(peer,
                                      "",
                                      _bytes,
-                                     _length)) &&
+                                     _length))  &&
          (d_tests_starttls_plain(&session,
                                  peer,
                                  0,
@@ -1306,8 +1305,8 @@ d_tests_starttls_malformed(
                                     _length,
                                     false);
 
-    return ( (strict.status == D_STARTTLS_ERROR_PROTOCOL) &&
-             (strict.state == D_STARTTLS_STATE_FAILED)    &&
+    return ( (strict.status == D_STARTTLS_ERROR_PROTOCOL)  &&
+             (strict.state == D_STARTTLS_STATE_FAILED)     &&
              ( (_strict_only) ||
                ( (lenient.status == D_STARTTLS_ERROR_PROTOCOL) &&
                  (lenient.state == D_STARTTLS_STATE_FAILED) ) ) );
@@ -1339,18 +1338,18 @@ d_tests_starttls_line_endings(
     const bool bare_lf =
         ( (d_tests_starttls_malformed("bare\n",
                                       5,
-                                      true)) &&
-          (lenient.status == D_STARTTLS_OK)  &&
+                                      true))  &&
+          (lenient.status == D_STARTTLS_OK)   &&
           (strcmp(lenient.line,
-                  "bare") == 0)              &&
+                  "bare") == 0)               &&
           (lenient.state == D_STARTTLS_STATE_PLAINTEXT) );
     const bool inside =
         ( (d_tests_starttls_malformed("a\rb\r\n",
                                       5,
-                                      false)) &&
+                                      false))  &&
           (d_tests_starttls_malformed("a\0b\r\n",
                                       5,
-                                      false)) &&
+                                      false))  &&
           (d_tests_starttls_malformed("x\r\r\n",
                                       4,
                                       false)) );
@@ -1405,10 +1404,10 @@ d_tests_starttls_failed_session(
     bool                       stopped = false;
     bool                       result  = true;
 
-    if ( (peer)                                   &&
+    if ( (peer)                                    &&
          (d_tests_net_peer_say(peer,
                                "",
-                               "bare\nmore\r\n")) &&
+                               "bare\nmore\r\n"))  &&
          (d_tests_starttls_plain(&session,
                                  peer,
                                  0,
@@ -1417,25 +1416,25 @@ d_tests_starttls_failed_session(
         stopped = ( (d_starttls_recv_line(&session,
                                           &text,
                                           &length) ==
-                     D_STARTTLS_ERROR_PROTOCOL)                         &&
+                     D_STARTTLS_ERROR_PROTOCOL)                          &&
                     (d_starttls_recv_line(&session,
                                           &text,
                                           &length) ==
-                     D_STARTTLS_ERROR_STATE)                            &&
-                    (text == NULL)                                      &&
-                    (length == 0)                                       &&
+                     D_STARTTLS_ERROR_STATE)                             &&
+                    (text == NULL)                                       &&
+                    (length == 0)                                        &&
                     (d_starttls_recv(&session,
                                      &byte,
                                      1,
-                                     &count) == D_STARTTLS_ERROR_STATE) &&
-                    (count == 0)                                        &&
+                                     &count) == D_STARTTLS_ERROR_STATE)  &&
+                    (count == 0)                                         &&
                     (d_starttls_recv_exact(&session,
                                            NULL,
                                            1) ==
-                     D_STARTTLS_ERROR_INVALID_ARGUMENT)                 &&
+                     D_STARTTLS_ERROR_INVALID_ARGUMENT)                  &&
                     (d_starttls_send_line(&session,
                                           "NOOP") ==
-                     D_STARTTLS_ERROR_STATE)                            &&
+                     D_STARTTLS_ERROR_STATE)                             &&
                     (peer->sent == 0) );
     }
 
@@ -1506,8 +1505,8 @@ d_tests_starttls_long_line(
         }
     }
 
-    const bool whole = ( (*_status == D_STARTTLS_OK) &&
-                         (length == _count)          &&
+    const bool whole = ( (*_status == D_STARTTLS_OK)  &&
+                         (length == _count)           &&
                          (memcmp(line,
                                  text,
                                  _count) == 0) );
@@ -1574,9 +1573,9 @@ d_tests_starttls_line_limit(
                                  TEST,
                                  "511 characters are too long, fatally",
                                  _suite) && result;
-    result = D_TESTS_NET_ASSERT( (built)                   &&
-                                 (pieces == D_STARTTLS_OK) &&
-                                 (wide)                    &&
+    result = D_TESTS_NET_ASSERT( (built)                    &&
+                                 (pieces == D_STARTTLS_OK)  &&
+                                 (wide)                     &&
                                  (larger == D_STARTTLS_OK),
                                  TEST,
                                  "a line in pieces; a longer one, more room",
@@ -1605,12 +1604,12 @@ d_tests_starttls_bytes_are(
     char   bytes[32] = { 0 };
     size_t count     = 0;
 
-    return ( (_capacity <= sizeof(bytes))               &&
+    return ( (_capacity <= sizeof(bytes))                &&
              (d_starttls_recv(_session,
                               bytes,
                               _capacity,
-                              &count) == D_STARTTLS_OK) &&
-             (count == strlen(_expected))               &&
+                              &count) == D_STARTTLS_OK)  &&
+             (count == strlen(_expected))                &&
              (memcmp(bytes,
                      _expected,
                      count) == 0) );
@@ -1629,17 +1628,17 @@ d_tests_starttls_literal_peer(void)
 {
     struct dj_tests_net_peer* peer = d_tests_net_peer_new();
 
-    if ( (peer)                                 &&
+    if ( (peer)                                  &&
          (d_tests_net_peer_say(peer,
                                "",
                                "* 1 FETCH (BODY[] {5}\r\nhello)\r\n"
-                               "A1 OK\r\nxyz")) &&
+                               "A1 OK\r\nxyz"))  &&
          (d_tests_net_peer_say(peer,
                                "",
-                               "123"))          &&
+                               "123"))           &&
          (d_tests_net_peer_say(peer,
                                "",
-                               "abc"))          &&
+                               "abc"))           &&
          (d_tests_net_peer_say(peer,
                                "",
                                "defg")) )
@@ -1669,18 +1668,18 @@ d_tests_starttls_reads_literal(
     char bytes[5] = { 0 };
 
     return ( (d_tests_starttls_line_is(_session,
-                                       "* 1 FETCH (BODY[] {5}")) &&
-             (d_starttls_buffered(_session) == 18)               &&
+                                       "* 1 FETCH (BODY[] {5}"))  &&
+             (d_starttls_buffered(_session) == 18)                &&
              (d_starttls_recv_exact(_session,
                                     bytes,
-                                    5) == D_STARTTLS_OK)         &&
+                                    5) == D_STARTTLS_OK)          &&
              (memcmp(bytes,
                      "hello",
-                     5) == 0)                                    &&
+                     5) == 0)                                     &&
              (d_tests_starttls_line_is(_session,
-                                       ")"))                     &&
+                                       ")"))                      &&
              (d_tests_starttls_line_is(_session,
-                                       "A1 OK"))                 &&
+                                       "A1 OK"))                  &&
              (d_starttls_buffered(_session) == 3) );
 }
 
@@ -1725,22 +1724,22 @@ d_tests_starttls_literal(
                             (d_tests_starttls_reads_literal(&session)) );
     const bool first    = ( (d_tests_starttls_bytes_are(&session,
                                                         2,
-                                                        "xy")) &&
+                                                        "xy"))  &&
                             (d_tests_starttls_bytes_are(&session,
                                                         16,
-                                                        "z"))  &&
+                                                        "z"))   &&
                             (d_tests_starttls_bytes_are(&session,
                                                         16,
                                                         "123")) );
     const bool gathered = ( (d_starttls_recv_exact(&session,
                                                    bytes,
-                                                   6) == D_STARTTLS_OK) &&
+                                                   6) == D_STARTTLS_OK)  &&
                             (d_starttls_recv_exact(&session,
                                                    bytes + 6,
-                                                   1) == D_STARTTLS_OK) &&
+                                                   1) == D_STARTTLS_OK)  &&
                             (memcmp(bytes,
                                     "abcdefg",
-                                    7) == 0)                            &&
+                                    7) == 0)                             &&
                             (d_starttls_recv_exact(&session,
                                                    NULL,
                                                    0) == D_STARTTLS_OK) );
@@ -1785,42 +1784,42 @@ d_tests_starttls_refuses_bytes(
     return ( (d_starttls_recv(NULL,
                               bytes,
                               1,
-                              &count) == D_STARTTLS_ERROR_INVALID_ARGUMENT)  &&
+                              &count) == D_STARTTLS_ERROR_INVALID_ARGUMENT)   &&
              (d_starttls_recv(_session,
                               NULL,
                               1,
-                              &count) == D_STARTTLS_ERROR_INVALID_ARGUMENT)  &&
+                              &count) == D_STARTTLS_ERROR_INVALID_ARGUMENT)   &&
              (d_starttls_recv(_session,
                               bytes,
                               0,
-                              &count) == D_STARTTLS_ERROR_INVALID_ARGUMENT)  &&
+                              &count) == D_STARTTLS_ERROR_INVALID_ARGUMENT)   &&
              (d_starttls_recv(_session,
                               bytes,
                               1,
-                              NULL) == D_STARTTLS_ERROR_INVALID_ARGUMENT)    &&
+                              NULL) == D_STARTTLS_ERROR_INVALID_ARGUMENT)     &&
              (d_starttls_recv_exact(_session,
                                     NULL,
-                                    1) == D_STARTTLS_ERROR_INVALID_ARGUMENT) &&
+                                    1) == D_STARTTLS_ERROR_INVALID_ARGUMENT)  &&
              (d_starttls_recv_exact(NULL,
                                     bytes,
-                                    1) == D_STARTTLS_ERROR_INVALID_ARGUMENT) &&
+                                    1) == D_STARTTLS_ERROR_INVALID_ARGUMENT)  &&
              (d_starttls_recv_line(_session,
                                    NULL,
                                    &count) ==
-              D_STARTTLS_ERROR_INVALID_ARGUMENT)                             &&
+              D_STARTTLS_ERROR_INVALID_ARGUMENT)                              &&
              (d_starttls_recv_line(_session,
                                    &line,
                                    NULL) ==
-              D_STARTTLS_ERROR_INVALID_ARGUMENT)                             &&
+              D_STARTTLS_ERROR_INVALID_ARGUMENT)                              &&
              (d_starttls_send(_session,
                               NULL,
-                              1) == D_STARTTLS_ERROR_INVALID_ARGUMENT)       &&
+                              1) == D_STARTTLS_ERROR_INVALID_ARGUMENT)        &&
              (d_starttls_send(NULL,
                               bytes,
-                              1) == D_STARTTLS_ERROR_INVALID_ARGUMENT)       &&
+                              1) == D_STARTTLS_ERROR_INVALID_ARGUMENT)        &&
              (d_starttls_send(_session,
                               NULL,
-                              0) == D_STARTTLS_OK)                           &&
+                              0) == D_STARTTLS_OK)                            &&
              (_peer->writes == 0) );
 }
 
@@ -1858,14 +1857,14 @@ d_tests_starttls_byte_refusals(
                                                  peer);
         raw     = ( (d_starttls_send(&session,
                                      binary,
-                                     sizeof(binary)) == D_STARTTLS_OK) &&
+                                     sizeof(binary)) == D_STARTTLS_OK)  &&
                     (d_starttls_send(&session,
                                      "!",
-                                     1) == D_STARTTLS_OK)              &&
-                    (peer->sent == (sizeof(binary) + 1))               &&
+                                     1) == D_STARTTLS_OK)               &&
+                    (peer->sent == (sizeof(binary) + 1))                &&
                     (memcmp(peer->output,
                             binary,
-                            sizeof(binary)) == 0)                      &&
+                            sizeof(binary)) == 0)                       &&
                     (peer->output[sizeof(binary)] == '!') );
     }
 
@@ -2013,27 +2012,27 @@ d_tests_starttls_refuses_lines(
 {
     return ( (d_tests_starttls_refuses_line(_session,
                                             _peer,
-                                            "RCPT TO:<a>\r\nDATA")) &&
+                                            "RCPT TO:<a>\r\nDATA"))  &&
              (d_tests_starttls_refuses_line(_session,
                                             _peer,
-                                            "bad\rline"))           &&
+                                            "bad\rline"))            &&
              (d_tests_starttls_refuses_line(_session,
                                             _peer,
-                                            "bad\nline"))           &&
+                                            "bad\nline"))            &&
              (d_tests_starttls_refuses_line(_session,
                                             _peer,
-                                            NULL))                  &&
+                                            NULL))                   &&
              (d_starttls_send_linef(_session,
                                     "MAIL FROM:<%s>",
                                     "a@b>\r\nRCPT TO:<c@d") ==
-              D_STARTTLS_ERROR_INVALID_ARGUMENT)                    &&
+              D_STARTTLS_ERROR_INVALID_ARGUMENT)                     &&
              (d_starttls_send_linef(_session,
                                     "x%cy",
                                     '\0') ==
-              D_STARTTLS_ERROR_INVALID_ARGUMENT)                    &&
+              D_STARTTLS_ERROR_INVALID_ARGUMENT)                     &&
              (d_starttls_send_linef(NULL,
                                     "NOOP") ==
-              D_STARTTLS_ERROR_INVALID_ARGUMENT)                    &&
+              D_STARTTLS_ERROR_INVALID_ARGUMENT)                     &&
              (d_starttls_get_state(_session) ==
               D_STARTTLS_STATE_PLAINTEXT) );
 }
@@ -2070,11 +2069,11 @@ d_tests_starttls_send_line(
     {
         plain   = ( (d_starttls_send_line(&session,
                                           "EHLO client.example") ==
-                     D_STARTTLS_OK)                                &&
+                     D_STARTTLS_OK)                                 &&
                     (d_starttls_send_linef(&session,
                                            "MAIL FROM:<%s> SIZE=%d",
                                            "a@example.org",
-                                           1024) == D_STARTTLS_OK) &&
+                                           1024) == D_STARTTLS_OK)  &&
                     (d_tests_net_peer_sent(peer,
                                            "EHLO client.example\r\n"
                                            "MAIL FROM:<a@example.org>"
@@ -2145,9 +2144,9 @@ d_tests_starttls_send_limit(
                                          text);
     }
 
-    const bool limited = ( (too_long == D_STARTTLS_ERROR_LINE_TOO_LONG) &&
-                           (unsent == 0)                                &&
-                           (at_limit == D_STARTTLS_OK)                  &&
+    const bool limited = ( (too_long == D_STARTTLS_ERROR_LINE_TOO_LONG)  &&
+                           (unsent == 0)                                 &&
+                           (at_limit == D_STARTTLS_OK)                   &&
                            (peer->sent == 512) );
 
     d_starttls_destroy(&session);
@@ -2193,8 +2192,8 @@ d_tests_starttls_sends_edges(
 
     const bool scratch = ( (d_starttls_send_linef(_session,
                                                   "%s",
-                                                  text) == D_STARTTLS_OK) &&
-                           (_peer->sent == (_before + 514))               &&
+                                                  text) == D_STARTTLS_OK)  &&
+                           (_peer->sent == (_before + 514))                &&
                            (memcmp(_peer->output + _before,
                                    expected,
                                    514) == 0) );
@@ -2208,11 +2207,11 @@ d_tests_starttls_sends_edges(
                             1022,
                             "\r\n");
 
-    return ( (scratch)                                      &&
+    return ( (scratch)                                       &&
              (d_starttls_send_linef(_session,
                                     "%s",
-                                    text) == D_STARTTLS_OK) &&
-             (_peer->sent == (_before + 514 + 1024))        &&
+                                    text) == D_STARTTLS_OK)  &&
+             (_peer->sent == (_before + 514 + 1024))         &&
              (memcmp(_peer->output + _before + 514,
                      expected,
                      1024) == 0) );
@@ -2265,10 +2264,10 @@ d_tests_starttls_send_long(
                                  true)) )
     {
         heap = ( (d_starttls_send_line(&session,
-                                       text) == D_STARTTLS_OK)       &&
+                                       text) == D_STARTTLS_OK)        &&
                  (d_starttls_send_linef(&session,
                                         "bbbbbbbbbb%s",
-                                        text + 10) == D_STARTTLS_OK) &&
+                                        text + 10) == D_STARTTLS_OK)  &&
                  (d_tests_net_peer_sent(peer,
                                         expected)) );
         edges   = d_tests_starttls_sends_edges(&session,
@@ -2330,8 +2329,8 @@ d_tests_starttls_write_fails(
                                true))
     {
         failed = ( (d_starttls_send_line(&session,
-                                         "NOOP") == _expected) &&
-                   (d_starttls_net_error(&session) == _cause)  &&
+                                         "NOOP") == _expected)  &&
+                   (d_starttls_net_error(&session) == _cause)   &&
                    ( (_expected == D_STARTTLS_OK) ||
                      ( (d_starttls_get_state(&session) ==
                         D_STARTTLS_STATE_FAILED) &&
@@ -2371,9 +2370,9 @@ d_tests_starttls_broken_writes(
         peer->send_chunk = 1;
         trickle          = ( (d_tests_starttls_write_fails(peer,
                                                            D_STARTTLS_OK,
-                                                           D_NET_OK)) &&
+                                                           D_NET_OK))  &&
                              (d_tests_net_peer_sent(peer,
-                                                    "NOOP\r\n"))      &&
+                                                    "NOOP\r\n"))       &&
                              (peer->writes == 6) );
         peer->send_chunk = 0;
         peer->sent       = 0;
@@ -2384,10 +2383,9 @@ d_tests_starttls_broken_writes(
                                          D_NET_ERROR_UNKNOWN);
         peer->fail_after = SIZE_MAX;
         peer->stalls     = true;
-        stalled          =
-            d_tests_starttls_write_fails(peer,
-                                         D_STARTTLS_ERROR_CLOSED,
-                                         D_NET_ERROR_CLOSED);
+        stalled          = d_tests_starttls_write_fails(peer,
+                                                        D_STARTTLS_ERROR_CLOSED,
+                                                        D_NET_ERROR_CLOSED);
     }
 
     d_tests_net_peer_free(peer);
@@ -2434,8 +2432,8 @@ d_tests_starttls_read_fails(
     {
         failed = ( (d_starttls_recv_line(&session,
                                          &line,
-                                         &length) == _expected) &&
-                   (d_starttls_net_error(&session) == _cause)   &&
+                                         &length) == _expected)  &&
+                   (d_starttls_net_error(&session) == _cause)    &&
                    (d_starttls_get_state(&session) ==
                     D_STARTTLS_STATE_FAILED) );
     }

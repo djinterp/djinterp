@@ -10,7 +10,7 @@
 * path:      /src/djinterp/modules/net/c/ftp/ftp_reply.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_reply.h"  // corresponding header
 // std
@@ -266,7 +266,7 @@ d_ftp_reply_text(
  */
 D_STATIC
 void
-d_ftp_internal_reply_clear(
+d_internal_reply_clear(
     struct dj_ftp_reply_parser* _parser
 )
 {
@@ -280,13 +280,13 @@ d_ftp_internal_reply_clear(
 }
 
 /*
-d_ftp_internal_reply_store
+d_internal_reply_store
   File-local: keeps one byte of reply text, or marks the reply truncated. The
 last byte of storage is reserved for the terminator.
 */
 D_STATIC
 void
-d_ftp_internal_reply_store(
+d_internal_reply_store(
     struct dj_ftp_reply_parser* _parser,
     char                        _c
 )
@@ -307,14 +307,14 @@ d_ftp_internal_reply_store(
 }
 
 /*
-d_ftp_internal_reply_repeats_code
+d_internal_reply_repeats_code
   File-local: reports whether the first `_count` bytes of a later line repeat
 the reply's code, bare or followed by a space or hyphen - the prefix that
 marks the line as the reply's own rather than as text.
 */
 D_STATIC
 bool
-d_ftp_internal_reply_repeats_code(
+d_internal_reply_repeats_code(
     const struct dj_ftp_reply_parser* _parser,
     size_t                            _count
 )
@@ -330,20 +330,20 @@ d_ftp_internal_reply_repeats_code(
                               3u) == 0);
 
     return ( (same) &&
-             ( (_count == 3u)              ||
-               (_parser->prefix[3] == ' ') ||
+             ( (_count == 3u)               ||
+               (_parser->prefix[3] == ' ')  ||
                (_parser->prefix[3] == '-') ) );
 }
 
 /*
-d_ftp_internal_reply_settle
+d_internal_reply_settle
   File-local: decides what a line's first `_count` bytes were once the line
 shows it. On the first line they are the code and separator; on a later line
 they are text unless they repeat the code.
 */
 D_STATIC
 void
-d_ftp_internal_reply_settle(
+d_internal_reply_settle(
     struct dj_ftp_reply_parser* _parser,
     size_t                      _count
 )
@@ -355,8 +355,8 @@ d_ftp_internal_reply_settle(
     }
 
     // a later line repeating the code carries it as a marker
-    if (d_ftp_internal_reply_repeats_code(_parser,
-                                          _count))
+    if (d_internal_reply_repeats_code(_parser,
+                                      _count))
     {
         return;
     }
@@ -364,22 +364,22 @@ d_ftp_internal_reply_settle(
     // otherwise the bytes were text all along
     for (size_t index = 0; index < _count; index++)
     {
-        d_ftp_internal_reply_store(_parser,
-                                   _parser->prefix[index]);
+        d_internal_reply_store(_parser,
+                               _parser->prefix[index]);
     }
 
     return;
 }
 
 /*
-d_ftp_internal_reply_take
+d_internal_reply_take
   File-local: accepts one text byte of the current line. The first four wait
 in `prefix` until the fifth, or the line's end, shows whether they were a
 code; every later byte is stored directly.
 */
 D_STATIC
 void
-d_ftp_internal_reply_take(
+d_internal_reply_take(
     struct dj_ftp_reply_parser* _parser,
     char                        _c
 )
@@ -396,26 +396,26 @@ d_ftp_internal_reply_take(
     // the fifth byte settles them
     if (_parser->line_length == 4u)
     {
-        d_ftp_internal_reply_settle(_parser,
-                                    4u);
+        d_internal_reply_settle(_parser,
+                                4u);
     }
 
     _parser->line_length++;
-    d_ftp_internal_reply_store(_parser,
-                               _c);
+    d_internal_reply_store(_parser,
+                           _c);
 
     return;
 }
 
 /*
-d_ftp_internal_reply_open
+d_internal_reply_open
   File-local: reads the first line's code and separator. The class digit must
 be 1 through 6; the other two are only required to be digits, since servers
 occasionally send categories RFC 959 does not define.
 */
 D_STATIC
 enum dj_ftp_internal_line
-d_ftp_internal_reply_open(
+d_internal_reply_open(
     struct dj_ftp_reply_parser* _parser,
     size_t                      _count
 )
@@ -423,10 +423,10 @@ d_ftp_internal_reply_open(
     const char* const prefix = _parser->prefix;
 
     // a reply opens with a three-digit code
-    if ( (_count < 3u)                      ||
-         (prefix[0] < '1')                  ||
-         (prefix[0] > '6')                  ||
-         (!d_net_ascii_is_digit(prefix[1])) ||
+    if ( (_count < 3u)                       ||
+         (prefix[0] < '1')                   ||
+         (prefix[0] > '6')                   ||
+         (!d_net_ascii_is_digit(prefix[1]))  ||
          (!d_net_ascii_is_digit(prefix[2])) )
     {
         return D_FTP_INTERNAL_LINE_BAD;
@@ -450,8 +450,8 @@ d_ftp_internal_reply_open(
     // code and hyphen announce more lines
     if (prefix[3] == '-')
     {
-        d_ftp_internal_reply_store(_parser,
-                                   '\n');
+        d_internal_reply_store(_parser,
+                               '\n');
 
         return D_FTP_INTERNAL_LINE_MORE;
     }
@@ -460,14 +460,14 @@ d_ftp_internal_reply_open(
 }
 
 /*
-d_ftp_internal_reply_end_line
+d_internal_reply_end_line
   File-local: finishes the current line. The reply ends at the first later
 line that repeats the code followed by a space, or bare (RFC 959 4.2); every
 other line is text, joined to the next by '\n'.
 */
 D_STATIC
 enum dj_ftp_internal_line
-d_ftp_internal_reply_end_line(
+d_internal_reply_end_line(
     struct dj_ftp_reply_parser* _parser
 )
 {
@@ -476,8 +476,8 @@ d_ftp_internal_reply_end_line(
     // a line of four bytes or fewer never reached a fifth to settle it
     if (count <= 4u)
     {
-        d_ftp_internal_reply_settle(_parser,
-                                    count);
+        d_internal_reply_settle(_parser,
+                                count);
     }
 
     _parser->line_length = 0u;
@@ -485,12 +485,12 @@ d_ftp_internal_reply_end_line(
     // the first line opens the reply
     if (_parser->line_count == 0u)
     {
-        return d_ftp_internal_reply_open(_parser,
-                                         count);
+        return d_internal_reply_open(_parser,
+                                     count);
     }
 
-    const bool closes = ( (d_ftp_internal_reply_repeats_code(_parser,
-                                                             count)) &&
+    const bool closes = ( (d_internal_reply_repeats_code(_parser,
+                                                         count)) &&
                           ( (count == 3u) ||
                             (_parser->prefix[3] == ' ') ) );
 
@@ -502,8 +502,8 @@ d_ftp_internal_reply_end_line(
         return D_FTP_INTERNAL_LINE_LAST;
     }
 
-    d_ftp_internal_reply_store(_parser,
-                               '\n');
+    d_internal_reply_store(_parser,
+                           '\n');
 
     return D_FTP_INTERNAL_LINE_MORE;
 }
@@ -559,7 +559,7 @@ d_ftp_reply_parser_reset(
         return;
     }
 
-    d_ftp_internal_reply_clear(_parser);
+    d_internal_reply_clear(_parser);
 
     _parser->telnet = (unsigned char)D_FTP_INTERNAL_TELNET_STATE_DATA;
     _parser->failed = false;
@@ -568,7 +568,7 @@ d_ftp_reply_parser_reset(
 }
 
 /*
-d_ftp_internal_reply_step
+d_internal_reply_step
   File-local: takes one byte. Telnet command sequences, CR, and NUL vanish,
 being line control, never text; LF ends the line; every other byte joins
 it. Returns what the byte ended: MORE when it ended nothing, or a line
@@ -576,15 +576,15 @@ short of the last.
 */
 D_STATIC
 enum dj_ftp_internal_line
-d_ftp_internal_reply_step(
+d_internal_reply_step(
     struct dj_ftp_reply_parser* _parser,
     unsigned char               _byte
 )
 {
     // Telnet command sequences, CR, and NUL are not reply text
     if ( (!d_ftp_internal_telnet_accept(&_parser->telnet,
-                                        _byte)) ||
-         (_byte == '\r')                        ||
+                                        _byte))  ||
+         (_byte == '\r')                         ||
          (_byte == '\0') )
     {
         return D_FTP_INTERNAL_LINE_MORE;
@@ -593,24 +593,24 @@ d_ftp_internal_reply_step(
     // every other byte but LF joins the line
     if (_byte != '\n')
     {
-        d_ftp_internal_reply_take(_parser,
-                                  (char)_byte);
+        d_internal_reply_take(_parser,
+                              (char)_byte);
 
         return D_FTP_INTERNAL_LINE_MORE;
     }
 
-    return d_ftp_internal_reply_end_line(_parser);
+    return d_internal_reply_end_line(_parser);
 }
 
 /*
-d_ftp_internal_reply_deliver
+d_internal_reply_deliver
   File-local: hands a completed reply over and readies the parser for the
 next. The reserved last byte of the storage always has room for the
 terminator.
 */
 D_STATIC
 void
-d_ftp_internal_reply_deliver(
+d_internal_reply_deliver(
     struct dj_ftp_reply_parser* _parser,
     struct dj_ftp_reply*        _out
 )
@@ -627,7 +627,7 @@ d_ftp_internal_reply_deliver(
     _out->text.length = _parser->length;
     _out->truncated   = _parser->truncated;
 
-    d_ftp_internal_reply_clear(_parser);
+    d_internal_reply_clear(_parser);
 
     return;
 }
@@ -648,9 +648,9 @@ d_ftp_reply_parser_feed(
 )
 {
     // parameter validation
-    if ( (!_parser)   ||
-         (!_out_used) ||
-         (!_out)      ||
+    if ( (!_parser)    ||
+         (!_out_used)  ||
+         (!_out)       ||
          ( (!_data) &&
            (_length > 0u) ) )
     {
@@ -669,8 +669,8 @@ d_ftp_reply_parser_feed(
     for (size_t index = 0u; index < _length; )
     {
         const enum dj_ftp_internal_line line =
-            d_ftp_internal_reply_step(_parser,
-                                      (unsigned char)_data[index++]);
+            d_internal_reply_step(_parser,
+                                  (unsigned char)_data[index++]);
 
         // a line that cannot belong to a reply poisons the stream
         if (line == D_FTP_INTERNAL_LINE_BAD)
@@ -684,8 +684,8 @@ d_ftp_reply_parser_feed(
         // the closing line hands the reply over
         if (line == D_FTP_INTERNAL_LINE_LAST)
         {
-            d_ftp_internal_reply_deliver(_parser,
-                                         _out);
+            d_internal_reply_deliver(_parser,
+                                     _out);
             *_out_used = index;
 
             return D_FTP_STATUS_COMPLETE;
@@ -698,13 +698,13 @@ d_ftp_reply_parser_feed(
 }
 
 /*
-d_ftp_internal_after_break
+d_internal_after_break
   File-local: the position after the line break at `_position`, treating
 CR LF as one break; `_length` when no break remains.
 */
 D_STATIC
 size_t
-d_ftp_internal_after_break(
+d_internal_after_break(
     const char* _text,
     size_t      _length,
     size_t      _position
@@ -717,8 +717,8 @@ d_ftp_internal_after_break(
     }
 
     // CR LF is a single break
-    if ( (_text[_position] == '\r')        &&
-         ((_position + 1u) < _length)      &&
+    if ( (_text[_position] == '\r')    &&
+         ((_position + 1u) < _length)  &&
          (_text[_position + 1u] == '\n') )
     {
         return _position + 2u;
@@ -728,12 +728,12 @@ d_ftp_internal_after_break(
 }
 
 /*
-d_ftp_internal_append_line
+d_internal_append_line
   File-local: appends a lead, a line of text, and CR LF, all or nothing.
 */
 D_STATIC
 bool
-d_ftp_internal_append_line(
+d_internal_append_line(
     struct dj_ftp_buffer* _out,
     const char*           _lead,
     size_t                _lead_length,
@@ -761,7 +761,7 @@ d_ftp_internal_append_line(
 }
 
 /*
-d_ftp_internal_reply_lead
+d_internal_reply_lead
   File-local: writes the lead of one formatted line into `_lead`, four
 bytes, and returns its length: the code and a hyphen opening the first line
 of several, the code and a space opening the last, a single space before a
@@ -770,7 +770,7 @@ closing line - and nothing before any other.
 */
 D_STATIC
 size_t
-d_ftp_internal_reply_lead(
+d_internal_reply_lead(
     unsigned _code,
     bool     _first,
     bool     _last,
@@ -833,25 +833,24 @@ d_ftp_reply_format(
     {
         const size_t end         = position + strcspn(text + position,
                                                       "\r\n");
-        const size_t next        = d_ftp_internal_after_break(text,
-                                                              length,
-                                                              end);
+        const size_t next        = d_internal_after_break(text,
+                                                          length,
+                                                          end);
         char         lead[4]     = { 0 };
         const size_t lead_length =
-            d_ftp_internal_reply_lead(_code,
-                                      (mark == _out->length),
-                                      (next >= length),
-                                      ( (end > position) &&
-                                        (d_net_ascii_is_digit(
-                                             text[position])) ),
-                                      lead);
+            d_internal_reply_lead(_code,
+                                  (mark == _out->length),
+                                  (next >= length),
+                                  ( (end > position) &&
+                                    (d_net_ascii_is_digit(text[position])) ),
+                                  lead);
 
         // a line that does not fit abandons the whole reply
-        if (!d_ftp_internal_append_line(_out,
-                                        lead,
-                                        lead_length,
-                                        text + position,
-                                        end - position))
+        if (!d_internal_append_line(_out,
+                                    lead,
+                                    lead_length,
+                                    text + position,
+                                    end - position))
         {
             d_ftp_internal_rollback(_out,
                                     mark);

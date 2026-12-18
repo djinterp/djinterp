@@ -85,8 +85,8 @@ bool tests_make_with_child()
 
     const std::vector<int> v = chain_to_vector(node);
 
-    return ( (v.size() == 2) &&
-             (v[0] == 2)     &&
+    return ( (v.size() == 2)  &&
+             (v[0] == 2)      &&
              (v[1] == 1) );
 }
 

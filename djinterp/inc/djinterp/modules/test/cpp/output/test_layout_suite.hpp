@@ -38,13 +38,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/modules/test/cpp/output/test_layout_suite.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.24
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -111,8 +111,7 @@ NS_TEST
  * @param[in] _needle    what to find.
  * @return `true` when it is there.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 bool
 contains_helper(
     const std::string& _haystack,
@@ -129,8 +128,7 @@ contains_helper(
  * @param[in] _c     the character.
  * @return how many times it is there.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 std::size_t
 count_helper(
     const std::string& _text,
@@ -161,8 +159,7 @@ count_helper(
  *
  * @return the source.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 std::string
 report_dsl_source()
 {
@@ -186,8 +183,7 @@ report_dsl_source()
  *
  * @return the term.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DLayoutDoc<DReportOp>
 build_via_combinator()
 {
@@ -214,8 +210,7 @@ build_via_combinator()
  *
  * @return the term.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DLayoutDoc<DReportOp>
 build_via_cursor()
 {
@@ -253,8 +248,7 @@ build_via_cursor()
  *
  * @return the term.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DLayoutDoc<DReportOp>
 build_via_spec()
 {
@@ -294,8 +288,7 @@ NS_INTERNAL
      * @param[in] _body  the content's resolver.
      * @return the text.
      */
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     std::string
     render_plain_helper(
         const DLayoutDoc<DReportOp>&       _doc,
@@ -326,8 +319,7 @@ NS_INTERNAL
      *
      * @return the resolver: a paragraph for each of the three keys.
      */
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     DContentResolver
     shared_resolver_helper()
     {
@@ -378,8 +370,7 @@ NS_END  // internal
  *
  * @return `true` when they agree, and the DSL's source parsed.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 bool
 surfaces_equivalent()
 {
@@ -412,8 +403,8 @@ surfaces_equivalent()
                                                         sig,
                                                         body);
 
-    return ( (a == b) &&
-             (a == c) &&
+    return ( (a == b)  &&
+             (a == c)  &&
              (a == d) );
 }
 
@@ -434,8 +425,7 @@ NS_INTERNAL
      *
      * @return the resolver.
      */
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     DContentResolver
     demo_resolver_helper()
     {
@@ -503,8 +493,7 @@ NS_END  // internal
  *
  * @return the text.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 std::string
 demo_render()
 {

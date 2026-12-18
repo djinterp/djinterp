@@ -124,11 +124,10 @@ d_layout_computed(
     const char*                _property
 )
 {
-    const struct dj_dss_value* const value =
-        d_internal_first_value(_sheet,
-                               _tree,
-                               _node,
-                               _property);
+    const struct dj_dss_value* const value = d_internal_first_value(_sheet,
+                                                                    _tree,
+                                                                    _node,
+                                                                    _property);
 
     // no value, or one with no text
     if ( (!value)                        ||
@@ -155,11 +154,10 @@ d_layout_computed_number(
     double                     _default
 )
 {
-    const struct dj_dss_value* const value =
-        d_internal_first_value(_sheet,
-                               _tree,
-                               _node,
-                               _property);
+    const struct dj_dss_value* const value = d_internal_first_value(_sheet,
+                                                                    _tree,
+                                                                    _node,
+                                                                    _property);
 
     // no number: the default
     if ( (!value)                            ||
@@ -771,11 +769,11 @@ d_layout_table_repair(
         const uint32_t line_number = d_node_at(_tree,
                                                rows[row].node)->line;
 
-        ok = ( (line_number != 0) &&
+        ok = ( (line_number != 0)                &&
                (d_edit_read_line(_path,
                                  line_number,
                                  line,
-                                 sizeof(line))) &&
+                                 sizeof(line)))  &&
                (d_internal_rebuild(_tree,
                                    &rows[row],
                                    start,

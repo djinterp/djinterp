@@ -68,10 +68,10 @@ d_tests_graph_handle_options(void)
     D_TEST_REQUIRE(options.flags == D_GRAPH_FLAG_DIRECTED);
     D_TEST_REQUIRE( (options.vertex_size == 0u) &&
                     (options.edge_size == 0u) );
-    D_TEST_REQUIRE( (!options.vertex_drop) &&
-                    (!options.edge_drop) &&
-                    (!options.vertex_copy) &&
-                    (!options.edge_copy) &&
+    D_TEST_REQUIRE( (!options.vertex_drop)  &&
+                    (!options.edge_drop)    &&
+                    (!options.vertex_copy)  &&
+                    (!options.edge_copy)    &&
                     (!options.context) );
     d_graph_options_init(NULL);
 
@@ -129,11 +129,11 @@ d_tests_graph_handle_properties
 bool
 d_tests_graph_handle_properties(void)
 {
-    struct dj_graph*          graph = d_tests_graph_make(
-                                          D_GRAPH_FLAG_UNDIRECTED |
-                                              D_GRAPH_FLAG_LOOPS,
-                                          sizeof(int),
-                                          sizeof(double));
+    struct dj_graph*          graph =
+        d_tests_graph_make(D_GRAPH_FLAG_UNDIRECTED |
+                               D_GRAPH_FLAG_LOOPS,
+                           sizeof(int),
+                           sizeof(double));
     struct dj_graph_vertex_id a     = d_graph_vertex_none();
     struct dj_graph_vertex_id b     = d_graph_vertex_none();
     struct dj_graph_edge_id   e     = d_graph_edge_none();
@@ -175,12 +175,12 @@ d_tests_graph_handle_properties(void)
                     (d_graph_edge_bound(graph) == 1u) );
     d_graph_free(graph);
 
-    D_TEST_REQUIRE( (d_graph_flags(NULL) == 0u) &&
-                    (d_graph_vertex_count(NULL) == 0u) &&
-                    (d_graph_edge_count(NULL) == 0u) &&
-                    (d_graph_vertex_bound(NULL) == 0u) &&
-                    (d_graph_edge_bound(NULL) == 0u) &&
-                    (d_graph_vertex_size(NULL) == 0u) &&
+    D_TEST_REQUIRE( (d_graph_flags(NULL) == 0u)         &&
+                    (d_graph_vertex_count(NULL) == 0u)  &&
+                    (d_graph_edge_count(NULL) == 0u)    &&
+                    (d_graph_vertex_bound(NULL) == 0u)  &&
+                    (d_graph_edge_bound(NULL) == 0u)    &&
+                    (d_graph_vertex_size(NULL) == 0u)   &&
                     (d_graph_edge_size(NULL) == 0u) );
     D_TEST_REQUIRE(d_tests_graph_is(d_graph_is_directed(NULL),
                                     D_CONTAINER_STATUS_NULL_ARGUMENT));
@@ -391,10 +391,9 @@ d_tests_graph_handle_reserve
 bool
 d_tests_graph_handle_reserve(void)
 {
-    struct dj_graph*          graph = d_tests_graph_make(
-                                          D_GRAPH_FLAG_DIRECTED,
-                                          sizeof(int),
-                                          0u);
+    struct dj_graph*          graph = d_tests_graph_make(D_GRAPH_FLAG_DIRECTED,
+                                                         sizeof(int),
+                                                         0u);
     struct dj_graph_vertex_id a     = d_graph_vertex_none();
     void*                     data  = NULL;
     void*                     after = NULL;

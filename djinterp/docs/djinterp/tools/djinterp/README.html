@@ -192,14 +192,18 @@ djinterp get [--show-origin] [NAME]...
 djinterp set [--section=PROGRAM] [--unchecked] NAME=VALUE...
                                       settings written to the user&#39;s file</code></pre>
 <p>The program registers every core djin before it runs: parse's,
-desc's, the environment printer's and the log's. With the kit's own,
-<code>cli</code>, they are what 0.8 lists, each as "settings only",
-since none has commands yet.</p>
+desc's, the environment printer's and the log's, then awk's frame,
+<code>awk</code>, which no djin names yet: its four rows,
+<code>fs</code>, <code>ofs</code>, <code>rs</code> and
+<code>ors</code> (<code>tools/dawk/dframe.h</code>). With the kit's
+own, <code>cli</code>, they are what 0.8 lists, each as "settings
+only", since none has commands yet.</p>
 <pre><code>$ djinterp list
 parse        -  settings only
 desc         -  settings only
 env_printer  -  settings only
 log          -  settings only
+awk          -  settings only
 cli          -  settings only
 $ djinterp get cli.unknown_settings cli.plugin_strict_version
 cli.unknown_settings = typos
@@ -220,7 +224,9 @@ cli.unknown_settings = none</code></pre>
 reads back, so its output can be pasted into the file; an unset text is
 a comment, <code># plugin_path is unset</code>. With
 <code>--show-origin</code>, each value's source and the bindings under
-it, down to the default and its knob.</p></li>
+it, down to the default and its knob, a text among them in double
+quotes with the file's escapes, so that <code>awk.rs</code>'s default
+shows as <code>"\n"</code> on its line.</p></li>
 <li><p><strong><code>set</code></strong> checks each setting as the file
 will bind it, so a name no djin has, or a value the setting does not
 take, is refused before anything is written, and the run ends with 2. It

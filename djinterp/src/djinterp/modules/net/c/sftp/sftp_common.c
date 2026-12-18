@@ -11,7 +11,7 @@
 * path:      /src/djinterp/modules/net/c/sftp/sftp_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/sftp/sftp_common.h"  // corresponding header
 // std
@@ -262,14 +262,14 @@ d_sftp_attributes_init(
 }
 
 /*
-d_sftp_internal_skip_extended
+d_internal_skip_extended
   File-local: skips the extended pairs, a type and its data each. The server
 counts them, so a hostile count cannot loop past the packet: each pair
 needs bytes, and the reader fails at the end of them.
 */
 D_STATIC
 bool
-d_sftp_internal_skip_extended(
+d_internal_skip_extended(
     struct dj_ssh_reader* _reader
 )
 {
@@ -298,13 +298,13 @@ d_sftp_internal_skip_extended(
 }
 
 /*
-d_sftp_internal_read_fields
+d_internal_read_fields
   File-local: reads the fields `_record->flags` says are present, in flag
 order, then skips any extended pairs.
 */
 D_STATIC
 bool
-d_sftp_internal_read_fields(
+d_internal_read_fields(
     struct dj_ssh_reader*      _reader,
     struct dj_sftp_attributes* _record
 )
@@ -345,7 +345,7 @@ d_sftp_internal_read_fields(
 
     return ( (ok) &&
              ( ((flags & D_SFTP_ATTR_EXTENDED) == 0u) ||
-               (d_sftp_internal_skip_extended(_reader)) ) );
+               (d_internal_skip_extended(_reader)) ) );
 }
 
 /*
@@ -367,13 +367,13 @@ d_sftp_read_attributes(
 
     struct dj_sftp_attributes record = { 0u, 0u, 0u, 0u, 0u, 0u, 0u };
     const bool                ok     =
-        ( (_attributes != NULL)                                  &&
+        ( (_attributes != NULL)                             &&
           (d_ssh_read_uint32(_reader,
-                             &record.flags))                     &&
+                             &record.flags))                &&
           ((record.flags & ~(ATTRIBUTE_FIELDS |
-                             D_SFTP_ATTR_EXTENDED)) == 0u)       &&
-          (d_sftp_internal_read_fields(_reader,
-                                       &record)) );
+                             D_SFTP_ATTR_EXTENDED)) == 0u)  &&
+          (d_internal_read_fields(_reader,
+                                  &record)) );
 
     // a failure marks the reader, as every ssh_wire read does
     if (!ok)
@@ -462,19 +462,19 @@ d_sftp_write_attributes(
 }
 
 /*
-d_sftp_internal_file_type
+d_internal_file_type
   File-local: reports whether a record's permissions carry file type
 `_type`; without permissions, no type is known.
 */
 D_STATIC
 bool
-d_sftp_internal_file_type(
+d_internal_file_type(
     const struct dj_sftp_attributes* _attributes,
     uint32_t                         _type
 )
 {
-    return ( (_attributes != NULL)                                       &&
-             ((_attributes->flags & D_SFTP_ATTR_PERMISSIONS) != 0u)      &&
+    return ( (_attributes != NULL)                                   &&
+             ((_attributes->flags & D_SFTP_ATTR_PERMISSIONS) != 0u)  &&
              ((_attributes->permissions & FILE_TYPE_MASK) == _type) );
 }
 
@@ -487,8 +487,8 @@ d_sftp_attributes_is_directory(
     const struct dj_sftp_attributes* _record
 )
 {
-    return d_sftp_internal_file_type(_record,
-                                     FILE_TYPE_DIRECTORY);
+    return d_internal_file_type(_record,
+                                FILE_TYPE_DIRECTORY);
 }
 
 /*
@@ -500,8 +500,8 @@ d_sftp_attributes_is_regular(
     const struct dj_sftp_attributes* _record
 )
 {
-    return d_sftp_internal_file_type(_record,
-                                     FILE_TYPE_REGULAR);
+    return d_internal_file_type(_record,
+                                FILE_TYPE_REGULAR);
 }
 
 /*
@@ -513,8 +513,8 @@ d_sftp_attributes_is_symlink(
     const struct dj_sftp_attributes* _record
 )
 {
-    return d_sftp_internal_file_type(_record,
-                                     FILE_TYPE_SYMLINK);
+    return d_internal_file_type(_record,
+                                FILE_TYPE_SYMLINK);
 }
 
 
@@ -552,9 +552,9 @@ d_sftp_packet_begin(
     *_out_mark = _writer->size;
 
     return ( (d_ssh_write_uint32(_writer,
-                                 0u))    &&
+                                 0u))   &&
              (d_ssh_write_byte(_writer,
-                               _type))   &&
+                               _type))  &&
              (d_ssh_write_uint32(_writer,
                                  _id)) );
 }
@@ -576,8 +576,8 @@ d_sftp_packet_end(
     }
 
     // a failed writer, or a mark with no packet after it
-    if ( (_writer->failed)                  ||
-         (_mark > _writer->size)            ||
+    if ( (_writer->failed)        ||
+         (_mark > _writer->size)  ||
          ((_writer->size - _mark) < 9u) )
     {
         _writer->failed = true;
@@ -712,8 +712,8 @@ d_sftp_read_status(
 )
 {
     // parameter validation
-    if ( (!_reader)   ||
-         (!_out_code) ||
+    if ( (!_reader)    ||
+         (!_out_code)  ||
          (!_out_message) )
     {
         return D_SFTP_ERROR_INVALID_ARGUMENT;
@@ -782,8 +782,8 @@ d_sftp_read_handle(
     // one string, no longer than the protocol allows, and nothing after it
     if ( (!d_ssh_read_string(_reader,
                              &bytes,
-                             &size))       ||
-         (!d_ssh_reader_done(_reader))     ||
+                             &size))    ||
+         (!d_ssh_reader_done(_reader))  ||
          (size > D_SFTP_HANDLE_MAX) )
     {
         return D_SFTP_ERROR_PROTOCOL;
@@ -863,10 +863,10 @@ d_sftp_read_name(
     // the two strings, then the attribute record
     if ( (!d_ssh_read_string(_reader,
                              &name,
-                             &name_length))           ||
+                             &name_length))  ||
          (!d_ssh_read_string(_reader,
                              &line,
-                             &line_length))           ||
+                             &line_length))  ||
          (!d_sftp_read_attributes(_reader,
                                   &_out->attributes)) )
     {
@@ -968,11 +968,11 @@ d_sftp_read_limits(
 
     // all four, in order
     if ( (!d_ssh_read_uint64(_reader,
-                             &limits.packet_length)) ||
+                             &limits.packet_length))  ||
          (!d_ssh_read_uint64(_reader,
-                             &limits.read_length))   ||
+                             &limits.read_length))    ||
          (!d_ssh_read_uint64(_reader,
-                             &limits.write_length))  ||
+                             &limits.write_length))   ||
          (!d_ssh_read_uint64(_reader,
                              &limits.open_handles)) )
     {

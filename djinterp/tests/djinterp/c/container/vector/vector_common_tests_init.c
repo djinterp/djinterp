@@ -5,36 +5,18 @@
 * path:      /tests/djinterp/c/container/vector/vector_common_tests_init.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.25
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 // djinterp
 #include "./vector_common_tests.h"  // d_tests_vector_common_init
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 
 
-//==============================================================================
-// 1.  HELPER COMPARATOR FOR INT TESTS
-//==============================================================================
-
-/**
- * @brief Orders two ints, as a comparator.
- *
- * @param[in] _a  the first int.
- * @param[in] _b  the second int.
- * @return -1, 0 or 1 as *_a is less than, equal to or greater than *_b.
- */
-static
-int
-int_comparator(
-    const void* _a,
-    const void* _b
-)
-{
-    int val_a = *(const int*)_a;
-    int val_b = *(const int*)_b;
-
-    return (val_a > val_b) - (val_a < val_b);
-}
+// dj_internal_sentinel
+//   variable: an int whose address the elements pointer holds before a call,
+// so that a check sees whether the call wrote the pointer. A real object's
+// address, where a made-up one, 0xDEADBEEF, is no valid pointer.
+static int dj_internal_sentinel = 0;
 
 /**
  * @brief Part 1 of d_tests_vector_common_init.
@@ -120,7 +102,7 @@ d_internal_tests_vector_common_init_part1(
                                "Zero element_size should return D_FAILURE");
 
     // test 5: zero initial_capacity should succeed with empty vector
-    elements = (void*)0xDEADBEEF;
+    elements = &dj_internal_sentinel;
     count    = 99;
     capacity = 99;
     result &= D_TEST_CHECK_MSG(_suite,
@@ -360,7 +342,7 @@ d_tests_vector_common_init_from_array(
                                "Zero element_size should return D_FAILURE");
 
     // test 5: zero source_count should succeed with empty vector
-    elements = (void*)0xDEADBEEF;
+    elements = &dj_internal_sentinel;
     count    = 99;
     capacity = 99;
     result &= D_TEST_CHECK_MSG(_suite,
@@ -376,13 +358,13 @@ d_tests_vector_common_init_from_array(
 
     result &= D_TEST_CHECK_MSG(_suite,
                                "init_from_array_zero_count_empty",
-                               ( (elements == NULL) &&
-                                 (count == 0) &&
+                               ( (elements == NULL)  &&
+                                 (count == 0)        &&
                                  (capacity == 0) ),
                                "Zero source_count should produce empty vector");
 
     // test 6: NULL source with non-zero count should create empty vector
-    elements = (void*)0xDEADBEEF;
+    elements = &dj_internal_sentinel;
     count    = 99;
     capacity = 99;
     result &= D_TEST_CHECK_MSG(
@@ -398,8 +380,8 @@ d_tests_vector_common_init_from_array(
 
     result &= D_TEST_CHECK_MSG(_suite,
                                "init_from_array_null_source_empty",
-                               ( (elements == NULL) &&
-                                 (count == 0) &&
+                               ( (elements == NULL)  &&
+                                 (count == 0)        &&
                                  (capacity == 0) ),
                                "NULL source should produce empty vector");
 
@@ -590,7 +572,7 @@ d_tests_vector_common_init_copy(
                                "Zero element_size should return D_FAILURE");
 
     // test 5: zero source_count should create empty vector
-    elements = (void*)0xDEADBEEF;
+    elements = &dj_internal_sentinel;
     count    = 99;
     capacity = 99;
     result &= D_TEST_CHECK_MSG(_suite,
@@ -607,13 +589,13 @@ d_tests_vector_common_init_copy(
 
     result &= D_TEST_CHECK_MSG(_suite,
                                "init_copy_zero_source_count_empty",
-                               ( (elements == NULL) &&
-                                 (count == 0) &&
+                               ( (elements == NULL)  &&
+                                 (count == 0)        &&
                                  (capacity == 0) ),
                                "Zero source_count should produce empty vector");
 
     // test 6: NULL source should create empty vector
-    elements = (void*)0xDEADBEEF;
+    elements = &dj_internal_sentinel;
     count    = 99;
     capacity = 99;
     result &= D_TEST_CHECK_MSG(_suite,
@@ -630,8 +612,8 @@ d_tests_vector_common_init_copy(
 
     result &= D_TEST_CHECK_MSG(_suite,
                                "init_copy_null_source_empty",
-                               ( (elements == NULL) &&
-                                 (count == 0) &&
+                               ( (elements == NULL)  &&
+                                 (count == 0)        &&
                                  (capacity == 0) ),
                                "NULL source should produce empty vector");
 
@@ -804,7 +786,7 @@ d_tests_vector_common_init_fill(
                                "Zero element_size should return D_FAILURE");
 
     // test 5: zero size should create empty vector
-    elements = (void*)0xDEADBEEF;
+    elements = &dj_internal_sentinel;
     count    = 99;
     capacity = 99;
     result &= D_TEST_CHECK_MSG(_suite,
@@ -820,8 +802,8 @@ d_tests_vector_common_init_fill(
 
     result &= D_TEST_CHECK_MSG(_suite,
                                "init_fill_zero_size_empty",
-                               ( (elements == NULL) &&
-                                 (count == 0) &&
+                               ( (elements == NULL)  &&
+                                 (count == 0)        &&
                                  (capacity == 0) ),
                                "Zero size should produce empty vector");
 
@@ -930,8 +912,8 @@ d_tests_vector_common_init_fill(
 
             for (size_t i = 0; i < 3; i++)
             {
-                if ( (struct_elements[i].a != fill_struct.a) ||
-                     (struct_elements[i].b != fill_struct.b) ||
+                if ( (struct_elements[i].a != fill_struct.a)  ||
+                     (struct_elements[i].b != fill_struct.b)  ||
                      (struct_elements[i].c != fill_struct.c) )
                 {
                     all_match = false;

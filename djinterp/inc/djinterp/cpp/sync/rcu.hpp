@@ -47,7 +47,7 @@
 * path:      /inc/djinterp/cpp/sync/rcu.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.07
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 /*
@@ -353,10 +353,8 @@ private:
 namespace internal
 {
 
-    // DRcuRegistryState
-    //   struct: a registry's chunks, shared by the
-    // registry and every thread that holds a slot in it.
-    struct DRcuRegistryState;
+    // forward declarations
+    struct DRcuRegistryState;  // defined in 4.7
 
     /**
      * @brief Releases a thread's slot in a registry's state, and drops the
@@ -1306,8 +1304,7 @@ DEpochRegistry::min_active_epoch() const noexcept
 
     // the overflow count holds back what was retired since
     // the epoch its generation began in
-    const re_std::uint64_t word =
-        m_overflow.load(std::memory_order_seq_cst);
+    const re_std::uint64_t word = m_overflow.load(std::memory_order_seq_cst);
 
     if (overflow_count(word) > 0)
     {
@@ -1546,8 +1543,7 @@ public:
      */
     std::size_t scan()
     {
-        const re_std::uint64_t safe =
-            m_registry.min_active_epoch();
+        const re_std::uint64_t safe = m_registry.min_active_epoch();
 
         return m_retired.reclaim_if(
             [safe](

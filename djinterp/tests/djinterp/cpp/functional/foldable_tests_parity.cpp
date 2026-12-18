@@ -79,10 +79,10 @@ namespace
             const fold_answers& _other
         ) const
         {
-            return (m_length   == _other.m_length)   &&
-                   (m_empty    == _other.m_empty)    &&
-                   (m_sum      == _other.m_sum)      &&
-                   (m_any_even == _other.m_any_even) &&
+            return (m_length   == _other.m_length)    &&
+                   (m_empty    == _other.m_empty)     &&
+                   (m_sum      == _other.m_sum)       &&
+                   (m_any_even == _other.m_any_even)  &&
                    (m_all_even == _other.m_all_even);
         }
     };

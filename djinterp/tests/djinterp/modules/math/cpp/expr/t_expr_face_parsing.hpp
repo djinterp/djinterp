@@ -34,26 +34,26 @@ namespace
     {
         const m::expr_bindings none;
 
-        D_TESTS_EXPECT( (none.empty()) &&
-                        (none.size() == 0) &&
+        D_TESTS_EXPECT( (none.empty())      &&
+                        (none.size() == 0)  &&
                         (none.find("x") == D_NULLPTR),
                         "bindings made by default: none");
 
         m::expr_bindings two = m::at("x", 2.0).at("n", 3);
 
-        D_TESTS_EXPECT( (two.size() == 2) &&
-                        (two.find("x") != D_NULLPTR) &&
-                        (*two.find("x") == m::value(2.0)) &&
-                        (two.find("x")->kind() == D_MATH_VALUE_DOUBLE) &&
-                        (two.find("n") != D_NULLPTR) &&
-                        (*two.find("n") == m::value(3)) &&
+        D_TESTS_EXPECT( (two.size() == 2)                               &&
+                        (two.find("x") != D_NULLPTR)                    &&
+                        (*two.find("x") == m::value(2.0))               &&
+                        (two.find("x")->kind() == D_MATH_VALUE_DOUBLE)  &&
+                        (two.find("n") != D_NULLPTR)                    &&
+                        (*two.find("n") == m::value(3))                 &&
                         (two.find("y") == D_NULLPTR),
                         "at binds, and chains");
 
         two.at("x", m::value::ratio(1, 3));
 
-        D_TESTS_EXPECT( (two.size() == 2) &&
-                        (two.find("x") != D_NULLPTR) &&
+        D_TESTS_EXPECT( (two.size() == 2)             &&
+                        (two.find("x") != D_NULLPTR)  &&
                         (*two.find("x") == m::value::ratio(1, 3)),
                         "at binds a bound name anew");
 
@@ -80,18 +80,18 @@ namespace
         const Type one = Type(1);
         const Type six = Type(6);
 
-        return ( (d_tests_typed<Type>("7 - 2", Type(5)))                     &&
-                 (d_tests_typed<Type>("+x", Type(3), m::at("x", 3)))         &&
-                 (d_tests_typed<Type>("-7 mod 3", Type(2)))                  &&
-                 (d_tests_typed<Type>("6 mod -3", -Type(0)))                 &&
-                 (d_tests_typed<Type>("x", one, m::at("x", true)))           &&
-                 (d_tests_typed<Type>("x", nan, m::at("x", m::value())))     &&
+        return ( (d_tests_typed<Type>("7 - 2", Type(5)))                  &&
+                 (d_tests_typed<Type>("+x", Type(3), m::at("x", 3)))      &&
+                 (d_tests_typed<Type>("-7 mod 3", Type(2)))               &&
+                 (d_tests_typed<Type>("6 mod -3", -Type(0)))              &&
+                 (d_tests_typed<Type>("x", one, m::at("x", true)))        &&
+                 (d_tests_typed<Type>("x", nan, m::at("x", m::value())))  &&
                  (m::expr_evaluate<Type>(m::expr_number(
-                      m::value::ratio(1, 6), "1/6")).is_ok())                &&
+                      m::value::ratio(1, 6), "1/6")).is_ok())             &&
                  (d_tests_same_real(
                       m::expr_evaluate<Type>(m::expr_number(
                           m::value::ratio(1, 6), "1/6")).value(),
-                      one / six))                                            &&
+                      one / six))                                         &&
                  (d_tests_is_error(m::expr_evaluate<Type>(m::expr_term()),
                                    m::expr_status::missing_operand,
                                    m::expr_no_offset,
@@ -114,14 +114,14 @@ namespace
         volatile double        a  = 0.1;
         volatile double        b  = 0.2;
 
-        D_TESTS_EXPECT( d_tests_typed<float>("2 * x ^ 2 + 1", 19.0f, x3) &&
-                        d_tests_typed<double>("2 * x ^ 2 + 1", 19.0, x3) &&
+        D_TESTS_EXPECT( d_tests_typed<float>("2 * x ^ 2 + 1", 19.0f, x3)  &&
+                        d_tests_typed<double>("2 * x ^ 2 + 1", 19.0, x3)  &&
                         d_tests_typed<long double>("2 * x ^ 2 + 1",
                                                    19.0L,
                                                    x3),
                         "2 * x ^ 2 + 1 at x = 3: 19 in each type");
-        D_TESTS_EXPECT( d_tests_typed<float>("1 / 3", f1 / f3) &&
-                        d_tests_typed<double>("1 / 3", d1 / d3) &&
+        D_TESTS_EXPECT( d_tests_typed<float>("1 / 3", f1 / f3)   &&
+                        d_tests_typed<double>("1 / 3", d1 / d3)  &&
                         d_tests_typed<long double>("1 / 3", l1 / l3),
                         "1 / 3: the type's own quotient");
         D_TESTS_EXPECT( d_tests_typed<double>("0.1 + 0.2", a + b),
@@ -132,15 +132,15 @@ namespace
                             1.0f + FLT_EPSILON),
                         "a literal rounded once to float, not through "
                         "double");
-        D_TESTS_EXPECT( d_tests_typed<double>("7 mod 3", 1.0) &&
-                        d_tests_typed<double>("-7 mod 3", 2.0) &&
-                        d_tests_typed<double>("7 mod -3", -2.0) &&
-                        d_tests_typed<double>("-7 mod -3", -1.0) &&
-                        d_tests_typed<float>("7.5 mod 2", 1.5f) &&
+        D_TESTS_EXPECT( d_tests_typed<double>("7 mod 3", 1.0)     &&
+                        d_tests_typed<double>("-7 mod 3", 2.0)    &&
+                        d_tests_typed<double>("7 mod -3", -2.0)   &&
+                        d_tests_typed<double>("-7 mod -3", -1.0)  &&
+                        d_tests_typed<float>("7.5 mod 2", 1.5f)   &&
                         d_tests_typed<long double>("-0.5 mod 1", 0.5L),
                         "mod floored: the divisor's sign");
-        D_TESTS_EXPECT( d_tests_typed<double>("6 mod 3", 0.0) &&
-                        d_tests_typed<double>("6 mod -3", -0.0) &&
+        D_TESTS_EXPECT( d_tests_typed<double>("6 mod 3", 0.0)    &&
+                        d_tests_typed<double>("6 mod -3", -0.0)  &&
                         d_tests_typed<double>(
                             "5 mod 0",
                             std::numeric_limits<double>::quiet_NaN()),
@@ -158,27 +158,27 @@ namespace
         volatile double two  = 2.0;
         volatile double half = 0.5;
 
-        D_TESTS_EXPECT( d_tests_typed<double>("2 ^ 10", 1024.0) &&
-                        d_tests_typed<double>("2 ^ -2", 0.25) &&
-                        d_tests_typed<double>("0 ^ 0", 1.0) &&
+        D_TESTS_EXPECT( d_tests_typed<double>("2 ^ 10", 1024.0)  &&
+                        d_tests_typed<double>("2 ^ -2", 0.25)    &&
+                        d_tests_typed<double>("0 ^ 0", 1.0)      &&
                         d_tests_typed<double>("2 ^ 0.5",
                                               d_math_pow(two, half)),
                         "^ the C core's pow");
         D_TESTS_EXPECT( d_tests_typed<double>(
                             "(-8) ^ (1 / 3)",
-                            std::numeric_limits<double>::quiet_NaN()) &&
+                            std::numeric_limits<double>::quiet_NaN())  &&
                         d_tests_typed<double>(
                             "0 ^ -1",
-                            std::numeric_limits<double>::infinity()) &&
+                            std::numeric_limits<double>::infinity())   &&
                         d_tests_typed<double>(
                             "1 / 0",
-                            std::numeric_limits<double>::infinity()) &&
+                            std::numeric_limits<double>::infinity())   &&
                         d_tests_typed<double>(
                             "0 / 0",
                             std::numeric_limits<double>::quiet_NaN()),
                         "the type's IEEE answers where arithmetic fails");
-        D_TESTS_EXPECT( d_tests_typed<double>("-x", -0.0, m::at("x", 0)) &&
-                        d_tests_typed<double>("+x", 3.0, x3) &&
+        D_TESTS_EXPECT( d_tests_typed<double>("-x", -0.0, m::at("x", 0))  &&
+                        d_tests_typed<double>("+x", 3.0, x3)              &&
                         d_tests_typed<double>("--x", 3.0, x3),
                         "the unary - and +");
         D_TESTS_EXPECT( d_tests_typed<double>("x",
@@ -217,14 +217,14 @@ namespace
             m::expr_evaluate<double>(third);
         const m::expr_result<double> got_odd = m::expr_evaluate<double>(odd);
 
-        D_TESTS_EXPECT( (got_third.is_ok()) &&
-                        (d_tests_same_real(got_third.value(), d1 / d3)) &&
-                        (got_odd.is_ok()) &&
+        D_TESTS_EXPECT( (got_third.is_ok())                              &&
+                        (d_tests_same_real(got_third.value(), d1 / d3))  &&
+                        (got_odd.is_ok())                                &&
                         (d_tests_same_real(got_odd.value(), d1 / d3)),
                         "a number with no decimal literal: its value's "
                         "nearest");
-        D_TESTS_EXPECT( (d_tests_each_type<float>()) &&
-                        (d_tests_each_type<double>()) &&
+        D_TESTS_EXPECT( (d_tests_each_type<float>())   &&
+                        (d_tests_each_type<double>())  &&
                         (d_tests_each_type<long double>()),
                         "each operation, and each leaf's way, in each "
                         "type");
@@ -263,21 +263,21 @@ namespace
                         d_tests_valued("(-2) ^ 3", m::value(-8)) &&
                         d_tests_valued("0 ^ 0", m::value(1)),
                         "^ to a whole power: exact");
-        D_TESTS_EXPECT( d_tests_valued("4 ^ 0.5", m::value(2)) &&
-                        d_tests_valued("8 ^ (1 / 3)", m::value(2)) &&
+        D_TESTS_EXPECT( d_tests_valued("4 ^ 0.5", m::value(2))      &&
+                        d_tests_valued("8 ^ (1 / 3)", m::value(2))  &&
                         d_tests_valued("(1 / 4) ^ 0.5",
-                                       m::value::ratio(1, 2)) &&
-                        d_tests_valued("4 ^ 1.5", m::value(8)) &&
+                                       m::value::ratio(1, 2))       &&
+                        d_tests_valued("4 ^ 1.5", m::value(8))      &&
                         d_tests_valued("(4 / 9) ^ -0.5",
-                                       m::value::ratio(3, 2)) &&
+                                       m::value::ratio(3, 2))       &&
                         d_tests_valued("0 ^ 0.5", m::value(0)),
                         "^ to a rational power of whole roots: exact");
         D_TESTS_EXPECT( d_tests_valued("0 ^ -1",
-                                       m::value(D_MATH_VALUE_ERROR_POLE)) &&
+                                       m::value(D_MATH_VALUE_ERROR_POLE))  &&
                         d_tests_valued("0 ^ -0.5",
-                                       m::value(D_MATH_VALUE_ERROR_POLE)) &&
+                                       m::value(D_MATH_VALUE_ERROR_POLE))  &&
                         m::expr_is_complex(
-                            d_tests_value_of("(-8) ^ (1 / 3)")) &&
+                            d_tests_value_of("(-8) ^ (1 / 3)"))            &&
                         d_tests_valued("(-4) ^ (1 / 2)",
                                        m::expr_complex(m::value(0),
                                                        m::value(2))),
@@ -302,10 +302,10 @@ namespace
                         "3 ^ 40, past the family: G2's long double, flagged");
         D_TESTS_EXPECT( d_tests_valued("x ^ 2",
                                        m::value(2.25),
-                                       m::at("x", 1.5)) &&
+                                       m::at("x", 1.5))   &&
                         d_tests_valued("2 ^ x",
                                        m::value(d_math_pow(2.0f, 0.5f)),
-                                       m::at("x", 0.5f)) &&
+                                       m::at("x", 0.5f))  &&
                         d_tests_valued("x ^ y",
                                        m::value(d_math_pow(2.0, 0.5)),
                                        m::at("x", 2).at("y", 0.5)),
@@ -313,10 +313,10 @@ namespace
                         "kind");
 
         // mod
-        D_TESTS_EXPECT( d_tests_valued("7 mod 3", m::value(1)) &&
-                        d_tests_valued("-7 mod 3", m::value(2)) &&
-                        d_tests_valued("7 mod -3", m::value(-2)) &&
-                        d_tests_valued("7.5 mod 2", m::value::ratio(3, 2)) &&
+        D_TESTS_EXPECT( d_tests_valued("7 mod 3", m::value(1))              &&
+                        d_tests_valued("-7 mod 3", m::value(2))             &&
+                        d_tests_valued("7 mod -3", m::value(-2))            &&
+                        d_tests_valued("7.5 mod 2", m::value::ratio(3, 2))  &&
                         d_tests_valued("-7.5 mod 2", m::value::ratio(1, 2)),
                         "mod of exact operands: exact, floored");
         D_TESTS_EXPECT( d_tests_valued("5 mod 0",
@@ -324,10 +324,10 @@ namespace
                         "mod by exact 0: a domain error");
         D_TESTS_EXPECT( d_tests_valued("x mod 2",
                                        m::value(1.5f),
-                                       m::at("x", 7.5f)) &&
+                                       m::at("x", 7.5f))   &&
                         d_tests_valued("x mod 2",
                                        m::value(0.5f),
-                                       m::at("x", -7.5f)) &&
+                                       m::at("x", -7.5f))  &&
                         d_tests_valued("x mod y",
                                        m::value(0.5),
                                        m::at("x", third * m::value(3) +
@@ -336,8 +336,8 @@ namespace
                         "mod with an inexact operand: in its kind, "
                         "floored");
 
-        const m::value far_mod = d_tests_value_of(
-            "9223372036854775807 mod (1 / 2)");
+        const m::value far_mod =
+            d_tests_value_of("9223372036854775807 mod (1 / 2)");
 
         D_TESTS_EXPECT( (far_mod.kind() == D_MATH_VALUE_LONG_DOUBLE) &&
                         (far_mod == m::value(0.0L)),
@@ -356,11 +356,11 @@ namespace
         const m::value pole   = m::value(D_MATH_VALUE_ERROR_POLE);
         const m::value domain = m::value(D_MATH_VALUE_ERROR_DOMAIN);
 
-        D_TESTS_EXPECT( d_tests_valued("x + 1", pole, m::at("x", pole)) &&
-                        d_tests_valued("x ^ 2", pole, m::at("x", pole)) &&
-                        d_tests_valued("2 ^ x", pole, m::at("x", pole)) &&
-                        d_tests_valued("x mod 2", pole, m::at("x", pole)) &&
-                        d_tests_valued("2 mod x", pole, m::at("x", pole)) &&
+        D_TESTS_EXPECT( d_tests_valued("x + 1", pole, m::at("x", pole))    &&
+                        d_tests_valued("x ^ 2", pole, m::at("x", pole))    &&
+                        d_tests_valued("2 ^ x", pole, m::at("x", pole))    &&
+                        d_tests_valued("x mod 2", pole, m::at("x", pole))  &&
+                        d_tests_valued("2 mod x", pole, m::at("x", pole))  &&
                         d_tests_valued("+x", pole, m::at("x", pole)),
                         "an error passes through each operation");
         D_TESTS_EXPECT( d_tests_valued("x ^ y",
@@ -370,15 +370,15 @@ namespace
                                        domain,
                                        m::at("x", domain).at("y", pole)),
                         "the first error, of two");
-        D_TESTS_EXPECT( d_tests_valued("x + 1", domain, m::at("x", true)) &&
-                        d_tests_valued("x ^ 2", domain, m::at("x", true)) &&
+        D_TESTS_EXPECT( d_tests_valued("x + 1", domain, m::at("x", true))     &&
+                        d_tests_valued("x ^ 2", domain, m::at("x", true))     &&
                         d_tests_valued("2 ^ x",
                                        domain,
-                                       m::at("x", m::value())) &&
+                                       m::at("x", m::value()))                &&
                         d_tests_valued("x mod 2",
                                        domain,
-                                       m::at("x", m::value())) &&
-                        d_tests_valued("2 mod x", domain, m::at("x", false)) &&
+                                       m::at("x", m::value()))                &&
+                        d_tests_valued("2 mod x", domain, m::at("x", false))  &&
                         d_tests_valued("+x", domain, m::at("x", true)),
                         "a boolean or none in arithmetic: a domain error");
         D_TESTS_EXPECT( d_tests_valued("+x", m::value(2), m::at("x", 2)) &&
@@ -389,9 +389,9 @@ namespace
         const m::expr_bindings at_flagged = m::at("x", flagged);
 
         D_TESTS_EXPECT( ((d_tests_value_of("x ^ 0.5", at_flagged).flags() &
-                          D_MATH_VALUE_FLAG_INEXACT) != 0) &&
+                          D_MATH_VALUE_FLAG_INEXACT) != 0)  &&
                         ((d_tests_value_of("x mod 3", at_flagged).flags() &
-                          D_MATH_VALUE_FLAG_INEXACT) != 0) &&
+                          D_MATH_VALUE_FLAG_INEXACT) != 0)  &&
                         ((d_tests_value_of("2 ^ x", at_flagged).flags() &
                           D_MATH_VALUE_FLAG_INEXACT) != 0),
                         "^ and mod in the tower's kind carry their "
@@ -425,34 +425,34 @@ namespace
         volatile Type two     = Type(2);
         volatile Type minus   = Type(-2.5);
 
-        return ( (d_tests_typed<Type>("sqrt(2)", d_math_sqrt(two)))         &&
-                 (d_tests_typed<Type>("cbrt(-2.5)", d_math_cbrt(minus)))    &&
-                 (d_tests_typed<Type>("sin(0.5)", d_math_sin(half)))        &&
-                 (d_tests_typed<Type>("cos(0.5)", d_math_cos(half)))        &&
-                 (d_tests_typed<Type>("tan(0.5)", d_math_tan(half)))        &&
-                 (d_tests_typed<Type>("asin(0.5)", d_math_asin(half)))      &&
-                 (d_tests_typed<Type>("acos(0.5)", d_math_acos(half)))      &&
-                 (d_tests_typed<Type>("atan(0.5)", d_math_atan(half)))      &&
-                 (d_tests_typed<Type>("sinh(0.5)", d_math_sinh(half)))      &&
-                 (d_tests_typed<Type>("cosh(0.5)", d_math_cosh(half)))      &&
-                 (d_tests_typed<Type>("tanh(0.5)", d_math_tanh(half)))      &&
-                 (d_tests_typed<Type>("exp(0.5)", d_math_exp(half)))        &&
-                 (d_tests_typed<Type>("exp2(0.5)", d_math_exp2(half)))      &&
-                 (d_tests_typed<Type>("log(1.5)", d_math_log(three_2)))     &&
-                 (d_tests_typed<Type>("log2(1.5)", d_math_log2(three_2)))   &&
-                 (d_tests_typed<Type>("log10(1.5)", d_math_log10(three_2))) &&
-                 (d_tests_typed<Type>("floor(-2.5)", Type(-3)))             &&
-                 (d_tests_typed<Type>("ceil(-2.5)", Type(-2)))              &&
-                 (d_tests_typed<Type>("round(-2.5)", Type(-3)))             &&
-                 (d_tests_typed<Type>("trunc(-2.5)", Type(-2)))             &&
-                 (d_tests_typed<Type>("abs(-2.5)", Type(2.5)))              &&
-                 (d_tests_typed<Type>("factorial(5)", Type(120)))           &&
+        return ( (d_tests_typed<Type>("sqrt(2)", d_math_sqrt(two)))           &&
+                 (d_tests_typed<Type>("cbrt(-2.5)", d_math_cbrt(minus)))      &&
+                 (d_tests_typed<Type>("sin(0.5)", d_math_sin(half)))          &&
+                 (d_tests_typed<Type>("cos(0.5)", d_math_cos(half)))          &&
+                 (d_tests_typed<Type>("tan(0.5)", d_math_tan(half)))          &&
+                 (d_tests_typed<Type>("asin(0.5)", d_math_asin(half)))        &&
+                 (d_tests_typed<Type>("acos(0.5)", d_math_acos(half)))        &&
+                 (d_tests_typed<Type>("atan(0.5)", d_math_atan(half)))        &&
+                 (d_tests_typed<Type>("sinh(0.5)", d_math_sinh(half)))        &&
+                 (d_tests_typed<Type>("cosh(0.5)", d_math_cosh(half)))        &&
+                 (d_tests_typed<Type>("tanh(0.5)", d_math_tanh(half)))        &&
+                 (d_tests_typed<Type>("exp(0.5)", d_math_exp(half)))          &&
+                 (d_tests_typed<Type>("exp2(0.5)", d_math_exp2(half)))        &&
+                 (d_tests_typed<Type>("log(1.5)", d_math_log(three_2)))       &&
+                 (d_tests_typed<Type>("log2(1.5)", d_math_log2(three_2)))     &&
+                 (d_tests_typed<Type>("log10(1.5)", d_math_log10(three_2)))   &&
+                 (d_tests_typed<Type>("floor(-2.5)", Type(-3)))               &&
+                 (d_tests_typed<Type>("ceil(-2.5)", Type(-2)))                &&
+                 (d_tests_typed<Type>("round(-2.5)", Type(-3)))               &&
+                 (d_tests_typed<Type>("trunc(-2.5)", Type(-2)))               &&
+                 (d_tests_typed<Type>("abs(-2.5)", Type(2.5)))                &&
+                 (d_tests_typed<Type>("factorial(5)", Type(120)))             &&
                  (d_tests_typed<Type>("atan2(1.5, -2.5)",
-                                      d_math_atan2(three_2, minus)))        &&
+                                      d_math_atan2(three_2, minus)))          &&
                  (d_tests_typed<Type>("hypot(1.5, 2)",
-                                      d_math_hypot(three_2, two)))          &&
-                 (d_tests_typed<Type>("pow(2, 0.5)", d_math_pow(two, half))) &&
-                 (d_tests_typed<Type>("fmod(-8, 3)", Type(-2)))             &&
+                                      d_math_hypot(three_2, two)))            &&
+                 (d_tests_typed<Type>("pow(2, 0.5)", d_math_pow(two, half)))  &&
+                 (d_tests_typed<Type>("fmod(-8, 3)", Type(-2)))               &&
                  (d_tests_typed<Type>("remainder(7, 2)", Type(-1))) );
     }
 
@@ -472,20 +472,20 @@ namespace
         D_TESTS_EXPECT( d_tests_functions_in<long double>(),
                         "each standard function in long double: the C "
                         "core's");
-        D_TESTS_EXPECT( d_tests_typed<double>("0!", 1.0) &&
-                        d_tests_typed<double>("3!", 6.0) &&
-                        d_tests_typed<double>("171!", inf) &&
+        D_TESTS_EXPECT( d_tests_typed<double>("0!", 1.0)                   &&
+                        d_tests_typed<double>("3!", 6.0)                   &&
+                        d_tests_typed<double>("171!", inf)                 &&
                         d_tests_typed<float>("35!",
                                              std::numeric_limits<float>::
-                                                 infinity()) &&
+                                                 infinity())               &&
                         d_tests_typed<long double>(
                             "3000!",
-                            std::numeric_limits<long double>::infinity()) &&
-                        d_tests_typed<double>("x!", inf, m::at("x", inf)) &&
-                        d_tests_typed<double>("2.5!", nan) &&
+                            std::numeric_limits<long double>::infinity())  &&
+                        d_tests_typed<double>("x!", inf, m::at("x", inf))  &&
+                        d_tests_typed<double>("2.5!", nan)                 &&
                         d_tests_typed<float>(
                             "(-1)!",
-                            std::numeric_limits<float>::quiet_NaN()) &&
+                            std::numeric_limits<float>::quiet_NaN())       &&
                         d_tests_typed<long double>(
                             "x!",
                             std::numeric_limits<long double>::quiet_NaN(),
@@ -506,11 +506,11 @@ namespace
                         d_tests_typed<long double>("170!", big_long),
                         "170!: the product rounded as it is made");
         D_TESTS_EXPECT( d_tests_typed<double>("abs(x)", 0.0,
-                                              m::at("x", -0.0)) &&
+                                              m::at("x", -0.0))               &&
                         d_tests_typed<float>("pi",
-                                             m::constants::of<float>::pi()) &&
+                                             m::constants::of<float>::pi())   &&
                         d_tests_typed<double>("e",
-                                              m::constants::of<double>::e()) &&
+                                              m::constants::of<double>::e())  &&
                         d_tests_typed<long double>(
                             "pi",
                             m::constants::of<long double>::pi()),
@@ -546,80 +546,80 @@ namespace
         volatile long double half_l      = 0.5L;
         volatile long double zero_l      = 0.0L;
 
-        D_TESTS_EXPECT( d_tests_valued("sqrt(4/9)", m::value::ratio(2, 3)) &&
-                        d_tests_valued("sqrt(0)", zero) &&
+        D_TESTS_EXPECT( d_tests_valued("sqrt(4/9)", m::value::ratio(2, 3))  &&
+                        d_tests_valued("sqrt(0)", zero)                     &&
                         d_tests_valued("cbrt(-27/8)",
-                                       m::value::ratio(-3, 2)) &&
-                        d_tests_valued("hypot(3, 4)", m::value(5)) &&
+                                       m::value::ratio(-3, 2))              &&
+                        d_tests_valued("hypot(3, 4)", m::value(5))          &&
                         d_tests_valued("hypot(5/2, 6)",
-                                       m::value::ratio(13, 2)) &&
+                                       m::value::ratio(13, 2))              &&
                         d_tests_valued("pow(4, 1/2)", m::value(2)),
                         "roots and powers: exact where the root is");
         D_TESTS_EXPECT( d_tests_valued("sqrt(2)",
-                                       m::value(d_math_sqrt(two_l))) &&
+                                       m::value(d_math_sqrt(two_l)))        &&
                         d_tests_valued("cbrt(2)",
-                                       m::value(d_math_cbrt(two_l))) &&
+                                       m::value(d_math_cbrt(two_l)))        &&
                         d_tests_valued("cbrt(-2)",
-                                       m::value(d_math_cbrt(minus_two_l))) &&
+                                       m::value(d_math_cbrt(minus_two_l)))  &&
                         d_tests_valued("hypot(1, 1)",
                                        m::value(d_math_hypot(one_l, one_l))),
                         "and a long double where it is not");
-        D_TESTS_EXPECT( d_tests_valued("sin(0)", zero) &&
-                        d_tests_valued("tan(0)", zero) &&
-                        d_tests_valued("asin(0)", zero) &&
-                        d_tests_valued("atan(0)", zero) &&
-                        d_tests_valued("sinh(0)", zero) &&
-                        d_tests_valued("tanh(0)", zero) &&
-                        d_tests_valued("cos(0)", one) &&
-                        d_tests_valued("cosh(0)", one) &&
-                        d_tests_valued("exp(0)", one) &&
-                        d_tests_valued("acos(1)", zero) &&
-                        d_tests_valued("log(1)", zero) &&
+        D_TESTS_EXPECT( d_tests_valued("sin(0)", zero)   &&
+                        d_tests_valued("tan(0)", zero)   &&
+                        d_tests_valued("asin(0)", zero)  &&
+                        d_tests_valued("atan(0)", zero)  &&
+                        d_tests_valued("sinh(0)", zero)  &&
+                        d_tests_valued("tanh(0)", zero)  &&
+                        d_tests_valued("cos(0)", one)    &&
+                        d_tests_valued("cosh(0)", one)   &&
+                        d_tests_valued("exp(0)", one)    &&
+                        d_tests_valued("acos(1)", zero)  &&
+                        d_tests_valued("log(1)", zero)   &&
                         d_tests_valued("atan2(0, 5)", zero),
                         "the transcendental functions exact at their one "
                         "rational point each");
         D_TESTS_EXPECT( d_tests_valued("sin(1/2)",
-                                       m::value(d_math_sin(half_l))) &&
+                                       m::value(d_math_sin(half_l)))         &&
                         d_tests_valued("cos(2)",
-                                       m::value(d_math_cos(two_l))) &&
+                                       m::value(d_math_cos(two_l)))          &&
                         d_tests_valued("cosh(1)",
-                                       m::value(d_math_cosh(one_l))) &&
+                                       m::value(d_math_cosh(one_l)))         &&
                         d_tests_valued("acos(0)",
-                                       m::value(d_math_acos(zero_l))) &&
+                                       m::value(d_math_acos(zero_l)))        &&
                         d_tests_valued("acos(1/2)",
-                                       m::value(d_math_acos(half_l))) &&
+                                       m::value(d_math_acos(half_l)))        &&
                         d_tests_valued("log(1/2)",
-                                       m::value(d_math_log(half_l))) &&
+                                       m::value(d_math_log(half_l)))         &&
                         d_tests_valued("exp(1)",
-                                       m::value(d_math_exp(one_l))) &&
+                                       m::value(d_math_exp(one_l)))          &&
                         d_tests_valued("atan2(0, -1)",
                                        m::value(d_math_atan2(zero_l,
-                                                             minus_one_l))) &&
+                                                             minus_one_l)))  &&
                         d_tests_valued("atan2(1, 1)",
                                        m::value(d_math_atan2(one_l, one_l))),
                         "and a long double elsewhere, beside the point too");
-        D_TESTS_EXPECT( d_tests_valued("exp2(10)", m::value(1024)) &&
-                        d_tests_valued("exp2(-2)", m::value::ratio(1, 4)) &&
-                        d_tests_valued("log2(8)", m::value(3)) &&
-                        d_tests_valued("log2(1/8)", m::value(-3)) &&
-                        d_tests_valued("log10(1000)", m::value(3)) &&
-                        d_tests_valued("log10(1/100)", m::value(-2)) &&
+        D_TESTS_EXPECT( d_tests_valued("exp2(10)", m::value(1024))         &&
+                        d_tests_valued("exp2(-2)", m::value::ratio(1, 4))  &&
+                        d_tests_valued("log2(8)", m::value(3))             &&
+                        d_tests_valued("log2(1/8)", m::value(-3))          &&
+                        d_tests_valued("log10(1000)", m::value(3))         &&
+                        d_tests_valued("log10(1/100)", m::value(-2))       &&
                         d_tests_valued("log10(2)",
-                                       m::value(d_math_log10(two_l))) &&
+                                       m::value(d_math_log10(two_l)))      &&
                         d_tests_valued("exp2(1/2)",
                                        m::value(d_math_exp2(half_l))),
                         "exp2 at a whole number, log2 and log10 at a power "
                         "of 2 or 10: exact");
-        D_TESTS_EXPECT( d_tests_valued("floor(-7/2)", m::value(-4)) &&
-                        d_tests_valued("ceil(-7/2)", m::value(-3)) &&
-                        d_tests_valued("round(-7/2)", m::value(-4)) &&
-                        d_tests_valued("trunc(-7/2)", m::value(-3)) &&
-                        d_tests_valued("round(5/2)", m::value(3)) &&
-                        d_tests_valued("round(7/3)", m::value(2)) &&
-                        d_tests_valued("ceil(7/3)", m::value(3)) &&
-                        d_tests_valued("floor(3)", m::value(3)) &&
-                        d_tests_valued("floor(-3)", m::value(-3)) &&
-                        d_tests_valued("ceil(3)", m::value(3)) &&
+        D_TESTS_EXPECT( d_tests_valued("floor(-7/2)", m::value(-4))  &&
+                        d_tests_valued("ceil(-7/2)", m::value(-3))   &&
+                        d_tests_valued("round(-7/2)", m::value(-4))  &&
+                        d_tests_valued("trunc(-7/2)", m::value(-3))  &&
+                        d_tests_valued("round(5/2)", m::value(3))    &&
+                        d_tests_valued("round(7/3)", m::value(2))    &&
+                        d_tests_valued("ceil(7/3)", m::value(3))     &&
+                        d_tests_valued("floor(3)", m::value(3))      &&
+                        d_tests_valued("floor(-3)", m::value(-3))    &&
+                        d_tests_valued("ceil(3)", m::value(3))       &&
                         d_tests_valued("abs(-3/4)", m::value::ratio(3, 4)),
                         "floor, ceil, round (halves away from 0), trunc and "
                         "abs: exact");
@@ -632,8 +632,8 @@ namespace
                         d_tests_valued("remainder(8, 3)", m::value(-1)),
                         "fmod truncated, remainder to the nearest, ties to "
                         "even: exact");
-        D_TESTS_EXPECT( d_tests_valued("factorial(0)", one) &&
-                        d_tests_valued("5!", m::value(120)) &&
+        D_TESTS_EXPECT( d_tests_valued("factorial(0)", one)  &&
+                        d_tests_valued("5!", m::value(120))  &&
                         d_tests_valued("20!",
                                        m::value(static_cast<dj_math_imax>(
                                            2432902008176640000LL))),
@@ -642,29 +642,29 @@ namespace
         const m::value past     = d_tests_value_of("21!");
         const m::value past_all = d_tests_value_of("factorial(3000)");
 
-        D_TESTS_EXPECT( (past.kind() == D_MATH_VALUE_LONG_DOUBLE) &&
-                        ((past.flags() & D_MATH_VALUE_FLAG_INEXACT) != 0) &&
-                        (past == m::value(51090942171709440000.0L)) &&
-                        (past_all.kind() == D_MATH_VALUE_LONG_DOUBLE) &&
+        D_TESTS_EXPECT( (past.kind() == D_MATH_VALUE_LONG_DOUBLE)          &&
+                        ((past.flags() & D_MATH_VALUE_FLAG_INEXACT) != 0)  &&
+                        (past == m::value(51090942171709440000.0L))        &&
+                        (past_all.kind() == D_MATH_VALUE_LONG_DOUBLE)      &&
                         ((past_all.flags() & D_MATH_VALUE_FLAG_INEXACT) !=
-                             0) &&
+                             0)                                            &&
                         (past_all ==
                              m::value(std::numeric_limits<long double>::
                                           infinity())),
                         "21!, past the family: G2's long double, flagged; "
                         "3000!, past long double's range, its infinity");
-        D_TESTS_EXPECT( d_tests_valued("factorial(-1)", domain) &&
-                        d_tests_valued("(1/2)!", domain) &&
-                        d_tests_valued("fmod(1, 0)", domain) &&
-                        d_tests_valued("remainder(1, 0)", domain) &&
+        D_TESTS_EXPECT( d_tests_valued("factorial(-1)", domain)    &&
+                        d_tests_valued("(1/2)!", domain)           &&
+                        d_tests_valued("fmod(1, 0)", domain)       &&
+                        d_tests_valued("remainder(1, 0)", domain)  &&
                         d_tests_valued("atan2(0, 0)", domain),
                         "an exact argument outside the domain, where no "
                         "complex value is either: a domain error");
         D_TESTS_EXPECT( d_tests_valued("sqrt(-4)",
                                        m::expr_complex(m::value(0),
-                                                       m::value(2))) &&
-                        m::expr_is_complex(d_tests_value_of("asin(2)")) &&
-                        m::expr_is_complex(d_tests_value_of("acos(-3/2)")) &&
+                                                       m::value(2)))        &&
+                        m::expr_is_complex(d_tests_value_of("asin(2)"))     &&
+                        m::expr_is_complex(d_tests_value_of("acos(-3/2)"))  &&
                         m::expr_is_complex(d_tests_value_of("log(-1)")),
                         "where the value is complex alone, the principal "
                         "complex one (S272)");
@@ -680,22 +680,22 @@ namespace
         D_TESTS_EXPECT( d_tests_valued("sin(x)",
                                        m::value(d_tests_stored(
                                            d_math_sin(f_half))),
-                                       m::at("x", f_half)) &&
+                                       m::at("x", f_half))               &&
                         d_tests_valued("sin(x)",
                                        m::value(d_tests_stored(
                                            d_math_sin(d_half))),
-                                       m::at("x", d_half)) &&
+                                       m::at("x", d_half))               &&
                         d_tests_valued("atan2(x, y)",
                                        m::value(d_tests_stored(
                                            d_math_atan2(d_half, d_two))),
-                                       m::at("x", f_half).at("y", 2.0)) &&
+                                       m::at("x", f_half).at("y", 2.0))  &&
                         d_tests_valued("sqrt(x)",
                                        m::expr_complex(m::value(0.0),
                                                        m::value(1.0)),
-                                       m::at("x", -1.0)) &&
+                                       m::at("x", -1.0))                 &&
                         d_tests_valued("fmod(x, 0)",
                                        m::value(d_math_fmod(1.5, 0.0)),
-                                       m::at("x", 1.5)) &&
+                                       m::at("x", 1.5))                  &&
                         d_tests_valued("x mod 0",
                                        m::value(d_math_fmod(1.5, 0.0)),
                                        m::at("x", 1.5)),
@@ -711,22 +711,22 @@ namespace
                                            m::at("x", flagged)).flags() &
                           D_MATH_VALUE_FLAG_INEXACT) != 0),
                         "a function's result carries its arguments' flags");
-        D_TESTS_EXPECT( d_tests_valued("sin(x)", pole, m::at("x", pole)) &&
+        D_TESTS_EXPECT( d_tests_valued("sin(x)", pole, m::at("x", pole))  &&
                         d_tests_valued("atan2(x, y)", pole,
-                                       m::at("x", pole).at("y", domain)) &&
-                        d_tests_valued("abs(x)", pole, m::at("x", pole)) &&
+                                       m::at("x", pole).at("y", domain))  &&
+                        d_tests_valued("abs(x)", pole, m::at("x", pole))  &&
                         d_tests_valued("floor(x)", domain,
-                                       m::at("x", true)) &&
+                                       m::at("x", true))                  &&
                         d_tests_valued("hypot(1, x)", domain,
                                        m::at("x", m::value())),
                         "an error passes, the first; a boolean or none, a "
                         "domain error");
         D_TESTS_EXPECT( d_tests_valued("pi",
                                        m::value(m::constants::of<long double>::
-                                                    pi())) &&
+                                                    pi()))  &&
                         d_tests_valued("e",
                                        m::value(m::constants::of<long double>::
-                                                    e())) &&
+                                                    e()))   &&
                         d_tests_valued("2 * pi",
                                        m::value(2.0L *
                                                 m::constants::of<long double>::
@@ -750,11 +750,11 @@ namespace
         const m::value           real = d_tests_real_of(&nine_quarters);
 
         D_TESTS_EXPECT( d_tests_valued("sqrt(x)", m::value(1.5L),
-                                       m::at("x", real)) &&
+                                       m::at("x", real))                  &&
                         d_tests_valued("atan2(x, y)",
                                        m::value(d_math_atan2(nine_quarters_l,
                                                              half_l)),
-                                       m::at("x", real).at("y", f_half)) &&
+                                       m::at("x", real).at("y", f_half))  &&
                         d_tests_typed<double>("x", 2.25, m::at("x", real)),
                         "a boxed kind not exact: in long double, beside a "
                         "float too; in a type, its nearest");
@@ -774,22 +774,22 @@ namespace
         const Type             one     = Type(1);
         const Type             zero    = Type(0);
 
-        return ( (d_tests_typed<Type>("1 < 2", one))            &&
-                 (d_tests_typed<Type>("2 < 1", zero))           &&
-                 (d_tests_typed<Type>("1 < 1", zero))           &&
-                 (d_tests_typed<Type>("1 <= 1", one))           &&
-                 (d_tests_typed<Type>("2 <= 1", zero))          &&
-                 (d_tests_typed<Type>("2 > 1", one))            &&
-                 (d_tests_typed<Type>("1 > 1", zero))           &&
-                 (d_tests_typed<Type>("1 >= 1", one))           &&
-                 (d_tests_typed<Type>("1 >= 2", zero))          &&
-                 (d_tests_typed<Type>("1 = 1", one))            &&
-                 (d_tests_typed<Type>("1 = 2", zero))           &&
-                 (d_tests_typed<Type>("1 != 2", one))           &&
-                 (d_tests_typed<Type>("1 != 1", zero))          &&
-                 (d_tests_typed<Type>("u < 1", zero, unknown))  &&
-                 (d_tests_typed<Type>("u >= 1", zero, unknown)) &&
-                 (d_tests_typed<Type>("u = u", zero, unknown))  &&
+        return ( (d_tests_typed<Type>("1 < 2", one))             &&
+                 (d_tests_typed<Type>("2 < 1", zero))            &&
+                 (d_tests_typed<Type>("1 < 1", zero))            &&
+                 (d_tests_typed<Type>("1 <= 1", one))            &&
+                 (d_tests_typed<Type>("2 <= 1", zero))           &&
+                 (d_tests_typed<Type>("2 > 1", one))             &&
+                 (d_tests_typed<Type>("1 > 1", zero))            &&
+                 (d_tests_typed<Type>("1 >= 1", one))            &&
+                 (d_tests_typed<Type>("1 >= 2", zero))           &&
+                 (d_tests_typed<Type>("1 = 1", one))             &&
+                 (d_tests_typed<Type>("1 = 2", zero))            &&
+                 (d_tests_typed<Type>("1 != 2", one))            &&
+                 (d_tests_typed<Type>("1 != 1", zero))           &&
+                 (d_tests_typed<Type>("u < 1", zero, unknown))   &&
+                 (d_tests_typed<Type>("u >= 1", zero, unknown))  &&
+                 (d_tests_typed<Type>("u = u", zero, unknown))   &&
                  (d_tests_typed<Type>("u != u", one, unknown)) );
     }
 
@@ -806,26 +806,26 @@ namespace
         const Type             one     = Type(1);
         const Type             zero    = Type(0);
 
-        return ( (d_tests_typed<Type>("1 and 0", zero))                     &&
-                 (d_tests_typed<Type>("2 and 3", one))                      &&
-                 (d_tests_typed<Type>("0 or 0", zero))                      &&
-                 (d_tests_typed<Type>("0 or -2", one))                      &&
-                 (d_tests_typed<Type>("not 0", one))                        &&
-                 (d_tests_typed<Type>("not 4", zero))                       &&
-                 (d_tests_typed<Type>("u and 0", zero, unknown))            &&
-                 (d_tests_typed<Type>("0 and u", zero, unknown))            &&
-                 (d_tests_typed<Type>("u and 1", nan, unknown))             &&
-                 (d_tests_typed<Type>("u or 1", one, unknown))              &&
-                 (d_tests_typed<Type>("1 or u", one, unknown))              &&
-                 (d_tests_typed<Type>("u or 0", nan, unknown))              &&
-                 (d_tests_typed<Type>("not u", nan, unknown))               &&
-                 (d_tests_typed<Type>("all_of(1, 2, 3)", one))              &&
-                 (d_tests_typed<Type>("all_of(1, u, 0)", zero, unknown))    &&
-                 (d_tests_typed<Type>("all_of(1, u)", nan, unknown))        &&
-                 (d_tests_typed<Type>("any_of(0, 0, 0)", zero))             &&
-                 (d_tests_typed<Type>("any_of(0, u, 5)", one, unknown))     &&
-                 (d_tests_typed<Type>("any_of(0, u)", nan, unknown))        &&
-                 (d_tests_typed<Type>("true and not false", one))           &&
+        return ( (d_tests_typed<Type>("1 and 0", zero))                   &&
+                 (d_tests_typed<Type>("2 and 3", one))                    &&
+                 (d_tests_typed<Type>("0 or 0", zero))                    &&
+                 (d_tests_typed<Type>("0 or -2", one))                    &&
+                 (d_tests_typed<Type>("not 0", one))                      &&
+                 (d_tests_typed<Type>("not 4", zero))                     &&
+                 (d_tests_typed<Type>("u and 0", zero, unknown))          &&
+                 (d_tests_typed<Type>("0 and u", zero, unknown))          &&
+                 (d_tests_typed<Type>("u and 1", nan, unknown))           &&
+                 (d_tests_typed<Type>("u or 1", one, unknown))            &&
+                 (d_tests_typed<Type>("1 or u", one, unknown))            &&
+                 (d_tests_typed<Type>("u or 0", nan, unknown))            &&
+                 (d_tests_typed<Type>("not u", nan, unknown))             &&
+                 (d_tests_typed<Type>("all_of(1, 2, 3)", one))            &&
+                 (d_tests_typed<Type>("all_of(1, u, 0)", zero, unknown))  &&
+                 (d_tests_typed<Type>("all_of(1, u)", nan, unknown))      &&
+                 (d_tests_typed<Type>("any_of(0, 0, 0)", zero))           &&
+                 (d_tests_typed<Type>("any_of(0, u, 5)", one, unknown))   &&
+                 (d_tests_typed<Type>("any_of(0, u)", nan, unknown))      &&
+                 (d_tests_typed<Type>("true and not false", one))         &&
                  (d_tests_typed<Type>("true + true", Type(2))) );
     }
 
@@ -845,21 +845,21 @@ namespace
         const char* const      sign_x  =
             "piecewise(when(x > 0, 1), when(x < 0, -1))";
 
-        return ( (d_tests_typed<Type>(abs_x, Type(3), m::at("x", -3)))      &&
-                 (d_tests_typed<Type>(abs_x, Type(2), m::at("x", 2)))       &&
-                 (d_tests_typed<Type>(sign_x, Type(-1), m::at("x", -5)))    &&
-                 (d_tests_typed<Type>(sign_x, nan, m::at("x", 0)))          &&
+        return ( (d_tests_typed<Type>(abs_x, Type(3), m::at("x", -3)))    &&
+                 (d_tests_typed<Type>(abs_x, Type(2), m::at("x", 2)))     &&
+                 (d_tests_typed<Type>(sign_x, Type(-1), m::at("x", -5)))  &&
+                 (d_tests_typed<Type>(sign_x, nan, m::at("x", 0)))        &&
                  (d_tests_typed<Type>("piecewise(when(u, 1), otherwise(2))",
                                       nan,
-                                      unknown))                             &&
+                                      unknown))                           &&
                  (d_tests_typed<Type>(
                       "piecewise(when(0, 1), when(u, 2), otherwise(3))",
                       nan,
-                      unknown))                                             &&
+                      unknown))                                           &&
                  (d_tests_typed<Type>("piecewise(when(1, 5), when(u, 6))",
                                       Type(5),
-                                      unknown))                             &&
-                 (d_tests_typed<Type>("piecewise(when(2, 5))", Type(5)))    &&
+                                      unknown))                           &&
+                 (d_tests_typed<Type>("piecewise(when(2, 5))", Type(5)))  &&
                  (d_tests_typed<Type>("piecewise(otherwise(7))", Type(7))) );
     }
 
@@ -871,19 +871,19 @@ namespace
     d_tests_fold_logic()
     {
         // in a type
-        D_TESTS_EXPECT( (d_tests_relations_in<float>()) &&
-                        (d_tests_relations_in<double>()) &&
+        D_TESTS_EXPECT( (d_tests_relations_in<float>())   &&
+                        (d_tests_relations_in<double>())  &&
                         (d_tests_relations_in<long double>()),
                         "the relations in each type: C's comparisons, 1 "
                         "and 0, none holding of a NaN but !=");
-        D_TESTS_EXPECT( (d_tests_logic_in<float>()) &&
-                        (d_tests_logic_in<double>()) &&
+        D_TESTS_EXPECT( (d_tests_logic_in<float>())   &&
+                        (d_tests_logic_in<double>())  &&
                         (d_tests_logic_in<long double>()),
                         "and, or, not, all_of and any_of in each type: "
                         "Kleene's, 0 false, a NaN unknown; true and false 1 "
                         "and 0");
-        D_TESTS_EXPECT( (d_tests_piecewise_in<float>()) &&
-                        (d_tests_piecewise_in<double>()) &&
+        D_TESTS_EXPECT( (d_tests_piecewise_in<float>())   &&
+                        (d_tests_piecewise_in<double>())  &&
                         (d_tests_piecewise_in<long double>()),
                         "piecewise in each type: the first branch that "
                         "holds; a NaN where a NaN condition comes first, or "
@@ -902,24 +902,24 @@ namespace
             m::at("u", std::numeric_limits<double>::quiet_NaN());
         const m::expr_bindings doubles = m::at("x", 0.5).at("y", 0.1);
 
-        D_TESTS_EXPECT( (d_tests_valued("0.1 + 0.2 = 0.3", yes)) &&
-                        (d_tests_valued("1/3 < 0.34", yes)) &&
-                        (d_tests_valued("2/4 = 1/2", yes)) &&
-                        (d_tests_valued("1 != 1.0", no)) &&
-                        (d_tests_valued("3 >= 3", yes)) &&
-                        (d_tests_valued("3 > 3", no)) &&
-                        (d_tests_valued("1/2 <= 0.5", yes)) &&
+        D_TESTS_EXPECT( (d_tests_valued("0.1 + 0.2 = 0.3", yes))  &&
+                        (d_tests_valued("1/3 < 0.34", yes))       &&
+                        (d_tests_valued("2/4 = 1/2", yes))        &&
+                        (d_tests_valued("1 != 1.0", no))          &&
+                        (d_tests_valued("3 >= 3", yes))           &&
+                        (d_tests_valued("3 > 3", no))             &&
+                        (d_tests_valued("1/2 <= 0.5", yes))       &&
                         (d_tests_valued("-1 <= -2", no)),
                         "a relation of two exact numbers: their exact "
                         "order, so 0.1 + 0.2 = 0.3 holds");
-        D_TESTS_EXPECT( (d_tests_valued("x = 1/2", yes, doubles)) &&
-                        (d_tests_valued("y = 1/10", no, doubles)) &&
+        D_TESTS_EXPECT( (d_tests_valued("x = 1/2", yes, doubles))  &&
+                        (d_tests_valued("y = 1/10", no, doubles))  &&
                         (d_tests_valued("y > 1/10", yes, doubles)),
                         "across kinds, exactly: the double 0.1 is more than "
                         "1/10");
-        D_TESTS_EXPECT( (d_tests_valued("u = u", no, unknown)) &&
-                        (d_tests_valued("u != u", yes, unknown)) &&
-                        (d_tests_valued("u < 1", no, unknown)) &&
+        D_TESTS_EXPECT( (d_tests_valued("u = u", no, unknown))    &&
+                        (d_tests_valued("u != u", yes, unknown))  &&
+                        (d_tests_valued("u < 1", no, unknown))    &&
                         (d_tests_valued("u >= 1", no, unknown)),
                         "a NaN: unordered, none holding but !=");
 
@@ -927,22 +927,22 @@ namespace
             m::at("a", d_tests_wide_of("1267650600228229401496703205376"))
                 .at("b", d_tests_wide_of("1267650600228229401496703205377"));
 
-        D_TESTS_EXPECT( (d_tests_valued("a < b", yes, wide)) &&
-                        (d_tests_valued("a = b - 1", yes, wide)) &&
-                        (d_tests_valued("a = 2 ^ 100", yes, wide)) &&
+        D_TESTS_EXPECT( (d_tests_valued("a < b", yes, wide))        &&
+                        (d_tests_valued("a = b - 1", yes, wide))    &&
+                        (d_tests_valued("a = 2 ^ 100", yes, wide))  &&
                         (d_tests_valued("b > 1e30", yes, wide)),
                         "wide integers past 64 bits, a boxed kind: by "
                         "value.h's exact order");
-        D_TESTS_EXPECT( (d_tests_valued("true = true", yes)) &&
-                        (d_tests_valued("true = false", no)) &&
-                        (d_tests_valued("false != true", yes)) &&
+        D_TESTS_EXPECT( (d_tests_valued("true = true", yes))    &&
+                        (d_tests_valued("true = false", no))    &&
+                        (d_tests_valued("false != true", yes))  &&
                         (d_tests_valued("(1 < 2) = (2 < 3)", yes)),
                         "two booleans: = and != by their truth");
-        D_TESTS_EXPECT( (d_tests_valued("sqrt(-1) < 1", domain)) &&
-                        (d_tests_valued("1 < 1 / 0", pole)) &&
-                        (d_tests_valued("1 / 0 = sqrt(-1)", pole)) &&
-                        (d_tests_valued("1 < true", domain)) &&
-                        (d_tests_valued("true < false", domain)) &&
+        D_TESTS_EXPECT( (d_tests_valued("sqrt(-1) < 1", domain))    &&
+                        (d_tests_valued("1 < 1 / 0", pole))         &&
+                        (d_tests_valued("1 / 0 = sqrt(-1)", pole))  &&
+                        (d_tests_valued("1 < true", domain))        &&
+                        (d_tests_valued("true < false", domain))    &&
                         (d_tests_valued("x = 1", domain, m::at("x",
                                                                m::value()))),
                         "an error passes, the first; a boolean ordered, or "
@@ -950,33 +950,33 @@ namespace
                         "error");
 
         // as a value: logic
-        D_TESTS_EXPECT( (d_tests_valued("true and false", no)) &&
-                        (d_tests_valued("true or false", yes)) &&
-                        (d_tests_valued("not false", yes)) &&
-                        (d_tests_valued("not not true", yes)) &&
-                        (d_tests_valued("true and true", yes)) &&
+        D_TESTS_EXPECT( (d_tests_valued("true and false", no))  &&
+                        (d_tests_valued("true or false", yes))  &&
+                        (d_tests_valued("not false", yes))      &&
+                        (d_tests_valued("not not true", yes))   &&
+                        (d_tests_valued("true and true", yes))  &&
                         (d_tests_valued("false or false", no)),
                         "and, or and not of booleans");
-        D_TESTS_EXPECT( (d_tests_valued("false and sqrt(-1) > 0", no)) &&
-                        (d_tests_valued("sqrt(-1) > 0 and false", no)) &&
-                        (d_tests_valued("true or 1 / 0 > 0", yes)) &&
+        D_TESTS_EXPECT( (d_tests_valued("false and sqrt(-1) > 0", no))  &&
+                        (d_tests_valued("sqrt(-1) > 0 and false", no))  &&
+                        (d_tests_valued("true or 1 / 0 > 0", yes))      &&
                         (d_tests_valued("false and 1", no)),
                         "Kleene's: a false operand makes and false, a true "
                         "one or true, whatever the other is");
-        D_TESTS_EXPECT( (d_tests_valued("true and 1 / 0 > 0", pole)) &&
-                        (d_tests_valued("1 / 0 > 0 or sqrt(-1) > 0", pole)) &&
-                        (d_tests_valued("1 and true", domain)) &&
-                        (d_tests_valued("not 1", domain)) &&
+        D_TESTS_EXPECT( (d_tests_valued("true and 1 / 0 > 0", pole))         &&
+                        (d_tests_valued("1 / 0 > 0 or sqrt(-1) > 0", pole))  &&
+                        (d_tests_valued("1 and true", domain))               &&
+                        (d_tests_valued("not 1", domain))                    &&
                         (d_tests_valued("not 1 / 0 > 0", pole)),
                         "otherwise an error passes, the first; a number in "
                         "logic, a domain error");
-        D_TESTS_EXPECT( (d_tests_valued("all_of(true, 1 < 2, 2 < 3)", yes)) &&
+        D_TESTS_EXPECT( (d_tests_valued("all_of(true, 1 < 2, 2 < 3)", yes))  &&
                         (d_tests_valued("all_of(true, sqrt(-1) > 0, false)",
-                                        no)) &&
+                                        no))                                 &&
                         (d_tests_valued("all_of(true, sqrt(-1) > 0)",
-                                        domain)) &&
-                        (d_tests_valued("any_of(false, false)", no)) &&
-                        (d_tests_valued("any_of(1 / 0 > 0, true)", yes)) &&
+                                        domain))                             &&
+                        (d_tests_valued("any_of(false, false)", no))         &&
+                        (d_tests_valued("any_of(1 / 0 > 0, true)", yes))     &&
                         (d_tests_valued("any_of(false, 2)", domain)),
                         "all_of and any_of: and and or of any number of "
                         "operands");
@@ -995,13 +995,13 @@ namespace
         D_TESTS_EXPECT( (d_tests_valued("piecewise(when(x > 0, 1), "
                                         "when(x < 0, -1))",
                                         domain,
-                                        m::at("x", 0))) &&
+                                        m::at("x", 0)))  &&
                         (d_tests_valued("piecewise(when(1 / 0 > 0, 1), "
                                         "otherwise(2))",
-                                        pole)) &&
+                                        pole))           &&
                         (d_tests_valued("piecewise(when(1, 5), "
                                         "otherwise(3))",
-                                        domain)) &&
+                                        domain))         &&
                         (d_tests_valued("piecewise(when(true, fmod(1, 0)))",
                                         domain)),
                         "no branch holding, a domain error; a condition's "
@@ -1015,8 +1015,8 @@ namespace
                                         m::value(3))),
                         "what no branch reaches before the one that holds "
                         "matters not");
-        D_TESTS_EXPECT( (d_tests_valued("true", yes)) &&
-                        (d_tests_valued("false", no)) &&
+        D_TESTS_EXPECT( (d_tests_valued("true", yes))  &&
+                        (d_tests_valued("false", no))  &&
                         (d_tests_valued("x", yes, m::at("x", true))),
                         "true and false, and a bound boolean, as values");
 
@@ -1095,20 +1095,20 @@ namespace
                                              m::expr_call("atan2", { one })),
                                          m::expr_status::wrong_arity,
                                          m::expr_no_offset,
-                                         "atan2 takes 2 arguments, not 1") &&
+                                         "atan2 takes 2 arguments, not 1")  &&
                         d_tests_is_error(m::expr_evaluate(
                                              m::expr_call("sin", {}),
                                              m::expr_bindings(),
                                              m::expr_context()),
                                          m::expr_status::wrong_arity,
                                          m::expr_no_offset,
-                                         "sin takes 1 argument, not 0") &&
+                                         "sin takes 1 argument, not 0")     &&
                         d_tests_is_error(m::expr_evaluate<double>(
                                              m::expr_call("sin",
                                                           { one, two })),
                                          m::expr_status::wrong_arity,
                                          m::expr_no_offset,
-                                         "sin takes 1 argument, not 2") &&
+                                         "sin takes 1 argument, not 2")     &&
                         d_tests_is_error(m::expr_evaluate(
                                              m::expr_call("atan2",
                                                           { one, two, one }),
@@ -1116,7 +1116,7 @@ namespace
                                              m::expr_context()),
                                          m::expr_status::wrong_arity,
                                          m::expr_no_offset,
-                                         "atan2 takes 2 arguments, not 3") &&
+                                         "atan2 takes 2 arguments, not 3")  &&
                         d_tests_is_error(m::expr_evaluate<long double>(
                                              d_tests_apply(
                                                  m::expr_op_kind::factorial,
@@ -1156,9 +1156,9 @@ namespace
                                          m::expr_op_kind::transpose,
                                          two));
 
-        D_TESTS_EXPECT( (indexed.is_ok()) &&
-                        (indexed.value() != indexed.value()) &&
-                        (transposed.is_ok()) &&
+        D_TESTS_EXPECT( (indexed.is_ok())                     &&
+                        (indexed.value() != indexed.value())  &&
+                        (transposed.is_ok())                  &&
                         (transposed.value() == 2.0),
                         "in a type, indexing a NaN, as no number takes "
                         "it, and a number's transpose the number");
@@ -1169,7 +1169,7 @@ namespace
                                          m::expr_status::wrong_arity,
                                          m::expr_no_offset,
                                          "indexing takes 1 or 2 indices, "
-                                         "not 0") &&
+                                         "not 0")  &&
                         d_tests_is_error(m::expr_evaluate(
                                              m::expr_application(
                                                  m::expr_op_kind::index,
@@ -1179,7 +1179,7 @@ namespace
                                          m::expr_status::wrong_arity,
                                          m::expr_no_offset,
                                          "indexing takes 1 or 2 indices, "
-                                         "not 3") &&
+                                         "not 3")  &&
                         d_tests_is_error(m::expr_evaluate(
                                              m::expr_application(
                                                  m::expr_op_kind::index,
@@ -1307,27 +1307,27 @@ namespace
         D_TESTS_EXPECT( d_tests_parses("42",
                                        m::expr_number(m::value(42), "42")),
                         "42: the integer 42, written 42");
-        D_TESTS_EXPECT( (tenth.is_ok()) &&
-                        (m::expr_is_number(tenth.value())) &&
-                        (m::expr_atom_of(tenth.value()).text == "0.1") &&
+        D_TESTS_EXPECT( (tenth.is_ok())                                 &&
+                        (m::expr_is_number(tenth.value()))              &&
+                        (m::expr_atom_of(tenth.value()).text == "0.1")  &&
                         (m::internal::expr_same_number(
                              m::expr_atom_of(tenth.value()).number,
                              m::value::ratio(1, 10))),
                         "0.1: exactly 1/10, written 0.1 (G3)");
-        D_TESTS_EXPECT( (far.is_ok()) &&
+        D_TESTS_EXPECT( (far.is_ok())                         &&
                         (m::expr_atom_of(far.value()).number.kind() ==
-                             D_MATH_VALUE_LONG_DOUBLE) &&
+                             D_MATH_VALUE_LONG_DOUBLE)        &&
                         ( (m::expr_atom_of(far.value()).number.flags() &
-                           D_MATH_VALUE_FLAG_INEXACT) != 0 ) &&
-                        (past.is_ok()) &&
+                           D_MATH_VALUE_FLAG_INEXACT) != 0 )  &&
+                        (past.is_ok())                        &&
                         (m::internal::expr_same_number(
                              m::expr_atom_of(past.value()).number,
                              m::value(D_MATH_VALUE_ERROR_RANGE))),
                         "a literal past the family: G2's long double; past "
                         "every long double, a range error");
-        D_TESTS_EXPECT( d_tests_parses("x", m::expr_variable("x")) &&
-                        d_tests_parses("_a1", m::expr_variable("_a1")) &&
-                        d_tests_parses("pie", m::expr_variable("pie")) &&
+        D_TESTS_EXPECT( d_tests_parses("x", m::expr_variable("x"))      &&
+                        d_tests_parses("_a1", m::expr_variable("_a1"))  &&
+                        d_tests_parses("pie", m::expr_variable("pie"))  &&
                         d_tests_parses("E", m::expr_variable("E")),
                         "a name: a variable");
         D_TESTS_EXPECT( d_tests_parses("pi", m::expr_constant("pi")) &&
@@ -1354,12 +1354,12 @@ namespace
         D_TESTS_EXPECT( d_tests_parses("1 + 2 * 3",
                                        d_tests_apply(m::expr_op_kind::add, n1,
                                            d_tests_apply(m::expr_op_kind::mul,
-                                                         n2, n3))) &&
+                                                         n2, n3)))  &&
                         d_tests_parses("1 - 2 - 3",
                                        d_tests_apply(m::expr_op_kind::sub,
                                            d_tests_apply(m::expr_op_kind::sub,
                                                          n1, n2),
-                                           n3)) &&
+                                           n3))                     &&
                         d_tests_parses("a / b / c",
                                        d_tests_apply(m::expr_op_kind::div,
                                            d_tests_apply(m::expr_op_kind::div,
@@ -1384,12 +1384,12 @@ namespace
         D_TESTS_EXPECT( d_tests_parses("-x ^ 2",
                                        d_tests_apply(m::expr_op_kind::neg,
                                            d_tests_apply(m::expr_op_kind::pow,
-                                                         x, n2))) &&
+                                                         x, n2)))  &&
                         d_tests_parses("-a * b",
                                        d_tests_apply(m::expr_op_kind::mul,
                                            d_tests_apply(m::expr_op_kind::neg,
                                                          a),
-                                           b)) &&
+                                           b))                     &&
                         d_tests_parses("2 ^ -3",
                                        d_tests_apply(m::expr_op_kind::pow, n2,
                                            d_tests_apply(m::expr_op_kind::neg,
@@ -1399,15 +1399,15 @@ namespace
         D_TESTS_EXPECT( d_tests_parses("a - -b",
                                        d_tests_apply(m::expr_op_kind::sub, a,
                                            d_tests_apply(m::expr_op_kind::neg,
-                                                         b))) &&
+                                                         b)))  &&
                         d_tests_parses("a * -b",
                                        d_tests_apply(m::expr_op_kind::mul, a,
                                            d_tests_apply(m::expr_op_kind::neg,
-                                                         b))) &&
+                                                         b)))  &&
                         d_tests_parses("--a",
                                        d_tests_apply(m::expr_op_kind::neg,
                                            d_tests_apply(m::expr_op_kind::neg,
-                                                         a))) &&
+                                                         a)))  &&
                         d_tests_parses("(-a)",
                                        d_tests_apply(m::expr_op_kind::neg,
                                                      a)),
@@ -1452,20 +1452,20 @@ namespace
         D_TESTS_EXPECT( d_tests_parses("2x",
                                        d_tests_apply(m::expr_op_kind::mul,
                                                      n2, x),
-                                       implied) &&
+                                       implied)  &&
                         d_tests_parses("2(x + 1)",
                                        d_tests_apply(m::expr_op_kind::mul, n2,
                                            d_tests_apply(m::expr_op_kind::add,
                                                          x, n1)),
-                                       implied) &&
+                                       implied)  &&
                         d_tests_parses("(a)(b)",
                                        d_tests_apply(m::expr_op_kind::mul,
                                                      a, b),
-                                       implied) &&
+                                       implied)  &&
                         d_tests_parses("x y",
                                        d_tests_apply(m::expr_op_kind::mul,
                                                      x, y),
-                                       implied) &&
+                                       implied)  &&
                         d_tests_parses("(a)2",
                                        d_tests_apply(m::expr_op_kind::mul,
                                                      a, n2),
@@ -1480,13 +1480,13 @@ namespace
                                        d_tests_apply(m::expr_op_kind::mul, n2,
                                            d_tests_apply(m::expr_op_kind::pow,
                                                          x, n2)),
-                                       implied) &&
+                                       implied)  &&
                         d_tests_parses("-2x",
                                        d_tests_apply(m::expr_op_kind::mul,
                                            d_tests_apply(m::expr_op_kind::neg,
                                                          n2),
                                            x),
-                                       implied) &&
+                                       implied)  &&
                         d_tests_parses("1/2x",
                                        d_tests_apply(m::expr_op_kind::mul,
                                            d_tests_apply(m::expr_op_kind::div,
@@ -1508,20 +1508,20 @@ namespace
                                        d_tests_apply(m::expr_op_kind::mul,
                                                      n2,
                                                      m::expr_constant("pi")),
-                                       implied) &&
+                                       implied)  &&
                         d_tests_parses("2sin(x)",
                                        d_tests_apply(m::expr_op_kind::mul,
                                                      n2,
                                                      m::expr_call("sin",
                                                                   { x })),
-                                       implied) &&
+                                       implied)  &&
                         d_tests_parses("sin(x)cos(x)",
                                        d_tests_apply(m::expr_op_kind::mul,
                                                      m::expr_call("sin",
                                                                   { x }),
                                                      m::expr_call("cos",
                                                                   { x })),
-                                       implied) &&
+                                       implied)  &&
                         d_tests_parses("3!x",
                                        d_tests_apply(m::expr_op_kind::mul,
                                            d_tests_apply(
@@ -1559,10 +1559,10 @@ namespace
         const m::expr_term n3 = d_tests_literal("3");
         const m::expr_term sx = m::expr_call("sin", { x });
 
-        D_TESTS_EXPECT( d_tests_parses("sin(x)", sx) &&
+        D_TESTS_EXPECT( d_tests_parses("sin(x)", sx)                     &&
                         d_tests_parses("atan2(y, x)",
-                                       m::expr_call("atan2", { y, x })) &&
-                        d_tests_parses("f()", m::expr_call("f", {})) &&
+                                       m::expr_call("atan2", { y, x }))  &&
+                        d_tests_parses("f()", m::expr_call("f", {}))     &&
                         d_tests_parses("g(1, 2, 3)",
                                        m::expr_call("g", { n1, n2, n3 })),
                         "a call: its function, and its arguments, none to "
@@ -1583,10 +1583,10 @@ namespace
                         "comma unary");
         D_TESTS_EXPECT( d_tests_parses("sin(x) ^ 2",
                                        d_tests_apply(m::expr_op_kind::pow,
-                                                     sx, n2)) &&
+                                                     sx, n2))  &&
                         d_tests_parses("-sin(x)",
                                        d_tests_apply(m::expr_op_kind::neg,
-                                                     sx)) &&
+                                                     sx))      &&
                         d_tests_parses("2 * sin(x + 1)",
                                        d_tests_apply(m::expr_op_kind::mul, n2,
                                            m::expr_call("sin",
@@ -1595,37 +1595,37 @@ namespace
                                                      x, n1) }))),
                         "a call a primary: sin(x) ^ 2 is (sin(x)) ^ 2");
 
-        const m::expr_term three_fact = d_tests_apply(
-                                            m::expr_op_kind::factorial, n3);
+        const m::expr_term three_fact =
+            d_tests_apply(m::expr_op_kind::factorial, n3);
 
         D_TESTS_EXPECT( d_tests_parses("2 ^ 3!",
                                        d_tests_apply(m::expr_op_kind::pow,
-                                                     n2, three_fact)) &&
+                                                     n2, three_fact))  &&
                         d_tests_parses("-3!",
                                        d_tests_apply(m::expr_op_kind::neg,
-                                                     three_fact)) &&
+                                                     three_fact))      &&
                         d_tests_parses("3! ^ 2",
                                        d_tests_apply(m::expr_op_kind::pow,
-                                                     three_fact, n2)) &&
+                                                     three_fact, n2))  &&
                         d_tests_parses("3!!",
                                        d_tests_apply(
                                            m::expr_op_kind::factorial,
-                                           three_fact)) &&
+                                           three_fact))                &&
                         d_tests_parses("sin(x)!",
                                        d_tests_apply(
                                            m::expr_op_kind::factorial,
-                                           sx)) &&
+                                           sx))                        &&
                         d_tests_parses("3! - 1",
                                        d_tests_apply(m::expr_op_kind::sub,
                                                      three_fact, n1)),
                         "! postfix, tighter than ^ and the unary minus; n!! "
                         "is (n!)!; a minus after it binary");
         D_TESTS_EXPECT( d_tests_parses("pi(2)",
-                                       m::expr_call("pi", { n2 })) &&
+                                       m::expr_call("pi", { n2 }))  &&
                         d_tests_parses("e ^ x",
                                        d_tests_apply(m::expr_op_kind::pow,
                                                      m::expr_constant("e"),
-                                                     x)) &&
+                                                     x))            &&
                         d_tests_parses("sin",
                                        m::expr_variable("sin")),
                         "a name before a bracket a call, a constant's too; "
@@ -1676,13 +1676,13 @@ namespace
                                            { d_tests_apply(
                                                  m::expr_op_kind::sub,
                                                  x, n1) }),
-                                       bars) &&
+                                       bars)  &&
                         d_tests_parses("||x| - 1|",
                                        m::expr_call("abs",
                                            { d_tests_apply(
                                                  m::expr_op_kind::sub,
                                                  ax, n1) }),
-                                       bars) &&
+                                       bars)  &&
                         d_tests_parses("|-x|",
                                        m::expr_call("abs",
                                            { d_tests_apply(
@@ -1696,14 +1696,14 @@ namespace
                                            d_tests_apply(
                                                m::expr_op_kind::pow,
                                                ax, n2)),
-                                       bars) &&
+                                       bars)  &&
                         d_tests_parses("|x|!",
                                        d_tests_apply(
                                            m::expr_op_kind::factorial, ax),
-                                       bars) &&
+                                       bars)  &&
                         d_tests_parses("f(|x|, 2)",
                                        m::expr_call("f", { ax, n2 }),
-                                       bars) &&
+                                       bars)  &&
                         d_tests_parses("|(x)|", ax, bars),
                         "bars a primary, in a call, around brackets");
         D_TESTS_EXPECT( d_tests_parses("|x| |y|",
@@ -1711,11 +1711,11 @@ namespace
                                                      ax,
                                                      m::expr_call("abs",
                                                                   { y })),
-                                       both) &&
+                                       both)  &&
                         d_tests_parses("2|x|",
                                        d_tests_apply(m::expr_op_kind::mul,
                                                      n2, ax),
-                                       both) &&
+                                       both)  &&
                         d_tests_parses("(2|x|)",
                                        d_tests_apply(m::expr_op_kind::mul,
                                                      n2, ax),
@@ -1725,11 +1725,11 @@ namespace
         D_TESTS_EXPECT( d_tests_is_error(m::expr_parse("|x, y|", bars),
                                          m::expr_status::unexpected_token,
                                          2,
-                                         "unexpected ','") &&
+                                         "unexpected ','")       &&
                         d_tests_is_error(m::expr_parse("||", bars),
                                          m::expr_status::unbalanced,
                                          1,
-                                         "'|' is never closed") &&
+                                         "'|' is never closed")  &&
                         d_tests_is_error(m::expr_parse("|1 + |", bars),
                                          m::expr_status::unbalanced,
                                          5,
@@ -1769,13 +1769,13 @@ namespace
                                            d_tests_apply(m::expr_op_kind::gt,
                                                          x, n0),
                                            d_tests_apply(m::expr_op_kind::lt,
-                                                         x, n1))) &&
+                                                         x, n1)))  &&
                         d_tests_parses("a + 1 < b * 2",
                                        d_tests_apply(m::expr_op_kind::lt,
                                            d_tests_apply(m::expr_op_kind::add,
                                                          a, n1),
                                            d_tests_apply(m::expr_op_kind::mul,
-                                                         b, n2))) &&
+                                                         b, n2)))  &&
                         d_tests_parses("-a <= b",
                                        d_tests_apply(m::expr_op_kind::le,
                                            d_tests_apply(m::expr_op_kind::neg,
@@ -1788,14 +1788,14 @@ namespace
                                            m::expr_op_kind::logical_or, a,
                                            d_tests_apply(
                                                m::expr_op_kind::logical_and,
-                                               b, c))) &&
+                                               b, c)))  &&
                         d_tests_parses("a and b and c",
                                        d_tests_apply(
                                            m::expr_op_kind::logical_and,
                                            d_tests_apply(
                                                m::expr_op_kind::logical_and,
                                                a, b),
-                                           c)) &&
+                                           c))          &&
                         d_tests_parses("a or b or c",
                                        d_tests_apply(
                                            m::expr_op_kind::logical_or,
@@ -1808,20 +1808,20 @@ namespace
                                        d_tests_apply(
                                            m::expr_op_kind::logical_not,
                                            d_tests_apply(m::expr_op_kind::eq,
-                                                         a, b))) &&
+                                                         a, b)))  &&
                         d_tests_parses("not a and b",
                                        d_tests_apply(
                                            m::expr_op_kind::logical_and,
                                            d_tests_apply(
                                                m::expr_op_kind::logical_not,
                                                a),
-                                           b)) &&
+                                           b))                    &&
                         d_tests_parses("not not a",
                                        d_tests_apply(
                                            m::expr_op_kind::logical_not,
                                            d_tests_apply(
                                                m::expr_op_kind::logical_not,
-                                               a))) &&
+                                               a)))               &&
                         d_tests_parses("a = not b",
                                        d_tests_apply(m::expr_op_kind::eq, a,
                                            d_tests_apply(
@@ -1831,13 +1831,13 @@ namespace
                         "not (a = b); after an operator, at its own level");
         D_TESTS_EXPECT( d_tests_parses("a != b",
                                        d_tests_apply(m::expr_op_kind::ne,
-                                                     a, b)) &&
+                                                     a, b))    &&
                         d_tests_parses("a>=b",
                                        d_tests_apply(m::expr_op_kind::ge,
-                                                     a, b)) &&
+                                                     a, b))    &&
                         d_tests_parses("3!=6",
                                        d_tests_apply(m::expr_op_kind::ne,
-                                                     n3, n6)) &&
+                                                     n3, n6))  &&
                         d_tests_parses("3! = 6",
                                        d_tests_apply(m::expr_op_kind::eq,
                                            d_tests_apply(
@@ -1848,11 +1848,11 @@ namespace
         D_TESTS_EXPECT( d_tests_parses("not(a)",
                                        d_tests_apply(
                                            m::expr_op_kind::logical_not,
-                                           a)) &&
+                                           a))     &&
                         d_tests_parses("a and(b)",
                                        d_tests_apply(
                                            m::expr_op_kind::logical_and,
-                                           a, b)) &&
+                                           a, b))  &&
                         d_tests_parses("a mod(b)",
                                        d_tests_apply(m::expr_op_kind::mod,
                                                      a, b)),
@@ -1864,21 +1864,21 @@ namespace
                                            d_tests_apply(m::expr_op_kind::lt,
                                                          a, b),
                                            d_tests_apply(m::expr_op_kind::le,
-                                                         b, c))) &&
+                                                         b, c)))  &&
                         d_tests_parses("a = b = c",
                                        d_tests_apply(
                                            m::expr_op_kind::logical_and,
                                            d_tests_apply(m::expr_op_kind::eq,
                                                          a, b),
                                            d_tests_apply(m::expr_op_kind::eq,
-                                                         b, c))) &&
+                                                         b, c)))  &&
                         d_tests_parses("a < b > c",
                                        d_tests_apply(
                                            m::expr_op_kind::logical_and,
                                            d_tests_apply(m::expr_op_kind::lt,
                                                          a, b),
                                            d_tests_apply(m::expr_op_kind::gt,
-                                                         b, c))) &&
+                                                         b, c)))  &&
                         d_tests_parses("a >= b != c",
                                        d_tests_apply(
                                            m::expr_op_kind::logical_and,
@@ -1922,11 +1922,11 @@ namespace
                                        d_tests_apply(m::expr_op_kind::lt,
                                            d_tests_apply(m::expr_op_kind::lt,
                                                          a, b),
-                                           c)) &&
+                                           c))                    &&
                         d_tests_parses("a < (b < c)",
                                        d_tests_apply(m::expr_op_kind::lt, a,
                                            d_tests_apply(m::expr_op_kind::lt,
-                                                         b, c))) &&
+                                                         b, c)))  &&
                         d_tests_parses("(a < b) = (b < c)",
                                        d_tests_apply(m::expr_op_kind::eq,
                                            d_tests_apply(m::expr_op_kind::lt,
@@ -1945,7 +1945,7 @@ namespace
                                                    a, b),
                                                d_tests_apply(
                                                    m::expr_op_kind::lt,
-                                                   b, c)))) &&
+                                                   b, c))))    &&
                         d_tests_parses("f(a = b = c)",
                                        m::expr_call("f", {
                                            d_tests_apply(
@@ -1955,14 +1955,14 @@ namespace
                                                    a, b),
                                                d_tests_apply(
                                                    m::expr_op_kind::eq,
-                                                   b, c)) })) &&
+                                                   b, c)) }))  &&
                         d_tests_parses("a < not b < c",
                                        d_tests_apply(m::expr_op_kind::lt, a,
                                            d_tests_apply(
                                                m::expr_op_kind::logical_not,
                                                d_tests_apply(
                                                    m::expr_op_kind::lt,
-                                                   b, c)))) &&
+                                                   b, c))))    &&
                         d_tests_parses("a < not b < c < x",
                                        d_tests_apply(m::expr_op_kind::lt, a,
                                            d_tests_apply(
@@ -1983,14 +1983,14 @@ namespace
                                            d_tests_apply(m::expr_op_kind::mul,
                                                          n2, x),
                                            n3),
-                                       implied) &&
+                                       implied)  &&
                         d_tests_parses("x y = y x",
                                        d_tests_apply(m::expr_op_kind::eq,
                                            d_tests_apply(m::expr_op_kind::mul,
                                                          x, y),
                                            d_tests_apply(m::expr_op_kind::mul,
                                                          y, x)),
-                                       implied) &&
+                                       implied)  &&
                         d_tests_is_error(m::expr_parse("2 not x", implied),
                                          m::expr_status::unexpected_token,
                                          2,
@@ -2031,12 +2031,12 @@ namespace
                             m::expr_call("piecewise", {
                                 d_tests_apply(m::expr_op_kind::lt, x, n0),
                                 d_tests_apply(m::expr_op_kind::neg, x),
-                                x })) &&
+                                x }))                                      &&
                         d_tests_parses("piecewise(when(a, 1), when(b, 2))",
                                        m::expr_call("piecewise",
-                                                    { a, n1, b, n2 })) &&
+                                                    { a, n1, b, n2 }))     &&
                         d_tests_parses("piecewise(otherwise(5))",
-                                       m::expr_call("piecewise", { n5 })) &&
+                                       m::expr_call("piecewise", { n5 }))  &&
                         d_tests_parses("piecewise()",
                                        m::expr_call("piecewise", {})),
                         "piecewise(when(c, v), otherwise(d)): the call "
@@ -2070,22 +2070,22 @@ namespace
         D_TESTS_EXPECT( d_tests_is_error(m::expr_parse("piecewise(when(a))"),
                                          m::expr_status::wrong_arity,
                                          10,
-                                         "when takes 2 arguments, not 1") &&
+                                         "when takes 2 arguments, not 1")  &&
                         d_tests_is_error(m::expr_parse(
                                              "piecewise(when(a, b, x))"),
                                          m::expr_status::wrong_arity,
                                          10,
-                                         "when takes 2 arguments, not 3") &&
+                                         "when takes 2 arguments, not 3")  &&
                         d_tests_is_error(m::expr_parse("piecewise(when())"),
                                          m::expr_status::wrong_arity,
                                          10,
-                                         "when takes 2 arguments, not 0") &&
+                                         "when takes 2 arguments, not 0")  &&
                         d_tests_is_error(m::expr_parse(
                                              "piecewise(otherwise())"),
                                          m::expr_status::wrong_arity,
                                          10,
                                          "otherwise takes 1 argument, not "
-                                         "0") &&
+                                         "0")                              &&
                         d_tests_is_error(m::expr_parse(
                                              "piecewise(otherwise(1, 2))"),
                                          m::expr_status::wrong_arity,
@@ -2106,35 +2106,35 @@ namespace
                                          m::expr_status::unexpected_token,
                                          0,
                                          "when stands only as a whole "
-                                         "argument of piecewise") &&
+                                         "argument of piecewise")  &&
                         d_tests_is_error(m::expr_parse("1 + otherwise(a)"),
                                          m::expr_status::unexpected_token,
                                          4,
                                          "otherwise stands only as a whole "
-                                         "argument of piecewise") &&
+                                         "argument of piecewise")  &&
                         d_tests_is_error(m::expr_parse(
                                              "piecewise(when(a, b) + 1)"),
                                          m::expr_status::unexpected_token,
                                          10,
                                          "when stands only as a whole "
-                                         "argument of piecewise") &&
+                                         "argument of piecewise")  &&
                         d_tests_is_error(m::expr_parse(
                                              "piecewise((when(a, b)))"),
                                          m::expr_status::unexpected_token,
                                          11,
                                          "when stands only as a whole "
-                                         "argument of piecewise") &&
+                                         "argument of piecewise")  &&
                         d_tests_is_error(m::expr_parse(
                                              "piecewise(-when(a, b))"),
                                          m::expr_status::unexpected_token,
                                          11,
                                          "when stands only as a whole "
-                                         "argument of piecewise") &&
+                                         "argument of piecewise")  &&
                         d_tests_is_error(m::expr_parse("f(when(a, b))"),
                                          m::expr_status::unexpected_token,
                                          2,
                                          "when stands only as a whole "
-                                         "argument of piecewise") &&
+                                         "argument of piecewise")  &&
                         d_tests_is_error(m::expr_parse(
                                              "piecewise(when(otherwise(1), "
                                              "2))"),
@@ -2148,13 +2148,13 @@ namespace
                                              "piecewise(when(a), x)"),
                                          m::expr_status::wrong_arity,
                                          10,
-                                         "when takes 2 arguments, not 1") &&
+                                         "when takes 2 arguments, not 1")  &&
                         d_tests_is_error(m::expr_parse(
                                              "piecewise(when(a +, 1))"),
                                          m::expr_status::missing_operand,
                                          18,
                                          "an operand is missing before "
-                                         "','") &&
+                                         "','")                            &&
                         d_tests_is_error(m::expr_parse(
                                              "piecewise(x, when(a +, 1))"),
                                          m::expr_status::unexpected_token,
@@ -2190,10 +2190,10 @@ namespace
         const m::expr_result<m::expr_term> from_ended =
             m::expr_parse_tokens(ended);
 
-        D_TESTS_EXPECT( (from_tokens.is_ok()) &&
+        D_TESTS_EXPECT( (from_tokens.is_ok())               &&
                         (d_tests_same(from_tokens.value(),
-                                      d_tests_x_plus_1())) &&
-                        (from_ended.is_ok()) &&
+                                      d_tests_x_plus_1()))  &&
+                        (from_ended.is_ok())                &&
                         (d_tests_same(from_ended.value(),
                                       d_tests_x_plus_1())),
                         "x + 1 from its tokens, with an end token or not");
@@ -2209,17 +2209,17 @@ namespace
                                              { tok(number, "1/2", 0) }),
                                          m::expr_status::unexpected_token,
                                          0,
-                                         "unexpected '1/2'") &&
+                                         "unexpected '1/2'")  &&
                         d_tests_is_error(m::expr_parse_tokens(
                                              { tok(number, "-1", 0) }),
                                          m::expr_status::unexpected_token,
                                          0,
-                                         "unexpected '-1'") &&
+                                         "unexpected '-1'")   &&
                         d_tests_is_error(m::expr_parse_tokens(
                                              { tok(symbol, "%", 0) }),
                                          m::expr_status::unexpected_token,
                                          0,
-                                         "unexpected '%'") &&
+                                         "unexpected '%'")    &&
                         d_tests_is_error(m::expr_parse_tokens(
                                              { tok(m::expr_token_kind::open,
                                                    "{",
@@ -2233,14 +2233,14 @@ namespace
                                              { tok(symbol, "|", 0) }),
                                          m::expr_status::unexpected_token,
                                          0,
-                                         "unexpected '|'") &&
+                                         "unexpected '|'")  &&
                         d_tests_is_error(m::expr_parse_tokens(
                                              { tok(m::expr_token_kind::comma,
                                                    ",",
                                                    3) }),
                                          m::expr_status::unexpected_token,
                                          3,
-                                         "unexpected ','") &&
+                                         "unexpected ','")  &&
                         d_tests_is_error(m::expr_parse_tokens(
                                              { tok(m::expr_token_kind::
                                                        semicolon,
@@ -2294,12 +2294,12 @@ namespace
                                          m::expr_status::missing_operand,
                                          0,
                                          "an operand is missing at the "
-                                         "end") &&
+                                         "end")  &&
                         d_tests_is_error(m::expr_parse("1 +  "),
                                          m::expr_status::missing_operand,
                                          5,
                                          "an operand is missing at the "
-                                         "end") &&
+                                         "end")  &&
                         d_tests_is_error(m::expr_parse("x mod"),
                                          m::expr_status::missing_operand,
                                          5,
@@ -2320,15 +2320,15 @@ namespace
         D_TESTS_EXPECT( d_tests_is_error(m::expr_parse("(1 +"),
                                          m::expr_status::unbalanced,
                                          0,
-                                         "'(' is never closed") &&
+                                         "'(' is never closed")    &&
                         d_tests_is_error(m::expr_parse("(1 + (2"),
                                          m::expr_status::unbalanced,
                                          5,
-                                         "'(' is never closed") &&
+                                         "'(' is never closed")    &&
                         d_tests_is_error(m::expr_parse("1 + 2)"),
                                          m::expr_status::unbalanced,
                                          5,
-                                         "')' closes no bracket") &&
+                                         "')' closes no bracket")  &&
                         d_tests_is_error(m::expr_parse(")("),
                                          m::expr_status::unbalanced,
                                          0,
@@ -2338,23 +2338,23 @@ namespace
         D_TESTS_EXPECT( d_tests_is_error(m::expr_parse("(1 2)"),
                                          m::expr_status::unexpected_token,
                                          3,
-                                         "unexpected '2'") &&
+                                         "unexpected '2'")    &&
                         d_tests_is_error(m::expr_parse("1 2"),
                                          m::expr_status::unexpected_token,
                                          2,
-                                         "unexpected '2'") &&
+                                         "unexpected '2'")    &&
                         d_tests_is_error(m::expr_parse("* 2"),
                                          m::expr_status::unexpected_token,
                                          0,
-                                         "unexpected '*'") &&
+                                         "unexpected '*'")    &&
                         d_tests_is_error(m::expr_parse("1 * * 2"),
                                          m::expr_status::unexpected_token,
                                          4,
-                                         "unexpected '*'") &&
+                                         "unexpected '*'")    &&
                         d_tests_is_error(m::expr_parse("mod x"),
                                          m::expr_status::unexpected_token,
                                          0,
-                                         "unexpected 'mod'") &&
+                                         "unexpected 'mod'")  &&
                         d_tests_is_error(m::expr_parse("1.2.3"),
                                          m::expr_status::unexpected_token,
                                          3,
@@ -2370,12 +2370,12 @@ namespace
                                          m::expr_status::missing_operand,
                                          4,
                                          "an operand is missing before "
-                                         "','") &&
+                                         "','")  &&
                         d_tests_is_error(m::expr_parse("f(1,)"),
                                          m::expr_status::missing_operand,
                                          4,
                                          "an operand is missing before "
-                                         "')'") &&
+                                         "')'")  &&
                         d_tests_is_error(m::expr_parse("f(1 +)"),
                                          m::expr_status::missing_operand,
                                          5,
@@ -2386,15 +2386,15 @@ namespace
         D_TESTS_EXPECT( d_tests_is_error(m::expr_parse("(1, 2)"),
                                          m::expr_status::unexpected_token,
                                          2,
-                                         "unexpected ','") &&
+                                         "unexpected ','")  &&
                         d_tests_is_error(m::expr_parse("1, 2"),
                                          m::expr_status::unexpected_token,
                                          1,
-                                         "unexpected ','") &&
+                                         "unexpected ','")  &&
                         d_tests_is_error(m::expr_parse("!x"),
                                          m::expr_status::unexpected_token,
                                          0,
-                                         "unexpected '!'") &&
+                                         "unexpected '!'")  &&
                         d_tests_is_error(m::expr_parse("f (x"),
                                          m::expr_status::unbalanced,
                                          2,
@@ -2405,11 +2405,11 @@ namespace
         D_TESTS_EXPECT( d_tests_is_error(m::expr_parse("|x", bars),
                                          m::expr_status::unbalanced,
                                          0,
-                                         "'|' is never closed") &&
+                                         "'|' is never closed")  &&
                         d_tests_is_error(m::expr_parse("(|x)", bars),
                                          m::expr_status::unbalanced,
                                          1,
-                                         "'|' is never closed") &&
+                                         "'|' is never closed")  &&
                         d_tests_is_error(m::expr_parse("|x| |y|", bars),
                                          m::expr_status::unexpected_token,
                                          4,
@@ -2432,24 +2432,24 @@ namespace
                                          m::expr_status::missing_operand,
                                          3,
                                          "an operand is missing at the "
-                                         "end") &&
+                                         "end")               &&
                         d_tests_is_error(m::expr_parse("< a"),
                                          m::expr_status::unexpected_token,
                                          0,
-                                         "unexpected '<'") &&
+                                         "unexpected '<'")    &&
                         d_tests_is_error(m::expr_parse("a < < b"),
                                          m::expr_status::unexpected_token,
                                          4,
-                                         "unexpected '<'") &&
+                                         "unexpected '<'")    &&
                         d_tests_is_error(m::expr_parse("a and"),
                                          m::expr_status::missing_operand,
                                          5,
                                          "an operand is missing at the "
-                                         "end") &&
+                                         "end")               &&
                         d_tests_is_error(m::expr_parse("a not b"),
                                          m::expr_status::unexpected_token,
                                          2,
-                                         "unexpected 'not'") &&
+                                         "unexpected 'not'")  &&
                         d_tests_is_error(m::expr_parse("or b"),
                                          m::expr_status::unexpected_token,
                                          0,
@@ -2459,11 +2459,11 @@ namespace
         D_TESTS_EXPECT( d_tests_is_error(m::expr_parse("'"),
                                          m::expr_status::unexpected_token,
                                          0,
-                                         "unexpected '''") &&
+                                         "unexpected '''")  &&
                         d_tests_is_error(m::expr_parse("x + '"),
                                          m::expr_status::unexpected_token,
                                          4,
-                                         "unexpected '''") &&
+                                         "unexpected '''")  &&
                         d_tests_is_error(m::expr_parse("(')"),
                                          m::expr_status::unexpected_token,
                                          1,
@@ -2501,25 +2501,25 @@ namespace
 
         bars.absolute_bars = true;
 
-        D_TESTS_EXPECT( d_tests_renders("2*x^2+1", "2 * x ^ 2 + 1") &&
-                        d_tests_renders("x mod 3", "x mod 3") &&
+        D_TESTS_EXPECT( d_tests_renders("2*x^2+1", "2 * x ^ 2 + 1")  &&
+                        d_tests_renders("x mod 3", "x mod 3")        &&
                         d_tests_renders("((x))", "x"),
                         "infix with a space each side; no bracket kept "
                         "that needs none");
-        D_TESTS_EXPECT( d_tests_renders("-x^2", "-x ^ 2") &&
-                        d_tests_renders("(-x)^2", "(-x) ^ 2") &&
-                        d_tests_renders("2^-3", "2 ^ (-3)") &&
-                        d_tests_renders("-(a*b)", "-(a * b)") &&
-                        d_tests_renders("--x", "--x") &&
-                        d_tests_renders("a--b", "a - -b") &&
+        D_TESTS_EXPECT( d_tests_renders("-x^2", "-x ^ 2")      &&
+                        d_tests_renders("(-x)^2", "(-x) ^ 2")  &&
+                        d_tests_renders("2^-3", "2 ^ (-3)")    &&
+                        d_tests_renders("-(a*b)", "-(a * b)")  &&
+                        d_tests_renders("--x", "--x")          &&
+                        d_tests_renders("a--b", "a - -b")      &&
                         d_tests_renders("a*+b", "a * +b"),
                         "the unary - and + against their operands, "
                         "bracketed where they would regroup");
-        D_TESTS_EXPECT( d_tests_renders("a-(b-c)", "a - (b - c)") &&
-                        d_tests_renders("(a-b)-c", "a - b - c") &&
-                        d_tests_renders("(a^b)^c", "(a ^ b) ^ c") &&
-                        d_tests_renders("a^(b^c)", "a ^ b ^ c") &&
-                        d_tests_renders("a/(b*c)", "a / (b * c)") &&
+        D_TESTS_EXPECT( d_tests_renders("a-(b-c)", "a - (b - c)")  &&
+                        d_tests_renders("(a-b)-c", "a - b - c")    &&
+                        d_tests_renders("(a^b)^c", "(a ^ b) ^ c")  &&
+                        d_tests_renders("a^(b^c)", "a ^ b ^ c")    &&
+                        d_tests_renders("a/(b*c)", "a / (b * c)")  &&
                         d_tests_renders("(1+2)*3", "(1 + 2) * 3"),
                         "brackets on the side an operator does not group "
                         "to");
@@ -2533,76 +2533,76 @@ namespace
                         (m::expr_render(m::expr_number(m::value::ratio(1, 3),
                                                        "1/3")) == "(1/3)"),
                         "a literal no unsigned decimal, in brackets");
-        D_TESTS_EXPECT( d_tests_renders("sin(x)", "sin(x)") &&
-                        d_tests_renders("atan2(y,x)", "atan2(y, x)") &&
-                        d_tests_renders("f()", "f()") &&
-                        d_tests_renders("foo(a+b,-c)", "foo(a + b, -c)") &&
-                        d_tests_renders("sin(x)^2", "sin(x) ^ 2") &&
+        D_TESTS_EXPECT( d_tests_renders("sin(x)", "sin(x)")               &&
+                        d_tests_renders("atan2(y,x)", "atan2(y, x)")      &&
+                        d_tests_renders("f()", "f()")                     &&
+                        d_tests_renders("foo(a+b,-c)", "foo(a + b, -c)")  &&
+                        d_tests_renders("sin(x)^2", "sin(x) ^ 2")         &&
                         d_tests_renders("-f(x)", "-f(x)"),
                         "a call: its function's name and its arguments, a "
                         "primary, never bracketed");
-        D_TESTS_EXPECT( d_tests_renders("n!", "n!") &&
-                        d_tests_renders("(x+1)!", "(x + 1)!") &&
-                        d_tests_renders("(-x)!", "(-x)!") &&
-                        d_tests_renders("x!!", "x!!") &&
-                        d_tests_renders("2^3!", "2 ^ 3!") &&
-                        d_tests_renders("(2^3)!", "(2 ^ 3)!") &&
+        D_TESTS_EXPECT( d_tests_renders("n!", "n!")            &&
+                        d_tests_renders("(x+1)!", "(x + 1)!")  &&
+                        d_tests_renders("(-x)!", "(-x)!")      &&
+                        d_tests_renders("x!!", "x!!")          &&
+                        d_tests_renders("2^3!", "2 ^ 3!")      &&
+                        d_tests_renders("(2^3)!", "(2 ^ 3)!")  &&
                         d_tests_renders("-3!", "-3!"),
                         "the factorial after its operand, bracketed where "
                         "it would regroup");
         D_TESTS_EXPECT( d_tests_renders("2*pi*e", "2 * pi * e") &&
                         d_tests_renders("|x-1|", "abs(x - 1)", bars),
                         "a constant its name; bars the call abs");
-        D_TESTS_EXPECT( (m::expr_render(m::expr_term()).empty()) &&
+        D_TESTS_EXPECT( (m::expr_render(m::expr_term()).empty())   &&
                         (m::expr_render(d_tests_apply(
                              m::expr_op_kind::none,
                              d_tests_literal("1"),
-                             d_tests_literal("2"))) == "?(1, 2)") &&
+                             d_tests_literal("2"))) == "?(1, 2)")  &&
                         (m::expr_render(m::expr_application(
                              m::expr_op_kind::index,
                              std::vector<m::expr_term>())) == "?()"),
                         "a term made by default, the empty string; an "
                         "operator of no kind the table has, ?(1, 2), "
                         "indexing of no operand among them");
-        D_TESTS_EXPECT( d_tests_renders("a<b", "a < b") &&
-                        d_tests_renders("a!=b", "a != b") &&
-                        d_tests_renders("a<=b", "a <= b") &&
-                        d_tests_renders("a>=b", "a >= b") &&
-                        d_tests_renders("a=b", "a = b") &&
-                        d_tests_renders("a>b", "a > b") &&
+        D_TESTS_EXPECT( d_tests_renders("a<b", "a < b")                  &&
+                        d_tests_renders("a!=b", "a != b")                &&
+                        d_tests_renders("a<=b", "a <= b")                &&
+                        d_tests_renders("a>=b", "a >= b")                &&
+                        d_tests_renders("a=b", "a = b")                  &&
+                        d_tests_renders("a>b", "a > b")                  &&
                         d_tests_renders("x > 0 and x < 1",
-                                        "x > 0 and x < 1") &&
-                        d_tests_renders("a or b and c", "a or b and c") &&
+                                        "x > 0 and x < 1")               &&
+                        d_tests_renders("a or b and c", "a or b and c")  &&
                         d_tests_renders("(a or b) and c", "(a or b) and c"),
                         "the relations and logic as G5 spells them, "
                         "bracketed only where they would regroup");
-        D_TESTS_EXPECT( d_tests_renders("not(a)", "not a") &&
-                        d_tests_renders("not (a and b)", "not (a and b)") &&
-                        d_tests_renders("not a = b", "not a = b") &&
-                        d_tests_renders("-(not a)", "-(not a)") &&
-                        d_tests_renders("not -a", "not -a") &&
+        D_TESTS_EXPECT( d_tests_renders("not(a)", "not a")                 &&
+                        d_tests_renders("not (a and b)", "not (a and b)")  &&
+                        d_tests_renders("not a = b", "not a = b")          &&
+                        d_tests_renders("-(not a)", "-(not a)")            &&
+                        d_tests_renders("not -a", "not -a")                &&
                         d_tests_renders("a = not b", "a = (not b)"),
                         "not before its operand, spaced as a word");
-        D_TESTS_EXPECT( d_tests_renders("(a < b) < c", "(a < b) < c") &&
-                        d_tests_renders("a < (b < c)", "a < (b < c)") &&
-                        d_tests_renders("a < b <= c", "a < b and b <= c") &&
+        D_TESTS_EXPECT( d_tests_renders("(a < b) < c", "(a < b) < c")      &&
+                        d_tests_renders("a < (b < c)", "a < (b < c)")      &&
+                        d_tests_renders("a < b <= c", "a < b and b <= c")  &&
                         d_tests_renders("true and false", "true and false"),
                         "a relation of a relation, bracketed; a chain, as "
                         "its links");
         D_TESTS_EXPECT( d_tests_renders("piecewise(when(x<0,-x),otherwise(x))",
                                         "piecewise(when(x < 0, -x), "
-                                        "otherwise(x))") &&
+                                        "otherwise(x))")             &&
                         (m::expr_render(m::expr_call(
                              "piecewise",
                              { m::expr_variable("a"),
                                m::expr_variable("b"),
                                m::expr_variable("c") })) ==
-                             "piecewise(when(a, b), otherwise(c))") &&
+                             "piecewise(when(a, b), otherwise(c))")  &&
                         (m::expr_render(m::expr_call(
                              "piecewise",
                              { m::expr_variable("a"),
                                m::expr_variable("b") })) ==
-                             "piecewise(when(a, b))") &&
+                             "piecewise(when(a, b))")                &&
                         (m::expr_render(m::expr_call("piecewise", {})) ==
                              "piecewise()"),
                         "piecewise in its branches: its arguments two by "
@@ -2630,15 +2630,15 @@ namespace
     {
         const double inf = std::numeric_limits<double>::infinity();
 
-        D_TESTS_EXPECT( d_tests_renders_number(m::value(5), "5") &&
-                        d_tests_renders_number(m::value(-5), "(-5)") &&
+        D_TESTS_EXPECT( d_tests_renders_number(m::value(5), "5")      &&
+                        d_tests_renders_number(m::value(-5), "(-5)")  &&
                         d_tests_renders_number(
                             m::value(std::numeric_limits<dj_math_imax>::min()),
-                            "(-9223372036854775807 - 1)") &&
+                            "(-9223372036854775807 - 1)")             &&
                         d_tests_renders_number(m::value::ratio(1, 3),
-                                               "(1/3)") &&
+                                               "(1/3)")               &&
                         d_tests_renders_number(m::value::ratio(-1, 3),
-                                               "(-1/3)") &&
+                                               "(-1/3)")              &&
                         d_tests_renders_number(
                             m::value::ratio(
                                 std::numeric_limits<dj_math_imax>::min(),
@@ -2647,51 +2647,51 @@ namespace
                         "exact: an integer, a fraction, in brackets where "
                         "negative or a fraction; the least numerator as one "
                         "more less 1");
-        D_TESTS_EXPECT( d_tests_renders_number(m::value(0.1), "0.1") &&
-                        d_tests_renders_number(m::value(0.1f), "0.1") &&
-                        d_tests_renders_number(m::value(0.1L), "0.1") &&
-                        d_tests_renders_number(m::value(-2.5), "(-2.5)") &&
-                        d_tests_renders_number(m::value(1e30), "1e+30") &&
+        D_TESTS_EXPECT( d_tests_renders_number(m::value(0.1), "0.1")      &&
+                        d_tests_renders_number(m::value(0.1f), "0.1")     &&
+                        d_tests_renders_number(m::value(0.1L), "0.1")     &&
+                        d_tests_renders_number(m::value(-2.5), "(-2.5)")  &&
+                        d_tests_renders_number(m::value(1e30), "1e+30")   &&
                         d_tests_renders_number(m::value(-0.0), "(-0)"),
                         "floating: the shortest that reads back in its "
                         "type");
-        D_TESTS_EXPECT( d_tests_renders_number(m::value(inf), "inf") &&
-                        d_tests_renders_number(m::value(-inf), "(-inf)") &&
+        D_TESTS_EXPECT( d_tests_renders_number(m::value(inf), "inf")      &&
+                        d_tests_renders_number(m::value(-inf), "(-inf)")  &&
                         d_tests_renders_number(
                             m::value(std::numeric_limits<double>::quiet_NaN()),
-                            "nan") &&
+                            "nan")                                        &&
                         d_tests_renders_number(
                             m::value(std::numeric_limits<float>::
                                          infinity()),
-                            "inf") &&
+                            "inf")                                        &&
                         d_tests_renders_number(
                             m::value(-std::numeric_limits<long double>::
                                           infinity()),
-                            "(-inf)") &&
+                            "(-inf)")                                     &&
                         d_tests_renders_number(
                             m::value(std::numeric_limits<float>::
                                          quiet_NaN()),
-                            "nan") &&
+                            "nan")                                        &&
                         d_tests_renders_number(
                             m::value(std::numeric_limits<long double>::
                                          quiet_NaN()),
-                            "nan") &&
-                        d_tests_renders_number(m::value(true), "true") &&
-                        d_tests_renders_number(m::value(false), "false") &&
+                            "nan")                                        &&
+                        d_tests_renders_number(m::value(true), "true")    &&
+                        d_tests_renders_number(m::value(false), "false")  &&
                         d_tests_renders_number(m::value(), "none"),
                         "inf, nan, the booleans and none by name");
         D_TESTS_EXPECT( d_tests_renders_number(
                             m::value(D_MATH_VALUE_ERROR_DOMAIN),
-                            "domain_error") &&
+                            "domain_error")   &&
                         d_tests_renders_number(
                             m::value(D_MATH_VALUE_ERROR_POLE),
-                            "pole_error") &&
+                            "pole_error")     &&
                         d_tests_renders_number(
                             m::value(D_MATH_VALUE_ERROR_RANGE),
-                            "range_error") &&
+                            "range_error")    &&
                         d_tests_renders_number(
                             m::value(D_MATH_VALUE_ERROR_INVALID),
-                            "invalid_error") &&
+                            "invalid_error")  &&
                         d_tests_renders_number(
                             m::value(D_MATH_VALUE_ERROR_MEMORY),
                             "memory_error"),
@@ -2824,9 +2824,9 @@ namespace
                                                          _depth - 1);
 
         // the unary, not and the factorial, on one operand
-        if ( (kind == m::expr_op_kind::neg) ||
-             (kind == m::expr_op_kind::pos) ||
-             (kind == m::expr_op_kind::logical_not) ||
+        if ( (kind == m::expr_op_kind::neg)          ||
+             (kind == m::expr_op_kind::pos)          ||
+             (kind == m::expr_op_kind::logical_not)  ||
              (kind == m::expr_op_kind::factorial) )
         {
             return d_tests_apply(kind, left);
@@ -2961,12 +2961,12 @@ namespace
                 m::expr_evaluate<long double>(term, at);
             dj_math_imax whole = 0;
 
-            agree += ( ( (exact.is_ok()) &&
-                         (exact.value().to(whole)) &&
-                         (in_double.is_ok()) &&
+            agree += ( ( (exact.is_ok())                                  &&
+                         (exact.value().to(whole))                        &&
+                         (in_double.is_ok())                              &&
                          (d_tests_same_real(in_double.value() + 0.0,
-                                            static_cast<double>(whole))) &&
-                         (in_long.is_ok()) &&
+                                            static_cast<double>(whole)))  &&
+                         (in_long.is_ok())                                &&
                          (d_tests_same_real(in_long.value() + 0.0L,
                                             static_cast<long double>(
                                                 whole))) )

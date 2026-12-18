@@ -363,9 +363,9 @@ word_of(
 
         // a letter or a digit, after the gap before it
         if ( ( (c >= 'a') &&
-               (c <= 'z') ) ||
+               (c <= 'z') )  ||
              ( (c >= 'A') &&
-               (c <= 'Z') ) ||
+               (c <= 'Z') )  ||
              ( (c >= '0') &&
                (c <= '9') ) )
         {
@@ -794,9 +794,9 @@ struct DGenText
     std::string DGenSettings::* member;
 };
 
-// GRID_FLAGS
+// grid_flags
 //   constant: the grid's flags, as its Columns panel lists them.
-const DGridFlag GRID_FLAGS[] = {
+const DGridFlag grid_flags[] = {
     { "grid.show_indices", "Bit indices", &DGridSettings::show_indices, "" },
     { "grid.show_digits", "Digits in cells", &DGridSettings::show_digits,
       "" },
@@ -818,9 +818,9 @@ const DGridFlag GRID_FLAGS[] = {
     { "grid.full_names", "Macro names in the grid",
       &DGridSettings::full_names, "" } };
 
-// COLOUR_ROLES
+// colour_roles
 //   constant: the colours a role takes, the theme's while they are 0.
-const DColourRole COLOUR_ROLES[] = {
+const DColourRole colour_roles[] = {
     { "colours.accent", "Accent", &DColourSettings::accent },
     { "colours.empty_cell", "Empty cell", &DColourSettings::empty_cell },
     { "colours.collision", "Collision", &DColourSettings::collision },
@@ -829,9 +829,9 @@ const DColourRole COLOUR_ROLES[] = {
     { "colours.hover", "Hover", &DColourSettings::hover },
     { "colours.ghost", "Preview outline", &DColourSettings::ghost } };
 
-// GEN_FLAGS / GEN_TEXTS
+// gen_flags / gen_texts
 //   constants: the generator's flags and texts, as its panel lists them.
-const DGenFlag GEN_FLAGS[] = {
+const DGenFlag gen_flags[] = {
     { "gen.upper_hex", "Upper-case hex", &DGenSettings::upper_hex },
     { "gen.upper_suffix", "Upper-case suffix", &DGenSettings::upper_suffix },
     { "gen.pad", "Pad to the width", &DGenSettings::pad },
@@ -842,7 +842,7 @@ const DGenFlag GEN_FLAGS[] = {
     { "gen.sections", "Numbered sections", &DGenSettings::sections },
     { "gen.align", "Align values", &DGenSettings::align } };
 
-const DGenText GEN_TEXTS[] = {
+const DGenText gen_texts[] = {
     { "gen.file_name", "File name", &DGenSettings::file_name },
     { "gen.guard_name", "Guard (empty: derived)", &DGenSettings::guard_name },
     { "gen.name_space", "C++ namespace", &DGenSettings::name_space },
@@ -869,7 +869,7 @@ columns_part(
                            }));
 
     // each of the grid's flags
-    for (const DGridFlag& each : GRID_FLAGS)
+    for (const DGridFlag& each : grid_flags)
     {
         bool DGridSettings::* const member = each.member;
 
@@ -1029,7 +1029,7 @@ colours_part(
                             return _s.colours.range_alpha;
                         }));
     // each colour's role
-    for (const DColourRole& each : COLOUR_ROLES)
+    for (const DColourRole& each : colour_roles)
     {
         DRgba DColourSettings::* const member = each.member;
 
@@ -1165,7 +1165,7 @@ generator_part(
         { "none", "u", "ul", "ull" },
         [](DSheet& _s) -> DIntSuffix& { return _s.gen.suffix; }));
     // each of the generator's flags
-    for (const DGenFlag& each : GEN_FLAGS)
+    for (const DGenFlag& each : gen_flags)
     {
         bool DGenSettings::* const member = each.member;
 
@@ -1178,7 +1178,7 @@ generator_part(
     }
 
     // each of its texts
-    for (const DGenText& each : GEN_TEXTS)
+    for (const DGenText& each : gen_texts)
     {
         std::string DGenSettings::* const member = each.member;
 
@@ -1281,9 +1281,9 @@ separated_digits(
     for (std::size_t at = _at; at < _text.size(); ++at)
     {
         const char each  = _text[at];
-        const bool apart = ( (each == '_')            &&
-                             (last_digit)             &&
-                             (at + 1u < _text.size()) &&
+        const bool apart = ( (each == '_')             &&
+                             (last_digit)              &&
+                             (at + 1u < _text.size())  &&
                              (_text[at + 1u] != '_') );
 
         // a `_` not between two others
@@ -1357,8 +1357,8 @@ read_whole(
                                                   base);
 
     // every digit read, none of another base
-    if ( (digits.empty())           ||
-         (result.ec != std::errc()) ||
+    if ( (digits.empty())            ||
+         (result.ec != std::errc())  ||
          (result.ptr != end) )
     {
         return false;
@@ -1390,8 +1390,8 @@ read_real(
 )
 {
     // nothing, or a sign alone
-    if ( (_text.empty()) ||
-         (_text == "+")  ||
+    if ( (_text.empty())  ||
+         (_text == "+")   ||
          (_text == "-") )
     {
         return false;
@@ -1404,8 +1404,8 @@ read_real(
                                               end,
                                               _value);
 
-    return ( (found.ec == std::errc()) &&
-             (found.ptr == end)        &&
+    return ( (found.ec == std::errc())  &&
+             (found.ptr == end)         &&
              (std::isfinite(_value)) );
 }
 
@@ -1428,8 +1428,8 @@ read_real(
 )
 {
     // nothing, or a sign alone
-    if ( (_text.empty()) ||
-         (_text == "+")  ||
+    if ( (_text.empty())  ||
+         (_text == "+")   ||
          (_text == "-") )
     {
         return false;
@@ -1440,8 +1440,8 @@ read_real(
                                      &end);
 
     // not all of it read, or not finite
-    if ( (end == nullptr) ||
-         (*end != '\0')   ||
+    if ( (end == nullptr)  ||
+         (*end != '\0')    ||
          (!std::isfinite(value)) )
     {
         return false;
@@ -1503,18 +1503,18 @@ read_flag(
     double&            _value
 )
 {
-    static const char* const YES[] = { "true", "yes", "on", "1" };
-    static const char* const NO[]  = { "false", "no", "off", "0" };
+    static const char* const yes[] = { "true", "yes", "on", "1" };
+    static const char* const no[]  = { "false", "no", "off", "0" };
     const std::string        said  = lowered(_text);
 
     // each pair of words
     for (std::size_t i = 0; i < 4u; ++i)
     {
         // the word, or its opposite
-        if ( (said == YES[i]) ||
-             (said == NO[i]) )
+        if ( (said == yes[i]) ||
+             (said == no[i]) )
         {
-            _value = (said == YES[i]) ? 1.0 : 0.0;
+            _value = (said == yes[i]) ? 1.0 : 0.0;
 
             return true;
         }
@@ -1571,8 +1571,8 @@ read_colour(
     DRgba value = 0;
 
     // not a colour
-    if ( (_text.empty())   ||
-         (_text[0] != '#') ||
+    if ( (_text.empty())    ||
+         (_text[0] != '#')  ||
          (!parse_rgba(_text,
                       value)) )
     {
@@ -1684,17 +1684,17 @@ is_preference(
     const std::string& _path
 )
 {
-    // CONTENT
+    // content
     //   constant: the sheet's settings that are its content, not how it is
     // drawn or written: they stay with the sheet.
-    static const char* const CONTENT[] = {
+    static const char* const content[] = {
         "sheet.title", "sheet.width", "sheet.prefix", "sheet.suffix",
         "sheet.trim_both", "sheet.trim_left", "sheet.trim_right",
         "sheet.environment", "gen.file_name", "gen.guard_name",
         "gen.name_space" };
 
     // each content path
-    for (const char* each : CONTENT)
+    for (const char* each : content)
     {
         // content, not a preference
         if (_path == each)
@@ -1798,8 +1798,8 @@ set_setting(
 
         case DSettingKind::real:
             read = ( (read_real(_value,
-                                value))      &&
-                     (value >= _setting.low) &&
+                                value))       &&
+                     (value >= _setting.low)  &&
                      (value <= _setting.high) );
             break;
 
@@ -1936,10 +1936,10 @@ member_of(
                                               end,
                                               index);
 
-    return ( (_value.type == DJsonType::array) &&
-             (!_step.empty())                  &&
-             (read.ec == std::errc())          &&
-             (read.ptr == end)                 &&
+    return ( (_value.type == DJsonType::array)  &&
+             (!_step.empty())                   &&
+             (read.ec == std::errc())           &&
+             (read.ptr == end)                  &&
              (index < _value.items.size()) )
            ? &_value.items[index]
            : nullptr;

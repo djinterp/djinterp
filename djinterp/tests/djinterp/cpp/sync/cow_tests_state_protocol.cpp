@@ -97,8 +97,8 @@ bool tests_state_write_mutates_and_bumps_the_version()
     // a write() that changes nothing still bumps
     const int seen = state.write();
 
-    return ( mutated                  &&
-             (seen == 2)              &&
+    return ( mutated      &&
+             (seen == 2)  &&
              (state.version() == 2) );
 }
 
@@ -128,9 +128,9 @@ bool tests_state_write_without_a_snapshot_does_not_clone()
         state.write().first = i;
     }
 
-    return ( (probe_copies().load() == copies_before) &&
-             (&state.read() == address)               &&
-             (state.read().first == 100)              &&
+    return ( (probe_copies().load() == copies_before)  &&
+             (&state.read() == address)                &&
+             (state.read().first == 100)               &&
              (state.version() == 100) );
 }
 
@@ -156,10 +156,10 @@ bool tests_state_snapshot_shares_the_block()
 
     DImmutableSnapshot<tracked> snapshot = state.snapshot();
 
-    return ( (probe_copies().load() == copies_before) &&
-             (snapshot.use_count() == 2)              &&
-             (&snapshot.get() == &state.read())       &&
-             (snapshot.get().first == 5)              &&
+    return ( (probe_copies().load() == copies_before)  &&
+             (snapshot.use_count() == 2)               &&
+             (&snapshot.get() == &state.read())        &&
+             (snapshot.get().first == 5)               &&
              (snapshot.version() == 1) );
 }
 
@@ -189,19 +189,19 @@ bool tests_state_write_after_a_snapshot_clones()
     state.write().first = 2;                    // shared -> must clone
 
     const bool cloned_once =
-        ( (probe_copies().load() == (copies_before + 1)) &&
-          (&state.read() != shared_address)              &&
-          (&snapshot.get() == shared_address)            &&
-          (state.read().first == 2)                      &&
-          (snapshot.get().first == 1)                    &&
+        ( (probe_copies().load() == (copies_before + 1))  &&
+          (&state.read() != shared_address)               &&
+          (&snapshot.get() == shared_address)             &&
+          (state.read().first == 2)                       &&
+          (snapshot.get().first == 1)                     &&
           (snapshot.use_count() == 1) );
 
     // ...and the state is unique again, so the next write is free
     state.write().first = 3;
 
-    return ( cloned_once                              &&
-             (probe_copies().load() == (copies_before + 1)) &&
-             (state.read().first == 3)                &&
+    return ( cloned_once                                     &&
+             (probe_copies().load() == (copies_before + 1))  &&
+             (state.read().first == 3)                       &&
              (snapshot.get().first == 1) );
 }
 
@@ -233,10 +233,10 @@ bool tests_state_snapshot_is_isolated_from_later_writes()
         state.write().first = i;
     }
 
-    return ( (probe_copies().load() == (copies_before + 1)) &&
-             (snapshot.get().first == 7)                    &&
-             (snapshot.get().second == 7)                   &&
-             (&snapshot.get() == frozen)                    &&
+    return ( (probe_copies().load() == (copies_before + 1))  &&
+             (snapshot.get().first == 7)                     &&
+             (snapshot.get().second == 7)                    &&
+             (&snapshot.get() == frozen)                     &&
              (state.read().first == 100) );
 }
 
@@ -265,10 +265,10 @@ bool tests_state_snapshot_pins_its_version()
     state.write() = 3;
     state.write() = 4;                          // version 4
 
-    return ( stamped_on_arrival     &&
-             (snapshot.version() == 2) &&
-             (state.version() == 4)    &&
-             (snapshot.get() == 2)     &&
+    return ( stamped_on_arrival         &&
+             (snapshot.version() == 2)  &&
+             (state.version() == 4)     &&
+             (snapshot.get() == 2)      &&
              (state.read() == 4) );
 }
 
@@ -308,8 +308,8 @@ bool tests_state_modify_runs_under_the_write_lock()
 
     prober.join();
 
-    return ( (!took_the_lock.load()) &&
-             (state.read() == 1)     &&
+    return ( (!took_the_lock.load())  &&
+             (state.read() == 1)      &&
              (state.version() == 1) );
 }
 
@@ -334,8 +334,8 @@ bool tests_state_modify_returns_the_callables_result()
                                           return was;
                                       });
 
-    return ( (previous == 10)       &&
-             (state.read() == 20)   &&
+    return ( (previous == 10)      &&
+             (state.read() == 20)  &&
              (state.version() == 1) );
 }
 
@@ -357,8 +357,8 @@ bool tests_state_modify_accepts_a_void_callable()
                      _value.second = 9;
                  });
 
-    return ( (state.read().first == 9)  &&
-             (state.read().second == 9) &&
+    return ( (state.read().first == 9)   &&
+             (state.read().second == 9)  &&
              (state.version() == 1) );
 }
 
@@ -384,8 +384,8 @@ bool tests_state_modify_bumps_the_version()
     // a modify that mutates nothing STILL bumps
     state.modify([](int& _value) { (void)_value; });
 
-    return ( two_mutations         &&
-             (state.read() == 2)   &&
+    return ( two_mutations        &&
+             (state.read() == 2)  &&
              (state.version() == 3) );
 }
 
@@ -410,18 +410,18 @@ bool tests_state_replace_swaps_the_whole_value()
     state.replace(source);                      // copies
 
     const bool copied_in =
-        ( (probe_copies().load() == 1)   &&
-          (&state.read() != original)    &&
-          (state.read().first == 2)      &&
+        ( (probe_copies().load() == 1)  &&
+          (&state.read() != original)   &&
+          (state.read().first == 2)     &&
           (state.version() == 1) );
 
     const long moves_before = probe_moves().load();
 
     state.replace(tracked(3, 3));                // moves
 
-    return ( copied_in                                &&
-             (probe_moves().load() == (moves_before + 1)) &&
-             (state.read().first == 3)                &&
+    return ( copied_in                                     &&
+             (probe_moves().load() == (moves_before + 1))  &&
+             (state.read().first == 3)                     &&
              (state.version() == 2) );
 }
 
@@ -448,13 +448,13 @@ bool tests_state_replace_leaves_old_snapshots_valid()
 
     state.replace(tracked(8, 9));
 
-    return ( (snapshot.get().first == 1)    &&
-             (snapshot.get().second == 2)   &&
-             (&snapshot.get() == old_block) &&
-             (snapshot.version() == 0)      &&
-             (snapshot.use_count() == 1)    &&
-             (state.read().first == 8)      &&
-             (&state.read() != old_block)   &&
+    return ( (snapshot.get().first == 1)     &&
+             (snapshot.get().second == 2)    &&
+             (&snapshot.get() == old_block)  &&
+             (snapshot.version() == 0)       &&
+             (snapshot.use_count() == 1)     &&
+             (state.read().first == 8)       &&
+             (&state.read() != old_block)    &&
              (state.version() == 1) );
 }
 
@@ -513,10 +513,10 @@ bool tests_state_read_and_write_return_unguarded_references()
 
     state.replace(tracked(3, 4));       // would have invalidated a reference
 
-    return ( read_returns_a_reference          &&
-             write_returns_a_reference         &&
-             modify_returns_the_callables_type &&
-             (held.get().first == 1)           &&
+    return ( read_returns_a_reference           &&
+             write_returns_a_reference          &&
+             modify_returns_the_callables_type  &&
+             (held.get().first == 1)            &&
              (state.read().first == 3) );
 }
 

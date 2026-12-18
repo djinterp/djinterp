@@ -207,8 +207,7 @@ bool tests_make_scope_guard_deduces_the_callable()
     int calls = 0;
 
     {
-        auto guard = make_scope_guard(
-            [&calls]() { ++calls; });
+        auto guard = make_scope_guard([&calls]() { ++calls; });
         (void)guard;
     }
 

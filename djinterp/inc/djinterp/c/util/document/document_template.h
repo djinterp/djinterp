@@ -42,13 +42,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/c/util/document/document_template.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.10
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 /*
@@ -108,6 +108,9 @@ TABLE OF CONTENTS
 
 
 D_EXTERN_C_BEGIN
+
+// forward declarations
+struct dj_doc_template_element;  // 2.2's list names it before 2.3 defines it
 
 
 //==============================================================================
@@ -212,8 +215,6 @@ enum dj_doc_element_kind
     D_DOC_ELEMENT_REPEAT     = 8,
     D_DOC_ELEMENT_SLOT       = 9
 };
-
-struct dj_doc_template_element;
 
 // 2.2    dj_doc_elements
 //------------------------------------------------------------------------------

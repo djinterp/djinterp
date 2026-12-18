@@ -55,13 +55,13 @@
 // each defines its guard before its floor. A guard counts under its name
 // before ruling #71 or after it.
 #if ( ( defined(DJINTERP_PARSE_EXPRESSION_EXPRESSION_HPP)         ||         \
-        defined(DJINTERP_PARSE_EXPRESSION_HPP) )                  &&         \
+        defined(DJINTERP_PARSE_EXPRESSION_HPP) )         &&                  \
       ( defined(DJINTERP_PARSE_EXPRESSION_EXPRESSION_OPS_HPP)     ||         \
-        defined(DJINTERP_PARSE_EXPRESSION_OPS_HPP) )              &&         \
+        defined(DJINTERP_PARSE_EXPRESSION_OPS_HPP) )     &&                  \
       ( defined(DJINTERP_PARSE_EXPRESSION_EXPRESSION_PARSE_HPP)   ||         \
-        defined(DJINTERP_PARSE_EXPRESSION_PARSE_HPP) )            &&         \
+        defined(DJINTERP_PARSE_EXPRESSION_PARSE_HPP) )   &&                  \
       ( defined(DJINTERP_PARSE_EXPRESSION_EXPRESSION_RENDER_HPP)  ||         \
-        defined(DJINTERP_PARSE_EXPRESSION_RENDER_HPP) )           &&         \
+        defined(DJINTERP_PARSE_EXPRESSION_RENDER_HPP) )  &&                  \
       ( defined(DJINTERP_PARSE_EXPRESSION_EXPRESSION_STATIC_HPP)  ||         \
         defined(DJINTERP_PARSE_EXPRESSION_STATIC_HPP) ) )
     #define D_TESTS_MODULE_READ 1
@@ -441,10 +441,10 @@ namespace
         const std::string& _word
     )
     {
-        return ( (_word == "not")     ||
-                 (_word == "and")     ||
-                 (_word == "pi")      ||
-                 (_word == "abs")     ||
+        return ( (_word == "not")  ||
+                 (_word == "and")  ||
+                 (_word == "pi")   ||
+                 (_word == "abs")  ||
                  (_word == "squared") );
     }
 
@@ -458,13 +458,13 @@ namespace
     {
         const char first = _token.text[0];
 
-        return ( t_is_digit(first)                    ||
+        return ( t_is_digit(first)                 ||
                  ( t_is_letter(first)                 &&
-                   (!t_is_keyword(_token.text)) )     ||
-                 (_token.text == "pi")                ||
-                 (_token.text == "squared")           ||
-                 (_token.text == "!")                 ||
-                 (_token.text == "%")                 ||
+                   (!t_is_keyword(_token.text)) )  ||
+                 (_token.text == "pi")             ||
+                 (_token.text == "squared")        ||
+                 (_token.text == "!")              ||
+                 (_token.text == "%")              ||
                  (_token.text == ")") );
     }
 
@@ -671,13 +671,13 @@ namespace
                                               dj::DFixInfix, "<>", true,
                                               true, true);
 
-        D_TESTS_EXPECT( (plain.m_arity == 0)                &&
-                        (plain.m_precedence == 0)           &&
-                        (plain.m_assoc == dj::DAssocNone)   &&
-                        (plain.m_fix == dj::DFixNullary)    &&
-                        (!plain.m_commutative)              &&
-                        (!plain.m_associative)              &&
-                        (!plain.m_idempotent)               &&
+        D_TESTS_EXPECT( (plain.m_arity == 0)               &&
+                        (plain.m_precedence == 0)          &&
+                        (plain.m_assoc == dj::DAssocNone)  &&
+                        (plain.m_fix == dj::DFixNullary)   &&
+                        (!plain.m_commutative)             &&
+                        (!plain.m_associative)             &&
+                        (!plain.m_idempotent)              &&
                         (std::string(plain.m_spelling).empty()),
                         "a descriptor by default: nullary, nothing set");
         D_TESTS_EXPECT( (binary.m_arity == 2)               &&
@@ -687,41 +687,41 @@ namespace
                         (!binary.m_commutative)             &&
                         (std::string(binary.m_spelling).empty()),
                         "a descriptor of an arity: infix, left, no flags");
-        D_TESTS_EXPECT( (flagged.m_assoc == dj::DAssocRight)    &&
-                        (std::string(flagged.m_spelling) == "<>") &&
-                        (flagged.m_commutative)                 &&
-                        (flagged.m_associative)                 &&
+        D_TESTS_EXPECT( (flagged.m_assoc == dj::DAssocRight)       &&
+                        (std::string(flagged.m_spelling) == "<>")  &&
+                        (flagged.m_commutative)                    &&
+                        (flagged.m_associative)                    &&
                         (flagged.m_idempotent),
                         "a descriptor with every field given");
 
         const dj::DOperatorSignature<t_op> none;
 
-        D_TESTS_EXPECT( (none.empty())                          &&
-                        (none.size() == 0)                      &&
-                        (none.describe(t_op_add) == D_NULLPTR)  &&
-                        (none.index_of(t_op_add) == dj::lookup_npos) &&
+        D_TESTS_EXPECT( (none.empty())                                &&
+                        (none.size() == 0)                            &&
+                        (none.describe(t_op_add) == D_NULLPTR)        &&
+                        (none.index_of(t_op_add) == dj::lookup_npos)  &&
                         (!none.has(t_op_add)),
                         "an empty signature describes nothing");
-        D_TESTS_EXPECT( (!g_signature.empty())              &&
-                        (g_signature.size() == T_ROW_COUNT) &&
+        D_TESTS_EXPECT( (!g_signature.empty())               &&
+                        (g_signature.size() == T_ROW_COUNT)  &&
                         (g_signature.entries()[0].key == t_op_add),
                         "the signature: one entry a row, in order");
 
         const dj::DOperatorDescriptor* power = g_signature.describe(t_op_pow);
 
         D_TESTS_EXPECT( (power != D_NULLPTR)                 &&
-                        (power->m_arity == 2)                  &&
-                        (power->m_precedence == 40)            &&
-                        (power->m_assoc == dj::DAssocRight)    &&
-                        (power->m_fix == dj::DFixInfix)        &&
+                        (power->m_arity == 2)                &&
+                        (power->m_precedence == 40)          &&
+                        (power->m_assoc == dj::DAssocRight)  &&
+                        (power->m_fix == dj::DFixInfix)      &&
                         (std::string(power->m_spelling) == "^"),
                         "describe: the power's row");
         D_TESTS_EXPECT( (g_signature.index_of(t_op_pi) == 11) &&
                         (g_signature.has(t_op_abs)),
                         "index_of and has: a hit");
-        D_TESTS_EXPECT( (g_signature.describe(t_op_unknown) == D_NULLPTR)   &&
+        D_TESTS_EXPECT( (g_signature.describe(t_op_unknown) == D_NULLPTR)  &&
                         (g_signature.index_of(t_op_unknown) ==
-                             dj::lookup_npos)                               &&
+                             dj::lookup_npos)                              &&
                         (!g_signature.has(t_op_unknown)),
                         "describe, index_of and has: a miss");
 
@@ -730,8 +730,8 @@ namespace
         twice.define(t_op_add, dj::DOperatorDescriptor(2, 1))
              .define(t_op_add, dj::DOperatorDescriptor(2, 2));
 
-        D_TESTS_EXPECT( (twice.size() == 2) &&
-                        (twice.describe(t_op_add)->m_precedence == 1) &&
+        D_TESTS_EXPECT( (twice.size() == 2)                            &&
+                        (twice.describe(t_op_add)->m_precedence == 1)  &&
                         (twice.index_of(t_op_add) == 0),
                         "define chains; of two entries the first wins");
 
@@ -778,21 +778,21 @@ namespace
         D_TESTS_EXPECT( (dj::is_leaf<t_op, t_atom>(leaf)) &&
                         (dj::atom_of<t_op, t_atom>(leaf) == "x"),
                         "a leaf: its atom");
-        D_TESTS_EXPECT( (!dj::is_leaf<t_op, t_atom>(pi))                    &&
-                        (dj::operator_of<t_op, t_atom>(pi) == t_op_pi)      &&
+        D_TESTS_EXPECT( (!dj::is_leaf<t_op, t_atom>(pi))                &&
+                        (dj::operator_of<t_op, t_atom>(pi) == t_op_pi)  &&
                         (dj::children_of<t_op, t_atom>(pi).empty()),
                         "a nullary application: no children");
-        D_TESTS_EXPECT( (dj::operator_of<t_op, t_atom>(neg) == t_op_neg) &&
-                        (dj::children_of<t_op, t_atom>(neg).size() == 1) &&
+        D_TESTS_EXPECT( (dj::operator_of<t_op, t_atom>(neg) == t_op_neg)  &&
+                        (dj::children_of<t_op, t_atom>(neg).size() == 1)  &&
                         (t_same(dj::children_of<t_op, t_atom>(neg)[0], leaf)),
                         "a unary application: its child");
         D_TESTS_EXPECT( (dj::children_of<t_op, t_atom>(sum).size() == 2) &&
                         (dj::atom_of<t_op, t_atom>(
                              dj::children_of<t_op, t_atom>(sum)[1]) == "1"),
                         "a binary application: its children, in order");
-        D_TESTS_EXPECT( (dj::children_of<t_op, t_atom>(wide).size() == 3) &&
+        D_TESTS_EXPECT( (dj::children_of<t_op, t_atom>(wide).size() == 3)     &&
                         (dj::atom_of<t_op, t_atom>(
-                             dj::children_of<t_op, t_atom>(wide)[2]) == "z") &&
+                             dj::children_of<t_op, t_atom>(wide)[2]) == "z")  &&
                         (wide.out().arity() == 3),
                         "an application of a vector of children");
 
@@ -821,8 +821,8 @@ namespace
 
 #if ( defined(D_ENV_CPP_FEATURE_LANG_CONCEPTS) &&                             \
       (D_ENV_CPP_FEATURE_LANG_CONCEPTS == 1) )
-        D_STATIC_ASSERT( (dj::Expression<t_expr>) &&
-                         (dj::ExprLayer<t_expr::layer_type>) &&
+        D_STATIC_ASSERT( (dj::Expression<t_expr>)             &&
+                         (dj::ExprLayer<t_expr::layer_type>)  &&
                          (!dj::Expression<int>),
                          "the concepts");
 #endif
@@ -850,8 +850,8 @@ namespace
                   L("1")),
                A1(t_op_fact, A0(t_op_pi)));
 
-        D_TESTS_EXPECT( (t_value(L("10")) == 10) &&
-                        (t_value(A0(t_op_pi)) == 3) &&
+        D_TESTS_EXPECT( (t_value(L("10")) == 10)     &&
+                        (t_value(A0(t_op_pi)) == 3)  &&
                         (t_value(term) == 3),
                         "evaluate: a leaf, a nullary application, a term");
 
@@ -877,30 +877,30 @@ namespace
         D_TESTS_EXPECT( (polish == "(- (+ (* 2 (^ x 2)) 1) (! (pi)))"),
                         "evaluate: children folded first, in order");
 
-        D_TESTS_EXPECT( (dj::size<t_op, t_atom>(L("x")) == 1)          &&
-                        (dj::size<t_op, t_atom>(A0(t_op_pi)) == 1)     &&
+        D_TESTS_EXPECT( (dj::size<t_op, t_atom>(L("x")) == 1)       &&
+                        (dj::size<t_op, t_atom>(A0(t_op_pi)) == 1)  &&
                         (dj::size<t_op, t_atom>(term) == 10),
                         "size: every node");
-        D_TESTS_EXPECT( (dj::depth<t_op, t_atom>(L("x")) == 1)         &&
-                        (dj::depth<t_op, t_atom>(A0(t_op_pi)) == 1)    &&
+        D_TESTS_EXPECT( (dj::depth<t_op, t_atom>(L("x")) == 1)       &&
+                        (dj::depth<t_op, t_atom>(A0(t_op_pi)) == 1)  &&
                         (dj::depth<t_op, t_atom>(term) == 5),
                         "depth: the longest path");
 
         const std::vector<t_atom> atoms = dj::atoms<t_op, t_atom>(term);
         const std::vector<t_op>   ops   = dj::operators<t_op, t_atom>(term);
 
-        D_TESTS_EXPECT( (atoms.size() == 4) &&
-                        (atoms[0] == "2")   &&
-                        (atoms[1] == "x")   &&
-                        (atoms[2] == "2")   &&
+        D_TESTS_EXPECT( (atoms.size() == 4)  &&
+                        (atoms[0] == "2")    &&
+                        (atoms[1] == "x")    &&
+                        (atoms[2] == "2")    &&
                         (atoms[3] == "1"),
                         "atoms: every leaf's, in order");
-        D_TESTS_EXPECT( (ops.size() == 6)        &&
-                        (ops[0] == t_op_sub)     &&
-                        (ops[1] == t_op_add)     &&
-                        (ops[2] == t_op_mul)     &&
-                        (ops[3] == t_op_pow)     &&
-                        (ops[4] == t_op_fact)    &&
+        D_TESTS_EXPECT( (ops.size() == 6)      &&
+                        (ops[0] == t_op_sub)   &&
+                        (ops[1] == t_op_add)   &&
+                        (ops[2] == t_op_mul)   &&
+                        (ops[3] == t_op_pow)   &&
+                        (ops[4] == t_op_fact)  &&
                         (ops[5] == t_op_pi),
                         "operators: each ahead of its children's");
         D_TESTS_EXPECT( (dj::atoms<t_op, t_atom>(A0(t_op_pi)).empty()) &&
@@ -911,13 +911,13 @@ namespace
                         (t_same(A2(t_op_add, L("x"), L("1")),
                                 A2(t_op_add, L("x"), L("1")))),
                         "structural_equal: a term and its like");
-        D_TESTS_EXPECT( (!t_same(L("x"), L("y")))                          &&
-                        (!t_same(L("x"), A1(t_op_neg, L("x"))))            &&
-                        (!t_same(A1(t_op_neg, L("x")), L("x")))            &&
+        D_TESTS_EXPECT( (!t_same(L("x"), L("y")))                &&
+                        (!t_same(L("x"), A1(t_op_neg, L("x"))))  &&
+                        (!t_same(A1(t_op_neg, L("x")), L("x")))  &&
                         (!t_same(A2(t_op_add, L("x"), L("1")),
-                                 A2(t_op_sub, L("x"), L("1"))))            &&
+                                 A2(t_op_sub, L("x"), L("1"))))  &&
                         (!t_same(A2(t_op_add, L("x"), L("1")),
-                                 A2(t_op_add, L("x"), L("2"))))            &&
+                                 A2(t_op_add, L("x"), L("2"))))  &&
                         (!t_same(A1(t_op_neg, L("x")),
                                  A2(t_op_neg, L("x"), L("x")))),
                         "structural_equal: an atom, a kind of node, an "
@@ -930,9 +930,9 @@ namespace
                         (!dj::contains_operator<t_op, t_atom>(L("x"),
                                                               t_op_neg)),
                         "contains_operator");
-        D_TESTS_EXPECT( (dj::contains_atom<t_op, t_atom>(term, "x"))  &&
-                        (dj::contains_atom<t_op, t_atom>(term, "1"))  &&
-                        (!dj::contains_atom<t_op, t_atom>(term, "y")) &&
+        D_TESTS_EXPECT( (dj::contains_atom<t_op, t_atom>(term, "x"))   &&
+                        (dj::contains_atom<t_op, t_atom>(term, "1"))   &&
+                        (!dj::contains_atom<t_op, t_atom>(term, "y"))  &&
                         (!dj::contains_atom<t_op, t_atom>(A0(t_op_pi),
                                                           "x")),
                         "contains_atom");
@@ -1022,10 +1022,10 @@ namespace
                                         });
         const std::vector<long> numbers = dj::atoms<t_op, long>(valued);
 
-        D_TESTS_EXPECT( (numbers.size() == 3) &&
-                        (numbers[0] == 2)     &&
-                        (numbers[1] == 3)     &&
-                        (numbers[2] == 1)     &&
+        D_TESTS_EXPECT( (numbers.size() == 3)  &&
+                        (numbers[0] == 2)      &&
+                        (numbers[1] == 3)      &&
+                        (numbers[2] == 1)      &&
                         (dj::operators<t_op, long>(valued).size() == 2),
                         "map_atoms: each atom mapped, the shape kept");
 
@@ -1037,9 +1037,9 @@ namespace
                                             });
         const std::vector<int> ids = dj::operators<int, t_atom>(renumbered);
 
-        D_TESTS_EXPECT( (ids.size() == 2)          &&
-                        (ids[0] == 100 + t_op_mul) &&
-                        (ids[1] == 100 + t_op_add) &&
+        D_TESTS_EXPECT( (ids.size() == 2)           &&
+                        (ids[0] == 100 + t_op_mul)  &&
+                        (ids[1] == 100 + t_op_add)  &&
                         (dj::atoms<int, t_atom>(renumbered).size() == 3),
                         "map_operators: each operator mapped, the shape "
                         "kept");
@@ -1059,12 +1059,11 @@ namespace
 
         // (1 + 2) * (3 + 4) + x: one pass folds the numbers, bottom up,
         // and a second changes nothing
-        const t_expr numbers_term =
-            A2(t_op_add,
-               A2(t_op_mul,
-                  A2(t_op_add, L("1"), L("2")),
-                  A2(t_op_add, L("3"), L("4"))),
-               L("x"));
+        const t_expr numbers_term = A2(t_op_add,
+                                       A2(t_op_mul,
+                                          A2(t_op_add, L("1"), L("2")),
+                                          A2(t_op_add, L("3"), L("4"))),
+                                       L("x"));
         const t_expr folded =
             dj::rewrite_to_fixpoint<t_op, t_atom>(numbers_term, &t_fold_rule);
 
@@ -1165,13 +1164,13 @@ namespace
         const t_annotated sizes =
             t_annotate(A2(t_op_mul, L("x"), A2(t_op_add, L("y"), L("1"))));
 
-        D_TESTS_EXPECT( (sizes.head() == 5)                                 &&
-                        (sizes.unwrap().is_apply())                         &&
-                        (sizes.unwrap().op() == t_op_mul)                   &&
-                        (sizes.unwrap().children().size() == 2)             &&
-                        (sizes.unwrap().children()[0]->head() == 1)         &&
+        D_TESTS_EXPECT( (sizes.head() == 5)                          &&
+                        (sizes.unwrap().is_apply())                  &&
+                        (sizes.unwrap().op() == t_op_mul)            &&
+                        (sizes.unwrap().children().size() == 2)      &&
+                        (sizes.unwrap().children()[0]->head() == 1)  &&
                         (sizes.unwrap().children()[0]->unwrap().atom() ==
-                             "x")                                           &&
+                             "x")                                    &&
                         (sizes.unwrap().children()[1]->head() == 3),
                         "an annotated term: each node its size");
 
@@ -1182,8 +1181,8 @@ namespace
                                return 2 * static_cast<long>(_size);
                            });
 
-        D_TESTS_EXPECT( (doubled.head() == 10)                              &&
-                        (doubled.unwrap().children()[1]->head() == 6)       &&
+        D_TESTS_EXPECT( (doubled.head() == 10)                         &&
+                        (doubled.unwrap().children()[1]->head() == 6)  &&
                         (doubled.unwrap().children()[1]->unwrap()
                              .children()[1]->head() == 2),
                         "cofree_map: every head mapped, the shape kept");
@@ -1412,14 +1411,14 @@ namespace
         const dj::parse::DParseResult<t_expr> trailing =
             dj::parse_expression(rest, g_grammar);
 
-        D_TESTS_EXPECT( (product.ok())                                       &&
+        D_TESTS_EXPECT( (product.ok())                          &&
                         (t_same(product.value(),
-                                A2(t_op_mul, L("2"), L("3"))))               &&
-                        (middle.m_offset == 5)                                 &&
+                                A2(t_op_mul, L("2"), L("3"))))  &&
+                        (middle.m_offset == 5)                  &&
                         (middle.at_end()),
                         "parse: over a cursor, from an offset to a length");
-        D_TESTS_EXPECT( (!trailing.ok())                                     &&
-                        (trailing.error().offset() == 5)                     &&
+        D_TESTS_EXPECT( (!trailing.ok())                  &&
+                        (trailing.error().offset() == 5)  &&
                         (rest.m_offset == 5),
                         "parse: over a cursor, a trailing token by its "
                         "place in the whole");
@@ -1477,9 +1476,9 @@ namespace
         {
             const dj::parse::DParseResult<t_expr> parsed = t_parse(each.text);
             const bool                            same   =
-                ( (!parsed.ok())                                 &&
-                  (parsed.error().status() == each.status)       &&
-                  (parsed.error().offset() == each.offset)       &&
+                ( (!parsed.ok())                            &&
+                  (parsed.error().status() == each.status)  &&
+                  (parsed.error().offset() == each.offset)  &&
                   (parsed.error().message() == each.message) );
 
             // each case, with its error where it differs
@@ -1683,9 +1682,9 @@ namespace
     //   constant: a static leaf, a constant from C++11.
     D_CONSTEXPR_VAR dj::DStaticLeaf<long> C_LEAF = dj::make_static_leaf(7L);
 
-    D_STATIC_ASSERT( (C_LEAF.atom() == 7) &&
-                     (dj::static_size(C_LEAF) == 1) &&
-                     (dj::static_depth(C_LEAF) == 1) &&
+    D_STATIC_ASSERT( (C_LEAF.atom() == 7)             &&
+                     (dj::static_size(C_LEAF) == 1)   &&
+                     (dj::static_depth(C_LEAF) == 1)  &&
                      (dj::static_arity(C_LEAF) == 0),
                      "a static leaf is a constant from C++11");
 
@@ -1701,9 +1700,9 @@ namespace
 
     D_STATIC_ASSERT( (dj::static_evaluate<long>(C_TERM,
                                                 t_static_leaf(),
-                                                t_static_apply()) == -9) &&
-                     (dj::static_size(C_TERM) == 6) &&
-                     (dj::static_depth(C_TERM) == 4) &&
+                                                t_static_apply()) == -9)  &&
+                     (dj::static_size(C_TERM) == 6)                       &&
+                     (dj::static_depth(C_TERM) == 4)                      &&
                      (C_TERM.op_id() == t_op_add),
                      "a static term folds in a constant expression from "
                      "C++14");
@@ -1728,20 +1727,20 @@ namespace
                         dj::make_static_leaf(5L))));
         const auto pi = dj::make_static_apply<t_pi_tag>();
 
-        D_TESTS_EXPECT( (dj::static_arity(term) == 2) &&
-                        (dj::static_size(term) == 6)  &&
-                        (dj::static_depth(term) == 4) &&
-                        (dj::static_arity(pi) == 0)   &&
-                        (dj::static_size(pi) == 1)    &&
+        D_TESTS_EXPECT( (dj::static_arity(term) == 2)  &&
+                        (dj::static_size(term) == 6)   &&
+                        (dj::static_depth(term) == 4)  &&
+                        (dj::static_arity(pi) == 0)    &&
+                        (dj::static_size(pi) == 1)     &&
                         (dj::static_depth(pi) == 1),
                         "a static term's shape");
         D_TESTS_EXPECT( (dj::static_evaluate<long>(term,
                                                    t_static_leaf(),
-                                                   t_static_apply()) == -9) &&
+                                                   t_static_apply()) == -9)  &&
                         (dj::static_evaluate<long>(pi,
                                                    t_static_leaf(),
-                                                   t_static_apply()) == 3)  &&
-                        (term.op_id() == t_op_add)                          &&
+                                                   t_static_apply()) == 3)   &&
+                        (term.op_id() == t_op_add)                           &&
                         (std::get<0>(term.operands()).atom() == 1),
                         "static_evaluate, at run time");
 
@@ -1762,8 +1761,8 @@ namespace
         D_TESTS_EXPECT( (t_same(reified,
                                 A2(t_op_add,
                                    L("x"),
-                                   A2(t_op_mul, L("2"), L("y")))))          &&
-                        (t_render(reified) == "x + 2 * y")                  &&
+                                   A2(t_op_mul, L("2"), L("y")))))  &&
+                        (t_render(reified) == "x + 2 * y")          &&
                         (t_value(reified) ==
                              dj::static_evaluate<long>(named,
                                                        t_static_name(),
@@ -1779,9 +1778,9 @@ namespace
         const std::vector<int>          ids      =
             dj::operators<int, long>(numbered);
 
-        D_TESTS_EXPECT( (ids.size() == 3)        &&
-                        (ids[0] == t_op_add)     &&
-                        (ids[2] == t_op_neg)     &&
+        D_TESTS_EXPECT( (ids.size() == 3)     &&
+                        (ids[0] == t_op_add)  &&
+                        (ids[2] == t_op_neg)  &&
                         (dj::atoms<int, long>(numbered).size() == 3),
                         "reify: to another operator type");
 
@@ -1793,10 +1792,10 @@ namespace
                          (!dj::is_static_apply<
                               dj::DStaticLeaf<long> >::value),
                          "is_static_apply");
-        D_STATIC_ASSERT( (dj::is_static_expr<dj::DStaticLeaf<long> >::value) &&
+        D_STATIC_ASSERT( (dj::is_static_expr<dj::DStaticLeaf<long> >::value)  &&
                          (dj::is_static_expr<
-                              const dj::DStaticApply<t_pi_tag>&>::value) &&
-                         (!dj::is_static_expr<t_expr>::value) &&
+                              const dj::DStaticApply<t_pi_tag>&>::value)      &&
+                         (!dj::is_static_expr<t_expr>::value)                 &&
                          (!dj::is_static_expr<int>::value),
                          "is_static_expr");
 
@@ -1809,9 +1808,9 @@ namespace
 
 #if ( defined(D_ENV_CPP_FEATURE_LANG_CONCEPTS) &&                             \
       (D_ENV_CPP_FEATURE_LANG_CONCEPTS == 1) )
-        D_STATIC_ASSERT( (dj::StaticLeaf<dj::DStaticLeaf<long> >) &&
-                         (dj::StaticApply<dj::DStaticApply<t_pi_tag> >) &&
-                         (dj::StaticExpr<dj::DStaticLeaf<long> >) &&
+        D_STATIC_ASSERT( (dj::StaticLeaf<dj::DStaticLeaf<long> >)        &&
+                         (dj::StaticApply<dj::DStaticApply<t_pi_tag> >)  &&
+                         (dj::StaticExpr<dj::DStaticLeaf<long> >)        &&
                          (!dj::StaticExpr<int>),
                          "the static concepts");
 #endif

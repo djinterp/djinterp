@@ -35,14 +35,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own: every macro is pre-definable, to override the detected
-* spelling.
+*   None: no knob of its own changes it. Every macro is pre-definable, to
+* override the detected spelling.
 *
 *
 * path:      /inc/djinterp/env/c/env_vendor_attributes.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2023.11.12
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -130,8 +130,8 @@ TABLE OF CONTENTS
 // a simulated MSVC on GCC got __declspec spellings GCC rejects (decision 87
 // of the register). Everything else in the env layer still follows
 // simulation.
-#if ( (defined(__GNUC__)) &&                                                   \
-      (!defined(__clang__)) )
+#if ( defined(__GNUC__) &&                                                     \
+      !defined(__clang__) )
     #ifndef D_INTERNAL_ENV_ATTR_GCC
         #define D_INTERNAL_ENV_ATTR_GCC 1
     #endif  // D_INTERNAL_ENV_ATTR_GCC
@@ -143,9 +143,9 @@ TABLE OF CONTENTS
         #define D_INTERNAL_ENV_ATTR_CLANG 1
     #endif  // D_INTERNAL_ENV_ATTR_CLANG
 #endif
-#if ( (defined(_MSC_VER))     &&                                               \
-      (!defined(__clang__))   &&                                               \
-      (!defined(__GNUC__)) )
+#if ( defined(_MSC_VER)    &&                                                  \
+      !defined(__clang__)  &&                                                  \
+      !defined(__GNUC__) )
     #ifndef D_INTERNAL_ENV_ATTR_MSVC
         // D_INTERNAL_ENV_ATTR_MSVC
         //   constant: 1 when the compiler takes MSVC's attribute spellings.
@@ -170,8 +170,8 @@ TABLE OF CONTENTS
 // __attribute__ and __builtin_* spellings: GCC, and Clang on every target.
 // clang-cl counts as Clang (see D_ENV_COMPILER_MSVC_FAMILY), so it takes these
 // spellings rather than MSVC's.
-#if ( (defined(D_INTERNAL_ENV_ATTR_GCC)) ||                                    \
-      (defined(D_INTERNAL_ENV_ATTR_CLANG)) )
+#if ( defined(D_INTERNAL_ENV_ATTR_GCC) ||                                      \
+      defined(D_INTERNAL_ENV_ATTR_CLANG) )
     #define D_INTERNAL_ENV_GCC_COMPAT 1
 #endif
 
@@ -187,12 +187,12 @@ TABLE OF CONTENTS
 // whatever the headers chose, which made every %zu in a djinterp format a
 // false warning; section 5 names the C99 archetype where this is defined,
 // as MinGW's own headers do. Clang reads `printf` as C99's, and is left be.
-#if ( (defined(D_INTERNAL_ENV_ATTR_GCC)) &&                                    \
-      (defined(__MINGW32__)) )
+#if ( defined(D_INTERNAL_ENV_ATTR_GCC) &&                                      \
+      defined(__MINGW32__) )
     #include <_mingw.h>  // __USE_MINGW_ANSI_STDIO, _UCRT
 
-    #if ( (defined(_UCRT)) ||                                                  \
-          ( (defined(__USE_MINGW_ANSI_STDIO)) &&                               \
+    #if ( defined(_UCRT) ||                                                    \
+          ( defined(__USE_MINGW_ANSI_STDIO) &&                                 \
             (__USE_MINGW_ANSI_STDIO) ) )
         // D_INTERNAL_ENV_MINGW_C99_STDIO
         //   constant: 1 when MinGW's printf family is the C99 one (the UCRT, or
@@ -578,9 +578,9 @@ TABLE OF CONTENTS
 //     2. GCC 4+ / Clang - __attribute__((visibility("default"))).
 //     3. No-op fallback.
 #ifndef D_EXPORT
-    #if ( (defined(D_INTERNAL_ENV_ATTR_MSVC)) ||                               \
-          (defined(_WIN32))                   ||                               \
-          (defined(__CYGWIN__)) )
+    #if ( defined(D_INTERNAL_ENV_ATTR_MSVC)  ||                                \
+          defined(_WIN32)                    ||                                \
+          defined(__CYGWIN__) )
         #define D_EXPORT __declspec(dllexport)
     #elif defined(D_INTERNAL_ENV_GCC_COMPAT)
         #define D_EXPORT __attribute__((visibility("default")))
@@ -600,9 +600,9 @@ TABLE OF CONTENTS
 //        not distinguish import from export at the symbol level.
 //     3. No-op fallback.
 #ifndef D_IMPORT
-    #if ( (defined(D_INTERNAL_ENV_ATTR_MSVC)) ||                               \
-          (defined(_WIN32))                   ||                               \
-          (defined(__CYGWIN__)) )
+    #if ( defined(D_INTERNAL_ENV_ATTR_MSVC)  ||                                \
+          defined(_WIN32)                    ||                                \
+          defined(__CYGWIN__) )
         #define D_IMPORT __declspec(dllimport)
     #elif defined(D_INTERNAL_ENV_GCC_COMPAT)
         #define D_IMPORT __attribute__((visibility("default")))
@@ -834,7 +834,7 @@ TABLE OF CONTENTS
 // file that uses it, and keeps libstdc++'s debug-build check (decision 85 of
 // the register). Every C++23 file that includes this header pulls it in.
 #ifndef D_UNREACHABLE
-    #if ( (defined(__cplusplus)) &&                                            \
+    #if ( defined(__cplusplus) &&                                              \
           (D_ENV_LANG_IS_CPP23_OR_HIGHER) )
         // std
         #include <utility>  // std::unreachable

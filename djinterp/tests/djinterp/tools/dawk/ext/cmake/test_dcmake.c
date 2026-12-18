@@ -199,35 +199,35 @@ d_tests_arguments(void)
     {
         const struct dj_cmake_command* const command = &cmake.commands[0];
 
-        d_tests_check( ( (cmake.command_count == 1u)        &&
-                         (command->argument_count == 3u)    &&
-                         (command->line == 1u)              &&
-                         (command->column == 3u)            &&
-                         (command->name_length == 3u)       &&
-                         (cmake.text[command->open] == '(') &&
+        d_tests_check( ( (cmake.command_count == 1u)         &&
+                         (command->argument_count == 3u)     &&
+                         (command->line == 1u)               &&
+                         (command->column == 3u)             &&
+                         (command->name_length == 3u)        &&
+                         (cmake.text[command->open] == '(')  &&
                          (command->end == 21u) ),
                        "a command's name, place and span");
         d_tests_check(d_cmake_is(&cmake,
                                  command,
-                                 "set") &&
+                                 "set")  &&
                       d_cmake_is(&cmake,
                                  command,
-                                 "SET") &&
+                                 "SET")  &&
                       !d_cmake_is(&cmake,
                                   command,
                                   "se"),
                       "names compare without case");
-        d_tests_check( (cmake.arguments[0].kind == D_CMAKE_UNQUOTED) &&
-                       (cmake.arguments[1].kind == D_CMAKE_QUOTED) &&
-                       (cmake.arguments[2].kind == D_CMAKE_BRACKET) &&
+        d_tests_check( (cmake.arguments[0].kind == D_CMAKE_UNQUOTED)  &&
+                       (cmake.arguments[1].kind == D_CMAKE_QUOTED)    &&
+                       (cmake.arguments[2].kind == D_CMAKE_BRACKET)   &&
                        (cmake.arguments[1].column == 10u),
                        "the three kinds of argument");
         d_tests_check(d_tests_raw_is(&cmake,
                                      1u,
-                                     "\"b c\"") &&
+                                     "\"b c\"")  &&
                       d_tests_value_is(&cmake,
                                        1u,
-                                       "b c") &&
+                                       "b c")    &&
                       d_tests_value_is(&cmake,
                                        2u,
                                        "d"),
@@ -240,15 +240,15 @@ d_tests_arguments(void)
                      "if((A OR B) AND NOT (C))\nendif()\n",
                      "nested parentheses"))
     {
-        d_tests_check( (cmake.commands[0].argument_count == 10u) &&
-                       (cmake.arguments[0].paren == '(') &&
-                       (cmake.arguments[4].paren == ')') &&
-                       (cmake.arguments[7].paren == '(') &&
-                       (cmake.arguments[9].paren == ')') &&
-                       (cmake.arguments[1].paren == '\0') &&
+        d_tests_check( (cmake.commands[0].argument_count == 10u)  &&
+                       (cmake.arguments[0].paren == '(')          &&
+                       (cmake.arguments[4].paren == ')')          &&
+                       (cmake.arguments[7].paren == '(')          &&
+                       (cmake.arguments[9].paren == ')')          &&
+                       (cmake.arguments[1].paren == '\0')         &&
                        d_tests_raw_is(&cmake,
                                       7u,
-                                      "(") &&
+                                      "(")                        &&
                        d_tests_raw_is(&cmake,
                                       8u,
                                       "C"),
@@ -261,11 +261,11 @@ d_tests_arguments(void)
                      "add_definitions(-Da=\"b c\" $(MAKE)x [x] a[[b]])\n",
                      "legacy forms"))
     {
-        d_tests_check( (cmake.argument_count == 4u) &&
-                       (cmake.arguments[0].legacy) &&
+        d_tests_check( (cmake.argument_count == 4u)   &&
+                       (cmake.arguments[0].legacy)    &&
                        d_tests_raw_is(&cmake,
                                       0u,
-                                      "-Da=\"b c\"") &&
+                                      "-Da=\"b c\"")  &&
                        d_tests_value_is(&cmake,
                                         0u,
                                         "-Da=\"b c\""),
@@ -275,8 +275,8 @@ d_tests_arguments(void)
                                       1u,
                                       "$(MAKE)x"),
                        "a make variable keeps its parentheses");
-        d_tests_check( (!cmake.arguments[2].legacy) &&
-                       (cmake.arguments[2].kind == D_CMAKE_UNQUOTED) &&
+        d_tests_check( (!cmake.arguments[2].legacy)                   &&
+                       (cmake.arguments[2].kind == D_CMAKE_UNQUOTED)  &&
                        d_tests_raw_is(&cmake,
                                       3u,
                                       "a[[b]]"),
@@ -364,33 +364,33 @@ d_tests_comments(void)
     {
         d_tests_check(cmake.comment_count == 8u,
                       "eight comments");
-        d_tests_check( (cmake.comments[0].within == D_CMAKE_NONE) &&
-                       (!cmake.comments[0].trailing) &&
-                       (!cmake.comments[1].trailing) &&
+        d_tests_check( (cmake.comments[0].within == D_CMAKE_NONE)  &&
+                       (!cmake.comments[0].trailing)               &&
+                       (!cmake.comments[1].trailing)               &&
                        (cmake.comments[1].column == 5u),
                        "a comment alone on its line, indented or not");
-        d_tests_check( (cmake.comments[2].within == 0u) &&
-                       (cmake.comments[2].trailing) &&
-                       (cmake.comments[3].within == 0u) &&
-                       (cmake.comments[3].bracket) &&
-                       (!cmake.comments[3].trailing) &&
-                       (cmake.comments[3].line == 4u) &&
+        d_tests_check( (cmake.comments[2].within == 0u)  &&
+                       (cmake.comments[2].trailing)      &&
+                       (cmake.comments[3].within == 0u)  &&
+                       (cmake.comments[3].bracket)       &&
+                       (!cmake.comments[3].trailing)     &&
+                       (cmake.comments[3].line == 4u)    &&
                        (cmake.comments[3].end_line == 5u),
                        "comments among the arguments belong to the command");
-        d_tests_check( (cmake.comments[4].within == D_CMAKE_NONE) &&
-                       (cmake.comments[4].trailing) &&
-                       (cmake.comments[5].bracket) &&
-                       (!cmake.comments[5].trailing) &&
-                       (cmake.comments[6].trailing) &&
+        d_tests_check( (cmake.comments[4].within == D_CMAKE_NONE)  &&
+                       (cmake.comments[4].trailing)                &&
+                       (cmake.comments[5].bracket)                 &&
+                       (!cmake.comments[5].trailing)               &&
+                       (cmake.comments[6].trailing)                &&
                        (!cmake.comments[6].bracket),
                        "a comment after a command, or a comment, trails");
-        d_tests_check( (cmake.command_count == 2u) &&
-                       (cmake.commands[0].argument_count == 2u) &&
-                       (cmake.commands[1].argument_count == 1u) &&
+        d_tests_check( (cmake.command_count == 2u)               &&
+                       (cmake.commands[0].argument_count == 2u)  &&
+                       (cmake.commands[1].argument_count == 1u)  &&
                        d_tests_raw_is(&cmake,
                                       2u,
-                                      "a") &&
-                       (cmake.comments[7].within == 1u) &&
+                                      "a")                       &&
+                       (cmake.comments[7].within == 1u)          &&
                        (cmake.comments[7].trailing),
                        "a `#` ends an unquoted argument and begins a "
                        "comment");
@@ -420,12 +420,12 @@ d_tests_lines(void)
                      "a()\r\n\r\nb(x\r\n y)\r\n",
                      "CR LF"))
     {
-        d_tests_check( ( (cmake.crlf)                       &&
-                         (cmake.line_count == 4u)           &&
-                         (cmake.commands[1].line == 3u)     &&
-                         (cmake.commands[1].end_line == 4u) &&
-                         (cmake.arguments[1].line == 4u)    &&
-                         (cmake.arguments[1].column == 2u)  &&
+        d_tests_check( ( (cmake.crlf)                        &&
+                         (cmake.line_count == 4u)            &&
+                         (cmake.commands[1].line == 3u)      &&
+                         (cmake.commands[1].end_line == 4u)  &&
+                         (cmake.arguments[1].line == 4u)     &&
+                         (cmake.arguments[1].column == 2u)   &&
                          (d_tests_raw_is(&cmake,
                                          1u,
                                          "y")) ),
@@ -438,8 +438,8 @@ d_tests_lines(void)
                      "a(x\ry)",
                      "a lone CR"))
     {
-        d_tests_check( ( (!cmake.crlf)                &&
-                         (cmake.line_count == 1u)     &&
+        d_tests_check( ( (!cmake.crlf)             &&
+                         (cmake.line_count == 1u)  &&
                          (cmake.argument_count == 2u) ),
                        "a lone CR is space, and an unended line counts");
     }
@@ -450,8 +450,8 @@ d_tests_lines(void)
                                   "",
                                   0u,
                                   NULL,
-                                  0u))          &&
-                    (cmake.line_count == 0u)    &&
+                                  0u))        &&
+                    (cmake.line_count == 0u)  &&
                     (cmake.command_count == 0u) ),
                   "an empty file has no lines");
     d_cmake_release(&cmake);
@@ -460,8 +460,8 @@ d_tests_lines(void)
                      "\xEF\xBB\xBFset(a)\n",
                      "a byte-order mark"))
     {
-        d_tests_check( (cmake.command_count == 1u) &&
-                       (cmake.commands[0].column == 1u) &&
+        d_tests_check( (cmake.command_count == 1u)       &&
+                       (cmake.commands[0].column == 1u)  &&
                        (cmake.commands[0].start == 3u),
                        "a byte-order mark is no element");
     }
@@ -501,30 +501,30 @@ d_tests_blocks(void)
     {
         const struct dj_cmake_command* const c = cmake.commands;
 
-        d_tests_check( ( (c[0].depth == 0u) &&
-                         (c[1].depth == 1u) &&
-                         (c[2].depth == 2u) &&
-                         (c[3].depth == 3u) &&
-                         (c[4].depth == 2u) &&
-                         (c[5].depth == 1u) &&
-                         (c[6].depth == 1u) &&
-                         (c[7].depth == 1u) &&
-                         (c[8].depth == 0u) &&
+        d_tests_check( ( (c[0].depth == 0u)  &&
+                         (c[1].depth == 1u)  &&
+                         (c[2].depth == 2u)  &&
+                         (c[3].depth == 3u)  &&
+                         (c[4].depth == 2u)  &&
+                         (c[5].depth == 1u)  &&
+                         (c[6].depth == 1u)  &&
+                         (c[7].depth == 1u)  &&
+                         (c[8].depth == 0u)  &&
                          (c[9].depth == 0u) ),
                        "every command at its depth");
-        d_tests_check( ( (c[0].partner == 8u)           &&
-                         (c[8].partner == 0u)           &&
-                         (c[1].partner == 7u)           &&
-                         (c[5].partner == 1u)           &&
-                         (c[6].partner == 1u)           &&
-                         (c[2].partner == 4u)           &&
+        d_tests_check( ( (c[0].partner == 8u)  &&
+                         (c[8].partner == 0u)  &&
+                         (c[1].partner == 7u)  &&
+                         (c[5].partner == 1u)  &&
+                         (c[6].partner == 1u)  &&
+                         (c[2].partner == 4u)  &&
                          (c[9].partner == D_CMAKE_NONE) ),
                        "openers, branches and closers pair");
-        d_tests_check( (c[0].block == D_CMAKE_BLOCK_FUNCTION) &&
-                       (c[0].role == D_CMAKE_ROLE_OPEN) &&
-                       (c[5].role == D_CMAKE_ROLE_BRANCH) &&
-                       (c[7].role == D_CMAKE_ROLE_CLOSE) &&
-                       (c[9].role == D_CMAKE_ROLE_NONE) &&
+        d_tests_check( (c[0].block == D_CMAKE_BLOCK_FUNCTION)  &&
+                       (c[0].role == D_CMAKE_ROLE_OPEN)        &&
+                       (c[5].role == D_CMAKE_ROLE_BRANCH)      &&
+                       (c[7].role == D_CMAKE_ROLE_CLOSE)       &&
+                       (c[9].role == D_CMAKE_ROLE_NONE)        &&
                        (strcmp(d_cmake_block_name(c[2].block),
                                "foreach") == 0),
                        "each command's block and role");
@@ -554,14 +554,14 @@ d_tests_blocks(void)
     {
         const struct dj_cmake_command* const c = cmake.commands;
 
-        d_tests_check( ( (c[0].unpaired)                &&
-                         (c[0].partner == D_CMAKE_NONE) &&
+        d_tests_check( ( (c[0].unpaired)                 &&
+                         (c[0].partner == D_CMAKE_NONE)  &&
                          (c[1].unpaired) ),
                        "a closer and a branch with no opener are unpaired");
-        d_tests_check( ( (c[3].unpaired)                &&
-                         (c[3].partner == D_CMAKE_NONE) &&
-                         (!c[2].unpaired)               &&
-                         (c[2].partner == 4u)           &&
+        d_tests_check( ( (c[3].unpaired)                 &&
+                         (c[3].partner == D_CMAKE_NONE)  &&
+                         (!c[2].unpaired)                &&
+                         (c[2].partner == 4u)            &&
                          (c[4].depth == 0u) ),
                        "a closer passing over a block leaves it open");
         d_tests_check( ( (c[5].unpaired)    &&
@@ -628,16 +628,16 @@ d_tests_refusals(void)
                        (unsigned long)refusals[at].line,
                        (unsigned long)refusals[at].column,
                        refusals[at].words);
-        d_tests_check( (!read) &&
-                       (cmake.error_line == refusals[at].line) &&
-                       (cmake.error_column == refusals[at].column) &&
+        d_tests_check( (!read)                                      &&
+                       (cmake.error_line == refusals[at].line)      &&
+                       (cmake.error_column == refusals[at].column)  &&
                        (strstr(why,
                                refusals[at].words) != NULL),
                        what);
 
         // what failed is named in the check's words, for a reader
-        if ( (read) ||
-             (cmake.error_line != refusals[at].line) ||
+        if ( (read)                                   ||
+             (cmake.error_line != refusals[at].line)  ||
              (cmake.error_column != refusals[at].column) )
         {
             printf("        got %s\n",
@@ -653,9 +653,9 @@ d_tests_refusals(void)
                                   "a(x)\nb(y # z\n",
                                   14u,
                                   NULL,
-                                  0u)) &&
-                   (cmake.command_count == 1u) &&
-                   (cmake.argument_count == 1u) &&
+                                  0u))           &&
+                   (cmake.command_count == 1u)   &&
+                   (cmake.argument_count == 1u)  &&
                    (cmake.comment_count == 0u),
                    "the commands before a refusal are kept, the broken one "
                    "and its comments are not");
@@ -735,8 +735,8 @@ d_tests_reads_back(
                                wrapped,
                                span + 3u,
                                NULL,
-                               0u)) &&
-                 (cmake.argument_count == 1u)                         &&
+                               0u))            &&
+                 (cmake.argument_count == 1u)  &&
                  (d_tests_value_is(&cmake,
                                    0u,
                                    _value)) );
@@ -796,8 +796,8 @@ d_tests_writing(void)
                                             length,
                                             NULL);
 
-        all = ( (all)                            &&
-                (any)                            &&
+        all = ( (all)  &&
+                (any)  &&
                 (d_tests_reads_back(any,
                                     values[at])) );
         free(any);
@@ -830,10 +830,10 @@ d_tests_writing(void)
                                         D_CMAKE_UNQUOTED,
                                         NULL);
 
-    d_tests_check( ( (quoted)                    &&
+    d_tests_check( ( (quoted)                     &&
                      (strcmp(quoted,
-                             "\"a\\\"b\"") == 0) &&
-                     (fenced)                    &&
+                             "\"a\\\"b\"") == 0)  &&
+                     (fenced)                     &&
                      (strcmp(fenced,
                              "[=[a]]b]=]") == 0) ),
                    "a quote escaped, and a bracket fenced past its value");
@@ -849,13 +849,13 @@ d_tests_writing(void)
     free(nothing);
 
     d_tests_check( (d_cmake_is_name("add_executable",
-                                    14u)) &&
+                                    14u))  &&
                    (d_cmake_is_name("_x9",
-                                    3u)) &&
+                                    3u))   &&
                    (!d_cmake_is_name("9x",
-                                     2u)) &&
+                                     2u))  &&
                    (!d_cmake_is_name("a-b",
-                                     3u)) &&
+                                     3u))  &&
                    (!d_cmake_is_name("",
                                      0u)),
                    "a command's name, and what is not one");
@@ -881,9 +881,9 @@ d_tests_writing(void)
     d_tests_check( ( (kept == 4u) &&
                      (drop == 2u) ),
                    "empty items are kept, or dropped");
-    d_tests_check( (odd == 2u) &&
+    d_tests_check( (odd == 2u)             &&
                    (strcmp(items,
-                           "]a;b[") == 0) &&
+                           "]a;b[") == 0)  &&
                    (strcmp(&items[6],
                            "c;d") == 0),
                    "a `]` before any `[` holds the list together until a `[`, "
@@ -892,13 +892,13 @@ d_tests_writing(void)
                                        0u,
                                        true,
                                        items,
-                                       &used) == 0u) &&
+                                       &used) == 0u)  &&
                    (d_cmake_list_items("a\\b",
                                        3u,
                                        false,
                                        items,
                                        &used) ==
-                    1u) &&
+                    1u)                               &&
                    (strcmp(items,
                            "a\\b") == 0),
                    "an empty list has no items, and one with no `;` is one "
@@ -1012,9 +1012,9 @@ d_tests_place_holds(
         return false;
     }
 
-    return ( (_start >= _line_starts[_line - 1u]) &&
+    return ( (_start >= _line_starts[_line - 1u])  &&
              ( (_line == _line_count) ||
-               (_start < _line_starts[_line]) ) &&
+               (_start < _line_starts[_line]) )    &&
              ((_start - _line_starts[_line - 1u] + 1u) == _column) );
 }
 
@@ -1128,8 +1128,8 @@ d_tests_whole(
                 &_cmake->arguments[arg];
 
             // within the command, past the one before, and not empty
-            if ( (argument->start < previous) ||
-                 (argument->end > (command->end - 1u)) ||
+            if ( (argument->start < previous)           ||
+                 (argument->end > (command->end - 1u))  ||
                  (argument->end <= argument->start) )
             {
                 *_why  = "an argument out of order";
@@ -1209,10 +1209,10 @@ d_tests_whole(
         const char byte = text[at];
 
         // a byte outside every record is space or a line ending
-        if ( (!taken[at])   &&
-             (byte != ' ')  &&
-             (byte != '\t') &&
-             (byte != '\r') &&
+        if ( (!taken[at])    &&
+             (byte != ' ')   &&
+             (byte != '\t')  &&
+             (byte != '\r')  &&
              (byte != '\n') )
         {
             *_why  = "a byte no record holds";
@@ -1339,10 +1339,10 @@ d_tests_is_cmake(
     const size_t span = strlen(_name);
 
     return ( (strcmp(_name,
-                     "CMakeLists.txt") == 0)                 ||
+                     "CMakeLists.txt") == 0)  ||
              ( (span > 6u) &&
                (strcmp(&_name[span - 6u],
-                       ".cmake") == 0) )         ||
+                       ".cmake") == 0) )      ||
              ( (span > 9u) &&
                (strcmp(&_name[span - 9u],
                        ".cmake.in") == 0) ) );

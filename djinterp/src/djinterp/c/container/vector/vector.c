@@ -138,13 +138,13 @@ d_vector_new_from_array(
     size_t count    = 0;
     size_t capacity = 0;
 
-    dj_container_status_t status = d_vector_common_init_from_array(
-                                       &elements,
-                                       &count,
-                                       &capacity,
-                                       _element_size,
-                                       _source,
-                                       _count);
+    dj_container_status_t status =
+        d_vector_common_init_from_array(&elements,
+                                        &count,
+                                        &capacity,
+                                        _element_size,
+                                        _source,
+                                        _count);
 
     if (d_container_failed(status))
     {
@@ -263,14 +263,14 @@ d_vector_new_copy(
     size_t count    = 0;
     size_t capacity = 0;
 
-    dj_container_status_t status = d_vector_common_init_copy(
-                                       &elements,
-                                       &count,
-                                       &capacity,
-                                       _other->element_size,
-                                       _other->elements,
-                                       _other->count,
-                                       _other->capacity);
+    dj_container_status_t status =
+        d_vector_common_init_copy(&elements,
+                                  &count,
+                                  &capacity,
+                                  _other->element_size,
+                                  _other->elements,
+                                  _other->count,
+                                  _other->capacity);
 
     if (d_container_failed(status))
     {

@@ -21,13 +21,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/cpp/util/color/color_hsv.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.20
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 #ifndef DJINTERP_UTIL_COLOR_HSV_HPP
@@ -103,16 +103,15 @@ struct DHsv : dj_color_hsv
      * @param[in] _rhs  the right colour.
      * @return true if every channel is equal.
      */
-    friend
-    D_CONSTEXPR
+    friend D_CONSTEXPR
     bool
     operator==(
         const DHsv& _lhs,
         const DHsv& _rhs
     )
     {
-        return ( (_lhs.h == _rhs.h) &&
-                 (_lhs.s == _rhs.s) &&
+        return ( (_lhs.h == _rhs.h)  &&
+                 (_lhs.s == _rhs.s)  &&
                  (_lhs.v == _rhs.v) );
     }
 
@@ -126,8 +125,7 @@ struct DHsv : dj_color_hsv
      * @param[in] _rhs  the right colour.
      * @return true if any channel differs.
      */
-    friend
-    D_CONSTEXPR
+    friend D_CONSTEXPR
     bool
     operator!=(
         const DHsv& _lhs,

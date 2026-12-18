@@ -1198,24 +1198,24 @@ d_internal_flags(
 }
 
 /*
-nts_la_program_flags
+d_nts_la_program_flags
   Reads dj_internal_program, the file's one copy of them; nothing locks it, as
 the header warns.
 */
 unsigned
-nts_la_program_flags(void)
+d_nts_la_program_flags(void)
 {
     return dj_internal_program;
 }
 
 /*
-nts_la_set_program_flags
+d_nts_la_set_program_flags
   Keeps only the module's own flags, D_INTERNAL_NTS_LA_FLAGS_OWN, so a flag of
 another module, or D_NTS_LA_FLAGS_PROGRAM itself, never reaches
 dj_internal_program.
 */
 void
-nts_la_set_program_flags(
+d_nts_la_set_program_flags(
     unsigned _flags
 )
 {
@@ -1225,11 +1225,11 @@ nts_la_set_program_flags(
 }
 
 /*
-nts_la_cardinal_i64
+d_nts_la_cardinal_i64
   Resolves D_NTS_LA_FLAGS_PROGRAM, then writes with d_internal_cardinal_i64_raw.
 */
 size_t
-nts_la_cardinal_i64(
+d_nts_la_cardinal_i64(
     char*    _dst,
     size_t   _dst_cap,
     int64_t  _value,
@@ -1243,11 +1243,11 @@ nts_la_cardinal_i64(
 }
 
 /*
-nts_la_ordinal_i64
+d_nts_la_ordinal_i64
   Resolves D_NTS_LA_FLAGS_PROGRAM, then writes with d_internal_ordinal_i64_raw.
 */
 size_t
-nts_la_ordinal_i64(
+d_nts_la_ordinal_i64(
     char*    _dst,
     size_t   _dst_cap,
     int64_t  _value,
@@ -1578,14 +1578,14 @@ d_internal_put_digits(
 }
 
 /*
-nts_la_ordinal_abbrev_i64_with
+d_nts_la_ordinal_abbrev_i64_with
   Up to 3999 the standard numerals and a period, whatever the form. Past it the
 form chosen, unless the value is past that form's reach (3,999,999 barred,
 399,999 in the apostrophus, the limit's Ms repeated), when the fallback is
 written instead: the digits, or nothing at all.
 */
 size_t
-nts_la_ordinal_abbrev_i64_with(
+d_nts_la_ordinal_abbrev_i64_with(
     char*                         _dst,
     size_t                        _dst_cap,
     int64_t                       _value,
@@ -1609,9 +1609,9 @@ nts_la_ordinal_abbrev_i64_with(
 
         // past a numeral form's reach, the fallback
         if ( ( (form == D_NTS_LA_LARGE_VINCULUM) &&
-               (thousands > UINT64_C(3999)) ) ||
+               (thousands > UINT64_C(3999)) )  ||
              ( (form == D_NTS_LA_LARGE_APOSTROPHUS) &&
-               (thousands > UINT64_C(399)) )  ||
+               (thousands > UINT64_C(399)) )   ||
              ( (form == D_NTS_LA_LARGE_REPEAT) &&
                (thousands > (uint64_t)how.m_limit) ) )
         {
@@ -1679,31 +1679,31 @@ nts_la_ordinal_abbrev_i64_with(
 }
 
 /*
-nts_la_ordinal_abbrev_i64
-  nts_la_ordinal_abbrev_i64_with without a record: the flags' forms, then the
+d_nts_la_ordinal_abbrev_i64
+  d_nts_la_ordinal_abbrev_i64_with without a record: the flags' forms, then the
 program's.
 */
 size_t
-nts_la_ordinal_abbrev_i64(
+d_nts_la_ordinal_abbrev_i64(
     char*    _dst,
     size_t   _dst_cap,
     int64_t  _value,
     unsigned _flags
 )
 {
-    return nts_la_ordinal_abbrev_i64_with(_dst,
-                                          _dst_cap,
-                                          _value,
-                                          _flags,
-                                          NULL);
+    return d_nts_la_ordinal_abbrev_i64_with(_dst,
+                                            _dst_cap,
+                                            _value,
+                                            _flags,
+                                            NULL);
 }
 
 /*
-nts_la_program_large
+d_nts_la_program_large
   Copies dj_internal_large_program; nothing locks it, as the header warns.
 */
 void
-nts_la_program_large(
+d_nts_la_program_large(
     struct dj_nts_la_large* _out
 )
 {
@@ -1716,12 +1716,12 @@ nts_la_program_large(
 }
 
 /*
-nts_la_set_program_large
+d_nts_la_set_program_large
   Builds the next forms in a copy and checks every field given before any is
 kept, so a refused call changes nothing.
 */
 int
-nts_la_set_program_large(
+d_nts_la_set_program_large(
     const struct dj_nts_la_large* _large
 )
 {

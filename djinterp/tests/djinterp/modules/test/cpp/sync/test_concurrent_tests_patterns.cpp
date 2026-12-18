@@ -8,17 +8,18 @@
 * path:      /tests/djinterp/modules/test/cpp/sync/test_concurrent_tests_patterns.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 // std
 #include <atomic>  // std::atomic, std::memory_order_acq_rel
 #include <chrono>  // std::chrono::seconds
+#include <memory>  // std::shared_ptr, std::make_shared
 #include <mutex>   // std::mutex, std::lock_guard
 #include <set>     // std::set
-#include <thread>  // std::this_thread::sleep_for
 // djinterp
-#include "test_concurrent_tests.hpp"  // corresponding header
+#include "test_concurrent_tests.hpp"                                           // corresponding header
+#include "../../../../../../inc/djinterp/modules/test/cpp/sync/test_sync.hpp"  // DTestGate, DTestLatch
 
 
 NS_DJINTERP
@@ -107,20 +108,29 @@ bool tests_cpatterns_with_timeout_success()
 
 bool tests_cpatterns_with_timeout_expires()
 {
-    const unsigned sleep_ms = hc_long_ms();
+    // the workers wait to be let go, past the window; let go after the
+    // checks, they end before the test does
+    const std::shared_ptr<dt::DTestGate>  gate =
+        std::make_shared<dt::DTestGate>();
+    const std::shared_ptr<dt::DTestLatch> done =
+        std::make_shared<dt::DTestLatch>(2u);
 
     const dt::DConcurrentRunReport rep =
         dt::run_simultaneous_with_timeout(
             2,
             hc_short(),  // window far shorter than the work
-            [sleep_ms](std::size_t /*id*/)
+            [gate, done](std::size_t /*id*/)
             {
-                std::this_thread::sleep_for(
-                    std::chrono::milliseconds(sleep_ms));
+                gate->wait();
+                done->count_down();
             });
 
     D_HC_CHECK(rep.outcome == dt::DConcurrentRunOutcome::timed_out);
     D_HC_CHECK(!rep.success());
+
+    gate->open();
+
+    D_HC_CHECK(done->wait_for(std::chrono::seconds(10)));
 
     return true;
 }

@@ -82,9 +82,9 @@ namespace
         // / 5)
         const dm::star_polygon<car, 5, 2> penta(o, 1);
 
-        D_TESTS_EXPECT( (!penta.contains(o)) &&
-                        (penta.contains(p2(static_cast<T>(0.8), 0))) &&
-                        (!penta.contains(p2(static_cast<T>(1.1), 0))) &&
+        D_TESTS_EXPECT( (!penta.contains(o))                           &&
+                        (penta.contains(p2(static_cast<T>(0.8), 0)))   &&
+                        (!penta.contains(p2(static_cast<T>(1.1), 0)))  &&
                         (d_tests_near(penta.closed_form_perimeter(),
                                       static_cast<T>(10) *
                                           static_cast<T>(std::sin(
@@ -96,10 +96,10 @@ namespace
         // the point, empty in the valley below it
         const dm::n_pointed_star<car, 5> five(o, 2, 1);
 
-        D_TESTS_EXPECT( (five.contains(o)) &&
-                        (five.contains(p2(static_cast<T>(1.8), 0))) &&
+        D_TESTS_EXPECT( (five.contains(o))                           &&
+                        (five.contains(p2(static_cast<T>(1.8), 0)))  &&
                         (!five.contains(p2(static_cast<T>(1.5),
-                                           static_cast<T>(-0.5)))) &&
+                                           static_cast<T>(-0.5))))   &&
                         (d_tests_near(five.closed_form_centroid()[0], T(0),
                                       _tol)),
                         "a 5-pointed star");
@@ -111,10 +111,10 @@ namespace
                                                  std::sqrt(static_cast<T>(3)));
 
         D_TESTS_EXPECT( (d_tests_near(hex.closed_form_area(),
-                                      six.closed_form_area(), _tol * 10)) &&
+                                      six.closed_form_area(), _tol * 10))  &&
                         (d_tests_near(hex.closed_form_perimeter(),
                                       six.closed_form_perimeter(),
-                                      _tol * 10)) &&
+                                      _tol * 10))                          &&
                         (hex.contains(o)),
                         "the hexagonal star");
 

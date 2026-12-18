@@ -10,7 +10,7 @@
 * path:      /src/djinterp/c/util/document/layout/layout_interpret.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.11
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 #include "../../../../../../inc/djinterp/c/util/document/layout/layout_interpret.h"  // corresponding header
@@ -102,6 +102,22 @@ d_internal_layout_text_copy(
 // 2.  INTERNAL: NUMBERING
 //==============================================================================
 
+// forward declarations
+/**
+ * @brief Numbers one node into a copy: a leaf as it is, a numbered
+ *        construct with the next number of its run, and any other construct
+ *        passing its run's number and depth to its children.
+ *
+ * @param[in]     _node       the node read.
+ * @param[in]     _prefix     the run's prefix, or "".
+ * @param[in]     _depth      the run's depth.
+ * @param[in,out] _counter    the run's count.
+ * @param[in]     _signature  the signature.
+ * @param[out]    _out        the copy.
+ *
+ * @return 1, or 0 when memory could not be had, in which case the copy is
+ *         zeroed.
+ */
 static int32_t
 d_internal_layout_renumber_node(
     const struct dj_layout_node*      _node,
@@ -219,21 +235,6 @@ d_internal_layout_number_bag(
     return done;
 }
 
-/**
- * @brief Numbers one node into a copy: a leaf as it is, a numbered
- *        construct with the next number of its run, and any other construct
- *        passing its run's number and depth to its children.
- *
- * @param[in]     _node       the node read.
- * @param[in]     _prefix     the run's prefix, or "".
- * @param[in]     _depth      the run's depth.
- * @param[in,out] _counter    the run's count.
- * @param[in]     _signature  the signature.
- * @param[out]    _out        the copy.
- *
- * @return 1, or 0 when memory could not be had, in which case the copy is
- *         zeroed.
- */
 static int32_t
 d_internal_layout_renumber_node(
     const struct dj_layout_node*      _node,
@@ -378,11 +379,11 @@ d_internal_layout_outline_push(
     if ( (!d_internal_layout_text_copy(d_doc_attributes_value_or(_bag,
                                                                  "number",
                                                                  ""),
-                                       &entry.number)) ||
+                                       &entry.number))  ||
          (!d_internal_layout_text_copy(d_doc_attributes_value_or(_bag,
                                                                  "title",
                                                                  ""),
-                                       &entry.title)) ||
+                                       &entry.title))   ||
          (!d_internal_layout_text_copy(d_doc_attributes_value_or(_bag,
                                                                  "anchor",
                                                                  ""),
@@ -513,10 +514,10 @@ d_internal_layout_emit_leaf(
 
     done = ( (d_string_append_buffer(&text,
                                      "[unresolved: ",
-                                     13u)) &&
+                                     13u))                       &&
              (d_string_append_buffer(&text,
                                      _node->atom.text,
-                                     strlen(_node->atom.text))) &&
+                                     strlen(_node->atom.text)))  &&
              (d_string_append_buffer(&text,
                                      "]",
                                      1u)) ) ? 1 : 0;
@@ -652,8 +653,8 @@ d_layout_emit_child(
     const struct dj_doc_renderer*    _renderer
 )
 {
-    if ( (_children == NULL) ||
-         (_children->ctx == NULL) ||
+    if ( (_children == NULL)       ||
+         (_children->ctx == NULL)  ||
          (_renderer == NULL) )
     {
         return 0;

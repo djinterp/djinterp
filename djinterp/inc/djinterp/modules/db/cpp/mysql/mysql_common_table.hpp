@@ -126,7 +126,7 @@ std::string backtick_quote(
 // describes, over Connection, mariadb_connection or mysql_connection. The
 // engine is the server's default until set_engine names one, which
 // create_table then uses for the one statement, the session's own default
-// put back after. Each member throws as database_table's do. Not copyable;
+// put back after. Each member fails as database_table's do. Not copyable;
 // movable.
 template<typename Connection,
          typename ValueType = value,
@@ -209,64 +209,81 @@ public:
      *        create_table does, with the engine set_engine named.
      *
      * @param[in] _if_not_exists  whether a table already there is a success.
-     * @throws as database_table's create_table; query_exception with the
-     *         server's error number for an engine it does not have, and with
-     *         D_DB_INVALID_ARGUMENT for one holding a NUL.
+     * @return nothing; a failure as database_table's create_table; a query
+     *         failure with the server's error number for an engine it does
+     *         not have, and D_DB_INVALID_ARGUMENT for one holding a NUL.
      * @post The session's default engine is what it was, whether the table
      *       was created or not.
      */
-    void
+    D_NODISCARD DResult<void>
     create_table(
         bool _if_not_exists = true
     )
     {
+        // restorer
+        //   struct: puts the session's default engine back as it goes, as it
+        // was before create_table named another - a failure returned, or,
+        // where exceptions are on, std::bad_alloc passing through, among the
+        // ways out; the first failure is the one reported.
+        struct restorer
+        {
+            mysql_common_table& m_table;
+            const std::string&  m_previous;
+
+            ~restorer()
+            {
+                static_cast<void>(m_table.m_set_default_engine(m_previous));
+            }
+        };
+
         const unsigned flags = (_if_not_exists) ? D_DB_IF_NOT_EXISTS : 0u;
 
         // the server's engine, unless one was named
         if (m_engine.empty())
         {
-            this->create_table_with(flags);
-
-            return;
+            return this->create_table_with(flags);
         }
 
-        this->validate_connected("create_table");
-        db::internal::refuse_nul(m_engine,
-                             "mysql_common_table::create_table",
-                             "the engine");
+        DResult<void> ready = this->validate_connected("create_table");
+
+        // an open connection, and an engine the client reads whole
+        if (ready)
+        {
+            ready = db::internal::refuse_nul(m_engine,
+                                             "mysql_common_table::create_table",
+                                             "the engine");
+        }
+
+        if (!ready)
+        {
+            return ready;
+        }
 
         std::string previous;
 
         // the session's default, kept, then the engine named
-        this->m_connection->ask_layer(
+        ready = this->m_connection->ask_layer(
             "create_table",
             [&previous](const auto& _db) -> int
             {
                 return _db.get_variable("default_storage_engine", previous);
             });
-        m_set_default_engine(m_engine);
 
-        try
+        if (!ready)
         {
-            this->create_table_with(flags);
-        }
-        catch (...)
-        {
-            // the session as it was; the first failure is the one
-            try
-            {
-                m_set_default_engine(previous);
-            }
-            catch (...)
-            {
-            }
-
-            throw;
+            return ready;
         }
 
-        m_set_default_engine(previous);
+        ready = m_set_default_engine(m_engine);
 
-        return;
+        if (!ready)
+        {
+            return ready;
+        }
+
+        const restorer restoring{ *this, previous };
+
+        return this->create_table_with(flags);
     }
 
     /**
@@ -279,38 +296,65 @@ public:
      *       keys and indexes it is part of.
      *
      * @param[in] _column  the column's new description, by its name.
-     * @throws as database_table's alter_add_column; std::out_of_range for a
-     *         column the schema lacks.
+     * @return nothing; a failure as database_table's alter_add_column. A
+     *         column the schema lacks breaks a precondition,
+     *         std::out_of_range.
      */
-    void
+    D_NODISCARD DResult<void>
     alter_modify_column(
         const column_info& _column
     )
     {
-        this->validate_connected("alter_modify_column");
-        this->validate_mutable("alter_modify_column");
-        this->validate_clean("alter_modify_column");
+        DResult<void> ready = this->m_changeable("alter_modify_column");
 
-        const size_type              col  =
+        // an open connection, a table that changes, and nothing in the cache
+        // that reading it again would lose
+        if (ready)
+        {
+            ready = this->validate_clean("alter_modify_column");
+        }
+
+        if (!ready)
+        {
+            return ready;
+        }
+
+        const size_type                 col    =
             this->resolve_column(_column.name, "alter_modify_column");
-        const std::vector<size_type> keys = this->key_columns();
-        const bool                   key  =
-            (std::find(keys.begin(), keys.end(), col) != keys.end());
-        const dj_db_column            described =
-            db::internal::to_layer_column(_column,
-                                      key,
-                                      "mysql_common_table::"
-                                      "alter_modify_column");
+        DResult<std::vector<size_type>> listed = this->key_columns();
 
-        this->m_connection->run_layer(
+        if (!listed)
+        {
+            return db::internal::fail(std::move(listed.error()));
+        }
+
+        const bool            key       =
+            (std::find(listed->begin(), listed->end(), col) != listed->end());
+        DResult<dj_db_column> described =
+            db::internal::to_layer_column(_column,
+                                          key,
+                                          "mysql_common_table::"
+                                          "alter_modify_column");
+
+        if (!described)
+        {
+            return db::internal::fail(std::move(described.error()));
+        }
+
+        ready = this->m_connection->run_layer(
             "modify_column",
             [this, &described](auto& _db) -> int
             {
                 return _db.modify_column(
                     this->layer_scope(),
                     face::string_arg(this->table_name()),
-                    described);
+                    *described);
             });
+
+        if (!ready)
+        {
+            return ready;
+        }
 
         // the description, the key as it was
         this->m_schema.columns[col]                = _column;
@@ -319,33 +363,49 @@ public:
         // what the new definition made of the values
         if (this->m_loaded)
         {
-            this->refresh();
+            return this->refresh();
         }
 
-        return;
+        return DResult<void>();
     }
 
     /**
      * @brief The statement that would create the table as it is, as SHOW
      *        CREATE TABLE writes it.
      *
-     * @return the statement.
-     * @throws as database_table's members do.
+     * @return the statement; a failure as database_table's members'.
      */
-    std::string
+    D_NODISCARD DResult<std::string>
     show_create_table() const
     {
-        this->validate_connected("show_create_table");
+        DResult<std::string> name = this->m_connected_name("show_create_table");
 
-        std::unique_ptr<buffered_result_set> shown =
-            this->m_connection->execute_query("SHOW CREATE TABLE " +
-                                              this->qualified_name());
+        // an open connection, and a name for the table
+        if (!name)
+        {
+            return name;
+        }
+
+        DResult<buffered_result_set> shown =
+            this->m_connection->execute_query("SHOW CREATE TABLE " + *name);
+
+        if (!shown)
+        {
+            return db::internal::fail(std::move(shown.error()));
+        }
 
         // the statement, the row's second column
         if (shown->next())
         {
-            return shown->get_string(static_cast<std::size_t>(1))
-                .value_or(std::string());
+            DResult<std::optional<std::string>> statement =
+                shown->get_string(static_cast<std::size_t>(1));
+
+            if (!statement)
+            {
+                return db::internal::fail(std::move(statement.error()));
+            }
+
+            return statement->value_or(std::string());
         }
 
         return std::string();
@@ -357,12 +417,12 @@ protected:
 private:
     // m_set_default_engine - the session's default storage engine, the
     // name given as a quoted string, which the server reads as the engine's
-    void
+    DResult<void>
     m_set_default_engine(
         const std::string& _engine
     )
     {
-        this->m_connection->run_layer(
+        return this->m_connection->run_layer(
             "create_table",
             [&_engine](auto& _db) -> int
             {
@@ -376,8 +436,6 @@ private:
 
                 return _db.set_variable("default_storage_engine", quoted);
             });
-
-        return;
     }
 };
 

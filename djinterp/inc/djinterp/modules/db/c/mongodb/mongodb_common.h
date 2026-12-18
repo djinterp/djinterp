@@ -340,12 +340,15 @@ enum dj_mongodb_feature
 bool d_mongodb_result_is_client(
     int _result
 ) D_NOTHROW;
+
 unsigned d_mongodb_result_domain(
     int _result
 ) D_NOTHROW;
+
 unsigned d_mongodb_result_code(
     int _result
 ) D_NOTHROW;
+
 bool d_mongodb_result_is_unreachable(
     int _result
 ) D_NOTHROW;
@@ -372,7 +375,9 @@ const char* d_mongodb_result_message(
 // + PATCH, as the program loaded it; libbson's string; "" and 0 in a build
 // without the driver. None can fail
 const char* d_mongodb_client_version(void) D_NOTHROW;
+
 unsigned long d_mongodb_client_version_number(void) D_NOTHROW;
+
 const char* d_mongodb_bson_version(void) D_NOTHROW;
 
 // 3.2    The driver's log
@@ -391,6 +396,7 @@ const char* d_mongodb_bson_version(void) D_NOTHROW;
 int d_mongodb_set_log_level(
     int _level
 ) D_NOTHROW;
+
 int d_mongodb_get_log_level(void) D_NOTHROW;
 
 
@@ -412,15 +418,18 @@ int d_mongodb_get_log_level(void) D_NOTHROW;
 const char* d_mongodb_server_version(
     const struct dj_mongodb* _db
 ) D_NOTHROW;
+
 unsigned long d_mongodb_server_version_number(
     const struct dj_mongodb* _db
 ) D_NOTHROW;
+
 bool d_mongodb_server_at_least(
     const struct dj_mongodb* _db,
     unsigned                 _major,
     unsigned                 _minor,
     unsigned                 _patch
 ) D_NOTHROW;
+
 int d_mongodb_server_wire_version(
     const struct dj_mongodb* _db
 ) D_NOTHROW;
@@ -432,6 +441,7 @@ int d_mongodb_server_wire_version(
 enum dj_mongodb_topology d_mongodb_server_topology(
     const struct dj_mongodb* _db
 ) D_NOTHROW;
+
 const char* d_mongodb_server_replica_set(
     const struct dj_mongodb* _db
 ) D_NOTHROW;
@@ -475,16 +485,20 @@ void* d_mongodb_native(
 int d_mongodb_error_code(
     const struct dj_mongodb* _db
 ) D_NOTHROW;
+
 const char* d_mongodb_error_message(
     const struct dj_mongodb* _db
 ) D_NOTHROW;
+
 const char* d_mongodb_error_name(
     const struct dj_mongodb* _db
 ) D_NOTHROW;
+
 bool d_mongodb_error_has_label(
     const struct dj_mongodb* _db,
     const char*              _label
 ) D_NOTHROW;
+
 /**
  * @brief Hands back the server's whole reply to the request that failed
  *        last, which holds what a code cannot: each write error of a bulk

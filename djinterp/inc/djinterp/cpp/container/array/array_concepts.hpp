@@ -31,13 +31,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it; below C++20 it is empty.
+*   None: no knob of its own changes it. Below C++20 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/array/array_concepts.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.01
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -104,9 +104,9 @@ NS_DJINTERP
 template<typename Type>
 concept array_like =
     ( ( capacity_model_of_v<clean_t<Type>> !=
-        DCapacityModel::none )                                     ||
-      is_contiguous_array_v<clean_t<Type>>                        ||
-      is_circular_buffer_v<clean_t<Type>>                         ||
+        DCapacityModel::none )              ||
+      is_contiguous_array_v<clean_t<Type>>  ||
+      is_circular_buffer_v<clean_t<Type>>   ||
       is_chunked_array_v<clean_t<Type>> );
 
 // c_array_like

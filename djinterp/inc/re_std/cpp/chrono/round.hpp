@@ -42,14 +42,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+*   None: no knob of its own changes it. The language level config.hpp finds
 * chooses what it declares.
 *
 *
 * path:      /inc/re_std/cpp/chrono/round.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 #ifndef RE_STD_CHRONO_ROUND_HPP
@@ -126,7 +126,7 @@ namespace internal
              typename Period>
     RE_STD_CONSTEXPR
     typename enable_if<
-        internal::is_duration<To>::value &&
+        internal::is_duration<To>::value  &&
         !treat_as_floating_point<typename To::rep>::value,
         To>::type
     round(const duration<Rep, Period>& _d)
@@ -141,7 +141,7 @@ namespace internal
              typename Duration>
     RE_STD_CONSTEXPR
     typename enable_if<
-        internal::is_duration<To>::value &&
+        internal::is_duration<To>::value  &&
         !treat_as_floating_point<typename To::rep>::value,
         time_point<Clock, To> >::type
     round(const time_point<Clock, Duration>& _t)

@@ -133,8 +133,8 @@ d_tests_vector_common_resize(
     // verify original elements preserved
     {
         int* arr = (int*)elements;
-        bool correct = ( (arr[0] == 10) &&
-                         (arr[1] == 20) &&
+        bool correct = ( (arr[0] == 10)  &&
+                         (arr[1] == 20)  &&
                          (arr[2] == 30) );
 
         result &= D_TEST_CHECK_MSG(_suite,
@@ -162,12 +162,12 @@ d_tests_vector_common_resize(
     // verify new elements are zero-initialized
     {
         int* arr = (int*)elements;
-        bool original_preserved = ( (arr[0] == 10) &&
-                                    (arr[1] == 20) &&
+        bool original_preserved = ( (arr[0] == 10)  &&
+                                    (arr[1] == 20)  &&
                                     (arr[2] == 30) );
-        bool new_zeroed = ( (arr[3] == 0) &&
-                            (arr[4] == 0) &&
-                            (arr[5] == 0) &&
+        bool new_zeroed = ( (arr[3] == 0)  &&
+                            (arr[4] == 0)  &&
+                            (arr[5] == 0)  &&
                             (arr[6] == 0) );
 
         result &= D_TEST_CHECK_MSG(_suite,
@@ -367,11 +367,11 @@ d_tests_vector_common_resize_fill(
     // verify new elements have fill value
     {
         int* arr = (int*)elements;
-        bool original_preserved = ( (arr[0] == 10) &&
-                                    (arr[1] == 20) &&
+        bool original_preserved = ( (arr[0] == 10)  &&
+                                    (arr[1] == 20)  &&
                                     (arr[2] == 30) );
-        bool new_filled         = ( (arr[3] == 777) &&
-                                    (arr[4] == 777) &&
+        bool new_filled         = ( (arr[3] == 777)  &&
+                                    (arr[4] == 777)  &&
                                     (arr[5] == 777) );
 
         result &= D_TEST_CHECK_MSG(_suite,

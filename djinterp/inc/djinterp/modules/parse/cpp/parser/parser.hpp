@@ -51,7 +51,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/parser/parser.hpp
 * link(s):   ch-parsing.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_PARSER_HPP
@@ -445,8 +445,7 @@ public:
 
     // explicit operator bool
     //   method: same as ok(), for `if (p)` idioms.
-    D_NODISCARD
-    explicit
+    D_NODISCARD explicit
     operator bool() const D_NOEXCEPT
     {
         return static_cast<bool>(m_fn);

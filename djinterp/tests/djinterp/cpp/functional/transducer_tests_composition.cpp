@@ -165,7 +165,7 @@ run_composition_tests
 */
 bool run_composition_tests()
 {
-    return ( test_composition_compose2()         &&
+    return ( test_composition_compose2()          &&
              test_composition_compose_variadic()  &&
              test_composition_pipe_operator()     &&
              test_composition_pipe_lvalue()       &&

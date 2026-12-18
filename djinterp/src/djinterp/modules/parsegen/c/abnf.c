@@ -1131,9 +1131,9 @@ d_parsegen_abnf_internal_element(
     }
 
     // %s or %i before a string chooses its case rule
-    if ( (c == '%')        &&
+    if ( (c == '%')         &&
          ( (next == 's') ||
-           (next == 'i') ) &&
+           (next == 'i') )  &&
          (d_parsegen_abnf_internal_peek(_abnf,
                                         2u) == '"') )
     {
@@ -1146,8 +1146,8 @@ d_parsegen_abnf_internal_element(
 
     // %b, %d or %x a numeric value
     if ( (c == '%') &&
-         ( (next == 'b') ||
-           (next == 'd') ||
+         ( (next == 'b')  ||
+           (next == 'd')  ||
            (next == 'x') ) )
     {
         _abnf->at++;
@@ -1159,9 +1159,9 @@ d_parsegen_abnf_internal_element(
     // prose between angle brackets is reported: nothing can run it
     if (c == '<')
     {
-        while ( (_abnf->at < _abnf->length)                     &&
+        while ( (_abnf->at < _abnf->length)                 &&
                 (d_parsegen_abnf_internal_peek(_abnf,
-                                               0u) != '>')      &&
+                                               0u) != '>')  &&
                 (d_parsegen_abnf_internal_newline(_abnf) == 0u) )
         {
             _abnf->at++;
@@ -1283,15 +1283,15 @@ d_parsegen_abnf_internal_starts(
     int _c
 )
 {
-    return ( (d_parsegen_abnf_internal_is_alpha(_c)) ||
+    return ( (d_parsegen_abnf_internal_is_alpha(_c))  ||
              ( (_c >= '0') &&
-               (_c <= '9') )                         ||
-             (_c == '*')                             ||
-             (_c == '(')                             ||
-             (_c == '[')                             ||
-             (_c == '"')                             ||
-             (_c == '%')                             ||
-             (_c == '<')                             ) ? 1 : 0;
+               (_c <= '9') )                          ||
+             (_c == '*')                              ||
+             (_c == '(')                              ||
+             (_c == '[')                              ||
+             (_c == '"')                              ||
+             (_c == '%')                              ||
+             (_c == '<')                              ) ? 1 : 0;
 }
 
 /**

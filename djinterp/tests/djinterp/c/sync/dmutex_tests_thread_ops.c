@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/c/sync/dmutex_tests_thread_ops.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 // djinterp
 #include "dmutex_tests.h"
@@ -17,7 +17,7 @@
 
 // helper: simple thread function that sets a flag
 static
-dj_thread_result_t d_test_thread_set_flag(
+dj_thread_result_t d_internal_tests_thread_set_flag(
     void* _arg
 )
 {
@@ -37,11 +37,12 @@ struct dj_test_thread_detach_data
     int        flag;
 };
 
-static struct dj_test_thread_detach_data g_test_thread_detach_data;
+static struct dj_test_thread_detach_data
+dj_internal_tests_test_thread_detach_data;
 
 // helper: a detached thread's work: it sets the flag under the lock
 static
-dj_thread_result_t d_test_thread_set_flag_locked(
+dj_thread_result_t d_internal_tests_thread_set_flag_locked(
     void* _arg
 )
 {
@@ -58,7 +59,7 @@ dj_thread_result_t d_test_thread_set_flag_locked(
 
 // helper: thread function that returns a known value
 static
-dj_thread_result_t d_test_thread_return_value(
+dj_thread_result_t d_internal_tests_thread_return_value(
     void* _arg
 )
 {
@@ -77,7 +78,7 @@ struct dj_test_thread_increment_data
 
 // helper: thread that increments a counter under mutex
 static
-dj_thread_result_t d_test_thread_increment(
+dj_thread_result_t d_internal_tests_thread_increment(
     void* _arg
 )
 {
@@ -104,7 +105,7 @@ struct dj_test_thread_id_data
 
 // helper: thread that stores its own thread ID
 static
-dj_thread_result_t d_test_thread_get_id(
+dj_thread_result_t d_internal_tests_thread_get_id(
     void* _arg
 )
 {
@@ -145,7 +146,8 @@ bool d_tests_thread_create_join(
 
     // test 1: create and join a simple thread
     flag = 0;
-    rc   = d_thread_create(&thd, d_test_thread_set_flag, (void*)&flag);
+    rc   =
+        d_thread_create(&thd, d_internal_tests_thread_set_flag, (void*)&flag);
 
     result = D_TEST_CHECK_MSG(_suite,
                               "thread_create_success",
@@ -169,7 +171,7 @@ bool d_tests_thread_create_join(
     }
 
     // test 3: join retrieves result value
-    rc = d_thread_create(&thd, d_test_thread_return_value, NULL);
+    rc = d_thread_create(&thd, d_internal_tests_thread_return_value, NULL);
 
     if (rc == D_MUTEX_SUCCESS)
     {
@@ -212,13 +214,13 @@ bool d_tests_thread_create_join(
             data_b.iterations = 1000;
 
             rc = d_thread_create(&thd_a,
-                                 d_test_thread_increment,
+                                 d_internal_tests_thread_increment,
                                  &data_a);
 
             if (rc == D_MUTEX_SUCCESS)
             {
                 rc = d_thread_create(&thd_b,
-                                 d_test_thread_increment,
+                                 d_internal_tests_thread_increment,
                                      &data_b);
 
                 if (rc == D_MUTEX_SUCCESS)
@@ -266,7 +268,7 @@ bool d_tests_thread_detach(
     d_test_suite_test(_suite, "thread_detach");
 
     result = true;
-    data   = &g_test_thread_detach_data;
+    data   = &dj_internal_tests_test_thread_detach_data;
 
     data->flag = 0;
     rc         = d_mutex_init(&data->lock);
@@ -282,7 +284,7 @@ bool d_tests_thread_detach(
 
     ran = 0;
     rc  = d_thread_create(&thd,
-                          d_test_thread_set_flag_locked,
+                          d_internal_tests_thread_set_flag_locked,
                           (void*)data);
 
     if (rc == D_MUTEX_SUCCESS)
@@ -389,7 +391,7 @@ bool d_tests_thread_equal(
         int                          rc;
 
         rc = d_thread_create(&thd,
-                                 d_test_thread_get_id,
+                                 d_internal_tests_thread_get_id,
                              &shared);
 
         if (rc == D_MUTEX_SUCCESS)

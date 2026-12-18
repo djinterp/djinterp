@@ -58,14 +58,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it; below C++17 it is empty. Its concepts need
-* C++20.
+*   None: no knob of its own changes it. Below C++17 it is empty. Its concepts
+* need C++20.
 *
 *
 * path:      /inc/djinterp/cpp/functional/interpolate.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.15
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -257,8 +257,8 @@ public:
             }
 
             // escaped "}}" -> literal '}'
-            if ( (c == Type('}'))      &&
-                 ((m_i + 1) < n)        &&
+            if ( (c == Type('}'))  &&
+                 ((m_i + 1) < n)   &&
                  (s[m_i + 1] == Type('}')) )
             {
                 return m_emit(m_literal(m_i, 1), 2, _out);
@@ -499,9 +499,9 @@ private:
         Type _c
     )
     {
-        return ( ((_c >= Type('a')) && (_c <= Type('z'))) ||
-                 ((_c >= Type('A')) && (_c <= Type('Z'))) ||
-                 ((_c >= Type('0')) && (_c <= Type('9'))) ||
+        return ( ((_c >= Type('a')) && (_c <= Type('z')))  ||
+                 ((_c >= Type('A')) && (_c <= Type('Z')))  ||
+                 ((_c >= Type('0')) && (_c <= Type('9')))  ||
                  (_c == Type('_')) );
     }
 

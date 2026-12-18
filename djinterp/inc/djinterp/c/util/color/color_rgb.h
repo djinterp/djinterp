@@ -23,8 +23,8 @@
 *
 * OPTIONS
 * -------
-*   None at run time: every function takes its color and its operands by value
-* and returns the result.
+*   None: nothing in this header is chosen at run time. Every function takes its
+* color and its operands by value and returns the result.
 *
 * CONFIGURATION
 * -------------
@@ -37,7 +37,7 @@
 * path:      /inc/djinterp/c/util/color/color_rgb.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.20
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -79,6 +79,7 @@ TABLE OF CONTENTS
 #include "./color_common.h"  // D_COLOR_NS_OPEN, D_COLOR_FN, D_COLOR_LITERAL
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // uint8_t, uint32_t
+
 
 D_COLOR_NS_OPEN
 
@@ -284,11 +285,11 @@ d_color_rgb_is_valid(
     struct dj_color_rgb _rgb
 )
 {
-    return ( (_rgb.r >= 0.0f) &&
-             (_rgb.r <= 1.0f) &&
-             (_rgb.g >= 0.0f) &&
-             (_rgb.g <= 1.0f) &&
-             (_rgb.b >= 0.0f) &&
+    return ( (_rgb.r >= 0.0f)  &&
+             (_rgb.r <= 1.0f)  &&
+             (_rgb.g >= 0.0f)  &&
+             (_rgb.g <= 1.0f)  &&
+             (_rgb.b >= 0.0f)  &&
              (_rgb.b <= 1.0f) );
 }
 
@@ -304,13 +305,13 @@ d_color_rgba_is_valid(
     struct dj_color_rgba _rgba
 )
 {
-    return ( (_rgba.r >= 0.0f) &&
-             (_rgba.r <= 1.0f) &&
-             (_rgba.g >= 0.0f) &&
-             (_rgba.g <= 1.0f) &&
-             (_rgba.b >= 0.0f) &&
-             (_rgba.b <= 1.0f) &&
-             (_rgba.a >= 0.0f) &&
+    return ( (_rgba.r >= 0.0f)  &&
+             (_rgba.r <= 1.0f)  &&
+             (_rgba.g >= 0.0f)  &&
+             (_rgba.g <= 1.0f)  &&
+             (_rgba.b >= 0.0f)  &&
+             (_rgba.b <= 1.0f)  &&
+             (_rgba.a >= 0.0f)  &&
              (_rgba.a <= 1.0f) );
 }
 
@@ -672,10 +673,10 @@ d_color_rgb_from_hex(
     dj_color_rgb_hex _hex
 )
 {
-    struct dj_color_rgb_u8 rgb_u8 = d_color_rgb_u8_make(
-                                        (uint8_t)((_hex >> 16) & 0xFFu),
-                                        (uint8_t)((_hex >>  8) & 0xFFu),
-                                        (uint8_t)( _hex        & 0xFFu));
+    struct dj_color_rgb_u8 rgb_u8 =
+        d_color_rgb_u8_make((uint8_t)((_hex >> 16) & 0xFFu),
+                            (uint8_t)((_hex >>  8) & 0xFFu),
+                            (uint8_t)( _hex        & 0xFFu));
 
     return d_color_rgb_from_u8(rgb_u8);
 }
@@ -711,11 +712,11 @@ d_color_rgba_from_hex(
     dj_color_rgba_hex _hex
 )
 {
-    struct dj_color_rgba_u8 rgba_u8 = d_color_rgba_u8_make(
-                                          (uint8_t)((_hex >> 24) & 0xFFu),
-                                          (uint8_t)((_hex >> 16) & 0xFFu),
-                                          (uint8_t)((_hex >>  8) & 0xFFu),
-                                          (uint8_t)( _hex        & 0xFFu));
+    struct dj_color_rgba_u8 rgba_u8 =
+        d_color_rgba_u8_make((uint8_t)((_hex >> 24) & 0xFFu),
+                             (uint8_t)((_hex >> 16) & 0xFFu),
+                             (uint8_t)((_hex >>  8) & 0xFFu),
+                             (uint8_t)( _hex        & 0xFFu));
 
     return d_color_rgba_from_u8(rgba_u8);
 }

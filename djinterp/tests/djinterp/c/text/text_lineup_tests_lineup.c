@@ -291,11 +291,11 @@ d_tests_text_lineup_no_wrap(
                                             NULL,
                                             false,
                                             false);
-        test_tokens_present = ( (result)                        &&
+        test_tokens_present = ( (result)                         &&
                                 (D_TL_TEST_BUF_CONTAINS(buf,
-                                                        "aaa")) &&
+                                                        "aaa"))  &&
                                 (D_TL_TEST_BUF_CONTAINS(buf,
-                                                        "bbb")) &&
+                                                        "bbb"))  &&
                                 (D_TL_TEST_BUF_CONTAINS(buf,
                                                         "ccc")) );
         test_separator      = ( (result) &&
@@ -629,21 +629,21 @@ d_tests_text_lineup_wrapping(
                                                  "\n")) );
 
         // test 2: all tokens present
-        test_all_tokens = ( (result)                            &&
+        test_all_tokens = ( (result)                             &&
                             (D_TL_TEST_BUF_CONTAINS(buf,
-                                                    "alpha"))   &&
+                                                    "alpha"))    &&
                             (D_TL_TEST_BUF_CONTAINS(buf,
-                                                    "bravo"))   &&
+                                                    "bravo"))    &&
                             (D_TL_TEST_BUF_CONTAINS(buf,
-                                                    "charlie")) &&
+                                                    "charlie"))  &&
                             (D_TL_TEST_BUF_CONTAINS(buf,
-                                                    "delta"))   &&
+                                                    "delta"))    &&
                             (D_TL_TEST_BUF_CONTAINS(buf,
-                                                    "echo"))    &&
+                                                    "echo"))     &&
                             (D_TL_TEST_BUF_CONTAINS(buf,
-                                                    "foxtrot")) &&
+                                                    "foxtrot"))  &&
                             (D_TL_TEST_BUF_CONTAINS(buf,
-                                                    "golf"))    &&
+                                                    "golf"))     &&
                             (D_TL_TEST_BUF_CONTAINS(buf,
                                                     "hotel")) );
 
@@ -910,10 +910,10 @@ d_tests_text_lineup_prefix_suffix(
                                   " <<",
                                   false,
                                   false);
-        test_both = ( (result)                   &&
+        test_both = ( (result)                    &&
                       (D_TL_TEST_STARTS_WITH(buf,
                                              ">> ",
-                                             3)) &&
+                                             3))  &&
                       (D_TL_TEST_BUF_CONTAINS(buf,
                                               " <<")) );
 
@@ -948,14 +948,14 @@ d_tests_text_lineup_prefix_suffix(
                  sizeof(tmpl));
         tmpl.tokens = tokens;
         tmpl.flags  = 0;
-        result = d_text_lineup(
-                     &tmpl,
-                     buf,
-                     20,
-                     "This prefix is definitely longer than twenty chars",
-                     NULL,
-                     false,
-                     false);
+        result =
+            d_text_lineup(&tmpl,
+                          buf,
+                          20,
+                          "This prefix is definitely longer than twenty chars",
+                          NULL,
+                          false,
+                          false);
         test_oversize_rejected = (result == false);
 
         // test 7: same oversize prefix allowed with ALLOW_OVERSIZE_PREFIX
@@ -965,14 +965,14 @@ d_tests_text_lineup_prefix_suffix(
                  sizeof(tmpl));
         tmpl.tokens = tokens;
         tmpl.flags  = D_TEXT_LINEUP_FLAG_ALLOW_OVERSIZE_PREFIX;
-        result = d_text_lineup(
-                     &tmpl,
-                     buf,
-                     20,
-                     "This prefix is definitely longer than twenty chars",
-                     NULL,
-                     false,
-                     false);
+        result =
+            d_text_lineup(&tmpl,
+                          buf,
+                          20,
+                          "This prefix is definitely longer than twenty chars",
+                          NULL,
+                          false,
+                          false);
         test_oversize_allowed = (result == true);
     }
 
@@ -1188,9 +1188,9 @@ d_tests_text_lineup_line_prefix_suffix(
                                                  "END",
                                                  false,
                                                  false);
-        test_suffix_after_suffix = ( (result)                        &&
+        test_suffix_after_suffix = ( (result)                         &&
                                      (D_TL_TEST_BUF_CONTAINS(buf,
-                                                             "END")) &&
+                                                             "END"))  &&
                                      (D_TL_TEST_BUF_CONTAINS(buf,
                                                              " \\")) );
     }
@@ -1431,9 +1431,9 @@ d_tests_text_lineup_separators(
                                          false);
             // with sep=" " and token width 4, two tokens fit per line:
             // "aaa bbb\nccc ddd"
-            test_wrapped = ( (result)                        &&
+            test_wrapped = ( (result)                         &&
                              (D_TL_TEST_BUF_CONTAINS(buf,
-                                                     "aaa")) &&
+                                                     "aaa"))  &&
                              (D_TL_TEST_BUF_CONTAINS(buf,
                                                      "ccc")) );
         }
@@ -1541,9 +1541,9 @@ d_tests_text_lineup_token_alignment(
     result_l = false;
     result_c = false;
 
-    if ( (buf_right)  &&
-         (buf_left)   &&
-         (buf_center) &&
+    if ( (buf_right)   &&
+         (buf_left)    &&
+         (buf_center)  &&
          (tokens) )
     {
         // right (default) alignment — spaces before shorter tokens
@@ -1608,10 +1608,10 @@ d_tests_text_lineup_token_alignment(
 
         // test 4: all three produce the same total byte count
         // (alignment only redistributes spaces, not total column space)
-        test_same_width = ( (result_r)                            &&
-                            (result_l)                            &&
-                            (result_c)                            &&
-                            (buf_right->count == buf_left->count) &&
+        test_same_width = ( (result_r)                             &&
+                            (result_l)                             &&
+                            (result_c)                             &&
+                            (buf_right->count == buf_left->count)  &&
                             (buf_right->count == buf_center->count) );
 
         // test 5: mixed lengths — padding bytes are actually spaces
@@ -1948,8 +1948,8 @@ d_tests_text_lineup_min_token_width(
     result_n          = false;
     result_w          = false;
 
-    if ( (buf_narrow) &&
-         (buf_wide)   &&
+    if ( (buf_narrow)  &&
+         (buf_wide)    &&
          (tokens) )
     {
         // run without min_token_width
@@ -1981,8 +1981,8 @@ d_tests_text_lineup_min_token_width(
                                              false);
 
         // test 1: min_token_width forces output to be wider
-        test_wider = ( (result_n) &&
-                       (result_w) &&
+        test_wider = ( (result_n)  &&
+                       (result_w)  &&
                        (buf_wide->count > buf_narrow->count) );
 
         // test 2: min_token_width == max token len → same as no override
@@ -2141,8 +2141,8 @@ d_tests_text_lineup_indent_outdent(
     result_a           = false;
     result_b           = false;
 
-    if ( (buf_a) &&
-         (buf_b) &&
+    if ( (buf_a)  &&
+         (buf_b)  &&
          (tokens) )
     {
         // test 1 & 2: _indent_prefix true vs false

@@ -65,15 +65,13 @@ d_tests_ak_list_init(void)
         d_tests_ak_file("notes.txt",
                         dj_internal_tests_ak_body,
                         sizeof(dj_internal_tests_ak_body) - 1u);
-    dj_internal_tests_ak_list[1] =
-        d_tests_ak_file("dir/",
-                        NULL,
-                        0u);
+    dj_internal_tests_ak_list[1] = d_tests_ak_file("dir/",
+                                                   NULL,
+                                                   0u);
     dj_internal_tests_ak_list[1].is_directory = 1;
-    dj_internal_tests_ak_list[2] =
-        d_tests_ak_file("dir/inner",
-                        "xyz",
-                        3u);
+    dj_internal_tests_ak_list[2] = d_tests_ak_file("dir/inner",
+                                                   "xyz",
+                                                   3u);
 
     return;
 }
@@ -122,9 +120,9 @@ d_tests_ak_staged_macros(void)
                                              stage,
                                              out,
                                              &written) == D_PACK_STATUS_OK);
-    D_TESTS_AK_CHECK( (written > 10u)   &&
-                      (out[0] == 0x1Fu) &&
-                      (out[1] == 0x8Bu) &&
+    D_TESTS_AK_CHECK( (written > 10u)    &&
+                      (out[0] == 0x1Fu)  &&
+                      (out[1] == 0x8Bu)  &&
                       (out[2] == 0x08u) );
     D_TESTS_AK_CHECK(d_tests_ak_read(D_FORMAT_ID_TAR_GZ,
                                      out,
@@ -133,14 +131,14 @@ d_tests_ak_staged_macros(void)
                                      &layout,
                                      &status));
     D_TESTS_AK_CHECK(layout.entry_count == 3u);
-    D_TESTS_AK_CHECK( (got != NULL)                                 &&
+    D_TESTS_AK_CHECK( (got != NULL)                                  &&
                       (d_tests_ak_has(
                            got,
                            layout.entry_count,
                            "notes.txt",
                            9u,
                            dj_internal_tests_ak_body,
-                           sizeof(dj_internal_tests_ak_body) - 1u)) &&
+                           sizeof(dj_internal_tests_ak_body) - 1u))  &&
                       (d_tests_ak_has(
                            got,
                            layout.entry_count,
@@ -192,8 +190,8 @@ d_tests_ak_staged_regions(void)
                                             dj_internal_tests_ak_list,
                                             3u,
                                             NULL,
-                                            &need) == built) &&
-                      (need > 0u)                            &&
+                                            &need) == built)  &&
+                      (need > 0u)                             &&
                       (need <= sizeof(stage)) );
     D_TESTS_AK_CHECK(d_archive_create_staged(D_FORMAT_ID_TAR_GZ,
                                              dj_internal_tests_ak_list,
@@ -342,8 +340,8 @@ d_tests_ak_staged_zip(void)
                                       plain,
                                       plain_size,
                                       &plain_size) == D_PACK_STATUS_OK);
-    D_TESTS_AK_CHECK( (staged != NULL)            &&
-                      (staged_size == plain_size) &&
+    D_TESTS_AK_CHECK( (staged != NULL)             &&
+                      (staged_size == plain_size)  &&
                       (memcmp(staged,
                               plain,
                               plain_size) == 0) );
@@ -453,8 +451,8 @@ d_tests_ak_tar_gz_read(void)
                                        &e,
                                        1u,
                                        NULL,
-                                       &bound) == D_PACK_STATUS_OK) &&
-                      (gz != NULL)                                  &&
+                                       &bound) == D_PACK_STATUS_OK)  &&
+                      (gz != NULL)                                   &&
                       (size <= bound) );
     free(gz);
 

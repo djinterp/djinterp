@@ -93,6 +93,7 @@ int d_mongodb_set_read_concern(
     struct dj_mongodb* _db,
     const char*        _concern
 ) D_NOTHROW;
+
 int d_mongodb_get_read_concern(
     const struct dj_mongodb* _db,
     char**                   _concern
@@ -109,6 +110,7 @@ int d_mongodb_set_write_concern(
     struct dj_mongodb* _db,
     const char*        _concern
 ) D_NOTHROW;
+
 int d_mongodb_get_write_concern(
     const struct dj_mongodb* _db,
     char**                   _concern
@@ -124,6 +126,7 @@ int d_mongodb_set_read_preference(
     struct dj_mongodb* _db,
     const char*        _preference
 ) D_NOTHROW;
+
 int d_mongodb_get_read_preference(
     const struct dj_mongodb* _db,
     char**                   _preference
@@ -138,6 +141,7 @@ int d_mongodb_set_document_format(
     struct dj_mongodb*              _db,
     enum dj_mongodb_document_format _format
 ) D_NOTHROW;
+
 enum dj_mongodb_document_format d_mongodb_get_document_format(
     const struct dj_mongodb* _db
 ) D_NOTHROW;
@@ -153,6 +157,7 @@ int d_mongodb_set_max_time_ms(
     struct dj_mongodb* _db,
     int64_t            _milliseconds
 ) D_NOTHROW;
+
 int64_t d_mongodb_get_max_time_ms(
     const struct dj_mongodb* _db
 ) D_NOTHROW;

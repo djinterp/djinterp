@@ -49,13 +49,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it; below C++17 it is empty.
+*   None: no knob of its own changes it. Below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/traits/threadsafe_container_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.23
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -247,9 +247,9 @@ NS_INTERNAL
     struct is_valid_lock_policy_check
     {
         static constexpr bool value =
-            ( policy_has_mutex_type<Predicate>::value     &&
-              policy_has_read_lock<Predicate>::value      &&
-              policy_has_write_lock<Predicate>::value     &&
+            ( policy_has_mutex_type<Predicate>::value  &&
+              policy_has_read_lock<Predicate>::value   &&
+              policy_has_write_lock<Predicate>::value  &&
               policy_has_is_threadsafe<Predicate>::value );
     };
 
@@ -376,9 +376,9 @@ struct DPolicySupportsTimed
         internal::safe_lock_policy_t<clean_type>;
 
     static constexpr bool value =
-        ( has_valid_lock_policy_v<clean_type> &&
+        ( has_valid_lock_policy_v<clean_type>  &&
           internal::policy_has_supports_timed<
-              policy>::value                  &&
+              policy>::value                   &&
           policy::supports_timed );
 };
 
@@ -889,8 +889,8 @@ struct DSupportsConcurrentReads
     using clean_type = clean_t<Type>;
 
     static constexpr bool value =
-        ( policy_supports_shared_v<clean_type>        ||
-          is_directly_shared_lockable_v<clean_type>   ||
+        ( policy_supports_shared_v<clean_type>       ||
+          is_directly_shared_lockable_v<clean_type>  ||
           ( container_thread_safety_level_v<
                 clean_type> ==
             DThreadSafetyLevel::atomic_only ) );

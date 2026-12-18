@@ -29,13 +29,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/cpp/sync/atomic.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.07
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -788,18 +788,15 @@ public:
         std::memory_order _failure = std::memory_order_acquire
     ) noexcept
     {
-        re_std::uintptr_t expected =
-            pack(_expected_ptr,
-                 _expected_stamp);
-        re_std::uintptr_t desired =
-            pack(_desired_ptr,
-                 _desired_stamp);
+        re_std::uintptr_t expected = pack(_expected_ptr,
+                                          _expected_stamp);
+        re_std::uintptr_t desired = pack(_desired_ptr,
+                                         _desired_stamp);
 
-        bool ok = m_packed.compare_exchange_weak(
-            expected,
-            desired,
-            _success,
-            _failure);
+        bool ok = m_packed.compare_exchange_weak(expected,
+                                                 desired,
+                                                 _success,
+                                                 _failure);
 
         if (!ok)
         {

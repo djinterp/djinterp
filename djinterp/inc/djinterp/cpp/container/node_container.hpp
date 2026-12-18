@@ -41,13 +41,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it; below C++17 it is empty.
+*   None: no knob of its own changes it. Below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/node_container.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.11
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -533,8 +533,7 @@ public:
 
     // DNodeContainer
     //   constructor: allocator-extended default.
-    D_CONSTEXPR
-    explicit
+    explicit D_CONSTEXPR
     DNodeContainer(
         const allocator_type& _alloc
     ) noexcept(noexcept(entry_storage{}))
@@ -549,7 +548,7 @@ public:
     //   Only participates if the ownership policy supports copying.
     template<typename Dummy = void,
              std::enable_if_t<
-                 OwnershipPolicy::copyable &&
+                 OwnershipPolicy::copyable  &&
                  std::is_void<Dummy>::value,
                  int> = 0>
     D_CONSTEXPR
@@ -589,7 +588,7 @@ public:
     //   assignment: copy. Only participates if copyable.
     template<typename Dummy = void,
              std::enable_if_t<
-                 OwnershipPolicy::copyable &&
+                 OwnershipPolicy::copyable  &&
                  std::is_void<Dummy>::value,
                  int> = 0>
     D_CONSTEXPR
@@ -823,8 +822,7 @@ public:
 
     // 2.9    Comparison
     //--------------------------------------------------------------------------
-    D_CONSTEXPR
-    friend
+    friend D_CONSTEXPR
     bool operator==(
         const DNodeContainer& _a,
         const DNodeContainer& _b
@@ -834,8 +832,7 @@ public:
                  _a.m_size        == _b.m_size );
     }
 
-    D_CONSTEXPR
-    friend
+    friend D_CONSTEXPR
     bool operator!=(
         const DNodeContainer& _a,
         const DNodeContainer& _b

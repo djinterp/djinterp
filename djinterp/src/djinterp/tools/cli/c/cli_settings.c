@@ -455,9 +455,9 @@ d_cli_settings_djin(void)
            sizeof(dj_internal_cli_settings_room));
     dj_internal_cli_settings_made =
         ( (D_OPTION_ENV_VIEW(&dj_internal_cli_settings_frame,
-                             dj_internal_cli_settings_room).is_ok) &&
+                             dj_internal_cli_settings_room).is_ok)  &&
           (d_option_env_set_name(&dj_internal_cli_settings_frame,
-                                 "cli").is_ok)                     &&
+                                 "cli").is_ok)                      &&
           (d_option_env_declare_all(&dj_internal_cli_settings_frame,
                                     rows,
                                     D_INTERNAL_CLI_SETTINGS_ROW_COUNT)
@@ -562,11 +562,15 @@ d_internal_cli_settings_reason(
     return checked.reason;
 }
 
-/*
-d_internal_cli_settings_choice_of
-  A choice of the kit's djin, by name: `_fallback`, its knob, before the
-settings are started or where the djin has no such row.
-*/
+// forward declarations
+/**
+ * @brief Reads a choice of the kit's djin, by name.
+ *
+ * @param[in] _name      the setting's name within the kit's djin.
+ * @param[in] _fallback  its knob: the value before the settings are started,
+ *                       or where the djin has no such row.
+ * @return the binding in force, or `_fallback`.
+ */
 static
 int64_t
 d_internal_cli_settings_choice_of(
@@ -574,11 +578,14 @@ d_internal_cli_settings_choice_of(
     int64_t     _fallback
 );
 
-/*
-d_internal_cli_settings_flag
-  A bool of the kit's djin, by name: `_fallback`, its knob, before the
-settings are started or where the djin has no such row.
-*/
+/**
+ * @brief Reads a bool of the kit's djin, by name.
+ *
+ * @param[in] _name      the setting's name within the kit's djin.
+ * @param[in] _fallback  its knob: the value before the settings are started,
+ *                       or where the djin has no such row.
+ * @return the binding in force, or `_fallback`.
+ */
 static
 bool
 d_internal_cli_settings_flag(
@@ -853,8 +860,8 @@ d_internal_cli_settings_place(
 
     // APPDATA, where it is set
     if ( (d_cli_internal_getenv("APPDATA",
-                                &base) == 0) &&
-         (base != NULL)                      &&
+                                &base) == 0)  &&
+         (base != NULL)                       &&
          (base[0] != '\0') )
     {
         length = snprintf(_buffer,
@@ -890,8 +897,8 @@ d_internal_cli_settings_place(
 
     // XDG_CONFIG_HOME, where it is an absolute path
     if ( (d_cli_internal_getenv("XDG_CONFIG_HOME",
-                                &base) == 0) &&
-         (base != NULL)                      &&
+                                &base) == 0)  &&
+         (base != NULL)                       &&
          (base[0] == '/') )
     {
         length = snprintf(_buffer,
@@ -906,8 +913,8 @@ d_internal_cli_settings_place(
 
         // else the home's .config
         if ( (d_cli_internal_getenv("HOME",
-                                    &base) == 0) &&
-             (base != NULL)                      &&
+                                    &base) == 0)  &&
+             (base != NULL)                       &&
              (base[0] != '\0') )
         {
             length = snprintf(_buffer,
@@ -1039,8 +1046,8 @@ d_internal_cli_settings_value_at(
 
     // back over the blanks at the end
     while ( (to > from) &&
-            ( (_script[to - 1u] == ' ')  ||
-              (_script[to - 1u] == '\t') ||
+            ( (_script[to - 1u] == ' ')   ||
+              (_script[to - 1u] == '\t')  ||
               (_script[to - 1u] == '\r') ) )
     {
         --to;
@@ -1106,8 +1113,8 @@ d_internal_cli_settings_kind_of(
     }
 
     // a value from a source the setting refuses
-    if ( (_status == (int32_t)D_OPTION_STATUS_POLICY_REJECTED) &&
-         (_value != NULL)                                      &&
+    if ( (_status == (int32_t)D_OPTION_STATUS_POLICY_REJECTED)  &&
+         (_value != NULL)                                       &&
          (d_internal_cli_settings_reason(_name,
                                          _size,
                                          _value,
@@ -1158,16 +1165,16 @@ d_internal_cli_settings_header(
 
         good = ( (good) &&
                  ( ( (c >= 'a') &&
-                     (c <= 'z') ) ||
+                     (c <= 'z') )  ||
                    ( (c >= 'A') &&
-                     (c <= 'Z') ) ||
+                     (c <= 'Z') )  ||
                    ( (c >= '0') &&
-                     (c <= '9') ) ||
-                   (c == '_')     ||
-                   (c == '-')     ||
-                   (c == '.')     ||
-                   ( (c == '*')          &&
-                     (close == _at + 1u) &&
+                     (c <= '9') )  ||
+                   (c == '_')      ||
+                   (c == '-')      ||
+                   (c == '.')      ||
+                   ( (c == '*')           &&
+                     (close == _at + 1u)  &&
                      (_text[close + 1u] == ']') ) ) );
         ++close;
     }
@@ -1175,8 +1182,8 @@ d_internal_cli_settings_header(
     _header->at   = _at;
     _header->end  = end;
     _header->name = _text + _at + 1u;
-    _header->size = ( (good)        &&
-                      (close < end) &&
+    _header->size = ( (good)         &&
+                      (close < end)  &&
                       (close > _at + 1u) )
                     ? (close - _at - 1u)
                     : 0u;
@@ -1194,8 +1201,8 @@ d_internal_cli_settings_header(
         }
 
         // anything else but a blank
-        if ( (_text[at] != ' ')  &&
-             (_text[at] != '\t') &&
+        if ( (_text[at] != ' ')   &&
+             (_text[at] != '\t')  &&
              (_text[at] != '\r') )
         {
             _header->size = 0u;
@@ -1408,10 +1415,10 @@ d_cli_settings_next_header(
         const char c = _text[at];
 
         // between statements: blanks, line breaks, ';' and comments
-        if ( (c == ' ')  ||
-             (c == '\t') ||
-             (c == '\r') ||
-             (c == '\n') ||
+        if ( (c == ' ')   ||
+             (c == '\t')  ||
+             (c == '\r')  ||
+             (c == '\n')  ||
              (c == ';') )
         {
             ++at;
@@ -1583,8 +1590,8 @@ d_internal_cli_settings_read_file(
     char reason[D_INTERNAL_CLI_ERROR_TEXT] = {0};
 
     // a file there that cannot be read: said, and passed over
-    if ( (failed != 0)      &&
-         (failed != ENOENT) &&
+    if ( (failed != 0)       &&
+         (failed != ENOENT)  &&
          (failed != ENOTDIR) )
     {
         d_cli_report(_program,
@@ -1822,9 +1829,9 @@ d_internal_cli_settings_path_declare(
     const uint32_t index = D_OPTION_ENV_ID_INDEX(found.payload.value);
 
     // the kit's other row, from a start before: replaced
-    if ( (_root->depth == 0u)         &&
-         (index < _root->var_count)   &&
-         (_root->vars[index] != _row) &&
+    if ( (_root->depth == 0u)          &&
+         (index < _root->var_count)    &&
+         (_root->vars[index] != _row)  &&
          ( (_root->vars[index] == &dj_internal_cli_settings_path_row) ||
            (_root->vars[index] == &dj_internal_cli_settings_path_row_closed) ) )
     {
@@ -1985,10 +1992,10 @@ d_internal_cli_settings_words(
     const char* value = "true";
 
     // a bool's --no-NAME names NAME
-    if ( (!set)             &&
+    if ( (!set)              &&
          (strncmp(text,
                   "no-",
-                  3u) == 0) &&
+                  3u) == 0)  &&
          (strchr(text,
                  '=') == NULL) )
     {
@@ -2001,8 +2008,8 @@ d_internal_cli_settings_words(
 
     // --NAME or --no-NAME, which only a bool takes: the registry refuses
     // either, for a setting of another kind, as an argument it cannot take
-    if ( (!set)               &&
-         (text[size] == '\0') &&
+    if ( (!set)                &&
+         (text[size] == '\0')  &&
          (_status == (int32_t)D_OPTION_STATUS_INVALID_ARGUMENT) )
     {
         (void)snprintf(_buffer,
@@ -2057,10 +2064,10 @@ d_cli_settings_hook(
 )
 {
     // parameter validation, and an argument not shaped as a setting
-    if ( (_argv == NULL) ||
-         (_at == NULL)   ||
-         (*_at < 1)      ||
-         (*_at >= _argc) ||
+    if ( (_argv == NULL)  ||
+         (_at == NULL)    ||
+         (*_at < 1)       ||
+         (*_at >= _argc)  ||
          (!d_internal_cli_settings_shaped(_argv[*_at])) )
     {
         return 0;
@@ -2124,10 +2131,10 @@ d_cli_settings_refused(
         strlen(dj_internal_cli_settings_refused_argument);
 
     const bool ours =
-        ( (message != NULL)                                          &&
-          (dj_internal_cli_settings_refused_size > 0u)               &&
-          (parser->error.status == (int)D_ARG_ERROR_SETTING)         &&
-          (strlen(message) == dj_internal_cli_settings_refused_size) &&
+        ( (message != NULL)                                           &&
+          (dj_internal_cli_settings_refused_size > 0u)                &&
+          (parser->error.status == (int)D_ARG_ERROR_SETTING)          &&
+          (strlen(message) == dj_internal_cli_settings_refused_size)  &&
           (strncmp(message,
                    dj_internal_cli_settings_refused_argument,
                    kept) == 0) );
@@ -2820,16 +2827,16 @@ d_cli_settings_section_reads(
 )
 {
     // *: every program
-    if ( (_name != NULL) &&
-         (_size == 1u)   &&
+    if ( (_name != NULL)  &&
+         (_size == 1u)    &&
          (_name[0] == '*') )
     {
         return true;
     }
 
     // no name or no program, or lengths that differ
-    if ( (_name == NULL)    ||
-         (_program == NULL) ||
+    if ( (_name == NULL)     ||
+         (_program == NULL)  ||
          (strlen(_program) != _size) )
     {
         return false;

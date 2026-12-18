@@ -42,13 +42,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/cpp/text/html/html.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.08
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*
@@ -225,9 +225,9 @@ is_xhtml_version(
     DHtmlVersion _v
 )
 {
-    return ( (_v == DHtmlVersion::xhtml1_strict)       ||
-             (_v == DHtmlVersion::xhtml1_transitional) ||
-             (_v == DHtmlVersion::xhtml1_frameset)     ||
+    return ( (_v == DHtmlVersion::xhtml1_strict)        ||
+             (_v == DHtmlVersion::xhtml1_transitional)  ||
+             (_v == DHtmlVersion::xhtml1_frameset)      ||
              (_v == DHtmlVersion::xhtml5) );
 }
 
@@ -418,12 +418,12 @@ html_category_for_kind(
                                                   | hec_palpable)
 
          // headings (uniform)
-         : ( (_k == DHtmlElementKind::h1) ||
-             (_k == DHtmlElementKind::h2) ||
-             (_k == DHtmlElementKind::h3) ||
-             (_k == DHtmlElementKind::h4) ||
-             (_k == DHtmlElementKind::h5) ||
-             (_k == DHtmlElementKind::h6) ||
+         : ( (_k == DHtmlElementKind::h1)  ||
+             (_k == DHtmlElementKind::h2)  ||
+             (_k == DHtmlElementKind::h3)  ||
+             (_k == DHtmlElementKind::h4)  ||
+             (_k == DHtmlElementKind::h5)  ||
+             (_k == DHtmlElementKind::h6)  ||
              (_k == DHtmlElementKind::hgroup) )
                                               ? (hec_block | hec_flow | hec_heading
                                                  | hec_palpable)
@@ -435,13 +435,13 @@ html_category_for_kind(
                                                    | hec_palpable)
          : (_k == DHtmlElementKind::blockquote) ? (hec_block | hec_sectioning
                                                    | hec_flow | hec_palpable)
-         : ( (_k == DHtmlElementKind::ol) ||
-             (_k == DHtmlElementKind::ul) ||
+         : ( (_k == DHtmlElementKind::ol)  ||
+             (_k == DHtmlElementKind::ul)  ||
              (_k == DHtmlElementKind::dl) )
                                                  ? (hec_block | hec_flow
                                                     | hec_palpable)
-         : ( (_k == DHtmlElementKind::li) ||
-             (_k == DHtmlElementKind::dt) ||
+         : ( (_k == DHtmlElementKind::li)  ||
+             (_k == DHtmlElementKind::dt)  ||
              (_k == DHtmlElementKind::dd) )
                                                  ? (hec_block)
          : (_k == DHtmlElementKind::figure)     ? (hec_block | hec_sectioning
@@ -489,9 +489,9 @@ html_category_for_kind(
                                                   | hec_palpable)
          : (_k == DHtmlElementKind::caption)   ? (hec_block | hec_table)
          : (_k == DHtmlElementKind::colgroup)  ? (hec_table)
-         : ( (_k == DHtmlElementKind::tbody) ||
-             (_k == DHtmlElementKind::thead) ||
-             (_k == DHtmlElementKind::tfoot) ||
+         : ( (_k == DHtmlElementKind::tbody)  ||
+             (_k == DHtmlElementKind::thead)  ||
+             (_k == DHtmlElementKind::tfoot)  ||
              (_k == DHtmlElementKind::tr) )
                                               ? (hec_block | hec_table)
          : ( (_k == DHtmlElementKind::td) ||
@@ -708,202 +708,202 @@ is_metadata_element_kind(
 //==============================================================================
 
 // tags
-//   namespace: `D_STATIC_CONSTEXPR const char*` constants for every
+//   namespace: `static D_CONSTEXPR_VAR const char*` constants for every
 // HTML5 element name. Use these instead of literal strings when
 // calling `add_child`, `find_child`, etc. Zero-overhead: each is a
 // single pointer to a string literal in `.rodata`.
 namespace tags
 {
 
-    D_STATIC_CONSTEXPR const char* html_root  = "html";
-    D_STATIC_CONSTEXPR const char* head       = "head";
-    D_STATIC_CONSTEXPR const char* title      = "title";
-    D_STATIC_CONSTEXPR const char* base       = "base";
-    D_STATIC_CONSTEXPR const char* link_      = "link";
-    D_STATIC_CONSTEXPR const char* meta       = "meta";
-    D_STATIC_CONSTEXPR const char* style      = "style";
-    D_STATIC_CONSTEXPR const char* script     = "script";
-    D_STATIC_CONSTEXPR const char* noscript   = "noscript";
+    static D_CONSTEXPR_VAR const char* html_root  = "html";
+    static D_CONSTEXPR_VAR const char* head       = "head";
+    static D_CONSTEXPR_VAR const char* title      = "title";
+    static D_CONSTEXPR_VAR const char* base       = "base";
+    static D_CONSTEXPR_VAR const char* link_      = "link";
+    static D_CONSTEXPR_VAR const char* meta       = "meta";
+    static D_CONSTEXPR_VAR const char* style      = "style";
+    static D_CONSTEXPR_VAR const char* script     = "script";
+    static D_CONSTEXPR_VAR const char* noscript   = "noscript";
 
-    D_STATIC_CONSTEXPR const char* body       = "body";
-    D_STATIC_CONSTEXPR const char* header     = "header";
-    D_STATIC_CONSTEXPR const char* nav        = "nav";
-    D_STATIC_CONSTEXPR const char* main_      = "main";
-    D_STATIC_CONSTEXPR const char* section    = "section";
-    D_STATIC_CONSTEXPR const char* article    = "article";
-    D_STATIC_CONSTEXPR const char* aside      = "aside";
-    D_STATIC_CONSTEXPR const char* footer     = "footer";
-    D_STATIC_CONSTEXPR const char* address    = "address";
+    static D_CONSTEXPR_VAR const char* body       = "body";
+    static D_CONSTEXPR_VAR const char* header     = "header";
+    static D_CONSTEXPR_VAR const char* nav        = "nav";
+    static D_CONSTEXPR_VAR const char* main_      = "main";
+    static D_CONSTEXPR_VAR const char* section    = "section";
+    static D_CONSTEXPR_VAR const char* article    = "article";
+    static D_CONSTEXPR_VAR const char* aside      = "aside";
+    static D_CONSTEXPR_VAR const char* footer     = "footer";
+    static D_CONSTEXPR_VAR const char* address    = "address";
 
-    D_STATIC_CONSTEXPR const char* h1         = "h1";
-    D_STATIC_CONSTEXPR const char* h2         = "h2";
-    D_STATIC_CONSTEXPR const char* h3         = "h3";
-    D_STATIC_CONSTEXPR const char* h4         = "h4";
-    D_STATIC_CONSTEXPR const char* h5         = "h5";
-    D_STATIC_CONSTEXPR const char* h6         = "h6";
-    D_STATIC_CONSTEXPR const char* hgroup     = "hgroup";
+    static D_CONSTEXPR_VAR const char* h1         = "h1";
+    static D_CONSTEXPR_VAR const char* h2         = "h2";
+    static D_CONSTEXPR_VAR const char* h3         = "h3";
+    static D_CONSTEXPR_VAR const char* h4         = "h4";
+    static D_CONSTEXPR_VAR const char* h5         = "h5";
+    static D_CONSTEXPR_VAR const char* h6         = "h6";
+    static D_CONSTEXPR_VAR const char* hgroup     = "hgroup";
 
-    D_STATIC_CONSTEXPR const char* p          = "p";
-    D_STATIC_CONSTEXPR const char* hr         = "hr";
-    D_STATIC_CONSTEXPR const char* pre        = "pre";
-    D_STATIC_CONSTEXPR const char* blockquote = "blockquote";
-    D_STATIC_CONSTEXPR const char* ol         = "ol";
-    D_STATIC_CONSTEXPR const char* ul         = "ul";
-    D_STATIC_CONSTEXPR const char* li         = "li";
-    D_STATIC_CONSTEXPR const char* dl         = "dl";
-    D_STATIC_CONSTEXPR const char* dt         = "dt";
-    D_STATIC_CONSTEXPR const char* dd         = "dd";
-    D_STATIC_CONSTEXPR const char* figure     = "figure";
-    D_STATIC_CONSTEXPR const char* figcaption = "figcaption";
-    D_STATIC_CONSTEXPR const char* div_       = "div";
+    static D_CONSTEXPR_VAR const char* p          = "p";
+    static D_CONSTEXPR_VAR const char* hr         = "hr";
+    static D_CONSTEXPR_VAR const char* pre        = "pre";
+    static D_CONSTEXPR_VAR const char* blockquote = "blockquote";
+    static D_CONSTEXPR_VAR const char* ol         = "ol";
+    static D_CONSTEXPR_VAR const char* ul         = "ul";
+    static D_CONSTEXPR_VAR const char* li         = "li";
+    static D_CONSTEXPR_VAR const char* dl         = "dl";
+    static D_CONSTEXPR_VAR const char* dt         = "dt";
+    static D_CONSTEXPR_VAR const char* dd         = "dd";
+    static D_CONSTEXPR_VAR const char* figure     = "figure";
+    static D_CONSTEXPR_VAR const char* figcaption = "figcaption";
+    static D_CONSTEXPR_VAR const char* div_       = "div";
 
-    D_STATIC_CONSTEXPR const char* a          = "a";
-    D_STATIC_CONSTEXPR const char* em         = "em";
-    D_STATIC_CONSTEXPR const char* strong     = "strong";
-    D_STATIC_CONSTEXPR const char* small      = "small";
-    D_STATIC_CONSTEXPR const char* s          = "s";
-    D_STATIC_CONSTEXPR const char* cite       = "cite";
-    D_STATIC_CONSTEXPR const char* q          = "q";
-    D_STATIC_CONSTEXPR const char* dfn        = "dfn";
-    D_STATIC_CONSTEXPR const char* abbr       = "abbr";
-    D_STATIC_CONSTEXPR const char* ruby       = "ruby";
-    D_STATIC_CONSTEXPR const char* rt         = "rt";
-    D_STATIC_CONSTEXPR const char* rp         = "rp";
-    D_STATIC_CONSTEXPR const char* data_      = "data";
-    D_STATIC_CONSTEXPR const char* time_      = "time";
-    D_STATIC_CONSTEXPR const char* code       = "code";
-    D_STATIC_CONSTEXPR const char* var_       = "var";
-    D_STATIC_CONSTEXPR const char* samp       = "samp";
-    D_STATIC_CONSTEXPR const char* kbd        = "kbd";
-    D_STATIC_CONSTEXPR const char* sub        = "sub";
-    D_STATIC_CONSTEXPR const char* sup        = "sup";
-    D_STATIC_CONSTEXPR const char* i          = "i";
-    D_STATIC_CONSTEXPR const char* b          = "b";
-    D_STATIC_CONSTEXPR const char* u          = "u";
-    D_STATIC_CONSTEXPR const char* mark       = "mark";
-    D_STATIC_CONSTEXPR const char* bdi        = "bdi";
-    D_STATIC_CONSTEXPR const char* bdo        = "bdo";
-    D_STATIC_CONSTEXPR const char* span_      = "span";
-    D_STATIC_CONSTEXPR const char* br         = "br";
-    D_STATIC_CONSTEXPR const char* wbr        = "wbr";
+    static D_CONSTEXPR_VAR const char* a          = "a";
+    static D_CONSTEXPR_VAR const char* em         = "em";
+    static D_CONSTEXPR_VAR const char* strong     = "strong";
+    static D_CONSTEXPR_VAR const char* small      = "small";
+    static D_CONSTEXPR_VAR const char* s          = "s";
+    static D_CONSTEXPR_VAR const char* cite       = "cite";
+    static D_CONSTEXPR_VAR const char* q          = "q";
+    static D_CONSTEXPR_VAR const char* dfn        = "dfn";
+    static D_CONSTEXPR_VAR const char* abbr       = "abbr";
+    static D_CONSTEXPR_VAR const char* ruby       = "ruby";
+    static D_CONSTEXPR_VAR const char* rt         = "rt";
+    static D_CONSTEXPR_VAR const char* rp         = "rp";
+    static D_CONSTEXPR_VAR const char* data_      = "data";
+    static D_CONSTEXPR_VAR const char* time_      = "time";
+    static D_CONSTEXPR_VAR const char* code       = "code";
+    static D_CONSTEXPR_VAR const char* var_       = "var";
+    static D_CONSTEXPR_VAR const char* samp       = "samp";
+    static D_CONSTEXPR_VAR const char* kbd        = "kbd";
+    static D_CONSTEXPR_VAR const char* sub        = "sub";
+    static D_CONSTEXPR_VAR const char* sup        = "sup";
+    static D_CONSTEXPR_VAR const char* i          = "i";
+    static D_CONSTEXPR_VAR const char* b          = "b";
+    static D_CONSTEXPR_VAR const char* u          = "u";
+    static D_CONSTEXPR_VAR const char* mark       = "mark";
+    static D_CONSTEXPR_VAR const char* bdi        = "bdi";
+    static D_CONSTEXPR_VAR const char* bdo        = "bdo";
+    static D_CONSTEXPR_VAR const char* span_      = "span";
+    static D_CONSTEXPR_VAR const char* br         = "br";
+    static D_CONSTEXPR_VAR const char* wbr        = "wbr";
 
-    D_STATIC_CONSTEXPR const char* ins        = "ins";
-    D_STATIC_CONSTEXPR const char* del_       = "del";
+    static D_CONSTEXPR_VAR const char* ins        = "ins";
+    static D_CONSTEXPR_VAR const char* del_       = "del";
 
-    D_STATIC_CONSTEXPR const char* img        = "img";
-    D_STATIC_CONSTEXPR const char* iframe     = "iframe";
-    D_STATIC_CONSTEXPR const char* embed      = "embed";
-    D_STATIC_CONSTEXPR const char* object_    = "object";
-    D_STATIC_CONSTEXPR const char* param      = "param";
-    D_STATIC_CONSTEXPR const char* video      = "video";
-    D_STATIC_CONSTEXPR const char* audio      = "audio";
-    D_STATIC_CONSTEXPR const char* source     = "source";
-    D_STATIC_CONSTEXPR const char* track      = "track";
-    D_STATIC_CONSTEXPR const char* canvas     = "canvas";
-    D_STATIC_CONSTEXPR const char* picture    = "picture";
-    D_STATIC_CONSTEXPR const char* map_       = "map";
-    D_STATIC_CONSTEXPR const char* area       = "area";
-    D_STATIC_CONSTEXPR const char* math       = "math";
-    D_STATIC_CONSTEXPR const char* svg        = "svg";
+    static D_CONSTEXPR_VAR const char* img        = "img";
+    static D_CONSTEXPR_VAR const char* iframe     = "iframe";
+    static D_CONSTEXPR_VAR const char* embed      = "embed";
+    static D_CONSTEXPR_VAR const char* object_    = "object";
+    static D_CONSTEXPR_VAR const char* param      = "param";
+    static D_CONSTEXPR_VAR const char* video      = "video";
+    static D_CONSTEXPR_VAR const char* audio      = "audio";
+    static D_CONSTEXPR_VAR const char* source     = "source";
+    static D_CONSTEXPR_VAR const char* track      = "track";
+    static D_CONSTEXPR_VAR const char* canvas     = "canvas";
+    static D_CONSTEXPR_VAR const char* picture    = "picture";
+    static D_CONSTEXPR_VAR const char* map_       = "map";
+    static D_CONSTEXPR_VAR const char* area       = "area";
+    static D_CONSTEXPR_VAR const char* math       = "math";
+    static D_CONSTEXPR_VAR const char* svg        = "svg";
 
-    D_STATIC_CONSTEXPR const char* table      = "table";
-    D_STATIC_CONSTEXPR const char* caption    = "caption";
-    D_STATIC_CONSTEXPR const char* colgroup   = "colgroup";
-    D_STATIC_CONSTEXPR const char* col        = "col";
-    D_STATIC_CONSTEXPR const char* tbody      = "tbody";
-    D_STATIC_CONSTEXPR const char* thead      = "thead";
-    D_STATIC_CONSTEXPR const char* tfoot      = "tfoot";
-    D_STATIC_CONSTEXPR const char* tr         = "tr";
-    D_STATIC_CONSTEXPR const char* td         = "td";
-    D_STATIC_CONSTEXPR const char* th         = "th";
+    static D_CONSTEXPR_VAR const char* table      = "table";
+    static D_CONSTEXPR_VAR const char* caption    = "caption";
+    static D_CONSTEXPR_VAR const char* colgroup   = "colgroup";
+    static D_CONSTEXPR_VAR const char* col        = "col";
+    static D_CONSTEXPR_VAR const char* tbody      = "tbody";
+    static D_CONSTEXPR_VAR const char* thead      = "thead";
+    static D_CONSTEXPR_VAR const char* tfoot      = "tfoot";
+    static D_CONSTEXPR_VAR const char* tr         = "tr";
+    static D_CONSTEXPR_VAR const char* td         = "td";
+    static D_CONSTEXPR_VAR const char* th         = "th";
 
-    D_STATIC_CONSTEXPR const char* form       = "form";
-    D_STATIC_CONSTEXPR const char* label      = "label";
-    D_STATIC_CONSTEXPR const char* input      = "input";
-    D_STATIC_CONSTEXPR const char* button     = "button";
-    D_STATIC_CONSTEXPR const char* select_    = "select";
-    D_STATIC_CONSTEXPR const char* datalist   = "datalist";
-    D_STATIC_CONSTEXPR const char* optgroup   = "optgroup";
-    D_STATIC_CONSTEXPR const char* option     = "option";
-    D_STATIC_CONSTEXPR const char* textarea   = "textarea";
-    D_STATIC_CONSTEXPR const char* output     = "output";
-    D_STATIC_CONSTEXPR const char* progress   = "progress";
-    D_STATIC_CONSTEXPR const char* meter      = "meter";
-    D_STATIC_CONSTEXPR const char* fieldset   = "fieldset";
-    D_STATIC_CONSTEXPR const char* legend     = "legend";
+    static D_CONSTEXPR_VAR const char* form       = "form";
+    static D_CONSTEXPR_VAR const char* label      = "label";
+    static D_CONSTEXPR_VAR const char* input      = "input";
+    static D_CONSTEXPR_VAR const char* button     = "button";
+    static D_CONSTEXPR_VAR const char* select_    = "select";
+    static D_CONSTEXPR_VAR const char* datalist   = "datalist";
+    static D_CONSTEXPR_VAR const char* optgroup   = "optgroup";
+    static D_CONSTEXPR_VAR const char* option     = "option";
+    static D_CONSTEXPR_VAR const char* textarea   = "textarea";
+    static D_CONSTEXPR_VAR const char* output     = "output";
+    static D_CONSTEXPR_VAR const char* progress   = "progress";
+    static D_CONSTEXPR_VAR const char* meter      = "meter";
+    static D_CONSTEXPR_VAR const char* fieldset   = "fieldset";
+    static D_CONSTEXPR_VAR const char* legend     = "legend";
 
-    D_STATIC_CONSTEXPR const char* details    = "details";
-    D_STATIC_CONSTEXPR const char* summary    = "summary";
-    D_STATIC_CONSTEXPR const char* dialog     = "dialog";
+    static D_CONSTEXPR_VAR const char* details    = "details";
+    static D_CONSTEXPR_VAR const char* summary    = "summary";
+    static D_CONSTEXPR_VAR const char* dialog     = "dialog";
 
-    D_STATIC_CONSTEXPR const char* template_  = "template";
-    D_STATIC_CONSTEXPR const char* slot       = "slot";
+    static D_CONSTEXPR_VAR const char* template_  = "template";
+    static D_CONSTEXPR_VAR const char* slot       = "slot";
 
 }   // namespace tags
 
 // attrs
-//   namespace: `D_STATIC_CONSTEXPR const char*` constants for the
+//   namespace: `static D_CONSTEXPR_VAR const char*` constants for the
 // most common HTML attribute names.
 namespace attrs
 {
 
-    D_STATIC_CONSTEXPR const char* id              = "id";
-    D_STATIC_CONSTEXPR const char* class_          = "class";
-    D_STATIC_CONSTEXPR const char* style           = "style";
-    D_STATIC_CONSTEXPR const char* title           = "title";
-    D_STATIC_CONSTEXPR const char* lang            = "lang";
-    D_STATIC_CONSTEXPR const char* dir             = "dir";
-    D_STATIC_CONSTEXPR const char* hidden          = "hidden";
-    D_STATIC_CONSTEXPR const char* tabindex        = "tabindex";
-    D_STATIC_CONSTEXPR const char* accesskey       = "accesskey";
-    D_STATIC_CONSTEXPR const char* contenteditable = "contenteditable";
-    D_STATIC_CONSTEXPR const char* draggable       = "draggable";
-    D_STATIC_CONSTEXPR const char* spellcheck      = "spellcheck";
-    D_STATIC_CONSTEXPR const char* translate       = "translate";
+    static D_CONSTEXPR_VAR const char* id              = "id";
+    static D_CONSTEXPR_VAR const char* class_          = "class";
+    static D_CONSTEXPR_VAR const char* style           = "style";
+    static D_CONSTEXPR_VAR const char* title           = "title";
+    static D_CONSTEXPR_VAR const char* lang            = "lang";
+    static D_CONSTEXPR_VAR const char* dir             = "dir";
+    static D_CONSTEXPR_VAR const char* hidden          = "hidden";
+    static D_CONSTEXPR_VAR const char* tabindex        = "tabindex";
+    static D_CONSTEXPR_VAR const char* accesskey       = "accesskey";
+    static D_CONSTEXPR_VAR const char* contenteditable = "contenteditable";
+    static D_CONSTEXPR_VAR const char* draggable       = "draggable";
+    static D_CONSTEXPR_VAR const char* spellcheck      = "spellcheck";
+    static D_CONSTEXPR_VAR const char* translate       = "translate";
 
-    D_STATIC_CONSTEXPR const char* href            = "href";
-    D_STATIC_CONSTEXPR const char* hreflang        = "hreflang";
-    D_STATIC_CONSTEXPR const char* rel             = "rel";
-    D_STATIC_CONSTEXPR const char* target          = "target";
-    D_STATIC_CONSTEXPR const char* download        = "download";
-    D_STATIC_CONSTEXPR const char* referrerpolicy  = "referrerpolicy";
+    static D_CONSTEXPR_VAR const char* href            = "href";
+    static D_CONSTEXPR_VAR const char* hreflang        = "hreflang";
+    static D_CONSTEXPR_VAR const char* rel             = "rel";
+    static D_CONSTEXPR_VAR const char* target          = "target";
+    static D_CONSTEXPR_VAR const char* download        = "download";
+    static D_CONSTEXPR_VAR const char* referrerpolicy  = "referrerpolicy";
 
-    D_STATIC_CONSTEXPR const char* src             = "src";
-    D_STATIC_CONSTEXPR const char* srcset          = "srcset";
-    D_STATIC_CONSTEXPR const char* sizes           = "sizes";
-    D_STATIC_CONSTEXPR const char* alt             = "alt";
-    D_STATIC_CONSTEXPR const char* type_           = "type";
-    D_STATIC_CONSTEXPR const char* media           = "media";
+    static D_CONSTEXPR_VAR const char* src             = "src";
+    static D_CONSTEXPR_VAR const char* srcset          = "srcset";
+    static D_CONSTEXPR_VAR const char* sizes           = "sizes";
+    static D_CONSTEXPR_VAR const char* alt             = "alt";
+    static D_CONSTEXPR_VAR const char* type_           = "type";
+    static D_CONSTEXPR_VAR const char* media           = "media";
 
-    D_STATIC_CONSTEXPR const char* name            = "name";
-    D_STATIC_CONSTEXPR const char* value           = "value";
-    D_STATIC_CONSTEXPR const char* action          = "action";
-    D_STATIC_CONSTEXPR const char* method          = "method";
-    D_STATIC_CONSTEXPR const char* for_            = "for";
-    D_STATIC_CONSTEXPR const char* enctype         = "enctype";
-    D_STATIC_CONSTEXPR const char* autocomplete    = "autocomplete";
-    D_STATIC_CONSTEXPR const char* autofocus       = "autofocus";
-    D_STATIC_CONSTEXPR const char* disabled        = "disabled";
-    D_STATIC_CONSTEXPR const char* readonly_       = "readonly";
-    D_STATIC_CONSTEXPR const char* required_       = "required";
-    D_STATIC_CONSTEXPR const char* placeholder     = "placeholder";
-    D_STATIC_CONSTEXPR const char* checked_        = "checked";
-    D_STATIC_CONSTEXPR const char* selected_       = "selected";
-    D_STATIC_CONSTEXPR const char* multiple_       = "multiple";
-    D_STATIC_CONSTEXPR const char* accept          = "accept";
-    D_STATIC_CONSTEXPR const char* pattern         = "pattern";
-    D_STATIC_CONSTEXPR const char* min             = "min";
-    D_STATIC_CONSTEXPR const char* max             = "max";
-    D_STATIC_CONSTEXPR const char* step            = "step";
-    D_STATIC_CONSTEXPR const char* maxlength       = "maxlength";
-    D_STATIC_CONSTEXPR const char* minlength       = "minlength";
+    static D_CONSTEXPR_VAR const char* name            = "name";
+    static D_CONSTEXPR_VAR const char* value           = "value";
+    static D_CONSTEXPR_VAR const char* action          = "action";
+    static D_CONSTEXPR_VAR const char* method          = "method";
+    static D_CONSTEXPR_VAR const char* for_            = "for";
+    static D_CONSTEXPR_VAR const char* enctype         = "enctype";
+    static D_CONSTEXPR_VAR const char* autocomplete    = "autocomplete";
+    static D_CONSTEXPR_VAR const char* autofocus       = "autofocus";
+    static D_CONSTEXPR_VAR const char* disabled        = "disabled";
+    static D_CONSTEXPR_VAR const char* readonly_       = "readonly";
+    static D_CONSTEXPR_VAR const char* required_       = "required";
+    static D_CONSTEXPR_VAR const char* placeholder     = "placeholder";
+    static D_CONSTEXPR_VAR const char* checked_        = "checked";
+    static D_CONSTEXPR_VAR const char* selected_       = "selected";
+    static D_CONSTEXPR_VAR const char* multiple_       = "multiple";
+    static D_CONSTEXPR_VAR const char* accept          = "accept";
+    static D_CONSTEXPR_VAR const char* pattern         = "pattern";
+    static D_CONSTEXPR_VAR const char* min             = "min";
+    static D_CONSTEXPR_VAR const char* max             = "max";
+    static D_CONSTEXPR_VAR const char* step            = "step";
+    static D_CONSTEXPR_VAR const char* maxlength       = "maxlength";
+    static D_CONSTEXPR_VAR const char* minlength       = "minlength";
 
-    D_STATIC_CONSTEXPR const char* width           = "width";
-    D_STATIC_CONSTEXPR const char* height          = "height";
+    static D_CONSTEXPR_VAR const char* width           = "width";
+    static D_CONSTEXPR_VAR const char* height          = "height";
 
     // common ARIA / data prefixes (use these for prefix matching).
-    D_STATIC_CONSTEXPR const char* aria_prefix     = "aria-";
-    D_STATIC_CONSTEXPR const char* data_prefix     = "data-";
+    static D_CONSTEXPR_VAR const char* aria_prefix     = "aria-";
+    static D_CONSTEXPR_VAR const char* data_prefix     = "data-";
 
 }   // namespace attrs
 
@@ -924,8 +924,7 @@ namespace attrs
  * @param[in] _b  the second.
  * @return true if they are equal.
  */
-D_CONSTEXPR
-inline
+D_CONSTEXPR inline
 bool
 internal_streq(
     const char* _a,
@@ -1604,8 +1603,8 @@ template<typename Type>
 struct has_class_support
 {
     static D_CONSTEXPR_VAR bool value =
-        ( (has_has_class_method<Type>::value) &&
-          (has_add_class_method<Type>::value) &&
+        ( (has_has_class_method<Type>::value)  &&
+          (has_add_class_method<Type>::value)  &&
           (has_remove_class_method<Type>::value) );
 };
 
@@ -1831,8 +1830,8 @@ struct is_html_document
 {
     static D_CONSTEXPR_VAR bool value =
         ( (xml::is_xml_document<Type>::value) &&
-              ( (has_doctype_access<Type>::value) ||
-                (has_html_version_method<Type>::value) ) );
+          ( (has_doctype_access<Type>::value) ||
+            (has_html_version_method<Type>::value) ) );
 };
 
 // is_html_document_loose
@@ -1938,7 +1937,7 @@ struct is_html_backend_complete
 {
     static D_CONSTEXPR_VAR bool value =
         ( (has_html_element_type_alias<Type>::value) &&
-              (has_html_document_type_alias<Type>::value) );
+          (has_html_document_type_alias<Type>::value) );
 };
 
 
@@ -2047,8 +2046,8 @@ concept classed_html_element = ( ( html_element_type<Type> ) &&
 //   concept: HTML element that exposes both id read and id write
 // accessors.
 template<typename Type>
-concept identifiable_html_element = ( ( html_element_type<Type> )    &&
-                                      ( has_id_method<Type>::value ) &&
+concept identifiable_html_element = ( ( html_element_type<Type> )     &&
+                                      ( has_id_method<Type>::value )  &&
                                       ( has_set_id_method<Type>::value ) );
 
 // doctype_aware_document
@@ -2073,8 +2072,8 @@ concept dom_shortcut_document = ( ( html_document_type<Type> ) &&
 // titled_html_document
 //   concept: HTML document with title read+write accessors.
 template<typename Type>
-concept titled_html_document = ( ( html_document_type<Type> )      &&
-                                 ( has_title_method<Type>::value ) &&
+concept titled_html_document = ( ( html_document_type<Type> )       &&
+                                 ( has_title_method<Type>::value )  &&
                                  ( has_set_title_method<Type>::value ) );
 
 // 18.4   Composite concepts
@@ -2083,18 +2082,18 @@ concept titled_html_document = ( ( html_document_type<Type> )      &&
 //   concept: HTML element exposing every common HTML-side
 // accessor (kind + class-list + id read/write).
 template<typename Type>
-concept full_html_element = ( ( html_element_type<Type> )    &&
-                              ( classed_html_element<Type> ) &&
+concept full_html_element = ( ( html_element_type<Type> )     &&
+                              ( classed_html_element<Type> )  &&
                               ( identifiable_html_element<Type> ) );
 
 // full_html_document
 //   concept: HTML document exposing every common HTML-side
 // accessor (doctype + version + head/body shortcuts + title).
 template<typename Type>
-concept full_html_document = ( ( html_document_type<Type> )      &&
-                               ( doctype_aware_document<Type> )  &&
-                               ( versioned_html_document<Type> ) &&
-                               ( dom_shortcut_document<Type> )   &&
+concept full_html_document = ( ( html_document_type<Type> )       &&
+                               ( doctype_aware_document<Type> )   &&
+                               ( versioned_html_document<Type> )  &&
+                               ( dom_shortcut_document<Type> )    &&
                                ( titled_html_document<Type> ) );
 
 // 18.5   HTML backend concepts
@@ -2113,8 +2112,8 @@ concept html_backend_type =
 // scratch should constrain on this concept.
 template<typename Type>
 concept complete_html_backend =
-    ( ( html_backend_type<Type> )               &&
-      ( is_html_backend_complete<Type>::value ) &&
+    ( ( html_backend_type<Type> )                &&
+      ( is_html_backend_complete<Type>::value )  &&
       ( has_make_html_document_method<Type>::value ) );
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS

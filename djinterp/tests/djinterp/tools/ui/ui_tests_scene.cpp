@@ -10,6 +10,8 @@
 *                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "ui_tests.hpp"  // corresponding header
+// std
+#include <cstddef>  // std::size_t
 
 
 namespace djinterp
@@ -90,9 +92,9 @@ tests_scene_projection()
         const ui::DVec<3, double> at = cam.project(s.cells[c].position,
                                                    vp);
 
-        held = ( (D_UI_CHECK(( (at[0] >= 0.0)   &&
-                               (at[0] <= 400.0) &&
-                               (at[1] >= 0.0)   &&
+        held = ( (D_UI_CHECK(( (at[0] >= 0.0)    &&
+                               (at[0] <= 400.0)  &&
+                               (at[1] >= 0.0)    &&
                                (at[1] <= 300.0) ),
                              "a framed camera sees the cell")) &&
                  (held) );

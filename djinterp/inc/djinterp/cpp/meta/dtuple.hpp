@@ -32,13 +32,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it; below C++14 it is empty.
+*   None: no knob of its own changes it. Below C++14 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/meta/dtuple.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2024.04.25
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -417,8 +417,7 @@ NS_INTERNAL
     {
         using type = Head;
 
-        static
-        constexpr
+        static constexpr
         auto value(
             const std::tuple<Head, Tail...>& _t
         )
@@ -447,8 +446,7 @@ NS_INTERNAL
         // level (the recursion is purely over `Index`, not over a
         // tail view of the tuple), `std::get<Index>(_t)` is the
         // direct and correct retrieval.
-        static
-        constexpr
+        static constexpr
         auto value(
             const std::tuple<Head, Tail...>& _t
         )
@@ -499,8 +497,7 @@ tuple_type_at_value(
 // tuple_concat
 //   function: concatenates multiple tuples at compile-time.
 template<typename... Tuples>
-static
-constexpr
+static constexpr
 auto
 tuple_concat(
     Tuples&&... _tuples
@@ -989,9 +986,7 @@ constexpr bool is_tuple_homogeneous_v = is_tuple_homogeneous<Tuple>::value;
 // is_homogeneous
 //   function: runtime helper to check tuple homogeneity.
 template<typename... Types>
-static
-inline
-constexpr
+static inline constexpr
 bool
 is_homogeneous(
     std::tuple<Types...> const&
@@ -1236,8 +1231,8 @@ struct is_jagged_tuple : std::false_type
 template<typename... Rows>
 struct is_jagged_tuple<std::tuple<Rows...>>
     : std::integral_constant<bool,
-        ( is_2d_tuple<std::tuple<Rows...>>::value &&
-          (sizeof...(Rows) > 1)                   &&
+        ( is_2d_tuple<std::tuple<Rows...>>::value  &&
+          (sizeof...(Rows) > 1)                    &&
           !is_uniform_2d_tuple<std::tuple<Rows...>>::value )>
 {};
 

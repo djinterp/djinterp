@@ -21,13 +21,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/cpp/util/color/color_cmyk.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.20
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 #ifndef DJINTERP_UTIL_COLOR_CMYK_HPP
@@ -106,17 +106,16 @@ struct DCmyk : dj_color_cmyk
      * @param[in] _rhs  the right colour.
      * @return true if every channel is equal.
      */
-    friend
-    D_CONSTEXPR
+    friend D_CONSTEXPR
     bool
     operator==(
         const DCmyk& _lhs,
         const DCmyk& _rhs
     )
     {
-        return ( (_lhs.c == _rhs.c) &&
-                 (_lhs.m == _rhs.m) &&
-                 (_lhs.y == _rhs.y) &&
+        return ( (_lhs.c == _rhs.c)  &&
+                 (_lhs.m == _rhs.m)  &&
+                 (_lhs.y == _rhs.y)  &&
                  (_lhs.k == _rhs.k) );
     }
 
@@ -130,8 +129,7 @@ struct DCmyk : dj_color_cmyk
      * @param[in] _rhs  the right colour.
      * @return true if any channel differs.
      */
-    friend
-    D_CONSTEXPR
+    friend D_CONSTEXPR
     bool
     operator!=(
         const DCmyk& _lhs,

@@ -92,9 +92,9 @@ using DDeltaC = opt<diff_key::gamma, 3>;
                 DMergeMode::add_new_only>::type;
             constexpr bool ok =
                 ( std::is_same_v<
-                      typename policy::template on_both<int, long>, int> &&
+                      typename policy::template on_both<int, long>, int>  &&
                   std::is_same_v<
-                      typename policy::template on_base_only<int>, int> &&
+                      typename policy::template on_base_only<int>, int>   &&
                   std::is_same_v<
                       typename policy::template on_delta_only<long>, long> );
             static_assert(ok, "policy(add_new_only): base wins, extends");
@@ -163,8 +163,8 @@ using DDeltaC = opt<diff_key::gamma, 3>;
                 ::djinterp::option_set_find_t<merged, diff_key::gamma>,
                 DDeltaC >;
             constexpr bool has_all =
-                ( ::djinterp::option_set_contains_v<merged, diff_key::alpha> &&
-                  ::djinterp::option_set_contains_v<merged, diff_key::beta>  &&
+                ( ::djinterp::option_set_contains_v<merged, diff_key::alpha>  &&
+                  ::djinterp::option_set_contains_v<merged, diff_key::beta>   &&
                   ::djinterp::option_set_contains_v<merged, diff_key::gamma> );
             static_assert(c_is_delta && has_all, "overwrite extends with c");
             return (c_is_delta && has_all);
@@ -217,8 +217,8 @@ using DDeltaC = opt<diff_key::gamma, 3>;
                 m_base, DMDOnly, DMergeMode::add_new_only>;
             constexpr bool same_result = std::is_same_v<ov, an>;
             constexpr bool has_all =
-                ( ::djinterp::option_set_contains_v<ov, diff_key::alpha> &&
-                  ::djinterp::option_set_contains_v<ov, diff_key::beta>  &&
+                ( ::djinterp::option_set_contains_v<ov, diff_key::alpha>  &&
+                  ::djinterp::option_set_contains_v<ov, diff_key::beta>   &&
                   ::djinterp::option_set_contains_v<ov, diff_key::gamma> );
             static_assert(same_result && has_all,
                           "disjoint merge is a union either way");

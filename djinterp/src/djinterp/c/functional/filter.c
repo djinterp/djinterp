@@ -728,8 +728,8 @@ d_filter_chain_clone(
         return NULL;
     }
 
-    struct dj_filter_chain* clone = d_filter_chain_new_with_capacity(
-                                        _chain->capacity);
+    struct dj_filter_chain* clone =
+        d_filter_chain_new_with_capacity(_chain->capacity);
 
     if (!clone)
     {
@@ -1024,8 +1024,8 @@ d_filter_chain_insert(
     const struct dj_filter_operation* _op
 )
 {
-    if ( (!_chain) ||
-         (!_op)    ||
+    if ( (!_chain)  ||
+         (!_op)     ||
          (_index > _chain->count) )
     {
         return false;
@@ -1741,9 +1741,9 @@ d_filter_apply_operation_internal(
     size_t*                           _out_count
 )
 {
-    if ( (!_op)              ||
-         (!_input)           ||
-         (!_out_count)       ||
+    if ( (!_op)         ||
+         (!_input)      ||
+         (!_out_count)  ||
          (_element_size == 0) )
     {
         return NULL;
@@ -1841,8 +1841,8 @@ d_filter_apply_operation(
            0,
            sizeof(*result));
 
-    if ( (!_op)              ||
-         (!_input)           ||
+    if ( (!_op)     ||
+         (!_input)  ||
          (_element_size == 0) )
     {
         result->status = D_FILTER_RESULT_INVALID;
@@ -1898,8 +1898,8 @@ d_filter_apply_chain(
            0,
            sizeof(*result));
 
-    if ( (!_chain)           ||
-         (!_input)           ||
+    if ( (!_chain)  ||
+         (!_input)  ||
          (_element_size == 0) )
     {
         result->status = D_FILTER_RESULT_INVALID;
@@ -1950,12 +1950,12 @@ d_filter_apply_chain(
     // apply each operation in sequence
     for (size_t i = 0; i < _chain->count; i++)
     {
-        void* next_data = d_filter_apply_operation_internal(
-                              &_chain->operations[i],
-                              current_data,
-                              current_count,
-                              _element_size,
-                              &next_count);
+        void* next_data =
+            d_filter_apply_operation_internal(&_chain->operations[i],
+                                              current_data,
+                                              current_count,
+                                              _element_size,
+                                              &next_count);
         free(current_data);
 
         if (!next_data)
@@ -1991,8 +1991,8 @@ d_filter_apply_in_place(
 )
 {
 
-    if ( (!_chain)           ||
-         (!_data)            ||
+    if ( (!_chain)  ||
+         (!_data)   ||
          (_element_size == 0) )
     {
         return 0;
@@ -2052,8 +2052,8 @@ d_filter_chain_matches_element(
 {
     size_t i = 0;
 
-    if ( (!_chain)          ||
-         (!_element)        ||
+    if ( (!_chain)    ||
+         (!_element)  ||
          (_element_size == 0) )
     {
         return false;
@@ -2242,9 +2242,9 @@ d_filter_intersection_new(
 
     if (_capacity > 0)
     {
-        inter->filters = d_internal_filter_alloc_n(
-                             _capacity,
-                             sizeof(struct dj_filter_chain*));
+        inter->filters =
+            d_internal_filter_alloc_n(_capacity,
+                                      sizeof(struct dj_filter_chain*));
 
         if (!inter->filters)
         {
@@ -2292,8 +2292,8 @@ d_filter_union_add(
     const struct dj_filter_chain* _filter
 )
 {
-    if ( (!_union)  ||
-         (!_filter) ||
+    if ( (!_union)   ||
+         (!_filter)  ||
          (_union->count >= _union->capacity) )
     {
         return false;
@@ -2315,8 +2315,8 @@ d_filter_intersection_add(
     const struct dj_filter_chain*  _filter
 )
 {
-    if ( (!_intersection) ||
-         (!_filter)       ||
+    if ( (!_intersection)  ||
+         (!_filter)        ||
          (_intersection->count >= _intersection->capacity) )
     {
         return false;
@@ -2638,8 +2638,8 @@ d_filter_apply_union(
            0,
            sizeof(*result));
 
-    if ( (!_union)           ||
-         (!_input)           ||
+    if ( (!_union)  ||
+         (!_input)  ||
          (_element_size == 0) )
     {
         result->status = D_FILTER_RESULT_INVALID;
@@ -2660,11 +2660,11 @@ d_filter_apply_union(
     // for each sub-filter, apply and mark matching indices
     for (size_t i = 0; i < _union->count; i++)
     {
-        struct dj_filter_result* sub_result = d_filter_apply_chain(
-                                                  _union->filters[i],
-                                                  _input,
-                                                  _count,
-                                                  _element_size);
+        struct dj_filter_result* sub_result =
+            d_filter_apply_chain(_union->filters[i],
+                                 _input,
+                                 _count,
+                                 _element_size);
 
         // a sub-filter that failed leaves the union unknown, so the
         // failure is the result, as in d_filter_apply_intersection
@@ -2720,8 +2720,8 @@ d_filter_apply_intersection(
            0,
            sizeof(*result));
 
-    if ( (!_inter)           ||
-         (!_input)           ||
+    if ( (!_inter)  ||
+         (!_input)  ||
          (_element_size == 0) )
     {
         result->status = D_FILTER_RESULT_INVALID;
@@ -2748,11 +2748,11 @@ d_filter_apply_intersection(
     // apply each chain sequentially, narrowing the result
     for (size_t i = 0; i < _inter->count; i++)
     {
-        struct dj_filter_result* sub_result = d_filter_apply_chain(
-                                                  _inter->filters[i],
-                                                  current_data,
-                                                  current_count,
-                                                  _element_size);
+        struct dj_filter_result* sub_result =
+            d_filter_apply_chain(_inter->filters[i],
+                                 current_data,
+                                 current_count,
+                                 _element_size);
         free(current_data);
 
         if ( (!sub_result) ||
@@ -2816,8 +2816,8 @@ d_filter_apply_difference(
            0,
            sizeof(*result));
 
-    if ( (!_diff)  ||
-         (!_input) ||
+    if ( (!_diff)   ||
+         (!_input)  ||
          (_element_size == 0) )
     {
         result->status = D_FILTER_RESULT_INVALID;
@@ -2826,11 +2826,11 @@ d_filter_apply_difference(
     }
 
     // apply include chain
-    struct dj_filter_result* include_result = d_filter_apply_chain(
-                                                  _diff->include,
-                                                  _input,
-                                                  _count,
-                                                  _element_size);
+    struct dj_filter_result* include_result =
+        d_filter_apply_chain(_diff->include,
+                             _input,
+                             _count,
+                             _element_size);
 
     if (!d_internal_filter_chain_ok(include_result))
     {
@@ -2851,11 +2851,11 @@ d_filter_apply_difference(
     }
 
     // apply exclude chain
-    struct dj_filter_result* exclude_result = d_filter_apply_chain(
-                                                  _diff->exclude,
-                                                  _input,
-                                                  _count,
-                                                  _element_size);
+    struct dj_filter_result* exclude_result =
+        d_filter_apply_chain(_diff->exclude,
+                             _input,
+                             _count,
+                             _element_size);
 
     // A minus a set that could not be computed is not A: the failure is
     // the result, as when the include chain fails
@@ -3620,8 +3620,8 @@ d_filter_chain_from_string(
 
         if (len > 0)
         {
-            struct dj_filter_operation* op = d_filter_operation_from_string(
-                                                 token);
+            struct dj_filter_operation* op =
+                d_filter_operation_from_string(token);
 
             if (op)
             {
@@ -3853,9 +3853,9 @@ d_filter_iterator_new(
     size_t idx_count = 0;
 
     // precompute matching indices
-    if ( (_chain) &&
-         (_input) &&
-         (_count > 0)        &&
+    if ( (_chain)      &&
+         (_input)      &&
+         (_count > 0)  &&
          (_element_size > 0) )
     {
         iter->indices = d_filter_get_indices(_chain,
@@ -3977,8 +3977,8 @@ Return:
 struct dj_filter_builder*
 d_filter_builder_new(void)
 {
-    struct dj_filter_builder* builder = malloc(
-                                            sizeof(struct dj_filter_builder));
+    struct dj_filter_builder* builder =
+        malloc(sizeof(struct dj_filter_builder));
 
     if (!builder)
     {
@@ -4009,8 +4009,8 @@ d_filter_builder_from_chain(
 )
 {
 
-    struct dj_filter_builder* builder = malloc(
-                                            sizeof(struct dj_filter_builder));
+    struct dj_filter_builder* builder =
+        malloc(sizeof(struct dj_filter_builder));
 
     if (!builder)
     {
@@ -4331,11 +4331,11 @@ d_filter_builder_apply(
     // delegate to apply_chain which returns a pointer
     {
 
-        struct dj_filter_result* chain_result = d_filter_apply_chain(
-                                                    _builder->chain,
-                                                    _input,
-                                                    _count,
-                                                    _element_size);
+        struct dj_filter_result* chain_result =
+            d_filter_apply_chain(_builder->chain,
+                                 _input,
+                                 _count,
+                                 _element_size);
 
         if (!chain_result)
         {

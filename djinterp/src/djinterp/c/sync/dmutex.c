@@ -12,7 +12,7 @@
 * path:      /src/djinterp/c/sync/dmutex.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.06
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/sync/dmutex.h"  // corresponding header
 
@@ -1123,7 +1123,7 @@ typedef struct
  */
 static
 void*
-d_pthread_wrapper(
+d_internal_pthread_wrapper(
     void* _arg
 )
 {
@@ -1158,7 +1158,7 @@ d_thread_create(
 
     int result = pthread_create(_thread,
                                 NULL,
-                                d_pthread_wrapper,
+                                d_internal_pthread_wrapper,
                                 wrapper);
     if (result != 0)
     {
@@ -1289,7 +1289,7 @@ typedef struct
  */
 static
 unsigned int __stdcall
-d_win_thread_wrapper(
+d_internal_win_thread_wrapper(
     void* _arg
 )
 {
@@ -1332,7 +1332,7 @@ d_thread_create(
         _thread->handle = (HANDLE)_beginthreadex(
             NULL,
             0,
-            d_win_thread_wrapper,
+            d_internal_win_thread_wrapper,
             wrapper,
             0,
             &id);
@@ -1645,8 +1645,8 @@ d_internal_tss_ended(
     slot->value = NULL;
 
     // a value to destroy, and a key not being deleted
-    if ( (value != NULL)                                            &&
-         (slot->key->dtor != NULL)                                  &&
+    if ( (value != NULL)            &&
+         (slot->key->dtor != NULL)  &&
          (InterlockedCompareExchange(&slot->key->deleting,
                                      0,
                                      0) == 0) )
@@ -3152,7 +3152,7 @@ d_call_once(
  */
 static
 BOOL CALLBACK
-d_once_wrapper(
+d_internal_once_wrapper(
     PINIT_ONCE _init_once,
     PVOID      _parameter,
     PVOID*     _context
@@ -3179,7 +3179,7 @@ d_call_once(
 )
 {
     InitOnceExecuteOnce(_flag,
-                        d_once_wrapper,
+                        d_internal_once_wrapper,
                         (PVOID)_func,
                         NULL);
 

@@ -37,17 +37,18 @@
 *
 * OPTIONS
 * -------
-*   None: the clock is each call's, as above.
+*   None: nothing in this header is chosen at run time. The clock is each
+* call's, as above.
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/modules/test/c/util/timer/test_timer.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

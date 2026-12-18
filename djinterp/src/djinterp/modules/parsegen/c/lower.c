@@ -80,9 +80,8 @@ d_parsegen_lower_internal_fail(
     const char*                        _text
 )
 {
-    const struct dj_parsegen_node* const node =
-        d_parsegen_node_at(_lower->in,
-                           _node);
+    const struct dj_parsegen_node* const node = d_parsegen_node_at(_lower->in,
+                                                                   _node);
     struct dj_parse_span                 span = d_parse_span_unknown();
 
     // a failure at a node is reported where the node was written
@@ -222,9 +221,8 @@ d_parsegen_lower_internal_production(
     int32_t                            _origin
 )
 {
-    const struct dj_parsegen_node* const origin =
-        d_parsegen_node_at(_lower->in,
-                           _origin);
+    const struct dj_parsegen_node* const origin = d_parsegen_node_at(_lower->in,
+                                                                     _origin);
     const uint32_t                       count  = _lower->sym_count - _begin;
     int32_t                              body   = D_PARSEGEN_NO_NODE;
 
@@ -407,9 +405,8 @@ d_parsegen_lower_internal_alternatives(
     int32_t                            _origin
 )
 {
-    const struct dj_parsegen_node* const node =
-        d_parsegen_node_at(_lower->in,
-                           _node);
+    const struct dj_parsegen_node* const node = d_parsegen_node_at(_lower->in,
+                                                                   _node);
 
     // a node not in the grammar contributes nothing
     if (!node)
@@ -576,13 +573,13 @@ d_parsegen_lower_internal_new_helper(
           (_lower->out->rule_count >= _lower->max_rules) );
 
     // past the rule cap, or with no placeholder, the helper cannot be made
-    if ( (too_many)                                                    ||
-         (placeholder == D_PARSEGEN_NO_NODE)                           ||
+    if ( (too_many)                                      ||
+         (placeholder == D_PARSEGEN_NO_NODE)             ||
          (d_parsegen_rule_add(_lower->out,
                               name,
                               placeholder,
                               (uint16_t)(D_PARSEGEN_RULE_GENERATED |
-                                         _flags)) != 0)                )
+                                         _flags)) != 0)  )
     {
         (void)d_parsegen_lower_internal_fail(
             _lower,
@@ -834,13 +831,13 @@ d_parsegen_lower_internal_chain(
     return ( (d_parsegen_lower_internal_repeat_range(_lower,
                                                      _begin,
                                                      _end,
-                                                     _minimum))          &&
+                                                     _minimum))  &&
              (d_parsegen_lower_internal_push(_lower,
-                                             symbol))                    &&
+                                             symbol))            &&
              (d_parsegen_lower_internal_production(_lower,
                                                    mark,
                                                    D_PARSEGEN_NO_HANDLE,
-                                                   _node))               );
+                                                   _node))       );
 }
 
 /**
@@ -891,18 +888,18 @@ d_parsegen_lower_internal_optional(
                                                 _begin,
                                                 _end,
                                                 0u,
-                                                _node))                  &&
+                                                _node))     &&
              (d_parsegen_lower_internal_repeat_range(_lower,
                                                      _begin,
                                                      _end,
-                                                     1u))                &&
+                                                     1u))   &&
              ( (rest == 0u) ||
                (d_parsegen_lower_internal_push(_lower,
-                                               symbol)) )                &&
+                                               symbol)) )   &&
              (d_parsegen_lower_internal_production(_lower,
                                                    _end,
                                                    D_PARSEGEN_NO_HANDLE,
-                                                   _node))               );
+                                                   _node))  );
 }
 
 /**
@@ -1112,16 +1109,16 @@ d_parsegen_lower_internal_helper(
     const uint32_t mark = _lower->prod_count;
 
     // a helper with no name, or no rule, fails the pass
-    if ( (name == D_PARSE_POOL_NONE)                     ||
+    if ( (name == D_PARSE_POOL_NONE)              ||
          (!d_parsegen_lower_internal_helper_productions(
                _lower,
                _tag,
                _node,
                name | D_INTERNAL_LOWER_NONTERMINAL,
-               _extra))                                  ||
+               _extra))                           ||
          (!d_parsegen_lower_internal_body(_lower,
                                           rule,
-                                          mark))         )
+                                          mark))  )
     {
         return D_PARSE_POOL_NONE;
     }
@@ -1263,9 +1260,8 @@ d_parsegen_lower_internal_bytes(
     // a literal is its bytes' blocks, in order
     if (node->kind == (uint16_t)D_PARSEGEN_NODE_LITERAL)
     {
-        const char* const text =
-            d_parse_pool_string(&_lower->in->pool,
-                                (uint32_t)node->a);
+        const char* const text = d_parse_pool_string(&_lower->in->pool,
+                                                     (uint32_t)node->a);
 
         // each byte's block, as a terminal
         for (const char* at = text; *at != '\0'; at++)
@@ -1344,9 +1340,8 @@ d_parsegen_lower_internal_items(
     int32_t                            _node
 )
 {
-    const struct dj_parsegen_node* const node =
-        d_parsegen_node_at(_lower->in,
-                           _node);
+    const struct dj_parsegen_node* const node = d_parsegen_node_at(_lower->in,
+                                                                   _node);
 
     // a node not in the grammar contributes nothing
     if (!node)
@@ -1376,9 +1371,8 @@ d_parsegen_lower_internal_items(
 
         case D_PARSEGEN_NODE_REF:
         {
-            const char* const name =
-                d_parse_pool_string(&_lower->in->pool,
-                                    (uint32_t)node->a);
+            const char* const name = d_parse_pool_string(&_lower->in->pool,
+                                                         (uint32_t)node->a);
             const int32_t     rule = d_parsegen_rule_index(_lower->out,
                                                            name);
 
@@ -1979,9 +1973,9 @@ d_parsegen_lower(
     struct dj_parse_diag_sink*              _diag
 )
 {
-    if ( (!_in)                                                 ||
-         (!_out)                                                ||
-         ((const struct dj_parsegen_grammar*)_out == _in)       )
+    if ( (!_in)                                            ||
+         (!_out)                                           ||
+         ((const struct dj_parsegen_grammar*)_out == _in)  )
     {
         return -1;
     }
@@ -2006,9 +2000,8 @@ d_parsegen_bnf_production(
     uint32_t                          _index
 )
 {
-    const struct dj_parsegen_rule* const rule =
-        d_parsegen_rule_at(_lowered,
-                           _rule);
+    const struct dj_parsegen_rule* const rule = d_parsegen_rule_at(_lowered,
+                                                                   _rule);
     const struct dj_parsegen_node* const body =
         (rule != NULL) ? d_parsegen_node_at(_lowered,
                                             rule->body) : NULL;
@@ -2357,10 +2350,9 @@ d_parsegen_bnf_render(
         // the rule's productions until there are no more
         for (uint32_t index = 0u; ; index++)
         {
-            const int32_t production =
-                d_parsegen_bnf_production(_lowered,
-                                          rule,
-                                          index);
+            const int32_t production = d_parsegen_bnf_production(_lowered,
+                                                                 rule,
+                                                                 index);
 
             if (production == D_PARSEGEN_NO_NODE)
             {

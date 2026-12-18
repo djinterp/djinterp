@@ -58,15 +58,15 @@ bool isopt_true_forms()
 bool isopt_false_nonoptions()
 {
     constexpr bool ok =
-        !is_option<int>::value                          &&
-        !is_option<void>::value                         &&
-        !is_option<opt_key>::value                      &&
-        !is_option<std::tuple<int, char>>::value        &&
-        !is_option<DArgNotFound>::value                &&
+        !is_option<int>::value                       &&
+        !is_option<void>::value                      &&
+        !is_option<opt_key>::value                   &&
+        !is_option<std::tuple<int, char>>::value     &&
+        !is_option<DArgNotFound>::value              &&
         // pointer-to-option is not an option
-        !is_option<DOption<opt_key::alpha>*>::value      &&
-        !is_option_v<int>                               &&
-        !is_option_v<void>                              &&
+        !is_option<DOption<opt_key::alpha>*>::value  &&
+        !is_option_v<int>                            &&
+        !is_option_v<void>                           &&
         !is_option_v<std::tuple<DArgA>>;
 
     static_assert(ok, "is_option false for non-option types");
@@ -80,10 +80,10 @@ bool isopt_false_nonoptions()
 bool isopt_struct_does_not_clean()
 {
     constexpr bool ok =
-        !is_option<DOption<opt_key::alpha>&>::value               &&
-        !is_option<DOption<opt_key::alpha>&&>::value              &&
-        !is_option<const DOption<opt_key::alpha>>::value          &&
-        !is_option<const DOption<opt_key::alpha>&>::value         &&
+        !is_option<DOption<opt_key::alpha>&>::value        &&
+        !is_option<DOption<opt_key::alpha>&&>::value       &&
+        !is_option<const DOption<opt_key::alpha>>::value   &&
+        !is_option<const DOption<opt_key::alpha>&>::value  &&
         !is_option<volatile DOption<opt_key::alpha>>::value;
 
     static_assert(ok, "is_option<> struct does not strip cv/ref");
@@ -96,14 +96,14 @@ bool isopt_struct_does_not_clean()
 bool isopt_v_cleans_cvref()
 {
     constexpr bool ok =
-        is_option_v<DOption<opt_key::alpha>&>                    &&
-        is_option_v<DOption<opt_key::alpha>&&>                   &&
-        is_option_v<const DOption<opt_key::alpha>>              &&
-        is_option_v<const DOption<opt_key::alpha>&>             &&
-        is_option_v<volatile DOption<opt_key::alpha>>           &&
-        is_option_v<const volatile DOption<opt_key::alpha>&>    &&
-        is_option_v<const DOption<opt_key::alpha, DArgA>&>      &&
-        !is_option_v<const int&>                               &&
+        is_option_v<DOption<opt_key::alpha>&>                 &&
+        is_option_v<DOption<opt_key::alpha>&&>                &&
+        is_option_v<const DOption<opt_key::alpha>>            &&
+        is_option_v<const DOption<opt_key::alpha>&>           &&
+        is_option_v<volatile DOption<opt_key::alpha>>         &&
+        is_option_v<const volatile DOption<opt_key::alpha>&>  &&
+        is_option_v<const DOption<opt_key::alpha, DArgA>&>    &&
+        !is_option_v<const int&>                              &&
         !is_option_v<volatile std::tuple<int>&>;
 
     static_assert(ok, "is_option_v strips cv/ref before matching");
@@ -117,8 +117,8 @@ bool isopt_v_cleans_cvref()
 bool isopt_decoy_rejected()
 {
     constexpr bool ok =
-        !is_option<DOptionDecoy>::value        &&
-        !is_option_v<DOptionDecoy>             &&
+        !is_option<DOptionDecoy>::value  &&
+        !is_option_v<DOptionDecoy>       &&
         !is_option_v<const DOptionDecoy&>;
 
     static_assert(ok, "duck-typed decoy is not an option");
@@ -133,10 +133,10 @@ bool isopt_trait_shape()
 {
     constexpr bool ok =
         std::is_base_of<std::true_type,
-                        is_option<DOption<opt_key::alpha>>>::value &&
-        std::is_base_of<std::false_type, is_option<int>>::value &&
+                        is_option<DOption<opt_key::alpha>>>::value  &&
+        std::is_base_of<std::false_type, is_option<int>>::value     &&
         std::is_same<is_option<DOption<opt_key::alpha>>::value_type,
-                     bool>::value &&
+                     bool>::value                                   &&
         std::is_same<is_option<int>::value_type, bool>::value;
 
     static_assert(ok, "is_option is a bool integral_constant");

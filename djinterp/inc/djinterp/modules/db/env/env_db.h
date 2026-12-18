@@ -188,6 +188,7 @@ TABLE OF CONTENTS
 //------------------------------------------------------------------------------
 // 3.1.1
 // Transaction support
+// D_ENV_DB_SUPPORTS_<TRANSACTION_FEATURE>
 //   constant: feature bits for transaction support.
 #define D_ENV_DB_SUPPORTS_TRANSACTIONS          0x00000001
 #define D_ENV_DB_SUPPORTS_SAVEPOINTS            0x00000002
@@ -196,6 +197,7 @@ TABLE OF CONTENTS
 
 // 3.1.2
 // ACID compliance
+// D_ENV_DB_SUPPORTS_<ACID_PROPERTY>
 //   constant: feature bits for ACID compliance.
 #define D_ENV_DB_SUPPORTS_ACID                  0x00000010
 #define D_ENV_DB_SUPPORTS_ATOMICITY             0x00000020
@@ -205,6 +207,7 @@ TABLE OF CONTENTS
 
 // 3.1.3
 // Query capabilities
+// D_ENV_DB_SUPPORTS_<QUERY_FEATURE>
 //   constant: feature bits for query capabilities.
 #define D_ENV_DB_SUPPORTS_JOINS                 0x00000200
 #define D_ENV_DB_SUPPORTS_SUBQUERIES            0x00000400
@@ -215,6 +218,7 @@ TABLE OF CONTENTS
 
 // 3.1.4
 // Indexing and optimization
+// D_ENV_DB_SUPPORTS_<INDEX_FEATURE>
 //   constant: feature bits for indexing and optimization.
 #define D_ENV_DB_SUPPORTS_INDEXES               0x00010000
 #define D_ENV_DB_SUPPORTS_UNIQUE_CONSTRAINTS    0x00020000
@@ -223,6 +227,7 @@ TABLE OF CONTENTS
 
 // 3.1.5
 // Replication and clustering
+// D_ENV_DB_SUPPORTS_<REPLICATION_FEATURE>
 //   constant: feature bits for replication and clustering.
 #define D_ENV_DB_SUPPORTS_REPLICATION           0x00100000
 #define D_ENV_DB_SUPPORTS_CLUSTERING            0x00200000
@@ -231,6 +236,7 @@ TABLE OF CONTENTS
 
 // 3.1.6
 // Advanced features
+// D_ENV_DB_SUPPORTS_<ADVANCED_FEATURE>
 //   constant: feature bits for advanced features.
 #define D_ENV_DB_SUPPORTS_JSON                  0x01000000
 #define D_ENV_DB_SUPPORTS_XML                   0x02000000
@@ -239,6 +245,7 @@ TABLE OF CONTENTS
 
 // 3.1.7
 // Security and access control
+// D_ENV_DB_SUPPORTS_<SECURITY_FEATURE>
 //   constant: feature bits for security and access control.
 #define D_ENV_DB_SUPPORTS_ENCRYPTION            0x10000000
 #define D_ENV_DB_SUPPORTS_SSL_TLS               0x20000000
@@ -257,6 +264,8 @@ TABLE OF CONTENTS
 //------------------------------------------------------------------------------
 // 4.1.1
 // D_ENV_DB_ID / D_ENV_DB_NAME
+// D_ENV_DB_CATEGORY
+// D_ENV_DB_FEATURES
 //   detection: the detected database, as one of the D_ENV_DB_FLAG_* values and
 // a name, with D_ENV_DB_CATEGORY and D_ENV_DB_FEATURES, its category and
 // feature bits. Where the vendor's headers give a version, automatic mode also
@@ -655,8 +664,8 @@ TABLE OF CONTENTS
     //   DynamoDB is a managed cloud service with no installable server and
     // no server version macro; detection keys off the AWS SDK for C++
     // DynamoDB client being in scope (AWS_SDK_VERSION_MAJOR).
-    #elif ( (defined(AWS_SDK_VERSION_MAJOR)) &&                                \
-            (defined(D_ENV_DYNAMODB_DETECTED)) )
+    #elif ( defined(AWS_SDK_VERSION_MAJOR) &&                                  \
+            defined(D_ENV_DYNAMODB_DETECTED) )
         #define D_ENV_DB_ID              D_ENV_DB_FLAG_DYNAMODB
         #define D_ENV_DB_NAME            "Amazon DynamoDB"
 
@@ -930,9 +939,9 @@ TABLE OF CONTENTS
 // D_ENV_DB_IS_FULLY_ACID
 //   macro: checks if database supports all ACID properties.
 #define D_ENV_DB_IS_FULLY_ACID                                                 \
-    ( (D_ENV_DB_HAS_FEATURE(D_ENV_DB_SUPPORTS_ATOMICITY))   &&                 \
-      (D_ENV_DB_HAS_FEATURE(D_ENV_DB_SUPPORTS_CONSISTENCY)) &&                 \
-      (D_ENV_DB_HAS_FEATURE(D_ENV_DB_SUPPORTS_ISOLATION))   &&                 \
+    ( (D_ENV_DB_HAS_FEATURE(D_ENV_DB_SUPPORTS_ATOMICITY))    &&                \
+      (D_ENV_DB_HAS_FEATURE(D_ENV_DB_SUPPORTS_CONSISTENCY))  &&                \
+      (D_ENV_DB_HAS_FEATURE(D_ENV_DB_SUPPORTS_ISOLATION))    &&                \
       (D_ENV_DB_HAS_FEATURE(D_ENV_DB_SUPPORTS_DURABILITY)) )
 
 // 6.1.2

@@ -20,13 +20,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/c/container/table/table_overlay.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.02
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -165,8 +165,7 @@ struct dj_table_overlay
  *
  * @return the overlay.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 struct dj_table_overlay
 d_table_overlay_none(void)
 {

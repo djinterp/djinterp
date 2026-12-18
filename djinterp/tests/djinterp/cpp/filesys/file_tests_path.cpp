@@ -89,8 +89,8 @@ void tests_fs_path(
           {
               DPath p;
 
-              return ( (p.valid()) &&
-                       (p.empty()) &&
+              return ( (p.valid())  &&
+                       (p.empty())  &&
                        (p.size() == 0) );
           });
 
@@ -99,9 +99,9 @@ void tests_fs_path(
           {
               DPath p("alpha/beta");
 
-              return ( (p.valid()) &&
-                       (!p.empty()) &&
-                       (p.size() == 10) &&
+              return ( (p.valid())       &&
+                       (!p.empty())      &&
+                       (p.size() == 10)  &&
                        (std::strcmp(p.c_str(), "alpha/beta") == 0) );
           });
 
@@ -121,8 +121,8 @@ void tests_fs_path(
 
               // the C layer would hand back a null here; the C++ type
               // promises a readable empty string instead
-              return ( (!invalid.valid()) &&
-                       (invalid.c_str() != 0) &&
+              return ( (!invalid.valid())      &&
+                       (invalid.c_str() != 0)  &&
                        (invalid.c_str()[0] == '\0') );
           });
 
@@ -270,8 +270,8 @@ void tests_fs_path(
               DPath right("b");
               DPath joined = left / right;
 
-              return ( (joined == sep_path("a/b")) &&
-                       (left == DPath("a")) &&
+              return ( (joined == sep_path("a/b"))  &&
+                       (left == DPath("a"))         &&
                        (right == DPath("b")) );
           });
 
@@ -349,8 +349,8 @@ void tests_fs_path(
     _suite.test("root_length measures the root prefix")
           .assert_([]() -> bool
           {
-              return ( (DPath("/").root_length() == 1) &&
-                       (DPath("/foo").root_length() == 1) &&
+              return ( (DPath("/").root_length() == 1)     &&
+                       (DPath("/foo").root_length() == 1)  &&
                        (DPath("foo").root_length() == 0) );
           });
 
@@ -433,16 +433,16 @@ void tests_fs_path(
     _suite.test("three-way comparison orders paths and agrees with ==")
           .assert_([]() -> bool
           {
-              return ( ((DPath("a") <=> DPath("b")) < 0) &&
-                       ((DPath("b") <=> DPath("a")) > 0) &&
+              return ( ((DPath("a") <=> DPath("b")) < 0)  &&
+                       ((DPath("b") <=> DPath("a")) > 0)  &&
                        ((DPath("a") <=> DPath("a")) == 0) );
           });
 
     _suite.test("three-way comparison is usable in relational operators")
           .assert_([]() -> bool
           {
-              return ( (DPath("a") < DPath("b")) &&
-                       (DPath("b") > DPath("a")) &&
+              return ( (DPath("a") < DPath("b"))  &&
+                       (DPath("b") > DPath("a"))  &&
                        (DPath("a") <= DPath("a")) );
           });
 #endif

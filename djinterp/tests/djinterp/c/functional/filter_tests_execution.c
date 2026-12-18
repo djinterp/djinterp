@@ -176,8 +176,8 @@ d_tests_filter_apply_operation(
         elems  = (int*)res->elements;
         result &= D_TEST_CHECK_MSG(_suite,
                                    "apply_op_take_first_values",
-                                   ( (elems[0] == 10) &&
-                                     (elems[1] == 20) &&
+                                   ( (elems[0] == 10)  &&
+                                     (elems[1] == 20)  &&
                                      (elems[2] == 30) ),
                                    "take_first(3) should return {10, 20, 30}");
     }
@@ -231,8 +231,8 @@ d_tests_filter_apply_operation(
         elems  = (int*)res->elements;
         result &= D_TEST_CHECK_MSG(_suite,
                                    "apply_op_skip_first_values",
-                                   ( (elems[0] == 30) &&
-                                     (elems[1] == 40) &&
+                                   ( (elems[0] == 30)  &&
+                                     (elems[1] == 40)  &&
                                      (elems[2] == 50) ),
                                    "skip_first(2) should return {30, 40, 50}");
     }
@@ -266,10 +266,10 @@ d_tests_filter_apply_operation(
         elems  = (int*)res->elements;
         result &= D_TEST_CHECK_MSG(_suite,
                                    "apply_op_where_values",
-                                   ( (elems[0] == 10) &&
-                                     (elems[1] == 20) &&
-                                     (elems[2] == 30) &&
-                                     (elems[3] == 40) &&
+                                   ( (elems[0] == 10)  &&
+                                     (elems[1] == 20)  &&
+                                     (elems[2] == 30)  &&
+                                     (elems[3] == 40)  &&
                                      (elems[4] == 50) ),
                                    "where(is_even) should return all elements");
     }
@@ -297,8 +297,8 @@ d_tests_filter_apply_operation(
         elems  = (int*)res->elements;
         result &= D_TEST_CHECK_MSG(_suite,
                                    "apply_op_range_values",
-                                   ( (elems[0] == 20) &&
-                                     (elems[1] == 30) &&
+                                   ( (elems[0] == 20)  &&
+                                     (elems[1] == 30)  &&
                                      (elems[2] == 40) ),
                                    "range(1,4) should return {20, 30, 40}");
     }
@@ -326,10 +326,10 @@ d_tests_filter_apply_operation(
         result &= D_TEST_CHECK_MSG(
                       _suite,
                       "apply_op_reverse_values",
-                      ( (elems[0] == 50) &&
-                        (elems[1] == 40) &&
-                        (elems[2] == 30) &&
-                        (elems[3] == 20) &&
+                      ( (elems[0] == 50)  &&
+                        (elems[1] == 40)  &&
+                        (elems[2] == 30)  &&
+                        (elems[3] == 20)  &&
                         (elems[4] == 10) ),
                       "reverse should return {50, 40, 30, 20, 10}");
     }
@@ -488,8 +488,8 @@ d_tests_filter_apply_chain(
             elems  = (int*)res->elements;
             result &= D_TEST_CHECK_MSG(_suite,
                                        "apply_chain_single_values",
-                                       ( (elems[0] == 1) &&
-                                         (elems[1] == 2) &&
+                                       ( (elems[0] == 1)  &&
+                                         (elems[1] == 2)  &&
                                          (elems[2] == 3) ),
                                        "take_first(3) should return {1, 2, 3}");
         }
@@ -527,8 +527,8 @@ d_tests_filter_apply_chain(
             result &= D_TEST_CHECK_MSG(
                           _suite,
                           "apply_chain_skip_take_values",
-                          ( (elems[0] == 2) &&
-                            (elems[1] == 3) &&
+                          ( (elems[0] == 2)  &&
+                            (elems[1] == 3)  &&
                             (elems[2] == 4) ),
                           "skip(1)->take(3) should return {2, 3, 4}");
         }
@@ -564,8 +564,8 @@ d_tests_filter_apply_chain(
             result &= D_TEST_CHECK_MSG(
                           _suite,
                           "apply_chain_where_values",
-                          ( (elems[0] == 2) &&
-                            (elems[1] == 4) &&
+                          ( (elems[0] == 2)  &&
+                            (elems[1] == 4)  &&
                             (elems[2] == 6) ),
                           "where(is_even) should return {2, 4, 6}");
         }
@@ -1138,8 +1138,8 @@ d_tests_filter_get_indices(
         result &= D_TEST_CHECK_MSG(
                       _suite,
                       "get_indices_values",
-                      ( (indices[0] == 1) &&
-                        (indices[1] == 3) &&
+                      ( (indices[0] == 1)  &&
+                        (indices[1] == 3)  &&
                         (indices[2] == 5) ),
                       "even indices in {1,2,3,4,5,6} are {1, 3, 5}");
     }
@@ -1280,8 +1280,8 @@ d_tests_filter_in_place(
 
     result &= D_TEST_CHECK_MSG(_suite,
                                "in_place_even_values",
-                               ( (data[0] == 2) &&
-                                 (data[1] == 4) &&
+                               ( (data[0] == 2)  &&
+                                 (data[1] == 4)  &&
                                  (data[2] == 6) ),
                                "in-place should compact to {2, 4, 6}");
 
@@ -1312,9 +1312,9 @@ d_tests_filter_in_place(
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "in_place_all_pass_values",
-                                   ( (data[0] == 2) &&
-                                     (data[1] == 4) &&
-                                     (data[2] == 6) &&
+                                   ( (data[0] == 2)  &&
+                                     (data[1] == 4)  &&
+                                     (data[2] == 6)  &&
                                      (data[3] == 8) ),
                                    "all even should leave array unchanged");
 

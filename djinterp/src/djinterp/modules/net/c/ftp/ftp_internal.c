@@ -150,8 +150,8 @@ d_ftp_internal_trim(
 
     // trailing blanks, CR, and LF
     while ( (end > start) &&
-            ( (d_net_ascii_is_blank(_text[end - 1u])) ||
-              (_text[end - 1u] == '\r')               ||
+            ( (d_net_ascii_is_blank(_text[end - 1u]))  ||
+              (_text[end - 1u] == '\r')                ||
               (_text[end - 1u] == '\n') ) )
     {
         end--;
@@ -173,9 +173,9 @@ d_ftp_internal_buffer_ok(
     const struct dj_ftp_buffer* _buffer
 )
 {
-    return ( (_buffer != NULL)                     &&
-             (_buffer->data != NULL)               &&
-             (_buffer->capacity > 0u)              &&
+    return ( (_buffer != NULL)         &&
+             (_buffer->data != NULL)   &&
+             (_buffer->capacity > 0u)  &&
              (_buffer->length < _buffer->capacity) );
 }
 

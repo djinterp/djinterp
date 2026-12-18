@@ -153,10 +153,10 @@ d_tests_markdown_tables_forms(void)
     D_TESTS_TEXT_CHECK(doc.table_form() == DMarkdownTableForm::by_flavor);
     D_TESTS_TEXT_CHECK(!doc.writes_pipe_tables());
     D_TESTS_TEXT_CHECK(
-        ( (markdown_flavor_has_pipe_tables(DMarkdownFlavor::github)) &&
-          (markdown_flavor_has_pipe_tables(DMarkdownFlavor::pandoc)) &&
-          (markdown_flavor_has_pipe_tables(DMarkdownFlavor::djot)) &&
-          (!markdown_flavor_has_pipe_tables(DMarkdownFlavor::commonmark)) &&
+        ( (markdown_flavor_has_pipe_tables(DMarkdownFlavor::github))       &&
+          (markdown_flavor_has_pipe_tables(DMarkdownFlavor::pandoc))       &&
+          (markdown_flavor_has_pipe_tables(DMarkdownFlavor::djot))         &&
+          (!markdown_flavor_has_pipe_tables(DMarkdownFlavor::commonmark))  &&
           (!markdown_flavor_has_pipe_tables(DMarkdownFlavor::unspecified)) ));
     doc.set_flavor(DMarkdownFlavor::gitlab);
     D_TESTS_TEXT_CHECK(doc.writes_pipe_tables());

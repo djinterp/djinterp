@@ -26,13 +26,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it; below C++11 it is empty.
+*   None: no knob of its own changes it. Below C++11 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/traits/interval_protocol.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -110,11 +110,11 @@ NS_INTERNAL
                  decltype(&Type::is_right_open)>>
         : std::integral_constant<bool,
               ( (interval_static_member<
-                     decltype(&Type::lower_bound)>::value)  &&
+                     decltype(&Type::lower_bound)>::value)   &&
                 (interval_static_member<
-                     decltype(&Type::upper_bound)>::value)  &&
+                     decltype(&Type::upper_bound)>::value)   &&
                 (interval_static_bool<
-                     decltype(&Type::is_left_open)>::value) &&
+                     decltype(&Type::is_left_open)>::value)  &&
                 (interval_static_bool<
                      decltype(&Type::is_right_open)>::value) )>
     {};

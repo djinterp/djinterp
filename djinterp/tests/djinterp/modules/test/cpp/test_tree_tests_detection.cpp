@@ -53,9 +53,9 @@ bool tests_tree_is_test_tree_false_for_non_tree()
     static_assert(!is_test_tree<std::vector<DTestKind>>::value, "");
     static_assert(!is_test_tree<nary_tree<DBasicTest>>::value, "");
 
-    return ( !is_test_tree<int>::value                    &&
-             !is_test_tree<DBasicTest>::value             &&
-             !is_test_tree<std::vector<DTestKind>>::value &&
+    return ( !is_test_tree<int>::value                     &&
+             !is_test_tree<DBasicTest>::value              &&
+             !is_test_tree<std::vector<DTestKind>>::value  &&
              !is_test_tree<nary_tree<DBasicTest>>::value );
 }
 
@@ -77,10 +77,10 @@ bool tests_tree_is_test_tree_strips_cv_ref()
     static_assert(is_test_tree<tree&&>::value, "");
     static_assert(is_test_tree<volatile tree>::value, "");
 
-    return ( is_test_tree<const tree>::value  &&
-             is_test_tree<tree&>::value       &&
-             is_test_tree<const tree&>::value &&
-             is_test_tree<tree&&>::value      &&
+    return ( is_test_tree<const tree>::value   &&
+             is_test_tree<tree&>::value        &&
+             is_test_tree<const tree&>::value  &&
+             is_test_tree<tree&&>::value       &&
              is_test_tree<volatile tree>::value );
 }
 

@@ -199,10 +199,10 @@ bool tests_workbench_example()
 
     const wb::DRunRecord& run = bench.runs[0];
 
-    if ( (!run.m_recognition.m_matched)                          ||
-         (run.m_recognition.m_consumed != bench.input.size())    ||
-         (!has(wb::headline(run), "Matched all"))             ||
-         (bench.status_error)                                 ||
+    if ( (!run.m_recognition.m_matched)                        ||
+         (run.m_recognition.m_consumed != bench.input.size())  ||
+         (!has(wb::headline(run), "Matched all"))              ||
+         (bench.status_error)                                  ||
          (!has(bench.status, "Run 1")) )
     {
         return false;
@@ -262,9 +262,9 @@ bool tests_workbench_update()
     wb::update(bench, carrying("trace", false));
     wb::update(bench, carrying("trace", true));
 
-    if ( (bench.grammar != SUMS)       ||
-         (bench.input != "12+3-*45")   ||
-         (bench.step_limit != "987")   ||
+    if ( (bench.grammar != SUMS)      ||
+         (bench.input != "12+3-*45")  ||
+         (bench.step_limit != "987")  ||
          (!bench.trace) )
     {
         return false;
@@ -275,8 +275,8 @@ bool tests_workbench_update()
 
     const wb::DRunRecord& failed = bench.runs.back();
 
-    if ( (bench.runs.size() != 1u)                               ||
-         (bench.step != failed.m_recognition.m_far.m_step)             ||
+    if ( (bench.runs.size() != 1u)                          ||
+         (bench.step != failed.m_recognition.m_far.m_step)  ||
          (!bench.status_error) )
     {
         return false;
@@ -286,9 +286,9 @@ bool tests_workbench_update()
     wb::update(bench, carrying("edit_grammar", std::string("S = ")));
     wb::update(bench, bare("run"));
 
-    if ( (bench.frontend != "ebnf")            ||
-         (bench.runs.size() != 2u)             ||
-         (bench.selected != 1)                 ||
+    if ( (bench.frontend != "ebnf")  ||
+         (bench.runs.size() != 2u)   ||
+         (bench.selected != 1)       ||
          (bench.force_tab != "Reading") )
     {
         return false;
@@ -308,9 +308,9 @@ bool tests_workbench_update()
     wb::update(bench, carrying("reading_step", 12L));
     wb::update(bench, carrying("heat_measure", 1L));
 
-    if ( (bench.compare != -1)        ||
-         (bench.step != 0)            ||
-         (bench.reading_step != 12)   ||
+    if ( (bench.compare != -1)       ||
+         (bench.step != 0)           ||
+         (bench.reading_step != 12)  ||
          (bench.heat_arrivals) )
     {
         return false;
@@ -330,7 +330,7 @@ bool tests_workbench_update()
     wb::update(bench, carrying("no_such_event", 3L));
     wb::update(bench, carrying("select_run", 7L));
 
-    return ( (bench.selected == before.selected)       &&
+    return ( (bench.selected == before.selected)        &&
              (bench.runs.size() == before.runs.size())  &&
              (bench.grammar == before.grammar)          &&
              (bench.step == before.step) );
@@ -396,9 +396,9 @@ bool tests_workbench_face()
         return false;
     }
 
-    if ( (count(one, wb::tape_type()->name) != 2u)              ||
-         (!listed(one, wb::heat_type()->name, "run=1"))         ||
-         (!listed(one, "tab ", "text=Heat"))                    ||
+    if ( (count(one, wb::tape_type()->name) != 2u)       ||
+         (!listed(one, wb::heat_type()->name, "run=1"))  ||
+         (!listed(one, "tab ", "text=Heat"))             ||
          (!listed(one, "tab ", "text=Trace")) )
     {
         return false;

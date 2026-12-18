@@ -803,8 +803,8 @@ d_internal_pdf_draw_text(
     const struct dj_pdf_color* _color
 )
 {
-    struct dj_internal_pdf_op op = d_internal_pdf_op_init(
-                                      (int32_t)D_INTERNAL_PDF_OP_TEXT);
+    struct dj_internal_pdf_op op =
+        d_internal_pdf_op_init((int32_t)D_INTERNAL_PDF_OP_TEXT);
 
     if ( (!_text) &&
          (_length > 0u) )
@@ -854,8 +854,8 @@ d_internal_pdf_draw_line(
     const struct dj_pdf_paint* _paint
 )
 {
-    struct dj_internal_pdf_op op = d_internal_pdf_op_init(
-                                      (int32_t)D_INTERNAL_PDF_OP_LINE);
+    struct dj_internal_pdf_op op =
+        d_internal_pdf_op_init((int32_t)D_INTERNAL_PDF_OP_LINE);
 
     op.a = _from;
     op.b = _to;
@@ -886,8 +886,8 @@ d_internal_pdf_draw_rect(
     const struct dj_pdf_paint* _paint
 )
 {
-    struct dj_internal_pdf_op op = d_internal_pdf_op_init(
-                                      (int32_t)D_INTERNAL_PDF_OP_RECT);
+    struct dj_internal_pdf_op op =
+        d_internal_pdf_op_init((int32_t)D_INTERNAL_PDF_OP_RECT);
 
     op.rect = _rect;
 
@@ -917,13 +917,13 @@ d_internal_pdf_draw_path(
     const struct dj_pdf_paint* _paint
 )
 {
-    struct dj_internal_pdf_op op = d_internal_pdf_op_init(
-                                      (int32_t)D_INTERNAL_PDF_OP_PATH);
+    struct dj_internal_pdf_op op =
+        d_internal_pdf_op_init((int32_t)D_INTERNAL_PDF_OP_PATH);
     size_t                    bytes;  // filled before it is read
 
-    if ( (!_path)                ||
+    if ( (!_path)                 ||
          ( (!_path->segments) &&
-           (_path->count > 0u) ) ||
+           (_path->count > 0u) )  ||
          (d_ckd_mul(&bytes,
                     _path->count,
                     sizeof(struct dj_pdf_path_segment))) )
@@ -970,8 +970,8 @@ d_internal_pdf_save_state(
     void* _context
 )
 {
-    struct dj_internal_pdf_op op = d_internal_pdf_op_init(
-                                      (int32_t)D_INTERNAL_PDF_OP_SAVE);
+    struct dj_internal_pdf_op op =
+        d_internal_pdf_op_init((int32_t)D_INTERNAL_PDF_OP_SAVE);
 
     return d_internal_pdf_record((struct dj_pdf_builtin*)_context,
                                  &op);
@@ -990,8 +990,8 @@ d_internal_pdf_restore_state(
     void* _context
 )
 {
-    struct dj_internal_pdf_op op = d_internal_pdf_op_init(
-                                      (int32_t)D_INTERNAL_PDF_OP_RESTORE);
+    struct dj_internal_pdf_op op =
+        d_internal_pdf_op_init((int32_t)D_INTERNAL_PDF_OP_RESTORE);
 
     return d_internal_pdf_record((struct dj_pdf_builtin*)_context,
                                  &op);
@@ -1022,10 +1022,10 @@ d_internal_pdf_draw_image(
     size_t                    bytes   = 0u;
 
     // no page, an image that is not one, or no room for its record
-    if ( (context->page_count == 0u)          ||
-         (!d_pdf_image_is_valid(_image))      ||
+    if ( (context->page_count == 0u)           ||
+         (!d_pdf_image_is_valid(_image))       ||
          (!d_pdf_image_expected_size(_image,
-                                     &bytes)) ||
+                                     &bytes))  ||
          (!d_internal_pdf_reserve((void**)&context->images,
                                   &context->image_capacity,
                                   context->image_count,
@@ -1254,9 +1254,9 @@ d_internal_pdf_collect_fonts(
 
             // a face is named once, and there are only fourteen
             if ( (d_internal_pdf_font_index(_fonts,
-                                            name) == 1u) &&
+                                            name) == 1u)  &&
                  (strcmp(_fonts->names[0],
-                         name) != 0)                     &&
+                         name) != 0)                      &&
                  (_fonts->count <= (size_t)D_PDF_FONT_COUNT) )
             {
                 _fonts->names[_fonts->count] = name;
@@ -1284,9 +1284,9 @@ d_internal_pdf_emit_text(
     const struct dj_internal_pdf_fonts* _fonts
 )
 {
-    const size_t index = d_internal_pdf_font_index(
-                             _fonts,
-                             d_pdf_base_font_name(_op->font));
+    const size_t index =
+        d_internal_pdf_font_index(_fonts,
+                                  d_pdf_base_font_name(_op->font));
 
     d_internal_pdf_puts(_s,
                         "BT\n/F");
@@ -1614,8 +1614,8 @@ d_internal_pdf_deflate(
     if ( (d_compress_bound(D_CODEC_ID_ZLIB,
                            _length,
                            &options,
-                           &bound) != D_PACK_STATUS_OK) ||
-         (bound == 0u)                                  ||
+                           &bound) != D_PACK_STATUS_OK)  ||
+         (bound == 0u)                                   ||
          (!d_internal_pdf_room(_packed,
                                bound)) )
     {
@@ -1758,9 +1758,9 @@ d_internal_pdf_predict(
 
     size_t y = 0u;
     for (y = 0u;
-         ( (above) &&
-           (trial) &&
-           (best)  &&
+         ( (above)  &&
+           (trial)  &&
+           (best)   &&
            (y < _height) );
          ++y)
     {
@@ -1797,9 +1797,9 @@ d_internal_pdf_predict(
     }
 
     // every row, or nothing: a buffer that was not had fails the image
-    y = ( (above) &&
-          (trial) &&
-          (best)  &&
+    y = ( (above)  &&
+          (trial)  &&
+          (best)   &&
           (!_out->failed) ) ? 1u : 0u;
 
     free(above);
@@ -1920,13 +1920,13 @@ d_internal_pdf_emit_image(
                                  &space);
     _out->failed |= data.failed;
 
-    _flate = ( (_flate)                             &&
-               (!data.failed)                       &&
+    _flate = ( (_flate)                              &&
+               (!data.failed)                        &&
                (d_internal_pdf_predict((const uint8_t*)data.data,
                                        _image->width,
                                        _image->height,
                                        colors,
-                                       &predicted)) &&
+                                       &predicted))  &&
                (d_internal_pdf_deflate(predicted.data,
                                        predicted.length,
                                        _level,
@@ -2462,8 +2462,8 @@ d_internal_pdf_capabilities(
     _out->vector_graphics = 1;
     _out->metadata        = 1;
     _out->images          = 1;
-    _out->compression     = d_pdf_builtin_compressing(
-                                (const struct dj_pdf_builtin*)_context);
+    _out->compression     =
+        d_pdf_builtin_compressing((const struct dj_pdf_builtin*)_context);
 
     return 1;
 }
@@ -2646,9 +2646,9 @@ d_pdf_builtin_options_valid(
 )
 {
     return ( (!_options) ||
-             ( (_options->compression >= 0)                               &&
-               (_options->compression < (int32_t)D_PDF_COMPRESSION_COUNT) &&
-               (_options->level >= 0)                                     &&
+             ( (_options->compression >= 0)                                &&
+               (_options->compression < (int32_t)D_PDF_COMPRESSION_COUNT)  &&
+               (_options->level >= 0)                                      &&
                (_options->level <= 9) ) ) ? 1 : 0;
 }
 
@@ -2665,8 +2665,8 @@ d_pdf_builtin_init(
     const struct dj_pdf_builtin_options* _options
 )
 {
-    if ( (!_backend) ||
-         (!_context) ||
+    if ( (!_backend)  ||
+         (!_context)  ||
          (!d_pdf_builtin_options_valid(_options)) )
     {
         return 0;
@@ -2808,8 +2808,8 @@ d_pdf_builtin_write(
         *_out = NULL;
     }
 
-    if ( (!_context) ||
-         (!_out)     ||
+    if ( (!_context)  ||
+         (!_out)      ||
          (!_length) )
     {
         return 0;

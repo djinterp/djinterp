@@ -103,8 +103,8 @@ d_graph_internal_partition_new(
     partition->sizes      = NULL;
 
     // every array, or none
-    if ( (!partition->component)  ||
-         (!partition->generation) ||
+    if ( (!partition->component)   ||
+         (!partition->generation)  ||
          (!partition->order) )
     {
         d_graph_partition_free(partition);
@@ -124,14 +124,14 @@ d_graph_internal_partition_new(
 
     while (index != D_INTERNAL_GRAPH_NIL)
     {
-        partition->generation[index] = d_graph_internal_slot(
-                                           &_graph->vertices,
-                                           index)->generation;
+        partition->generation[index] =
+            d_graph_internal_slot(&_graph->vertices,
+                                  index)->generation;
         partition->order[at]         = index;
         at                          += 1u;
-        index                        = d_graph_internal_slot(
-                                           &_graph->vertices,
-                                           index)->next;
+        index                        =
+            d_graph_internal_slot(&_graph->vertices,
+                                  index)->next;
     }
 
     *_out = partition;
@@ -452,9 +452,9 @@ d_graph_is_acyclic(
                                             D_INTERNAL_GRAPH_NIL,
                                             D_INTERNAL_GRAPH_NIL,
                                             D_INTERNAL_GRAPH_NIL };
-    const dj_container_status_t  status = d_graph_internal_cycle_search(
-                                              _graph,
-                                              &search);
+    const dj_container_status_t  status =
+        d_graph_internal_cycle_search(_graph,
+                                      &search);
 
     free(search.parent);
 
@@ -503,9 +503,9 @@ d_graph_find_cycle(
                                             D_INTERNAL_GRAPH_NIL,
                                             D_INTERNAL_GRAPH_NIL,
                                             D_INTERNAL_GRAPH_NIL };
-    dj_container_status_t        status = d_graph_internal_cycle_search(
-                                              _graph,
-                                              &search);
+    dj_container_status_t        status =
+        d_graph_internal_cycle_search(_graph,
+                                      &search);
 
     // a search that could not run, or one that found no cycle
     if ( (d_container_failed(status)) ||
@@ -628,9 +628,9 @@ d_graph_connected_components(
     }
 
     struct dj_graph_partition* partition = NULL;
-    dj_container_status_t      status    = d_graph_internal_partition_new(
-                                               _graph,
-                                               &partition);
+    dj_container_status_t      status    =
+        d_graph_internal_partition_new(_graph,
+                                       &partition);
 
     // nothing to fill without a partition
     if (d_container_failed(status))
@@ -815,9 +815,9 @@ d_graph_strong_components(
     }
 
     struct dj_graph_partition* partition = NULL;
-    dj_container_status_t      status    = d_graph_internal_partition_new(
-                                               _graph,
-                                               &partition);
+    dj_container_status_t      status    =
+        d_graph_internal_partition_new(_graph,
+                                       &partition);
 
     // nothing to fill without a partition
     if (d_container_failed(status))
@@ -836,9 +836,9 @@ d_graph_strong_components(
             bound * sizeof(struct dj_graph_tarjan_frame));
 
     // every array the search needs, or the partition goes too
-    if ( (!number) ||
-         (!low)    ||
-         (!stack)  ||
+    if ( (!number)  ||
+         (!low)     ||
+         (!stack)   ||
          (!frames) )
     {
         status = d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
@@ -939,9 +939,9 @@ d_graph_partition_of(
     }
 
     // only a vertex the graph had then has a component
-    if ( ((size_t)_vertex.index >= _partition->bound)                  ||
-         (_partition->component[_vertex.index] == D_INTERNAL_GRAPH_NIL) ||
-         (_partition->generation[_vertex.index] != _vertex.generation) ||
+    if ( ((size_t)_vertex.index >= _partition->bound)                    ||
+         (_partition->component[_vertex.index] == D_INTERNAL_GRAPH_NIL)  ||
+         (_partition->generation[_vertex.index] != _vertex.generation)   ||
          (_vertex.generation == 0u) )
     {
         return d_container_status_of(D_CONTAINER_STATUS_NO);

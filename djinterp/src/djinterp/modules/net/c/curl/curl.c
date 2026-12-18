@@ -258,12 +258,12 @@ d_internal_curl_field_ok(
     const struct dj_curl_header* _field
 )
 {
-    return ( (_field->name.length > 0)                              &&
-             (_field->name.data != NULL)                            &&
+    return ( (_field->name.length > 0)                        &&
+             (_field->name.data != NULL)                      &&
              (d_internal_curl_span_ok(_field->value.data,
-                                      _field->value.length))        &&
+                                      _field->value.length))  &&
              (d_internal_curl_clean(_field->name,
-                                    ":\r\n"))                        &&
+                                    ":\r\n"))                 &&
              (d_internal_curl_clean(_field->value,
                                     "\r\n")) );
 }
@@ -284,10 +284,10 @@ d_internal_curl_request_ok(
 )
 {
     // the request, its URL, and its spans
-    if ( (_request == NULL)                                   ||
-         (_request->url == NULL)                              ||
+    if ( (_request == NULL)                                  ||
+         (_request->url == NULL)                             ||
          (!d_internal_curl_span_ok(_request->headers,
-                                   _request->header_count))   ||
+                                   _request->header_count))  ||
          (!d_internal_curl_span_ok(_request->body.data,
                                    _request->body.size)) )
     {
@@ -499,8 +499,8 @@ d_internal_curl_on_body(
     const size_t                     total = _size * _count;
 
     // nothing to deliver, or no one to deliver it to
-    if ( (total == 0)        ||
-         (sink == NULL)      ||
+    if ( (total == 0)    ||
+         (sink == NULL)  ||
          (sink->body == NULL) )
     {
         return total;
@@ -591,8 +591,8 @@ d_internal_curl_on_header(
     struct dj_pack_text              value = { NULL, 0 };
 
     // no one to deliver to, or nothing that is a field
-    if ( (sink == NULL)                       ||
-         (sink->header == NULL)               ||
+    if ( (sink == NULL)          ||
+         (sink->header == NULL)  ||
          (!d_internal_curl_split(_line,
                                  total,
                                  &name,
@@ -1267,8 +1267,8 @@ d_curl_supports(
     const curl_version_info_data* const info =
         curl_version_info(CURLVERSION_NOW);
 
-    return ( (bit != 0)     &&
-             (info != NULL) &&
+    return ( (bit != 0)      &&
+             (info != NULL)  &&
              ((info->features & bit) != 0) );
 }
 

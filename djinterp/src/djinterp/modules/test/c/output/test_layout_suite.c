@@ -154,32 +154,32 @@ d_internal_test_layout_demo_resolve(
 
         ok = d_doc_render_begin_table(_renderer,
                                       NULL);
-        ok = (ok) &&
+        ok = (ok)  &&
              d_doc_render_table_column(_renderer,
                                        "Metric",
                                        6u,
                                        NULL);
-        ok = (ok) &&
+        ok = (ok)  &&
              d_doc_render_table_column(_renderer,
                                        "Value",
                                        5u,
                                        NULL);
-        ok = (ok) &&
+        ok = (ok)  &&
              d_doc_render_begin_row(_renderer,
                                     NULL);
-        ok = (ok) &&
+        ok = (ok)  &&
              d_doc_render_cell(_renderer,
                                "Assertions",
                                10u,
                                NULL);
-        ok = (ok) &&
+        ok = (ok)  &&
              d_doc_render_cell(_renderer,
                                "412/412",
                                7u,
                                NULL);
-        ok = (ok) &&
+        ok = (ok)  &&
              d_doc_render_end_row(_renderer);
-        ok = (ok) &&
+        ok = (ok)  &&
              d_doc_render_end_table(_renderer);
 
         return (ok != 0) ? 1 : 0;
@@ -220,10 +220,10 @@ d_internal_test_layout_render(
     ok = (d_doc_attributes_set(&meta,
                                "title",
                                "djinterp") != 0);
-    ok = (ok) &&
+    ok = (ok)  &&
          (d_doc_plain_renderer_init(&plain,
                                     &renderer) != 0);
-    ok = (ok) &&
+    ok = (ok)  &&
          (d_layout_render_document(_tree,
                                    d_report_signature(),
                                    _resolve,
@@ -385,33 +385,33 @@ d_test_layout_build_via_builders(
     ok = (d_doc_attributes_set(&fields,
                                "subtitle",
                                "nightly build") != 0);
-    ok = (ok) &&
+    ok = (ok)                    &&
          (d_doc_attributes_set(&fields,
                                "author",
                                "teer") != 0);
-    ok = (ok) &&
+    ok = (ok)                    &&
          (d_report_add_cover(_out,
                              &fields) != NULL);
-    ok = (ok) &&
+    ok = (ok)                    &&
          (d_report_add_clearpage(_out) != NULL);
-    ok = (ok) &&
+    ok = (ok)                    &&
          (d_report_add_toc(_out) != NULL);
-    ok = (ok) &&
+    ok = (ok)                    &&
          (d_report_add_clearpage(_out) != NULL);
 
     // the introduction, holding the motivation
     intro  = (ok) ? d_report_add_section(_out,
                                          "Introduction")
                   : NULL;
-    ok     = (ok) &&
-             (intro != NULL) &&
+    ok     = (ok)                &&
+             (intro != NULL)     &&
        (d_report_add_content(intro,
                              "intro.body") != NULL);
     motive = (ok) ? d_report_add_section(intro,
                                          "Motivation")
                   : NULL;
-    ok     = (ok) &&
-             (motive != NULL) &&
+    ok     = (ok)                &&
+             (motive != NULL)    &&
        (d_report_add_content(motive,
                              "intro.motivation") != NULL);
 
@@ -419,8 +419,8 @@ d_test_layout_build_via_builders(
     results = (ok) ? d_report_add_section(_out,
                                           "Results")
                    : NULL;
-    ok      = (ok) &&
-              (results != NULL) &&
+    ok      = (ok)               &&
+              (results != NULL)  &&
         (d_report_add_table(results,
                             "results.table") != NULL);
 
@@ -458,52 +458,52 @@ d_test_layout_build_via_cursor(
     }
 
     ok = d_report_cursor_init(&cursor);
-    ok = (ok) &&
+    ok = (ok)  &&
          d_doc_attributes_set(&fields,
                               "subtitle",
                               "nightly build");
-    ok = (ok) &&
+    ok = (ok)  &&
          d_doc_attributes_set(&fields,
                               "author",
                               "teer");
-    ok = (ok) &&
+    ok = (ok)  &&
          d_report_cursor_cover(&cursor,
                                &fields);
-    ok = (ok) &&
+    ok = (ok)  &&
          d_report_cursor_clearpage(&cursor);
-    ok = (ok) &&
+    ok = (ok)  &&
          d_report_cursor_toc(&cursor);
-    ok = (ok) &&
+    ok = (ok)  &&
          d_report_cursor_clearpage(&cursor);
 
     // the introduction, holding the motivation
-    ok = (ok) &&
+    ok = (ok)  &&
          d_report_cursor_open_section(&cursor,
                                       "Introduction");
-    ok = (ok) &&
+    ok = (ok)  &&
          d_report_cursor_content(&cursor,
                                  "intro.body");
-    ok = (ok) &&
+    ok = (ok)  &&
          d_report_cursor_open_section(&cursor,
                                       "Motivation");
-    ok = (ok) &&
+    ok = (ok)  &&
          d_report_cursor_content(&cursor,
                                  "intro.motivation");
-    ok = (ok) &&
+    ok = (ok)  &&
          d_report_cursor_close_section(&cursor);
-    ok = (ok) &&
+    ok = (ok)  &&
          d_report_cursor_close_section(&cursor);
 
     // the results
-    ok = (ok) &&
+    ok = (ok)  &&
          d_report_cursor_open_section(&cursor,
                                       "Results");
-    ok = (ok) &&
+    ok = (ok)  &&
          d_report_cursor_table(&cursor,
                                "results.table");
-    ok = (ok) &&
+    ok = (ok)  &&
          d_report_cursor_close_section(&cursor);
-    ok = (ok) &&
+    ok = (ok)  &&
          d_layout_cursor_build(&cursor,
                                _out);
 
@@ -559,21 +559,21 @@ d_test_layout_surfaces_equivalent(
 
     ok = d_internal_test_layout_surface(&d_test_layout_build_via_builders,
                                         &a);
-    ok = (ok) &&
+    ok = (ok)                   &&
          d_internal_test_layout_surface(&d_test_layout_build_via_cursor,
                                         &b);
-    ok = (ok) &&
+    ok = (ok)                   &&
          d_internal_test_layout_surface(&d_test_layout_build_via_text,
                                         &c);
 
     // one text, three times
-    ok = ok &&
-         (a.size != 0u) &&
-         (a.size == b.size) &&
-         (a.size == c.size) &&
+    ok = ok                     &&
+         (a.size != 0u)         &&
+         (a.size == b.size)     &&
+         (a.size == c.size)     &&
          (memcmp(a.text,
                  b.text,
-                 a.size) == 0) &&
+                 a.size) == 0)  &&
          (memcmp(a.text,
                  c.text,
                  a.size) == 0);

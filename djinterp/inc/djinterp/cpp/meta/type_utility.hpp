@@ -24,14 +24,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it. Each utility is present from the level that
-* can express it, as the description lists.
+*   None: no knob of its own changes it. Each utility is present from the level
+* that can express it, as the description lists.
 *
 *
 * path:      /inc/djinterp/cpp/meta/type_utility.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.01
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

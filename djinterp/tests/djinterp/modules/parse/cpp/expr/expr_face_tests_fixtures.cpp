@@ -71,8 +71,8 @@ d_tests_face_two_numbers(
 {
     (void)_ctx;
 
-    return (!( (_term->nodes[_left].kind == D_PARSE_EXPR_NODE_LEAF) &&
-               (_term->nodes[_left].op == D_TESTS_FACE_C_NUM)       &&
+    return (!( (_term->nodes[_left].kind == D_PARSE_EXPR_NODE_LEAF)  &&
+               (_term->nodes[_left].op == D_TESTS_FACE_C_NUM)        &&
                (_token->cls == D_TESTS_FACE_C_NUM) ));
 }
 
@@ -111,50 +111,50 @@ d_tests_face_c_ops(
     ::dj_parse_expr_signature* _s
 )
 {
-    return ( (d_parse_expr_define_atom(_s, D_TESTS_FACE_C_NUM, 0u)) &&
+    return ( (d_parse_expr_define_atom(_s, D_TESTS_FACE_C_NUM, 0u))         &&
              (d_parse_expr_define_atom(_s, D_TESTS_FACE_C_NAME,
-                                       D_PARSE_EXPR_ROLE_CALLABLE)) &&
+                                       D_PARSE_EXPR_ROLE_CALLABLE))         &&
              (d_parse_expr_define_op(_s, D_TESTS_FACE_O_NEG,
                                      D_PARSE_EXPR_FORM_PREFIX, 70,
-                                     D_PARSE_EXPR_ASSOC_RIGHT, 0u, "-")) &&
+                                     D_PARSE_EXPR_ASSOC_RIGHT, 0u, "-"))    &&
              (d_parse_expr_define_op(_s, D_TESTS_FACE_O_NOT,
                                      D_PARSE_EXPR_FORM_PREFIX, 30,
                                      D_PARSE_EXPR_ASSOC_RIGHT,
-                                     D_PARSE_EXPR_OP_WORD, "not")) &&
+                                     D_PARSE_EXPR_OP_WORD, "not"))          &&
              (d_parse_expr_define_op(_s, D_TESTS_FACE_O_ADD,
                                      D_PARSE_EXPR_FORM_INFIX, 50,
                                      D_PARSE_EXPR_ASSOC_LEFT,
-                                     D_PARSE_EXPR_OP_COMMUTATIVE, "+")) &&
+                                     D_PARSE_EXPR_OP_COMMUTATIVE, "+"))     &&
              (d_parse_expr_define_op(_s, D_TESTS_FACE_O_SUB,
                                      D_PARSE_EXPR_FORM_INFIX, 50,
-                                     D_PARSE_EXPR_ASSOC_LEFT, 0u, "-")) &&
+                                     D_PARSE_EXPR_ASSOC_LEFT, 0u, "-"))     &&
              (d_parse_expr_define_op(_s, D_TESTS_FACE_O_MUL,
                                      D_PARSE_EXPR_FORM_INFIX, 60,
-                                     D_PARSE_EXPR_ASSOC_LEFT, 0u, "*")) &&
+                                     D_PARSE_EXPR_ASSOC_LEFT, 0u, "*"))     &&
              (d_parse_expr_define_op(_s, D_TESTS_FACE_O_DIV,
                                      D_PARSE_EXPR_FORM_INFIX, 60,
-                                     D_PARSE_EXPR_ASSOC_LEFT, 0u, "/")) &&
+                                     D_PARSE_EXPR_ASSOC_LEFT, 0u, "/"))     &&
              (d_parse_expr_define_op(_s, D_TESTS_FACE_O_POW,
                                      D_PARSE_EXPR_FORM_INFIX, 80,
-                                     D_PARSE_EXPR_ASSOC_RIGHT, 0u, "^")) &&
+                                     D_PARSE_EXPR_ASSOC_RIGHT, 0u, "^"))    &&
              (d_parse_expr_define_op(_s, D_TESTS_FACE_O_AND,
                                      D_PARSE_EXPR_FORM_INFIX, 20,
                                      D_PARSE_EXPR_ASSOC_LEFT,
-                                     D_PARSE_EXPR_OP_WORD, "and")) &&
+                                     D_PARSE_EXPR_OP_WORD, "and"))          &&
              (d_parse_expr_define_op(_s, D_TESTS_FACE_O_OR,
                                      D_PARSE_EXPR_FORM_INFIX, 10,
                                      D_PARSE_EXPR_ASSOC_LEFT,
-                                     D_PARSE_EXPR_OP_WORD, "or")) &&
+                                     D_PARSE_EXPR_OP_WORD, "or"))           &&
              (d_parse_expr_define_op(_s, D_TESTS_FACE_O_FACT,
                                      D_PARSE_EXPR_FORM_POSTFIX, 90,
-                                     D_PARSE_EXPR_ASSOC_LEFT, 0u, "!")) &&
+                                     D_PARSE_EXPR_ASSOC_LEFT, 0u, "!"))     &&
              (d_parse_expr_define_chain(_s, D_TESTS_FACE_O_LT, 40,
-                                        D_TESTS_FACE_O_AND, "<")) &&
+                                        D_TESTS_FACE_O_AND, "<"))           &&
              (d_parse_expr_define_chain(_s, D_TESTS_FACE_O_LE, 40,
-                                        D_TESTS_FACE_O_AND, "<=")) &&
+                                        D_TESTS_FACE_O_AND, "<="))          &&
              (d_parse_expr_define_op(_s, D_TESTS_FACE_O_ROW,
                                      D_PARSE_EXPR_FORM_PREFIX, 0,
-                                     D_PARSE_EXPR_ASSOC_RIGHT, 0u, "row")) &&
+                                     D_PARSE_EXPR_ASSOC_RIGHT, 0u, "row"))  &&
              (d_parse_expr_define_op(_s, D_TESTS_FACE_O_MATRIX,
                                      D_PARSE_EXPR_FORM_PREFIX, 0,
                                      D_PARSE_EXPR_ASSOC_RIGHT, 0u,
@@ -172,53 +172,53 @@ d_tests_face_c_tokens(
 {
     return ( (d_parse_expr_define_token(_s, D_TESTS_FACE_C_MINUS,
                                         D_PARSE_EXPR_OPERAND,
-                                        D_TESTS_FACE_O_NEG, 0u)) &&
+                                        D_TESTS_FACE_O_NEG, 0u))     &&
              (d_parse_expr_define_token(_s, D_TESTS_FACE_C_NOT,
                                         D_PARSE_EXPR_OPERAND,
-                                        D_TESTS_FACE_O_NOT, 0u)) &&
+                                        D_TESTS_FACE_O_NOT, 0u))     &&
              (d_parse_expr_define_token(_s, D_TESTS_FACE_C_PLUS,
                                         D_PARSE_EXPR_OPERATOR,
-                                        D_TESTS_FACE_O_ADD, 0u)) &&
+                                        D_TESTS_FACE_O_ADD, 0u))     &&
              (d_parse_expr_define_token(_s, D_TESTS_FACE_C_MINUS,
                                         D_PARSE_EXPR_OPERATOR,
-                                        D_TESTS_FACE_O_SUB, 0u)) &&
+                                        D_TESTS_FACE_O_SUB, 0u))     &&
              (d_parse_expr_define_token(_s, D_TESTS_FACE_C_STAR,
                                         D_PARSE_EXPR_OPERATOR,
-                                        D_TESTS_FACE_O_MUL, 0u)) &&
+                                        D_TESTS_FACE_O_MUL, 0u))     &&
              (d_parse_expr_define_token(_s, D_TESTS_FACE_C_SLASH,
                                         D_PARSE_EXPR_OPERATOR,
-                                        D_TESTS_FACE_O_DIV, 0u)) &&
+                                        D_TESTS_FACE_O_DIV, 0u))     &&
              (d_parse_expr_define_token(_s, D_TESTS_FACE_C_CARET,
                                         D_PARSE_EXPR_OPERATOR,
-                                        D_TESTS_FACE_O_POW, 0u)) &&
+                                        D_TESTS_FACE_O_POW, 0u))     &&
              (d_parse_expr_define_token(_s, D_TESTS_FACE_C_AND,
                                         D_PARSE_EXPR_OPERATOR,
-                                        D_TESTS_FACE_O_AND, 0u)) &&
+                                        D_TESTS_FACE_O_AND, 0u))     &&
              (d_parse_expr_define_token(_s, D_TESTS_FACE_C_OR,
                                         D_PARSE_EXPR_OPERATOR,
-                                        D_TESTS_FACE_O_OR, 0u)) &&
+                                        D_TESTS_FACE_O_OR, 0u))      &&
              (d_parse_expr_define_token(_s, D_TESTS_FACE_C_BANG,
                                         D_PARSE_EXPR_OPERATOR,
-                                        D_TESTS_FACE_O_FACT, 0u)) &&
+                                        D_TESTS_FACE_O_FACT, 0u))    &&
              (d_parse_expr_define_token(_s, D_TESTS_FACE_C_LT,
                                         D_PARSE_EXPR_OPERATOR,
-                                        D_TESTS_FACE_O_LT, 0u)) &&
+                                        D_TESTS_FACE_O_LT, 0u))      &&
              (d_parse_expr_define_token(_s, D_TESTS_FACE_C_LE,
                                         D_PARSE_EXPR_OPERATOR,
-                                        D_TESTS_FACE_O_LE, 0u)) &&
+                                        D_TESTS_FACE_O_LE, 0u))      &&
              (d_parse_expr_define_token(_s, D_TESTS_FACE_C_LP,
                                         D_PARSE_EXPR_OPERAND,
-                                        D_TESTS_FACE_O_GROUP, 0u)) &&
+                                        D_TESTS_FACE_O_GROUP, 0u))   &&
              (d_parse_expr_define_token(_s, D_TESTS_FACE_C_LP,
                                         D_PARSE_EXPR_OPERATOR,
                                         D_TESTS_FACE_O_CALL,
-                                        D_PARSE_EXPR_ROLE_CALLEE)) &&
+                                        D_PARSE_EXPR_ROLE_CALLEE))   &&
              (d_parse_expr_define_token(_s, D_TESTS_FACE_C_LB,
                                         D_PARSE_EXPR_OPERAND,
-                                        D_TESTS_FACE_O_VECTOR, 0u)) &&
+                                        D_TESTS_FACE_O_VECTOR, 0u))  &&
              (d_parse_expr_define_token(_s, D_TESTS_FACE_C_LB,
                                         D_PARSE_EXPR_OPERATOR,
-                                        D_TESTS_FACE_O_INDEX, 0u)) &&
+                                        D_TESTS_FACE_O_INDEX, 0u))   &&
              (d_parse_expr_define_token(_s, D_TESTS_FACE_C_BAR,
                                         D_PARSE_EXPR_OPERAND,
                                         D_TESTS_FACE_O_ABS, 0u)) );
@@ -269,23 +269,23 @@ d_tests_face_c_language(
 
     d_parse_expr_signature_init_heap(_signature);
 
-    return ( (d_tests_face_c_ops(_signature)) &&
+    return ( (d_tests_face_c_ops(_signature))                          &&
              (d_parse_expr_define_mixfix(_signature, D_TESTS_FACE_O_GROUP,
                                          0, 0u, D_PARSE_EXPR_OP_TRANSPARENT,
-                                         &group)) &&
+                                         &group))                      &&
              (d_parse_expr_define_mixfix(_signature, D_TESTS_FACE_O_CALL,
                                          100, D_PARSE_EXPR_ASSOC_LEFT, 0u,
-                                         &call)) &&
+                                         &call))                       &&
              (d_parse_expr_define_mixfix(_signature, D_TESTS_FACE_O_INDEX,
                                          100, D_PARSE_EXPR_ASSOC_LEFT, 0u,
-                                         &index)) &&
+                                         &index))                      &&
              (d_parse_expr_define_mixfix(_signature, D_TESTS_FACE_O_VECTOR,
-                                         0, 0u, 0u, &vector)) &&
+                                         0, 0u, 0u, &vector))          &&
              (d_parse_expr_define_mixfix(_signature, D_TESTS_FACE_O_ABS,
-                                         0, 0u, 0u, &bars)) &&
-             (d_tests_face_c_tokens(_signature)) &&
+                                         0, 0u, 0u, &bars))            &&
+             (d_tests_face_c_tokens(_signature))                       &&
              (d_parse_expr_juxtapose(_signature, D_TESTS_FACE_O_MUL,
-                                     d_tests_face_two_numbers, NULL)) &&
+                                     d_tests_face_two_numbers, NULL))  &&
              (d_parse_expr_signature_seal(_signature, NULL)) );
 }
 
@@ -476,10 +476,10 @@ d_tests_face_same_span(
     const ::dj_parse_span& _b
 )
 {
-    return ( (_a.source == _b.source) &&
-             (_a.offset == _b.offset) &&
-             (_a.length == _b.length) &&
-             (_a.line == _b.line)     &&
+    return ( (_a.source == _b.source)  &&
+             (_a.offset == _b.offset)  &&
+             (_a.length == _b.length)  &&
+             (_a.line == _b.line)      &&
              (_a.column == _b.column) );
 }
 
@@ -494,10 +494,10 @@ d_tests_face_same_nodes(
     const ::dj_parse_expr_term* _b
 )
 {
-    if ( (_a->node_count != _b->node_count) ||
-         (_a->arg_count != _b->arg_count)   ||
-         (_a->root != _b->root)             ||
-         (_a->depth != _b->depth)           ||
+    if ( (_a->node_count != _b->node_count)  ||
+         (_a->arg_count != _b->arg_count)    ||
+         (_a->root != _b->root)              ||
+         (_a->depth != _b->depth)            ||
          (_a->flags != _b->flags) )
     {
         return false;
@@ -508,9 +508,9 @@ d_tests_face_same_nodes(
         const ::dj_parse_expr_node& x = _a->nodes[i];
         const ::dj_parse_expr_node& y = _b->nodes[i];
 
-        if ( (x.kind != y.kind)   || (x.flags != y.flags)   ||
-             (x.depth != y.depth) || (x.op != y.op)         ||
-             (x.first != y.first) || (x.count != y.count)   ||
+        if ( (x.kind != y.kind)   || (x.flags != y.flags)  ||
+             (x.depth != y.depth) || (x.op != y.op)        ||
+             (x.first != y.first) || (x.count != y.count)  ||
              (x.offset != y.offset) || (x.length != y.length) )
         {
             return false;

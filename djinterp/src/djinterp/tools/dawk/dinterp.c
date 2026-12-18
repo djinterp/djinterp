@@ -604,9 +604,8 @@ d_internal_release(
                               ? 32u
                               : (_in->pool_capacity * 2u);
 
-        struct dj_awk_value** grown =
-            realloc(_in->pool,
-                    capacity * sizeof(*grown));
+        struct dj_awk_value** grown = realloc(_in->pool,
+                                              capacity * sizeof(*grown));
 
         // free the cell rather than losing track of it
         if (!grown)
@@ -764,9 +763,8 @@ d_internal_array(
                                   ? 8u
                                   : (_in->owned_capacity * 2u);
 
-            struct dj_awk_array** grown =
-                realloc(_in->owned,
-                        capacity * sizeof(*grown));
+            struct dj_awk_array** grown = realloc(_in->owned,
+                                                  capacity * sizeof(*grown));
 
             // free the array rather than losing track of it
             if (!grown)
@@ -904,8 +902,8 @@ d_internal_set_record(
     // expression cannot hold alone, and "(FS)|\n".
     const bool widen = ( (d_internal_special(_in,
                                              "RS",
-                                             "\n")[0] == '\0') &&
-                         (span > 0u)                                      &&
+                                             "\n")[0] == '\0')  &&
+                         (span > 0u)                            &&
                          ( (span > 1u) ||
                            (separator[0] != ' ') ) );
 
@@ -982,9 +980,8 @@ d_internal_push_field(
                               ? 16u
                               : (_in->field_capacity * 2u);
 
-        struct dj_awk_value** grown =
-            realloc(_in->fields,
-                    capacity * sizeof(*grown));
+        struct dj_awk_value** grown = realloc(_in->fields,
+                                              capacity * sizeof(*grown));
 
         // report the failure rather than dropping the field
         if (!grown)
@@ -1072,8 +1069,8 @@ d_internal_split_into(
         {
             // skip the run of blanks before the next field
             while ( (at < _length)          &&
-                    ( (_text[at] == ' ')  ||
-                      (_text[at] == '\t') ||
+                    ( (_text[at] == ' ')   ||
+                      (_text[at] == '\t')  ||
                       (_text[at] == '\n') ) )
             {
                 at++;
@@ -1087,9 +1084,9 @@ d_internal_split_into(
 
             const size_t start = at;
 
-            while ( (at < _length)      &&
-                    (_text[at] != ' ')  &&
-                    (_text[at] != '\t') &&
+            while ( (at < _length)       &&
+                    (_text[at] != ' ')   &&
+                    (_text[at] != '\t')  &&
                     (_text[at] != '\n') )
             {
                 at++;
@@ -2481,8 +2478,8 @@ d_internal_format(
         // flags, width and precision, with `*` taking an argument each; the
         // bound leaves room for one star's digits, the conversion and the
         // terminator
-        while ( (at < fmt_length)                       &&
-                (spec_length < (sizeof(spec) - 16u))    &&
+        while ( (at < fmt_length)                     &&
+                (spec_length < (sizeof(spec) - 16u))  &&
                 (strchr("-+ #0123456789.*",
                         format[at]) != NULL) )
         {
@@ -2492,8 +2489,8 @@ d_internal_format(
                 struct dj_awk_value* const cell = d_internal_acquire(_in);
 
                 // abandon the rendering when the width failed
-                if ( (!cell)                                  ||
-                     (argument >= _node->count)               ||
+                if ( (!cell)                     ||
+                     (argument >= _node->count)  ||
                      (!d_internal_eval(_in,
                                        _node->list[argument++],
                                        cell)) )
@@ -2810,8 +2807,8 @@ d_internal_substitute(
     for (size_t at = 0; at < repl_length; ++at)
     {
         // an escaped `&` or backslash is one literal byte
-        if ( (replacement[at] == '\\')                    &&
-             ((at + 1u) < repl_length)                     &&
+        if ( (replacement[at] == '\\')  &&
+             ((at + 1u) < repl_length)  &&
              ( (replacement[at + 1u] == '&') ||
                (replacement[at + 1u] == '\\') ) )
         {
@@ -2873,8 +2870,8 @@ d_internal_substitute(
         used += match.start - from;
 
         // an empty match where the last one ended is no match at all
-        if ( (match.length == 0)     &&
-             (match.start == from)   &&
+        if ( (match.length == 0)    &&
+             (match.start == from)  &&
              (after_match) )
         {
             // the byte there is carried across, and the scan moves past it
@@ -2898,8 +2895,8 @@ d_internal_substitute(
         // the replacement expands `&` and honours a backslash before it
         for (size_t at = 0; at < repl_length; ++at)
         {
-            if ( (replacement[at] == '\\')                    &&
-                 ((at + 1u) < repl_length)                     &&
+            if ( (replacement[at] == '\\')  &&
+                 ((at + 1u) < repl_length)  &&
                  ( (replacement[at + 1u] == '&') ||
                    (replacement[at + 1u] == '\\') ) )
             {
@@ -3287,8 +3284,8 @@ d_internal_builtin(
 
     // length of a bare name that denotes an array counts its elements
     if ( (strcmp(name,
-                 "length") == 0)                    &&
-         (_node->count == 1u)                             &&
+                 "length") == 0)  &&
+         (_node->count == 1u)     &&
          (_node->list[0]->kind == D_AWK_N_VAR) )
     {
         size_t                    at    = 0;
@@ -3858,9 +3855,8 @@ d_internal_call(
                               ? 16u
                               : (_in->frame_capacity * 2u);
 
-        struct dj_internal_frame* grown =
-            realloc(_in->frames,
-                    capacity * sizeof(*grown));
+        struct dj_internal_frame* grown = realloc(_in->frames,
+                                                  capacity * sizeof(*grown));
 
         // abandon the call when the stack could not grow
         if (!grown)
@@ -3890,8 +3886,8 @@ d_internal_call(
                               sizeof(*frame.owns_array));
 
     // abandon the call when the frame could not be held
-    if ( (!frame.cells)      ||
-         (!frame.arrays)     ||
+    if ( (!frame.cells)   ||
+         (!frame.arrays)  ||
          (!frame.owns_array) )
     {
         free(frame.cells);
@@ -4218,7 +4214,7 @@ d_internal_eval(
             // abandon the assignment when the value could not be evaluated or
             // the target resolved; the target is resolved once, after the
             // value, and nothing runs between its read and its write
-            if ( (!value)                                  ||
+            if ( (!value)                   ||
                  (!d_internal_eval(_in,
                                    _node->b,
                                    value))  ||
@@ -4503,10 +4499,10 @@ d_internal_eval(
 
             // abandon the evaluation when the target could not be resolved
             // or read; it is resolved once, so `a[i++]++` moves i once
-            if ( (!cell)                                         ||
+            if ( (!cell)                         ||
                  (!d_internal_place_of(_in,
                                        _node->a,
-                                       &place))   ||
+                                       &place))  ||
                  (!d_internal_place_read(_in,
                                          &place,
                                          cell)) )
@@ -4837,9 +4833,8 @@ d_internal_stream_open(
                               ? 8u
                               : (_in->stream_capacity * 2u);
 
-        struct dj_internal_stream* grown =
-            realloc(_in->streams,
-                    capacity * sizeof(*grown));
+        struct dj_internal_stream* grown = realloc(_in->streams,
+                                                   capacity * sizeof(*grown));
 
         // report the failure rather than losing track of the handle
         if (!grown)
@@ -4943,8 +4938,8 @@ d_internal_stream_close(
               (stream->kind == D_INTERNAL_STREAM_OUT_PIPE) );
 
         // the standard streams are borrowed and must not be closed
-        if ( (stream->handle == stdin)  ||
-             (stream->handle == stdout) ||
+        if ( (stream->handle == stdin)   ||
+             (stream->handle == stdout)  ||
              (stream->handle == stderr) )
         {
             status = 0;
@@ -5127,8 +5122,8 @@ d_internal_stream_flush(
         const struct dj_internal_stream* const stream = &_in->streams[at];
 
         // an input stream, or one of another name, is not flushed
-        if ( (stream->kind == D_INTERNAL_STREAM_IN_FILE) ||
-             (stream->kind == D_INTERNAL_STREAM_IN_PIPE) ||
+        if ( (stream->kind == D_INTERNAL_STREAM_IN_FILE)  ||
+             (stream->kind == D_INTERNAL_STREAM_IN_PIPE)  ||
              ( (_name)              &&
                (strcmp(stream->name,
                        _name) != 0) ) )
@@ -5826,8 +5821,8 @@ d_internal_text_of(
         const struct dj_internal_text* const text = &_in->texts[at];
 
         // the entry must be the one the text was given, and unchanged
-        if ( (text->argv == _index)                      &&
-             (strlen(text->name) == _length)             &&
+        if ( (text->argv == _index)           &&
+             (strlen(text->name) == _length)  &&
              (memcmp(text->name,
                      _name,
                      _length) == 0) )
@@ -6586,8 +6581,8 @@ d_internal_read_one(
                                               "\n");
 
     // an RS of more than one character is a regular expression
-    if ( (D_INTERNAL_RS_REGEX) &&
-         (rs[0] != '\0')       &&
+    if ( (D_INTERNAL_RS_REGEX)  &&
+         (rs[0] != '\0')        &&
          (rs[1] != '\0') )
     {
         return d_internal_read_rs(_in,
@@ -6715,8 +6710,8 @@ d_internal_read_chars(
     // that newline ends the last line, and no blank line follows to end the
     // record, so without this the last record of a file ending, as files do,
     // in a newline would carry it
-    if ( (paragraph)       &&
-         (byte == EOF)     &&
+    if ( (paragraph)    &&
+         (byte == EOF)  &&
          (newlines == 1) )
     {
         used--;
@@ -6840,8 +6835,8 @@ d_internal_next_main_record(
     while (true)
     {
         // open the next operand when no stream or text is current
-        if ( (!_in->stream)                  &&
-             (!_in->text)                    &&
+        if ( (!_in->stream)  &&
+             (!_in->text)    &&
              (!d_internal_next_stream(_in)) )
         {
             return false;
@@ -7356,8 +7351,8 @@ d_awk_interp_free(
                 ( (stream->kind == D_INTERNAL_STREAM_IN_PIPE) ||
                   (stream->kind == D_INTERNAL_STREAM_OUT_PIPE) );
 
-            if ( (stream->handle != stdin)  &&
-                 (stream->handle != stdout) &&
+            if ( (stream->handle != stdin)   &&
+                 (stream->handle != stdout)  &&
                  (stream->handle != stderr) )
             {
                 if (pipe)
@@ -7416,13 +7411,13 @@ d_internal_is_name_byte(
     bool _first
 )
 {
-    return ( (_byte == '_')     ||
+    return ( (_byte == '_')      ||
              ( (_byte >= 'a') &&
-               (_byte <= 'z') ) ||
+               (_byte <= 'z') )  ||
              ( (_byte >= 'A') &&
-               (_byte <= 'Z') ) ||
-             ( (!_first)      &&
-               (_byte >= '0') &&
+               (_byte <= 'Z') )  ||
+             ( (!_first)       &&
+               (_byte >= '0')  &&
                (_byte <= '9') ) );
 }
 
@@ -7510,8 +7505,8 @@ d_awk_interp_set_variable(
 )
 {
     // parameter validation first
-    if ( (!_interp)        ||
-         (!_name)          ||
+    if ( (!_interp)  ||
+         (!_name)    ||
          ( (!_value)     &&
            (_length > 0) ) )
     {
@@ -7617,9 +7612,9 @@ d_awk_interp_add_text(
 )
 {
     // parameter validation first
-    if ( (!_interp)         ||
-         (!_name)           ||
-         (_name[0] == '\0') ||
+    if ( (!_interp)          ||
+         (!_name)            ||
+         (_name[0] == '\0')  ||
          ( (!_text)      &&
            (_length > 0) ) )
     {
@@ -8055,8 +8050,8 @@ d_awk_interp_run(
     }
 
     // the record loop runs only when some rule could observe a record
-    if ( (wants_input)                                    &&
-         (_interp->flow != D_INTERNAL_FLOW_EXIT)          &&
+    if ( (wants_input)                            &&
+         (_interp->flow != D_INTERNAL_FLOW_EXIT)  &&
          (_interp->flow != D_INTERNAL_FLOW_ERROR) )
     {
         size_t length = 0;

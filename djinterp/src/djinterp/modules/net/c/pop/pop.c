@@ -739,8 +739,8 @@ d_pop_command_is_allowed(
     const struct dj_pop_command_info* info = d_pop_command_info_of(_command);
 
     // unknown commands and invalid states are never allowed
-    if ( (info == NULL)                ||
-         ((int)_state < 0)             ||
+    if ( (info == NULL)     ||
+         ((int)_state < 0)  ||
          ((int)_state >= D_POP_STATE_COUNT) )
     {
         return false;
@@ -830,10 +830,10 @@ d_pop_state_next(
     }
 
     // only a completed authentication moves the session forward
-    if ( (_state == D_POP_STATE_AUTHORIZATION) &&
-         (_indicator == D_POP_INDICATOR_OK)    &&
-         ( (_command == D_POP_COMMAND_PASS) ||
-           (_command == D_POP_COMMAND_APOP) ||
+    if ( (_state == D_POP_STATE_AUTHORIZATION)  &&
+         (_indicator == D_POP_INDICATOR_OK)     &&
+         ( (_command == D_POP_COMMAND_PASS)  ||
+           (_command == D_POP_COMMAND_APOP)  ||
            (_command == D_POP_COMMAND_AUTH) ) )
     {
         return D_POP_STATE_TRANSACTION;
@@ -1350,9 +1350,9 @@ d_internal_pop_command_measure(
                   : _command->keyword;
 
     // the keyword, and the argument count for a known command
-    if ( (!d_internal_pop_text_ok(*_out_keyword))                   ||
-         (!d_internal_pop_keyword_is_valid(*_out_keyword))          ||
-         (_command->arg_count > D_POP_ARGS_MAX)                     ||
+    if ( (!d_internal_pop_text_ok(*_out_keyword))           ||
+         (!d_internal_pop_keyword_is_valid(*_out_keyword))  ||
+         (_command->arg_count > D_POP_ARGS_MAX)             ||
          ( (info != NULL) &&
            ( (_command->arg_count < (size_t)info->min_args) ||
              (_command->arg_count > (size_t)info->max_args) ) ) )
@@ -1367,8 +1367,8 @@ d_internal_pop_command_measure(
     {
         const struct dj_pack_text arg = _command->args[i];
 
-        if ( (arg.length == 0)                                ||
-             (!d_internal_pop_text_ok(arg))                   ||
+        if ( (arg.length == 0)               ||
+             (!d_internal_pop_text_ok(arg))  ||
              (!d_internal_pop_text_is_clean(arg,
                                             rest_of_line)) )
         {
@@ -1640,14 +1640,14 @@ d_internal_pop_response_parts(
                                       (name != NULL) ? strlen(name) : 0);
 
     // a code belongs on -ERR only, and neither part may break the line
-    if ( (!d_internal_pop_text_ok(_response->text)) ||
-         (!d_internal_pop_text_ok(*_out_code))      ||
+    if ( (!d_internal_pop_text_ok(_response->text))  ||
+         (!d_internal_pop_text_ok(*_out_code))       ||
          (!d_internal_pop_text_is_clean(_response->text,
-                                        true))      ||
+                                        true))       ||
          (!d_internal_pop_text_is_clean(*_out_code,
-                                        false))     ||
+                                        false))      ||
          (d_internal_pop_text_has(*_out_code,
-                                  ']'))             ||
+                                  ']'))              ||
          ( (_out_code->length > 0) &&
            (_response->indicator != D_POP_INDICATOR_ERR) ) )
     {
@@ -1896,8 +1896,8 @@ d_internal_pop_parse_pair(
     // both fields must be in range
     if ( (d_pop_parse_decimal(first,
                               UINT32_MAX,
-                              &a) != D_POP_OK) ||
-         (a < _first_min)                      ||
+                              &a) != D_POP_OK)  ||
+         (a < _first_min)                       ||
          (d_pop_parse_decimal(second,
                               UINT64_MAX,
                               &b) != D_POP_OK) )
@@ -1967,8 +1967,8 @@ d_pop_uid_is_valid(
 )
 {
     // the length bound comes first
-    if ( (_uid.length == 0)            ||
-         (_uid.length > D_POP_UID_MAX) ||
+    if ( (_uid.length == 0)             ||
+         (_uid.length > D_POP_UID_MAX)  ||
          (!d_internal_pop_text_ok(_uid)) )
     {
         return false;
@@ -2015,8 +2015,8 @@ d_pop_uid_listing_parse(
     // a positive message number and a well-formed uid
     if ( (d_pop_parse_decimal(number,
                               UINT32_MAX,
-                              &value) != D_POP_OK) ||
-         (value == 0)                              ||
+                              &value) != D_POP_OK)  ||
+         (value == 0)                               ||
          (!d_pop_uid_is_valid(uid)) )
     {
         return D_POP_ERROR_MALFORMED;
@@ -2132,8 +2132,8 @@ d_pop_uid_listing_format(
                                     sizeof(_listing->uid));
 
     // a positive number and a well-formed, terminated uid
-    if ( (_listing->number == 0)                                      ||
-         (terminator == NULL)                                         ||
+    if ( (_listing->number == 0)  ||
+         (terminator == NULL)     ||
          (!d_pop_uid_is_valid(
                d_internal_pop_text(_listing->uid,
                                    (size_t)(terminator - _listing->uid)))) )
@@ -2408,8 +2408,8 @@ d_pop_body_decode(
 )
 {
     // parameter validation
-    if ( (_decoder == NULL)  ||
-         (_consumed == NULL) ||
+    if ( (_decoder == NULL)   ||
+         (_consumed == NULL)  ||
          ( (_data == NULL) &&
            (_size != 0) ) )
     {
@@ -2422,8 +2422,8 @@ d_pop_body_decode(
     enum dj_pop_error status = D_POP_OK;
 
     // walk the chunk until it ends or the body does
-    while ( (i < _size)                                         &&
-            (_decoder->state != D_INTERNAL_POP_DECODE_DONE)     &&
+    while ( (i < _size)                                      &&
+            (_decoder->state != D_INTERNAL_POP_DECODE_DONE)  &&
             (status == D_POP_OK) )
     {
         const enum dj_internal_pop_decode_action action =
@@ -2539,8 +2539,8 @@ d_pop_body_encode(
 )
 {
     // parameter validation
-    if ( (_encoder == NULL)          ||
-         (_encoder->finished != 0)   ||
+    if ( (_encoder == NULL)         ||
+         (_encoder->finished != 0)  ||
          ( (_data == NULL) &&
            (_size != 0) ) )
     {
@@ -2716,10 +2716,9 @@ d_internal_pop_reader_fill(
         d_net_line_buffer_room(&_reader->lines,
                                _reader->buffer,
                                &room);
-    const struct dj_net_io_result result =
-        d_net_connection_read(_connection,
-                              into,
-                              room);
+    const struct dj_net_io_result result = d_net_connection_read(_connection,
+                                                                 into,
+                                                                 room);
 
     d_net_line_buffer_commit(&_reader->lines,
                              result.count);
@@ -2770,8 +2769,8 @@ d_pop_reader_read_line(
 )
 {
     // parameter validation
-    if ( (_reader == NULL)     ||
-         (_connection == NULL) ||
+    if ( (_reader == NULL)      ||
+         (_connection == NULL)  ||
          (_out_line == NULL) )
     {
         return D_POP_ERROR_INVALID_ARGUMENT;
@@ -2842,8 +2841,8 @@ d_pop_reader_read_body(
 )
 {
     // parameter validation
-    if ( (_reader == NULL)     ||
-         (_connection == NULL) ||
+    if ( (_reader == NULL)      ||
+         (_connection == NULL)  ||
          (_decoder == NULL) )
     {
         return D_POP_ERROR_INVALID_ARGUMENT;
@@ -2859,12 +2858,11 @@ d_pop_reader_read_body(
         if (held.length > 0)
         {
             size_t                  consumed = 0;
-            const enum dj_pop_error status   =
-                d_pop_body_decode(_decoder,
-                                  held.data,
-                                  held.length,
-                                  _sink,
-                                  &consumed);
+            const enum dj_pop_error status   = d_pop_body_decode(_decoder,
+                                                                 held.data,
+                                                                 held.length,
+                                                                 _sink,
+                                                                 &consumed);
 
             d_net_line_buffer_consume(&_reader->lines,
                                       consumed);
@@ -2980,8 +2978,8 @@ d_internal_pop_apop_args_ok(
     struct dj_pack_text _secret
 )
 {
-    return ( (_timestamp.length > 0)              &&
-             (d_internal_pop_text_ok(_timestamp)) &&
+    return ( (_timestamp.length > 0)               &&
+             (d_internal_pop_text_ok(_timestamp))  &&
              (d_internal_pop_text_ok(_secret)) );
 }
 
@@ -3077,8 +3075,8 @@ d_pop_apop_verify(
     size_t  size                            = 0;
 
     // a digest of the wrong length, or one we cannot compute, fails
-    if ( (_digest.length != D_POP_APOP_DIGEST_LENGTH)          ||
-         (!d_internal_pop_text_ok(_digest))                    ||
+    if ( (_digest.length != D_POP_APOP_DIGEST_LENGTH)  ||
+         (!d_internal_pop_text_ok(_digest))            ||
          (!d_internal_pop_apop_args_ok(_timestamp,
                                        _secret)) )
     {
@@ -3087,11 +3085,11 @@ d_pop_apop_verify(
 
     return ( (d_internal_pop_apop_md5(_timestamp,
                                       _secret,
-                                      expected))                  &&
+                                      expected))          &&
              (d_net_hex_decode(_digest,
                                given,
                                sizeof(given),
-                               &size) == D_NET_CODEC_OK)          &&
+                               &size) == D_NET_CODEC_OK)  &&
              (d_net_digest_equal(expected,
                                  given,
                                  sizeof(given))) );

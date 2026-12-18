@@ -21,14 +21,15 @@
 * CONFIGURATION
 * -------------
 *   D_CFG_TESTING_STRIP_CONSTEXPR (config/cfg_testing.h): a test build that
-* sets it strips D_CONSTEXPR and the family built on it. The qualifiers' gates
-* come from config/cfg_qualifiers.h.
+* sets it strips D_CONSTEXPR and the family built on it; a constant object's
+* D_CONSTEXPR_VAR and D_CONSTEXPR_INLINE_VAR keep constexpr. The qualifiers'
+* gates come from config/cfg_qualifiers.h.
 *
 *
 * path:      /inc/djinterp/c/djinterp_cpp.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.27
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 /*
@@ -519,36 +520,31 @@ TABLE OF CONTENTS
 // 2.2.2
 // D_CONSTEXPR_INLINE_VAR
 //   qualifier: the variable counterpart of D_CONSTEXPR_INLINE - `constexpr
-// inline` on C++17 and above, `static constexpr` below. Component order
-// follows the kit's rule that the NAME lists components in emission order, as
-// D_CONSTEXPR_INLINE already does.
+// inline` on C++17 and above, `static constexpr` below (`static const` below
+// C++11). It is built on D_CONSTEXPR_VAR, so a testing build that strips
+// D_CONSTEXPR leaves the object constant, as it leaves every constant object.
+// Component order follows the kit's rule that the NAME lists components in
+// emission order, as D_CONSTEXPR_INLINE already does.
 //
 //   FOR NON-TEMPLATE header constants only - option.hpp's arg_npos is the
-// case. A variable TEMPLATE wants plain D_CONSTEXPR.
+// case. A variable TEMPLATE takes D_CONSTEXPR_VAR.
 //
-//   THE `static` BELOW 17 IS LOAD-BEARING, and is there because of a knob.
-// The obvious spelling is `D_CONSTEXPR D_INLINE_VAR` at every tier, on the
-// reasoning that a namespace-scope constexpr object already has internal
-// linkage so the empty D_INLINE_VAR costs nothing. That reasoning holds only
-// while the object is const - and D_CFG_TESTING_STRIP_CONSTEXPR exists
-// precisely to make D_CONSTEXPR expand to nothing. Under that knob, below 17,
-// both halves vanish and `D_CONSTEXPR_INLINE_VAR int k = 7;` becomes a plain
-// mutable `int k = 7;` at namespace scope in a header: external linkage, and
-// a multiple-definition link error the moment a second translation unit
-// includes it. Measured, not theorised - two TUs at c++14 with
-// -DD_CFG_TESTING_STRIP_CONSTEXPR=1 fail to link without this `static`.
+//   THE `static` BELOW 17. A namespace-scope const object has internal
+// linkage in C++ already, so the `static` costs nothing, and it says so where
+// D_INLINE_VAR is empty. It was load-bearing while the strip emptied this
+// macro: `D_CONSTEXPR_INLINE_VAR int k = 7;` became a mutable `int k = 7;`
+// with external linkage, and two units at c++14 failed to link without it.
 //
-//   It changes nothing when constexpr is NOT stripped: `static constexpr` and
-// `constexpr` have identical linkage at namespace scope, so the address
-// behaviour documented at D_INLINE_VAR is unaffected - one copy per TU below
-// 17, one merged object at 17 and above.
+//   `static constexpr` and `constexpr` have identical linkage at namespace
+// scope, so the address behaviour documented at D_INLINE_VAR is unaffected -
+// one copy per TU below 17, one merged object at 17 and above.
 #if ( (D_INTERNAL_CFG_CONSTEXPR == 1) &&                                      \
       (D_INTERNAL_CFG_INLINE == 1) )
     #ifndef D_CONSTEXPR_INLINE_VAR
         #if D_ENV_LANG_IS_CPP17_OR_HIGHER
-            #define D_CONSTEXPR_INLINE_VAR  D_CONSTEXPR D_INLINE_VAR
+            #define D_CONSTEXPR_INLINE_VAR  D_CONSTEXPR_VAR D_INLINE_VAR
         #else
-            #define D_CONSTEXPR_INLINE_VAR  D_STATIC D_CONSTEXPR
+            #define D_CONSTEXPR_INLINE_VAR  D_STATIC D_CONSTEXPR_VAR
         #endif
     #endif  // D_CONSTEXPR_INLINE_VAR
 #endif
@@ -557,17 +553,21 @@ TABLE OF CONTENTS
 // D_CONSTEXPR_VAR
 //   qualifier: a compile-time constant OBJECT: `constexpr` from C++11, `const`
 // below, where an integral static member or a namespace-scope constant with a
-// constant initializer is still a constant expression. Never empty: under
-// D_CFG_TESTING_STRIP_CONSTEXPR it is `const` too, because an initialized
-// static data member must be const and a namespace-scope constant must keep
-// its internal linkage.
+// constant initializer is still a constant expression. Never empty, and never
+// stripped: D_CFG_TESTING_STRIP_CONSTEXPR strips functions, so that their
+// bodies run at run time and can be instrumented, and an object has no body to
+// run. Stripped to `const`, an initialized static member of a type that is not
+// integral would be ill-formed in its class, and `D_CONSTEXPR_VAR const char*`
+// would name const twice. What a constant object's initializer calls, a
+// constant expression needs: it takes D_CONSTEXPR_REQ. Below C++11, where this
+// is `const`, a pointer constant names its pointer type through an alias, so
+// that the const lands on the pointer.
 //       static D_CONSTEXPR_VAR std::size_t capacity = 16;
 //   It adds no linkage of its own: a member writes `static`, and a header
 // constant that should be one object from C++17 takes D_CONSTEXPR_INLINE_VAR.
 #if (D_INTERNAL_CFG_CONSTEXPR == 1)
     #ifndef D_CONSTEXPR_VAR
-        #if ( (D_ENV_LANG_IS_CPP11_OR_HIGHER) &&                              \
-              (!D_INTERNAL_QUAL_STRIP_CONSTEXPR) )
+        #if D_ENV_LANG_IS_CPP11_OR_HIGHER
             #define D_CONSTEXPR_VAR         constexpr
         #else
             #define D_CONSTEXPR_VAR         const
@@ -684,7 +684,7 @@ TABLE OF CONTENTS
 //           D_EXPLICIT_BOOL operator bool() const;
 //       #endif
 //   pre-definable.
-#if ( (!defined(D_EXPLICIT_BOOL)) &&                                          \
+#if ( !defined(D_EXPLICIT_BOOL) &&                                            \
       (D_ENV_LANG_IS_CPP11_OR_HIGHER) )
     #define D_EXPLICIT_BOOL                 explicit
 #endif

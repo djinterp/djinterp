@@ -49,8 +49,8 @@ bool tests_domain_reports_its_capacity()
 
     static_assert(is_noexcept, "capacity() must be noexcept");
 
-    return ( (small.capacity() == 4)      &&
-             (defaulted.capacity() == 64) &&
+    return ( (small.capacity() == 4)       &&
+             (defaulted.capacity() == 64)  &&
              is_noexcept );
 #else
     return true;
@@ -151,8 +151,8 @@ bool tests_acquire_hands_out_a_record()
     DHazardRecord* record = domain.acquire();
 
     const bool handed_out =
-        ( (record != nullptr) &&
-          (record->protected_ptr.load() == nullptr) &&
+        ( (record != nullptr)                        &&
+          (record->protected_ptr.load() == nullptr)  &&
           (record->active.load() == true) );
 
     if (record)
@@ -183,11 +183,11 @@ bool tests_acquire_hands_out_distinct_records()
     DHazardRecord* third  = domain.acquire();
 
     const bool all_distinct =
-        ( (first != nullptr)  &&
-          (second != nullptr) &&
-          (third != nullptr)  &&
-          (first != second)   &&
-          (first != third)    &&
+        ( (first != nullptr)   &&
+          (second != nullptr)  &&
+          (third != nullptr)   &&
+          (first != second)    &&
+          (first != third)     &&
           (second != third) );
 
     domain.release(first);
@@ -220,9 +220,9 @@ bool tests_acquire_fills_the_pool_then_returns_null()
     DHazardRecord* overflow = domain.acquire();     // the 4th: must be null
 
     const bool filled_then_failed =
-        ( (a != nullptr) &&
-          (b != nullptr) &&
-          (c != nullptr) &&
+        ( (a != nullptr)  &&
+          (b != nullptr)  &&
+          (c != nullptr)  &&
           (overflow == nullptr) );
 
     // release one, and the pool has room again
@@ -368,8 +368,8 @@ bool tests_a_reacquired_record_is_clean()
     DHazardRecord* reused = domain.acquire();   // the very same record
 
     const bool clean =
-        ( (reused == first)                              &&   // really reused
-          (reused->protected_ptr.load() == nullptr)      &&   // pointer reset
+        ( (reused == first)                          &&   // really reused
+          (reused->protected_ptr.load() == nullptr)  &&   // pointer reset
           (!domain.is_protected(&object)) );                 // nothing pinned
 
     if (reused)
@@ -403,9 +403,9 @@ bool tests_a_zero_capacity_domain_acquires_nothing()
     std::vector<void*> gathered;
     domain.collect_protected(gathered);
 
-    return ( (domain.capacity() == 0)          &&
-             (domain.acquire() == nullptr)     &&
-             (!domain.is_protected(&object))   &&
+    return ( (domain.capacity() == 0)         &&
+             (domain.acquire() == nullptr)    &&
+             (!domain.is_protected(&object))  &&
              gathered.empty() );
 #else
     return true;

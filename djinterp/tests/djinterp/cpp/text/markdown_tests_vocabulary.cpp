@@ -169,8 +169,8 @@ d_tests_markdown_headings(void)
         volatile int        held = level;
         const md_block_kind kind = heading_kind_from_level(held);
 
-        round_trip = ( (round_trip)                  &&
-                       (is_heading_block_kind(kind)) &&
+        round_trip = ( (round_trip)                   &&
+                       (is_heading_block_kind(kind))  &&
                        (heading_level_from_kind(kind) == level) );
     }
 

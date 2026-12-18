@@ -15,12 +15,13 @@
 *
 * HOW TO USE
 * ----------
-*   The kit's C suite runs each section through d_tests_cli_format_block;
+*   The kit's C suite runs each section through dj_tests_cli_format_block;
 * each section can be run alone, as a dj_test_case_spec's function.
 *
 * OPTIONS
 * -------
-*   None: a section takes no arguments.
+*   None: nothing in this header is chosen at run time. A section takes no
+* arguments.
 *
 * CONFIGURATION
 * -------------
@@ -32,7 +33,7 @@
 * path:      /tests/djinterp/tools/cli/c/cli_format_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.11.22
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 #ifndef DJINTERP_TOOLS_CLI_C_CLI_FORMAT_TESTS_H
@@ -90,9 +91,6 @@ d_tests_cli_format_modes(void);
 /**
  * @brief Tests the width help takes.
  *
- * @note The fixed width off a terminal; the terminal's, held in its bounds, on
- *       one.
- *
  * @return whether every check held.
  */
 bool
@@ -107,7 +105,7 @@ bool
 d_tests_cli_format_json(void);
 
 // the suite's sections, in the order they run, and the block they make
-extern const struct dj_test_case_spec  d_tests_cli_format[];
-extern const struct dj_test_block_spec d_tests_cli_format_block;
+extern const struct dj_test_case_spec  dj_tests_cli_format[];
+extern const struct dj_test_block_spec dj_tests_cli_format_block;
 
 #endif  // DJINTERP_TOOLS_CLI_C_CLI_FORMAT_TESTS_H

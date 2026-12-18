@@ -304,9 +304,9 @@ bool ro_any_mutator(
     const ro_caps& _c
 )
 {
-    return ( _c.m_push_back    || _c.m_push_front || _c.m_emplace_back ||
-             _c.m_pop_back     || _c.m_pop_front  || _c.m_clear        ||
-             _c.m_resize       || _c.m_reserve    || _c.m_insert       ||
+    return ( _c.m_push_back    || _c.m_push_front || _c.m_emplace_back  ||
+             _c.m_pop_back     || _c.m_pop_front  || _c.m_clear         ||
+             _c.m_resize       || _c.m_reserve    || _c.m_insert        ||
              _c.m_erase );
 }
 
@@ -320,15 +320,15 @@ bool ro_observers_match(
     const ro_caps& _b
 )
 {
-    return ( (_a.m_size      == _b.m_size)      &&
-             (_a.m_empty     == _b.m_empty)     &&
-             (_a.m_subscript == _b.m_subscript) &&
-             (_a.m_front     == _b.m_front)     &&
-             (_a.m_back      == _b.m_back)      &&
-             (_a.m_data      == _b.m_data)      &&
-             (_a.m_begin     == _b.m_begin)     &&
-             (_a.m_end       == _b.m_end)       &&
-             (_a.m_cbegin    == _b.m_cbegin)    &&
+    return ( (_a.m_size      == _b.m_size)       &&
+             (_a.m_empty     == _b.m_empty)      &&
+             (_a.m_subscript == _b.m_subscript)  &&
+             (_a.m_front     == _b.m_front)      &&
+             (_a.m_back      == _b.m_back)       &&
+             (_a.m_data      == _b.m_data)       &&
+             (_a.m_begin     == _b.m_begin)      &&
+             (_a.m_end       == _b.m_end)        &&
+             (_a.m_cbegin    == _b.m_cbegin)     &&
              (_a.m_cend      == _b.m_cend) );
 }
 

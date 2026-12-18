@@ -54,8 +54,8 @@ bool tests_retired_list_starts_empty()
     static_assert(default_constructible,
                   "retired_list must be default-constructible");
 
-    return ( (list.pending() == 0) &&
-             list.empty()          &&
+    return ( (list.pending() == 0)  &&
+             list.empty()           &&
              default_constructible );
 #else
     return true;
@@ -83,9 +83,9 @@ bool tests_retire_queues_a_node()
     list.retire(new counted_node(2));
 
     const bool queued_not_freed =
-        ( (list.pending() == 2)             &&
-          (!list.empty())                   &&
-          (probe_live().load() == 2)        &&
+        ( (list.pending() == 2)       &&
+          (!list.empty())             &&
+          (probe_live().load() == 2)  &&
           (probe_deletions().load() == 0) );
 
     // clean up so the test leaks nothing
@@ -118,9 +118,9 @@ bool tests_scan_reclaims_an_unprotected_node()
 
     const std::size_t reclaimed = list.scan(domain);
 
-    return ( (reclaimed == 1)                &&
-             (probe_deletions().load() == 1) &&
-             (probe_live().load() == 0)      &&
+    return ( (reclaimed == 1)                 &&
+             (probe_deletions().load() == 1)  &&
+             (probe_live().load() == 0)       &&
              list.empty() );
 #else
     return true;
@@ -172,9 +172,9 @@ bool tests_scan_spares_a_protected_node()
     const std::size_t reclaimed_after = list.scan(domain);
 
     const bool reclaimed_once_free =
-        ( (reclaimed_after == 1)            &&
-          (probe_deletions().load() == 1)   &&
-          (probe_live().load() == 0)        &&
+        ( (reclaimed_after == 1)           &&
+          (probe_deletions().load() == 1)  &&
+          (probe_live().load() == 0)       &&
           list.empty() );
 
     domain.release(record);
@@ -235,9 +235,9 @@ bool tests_scan_compacts_the_survivors()
     const std::size_t reclaimed = list.scan(domain);
 
     const bool right_count =
-        ( (reclaimed == 3)                &&
-          (list.pending() == 3)           &&
-          (probe_deletions().load() == 3) &&
+        ( (reclaimed == 3)                 &&
+          (list.pending() == 3)            &&
+          (probe_deletions().load() == 3)  &&
           (probe_live().load() == 3) );
 
     // the survivors must be exactly the protected (even) nodes.  Drop the
@@ -251,8 +251,8 @@ bool tests_scan_compacts_the_survivors()
     const std::size_t reclaimed_rest = list.scan(domain);
 
     const bool survivors_were_the_protected_ones =
-        ( (reclaimed_rest == 3)           &&
-          (probe_live().load() == 0)      &&
+        ( (reclaimed_rest == 3)       &&
+          (probe_live().load() == 0)  &&
           list.empty() );
 
     for (r = 0; r < 3; ++r)
@@ -330,9 +330,9 @@ bool tests_scan_with_a_custom_deleter()
 
     const std::size_t reclaimed = list.scan(domain);
 
-    return ( (reclaimed == 1)              &&
-             (custom_calls.load() == 1)    &&
-             (probe_deletions().load() == 1) &&
+    return ( (reclaimed == 1)                 &&
+             (custom_calls.load() == 1)       &&
+             (probe_deletions().load() == 1)  &&
              (probe_live().load() == 0) );
 #else
     return true;
@@ -360,8 +360,8 @@ bool tests_default_retire_deletes_the_node()
 
     const std::size_t reclaimed = list.scan(domain);
 
-    return ( (reclaimed == 1) &&
-             (probe_deletions().load() == 1) &&
+    return ( (reclaimed == 1)                 &&
+             (probe_deletions().load() == 1)  &&
              (probe_live().load() == 0) );
 #else
     return true;
@@ -393,9 +393,9 @@ bool tests_scan_by_epoch_reclaims_older_entries()
     const std::size_t reclaimed = list.scan_by_epoch(25);
 
     const bool freed_the_old_two =
-        ( (reclaimed == 2)                &&
-          (probe_deletions().load() == 2) &&
-          (probe_live().load() == 1)      &&
+        ( (reclaimed == 2)                 &&
+          (probe_deletions().load() == 2)  &&
+          (probe_live().load() == 1)       &&
           (list.pending() == 1) );
 
     list.clear();
@@ -430,8 +430,8 @@ bool tests_scan_by_epoch_keeps_newer_entries()
     const std::size_t reclaimed = list.scan_by_epoch(25);
 
     const bool boundary_is_exclusive =
-        ( (reclaimed == 1)                &&
-          (probe_deletions().load() == 1) &&
+        ( (reclaimed == 1)                 &&
+          (probe_deletions().load() == 1)  &&
           (list.pending() == 1) );
 
     list.clear();
@@ -468,7 +468,7 @@ bool tests_clear_runs_every_deleter()
 
     list.clear();
 
-    return ( three_pending                   &&
+    return ( three_pending                    &&
              (probe_deletions().load() == 3)  &&
              (probe_live().load() == 0)       &&
              list.empty() );
@@ -517,9 +517,9 @@ bool tests_pending_and_empty_track_the_queue()
     static_assert(are_noexcept,
                   "pending() and empty() must be noexcept");
 
-    return ( empty_at_start &&
-             tracks_growth  &&
-             tracks_drain   &&
+    return ( empty_at_start  &&
+             tracks_growth   &&
+             tracks_drain    &&
              are_noexcept );
 #else
     return true;
@@ -544,8 +544,8 @@ bool tests_scan_on_an_empty_list_is_a_no_op()
     const std::size_t by_scan  = list.scan(domain);
     const std::size_t by_epoch = list.scan_by_epoch(100);
 
-    return ( (by_scan == 0)  &&
-             (by_epoch == 0) &&
+    return ( (by_scan == 0)   &&
+             (by_epoch == 0)  &&
              list.empty() );
 #else
     return true;

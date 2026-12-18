@@ -56,16 +56,16 @@ main(void)
                         now > 1767225600);
     d_probe_clock_check("clock_gettime(CLOCK_REALTIME) agrees with time()",
                         (clock_gettime(CLOCK_REALTIME,
-                                       &real) == 0) &&
-                        (real.tv_sec - now >= 0) &&
-                        (real.tv_sec - now <= 1) &&
-                        (real.tv_nsec >= 0) &&
+                                       &real) == 0)  &&
+                        (real.tv_sec - now >= 0)     &&
+                        (real.tv_sec - now <= 1)     &&
+                        (real.tv_nsec >= 0)          &&
                         (real.tv_nsec < 1000000000L));
     d_probe_clock_check("CLOCK_MONOTONIC does not go back",
                         (clock_gettime(CLOCK_MONOTONIC,
-                                       &first) == 0) &&
+                                       &first) == 0)   &&
                         (clock_gettime(CLOCK_MONOTONIC,
-                                       &second) == 0) &&
+                                       &second) == 0)  &&
                         ( (second.tv_sec > first.tv_sec) ||
                           ( (second.tv_sec == first.tv_sec) &&
                             (second.tv_nsec >= first.tv_nsec) ) ));

@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/test/c/test_env_tests_frameworks.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.12
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 #include "./test_env_tests.h"  // corresponding header
 // C standard library
@@ -25,12 +25,12 @@
     ( ((FLAG) == 0) || ((FLAG) == 1) )
 
 /*
-dj_internal_test_env_cpp_level_ok
+d_internal_tests_test_env_cpp_level_ok
   Whether this translation unit is C++ at the level LEVEL names (98, 11, 14
 or 17), from env_lang.h alone.
 */
 static int
-dj_internal_test_env_cpp_level_ok
+d_internal_tests_test_env_cpp_level_ok
 (
     int _level
 )
@@ -69,8 +69,9 @@ d_tests_test_env_cpp_frameworks(void)
     D_TEST_REQUIRE(D_INTERNAL_TEST_ENV_IS_BOOL(D_ENV_GTEST_HAS_GMOCK_HEADER));
     D_TEST_REQUIRE(D_INTERNAL_TEST_ENV_IS_BOOL(D_ENV_GTEST_LANG_OK));
     D_TEST_REQUIRE(D_INTERNAL_TEST_ENV_IS_BOOL(D_ENV_GTEST_AVAILABLE));
-    D_TEST_REQUIRE(D_ENV_GTEST_LANG_OK ==
-                   dj_internal_test_env_cpp_level_ok(D_ENV_GTEST_CPP_LEVEL));
+    D_TEST_REQUIRE(
+        D_ENV_GTEST_LANG_OK ==
+        d_internal_tests_test_env_cpp_level_ok(D_ENV_GTEST_CPP_LEVEL));
     D_TEST_REQUIRE(D_ENV_GTEST_AVAILABLE ==
                    ((D_ENV_GTEST_HAS_HEADER && D_ENV_GTEST_LANG_OK) ? 1 : 0));
     D_TEST_REQUIRE(D_ENV_GTEST_GMOCK_AVAILABLE ==
@@ -86,8 +87,9 @@ d_tests_test_env_cpp_frameworks(void)
     D_TEST_REQUIRE(D_ENV_CATCH2_HAS_HEADER ==
                    ( (D_ENV_CATCH2_HAS_V3_HEADER ||
                       D_ENV_CATCH2_HAS_V2_HEADER) ? 1 : 0 ));
-    D_TEST_REQUIRE(D_ENV_CATCH2_LANG_OK ==
-                   dj_internal_test_env_cpp_level_ok(D_ENV_CATCH2_CPP_LEVEL));
+    D_TEST_REQUIRE(
+        D_ENV_CATCH2_LANG_OK ==
+        d_internal_tests_test_env_cpp_level_ok(D_ENV_CATCH2_CPP_LEVEL));
     D_TEST_REQUIRE(D_ENV_CATCH2_AVAILABLE ==
                    ((D_ENV_CATCH2_HAS_HEADER && D_ENV_CATCH2_LANG_OK) ? 1 : 0));
     D_TEST_REQUIRE(D_ENV_CATCH2_INCLUDED == 0);
@@ -95,8 +97,9 @@ d_tests_test_env_cpp_frameworks(void)
     // doctest
     D_TEST_REQUIRE(D_INTERNAL_TEST_ENV_IS_BOOL(D_ENV_DOCTEST_HAS_HEADER));
     D_TEST_REQUIRE(D_ENV_DOCTEST_CPP_LEVEL == 11);
-    D_TEST_REQUIRE(D_ENV_DOCTEST_LANG_OK ==
-                   dj_internal_test_env_cpp_level_ok(D_ENV_DOCTEST_CPP_LEVEL));
+    D_TEST_REQUIRE(
+        D_ENV_DOCTEST_LANG_OK ==
+        d_internal_tests_test_env_cpp_level_ok(D_ENV_DOCTEST_CPP_LEVEL));
     D_TEST_REQUIRE(D_ENV_DOCTEST_AVAILABLE ==
                    ( (D_ENV_DOCTEST_HAS_HEADER &&
                       D_ENV_DOCTEST_LANG_OK) ? 1 : 0 ));
@@ -106,7 +109,7 @@ d_tests_test_env_cpp_frameworks(void)
     D_TEST_REQUIRE(D_INTERNAL_TEST_ENV_IS_BOOL(D_ENV_BOOST_TEST_HAS_HEADER));
     D_TEST_REQUIRE(D_ENV_BOOST_TEST_CPP_LEVEL == 98);
     D_TEST_REQUIRE(D_ENV_BOOST_TEST_LANG_OK ==
-                   dj_internal_test_env_cpp_level_ok(
+                   d_internal_tests_test_env_cpp_level_ok(
                        D_ENV_BOOST_TEST_CPP_LEVEL));
     D_TEST_REQUIRE(D_ENV_BOOST_TEST_AVAILABLE ==
                    ( (D_ENV_BOOST_TEST_HAS_HEADER &&
@@ -116,8 +119,9 @@ d_tests_test_env_cpp_frameworks(void)
     // CppUnit
     D_TEST_REQUIRE(D_INTERNAL_TEST_ENV_IS_BOOL(D_ENV_CPPUNIT_HAS_HEADER));
     D_TEST_REQUIRE(D_ENV_CPPUNIT_CPP_LEVEL == 11);
-    D_TEST_REQUIRE(D_ENV_CPPUNIT_LANG_OK ==
-                   dj_internal_test_env_cpp_level_ok(D_ENV_CPPUNIT_CPP_LEVEL));
+    D_TEST_REQUIRE(
+        D_ENV_CPPUNIT_LANG_OK ==
+        d_internal_tests_test_env_cpp_level_ok(D_ENV_CPPUNIT_CPP_LEVEL));
     D_TEST_REQUIRE(D_ENV_CPPUNIT_AVAILABLE ==
                    ( (D_ENV_CPPUNIT_HAS_HEADER &&
                       D_ENV_CPPUNIT_LANG_OK) ? 1 : 0 ));

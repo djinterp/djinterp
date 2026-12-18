@@ -68,10 +68,10 @@ d_net_url_encode(
     const dj_net_url_allows keeps = d_internal_url_part_class(_part);
 
     // parameter validation
-    if ( (!keeps)   ||
-         (!_length) ||
+    if ( (!keeps)                  ||
+         (!_length)                ||
          ( (!_text.data) &&
-           (_text.length != 0u) ) ||
+           (_text.length != 0u) )  ||
          ( (!_buffer) &&
            (_capacity != 0u) ) )
     {
@@ -118,9 +118,9 @@ d_net_url_decode(
 )
 {
     // parameter validation
-    if ( (!_length) ||
+    if ( (!_length)                ||
          ( (!_text.data) &&
-           (_text.length != 0u) ) ||
+           (_text.length != 0u) )  ||
          ( (!_buffer) &&
            (_capacity != 0u) ) )
     {
@@ -140,8 +140,8 @@ d_net_url_decode(
         if (c == '%')
         {
             // missing or wrong digits refuse the text
-            if ( (i + 2u >= _text.length)                  ||
-                 (!d_net_hex_is_digit(_text.data[i + 1u])) ||
+            if ( (i + 2u >= _text.length)                   ||
+                 (!d_net_hex_is_digit(_text.data[i + 1u]))  ||
                  (!d_net_hex_is_digit(_text.data[i + 2u])) )
             {
                 *_length = 0u;

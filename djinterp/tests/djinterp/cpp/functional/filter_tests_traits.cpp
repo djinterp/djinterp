@@ -223,7 +223,7 @@ run_traits_tests
 */
 bool run_traits_tests()
 {
-    return ( test_traits_is_filter_operation()  &&
+    return ( test_traits_is_filter_operation()   &&
              test_traits_is_filter_applicable()  &&
              test_traits_is_filter_result()      &&
              test_traits_value_aliases()         &&

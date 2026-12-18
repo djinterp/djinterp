@@ -180,10 +180,10 @@ tests_make_visitor_builds_an_overload_set
 bool tests_make_visitor_builds_an_overload_set()
 {
 #if D_VISITOR_HAS_VARIANT
-    auto vis = make_visitor(
-        [](int)                { return std::string("int"); },
-        [](double)             { return std::string("double"); },
-        [](const std::string&) { return std::string("string"); });
+    auto vis =
+        make_visitor([](int)                { return std::string("int"); },
+                     [](double)             { return std::string("double"); },
+                     [](const std::string&) { return std::string("string"); });
 
     cell v = 1.5;
 

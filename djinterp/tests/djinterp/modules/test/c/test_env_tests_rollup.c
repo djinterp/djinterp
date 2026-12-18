@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/test/c/test_env_tests_rollup.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.12
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 #include "./test_env_tests.h"  // corresponding header
 
@@ -30,11 +30,11 @@ struct dj_internal_test_env_row
 };
 
 /*
-dj_internal_test_env_rows
+d_internal_tests_test_env_rows
   Fills _rows with every framework's bit and flags, in the roll-up's order.
 */
 static void
-dj_internal_test_env_rows
+d_internal_tests_test_env_rows
 (
     struct dj_internal_test_env_row* _rows
 )
@@ -75,11 +75,11 @@ dj_internal_test_env_rows
 }
 
 /*
-dj_internal_test_env_bits
+d_internal_tests_test_env_bits
   The number of bits set in _set.
 */
 static int
-dj_internal_test_env_bits
+d_internal_tests_test_env_bits
 (
     long _set
 )
@@ -112,12 +112,12 @@ d_tests_test_env_identifiers(void)
     long                            seen;
     size_t                          i;
 
-    dj_internal_test_env_rows(rows);
+    d_internal_tests_test_env_rows(rows);
     seen = 0;
 
     for (i = 0; i < D_INTERNAL_TEST_ENV_FRAMEWORKS; ++i)
     {
-        D_TEST_REQUIRE(dj_internal_test_env_bits(rows[i].bit) == 1);
+        D_TEST_REQUIRE(d_internal_tests_test_env_bits(rows[i].bit) == 1);
         D_TEST_REQUIRE((seen & rows[i].bit) == 0);
         seen |= rows[i].bit;
     }
@@ -126,7 +126,7 @@ d_tests_test_env_identifiers(void)
     D_TEST_REQUIRE((D_ENV_TEST_FW_CPP_GROUP | D_ENV_TEST_FW_C_GROUP) ==
                    D_ENV_TEST_FW_ALL);
     D_TEST_REQUIRE(D_ENV_TEST_FW_ALL == seen);
-    D_TEST_REQUIRE(dj_internal_test_env_bits(D_ENV_TEST_FW_ALL) ==
+    D_TEST_REQUIRE(d_internal_tests_test_env_bits(D_ENV_TEST_FW_ALL) ==
                    D_INTERNAL_TEST_ENV_FRAMEWORKS);
 
     return true;
@@ -151,7 +151,7 @@ d_tests_test_env_sets(void)
     const long                      included  = D_ENV_TEST_FRAMEWORKS_INCLUDED;
     size_t                          i;
 
-    dj_internal_test_env_rows(rows);
+    d_internal_tests_test_env_rows(rows);
 
     for (i = 0; i < D_INTERNAL_TEST_ENV_FRAMEWORKS; ++i)
     {
@@ -188,10 +188,11 @@ d_tests_test_env_count(void)
     struct dj_internal_test_env_row rows[D_INTERNAL_TEST_ENV_FRAMEWORKS];
     size_t                          i;
 
-    dj_internal_test_env_rows(rows);
+    d_internal_tests_test_env_rows(rows);
 
-    D_TEST_REQUIRE(D_ENV_TEST_FRAMEWORK_COUNT ==
-                   dj_internal_test_env_bits(D_ENV_TEST_FRAMEWORKS_AVAILABLE));
+    D_TEST_REQUIRE(
+        D_ENV_TEST_FRAMEWORK_COUNT ==
+        d_internal_tests_test_env_bits(D_ENV_TEST_FRAMEWORKS_AVAILABLE));
     D_TEST_REQUIRE(D_ENV_TEST_HAS_ANY_FRAMEWORK ==
                    ((D_ENV_TEST_FRAMEWORKS_AVAILABLE != 0) ? 1 : 0));
     D_TEST_REQUIRE(D_ENV_TEST_HAS_FRAMEWORK(0));

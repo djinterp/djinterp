@@ -106,18 +106,19 @@
 *
 * OPTIONS
 * -------
-*   None in the tables; each evaluator is given the fold's expr_context (S385).
+*   None: nothing in this header is chosen at run time. Each evaluator is given
+* the fold's expr_context (S385).
 *
 * CONFIGURATION
 * -------------
-*   None of its own: it compiles from C++11, as the run-time language does, and
-* is empty below it.
+*   None: no knob of its own changes it. It compiles from C++11, as the run-time
+* language does, and is empty below it.
 *
 *
 * path:      /inc/djinterp/modules/math/cpp/expr/function_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -788,8 +789,8 @@ NS_INTERNAL
         static_cast<void>(_context);
 
         // a part past w not 0, or a NaN: no real number
-        if ( (_arguments[1] != Type(0)) ||
-             (_arguments[2] != Type(0)) ||
+        if ( (_arguments[1] != Type(0))  ||
+             (_arguments[2] != Type(0))  ||
              (_arguments[3] != Type(0)) )
         {
             return expr_nan_of<Type>::make();

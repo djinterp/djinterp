@@ -157,10 +157,10 @@ d_graph_internal_search_open(
     _search->clock   = 0u;
     _search->stopped = false;
 
-    const dj_container_status_t status = d_graph_internal_walk_for(
-                                             _graph,
-                                             _direction,
-                                             &_search->walk);
+    const dj_container_status_t status =
+        d_graph_internal_walk_for(_graph,
+                                  _direction,
+                                  &_search->walk);
 
     if (d_container_failed(status))
     {
@@ -188,10 +188,10 @@ d_graph_internal_search_open(
     }
 
     // every array the kind needs, or none at all
-    if ( (!_search->colour) ||
+    if ( (!_search->colour)         ||
          ( (_breadth) &&
            ( (!_search->depth) ||
-             (!_search->queue) ) ) ||
+             (!_search->queue) ) )  ||
          ( (!_breadth) &&
            ( (!_search->order) ||
              (!_search->frames) ) ) )

@@ -68,13 +68,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/cpp/util/document/templates/table_model_render.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.23
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -194,8 +194,7 @@ struct DTableRenderOptions
  * @param[in] _format  the format.
  * @return the options.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DTableRenderOptions
 table_render_defaults(
     DDocumentFormat _format
@@ -228,8 +227,7 @@ NS_INTERNAL
      * @return the label; empty where the level is too short.
      */
     template<typename Level>
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     std::string
     header_label_at_helper(
         const Level& _level,
@@ -269,8 +267,7 @@ NS_INTERNAL
      * @return the joined label.
      */
     template<typename Stack>
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     std::string
     joined_header_helper(
         const Stack&       _stack,
@@ -283,9 +280,8 @@ NS_INTERNAL
 
         for (_l = 0; _l < _stack.size(); ++_l)
         {
-            const std::string _label =
-                header_label_at_helper(_stack[_l],
-                                       _pos);
+            const std::string _label = header_label_at_helper(_stack[_l],
+                                                              _pos);
 
             // a level with nothing over this position adds no separator either
             if (_label.empty())
@@ -311,8 +307,7 @@ NS_INTERNAL
      * @param[in] _index   the column.
      * @return the hints; empty where the caller gave none for the column.
      */
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     DDocAttributes
     align_attrs_helper(
         const std::vector<DTextAlignment>& _aligns,
@@ -662,8 +657,8 @@ render_table_model(
     }
 
     // grouping levels as leading rows
-    if ( (_opts.header_levels == DHeaderLevelPolicy::rows) &&
-         (_model.metadata().has_column_headers())          &&
+    if ( (_opts.header_levels == DHeaderLevelPolicy::rows)  &&
+         (_model.metadata().has_column_headers())           &&
          (_model.metadata().column_headers().size() > std::size_t(1)) )
     {
         internal::render_grouping_rows_helper(_model,

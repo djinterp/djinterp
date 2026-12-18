@@ -28,18 +28,19 @@
 *
 * OPTIONS
 * -------
-*   None: the two bodies give the same bits, so which one the program's
-* configuration picks changes nothing.
+*   None: nothing in this header is chosen at run time. The two bodies give the
+* same bits, so which one the program's configuration picks changes nothing.
 *
 * CONFIGURATION
 * -------------
-*   None of its own but math_common.h's D_CFG_MATH_LIBRARY, which picks for the
-* whole program the body each function's name calls: undefined, each as ruling
-* 12 left it; 0, the pure ones, the same bits on every platform; 1, the C
-* library's wherever it has the function; in C++ the pure one in a constant
-* evaluation wherever the compiler can tell one. It compiles as C, and as C++
-* from ISO strict C++98; its pure bodies and kernels are constant expressions
-* from C++14 (the root's D_CONSTEXPR_CPP14_INLINE).
+*   None: no knob of its own changes it. The knob that reaches it is
+* math_common.h's D_CFG_MATH_LIBRARY, which picks for the whole program the
+* body each function's name calls: undefined, each as ruling 12 left it; 0, the
+* pure ones, the same bits on every platform; 1, the C library's wherever it
+* has the function; in C++ the pure one in a constant evaluation wherever the
+* compiler can tell one. It compiles as C, and as C++ from ISO strict C++98;
+* its pure bodies and kernels are constant expressions from C++14 (the root's
+* D_CONSTEXPR_CPP14_INLINE).
 *
 *
 * path:      /inc/djinterp/modules/math/c/core/remainder.h
@@ -129,8 +130,8 @@ d_internal_math_fmod_pure_f(
     }
 
     // an infinite x, or y zero: NaN
-    if ( (_x > FLT_MAX)  ||
-         (_x < -FLT_MAX) ||
+    if ( (_x > FLT_MAX)   ||
+         (_x < -FLT_MAX)  ||
          (_y == (float)0) )
     {
         return d_internal_math_nan_f();
@@ -251,8 +252,8 @@ d_internal_math_remainder_pure_f(
     }
 
     // an infinite x, or y zero: NaN
-    if ( (_x > FLT_MAX)  ||
-         (_x < -FLT_MAX) ||
+    if ( (_x > FLT_MAX)   ||
+         (_x < -FLT_MAX)  ||
          (_y == (float)0) )
     {
         return d_internal_math_nan_f();
@@ -387,8 +388,8 @@ d_internal_math_remquo_pure_f(
     {
         result = _y;
     }
-    else if ( (_x > FLT_MAX)  ||
-              (_x < -FLT_MAX) ||
+    else if ( (_x > FLT_MAX)   ||
+              (_x < -FLT_MAX)  ||
               (_y == (float)0) )
     {
         result = d_internal_math_nan_f();
@@ -563,8 +564,8 @@ d_internal_math_fmod_pure_dbl(
     }
 
     // an infinite x, or y zero: NaN
-    if ( (_x > DBL_MAX)  ||
-         (_x < -DBL_MAX) ||
+    if ( (_x > DBL_MAX)   ||
+         (_x < -DBL_MAX)  ||
          (_y == (double)0) )
     {
         return d_internal_math_nan_dbl();
@@ -685,8 +686,8 @@ d_internal_math_remainder_pure_dbl(
     }
 
     // an infinite x, or y zero: NaN
-    if ( (_x > DBL_MAX)  ||
-         (_x < -DBL_MAX) ||
+    if ( (_x > DBL_MAX)   ||
+         (_x < -DBL_MAX)  ||
          (_y == (double)0) )
     {
         return d_internal_math_nan_dbl();
@@ -821,8 +822,8 @@ d_internal_math_remquo_pure_dbl(
     {
         result = _y;
     }
-    else if ( (_x > DBL_MAX)  ||
-              (_x < -DBL_MAX) ||
+    else if ( (_x > DBL_MAX)   ||
+              (_x < -DBL_MAX)  ||
               (_y == (double)0) )
     {
         result = d_internal_math_nan_dbl();
@@ -997,8 +998,8 @@ d_internal_math_fmod_pure_ldbl(
     }
 
     // an infinite x, or y zero: NaN
-    if ( (_x > LDBL_MAX)  ||
-         (_x < -LDBL_MAX) ||
+    if ( (_x > LDBL_MAX)   ||
+         (_x < -LDBL_MAX)  ||
          (_y == (long double)0) )
     {
         return d_internal_math_nan_ldbl();
@@ -1119,8 +1120,8 @@ d_internal_math_remainder_pure_ldbl(
     }
 
     // an infinite x, or y zero: NaN
-    if ( (_x > LDBL_MAX)  ||
-         (_x < -LDBL_MAX) ||
+    if ( (_x > LDBL_MAX)   ||
+         (_x < -LDBL_MAX)  ||
          (_y == (long double)0) )
     {
         return d_internal_math_nan_ldbl();
@@ -1255,8 +1256,8 @@ d_internal_math_remquo_pure_ldbl(
     {
         result = _y;
     }
-    else if ( (_x > LDBL_MAX)  ||
-              (_x < -LDBL_MAX) ||
+    else if ( (_x > LDBL_MAX)   ||
+              (_x < -LDBL_MAX)  ||
               (_y == (long double)0) )
     {
         result = d_internal_math_nan_ldbl();

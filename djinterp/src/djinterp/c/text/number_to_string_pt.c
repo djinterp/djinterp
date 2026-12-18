@@ -1271,24 +1271,24 @@ d_internal_flags(
 }
 
 /*
-nts_pt_program_flags
+d_nts_pt_program_flags
   Reads dj_internal_program, the file's one copy of them; nothing locks it, as
 the header warns.
 */
 unsigned
-nts_pt_program_flags(void)
+d_nts_pt_program_flags(void)
 {
     return dj_internal_program;
 }
 
 /*
-nts_pt_set_program_flags
+d_nts_pt_set_program_flags
   Keeps only the module's own flags, D_INTERNAL_NTS_PT_FLAGS_OWN, so a flag of
 another module, or D_NTS_PT_FLAGS_PROGRAM itself, never reaches
 dj_internal_program.
 */
 void
-nts_pt_set_program_flags(
+d_nts_pt_set_program_flags(
     unsigned _flags
 )
 {
@@ -1298,11 +1298,11 @@ nts_pt_set_program_flags(
 }
 
 /*
-nts_pt_cardinal_i64
+d_nts_pt_cardinal_i64
   Resolves D_NTS_PT_FLAGS_PROGRAM, then writes with d_internal_cardinal_i64_raw.
 */
 size_t
-nts_pt_cardinal_i64(
+d_nts_pt_cardinal_i64(
     char*    _dst,
     size_t   _dst_cap,
     int64_t  _value,
@@ -1316,11 +1316,11 @@ nts_pt_cardinal_i64(
 }
 
 /*
-nts_pt_ordinal_i64
+d_nts_pt_ordinal_i64
   Resolves D_NTS_PT_FLAGS_PROGRAM, then writes with d_internal_ordinal_i64_raw.
 */
 size_t
-nts_pt_ordinal_i64(
+d_nts_pt_ordinal_i64(
     char*    _dst,
     size_t   _dst_cap,
     int64_t  _value,
@@ -1334,12 +1334,12 @@ nts_pt_ordinal_i64(
 }
 
 /*
-nts_pt_ordinal_abbrev_i64
+d_nts_pt_ordinal_abbrev_i64
   Resolves D_NTS_PT_FLAGS_PROGRAM, then writes with
 d_internal_ordinal_abbrev_i64_raw.
 */
 size_t
-nts_pt_ordinal_abbrev_i64(
+d_nts_pt_ordinal_abbrev_i64(
     char*    _dst,
     size_t   _dst_cap,
     int64_t  _value,

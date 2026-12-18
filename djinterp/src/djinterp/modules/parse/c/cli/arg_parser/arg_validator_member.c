@@ -280,8 +280,8 @@ d_arg_internal_member_duplicate(
         (char*)malloc(_set->text_size);
 
     // each part, or none
-    if ( (!copy)    ||
-         (!members) ||
+    if ( (!copy)     ||
+         (!members)  ||
          (!text) )
     {
         free(text);
@@ -1533,8 +1533,8 @@ d_arg_internal_member_given(
 )
 {
     // an array for the count, and a count that can be allocated
-    if ( ( (_source->values == NULL) &&
-           (_source->pairs == NULL)  &&
+    if ( ( (_source->values == NULL)  &&
+           (_source->pairs == NULL)   &&
            (_source->count > 0u) )                         ||
          (_source->count >
           ((size_t)-1 / sizeof(struct dj_arg_internal_member))) )
@@ -1825,11 +1825,10 @@ d_arg_internal_member_build(
 )
 {
     struct dj_arg_internal_members* set    = NULL;
-    const int                       status =
-        d_arg_internal_member_make(_type,
-                                   _source,
-                                   _filter,
-                                   &set);
+    const int                       status = d_arg_internal_member_make(_type,
+                                                                        _source,
+                                                                        _filter,
+                                                                        &set);
 
     // a record that could not be made fails the validator
     if (status != D_ARG_OK)
@@ -1838,10 +1837,9 @@ d_arg_internal_member_build(
                                                NULL);
     }
 
-    struct dj_arg_validator validator =
-        d_arg_validator_custom(_kind->validate,
-                               set,
-                               NULL);
+    struct dj_arg_validator validator = d_arg_validator_custom(_kind->validate,
+                                                               set,
+                                                               NULL);
 
     validator.describe = _kind->describe;
     validator.choices  = _kind->choices;

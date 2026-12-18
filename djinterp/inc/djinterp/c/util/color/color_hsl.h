@@ -13,8 +13,8 @@
 *
 * OPTIONS
 * -------
-*   None at run time: every function takes its color and its operands by value
-* and returns the result.
+*   None: nothing in this header is chosen at run time. Every function takes its
+* color and its operands by value and returns the result.
 *
 * CONFIGURATION
 * -------------
@@ -27,7 +27,7 @@
 * path:      /inc/djinterp/c/util/color/color_hsl.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.20
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -48,6 +48,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../djinterp.h"  // framework root
 #include "./color_common.h"  // D_COLOR_NS_OPEN, D_COLOR_FN, D_COLOR_LITERAL
+
 
 D_COLOR_NS_OPEN
 
@@ -94,11 +95,11 @@ d_color_hsl_is_valid(
     struct dj_color_hsl _hsl
 )
 {
-    return ( (_hsl.h >= 0.0f)  &&
-             (_hsl.h < 360.0f) &&
-             (_hsl.s >= 0.0f)  &&
-             (_hsl.s <= 1.0f)  &&
-             (_hsl.l >= 0.0f)  &&
+    return ( (_hsl.h >= 0.0f)   &&
+             (_hsl.h < 360.0f)  &&
+             (_hsl.s >= 0.0f)   &&
+             (_hsl.s <= 1.0f)   &&
+             (_hsl.l >= 0.0f)   &&
              (_hsl.l <= 1.0f) );
 }
 

@@ -241,9 +241,9 @@ typedef D_CFG_TEST_EVENT_ID_TYPE dj_test_event_id;
 D_STATIC_ASSERT(((dj_test_event_id)-1) > 0,
                 "dj_test_event_id: D_CFG_TEST_EVENT_ID_TYPE must name an "
                 "unsigned integer type");
-D_STATIC_ASSERT( ( (sizeof(dj_test_event_id) == 1) ||
-                   (sizeof(dj_test_event_id) == 2) ||
-                   (sizeof(dj_test_event_id) == 4) ||
+D_STATIC_ASSERT( ( (sizeof(dj_test_event_id) == 1)  ||
+                   (sizeof(dj_test_event_id) == 2)  ||
+                   (sizeof(dj_test_event_id) == 4)  ||
                    (sizeof(dj_test_event_id) == 8) ),
                 "dj_test_event_id: width must be 1, 2, 4 or 8 bytes");
 

@@ -65,26 +65,26 @@ d_tests_tcp_init_forgets(void)
     d_tcp_connection_init(&connection);
     d_tcp_listener_init(&listener);
 
-    return ( (options.connect_timeout_ms == 0)              &&
-             (options.io_timeout_ms == 0)                   &&
-             (options.listen_backlog == 128)                &&
-             (!options.no_delay)                            &&
-             (options.reuse_address)                        &&
-             (!options.reuse_port)                          &&
-             (connection.socket == D_TCP_SOCKET_INVALID)    &&
-             (connection.protocol == D_NET_PROTOCOL_TCP)    &&
-             (connection.timeout_ms == 0)                   &&
+    return ( (options.connect_timeout_ms == 0)               &&
+             (options.io_timeout_ms == 0)                    &&
+             (options.listen_backlog == 128)                 &&
+             (!options.no_delay)                             &&
+             (options.reuse_address)                         &&
+             (!options.reuse_port)                           &&
+             (connection.socket == D_TCP_SOCKET_INVALID)     &&
+             (connection.protocol == D_NET_PROTOCOL_TCP)     &&
+             (connection.timeout_ms == 0)                    &&
              (!d_tcp_connection_remote_endpoint(&connection,
-                                                &endpoint)) &&
+                                                &endpoint))  &&
              (!d_tcp_connection_local_endpoint(&connection,
-                                               &endpoint))  &&
-             (listener.socket == D_TCP_SOCKET_INVALID)      &&
-             (listener.wake_read == D_TCP_SOCKET_INVALID)   &&
-             (listener.wake_write == D_TCP_SOCKET_INVALID)  &&
-             (listener.protocol == D_NET_PROTOCOL_TCP)      &&
-             (listener.io_timeout_ms == 0)                  &&
-             (!listener.no_delay)                           &&
-             (!listener.owns_path)                          &&
+                                               &endpoint))   &&
+             (listener.socket == D_TCP_SOCKET_INVALID)       &&
+             (listener.wake_read == D_TCP_SOCKET_INVALID)    &&
+             (listener.wake_write == D_TCP_SOCKET_INVALID)   &&
+             (listener.protocol == D_NET_PROTOCOL_TCP)       &&
+             (listener.io_timeout_ms == 0)                   &&
+             (!listener.no_delay)                            &&
+             (!listener.owns_path)                           &&
              (!d_tcp_listener_local_endpoint(&listener,
                                              &endpoint)) );
 }
@@ -110,11 +110,11 @@ d_tests_tcp_options(
     d_tcp_options_init(&options);
     d_tcp_options_init(NULL);
 
-    const bool defaults = ( (options.connect_timeout_ms == 0) &&
-                            (options.io_timeout_ms == 0)      &&
-                            (options.listen_backlog == 128)   &&
-                            (!options.no_delay)               &&
-                            (options.reuse_address)           &&
+    const bool defaults = ( (options.connect_timeout_ms == 0)  &&
+                            (options.io_timeout_ms == 0)       &&
+                            (options.listen_backlog == 128)    &&
+                            (!options.no_delay)                &&
+                            (options.reuse_address)            &&
                             (!options.reuse_port) );
 
     result = D_TESTS_NET_ASSERT(defaults,
@@ -164,26 +164,26 @@ d_tests_tcp_closed(
                                                                &byte,
                                                                1u);
 
-    const bool closed = ( (!d_tcp_connection_is_open(&connection))       &&
+    const bool closed = ( (!d_tcp_connection_is_open(&connection))        &&
                           (d_tcp_connection_native(&connection) ==
-                           D_TCP_SOCKET_INVALID)                         &&
-                          (got.count == 0u)                              &&
-                          (got.error == D_NET_ERROR_CLOSED)              &&
-                          (put.error == D_NET_ERROR_CLOSED)              &&
+                           D_TCP_SOCKET_INVALID)                          &&
+                          (got.count == 0u)                               &&
+                          (got.error == D_NET_ERROR_CLOSED)               &&
+                          (put.error == D_NET_ERROR_CLOSED)               &&
                           (d_tcp_connection_shutdown(&connection,
                                                      D_NET_SHUTDOWN_BOTH) ==
-                           D_NET_ERROR_CLOSED)                           &&
+                           D_NET_ERROR_CLOSED)                            &&
                           (!d_tcp_connection_remote_endpoint(&connection,
-                                                             &endpoint)) &&
+                                                             &endpoint))  &&
                           (!d_tcp_connection_local_endpoint(&connection,
-                                                            &endpoint))  &&
+                                                            &endpoint))   &&
                           (d_tcp_connection_release(&connection) ==
                            D_TCP_SOCKET_INVALID) );
-    const bool idle   = ( (!d_tcp_listener_is_open(&listener))        &&
+    const bool idle   = ( (!d_tcp_listener_is_open(&listener))         &&
                           (d_tcp_listener_native(&listener) ==
-                           D_TCP_SOCKET_INVALID)                      &&
+                           D_TCP_SOCKET_INVALID)                       &&
                           (!d_tcp_listener_local_endpoint(&listener,
-                                                          &endpoint)) &&
+                                                          &endpoint))  &&
                           (d_tcp_accept(&listener,
                                         &connection) ==
                            D_NET_ERROR_CLOSED) );
@@ -225,14 +225,14 @@ d_tests_tcp_refuses_udp(
 
     return ( (d_tcp_connect(_connection,
                             _endpoint,
-                            NULL) == D_NET_ERROR_INVALID_ARGUMENT) &&
+                            NULL) == D_NET_ERROR_INVALID_ARGUMENT)  &&
              (d_tcp_listen(_listener,
                            _endpoint,
-                           NULL) == D_NET_ERROR_INVALID_ARGUMENT)  &&
+                           NULL) == D_NET_ERROR_INVALID_ARGUMENT)   &&
              (d_tcp_connection_adopt(_connection,
                                      D_TCP_SOCKET_INVALID,
                                      D_NET_PROTOCOL_TCP) ==
-              D_NET_ERROR_INVALID_ARGUMENT)                        &&
+              D_NET_ERROR_INVALID_ARGUMENT)                         &&
              (!d_tcp_connection_is_open(_connection)) );
 }
 
@@ -263,29 +263,29 @@ d_tests_tcp_refusals(
     const bool nulls    = ( (d_tcp_connect(NULL,
                                            &endpoint,
                                            NULL) ==
-                             D_NET_ERROR_INVALID_ARGUMENT) &&
+                             D_NET_ERROR_INVALID_ARGUMENT)  &&
                             (d_tcp_connect(&connection,
                                            NULL,
                                            NULL) ==
-                             D_NET_ERROR_INVALID_ARGUMENT) &&
+                             D_NET_ERROR_INVALID_ARGUMENT)  &&
                             (d_tcp_listen(NULL,
                                           &endpoint,
                                           NULL) ==
-                             D_NET_ERROR_INVALID_ARGUMENT) &&
+                             D_NET_ERROR_INVALID_ARGUMENT)  &&
                             (d_tcp_accept(NULL,
                                           &connection) ==
-                             D_NET_ERROR_INVALID_ARGUMENT) &&
+                             D_NET_ERROR_INVALID_ARGUMENT)  &&
                             (d_tcp_accept(&listener,
                                           NULL) ==
-                             D_NET_ERROR_INVALID_ARGUMENT) &&
+                             D_NET_ERROR_INVALID_ARGUMENT)  &&
                             (d_tcp_connection_read(NULL,
                                                    NULL,
                                                    0u).error ==
-                             D_NET_ERROR_INVALID_ARGUMENT) &&
+                             D_NET_ERROR_INVALID_ARGUMENT)  &&
                             (d_tcp_connection_read(&connection,
                                                    NULL,
                                                    1u).error ==
-                             D_NET_ERROR_INVALID_ARGUMENT) &&
+                             D_NET_ERROR_INVALID_ARGUMENT)  &&
                             (d_tcp_connection_shutdown(NULL,
                                                        D_NET_SHUTDOWN_BOTH) ==
                              D_NET_ERROR_INVALID_ARGUMENT) );
@@ -330,28 +330,28 @@ d_tests_tcp_loopback(
 
     const bool opened = d_tests_tcp_pair_open(&pair,
                                               NULL);
-    const bool agreed = ( (opened)                                    &&
+    const bool agreed = ( (opened)                                     &&
                           (d_tcp_listener_local_endpoint(&pair.listener,
-                                                         &bound))     &&
+                                                         &bound))      &&
                           (strcmp(bound.host,
-                                  "127.0.0.1") == 0)                  &&
-                          (bound.port != 0u)                          &&
+                                  "127.0.0.1") == 0)                   &&
+                          (bound.port != 0u)                           &&
                           (d_tcp_connection_remote_endpoint(&pair.client,
-                                                            &remote)) &&
+                                                            &remote))  &&
                           (d_net_endpoint_equal(&remote,
-                                                &bound))              &&
+                                                &bound))               &&
                           (d_tcp_connection_local_endpoint(&pair.client,
-                                                           &local))   &&
+                                                           &local))    &&
                           (d_tcp_connection_remote_endpoint(&pair.server,
-                                                            &peer))   &&
+                                                            &peer))    &&
                           (d_net_endpoint_equal(&local,
                                                 &peer)) );
-    const bool crossed = ( (opened)                                 &&
-                           (d_tcp_connection_is_open(&pair.client)) &&
-                           (d_tcp_connection_is_open(&pair.server)) &&
+    const bool crossed = ( (opened)                                  &&
+                           (d_tcp_connection_is_open(&pair.client))  &&
+                           (d_tcp_connection_is_open(&pair.server))  &&
                            (d_tests_tcp_exchange(&pair.client,
                                                  &pair.server,
-                                                 "hello, server"))  &&
+                                                 "hello, server"))   &&
                            (d_tests_tcp_exchange(&pair.server,
                                                  &pair.client,
                                                  "hello, client")) );
@@ -400,8 +400,8 @@ d_tests_tcp_half_close(
                                                                &byte,
                                                                1u);
 
-    result = D_TESTS_NET_ASSERT( (opened)          &&
-                                 (end.count == 0u) &&
+    result = D_TESTS_NET_ASSERT( (opened)           &&
+                                 (end.count == 0u)  &&
                                  (end.error == D_NET_OK),
                                  TEST,
                                  "the peer reads the end of the stream",
@@ -444,17 +444,17 @@ d_tests_tcp_net_view(
 
     const bool opened = d_tests_tcp_pair_open(&pair,
                                               NULL);
-    const bool agrees = ( (opened)                                      &&
-                          (d_net_connection_is_open(&pair.client.base)) &&
+    const bool agrees = ( (opened)                                       &&
+                          (d_net_connection_is_open(&pair.client.base))  &&
                           (d_tcp_connection_remote_endpoint(&pair.client,
-                                                            &direct))   &&
+                                                            &direct))    &&
                           (d_net_connection_remote_endpoint(&pair.client.base,
-                                                            &viewed))   &&
+                                                            &viewed))    &&
                           (d_net_endpoint_equal(&direct,
-                                                &viewed))               &&
+                                                &viewed))                &&
                           (d_net_connection_shutdown(&pair.client.base,
                                                      D_NET_SHUTDOWN_WRITE) ==
-                           D_NET_OK)                                    &&
+                           D_NET_OK)                                     &&
                           (d_net_connection_read(&pair.server.base,
                                                  &byte,
                                                  1u).count == 0u) );
@@ -465,9 +465,9 @@ d_tests_tcp_net_view(
                                 TEST,
                                 "the view dispatches to the socket",
                                 _suite) && result;
-    result = D_TESTS_NET_ASSERT( (opened)                  &&
+    result = D_TESTS_NET_ASSERT( (opened)                   &&
                                  (!d_net_connection_is_open(
-                                       &pair.client.base)) &&
+                                       &pair.client.base))  &&
                                  (d_tests_tcp_descriptor_closed(native)),
                                  TEST,
                                  "closing through the view frees the socket",
@@ -506,26 +506,26 @@ d_tests_tcp_refused(
     // a port just released has no listener
     const bool freed = ( (d_tests_tcp_endpoint(&where,
                                                "127.0.0.1",
-                                               0u))       &&
+                                               0u))        &&
                          (d_tcp_listen(&listener,
                                        &where,
-                                       NULL) == D_NET_OK) &&
+                                       NULL) == D_NET_OK)  &&
                          (d_tcp_listener_local_endpoint(&listener,
                                                         &where)) );
 
     d_tcp_listener_close(&listener);
 
-    const bool blocking = ( (freed)                          &&
+    const bool blocking = ( (freed)                           &&
                             (d_tcp_connect(&connection,
                                            &where,
                                            NULL) ==
-                             D_NET_ERROR_CONNECTION_REFUSED) &&
+                             D_NET_ERROR_CONNECTION_REFUSED)  &&
                             (!d_tcp_connection_is_open(&connection)) );
-    const bool bounded  = ( (freed)                          &&
+    const bool bounded  = ( (freed)                           &&
                             (d_tcp_connect(&connection,
                                            &where,
                                            &timed) ==
-                             D_NET_ERROR_CONNECTION_REFUSED) &&
+                             D_NET_ERROR_CONNECTION_REFUSED)  &&
                             (!d_tcp_connection_is_open(&connection)) );
 
     result = D_TESTS_NET_ASSERT(blocking,
@@ -570,33 +570,32 @@ d_tests_tcp_names(
 
     const bool bound         = ( (d_tests_tcp_endpoint(&anywhere,
                                                        "",
-                                                       0u))       &&
+                                                       0u))        &&
                                  (d_tcp_listen(&pair.listener,
                                                &anywhere,
-                                               NULL) == D_NET_OK) &&
+                                               NULL) == D_NET_OK)  &&
                                  (d_tcp_listener_local_endpoint(&pair.listener,
                                                                 &anywhere)) );
-    const bool by_name       = ( (bound)                               &&
+    const bool by_name       = ( (bound)                                &&
                                  (d_tests_tcp_endpoint(&named,
                                                        "localhost",
-                                                       anywhere.port)) &&
+                                                       anywhere.port))  &&
                                  (d_tcp_connect(&pair.client,
                                                 &named,
-                                                NULL) == D_NET_OK)     &&
+                                                NULL) == D_NET_OK)      &&
                                  (d_tcp_accept(&pair.listener,
                                                &pair.server) ==
                                   D_NET_OK) );
-    const bool by_empty      = ( (bound)                               &&
+    const bool by_empty      = ( (bound)                                &&
                                  (d_tests_tcp_endpoint(&named,
                                                        "",
-                                                       anywhere.port)) &&
+                                                       anywhere.port))  &&
                                  (d_tcp_connect(&pair.client,
                                                 &named,
                                                 NULL) == D_NET_OK) );
-    const bool named_unknown =
-        d_tests_tcp_endpoint(&named,
-                             UNKNOWN,
-                             80u);
+    const bool named_unknown = d_tests_tcp_endpoint(&named,
+                                                    UNKNOWN,
+                                                    80u);
 
     const enum dj_net_error unresolved =
         (named_unknown) ? d_tcp_connect(&pair.server,
@@ -604,8 +603,8 @@ d_tests_tcp_names(
                                         NULL)
                         : D_NET_OK;
     const bool              unknown    =
-        ( (named_unknown)            &&
-          (unresolved != D_NET_OK)   &&
+        ( (named_unknown)           &&
+          (unresolved != D_NET_OK)  &&
           (!d_tcp_connection_is_open(&pair.server)) );
 
     d_tests_tcp_pair_close(&pair);
@@ -663,26 +662,26 @@ d_tests_tcp_adopt(
     const bool          opened   = d_tests_tcp_pair_open(&pair,
                                                          NULL);
     const dj_tcp_socket released = d_tcp_connection_release(&pair.client);
-    const bool          handed   = ( (opened)                           &&
-                                     (released != D_TCP_SOCKET_INVALID) &&
+    const bool          handed   = ( (opened)                            &&
+                                     (released != D_TCP_SOCKET_INVALID)  &&
                                      (!d_tcp_connection_is_open(
-                                           &pair.client))               &&
+                                           &pair.client))                &&
                                      (!d_tests_tcp_descriptor_closed(
                                            released)) );
-    const bool          working  = ( (handed)                       &&
+    const bool          working  = ( (handed)                        &&
                                      (d_tcp_connection_adopt(
                                           &adopted,
                                           released,
                                           D_NET_PROTOCOL_TCP) ==
-                                      D_NET_OK)                     &&
+                                      D_NET_OK)                      &&
                                      (d_tcp_connection_remote_endpoint(
                                           &adopted,
-                                          &remote))                 &&
+                                          &remote))                  &&
                                      (d_tcp_listener_local_endpoint(
                                           &pair.listener,
-                                          &bound))                  &&
+                                          &bound))                   &&
                                      (d_net_endpoint_equal(&remote,
-                                                           &bound)) &&
+                                                           &bound))  &&
                                      (d_tests_tcp_exchange(&adopted,
                                                            &pair.server,
                                                            "adopted")) );
@@ -727,14 +726,14 @@ d_tests_tcp_adopt_udp(
 
     const bool opened = d_tests_tcp_pair_open(&pair,
                                               NULL);
-    const bool marked = ( (opened)                                    &&
+    const bool marked = ( (opened)                                     &&
                           (d_tcp_connection_adopt(
                                &adopted,
                                d_tcp_connection_release(&pair.client),
-                               D_NET_PROTOCOL_UDP) == D_NET_OK)       &&
-                          (d_tcp_connection_is_open(&adopted))        &&
+                               D_NET_PROTOCOL_UDP) == D_NET_OK)        &&
+                          (d_tcp_connection_is_open(&adopted))         &&
                           (d_tcp_connection_remote_endpoint(&adopted,
-                                                            &remote)) &&
+                                                            &remote))  &&
                           (remote.protocol == D_NET_PROTOCOL_UDP) );
 
     d_tcp_connection_close(&adopted);
@@ -792,20 +791,20 @@ d_tests_tcp_would_block(
                                                                &byte,
                                                                1u);
 
-    result = D_TESTS_NET_ASSERT( (set)               &&
-                                 (empty.count == 0u) &&
+    result = D_TESTS_NET_ASSERT( (set)                &&
+                                 (empty.count == 0u)  &&
                                  (empty.error == D_NET_ERROR_WOULD_BLOCK),
                                  TEST,
                                  "an empty non-blocking read would block",
                                  _suite) && result;
-    result = D_TESTS_NET_ASSERT( (limit)             &&
-                                 (still.count == 0u) &&
+    result = D_TESTS_NET_ASSERT( (limit)              &&
+                                 (still.count == 0u)  &&
                                  (still.error == D_NET_ERROR_WOULD_BLOCK),
                                  TEST,
                                  "under a limit, the socket's mode decides",
                                  _suite) && result;
-    result = D_TESTS_NET_ASSERT( (sent.count == 1u) &&
-                                 (full.count == 1u) &&
+    result = D_TESTS_NET_ASSERT( (sent.count == 1u)  &&
+                                 (full.count == 1u)  &&
                                  (byte == 'y'),
                                  TEST,
                                  "an arrived byte is then read",
@@ -839,16 +838,16 @@ d_tests_tcp_nagle_at(
 
     const bool asked =
         ( (d_tests_tcp_pair_open(&pair,
-                                 &options))                            &&
+                                 &options))  &&
           (d_tests_tcp_no_delay(d_tcp_connection_native(&pair.client),
-                                &client))                              &&
+                                &client))    &&
           (d_tests_tcp_no_delay(d_tcp_connection_native(&pair.server),
                                 &server)) );
 
     d_tests_tcp_pair_close(&pair);
 
-    return ( (asked)               &&
-             (client == _no_delay) &&
+    return ( (asked)                &&
+             (client == _no_delay)  &&
              (server == _no_delay) );
 }
 
@@ -893,11 +892,11 @@ d_tests_tcp_native(
     const struct dj_tests_tcp_codes codes  = d_tests_tcp_native_codes();
     const bool                      mapped =
         ( (d_tcp_error_from_native(0) ==
-           D_NET_OK)                                    &&
+           D_NET_OK)                        &&
           (d_tcp_error_from_native(codes.would_block) ==
-           D_NET_ERROR_WOULD_BLOCK)                     &&
+           D_NET_ERROR_WOULD_BLOCK)         &&
           (d_tcp_error_from_native(codes.refused) ==
-           D_NET_ERROR_CONNECTION_REFUSED)              &&
+           D_NET_ERROR_CONNECTION_REFUSED)  &&
           (d_tcp_error_from_native(codes.reset) ==
            D_NET_ERROR_CONNECTION_RESET) );
     const bool                      opened = d_tests_tcp_pair_open(&pair,
@@ -964,28 +963,28 @@ d_tests_tcp_listener_errors(
 
     const bool held = ( (d_tests_tcp_endpoint(&fresh,
                                               "127.0.0.1",
-                                              0u))       &&
+                                              0u))        &&
                         (d_tcp_listen(&first,
                                       &fresh,
-                                      NULL) == D_NET_OK) &&
+                                      NULL) == D_NET_OK)  &&
                         (d_tcp_listener_local_endpoint(&first,
                                                        &where)) );
-    const bool taken = ( (held)                       &&
+    const bool taken = ( (held)                        &&
                          (d_tcp_listen(&second,
                                        &where,
                                        &strict) ==
-                          D_NET_ERROR_ADDRESS_IN_USE) &&
+                          D_NET_ERROR_ADDRESS_IN_USE)  &&
                          (d_tcp_listen(&second,
                                        &where,
                                        NULL) ==
-                          D_NET_ERROR_ADDRESS_IN_USE) &&
+                          D_NET_ERROR_ADDRESS_IN_USE)  &&
                          (!d_tcp_listener_is_open(&second)) );
 
     // rebinding the first frees its old port for the second
-    const bool rebound = ( (held)                           &&
+    const bool rebound = ( (held)                            &&
                            (d_tcp_listen(&first,
                                          &fresh,
-                                         NULL) == D_NET_OK) &&
+                                         NULL) == D_NET_OK)  &&
                            (d_tcp_listen(&second,
                                          &where,
                                          NULL) == D_NET_OK) );
@@ -993,11 +992,11 @@ d_tests_tcp_listener_errors(
     // TEST-NET-1 (RFC 5737): well formed, and no host's own address
     const bool foreign = ( (d_tests_tcp_endpoint(&absent,
                                                  "192.0.2.1",
-                                                 0u))                &&
+                                                 0u))         &&
                            (d_tcp_listen(&other,
                                          &absent,
                                          NULL) ==
-                            D_NET_ERROR_ADDRESS_UNAVAILABLE)         &&
+                            D_NET_ERROR_ADDRESS_UNAVAILABLE)  &&
                            (!d_tcp_listener_is_open(&other)) );
 
     d_tcp_listener_close(&first);
@@ -1053,15 +1052,15 @@ d_tests_tcp_unix_refused(
                                                                   text) ==
                                          D_NET_OK) );
 
-    const bool refused = ( (named)                                       &&
+    const bool refused = ( (named)                    &&
                            (d_tcp_listen(&listener,
                                          &where,
                                          NULL) ==
-                            D_NET_ERROR_UNSUPPORTED)                     &&
+                            D_NET_ERROR_UNSUPPORTED)  &&
                            (d_tcp_connect(&connection,
                                           &where,
                                           NULL) ==
-                            D_NET_ERROR_UNSUPPORTED)                     &&
+                            D_NET_ERROR_UNSUPPORTED)  &&
                            (!d_tests_tcp_path_exists(path)) );
 
     d_tcp_connection_close(&connection);
@@ -1117,29 +1116,29 @@ d_tests_tcp_unix(
 
     const bool opened = ( (d_net_endpoint_set_local(&where,
                                                     text) ==
-                           D_NET_OK)                        &&
+                           D_NET_OK)                         &&
                           (d_tcp_listen(&pair.listener,
                                         &where,
-                                        NULL) == D_NET_OK)  &&
-                          (d_tests_tcp_path_exists(path))   &&
+                                        NULL) == D_NET_OK)   &&
+                          (d_tests_tcp_path_exists(path))    &&
                           (d_tcp_connect(&pair.client,
                                          &where,
-                                         NULL) == D_NET_OK) &&
+                                         NULL) == D_NET_OK)  &&
                           (d_tcp_accept(&pair.listener,
                                         &pair.server) ==
                            D_NET_OK) );
-    const bool named  = ( (opened)                                  &&
+    const bool named  = ( (opened)                                   &&
                           (d_tcp_connection_remote_endpoint(&pair.client,
-                                                            &peer)) &&
+                                                            &peer))  &&
                           (d_net_endpoint_equal(&peer,
-                                                &where))            &&
+                                                &where))             &&
                           (!d_tcp_connection_remote_endpoint(&pair.server,
                                                              &peer)) );
 
-    result = D_TESTS_NET_ASSERT( (opened)                          &&
+    result = D_TESTS_NET_ASSERT( (opened)                           &&
                                  (d_tests_tcp_exchange(&pair.client,
                                                        &pair.server,
-                                                       "by path")) &&
+                                                       "by path"))  &&
                                  (d_tests_tcp_exchange(&pair.server,
                                                        &pair.client,
                                                        "and back")),
@@ -1203,10 +1202,10 @@ d_tests_tcp_refuses_path(
     struct dj_net_endpoint    where = { .port = 0u };
 
     return ( (d_net_endpoint_set_local(&where,
-                                       text) == D_NET_OK)        &&
+                                       text) == D_NET_OK)         &&
              (d_tcp_listen(_listener,
                            &where,
-                           NULL) == D_NET_ERROR_ADDRESS_INVALID) &&
+                           NULL) == D_NET_ERROR_ADDRESS_INVALID)  &&
              (d_tcp_connect(_connection,
                             &where,
                             NULL) == D_NET_ERROR_ADDRESS_INVALID) );
@@ -1254,10 +1253,10 @@ d_tests_tcp_unix_paths(
                                           ? strlen(path)
                                           : 0u };
 
-    const bool replaced = ( (d_tests_tcp_make_stale(path)) &&
+    const bool replaced = ( (d_tests_tcp_make_stale(path))  &&
                             (d_net_endpoint_set_local(&where,
                                                       text) ==
-                             D_NET_OK)                     &&
+                             D_NET_OK)                      &&
                             (d_tcp_listen(&listener,
                                           &where,
                                           NULL) == D_NET_OK) );

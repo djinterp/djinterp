@@ -262,7 +262,7 @@ d_tests_text_buffer_capacity_all(
     d_test_suite_block(_suite,
                        "text_buffer_capacity_all");
 
-    return d_tests_text_buffer_ensure_capacity(_suite) &&
-           d_tests_text_buffer_resize_to_fit(_suite)   &&
+    return d_tests_text_buffer_ensure_capacity(_suite)  &&
+           d_tests_text_buffer_resize_to_fit(_suite)    &&
            d_tests_text_buffer_reserve(_suite);
 }

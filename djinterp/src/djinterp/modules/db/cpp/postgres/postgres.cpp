@@ -3,9 +3,9 @@
 *
 * Definitions for postgres.hpp: pg_connection's hooks and members, and the
 * PostgreSQL layer's failures, over the layer's face.
-*   Every operation is one call of the face, whose result decides: 0 returns,
-* anything else throws, through postgres_layer::raise, with the result - the
-* SQLSTATE packed, or a negative D_DB_* - as the exception's error_code(),
+*   Every operation is one call of the face, whose result decides: 0
+* succeeds, anything else is a failure, described by postgres_layer::fail,
+* with the result - the SQLSTATE packed, or a negative D_DB_* - as its code,
 * and the server's or libpq's own message where the connection holds one
 * about the failure. Connecting connects a face of its own, with libpq's
 * keywords for the configuration and the connection string after them, and
@@ -28,13 +28,13 @@
 #include <deque>     // std::deque
 #include <map>       // std::map
 #include <memory>    // std::unique_ptr, std::make_unique
-#include <new>       // std::bad_alloc
 #include <optional>  // std::optional, std::nullopt
 #include <string>    // std::string, std::to_string
 #include <utility>   // std::pair, std::move
 #include <vector>    // std::vector
 // djinterp
 #include "../../../../../../inc/djinterp/modules/db/c/postgres/postgres.h"  // the layer
+#include "../../../../../../inc/djinterp/modules/db/cpp/db_failure.hpp"  // DFailure, DResult
 #include "../../../../../../inc/djinterp/modules/db/cpp/database_statement.hpp"  // failure_kind, buffered_result_set, prepared_statement
 // re_std
 #include "../../../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t
@@ -55,7 +55,8 @@ namespace
 // connect_keywords
 //   class: the keyword and value arrays d_postgres_connect_with takes, with
 // the text they point to kept alive beside them, in a std::deque whose
-// elements never move. Not copyable.
+// elements never move, and the first keyword or value refused, which a
+// connect checks before it begins. Not copyable.
 class connect_keywords
 {
 public:
@@ -74,9 +75,9 @@ public:
      *
      * @param[in] _keyword  the keyword.
      * @param[in] _value    its value.
-     * @throws connection_exception with D_DB_INVALID_ARGUMENT for a keyword
-     *         or a value that holds a NUL; std::bad_alloc when memory runs
-     *         out.
+     * @post A keyword or a value that holds a NUL is not added, and the
+     *       first such is the keywords' refusal; std::bad_alloc, where
+     *       exceptions are on, when memory runs out.
      */
     void add(
         const std::string& _keyword,
@@ -89,12 +90,29 @@ public:
             return;
         }
 
-        internal::refuse_nul_setting(_keyword,
-                                     "PostgreSQL connect",
-                                     "a keyword");
-        internal::refuse_nul_setting(_value,
-                                     "PostgreSQL connect",
-                                     _keyword.c_str());
+        DResult<void> clean = internal::refuse_nul_setting(
+                                  _keyword,
+                                  "PostgreSQL connect",
+                                  "a keyword");
+
+        // a keyword and a value libpq reads whole, or the refusal
+        if (clean)
+        {
+            clean = internal::refuse_nul_setting(_value,
+                                                 "PostgreSQL connect",
+                                                 _keyword.c_str());
+        }
+
+        if (!clean)
+        {
+            // the first refused, which stands
+            if (!m_refusal)
+            {
+                m_refusal = std::move(clean.error());
+            }
+
+            return;
+        }
 
         m_texts.push_back(_keyword);
         m_keywords.push_back(m_texts.back().c_str());
@@ -119,10 +137,24 @@ public:
         return m_keywords.size();
     }
 
+    // refusal - the first keyword or value refused, a connection failure,
+    // D_DB_INVALID_ARGUMENT; nothing while none is
+    DResult<void> refusal() const
+    {
+        // the first refused, which stands
+        if (m_refusal)
+        {
+            return internal::fail(*m_refusal);
+        }
+
+        return DResult<void>();
+    }
+
 private:
     std::deque<std::string>  m_texts;
     std::vector<const char*> m_keywords;
     std::vector<const char*> m_values;
+    std::optional<DFailure>  m_refusal;
 };
 
 /**
@@ -283,9 +315,9 @@ std::string first_line(
     // the severity: one word, a colon and two spaces, as the server writes
     const std::string::size_type label = line.find(":  ");
 
-    if ( (label != std::string::npos) &&
-         (label > 0u)                 &&
-         (label <= 16u)               &&
+    if ( (label != std::string::npos)  &&
+         (label > 0u)                  &&
+         (label <= 16u)                &&
          (line.find(' ') > label) )
     {
         line.erase(0u, label + 3u);
@@ -380,8 +412,8 @@ bool split_hosts(
         std::string       port;
 
         // an IPv6 address in brackets, or a name or address and a port
-        if ( (!entry.empty()) &&
-             (entry[0] == '[') &&
+        if ( (!entry.empty())   &&
+             (entry[0] == '[')  &&
              (entry.find(']') != std::string::npos) )
         {
             const std::size_t close = entry.find(']');
@@ -627,47 +659,34 @@ std::string postgres_layer::describe(
     return message;
 }
 
-void postgres_layer::raise_as(
-    failure_kind       _kind,
-    const std::string& _message,
-    int                _result
+DFailure postgres_layer::fail_as(
+    failure_kind _kind,
+    std::string  _message,
+    int          _result
 )
 {
     // a lost connection is the connection's failure, whatever was running
-    if (connection_lost(_result))
-    {
-        throw connection_exception(_message, _result);
-    }
-
-    switch (_kind)
-    {
-        case failure_kind::connection:
-            throw connection_exception(_message, _result);
-
-        case failure_kind::transaction:
-            throw transaction_exception(_message, _result);
-
-        case failure_kind::query:
-        default:
-            throw query_exception(_message, _result);
-    }
+    return DFailure{ (connection_lost(_result)) ? failure_kind::connection
+                                                : _kind,
+                     _result,
+                     std::move(_message) };
 }
 
-void postgres_layer::raise(
+DFailure postgres_layer::fail(
     handle_type  _db,
     failure_kind _kind,
     const char*  _operation,
     int          _result
 )
 {
-    raise_as(_kind, describe(_db, _operation, _result), _result);
+    return fail_as(_kind, describe(_db, _operation, _result), _result);
 }
 
 /*
 postgres_layer::cancel
   libpq's reason is the only word on a request that failed.
 */
-void postgres_layer::cancel(
+DResult<void> postgres_layer::cancel(
     handle_type _db
 )
 {
@@ -677,17 +696,17 @@ void postgres_layer::cancel(
     // made, or not, and why
     if (result != 0)
     {
-        const std::string message =
+        std::string message =
             std::string("PostgreSQL cancel: ") +
             ((reason) ? reason : d_postgres_result_message(result)) + " (" +
             std::to_string(result) + ")";
 
         d_db_free(reason);
 
-        throw query_exception(message, result);
+        return internal::fail(failure_kind::query, result, std::move(message));
     }
 
-    return;
+    return DResult<void>();
 }
 
 }  // namespace postgres
@@ -748,27 +767,31 @@ pg_connection::~pg_connection()
     this->close_session_noexcept();
 }
 
-bool pg_connection::send_query(
+DResult<void> pg_connection::send_query(
     const std::string& _query
 )
 {
-    internal::refuse_nul(_query, "send_query");
+    DResult<void> clean = internal::refuse_nul(_query, "send_query");
 
-    this->run_guarded(
-        [this, &_query]() -> void
+    // SQL libpq reads whole
+    if (!clean)
+    {
+        return clean;
+    }
+
+    return this->run_guarded(
+        [this, &_query]() -> DResult<void>
         {
-            m_check(m_db.send_query(_query), failure_kind::query, "send_query");
-
-            return;
+            return m_check(m_db.send_query(_query),
+                           failure_kind::query,
+                           "send_query");
         });
-
-    return true;
 }
 
-std::unique_ptr<buffered_result_set> pg_connection::get_result()
+DResult<std::unique_ptr<buffered_result_set>> pg_connection::get_result()
 {
     return this->run_guarded(
-        [this]() -> std::unique_ptr<buffered_result_set>
+        [this]() -> DResult<std::unique_ptr<buffered_result_set>>
         {
             face::rows      found;
             re_std::int64_t changes = 0;
@@ -780,7 +803,15 @@ std::unique_ptr<buffered_result_set> pg_connection::get_result()
                 return std::unique_ptr<buffered_result_set>();
             }
 
-            m_check(result, failure_kind::query, "get_result");
+            DResult<void> read = m_check(result,
+                                         failure_kind::query,
+                                         "get_result");
+
+            if (!read)
+            {
+                return internal::fail(std::move(read.error()));
+            }
+
             this->record_changes(changes);
 
             return std::make_unique<buffered_result_set>(std::move(found));
@@ -792,77 +823,61 @@ bool pg_connection::is_busy() const noexcept
     return m_db.is_busy();
 }
 
-void pg_connection::set_chunked_rows_mode(
+DResult<void> pg_connection::set_chunked_rows_mode(
     int _chunk_size
 )
 {
-    this->run_guarded(
-        [this, _chunk_size]() -> void
+    return this->run_guarded(
+        [this, _chunk_size]() -> DResult<void>
         {
-            m_check(m_db.set_chunked_rows(_chunk_size),
-                    failure_kind::query,
-                    "set_chunked_rows_mode");
-
-            return;
+            return m_check(m_db.set_chunked_rows(_chunk_size),
+                           failure_kind::query,
+                           "set_chunked_rows_mode");
         });
-
-    return;
 }
 
-void pg_connection::enter_pipeline()
+DResult<void> pg_connection::enter_pipeline()
 {
-    this->run_guarded(
-        [this]() -> void
+    return this->run_guarded(
+        [this]() -> DResult<void>
         {
-            m_check(m_db.enter_pipeline(),
-                    failure_kind::query,
-                    "enter_pipeline");
-
-            return;
+            return m_check(m_db.enter_pipeline(),
+                           failure_kind::query,
+                           "enter_pipeline");
         });
-
-    return;
 }
 
-void pg_connection::exit_pipeline()
+DResult<void> pg_connection::exit_pipeline()
 {
-    this->run_guarded(
-        [this]() -> void
+    return this->run_guarded(
+        [this]() -> DResult<void>
         {
-            m_check(m_db.exit_pipeline(), failure_kind::query, "exit_pipeline");
-
-            return;
+            return m_check(m_db.exit_pipeline(),
+                           failure_kind::query,
+                           "exit_pipeline");
         });
-
-    return;
 }
 
-void pg_connection::pipeline_sync()
+DResult<void> pg_connection::pipeline_sync()
 {
-    this->run_guarded(
-        [this]() -> void
+    return this->run_guarded(
+        [this]() -> DResult<void>
         {
-            m_check(m_db.pipeline_sync(), failure_kind::query, "pipeline_sync");
-
-            return;
+            return m_check(m_db.pipeline_sync(),
+                           failure_kind::query,
+                           "pipeline_sync");
         });
-
-    return;
 }
 
-void pg_connection::pipeline_flush()
+DResult<void> pg_connection::pipeline_flush()
 {
-    this->run_guarded(
-        [this]() -> void
+    return this->run_guarded(
+        [this]() -> DResult<void>
         {
-            m_check(m_db.pipeline_flush(),
-                    failure_kind::query,
-                    "pipeline_flush");
-
-            return;
+            return m_check(m_db.pipeline_flush(),
+                           failure_kind::query,
+                           "pipeline_flush");
         });
-
-    return;
 }
 
 /*
@@ -891,115 +906,145 @@ pg_pipeline_status pg_connection::get_pipeline_status() const noexcept
     }
 }
 
-void pg_connection::close_prepared(
+DResult<void> pg_connection::close_prepared(
     const std::string& _stmt_name
 )
 {
-    internal::refuse_nul(_stmt_name, "close_prepared", "the name");
+    DResult<void> clean =
+        internal::refuse_nul(_stmt_name, "close_prepared", "the name");
 
-    this->run_guarded(
-        [this, &_stmt_name]() -> void
+    // text libpq reads whole
+    if (!clean)
+    {
+        return clean;
+    }
+
+    return this->run_guarded(
+        [this, &_stmt_name]() -> DResult<void>
         {
-            m_check(m_db.close_prepared(_stmt_name),
-                    failure_kind::query,
-                    "close_prepared");
-
-            return;
+            return m_check(m_db.close_prepared(_stmt_name),
+                           failure_kind::query,
+                           "close_prepared");
         });
-
-    return;
 }
 
-unsigned int pg_connection::lo_import(
+DResult<unsigned int> pg_connection::lo_import(
     const std::string& _path
 )
 {
-    internal::refuse_nul(_path, "lo_import", "the path");
+    DResult<void> clean = internal::refuse_nul(_path, "lo_import", "the path");
+
+    // a path the C library reads whole
+    if (!clean)
+    {
+        return internal::fail(std::move(clean.error()));
+    }
 
     return this->run_guarded(
-        [this, &_path]() -> unsigned int
+        [this, &_path]() -> DResult<unsigned int>
         {
-            unsigned int oid = 0u;
+            unsigned int  oid      = 0u;
+            DResult<void> imported = m_check(m_db.lo_import(_path, oid),
+                                             failure_kind::query,
+                                             "lo_import");
 
-            m_check(m_db.lo_import(_path, oid),
-                    failure_kind::query,
-                    "lo_import");
+            // the object's OID, once it is made
+            if (!imported)
+            {
+                return internal::fail(std::move(imported.error()));
+            }
 
             return oid;
         });
 }
 
-void pg_connection::lo_export(
+DResult<void> pg_connection::lo_export(
     unsigned int       _oid,
     const std::string& _path
 )
 {
-    internal::refuse_nul(_path, "lo_export", "the path");
+    DResult<void> clean = internal::refuse_nul(_path, "lo_export", "the path");
 
-    this->run_guarded(
-        [this, _oid, &_path]() -> void
+    // text libpq reads whole
+    if (!clean)
+    {
+        return clean;
+    }
+
+    return this->run_guarded(
+        [this, _oid, &_path]() -> DResult<void>
         {
-            m_check(m_db.lo_export(_oid, _path),
-                    failure_kind::query,
-                    "lo_export");
-
-            return;
+            return m_check(m_db.lo_export(_oid, _path),
+                           failure_kind::query,
+                           "lo_export");
         });
-
-    return;
 }
 
-bool pg_connection::consume_input()
+DResult<void> pg_connection::consume_input()
 {
-    this->run_guarded(
-        [this]() -> void
+    return this->run_guarded(
+        [this]() -> DResult<void>
         {
-            m_check(m_db.consume_input(),
-                    failure_kind::connection,
-                    "consume_input");
-
-            return;
+            return m_check(m_db.consume_input(),
+                           failure_kind::connection,
+                           "consume_input");
         });
-
-    return true;
 }
 
-std::unique_ptr<buffered_result_set> pg_connection::exec_params(
+DResult<buffered_result_set> pg_connection::exec_params(
     const std::string&              _query,
     const std::vector<std::string>& _params
 )
 {
     std::vector<const char*> values;
+    DResult<void>            clean = internal::refuse_nul(_query,
+                                                          "exec_params");
 
-    internal::refuse_nul(_query, "exec_params");
     values.reserve(_params.size());
 
-    // each value as the layer's C string
+    // each value as the layer's C string, the first holding a NUL refused
     for (const std::string& param : _params)
     {
-        internal::refuse_nul(param, "exec_params", "a value");
+        if (!clean)
+        {
+            break;
+        }
+
+        clean = internal::refuse_nul(param, "exec_params", "a value");
         values.push_back(param.c_str());
+    }
+
+    if (!clean)
+    {
+        return internal::fail(std::move(clean.error()));
     }
 
     return m_exec_params(_query, values);
 }
 
-std::unique_ptr<buffered_result_set> pg_connection::exec_params(
+DResult<buffered_result_set> pg_connection::exec_params(
     const std::string&                             _query,
     const std::vector<std::optional<std::string>>& _params
 )
 {
     std::vector<const char*> values;
+    DResult<void>            clean = internal::refuse_nul(_query,
+                                                          "exec_params");
 
-    internal::refuse_nul(_query, "exec_params");
     values.reserve(_params.size());
 
-    // each value as the layer's C string, NULL for none
+    // each value as the layer's C string, NULL for none, the first holding
+    // a NUL refused
     for (const std::optional<std::string>& param : _params)
     {
+        if (!clean)
+        {
+            break;
+        }
+
         if (param)
         {
-            internal::refuse_nul(*param, "exec_params", "a value");
+            clean = internal::refuse_nul(*param, "exec_params", "a value");
             values.push_back(param->c_str());
         }
         else
@@ -1008,56 +1053,66 @@ std::unique_ptr<buffered_result_set> pg_connection::exec_params(
         }
     }
 
+    if (!clean)
+    {
+        return internal::fail(std::move(clean.error()));
+    }
+
     return m_exec_params(_query, values);
 }
 
-void pg_connection::copy_in_start(
+DResult<void> pg_connection::copy_in_start(
     const std::string& _copy_sql
 )
 {
-    internal::refuse_nul(_copy_sql, "copy_in_start");
+    DResult<void> clean = internal::refuse_nul(_copy_sql, "copy_in_start");
 
-    this->run_guarded(
-        [this, &_copy_sql]() -> void
+    // text libpq reads whole
+    if (!clean)
+    {
+        return clean;
+    }
+
+    return this->run_guarded(
+        [this, &_copy_sql]() -> DResult<void>
         {
-            m_check(m_db.copy_in_start(_copy_sql),
-                    failure_kind::query,
-                    "copy_in_start");
-
-            return;
+            return m_check(m_db.copy_in_start(_copy_sql),
+                           failure_kind::query,
+                           "copy_in_start");
         });
-
-    return;
 }
 
-void pg_connection::copy_data(
+DResult<void> pg_connection::copy_data(
     const char* _data,
     std::size_t _length
 )
 {
-    this->run_guarded(
-        [this, _data, _length]() -> void
+    return this->run_guarded(
+        [this, _data, _length]() -> DResult<void>
         {
-            m_check(m_db.copy_in_data(_data, _length),
-                    failure_kind::query,
-                    "copy_data");
-
-            return;
+            return m_check(m_db.copy_in_data(_data, _length),
+                           failure_kind::query,
+                           "copy_data");
         });
-
-    return;
 }
 
-re_std::int64_t pg_connection::copy_end()
+DResult<re_std::int64_t> pg_connection::copy_end()
 {
     return this->run_guarded(
-        [this]() -> re_std::int64_t
+        [this]() -> DResult<re_std::int64_t>
         {
             re_std::int64_t changes = 0;
+            DResult<void>   ended   =
+                m_check(m_db.copy_in_end(face::string_arg(), changes),
+                        failure_kind::query,
+                        "copy_end");
 
-            m_check(m_db.copy_in_end(face::string_arg(), changes),
-                    failure_kind::query,
-                    "copy_end");
+            // the rows taken, once the server kept them
+            if (!ended)
+            {
+                return internal::fail(std::move(ended.error()));
+            }
+
             this->record_changes(changes);
 
             return changes;
@@ -1071,17 +1126,25 @@ what was asked for here; anything else is a failure. A reason must reach
 libpq, which takes none as the COPY ended well, so an empty one is given
 words.
 */
-void pg_connection::copy_abort(
+DResult<void> pg_connection::copy_abort(
     const std::string& _reason
 )
 {
-    internal::refuse_nul(_reason, "copy_abort", "the reason");
+    DResult<void> clean = internal::refuse_nul(_reason,
+                                               "copy_abort",
+                                               "the reason");
+
+    // a reason libpq reads whole
+    if (!clean)
+    {
+        return clean;
+    }
 
     const std::string reason = (_reason.empty()) ? std::string("abandoned")
                                                  : _reason;
 
-    this->run_guarded(
-        [this, &reason]() -> void
+    return this->run_guarded(
+        [this, &reason]() -> DResult<void>
         {
             re_std::int64_t changes = 0;
             const int       result  = m_db.copy_in_end(reason, changes);
@@ -1091,99 +1154,117 @@ void pg_connection::copy_abort(
             {
                 this->record_changes(0);
 
-                return;
+                return DResult<void>();
             }
 
-            m_check(result, failure_kind::query, "copy_abort");
-            this->record_changes(0);
+            DResult<void> ended = m_check(result,
+                                          failure_kind::query,
+                                          "copy_abort");
 
-            return;
+            if (ended)
+            {
+                this->record_changes(0);
+            }
+
+            return ended;
         });
-
-    return;
 }
 
-void pg_connection::listen(
+DResult<void> pg_connection::listen(
     const std::string& _channel
 )
 {
-    internal::refuse_nul(_channel, "listen", "the channel");
+    DResult<void> clean =
+        internal::refuse_nul(_channel, "listen", "the channel");
 
-    this->run_guarded(
-        [this, &_channel]() -> void
+    // text libpq reads whole
+    if (!clean)
+    {
+        return clean;
+    }
+
+    return this->run_guarded(
+        [this, &_channel]() -> DResult<void>
         {
-            m_check(m_db.listen(_channel), failure_kind::query, "listen");
-
-            return;
+            return m_check(m_db.listen(_channel),
+                           failure_kind::query,
+                           "listen");
         });
-
-    return;
 }
 
-void pg_connection::unlisten(
+DResult<void> pg_connection::unlisten(
     const std::string& _channel
 )
 {
-    internal::refuse_nul(_channel, "unlisten", "the channel");
+    DResult<void> clean =
+        internal::refuse_nul(_channel, "unlisten", "the channel");
+
+    // text libpq reads whole
+    if (!clean)
+    {
+        return clean;
+    }
 
     // an empty channel is no channel: unlisten_all ends every subscription
     if (_channel.empty())
     {
-        throw query_exception("unlisten: the channel is empty",
-                              D_DB_INVALID_ARGUMENT);
+        return internal::fail(failure_kind::query,
+                              D_DB_INVALID_ARGUMENT,
+                              "unlisten: the channel is empty");
     }
 
-    this->run_guarded(
-        [this, &_channel]() -> void
+    return this->run_guarded(
+        [this, &_channel]() -> DResult<void>
         {
-            m_check(m_db.unlisten(_channel), failure_kind::query, "unlisten");
-
-            return;
+            return m_check(m_db.unlisten(_channel),
+                           failure_kind::query,
+                           "unlisten");
         });
-
-    return;
 }
 
-void pg_connection::unlisten_all()
+DResult<void> pg_connection::unlisten_all()
 {
-    this->run_guarded(
-        [this]() -> void
+    return this->run_guarded(
+        [this]() -> DResult<void>
         {
-            m_check(m_db.unlisten(face::string_arg()),
-                    failure_kind::query,
-                    "unlisten_all");
-
-            return;
+            return m_check(m_db.unlisten(face::string_arg()),
+                           failure_kind::query,
+                           "unlisten_all");
         });
-
-    return;
 }
 
-void pg_connection::notify(
+DResult<void> pg_connection::notify(
     const std::string& _channel,
     const std::string& _payload
 )
 {
-    internal::refuse_nul(_channel, "notify", "the channel");
-    internal::refuse_nul(_payload, "notify", "the payload");
+    DResult<void> clean =
+        internal::refuse_nul(_channel, "notify", "the channel");
 
-    this->run_guarded(
-        [this, &_channel, &_payload]() -> void
+    if (clean)
+    {
+        clean = internal::refuse_nul(_payload, "notify", "the payload");
+    }
+
+    // text libpq reads whole
+    if (!clean)
+    {
+        return clean;
+    }
+
+    return this->run_guarded(
+        [this, &_channel, &_payload]() -> DResult<void>
         {
-            m_check(m_db.notify(_channel, _payload),
-                    failure_kind::query,
-                    "notify");
-
-            return;
+            return m_check(m_db.notify(_channel, _payload),
+                           failure_kind::query,
+                           "notify");
         });
-
-    return;
 }
 
-std::optional<pg_notification> pg_connection::get_notification()
+DResult<std::optional<pg_notification>> pg_connection::get_notification()
 {
     return this->run_guarded(
-        [this]() -> std::optional<pg_notification>
+        [this]() -> DResult<std::optional<pg_notification>>
         {
             pg_notification arrived{ std::string(), std::string(), 0 };
             const int       result =
@@ -1194,23 +1275,36 @@ std::optional<pg_notification> pg_connection::get_notification()
             // nothing has arrived
             if (result == D_DB_NOT_FOUND)
             {
-                return std::nullopt;
+                return std::optional<pg_notification>();
             }
 
-            m_check(result, failure_kind::query, "get_notification");
+            DResult<void> read = m_check(result,
+                                         failure_kind::query,
+                                         "get_notification");
 
-            return arrived;
+            if (!read)
+            {
+                return internal::fail(std::move(read.error()));
+            }
+
+            return std::optional<pg_notification>(std::move(arrived));
         });
 }
 
-std::string pg_connection::escape_literal(
+DResult<std::string> pg_connection::escape_literal(
     const std::string& _input
 ) const
 {
-    internal::refuse_nul(_input, "escape_literal");
+    DResult<void> clean = internal::refuse_nul(_input, "escape_literal");
+
+    // text libpq reads whole
+    if (!clean)
+    {
+        return internal::fail(std::move(clean.error()));
+    }
 
     return this->ask_guarded(
-        [this, &_input]() -> std::string
+        [this, &_input]() -> DResult<std::string>
         {
             face::text quoted;
 
@@ -1223,34 +1317,46 @@ std::string pg_connection::escape_literal(
                     d_postgres_error_message(m_db.handle());
                 std::string       rest;
 
-                throw query_exception(
+                return internal::fail(
+                    failure_kind::query,
+                    D_DB_INVALID_ARGUMENT,
                     std::string("PostgreSQL escape_literal: ") +
                         ( ( (said) &&
                             (said[0] != '\0') )
                               ? first_line(said, rest)
                               : std::string("the text cannot be quoted for "
                                             "the connection's encoding")) +
-                        " (" + std::to_string(D_DB_INVALID_ARGUMENT) + ")",
-                    D_DB_INVALID_ARGUMENT);
+                        " (" + std::to_string(D_DB_INVALID_ARGUMENT) + ")");
             }
 
             return quoted.str();
         });
 }
 
-std::string pg_connection::escape_identifier(
+DResult<std::string> pg_connection::escape_identifier(
     const std::string& _input
 ) const
 {
-    face::text quoted;
+    face::text    quoted;
+    DResult<void> clean = internal::refuse_nul(_input,
+                                               "escape_identifier",
+                                               "the name");
 
-    internal::refuse_nul(_input, "escape_identifier", "the name");
+    // a name libpq reads whole
+    if (!clean)
+    {
+        return internal::fail(std::move(clean.error()));
+    }
+
     face::postgres::quote_identifier(_input, quoted);
 
     // only memory can fail it
     if (quoted.is_null())
     {
-        throw std::bad_alloc();
+        return internal::fail(postgres_layer::fail_as(
+            failure_kind::query,
+            "PostgreSQL escape_identifier: out of memory",
+            D_POSTGRES_SQLSTATE_OUT_OF_MEMORY));
     }
 
     return quoted.str();
@@ -1305,35 +1411,56 @@ std::string pg_connection::get_parameter_status(
                       : std::string();
 }
 
-bool pg_connection::has_table(
+DResult<bool> pg_connection::has_table(
     const std::string& _table_name
 ) const
 {
-    internal::refuse_nul(_table_name, "has_table", "the name");
+    DResult<void> clean = internal::refuse_nul(_table_name,
+                                               "has_table",
+                                               "the name");
+
+    // a name libpq reads whole
+    if (!clean)
+    {
+        return internal::fail(std::move(clean.error()));
+    }
 
     return this->ask_guarded(
-        [this, &_table_name]() -> bool
+        [this, &_table_name]() -> DResult<bool>
         {
-            bool exists = false;
+            bool          exists = false;
+            DResult<void> asked  = m_check(m_db.has_table_s(face::string_arg(),
+                                                            _table_name,
+                                                            exists),
+                                           failure_kind::query,
+                                           "has_table");
 
-            m_check(m_db.has_table_s(face::string_arg(), _table_name, exists),
-                    failure_kind::query,
-                    "has_table");
+            // the server's answer, once it gave one
+            if (!asked)
+            {
+                return internal::fail(std::move(asked.error()));
+            }
 
             return exists;
         });
 }
 
-std::vector<std::string> pg_connection::list_tables() const
+DResult<std::vector<std::string>> pg_connection::list_tables() const
 {
     return this->ask_guarded(
-        [this]() -> std::vector<std::string>
+        [this]() -> DResult<std::vector<std::string>>
         {
             std::vector<std::string> names;
+            DResult<void>            listed =
+                m_check(m_db.list_tables(face::string_arg(), names),
+                        failure_kind::query,
+                        "list_tables");
 
-            m_check(m_db.list_tables(face::string_arg(), names),
-                    failure_kind::query,
-                    "list_tables");
+            // the names, once the server listed them
+            if (!listed)
+            {
+                return internal::fail(std::move(listed.error()));
+            }
 
             return names;
         });
@@ -1380,15 +1507,27 @@ into a face of its own; the search path and statement timeout are set there
 (m_finish_connect), and only then does the object take it, so that a
 failure at any step leaves the old state and the new connection closed.
 */
-void pg_connection::connect_impl()
+DResult<void> pg_connection::connect_impl()
 {
     connect_keywords keywords;
 
     m_pg_config.base = this->m_config;
     fill_keywords(m_pg_config, keywords);
-    internal::refuse_nul_setting(m_pg_config.connection_string,
-                                 "PostgreSQL connect",
-                                 "the connection string");
+
+    // keywords, and a connection string, libpq reads whole
+    DResult<void> clean = keywords.refusal();
+
+    if (clean)
+    {
+        clean = internal::refuse_nul_setting(m_pg_config.connection_string,
+                                             "PostgreSQL connect",
+                                             "the connection string");
+    }
+
+    if (!clean)
+    {
+        return clean;
+    }
 
     face::postgres opened;
     face::text     reason;
@@ -1401,12 +1540,12 @@ void pg_connection::connect_impl()
     // a failure, in libpq's words where it gave some
     if (result != 0)
     {
-        throw connection_exception(connect_failure(reason, result), result);
+        return internal::fail(failure_kind::connection,
+                              result,
+                              connect_failure(reason, result));
     }
 
-    m_finish_connect(opened);
-
-    return;
+    return m_finish_connect(opened);
 }
 
 /*
@@ -1415,7 +1554,7 @@ pg_connection::connect_start_impl
 libpq copies the keywords before the start returns. A handshake done at
 once goes on to the setup (m_setup_step).
 */
-int pg_connection::connect_start_impl(
+DResult<int> pg_connection::connect_start_impl(
     dj_db_pending& _pending
 )
 {
@@ -1423,18 +1562,30 @@ int pg_connection::connect_start_impl(
 
     m_pg_config.base = this->m_config;
     fill_keywords(m_pg_config, keywords);
-    internal::refuse_nul_setting(m_pg_config.connection_string,
-                                 "PostgreSQL connect",
-                                 "the connection string");
+
+    // keywords, and a connection string, libpq reads whole
+    DResult<void> clean = keywords.refusal();
+
+    if (clean)
+    {
+        clean = internal::refuse_nul_setting(m_pg_config.connection_string,
+                                             "PostgreSQL connect",
+                                             "the connection string");
+    }
+
+    if (!clean)
+    {
+        return internal::fail(std::move(clean.error()));
+    }
 
     face::text reason;
-    const int  result = m_opening.connect_with_start(
-                            m_pg_config.connection_string,
-                            keywords.keywords(),
-                            keywords.values(),
-                            keywords.size(),
-                            _pending,
-                            reason);
+    const int  result =
+        m_opening.connect_with_start(m_pg_config.connection_string,
+                                     keywords.keywords(),
+                                     keywords.values(),
+                                     keywords.size(),
+                                     _pending,
+                                     reason);
 
     m_opening_stage = 0;
 
@@ -1442,18 +1593,24 @@ int pg_connection::connect_start_impl(
     if ( (result != 0) &&
          (result != D_DB_WAIT) )
     {
-        throw connection_exception(connect_failure(reason, result), result);
+        return internal::fail(failure_kind::connection,
+                              result,
+                              connect_failure(reason, result));
     }
 
-    return (result == D_DB_WAIT) ? result
-                                 : m_setup_step(0u, _pending);
+    if (result == D_DB_WAIT)
+    {
+        return result;
+    }
+
+    return m_setup_step(0u, _pending);
 }
 
 /*
 pg_connection::connect_continue_impl
   The handshake, then the setup (m_setup_step).
 */
-int pg_connection::connect_continue_impl(
+DResult<int> pg_connection::connect_continue_impl(
     unsigned       _events,
     dj_db_pending& _pending
 )
@@ -1473,11 +1630,17 @@ int pg_connection::connect_continue_impl(
     if ( (result != 0) &&
          (result != D_DB_WAIT) )
     {
-        throw connection_exception(connect_failure(reason, result), result);
+        return internal::fail(failure_kind::connection,
+                              result,
+                              connect_failure(reason, result));
     }
 
-    return (result == D_DB_WAIT) ? result
-                                 : m_setup_step(0u, _pending);
+    if (result == D_DB_WAIT)
+    {
+        return result;
+    }
+
+    return m_setup_step(0u, _pending);
 }
 
 /*
@@ -1485,13 +1648,13 @@ pg_connection::connect_finish_impl
   As connect_impl ends, the setup already made without waiting
 (m_setup_step): the object takes the connection.
 */
-void pg_connection::connect_finish_impl()
+DResult<void> pg_connection::connect_finish_impl()
 {
     m_db.swap(m_opening);
     (void)m_opening.close();
     m_opening_stage = 0;
 
-    return;
+    return DResult<void>();
 }
 
 void pg_connection::connect_abandon_impl() noexcept
@@ -1508,7 +1671,7 @@ pg_connection::m_session_setup
 in one statement: the search path as m_finish_connect chooses it, quoted as
 a literal on the connection made; the timeout in milliseconds.
 */
-std::string pg_connection::m_session_setup(
+DResult<std::string> pg_connection::m_session_setup(
     face::postgres& _opened
 ) const
 {
@@ -1528,9 +1691,16 @@ std::string pg_connection::m_session_setup(
     // the session's search path, where named
     if (!search_path.empty())
     {
-        internal::refuse_nul_setting(search_path,
-                                     "PostgreSQL connect",
-                                     "the search path");
+        DResult<void> clean =
+            internal::refuse_nul_setting(search_path,
+                                         "PostgreSQL connect",
+                                         "the search path");
+
+        // a search path libpq reads whole
+        if (!clean)
+        {
+            return internal::fail(std::move(clean.error()));
+        }
 
         face::text quoted;
 
@@ -1539,10 +1709,11 @@ std::string pg_connection::m_session_setup(
         // libpq quotes on the connection, which may fail
         if (quoted.is_null())
         {
-            postgres_layer::raise(_opened.handle(),
-                                  failure_kind::connection,
-                                  "set_search_path",
-                                  D_POSTGRES_SQLSTATE_OUT_OF_MEMORY);
+            return internal::fail(
+                postgres_layer::fail(_opened.handle(),
+                                     failure_kind::connection,
+                                     "set_search_path",
+                                     D_POSTGRES_SQLSTATE_OUT_OF_MEMORY));
         }
 
         setup = "pg_catalog.set_config('search_path', " +
@@ -1565,104 +1736,140 @@ std::string pg_connection::m_session_setup(
 
 /*
 pg_connection::m_setup_step
-  1, the statement sent; 2, its results read to their end, a read under way
-continued and each next one started. A failure closes the connection being
-made and throws, as m_finish_connect's would.
+  m_setup_advance's steps, with the connection being made closed and its
+steps started over when they fail - a failure returned, or, where
+exceptions are on, std::bad_alloc passing through - as m_finish_connect's
+would leave it.
 */
-int pg_connection::m_setup_step(
+DResult<int> pg_connection::m_setup_step(
     unsigned       _events,
     dj_db_pending& _pending
 )
 {
-    try
+    // closer
+    //   struct: closes the connection being made as it goes, unless
+    // dismissed.
+    struct closer
     {
-        int  result    = 0;
-        bool under_way = (m_opening_stage == 2);
+        face::postgres& m_face;
+        int&            m_stage;
+        bool            m_armed;
 
-        // the handshake just done: the statement, if there is one, sent
-        if (m_opening_stage == 0)
+        ~closer()
         {
-            const std::string setup = m_session_setup(m_opening);
-
-            if (setup.empty())
+            // a failure leaves nothing half made
+            if (m_armed)
             {
-                m_opening_stage = 3;
-
-                return 0;
-            }
-
-            m_opening_stage = 1;
-            result          = m_opening.send_query_start(setup, _pending);
-        }
-        else if (m_opening_stage == 1)
-        {
-            result = m_opening.send_query_continue(_events, _pending);
-        }
-
-        // sending
-        if (m_opening_stage == 1)
-        {
-            if (result == D_DB_WAIT)
-            {
-                return result;
-            }
-
-            if (result != 0)
-            {
-                postgres_layer::raise(m_opening.handle(),
-                                      failure_kind::connection,
-                                      "the session's settings",
-                                      result);
-            }
-
-            m_opening_stage = 2;
-        }
-
-        // the results, each read, to their end
-        for (;; under_way = false)
-        {
-            face::rows      rows;
-            re_std::int64_t changes = 0;
-
-            result = (under_way) ? m_opening.next_result_continue(_events,
-                                                                  _pending,
-                                                                  rows,
-                                                                  changes)
-                                 : m_opening.next_result_start(_pending,
-                                                               rows,
-                                                               changes);
-
-            if ( (result == D_DB_WAIT) ||
-                 (result == D_DB_NOT_FOUND) )
-            {
-                break;
-            }
-
-            if (result != 0)
-            {
-                postgres_layer::raise(m_opening.handle(),
-                                      failure_kind::connection,
-                                      "the session's settings",
-                                      result);
+                (void)m_face.close();
+                m_stage = 0;
             }
         }
+    };
 
+    closer       closing{ m_opening, m_opening_stage, true };
+    DResult<int> stepped = m_setup_advance(_events, _pending);
+
+    closing.m_armed = !stepped;
+
+    return stepped;
+}
+
+/*
+pg_connection::m_setup_advance
+  1, the statement sent; 2, its results read to their end, a read under way
+continued and each next one started.
+*/
+DResult<int> pg_connection::m_setup_advance(
+    unsigned       _events,
+    dj_db_pending& _pending
+)
+{
+    int  result    = 0;
+    bool under_way = (m_opening_stage == 2);
+
+    // the handshake just done: the statement, if there is one, sent
+    if (m_opening_stage == 0)
+    {
+        DResult<std::string> setup = m_session_setup(m_opening);
+
+        if (!setup)
+        {
+            return internal::fail(std::move(setup.error()));
+        }
+
+        if (setup->empty())
+        {
+            m_opening_stage = 3;
+
+            return 0;
+        }
+
+        m_opening_stage = 1;
+        result          = m_opening.send_query_start(*setup, _pending);
+    }
+    else if (m_opening_stage == 1)
+    {
+        result = m_opening.send_query_continue(_events, _pending);
+    }
+
+    // sending
+    if (m_opening_stage == 1)
+    {
         if (result == D_DB_WAIT)
         {
             return result;
         }
 
-        m_opening_stage = 3;
+        if (result != 0)
+        {
+            return internal::fail(
+                postgres_layer::fail(m_opening.handle(),
+                                     failure_kind::connection,
+                                     "the session's settings",
+                                     result));
+        }
 
-        return 0;
+        m_opening_stage = 2;
     }
-    catch (...)
+
+    // the results, each read, to their end
+    for (;; under_way = false)
     {
-        (void)m_opening.close();
-        m_opening_stage = 0;
+        face::rows      rows;
+        re_std::int64_t changes = 0;
 
-        throw;
+        result = (under_way) ? m_opening.next_result_continue(_events,
+                                                              _pending,
+                                                              rows,
+                                                              changes)
+                             : m_opening.next_result_start(_pending,
+                                                           rows,
+                                                           changes);
+
+        if ( (result == D_DB_WAIT) ||
+             (result == D_DB_NOT_FOUND) )
+        {
+            break;
+        }
+
+        if (result != 0)
+        {
+            return internal::fail(
+                postgres_layer::fail(m_opening.handle(),
+                                     failure_kind::connection,
+                                     "the session's settings",
+                                     result));
+        }
     }
+
+    if (result == D_DB_WAIT)
+    {
+        return result;
+    }
+
+    m_opening_stage = 3;
+
+    return 0;
 }
 
 /*
@@ -1672,7 +1879,7 @@ quoted - or, holding a comma, a list as SQL writes it, as
 parse_connection_string reads search_path into it. Then the statement
 timeout; then the object takes the connection.
 */
-void pg_connection::m_finish_connect(
+DResult<void> pg_connection::m_finish_connect(
     face::postgres& _opened
 )
 {
@@ -1694,18 +1901,25 @@ void pg_connection::m_finish_connect(
     // the session's search path, where named
     if (!search_path.empty())
     {
-        internal::refuse_nul_setting(search_path,
-                                     "PostgreSQL connect",
-                                     "the search path");
+        DResult<void> clean =
+            internal::refuse_nul_setting(search_path,
+                                         "PostgreSQL connect",
+                                         "the search path");
+
+        // a search path libpq reads whole
+        if (!clean)
+        {
+            return clean;
+        }
 
         const int set = _opened.set_search_path(search_path);
 
         if (set != 0)
         {
-            postgres_layer::raise(_opened.handle(),
-                                  failure_kind::connection,
-                                  "set_search_path",
-                                  set);
+            return internal::fail(postgres_layer::fail(_opened.handle(),
+                                                       failure_kind::connection,
+                                                       "set_search_path",
+                                                       set));
         }
     }
 
@@ -1718,16 +1932,17 @@ void pg_connection::m_finish_connect(
 
         if (set != 0)
         {
-            postgres_layer::raise(_opened.handle(),
-                                  failure_kind::connection,
-                                  "set_statement_timeout",
-                                  set);
+            return internal::fail(
+                postgres_layer::fail(_opened.handle(),
+                                     failure_kind::connection,
+                                     "set_statement_timeout",
+                                     set));
         }
     }
 
     m_db.swap(_opened);
 
-    return;
+    return DResult<void>();
 }
 
 void pg_connection::disconnect_impl() noexcept
@@ -1762,39 +1977,56 @@ bool pg_connection::ping_impl() const noexcept
     return (db.ping() == 0);
 }
 
-face::rows pg_connection::execute_query_impl(
+DResult<face::rows> pg_connection::execute_query_impl(
     const std::string& _query
 )
 {
-    face::rows found;
+    face::rows    found;
+    DResult<void> ran = m_check(m_db.query_rows(found, _query),
+                                failure_kind::query,
+                                "execute_query");
 
-    m_check(m_db.query_rows(found, _query),
-            failure_kind::query,
-            "execute_query");
+    // the rows, once the query ran
+    if (!ran)
+    {
+        return internal::fail(std::move(ran.error()));
+    }
 
     return found;
 }
 
-re_std::int64_t pg_connection::execute_update_impl(
+DResult<re_std::int64_t> pg_connection::execute_update_impl(
     const std::string& _query
 )
 {
     re_std::int64_t changes = 0;
+    DResult<void>   ran     = m_check(m_db.exec_changes(changes, _query),
+                                      failure_kind::query,
+                                      "execute_update");
 
-    m_check(m_db.exec_changes(changes, _query),
-            failure_kind::query,
-            "execute_update");
+    // what it changed, once it ran
+    if (!ran)
+    {
+        return internal::fail(std::move(ran.error()));
+    }
 
     return changes;
 }
 
-face::postgres_statement pg_connection::prepare_impl(
+DResult<face::postgres_statement> pg_connection::prepare_impl(
     const std::string& _query
 )
 {
     face::postgres_statement prepared;
+    DResult<void>            done = m_check(m_db.prepare(prepared, _query),
+                                            failure_kind::query,
+                                            "prepare");
 
-    m_check(m_db.prepare(prepared, _query), failure_kind::query, "prepare");
+    // the statement, once the server prepared it
+    if (!done)
+    {
+        return internal::fail(std::move(done.error()));
+    }
 
     return prepared;
 }
@@ -1814,7 +2046,7 @@ session's latest nextval() gave, a serial column's or an identity's among
 them, and the layer reads it without risking the transaction. None yet
 answers 0, as the other vendors do.
 */
-re_std::int64_t pg_connection::get_last_insert_id_impl() const
+DResult<re_std::int64_t> pg_connection::get_last_insert_id_impl() const
 {
     re_std::int64_t last   = 0;
     const int       result =
@@ -1826,43 +2058,42 @@ re_std::int64_t pg_connection::get_last_insert_id_impl() const
         return 0;
     }
 
-    m_check(result, failure_kind::query, "get_last_insert_id");
+    DResult<void> read = m_check(result,
+                                 failure_kind::query,
+                                 "get_last_insert_id");
+
+    if (!read)
+    {
+        return internal::fail(std::move(read.error()));
+    }
 
     return last;
 }
 
-void pg_connection::begin_transaction_impl()
+DResult<void> pg_connection::begin_transaction_impl()
 {
-    m_check(m_db.begin_transaction(D_POSTGRES_TRANSACTION_DEFAULT),
-            failure_kind::transaction,
-            "begin_transaction");
-
-    return;
+    return m_check(m_db.begin_transaction(D_POSTGRES_TRANSACTION_DEFAULT),
+                   failure_kind::transaction,
+                   "begin_transaction");
 }
 
-void pg_connection::begin_transaction_impl(
+DResult<void> pg_connection::begin_transaction_impl(
     isolation_level _isolation
 )
 {
-    m_check(m_db.begin_transaction(transaction_mode(_isolation)),
-            failure_kind::transaction,
-            "begin_transaction");
-
-    return;
+    return m_check(m_db.begin_transaction(transaction_mode(_isolation)),
+                   failure_kind::transaction,
+                   "begin_transaction");
 }
 
-void pg_connection::commit_impl()
+DResult<void> pg_connection::commit_impl()
 {
-    m_check(m_db.commit(), failure_kind::transaction, "commit");
-
-    return;
+    return m_check(m_db.commit(), failure_kind::transaction, "commit");
 }
 
-void pg_connection::rollback_impl()
+DResult<void> pg_connection::rollback_impl()
 {
-    m_check(m_db.rollback(), failure_kind::transaction, "rollback");
-
-    return;
+    return m_check(m_db.rollback(), failure_kind::transaction, "rollback");
 }
 
 bool pg_connection::in_transaction_impl() const noexcept
@@ -1870,13 +2101,18 @@ bool pg_connection::in_transaction_impl() const noexcept
     return m_db.in_transaction();
 }
 
-isolation_level pg_connection::get_isolation_level_impl() const
+DResult<isolation_level> pg_connection::get_isolation_level_impl() const
 {
     enum dj_postgres_isolation level = D_POSTGRES_ISOLATION_READ_COMMITTED;
+    DResult<void>              read  = m_check(m_db.get_isolation_level(level),
+                                               failure_kind::transaction,
+                                               "get_isolation_level");
 
-    m_check(m_db.get_isolation_level(level),
-            failure_kind::transaction,
-            "get_isolation_level");
+    // the level, once the server said
+    if (!read)
+    {
+        return internal::fail(std::move(read.error()));
+    }
 
     return core_isolation(level);
 }
@@ -1886,58 +2122,48 @@ pg_connection::set_isolation_level_impl
   The level the session's transactions begin at; default_level returns it
 to the server's own default, whatever that is configured as.
 */
-void pg_connection::set_isolation_level_impl(
+DResult<void> pg_connection::set_isolation_level_impl(
     isolation_level _level
 )
 {
     // the server's default, which no level names
     if (_level == isolation_level::default_level)
     {
-        m_check(m_db.exec("RESET default_transaction_isolation"),
-                failure_kind::transaction,
-                "set_isolation_level");
-
-        return;
+        return m_check(m_db.exec("RESET default_transaction_isolation"),
+                       failure_kind::transaction,
+                       "set_isolation_level");
     }
 
-    m_check(m_db.set_isolation_level(layer_isolation(_level)),
-            failure_kind::transaction,
-            "set_isolation_level");
-
-    return;
+    return m_check(m_db.set_isolation_level(layer_isolation(_level)),
+                   failure_kind::transaction,
+                   "set_isolation_level");
 }
 
-void pg_connection::create_savepoint_impl(
+DResult<void> pg_connection::create_savepoint_impl(
     const std::string& _name
 )
 {
-    m_check(m_db.create_savepoint(_name),
-            failure_kind::transaction,
-            "create_savepoint");
-
-    return;
+    return m_check(m_db.create_savepoint(_name),
+                   failure_kind::transaction,
+                   "create_savepoint");
 }
 
-void pg_connection::release_savepoint_impl(
+DResult<void> pg_connection::release_savepoint_impl(
     const std::string& _name
 )
 {
-    m_check(m_db.release_savepoint(_name),
-            failure_kind::transaction,
-            "release_savepoint");
-
-    return;
+    return m_check(m_db.release_savepoint(_name),
+                   failure_kind::transaction,
+                   "release_savepoint");
 }
 
-void pg_connection::rollback_to_savepoint_impl(
+DResult<void> pg_connection::rollback_to_savepoint_impl(
     const std::string& _name
 )
 {
-    m_check(m_db.rollback_to_savepoint(_name),
-            failure_kind::transaction,
-            "rollback_to_savepoint");
-
-    return;
+    return m_check(m_db.rollback_to_savepoint(_name),
+                   failure_kind::transaction,
+                   "rollback_to_savepoint");
 }
 
 struct ::pg_conn* pg_connection::native_handle_impl() const noexcept
@@ -1945,19 +2171,22 @@ struct ::pg_conn* pg_connection::native_handle_impl() const noexcept
     return m_db.handle();
 }
 
-void pg_connection::m_check(
+DResult<void> pg_connection::m_check(
     int          _result,
     failure_kind _kind,
     const char*  _operation
 ) const
 {
-    // only a failure throws
+    // only a failure is one
     if (_result != 0)
     {
-        postgres_layer::raise(m_db.handle(), _kind, _operation, _result);
+        return internal::fail(postgres_layer::fail(m_db.handle(),
+                                                   _kind,
+                                                   _operation,
+                                                   _result));
     }
 
-    return;
+    return DResult<void>();
 }
 
 bool pg_connection::m_supports(
@@ -1977,24 +2206,29 @@ bool pg_connection::m_server_at_least(
              (m_db.server_at_least(_major, _minor)) );
 }
 
-std::unique_ptr<buffered_result_set> pg_connection::m_exec_params(
+DResult<buffered_result_set> pg_connection::m_exec_params(
     const std::string&              _query,
     const std::vector<const char*>& _values
 )
 {
     return this->run_guarded(
-        [this, &_query, &_values]() -> std::unique_ptr<buffered_result_set>
+        [this, &_query, &_values]() -> DResult<buffered_result_set>
         {
-            face::rows found;
+            face::rows    found;
+            DResult<void> ran = m_check(m_db.query_rows_params(found,
+                                                               _query,
+                                                               _values.data(),
+                                                               _values.size()),
+                                        failure_kind::query,
+                                        "exec_params");
 
-            m_check(m_db.query_rows_params(found,
-                                           _query,
-                                           _values.data(),
-                                           _values.size()),
-                    failure_kind::query,
-                    "exec_params");
+            // the rows, once the statement ran
+            if (!ran)
+            {
+                return internal::fail(std::move(ran.error()));
+            }
 
-            return std::make_unique<buffered_result_set>(std::move(found));
+            return buffered_result_set(std::move(found));
         });
 }
 

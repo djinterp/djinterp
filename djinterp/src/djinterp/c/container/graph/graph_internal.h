@@ -26,13 +26,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /src/djinterp/c/container/graph/graph_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -502,9 +502,8 @@ d_graph_internal_cursor_begin(
     uint32_t               _walk
 )
 {
-    const struct dj_graph_vertex_slot* slot =
-        d_graph_internal_vertex(_graph,
-                                _vertex);
+    const struct dj_graph_vertex_slot* slot = d_graph_internal_vertex(_graph,
+                                                                      _vertex);
     struct dj_graph_cursor cursor = { D_INTERNAL_GRAPH_NIL,
                                       D_INTERNAL_GRAPH_WALK_OUT };
 

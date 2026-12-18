@@ -33,13 +33,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/cpp/util/color/color_convert.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.20
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -212,8 +212,7 @@ NS_INTERNAL
          * @param[in] _c  the colour.
          * @return the colour, as a DRgb.
          */
-        D_STATIC
-        D_CONSTEXPR_INLINE
+        D_STATIC D_CONSTEXPR_INLINE
         DRgb apply(
             const DRgb& _c
         )
@@ -231,8 +230,7 @@ NS_INTERNAL
          * @param[in] _c  the colour.
          * @return the colour, as a DHsl.
          */
-        D_STATIC
-        D_CONSTEXPR_INLINE
+        D_STATIC D_CONSTEXPR_INLINE
         DHsl apply(
             const DRgb& _c
         )
@@ -250,8 +248,7 @@ NS_INTERNAL
          * @param[in] _c  the colour.
          * @return the colour, as a DHsv.
          */
-        D_STATIC
-        D_CONSTEXPR_INLINE
+        D_STATIC D_CONSTEXPR_INLINE
         DHsv apply(
             const DRgb& _c
         )
@@ -269,8 +266,7 @@ NS_INTERNAL
          * @param[in] _c  the colour.
          * @return the colour, as a DCmyk.
          */
-        D_STATIC
-        D_CONSTEXPR_INLINE
+        D_STATIC D_CONSTEXPR_INLINE
         DCmyk apply(
             const DRgb& _c
         )
@@ -288,8 +284,7 @@ NS_INTERNAL
          * @param[in] _c  the colour.
          * @return the colour, as a DYcbcr.
          */
-        D_STATIC
-        D_CONSTEXPR_INLINE
+        D_STATIC D_CONSTEXPR_INLINE
         DYcbcr apply(
             const DRgb& _c
         )
@@ -307,8 +302,7 @@ NS_INTERNAL
          * @param[in] _c  the colour.
          * @return the colour, as a DCieXyz.
          */
-        D_STATIC
-        D_CONSTEXPR_INLINE
+        D_STATIC D_CONSTEXPR_INLINE
         DCieXyz apply(
             const DRgb& _c
         )
@@ -328,8 +322,7 @@ NS_INTERNAL
          * @param[in] _c  the colour.
          * @return the colour, as a DCieLab.
          */
-        D_STATIC
-        D_INLINE
+        D_STATIC D_INLINE
         DCieLab apply(
             const DRgb& _c
         )
@@ -361,8 +354,7 @@ NS_INTERNAL
          * @param[in] _from  the colour.
          * @return the colour, in the target model.
          */
-        D_STATIC
-        D_CONSTEXPR_INLINE
+        D_STATIC D_CONSTEXPR_INLINE
         To apply(
             const From& _from
         )
@@ -383,8 +375,7 @@ NS_INTERNAL
          * @param[in] _from  the colour.
          * @return the colour.
          */
-        D_STATIC
-        D_CONSTEXPR_INLINE
+        D_STATIC D_CONSTEXPR_INLINE
         Type apply(
             const Type& _from
         )
@@ -404,8 +395,7 @@ NS_INTERNAL
          * @param[in] _from  the colour.
          * @return the colour, as a DCieLab.
          */
-        D_STATIC
-        D_INLINE
+        D_STATIC D_INLINE
         DCieLab apply(
             const DCieXyz& _from
         )
@@ -425,8 +415,7 @@ NS_INTERNAL
          * @param[in] _from  the colour.
          * @return the colour, as a DCieXyz.
          */
-        D_STATIC
-        D_INLINE
+        D_STATIC D_INLINE
         DCieXyz apply(
             const DCieLab& _from
         )
@@ -458,8 +447,7 @@ struct color_convert
      * @param[in] _from  the colour.
      * @return the colour, in the target model.
      */
-    D_STATIC
-    D_CONSTEXPR_INLINE
+    D_STATIC D_CONSTEXPR_INLINE
     To apply(
         const From& _from
     )

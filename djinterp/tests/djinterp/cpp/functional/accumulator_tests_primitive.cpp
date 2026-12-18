@@ -232,15 +232,15 @@ run_primitive_tests
 */
 bool run_primitive_tests()
 {
-    return ( test_primitive_construct_and_state() &&
-             test_primitive_step_chaining()       &&
-             test_primitive_finalize_is_pure()    &&
-             test_primitive_run_container()       &&
-             test_primitive_run_iterator_range()  &&
-             test_primitive_run_raw_array()       &&
-             test_primitive_run_empty_inputs()    &&
-             test_primitive_functor_accessors()   &&
-             test_primitive_make_accumulator()    &&
+    return ( test_primitive_construct_and_state()  &&
+             test_primitive_step_chaining()        &&
+             test_primitive_finalize_is_pure()     &&
+             test_primitive_run_container()        &&
+             test_primitive_run_iterator_range()   &&
+             test_primitive_run_raw_array()        &&
+             test_primitive_run_empty_inputs()     &&
+             test_primitive_functor_accessors()    &&
+             test_primitive_make_accumulator()     &&
              test_primitive_copy_independence() );
 }
 

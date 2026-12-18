@@ -23,14 +23,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header. Below C++17, and where the
-* compiler lacks C++20 concepts, it is empty.
+*   None: no knob of its own changes it. Below C++17, and where the compiler
+* lacks C++20 concepts, it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/arena/arena_concepts.hpp
 * link(s):   TBA
 * author(s): OpenAI ChatGPT                                  created: 2026.04.07
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -215,8 +215,8 @@ concept valid_payload_arena_node =
 //   concept: a type the node traits recognize by any of their tests.
 template<typename Type>
 concept classified_arena_node =
-    ( arena_node_type<Type>  ||
-      typed_arena_node<Type> ||
+    ( arena_node_type<Type>   ||
+      typed_arena_node<Type>  ||
       policy_aware_arena_node<Type> );
 
 
@@ -286,11 +286,11 @@ concept o1_appendable_arena = DArenaClass<clean_t<Type>>::o1_append;
 //   concept: a type the arena traits recognize by any of their tests.
 template<typename Type>
 concept classified_arena =
-    ( arena_like<Type>               ||
-      parent_traversable_arena<Type> ||
-      binary_arena<Type>             ||
-      nary_arena<Type>               ||
-      o1_detachable_arena<Type>      ||
+    ( arena_like<Type>                ||
+      parent_traversable_arena<Type>  ||
+      binary_arena<Type>              ||
+      nary_arena<Type>                ||
+      o1_detachable_arena<Type>       ||
       o1_appendable_arena<Type> );
 
 

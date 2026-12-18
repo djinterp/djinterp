@@ -107,9 +107,9 @@ main(void)
             d_option_fail((int32_t)D_OPTION_STATUS_BUFFER_TOO_SMALL);
 
         d_internal_option_expect(
-            ( (d_option_result_status_of(ok) == (int32_t)D_OPTION_STATUS_OK) &&
+            ( (d_option_result_status_of(ok) == (int32_t)D_OPTION_STATUS_OK)  &&
               (d_option_result_status_of(fail) ==
-               (int32_t)D_OPTION_STATUS_BUFFER_TOO_SMALL) &&
+               (int32_t)D_OPTION_STATUS_BUFFER_TOO_SMALL)                     &&
               (d_option_result_status_of(fail) ==
                d_option_result_status(&fail)) ),
             "status of");

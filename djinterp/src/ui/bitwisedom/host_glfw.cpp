@@ -443,8 +443,8 @@ std::string bitwisedom::gui::window_host()
                        std::to_string(revision);
 
     // built with other headers than the library it runs with
-    if ( (major != GLFW_VERSION_MAJOR) ||
-         (minor != GLFW_VERSION_MINOR) ||
+    if ( (major != GLFW_VERSION_MAJOR)  ||
+         (minor != GLFW_VERSION_MINOR)  ||
          (revision != GLFW_VERSION_REVISION) )
     {
         name += " (built with " + std::to_string(GLFW_VERSION_MAJOR) + "." +

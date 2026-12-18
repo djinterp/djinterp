@@ -20,12 +20,12 @@
 #include <string.h>  // strcmp
 // djinterp
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
-#include "./checks.h"  // the checks
+#include "./checks.h"                                            // the checks
 
 
-// d_tests_bitwisedom_checks
+// dj_internal_tests_bitwisedom_checks
 //   constant: each kind of check, as a test of its own.
-static const struct dj_test_case_spec d_tests_bitwisedom_checks[] =
+static const struct dj_test_case_spec dj_internal_tests_bitwisedom_checks[] =
 {
     { "cli",
       "a transcript of the command line, run and compared",
@@ -64,8 +64,8 @@ main(
                                 words,
                                 &count);
     const size_t      kinds                                    =
-        sizeof(d_tests_bitwisedom_checks) /
-        sizeof(d_tests_bitwisedom_checks[0]);
+        sizeof(dj_internal_tests_bitwisedom_checks) /
+        sizeof(dj_internal_tests_bitwisedom_checks[0]);
 
     // the kind's test, the one block of the one module
     for (size_t at = 0u;
@@ -75,7 +75,7 @@ main(
     {
         // another kind: not this one
         if (strcmp(kind,
-                   d_tests_bitwisedom_checks[at].name) != 0)
+                   dj_internal_tests_bitwisedom_checks[at].name) != 0)
         {
             continue;
         }
@@ -84,7 +84,7 @@ main(
         {
             "checks",
             "bitwisedom's programs, run",
-            &d_tests_bitwisedom_checks[at],
+            &dj_internal_tests_bitwisedom_checks[at],
             1u,
             NULL,
             NULL,

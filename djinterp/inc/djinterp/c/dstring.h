@@ -20,14 +20,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None: it reads no knob. D_STRING_NPOS may be defined first, to another
-* index that no string reaches.
+*   None: no knob of its own changes it. D_STRING_NPOS may be defined first, to
+* another index that no string reaches.
 *
 *
 * path:      /inc/djinterp/c/dstring.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.30
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

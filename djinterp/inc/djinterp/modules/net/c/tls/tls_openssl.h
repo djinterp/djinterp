@@ -20,7 +20,8 @@
 *
 * OPTIONS
 * -------
-*   None of its own: a context's dj_tls_config.
+*   None: nothing in this header is chosen at run time. The run-time choices are
+* a context's dj_tls_config.
 *
 * CONFIGURATION
 * -------------
@@ -31,7 +32,7 @@
 * path:      /inc/djinterp/modules/net/c/tls/tls_openssl.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

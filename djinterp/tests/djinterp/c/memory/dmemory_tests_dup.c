@@ -50,8 +50,8 @@ bool d_tests_dmemory_memdup_s(struct dj_test_suite* _suite)
 
     // test 1: basic duplication
     dup = d_memdup_s(src, 64);
-    test_basic_dup = (dup != NULL) &&
-                    (memcmp(dup, src, 64) == 0) &&
+    test_basic_dup = (dup != NULL)               &&
+                    (memcmp(dup, src, 64) == 0)  &&
                     (dup != src);
 
     if (dup)
@@ -129,7 +129,7 @@ bool d_tests_dmemory_memdup_s(struct dj_test_suite* _suite)
 
     // test 8: memory alignment
     dup = d_memdup_s(src, 100);
-    test_alignment = (dup != NULL) &&
+    test_alignment = (dup != NULL)               &&
                     (((uintptr_t)dup % sizeof(void*)) == 0);  // aligned to pointer size
 
     if (dup)

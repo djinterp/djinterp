@@ -788,8 +788,8 @@ d_tests_filter_optimize(
                       res_orig->count == res_opt->count,
                       "optimized chain should produce same element count");
 
-        if ( (res_orig->elements) &&
-             (res_opt->elements)  &&
+        if ( (res_orig->elements)  &&
+             (res_opt->elements)   &&
              (res_orig->count == res_opt->count) )
         {
             int* orig_elems   = (int*)res_orig->elements;

@@ -29,13 +29,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own: cfg_file_common.h's knobs reach it through file_common.h.
+*   None: no knob of its own changes it. cfg_file_common.h's knobs reach it
+* through file_common.h.
 *
 *
 * path:      /inc/djinterp/cpp/filesys/file_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.18
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

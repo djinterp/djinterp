@@ -24,14 +24,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it. Below C++11 it is empty, and below C++20 or
-* without concepts it declares no concept.
+*   None: no knob of its own changes it. Below C++11 it is empty, and below
+* C++20 or without concepts it declares no concept.
 *
 *
 * path:      /inc/djinterp/cpp/meta/concepts/storage_concepts.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.14
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

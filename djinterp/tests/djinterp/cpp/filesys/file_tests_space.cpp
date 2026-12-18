@@ -44,8 +44,8 @@ void tests_fs_space(
           {
               DSpaceInfo s;
 
-              return ( (s.capacity == 0) &&
-                       (s.free == 0)     &&
+              return ( (s.capacity == 0)  &&
+                       (s.free == 0)      &&
                        (s.available == 0) );
           });
 
@@ -107,9 +107,9 @@ void tests_fs_space(
 
               // a caller who forgets to test _ec must not read a plausible
               // capacity off a failed call
-              return ( (ec.failed())     &&
-                       (s.capacity == 0) &&
-                       (s.free == 0)     &&
+              return ( (ec.failed())      &&
+                       (s.capacity == 0)  &&
+                       (s.free == 0)      &&
                        (s.available == 0) );
           });
 

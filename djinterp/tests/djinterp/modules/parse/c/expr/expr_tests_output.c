@@ -15,6 +15,7 @@
 #if ( (D_INTERNAL_PARSE_EXPR_HEAP == 1) && \
       (D_INTERNAL_PARSE_EXPR_RENDER == 1) )
 
+
 /**
  * @brief A leaf is its span's text, an empty span nothing, and a span the text
  *        does not hold its value (the review of 11-06: awk's empty block read
@@ -64,9 +65,9 @@ d_tests_expr_spans(
                                                      outside,
                                                      sizeof(outside));
     const bool     ok   =
-        d_tests_expr_expect(( (n == 0u)          &&
-                              (empty[0] == '\0') &&
-                              (m == 1u)          &&
+        d_tests_expr_expect(( (n == 0u)           &&
+                              (empty[0] == '\0')  &&
+                              (m == 1u)           &&
                               (strcmp(outside,
                                       "7") == 0) ),
                             "an empty span renders as nothing, a span "
@@ -129,12 +130,12 @@ d_tests_expr_roundtrip(void)
                sizeof(run));
 
         const bool same =
-            ( (n < sizeof(text))                                       &&
+            ( (n < sizeof(text))  &&
               (d_tests_expr_parse(&run,
                                   &s,
                                   text,
                                   0u) ==
-               D_PARSE_EXPR_OK)                                        &&
+               D_PARSE_EXPR_OK)   &&
               (d_parse_expr_term_equal(&t,
                                        root,
                                        &run.term,
@@ -300,11 +301,11 @@ d_tests_expr_eval(
                                          (b != 0L) )
                                : 0L;
 
-    return ( (node->op == O_ADD) ||
-             (node->op == O_SUB) ||
-             (node->op == O_MUL) ||
-             (node->op == O_NEG) ||
-             (node->op == O_LT)  ||
+    return ( (node->op == O_ADD)  ||
+             (node->op == O_SUB)  ||
+             (node->op == O_MUL)  ||
+             (node->op == O_NEG)  ||
+             (node->op == O_LT)   ||
              (node->op == O_AND) ) ? 0 : 2;
 }
 
@@ -364,7 +365,7 @@ d_tests_expr_fold_walk(void)
                              &s,
                              "-(1 + 2) * 3 + 4",
                              0u);
-    ok = d_tests_expr_expect(( (ok)                             &&
+    ok = d_tests_expr_expect(( (ok)                              &&
                                (d_parse_expr_fold(&run.term,
                                                   run.result.root,
                                                   sizeof(long),
@@ -373,7 +374,7 @@ d_tests_expr_fold_walk(void)
                                                   d_tests_expr_eval,
                                                   &eval,
                                                   0u,
-                                                  &value) == 0) &&
+                                                  &value) == 0)  &&
                                (value == -5L) ),
                              "a fold computes",
                              __LINE__);
@@ -389,7 +390,7 @@ d_tests_expr_fold_walk(void)
                              &s,
                              "1 < 2 < 3",
                              0u);
-    ok = d_tests_expr_expect(( (ok)                             &&
+    ok = d_tests_expr_expect(( (ok)                              &&
                                (d_parse_expr_fold(&run.term,
                                                   run.result.root,
                                                   sizeof(long),
@@ -398,8 +399,8 @@ d_tests_expr_fold_walk(void)
                                                   d_tests_expr_eval,
                                                   &eval,
                                                   0u,
-                                                  &value) == 0) &&
-                               (value == 1L)                    &&
+                                                  &value) == 0)  &&
+                               (value == 1L)                     &&
                                (eval.leaves == 3u) ),
                              "a shared operand is folded once",
                              __LINE__);
@@ -433,7 +434,7 @@ d_tests_expr_fold_walk(void)
                              &s,
                              "1 +",
                              0u);
-    ok = d_tests_expr_expect(( (ok)                                         &&
+    ok = d_tests_expr_expect(( (ok)                                          &&
                                (d_parse_expr_fold(
                                     &run.term,
                                     run.result.root,
@@ -443,7 +444,7 @@ d_tests_expr_fold_walk(void)
                                     d_tests_expr_eval,
                                     &eval,
                                     0u,
-                                    &value) == D_PARSE_EXPR_FOLD_HAS_HOLES) &&
+                                    &value) == D_PARSE_EXPR_FOLD_HAS_HOLES)  &&
                                (d_parse_expr_fold(&run.term,
                                                   run.result.root,
                                                   sizeof(long),
@@ -452,16 +453,16 @@ d_tests_expr_fold_walk(void)
                                                   d_tests_expr_eval,
                                                   &eval,
                                                   D_PARSE_EXPR_FOLD_HOLES,
-                                                  &value) == 0)             &&
+                                                  &value) == 0)              &&
                                (value == 1L) ),
                              "holes are folded only when asked",
                              __LINE__);
-    ok = d_tests_expr_expect(( (ok)                          &&
+    ok = d_tests_expr_expect(( (ok)                           &&
                                (d_parse_expr_walk(&run.term,
                                                   run.result.root,
                                                   d_tests_expr_skip_all,
                                                   NULL,
-                                                  &entered)) &&
+                                                  &entered))  &&
                                (entered == 1) ),
                              "a skip leaves the children unvisited",
                              __LINE__);
@@ -515,8 +516,8 @@ d_tests_expr_locate(void)
                             WHERE[i][0],
                             &line,
                             &column);
-        ok = d_tests_expr_expect(( (ok)                  &&
-                                   (line == WHERE[i][1]) &&
+        ok = d_tests_expr_expect(( (ok)                   &&
+                                   (line == WHERE[i][1])  &&
                                    (column == WHERE[i][2]) ),
                                  "a line and a column",
                                  __LINE__);

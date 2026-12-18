@@ -55,8 +55,8 @@ void d_memswap(
     uint64_t word64;
 
     // nothing to exchange, or nothing to exchange it with
-    if ( (!_first)          ||
-         (!_second)         ||
+    if ( (!_first)   ||
+         (!_second)  ||
          (_first == _second) )
     {
         return;

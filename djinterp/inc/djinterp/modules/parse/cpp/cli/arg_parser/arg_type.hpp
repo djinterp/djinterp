@@ -2676,8 +2676,8 @@ int internal::DConversionFailure::operator()(
     const char* const words = internal::exception_words(_exception);
 
     // the exception's own words, when it has any and a reason is asked for
-    if ( (words != D_NULLPTR)               &&
-         (m_context != D_NULLPTR)           &&
+    if ( (words != D_NULLPTR)      &&
+         (m_context != D_NULLPTR)  &&
          (m_context->message != D_NULLPTR) )
     {
         (void)d_arg_buffer_append_cstr(m_context->message,
@@ -2976,8 +2976,8 @@ int internal::DContainerFill<Container>::single(
         return D_ARG_OK;
     }
 
-    const bool skip_remaining = ( (m_count == 2u)                  &&
-                                  (DText(m_values[0]) == "{}")      &&
+    const bool skip_remaining = ( (m_count == 2u)               &&
+                                  (DText(m_values[0]) == "{}")  &&
                                   (internal::is_separator(m_values[1])) );
 
     // each value an element, converted as its own type converts
@@ -2986,12 +2986,12 @@ int internal::DContainerFill<Container>::single(
          ++index)
     {
         element_type element   = element_type();
-        const int    converted = d_arg_convert(
-            _element,
-            &m_values[index],
-            1u,
-            type_traits<element_type>::target(element),
-            m_context);
+        const int    converted =
+            d_arg_convert(_element,
+                          &m_values[index],
+                          1u,
+                          type_traits<element_type>::target(element),
+                          m_context);
 
         // an element that does not convert fails the container
         if (converted != D_ARG_OK)
@@ -3038,12 +3038,12 @@ int internal::DContainerFill<Container>::grouped(
         }
 
         element_type element   = element_type();
-        const int    converted = d_arg_convert(
-            _element,
-            &m_values[index],
-            taken,
-            type_traits<element_type>::target(element),
-            m_context);
+        const int    converted =
+            d_arg_convert(_element,
+                          &m_values[index],
+                          taken,
+                          type_traits<element_type>::target(element),
+                          m_context);
 
         // an element that does not convert fails the container
         if (converted != D_ARG_OK)
@@ -3327,13 +3327,13 @@ int internal::DTupleWalk<Tuple, Index, Size>::convert(
     const std::size_t         taken      = ((_count - _at) < wanted)
                                            ? (_count - _at)
                                            : wanted;
-    const int                 converted  = d_arg_convert(
-        descriptor,
-        &_values[_at],
-        taken,
-        type_traits<part_type>::target(
-            internal::tuple_part<Tuple, Index>::get(_target)),
-        _context);
+    const int                 converted  =
+        d_arg_convert(descriptor,
+                      &_values[_at],
+                      taken,
+                      type_traits<part_type>::target(
+                          internal::tuple_part<Tuple, Index>::get(_target)),
+                      _context);
 
     return (converted == D_ARG_OK)
            ? internal::DTupleWalk<Tuple, Index + 1u, Size>::convert(
@@ -4197,12 +4197,12 @@ int internal::DDurationFill<Duration>::operator()() const
 
     const ::dj_arg_convert_context quiet = internal::quiet_context(m_context);
     count_type                    count = count_type();
-    const int                     read  = d_arg_convert(
-        type_traits<count_type>::descriptor(),
-        &value,
-        1u,
-        type_traits<count_type>::target(count),
-        &quiet);
+    const int                     read  =
+        d_arg_convert(type_traits<count_type>::descriptor(),
+                      &value,
+                      1u,
+                      type_traits<count_type>::target(count),
+                      &quiet);
 
     // the count made into the duration
     if (read == D_ARG_OK)
@@ -4421,12 +4421,12 @@ int internal::widen_text(
 {
     std::vector<wchar_t> units(_text.size());
     std::size_t          needed = 0u;
-    const int            result = d_arg_wide_from_utf8(
-                                      _text.data(),
-                                      _text.size(),
-                                      units.empty() ? D_NULLPTR : &units[0],
-                                      units.size(),
-                                      &needed);
+    const int            result =
+        d_arg_wide_from_utf8(_text.data(),
+                             _text.size(),
+                             units.empty() ? D_NULLPTR : &units[0],
+                             units.size(),
+                             &needed);
 
     // the units, when the text converted
     if (result == D_ARG_OK)
@@ -4708,12 +4708,12 @@ int internal::enum_convert(
     typedef typename internal::enum_number<Type>::type number_type;
 
     number_type number    = number_type();
-    const int   converted = d_arg_convert(
-        type_traits<number_type>::descriptor(),
-        _values,
-        _count,
-        &number,
-        _context);
+    const int   converted =
+        d_arg_convert(type_traits<number_type>::descriptor(),
+                      _values,
+                      _count,
+                      &number,
+                      _context);
 
     (void)_type;
 

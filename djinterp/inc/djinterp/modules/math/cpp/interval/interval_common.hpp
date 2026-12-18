@@ -43,15 +43,15 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own: it compiles at every level from ISO strict C++98, as
-* interval_common.hpp says; its operations are constant expressions from C++14,
-* as the C core's kernels are.
+*   None: no knob of its own changes it. It compiles at every level from ISO
+* strict C++98, as interval_common.hpp says; its operations are constant
+* expressions from C++14, as the C core's kernels are.
 *
 *
 * path:      /inc/djinterp/modules/math/cpp/interval/interval_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -95,7 +95,7 @@ TABLE OF CONTENTS
 #include "../../../../cpp/djinterp.hpp"  // framework root
 // the C core: dj_interval_imax,
 #include "../../c/interval/interval_float.h"
-#if (defined(__cplusplus))
+#if defined(__cplusplus)
     #include "../../../../../re_std/cpp/cfloat/cfloat.hpp"
 #endif
                                           // _umax, _f, _d, _ld

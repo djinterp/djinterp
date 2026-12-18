@@ -38,11 +38,11 @@ d_tests_tls_view_pair(
     enum dj_tls_error                client = D_TLS_OK;
     enum dj_tls_error                server = D_TLS_OK;
 
-    return ( (world)                              &&
+    return ( (world)                               &&
              (d_tests_tls_pair_open(_pair,
                                     &world->client,
                                     &world->server,
-                                    "localhost")) &&
+                                    "localhost"))  &&
              (d_tests_tls_pair_handshake(_pair,
                                          &client,
                                          &server)) );
@@ -96,34 +96,34 @@ d_tests_tls_view_transfers(
 
     const bool ready = d_tests_tls_view_pair(&pair);
     const bool moved =
-        ( (ready)                                        &&
+        ( (ready)                                         &&
           (d_tests_tls_view_is(d_net_connection_read(&pair.server.base,
                                                      read,
                                                      8u),
                                0u,
-                               D_NET_ERROR_WOULD_BLOCK)) &&
+                               D_NET_ERROR_WOULD_BLOCK))  &&
           (d_net_write_all(&pair.client.base,
                            "over tls",
                            8u,
-                           NULL) == D_NET_OK)            &&
+                           NULL) == D_NET_OK)             &&
           (d_net_read_exactly(&pair.server.base,
                               read,
                               8u,
-                              NULL) == D_NET_OK)         &&
+                              NULL) == D_NET_OK)          &&
           (memcmp(read,
                   "over tls",
                   8u) == 0) );
     const bool framed =
-        ( (moved)                                          &&
+        ( (moved)                                           &&
           (d_net_write_frame(&pair.server.base,
                              frame,
                              sizeof(frame),
-                             D_NET_FRAME_MAX) == D_NET_OK) &&
+                             D_NET_FRAME_MAX) == D_NET_OK)  &&
           (d_net_read_frame(&pair.client.base,
                             read,
                             sizeof(read),
-                            &length) == D_NET_OK)          &&
-          (length == sizeof(frame))                        &&
+                            &length) == D_NET_OK)           &&
+          (length == sizeof(frame))                         &&
           (memcmp(read,
                   frame,
                   sizeof(frame)) == 0) );
@@ -156,36 +156,36 @@ d_tests_tls_view_ends(
     bool                     result = true;
 
     const bool ended =
-        ( (d_tests_tls_view_pair(&pair))                     &&
-          (d_tls_session_shutdown(&pair.server) == D_TLS_OK) &&
+        ( (d_tests_tls_view_pair(&pair))                      &&
+          (d_tls_session_shutdown(&pair.server) == D_TLS_OK)  &&
           (d_tests_tls_view_is(d_net_connection_read(&pair.client.base,
                                                      &byte,
                                                      1u),
                                0u,
-                               D_NET_OK))                    &&
+                               D_NET_OK))                     &&
           (d_tests_tls_view_is(d_net_connection_read(&pair.client.base,
                                                      &byte,
                                                      1u),
                                0u,
-                               D_NET_OK))                    &&
+                               D_NET_OK))                     &&
           (d_net_connection_is_open(&pair.client.base)) );
 
     d_net_connection_close(&pair.client.base);
     d_net_connection_close(&pair.client.base);
 
     const bool closed =
-        ( (ended)                                        &&
-          (!d_net_connection_is_open(&pair.client.base)) &&
+        ( (ended)                                         &&
+          (!d_net_connection_is_open(&pair.client.base))  &&
           (d_tests_tls_view_is(d_net_connection_read(&pair.client.base,
                                                      &byte,
                                                      1u),
                                0u,
-                               D_NET_ERROR_CLOSED))      &&
+                               D_NET_ERROR_CLOSED))       &&
           (d_tests_tls_view_is(d_net_connection_write(&pair.client.base,
                                                       "x",
                                                       1u),
                                0u,
-                               D_NET_ERROR_CLOSED))      &&
+                               D_NET_ERROR_CLOSED))       &&
           (d_net_connection_shutdown(&pair.client.base,
                                      D_NET_SHUTDOWN_BOTH) ==
            D_NET_ERROR_CLOSED) );
@@ -198,13 +198,13 @@ d_tests_tls_view_ends(
                                                  D_NET_PIPE_B));
 
     const bool truncated =
-        ( (ready)                                                        &&
+        ( (ready)                                                         &&
           (d_tests_tls_view_is(d_net_connection_read(&pair.client.base,
                                                      &byte,
                                                      1u),
                                0u,
-                               D_NET_ERROR_CLOSED))                      &&
-          (d_tls_session_failure(&pair.client) == D_TLS_ERROR_TRUNCATED) &&
+                               D_NET_ERROR_CLOSED))                       &&
+          (d_tls_session_failure(&pair.client) == D_TLS_ERROR_TRUNCATED)  &&
           (!d_net_connection_is_open(&pair.client.base)) );
 
     d_tests_tls_pair_close(&pair);
@@ -298,13 +298,13 @@ d_tests_tls_view_failures(
                                                output,
                                                0u);
     const bool stalled =
-        ( (again)                                                    &&
+        ( (again)                                                     &&
           (d_tests_tls_view_is(d_net_connection_write(&session.base,
                                                       "x",
                                                       1u),
                                0u,
-                               D_NET_ERROR_UNKNOWN))                 &&
-          (d_tls_session_failure(&session) == D_TLS_ERROR_TRANSPORT) &&
+                               D_NET_ERROR_UNKNOWN))                  &&
+          (d_tls_session_failure(&session) == D_TLS_ERROR_TRANSPORT)  &&
           (d_tls_session_transport_error(&session) == D_NET_OK) );
 
     d_tls_session_destroy(&session);
@@ -376,9 +376,9 @@ d_tests_tls_view_ownership(
     d_net_connection_close(&pair.client.base);
 
     const bool borrowed =
-        ( (borrowed_ready)                                                &&
+        ( (borrowed_ready)                                                 &&
           (d_net_connection_is_open(d_net_pipe_connection(&pair.pipe,
-                                                          D_NET_PIPE_A))) &&
+                                                          D_NET_PIPE_A)))  &&
           (d_tls_session_read(&pair.server,
                               &byte,
                               1u,
@@ -395,9 +395,9 @@ d_tests_tls_view_ownership(
     d_net_connection_close(&pair.client.base);
 
     const bool owned =
-        ( (owned_ready)                                                    &&
+        ( (owned_ready)                                                     &&
           (!d_net_connection_is_open(d_net_pipe_connection(&pair.pipe,
-                                                           D_NET_PIPE_A))) &&
+                                                           D_NET_PIPE_A)))  &&
           (d_tls_session_read(&pair.server,
                               &byte,
                               1u,
@@ -408,11 +408,11 @@ d_tests_tls_view_ownership(
     return ( (D_TESTS_NET_ASSERT(borrowed,
                                  "session views",
                                  "a borrowed transport outlives the view",
-                                 _suite)) &&
+                                 _suite))  &&
              (D_TESTS_NET_ASSERT(owned,
                                  "session views",
                                  "an owned transport closes with it",
-                                 _suite)) &&
+                                 _suite))  &&
              (D_TESTS_NET_ASSERT(d_tests_tls_view_closed_once(),
                                  "session views",
                                  "an owned transport closes once",
@@ -441,11 +441,11 @@ d_tests_tls_view_failed_shutdown(void)
     mock.read_error = D_NET_ERROR_TIMED_OUT;
 
     const bool refused =
-        ( (made)                                                       &&
-          (d_tls_session_handshake(&session) == D_TLS_ERROR_TRANSPORT) &&
+        ( (made)                                                        &&
+          (d_tls_session_handshake(&session) == D_TLS_ERROR_TRANSPORT)  &&
           (d_net_connection_shutdown(&session.base,
                                      D_NET_SHUTDOWN_WRITE) ==
-           D_NET_ERROR_TIMED_OUT)                                      &&
+           D_NET_ERROR_TIMED_OUT)                                       &&
           (mock.shutdowns == 0u) );
 
     d_tls_session_destroy(&session);
@@ -474,20 +474,20 @@ d_tests_tls_view_shutdown(
     size_t                   count = 0u;
 
     const bool written =
-        ( (d_tests_tls_view_pair(&pair))                                &&
+        ( (d_tests_tls_view_pair(&pair))                                 &&
           (d_net_connection_shutdown(&pair.client.base,
-                                     D_NET_SHUTDOWN_WRITE) == D_NET_OK) &&
+                                     D_NET_SHUTDOWN_WRITE) == D_NET_OK)  &&
           (d_tls_session_read(&pair.server,
                               &byte,
                               1u,
-                              &count) == D_TLS_ERROR_CLOSED)            &&
+                              &count) == D_TLS_ERROR_CLOSED)             &&
           (d_tests_tls_view_is(d_net_connection_read(
                                    d_net_pipe_connection(&pair.pipe,
                                                          D_NET_PIPE_B),
                                    &byte,
                                    1u),
                                0u,
-                               D_NET_OK))                               &&
+                               D_NET_OK))                                &&
           (d_tests_tls_view_is(d_net_connection_write(&pair.client.base,
                                                       "x",
                                                       1u),
@@ -497,14 +497,14 @@ d_tests_tls_view_shutdown(
     d_tests_tls_pair_close(&pair);
 
     const bool read =
-        ( (d_tests_tls_view_pair(&pair))                               &&
+        ( (d_tests_tls_view_pair(&pair))                                &&
           (d_net_connection_shutdown(&pair.client.base,
-                                     D_NET_SHUTDOWN_READ) == D_NET_OK) &&
+                                     D_NET_SHUTDOWN_READ) == D_NET_OK)  &&
           (d_tests_tls_view_is(d_net_connection_read(&pair.client.base,
                                                      &byte,
                                                      1u),
                                0u,
-                               D_NET_ERROR_CLOSED))                    &&
+                               D_NET_ERROR_CLOSED))                     &&
           (d_tls_session_failure(&pair.client) == D_TLS_ERROR_TRUNCATED) );
 
     d_tests_tls_pair_close(&pair);
@@ -512,11 +512,11 @@ d_tests_tls_view_shutdown(
     return ( (D_TESTS_NET_ASSERT(written,
                                  "session views",
                                  "WRITE sends close_notify",
-                                 _suite)) &&
+                                 _suite))  &&
              (D_TESTS_NET_ASSERT(read,
                                  "session views",
                                  "READ reaches the transport",
-                                 _suite)) &&
+                                 _suite))  &&
              (D_TESTS_NET_ASSERT(d_tests_tls_view_failed_shutdown(),
                                  "session views",
                                  "a failed session answers with its failure",
@@ -545,24 +545,24 @@ d_tests_tls_view_destroyed(
     d_net_connection_close(&pair.client.base);
 
     const bool closed =
-        ( (ready)                                                   &&
-          (!d_net_connection_is_open(&pair.client.base))            &&
+        ( (ready)                                                    &&
+          (!d_net_connection_is_open(&pair.client.base))             &&
           (d_tests_tls_view_is(d_net_connection_read(&pair.client.base,
                                                      &byte,
                                                      1u),
                                0u,
-                               D_NET_ERROR_CLOSED))                 &&
+                               D_NET_ERROR_CLOSED))                  &&
           (d_tests_tls_view_is(d_net_connection_write(&pair.client.base,
                                                       "x",
                                                       1u),
                                0u,
-                               D_NET_ERROR_CLOSED))                 &&
+                               D_NET_ERROR_CLOSED))                  &&
           (d_net_connection_shutdown(&pair.client.base,
                                      D_NET_SHUTDOWN_WRITE) ==
-           D_NET_ERROR_CLOSED)                                      &&
+           D_NET_ERROR_CLOSED)                                       &&
           (!d_net_connection_remote_endpoint(&pair.client.base,
-                                             &address))             &&
-          (d_tls_session_transport_error(&pair.client) == D_NET_OK) &&
+                                             &address))              &&
+          (d_tls_session_transport_error(&pair.client) == D_NET_OK)  &&
           (d_tls_session_failure(&pair.client) == D_TLS_OK) );
 
     return D_TESTS_NET_ASSERT(closed,
@@ -593,16 +593,16 @@ d_tests_tls_view_endpoints(
                           true);
 
     const bool passed =
-        ( (world)                                      &&
+        ( (world)                                       &&
           (d_tls_session_init(&session,
                               &world->client,
                               &mock.base,
-                              host) == D_TLS_OK)       &&
+                              host) == D_TLS_OK)        &&
           (d_net_connection_remote_endpoint(&session.base,
-                                            &address)) &&
+                                            &address))  &&
           (strcmp(address.host,
-                  "192.0.2.1") == 0)                   &&
-          (address.port == 80u)                        &&
+                  "192.0.2.1") == 0)                    &&
+          (address.port == 80u)                         &&
           (!d_net_connection_local_endpoint(&session.base,
                                             &address)) );
 
@@ -678,20 +678,20 @@ d_tests_tls_nested(
     const struct dj_pack_text        none         = { "", 0u };
 
     const bool nested =
-        ( (d_tests_tls_view_pair(&outer))               &&
+        ( (d_tests_tls_view_pair(&outer))                &&
           (d_tls_session_init(&inner_client,
                               &world->client,
                               &outer.client.base,
-                              host) == D_TLS_OK)        &&
+                              host) == D_TLS_OK)         &&
           (d_tls_session_init(&inner_server,
                               &world->server,
                               &outer.server.base,
-                              none) == D_TLS_OK)        &&
+                              none) == D_TLS_OK)         &&
           (d_tests_tls_nested_handshake(&inner_client,
-                                        &inner_server)) &&
+                                        &inner_server))  &&
           (d_tests_tls_pair_move(&inner_client,
                                  &inner_server,
-                                 20000u))               &&
+                                 20000u))                &&
           (outer.client.bytes_out > 20000u) );
 
     d_tls_session_destroy(&inner_client);

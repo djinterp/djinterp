@@ -34,8 +34,8 @@
 // _WIN32_WINNT
 //   knob (Windows'): Vista's API at least, for WSAPoll, where nothing asked
 // for more; it precedes every include.
-#if ( (defined(_WIN32)) &&                                                    \
-      (!defined(_WIN32_WINNT)) )
+#if ( defined(_WIN32) &&                                                      \
+      !defined(_WIN32_WINNT) )
     #define _WIN32_WINNT 0x0600
 #endif  // _WIN32
 // WIN32_LEAN_AND_MEAN, NOMINMAX
@@ -442,10 +442,22 @@ bool d_tests_mariadb_core_under_tls(
     Connection& _db
 )
 {
-    auto status = _db.execute_query("SHOW SESSION STATUS LIKE 'Ssl_cipher'");
+    db::DResult<db::buffered_result_set> status =
+        _db.execute_query("SHOW SESSION STATUS LIKE 'Ssl_cipher'");
 
-    return ( (status->next()) &&
-             (!status->get_string(1u).value_or("").empty()) );
+    // no row, or no answer: not under TLS, as far as can be told
+    if ( (!status) ||
+         (!status->next()) )
+    {
+        return false;
+    }
+
+    const db::DResult<std::optional<std::string>> cipher =
+        status->get_string(1u);
+
+    return ( (cipher)               &&
+             (cipher->has_value())  &&
+             (!(*cipher)->empty()) );
 }
 
 /*
@@ -458,8 +470,8 @@ void fresh_database(
     const std::string& _name
 )
 {
-    _setup.execute("DROP DATABASE IF EXISTS " + _name);
-    _setup.execute("CREATE DATABASE " + _name);
+    D_TESTS_DB_CORE_OK(_setup.execute("DROP DATABASE IF EXISTS " + _name));
+    D_TESTS_DB_CORE_MUST(_setup.execute("CREATE DATABASE " + _name));
 
     return;
 }
@@ -491,75 +503,70 @@ void d_tests_mariadb_core_family(
     std::printf("the family's members\n");
 
     D_TESTS_DB_CORE_CHECK(_db.get_charset() == "utf8mb4");
-    _db.set_charset("latin1");
+    D_TESTS_DB_CORE_OK(_db.set_charset("latin1"));
     D_TESTS_DB_CORE_CHECK(_db.get_charset() == "latin1");
-    _db.set_charset("utf8mb4");
+    D_TESTS_DB_CORE_OK(_db.set_charset("utf8mb4"));
     D_TESTS_DB_CORE_CHECK(_db.escape_string("it's") == "it\\'s");
-    D_TESTS_DB_CORE_THROWS((void)_db.escape_string(std::string("a\0", 2)),
-                           db::query_exception,
-                           D_DB_INVALID_ARGUMENT);
+    D_TESTS_DB_CORE_FAILS(_db.escape_string(std::string("a\0", 2)),
+                          query,
+                          D_DB_INVALID_ARGUMENT);
 
     // the database, diagnostics
-    _db.use_database("information_schema");
+    D_TESTS_DB_CORE_OK(_db.use_database("information_schema"));
     D_TESTS_DB_CORE_CHECK( (_db.get_database_name() == "information_schema") &&
                            (_db.get_mysql_config().base.database ==
                             "information_schema") );
-    _db.use_database(_database);
-    D_TESTS_DB_CORE_CHECK(!_db.get_stat().empty());
+    D_TESTS_DB_CORE_OK(_db.use_database(_database));
+    D_TESTS_DB_CORE_CHECK(!D_TESTS_DB_CORE_MUST(_db.get_stat()).empty());
     D_TESTS_DB_CORE_CHECK(_db.get_thread_id() > 0ul);
-    (void)_db.execute_query("SELECT CAST('x' AS SIGNED)");
+    D_TESTS_DB_CORE_OK(_db.execute_query("SELECT CAST('x' AS SIGNED)"));
     D_TESTS_DB_CORE_CHECK(_db.get_warning_count() >= 1u);
-    _db.execute("SELECT 1");
+    D_TESTS_DB_CORE_OK(_db.execute("SELECT 1"));
     D_TESTS_DB_CORE_CHECK(_db.get_sqlstate() == "00000");
 
     // the storage engine
     D_TESTS_DB_CORE_CHECK(_db.get_engine() == "InnoDB");
-    _db.set_engine("MyISAM");
+    D_TESTS_DB_CORE_OK(_db.set_engine("MyISAM"));
     D_TESTS_DB_CORE_CHECK(_db.get_engine() == "MyISAM");
-    D_TESTS_DB_CORE_THROWS_ANY(_db.set_engine("No'Such"),
-                               db::query_exception);
-    _db.set_engine("InnoDB");
+    D_TESTS_DB_CORE_FAILS_ANY(_db.set_engine("No'Such"), query);
+    D_TESTS_DB_CORE_OK(_db.set_engine("InnoDB"));
 
     // scripts
-    _db.execute_script("CREATE TABLE script_t (x INT); "
-                       "INSERT INTO script_t VALUES (1); "
-                       "INSERT INTO script_t VALUES (2)");
-    D_TESTS_DB_CORE_CHECK(std::get<re_std::int64_t>(*_db.execute_scalar(
-                              "SELECT COUNT(*) FROM script_t")) == 2);
-
-    try
-    {
+    D_TESTS_DB_CORE_OK(_db.execute_script("CREATE TABLE script_t (x INT); "
+                                          "INSERT INTO script_t VALUES (1); "
+                                          "INSERT INTO script_t VALUES (2)"));
+    D_TESTS_DB_CORE_CHECK(
+        core::scalar(_db, "SELECT COUNT(*) FROM script_t") == 2);
+    D_TESTS_DB_CORE_FAILS(
         _db.execute_script("INSERT INTO script_t VALUES (3); SELEC 1; "
-                           "INSERT INTO script_t VALUES (4)");
-        D_TESTS_DB_CORE_CHECK(false);
-    }
-    catch (const db::query_exception& e)
-    {
-        D_TESTS_DB_CORE_CHECK(e.error_code() == ER_PARSE_ERROR);
-    }
-
-    D_TESTS_DB_CORE_CHECK(std::get<re_std::int64_t>(*_db.execute_scalar(
-                              "SELECT COUNT(*) FROM script_t")) == 3);
+                           "INSERT INTO script_t VALUES (4)"),
+        query,
+        ER_PARSE_ERROR);
+    D_TESTS_DB_CORE_CHECK(
+        core::scalar(_db, "SELECT COUNT(*) FROM script_t") == 3);
     D_TESTS_DB_CORE_CHECK( (_db.next_result() == -1) &&
                            (!_db.more_results()) );
 
     // levels and auto-commit
     D_TESTS_DB_CORE_CHECK(_db.get_isolation_level() ==
                           db::isolation_level::repeatable_read);
-    _db.set_isolation_level(db::isolation_level::read_committed);
-    _db.begin_transaction(db::isolation_level::serializable);
-    _db.rollback();
+    D_TESTS_DB_CORE_OK(
+        _db.set_isolation_level(db::isolation_level::read_committed));
+    D_TESTS_DB_CORE_OK(
+        _db.begin_transaction(db::isolation_level::serializable));
+    D_TESTS_DB_CORE_OK(_db.rollback());
     D_TESTS_DB_CORE_CHECK(_db.get_isolation_level() ==
                           db::isolation_level::read_committed);
-    _db.set_isolation_level(db::isolation_level::repeatable_read);
-    _db.set_auto_commit(false);
-    D_TESTS_DB_CORE_CHECK(!_db.get_auto_commit());
-    _db.set_autocommit(true);
-    D_TESTS_DB_CORE_CHECK(_db.get_auto_commit());
+    D_TESTS_DB_CORE_OK(
+        _db.set_isolation_level(db::isolation_level::repeatable_read));
+    D_TESTS_DB_CORE_OK(_db.set_auto_commit(false));
+    D_TESTS_DB_CORE_CHECK(_db.get_auto_commit() == false);
+    D_TESTS_DB_CORE_OK(_db.set_autocommit(true));
+    D_TESTS_DB_CORE_CHECK(_db.get_auto_commit() == true);
 
     // the schema, the face, the handle
-    D_TESTS_DB_CORE_CHECK( (_db.has_table("core_t")) &&
-                           (!_db.has_table("nope")) );
+    D_TESTS_DB_CORE_CHECK( (_db.has_table("core_t") == true) &&
+                           (_db.has_table("nope") == false) );
     D_TESTS_DB_CORE_CHECK(_db.list_tables() ==
                           (std::vector<std::string>{ "core_t",
                                                      "script_t" }));
@@ -580,7 +587,7 @@ variable.
   - where the server and the client have the reset: a fresh session - no
     transaction, user variables gone - with the database kept, the init
     command run again, and the statements prepared before closed; where
-    not, query_exception with D_DB_UNSUPPORTED, nothing changed
+    not, a query failure with D_DB_UNSUPPORTED, nothing changed
   - where they have tracking: a variable the session asks for, with its
     value; nothing for a SELECT; where not, D_DB_UNSUPPORTED
 */
@@ -599,7 +606,7 @@ void d_tests_mariadb_core_session(
 
     D_TESTS_DB_CORE_CHECK( (!session.supports_reset_connection()) &&
                            (!session.supports_session_tracking()) );
-    session.connect();
+    D_TESTS_DB_CORE_OK(session.connect());
 
     const bool resets =
         session.get_face().supports(D_MARIADB_FEATURE_RESET_CONNECTION);
@@ -610,56 +617,55 @@ void d_tests_mariadb_core_session(
                            (session.supports_session_tracking() == tracks) );
 
     // a session with something to lose
-    session.execute("SET @core_init = 7, @core_kept = 1");
+    D_TESTS_DB_CORE_OK(session.execute("SET @core_init = 7, @core_kept = 1"));
 
-    auto prepared = session.prepare("SELECT 1");
+    auto prepared = D_TESTS_DB_CORE_MUST(session.prepare("SELECT 1"));
 
-    session.begin_transaction();
+    D_TESTS_DB_CORE_OK(session.begin_transaction());
 
     if (resets)
     {
-        session.reset_connection();
+        D_TESTS_DB_CORE_OK(session.reset_connection());
         D_TESTS_DB_CORE_CHECK( (session.is_connected()) &&
                                (!session.in_transaction()) );
-        D_TESTS_DB_CORE_CHECK(std::get<re_std::int64_t>(*session.execute_scalar(
-                                  "SELECT @core_init")) == 42);
-        D_TESTS_DB_CORE_CHECK(std::holds_alternative<std::monostate>(
-                                  *session.execute_scalar(
-                                      "SELECT @core_kept")));
-        D_TESTS_DB_CORE_CHECK(std::get<std::string>(*session.execute_scalar(
-                                  "SELECT DATABASE()")) == _database);
-        D_TESTS_DB_CORE_THROWS_ANY((void)prepared->execute_query(),
-                                   db::exception);
+        D_TESTS_DB_CORE_CHECK(core::scalar(session, "SELECT @core_init") ==
+                              42);
+        D_TESTS_DB_CORE_CHECK(session.execute_scalar("SELECT @core_kept") ==
+                              db::value());
+        D_TESTS_DB_CORE_CHECK(
+            core::scalar_text(session, "SELECT DATABASE()") == _database);
+        D_TESTS_DB_CORE_FAILED(prepared->execute_query());
     }
     else
     {
-        D_TESTS_DB_CORE_THROWS(session.reset_connection(),
-                               db::query_exception,
-                               D_DB_UNSUPPORTED);
+        D_TESTS_DB_CORE_FAILS(session.reset_connection(),
+                              query,
+                              D_DB_UNSUPPORTED);
         D_TESTS_DB_CORE_CHECK(session.in_transaction());
-        session.rollback();
+        D_TESTS_DB_CORE_OK(session.rollback());
     }
 
     if (tracks)
     {
-        session.execute("SET SESSION session_track_system_variables = "
-                        "'time_zone'");
-        session.execute("SET SESSION time_zone = '+02:00'");
+        D_TESTS_DB_CORE_OK(session.execute(
+            "SET SESSION session_track_system_variables = 'time_zone'"));
+        D_TESTS_DB_CORE_OK(session.execute("SET SESSION time_zone = '+02:00'"));
         D_TESTS_DB_CORE_CHECK(
             session.get_session_track_info(
                 mysql::mysql_session_track::system_variables) ==
             (std::vector<std::string>{ "time_zone", "+02:00" }));
-        (void)session.execute_query("SELECT 1");
+        D_TESTS_DB_CORE_OK(session.execute_query("SELECT 1"));
         D_TESTS_DB_CORE_CHECK(
             session.get_session_track_info(
-                mysql::mysql_session_track::system_variables).empty());
+                mysql::mysql_session_track::system_variables) ==
+            std::vector<std::string>());
     }
     else
     {
-        D_TESTS_DB_CORE_THROWS(
-            (void)session.get_session_track_info(
+        D_TESTS_DB_CORE_FAILS(
+            session.get_session_track_info(
                 mysql::mysql_session_track::schema),
-            db::query_exception,
+            query,
             D_DB_UNSUPPORTED);
     }
 
@@ -671,7 +677,7 @@ d_tests_mariadb_core_connecting
   Connecting: what the server refuses, what core/db refuses, and the
 client's flags.
   Tests the following:
-  - a wrong password: connection_exception with 1045, in the server's words
+  - a wrong password: a connection failure with 1045, in the server's words
   - multi_statements, and a custom option the client has no keyword for,
     refused with D_DB_UNSUPPORTED; a URI's scheme passes
   - found_rows makes an UPDATE count the rows it matched
@@ -692,24 +698,19 @@ void d_tests_mariadb_core_connecting(
 
     Connection refused(wrong);
 
-    try
-    {
-        refused.connect();
-        D_TESTS_DB_CORE_CHECK(false);
-    }
-    catch (const db::connection_exception& e)
-    {
-        D_TESTS_DB_CORE_CHECK( (e.error_code() == ER_ACCESS_DENIED) &&
-                               (std::string(e.what()).find(
-                                    "Access denied") != std::string::npos) );
-    }
+    const db::DResult<void> denied = refused.connect();
+
+    D_TESTS_DB_CORE_FAILS(denied, connection, ER_ACCESS_DENIED);
+    D_TESTS_DB_CORE_CHECK( (!denied) &&
+                           (denied.error().m_message.find(
+                                "Access denied") != std::string::npos) );
 
     mysql::mysql_connect_config several = family_config(_database);
 
     several.multi_statements = true;
-    D_TESTS_DB_CORE_THROWS(Connection(several).connect(),
-                           db::connection_exception,
-                           D_DB_UNSUPPORTED);
+    D_TESTS_DB_CORE_FAILS(Connection(several).connect(),
+                          connection,
+                          D_DB_UNSUPPORTED);
 
     db::connection_config optioned = server_config(_database);
 
@@ -717,12 +718,12 @@ void d_tests_mariadb_core_connecting(
 
     Connection schemed(optioned);
 
-    schemed.connect();
+    D_TESTS_DB_CORE_OK(schemed.connect());
     D_TESTS_DB_CORE_CHECK(schemed.is_connected());
     optioned.custom_options["ssl-mode"] = "REQUIRED";
-    D_TESTS_DB_CORE_THROWS(Connection(optioned).connect(),
-                           db::connection_exception,
-                           D_DB_UNSUPPORTED);
+    D_TESTS_DB_CORE_FAILS(Connection(optioned).connect(),
+                          connection,
+                          D_DB_UNSUPPORTED);
 
     // found rows
     Connection counting(family_config(_database));
@@ -730,33 +731,32 @@ void d_tests_mariadb_core_connecting(
     counting.add_client_flag(mysql::mysql_client_flag::found_rows);
     D_TESTS_DB_CORE_CHECK(counting.has_client_flag(
                               mysql::mysql_client_flag::found_rows));
-    counting.connect();
-    D_TESTS_DB_CORE_CHECK(counting.execute_update(
-                              "UPDATE core_t SET small = small") > 0);
+    D_TESTS_DB_CORE_OK(counting.connect());
+    D_TESTS_DB_CORE_CHECK(D_TESTS_DB_CORE_MUST(counting.execute_update(
+                              "UPDATE core_t SET small = small")) > 0);
 
     // changing user
     const db::connection_config same = server_config(_database);
 
-    counting.change_user(same.username, same.password, _database);
+    D_TESTS_DB_CORE_OK(
+        counting.change_user(same.username, same.password, _database));
     D_TESTS_DB_CORE_CHECK(counting.is_connected());
 
-    try
-    {
+    const db::DResult<void> changed =
         counting.change_user(same.username, "not the password", "");
-        D_TESTS_DB_CORE_CHECK(false);
-    }
-    catch (const db::connection_exception& e)
+
+    // MariaDB keeps the connection, a query failure; MySQL closes it, a
+    // connection failure
+    if (_mariadb)
     {
-        D_TESTS_DB_CORE_CHECK( (!_mariadb) &&
-                               (e.error_code() == ER_ACCESS_DENIED) &&
-                               (counting.get_state() ==
-                                db::DConnectionState::error) );
+        D_TESTS_DB_CORE_FAILS(changed, query, ER_ACCESS_DENIED);
+        D_TESTS_DB_CORE_CHECK(counting.is_connected());
     }
-    catch (const db::query_exception& e)
+    else
     {
-        D_TESTS_DB_CORE_CHECK( (_mariadb) &&
-                               (e.error_code() == ER_ACCESS_DENIED) &&
-                               (counting.is_connected()) );
+        D_TESTS_DB_CORE_FAILS(changed, connection, ER_ACCESS_DENIED);
+        D_TESTS_DB_CORE_CHECK(counting.get_state() ==
+                              db::DConnectionState::error);
     }
 
     return;
@@ -766,14 +766,14 @@ void d_tests_mariadb_core_connecting(
 d_tests_mariadb_core_lost
   A connection the server drops, or the client closes.
   Tests the following:
-  - a connection another one KILLs: its next statement throws
-    connection_exception, 2013 or 2006, and leaves it in error, which a
+  - a connection another one KILLs: its next statement fails, a
+    connection failure, 2013 or 2006, and leaves it in error, which a
     statement prepared on it meets too; reconnect opens it again
   - the largest packet the client takes, max_packet_size: a prepared
-    statement's values past it, which libmysqlclient refuses - a
-    query_exception, 2020, the connection kept - and Connector/C sends; a
-    row past it, which loses the connection: connection_exception, 2020 or
-    2013, the connection in error; connection_config's 16 MiB reads 2 MiB
+    statement's values past it, which libmysqlclient refuses - a query
+    failure, 2020, the connection kept - and Connector/C sends; a row past
+    it, which loses the connection: a connection failure, 2020 or 2013, the
+    connection in error; connection_config's 16 MiB reads 2 MiB
 */
 template<typename Connection>
 void d_tests_mariadb_core_lost(
@@ -793,87 +793,79 @@ void d_tests_mariadb_core_lost(
 
         Connection cramped(limited);
 
-        cramped.connect();
+        D_TESTS_DB_CORE_OK(cramped.connect());
 
-        auto measured = cramped.prepare("SELECT LENGTH(?)");
+        auto measured =
+            D_TESTS_DB_CORE_MUST(cramped.prepare("SELECT LENGTH(?)"));
 
-        measured->bind_string(1u, big);
+        D_TESTS_DB_CORE_OK(measured->bind_string(1u, big));
 
         if (refuses)
         {
-            D_TESTS_DB_CORE_THROWS((void)measured->execute_query(),
-                                   db::query_exception,
-                                   2020);
+            D_TESTS_DB_CORE_FAILS(measured->execute_query(), query, 2020);
             D_TESTS_DB_CORE_CHECK( (cramped.is_connected()) &&
                                    (cramped.ping()) );
         }
         else
         {
-            std::unique_ptr<db::buffered_result_set> length =
-                measured->execute_query();
+            db::buffered_result_set length =
+                D_TESTS_DB_CORE_MUST(measured->execute_query());
 
-            D_TESTS_DB_CORE_CHECK( (length->next()) &&
-                                   (length->get_long(0u).value_or(0) ==
+            D_TESTS_DB_CORE_CHECK( (length.next()) &&
+                                   (length.get_long(0u) ==
                                     2097152) );
         }
 
-        try
-        {
-            (void)cramped.execute_scalar("SELECT REPEAT('x', 2097152)");
-            D_TESTS_DB_CORE_CHECK(false);
-        }
-        catch (const db::connection_exception& e)
-        {
-            // 2026 where the connection was closed under TLS, as
-            // Connector/C before 3.4 reports it
-            D_TESTS_DB_CORE_CHECK( (e.error_code() == 2020) ||
-                                   (e.error_code() == 2013) ||
-                                   (e.error_code() == 2026) );
-        }
+        const db::DResult<std::optional<db::value>> large =
+            cramped.execute_scalar("SELECT REPEAT('x', 2097152)");
 
+        // 2026 where the connection was closed under TLS, as Connector/C
+        // before 3.4 reports it
+        D_TESTS_DB_CORE_CHECK( (!large)                        &&
+                               (large.error().m_kind ==
+                                db::failure_kind::connection)  &&
+                               ( (large.error().m_code == 2020)  ||
+                                 (large.error().m_code == 2013)  ||
+                                 (large.error().m_code == 2026) ) );
         D_TESTS_DB_CORE_CHECK( (cramped.get_state() ==
                                 db::DConnectionState::error) &&
                                (!cramped.is_connected()) );
-        D_TESTS_DB_CORE_THROWS_ANY((void)measured->execute_query(),
-                                   db::exception);
+        D_TESTS_DB_CORE_FAILED(measured->execute_query());
 
         Connection roomy(family_config(_database));
 
-        roomy.connect();
-        D_TESTS_DB_CORE_CHECK(std::get<std::string>(*roomy.execute_scalar(
-                                  "SELECT REPEAT('x', 2097152)")).size() ==
-                              2097152u);
+        D_TESTS_DB_CORE_MUST(roomy.connect());
+        D_TESTS_DB_CORE_CHECK(
+            core::scalar_text(roomy, "SELECT REPEAT('x', 2097152)").size() ==
+            2097152u);
     }
 
     Connection db(family_config(_database));
     Connection killer(family_config(_database));
 
-    db.connect();
-    killer.connect();
+    D_TESTS_DB_CORE_OK(db.connect());
+    D_TESTS_DB_CORE_OK(killer.connect());
 
-    auto prepared = db.prepare("SELECT COUNT(*) FROM core_t");
+    auto prepared =
+        D_TESTS_DB_CORE_MUST(db.prepare("SELECT COUNT(*) FROM core_t"));
 
-    killer.execute("KILL " + std::to_string(db.get_thread_id()));
+    D_TESTS_DB_CORE_OK(
+        killer.execute("KILL " + std::to_string(db.get_thread_id())));
 
-    try
-    {
-        db.execute("SELECT 1");
-        D_TESTS_DB_CORE_CHECK(false);
-    }
-    catch (const db::connection_exception& e)
-    {
-        // 2026 where the server closed it under TLS, as Connector/C before
-        // 3.4 reports it
-        D_TESTS_DB_CORE_CHECK( (e.error_code() == 2013) ||
-                               (e.error_code() == 2006) ||
-                               (e.error_code() == 2026) );
-    }
+    const db::DResult<void> lost = db.execute("SELECT 1");
 
+    // 2026 where the server closed it under TLS, as Connector/C before 3.4
+    // reports it
+    D_TESTS_DB_CORE_CHECK( (!lost)                         &&
+                           (lost.error().m_kind ==
+                            db::failure_kind::connection)  &&
+                           ( (lost.error().m_code == 2013)  ||
+                             (lost.error().m_code == 2006)  ||
+                             (lost.error().m_code == 2026) ) );
     D_TESTS_DB_CORE_CHECK( (db.get_state() == db::DConnectionState::error) &&
                            (!db.is_connected()) );
-    D_TESTS_DB_CORE_THROWS_ANY((void)prepared->execute_query(),
-                               db::exception);
-    db.reconnect();
+    D_TESTS_DB_CORE_FAILED(prepared->execute_query());
+    D_TESTS_DB_CORE_OK(db.reconnect());
     D_TESTS_DB_CORE_CHECK(db.is_connected());
 
     return;
@@ -884,7 +876,7 @@ d_tests_mariadb_core_leaf_mariadb
   mariadb_connection's configuration.
   Tests the following:
   - the default storage engine set within the connect; one the server lacks
-    leaves the connection unopened, connection_exception, as does a name no
+    leaves the connection unopened, a connection failure, as does a name no
     identifier, refused before connecting (D_DB_INVALID_ARGUMENT)
   - the same through connect_async, which waits for none of it - without
     TLS where the client cannot carry it so; a character set other than the
@@ -907,10 +899,10 @@ void d_tests_mariadb_core_leaf_mariadb(
 
     mariadb::mariadb_connection engined(config);
 
-    engined.connect();
+    D_TESTS_DB_CORE_OK(engined.connect());
     D_TESTS_DB_CORE_CHECK(engined.get_engine() == "MyISAM");
-    D_TESTS_DB_CORE_CHECK(engined.get_mariadb_config().default_storage_engine ==
-                          "MyISAM");
+    D_TESTS_DB_CORE_CHECK(
+        engined.get_mariadb_config().default_storage_engine == "MyISAM");
     // connected without waiting, a character set other than the layer's
     // with it
     {
@@ -926,16 +918,16 @@ void d_tests_mariadb_core_leaf_mariadb(
                       mariadb::mariadb_connection(latin1));
         auto                   opening = waiting.connect_async();
 
-        blocking.connect();
-        core::drive(opening);
+        D_TESTS_DB_CORE_OK(blocking.connect());
+        D_TESTS_DB_CORE_OK(core::drive(opening));
 
         for (mariadb::mariadb_connection* each : { &blocking, &waiting })
         {
             D_TESTS_DB_CORE_CHECK( (each->is_connected()) &&
                                    (each->get_engine() == "MyISAM") );
-            D_TESTS_DB_CORE_CHECK(std::get<std::string>(*each->execute_scalar(
-                                      "SELECT @@character_set_client")) ==
-                                  "latin1");
+            D_TESTS_DB_CORE_CHECK(
+                core::scalar_text(*each, "SELECT @@character_set_client") ==
+                "latin1");
             D_TESTS_DB_CORE_CHECK(each->get_charset() == "latin1");
         }
     }
@@ -949,10 +941,9 @@ void d_tests_mariadb_core_leaf_mariadb(
             : d_tests_mariadb_core_untls(mariadb::mariadb_connection(config));
     auto                   refusing = refused_async.connect_async();
 
-    D_TESTS_DB_CORE_THROWS_ANY(refused.connect(), db::connection_exception);
+    D_TESTS_DB_CORE_FAILS_ANY(refused.connect(), connection);
     D_TESTS_DB_CORE_CHECK(!refused.is_connected());
-    D_TESTS_DB_CORE_THROWS_ANY(core::drive(refusing),
-                               db::connection_exception);
+    D_TESTS_DB_CORE_FAILS_ANY(core::drive(refusing), connection);
     D_TESTS_DB_CORE_CHECK( (!refused_async.is_connected()) &&
                            (refused_async.get_state() ==
                             db::DConnectionState::error) );
@@ -961,27 +952,27 @@ void d_tests_mariadb_core_leaf_mariadb(
 
     mariadb::mariadb_connection unnamed(config);
 
-    D_TESTS_DB_CORE_THROWS(unnamed.connect(),
-                           db::connection_exception,
-                           D_DB_INVALID_ARGUMENT);
+    D_TESTS_DB_CORE_FAILS(unnamed.connect(),
+                          connection,
+                          D_DB_INVALID_ARGUMENT);
     D_TESTS_DB_CORE_CHECK(!unnamed.is_connected());
 
     // Galera's variable, which MariaDB's builds with wsrep have
     if ( (_mariadb) &&
-         (engined.execute_query(
-              "SHOW VARIABLES LIKE 'wsrep_sync_wait'")->row_count() == 1) )
+         (D_TESTS_DB_CORE_MUST(engined.execute_query(
+              "SHOW VARIABLES LIKE 'wsrep_sync_wait'")).row_count() == 1) )
     {
         config.default_storage_engine.clear();
         config.galera_wsrep_sync_wait = true;
 
         mariadb::mariadb_connection causal(config);
 
-        causal.connect();
-        D_TESTS_DB_CORE_CHECK(std::get<re_std::int64_t>(*causal.execute_scalar(
-                                  "SELECT @@wsrep_sync_wait")) == 1);
-        causal.reset_connection();
-        D_TESTS_DB_CORE_CHECK(std::get<re_std::int64_t>(*causal.execute_scalar(
-                                  "SELECT @@wsrep_sync_wait")) == 1);
+        D_TESTS_DB_CORE_OK(causal.connect());
+        D_TESTS_DB_CORE_CHECK(
+            core::scalar(causal, "SELECT @@wsrep_sync_wait") == 1);
+        D_TESTS_DB_CORE_OK(causal.reset_connection());
+        D_TESTS_DB_CORE_CHECK(
+            core::scalar(causal, "SELECT @@wsrep_sync_wait") == 1);
     }
 
     return;
@@ -1024,63 +1015,64 @@ void d_tests_mariadb_core_leaf_mysql(
 
     mysql::mysql_connection plain(config);
 
-    plain.connect();
+    D_TESTS_DB_CORE_OK(plain.connect());
 
-    std::unique_ptr<db::buffered_result_set> cipher = plain.execute_query(
-        "SHOW SESSION STATUS LIKE 'Ssl_cipher'");
+    db::buffered_result_set cipher = D_TESTS_DB_CORE_MUST(plain.execute_query(
+        "SHOW SESSION STATUS LIKE 'Ssl_cipher'"));
 
     // without TLS - which MariaDB's client, with no switch for DISABLED,
     // uses unasked from its 3.4
-    D_TESTS_DB_CORE_CHECK(cipher->next());
+    D_TESTS_DB_CORE_CHECK(cipher.next());
     D_TESTS_DB_CORE_CHECK( ( (db::face::mariadb::client_is_mariadb()) &&
                              (db::face::mariadb::client_version_number() >=
                               30400ul) ) ||
-                           (cipher->get_string(1u).value_or("x").empty()) );
+                           (cipher.get_string(1u) == std::string()) );
 
     // the attribute, where performance_schema keeps it
     if (!_mariadb)
     {
-        std::unique_ptr<db::buffered_result_set> attribute =
+        db::buffered_result_set attribute = D_TESTS_DB_CORE_MUST(
             plain.execute_query(
                 "SELECT ATTR_VALUE "
                 "FROM performance_schema.session_connect_attrs "
                 "WHERE PROCESSLIST_ID = CONNECTION_ID() "
-                "AND ATTR_NAME = 'program_role'");
+                "AND ATTR_NAME = 'program_role'"));
 
-        D_TESTS_DB_CORE_CHECK( (attribute->next()) &&
-                               (attribute->get_string(0u).value_or("") ==
+        D_TESTS_DB_CORE_CHECK( (attribute.next()) &&
+                               (attribute.get_string(0u) ==
                                 "core") );
     }
 
     // TLS required, where the server has it: the version and the cipher
     // suite allowed, the suite where the client has the option
-    std::unique_ptr<db::buffered_result_set> have = plain.execute_query(
-        "SHOW VARIABLES LIKE 'have_ssl'");
+    db::buffered_result_set have = D_TESTS_DB_CORE_MUST(plain.execute_query(
+        "SHOW VARIABLES LIKE 'have_ssl'"));
     const bool suites = ( (!db::face::mariadb::client_is_mariadb()) &&
                           (db::face::mariadb::client_version_number() >=
                            80016ul) );
 
-    if ( (have->next()) &&
-         (have->get_string(1u).value_or("") == "YES") )
+    if ( (have.next()) &&
+         (have.get_string(1u) == "YES") )
     {
         config.ssl_mode = mysql::mysql_ssl_mode::required;
 
         mysql::mysql_connection secured(config);
 
-        secured.connect();
-        cipher = secured.execute_query("SHOW SESSION STATUS LIKE 'Ssl_cipher'");
-        D_TESTS_DB_CORE_CHECK( (cipher->next()) &&
-                               (!cipher->get_string(1u).value_or("").empty()) );
+        D_TESTS_DB_CORE_OK(secured.connect());
+        cipher = D_TESTS_DB_CORE_MUST(
+            secured.execute_query("SHOW SESSION STATUS LIKE 'Ssl_cipher'"));
+        D_TESTS_DB_CORE_CHECK( (cipher.next()) &&
+                               (!core::column_text(cipher, 1u).empty()) );
 
         config.tls_version = "TLSv1.2";
 
         mysql::mysql_connection versioned(config);
 
-        versioned.connect();
-        cipher = versioned.execute_query(
-            "SHOW SESSION STATUS LIKE 'Ssl_version'");
-        D_TESTS_DB_CORE_CHECK( (cipher->next()) &&
-                               (cipher->get_string(1u).value_or("") ==
+        D_TESTS_DB_CORE_OK(versioned.connect());
+        cipher = D_TESTS_DB_CORE_MUST(versioned.execute_query(
+            "SHOW SESSION STATUS LIKE 'Ssl_version'"));
+        D_TESTS_DB_CORE_CHECK( (cipher.next()) &&
+                               (cipher.get_string(1u) ==
                                 "TLSv1.2") );
 
         config.tls_version      = "TLSv1.3";
@@ -1090,11 +1082,11 @@ void d_tests_mariadb_core_leaf_mysql(
         {
             mysql::mysql_connection suited(config);
 
-            suited.connect();
-            cipher = suited.execute_query(
-                "SHOW SESSION STATUS LIKE 'Ssl_cipher'");
-            D_TESTS_DB_CORE_CHECK( (cipher->next()) &&
-                                   (cipher->get_string(1u).value_or("") ==
+            D_TESTS_DB_CORE_OK(suited.connect());
+            cipher = D_TESTS_DB_CORE_MUST(suited.execute_query(
+                "SHOW SESSION STATUS LIKE 'Ssl_cipher'"));
+            D_TESTS_DB_CORE_CHECK( (cipher.next()) &&
+                                   (cipher.get_string(1u) ==
                                     "TLS_AES_128_GCM_SHA256") );
         }
 
@@ -1108,9 +1100,9 @@ void d_tests_mariadb_core_leaf_mysql(
 
     if (!suites)
     {
-        D_TESTS_DB_CORE_THROWS(mysql::mysql_connection(config).connect(),
-                               db::connection_exception,
-                               D_DB_UNSUPPORTED);
+        D_TESTS_DB_CORE_FAILS(mysql::mysql_connection(config).connect(),
+                              connection,
+                              D_DB_UNSUPPORTED);
     }
 
     config.tls_ciphersuites.clear();
@@ -1122,7 +1114,7 @@ void d_tests_mariadb_core_leaf_mysql(
 
     mysql::mysql_connection authenticated(config);
 
-    authenticated.connect();
+    D_TESTS_DB_CORE_OK(authenticated.connect());
     D_TESTS_DB_CORE_CHECK(authenticated.is_connected());
     config.auth_plugin.clear();
     config.enable_cleartext_plugin = false;
@@ -1133,25 +1125,27 @@ void d_tests_mariadb_core_leaf_mysql(
 
     if (_mariadb)
     {
-        D_TESTS_DB_CORE_THROWS(mysql::mysql_connection(config).connect(),
-                               db::connection_exception,
-                               ER_UNKNOWN_SYSTEM_VARIABLE);
+        D_TESTS_DB_CORE_FAILS(mysql::mysql_connection(config).connect(),
+                              connection,
+                              ER_UNKNOWN_SYSTEM_VARIABLE);
     }
     else
     {
         mysql::mysql_connection tracking(config);
 
-        tracking.connect();
-        D_TESTS_DB_CORE_CHECK(std::get<std::string>(*tracking.execute_scalar(
-                                  "SELECT @@session_track_transaction_info"))
-                              == "CHARACTERISTICS");
-        tracking.execute("SET SESSION sql_mode = 'ANSI_QUOTES'");
+        D_TESTS_DB_CORE_OK(tracking.connect());
+        D_TESTS_DB_CORE_CHECK(
+            core::scalar_text(tracking,
+                              "SELECT @@session_track_transaction_info") ==
+            "CHARACTERISTICS");
+        D_TESTS_DB_CORE_OK(
+            tracking.execute("SET SESSION sql_mode = 'ANSI_QUOTES'"));
 
         // the variable and its value, a pair among those every statement
         // changes (statement_id)
-        const std::vector<std::string> changed =
+        const std::vector<std::string> changed = D_TESTS_DB_CORE_MUST(
             tracking.get_session_track_info(
-                mysql::mysql_session_track::system_variables);
+                mysql::mysql_session_track::system_variables));
         bool                           found   = false;
 
         for (std::size_t i = 0u; (i + 1u) < changed.size(); i += 2u)
@@ -1166,11 +1160,10 @@ void d_tests_mariadb_core_leaf_mysql(
         // a reset asks for it again
         if (tracking.supports_reset_connection())
         {
-            tracking.reset_connection();
-            D_TESTS_DB_CORE_CHECK(std::get<std::string>(
-                                      *tracking.execute_scalar(
-                                          "SELECT @@session_track_gtids")) ==
-                                  "OWN_GTID");
+            D_TESTS_DB_CORE_OK(tracking.reset_connection());
+            D_TESTS_DB_CORE_CHECK(
+                core::scalar_text(tracking, "SELECT @@session_track_gtids") ==
+                "OWN_GTID");
         }
     }
 
@@ -1178,21 +1171,21 @@ void d_tests_mariadb_core_leaf_mysql(
 
     // what no client has
     config.use_x_protocol = true;
-    D_TESTS_DB_CORE_THROWS(mysql::mysql_connection(config).connect(),
-                           db::connection_exception,
-                           D_DB_UNSUPPORTED);
+    D_TESTS_DB_CORE_FAILS(mysql::mysql_connection(config).connect(),
+                          connection,
+                          D_DB_UNSUPPORTED);
     config.use_x_protocol       = false;
     config.statement_cache_size = 16u;
-    D_TESTS_DB_CORE_THROWS(mysql::mysql_connection(config).connect(),
-                           db::connection_exception,
-                           D_DB_UNSUPPORTED);
+    D_TESTS_DB_CORE_FAILS(mysql::mysql_connection(config).connect(),
+                          connection,
+                          D_DB_UNSUPPORTED);
     config.statement_cache_size = 0u;
 
     // query attributes
     mysql::mysql_connection tagged(family_config(_database));
 
     D_TESTS_DB_CORE_CHECK(!tagged.supports_query_attributes());
-    tagged.connect();
+    D_TESTS_DB_CORE_OK(tagged.connect());
 
     const bool can =
         tagged.get_face().supports(D_MARIADB_FEATURE_QUERY_ATTRIBUTES);
@@ -1205,57 +1198,55 @@ void d_tests_mariadb_core_leaf_mysql(
         const char* const read      =
             "SELECT mysql_query_attribute_string('core_a')";
         const bool        had       =
-            (std::get<re_std::int64_t>(*tagged.execute_scalar(
-                 std::string("SELECT COUNT(*) FROM mysql.component "
-                             "WHERE component_urn = ") + component)) == 1);
+            (core::scalar(tagged,
+                          std::string("SELECT COUNT(*) FROM mysql.component "
+                                      "WHERE component_urn = ") +
+                              component) == 1);
         bool              made      = false;
 
         // the component, where the test may install it
         if (!had)
         {
-            try
-            {
-                tagged.execute(std::string("INSTALL COMPONENT ") + component);
-                made = true;
-            }
-            catch (const db::query_exception&)
+            made = static_cast<bool>(tagged.execute(
+                std::string("INSTALL COMPONENT ") + component));
+
+            // the server would not have it installed
+            if (!made)
             {
                 std::printf("    no query_attributes component: the values "
                             "go unread\n");
             }
         }
 
-        tagged.set_query_attribute("core_a", "hi");
+        D_TESTS_DB_CORE_OK(tagged.set_query_attribute("core_a", "hi"));
         D_TESTS_DB_CORE_CHECK( (!(had || made)) ||
-                               (std::get<std::string>(*tagged.execute_scalar(
-                                    read)) == "hi") );
+                               (core::scalar_text(tagged, read) == "hi") );
         D_TESTS_DB_CORE_CHECK( (!(had || made)) ||
-                               (std::holds_alternative<std::monostate>(
-                                    *tagged.execute_scalar(read))) );
-        tagged.set_query_attribute("core_a", "x");
-        tagged.clear_query_attributes();
+                               (tagged.execute_scalar(read) == db::value()) );
+        D_TESTS_DB_CORE_OK(tagged.set_query_attribute("core_a", "x"));
+        D_TESTS_DB_CORE_OK(tagged.clear_query_attributes());
         D_TESTS_DB_CORE_CHECK( (!(had || made)) ||
-                               (std::holds_alternative<std::monostate>(
-                                    *tagged.execute_scalar(read))) );
-        D_TESTS_DB_CORE_THROWS(tagged.set_query_attribute("", "x"),
-                               db::query_exception,
-                               D_DB_INVALID_ARGUMENT);
-        D_TESTS_DB_CORE_THROWS(
+                               (tagged.execute_scalar(read) == db::value()) );
+        D_TESTS_DB_CORE_FAILS(tagged.set_query_attribute("", "x"),
+                              query,
+                              D_DB_INVALID_ARGUMENT);
+        D_TESTS_DB_CORE_FAILS(
             tagged.set_query_attribute(std::string("a\0b", 3), "x"),
-            db::query_exception,
+            query,
             D_DB_INVALID_ARGUMENT);
 
         if (made)
         {
-            tagged.execute(std::string("UNINSTALL COMPONENT ") + component);
+            D_TESTS_DB_CORE_OK(tagged.execute(
+                std::string("UNINSTALL COMPONENT ") + component));
         }
     }
     else
     {
-        D_TESTS_DB_CORE_THROWS(tagged.set_query_attribute("core_a", "x"),
-                               db::query_exception,
-                               D_DB_UNSUPPORTED);
-        tagged.clear_query_attributes();
+        D_TESTS_DB_CORE_FAILS(tagged.set_query_attribute("core_a", "x"),
+                              query,
+                              D_DB_UNSUPPORTED);
+        D_TESTS_DB_CORE_OK(tagged.clear_query_attributes());
         D_TESTS_DB_CORE_CHECK(tagged.is_connected());
     }
 
@@ -1287,12 +1278,12 @@ void d_tests_mariadb_core_support(
     mariadb::mariadb_connection maria(family_config(_database));
     mysql::mysql_connection   oracle(family_config(_database));
 
-    D_TESTS_DB_CORE_CHECK( (!maria.supports_json()) &&
-                           (!maria.supports_modern_sql()) &&
-                           (!oracle.supports_cte()) &&
+    D_TESTS_DB_CORE_CHECK( (!maria.supports_json())        &&
+                           (!maria.supports_modern_sql())  &&
+                           (!oracle.supports_cte())        &&
                            (!oracle.is_lts_release()) );
-    maria.connect();
-    oracle.connect();
+    D_TESTS_DB_CORE_OK(maria.connect());
+    D_TESTS_DB_CORE_OK(oracle.connect());
 
     const unsigned long version = maria.get_face().server_version_number();
     const unsigned long series  = version / 100ul;
@@ -1301,66 +1292,66 @@ void d_tests_mariadb_core_support(
     if (_mariadb)
     {
         D_TESTS_DB_CORE_CHECK( (maria.supports_json() ==
-                                (version >= 100207ul)) &&
-                               (!maria.json_is_native()) &&
+                                (version >= 100207ul))    &&
+                               (!maria.json_is_native())  &&
                                (maria.supports_inet6_type() ==
-                                (version >= 100500ul)) &&
+                                (version >= 100500ul))    &&
                                (maria.supports_uuid_type() ==
-                                (version >= 100700ul)) &&
+                                (version >= 100700ul))    &&
                                (maria.supports_sequences() ==
-                                (version >= 100300ul)) &&
+                                (version >= 100300ul))    &&
                                (maria.supports_system_versioning() ==
-                                (version >= 100304ul)) &&
+                                (version >= 100304ul))    &&
                                (maria.supports_returning() ==
-                                (version >= 100500ul)) &&
+                                (version >= 100500ul))    &&
                                (maria.supports_galera() ==
-                                (version >= 100100ul)) &&
+                                (version >= 100100ul))    &&
                                (maria.supports_modern_sql() ==
                                 (version >= 100304ul)) );
-        D_TESTS_DB_CORE_CHECK( (!oracle.supports_x_protocol()) &&
-                               (!oracle.supports_group_replication()) &&
-                               (!oracle.supports_innodb_cluster()) &&
+        D_TESTS_DB_CORE_CHECK( (!oracle.supports_x_protocol())         &&
+                               (!oracle.supports_group_replication())  &&
+                               (!oracle.supports_innodb_cluster())     &&
                                (oracle.supports_roles() ==
-                                (version >= 100005ul)) &&
+                                (version >= 100005ul))                 &&
                                (oracle.supports_atomic_ddl() ==
-                                (version >= 100601ul)) &&
+                                (version >= 100601ul))                 &&
                                (oracle.supports_modern_sql() ==
-                                (version >= 100304ul)) &&
+                                (version >= 100304ul))                 &&
                                (oracle.is_lts_release() ==
-                                ( (series == 1006ul) || (series == 1011ul) ||
-                                  (series == 1104ul) || (series == 1108ul) ||
+                                ( (series == 1006ul) || (series == 1011ul)  ||
+                                  (series == 1104ul) || (series == 1108ul)  ||
                                   (series == 1203ul) )) );
     }
     else
     {
         D_TESTS_DB_CORE_CHECK( (oracle.supports_json() ==
-                                (version >= 50708ul)) &&
+                                (version >= 50708ul))  &&
                                (oracle.supports_x_protocol() ==
-                                (version >= 50712ul)) &&
+                                (version >= 50712ul))  &&
                                (oracle.supports_group_replication() ==
-                                (version >= 50717ul)) &&
+                                (version >= 50717ul))  &&
                                (oracle.supports_innodb_cluster() ==
-                                (version >= 50717ul)) &&
+                                (version >= 50717ul))  &&
                                (oracle.supports_window_functions() ==
-                                (version >= 80002ul)) &&
+                                (version >= 80002ul))  &&
                                (oracle.supports_cte() ==
-                                (version >= 80001ul)) &&
+                                (version >= 80001ul))  &&
                                (oracle.supports_roles() ==
-                                (version >= 80000ul)) &&
+                                (version >= 80000ul))  &&
                                (oracle.supports_atomic_ddl() ==
-                                (version >= 80000ul)) &&
+                                (version >= 80000ul))  &&
                                (oracle.supports_modern_sql() ==
-                                (version >= 80014ul)) &&
+                                (version >= 80014ul))  &&
                                (oracle.is_lts_release() ==
                                 ( (series == 804ul) ||
                                   (series == 907ul) )) );
         D_TESTS_DB_CORE_CHECK( (maria.json_is_native() ==
-                                (version >= 50708ul)) &&
-                               (!maria.supports_inet6_type()) &&
-                               (!maria.supports_uuid_type()) &&
-                               (!maria.supports_sequences()) &&
-                               (!maria.supports_system_versioning()) &&
-                               (!maria.supports_returning()) &&
+                                (version >= 50708ul))                 &&
+                               (!maria.supports_inet6_type())         &&
+                               (!maria.supports_uuid_type())          &&
+                               (!maria.supports_sequences())          &&
+                               (!maria.supports_system_versioning())  &&
+                               (!maria.supports_returning())          &&
                                (!maria.supports_galera()) );
     }
 
@@ -1380,11 +1371,11 @@ void d_tests_mariadb_core_support(
     #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
 #endif
     static_assert( (std::is_same_v<mysql::mysql_type_support,
-                                   mysql::mysql_client_capabilities>) &&
+                                   mysql::mysql_client_capabilities>)      &&
                    (std::is_same_v<mysql::mysql_feature_support,
-                                   mysql::mysql_client_capabilities>) &&
+                                   mysql::mysql_client_capabilities>)      &&
                    (std::is_same_v<mariadb::mariadb_type_support,
-                                   mariadb::mariadb_client_capabilities>) &&
+                                   mariadb::mariadb_client_capabilities>)  &&
                    (std::is_same_v<mariadb::mariadb_feature_support,
                                    mariadb::mariadb_client_capabilities>),
                   "the former names are the struct's");
@@ -1414,9 +1405,9 @@ void d_tests_mariadb_core_common_table(
 {
     std::printf("mysql_common_table\n");
 
-    const std::optional<db::value> engine =
-        _db.execute_scalar("SELECT @@default_storage_engine");
-    db::table_schema               schema;
+    const std::string engine =
+        core::scalar_text(_db, "SELECT @@default_storage_engine");
+    db::table_schema  schema;
 
     schema.table_name = "core_engine";
     schema.columns    = { db::column_info("id",
@@ -1427,13 +1418,15 @@ void d_tests_mariadb_core_common_table(
 
     Table engined(_db, schema);
 
-    engined.drop_table();
+    D_TESTS_DB_CORE_OK(engined.drop_table());
     D_TESTS_DB_CORE_CHECK(engined.get_engine().empty());
     engined.set_engine("MyISAM");
-    engined.create_table();
-    D_TESTS_DB_CORE_CHECK( (engined.show_create_table().find(
+    D_TESTS_DB_CORE_OK(engined.create_table());
+    D_TESTS_DB_CORE_CHECK( (D_TESTS_DB_CORE_MUST(
+                                engined.show_create_table()).find(
                                 "ENGINE=MyISAM") != std::string::npos) &&
-                           (_db.execute_scalar(
+                           (core::scalar_text(
+                                _db,
                                 "SELECT @@default_storage_engine") ==
                             engine) );
 
@@ -1444,34 +1437,35 @@ void d_tests_mariadb_core_common_table(
     Table refused(_db, refused_schema);
 
     refused.set_engine("NoSuchEngine");
-    D_TESTS_DB_CORE_THROWS_ANY(refused.create_table(), db::query_exception);
-    D_TESTS_DB_CORE_CHECK(_db.execute_scalar(
-                              "SELECT @@default_storage_engine") == engine);
+    D_TESTS_DB_CORE_FAILS_ANY(refused.create_table(), query);
+    D_TESTS_DB_CORE_CHECK(
+        core::scalar_text(_db, "SELECT @@default_storage_engine") == engine);
 
     // a column redefined, the rows read again
     Table changed(_db, std::string("core_engine"));
     db::column_info wide("score", db::field_type::big_integer);
 
     wide.default_value = "5";
-    changed.fetch_schema();
-    changed.add_row();
-    changed.update_cell(0u, 0u, core::int_value(1));
-    changed.commit();
-    changed.add_row();
-    D_TESTS_DB_CORE_THROWS(changed.alter_modify_column(wide),
-                           db::query_exception,
-                           D_DB_UNSUPPORTED);
-    changed.refresh();
-    changed.alter_modify_column(wide);
-    D_TESTS_DB_CORE_CHECK( (changed.show_create_table().find("bigint") !=
-                            std::string::npos) &&
+    D_TESTS_DB_CORE_OK(changed.fetch_schema());
+    D_TESTS_DB_CORE_OK(changed.add_row());
+    D_TESTS_DB_CORE_OK(changed.update_cell(0u, 0u, core::int_value(1)));
+    D_TESTS_DB_CORE_OK(changed.commit());
+    D_TESTS_DB_CORE_OK(changed.add_row());
+    D_TESTS_DB_CORE_FAILS(changed.alter_modify_column(wide),
+                          query,
+                          D_DB_UNSUPPORTED);
+    D_TESTS_DB_CORE_OK(changed.refresh());
+    D_TESTS_DB_CORE_OK(changed.alter_modify_column(wide));
+    D_TESTS_DB_CORE_CHECK( (D_TESTS_DB_CORE_MUST(
+                                changed.show_create_table()).find("bigint") !=
+                            std::string::npos)            &&
                            (changed.column_type(1u) ==
-                            db::field_type::big_integer) &&
+                            db::field_type::big_integer)  &&
                            (changed.rows() == 1u) );
-    D_TESTS_DB_CORE_THROWS_ANY(changed.alter_modify_column(
-                                   db::column_info("none")),
-                               std::out_of_range);
-    changed.drop_table();
+    D_TESTS_DB_CORE_THROWS_ANY(
+        (void)changed.alter_modify_column(db::column_info("none")),
+        std::out_of_range);
+    D_TESTS_DB_CORE_OK(changed.drop_table());
 
     return;
 }
@@ -1495,34 +1489,37 @@ void d_tests_mariadb_core_mysql_table(
 
     mysql::mysql_connection db(family_config(_database));
 
-    db.connect();
-    db.execute("CREATE TABLE core_json (id INT PRIMARY KEY, doc JSON)");
-    db.execute("INSERT INTO core_json VALUES (1, '{\"a\": 1}')");
+    D_TESTS_DB_CORE_OK(db.connect());
+    D_TESTS_DB_CORE_OK(
+        db.execute("CREATE TABLE core_json (id INT PRIMARY KEY, doc JSON)"));
+    D_TESTS_DB_CORE_OK(
+        db.execute("INSERT INTO core_json VALUES (1, '{\"a\": 1}')"));
 
     mysql::mysql_table<> documents(db, std::string("core_json"));
 
-    documents.fetch_schema();
-    D_TESTS_DB_CORE_CHECK( (documents.is_json_column(1u) == !_mariadb) &&
-                           (documents.is_json_column("doc") == !_mariadb) &&
-                           (!documents.is_json_column(0u)) &&
-                           (!documents.is_json_column(9u)) &&
+    D_TESTS_DB_CORE_OK(documents.fetch_schema());
+    D_TESTS_DB_CORE_CHECK( (documents.is_json_column(1u) == !_mariadb)     &&
+                           (documents.is_json_column("doc") == !_mariadb)  &&
+                           (!documents.is_json_column(0u))                 &&
+                           (!documents.is_json_column(9u))                 &&
                            (mysql::mysql_table<>::json_is_native()) );
-    documents.set_optimizer_hint("MAX_EXECUTION_TIME(10000)");
+    D_TESTS_DB_CORE_OK(
+        documents.set_optimizer_hint("MAX_EXECUTION_TIME(10000)"));
     D_TESTS_DB_CORE_CHECK( (documents.is_stale()) &&
                            (documents.get_optimizer_hint() ==
                             "MAX_EXECUTION_TIME(10000)") );
-    documents.refresh();
+    D_TESTS_DB_CORE_OK(documents.refresh());
     D_TESTS_DB_CORE_CHECK(documents.rows() == 1u);
-    D_TESTS_DB_CORE_THROWS(documents.set_optimizer_hint("a */ b"),
-                           db::query_exception,
-                           D_DB_INVALID_ARGUMENT);
+    D_TESTS_DB_CORE_FAILS(documents.set_optimizer_hint("a */ b"),
+                          query,
+                          D_DB_INVALID_ARGUMENT);
     documents.clear_optimizer_hint();
     D_TESTS_DB_CORE_CHECK(documents.get_optimizer_hint().empty());
 
     // upkeep
-    documents.analyze_table();
-    documents.optimize_table();
-    D_TESTS_DB_CORE_CHECK(documents.check_table());
+    D_TESTS_DB_CORE_OK(documents.analyze_table());
+    D_TESTS_DB_CORE_OK(documents.optimize_table());
+    D_TESTS_DB_CORE_CHECK(documents.check_table() == true);
     d_tests_mariadb_core_common_table<mysql::mysql_table<>>(db);
 
     return;
@@ -1554,62 +1551,68 @@ void d_tests_mariadb_core_mariadb_table(
 
     mariadb::mariadb_connection db(family_config(_database));
 
-    db.connect();
+    D_TESTS_DB_CORE_OK(db.connect());
 
     const bool returning = db.get_face().supports(D_MARIADB_FEATURE_RETURNING);
     const bool versioned =
         db.get_face().supports(D_MARIADB_FEATURE_SYSTEM_VERSIONING);
 
-    db.execute("CREATE TABLE core_plainv (id INT PRIMARY KEY, v INT)");
+    D_TESTS_DB_CORE_OK(
+        db.execute("CREATE TABLE core_plainv (id INT PRIMARY KEY, v INT)"));
 
     mariadb::mariadb_table<> plain(db, std::string("core_plainv"));
 
-    plain.fetch_schema();
-    D_TESTS_DB_CORE_CHECK( (plain.has_returning_support() == returning) &&
+    D_TESTS_DB_CORE_OK(plain.fetch_schema());
+    D_TESTS_DB_CORE_CHECK( (plain.has_returning_support() == returning)  &&
                            (plain.has_system_versioning_support() ==
-                            versioned) &&
-                           (plain.has_sequences_support() == _mariadb) &&
+                            versioned)                                   &&
+                           (plain.has_sequences_support() == _mariadb)   &&
                            (plain.has_uuid_type_support() ==
                             db.get_face().server_at_least(
-                                D_MARIADB_FLAVOR_MARIADB, 10u, 7u, 0u)) &&
+                                D_MARIADB_FLAVOR_MARIADB, 10u, 7u, 0u))  &&
                            (!plain.is_system_versioned()) );
-    D_TESTS_DB_CORE_THROWS(plain.refresh_all_versions(),
-                           db::query_exception,
-                           D_DB_UNSUPPORTED);
+    D_TESTS_DB_CORE_FAILS(plain.refresh_all_versions(),
+                          query,
+                          D_DB_UNSUPPORTED);
 
     // the history, where the server keeps one
     if (versioned)
     {
-        db.execute("CREATE TABLE core_ver (id INT PRIMARY KEY, v INT) "
-                   "WITH SYSTEM VERSIONING");
-        db.execute("INSERT INTO core_ver VALUES (1, 10)");
-        db.execute("UPDATE core_ver SET v = 11 WHERE id = 1");
+        D_TESTS_DB_CORE_OK(db.execute("CREATE TABLE core_ver (id INT PRIMARY "
+                                      "KEY, v INT) WITH SYSTEM VERSIONING"));
+        D_TESTS_DB_CORE_OK(db.execute("INSERT INTO core_ver VALUES (1, 10)"));
+        D_TESTS_DB_CORE_OK(
+            db.execute("UPDATE core_ver SET v = 11 WHERE id = 1"));
 
         mariadb::mariadb_table<> history(db, std::string("core_ver"));
 
-        history.fetch_schema();
+        D_TESTS_DB_CORE_OK(history.fetch_schema());
         D_TESTS_DB_CORE_CHECK(history.is_system_versioned());
-        history.refresh_all_versions();
+        D_TESTS_DB_CORE_OK(history.refresh_all_versions());
         D_TESTS_DB_CORE_CHECK(history.rows() == 2u);
-        history.refresh_as_of(clock::time_point(std::chrono::hours(48)));
+        D_TESTS_DB_CORE_OK(history.refresh_as_of(
+            clock::time_point(std::chrono::hours(48))));
         D_TESTS_DB_CORE_CHECK(history.rows() == 0u);
-        history.refresh_as_of(clock::now() + std::chrono::hours(1));
+        D_TESTS_DB_CORE_OK(
+            history.refresh_as_of(clock::now() + std::chrono::hours(1)));
         D_TESTS_DB_CORE_CHECK( (history.rows() == 1u) &&
                                (core::number(history.cell(0u, 1u)) == 11) );
-        history.refresh_between(clock::time_point(std::chrono::hours(48)),
-                                clock::now() + std::chrono::hours(1));
+        D_TESTS_DB_CORE_OK(history.refresh_between(
+            clock::time_point(std::chrono::hours(48)),
+            clock::now() + std::chrono::hours(1)));
         D_TESTS_DB_CORE_CHECK(history.rows() == 2u);
-        history.refresh_as_of(std::string("TIMESTAMP'1971-01-01 00:00:00'"));
+        D_TESTS_DB_CORE_OK(history.refresh_as_of(
+            std::string("TIMESTAMP'1971-01-01 00:00:00'")));
         D_TESTS_DB_CORE_CHECK(history.rows() == 0u);
-        history.refresh_all_versions();
-        history.update_cell(0u, 1u, core::int_value(12));
-        D_TESTS_DB_CORE_THROWS(history.commit(),
-                               db::query_exception,
-                               D_DB_UNSUPPORTED);
-        history.refresh();
+        D_TESTS_DB_CORE_OK(history.refresh_all_versions());
+        D_TESTS_DB_CORE_OK(history.update_cell(0u, 1u, core::int_value(12)));
+        D_TESTS_DB_CORE_FAILS(history.commit(),
+                              query,
+                              D_DB_UNSUPPORTED);
+        D_TESTS_DB_CORE_OK(history.refresh());
         D_TESTS_DB_CORE_CHECK(history.rows() == 1u);
-        history.update_cell(0u, 1u, core::int_value(12));
-        history.commit();
+        D_TESTS_DB_CORE_OK(history.update_cell(0u, 1u, core::int_value(12)));
+        D_TESTS_DB_CORE_OK(history.commit());
         D_TESTS_DB_CORE_CHECK(core::scalar(db, "SELECT v FROM core_ver") ==
                               12);
     }
@@ -1617,51 +1620,53 @@ void d_tests_mariadb_core_mariadb_table(
     // RETURNING, where the server has it
     if (returning)
     {
-        plain.refresh();
-        plain.insert_row({ core::int_value(1), core::int_value(5) });
-        plain.commit();
+        D_TESTS_DB_CORE_OK(plain.refresh());
+        D_TESTS_DB_CORE_OK(
+            plain.insert_row({ core::int_value(1), core::int_value(5) }));
+        D_TESTS_DB_CORE_OK(plain.commit());
 
         const db::database_table<mariadb::mariadb_connection>::row_type made =
-            plain.insert_row_returning({ core::int_value(2),
-                                         core::int_value(6) });
+            D_TESTS_DB_CORE_MUST(plain.insert_row_returning(
+                { core::int_value(2), core::int_value(6) }));
 
-        D_TESTS_DB_CORE_CHECK( (made.size() == 2u) &&
-                               (core::number(made[0]) == 2) &&
-                               (plain.rows() == 2u) &&
+        D_TESTS_DB_CORE_CHECK( (made.size() == 2u)           &&
+                               (core::number(made[0]) == 2)  &&
+                               (plain.rows() == 2u)          &&
                                (!plain.is_dirty()) );
 
         const std::vector<db::database_table<mariadb::mariadb_connection>::
-                              row_type> gone = plain.delete_returning("v = 5");
+                              row_type> gone =
+            D_TESTS_DB_CORE_MUST(plain.delete_returning("v = 5"));
 
-        D_TESTS_DB_CORE_CHECK( (gone.size() == 1u) &&
-                               (core::number(gone[0][0]) == 1) &&
-                               (plain.rows() == 1u) &&
+        D_TESTS_DB_CORE_CHECK( (gone.size() == 1u)              &&
+                               (core::number(gone[0][0]) == 1)  &&
+                               (plain.rows() == 1u)             &&
                                (core::scalar(db, "SELECT COUNT(*) FROM "
                                                  "core_plainv") == 1) );
-        plain.update_cell(0u, 1u, core::int_value(7));
-        plain.commit();
+        D_TESTS_DB_CORE_OK(plain.update_cell(0u, 1u, core::int_value(7)));
+        D_TESTS_DB_CORE_OK(plain.commit());
         D_TESTS_DB_CORE_CHECK(core::scalar(db, "SELECT v FROM core_plainv") ==
                               7);
     }
     else
     {
-        D_TESTS_DB_CORE_THROWS(
-            (void)plain.insert_row_returning({ core::int_value(2),
-                                               core::int_value(6) }),
-            db::query_exception,
-            D_DB_UNSUPPORTED);
-        D_TESTS_DB_CORE_THROWS((void)plain.delete_returning("v = 5"),
-                               db::query_exception,
-                               D_DB_UNSUPPORTED);
+        D_TESTS_DB_CORE_FAILS(plain.insert_row_returning(
+                                  { core::int_value(2), core::int_value(6) }),
+                              query,
+                              D_DB_UNSUPPORTED);
+        D_TESTS_DB_CORE_FAILS(plain.delete_returning("v = 5"),
+                              query,
+                              D_DB_UNSUPPORTED);
     }
 
     // Galera's causal reads, asked for
     plain.set_galera_sync_on_commit(true);
     D_TESTS_DB_CORE_CHECK(plain.is_galera_sync_on_commit());
-    plain.refresh();
-    plain.add_row();
-    plain.update_cell(plain.rows() - 1u, 0u, core::int_value(9));
-    plain.commit();
+    D_TESTS_DB_CORE_OK(plain.refresh());
+    D_TESTS_DB_CORE_OK(plain.add_row());
+    D_TESTS_DB_CORE_OK(
+        plain.update_cell(plain.rows() - 1u, 0u, core::int_value(9)));
+    D_TESTS_DB_CORE_OK(plain.commit());
     D_TESTS_DB_CORE_CHECK(core::scalar(db, "SELECT COUNT(*) FROM core_plainv "
                                            "WHERE id = 9") == 1);
     d_tests_mariadb_core_common_table<mariadb::mariadb_table<>>(db);
@@ -1673,10 +1678,10 @@ void d_tests_mariadb_core_mariadb_table(
 d_tests_mariadb_core_tls_refused
   Where the client cannot carry TLS without blocking.
   Tests the following:
-  - connect_async that would ask for TLS - the layer's default - throws
-    connection_exception with D_DB_UNSUPPORTED, the connection in error;
+  - connect_async that would ask for TLS - the layer's default - fails, a
+    connection failure with D_DB_UNSUPPORTED, the connection in error;
     told not to use TLS, it connects
-  - over a connection under TLS, an operation throws query_exception with
+  - over a connection under TLS, an operation fails, a query failure with
     D_DB_UNSUPPORTED, and the connection carries on by blocking
 */
 template<typename Connection>
@@ -1688,16 +1693,16 @@ void d_tests_mariadb_core_tls_refused(
     std::printf("operations over TLS: refused, the rest without it\n");
 
     Connection asking(family_config(_database));
-    Connection plain = d_tests_mariadb_core_untls(
-                           Connection(family_config(_database)));
+    Connection plain =
+        d_tests_mariadb_core_untls(Connection(family_config(_database)));
     auto       refused = asking.connect_async();
     auto       opening = plain.connect_async();
 
-    D_TESTS_DB_CORE_THROWS(core::drive(refused),
-                           db::connection_exception,
-                           D_DB_UNSUPPORTED);
+    D_TESTS_DB_CORE_FAILS(core::drive(refused),
+                          connection,
+                          D_DB_UNSUPPORTED);
     D_TESTS_DB_CORE_CHECK(asking.get_state() == db::DConnectionState::error);
-    core::drive(opening);
+    D_TESTS_DB_CORE_OK(core::drive(opening));
     D_TESTS_DB_CORE_CHECK( (plain.is_connected()) &&
                            (!d_tests_mariadb_core_under_tls(plain)) );
 
@@ -1706,10 +1711,8 @@ void d_tests_mariadb_core_tls_refused(
     {
         auto select = _db.execute_query_async("SELECT 1");
 
-        D_TESTS_DB_CORE_THROWS((void)core::drive(select),
-                               db::query_exception,
-                               D_DB_UNSUPPORTED);
-        D_TESTS_DB_CORE_CHECK(_db.execute("SELECT 1"));
+        D_TESTS_DB_CORE_FAILS(core::drive(select), query, D_DB_UNSUPPORTED);
+        D_TESTS_DB_CORE_OK(_db.execute("SELECT 1"));
     }
 
     return;
@@ -1733,7 +1736,7 @@ void d_tests_mariadb_core_leaf(
     const core::dialect dialect = make_dialect(_mariadb);
     Connection          db(family_config(_database));
 
-    db.connect();
+    D_TESTS_DB_CORE_MUST(db.connect());
     core::queries(db, dialect);
     core::statements(db, dialect);
     core::transactions(db);
@@ -1751,7 +1754,7 @@ void d_tests_mariadb_core_leaf(
     if (!carried)
     {
         d_tests_mariadb_core_tls_refused(db, _database);
-        untls.connect();
+        D_TESTS_DB_CORE_OK(untls.connect());
     }
 
     core::async_operations(
@@ -1776,16 +1779,18 @@ void d_tests_mariadb_core_leaf(
 
     // the client's names for the two ways of reading rows
     {
-        auto stored = db.store_result("SELECT 1 UNION ALL SELECT 2");
-        auto used   = db.use_result("SELECT 1 UNION ALL SELECT 2", 1u);
+        auto stored = D_TESTS_DB_CORE_MUST(
+            db.store_result("SELECT 1 UNION ALL SELECT 2"));
+        auto used   = D_TESTS_DB_CORE_MUST(
+            db.use_result("SELECT 1 UNION ALL SELECT 2", 1u));
 
-        D_TESTS_DB_CORE_CHECK(stored->row_count() == 2);
-        D_TESTS_DB_CORE_THROWS((void)db.store_result("SELECT 3"),
-                               db::query_exception,
-                               2014);
+        D_TESTS_DB_CORE_CHECK(stored.row_count() == 2);
+        D_TESTS_DB_CORE_FAILS(db.store_result("SELECT 3"), query, 2014);
         D_TESTS_DB_CORE_CHECK( (used->next()) && (used->next()) &&
                                (!used->next()) && (used->row_count() == 2) );
-        D_TESTS_DB_CORE_CHECK(db.store_result("SELECT 3")->row_count() == 1);
+        D_TESTS_DB_CORE_CHECK(
+            D_TESTS_DB_CORE_MUST(db.store_result("SELECT 3")).row_count() ==
+            1);
     }
 
     // an option read back, as the connect set it
@@ -1800,15 +1805,15 @@ void d_tests_mariadb_core_leaf(
 
         Connection reading(timed);
 
-        reading.connect();
-        reading.get_option(CONNECT_TIMEOUT, &seconds);
+        D_TESTS_DB_CORE_OK(reading.connect());
+        D_TESTS_DB_CORE_OK(reading.get_option(CONNECT_TIMEOUT, &seconds));
         D_TESTS_DB_CORE_CHECK(seconds == 9u);
-        D_TESTS_DB_CORE_THROWS(reading.get_option(-1, &seconds),
-                               db::query_exception,
-                               D_DB_UNSUPPORTED);
-        D_TESTS_DB_CORE_THROWS(reading.get_option(CONNECT_TIMEOUT, nullptr),
-                               db::query_exception,
-                               D_DB_INVALID_ARGUMENT);
+        D_TESTS_DB_CORE_FAILS(reading.get_option(-1, &seconds),
+                              query,
+                              D_DB_UNSUPPORTED);
+        D_TESTS_DB_CORE_FAILS(reading.get_option(CONNECT_TIMEOUT, nullptr),
+                              query,
+                              D_DB_INVALID_ARGUMENT);
     }
     core::lifetimes<Connection>(
         [&_database]() { return Connection(family_config(_database)); });
@@ -1833,7 +1838,7 @@ void d_tests_mariadb_core_leaf(
 d_tests_mariadb_core_stubs
   Over a layer built without a client.
   Tests the following:
-  - connect throws connection_exception with D_DB_UNSUPPORTED, for both
+  - connect fails, a connection failure with D_DB_UNSUPPORTED, for both
     leaves, and leaves the connection in error
 */
 void d_tests_mariadb_core_stubs(void)
@@ -1843,17 +1848,12 @@ void d_tests_mariadb_core_stubs(void)
     mariadb::mariadb_connection mariadb(server_config(""));
     mysql::mysql_connection   mysql(server_config(""));
 
-    D_TESTS_DB_CORE_THROWS(mariadb.connect(),
-                           db::connection_exception,
-                           D_DB_UNSUPPORTED);
-    D_TESTS_DB_CORE_THROWS(mysql.connect(),
-                           db::connection_exception,
-                           D_DB_UNSUPPORTED);
+    D_TESTS_DB_CORE_FAILS(mariadb.connect(), connection, D_DB_UNSUPPORTED);
+    D_TESTS_DB_CORE_FAILS(mysql.connect(), connection, D_DB_UNSUPPORTED);
     D_TESTS_DB_CORE_CHECK( (mariadb.get_state() ==
                             db::DConnectionState::error) &&
                            (!mysql.is_connected()) );
-    D_TESTS_DB_CORE_THROWS_ANY(mysql.execute("SELECT 1"),
-                               db::connection_exception);
+    D_TESTS_DB_CORE_FAILS_ANY(mysql.execute("SELECT 1"), connection);
 
     return;
 }
@@ -1881,14 +1881,13 @@ int main(void)
 
     mariadb::mariadb_connection setup(family_config(""));
 
+    const db::DResult<void> reached = setup.connect();
+
     // a server to reach, or nothing to run against
-    try
+    if (!reached)
     {
-        setup.connect();
-    }
-    catch (const db::connection_exception& e)
-    {
-        std::printf("  no server reached (%s)\n", e.what());
+        std::printf("  no server reached (%s)\n",
+                    reached.error().m_message.c_str());
         D_TESTS_DB_CORE_CHECK(!required);
 
         return core::summary("no server");
@@ -1911,8 +1910,8 @@ int main(void)
     d_tests_mariadb_core_support(first, mariadb);
     d_tests_mariadb_core_mariadb_table(first, mariadb);
     d_tests_mariadb_core_mysql_table(second, mariadb);
-    setup.execute("DROP DATABASE " + first);
-    setup.execute("DROP DATABASE " + second);
+    D_TESTS_DB_CORE_OK(setup.execute("DROP DATABASE " + first));
+    D_TESTS_DB_CORE_OK(setup.execute("DROP DATABASE " + second));
 
     return core::summary(setup.get_server_version() + ", client " +
                          db::face::mariadb::client_version());

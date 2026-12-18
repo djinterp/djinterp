@@ -369,8 +369,8 @@ struct is_memory_resource
 // which is why D_CFG_MEM_USE_CONCEPTS can be turned off on a tier that has
 // them without any behaviour moving.
 
-#if (D_INTERNAL_MEM_USE_CONCEPTS == 1) &&                                     \
-    (D_INTERNAL_MEM_TRAIT_DETECTORS == 1) &&                                  \
+#if (D_INTERNAL_MEM_USE_CONCEPTS == 1)     &&                                 \
+    (D_INTERNAL_MEM_TRAIT_DETECTORS == 1)  &&                                 \
     defined(__cpp_concepts) && (__cpp_concepts >= 201907L)
 
 // 4.1    memory_resource_c, releasing_resource and resettable_resource

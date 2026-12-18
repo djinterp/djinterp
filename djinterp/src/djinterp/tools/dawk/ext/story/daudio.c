@@ -93,8 +93,8 @@ d_internal_frame(
 )
 {
     // four bytes, beginning with the sync
-    if ( ( (_at + 4u) > _length ) ||
-         (_bytes[_at] != 0xFFu) ||
+    if ( ( (_at + 4u) > _length )  ||
+         (_bytes[_at] != 0xFFu)    ||
          ( (_bytes[_at + 1u] & 0xE0u) != 0xE0u ) )
     {
         return false;
@@ -109,10 +109,10 @@ d_internal_frame(
     const unsigned mode    = (_bytes[_at + 3u] >> 6) & 3u;
 
     // reserved, free or bad: no frame of ours
-    if ( (version == 1u) ||
-         (coded == 0u) ||
-         (index == 0u) ||
-         (index == 15u) ||
+    if ( (version == 1u)  ||
+         (coded == 0u)    ||
+         (index == 0u)    ||
+         (index == 15u)   ||
          (rated == 3u) )
     {
         return false;
@@ -171,8 +171,8 @@ d_internal_alike(
     const struct dj_internal_frame* _b
 )
 {
-    return ( (_a->version == _b->version) &&
-             (_a->layer == _b->layer)     &&
+    return ( (_a->version == _b->version)  &&
+             (_a->layer == _b->layer)      &&
              (_a->rate == _b->rate) );
 }
 
@@ -298,8 +298,8 @@ d_internal_lame(
         const unsigned char c = _bytes[_at + k];
 
         // a name: printable, a letter first
-        if ( (c < 0x20u) ||
-             (c > 0x7Eu) ||
+        if ( (c < 0x20u)  ||
+             (c > 0x7Eu)  ||
              ( (k == 0u) &&
                (!( ( (c >= 'A') &&
                      (c <= 'Z') ) ||
@@ -365,8 +365,8 @@ d_internal_mp3(
     unsigned padding = 0;
 
     // a Xing or Info frame, at the end of layer III's side information
-    if ( (first.layer == 3u) &&
-         ( (at + first.info + 8u) <= _length ) &&
+    if ( (first.layer == 3u)                    &&
+         ( (at + first.info + 8u) <= _length )  &&
          ( (memcmp(&_bytes[at + first.info],
                    "Xing",
                    4u) == 0) ||
@@ -411,9 +411,9 @@ d_internal_mp3(
         if ( (d_internal_frame(_bytes,
                                _length,
                                at,
-                               &each)) &&
+                               &each))  &&
              (d_internal_alike(&first,
-                               &each)) &&
+                               &each))  &&
              ( (at + each.size) <= _length ) )
         {
             frames++;
@@ -525,10 +525,10 @@ d_internal_wav(
 )
 {
     // RIFF, a size, WAVE
-    if ( (_length < 12u) ||
+    if ( (_length < 12u)    ||
          (memcmp(_bytes,
                  "RIFF",
-                 4u) != 0) ||
+                 4u) != 0)  ||
          (memcmp(&_bytes[8],
                  "WAVE",
                  4u) != 0) )
@@ -551,8 +551,8 @@ d_internal_wav(
 
         if ( (memcmp(&_bytes[at],
                      "fmt ",
-                     4u) == 0) &&
-             (size >= 16u) &&
+                     4u) == 0)  &&
+             (size >= 16u)      &&
              ( (at + 8u + 16u) <= _length ) )
         {
             channels = (unsigned)d_internal_little(&_bytes[at + 10u],
@@ -581,9 +581,9 @@ d_internal_wav(
         at += 8u + (size_t)size + (size & 1u);
     }
 
-    if ( (!has_data) ||
-         (rate == 0u) ||
-         (block == 0u) ||
+    if ( (!has_data)    ||
+         (rate == 0u)   ||
+         (block == 0u)  ||
          (channels == 0u) )
     {
         return false;

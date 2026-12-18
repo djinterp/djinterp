@@ -57,8 +57,8 @@ int d_internal_sqlite_check(
 )
 {
     // parameter validation
-    if ( (!_db)                                  ||
-         (!d_internal_sqlite_schema_ok(_schema)) ||
+    if ( (!_db)                                   ||
+         (!d_internal_sqlite_schema_ok(_schema))  ||
          (!_ok) )
     {
         return SQLITE_MISUSE;
@@ -66,12 +66,12 @@ int d_internal_sqlite_check(
 
     sqlite3_stmt* statement = NULL;
     char*         verdict   = NULL;
-    int           result    = d_internal_sqlite_prepare(
-        _db,
-        &statement,
-        "PRAGMA \"%w\".%s(1)",
-        d_internal_sqlite_schema(_schema),
-        _pragma);
+    int           result    =
+        d_internal_sqlite_prepare(_db,
+                                  &statement,
+                                  "PRAGMA \"%w\".%s(1)",
+                                  d_internal_sqlite_schema(_schema),
+                                  _pragma);
 
     // the verdict is the first row
     if (result == SQLITE_OK)
@@ -140,8 +140,8 @@ int d_sqlite_vacuum_into(
 )
 {
     // parameter validation
-    if ( (!_db)                                  ||
-         (!d_internal_sqlite_schema_ok(_schema)) ||
+    if ( (!_db)                                   ||
+         (!d_internal_sqlite_schema_ok(_schema))  ||
          (!d_internal_sqlite_name_ok(_path)) )
     {
         return SQLITE_MISUSE;
@@ -258,9 +258,9 @@ d_sqlite_checkpoint(
 )
 {
     // parameter validation
-    if ( (!_db)                                          ||
-         (!d_internal_sqlite_schema_ok(_schema))         ||
-         ((int)_mode < (int)D_SQLITE_CHECKPOINT_PASSIVE) ||
+    if ( (!_db)                                           ||
+         (!d_internal_sqlite_schema_ok(_schema))          ||
+         ((int)_mode < (int)D_SQLITE_CHECKPOINT_PASSIVE)  ||
          ((int)_mode > (int)D_SQLITE_CHECKPOINT_TRUNCATE) )
     {
         return SQLITE_MISUSE;
@@ -303,9 +303,9 @@ int d_sqlite_copy_database(
 )
 {
     // parameter validation
-    if ( (!_source)                                          ||
-         (!d_internal_sqlite_schema_ok(_source_schema))      ||
-         (!_destination)                                     ||
+    if ( (!_source)                                      ||
+         (!d_internal_sqlite_schema_ok(_source_schema))  ||
+         (!_destination)                                 ||
          (!d_internal_sqlite_schema_ok(_destination_schema)) )
     {
         return SQLITE_MISUSE;
@@ -341,8 +341,8 @@ int d_sqlite_backup_to_file(
 )
 {
     // parameter validation
-    if ( (!_db)                                  ||
-         (!d_internal_sqlite_schema_ok(_schema)) ||
+    if ( (!_db)                                   ||
+         (!d_internal_sqlite_schema_ok(_schema))  ||
          (!d_internal_sqlite_name_ok(_path)) )
     {
         return SQLITE_MISUSE;
@@ -377,8 +377,8 @@ int d_sqlite_restore_from_file(
 )
 {
     // parameter validation
-    if ( (!_db)                                  ||
-         (!d_internal_sqlite_schema_ok(_schema)) ||
+    if ( (!_db)                                   ||
+         (!d_internal_sqlite_schema_ok(_schema))  ||
          (!d_internal_sqlite_name_ok(_path)) )
     {
         return SQLITE_MISUSE;

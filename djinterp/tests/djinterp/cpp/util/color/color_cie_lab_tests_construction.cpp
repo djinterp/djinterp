@@ -90,10 +90,9 @@ tests_color_cie_xyz_converting_constructor_wraps_pod
 bool
 tests_color_cie_xyz_converting_constructor_wraps_pod()
 {
-    const dj_color_xyz pod =
-        d_color_xyz_make(channel_t(0.25),
-                         channel_t(0.5),
-                         channel_t(0.75));
+    const dj_color_xyz pod = d_color_xyz_make(channel_t(0.25),
+                                              channel_t(0.5),
+                                              channel_t(0.75));
 
     const DCieXyz direct(pod);
     D_CE_CHECK(ce_xyz_same(direct,
@@ -280,10 +279,9 @@ tests_color_cie_lab_converting_constructor_wraps_pod
 bool
 tests_color_cie_lab_converting_constructor_wraps_pod()
 {
-    const dj_color_lab pod =
-        d_color_lab_make(channel_t(50),
-                         channel_t(25),
-                         channel_t(-25));
+    const dj_color_lab pod = d_color_lab_make(channel_t(50),
+                                              channel_t(25),
+                                              channel_t(-25));
 
     const DCieLab direct(pod);
     D_CE_CHECK(ce_lab_same(direct,

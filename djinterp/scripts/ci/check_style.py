@@ -44,12 +44,24 @@
 #        D_ENV_PP_VARIADIC_QUIET_BEGIN to D_ENV_PP_VARIADIC_QUIET_END, so
 #        that a pedantic C++98 or C90 build warns about it (ruled
 #        2026.11.17: every header that defines one quiets its own)
+#     O  a boolean expression broken over lines whose operators do not stand
+#        two spaces after their widest member, or an #if member that is
+#        defined() alone in parentheses of its own (ruled 2026.12.15);
+#        bool_operators.py --fix mends them. Its folders only, as E's
+#     N  a banner's OPTIONS or CONFIGURATION section that says None but
+#        does not open with its sentence (ruled 2026.12.15): OPTIONS's
+#        "None: nothing in this header is chosen at run time.",
+#        CONFIGURATION's "None: no knob of its own changes it."; anything
+#        more follows as sentences of its own
 #     E  empty lines the guides do not allow (ruled 2026.12.10): two
 #        together but before the banner's path: line, after the includes
 #        and before a section's opening delimiter, or any at the file's
 #        start or end; blank_lines.py --fix mends them. Its folders only
 #        (inc, src, tests and the tests' runners); test data is left out
 #   Warnings, which are counted and shown but do not fail a run:
+#     K  a boolean group bool_operators.py cannot align without breaking a
+#        line anew: one that would pass 80 characters, or reach its
+#        backslash; a hand breaks it
 #     W  a line over 80 characters (the limit is a target: a long path or
 #        string may pass it), but a row of an X-macro's table: the guides
 #        keep a table of one macro's calls one row a line, each row's
@@ -99,7 +111,7 @@
 # path:      /scripts/ci/check_style.py
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-#                                                            revised: 2026.12.11
+#                                                            revised: 2026.12.15
 #*******************************************************************************
 import argparse
 import collections
@@ -115,11 +127,16 @@ TREE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(
 EXTENSIONS = ('.h', '.c', '.hpp', '.cpp')
 # the folders a whole run reads: every one of the tree's that holds C or C++
 ROOTS = ('build', 'inc', 'res', 'scripts', 'src', 'tests')
-ERRORS = 'TSUXBGRVE'
-WARNINGS = 'WCFMH'
+ERRORS = 'TSUXBGRVENO'
+WARNINGS = 'WCFMHK'
 # warnings the punch list tracks: one above its line is shown, not failed
 TRACKED = 'H'
 SECTIONS = ('HOW TO USE', 'OPTIONS', 'CONFIGURATION')
+# the sentence a section with nothing to say opens with (ruled 2026.12.15)
+NONE_LEAD = {
+    'OPTIONS': 'None: nothing in this header is chosen at run time.',
+    'CONFIGURATION': 'None: no knob of its own changes it.',
+}
 GENERATED = re.compile(r'(auto-?generated|generated (by|from|with)\b|'
                        r'do not (edit|modify)|made by GNU Bison)', re.I)
 RULE_OPEN = '/' + '*' * 79
@@ -457,6 +474,31 @@ def check_sections(lines, report):
                if missing else 'the banner\'s sections are out of order')
 
 
+def check_none(lines, report):
+    """A banner's OPTIONS and CONFIGURATION: one that says None opens with
+    its sentence, NONE_LEAD's, and anything more follows it."""
+    if not lines or lines[0] != RULE_OPEN or RULE_CLOSE not in lines:
+        return
+    close = lines.index(RULE_CLOSE)
+    for number in range(close - 1):
+        heading = lines[number][2:] if lines[number].startswith('* ') else ''
+        if (heading not in NONE_LEAD or
+                lines[number + 1] != '* ' + '-' * len(heading)):
+            continue
+        body = []
+        for line in lines[number + 2:close]:
+            if line == '*' or line.startswith('* path:'):
+                break
+            body.append(line[1:].strip())
+        text = ' '.join(body)
+        lead = NONE_LEAD[heading]
+        if (text.startswith('None') and
+                not (text == lead or text.startswith(lead + ' '))):
+            report('N', number + 3,
+                   '%s says None but does not open with "%s"' % (heading,
+                                                                lead))
+
+
 def check_guard(path, lines, report):
     """A header's guard: present, derived, defined to 1, closed by name."""
     want = derive_guard(path)
@@ -657,6 +699,19 @@ def load_blank_lines():
 BLANK_LINES = load_blank_lines()
 
 
+def load_bool_operators():
+    """scripts/ci/bool_operators.py, loaded by path as blank_lines.py is."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    spec = importlib.util.spec_from_file_location(
+        'bool_operators', os.path.join(here, 'bool_operators.py'))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+BOOL_OPERATORS = load_bool_operators()
+
+
 def check_empty_lines(path, lines, report):
     """E: where blank_lines.py would change the file, the first line it
     would change."""
@@ -672,6 +727,25 @@ def check_empty_lines(path, lines, report):
                    if a != b), min(len(lines), len(new)))
     report('E', number, '%d runs of empty lines the guides do not allow' %
            changed)
+
+
+def check_operators(path, lines, report):
+    """O: where bool_operators.py would change the file, the first line it
+    would change; K: each group it would leave for a hand."""
+    if BOOL_OPERATORS.is_data(path) or not path.startswith(
+            ('inc/', 'src/', 'tests/', 'build/cmake/config/testing/')):
+        return
+    text = '\n'.join(lines)
+    fixed, changed, left = BOOL_OPERATORS.align(text)
+    for number, why in left:
+        report('K', number, 'a boolean group left for a hand: %s' % why)
+    if fixed == text:
+        return
+    new = fixed.split('\n')
+    number = next((i for i, (a, b) in enumerate(zip(lines, new), 1)
+                   if a != b), min(len(lines), len(new)))
+    report('O', number, '%d lines of boolean operators the guides do not '
+           'allow' % changed)
 
 
 def check_file(path):
@@ -713,8 +787,11 @@ def check_file(path):
                        ord(character))
                 break
     check_banner(path, lines, report)
+    check_none(lines, report)
     if path.endswith(BLANK_LINES.EXTENSIONS):
         check_empty_lines(path, lines, report)
+    if path.endswith(BOOL_OPERATORS.EXTENSIONS):
+        check_operators(path, lines, report)
     if path.endswith(('.h', '.hpp')):
         check_guard(path, lines, report)
         # the library's headers: a test's header is built at C++11 and

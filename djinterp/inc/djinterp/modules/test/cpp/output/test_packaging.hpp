@@ -41,13 +41,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/modules/test/cpp/output/test_packaging.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.24
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -111,8 +111,7 @@ NS_TEST
  * The two agree member for member today; the switch is what keeps it so when
  * one side gains a mode.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 pack_mode
 to_pack_mode(
     DTestOutputPack _pack
@@ -150,8 +149,7 @@ to_pack_mode(
  *
  * The two happen to share an order; the switch does not lean on it.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DCodecId
 to_codec_id(
     DTestCompressor _codec
@@ -284,8 +282,7 @@ to_format_id(
  * accessors' spellings: a caller reads them from its own options and passes
  * them on.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DOutputConfig
 to_output_config(
     DTestOutputPack    _pack,
@@ -338,8 +335,7 @@ using DReportDocuments =
  * formats. Keeping them out of this header is what keeps the packaging layer
  * off the PDF engine.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DDocumentBundle
 bundle_report(
     const std::string&      _base_name,
@@ -376,8 +372,7 @@ bundle_report(
  * It is all that write_archived_report and test_zip_store did by hand, with a
  * naming policy, both ways of packing and a sink abstraction they had not.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 bool
 emit_report_to_disk(
     const std::string&        _base_name,
@@ -415,8 +410,7 @@ emit_report_to_disk(
  * @param[in,out] _out        the payloads, appended.
  * @return `true` when every payload was written.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 bool
 emit_report_to_buffer(
     const std::string&      _base_name,

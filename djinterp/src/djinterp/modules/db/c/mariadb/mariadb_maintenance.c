@@ -95,8 +95,8 @@ int d_internal_mariadb_find_table(
     bool                                 exists = false;
 
     // parameter validation
-    if ( (!_db)                                   ||
-         (!d_internal_mariadb_schema_ok(_schema)) ||
+    if ( (!_db)                                    ||
+         (!d_internal_mariadb_schema_ok(_schema))  ||
          (!d_internal_mariadb_name_ok(_table)) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -140,8 +140,8 @@ int d_internal_mariadb_verdict(
          row;
          row = mysql_fetch_row(_rows))
     {
-        if ( (row[2]) &&
-             (row[3]) &&
+        if ( (row[2])  &&
+             (row[3])  &&
              (d_internal_mariadb_is_type(row[2], "status")) )
         {
             status = row[3];

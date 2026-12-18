@@ -54,11 +54,11 @@ d_internal_symbol(
     size_t length = 0;
 
     // the symbol runs to a blank or a comment
-    while ( (_text[at + length] != '\0') &&
-            (_text[at + length] != ' ')  &&
-            (_text[at + length] != '\t') &&
-            (_text[at + length] != '\r') &&
-            (_text[at + length] != '\n') &&
+    while ( (_text[at + length] != '\0')  &&
+            (_text[at + length] != ' ')   &&
+            (_text[at + length] != '\t')  &&
+            (_text[at + length] != '\r')  &&
+            (_text[at + length] != '\n')  &&
             (length + 1u < _out_size) )
     {
         _out[length] = _text[at + length];
@@ -198,8 +198,8 @@ d_guard_build(
         }
 
         // the #define after it names the guard
-        if ( (ifndef_line != 0) &&
-             (define_line == 0) &&
+        if ( (ifndef_line != 0)  &&
+             (define_line == 0)  &&
              (strncmp(buffer,
                       "#define",
                       7u) == 0) )
@@ -275,11 +275,11 @@ d_guard_build(
                     const char* const word = at;
 
                     while ( ( (*at >= 'A') &&
-                              (*at <= 'Z') ) ||
+                              (*at <= 'Z') )  ||
                             ( (*at >= 'a') &&
-                              (*at <= 'z') ) ||
+                              (*at <= 'z') )  ||
                             ( (*at >= '0') &&
-                              (*at <= '9') ) ||
+                              (*at <= '9') )  ||
                             (*at == '_') )
                     {
                         ++at;
@@ -301,8 +301,8 @@ d_guard_build(
                         ++tail;
                     }
 
-                    endif_block = ( (one_word)      &&
-                                    (at == close)   &&
+                    endif_block = ( (one_word)     &&
+                                    (at == close)  &&
                                     (*tail == '\0') );
                 }
             }

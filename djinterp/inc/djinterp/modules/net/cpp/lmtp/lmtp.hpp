@@ -46,16 +46,16 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own: the SMTP kernel's and the TLS kernel's (cfg_tls.h).
-* Where D_INTERNAL_NET_HAS_INT64 is 0, with no 64-bit integer type, it
-* compiles to nothing, unless D_CFG_NET_REQUIRE_BACKENDS asks for an #error
-* (decision 101 of the register).
+*   None: no knob of its own changes it. The knobs that reach it are the SMTP
+* kernel's and the TLS kernel's (cfg_tls.h). Where D_INTERNAL_NET_HAS_INT64 is
+* 0, with no 64-bit integer type, it compiles to nothing, unless
+* D_CFG_NET_REQUIRE_BACKENDS asks for an #error (decision 101 of the register).
 *
 *
 * path:      /inc/djinterp/modules/net/cpp/lmtp/lmtp.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -256,8 +256,7 @@ public:
      * @param[in] _options  where and how to connect.
      * @return the open session, or the failure with the server's reply.
      */
-    D_NODISCARD
-    static
+    D_NODISCARD static
     DResult<DClient> connect(
         const DClientOptions& _options
     );
@@ -269,8 +268,7 @@ public:
      * @param[in] _options     as open() takes them.
      * @return the open session, or the failure.
      */
-    D_NODISCARD
-    static
+    D_NODISCARD static
     DResult<DClient> attach(
         std::unique_ptr<net::DConnection> _connection,
         const DAttachOptions&             _options

@@ -241,9 +241,9 @@ d_parse_expr_define(
 )
 {
     // a signature still open, and an operator with an id
-    if ( (!_signature)                                               ||
-         (!_op)                                                      ||
-         ((_signature->flags & D_PARSE_EXPR_SIGNATURE_SEALED) != 0u) ||
+    if ( (!_signature)                                                ||
+         (!_op)                                                       ||
+         ((_signature->flags & D_PARSE_EXPR_SIGNATURE_SEALED) != 0u)  ||
          (_op->id == D_PARSE_EXPR_OP_NONE) )
     {
         return false;
@@ -404,8 +404,8 @@ d_parse_expr_define_role(
 )
 {
     // a signature still open, and a role
-    if ( (!_signature) ||
-         (!_role)      ||
+    if ( (!_signature)  ||
+         (!_role)       ||
          ((_signature->flags & D_PARSE_EXPR_SIGNATURE_SEALED) != 0u) )
     {
         return false;
@@ -710,8 +710,8 @@ d_internal_expr_mixfix_problem(
         return "a list's least items exceed its most";
     }
 
-    if ( (m->list_hole)                                        &&
-         (m->row_separator != D_PARSE_EXPR_CLASS_END)          &&
+    if ( (m->list_hole)                                &&
+         (m->row_separator != D_PARSE_EXPR_CLASS_END)  &&
          ( (!d_internal_expr_sig_op(_signature,
                                     m->row_op)) ||
            (!d_internal_expr_sig_op(_signature,
@@ -729,9 +729,9 @@ d_internal_expr_mixfix_problem(
     // a transparent operator is a group: one hole, no lead, no tail, no rows;
     // a list hole makes a group of one item and a node of any other count
     if ( ((_op->flags & D_PARSE_EXPR_OP_TRANSPARENT) != 0u) &&
-         ( (m->lead)        ||
-           (m->tail)        ||
-           (m->parts != 2u) ||
+         ( (m->lead)         ||
+           (m->tail)         ||
+           (m->parts != 2u)  ||
            ( (m->list_hole) &&
              (m->row_separator != D_PARSE_EXPR_CLASS_END) ) ) )
     {
@@ -780,12 +780,11 @@ d_internal_expr_op_problem(
     // a chain's join is an infix operator
     if (op->assoc == D_PARSE_EXPR_ASSOC_CHAIN)
     {
-        const struct dj_parse_expr_op* join =
-            d_internal_expr_sig_op(_signature,
-                                   op->join);
+        const struct dj_parse_expr_op* join = d_internal_expr_sig_op(_signature,
+                                                                     op->join);
 
-        if ( (op->form != D_PARSE_EXPR_FORM_INFIX) ||
-             (!join)                               ||
+        if ( (op->form != D_PARSE_EXPR_FORM_INFIX)  ||
+             (!join)                                ||
              (join->form != D_PARSE_EXPR_FORM_INFIX) )
         {
             return "a chain's join is not an infix operator";
@@ -1010,8 +1009,8 @@ d_parse_expr_find_roles(
     uint32_t end = low;
 
     // the run of this class in this position
-    while ( (end < _signature->role_count)              &&
-            (_signature->roles[end].cls == _class)      &&
+    while ( (end < _signature->role_count)          &&
+            (_signature->roles[end].cls == _class)  &&
             (_signature->roles[end].position == _position) )
     {
         ++end;

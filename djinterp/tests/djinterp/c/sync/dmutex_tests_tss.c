@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/c/sync/dmutex_tests_tss.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.11.06
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 // djinterp
 #include "dmutex_tests.h"
@@ -25,7 +25,7 @@ struct dj_test_tss_thread_data
 
 // helper: child thread that reads then writes its own TSS value
 static
-dj_thread_result_t d_test_tss_child_worker(
+dj_thread_result_t d_internal_tests_tss_child_worker(
     void* _arg
 )
 {
@@ -234,7 +234,7 @@ bool d_tests_tss_per_thread(
         shared.child_got   = NULL;
 
         rc = d_thread_create(&thd,
-                                 d_test_tss_child_worker,
+                                 d_internal_tests_tss_child_worker,
                              &shared);
 
         if (rc == D_MUTEX_SUCCESS)

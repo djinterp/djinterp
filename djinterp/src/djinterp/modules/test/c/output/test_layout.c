@@ -62,9 +62,9 @@ d_internal_test_layout_module(
     // each unit: its table of assertions is its whole body
     for (u = 0; u < _module->unit_count; ++u)
     {
-        unit = d_report_add_section(
-                   section,
-                   d_test_report_text(&_module->units[u].name));
+        unit =
+            d_report_add_section(section,
+                                 d_test_report_text(&_module->units[u].name));
 
         // its section, holding its table
         if ( (unit == NULL) ||
@@ -104,19 +104,19 @@ d_internal_test_layout_frame(
     ok = (d_doc_attributes_set(&fields,
                                "subtitle",
                                d_test_report_text(&_report->subtitle)) != 0);
-    ok = (ok) &&
+    ok = (ok)  &&
          (d_doc_attributes_set(&fields,
                                "author",
                                d_test_report_text(&_report->author)) !=
           0);
-    ok = (ok) &&
+    ok = (ok)  &&
          (d_report_add_cover(_root,
                              &fields) != NULL);
-    ok = (ok) &&
+    ok = (ok)  &&
          (d_report_add_clearpage(_root) != NULL);
-    ok = (ok) &&
+    ok = (ok)  &&
          (d_report_add_toc(_root) != NULL);
-    ok = (ok) &&
+    ok = (ok)  &&
          (d_report_add_clearpage(_root) != NULL);
 
     d_doc_attributes_free(&fields);
@@ -273,8 +273,8 @@ d_test_report_layout_resolve(
     }
 
     // parameter validation
-    if ( (_report == NULL) ||
-         (_ref == NULL) ||
+    if ( (_report == NULL)  ||
+         (_ref == NULL)     ||
          (_ref->text == NULL) )
     {
         return 0;
@@ -323,10 +323,10 @@ d_test_report_render_layout(
 
     ok = d_test_report_to_layout(_report,
                                  &tree);
-    ok = (ok) &&
+    ok = (ok)  &&
          d_test_report_metadata(_report,
                                 &metadata);
-    ok = (ok) &&
+    ok = (ok)  &&
          (d_layout_render_document(&tree,
                                    d_report_signature(),
                                    &d_test_report_layout_resolve,

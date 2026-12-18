@@ -24,18 +24,18 @@
 *
 * OPTIONS
 * -------
-*   None: nothing in this header is chosen at run time; each claim names its own
+*   None: nothing in this header is chosen at run time. Each claim names its own
 * kind.
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/tools/dawk/daudit.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

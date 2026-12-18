@@ -46,7 +46,7 @@
 * path:      /src/djinterp/c/util/archive/archive_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/archive/archive_common.h"  // corresponding header
 // std
@@ -303,12 +303,12 @@ d_format_default_codec(
 {
     switch (_format)
     {
-        case D_FORMAT_ID_ZIP:      { return D_CODEC_ID_DEFLATE; }
-        case D_FORMAT_ID_TAR:      { return D_CODEC_ID_STORE; }
+        case D_FORMAT_ID_ZIP:      return D_CODEC_ID_DEFLATE;
+        case D_FORMAT_ID_TAR:      return D_CODEC_ID_STORE;
         case D_FORMAT_ID_GZ:
-        case D_FORMAT_ID_TAR_GZ:   { return D_CODEC_ID_GZIP; }
-        case D_FORMAT_ID_SEVENZIP: { return D_CODEC_ID_XZ; }
-        case D_FORMAT_ID_RAR:      { return D_CODEC_ID_STORE; }
+        case D_FORMAT_ID_TAR_GZ:   return D_CODEC_ID_GZIP;
+        case D_FORMAT_ID_SEVENZIP: return D_CODEC_ID_XZ;
+        case D_FORMAT_ID_RAR:      return D_CODEC_ID_STORE;
     }
 
     return D_CODEC_ID_STORE;
@@ -415,8 +415,8 @@ d_internal_archive_knob_value(
 
     switch (_knob)
     {
-        case D_ARCHIVE_KNOB_LEVEL:      { return _options->level; }
-        case D_ARCHIVE_KNOB_STORE_ONLY: { return _options->store_only; }
+        case D_ARCHIVE_KNOB_LEVEL:      return _options->level;
+        case D_ARCHIVE_KNOB_STORE_ONLY: return _options->store_only;
         case D_ARCHIVE_KNOB_PRESERVE_PERMISSIONS:
         {
             return _options->preserve_permissions;
@@ -425,18 +425,18 @@ d_internal_archive_knob_value(
         {
             return _options->preserve_mtime;
         }
-        case D_ARCHIVE_KNOB_ZIP_METHOD:     { return _options->zip.method; }
-        case D_ARCHIVE_KNOB_ZIP_ENCRYPTION: { return _options->zip.encryption; }
-        case D_ARCHIVE_KNOB_ZIP_ZIP64:      { return _options->zip.zip64; }
-        case D_ARCHIVE_KNOB_ZIP_UTF8_NAMES: { return _options->zip.utf8_names; }
-        case D_ARCHIVE_KNOB_TAR_FORMAT:     { return _options->tar.format; }
+        case D_ARCHIVE_KNOB_ZIP_METHOD:     return _options->zip.method;
+        case D_ARCHIVE_KNOB_ZIP_ENCRYPTION: return _options->zip.encryption;
+        case D_ARCHIVE_KNOB_ZIP_ZIP64:      return _options->zip.zip64;
+        case D_ARCHIVE_KNOB_ZIP_UTF8_NAMES: return _options->zip.utf8_names;
+        case D_ARCHIVE_KNOB_TAR_FORMAT:     return _options->tar.format;
         case D_ARCHIVE_KNOB_TAR_NUMERIC_OWNER:
         {
             return _options->tar.numeric_owner;
         }
-        case D_ARCHIVE_KNOB_GZ_STORE_NAME:  { return _options->gz.store_name; }
-        case D_ARCHIVE_KNOB_GZ_STORE_MTIME: { return _options->gz.store_mtime; }
-        case D_ARCHIVE_KNOB_GZ_OS:          { return _options->gz.os; }
+        case D_ARCHIVE_KNOB_GZ_STORE_NAME:  return _options->gz.store_name;
+        case D_ARCHIVE_KNOB_GZ_STORE_MTIME: return _options->gz.store_mtime;
+        case D_ARCHIVE_KNOB_GZ_OS:          return _options->gz.os;
         case D_ARCHIVE_KNOB_SEVENZIP_METHOD:
         {
             return _options->sevenzip.method;
@@ -457,8 +457,8 @@ d_internal_archive_knob_value(
         {
             return _options->sevenzip.threads;
         }
-        case D_ARCHIVE_KNOB_RAR_LEVEL: { return _options->rar.level; }
-        case D_ARCHIVE_KNOB_RAR_SOLID: { return _options->rar.solid; }
+        case D_ARCHIVE_KNOB_RAR_LEVEL: return _options->rar.level;
+        case D_ARCHIVE_KNOB_RAR_SOLID: return _options->rar.solid;
         case D_ARCHIVE_KNOB_RAR_RECOVERY_RECORD:
         {
             return _options->rar.recovery_record;
@@ -494,8 +494,8 @@ d_internal_archive_knob_text(
 
     switch (_knob)
     {
-        case D_ARCHIVE_KNOB_COMMENT:      { return _options->comment; }
-        case D_ARCHIVE_KNOB_ZIP_PASSWORD: { return _options->zip.password; }
+        case D_ARCHIVE_KNOB_COMMENT:      return _options->comment;
+        case D_ARCHIVE_KNOB_ZIP_PASSWORD: return _options->zip.password;
         case D_ARCHIVE_KNOB_GZ_ORIGINAL_NAME:
         {
             return _options->gz.original_name;
@@ -504,8 +504,8 @@ d_internal_archive_knob_text(
         {
             return _options->sevenzip.password;
         }
-        case D_ARCHIVE_KNOB_RAR_PASSWORD: { return _options->rar.password; }
-        default:                          { return empty; }
+        case D_ARCHIVE_KNOB_RAR_PASSWORD: return _options->rar.password;
+        default:                          return empty;
     }
 }
 
@@ -996,8 +996,8 @@ d_internal_tar_format_check(
     {
         status = D_PACK_STATUS_UNSUPPORTED;
     }
-    else if ( (_format != D_ARCHIVE_KNOB_UNSET) &&
-              (_format != D_TAR_FORMAT_USTAR)   &&
+    else if ( (_format != D_ARCHIVE_KNOB_UNSET)  &&
+              (_format != D_TAR_FORMAT_USTAR)    &&
               (_format != D_TAR_FORMAT_PAX) )
     {
         status = D_PACK_STATUS_INVALID_ARGUMENT;
@@ -1053,8 +1053,8 @@ d_archive_options_validate(
     {
         int32_t enc = _options->zip.encryption;
 
-        if ( (enc != D_ARCHIVE_KNOB_UNSET)  &&
-             (enc != D_ZIP_ENCRYPTION_NONE) &&
+        if ( (enc != D_ARCHIVE_KNOB_UNSET)   &&
+             (enc != D_ZIP_ENCRYPTION_NONE)  &&
              (d_pack_text_is_empty(_options->zip.password)) )
         {
             if (_out_offender != NULL)
@@ -1088,8 +1088,8 @@ d_archive_options_validate(
 
     // the OS byte: a byte, or a D_GZIP_OS_* choice
     if ( ( (_format == D_FORMAT_ID_GZ) ||
-           (_format == D_FORMAT_ID_TAR_GZ) )       &&
-         (_options->gz.os != D_ARCHIVE_KNOB_UNSET) &&
+           (_format == D_FORMAT_ID_TAR_GZ) )        &&
+         (_options->gz.os != D_ARCHIVE_KNOB_UNSET)  &&
          ( (_options->gz.os < D_GZIP_OS_ZLIB) ||
            (_options->gz.os > 255) ) )
     {
@@ -1235,10 +1235,10 @@ d_format_supports_codec(
     {
         case D_FORMAT_ID_ZIP:
         {
-            return ( (_codec == D_CODEC_ID_STORE)   ||
-                     (_codec == D_CODEC_ID_DEFLATE) ||
-                     (_codec == D_CODEC_ID_BZIP2)   ||
-                     (_codec == D_CODEC_ID_XZ)      ||
+            return ( (_codec == D_CODEC_ID_STORE)    ||
+                     (_codec == D_CODEC_ID_DEFLATE)  ||
+                     (_codec == D_CODEC_ID_BZIP2)    ||
+                     (_codec == D_CODEC_ID_XZ)       ||
                      (_codec == D_CODEC_ID_ZSTD) ) ? 1 : 0;
         }
         case D_FORMAT_ID_TAR:
@@ -1253,10 +1253,10 @@ d_format_supports_codec(
         }
         case D_FORMAT_ID_SEVENZIP:
         {
-            return ( (_codec == D_CODEC_ID_STORE)   ||
-                     (_codec == D_CODEC_ID_XZ)      ||
-                     (_codec == D_CODEC_ID_BZIP2)   ||
-                     (_codec == D_CODEC_ID_DEFLATE) ||
+            return ( (_codec == D_CODEC_ID_STORE)    ||
+                     (_codec == D_CODEC_ID_XZ)       ||
+                     (_codec == D_CODEC_ID_BZIP2)    ||
+                     (_codec == D_CODEC_ID_DEFLATE)  ||
                      (_codec == D_CODEC_ID_ZSTD) ) ? 1 : 0;
         }
         case D_FORMAT_ID_RAR:
@@ -1279,8 +1279,8 @@ d_format_supports_encryption(
     enum dj_format_id _format
 )
 {
-    return ( (_format == D_FORMAT_ID_ZIP)      ||
-             (_format == D_FORMAT_ID_SEVENZIP) ||
+    return ( (_format == D_FORMAT_ID_ZIP)       ||
+             (_format == D_FORMAT_ID_SEVENZIP)  ||
              (_format == D_FORMAT_ID_RAR) ) ? 1 : 0;
 }
 
@@ -1315,9 +1315,9 @@ d_format_backend_id(
                      ? D_ENV_ARCHIVE_BACKEND_BUILTIN
                      : D_ENV_ARCHIVE_PREFERRED_TAR;
         }
-        case D_FORMAT_ID_GZ:       { return D_ENV_ARCHIVE_BACKEND_BUILTIN; }
-        case D_FORMAT_ID_SEVENZIP: { return D_ENV_ARCHIVE_PREFERRED_7Z; }
-        case D_FORMAT_ID_RAR:      { return D_ENV_ARCHIVE_PREFERRED_RAR_WRITE; }
+        case D_FORMAT_ID_GZ:       return D_ENV_ARCHIVE_BACKEND_BUILTIN;
+        case D_FORMAT_ID_SEVENZIP: return D_ENV_ARCHIVE_PREFERRED_7Z;
+        case D_FORMAT_ID_RAR:      return D_ENV_ARCHIVE_PREFERRED_RAR_WRITE;
     }
 
     return D_ENV_ARCHIVE_BACKEND_NONE;
@@ -1411,14 +1411,14 @@ d_archive_entry_name_is_valid(
     {
         int at_end = (i == _name.length);
 
-        if ( (at_end)               ||
-             (_name.data[i] == '/') ||
+        if ( (at_end)                ||
+             (_name.data[i] == '/')  ||
              (_name.data[i] == '\\') )
         {
             size_t seg_len = i - seg_start;
 
-            if ( (seg_len == 2u)                &&
-                 (_name.data[seg_start] == '.') &&
+            if ( (seg_len == 2u)                 &&
+                 (_name.data[seg_start] == '.')  &&
                  (_name.data[seg_start + 1u] == '.') )
             {
                 return 0;
@@ -1493,12 +1493,12 @@ d_format_signature_length(
 {
     switch (_format)
     {
-        case D_FORMAT_ID_ZIP:      { return 4; }
-        case D_FORMAT_ID_TAR:      { return (int)D_INTERNAL_TAR_BLOCK; }
+        case D_FORMAT_ID_ZIP:      return 4;
+        case D_FORMAT_ID_TAR:      return (int)D_INTERNAL_TAR_BLOCK;
         case D_FORMAT_ID_GZ:
-        case D_FORMAT_ID_TAR_GZ:   { return 3; }
-        case D_FORMAT_ID_SEVENZIP: { return 6; }
-        case D_FORMAT_ID_RAR:      { return 7; }
+        case D_FORMAT_ID_TAR_GZ:   return 3;
+        case D_FORMAT_ID_SEVENZIP: return 6;
+        case D_FORMAT_ID_RAR:      return 7;
     }
 
     return 0;
@@ -1521,8 +1521,8 @@ d_format_signature_matches(
     const unsigned char* p   = (const unsigned char*)_data;
     int                  len = d_format_signature_length(_format);
 
-    if ( (p == NULL) ||
-         (len == 0)  ||
+    if ( (p == NULL)  ||
+         (len == 0)   ||
          (_size < (size_t)len) )
     {
         return 0;
@@ -1535,8 +1535,8 @@ d_format_signature_matches(
             // "PK\003\004" is a local header; "PK\005\006" is an empty
             // archive, which has no local header at all and would otherwise
             // fail to be recognised as a ZIP.
-            return ( (p[0] == 'P') &&
-                     (p[1] == 'K') &&
+            return ( (p[0] == 'P')  &&
+                     (p[1] == 'K')  &&
                      ( ( (p[2] == 0x03u) &&
                          (p[3] == 0x04u) ) ||
                        ( (p[2] == 0x05u) &&
@@ -1557,20 +1557,20 @@ d_format_signature_matches(
         }
         case D_FORMAT_ID_SEVENZIP:
         {
-            return ( (p[0] == '7')   &&
-                     (p[1] == 'z')   &&
-                     (p[2] == 0xBCu) &&
-                     (p[3] == 0xAFu) &&
-                     (p[4] == 0x27u) &&
+            return ( (p[0] == '7')    &&
+                     (p[1] == 'z')    &&
+                     (p[2] == 0xBCu)  &&
+                     (p[3] == 0xAFu)  &&
+                     (p[4] == 0x27u)  &&
                      (p[5] == 0x1Cu) ) ? 1 : 0;
         }
         case D_FORMAT_ID_RAR:
         {
-            return ( (p[0] == 'R')   &&
-                     (p[1] == 'a')   &&
-                     (p[2] == 'r')   &&
-                     (p[3] == '!')   &&
-                     (p[4] == 0x1Au) &&
+            return ( (p[0] == 'R')    &&
+                     (p[1] == 'a')    &&
+                     (p[2] == 'r')    &&
+                     (p[3] == '!')    &&
+                     (p[4] == 0x1Au)  &&
                      (p[5] == 0x07u) ) ? 1 : 0;
         }
     }
@@ -1761,8 +1761,8 @@ d_internal_get_octal(
         ++i;
     }
 
-    while ( (i < _width)     &&
-            (_src[i] >= '0') &&
+    while ( (i < _width)      &&
+            (_src[i] >= '0')  &&
             (_src[i] <= '7') )
     {
         v = (v << 3) | (uint64_t)(_src[i] - '0');
@@ -1845,8 +1845,8 @@ d_internal_entry_mtime(
 )
 {
     if ( ( (_options != NULL) &&
-           (_options->preserve_mtime == 0) ) ||
-         (_entry == NULL)                    ||
+           (_options->preserve_mtime == 0) )  ||
+         (_entry == NULL)                     ||
          (_entry->mtime == 0) )
     {
         // the clock, unless D_CFG_ARCHIVE_REPRODUCIBLE pins the epoch; the
@@ -3048,9 +3048,9 @@ d_internal_tar_header_name(
     const unsigned char* h  = _r->block;
     size_t               nl = d_internal_field_len(h + D_INTERNAL_TAR_OFF_NAME,
                                                    100u);
-    size_t               pl = d_internal_field_len(
-                                  h + D_INTERNAL_TAR_OFF_PREFIX,
-                                  155u);
+    size_t               pl =
+        d_internal_field_len(h + D_INTERNAL_TAR_OFF_PREFIX,
+                             155u);
     size_t               total = (pl != 0u) ? (pl + 1u + nl) : nl;
     struct dj_pack_text  t     = _r->target;
 
@@ -3059,11 +3059,11 @@ d_internal_tar_header_name(
     if (_r->finding)
     {
         *_out_match = (pl != 0u)
-                        ? ( (t.length == total) &&
+                        ? ( (t.length == total)  &&
                             (memcmp(t.data,
                                     h + D_INTERNAL_TAR_OFF_PREFIX,
-                                    pl) == 0)   &&
-                            (t.data[pl] == '/') &&
+                                    pl) == 0)    &&
+                            (t.data[pl] == '/')  &&
                             (memcmp(t.data + pl + 1u,
                                     h + D_INTERNAL_TAR_OFF_NAME,
                                     nl) == 0) )
@@ -3134,8 +3134,8 @@ d_internal_tar_region_end(
         _r->long_name = 0;
     }
 
-    if ( (_r->state == D_INTERNAL_TAR_DATA) &&
-         (_r->finding)                      &&
+    if ( (_r->state == D_INTERNAL_TAR_DATA)  &&
+         (_r->finding)                       &&
          (_r->found) )
     {
         _r->state = D_INTERNAL_TAR_END;
@@ -3218,8 +3218,8 @@ d_internal_tar_begin_member(
 
     _r->dst = NULL;
 
-    if ( (_r->writing)               &&
-         (_r->count < _r->entry_cap) &&
+    if ( (_r->writing)                &&
+         (_r->count < _r->entry_cap)  &&
          (d_internal_tar_take(_r,
                               (size_t)size)) )
     {
@@ -3245,8 +3245,8 @@ d_internal_tar_begin_member(
         _r->overflow = 1;
     }
 
-    if ( (_r->finding) &&
-         (match)       &&
+    if ( (_r->finding)  &&
+         (match)        &&
          (!_r->found) )
     {
         _r->found      = 1;
@@ -3418,22 +3418,22 @@ d_internal_pax_value_byte(
         return;
     }
 
-    if ( (p->which == 3)   &&
-         (_b == '-')       &&
-         (p->digits == 0u) &&
+    if ( (p->which == 3)    &&
+         (_b == '-')        &&
+         (p->digits == 0u)  &&
          (!p->neg) )
     {
         p->neg = 1;
     }
-    else if ( (p->which == 3)   &&
-              (_b == '.')       &&
-              (p->digits != 0u) &&
+    else if ( (p->which == 3)    &&
+              (_b == '.')        &&
+              (p->digits != 0u)  &&
               (!p->frac) )
     {
         p->frac = 1;
     }
-    else if ( (_b >= '0') &&
-              (_b <= '9') &&
+    else if ( (_b >= '0')  &&
+              (_b <= '9')  &&
               (p->num <= (((uint64_t)-1) / 10u) - 1u) )
     {
         if (!p->frac)
@@ -3514,8 +3514,8 @@ d_internal_pax_byte(
 
     if (p->phase == 0)
     {
-        if ( (_b >= '0') &&
-             (_b <= '9') &&
+        if ( (_b >= '0')  &&
+             (_b <= '9')  &&
              (p->len < ((uint64_t)1 << 40)) )
         {
             p->len = (p->len * 10u) + (uint64_t)(_b - '0');
@@ -3556,8 +3556,8 @@ d_internal_pax_byte(
         d_internal_pax_record_end(_r);
     }
 
-    if ( (_r->status == D_PACK_STATUS_OK) &&
-         (p->phase != 0)                  &&
+    if ( (_r->status == D_PACK_STATUS_OK)  &&
+         (p->phase != 0)                   &&
          ( (p->pos >= p->len) ||
            ( (p->phase == 1) &&
              ((p->pos + 1u) >= p->len) ) ) )
@@ -3661,8 +3661,8 @@ d_internal_tar_feed(
 {
     const unsigned char* p = (const unsigned char*)_data;
 
-    while ( (_size > 0u)                     &&
-            (_r->status == D_PACK_STATUS_OK) &&
+    while ( (_size > 0u)                      &&
+            (_r->status == D_PACK_STATUS_OK)  &&
             (_r->state != D_INTERNAL_TAR_END) )
     {
         size_t take = 0u;
@@ -3786,8 +3786,8 @@ d_internal_tar_reader_finish(
     if ( ( (_r->state == D_INTERNAL_TAR_HEAD) &&
            (!d_internal_all_zero(_r->block,
                                  _r->have)) ) ||
-         ( (_r->state != D_INTERNAL_TAR_HEAD) &&
-           (_r->state != D_INTERNAL_TAR_PAD)  &&
+         ( (_r->state != D_INTERNAL_TAR_HEAD)  &&
+           (_r->state != D_INTERNAL_TAR_PAD)   &&
            (_r->state != D_INTERNAL_TAR_END) ) )
     {
         return D_PACK_STATUS_TRUNCATED_INPUT;
@@ -3953,11 +3953,11 @@ d_internal_zip_codec_for_method(
     // stream labelled 14 is an archive no other reader opens.
     switch (_method)
     {
-        case D_ZIP_METHOD_DEFLATE: { return D_CODEC_ID_DEFLATE; }
-        case D_ZIP_METHOD_BZIP2:   { return D_CODEC_ID_BZIP2; }
-        case D_ZIP_METHOD_ZSTD:    { return D_CODEC_ID_ZSTD; }
-        case D_ZIP_METHOD_XZ:      { return D_CODEC_ID_XZ; }
-        default:                   { return D_CODEC_ID_STORE; }
+        case D_ZIP_METHOD_DEFLATE: return D_CODEC_ID_DEFLATE;
+        case D_ZIP_METHOD_BZIP2:   return D_CODEC_ID_BZIP2;
+        case D_ZIP_METHOD_ZSTD:    return D_CODEC_ID_ZSTD;
+        case D_ZIP_METHOD_XZ:      return D_CODEC_ID_XZ;
+        default:                   return D_CODEC_ID_STORE;
     }
 }
 
@@ -3981,8 +3981,8 @@ d_internal_zip_entry_method(
     const struct dj_archive_options* _options
 )
 {
-    if ( (_entry->is_directory)    ||
-         (_entry->data.size == 0u) ||
+    if ( (_entry->is_directory)     ||
+         (_entry->data.size == 0u)  ||
          (_options->store_only) )
     {
         return D_ZIP_METHOD_STORE;
@@ -4102,13 +4102,13 @@ d_internal_zip_entry_plan(
         _plan->csize    = 0u;
         counter.write   = &d_internal_count_write;
         counter.context = &_plan->csize;
-        status          = d_compress_to_sink(
-                              d_internal_zip_codec_for_method(_plan->method),
-                              _entry->data.data,
-                              _entry->data.size,
-                              &_options->codec,
-                              counter,
-                              NULL);
+        status          =
+            d_compress_to_sink(d_internal_zip_codec_for_method(_plan->method),
+                               _entry->data.data,
+                               _entry->data.size,
+                               &_options->codec,
+                               counter,
+                               NULL);
     }
 
     // no gain: store (the CRC is over the payload either way)
@@ -4193,9 +4193,9 @@ d_internal_zip_fits(
     size_t                             _offset
 )
 {
-    return ( ((uint64_t)_entry->name.length + _plan->slash <= 0xFFFFu) &&
-             ((uint64_t)_entry->data.size <= 0xFFFFFFFFu)              &&
-             ((uint64_t)_plan->csize <= 0xFFFFFFFFu)                   &&
+    return ( ((uint64_t)_entry->name.length + _plan->slash <= 0xFFFFu)  &&
+             ((uint64_t)_entry->data.size <= 0xFFFFFFFFu)               &&
+             ((uint64_t)_plan->csize <= 0xFFFFFFFFu)                    &&
              ((uint64_t)_offset <= 0xFFFFFFFFu) ) ? 1 : 0;
 }
 
@@ -4743,9 +4743,9 @@ d_internal_zip_find_eocd(
     {
         const unsigned char* p = _in + (_in_size - i);
 
-        if ( (p[0] == 'P')   &&
-             (p[1] == 'K')   &&
-             (p[2] == 0x05u) &&
+        if ( (p[0] == 'P')    &&
+             (p[1] == 'K')    &&
+             (p[2] == 0x05u)  &&
              (p[3] == 0x06u) )
         {
             *_out_off = _in_size - i;
@@ -4836,8 +4836,8 @@ d_internal_zip_record_read(
 {
     const unsigned char* c = _p + _pos;
 
-    if ( (_pos > _in_size)                                 ||
-         ((_in_size - _pos) < D_INTERNAL_ZIP_CENTRAL_SIZE) ||
+    if ( (_pos > _in_size)                                  ||
+         ((_in_size - _pos) < D_INTERNAL_ZIP_CENTRAL_SIZE)  ||
          (memcmp(c,
                  "PK\001\002",
                  4) != 0) )
@@ -4857,8 +4857,8 @@ d_internal_zip_record_read(
                      (size_t)d_internal_get_le16(c + 32);
     size_t local = (size_t)d_internal_get_le32(c + 42);
 
-    if ( ((_in_size - _pos) < _rec->length) ||
-         (local > _in_size)                 ||
+    if ( ((_in_size - _pos) < _rec->length)  ||
+         (local > _in_size)                  ||
          ((_in_size - local) < D_INTERNAL_ZIP_LOCAL_SIZE) )
     {
         return D_PACK_STATUS_CORRUPT_INPUT;
@@ -4926,13 +4926,13 @@ d_internal_zip_unpack(
     }
     else
     {
-        status = d_decompress(
-                     d_internal_zip_codec_for_method((int32_t)_rec->method),
-                     _p + _rec->data_off,
-                     _rec->csize,
-                     _dst,
-                     _rec->usize,
-                     &got);
+        status =
+            d_decompress(d_internal_zip_codec_for_method((int32_t)_rec->method),
+                         _p + _rec->data_off,
+                         _rec->csize,
+                         _dst,
+                         _rec->usize,
+                         &got);
 
         // more output than the record declares is damage, not a short buffer
         if (status == D_PACK_STATUS_BUFFER_TOO_SMALL)
@@ -5054,10 +5054,10 @@ d_internal_zip_walk(
                                 (rec.name[rec.name_len - 1u] == '/') );
             e->mode         = (rec.attr >> 16) & 07777u;
             e->mtime        = 0;
-            status          = d_internal_zip_unpack(
-                                  p,
-                                  &rec,
-                                  arena + used + rec.name_len);
+            status          =
+                d_internal_zip_unpack(p,
+                                      &rec,
+                                      arena + used + rec.name_len);
         }
 
         used += rec.name_len + rec.usize;
@@ -5381,8 +5381,8 @@ d_internal_gz_header_of(
         _header->os = _options->gz.os;
     }
 
-    if ( (!_options->gz.store_name)  &&
-         (!_options->gz.store_mtime) &&
+    if ( (!_options->gz.store_name)   &&
+         (!_options->gz.store_mtime)  &&
          (_header->os == D_GZIP_OS_DEFAULT) )
     {
         return 0;
@@ -5411,8 +5411,8 @@ d_internal_gz_header_of(
         }
     }
 
-    if ( (_options->gz.store_mtime) &&
-         (_mtime > 0)               &&
+    if ( (_options->gz.store_mtime)  &&
+         (_mtime > 0)                &&
          (_mtime <= (int64_t)0xFFFFFFFFu) )
     {
         _header->mtime = (uint32_t)_mtime;
@@ -5440,11 +5440,11 @@ d_internal_gz_name_size(
     const unsigned char* p  = (const unsigned char*)_in;
     size_t               at = 10u;
 
-    if ( (p == NULL)      ||
-         (_in_size < 10u) ||
-         (p[0] != 0x1fu)  ||
-         (p[1] != 0x8bu)  ||
-         (p[2] != 8u)     ||
+    if ( (p == NULL)       ||
+         (_in_size < 10u)  ||
+         (p[0] != 0x1fu)   ||
+         (p[1] != 0x8bu)   ||
+         (p[2] != 8u)      ||
          (!(p[3] & 0x08u)) )
     {
         return 0u;
@@ -5534,6 +5534,7 @@ d_internal_tar_gz_create(
     }
 
     struct dj_gzip_header header;  // filled before it is read
+
     return d_internal_gz_header_of(_options,
                                    empty,
                                    newest,
@@ -5727,9 +5728,9 @@ d_internal_create_checked(
 {
     size_t need = 0u;
 
-    if ( (_sink.write == NULL) ||
+    if ( (_sink.write == NULL)  ||
          ( (_entries == NULL) &&
-           (_count != 0u) )    ||
+           (_count != 0u) )     ||
          ( (_stage == NULL) &&
            (_stage_cap != 0u) ) )
     {
@@ -6107,8 +6108,8 @@ d_archive_bound(
 
     (void)_options;
 
-    if ( (_out_bound == NULL)             ||
-         (!D_FORMAT_ID_IS_VALID(_format)) ||
+    if ( (_out_bound == NULL)              ||
+         (!D_FORMAT_ID_IS_VALID(_format))  ||
          ( (_entries == NULL) &&
            (_entry_count != 0u) ) )
     {
@@ -6137,11 +6138,11 @@ d_archive_bound(
     for (size_t i = 0; i < _entry_count; ++i)
     {
         size_t              payload = 0;
-        enum dj_pack_status s       = d_compress_bound(
-                                          d_format_default_codec(_format),
-                                          _entries[i].data.size,
-                                          NULL,
-                                          &payload);
+        enum dj_pack_status s       =
+            d_compress_bound(d_format_default_codec(_format),
+                             _entries[i].data.size,
+                             NULL,
+                             &payload);
 
         if (s != D_PACK_STATUS_OK)
         {
@@ -6232,9 +6233,9 @@ d_internal_gz_read(
         return status;
     }
 
-    if ( (_entries == NULL) ||
-         (_entry_cap < 1u)  ||
-         (arena == NULL)    ||
+    if ( (_entries == NULL)  ||
+         (_entry_cap < 1u)   ||
+         (arena == NULL)     ||
          (_arena_size < _out->arena_size) )
     {
         return D_PACK_STATUS_BUFFER_TOO_SMALL;
@@ -6426,11 +6427,11 @@ d_archive_extract_entry(
     size_t*                          _out_size
 )
 {
-    if ( (_out_size == NULL)  ||
-         (_name.data == NULL) ||
-         (_name.length == 0u) ||
+    if ( (_out_size == NULL)   ||
+         (_name.data == NULL)  ||
+         (_name.length == 0u)  ||
          ( (_in == NULL) &&
-           (_in_size != 0u) ) ||
+           (_in_size != 0u) )  ||
          ( (_out == NULL) &&
            (_out_capacity != 0u) ) )
     {

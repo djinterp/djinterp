@@ -59,13 +59,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it; below C++11 it is empty.
+*   None: no knob of its own changes it. Below C++11 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/traits/read_write_container_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.01
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -522,8 +522,7 @@ public:
 
     static constexpr DAccessCapability kind =
         access_capability_of<clean_type>::value;
-    static constexpr const char* kind_name =
-        access_capability_name(kind);
+    static constexpr const char* kind_name = access_capability_name(kind);
 
     static constexpr bool is_read_only =
         kind == DAccessCapability::read_only;

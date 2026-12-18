@@ -48,13 +48,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/modules/test/cpp/sync/test_stress.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.27
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -592,8 +592,8 @@ public:
         DStressReport report{};
 
         // nothing to run
-        if ( (m_thread_count == 0) ||
-             (m_iterations == 0) ||
+        if ( (m_thread_count == 0)  ||
+             (m_iterations == 0)    ||
              (!m_operation) )
         {
             return report;
@@ -1036,9 +1036,9 @@ public:
         DStressReport report{};
 
         // nothing to run, or weights past what the draws count
-        if ( (m_thread_count == 0) ||
-             (m_iterations == 0) ||
-             (m_ops.empty()) ||
+        if ( (m_thread_count == 0)  ||
+             (m_iterations == 0)    ||
+             (m_ops.empty())        ||
              (!m_weights_countable()) )
         {
             return report;

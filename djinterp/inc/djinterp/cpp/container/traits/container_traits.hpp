@@ -45,13 +45,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it; below C++17 it is empty.
+*   None: no knob of its own changes it. Below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/traits/container_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2024.03.09
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -776,9 +776,9 @@ struct is_upper_bounded
 
     static constexpr bool value =
         ( has_valid_size_interval_v<clean_type>  ||
-          is_c_array_v<clean_type>              ||
-          is_std_array_v<clean_type>            ||
-          has_fixed_size_v<clean_type>          ||
+          is_c_array_v<clean_type>               ||
+          is_std_array_v<clean_type>             ||
+          has_fixed_size_v<clean_type>           ||
           has_bounded_capacity_v<clean_type> );
 };
 
@@ -994,8 +994,8 @@ struct is_fundamental_container
     using clean_type = clean_t<Type>;
 
     static constexpr bool value =
-        ( is_c_array_v<clean_type>   ||
-          is_std_array_v<clean_type> ||
+        ( is_c_array_v<clean_type>    ||
+          is_std_array_v<clean_type>  ||
           !is_underlying_container_v<clean_type> );
 };
 

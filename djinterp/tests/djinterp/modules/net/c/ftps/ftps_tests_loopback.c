@@ -274,8 +274,8 @@ fetch_hello(void)
                                     "hello.txt",
                                     sink_mem,
                                     NULL) ==
-                  D_FTP_OK)     &&
-             (g_sink.len == 24) &&
+                  D_FTP_OK)      &&
+             (g_sink.len == 24)  &&
              (!memcmp(g_sink.data,
                       HELLO,
                       24)) );
@@ -384,9 +384,9 @@ t_explicit(void)
          (D_FTP_FEATURE_EPSV | D_FTP_FEATURE_MLST | D_FTP_FEATURE_UTF8)) ==
         (D_FTP_FEATURE_EPSV | D_FTP_FEATURE_MLST | D_FTP_FEATURE_UTF8));
     D_TESTS_FTPS_CHECK( (d_tls_session_info(&g_client.control_tls,
-                                            &info))            &&
-                        (info.version == D_TLS_VERSION_TLS1_3) &&
-                        (!info.resumed)                        &&
+                                            &info))             &&
+                        (info.version == D_TLS_VERSION_TLS1_3)  &&
+                        (!info.resumed)                         &&
                         (info.has_peer_certificate) );
     D_TESTS_FTPS_CHECK( (d_ftp_client_login(&g_client.ftp) == D_FTP_OK) &&
                         (g_client.ftp.protection == D_FTP_PROTECTION_PRIVATE) );
@@ -395,8 +395,8 @@ t_explicit(void)
     D_TESTS_FTPS_CHECK( (d_ftp_client_retrieve(&g_client.ftp,
                                                "big.bin",
                                                sink_mem,
-                                               NULL) == D_FTP_OK) &&
-                        (g_sink.len == sizeof g_big)              &&
+                                               NULL) == D_FTP_OK)  &&
+                        (g_sink.len == sizeof g_big)               &&
                         (!memcmp(g_sink.data,
                                  g_big,
                                  sizeof g_big)) );
@@ -405,18 +405,18 @@ t_explicit(void)
                                           source_mem,
                                           &up) == D_FTP_OK);
     t_explicit_listing();
-    D_TESTS_FTPS_CHECK( (d_ftp_client_quit(&g_client.ftp) == D_FTP_OK) &&
-                        (!g_client.ftp.connected)                      &&
+    D_TESTS_FTPS_CHECK( (d_ftp_client_quit(&g_client.ftp) == D_FTP_OK)  &&
+                        (!g_client.ftp.connected)                       &&
                         (!g_client.ftp.control.secured) );
     teardown(&s);
-    D_TESTS_FTPS_CHECK( (!s.saw_user_in_clear) &&
-                        (s.logins == 1)        &&
+    D_TESTS_FTPS_CHECK( (!s.saw_user_in_clear)  &&
+                        (s.logins == 1)         &&
                         (s.type == 'I') );
-    D_TESTS_FTPS_CHECK( (s.data_tls == 4)     &&
-                        (s.data_resumed == 4) &&
+    D_TESTS_FTPS_CHECK( (s.data_tls == 4)      &&
+                        (s.data_resumed == 4)  &&
                         (s.data_fresh == 0) );
-    D_TESTS_FTPS_CHECK( (s.upload_clean)     &&
-                        (s.stored_len == 13) &&
+    D_TESTS_FTPS_CHECK( (s.upload_clean)      &&
+                        (s.stored_len == 13)  &&
                         (!memcmp(s.stored,
                                  "upload body\r\n",
                                  13)) );
@@ -462,8 +462,8 @@ t_implicit(void)
                         (fetch_hello()) );
     D_TESTS_FTPS_CHECK(d_ftp_client_quit(&g_client.ftp) == D_FTP_OK);
     teardown(&s);
-    D_TESTS_FTPS_CHECK( (!s.saw_user_in_clear) &&
-                        (s.data_tls == 1)      &&
+    D_TESTS_FTPS_CHECK( (!s.saw_user_in_clear)  &&
+                        (s.data_tls == 1)       &&
                         (s.data_resumed == 1) );
 
     return;
@@ -523,13 +523,13 @@ t_downgrade(void)
                                               "localhost",
                                               s.port) == D_FTP_OK) &&
                         (!g_client.ftp.control.secured) );
-    D_TESTS_FTPS_CHECK( (d_ftp_client_login(&g_client.ftp) == D_FTP_OK)     &&
-                        (g_client.ftp.protection == D_FTP_PROTECTION_CLEAR) &&
+    D_TESTS_FTPS_CHECK( (d_ftp_client_login(&g_client.ftp) == D_FTP_OK)      &&
+                        (g_client.ftp.protection == D_FTP_PROTECTION_CLEAR)  &&
                         (fetch_hello()) );
     D_TESTS_FTPS_CHECK(d_ftp_client_quit(&g_client.ftp) == D_FTP_OK);
     teardown(&s);
-    D_TESTS_FTPS_CHECK( (s.saw_user_in_clear) &&
-                        (s.data_plain == 1)   &&
+    D_TESTS_FTPS_CHECK( (s.saw_user_in_clear)  &&
+                        (s.data_plain == 1)    &&
                         (s.data_tls == 0) );
 
     return;
@@ -666,7 +666,7 @@ t_truncation(void)
                        D_FTP_ERROR_TLS);
     D_TESTS_FTPS_CHECK( (d_ftps_client_tls_status(&g_client) ==
                          D_TLS_ERROR_TRUNCATED)           &&
-                        (g_client.ftp.reply.code == 226) &&
+                        (g_client.ftp.reply.code == 226)  &&
                         (g_sink.len == 24) );
     D_TESTS_FTPS_CHECK(d_ftp_client_quit(&g_client.ftp) == D_FTP_OK);
     teardown(&s);
@@ -705,8 +705,8 @@ t_pasv_fallback(void)
                                               "localhost",
                                               s.port) == D_FTP_OK) &&
                         (d_ftp_client_login(&g_client.ftp) == D_FTP_OK) );
-    D_TESTS_FTPS_CHECK( (fetch_hello()) &&
-                        (fetch_hello()) &&
+    D_TESTS_FTPS_CHECK( (fetch_hello())  &&
+                        (fetch_hello())  &&
                         (g_client.ftp.extended_refused) );
     D_TESTS_FTPS_CHECK(d_ftp_client_quit(&g_client.ftp) == D_FTP_OK);
     teardown(&s);
@@ -754,9 +754,9 @@ t_active(void)
                                             &up) == D_FTP_OK) );
     D_TESTS_FTPS_CHECK(d_ftp_client_quit(&g_client.ftp) == D_FTP_OK);
     teardown(&s);
-    D_TESTS_FTPS_CHECK( (s.data_tls == 2)     &&
-                        (s.data_resumed == 2) &&
-                        (s.stored_len == 8)   &&
+    D_TESTS_FTPS_CHECK( (s.data_tls == 2)      &&
+                        (s.data_resumed == 2)  &&
+                        (s.stored_len == 8)    &&
                         (s.upload_clean) );
 
     return;
@@ -922,8 +922,8 @@ t_ascii(void)
     D_TESTS_FTPS_CHECK( (d_ftp_client_retrieve(&g_client.ftp,
                                                "hello.txt",
                                                sink_mem,
-                                               NULL) == D_FTP_OK) &&
-                        (g_sink.len == 22)                        &&
+                                               NULL) == D_FTP_OK)  &&
+                        (g_sink.len == 22)                         &&
                         (!memcmp(g_sink.data,
                                  "Hello, FTPS!\nLine two\n",
                                  22)) );
@@ -933,8 +933,8 @@ t_ascii(void)
                                           &up) == D_FTP_OK);
     D_TESTS_FTPS_CHECK(d_ftp_client_quit(&g_client.ftp) == D_FTP_OK);
     teardown(&s);
-    D_TESTS_FTPS_CHECK( (s.type == 'A')     &&
-                        (s.stored_len == 6) &&
+    D_TESTS_FTPS_CHECK( (s.type == 'A')      &&
+                        (s.stored_len == 6)  &&
                         (!memcmp(s.stored,
                                  "a\r\nb\r\n",
                                  6)) );
@@ -1002,8 +1002,8 @@ t_plain_and_login(void)
                                             s.port) ==
                        D_FTP_OK);
     D_TESTS_FTPS_CHECK( (d_ftp_client_login(&g_client.ftp) ==
-                         D_FTP_ERROR_LOGIN_DENIED) &&
-                        (!g_client.ftp.logged_in)  &&
+                         D_FTP_ERROR_LOGIN_DENIED)  &&
+                        (!g_client.ftp.logged_in)   &&
                         (g_client.ftp.reply.code == 530) );
     D_TESTS_FTPS_CHECK(d_ftp_client_quit(&g_client.ftp) == D_FTP_OK);
     teardown(&s);

@@ -197,9 +197,9 @@ from_operator_signature(
         const unsigned char                    first =
             (d.m_spelling) ? (unsigned char)d.m_spelling[0] : 0u;
         const bool                             word  =
-            ( ( (first >= 'A') && (first <= 'Z') ) ||
-              ( (first >= 'a') && (first <= 'z') ) ||
-              (first == '_')                       ||
+            ( ( (first >= 'A') && (first <= 'Z') )  ||
+              ( (first >= 'a') && (first <= 'z') )  ||
+              (first == '_')                        ||
               (first >= 0x80u) );
         const re_std::uint16_t                 flags =
             (re_std::uint16_t)( ((d.m_commutative) ? D_PARSE_EXPR_OP_COMMUTATIVE

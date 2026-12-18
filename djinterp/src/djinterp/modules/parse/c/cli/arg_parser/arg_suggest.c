@@ -135,9 +135,9 @@ d_arg_internal_suggest_cell(
     }
 
     // two neighbours swapped
-    if ( (_i > 1u)                             &&
-         (j > 1u)                              &&
-         (_a.data[_i - 1u] == _b.data[j - 2u]) &&
+    if ( (_i > 1u)                              &&
+         (j > 1u)                               &&
+         (_a.data[_i - 1u] == _b.data[j - 2u])  &&
          (_a.data[_i - 2u] == _b.data[j - 1u]) )
     {
         best = d_arg_internal_suggest_least(best,
@@ -437,8 +437,8 @@ d_arg_internal_suggest_consider(
 
     // the argument itself, too far to resemble it, or no nearer
     if ( (d_arg_internal_equal(written,
-                               _search->given)) ||
-         ((2u * distance) > longer)             ||
+                               _search->given))  ||
+         ((2u * distance) > longer)              ||
          (distance > _search->distance) )
     {
         return;
@@ -795,8 +795,8 @@ d_arg_internal_suggest_target(
     size_t end = skip;
 
     // up to the value
-    while ( (end < text.length)          &&
-            (text.data[end] != '=')      &&
+    while ( (end < text.length)      &&
+            (text.data[end] != '=')  &&
             ( (!slash) ||
               (text.data[end] != ':') ) )
     {
@@ -903,12 +903,12 @@ d_arg_internal_suggest(
                                       _command);
     }
 
-    const bool found = ( (search.best.length > 0u)    &&
-                         (!search.tied)               &&
-                         (search.best.failed == 0)    &&
-                         (search.written.failed == 0) &&
-                         (search.left.failed == 0)    &&
-                         (search.right.failed == 0)   &&
+    const bool found = ( (search.best.length > 0u)     &&
+                         (!search.tied)                &&
+                         (search.best.failed == 0)     &&
+                         (search.written.failed == 0)  &&
+                         (search.left.failed == 0)     &&
+                         (search.right.failed == 0)    &&
                          (d_arg_buffer_append_text(
                               _out,
                               d_arg_buffer_text(&search.best)) == D_ARG_OK) );

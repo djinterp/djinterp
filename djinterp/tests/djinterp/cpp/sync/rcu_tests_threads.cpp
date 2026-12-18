@@ -212,9 +212,9 @@ bool tests_threads_more_readers_than_the_first_chunk()
         threads[i].join();
     }
 
-    return ( all_at_once &&
-             (overflowed.load() == 0) &&
-             (failures.load() == 0) &&
+    return ( all_at_once               &&
+             (overflowed.load() == 0)  &&
+             (failures.load() == 0)    &&
              (value.reader_capacity() >= static_cast<std::size_t>(readers)) );
 }
 
@@ -306,9 +306,9 @@ bool tests_threads_overflow_reads_hold_back_reclamation()
 
     value.update(threads_node_(7));
 
-    return ( second_overflowed.load() &&
-             second_stamp.load() &&
-             held &&
+    return ( second_overflowed.load()  &&
+             second_stamp.load()       &&
+             held                      &&
              (value.pending_reclamation() == 0) );
 }
 
@@ -359,8 +359,8 @@ bool tests_threads_a_read_after_overflow_takes_a_slot_again()
     release.store(true);
     first.join();
 
-    return ( before &&
-             (!after) &&
+    return ( before    &&
+             (!after)  &&
              (value.reader_capacity() == 3) );
 }
 

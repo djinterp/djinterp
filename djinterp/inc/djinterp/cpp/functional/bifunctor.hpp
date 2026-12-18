@@ -40,14 +40,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it; below C++11 it is empty. Its concepts need
-* C++20.
+*   None: no knob of its own changes it. Below C++11 it is empty. Its concepts
+* need C++20.
 *
 *
 * path:      /inc/djinterp/cpp/functional/bifunctor.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.12
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -258,8 +258,7 @@ using bifunctor_second_type_t = typename bifunctor_second_type<Bifunctor>::type;
 template<typename Bifunctor,
          typename First,
          typename Second>
-D_NODISCARD
-D_CONSTEXPR
+D_NODISCARD D_CONSTEXPR
 auto
 bimap(
     Bifunctor&& _fab,
@@ -283,8 +282,7 @@ bimap(
 // untouched - bimap with identity on the right. For result this is its map.
 template<typename Bifunctor,
          typename Function>
-D_NODISCARD
-D_CONSTEXPR
+D_NODISCARD D_CONSTEXPR
 auto
 map_first(
     Bifunctor&& _fab,
@@ -306,8 +304,7 @@ map_first(
 // untouched - bimap with identity on the left. For result this is its map_err.
 template<typename Bifunctor,
          typename Function>
-D_NODISCARD
-D_CONSTEXPR
+D_NODISCARD D_CONSTEXPR
 auto
 map_second(
     Bifunctor&& _fab,
@@ -345,8 +342,7 @@ struct bifunctor_traits<std::pair<A, B>, void>
 
     template<typename First,
              typename Second>
-    static
-    D_CONSTEXPR
+    static D_CONSTEXPR
     std::pair<
         typename std::decay<decltype(std::declval<First&>()(
             std::declval<const A&>()))>::type,
@@ -375,8 +371,7 @@ struct bifunctor_traits<DKvPair<Key, Value>, void>
 
     template<typename First,
              typename Second>
-    static
-    D_CONSTEXPR
+    static D_CONSTEXPR
     DKvPair<
         typename std::decay<decltype(std::declval<First&>()(
             std::declval<const Key&>()))>::type,

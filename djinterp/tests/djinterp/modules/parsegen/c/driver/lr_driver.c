@@ -410,10 +410,10 @@ void lr_driver_diagnostics(
         const struct dj_parse_diagnostic* const diag =
             d_parse_diag_at(_sink, at);
 
-        if ( (!diag)                                     ||
-             ((int)diag->severity < _minimum)            ||
-             ((int)diag->severity >= D_PARSE_SEVERITY_COUNT) ||
-             (lr_driver_is_conflict(diag))               )
+        if ( (!diag)                                          ||
+             ((int)diag->severity < _minimum)                 ||
+             ((int)diag->severity >= D_PARSE_SEVERITY_COUNT)  ||
+             (lr_driver_is_conflict(diag))                    )
         {
             continue;
         }
@@ -911,10 +911,10 @@ void lr_driver_report(
     lr_driver_indented(_out, text);
     free(text);
 
-    if ( (_tables->conflicts[_conflict].own == 0u)                       ||
+    if ( (_tables->conflicts[_conflict].own == 0u)                ||
          (d_parsegen_lr_counterexample(_tables, _conflict, _budget,
-                                       _scratch, &example) != 0)         ||
-         (!example.found)                                                )
+                                       _scratch, &example) != 0)  ||
+         (!example.found)                                         )
     {
         _out->failed |= (lr_driver_renew(_scratch) != 0);
 
@@ -1189,9 +1189,9 @@ int lr_driver_read(
     memset(&abnf, 0, sizeof(abnf));
     abnf.flags = _options->abnf_flags;
     read = (d_parsegen_abnf_read(&_run->spec, _text, _length, "spec", &abnf,
-                                 &_run->sink) == 0)                        &&
+                                 &_run->sink) == 0)    &&
            (d_parsegen_abnf_finish(&_run->spec, &abnf, &_run->scratch,
-                                   &_run->sink) == 0)                      &&
+                                   &_run->sink) == 0)  &&
            (d_parsegen_lower(&_run->spec, &_run->lowered, NULL,
                              &_run->sink) == 0);
     _out->failed |= (lr_driver_renew(&_run->scratch) != 0);

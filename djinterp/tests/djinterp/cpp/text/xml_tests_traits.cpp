@@ -373,51 +373,51 @@ d_tests_xml_vocabulary(void)
     D_TESTS_TEXT_CHECK(std::string(D_XML_DEFAULT_ENCODING) == "UTF-8");
     D_TESTS_TEXT_CHECK(std::string(D_XML_DEFAULT_INDENT) == "  ");
 
-    D_TESTS_TEXT_CHECK( (static_cast<int>(DXmlNodeKind::unknown) == 0)   &&
-                        (static_cast<int>(DXmlNodeKind::element) == 1)   &&
-                        (static_cast<int>(DXmlNodeKind::attribute) == 2) &&
+    D_TESTS_TEXT_CHECK( (static_cast<int>(DXmlNodeKind::unknown) == 0)    &&
+                        (static_cast<int>(DXmlNodeKind::element) == 1)    &&
+                        (static_cast<int>(DXmlNodeKind::attribute) == 2)  &&
                         (static_cast<int>(DXmlNodeKind::text) == 3) );
     D_TESTS_TEXT_CHECK(
-        ( (static_cast<int>(DXmlNodeKind::cdata_section) == 4) &&
-          (static_cast<int>(DXmlNodeKind::entity_reference) == 5) &&
-          (static_cast<int>(DXmlNodeKind::processing_instruction) == 7) &&
+        ( (static_cast<int>(DXmlNodeKind::cdata_section) == 4)           &&
+          (static_cast<int>(DXmlNodeKind::entity_reference) == 5)        &&
+          (static_cast<int>(DXmlNodeKind::processing_instruction) == 7)  &&
           (static_cast<int>(DXmlNodeKind::comment) == 8) ));
     D_TESTS_TEXT_CHECK(
-        ( (static_cast<int>(DXmlNodeKind::document) == 9) &&
-          (static_cast<int>(DXmlNodeKind::document_type) == 10) &&
-          (static_cast<int>(DXmlNodeKind::document_fragment) == 11) &&
+        ( (static_cast<int>(DXmlNodeKind::document) == 9)            &&
+          (static_cast<int>(DXmlNodeKind::document_type) == 10)      &&
+          (static_cast<int>(DXmlNodeKind::document_fragment) == 11)  &&
           (static_cast<int>(DXmlNodeKind::notation) == 12) ));
-    D_TESTS_TEXT_CHECK( (sizeof(DXmlNodeKind) == 1) &&
-                        (sizeof(DXmlEncoding) == 1) &&
+    D_TESTS_TEXT_CHECK( (sizeof(DXmlNodeKind) == 1)  &&
+                        (sizeof(DXmlEncoding) == 1)  &&
                         (sizeof(DXmlStandalone) == 1) );
     D_TESTS_TEXT_CHECK( (static_cast<int>(DXmlEncoding::utf_8) == 0) &&
                         (static_cast<int>(DXmlEncoding::custom) == 7) );
-    D_TESTS_TEXT_CHECK( (static_cast<int>(DXmlStandalone::unspecified) == 0) &&
-                        (static_cast<int>(DXmlStandalone::yes) == 1)         &&
+    D_TESTS_TEXT_CHECK( (static_cast<int>(DXmlStandalone::unspecified) == 0)  &&
+                        (static_cast<int>(DXmlStandalone::yes) == 1)          &&
                         (static_cast<int>(DXmlStandalone::no) == 2) );
 
     D_TESTS_TEXT_CHECK(
         ( (std::string(xml_encoding_name(DXmlEncoding::utf_8)) ==
-           "UTF-8") &&
+           "UTF-8")     &&
           (std::string(xml_encoding_name(DXmlEncoding::utf_16)) ==
-           "UTF-16") &&
+           "UTF-16")    &&
           (std::string(xml_encoding_name(DXmlEncoding::utf_16_le)) ==
-           "UTF-16LE") &&
+           "UTF-16LE")  &&
           (std::string(xml_encoding_name(DXmlEncoding::utf_16_be)) ==
            "UTF-16BE") ));
     D_TESTS_TEXT_CHECK(
         ( (std::string(xml_encoding_name(DXmlEncoding::utf_32)) ==
-           "UTF-32") &&
+           "UTF-32")                          &&
           (std::string(xml_encoding_name(DXmlEncoding::iso_8859_1)) ==
-           "ISO-8859-1") &&
-          (std::string(ascii) == "US-ASCII") &&
+           "ISO-8859-1")                      &&
+          (std::string(ascii) == "US-ASCII")  &&
           (std::string(xml_encoding_name(DXmlEncoding::custom)).empty()) ));
 
     D_TESTS_TEXT_CHECK(
-        ( (std::is_base_of<DXmlBackendTag, DXmlDefaultBackendTag>::value) &&
-          (std::is_base_of<DXmlBackendTag, DXmlLibxmlppBackendTag>::value) &&
-          (std::is_base_of<DXmlBackendTag, DXmlPugixmlBackendTag>::value) &&
-          (std::is_base_of<DXmlBackendTag, DXmlTinyxml2BackendTag>::value) &&
+        ( (std::is_base_of<DXmlBackendTag, DXmlDefaultBackendTag>::value)   &&
+          (std::is_base_of<DXmlBackendTag, DXmlLibxmlppBackendTag>::value)  &&
+          (std::is_base_of<DXmlBackendTag, DXmlPugixmlBackendTag>::value)   &&
+          (std::is_base_of<DXmlBackendTag, DXmlTinyxml2BackendTag>::value)  &&
           (std::is_base_of<DXmlBackendTag, DXmlRapidxmlBackendTag>::value) ));
 
     D_TESTS_TEXT_CHECK(is_xml_backend<DTestsXmlTaggedBackend>::value);
@@ -518,9 +518,9 @@ d_tests_xml_structure(void)
                         (!is_xml_node<DTestsXmlShortAttribute>::value) );
 
     D_TESTS_TEXT_CHECK(
-        ( (has_find_attribute_method<DTestsXmlFullNode>::value) &&
-          (has_set_attribute_method<DTestsXmlFullNode>::value) &&
-          (has_remove_attribute_method<DTestsXmlFullNode>::value) &&
+        ( (has_find_attribute_method<DTestsXmlFullNode>::value)    &&
+          (has_set_attribute_method<DTestsXmlFullNode>::value)     &&
+          (has_remove_attribute_method<DTestsXmlFullNode>::value)  &&
           (has_attribute_count_method<DTestsXmlFullNode>::value) ));
     D_TESTS_TEXT_CHECK( (has_find_child_method<DTestsXmlFullNode>::value)     &&
                         (xml::has_add_child_method<DTestsXmlFullNode>::value) &&
@@ -529,55 +529,55 @@ d_tests_xml_structure(void)
                         (xml::has_parent_method<DTestsXmlFullNode>::value)    &&
                         (has_set_text_method<DTestsXmlFullNode>::value) );
     D_TESTS_TEXT_CHECK(
-        ( (!has_set_attribute_method<DTestsXmlGetterNode>::value) &&
-          (!xml::has_add_child_method<DTestsXmlGetterNode>::value) &&
+        ( (!has_set_attribute_method<DTestsXmlGetterNode>::value)   &&
+          (!xml::has_add_child_method<DTestsXmlGetterNode>::value)  &&
           (!xml::has_parent_method<DTestsXmlGetterNode>::value) ));
 
-    D_TESTS_TEXT_CHECK( (full::is_node)    &&
-                        (full::is_element) &&
-                        (full::has_name)   &&
-                        (full::has_value)  &&
-                        (full::has_kind)   &&
+    D_TESTS_TEXT_CHECK( (full::is_node)     &&
+                        (full::is_element)  &&
+                        (full::has_name)    &&
+                        (full::has_value)   &&
+                        (full::has_kind)    &&
                         (full::has_text) );
-    D_TESTS_TEXT_CHECK( (full::has_attrs)      &&
-                        (full::has_find_attr)  &&
-                        (full::has_set_attr)   &&
-                        (full::has_attr_count) &&
-                        (full::has_kids)       &&
+    D_TESTS_TEXT_CHECK( (full::has_attrs)       &&
+                        (full::has_find_attr)   &&
+                        (full::has_set_attr)    &&
+                        (full::has_attr_count)  &&
+                        (full::has_kids)        &&
                         (full::has_first_kid) );
-    D_TESTS_TEXT_CHECK( (full::has_find_kid)  &&
-                        (full::has_add_kid)   &&
-                        (full::has_kid_count) &&
-                        (full::has_parent)    &&
+    D_TESTS_TEXT_CHECK( (full::has_find_kid)   &&
+                        (full::has_add_kid)    &&
+                        (full::has_kid_count)  &&
+                        (full::has_parent)     &&
                         (full::is_mutable) );
-    D_TESTS_TEXT_CHECK( (getter::is_element)     &&
-                        (getter::has_kind)       &&
-                        (getter::has_text)       &&
-                        (!getter::has_value)     &&
-                        (!getter::has_first_kid) &&
+    D_TESTS_TEXT_CHECK( (getter::is_element)      &&
+                        (getter::has_kind)        &&
+                        (getter::has_text)        &&
+                        (!getter::has_value)      &&
+                        (!getter::has_first_kid)  &&
                         (!getter::is_mutable) );
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-    D_TESTS_TEXT_CHECK(is_xml_node_v<DTestsXmlFullNode> &&
-                       is_xml_element_v<DTestsXmlGetterNode> &&
-                       is_xml_attribute_v<DTestsXmlShortAttribute> &&
+    D_TESTS_TEXT_CHECK(is_xml_node_v<DTestsXmlFullNode>             &&
+                       is_xml_element_v<DTestsXmlGetterNode>        &&
+                       is_xml_attribute_v<DTestsXmlShortAttribute>  &&
                        !is_xml_node_v<DTestsXmlNameOnly>);
-    D_TESTS_TEXT_CHECK( (has_name_access_v<DTestsXmlGetterAttribute>) &&
-                        (has_value_access_v<DTestsXmlShortAttribute>) &&
-                        (has_kind_access_v<DTestsXmlGetKindNode>)     &&
-                        (has_text_access_v<DTestsXmlGetterNode>)      &&
+    D_TESTS_TEXT_CHECK( (has_name_access_v<DTestsXmlGetterAttribute>)  &&
+                        (has_value_access_v<DTestsXmlShortAttribute>)  &&
+                        (has_kind_access_v<DTestsXmlGetKindNode>)      &&
+                        (has_text_access_v<DTestsXmlGetterNode>)       &&
                         (has_traversal_v<DTestsXmlFirstChildNode>) );
 #endif
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
-    D_TESTS_TEXT_CHECK(xml_attribute_type<DTestsXmlGetterAttribute> &&
-                       xml_node_type<DTestsXmlFirstChildNode> &&
-                       xml_element_type<DTestsXmlFullNode> &&
+    D_TESTS_TEXT_CHECK(xml_attribute_type<DTestsXmlGetterAttribute>  &&
+                       xml_node_type<DTestsXmlFirstChildNode>        &&
+                       xml_element_type<DTestsXmlFullNode>           &&
                        !xml_node_type<DTestsXmlNameOnly>);
     D_TESTS_TEXT_CHECK( (mutable_xml_node<DTestsXmlFullNode>) &&
                         (!mutable_xml_node<DTestsXmlGetterNode>) );
-    D_TESTS_TEXT_CHECK( (full_xml_node<DTestsXmlFullNode>)   &&
-                        (full_xml_node<DTestsXmlGetterNode>) &&
+    D_TESTS_TEXT_CHECK( (full_xml_node<DTestsXmlFullNode>)    &&
+                        (full_xml_node<DTestsXmlGetterNode>)  &&
                         (!full_xml_node<DTestsXmlFirstChildNode>) );
 #endif
 
@@ -612,48 +612,48 @@ d_tests_xml_documents(void)
     D_TESTS_TEXT_CHECK( (!is_xml_document<DTestsXmlFullNode>::value) &&
                         (!is_xml_document<int>::value) );
 
-    D_TESTS_TEXT_CHECK( (full::is_document)  &&
-                        (full::has_root)     &&
-                        (full::has_version)  &&
-                        (full::has_encoding) &&
+    D_TESTS_TEXT_CHECK( (full::is_document)   &&
+                        (full::has_root)      &&
+                        (full::has_version)   &&
+                        (full::has_encoding)  &&
                         (full::has_standalone) );
-    D_TESTS_TEXT_CHECK( (full::can_parse) &&
-                        (full::can_write) &&
+    D_TESTS_TEXT_CHECK( (full::can_parse)  &&
+                        (full::can_write)  &&
                         (full::can_save) );
-    D_TESTS_TEXT_CHECK( (dom::is_document)  &&
-                        (!dom::has_version) &&
-                        (!dom::can_parse)   &&
-                        (!dom::can_write)   &&
+    D_TESTS_TEXT_CHECK( (dom::is_document)   &&
+                        (!dom::has_version)  &&
+                        (!dom::can_parse)    &&
+                        (!dom::can_write)    &&
                         (!dom::can_save) );
 
     D_TESTS_TEXT_CHECK(
-        ( (has_node_type_alias<DTestsXmlTaggedBackend>::value) &&
-          (has_attribute_type_alias<DTestsXmlTaggedBackend>::value) &&
+        ( (has_node_type_alias<DTestsXmlTaggedBackend>::value)       &&
+          (has_attribute_type_alias<DTestsXmlTaggedBackend>::value)  &&
           (has_document_type_alias<DTestsXmlTaggedBackend>::value) ));
     D_TESTS_TEXT_CHECK(
-        ( (is_xml_backend_complete<DTestsXmlTaggedBackend>::value) &&
-          (is_xml_backend_complete<DTestsXmlUntaggedBackend>::value) &&
+        ( (is_xml_backend_complete<DTestsXmlTaggedBackend>::value)    &&
+          (is_xml_backend_complete<DTestsXmlUntaggedBackend>::value)  &&
           (!is_xml_backend_complete<DTestsXmlPartialBackend>::value) ));
     D_TESTS_TEXT_CHECK(
         ( (has_make_document_method<DTestsXmlTaggedBackend>::value) &&
           (!has_make_document_method<DTestsXmlUntaggedBackend>::value) ));
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-    D_TESTS_TEXT_CHECK(is_xml_document_v<DTestsXmlDomDocument> &&
-                       has_root_access_v<DTestsXmlFullDocument> &&
+    D_TESTS_TEXT_CHECK(is_xml_document_v<DTestsXmlDomDocument>   &&
+                       has_root_access_v<DTestsXmlFullDocument>  &&
                        is_xml_backend_complete_v<DTestsXmlTaggedBackend>);
 #endif
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
-    D_TESTS_TEXT_CHECK(xml_document_type<DTestsXmlDomDocument> &&
-                       parseable_xml_document<DTestsXmlFullDocument> &&
-                       writable_xml_document<DTestsXmlFullDocument> &&
+    D_TESTS_TEXT_CHECK(xml_document_type<DTestsXmlDomDocument>        &&
+                       parseable_xml_document<DTestsXmlFullDocument>  &&
+                       writable_xml_document<DTestsXmlFullDocument>   &&
                        savable_xml_document<DTestsXmlFullDocument>);
     D_TESTS_TEXT_CHECK( (full_xml_document<DTestsXmlFullDocument>) &&
                         (!full_xml_document<DTestsXmlDomDocument>) );
-    D_TESTS_TEXT_CHECK( (xml_backend_type<DTestsXmlPartialBackend>)      &&
-                        (complete_xml_backend<DTestsXmlTaggedBackend>)   &&
-                        (!complete_xml_backend<DTestsXmlPartialBackend>) &&
+    D_TESTS_TEXT_CHECK( (xml_backend_type<DTestsXmlPartialBackend>)       &&
+                        (complete_xml_backend<DTestsXmlTaggedBackend>)    &&
+                        (!complete_xml_backend<DTestsXmlPartialBackend>)  &&
                         (!complete_xml_backend<DTestsXmlUntaggedBackend>) );
 #endif
 
@@ -713,14 +713,14 @@ d_tests_xml_dialect_properties(void)
 
     typedef DXmlDialect<DXmlDialectFlag::custom> custom;
 
-    D_TESTS_TEXT_CHECK( (DXmlDialect1_0::flag == DXmlDialectFlag::xml_1_0) &&
+    D_TESTS_TEXT_CHECK( (DXmlDialect1_0::flag == DXmlDialectFlag::xml_1_0)  &&
                         (DXmlDialectCanonicalExcl1_0::flag ==
-                         DXmlDialectFlag::canonical_exclusive_1_0) &&
+                         DXmlDialectFlag::canonical_exclusive_1_0)          &&
                         (DXmlDialectXslt::flag == DXmlDialectFlag::xslt) );
 
     D_TESTS_TEXT_CHECK(
-        ( (std::string(DXmlDialect1_1::xml_version_string()) == "1.1") &&
-          (std::string(DXmlDialect1_0::xml_version_string()) == "1.0") &&
+        ( (std::string(DXmlDialect1_1::xml_version_string()) == "1.1")  &&
+          (std::string(DXmlDialect1_0::xml_version_string()) == "1.0")  &&
           (std::string(DXmlDialectSvg::xml_version_string()) == "1.0") ));
 
     D_TESTS_TEXT_CHECK(std::string(DXmlDialectSvg::default_namespace_uri()) ==
@@ -736,16 +736,16 @@ d_tests_xml_dialect_properties(void)
         std::string(DXmlDialect1_0::default_namespace_uri()).empty());
 
     D_TESTS_TEXT_CHECK(
-        ( (!DXmlDialectCanonical1_0::emit_xml_declaration) &&
-          (!DXmlDialectCanonical1_1::emit_standalone_attribute) &&
-          (DXmlDialectCanonicalExcl1_0::sort_attributes) &&
-          (DXmlDialectCanonical1_0::normalize_line_endings) &&
-          (DXmlDialectCanonical1_0::normalize_whitespace_in_attrs) &&
+        ( (!DXmlDialectCanonical1_0::emit_xml_declaration)          &&
+          (!DXmlDialectCanonical1_1::emit_standalone_attribute)     &&
+          (DXmlDialectCanonicalExcl1_0::sort_attributes)            &&
+          (DXmlDialectCanonical1_0::normalize_line_endings)         &&
+          (DXmlDialectCanonical1_0::normalize_whitespace_in_attrs)  &&
           (!DXmlDialectCanonical1_0::allow_dtd_subset) ));
-    D_TESTS_TEXT_CHECK( (DXmlDialect1_0::emit_xml_declaration)      &&
-                        (DXmlDialect1_0::emit_standalone_attribute) &&
-                        (!DXmlDialect1_0::sort_attributes)          &&
-                        (!DXmlDialect1_0::normalize_line_endings)   &&
+    D_TESTS_TEXT_CHECK( (DXmlDialect1_0::emit_xml_declaration)       &&
+                        (DXmlDialect1_0::emit_standalone_attribute)  &&
+                        (!DXmlDialect1_0::sort_attributes)           &&
+                        (!DXmlDialect1_0::normalize_line_endings)    &&
                         (DXmlDialect1_0::allow_dtd_subset) );
 
     D_TESTS_TEXT_CHECK( (DXmlDialectXhtml::require_lowercase_tags) &&
@@ -753,17 +753,17 @@ d_tests_xml_dialect_properties(void)
     D_TESTS_TEXT_CHECK( (DXmlDialect1_1::allow_xml_1_1_chars) &&
                         (!DXmlDialect1_0::allow_xml_1_1_chars) );
     D_TESTS_TEXT_CHECK(
-        ( (DXmlDialectSoap::emit_namespace_declarations) &&
-          (!custom::emit_namespace_declarations)         &&
+        ( (DXmlDialectSoap::emit_namespace_declarations)  &&
+          (!custom::emit_namespace_declarations)          &&
           (!DXmlDialect<
                 DXmlDialectFlag::unspecified>::emit_namespace_declarations) ));
 
     D_TESTS_TEXT_CHECK(
-        ( (DXmlDialectSvg::default_encoding() == DXmlEncoding::utf_8) &&
-          (DXmlDialectSvg::self_close_empty) &&
-          (DXmlDialectSvg::require_quoted_attrs) &&
-          (DXmlDialectSvg::attr_quote_char == '"') &&
-          (!DXmlDialectSvg::emit_bom) &&
+        ( (DXmlDialectSvg::default_encoding() == DXmlEncoding::utf_8)  &&
+          (DXmlDialectSvg::self_close_empty)                           &&
+          (DXmlDialectSvg::require_quoted_attrs)                       &&
+          (DXmlDialectSvg::attr_quote_char == '"')                     &&
+          (!DXmlDialectSvg::emit_bom)                                  &&
           (DXmlDialectSvg::allow_processing_instructions) ));
 
     return;
@@ -785,14 +785,14 @@ d_tests_xml_dialect_names(void)
     using namespace djinterp;
     using namespace djinterp::xml;
 
-    D_TESTS_TEXT_CHECK( (DXmlDialect1_0::is_valid_element_name("a"))       &&
-                        (DXmlDialect1_0::is_valid_element_name("_x"))      &&
-                        (DXmlDialect1_0::is_valid_element_name("a-b.c:d")) &&
+    D_TESTS_TEXT_CHECK( (DXmlDialect1_0::is_valid_element_name("a"))        &&
+                        (DXmlDialect1_0::is_valid_element_name("_x"))       &&
+                        (DXmlDialect1_0::is_valid_element_name("a-b.c:d"))  &&
                         (DXmlDialect1_0::is_valid_element_name("A1")) );
     D_TESTS_TEXT_CHECK( (!DXmlDialect1_0::is_valid_element_name("")) &&
                         (!DXmlDialect1_0::is_valid_element_name(NULL)) );
-    D_TESTS_TEXT_CHECK( (!DXmlDialect1_0::is_valid_element_name("1a")) &&
-                        (!DXmlDialect1_0::is_valid_element_name("-a")) &&
+    D_TESTS_TEXT_CHECK( (!DXmlDialect1_0::is_valid_element_name("1a"))  &&
+                        (!DXmlDialect1_0::is_valid_element_name("-a"))  &&
                         (!DXmlDialect1_0::is_valid_element_name(":a")) );
     D_TESTS_TEXT_CHECK( (!DXmlDialect1_0::is_valid_element_name("a b")) &&
                         (!DXmlDialect1_0::is_valid_element_name("a<b")) );
@@ -821,13 +821,13 @@ d_tests_xml_dialect_detection(void)
     using namespace djinterp;
     using namespace djinterp::xml;
 
-    D_TESTS_TEXT_CHECK( (is_xml_dialect<DXmlDialect1_0>::value)          &&
-                        (is_xml_dialect<DXmlDialectCanonical1_1>::value) &&
+    D_TESTS_TEXT_CHECK( (is_xml_dialect<DXmlDialect1_0>::value)           &&
+                        (is_xml_dialect<DXmlDialectCanonical1_1>::value)  &&
                         (is_xml_dialect<DXmlDialectXhtml>::value) );
     D_TESTS_TEXT_CHECK(is_xml_dialect<const DXmlDialectSvg&>::value);
     D_TESTS_TEXT_CHECK(is_xml_dialect<DTestsXmlCustomDialect>::value);
-    D_TESTS_TEXT_CHECK( (!is_xml_dialect<DTestsXmlIntFlag>::value)  &&
-                        (!is_xml_dialect<DTestsXmlFullNode>::value) &&
+    D_TESTS_TEXT_CHECK( (!is_xml_dialect<DTestsXmlIntFlag>::value)   &&
+                        (!is_xml_dialect<DTestsXmlFullNode>::value)  &&
                         (!is_xml_dialect<int>::value) );
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     D_TESTS_TEXT_CHECK(is_xml_dialect_v<DXmlDialectSoap> &&

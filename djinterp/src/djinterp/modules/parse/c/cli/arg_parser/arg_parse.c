@@ -633,8 +633,8 @@ d_arg_internal_parse_unlimited(
             _command->options.items[index];
 
         if ( (d_arg_option_items_expected_max(option) >=
-              (int)D_ARG_EXPECTED_UNLIMITED)               &&
-             (!d_arg_option_is_nonpositional(option))      &&
+              (int)D_ARG_EXPECTED_UNLIMITED)           &&
+             (!d_arg_option_is_nonpositional(option))  &&
              ( (!_unrequired) ||
                (!d_arg_option_has_flag(option,
                                        D_ARG_OPTION_REQUIRED)) ) )
@@ -924,9 +924,9 @@ d_arg_internal_parse_split_long(
 )
 {
     // two dashes and a name
-    if ( (_argument.length <= 2u)                              ||
-         (_argument.data[0] != '-')                            ||
-         (_argument.data[1] != '-')                            ||
+    if ( (_argument.length <= 2u)    ||
+         (_argument.data[0] != '-')  ||
+         (_argument.data[1] != '-')  ||
          (!d_arg_internal_valid_first_char(_argument.data[2])) )
     {
         return false;
@@ -954,8 +954,8 @@ d_arg_internal_parse_split_short(
 )
 {
     // one dash and a name
-    if ( (_argument.length <= 1u)                              ||
-         (_argument.data[0] != '-')                            ||
+    if ( (_argument.length <= 1u)    ||
+         (_argument.data[0] != '-')  ||
          (!d_arg_internal_valid_first_char(_argument.data[1])) )
     {
         return false;
@@ -982,8 +982,8 @@ d_arg_internal_parse_split_windows(
 )
 {
     // a slash and a name
-    if ( (_argument.length <= 1u)                              ||
-         (_argument.data[0] != '/')                            ||
+    if ( (_argument.length <= 1u)    ||
+         (_argument.data[0] != '/')  ||
          (!d_arg_internal_valid_first_char(_argument.data[1])) )
     {
         return false;
@@ -1069,8 +1069,8 @@ d_arg_internal_parse_numeric(
 {
     // not a number
     if ( (!d_arg_internal_is_digit(_name.data[0]))   &&
-         ( (_name.data[0] != '.')                  ||
-           (_rest.length == 0u)                    ||
+         ( (_name.data[0] != '.')  ||
+           (_rest.length == 0u)    ||
            (!d_arg_internal_is_digit(_rest.data[0])) ) )
     {
         return false;
@@ -1233,8 +1233,8 @@ d_arg_internal_recognize(
 
     // the end of a named subcommand
     if ( (d_arg_internal_equal_cstr(_argument,
-                                    "++"))         &&
-         (d_arg_command_name(_command)[0] != '\0') &&
+                                    "++"))          &&
+         (d_arg_command_name(_command)[0] != '\0')  &&
          (_command->parent != NULL) )
     {
         return (int)D_ARG_CLASS_SUBCOMMAND_TERMINATOR;
@@ -1269,8 +1269,8 @@ d_arg_internal_parse_capture(
     int _mode
 )
 {
-    return ( (_mode == (int)D_ARG_EXTRAS_CAPTURE)         ||
-             (_mode == (int)D_ARG_EXTRAS_ASSUME_SINGLE)   ||
+    return ( (_mode == (int)D_ARG_EXTRAS_CAPTURE)        ||
+             (_mode == (int)D_ARG_EXTRAS_ASSUME_SINGLE)  ||
              (_mode == (int)D_ARG_EXTRAS_ASSUME_MULTIPLE) );
 }
 
@@ -1437,8 +1437,8 @@ d_arg_internal_parse_to_missing(
     }
 
     // kept here
-    if ( (d_arg_internal_parse_capture(mode))                 ||
-         (_command->subcommands.count == 0u)                  ||
+    if ( (d_arg_internal_parse_capture(mode))  ||
+         (_command->subcommands.count == 0u)   ||
          (_command->prefix_command != (int)D_ARG_PREFIX_OFF) )
     {
         return (kept)
@@ -1524,11 +1524,11 @@ d_arg_internal_parse_remaining(
         const int                         count   =
             (int)d_arg_option_count(option);
 
-        if ( (d_arg_option_is_positional(option))               &&
+        if ( (d_arg_option_is_positional(option))                &&
              ( (!_required) ||
                (d_arg_option_has_flag(option,
-                                      D_ARG_OPTION_REQUIRED)) ) &&
-             (minimum > 0)                                      &&
+                                      D_ARG_OPTION_REQUIRED)) )  &&
+             (minimum > 0)                                       &&
              (count < minimum) )
         {
             total += (size_t)(minimum - count);
@@ -1788,8 +1788,8 @@ d_arg_internal_parse_take_name(
 )
 {
     struct dj_arg_text_list* const pending  = &_command->parser->pending;
-    const struct dj_pack_text      argument = d_arg_internal_parse_back(
-                                                  _command);
+    const struct dj_pack_text      argument =
+        d_arg_internal_parse_back(_command);
     struct dj_arg_command* const   whole    =
         d_arg_internal_find_subcommand(_command,
                                        argument,
@@ -1862,8 +1862,8 @@ d_arg_internal_parse_enter(
     struct dj_arg_command* group = _sub->parent;
 
     // each option group between, the innermost first
-    while ( (status == D_ARG_OK) &&
-            (group != NULL)      &&
+    while ( (status == D_ARG_OK)  &&
+            (group != NULL)       &&
             (group != _command) )
     {
         status = d_arg_internal_trigger_pre_parse(
@@ -1914,8 +1914,8 @@ d_arg_internal_parse_subcommand(
     }
 
     const struct dj_pack_text    argument = d_arg_internal_parse_back(_command);
-    struct dj_arg_command* const sub      = d_arg_internal_parse_take_name(
-                                                _command);
+    struct dj_arg_command* const sub      =
+        d_arg_internal_parse_take_name(_command);
 
     *_go_on = (sub != NULL);
 
@@ -2140,8 +2140,8 @@ d_arg_internal_parse_lone(
                                                        _go_on);
 
     // positionals at the end: the rest are positionals
-    if ( (status == D_ARG_OK)                                   &&
-         (*_go_on)                                              &&
+    if ( (status == D_ARG_OK)  &&
+         (*_go_on)             &&
          (d_arg_command_has_flag(_command,
                                  D_ARG_COMMAND_POSITIONALS_AT_END)) )
     {
@@ -2262,8 +2262,8 @@ d_arg_internal_parse_command(
                                          d_arg_internal_parse_left(_command));
 
     // one argument at a time, until they run out or one belongs elsewhere
-    while ( (status == D_ARG_OK)                       &&
-            (go_on)                                    &&
+    while ( (status == D_ARG_OK)  &&
+            (go_on)               &&
             (d_arg_internal_parse_left(_command) > 0u) )
     {
         status = d_arg_internal_parse_single(_command,

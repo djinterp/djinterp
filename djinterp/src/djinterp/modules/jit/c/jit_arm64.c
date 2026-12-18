@@ -166,9 +166,9 @@ d_jit_arm64_emit_movw(
 )
 {
     uint32_t w = 0;
-    if ( (_shift != 0)  &&
-         (_shift != 16) &&
-         (_shift != 32) &&
+    if ( (_shift != 0)   &&
+         (_shift != 16)  &&
+         (_shift != 32)  &&
          (_shift != 48) )
     {
         return -1;

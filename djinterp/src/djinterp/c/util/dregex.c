@@ -19,7 +19,7 @@
 * path:      /src/djinterp/c/util/dregex.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/util/dregex.h"  // corresponding header
 // std
@@ -238,8 +238,8 @@ d_internal_class_add_named(
 )
 {
     // parameter validation first
-    if ( (!_bitmap) ||
-         (!_name)   ||
+    if ( (!_bitmap)  ||
+         (!_name)    ||
          (_length == 0) )
     {
         return false;
@@ -573,8 +573,8 @@ d_internal_parse_bracket_sub(
                    : -1;
 
     // only ':', '.' and '=' introduce a bracketed sub-expression
-    if ( (kind != ':') &&
-         (kind != '.') &&
+    if ( (kind != ':')  &&
+         (kind != '.')  &&
          (kind != '=') )
     {
         return 0;
@@ -656,8 +656,8 @@ d_internal_parse_bracket_member(
     const int follow = d_internal_peek(_parser);
 
     // a hyphen that is not last introduces a range
-    if ( (follow == '-')                                 &&
-         (_parser->position + 1 < _parser->length)        &&
+    if ( (follow == '-')                            &&
+         (_parser->position + 1 < _parser->length)  &&
          (_parser->pattern[_parser->position + 1] != ']') )
     {
         _parser->position++;  // consume '-'
@@ -1208,8 +1208,8 @@ d_internal_parse_concat(
         const int current = d_internal_peek(_parser);
 
         // stop at end of pattern or at either terminator
-        if ( (current < 0)    ||
-             (current == '|') ||
+        if ( (current < 0)     ||
+             (current == '|')  ||
              (current == ')') )
         {
             break;
@@ -1255,12 +1255,13 @@ d_internal_parse_concat(
     return result;
 }
 
-/**
- * @brief Parses one or more concatenations separated by `|`.
- *
- * @param[in,out] _parser  the parser positioned at the start of the expression.
- * @return The index of the resulting node, or -1 on failure.
- */
+/*
+d_internal_parse_alternation
+  Folds the branches to the left, a|b|c as ALT(ALT(a, b), c), so the earlier
+branch is always the left child, the one the compiled split tries first. A
+group's body is parsed by this function again, through the atom parser, so it
+recurses once for each level of parentheses.
+*/
 static
 int
 d_internal_parse_alternation(
@@ -1431,8 +1432,8 @@ d_internal_compile_star(
                                       D_INTERNAL_OP_MARK);
 
     // propagate a buffer-growth failure
-    if ( (reset < 0) ||
-         (split < 0) ||
+    if ( (reset < 0)  ||
+         (split < 0)  ||
          (mark < 0) )
     {
         return false;
@@ -1929,14 +1930,13 @@ d_internal_compile_alternation(
     return true;
 }
 
-/**
- * @brief Lowers one parse-tree node and its children into the program.
- *
- * @param[in] _emitter  the emitter to extend.
- * @param[in] _nodes    the parse-tree pool.
- * @param[in] _index    the index of the node to lower.
- * @return true if the node lowered successfully; false otherwise.
- */
+/*
+d_internal_compile_node
+  A dispatch on the node's kind: a concatenation lowers its left side, then its
+right, and the default is D_INTERNAL_NODE_REP, the one kind not named, which
+d_internal_compile_repeat lowers. A new kind of node needs its case here, or it
+is taken for a repetition.
+*/
 static
 bool
 d_internal_compile_node(
@@ -2149,8 +2149,8 @@ d_internal_run_accept(
         const size_t start = _list->starts[index];
 
         // keep the leftmost start, and the longest extent within it
-        if ( (!*_found)                   ||
-             (start < *_best_start)       ||
+        if ( (!*_found)              ||
+             (start < *_best_start)  ||
              ( (start == *_best_start)  &&
                (_position > *_best_end) ) )
         {
@@ -2770,15 +2770,14 @@ d_internal_capture(
     // explore until a parse completes, or the alternatives or budget run out
     for (size_t steps = 0; steps < (size_t)D_REGEX_BACKTRACK_MAX; ++steps)
     {
-        const enum dj_internal_step step =
-            d_internal_capture_step(_regex,
-                                    _state,
-                                    pairs,
-                                    _text,
-                                    _length,
-                                    _end,
-                                    &pc,
-                                    &position);
+        const enum dj_internal_step step = d_internal_capture_step(_regex,
+                                                                   _state,
+                                                                   pairs,
+                                                                   _text,
+                                                                   _length,
+                                                                   _end,
+                                                                   &pc,
+                                                                   &position);
 
         // a completed parse is the answer
         if (step == D_INTERNAL_STEP_DONE)
@@ -2869,11 +2868,11 @@ d_internal_scratch_new(
                                    sizeof(*_regex->seen));
     _regex->stack         = malloc(stack_bytes);
 
-    return ( (_regex->list_a.pc)     &&
-             (_regex->list_a.starts) &&
-             (_regex->list_b.pc)     &&
-             (_regex->list_b.starts) &&
-             (_regex->seen)          &&
+    return ( (_regex->list_a.pc)      &&
+             (_regex->list_a.starts)  &&
+             (_regex->list_b.pc)      &&
+             (_regex->list_b.starts)  &&
+             (_regex->seen)           &&
              (_regex->stack) );
 }
 
@@ -3128,9 +3127,9 @@ d_regex_search(
 )
 {
     // parameter validation first
-    if ( (!_regex)         ||
+    if ( (!_regex)          ||
          ( (!_text)      &&
-           (_length > 0) ) ||
+           (_length > 0) )  ||
          (_from > _length) )
     {
         return false;
@@ -3172,9 +3171,9 @@ d_regex_match_at(
 )
 {
     // parameter validation first
-    if ( (!_regex)         ||
+    if ( (!_regex)          ||
          ( (!_text)      &&
-           (_length > 0) ) ||
+           (_length > 0) )  ||
          (_at > _length) )
     {
         return false;
@@ -3296,34 +3295,34 @@ d_internal_capture_state_new(
     // entries a stack, and the bytes of each: all checked before any is used
     if ( (d_ckd_add(&pairs,
                     _regex->group_count,
-                    1u))                              ||
+                    1u))                      ||
          (d_ckd_mul(&pairs,
                     pairs,
-                    2u))                              ||
+                    2u))                      ||
          (d_ckd_mul(&loop_marks,
                     _regex->loop_count,
-                    2u))                              ||
+                    2u))                      ||
          (d_ckd_add(&marks,
                     pairs,
-                    loop_marks))                      ||
+                    loop_marks))              ||
          (d_ckd_add(&steps,
                     _regex->program_count,
-                    _extent))                         ||
+                    _extent))                 ||
          (d_ckd_add(&steps,
                     steps,
-                    8u))                              ||
+                    8u))                      ||
          (d_ckd_mul(&capacity,
                     steps,
-                    8u))                              ||
+                    8u))                      ||
          (d_ckd_mul(&mark_bytes,
                     marks,
-                    sizeof(*_state->marks)))          ||
+                    sizeof(*_state->marks)))  ||
          (d_ckd_mul(&best_bytes,
                     pairs,
-                    sizeof(*_state->best)))           ||
+                    sizeof(*_state->best)))   ||
          (d_ckd_mul(&undo_bytes,
                     capacity,
-                    sizeof(*_state->undo)))           ||
+                    sizeof(*_state->undo)))   ||
          (d_ckd_mul(&choice_bytes,
                     capacity,
                     sizeof(*_state->choice))) )
@@ -3387,11 +3386,11 @@ d_regex_search_groups(
 )
 {
     // parameter validation first
-    if ( (!_regex)         ||
+    if ( (!_regex)          ||
          ( (!_text)      &&
-           (_length > 0) ) ||
-         (!_out_groups)    ||
-         (_count == 0)     ||
+           (_length > 0) )  ||
+         (!_out_groups)     ||
+         (_count == 0)      ||
          (_from > _length) )
     {
         return D_REGEX_ERR_SYNTAX;

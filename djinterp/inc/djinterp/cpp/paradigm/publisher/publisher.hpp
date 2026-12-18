@@ -69,13 +69,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it; below C++11 it is empty.
+*   None: no knob of its own changes it. Below C++11 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/paradigm/publisher/publisher.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.08
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -1436,14 +1436,14 @@ public:
         }
 
         // hand each live subscriber to the (possibly overridden) deliverer.
-        const size_type delivered = m_registry.dispatch(
-            _topic,
-            [&](handler_type& _h)
-            {
-                m_self().do_deliver(_h,
-                                    _topic,
-                                    _payload);
-            });
+        const size_type delivered =
+            m_registry.dispatch(_topic,
+                                [&](handler_type& _h)
+                                {
+                                    m_self().do_deliver(_h,
+                                                        _topic,
+                                                        _payload);
+                                });
 
         return (delivered > 0)
                ? DPubSubStatusOk
@@ -1752,8 +1752,8 @@ template<typename Type>
 struct is_broker
 {
     static constexpr bool value =
-        ( pubsub_has_subscribe  <Type>::value &&
-          pubsub_has_publish    <Type>::value &&
+        ( pubsub_has_subscribe  <Type>::value  &&
+          pubsub_has_publish    <Type>::value  &&
           pubsub_has_unsubscribe<Type>::value );
 };
 

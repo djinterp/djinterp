@@ -134,8 +134,8 @@ namespace
             // a pair: its conjugate next, and the conjugate vector
             if (l.imag() < T(0))
             {
-                ok = ( (ok) &&
-                       (k + 1 < N) &&
+                ok = ( (ok)         &&
+                       (k + 1 < N)  &&
                        (g.eigenvalue(k + 1) == conj(l)) );
 
                 for (std::size_t i = 0; ( (ok) && (i < N) ); ++i)
@@ -158,13 +158,13 @@ namespace
             for (std::size_t i = 0; i < N; ++i)
             {
                 lead = ( (lead) ||
-                         ( (x[i].imag() == T(0)) &&
-                           (x[i].real() > T(0)) &&
+                         ( (x[i].imag() == T(0))  &&
+                           (x[i].real() > T(0))   &&
                            (abs(x[i]) >= big * (T(1) - (T(4) * eps))) ) );
             }
 
-            ok = ( (ok) &&
-                   (lead) &&
+            ok = ( (ok)    &&
+                   (lead)  &&
                    (d_tests_near(unit, T(1), T(8) * eps)) );
         }
 
@@ -197,17 +197,17 @@ namespace
             }
         }
 
-        D_TESTS_EXPECT( (d_tests_near(e.eigenvalue(0), 2 - r2, _tol * 16)) &&
-                        (d_tests_near(e.eigenvalue(1), T(2), _tol * 16)) &&
-                        (d_tests_near(e.eigenvalue(2), 2 + r2, _tol * 16)) &&
+        D_TESTS_EXPECT( (d_tests_near(e.eigenvalue(0), 2 - r2, _tol * 16))  &&
+                        (d_tests_near(e.eigenvalue(1), T(2), _tol * 16))    &&
+                        (d_tests_near(e.eigenvalue(2), 2 + r2, _tol * 16))  &&
                         (av),
                         "the symmetric eigendecomposition: L, A V = V L");
 
         const la::matrix<T, 3, 3> v = e.eigenvectors();
         const la::matrix<T, 3, 3> vtv = v.transposed().times(v);
 
-        D_TESTS_EXPECT( (d_tests_near(vtv(0, 0), T(1), _tol * 16)) &&
-                        (d_tests_near(vtv(0, 1), T(0), _tol * 16)) &&
+        D_TESTS_EXPECT( (d_tests_near(vtv(0, 0), T(1), _tol * 16))  &&
+                        (d_tests_near(vtv(0, 1), T(0), _tol * 16))  &&
                         (d_tests_near(vtv(1, 2), T(0), _tol * 16)),
                         "the eigenvectors are orthonormal");
 
@@ -228,11 +228,11 @@ namespace
         const T  ue[9] = { 1, 5, 7, 0, 3, 4, 0, 0, 2 };
         const la::eigenvalue_set<T, 3> q3 = la::eigenvalues_qr(m3(ue));
 
-        D_TESTS_EXPECT( (q2.converged()) &&
-                        (d_tests_near(q2.values()[0], T(2), _tol * 64)) &&
-                        (d_tests_near(q2.values()[1], T(5), _tol * 64)) &&
-                        (q3.converged()) &&
-                        (q3.values()[0] == T(1)) &&
+        D_TESTS_EXPECT( (q2.converged())                                 &&
+                        (d_tests_near(q2.values()[0], T(2), _tol * 64))  &&
+                        (d_tests_near(q2.values()[1], T(5), _tol * 64))  &&
+                        (q3.converged())                                 &&
+                        (q3.values()[0] == T(1))                         &&
                         (q3.values()[2] == T(3)),
                         "the shifted QR algorithm");
 
@@ -245,9 +245,9 @@ namespace
         const la::eigenvalue_set<T, 3> qn = la::eigenvalues_qr(n);
         const T  nb = T(64) * eps * n.norm();
 
-        D_TESTS_EXPECT( (qn.converged()) &&
-                        (d_tests_near(qn.values()[0], T(1), nb)) &&
-                        (d_tests_near(qn.values()[1], T(2), nb)) &&
+        D_TESTS_EXPECT( (qn.converged())                          &&
+                        (d_tests_near(qn.values()[0], T(1), nb))  &&
+                        (d_tests_near(qn.values()[1], T(2), nb))  &&
                         (d_tests_near(qn.values()[2], T(3), nb)),
                         "a non-symmetric 3-by-3's eigenvalues: 1, 2, 3");
 
@@ -255,9 +255,9 @@ namespace
         const T  big = T(1048576);
         const la::eigenvalue_set<T, 3> qs = la::eigenvalues_qr(n.scaled(big));
 
-        D_TESTS_EXPECT( (qs.converged()) &&
-                        (qs.values()[0] == qn.values()[0] * big) &&
-                        (qs.values()[1] == qn.values()[1] * big) &&
+        D_TESTS_EXPECT( (qs.converged())                          &&
+                        (qs.values()[0] == qn.values()[0] * big)  &&
+                        (qs.values()[1] == qn.values()[1] * big)  &&
                         (qs.values()[2] == qn.values()[2] * big),
                         "2^20 A's eigenvalues: 2^20 times A's, exactly");
 
@@ -298,9 +298,9 @@ namespace
         const T  ce[9] = { 0, 1, 0, 0, 0, 1, 1, 0, 0 };
         const la::eigenvalue_set<T, 3> qc = la::eigenvalues_qr(m3(ce));
 
-        D_TESTS_EXPECT( (!qc.converged()) &&
-                        (d_tests_near(qc.values()[0], T(-0.5), 8 * eps)) &&
-                        (d_tests_near(qc.values()[1], T(-0.5), 8 * eps)) &&
+        D_TESTS_EXPECT( (!qc.converged())                                 &&
+                        (d_tests_near(qc.values()[0], T(-0.5), 8 * eps))  &&
+                        (d_tests_near(qc.values()[1], T(-0.5), 8 * eps))  &&
                         (d_tests_near(qc.values()[2], T(1), 8 * eps)),
                         "a complex pair: its real part twice, flagged");
 
@@ -311,8 +311,8 @@ namespace
 
         const la::eigenvalue_set<T, 3> qb = la::eigenvalues_qr(m3(be));
 
-        D_TESTS_EXPECT( (!qb.converged()) &&
-                        (qb.values()[0] != qb.values()[0]) &&
+        D_TESTS_EXPECT( (!qb.converged())                   &&
+                        (qb.values()[0] != qb.values()[0])  &&
                         (qb.values()[2] != qb.values()[2]),
                         "a NaN: no eigenvalues, flagged");
 
@@ -324,9 +324,9 @@ namespace
 
         const m2 t2(te);
 
-        D_TESTS_EXPECT( (d_tests_general(t2, T(32) * eps * t2.norm())) &&
-                        (la::eigen_general(t2).is_real()) &&
-                        (d_tests_general(n, T(32) * eps * n.norm())) &&
+        D_TESTS_EXPECT( (d_tests_general(t2, T(32) * eps * t2.norm()))  &&
+                        (la::eigen_general(t2).is_real())               &&
+                        (d_tests_general(n, T(32) * eps * n.norm()))    &&
                         (la::eigen_general(n).is_real()),
                         "the general solver's real eigenpairs: A x = l x");
 
@@ -335,15 +335,15 @@ namespace
         const la::general_eigen<T, 3> gc = la::eigen_general(cs);
         const T                       r3 = T(0.86602540378443864676L);
 
-        D_TESTS_EXPECT( (d_tests_general(cs, T(32) * eps * cs.norm())) &&
-                        (!gc.is_real()) &&
+        D_TESTS_EXPECT( (d_tests_general(cs, T(32) * eps * cs.norm()))  &&
+                        (!gc.is_real())                                 &&
                         (d_tests_near(gc.eigenvalue(0).real(), T(-0.5),
-                                      8 * eps)) &&
+                                      8 * eps))                         &&
                         (d_tests_near(gc.eigenvalue(0).imag(), -r3,
-                                      8 * eps)) &&
-                        (gc.eigenvalue(1) == conj(gc.eigenvalue(0))) &&
+                                      8 * eps))                         &&
+                        (gc.eigenvalue(1) == conj(gc.eigenvalue(0)))    &&
                         (d_tests_near(gc.eigenvalue(2).real(), T(1),
-                                      8 * eps)) &&
+                                      8 * eps))                         &&
                         (gc.eigenvalue(2).imag() == T(0)),
                         "a complex pair: -1/2 -+ i sqrt(3)/2, conjugate, "
                         "A x = l x");
@@ -355,11 +355,11 @@ namespace
         const C                       x0    = gq.eigenvector(0)[0];
         const C                       x1    = gq.eigenvector(0)[1];
 
-        D_TESTS_EXPECT( (d_tests_general(m2(qe), T(32) * eps * T(2))) &&
-                        (gq.eigenvalue(0) == C(T(0), T(-1))) &&
-                        (gq.eigenvalue(1) == C(T(0), T(1))) &&
-                        (d_tests_near(abs(x0), h, T(4) * eps)) &&
-                        (d_tests_near(abs(x1), h, T(4) * eps)) &&
+        D_TESTS_EXPECT( (d_tests_general(m2(qe), T(32) * eps * T(2)))  &&
+                        (gq.eigenvalue(0) == C(T(0), T(-1)))           &&
+                        (gq.eigenvalue(1) == C(T(0), T(1)))            &&
+                        (d_tests_near(abs(x0), h, T(4) * eps))         &&
+                        (d_tests_near(abs(x1), h, T(4) * eps))         &&
                         (d_tests_near(abs(x1 - (C(T(0), T(1)) * x0)), T(0),
                                       T(4) * eps)),
                         "a rotation by a right angle: -+i, (1, +-i)/sqrt 2");
@@ -396,9 +396,9 @@ namespace
             const C x = gb.eigenvectors()(k / 3, k % 3);
             const C l = gb.eigenvalue(k % 3);
 
-            nan_ok = ( (nan_ok) &&
-                       (!(x.real() == x.real())) &&
-                       (!(x.imag() == x.imag())) &&
+            nan_ok = ( (nan_ok)                   &&
+                       (!(x.real() == x.real()))  &&
+                       (!(x.imag() == x.imag()))  &&
                        (!(l.real() == l.real())) );
         }
 
@@ -416,9 +416,9 @@ namespace
             {
                 const T want = (i == k) ? T(1) : T(0);
 
-                diag_ok = diag_ok &&
+                diag_ok = diag_ok            &&
                           d_tests_near(gd.eigenvector(k)[i].real(), want,
-                                       eps) &&
+                                       eps)  &&
                           (gd.eigenvector(k)[i].imag() == T(0));
             }
         }
@@ -435,15 +435,15 @@ namespace
         const T  a0 = (v0 < T(0)) ? -v0 : v0;
         const T  a1 = (v1 < T(0)) ? -v1 : v1;
 
-        D_TESTS_EXPECT( (g2.converged()) &&
-                        (g2.is_real()) &&
+        D_TESTS_EXPECT( (g2.converged())                       &&
+                        (g2.is_real())                         &&
                         (d_tests_near(g2.eigenvalue(0).real(), T(1),
-                                      T(8) * eps)) &&
-                        (g2.eigenvector(0)[0].imag() == T(0)) &&
-                        (g2.eigenvector(0)[1].imag() == T(0)) &&
-                        (d_tests_near(a0, h, T(4) * eps)) &&
-                        (d_tests_near(a1, h, T(4) * eps)) &&
-                        (d_tests_near(v0, -v1, T(4) * eps)) &&
+                                      T(8) * eps))             &&
+                        (g2.eigenvector(0)[0].imag() == T(0))  &&
+                        (g2.eigenvector(0)[1].imag() == T(0))  &&
+                        (d_tests_near(a0, h, T(4) * eps))      &&
+                        (d_tests_near(a1, h, T(4) * eps))      &&
+                        (d_tests_near(v0, -v1, T(4) * eps))    &&
                         ( ((a1 > a0) && (v1 > T(0))) ||
                           ((!(a1 > a0)) && (v0 > T(0))) ),
                         "[[2 1] [1 2]]'s eigenvector for 1: +-(1, -1)/sqrt 2, "
@@ -469,9 +469,9 @@ namespace
     constexpr la::vector<double, 3> g_constexpr_eigenvalues =
         d_tests_constexpr_eigenvalues();
 
-    static_assert( (g_constexpr_eigenvalues[0] > 1.0 - 1e-12) &&
-                   (g_constexpr_eigenvalues[0] < 1.0 + 1e-12) &&
-                   (g_constexpr_eigenvalues[2] > 3.0 - 1e-12) &&
+    static_assert( (g_constexpr_eigenvalues[0] > 1.0 - 1e-12)  &&
+                   (g_constexpr_eigenvalues[0] < 1.0 + 1e-12)  &&
+                   (g_constexpr_eigenvalues[2] > 3.0 - 1e-12)  &&
                    (g_constexpr_eigenvalues[2] < 3.0 + 1e-12),
                    "the general eigenvalues as a constant expression, from "
                    "C++14");
@@ -501,8 +501,8 @@ namespace
         const la::vector<double, 3> run =
             la::eigenvalues_qr(la::matrix<double, 3, 3>(e)).values();
 
-        D_TESTS_EXPECT( (run[0] == g_constexpr_eigenvalues[0]) &&
-                        (run[1] == g_constexpr_eigenvalues[1]) &&
+        D_TESTS_EXPECT( (run[0] == g_constexpr_eigenvalues[0])  &&
+                        (run[1] == g_constexpr_eigenvalues[1])  &&
                         (run[2] == g_constexpr_eigenvalues[2]),
                         "the constant's eigenvalues are the run time's");
 

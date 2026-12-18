@@ -7,7 +7,7 @@
 * path:      /tests/djinterp/c/filesys/dfile_tests_symlink.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.25
-*                                                            revised: 2026.11.06
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 // djinterp
 #include "./dfile_tests.h"
@@ -20,7 +20,7 @@
 #if D_FILE_LINK_IS_AVAILABLE
 
 /*
-d_tests_dfile_symlinks_available
+d_internal_tests_dfile_symlinks_available
   Helper function to check if symlinks can actually be created at runtime.
   On Windows, symlink creation requires elevated privileges (SeCreateSymbolicLinkPrivilege).
   This function tests if symlinks are available by attempting to create one.
@@ -29,7 +29,7 @@ Return:
   true if symlinks can be created, false otherwise.
 */
 static
-bool d_tests_dfile_symlinks_available(void)
+bool d_internal_tests_dfile_symlinks_available(void)
 {
     char   target_buf[D_INTERNAL_TEST_PATH_BUF_SIZE];
     char   link_buf[D_INTERNAL_TEST_PATH_BUF_SIZE];
@@ -88,7 +88,7 @@ bool d_tests_dfile_symlink(struct dj_test_suite* _suite)
     bool                  symlinks_available;
 
     // check if symlinks are available at runtime
-    symlinks_available = d_tests_dfile_symlinks_available();
+    symlinks_available = d_internal_tests_dfile_symlinks_available();
 
     // setup: get paths
     d_tests_dfile_get_test_path(target_buf,
@@ -189,7 +189,7 @@ bool d_tests_dfile_readlink(struct dj_test_suite* _suite)
     bool                  symlinks_available;
 
     // check if symlinks are available at runtime
-    symlinks_available = d_tests_dfile_symlinks_available();
+    symlinks_available = d_internal_tests_dfile_symlinks_available();
 
     // setup paths
     d_tests_dfile_get_test_path(target_buf,
@@ -293,7 +293,7 @@ bool d_tests_dfile_is_symlink(struct dj_test_suite* _suite)
     bool                  symlinks_available;
 
     // check if symlinks are available at runtime
-    symlinks_available = d_tests_dfile_symlinks_available();
+    symlinks_available = d_internal_tests_dfile_symlinks_available();
 
     // setup paths
     d_tests_dfile_get_test_path(target_buf,

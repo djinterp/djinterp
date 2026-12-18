@@ -21,11 +21,12 @@
 *                                                            revised: 2026.12.07
 *******************************************************************************/
 // std
-#include <string>  // std::string
-#include <vector>  // std::vector
+#include <cstddef>  // std::size_t
+#include <string>   // std::string
+#include <vector>   // std::vector
 // djinterp
-#include <djinterp/modules/interp/cpp/spine.hpp>  // the spine
-#include <djinterp/modules/test/c/test_suite.h>   // DTest's C face
+#include "../../../../../inc/djinterp/modules/interp/cpp/spine.hpp"  // the spine
+#include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
@@ -33,9 +34,9 @@
 namespace
 {
 
-// g_held
+// dj_internal_held
 //   variable: whether every check of the running section has held.
-bool g_held = true;
+bool dj_internal_held = true;
 
 /**
  * @brief Counts a check in the running section's verdict.
@@ -48,8 +49,8 @@ checked(
     bool _held
 )
 {
-    g_held = ( (g_held) &&
-               (_held) );
+    dj_internal_held = ( (dj_internal_held) &&
+                         (_held) );
 
     return _held;
 }
@@ -66,10 +67,10 @@ template<void (*Section)()>
 bool
 section()
 {
-    g_held = true;
+    dj_internal_held = true;
     Section();
 
-    return g_held;
+    return dj_internal_held;
 }
 
 }  // namespace
@@ -101,13 +102,13 @@ kinds_of(
     const std::vector<DArgToken>& _tokens
 )
 {
-    static const char LETTERS[] = { 'W', 'L', 'S', 'T', 'P' };
+    static const char letters[] = { 'W', 'L', 'S', 'T', 'P' };
     std::string       out;
 
     // each token's kind, as a letter
     for (std::size_t i = 0; i < _tokens.size(); ++i)
     {
-        out.push_back(LETTERS[_tokens[i].kind]);
+        out.push_back(letters[_tokens[i].kind]);
     }
 
     return out;
@@ -128,12 +129,12 @@ reader_line()
 
     D_SP_CHECK(kinds_of(a) == "WSLPWS",
                "options, a pipe and words, by shape");
-    D_SP_CHECK(( (a[2].name == "color") &&
-                 (a[2].has_value)       &&
+    D_SP_CHECK(( (a[2].name == "color")  &&
+                 (a[2].has_value)        &&
                  (a[2].value == "auto") ),
                "--name=value, its name and value apart");
-    D_SP_CHECK(( (b.size() == 3)      &&
-                 (b[1].name == "a b") &&
+    D_SP_CHECK(( (b.size() == 3)       &&
+                 (b[1].name == "a b")  &&
                  (b[2].name == "c|d") ),
                "quoted spans kept whole, a quoted `|` a character");
     D_SP_CHECK(kinds_of(c) == "WTWW",
@@ -195,8 +196,8 @@ grammar_pipeline()
 
         D_SP_CHECK(first.verb == "tar",
                    "the verb");
-        D_SP_CHECK(( (first.options.has_flag("x")) &&
-                     (first.options.has_flag("v")) &&
+        D_SP_CHECK(( (first.options.has_flag("x"))  &&
+                     (first.options.has_flag("v"))  &&
                      (first.options.has_flag("f")) ),
                    "-xvf, as the spine splits it today: three flags");
         D_SP_CHECK(( (first.options.value_of("out").has_value()) &&
@@ -274,10 +275,9 @@ fold_threads()
     result<int, DCliStatus>     d = evaluate("| add",
                                              r,
                                              0);
-    result<int, DCliStatus>     e =
-        evaluate_argv({ "twice", "|", "twice" },
-                      r,
-                      3);
+    result<int, DCliStatus>     e = evaluate_argv({ "twice", "|", "twice" },
+                                                  r,
+                                                  3);
 
     D_SP_CHECK(( (a.is_ok()) &&
                  (a.value() == 7) ),
@@ -294,8 +294,8 @@ fold_threads()
     D_SP_CHECK(( (e.is_ok()) &&
                  (e.value() == 12) ),
                "an argv pipeline, 3 * 2 * 2");
-    D_SP_CHECK(( (r.contains("twice"))   &&
-                 (!r.contains("thrice")) &&
+    D_SP_CHECK(( (r.contains("twice"))    &&
+                 (!r.contains("thrice"))  &&
                  (r.size() == 3) ),
                "the registry, by name");
 
@@ -409,7 +409,7 @@ main(
     char** _argv
 )
 {
-    static const struct dj_test_module_spec* const MODULES[] =
+    static const struct dj_test_module_spec* const modules[] =
     {
         &d_tests_interp_spine_module
     };
@@ -417,6 +417,6 @@ main(
     return d_test_run_modules(_argc,
                               _argv,
                               "djinterp interpreter spine",
-                              MODULES,
+                              modules,
                               1u);
 }

@@ -17,8 +17,9 @@
 *   The fixer's two safety checks run here too, over a file before and after
 * a repair: --same-tokens and --moved-lines, with --tokens and
 * --clang-tokens=DUMP for the test that holds parse's lexer to Clang's
-* (dtokens.h; dawk's decision 45); and --renumber --base DIR makes a
-* tree's headings decimal (drenumber.h).
+* (dtokens.h; dawk's decision 45); --renumber --base DIR makes a tree's
+* headings decimal (drenumber.h); and --toc [--fix] PATH... holds each
+* header's table of contents to its headings (dtoc.h).
 *
 *
 * path:      /src/djinterp/tools/dawk/dcheck.c
@@ -56,6 +57,7 @@
 #include "../../../../inc/djinterp/tools/dawk/dtree.h"  // d_awk_source_tree_init
 #include "../../../../inc/djinterp/tools/dawk/dtokens.h"    // d_tokens_same
 #include "../../../../inc/djinterp/tools/dawk/drenumber.h"  // d_renumber_tree
+#include "../../../../inc/djinterp/tools/dawk/dtoc.h"       // d_toc_paths
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // SIZE_MAX, UINT32_MAX
 
@@ -128,9 +130,9 @@ d_internal_swap_holder(
                                                       at);
 
         // a present twin of the same kind on the same line
-        if ( (other->present)            &&
-             (other->type == node->type) &&
-             (other->line == node->line) &&
+        if ( (other->present)             &&
+             (other->type == node->type)  &&
+             (other->line == node->line)  &&
              (strcmp(d_node_text(_tree,
                                  other->text),
                      _derived) == 0) )
@@ -180,13 +182,13 @@ d_internal_swap_runs(
     const size_t b1     = b0 + b->width;
 
     // both runs where the line says, and room for the swap
-    if ( (a1 > b0)                   ||
-         (b1 > length)               ||
-         ((length + 1u) > _out_size) ||
+    if ( (a1 > b0)                    ||
+         (b1 > length)                ||
+         ((length + 1u) > _out_size)  ||
          (strncmp(_line + a0,
                   d_node_text(_tree,
                               a->text),
-                  a->width) != 0)    ||
+                  a->width) != 0)     ||
          (strncmp(_line + b0,
                   d_node_text(_tree,
                               b->text),
@@ -244,8 +246,8 @@ d_internal_redundant(
                                                  _node);
 
     // a node with a parent and a value
-    if ( (!node)                               ||
-         (node->parent == D_DSS_NO_INDEX)      ||
+    if ( (!node)                           ||
+         (node->parent == D_DSS_NO_INDEX)  ||
          (node->first_child == D_DSS_NO_INDEX) )
     {
         return false;
@@ -286,8 +288,8 @@ d_internal_redundant(
                                                       sibling);
 
         // one present, of the same kind, with a value
-        if ( (!other->present)                      ||
-             (other->type != node->type)            ||
+        if ( (!other->present)            ||
+             (other->type != node->type)  ||
              (other->first_child == D_DSS_NO_INDEX) )
         {
             continue;
@@ -650,8 +652,8 @@ d_internal_severity(
                     d_dss_value_at(_sheet,
                                    declaration->first_value + term);
 
-                if ( (named)                            &&
-                     (named->kind == D_DSS_VALUE_IDENT) &&
+                if ( (named)                             &&
+                     (named->kind == D_DSS_VALUE_IDENT)  &&
                      (strcmp(d_dss_text(_sheet,
                                         named->text),
                              _property) == 0) )
@@ -1205,10 +1207,10 @@ d_internal_append_line(
                                 : NULL;
 
     // a line that continues the last segment extends it
-    if ( (last)                                               &&
-         (last->file == _file)                                &&
-         (last->layer == _layer)                              &&
-         ((last->source_first + last->count) == _source_line) &&
+    if ( (last)                                                &&
+         (last->file == _file)                                 &&
+         (last->layer == _layer)                               &&
+         ((last->source_first + last->count) == _source_line)  &&
          ((last->combined_first + last->count) == _x->lines) )
     {
         ++last->count;
@@ -1592,8 +1594,8 @@ d_internal_expand(
                                                   (size_t)(stop - named - 6))
                                  : NULL;
 
-                    if ( (!stop)            ||
-                         (!layer)           ||
+                    if ( (!stop)   ||
+                         (!layer)  ||
                          (layer[0] == '\0') )
                     {
                         (void)snprintf(_x->error,
@@ -1765,8 +1767,8 @@ d_internal_assign_layers(
 
             const char* const start = scan;
 
-            while ( (*scan)        &&
-                    (*scan != ',') &&
+            while ( (*scan)         &&
+                    (*scan != ',')  &&
                     (*scan != ' ') )
             {
                 ++scan;
@@ -1819,6 +1821,39 @@ d_internal_assign_layers(
     }
 
     return;
+}
+
+/**
+ * @brief `--toc [--fix] PATH...`: holds each header's table of contents to
+ *        its headings, mending what it can under --fix.
+ *
+ * @param[in] _argc  how many arguments there are; the command is the first.
+ * @param[in] _argv  the arguments.
+ * @return the result to exit with; -1 when no path follows.
+ */
+static
+int
+d_internal_toc_command(
+    int    _argc,
+    char** _argv
+)
+{
+    const bool fix   = ( (_argc >= 3)               &&
+                         (strcmp(_argv[2],
+                                 "--fix") == 0) );
+    const int  first = (fix) ? 3 : 2;
+
+    // no path to read
+    if (_argc <= first)
+    {
+        return -1;
+    }
+
+    return d_toc_paths(_argv + first,
+                       (size_t)(_argc - first),
+                       fix,
+                       stdout,
+                       stderr);
 }
 
 /**
@@ -1881,7 +1916,7 @@ d_internal_tokens_command(
 
     // --renumber converts headings under a base
     if ( (strcmp(command,
-                 "--renumber") == 0) &&
+                 "--renumber") == 0)  &&
          (_argc == 4)                 &&
          (strcmp(_argv[2],
                  "--base") == 0) )
@@ -1891,15 +1926,30 @@ d_internal_tokens_command(
                                stderr);
     }
 
+    // --toc holds tables of contents to their headings, --fix mending them
+    if (strcmp(command,
+               "--toc") == 0)
+    {
+        const int result = d_internal_toc_command(_argc,
+                                                  _argv);
+
+        if (result >= 0)
+        {
+            return result;
+        }
+    }
+
     // one of them with the wrong arguments
     if ( (strcmp(command,
-                 "--tokens") == 0)      ||
+                 "--tokens") == 0)       ||
          (strcmp(command,
-                 "--same-tokens") == 0) ||
+                 "--same-tokens") == 0)  ||
          (strcmp(command,
-                 "--moved-lines") == 0) ||
+                 "--moved-lines") == 0)  ||
          (strcmp(command,
-                 "--renumber") == 0)    ||
+                 "--renumber") == 0)     ||
+         (strcmp(command,
+                 "--toc") == 0)          ||
          (strncmp(command,
                   "--clang-tokens=",
                   15u) == 0) )
@@ -1909,7 +1959,8 @@ d_internal_tokens_command(
                       "       dcheck --same-tokens <before> <after>\n"
                       "       dcheck --moved-lines <before> <after>\n"
                       "       dcheck --clang-tokens=<dump> <file>\n"
-                      "       dcheck --renumber --base <tree>\n");
+                      "       dcheck --renumber --base <tree>\n"
+                      "       dcheck --toc [--fix] <path>...\n");
 
         return 2;
     }
@@ -2119,9 +2170,8 @@ main(
     // something different and would otherwise say nothing.
     for (size_t at = 0; at < d_dss_at_rule_count(sheet); ++at)
     {
-        const struct dj_dss_at_rule* const at_rule =
-            d_dss_at_rule_at(sheet,
-                             at);
+        const struct dj_dss_at_rule* const at_rule = d_dss_at_rule_at(sheet,
+                                                                      at);
 
         const char* const kind = d_dss_text(sheet,
                                             at_rule->name);
@@ -2415,9 +2465,9 @@ main(
     uint32_t* const                 candidates =
         malloc((d_dss_rule_count(sheet) + 1u) * sizeof(uint32_t));
 
-    if ( (!index)      ||
-         (!cascade)    ||
-         (!schema)     ||
+    if ( (!index)    ||
+         (!cascade)  ||
+         (!schema)   ||
          (!candidates) )
     {
         (void)fprintf(stderr,
@@ -2667,15 +2717,14 @@ main(
                         d_dss_declaration_at(sheet,
                                              rule->first_declaration + which);
 
-                    const char* const claim =
-                        d_dss_text(sheet,
-                                   declaration->property);
+                    const char* const claim = d_dss_text(sheet,
+                                                         declaration->property);
 
                     // first match: a later rule's claim yields to an earlier.
                     // A violation names no value for rules to compete over,
                     // so each rule's stands, as it does under the lint
                     // driver and the rule harness
-                    if ( (first_match)                      &&
+                    if ( (first_match)               &&
                          (strcmp(claim,
                                  "violation") != 0)  &&
                          (!d_cascade_wins(cascade,
@@ -2747,8 +2796,8 @@ main(
                                                declaration->first_value);
                             const bool worded =
                                 ( (strcmp(claim,
-                                          "violation") == 0) &&
-                                  (said)                             &&
+                                          "violation") == 0)  &&
+                                  (said)                      &&
                                   (said->text != D_DSS_NO_INDEX) );
 
                             ++listed;
@@ -2767,8 +2816,8 @@ main(
                         }
 
                         // an advisory is reported and never repaired
-                        if ( (!fixing)                             ||
-                             (repaired_this_file)                  ||
+                        if ( (!fixing)             ||
+                             (repaired_this_file)  ||
                              (severity == D_CHECK_SEVERITY_ADVISE) )
                         {
                             continue;
@@ -2827,8 +2876,8 @@ main(
                                                declaration->first_value);
 
                             const bool none =
-                                ( (display_value) &&
-                                  (display_value->text != D_DSS_NO_INDEX) &&
+                                ( (display_value)                          &&
+                                  (display_value->text != D_DSS_NO_INDEX)  &&
                                   (strcmp(d_dss_text(sheet,
                                                      display_value->text),
                                           "none") == 0) );
@@ -2837,16 +2886,15 @@ main(
                             // survives elsewhere, and for nothing else
                             if (none)
                             {
-                                struct dj_node* const gone =
-                                    d_node_at(tree,
-                                              node);
+                                struct dj_node* const gone = d_node_at(tree,
+                                                                       node);
 
                                 // a redundant line, the whole of it, is deleted
-                                if ( (gone)                           &&
-                                     (gone->line != 0)                &&
-                                     (gone->start_column == 1u)       &&
+                                if ( (gone)                        &&
+                                     (gone->line != 0)             &&
+                                     (gone->start_column == 1u)    &&
                                      (d_internal_redundant(tree,
-                                                           node))     &&
+                                                           node))  &&
                                      (d_edit_delete_line(record,
                                                          gone->line)) )
                                 {
@@ -2994,9 +3042,8 @@ main(
                             // verified one-word block comment.
                             struct dj_audit_claim       audit = {0};
                             const char*                 why   = NULL;
-                            const struct dj_node* const gone  =
-                                d_node_at(tree,
-                                          node);
+                            const struct dj_node* const gone  = d_node_at(tree,
+                                                                          node);
 
                             memset(&audit,
                                    0,
@@ -3063,9 +3110,9 @@ main(
 
                         const bool geometric =
                             ( (strcmp(property,
-                                      "width")        == 0) ||
+                                      "width")        == 0)  ||
                               (strcmp(property,
-                                      "end-column")   == 0) ||
+                                      "end-column")   == 0)  ||
                               (strcmp(property,
                                       "start-column") == 0) );
 

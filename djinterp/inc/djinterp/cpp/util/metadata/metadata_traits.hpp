@@ -44,13 +44,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/cpp/util/metadata/metadata_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -119,8 +119,8 @@ template<typename Type>
 struct has_metadata
     : std::integral_constant<
           bool,
-          ( (has_metadata_data_member<Type>::value) ||
-            (has_metadata_method<Type>::value)      ||
+          ( (has_metadata_data_member<Type>::value)  ||
+            (has_metadata_method<Type>::value)       ||
             (has_metadata_nested_type<Type>::value) )>
 {};
 
@@ -163,8 +163,8 @@ template<typename Type>
 struct has_metadata_type
     : std::integral_constant<
           bool,
-          ( (has_metadata_type_data_member<Type>::value) ||
-            (has_metadata_type_method<Type>::value)      ||
+          ( (has_metadata_type_data_member<Type>::value)  ||
+            (has_metadata_type_method<Type>::value)       ||
             (has_metadata_type_nested_type<Type>::value) )>
 {};
 
@@ -208,8 +208,8 @@ template<typename Type>
 struct has_metadata_container_type
     : std::integral_constant<
           bool,
-          ( (has_metadata_container_type_data_member<Type>::value) ||
-            (has_metadata_container_type_method<Type>::value)      ||
+          ( (has_metadata_container_type_data_member<Type>::value)  ||
+            (has_metadata_container_type_method<Type>::value)       ||
             (has_metadata_container_type_nested_type<Type>::value) )>
 {};
 

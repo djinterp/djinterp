@@ -353,8 +353,8 @@ d_tests_arg_sweep_whole(
 )
 {
     // two successes that wrote different texts
-    if ( (_first == D_ARG_OK)                             &&
-         (_second == D_ARG_OK)                            &&
+    if ( (_first == D_ARG_OK)   &&
+         (_second == D_ARG_OK)  &&
          ( (_first_text->length != _second_text->length) ||
            (_first_text->hash != _second_text->hash) ) )
     {

@@ -120,13 +120,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it; below C++17 it is empty.
+*   None: no knob of its own changes it. Below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/tree/nary/nary_tree.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.05.22
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -907,8 +907,8 @@ public:
     {
         const node_type* n;
 
-        if ( (_ancestor == nullptr) ||
-             (_descendant == nullptr) ||
+        if ( (_ancestor == nullptr)    ||
+             (_descendant == nullptr)  ||
              (_ancestor == _descendant) )
         {
             return false;
@@ -1364,8 +1364,8 @@ public:
     {
         const node_type* p;
 
-        if ( (_node       == nullptr) ||
-                (_new_parent == nullptr) ||
+        if ( (_node       == nullptr)     ||
+                (_new_parent == nullptr)  ||
                 (_node       == _new_parent) )
         {
             return false;

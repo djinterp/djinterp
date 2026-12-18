@@ -192,8 +192,8 @@ d_tests_ak_reader_extensions(void)
                                                NULL,
                                                one,
                                                sizeof(one),
-                                               &n) == D_PACK_STATUS_OK) &&
-                      (n == 3u)                                         &&
+                                               &n) == D_PACK_STATUS_OK)  &&
+                      (n == 3u)                                          &&
                       (memcmp(one,
                               "gnu",
                               3) == 0) );
@@ -382,8 +382,8 @@ d_tests_ak_reader_regions(void)
                                          t.bytes,
                                          t.size,
                                          NULL,
-                                         &need) == D_PACK_STATUS_OK) &&
-                      (need.entry_count == 2u)                       &&
+                                         &need) == D_PACK_STATUS_OK)  &&
+                      (need.entry_count == 2u)                        &&
                       (need.arena_size == 200u + 5u + 6u + 3u) );
     D_TESTS_AK_CHECK( (d_archive_extract(
                            D_FORMAT_ID_TAR,
@@ -394,8 +394,8 @@ d_tests_ak_reader_regions(void)
                            2u,
                            arena,
                            need.arena_size - 1u,
-                           &used) == D_PACK_STATUS_BUFFER_TOO_SMALL) &&
-                      (used.entry_count == need.entry_count)         &&
+                           &used) == D_PACK_STATUS_BUFFER_TOO_SMALL)  &&
+                      (used.entry_count == need.entry_count)          &&
                       (used.arena_size == need.arena_size) );
     D_TESTS_AK_CHECK( (d_archive_extract(
                            D_FORMAT_ID_TAR,

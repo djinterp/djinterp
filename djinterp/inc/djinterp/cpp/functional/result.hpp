@@ -44,14 +44,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it; below C++11 it is empty. Its concepts need
-* C++20.
+*   None: no knob of its own changes it. Below C++11 it is empty. Its concepts
+* need C++20.
 *
 *
 * path:      /inc/djinterp/cpp/functional/result.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -289,7 +289,7 @@ public:
     D_CONSTEXPR_CPP14
     DResult& operator=(
         DResult&& _other
-    ) noexcept(std::is_nothrow_move_assignable<Type>::value &&
+    ) noexcept(std::is_nothrow_move_assignable<Type>::value     &&
                std::is_nothrow_move_assignable<Error>::value    &&
                std::is_nothrow_move_constructible<Type>::value  &&
                std::is_nothrow_move_constructible<Error>::value)
@@ -428,8 +428,7 @@ public:
     // the result; if err, propagates the error unchanged into the
     // new result type.
     template<typename Function>
-    D_NODISCARD
-    D_CONSTEXPR_CPP14
+    D_NODISCARD D_CONSTEXPR_CPP14
     auto map(
         Function _function
     ) const
@@ -459,8 +458,7 @@ public:
     // case is propagated unchanged. Useful for converting between
     // error type hierarchies.
     template<typename Function>
-    D_NODISCARD
-    D_CONSTEXPR_CPP14
+    D_NODISCARD D_CONSTEXPR_CPP14
     auto map_err(
         Function _function
     ) const
@@ -490,8 +488,7 @@ public:
     // return a result whose error type matches this one; on err,
     // _function is not invoked and the error propagates.
     template<typename Function>
-    D_NODISCARD
-    D_CONSTEXPR_CPP14
+    D_NODISCARD D_CONSTEXPR_CPP14
     auto and_then(
         Function _function
     ) const
@@ -517,8 +514,7 @@ public:
     // recovery function may return a result of the same shape
     // (offering an alternative ok value, or a different err).
     template<typename Function>
-    D_NODISCARD
-    D_CONSTEXPR_CPP14
+    D_NODISCARD D_CONSTEXPR_CPP14
     auto or_else(
         Function _function
     ) const
@@ -544,8 +540,7 @@ public:
     // callables must return the same type.
     template<typename OnOk,
              typename OnErr>
-    D_NODISCARD
-    D_CONSTEXPR_CPP14
+    D_NODISCARD D_CONSTEXPR_CPP14
     auto match(
         OnOk  _on_ok,
         OnErr _on_err
@@ -1193,9 +1188,9 @@ unwrap_with(
 template<typename Type,
          typename Error,
          typename Combinator,
-         typename = decltype(
-             std::declval<const Combinator&>().apply(
-                 std::declval<const DResult<Type, Error>&>()))>
+         typename =
+             decltype(std::declval<const Combinator&>().apply(
+                          std::declval<const DResult<Type, Error>&>()))>
 D_CONSTEXPR auto
 operator|(
     const DResult<Type, Error>& _r,
@@ -1350,8 +1345,8 @@ struct traversable_traits<
                     decltype( _function(std::declval<const value_type&>()))>,
                 error_type>()))
     {
-        using effect_t = decltype(
-            _function(std::declval<const value_type&>()));      // F<B>
+        using effect_t =
+            decltype(_function(std::declval<const value_type&>()));      // F<B>
         using inner_t  = applicative_value_type_t<effect_t>;     // B
         using wrap_t   = internal::DTraversableOkHelper<inner_t, error_type>;
         // F<result<B,Error>>

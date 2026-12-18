@@ -329,8 +329,8 @@ bool tc_facade_contract_holds(
 
     if (r.available)
     {
-        if ( (r.compress_status != dj::status_ok)   ||
-             (r.decompress_status != dj::status_ok) ||
+        if ( (r.compress_status != dj::status_ok)    ||
+             (r.decompress_status != dj::status_ok)  ||
              (!r.restored_equals_input) )
         {
             std::printf("    [FAIL] %s available but did not round-trip "

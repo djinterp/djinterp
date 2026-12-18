@@ -125,18 +125,18 @@ tests_macro_noncopyable_matches_the_base
 bool tests_macro_noncopyable_matches_the_base()
 {
     const bool macro_is_right =
-        ( !std::is_copy_constructible<macro_noncopyable>::value &&
-          !std::is_copy_assignable<macro_noncopyable>::value    &&
-          std::is_move_constructible<macro_noncopyable>::value  &&
+        ( !std::is_copy_constructible<macro_noncopyable>::value  &&
+          !std::is_copy_assignable<macro_noncopyable>::value     &&
+          std::is_move_constructible<macro_noncopyable>::value   &&
           std::is_move_assignable<macro_noncopyable>::value );
 
     const bool agrees_with_base =
         ( (std::is_copy_constructible<macro_noncopyable>::value ==
-           std::is_copy_constructible<derived_noncopyable>::value) &&
+           std::is_copy_constructible<derived_noncopyable>::value)  &&
           (std::is_copy_assignable<macro_noncopyable>::value ==
-           std::is_copy_assignable<derived_noncopyable>::value)    &&
+           std::is_copy_assignable<derived_noncopyable>::value)     &&
           (std::is_move_constructible<macro_noncopyable>::value ==
-           std::is_move_constructible<derived_noncopyable>::value) &&
+           std::is_move_constructible<derived_noncopyable>::value)  &&
           (std::is_move_assignable<macro_noncopyable>::value ==
            std::is_move_assignable<derived_noncopyable>::value) );
 
@@ -156,18 +156,18 @@ tests_macro_nonmovable_matches_the_base
 bool tests_macro_nonmovable_matches_the_base()
 {
     const bool macro_is_right =
-        ( !std::is_copy_constructible<macro_nonmovable>::value &&
-          !std::is_copy_assignable<macro_nonmovable>::value    &&
-          !std::is_move_constructible<macro_nonmovable>::value &&
+        ( !std::is_copy_constructible<macro_nonmovable>::value  &&
+          !std::is_copy_assignable<macro_nonmovable>::value     &&
+          !std::is_move_constructible<macro_nonmovable>::value  &&
           !std::is_move_assignable<macro_nonmovable>::value );
 
     const bool agrees_with_base =
         ( (std::is_copy_constructible<macro_nonmovable>::value ==
-           std::is_copy_constructible<derived_nonmovable>::value) &&
+           std::is_copy_constructible<derived_nonmovable>::value)  &&
           (std::is_copy_assignable<macro_nonmovable>::value ==
-           std::is_copy_assignable<derived_nonmovable>::value)    &&
+           std::is_copy_assignable<derived_nonmovable>::value)     &&
           (std::is_move_constructible<macro_nonmovable>::value ==
-           std::is_move_constructible<derived_nonmovable>::value) &&
+           std::is_move_constructible<derived_nonmovable>::value)  &&
           (std::is_move_assignable<macro_nonmovable>::value ==
            std::is_move_assignable<derived_nonmovable>::value) );
 
@@ -271,9 +271,9 @@ tests_derived_types_keep_their_destructor
 bool tests_derived_types_keep_their_destructor()
 {
     const bool destructible =
-        ( std::is_destructible<derived_noncopyable>::value &&
-          std::is_destructible<derived_nonmovable>::value  &&
-          std::is_nothrow_destructible<derived_noncopyable>::value &&
+        ( std::is_destructible<derived_noncopyable>::value          &&
+          std::is_destructible<derived_nonmovable>::value           &&
+          std::is_nothrow_destructible<derived_noncopyable>::value  &&
           std::is_nothrow_destructible<derived_nonmovable>::value );
 
     // and it really runs: a derived object leaving scope is well-formed

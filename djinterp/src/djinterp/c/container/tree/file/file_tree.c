@@ -156,8 +156,8 @@ d_file_tree_internal_dir_add_child(
     struct dj_file_tree_node* _child
 )
 {
-    if ( (!_parent) ||
-         (!_child)  ||
+    if ( (!_parent)  ||
+         (!_child)   ||
          (_parent->type != D_FILE_NODE_TYPE_DIR) )
     {
         return -1;
@@ -195,8 +195,8 @@ d_file_tree_internal_dir_remove_child(
 )
 {
 
-    if ( (!_parent) ||
-         (!_child)  ||
+    if ( (!_parent)  ||
+         (!_child)   ||
          (_parent->type != D_FILE_NODE_TYPE_DIR) )
     {
         return -1;
@@ -245,8 +245,8 @@ d_file_tree_internal_resolve_path(
 {
     char sep[2] = {0};
 
-    if ( (!_tree)       ||
-         (!_tree->root) ||
+    if ( (!_tree)        ||
+         (!_tree->root)  ||
          (!_path) )
     {
         return NULL;
@@ -287,8 +287,8 @@ d_file_tree_internal_resolve_path(
         bool found = false;
         for (size_t i = 0; i < current->count; i++)
         {
-            if ( (current->children[i])       &&
-                 (current->children[i]->name) &&
+            if ( (current->children[i])        &&
+                 (current->children[i]->name)  &&
                  (d_string_equals_cstr(current->children[i]->name,
                                        token)) )
             {
@@ -337,8 +337,8 @@ d_file_tree_internal_split_parent_child(
     char**      _child_out
 )
 {
-    if ( (!_path)       ||
-         (!_parent_out) ||
+    if ( (!_path)        ||
+         (!_parent_out)  ||
          (!_child_out) )
     {
         return -1;
@@ -1166,9 +1166,9 @@ d_file_tree_internal_scan_dir(
             continue;
         }
 
-        struct dj_file_tree_node* child_node = d_file_tree_internal_scan_node(
-                                                   entry,
-                                                   child_path);
+        struct dj_file_tree_node* child_node =
+            d_file_tree_internal_scan_node(entry,
+                                           child_path);
 
         if (child_node)
         {
@@ -1226,8 +1226,8 @@ d_file_tree_new_from_path(
 
     struct dj_file_tree* tree = NULL;
 
-    dj_container_status_t status = d_file_tree_new_with_separator(
-                                       root_name,
+    dj_container_status_t status =
+        d_file_tree_new_with_separator(root_name,
                                        D_FILE_PATH_SEP,
                                        &tree);
 
@@ -1491,8 +1491,8 @@ d_file_tree_get_child_by_name(
 
     for (size_t i = 0; i < _node->count; i++)
     {
-        if ( (_node->children[i])       &&
-             (_node->children[i]->name) &&
+        if ( (_node->children[i])        &&
+             (_node->children[i]->name)  &&
              (d_string_equals_cstr(_node->children[i]->name,
                                    _name)) )
         {
@@ -1540,9 +1540,9 @@ d_file_tree_add_file(
     }
 
     // resolve parent directory
-    struct dj_file_tree_node* parent_node = d_file_tree_internal_resolve_path(
-                                                _tree,
-                                                parent_path);
+    struct dj_file_tree_node* parent_node =
+        d_file_tree_internal_resolve_path(_tree,
+                                          parent_path);
     if ( (!parent_node) ||
          (parent_node->type != D_FILE_NODE_TYPE_DIR) )
     {
@@ -1622,9 +1622,9 @@ d_file_tree_add_dir(
         return -1;
     }
 
-    struct dj_file_tree_node* parent_node = d_file_tree_internal_resolve_path(
-                                                _tree,
-                                                parent_path);
+    struct dj_file_tree_node* parent_node =
+        d_file_tree_internal_resolve_path(_tree,
+                                          parent_path);
     if ( (!parent_node) ||
          (parent_node->type != D_FILE_NODE_TYPE_DIR) )
     {
@@ -1687,8 +1687,8 @@ d_file_tree_add_symlink(
     const char*          _target
 )
 {
-    if ( (!_tree)   ||
-         (!_path)   ||
+    if ( (!_tree)  ||
+         (!_path)  ||
          (!_target) )
     {
         return -1;
@@ -1705,9 +1705,9 @@ d_file_tree_add_symlink(
         return -1;
     }
 
-    struct dj_file_tree_node* parent_node = d_file_tree_internal_resolve_path(
-                                                _tree,
-                                                parent_path);
+    struct dj_file_tree_node* parent_node =
+        d_file_tree_internal_resolve_path(_tree,
+                                          parent_path);
     if ( (!parent_node) ||
          (parent_node->type != D_FILE_NODE_TYPE_DIR) )
     {
@@ -1914,16 +1914,16 @@ d_file_tree_move(
     const char*          _new_path
 )
 {
-    if ( (!_tree)     ||
-         (!_old_path) ||
+    if ( (!_tree)      ||
+         (!_old_path)  ||
          (!_new_path) )
     {
         return -1;
     }
 
-    struct dj_file_tree_node* node = d_file_tree_internal_resolve_path(
-                                         _tree,
-                                         _old_path);
+    struct dj_file_tree_node* node =
+        d_file_tree_internal_resolve_path(_tree,
+                                          _old_path);
     if ( (!node) ||
          (node == _tree->root) )
     {
@@ -1941,9 +1941,9 @@ d_file_tree_move(
         return -1;
     }
 
-    struct dj_file_tree_node* new_parent = d_file_tree_internal_resolve_path(
-                                               _tree,
-                                               parent_path);
+    struct dj_file_tree_node* new_parent =
+        d_file_tree_internal_resolve_path(_tree,
+                                          parent_path);
     if ( (!new_parent) ||
          (new_parent->type != D_FILE_NODE_TYPE_DIR) )
     {
@@ -2285,10 +2285,10 @@ d_internal_file_tree_grow_queue(
     // a capacity or a size that wraps would shrink the queue
     if ( (d_ckd_mul(&capacity,
                     *_capacity,
-                    2))                         ||
+                    2))                                  ||
          (d_ckd_mul(&queue_bytes,
                     capacity,
-                    sizeof(struct dj_file_tree_node*)))                ||
+                    sizeof(struct dj_file_tree_node*)))  ||
          (d_ckd_mul(&depth_bytes,
                     capacity,
                     sizeof(size_t))) )
@@ -2344,8 +2344,8 @@ d_file_tree_traverse_breadth_first(
     void*                      _context
 )
 {
-    if ( (!_tree)       ||
-         (!_tree->root) ||
+    if ( (!_tree)        ||
+         (!_tree->root)  ||
          (!_visitor) )
     {
         return;

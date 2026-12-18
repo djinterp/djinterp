@@ -47,13 +47,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/modules/test/cpp/test_container.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.17
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -216,10 +216,10 @@ private:
 
 public:
     static constexpr bool value =
-        ( has_value_type<clean_type>::value    &&
-          has_begin_end<clean_type>::value     &&
-          has_size_accessor<clean_type>::value &&
-          has_empty_method<clean_type>::value  &&
+        ( has_value_type<clean_type>::value     &&
+          has_begin_end<clean_type>::value      &&
+          has_size_accessor<clean_type>::value  &&
+          has_empty_method<clean_type>::value   &&
           internal::container_element_evaluable<
               clean_type,
               has_value_type<clean_type>::value>::value );

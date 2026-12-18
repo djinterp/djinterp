@@ -11,13 +11,17 @@
 * and `seen` notes that it ran, so that a case can say which stages a pipeline
 * ran, and which operands a predicate did. `quiet` and `nope` come to nothing,
 * status 0 and 1, a status alone; `pair` and `reals` to lists, `rec` and `cer`
-* to records, alike by the language's rule.
+* to records, alike by the language's rule; `words` to its words, a list of
+* texts. Four take blocks: `each` runs its block on each item of its input,
+* a list of what each came to; `where` keeps the items its block comes to yes
+* for; `once` runs its block once, on its input; and `blocks` says how many
+* words, blocks and empty blocks it was given.
 *
 *
 * path:      /tests/djinterp/modules/interp/cpp/skeleton_tests.cpp
 * link(s):   /docs/djinterp/modules/interp/cpp/DESIGN.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.22
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 #include "./skeleton_tests.hpp"  // corresponding header
 
@@ -35,13 +39,17 @@
 #include "../../../../../inc/djinterp/modules/interp/cpp/evaluate.hpp"  // the fold
 #include "../../../../../inc/djinterp/modules/interp/cpp/language.hpp"  // the reader
 #include "../../../../../inc/djinterp/modules/test/cpp/test_text.hpp"  // check_text
+// re_std
+#include "../../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t, re_std::uint32_t
 
 
+using djinterp::interp::DBlock;
 using djinterp::interp::DCommands;
 using djinterp::interp::DOutcome;
 using djinterp::interp::DScript;
 using djinterp::interp::DValue;
 using djinterp::interp::evaluate;
+using djinterp::interp::parse_argv;
 using djinterp::interp::parse_line;
 
 
@@ -241,6 +249,107 @@ table()
                 return DOutcome{ _in, 0, "", 0u, 0u };
             });
 
+    out.add("words",
+            [](const std::vector<std::string>& _argv,
+               const DValue&)
+            {
+                std::vector<DValue> items;
+
+                // each word after the verb, a text
+                for (std::size_t i = 1u; i < _argv.size(); ++i)
+                {
+                    items.push_back(DValue::of_text(_argv[i]));
+                }
+
+                return DOutcome{ DValue::of_list(items), 0, "", 0u, 0u };
+            });
+
+    out.add_blocks("each",
+                   [](const std::vector<std::string>&,
+                      const std::vector<DBlock>& _blocks,
+                      const DValue&              _in) -> DOutcome
+                   {
+                       std::vector<DValue> results;
+
+                       // each item, its block's value; trouble passed on
+                       for (const DValue& item : _in.items())
+                       {
+                           const DOutcome one = _blocks.front().run(item);
+
+                           // trouble: the whole's
+                           if (one.status == 2)
+                           {
+                               return one;
+                           }
+
+                           results.push_back(one.result);
+                       }
+
+                       return DOutcome{ DValue::of_list(results), 0, "", 0u,
+                                        0u };
+                   });
+
+    out.add_blocks("where",
+                   [](const std::vector<std::string>&,
+                      const std::vector<DBlock>& _blocks,
+                      const DValue&              _in) -> DOutcome
+                   {
+                       std::vector<DValue> kept;
+
+                       // each item its block comes to yes for, kept
+                       for (const DValue& item : _in.items())
+                       {
+                           const DOutcome one = _blocks.front().run(item);
+
+                           // trouble: the whole's
+                           if (one.status == 2)
+                           {
+                               return one;
+                           }
+
+                           // yes: kept
+                           if (one.status == 0)
+                           {
+                               kept.push_back(item);
+                           }
+                       }
+
+                       return DOutcome{ DValue::of_list(kept), 0, "", 0u, 0u };
+                   });
+
+    out.add_blocks("once",
+                   [](const std::vector<std::string>&,
+                      const std::vector<DBlock>& _blocks,
+                      const DValue&              _in) -> DOutcome
+                   {
+                       return (_blocks.empty())
+                              ? DOutcome{ DValue(), 2, "once: no block", 0u,
+                                          0u }
+                              : _blocks.front().run(_in);
+                   });
+
+    out.add_blocks("blocks",
+                   [](const std::vector<std::string>& _argv,
+                      const std::vector<DBlock>&      _blocks,
+                      const DValue&)
+                   {
+                       std::size_t empties = 0u;
+
+                       // each block that holds nothing, counted
+                       for (const DBlock& each : _blocks)
+                       {
+                           empties += (each.empty()) ? 1u : 0u;
+                       }
+
+                       return DOutcome{ DValue::of_text(
+                                            std::to_string(_argv.size()) +
+                                            ":" +
+                                            std::to_string(_blocks.size()) +
+                                            ":" +
+                                            std::to_string(empties)),
+                                        0, "", 0u, 0u };
+                   });
+
     return out;
 }
 
@@ -265,16 +374,15 @@ runs_as(
 )
 {
     const DCommands table_of = table();
-    DOutcome        out;
 
     seen = "";
-    out  = evaluate(parse_line(_text),
-                    table_of,
-                    _input);
 
-    const bool held = ( (out.result == _value)  &&
-                        (out.status == _status) &&
-                        (seen == _seen) );
+    const DOutcome out  = evaluate(parse_line(_text),
+                                   table_of,
+                                   _input);
+    const bool     held = ( (out.result == _value)   &&
+                            (out.status == _status)  &&
+                            (seen == _seen) );
 
     // it came to something else: said
     if (!held)
@@ -294,6 +402,7 @@ runs_as(
 
 /*
 d_tests_interp_read_terms
+  Lines read as their terms: commands, `;`, `|`, newlines, groups.
   Tests the following:
   - a command takes the words after its verb as leaves
   - `|` and `;` flatten into one node each, `;` the looser
@@ -305,7 +414,7 @@ d_tests_interp_read_terms
 bool
 d_tests_interp_read_terms()
 {
-    static const DReadCase CASES[] =
+    static const DReadCase cases[] =
     {
         { "ls -l | grep x ; echo done",
           "seq(pipe(cmd(ls, -l), cmd(grep, x)), cmd(echo, done))" },
@@ -323,12 +432,13 @@ d_tests_interp_read_terms()
         { "(\n a\n)",           "cmd(a)" }
     };
 
-    return reads_as(CASES,
-                    sizeof(CASES) / sizeof(CASES[0]));
+    return reads_as(cases,
+                    sizeof(cases) / sizeof(cases[0]));
 }
 
 /*
 d_tests_interp_read_words
+  Words: quotes, escapes, comments, words as written.
   Tests the following:
   - a word is a run of bare and quoted parts, quotes taken off: single
     quotes literal, `\"` and `\\` read in double quotes
@@ -339,7 +449,7 @@ d_tests_interp_read_words
 bool
 d_tests_interp_read_words()
 {
-    static const DReadCase CASES[] =
+    static const DReadCase cases[] =
     {
         { "echo 'a b' \"c \\\"d\\\" \\\\\" e'f'g",
           "cmd(echo, a b, c \"d\" \\, efg)" },
@@ -353,18 +463,20 @@ d_tests_interp_read_words()
         { "echo a\r\nb",                "seq(cmd(echo, a), cmd(b))" }
     };
 
-    return reads_as(CASES,
-                    sizeof(CASES) / sizeof(CASES[0]));
+    return reads_as(cases,
+                    sizeof(cases) / sizeof(cases[0]));
 }
 
 /*
 d_tests_interp_read_refused
+  What a line cannot be, each at its first error.
   Tests the following:
   - an operand missing, at either side of `|` or between two `;`
   - an unclosed bracket, and an unopened one
   - a second comparison beside a first; a keyword or a comparison with an
-    operand missing; a literal followed by a word; a brace, which this
-    step gives no role
+    operand missing; a literal followed by a word
+  - a brace where no verb takes it, one never opened, one left open, and a
+    block a `)` breaks into
   - an unclosed quote, at the quote
   - nothing to read
   - each with its first error's place, and no root
@@ -376,7 +488,7 @@ d_tests_interp_read_refused()
     {
         const char*      text;
         re_std::uint32_t offset;
-    } CASES[] =
+    } cases[] =
     {
         { "a |",       3u },
         { "| a",       0u },
@@ -390,7 +502,11 @@ d_tests_interp_read_refused()
         { "or a",      0u },
         { "a ==",      4u },
         { "'x' y",     4u },
-        { "a { b }",   2u },
+        { "{ a }",     0u },
+        { "a | { b }", 4u },
+        { "a }",       2u },
+        { "a { b",     2u },
+        { "a { b ) }", 6u },
         { "echo 'x",   5u },
         { "echo \"x",  5u },
         { "",          0u },
@@ -399,12 +515,12 @@ d_tests_interp_read_refused()
     bool held = true;
 
     // each line the reader refuses
-    for (const auto& each : CASES)
+    for (const auto& each : cases)
     {
         const DScript read    = parse_line(each.text);
-        const bool    refused = ( (!read.ok())             &&
-                                  (!read.errors().empty()) &&
-                                  (read.term() == nullptr) &&
+        const bool    refused = ( (!read.ok())              &&
+                                  (!read.errors().empty())  &&
+                                  (read.term() == nullptr)  &&
                                   (read.sexpr().empty()) );
 
         // read, or refused at another offset
@@ -429,6 +545,7 @@ d_tests_interp_read_refused()
 
 /*
 d_tests_interp_read_logic
+  `and`, `or`, `not`, the comparisons and literals, by precedence.
   Tests the following:
   - `or` looser than `and`, `and` than `not`, `not` than a comparison;
     `or` and `and` flattened; `|` looser than them all (decision 3)
@@ -441,7 +558,7 @@ d_tests_interp_read_logic
 bool
 d_tests_interp_read_logic()
 {
-    static const DReadCase CASES[] =
+    static const DReadCase cases[] =
     {
         { "a and b",                "and(cmd(a), cmd(b))" },
         { "a and b and c",          "and(cmd(a), cmd(b), cmd(c))" },
@@ -469,18 +586,124 @@ d_tests_interp_read_logic()
     };
     const DScript          words   = djinterp::interp::parse_argv(
         { "size", ">", "100", "and", "not", "x", "==", "-2" });
-    const DScript          line    = parse_line(
-        "size > 100 and not x == -2");
-    bool                   held    = reads_as(CASES,
-                                              sizeof(CASES) / sizeof(CASES[0]));
+    const DScript          line    = parse_line("size > 100 and not x == -2");
+    bool                   held    = reads_as(cases,
+                                              sizeof(cases) / sizeof(cases[0]));
 
-    held = ( (D_TEST_EXPECT( (words.ok())                                    &&
-                             (words.sexpr() == line.sexpr())                 &&
+    held = ( (D_TEST_EXPECT( (words.ok())                                     &&
+                             (words.sexpr() == line.sexpr())                  &&
                              (words.sexpr() ==
-                              "and(>(cmd(size), 100), not(==(cmd(x), -2)))") &&
+                              "and(>(cmd(size), 100), not(==(cmd(x), -2)))")  &&
                              (words.tokens()[2].cls ==
                               djinterp::interp::token_number) )) &&
              (held) );
+
+    return held;
+}
+
+/*
+d_tests_interp_read_blocks
+  Blocks: a command's arguments, read as sequences.
+  Tests the following:
+  - a block after a verb is a `block` node among the command's arguments, in
+    the order written, words before and after it
+  - its braces hold a sequence, with pipelines, predicates and groups, or
+    nothing; braces need no blank beside them
+  - a newline after `{` or before `}`, and a `;` before `}`, are passed over;
+    a newline between two pipelines inside is `;`
+  - a block inside a block, two blocks, and a block before `|`
+  - a command line's `{` and `}` words read as the line's do
+*/
+bool
+d_tests_interp_read_blocks()
+{
+    static const DReadCase cases[] =
+    {
+        { "each { a }",           "cmd(each, block(cmd(a)))" },
+        { "x { }",                "cmd(x, block())" },
+        { "x {}",                 "cmd(x, block())" },
+        { "x {\n}",               "cmd(x, block())" },
+        { "x {a}",                "cmd(x, block(cmd(a)))" },
+        { "x { a | b ; c }",
+          "cmd(x, block(seq(pipe(cmd(a), cmd(b)), cmd(c))))" },
+        { "x {\n  a\n  b\n}",     "cmd(x, block(seq(cmd(a), cmd(b))))" },
+        { "x { a ; }",            "cmd(x, block(cmd(a)))" },
+        { "x a { b } c",          "cmd(x, a, block(cmd(b)), c)" },
+        { "x { a } { b }",        "cmd(x, block(cmd(a)), block(cmd(b)))" },
+        { "x { y { z } }",        "cmd(x, block(cmd(y, block(cmd(z)))))" },
+        { "where { size > 100 }", "cmd(where, block(>(cmd(size), 100)))" },
+        { "x { not a or b }",     "cmd(x, block(or(not(cmd(a)), cmd(b))))" },
+        { "x { (a) }",            "cmd(x, block(cmd(a)))" },
+        { "x { a } | y",          "pipe(cmd(x, block(cmd(a))), cmd(y))" },
+        { "x { a }\ny",           "seq(cmd(x, block(cmd(a))), cmd(y))" }
+    };
+    const DScript argv = parse_argv({ "x", "{", "a", ">", "1", "}" });
+    bool          held = reads_as(cases,
+                                  sizeof(cases) / sizeof(cases[0]));
+
+    held = ( (djinterp::test::check_text("x { a > 1 }, as words",
+                                         argv.sexpr(),
+                                         "cmd(x, block(>(cmd(a), 1)))")) &&
+             (held) );
+
+    return held;
+}
+
+/*
+d_tests_interp_read_incomplete
+  A text that ended before what it opened was closed, and one that did not.
+  Tests the following:
+  - a block, a bracket or a quote left open at the end, and an operator
+    still waiting for its operand there, make the script incomplete
+  - any other error does not, nor does a text read without one
+*/
+bool
+d_tests_interp_read_incomplete()
+{
+    static const struct
+    {
+        const char* text;
+        bool        incomplete;
+    } cases[] =
+    {
+        { "x { a",       true },
+        { "x {\n",       true },
+        { "x { y { z }", true },
+        { "echo 'x",     true },
+        { "echo \"x",    true },
+        { "(a",          true },
+        { "a |",         true },
+        { "a and",       true },
+        { "a ==",        true },
+        { "a )",         false },
+        { "a ; ; b",     false },
+        { "{ a }",       false },
+        { "a }",         false },
+        { "a { b ) }",   false },
+        { "a == b == c", false },
+        { "x { a }",     false },
+        { "a | b",       false }
+    };
+    bool held = true;
+
+    // each text, incomplete or not
+    for (const auto& each : cases)
+    {
+        const DScript read = parse_line(each.text);
+
+        // not as it should be: said
+        if (read.incomplete() != each.incomplete)
+        {
+            D_TEST_NOTE("'%s': incomplete() is %s (%s)", each.text,
+                        (read.incomplete()) ? "true" : "false",
+                        (read.errors().empty())
+                        ? "no error"
+                        : read.errors().front().message.c_str());
+        }
+
+        held = ( (D_TEST_EXPECT(read.incomplete() == each.incomplete)) &&
+                 (held) );
+    }
 
     return held;
 }
@@ -492,6 +715,7 @@ d_tests_interp_read_logic()
 
 /*
 d_tests_interp_read_argv
+  A command line a token a word, as its line reads.
   Tests the following:
   - a word the shell split is one token, whatever its characters; only a
     word that is wholly an operator or a keyword is one
@@ -504,17 +728,16 @@ d_tests_interp_read_argv()
 {
     const DScript words = djinterp::interp::parse_argv(
         { "ls", "-l", "|", "grep", "x", ";", "echo", "done" });
-    const DScript line  = parse_line(
-        "ls -l | grep x ; echo done");
+    const DScript line  = parse_line("ls -l | grep x ; echo done");
     const DScript whole = djinterp::interp::parse_argv(
         { "echo", "a;b", "|x", "a b", "(" });
     const DScript split = djinterp::interp::parse_argv(
         { "echo", "a;b", "|x", "a b" });
     bool          held  = true;
 
-    held = ( (D_TEST_EXPECT( (words.ok())                     &&
-                             (words.tokens().size() == 8u)    &&
-                             (words.tokens()[3].offset == 8u) &&
+    held = ( (D_TEST_EXPECT( (words.ok())                      &&
+                             (words.tokens().size() == 8u)     &&
+                             (words.tokens()[3].offset == 8u)  &&
                              (words.tokens()[3].length == 4u) )) &&
              (held) );
     held = ( (djinterp::test::check_text("words: the line's term",
@@ -545,6 +768,7 @@ d_tests_interp_read_argv()
 
 /*
 d_tests_interp_values
+  The value's stand-in: each tag, shown and compared.
   Tests the following:
   - each tag made, read back, written as the suites write it
   - equal by tag and payload: an integer is not a real nor a text of it
@@ -620,14 +844,14 @@ d_tests_interp_values()
     DValue copy  = list;
     DValue moved = std::move(copy);
 
-    held = ( (D_TEST_EXPECT( (copy.kind() == DValue::nothing)                &&
-                             (moved == list)                                 &&
-                             (moved.get() != list.get())                     &&
-                             (d_value_tag(list.get()) == D_VALUE_LIST)       &&
-                             (DValue::of(list.get()) == list)                &&
-                             (DValue::of(nullptr).kind() == DValue::nothing) &&
-                             (list.size() == 2u)                             &&
-                             (fields.size() == 2u)                           &&
+    held = ( (D_TEST_EXPECT( (copy.kind() == DValue::nothing)                 &&
+                             (moved == list)                                  &&
+                             (moved.get() != list.get())                      &&
+                             (d_value_tag(list.get()) == D_VALUE_LIST)        &&
+                             (DValue::of(list.get()) == list)                 &&
+                             (DValue::of(nullptr).kind() == DValue::nothing)  &&
+                             (list.size() == 2u)                              &&
+                             (fields.size() == 2u)                            &&
                              (DValue::of_integer(1).size() == 0u) )) &&
              (held) );
 
@@ -641,6 +865,7 @@ d_tests_interp_values()
 
 /*
 d_tests_interp_run_sequences
+  `a ; b`: both run, b's outcome; a newline as `;`.
   Tests the following:
   - `a ; b` runs both, and comes to b's value and status, whatever a's
   - each pipeline of a sequence is given the sequence's input
@@ -694,6 +919,7 @@ d_tests_interp_run_sequences()
 
 /*
 d_tests_interp_run_pipelines
+  `a | b`: each stage the value of the one before.
   Tests the following:
   - each stage takes the value of the one before; the first the input
   - a stage that comes to no (1) does not end the pipeline
@@ -740,6 +966,7 @@ d_tests_interp_run_pipelines()
 
 /*
 d_tests_interp_run_trouble
+  Trouble ends a pipeline; unknown verbs, throws, bad scripts.
   Tests the following:
   - a stage in trouble ends its pipeline: the stages after it not run, its
     outcome the pipeline's, with its span
@@ -751,7 +978,6 @@ bool
 d_tests_interp_run_trouble()
 {
     const DCommands table_of = table();
-    DOutcome        out;
     bool            held     = true;
 
     held = ( (runs_as("echo x | fail | seen z",
@@ -773,10 +999,11 @@ d_tests_interp_run_trouble()
                       "a,b,c")) &&
              (held) );
 
-    out  = evaluate(parse_line("echo x | fail | seen z"),
-                    table_of);
-    held = ( (D_TEST_EXPECT( (out.status == 2)  &&
-                             (out.offset == 9u) &&
+    DOutcome out = evaluate(parse_line("echo x | fail | seen z"),
+                            table_of);
+
+    held = ( (D_TEST_EXPECT( (out.status == 2)   &&
+                             (out.offset == 9u)  &&
                              (out.length == 4u) )) &&
              (held) );
     held = ( (djinterp::test::check_text("trouble: a stage's",
@@ -785,8 +1012,8 @@ d_tests_interp_run_trouble()
              (held) );
     out  = evaluate(parse_line("echo | nosuch a"),
                     table_of);
-    held = ( (D_TEST_EXPECT( (out.status == 2)  &&
-                             (out.offset == 7u) &&
+    held = ( (D_TEST_EXPECT( (out.status == 2)   &&
+                             (out.offset == 7u)  &&
                              (out.length == 8u) )) &&
              (held) );
     held = ( (djinterp::test::check_text("trouble: no such command",
@@ -803,8 +1030,8 @@ d_tests_interp_run_trouble()
              (held) );
     out  = evaluate(parse_line("a |"),
                     table_of);
-    held = ( (D_TEST_EXPECT( (out.status == 2)      &&
-                             (!out.message.empty()) &&
+    held = ( (D_TEST_EXPECT( (out.status == 2)       &&
+                             (!out.message.empty())  &&
                              (out.offset == 3u) )) &&
              (held) );
 
@@ -813,6 +1040,7 @@ d_tests_interp_run_trouble()
 
 /*
 d_tests_interp_run_logic
+  `and` and `or` by truth, short-circuiting; `not`; trouble in an operand.
   Tests the following:
   - `and` runs its next operand only while each before is true, `or` only
     while each is false; each comes to the operand that decided it, its
@@ -924,6 +1152,7 @@ d_tests_interp_run_logic()
 
 /*
 d_tests_interp_run_compare
+  Comparisons by number, by text, by structure; `=~` by ERE.
   Tests the following:
   - two numbers numerically, an integer and a real alike; a number and a
     text that reads wholly as one numerically; two texts by code point,
@@ -1032,10 +1261,10 @@ d_tests_interp_run_compare()
     const DOutcome  pattern  = evaluate(parse_line("echo x =~ '('"),
                                         table_of);
 
-    held = ( (D_TEST_EXPECT( (order.status == 2)                &&
+    held = ( (D_TEST_EXPECT( (order.status == 2)                 &&
                              (order.message ==
-                              "'<' does not order \"x\" and 3") &&
-                             (order.offset == 9u)               &&
+                              "'<' does not order \"x\" and 3")  &&
+                             (order.offset == 9u)                &&
                              (order.length == 7u) )) &&
              (held) );
     held = ( (D_TEST_EXPECT( (lists.status == 2) &&
@@ -1045,6 +1274,116 @@ d_tests_interp_run_compare()
     held = ( (D_TEST_EXPECT( (pattern.status == 2) &&
                              (pattern.message.find("'(' is not a pattern") ==
                               0u) )) &&
+             (held) );
+
+    return held;
+}
+
+/*
+d_tests_interp_run_blocks
+  Blocks run by the commands given them: on each item, or once.
+  Tests the following:
+  - a command that takes blocks is given its words without them and its
+    blocks in the order written; braces holding nothing are empty
+  - a block runs its sequence with the item as its input, once for each
+    item or once, as its command says; a block inside a block
+  - braces holding nothing come to nothing, status 0
+  - trouble inside a block keeps its own span where its command passes it
+    on; a block given to a command that takes none is trouble, at the
+    command's span
+*/
+bool
+d_tests_interp_run_blocks()
+{
+    const DCommands table_of = table();
+    bool            held     = true;
+
+    held = ( (runs_as("words a bb ccc | each { count }",
+                      DValue(),
+                      DValue::of_list({ DValue::of_integer(1),
+                                        DValue::of_integer(2),
+                                        DValue::of_integer(3) }),
+                      0,
+                      "")) &&
+             (held) );
+    held = ( (runs_as("words a bb ccc | where { count > 1 }",
+                      DValue(),
+                      DValue::of_list({ DValue::of_text("bb"),
+                                        DValue::of_text("ccc") }),
+                      0,
+                      "")) &&
+             (held) );
+    held = ( (runs_as("words a b | each { seen x }",
+                      DValue(),
+                      DValue::of_list({ DValue::of_text("a"),
+                                        DValue::of_text("b") }),
+                      0,
+                      "x,x")) &&
+             (held) );
+    held = ( (runs_as("words ab | each { upper }",
+                      DValue(),
+                      DValue::of_list({ DValue::of_text("AB") }),
+                      0,
+                      "")) &&
+             (held) );
+    held = ( (runs_as("words a b | where { no }",
+                      DValue(),
+                      DValue::of_list({}),
+                      0,
+                      "")) &&
+             (held) );
+    held = ( (runs_as("echo x | once { upper }",
+                      DValue(),
+                      DValue::of_text("X"),
+                      0,
+                      "")) &&
+             (held) );
+    held = ( (runs_as("words a bb | each { echo y | once { upper } }",
+                      DValue(),
+                      DValue::of_list({ DValue::of_text("Y"),
+                                        DValue::of_text("Y") }),
+                      0,
+                      "")) &&
+             (held) );
+    held = ( (runs_as("once { }",
+                      DValue(),
+                      DValue(),
+                      0,
+                      "")) &&
+             (held) );
+    held = ( (runs_as("blocks x { } y { a }",
+                      DValue(),
+                      DValue::of_text("3:2:1"),
+                      0,
+                      "")) &&
+             (held) );
+    held = ( (runs_as("blocks",
+                      DValue(),
+                      DValue::of_text("1:0:0"),
+                      0,
+                      "")) &&
+             (held) );
+
+    const DOutcome inside  = evaluate(parse_line("words a b | each { fail }"),
+                                      table_of);
+    const DOutcome refused = evaluate(parse_line("echo x { a }"),
+                                      table_of);
+    const DOutcome no_verb = evaluate(parse_line("nosuch { a }"),
+                                      table_of);
+
+    held = ( (D_TEST_EXPECT( (inside.status == 2)                &&
+                             (inside.message == "fail: failed")  &&
+                             (inside.offset == 19u)              &&
+                             (inside.length == 4u) )) &&
+             (held) );
+    held = ( (D_TEST_EXPECT( (refused.status == 2)                         &&
+                             (refused.message == "'echo' takes no block")  &&
+                             (refused.offset == 0u)                        &&
+                             (refused.length == 12u) )) &&
+             (held) );
+    held = ( (D_TEST_EXPECT( (no_verb.status == 2) &&
+                             (no_verb.message ==
+                              "no command is named 'nosuch'") )) &&
              (held) );
 
     return held;
@@ -1071,6 +1410,12 @@ static const struct dj_test_case_spec d_tests_interp_skeleton[] =
     { "interp_read_logic",
       "and, or, not, the comparisons and literals, by precedence",
       d_tests_interp_read_logic, 0 },
+    { "interp_read_blocks",
+      "blocks: a command's arguments, read as sequences",
+      d_tests_interp_read_blocks, 0 },
+    { "interp_read_incomplete",
+      "a text that ended before what it opened was closed",
+      d_tests_interp_read_incomplete, 0 },
     { "interp_read_argv",
       "a command line a token a word, as its line reads",
       d_tests_interp_read_argv, 0 },
@@ -1091,7 +1436,10 @@ static const struct dj_test_case_spec d_tests_interp_skeleton[] =
       d_tests_interp_run_logic, 0 },
     { "interp_run_compare",
       "comparisons by number, by text, by structure; =~ by ERE",
-      d_tests_interp_run_compare, 0 }
+      d_tests_interp_run_compare, 0 },
+    { "interp_run_blocks",
+      "blocks run by the commands given them: on each item, or once",
+      d_tests_interp_run_blocks, 0 }
 };
 
 // d_tests_interp_skeleton_blocks
@@ -1099,7 +1447,7 @@ static const struct dj_test_case_spec d_tests_interp_skeleton[] =
 static const struct dj_test_block_spec d_tests_interp_skeleton_blocks[] =
 {
     { "skeleton",
-      "the interpreter's second step: sequences, pipelines and predicates",
+      "the interpreter's third step: sequences, pipelines, predicates, blocks",
       d_tests_interp_skeleton,
       sizeof(d_tests_interp_skeleton) / sizeof(d_tests_interp_skeleton[0]),
       NULL,

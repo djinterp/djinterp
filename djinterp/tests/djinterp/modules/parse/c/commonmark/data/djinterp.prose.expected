@@ -1,0 +1,79 @@
+<h1>DESCRIPTION</h1>
+<p><code>djinterp</code> is the djinterp language's command line. It lists the djins a
+program was built with, describes each one, and reads and writes their
+settings. Run <code>djinterp list</code> to see the djins, and <code>djinterp help</code> for
+any command's options.</p>
+<p>Every command takes the standard options: <code>-h</code>, <code>--version</code>, <code>-q</code>, <code>-v</code>
+and <code>--color</code>. They are described once, in djinterp-cli(7); here only
+what is particular to <code>djinterp</code> is.</p>
+<h2>Settings</h2>
+<p>A setting has a dotted name, its djin's and its own: <code>desc.style</code>, or
+<code>cli.plugin_search</code>. A setting on the root has no dot: <code>plugin_path</code>.
+Read one with <code>djinterp get</code>, and write one with <code>djinterp set</code>:</p>
+<pre><code class="language-sh">djinterp get desc.style
+djinterp set desc.style=facts
+</code></pre>
+<p>A value is checked as the setting is: <code>desc.style=facts</code> is one of its
+choices, and so is <code>units</code>. A setting's default is its knob's, and the
+environment comes next: <code>DJINTERP_DESC_STYLE</code> overrides the default, and
+the command line overrides both.</p>
+<pre><code>$ djinterp set desc.ring=detailed
+$ djinterp get desc.ring
+detailed
+</code></pre>
+<h2>Where modules are found</h2>
+<p>A command's module is looked for in three places, in order:</p>
+<ol>
+<li>the run's own directory;</li>
+<li>each directory in <code>plugin_path</code>;</li>
+<li>each directory in <code>cli.plugin_search</code>, whose default is
+<code>$ORIGIN:$ORIGIN/../lib/$PROGRAM</code>.</li>
+</ol>
+<p>A directory in either list may begin with <code>~/</code>, as <code>~/lib/djinterp</code> does,
+or name the program's own: <code>./plugins</code>.</p>
+<ol start="7">
+<li>A list that starts at seven</li>
+<li>keeps its numbers, as written.</li>
+</ol>
+<ul>
+<li>a list of one level
+<ul>
+<li>and one inside it, tight</li>
+</ul>
+</li>
+<li>back to the first</li>
+</ul>
+<p>Each value takes one of three forms:</p>
+<ul>
+<li>
+<p><strong>a name</strong>, such as <code>facts</code>;</p>
+</li>
+<li>
+<p><em>a number</em>, such as <code>3</code>;</p>
+</li>
+<li>
+<p>a placeholder in the usage, such as <code>SETTING</code> or <code>VALUE</code>, which is
+never checked.</p>
+</li>
+</ul>
+<blockquote>
+<p>The settings file is read before the environment, and the environment
+before the command line.</p>
+<blockquote>
+<p>A value given twice on the command line takes the last.</p>
+</blockquote>
+</blockquote>
+<p>A mark settles what a form leaves open: <code>json</code>{.val} is a value the
+<code>desc.format</code> setting takes, and <code>--</code>{.lit} is never checked. Where a
+djin's name stands alone, as <code>desc</code>, it is the djin.</p>
+<p>The colours follow <code>NO_COLOR</code> and <code>TERM</code>, as https://no-color.org says,
+and <a href="https://no-color.org">https://no-color.org</a> says it again; bugs go to
+<a href="mailto:bugs@example.org">bugs@example.org</a>. A <a href="https://example.org/djinterp">link with text</a>
+works too, and so does a <a href="https://example.org/djinterp/manual">reference</a>.</p>
+<p>Two lines with a hard break<br />
+between them, and two with a soft
+break between them. Characters by reference: © — →,
+and a backslash escape: *not emphasis*.</p>
+<h1>EXIT STATUS</h1>
+<p><code>djinterp</code> exits 0 when it did what was asked and the answer is yes, 1
+when the answer is no, and 2 when there was trouble.</p>

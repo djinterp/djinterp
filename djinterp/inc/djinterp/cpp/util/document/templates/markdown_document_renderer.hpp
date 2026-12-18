@@ -53,13 +53,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/cpp/util/document/templates/markdown_document_renderer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.23
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -523,8 +523,7 @@ private:
      * @param[in] _text  the text.
      * @return the escaped text.
      */
-    D_NODISCARD
-    static
+    D_NODISCARD static
     std::string escape_inline(
         const std::string& _text
     )
@@ -539,12 +538,12 @@ private:
             const char _c = _text[_i];
 
             // the mid-line significant set; anything else passes through
-            if ( (_c == '\\') ||
-                 (_c == '`')  ||
-                 (_c == '*')  ||
-                 (_c == '_')  ||
-                 (_c == '[')  ||
-                 (_c == ']')  ||
+            if ( (_c == '\\')  ||
+                 (_c == '`')   ||
+                 (_c == '*')   ||
+                 (_c == '_')   ||
+                 (_c == '[')   ||
+                 (_c == ']')   ||
                  (_c == '<') )
             {
                 _out += '\\';
@@ -564,8 +563,7 @@ private:
      * @param[in] _text  the text.
      * @return the escaped text.
      */
-    D_NODISCARD
-    static
+    D_NODISCARD static
     std::string escape_cell(
         const std::string& _text
     )
@@ -611,8 +609,7 @@ private:
      * @param[in] _attrs  the hints.
      * @return the Markdown.
      */
-    D_NODISCARD
-    static
+    D_NODISCARD static
     std::string emphasised(
         const std::string&    _text,
         const DDocAttributes& _attrs
@@ -630,8 +627,7 @@ private:
      * @param[in] _attrs  the hints.
      * @return the Markdown.
      */
-    D_NODISCARD
-    static
+    D_NODISCARD static
     std::string emphasised_cell(
         const std::string&    _text,
         const DDocAttributes& _attrs
@@ -649,8 +645,7 @@ private:
      * @param[in] _attrs    the hints.
      * @return the wrapped text.
      */
-    D_NODISCARD
-    static
+    D_NODISCARD static
     std::string wrap_emphasis(
         const std::string&    _escaped,
         const DDocAttributes& _attrs
@@ -693,8 +688,7 @@ private:
      * @param[in] _align  the alignment.
      * @return ":---" for left, ":---:" for centre, "---:" for right.
      */
-    D_NODISCARD
-    static
+    D_NODISCARD static
     const char* delimiter_for(
         DTextAlignment _align
     ) D_NOEXCEPT

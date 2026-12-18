@@ -26,9 +26,10 @@
 *
 * OPTIONS
 * -------
-*   None here: each call's struct dj_archive_options chooses a container's
-* level, methods and whether it stores only, and where it says nothing,
-* d_archive_options_resolve gives the build's defaults.
+*   None: nothing in this header is chosen at run time. Each call's struct
+* dj_archive_options chooses a container's level, methods and whether it stores
+* only, and where it says nothing, d_archive_options_resolve gives the build's
+* defaults.
 *
 * CONFIGURATION
 * -------------
@@ -46,7 +47,7 @@
 * path:      /inc/djinterp/config/c/util/archive/cfg_archive.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -340,11 +341,11 @@ TABLE OF CONTENTS
       (D_CFG_NORM(D_CFG_ARCHIVE_LEVEL) > 9) )
     #error "D_CFG_ARCHIVE_LEVEL must be -1 or on the 0-9 generic scale"
 #endif
-#if ( (D_CFG_NORM(D_CFG_ARCHIVE_ZIP_METHOD) != -1) &&                          \
-      (D_CFG_NORM(D_CFG_ARCHIVE_ZIP_METHOD) != 0)  &&                          \
-      (D_CFG_NORM(D_CFG_ARCHIVE_ZIP_METHOD) != 8)  &&                          \
-      (D_CFG_NORM(D_CFG_ARCHIVE_ZIP_METHOD) != 12) &&                          \
-      (D_CFG_NORM(D_CFG_ARCHIVE_ZIP_METHOD) != 93) &&                          \
+#if ( (D_CFG_NORM(D_CFG_ARCHIVE_ZIP_METHOD) != -1)  &&                         \
+      (D_CFG_NORM(D_CFG_ARCHIVE_ZIP_METHOD) != 0)   &&                         \
+      (D_CFG_NORM(D_CFG_ARCHIVE_ZIP_METHOD) != 8)   &&                         \
+      (D_CFG_NORM(D_CFG_ARCHIVE_ZIP_METHOD) != 12)  &&                         \
+      (D_CFG_NORM(D_CFG_ARCHIVE_ZIP_METHOD) != 93)  &&                         \
       (D_CFG_NORM(D_CFG_ARCHIVE_ZIP_METHOD) != 95) )
     #error "D_CFG_ARCHIVE_ZIP_METHOD must be -1, 0, 8, 12, 93 or 95"
 #endif
@@ -406,8 +407,8 @@ TABLE OF CONTENTS
 //   tar.gz needs both halves, and the staging knob on top - three conditions,
 // resolved here so the module tests one symbol.
 #define D_INTERNAL_ARCHIVE_CAN_WRITE_TGZ                                       \
-    ( (D_INTERNAL_ARCHIVE_CAN_WRITE_TAR) &&                                    \
-      (D_INTERNAL_ARCHIVE_CAN_WRITE_GZ)  &&                                    \
+    ( (D_INTERNAL_ARCHIVE_CAN_WRITE_TAR)  &&                                   \
+      (D_INTERNAL_ARCHIVE_CAN_WRITE_GZ)   &&                                   \
       (D_CFG_IS_ON(D_CFG_ARCHIVE_TAR_GZ_STAGING)) )
 
 // D_INTERNAL_ARCHIVE_CAN_WRITE_7Z

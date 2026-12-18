@@ -90,10 +90,10 @@ namespace
     {
         typedef decltype(mf::as_binary(dv::x + dv::y)) binary_type;
 
-        D_TESTS_EXPECT( (g_unary == 9.0) &&
-                        (g_binary == 2.0) &&
-                        (g_ternary == 10.0) &&
-                        (g_holds) &&
+        D_TESTS_EXPECT( (g_unary == 9.0)     &&
+                        (g_binary == 2.0)    &&
+                        (g_ternary == 10.0)  &&
+                        (g_holds)            &&
                         (!g_fails),
                         "as_unary, as_binary, as_ternary and as_predicate, "
                         "each call a constant expression from C++11");
@@ -156,20 +156,20 @@ namespace
                         (flipped(3.0, 10.0) == 7.0),
                         "curry and flip of a binary adapter, its arity read "
                         "from its fixed signature");
-        D_TESTS_EXPECT( (squares.size() == 2) &&
-                        (squares[0] == 4.0) &&
-                        (squares[1] == 9.0) &&
-                        (raw.size() == 3) &&
-                        (raw[0] == 0.0) &&
+        D_TESTS_EXPECT( (squares.size() == 2)  &&
+                        (squares[0] == 4.0)    &&
+                        (squares[1] == 9.0)    &&
+                        (raw.size() == 3)      &&
+                        (raw[0] == 0.0)        &&
                         (raw[2] == 4.0),
                         "a pipeline filtered by a relation and mapped by an "
                         "expression, adapted or raw");
-        D_TESTS_EXPECT( (djinterp::is_callable<unary_type, double>::value) &&
-                        (djinterp::is_callable<square_type, double>::value) &&
+        D_TESTS_EXPECT( (djinterp::is_callable<unary_type, double>::value)   &&
+                        (djinterp::is_callable<square_type, double>::value)  &&
                         (djinterp::is_callable<decltype(dv::x + dv::y),
-                                               double, double>::value) &&
+                                               double, double>::value)       &&
                         (djinterp::is_predicate<predicate_type,
-                                                double>::value) &&
+                                                double>::value)              &&
                         (djinterp::is_predicate<positive_type,
                                                 double>::value),
                         "is_callable of adapters and raw expressions; "

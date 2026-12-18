@@ -52,13 +52,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/cpp/util/document/document_format_policy.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.05
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -106,8 +106,7 @@ NS_DJINTERP
  *         dialect with no policy yet, and pdf, which renders through
  *         DPdfDocument; the header's note says more.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 std::optional<DBoxedPrintPolicy>
 make_print_policy(
     DDocumentFormat _format
@@ -151,8 +150,7 @@ make_print_policy(
  * @return the document; nullopt for a format with no print policy, pdf among
  *         them, which uses DPdfDocument.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 std::optional<DDocument<DBoxedPrintPolicy>>
 make_boxed_document(
     DDocumentFormat _format

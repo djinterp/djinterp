@@ -41,14 +41,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+*   None: no knob of its own changes it. The language level config.hpp finds
 * chooses what it declares.
 *
 *
 * path:      /inc/re_std/cpp/compare/weak_ordering.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.17
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -128,8 +128,7 @@ private:
 
     // private ctor — instances are produced only via the three
     // static const members.
-    RE_STD_CONSTEXPR
-    explicit
+    explicit RE_STD_CONSTEXPR
     weak_ordering(
         _value_type _v
     ) RE_STD_NOEXCEPT

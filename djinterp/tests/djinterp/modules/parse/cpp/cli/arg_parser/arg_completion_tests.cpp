@@ -177,8 +177,7 @@ const step_fn SHELLS_STEPS[] =
 
 // SHELLS_COUNT
 //   constant: how many steps SHELLS_STEPS holds.
-const std::size_t SHELLS_COUNT =
-    sizeof(SHELLS_STEPS) / sizeof(SHELLS_STEPS[0]);
+const std::size_t SHELLS_COUNT = sizeof(SHELLS_STEPS) / sizeof(SHELLS_STEPS[0]);
 
 // 1.2    Scripts
 //------------------------------------------------------------------------------
@@ -439,8 +438,7 @@ const step_fn FAILED_STEPS[] =
 
 // FAILED_COUNT
 //   constant: how many steps FAILED_STEPS holds.
-const std::size_t FAILED_COUNT =
-    sizeof(FAILED_STEPS) / sizeof(FAILED_STEPS[0]);
+const std::size_t FAILED_COUNT = sizeof(FAILED_STEPS) / sizeof(FAILED_STEPS[0]);
 
 }  // namespace
 

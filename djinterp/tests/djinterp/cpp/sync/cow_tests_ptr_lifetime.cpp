@@ -54,10 +54,10 @@ bool tests_cow_ptr_default_is_empty()
     static_assert(ctor_is_noexcept,
                   "the default cow_ptr constructor must be noexcept");
 
-    return ( (!static_cast<bool>(empty))         &&
-             (empty.use_count() == 0)            &&
-             (!empty.is_unique())                &&
-             (probe_constructions().load() == 0) &&
+    return ( (!static_cast<bool>(empty))          &&
+             (empty.use_count() == 0)             &&
+             (!empty.is_unique())                 &&
+             (probe_constructions().load() == 0)  &&
              ctor_is_noexcept );
 }
 
@@ -77,9 +77,9 @@ bool tests_cow_ptr_make_starts_unique()
         DCowPtr<tracked> pointer = DCowPtr<tracked>::make(1, 2);
 
         const bool born_unique =
-            ( static_cast<bool>(pointer) &&
-              (pointer.use_count() == 1) &&
-              pointer.is_unique()        &&
+            ( static_cast<bool>(pointer)  &&
+              (pointer.use_count() == 1)  &&
+              pointer.is_unique()         &&
               (probe_live().load() == 1) );
 
         // check if the pointer failed to take sole ownership
@@ -107,10 +107,10 @@ bool tests_cow_ptr_make_constructs_in_place()
 
     DCowPtr<tracked> pointer = DCowPtr<tracked>::make(3, 4);
 
-    return ( (probe_constructions().load() == 1) &&
-             (probe_copies().load() == 0)        &&
-             (probe_moves().load() == 0)         &&
-             (pointer.read().first == 3)         &&
+    return ( (probe_constructions().load() == 1)  &&
+             (probe_copies().load() == 0)         &&
+             (probe_moves().load() == 0)          &&
+             (pointer.read().first == 3)          &&
              (pointer.read().second == 4) );
 }
 
@@ -129,9 +129,9 @@ bool tests_cow_ptr_make_copies_an_lvalue()
 
     DCowPtr<tracked> pointer = DCowPtr<tracked>::make(source);
 
-    return ( (probe_copies().load() == 1)   &&
-             (probe_moves().load() == 0)    &&
-             (pointer.read().first == 5)    &&
+    return ( (probe_copies().load() == 1)  &&
+             (probe_moves().load() == 0)   &&
+             (pointer.read().first == 5)   &&
              (&pointer.read() != &source) );
 }
 
@@ -148,8 +148,8 @@ bool tests_cow_ptr_make_moves_an_rvalue()
 
     DCowPtr<tracked> pointer = DCowPtr<tracked>::make(tracked(7, 8));
 
-    return ( (probe_moves().load() == 1)  &&
-             (probe_copies().load() == 0) &&
+    return ( (probe_moves().load() == 1)   &&
+             (probe_copies().load() == 0)  &&
              (pointer.read().first == 7) );
 }
 
@@ -176,11 +176,11 @@ bool tests_cow_ptr_copy_shares_the_block()
         DCowPtr<tracked> shared(original);
 
         const bool shares =
-            ( (probe_copies().load() == copies_before) &&
-              (original.use_count() == 2)              &&
-              (shared.use_count() == 2)                &&
-              (!original.is_unique())                  &&
-              (!shared.is_unique())                    &&
+            ( (probe_copies().load() == copies_before)  &&
+              (original.use_count() == 2)               &&
+              (shared.use_count() == 2)                 &&
+              (!original.is_unique())                   &&
+              (!shared.is_unique())                     &&
               (&original.read() == &shared.read()) );
 
         // check if the copy failed to share
@@ -214,12 +214,12 @@ bool tests_cow_ptr_move_steals_the_block()
 
     DCowPtr<tracked> destination(std::move(source));
 
-    return ( (!static_cast<bool>(source))                 &&
-             (source.use_count() == 0)                    &&
-             (destination.use_count() == 1)               &&
-             destination.is_unique()                      &&
-             (destination.read().first == 1)              &&
-             (probe_copies().load() == copies_before)     &&
+    return ( (!static_cast<bool>(source))              &&
+             (source.use_count() == 0)                 &&
+             (destination.use_count() == 1)            &&
+             destination.is_unique()                   &&
+             (destination.read().first == 1)           &&
+             (probe_copies().load() == copies_before)  &&
              (probe_moves().load() == moves_before) );
 }
 
@@ -245,10 +245,10 @@ bool tests_cow_ptr_copy_assignment_shares()
 
     const bool old_block_died = (probe_live().load() == (live_before - 1));
 
-    return ( old_block_died               &&
-             (target.use_count() == 2)    &&
-             (source.use_count() == 2)    &&
-             (&target.read() == &source.read()) &&
+    return ( old_block_died                      &&
+             (target.use_count() == 2)           &&
+             (source.use_count() == 2)           &&
+             (&target.read() == &source.read())  &&
              (target.read().first == 2) );
 }
 
@@ -269,11 +269,11 @@ bool tests_cow_ptr_move_assignment_steals()
 
     target = std::move(source);
 
-    return ( (probe_live().load() == 1)         &&
-             (!static_cast<bool>(source))       &&
-             (source.use_count() == 0)          &&
-             (target.use_count() == 1)          &&
-             target.is_unique()                 &&
+    return ( (probe_live().load() == 1)    &&
+             (!static_cast<bool>(source))  &&
+             (source.use_count() == 0)     &&
+             (target.use_count() == 1)     &&
+             target.is_unique()            &&
              (target.read().first == 2) );
 }
 
@@ -300,17 +300,17 @@ bool tests_cow_ptr_self_assignment_is_safe()
     pointer = alias;                    // copy self-assignment
 
     const bool survived_copy =
-        ( static_cast<bool>(pointer)  &&
-          (pointer.use_count() == 1)  &&
-          (pointer.read().first == 4) &&
+        ( static_cast<bool>(pointer)   &&
+          (pointer.use_count() == 1)   &&
+          (pointer.read().first == 4)  &&
           (probe_live().load() == 1) );
 
     pointer = std::move(alias);         // move self-assignment
 
     const bool survived_move =
-        ( static_cast<bool>(pointer)  &&
-          (pointer.use_count() == 1)  &&
-          (pointer.read().first == 4) &&
+        ( static_cast<bool>(pointer)   &&
+          (pointer.use_count() == 1)   &&
+          (pointer.read().first == 4)  &&
           (probe_live().load() == 1) );
 
     return (survived_copy && survived_move);
@@ -341,12 +341,12 @@ bool tests_cow_ptr_assigning_an_aliased_block_is_safe()
 
     first = second;                               // release + re-acquire
 
-    return ( static_cast<bool>(first)          &&
-             static_cast<bool>(second)         &&
-             (first.use_count() == 2)          &&
-             (second.use_count() == 2)         &&
-             (&first.read() == &second.read()) &&
-             (first.read().first == 9)         &&
+    return ( static_cast<bool>(first)           &&
+             static_cast<bool>(second)          &&
+             (first.use_count() == 2)           &&
+             (second.use_count() == 2)          &&
+             (&first.read() == &second.read())  &&
+             (first.read().first == 9)          &&
              (probe_live().load() == 1) );
 }
 
@@ -417,13 +417,13 @@ bool tests_cow_ptr_empty_operations_are_safe()
 
     empty.detach();          // no block: nothing to clone
 
-    return ( (!static_cast<bool>(copied))   &&
-             (!static_cast<bool>(moved))    &&
-             (!static_cast<bool>(assigned)) &&
-             (!static_cast<bool>(swapped))  &&
-             (copied.use_count() == 0)      &&
-             (probe_constructions().load() == 0) &&
-             (probe_copies().load() == 0)   &&
+    return ( (!static_cast<bool>(copied))         &&
+             (!static_cast<bool>(moved))          &&
+             (!static_cast<bool>(assigned))       &&
+             (!static_cast<bool>(swapped))        &&
+             (copied.use_count() == 0)            &&
+             (probe_constructions().load() == 0)  &&
+             (probe_copies().load() == 0)         &&
              (probe_live().load() == 0) );
 }
 
@@ -442,11 +442,11 @@ bool tests_cow_ptr_lifetime_operations_are_noexcept()
     typedef DCowPtr<tracked> pointer_type;
 
     D_CONSTEXPR bool sharing_is_noexcept =
-        ( std::is_nothrow_default_constructible<pointer_type>::value &&
-          std::is_nothrow_copy_constructible<pointer_type>::value    &&
-          std::is_nothrow_move_constructible<pointer_type>::value    &&
-          std::is_nothrow_copy_assignable<pointer_type>::value       &&
-          std::is_nothrow_move_assignable<pointer_type>::value       &&
+        ( std::is_nothrow_default_constructible<pointer_type>::value  &&
+          std::is_nothrow_copy_constructible<pointer_type>::value     &&
+          std::is_nothrow_move_constructible<pointer_type>::value     &&
+          std::is_nothrow_copy_assignable<pointer_type>::value        &&
+          std::is_nothrow_move_assignable<pointer_type>::value        &&
           noexcept(std::declval<pointer_type&>().swap(
                        std::declval<pointer_type&>())) );
 

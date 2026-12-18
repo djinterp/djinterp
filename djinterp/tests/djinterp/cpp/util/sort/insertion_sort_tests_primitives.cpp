@@ -53,9 +53,9 @@ tests_insertion_sort_place_landing_index()
     result.check(insertion_place_ints(data,
                                       0,
                                       3) == 1);
-    result.check( (data[0] == 1) &&
-                  (data[1] == 2) &&
-                  (data[2] == 3) &&
+    result.check( (data[0] == 1)  &&
+                  (data[1] == 2)  &&
+                  (data[2] == 3)  &&
                   (data[3] == 5) );
 
     //   Already in order relative to its predecessor: one comparison, no
@@ -94,9 +94,9 @@ tests_insertion_sort_place_landing_index()
     result.check(insertion_place_ints(data,
                                       2,
                                       3) == 2);
-    result.check( (data[0] == 9) &&
-                  (data[1] == 4) &&
-                  (data[2] == 1) &&
+    result.check( (data[0] == 9)  &&
+                  (data[1] == 4)  &&
+                  (data[2] == 1)  &&
                   (data[3] == 6) );
 
     return result.ok();
@@ -173,8 +173,8 @@ tests_insertion_sort_pass_sub_run()
                                          std::less<int>());
 
     result.check(data[0] == 9);
-    result.check( (data[1] == 1) &&
-                  (data[2] == 2) &&
+    result.check( (data[1] == 1)  &&
+                  (data[2] == 2)  &&
                   (data[3] == 3) );
     result.check(data[4] == 0);
 

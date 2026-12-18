@@ -23,14 +23,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header. Below C++17, and where the
-* compiler lacks C++20 concepts, it is empty.
+*   None: no knob of its own changes it. Below C++17, and where the compiler
+* lacks C++20 concepts, it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/arena/tree/arena_tree_concepts.hpp
 * link(s):   TBA
 * author(s): OpenAI ChatGPT                                  created: 2026.04.07
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -143,8 +143,8 @@ concept subtree_removable_arena =
 //   concept: an arena tree that can make its root and add children.
 template<typename Type>
 concept mutable_arena_tree =
-    ( arena_tree_like<Type>   &&
-      create_root_arena<Type> &&
+    ( arena_tree_like<Type>    &&
+      create_root_arena<Type>  &&
       child_addable_arena<Type> );
 
 
@@ -196,12 +196,12 @@ concept o1_appendable_arena_tree = DArenaTreeClass<clean_t<Type>>::o1_append;
 //   concept: a type the arena tree traits recognize by any of their tests.
 template<typename Type>
 concept classified_arena_tree =
-    ( arena_tree_like<Type>         ||
-      rooted_arena<Type>            ||
-      parent_navigable_arena<Type>  ||
-      sibling_navigable_arena<Type> ||
-      fully_navigable_arena<Type>   ||
-      binary_arena_tree<Type>       ||
+    ( arena_tree_like<Type>          ||
+      rooted_arena<Type>             ||
+      parent_navigable_arena<Type>   ||
+      sibling_navigable_arena<Type>  ||
+      fully_navigable_arena<Type>    ||
+      binary_arena_tree<Type>        ||
       nary_arena_tree<Type> );
 
 NS_END  // djinterp

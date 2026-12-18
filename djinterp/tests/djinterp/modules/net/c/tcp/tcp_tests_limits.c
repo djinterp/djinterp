@@ -43,9 +43,9 @@ d_tests_tcp_read_expires(
                                                                   1u);
     const long                    took    = d_tests_tcp_now_ms() - started;
 
-    return ( (result.count == 0u)                    &&
-             (result.error == D_NET_ERROR_TIMED_OUT) &&
-             (took >= _after_ms)                     &&
+    return ( (result.count == 0u)                     &&
+             (result.error == D_NET_ERROR_TIMED_OUT)  &&
+             (took >= _after_ms)                      &&
              (took < 1000L) );
 }
 
@@ -74,26 +74,26 @@ d_tests_tcp_read_timeout(
 
     const bool opened = d_tests_tcp_pair_open(&pair,
                                               &options);
-    const bool expired = ( (opened)                        &&
-                           (pair.client.timeout_ms == 100) &&
-                           (pair.server.timeout_ms == 100) &&
+    const bool expired = ( (opened)                         &&
+                           (pair.client.timeout_ms == 100)  &&
+                           (pair.server.timeout_ms == 100)  &&
                            (d_tests_tcp_read_expires(&pair.client,
-                                                     90L)) &&
+                                                     90L))  &&
                            (d_tests_tcp_read_expires(&pair.server,
                                                      90L)) );
     const bool again = ( (opened) &&
                          (d_tests_tcp_exchange(&pair.server,
                                                &pair.client,
                                                "still here")) );
-    const bool reset = ( (opened)                                        &&
+    const bool reset = ( (opened)                                         &&
                          (d_tcp_connection_set_timeout(&pair.client,
-                                                       0) == D_NET_OK)   &&
-                         (pair.client.timeout_ms == 0)                   &&
+                                                       0) == D_NET_OK)    &&
+                         (pair.client.timeout_ms == 0)                    &&
                          (d_tcp_connection_set_timeout(&pair.client,
-                                                       -5) == D_NET_OK)  &&
-                         (pair.client.timeout_ms == 0)                   &&
+                                                       -5) == D_NET_OK)   &&
+                         (pair.client.timeout_ms == 0)                    &&
                          (d_tcp_connection_set_timeout(&pair.client,
-                                                       100) == D_NET_OK) &&
+                                                       100) == D_NET_OK)  &&
                          (d_tests_tcp_read_expires(&pair.client,
                                                    90L)) );
 
@@ -144,10 +144,10 @@ d_tests_tcp_limit_held(
     const dj_tcp_socket socket = d_tcp_connection_native(_connection);
 
     return ( (d_tcp_connection_set_timeout(_connection,
-                                           _timeout_ms) == D_NET_OK) &&
+                                           _timeout_ms) == D_NET_OK)  &&
              (labs(d_tests_tcp_timeout_ms(socket,
                                           true) -
-                   _timeout_ms) <= 10L)                              &&
+                   _timeout_ms) <= 10L)                               &&
              (labs(d_tests_tcp_timeout_ms(socket,
                                           false) -
                    _timeout_ms) <= 10L) );
@@ -173,9 +173,9 @@ d_tests_tcp_limit_values(
     bool                     result  = true;
 
     const bool held = ( (d_tests_tcp_pair_open(&pair,
-                                               NULL))   &&
+                                               NULL))    &&
                         (d_tests_tcp_limit_held(&pair.client,
-                                                1000L)) &&
+                                                1000L))  &&
                         (d_tests_tcp_limit_held(&pair.client,
                                                 1998L)) );
 
@@ -185,9 +185,9 @@ d_tests_tcp_limit_values(
 
     const bool opened = d_tests_tcp_pair_open(&pair,
                                               &options);
-    const bool tiny   = ( (opened)                      &&
-                          (pair.client.timeout_ms == 1) &&
-                          (pair.server.timeout_ms == 1) &&
+    const bool tiny   = ( (opened)                       &&
+                          (pair.client.timeout_ms == 1)  &&
+                          (pair.server.timeout_ms == 1)  &&
                           (d_tests_tcp_read_expires(&pair.client,
                                                     0L)) );
 
@@ -234,8 +234,8 @@ d_tests_tcp_write_timeout(
                                                         100) == D_NET_OK) );
 
     // write until the buffers are full and the limit runs out, or 256 MiB
-    while ( (opened)                 &&
-            (last.error == D_NET_OK) &&
+    while ( (opened)                  &&
+            (last.error == D_NET_OK)  &&
             (sent < 268435456u) )
     {
         last  = d_tcp_connection_write(&pair.client,
@@ -246,8 +246,8 @@ d_tests_tcp_write_timeout(
 
     d_tests_tcp_pair_close(&pair);
 
-    return D_TESTS_NET_ASSERT( ( (opened)                              &&
-                                 (last.error == D_NET_ERROR_TIMED_OUT) &&
+    return D_TESTS_NET_ASSERT( ( (opened)                               &&
+                                 (last.error == D_NET_ERROR_TIMED_OUT)  &&
                                  (sent > 0u) ),
                                "I/O timeouts",
                                "a write the peer does not drain expires",
@@ -278,29 +278,29 @@ d_tests_tcp_accept_wait(
 
     const bool bound = ( (d_tests_tcp_endpoint(&where,
                                                "127.0.0.1",
-                                               0u))       &&
+                                               0u))        &&
                          (d_tcp_listen(&listener,
                                        &where,
-                                       NULL) == D_NET_OK) &&
+                                       NULL) == D_NET_OK)  &&
                          (d_tcp_listener_local_endpoint(&listener,
                                                         &where)) );
     const long started = d_tests_tcp_now_ms();
-    const bool expired = ( (bound)                                           &&
+    const bool expired = ( (bound)                                            &&
                            (d_tcp_accept_wait(&listener,
                                               &server,
-                                              100) == D_NET_ERROR_TIMED_OUT) &&
-                           (d_tests_tcp_now_ms() - started >= 90L)           &&
+                                              100) == D_NET_ERROR_TIMED_OUT)  &&
+                           (d_tests_tcp_now_ms() - started >= 90L)            &&
                            (d_tcp_accept_wait(&listener,
                                               &server,
-                                              0) == D_NET_ERROR_TIMED_OUT)   &&
+                                              0) == D_NET_ERROR_TIMED_OUT)    &&
                            (!d_tcp_connection_is_open(&server)) );
-    const bool accepted = ( (bound)                               &&
+    const bool accepted = ( (bound)                                &&
                             (d_tcp_connect(&client,
                                            &where,
-                                           NULL) == D_NET_OK)     &&
+                                           NULL) == D_NET_OK)      &&
                             (d_tcp_accept_wait(&listener,
                                                &server,
-                                               5000) == D_NET_OK) &&
+                                               5000) == D_NET_OK)  &&
                             (d_tests_tcp_exchange(&client,
                                                   &server,
                                                   "accepted")) );
@@ -312,11 +312,11 @@ d_tests_tcp_accept_wait(
     const bool refused = ( (d_tcp_accept_wait(NULL,
                                               &server,
                                               10) ==
-                            D_NET_ERROR_INVALID_ARGUMENT) &&
+                            D_NET_ERROR_INVALID_ARGUMENT)  &&
                            (d_tcp_accept_wait(&listener,
                                               NULL,
                                               10) ==
-                            D_NET_ERROR_INVALID_ARGUMENT) &&
+                            D_NET_ERROR_INVALID_ARGUMENT)  &&
                            (d_tcp_accept_wait(&listener,
                                               &server,
                                               10) == D_NET_ERROR_CLOSED) );
@@ -401,39 +401,39 @@ d_tests_tcp_available(
 
     const bool opened = d_tests_tcp_pair_open(&pair,
                                               NULL);
-    const bool counted = ( (opened)                               &&
+    const bool counted = ( (opened)                                &&
                            (d_tcp_connection_available(&pair.server,
-                                                       &count))   &&
-                           (count == 0u)                          &&
+                                                       &count))    &&
+                           (count == 0u)                           &&
                            (d_net_write_all(&pair.client.base,
                                             "12345",
                                             5u,
-                                            NULL) == D_NET_OK)    &&
+                                            NULL) == D_NET_OK)     &&
                            (d_tests_tcp_await_count(&pair.server,
-                                                    5u))          &&
+                                                    5u))           &&
                            (d_net_read_exactly(&pair.server.base,
                                                read,
                                                2u,
-                                               NULL) == D_NET_OK) &&
+                                               NULL) == D_NET_OK)  &&
                            (d_tcp_connection_available(&pair.server,
-                                                       &count))   &&
-                           (count == 3u)                          &&
+                                                       &count))    &&
+                           (count == 3u)                           &&
                            (d_net_read_exactly(&pair.server.base,
                                                read,
                                                2u,
-                                               NULL) == D_NET_OK) &&
+                                               NULL) == D_NET_OK)  &&
                            (d_tcp_connection_available(&pair.server,
-                                                       &count))   &&
+                                                       &count))    &&
                            (count == 1u) );
 
     d_tests_tcp_pair_close(&pair);
     count = 3u;
 
     const bool refused = ( (!d_tcp_connection_available(&pair.server,
-                                                        &count)) &&
-                           (count == 0u)                         &&
+                                                        &count))  &&
+                           (count == 0u)                          &&
                            (!d_tcp_connection_available(NULL,
-                                                        &count)) &&
+                                                        &count))  &&
                            (!d_tcp_connection_available(&pair.server,
                                                         NULL)) );
 
@@ -476,12 +476,12 @@ d_tests_tcp_host_name_fits(
                'x',
                length + 1u);
         fits = ( (d_tcp_host_name(exact,
-                                  length + 1u) == D_NET_OK) &&
+                                  length + 1u) == D_NET_OK)  &&
                  (strcmp(exact,
-                         _system) == 0)                     &&
+                         _system) == 0)                      &&
                  (d_tcp_host_name(exact,
                                   length) ==
-                  D_NET_ERROR_MESSAGE_TOO_LARGE)            &&
+                  D_NET_ERROR_MESSAGE_TOO_LARGE)             &&
                  (exact[0] == '\0') );
         free(exact);
     }
@@ -516,10 +516,10 @@ d_tests_tcp_host_name(
                                           sizeof(name)) == D_NET_OK) &&
                          (strcmp(name,
                                  system) == 0) );
-    const bool small_refused = ( (strlen(system) >= 2u)          &&
+    const bool small_refused = ( (strlen(system) >= 2u)           &&
                                  (d_tcp_host_name(small,
                                                   sizeof(small)) ==
-                                  D_NET_ERROR_MESSAGE_TOO_LARGE) &&
+                                  D_NET_ERROR_MESSAGE_TOO_LARGE)  &&
                                  (small[0] == '\0') );
     const bool refused = ( (d_tcp_host_name(NULL,
                                             8u) ==

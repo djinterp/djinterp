@@ -2310,9 +2310,9 @@ d_internal_decomp_eigenvector_lib_f(
     size_t i        = 0u;
 
     // nothing to find: a NaN or an infinity, the zero matrix, or no value
-    if ( (!sc.finite) ||
-         (sc.zero) ||
-         (_lambda != _lambda) ||
+    if ( (!sc.finite)          ||
+         (sc.zero)             ||
+         (_lambda != _lambda)  ||
          (d_internal_math_abs_f(_lambda) > FLT_MAX) )
     {
         return false;

@@ -169,14 +169,14 @@ bool d_tests_general_spec_open(
     }
 
     return ( (d_parsegen_abnf_read(&_spec->grammar, _text, strlen(_text),
-                                   "spec", NULL, &_kit->sink) == 0)        &&
+                                   "spec", NULL, &_kit->sink) == 0)  &&
              (d_parsegen_abnf_finish(&_spec->grammar, NULL, &_kit->arena,
-                                     &_kit->sink) == 0)                    &&
+                                     &_kit->sink) == 0)              &&
              (d_parsegen_abnf_reader_build(&_spec->grammar, &_spec->lowered,
                                            _starts, _start_count, _rules,
                                            _rule_count, &_kit->arena,
                                            &_spec->reader,
-                                           &_kit->sink) == 0)              );
+                                           &_kit->sink) == 0)        );
 }
 
 /*
@@ -673,10 +673,10 @@ bool d_tests_general_tokens(void)
         return false;
     }
 
-    if ( (d_parsegen_grammar_init_heap(&grammar, 0u, 0u) == 0)          &&
-         (d_tests_general_expression(&grammar))                         &&
+    if ( (d_parsegen_grammar_init_heap(&grammar, 0u, 0u) == 0)  &&
+         (d_tests_general_expression(&grammar))                 &&
          (d_parsegen_rule_sets_compute(&grammar, NULL, 0u, &kit.arena,
-                                       &sets, &kit.sink) == 0)          )
+                                       &sets, &kit.sink) == 0)  )
     {
         const int32_t plus  = d_parsegen_terminal_find(&grammar, "+");
         const int32_t open  = d_parsegen_terminal_find(&grammar, "(");
@@ -687,17 +687,17 @@ bool d_tests_general_tokens(void)
         const struct dj_parsegen_termset* const follow =
             d_parsegen_rule_follow(&sets, 1u);
 
-        ok = ( (grammar.terminal_count == 4u)                              &&
-               (plus >= 0) && (open >= 0) && (close >= 0) && (id >= 0)     &&
-               (sets.tokens != 0u)                                         &&
-               (d_parsegen_termset_test(first, (uint32_t)open))            &&
-               (d_parsegen_termset_test(first, (uint32_t)id))              &&
-               (d_parsegen_termset_count(first) == 2u)                     &&
-               (d_parsegen_termset_test(follow, (uint32_t)plus))           &&
-               (d_parsegen_termset_test(follow, (uint32_t)close))          &&
-               (d_parsegen_termset_test(follow, sets.end))                 &&
-               (!d_parsegen_termset_test(follow, (uint32_t)open))          &&
-               (!d_parsegen_rule_nullable(&sets, 0u))                      );
+        ok = ( (grammar.terminal_count == 4u)                           &&
+               (plus >= 0) && (open >= 0) && (close >= 0) && (id >= 0)  &&
+               (sets.tokens != 0u)                                      &&
+               (d_parsegen_termset_test(first, (uint32_t)open))         &&
+               (d_parsegen_termset_test(first, (uint32_t)id))           &&
+               (d_parsegen_termset_count(first) == 2u)                  &&
+               (d_parsegen_termset_test(follow, (uint32_t)plus))        &&
+               (d_parsegen_termset_test(follow, (uint32_t)close))       &&
+               (d_parsegen_termset_test(follow, sets.end))              &&
+               (!d_parsegen_termset_test(follow, (uint32_t)open))       &&
+               (!d_parsegen_rule_nullable(&sets, 0u))                   );
     }
 
     d_parsegen_grammar_release(&grammar);
@@ -728,8 +728,8 @@ bool d_tests_general_termset(void)
         return false;
     }
 
-    if ( (d_parsegen_termset_alloc(&a, &kit.arena, 300u) == 0)     &&
-         (d_parsegen_termset_alloc(&b, &kit.arena, 300u) == 0)     &&
+    if ( (d_parsegen_termset_alloc(&a, &kit.arena, 300u) == 0)  &&
+         (d_parsegen_termset_alloc(&b, &kit.arena, 300u) == 0)  &&
          (d_parsegen_termset_alloc(&narrow, &kit.arena, 10u) == 0) )
     {
         (void)d_parsegen_termset_add(&a, 0u);
@@ -744,20 +744,20 @@ bool d_tests_general_termset(void)
         const uint32_t fourth = d_parsegen_termset_next(&a, third + 1u);
         const uint32_t none   = d_parsegen_termset_next(&a, fourth + 1u);
 
-        ok = ( (d_parsegen_termset_count(&a) == 4u)                    &&
-               (first == 0u) && (second == 63u) && (third == 64u)      &&
-               (fourth == 299u) && (none == D_PARSEGEN_TERMSET_NONE)   &&
-               (d_parsegen_termset_subset(&b, &a))                     &&
-               (!d_parsegen_termset_disjoint(&a, &b))                  &&
-               (d_parsegen_termset_unite(&a, &narrow) == 0)            &&
-               (d_parsegen_termset_count(&a) == 4u)                    );
+        ok = ( (d_parsegen_termset_count(&a) == 4u)                   &&
+               (first == 0u) && (second == 63u) && (third == 64u)     &&
+               (fourth == 299u) && (none == D_PARSEGEN_TERMSET_NONE)  &&
+               (d_parsegen_termset_subset(&b, &a))                    &&
+               (!d_parsegen_termset_disjoint(&a, &b))                 &&
+               (d_parsegen_termset_unite(&a, &narrow) == 0)           &&
+               (d_parsegen_termset_count(&a) == 4u)                   );
 
-        ok = ( ok                                                      &&
-               (d_parsegen_termset_subtract(&a, &b) == 1)              &&
-               (d_parsegen_termset_disjoint(&a, &b))                   &&
-               (d_parsegen_termset_unite(&a, &b) == 1)                 &&
-               (d_parsegen_termset_count(&a) == 4u)                    &&
-               (!d_parsegen_termset_equal(&a, &b))                     );
+        ok = ( ok                                          &&
+               (d_parsegen_termset_subtract(&a, &b) == 1)  &&
+               (d_parsegen_termset_disjoint(&a, &b))       &&
+               (d_parsegen_termset_unite(&a, &b) == 1)     &&
+               (d_parsegen_termset_count(&a) == 4u)        &&
+               (!d_parsegen_termset_equal(&a, &b))         );
     }
 
     d_tests_general_kit_close(&kit);
@@ -861,13 +861,13 @@ bool d_tests_general_stages(void)
     pass.table       = &pass_ops;
     d_parsegen_registry_init(&registry, stages, 5u);
 
-    if ( (d_parsegen_registry_add(&registry, &outside) != 0)          ||
-         (d_parsegen_registry_add(&registry, &pass) != 0)             ||
-         (d_parsegen_registry_add(&registry, &abnf) != 0)             ||
-         (d_parsegen_registry_add(&registry, &lower) != 0)            ||
-         (d_parsegen_grammar_init_heap(&grammar, 0u, 0u) != 0)        ||
-         (d_parsegen_grammar_init_heap(&lowered, 0u, 0u) != 0)        ||
-         (d_parsegen_grammar_init_heap(&other, 0u, 0u) != 0)          )
+    if ( (d_parsegen_registry_add(&registry, &outside) != 0)    ||
+         (d_parsegen_registry_add(&registry, &pass) != 0)       ||
+         (d_parsegen_registry_add(&registry, &abnf) != 0)       ||
+         (d_parsegen_registry_add(&registry, &lower) != 0)      ||
+         (d_parsegen_grammar_init_heap(&grammar, 0u, 0u) != 0)  ||
+         (d_parsegen_grammar_init_heap(&lowered, 0u, 0u) != 0)  ||
+         (d_parsegen_grammar_init_heap(&other, 0u, 0u) != 0)    )
     {
         return false;
     }
@@ -878,16 +878,16 @@ bool d_tests_general_stages(void)
                                    D_PARSEGEN_CASE_INSENSITIVE, NULL);
     const char* const text = "s = \"ab\" / %x30-39\n";
 
-    ok = ( (chosen != NULL)                                            &&
-           (strcmp(chosen->name, "abnf") == 0)                         &&
+    ok = ( (chosen != NULL)                                      &&
+           (strcmp(chosen->name, "abnf") == 0)                   &&
            (d_parsegen_frontend_read(chosen, text, strlen(text), "t",
-                                     &grammar, NULL) == 0)             &&
+                                     &grammar, NULL) == 0)       &&
            (d_parsegen_pass_apply(&lower, &grammar, &lowered,
-                                  NULL) == 0)                          &&
-           ((lowered.flags & D_PARSEGEN_GRAMMAR_LOWERED) != 0u)        &&
+                                  NULL) == 0)                    &&
+           ((lowered.flags & D_PARSEGEN_GRAMMAR_LOWERED) != 0u)  &&
            (d_parsegen_frontend_read(&outside, "", 0u, "t", &other,
-                                     NULL) == 0)                       &&
-           (d_parsegen_rule_index(&other, "s") == 0)                   );
+                                     NULL) == 0)                 &&
+           (d_parsegen_rule_index(&other, "s") == 0)             );
 
     // a pass for an ordered choice, which lowering cannot mean
     const struct dj_parsegen_stage* const ordered =
@@ -896,19 +896,19 @@ bool d_tests_general_stages(void)
                                    D_PARSEGEN_ORDERED_CHOICE, NULL);
 
     d_parsegen_grammar_reset(&other);
-    ok = ( ok                                                          &&
-           (ordered != NULL)                                           &&
-           (strcmp(ordered->name, "outside-pass") == 0)                &&
+    ok = ( ok                                            &&
+           (ordered != NULL)                             &&
+           (strcmp(ordered->name, "outside-pass") == 0)  &&
            (d_parsegen_pass_apply(ordered, &grammar, &other,
-                                  NULL) == 0)                          &&
-           (d_parsegen_rule_index(&other, "t") == 0)                   );
+                                  NULL) == 0)            &&
+           (d_parsegen_rule_index(&other, "t") == 0)     );
 
     // a table that claims less than its kind's size is never called
     outside.table = &short_ops;
-    ok = ( ok                                                          &&
+    ok = ( ok                                     &&
            (d_parsegen_frontend_read(&outside, "", 0u, "t", &other,
-                                     NULL) != 0)                       &&
-           (other.rule_count == 1u)                                    );
+                                     NULL) != 0)  &&
+           (other.rule_count == 1u)               );
 
     d_parsegen_grammar_release(&other);
     d_parsegen_grammar_release(&grammar);
@@ -1025,42 +1025,42 @@ bool d_tests_general_compose(void)
     memset(&open, 0, sizeof(open));
     open.flags = D_PARSEGEN_ABNF_OPEN;
 
-    if ( (!d_tests_general_kit_open(&kit))                          ||
-         (d_parsegen_grammar_init_heap(&first, 0u, 0u) != 0)        ||
-         (d_parsegen_grammar_init_heap(&second, 0u, 0u) != 0)       )
+    if ( (!d_tests_general_kit_open(&kit))                     ||
+         (d_parsegen_grammar_init_heap(&first, 0u, 0u) != 0)   ||
+         (d_parsegen_grammar_init_heap(&second, 0u, 0u) != 0)  )
     {
         return false;
     }
 
     ok = ( (d_parsegen_abnf_read(&first, one, strlen(one), "one", NULL,
-                                 &kit.sink) == 0)                         &&
+                                 &kit.sink) == 0)                    &&
            (d_parsegen_abnf_read(&second, two, strlen(two), "one", NULL,
-                                 &kit.sink) == 0)                         &&
-           (d_parsegen_grammar_set_start(&second, "a") == 0)              &&
+                                 &kit.sink) == 0)                    &&
+           (d_parsegen_grammar_set_start(&second, "a") == 0)         &&
            (d_parsegen_grammar_hash(&first) ==
-            d_parsegen_grammar_hash(&second))                             &&
+            d_parsegen_grammar_hash(&second))                        &&
            (d_parsegen_abnf_read(&first, same, strlen(same), "three",
-                                 NULL, &kit.sink) == 0)                   &&
-           (first.rule_count == 2u)                                       &&
+                                 NULL, &kit.sink) == 0)              &&
+           (first.rule_count == 2u)                                  &&
            (d_parsegen_abnf_read(&first, other, strlen(other), "four",
-                                 NULL, &kit.sink) != 0)                   &&
+                                 NULL, &kit.sink) != 0)              &&
            (d_tests_general_has(&kit, D_PARSEGEN_DIAG_DOMAIN_GRAMMAR,
-                                D_PARSEGEN_DIAG_GRAMMAR_REDEFINED))       &&
+                                D_PARSEGEN_DIAG_GRAMMAR_REDEFINED))  &&
            (d_parsegen_abnf_read(&first, more, strlen(more), "five", NULL,
-                                 &kit.sink) != 0)                         &&
+                                 &kit.sink) != 0)                    &&
            (d_tests_general_has(&kit, D_PARSEGEN_DIAG_DOMAIN_GRAMMAR,
-                                D_PARSEGEN_DIAG_GRAMMAR_NOT_OPEN))        );
+                                D_PARSEGEN_DIAG_GRAMMAR_NOT_OPEN))   );
 
     // the same, with the rules open to every source
     d_parsegen_grammar_release(&second);
-    ok = ( ok                                                             &&
-           (d_parsegen_grammar_init_heap(&second, 0u, 0u) == 0)           &&
+    ok = ( ok                                                    &&
+           (d_parsegen_grammar_init_heap(&second, 0u, 0u) == 0)  &&
            (d_parsegen_abnf_read(&second, one, strlen(one), "one", &open,
-                                 &kit.sink) == 0)                         &&
+                                 &kit.sink) == 0)                &&
            (d_parsegen_abnf_read(&second, more, strlen(more), "five",
-                                 NULL, &kit.sink) == 0)                   &&
+                                 NULL, &kit.sink) == 0)          &&
            (d_parsegen_abnf_finish(&second, NULL, &kit.arena,
-                                   &kit.sink) == 0)                       );
+                                   &kit.sink) == 0)              );
 
     d_parsegen_grammar_release(&first);
     d_parsegen_grammar_release(&second);
@@ -1093,14 +1093,14 @@ bool d_tests_general_dangling(
     long_form[3]  = d_parsegen_ref(_grammar, "s");
     long_form[4]  = d_parsegen_token_named(_grammar, "else");
     long_form[5]  = d_parsegen_ref(_grammar, "s");
-    alternatives[0] = d_parsegen_handle(
-                          _grammar, d_parsegen_sequence(_grammar, short_form,
+    alternatives[0] =
+        d_parsegen_handle(_grammar, d_parsegen_sequence(_grammar, short_form,
                                                         4u), 1u);
-    alternatives[1] = d_parsegen_handle(
-                          _grammar, d_parsegen_sequence(_grammar, long_form,
+    alternatives[1] =
+        d_parsegen_handle(_grammar, d_parsegen_sequence(_grammar, long_form,
                                                         6u), 2u);
-    alternatives[2] = d_parsegen_handle(
-                          _grammar, d_parsegen_token_named(_grammar, "x"),
+    alternatives[2] =
+        d_parsegen_handle(_grammar, d_parsegen_token_named(_grammar, "x"),
                           3u);
 
     return ( (d_parsegen_rule_add(_grammar, "s",
@@ -1168,14 +1168,14 @@ bool d_tests_general_mysterious(
     return ( (d_parsegen_rule_add(_grammar, "s",
                                   d_parsegen_unordered(_grammar,
                                                        alternatives, 4u),
-                                  0u) == 0)                              &&
+                                  0u) == 0)                     &&
              (d_parsegen_rule_add(_grammar, "p",
                                   d_parsegen_token_named(_grammar, "c"),
-                                  0u) == 0)                              &&
+                                  0u) == 0)                     &&
              (d_parsegen_rule_add(_grammar, "q",
                                   d_parsegen_token_named(_grammar, "c"),
-                                  0u) == 0)                              &&
-             (d_parsegen_grammar_resolve(_grammar, NULL) == 0)           );
+                                  0u) == 0)                     &&
+             (d_parsegen_grammar_resolve(_grammar, NULL) == 0)  );
 }
 
 /*
@@ -1200,9 +1200,9 @@ bool d_tests_general_lr_ielr(void)
         return false;
     }
 
-    if ( (d_parsegen_grammar_init_heap(&grammar, 0u, 0u) == 0)          &&
-         (d_parsegen_grammar_init_heap(&lowered, 0u, 0u) == 0)          &&
-         (d_tests_general_mysterious(&grammar))                         )
+    if ( (d_parsegen_grammar_init_heap(&grammar, 0u, 0u) == 0)  &&
+         (d_parsegen_grammar_init_heap(&lowered, 0u, 0u) == 0)  &&
+         (d_tests_general_mysterious(&grammar))                 )
     {
         (void)d_tests_general_build(&kit, &grammar, &lowered,
                                     D_PARSEGEN_LR_LALR,
@@ -1211,10 +1211,10 @@ bool d_tests_general_lr_ielr(void)
                                     D_PARSEGEN_LR_IELR,
                                     D_PARSEGEN_LR_NO_EXAMPLES, &ielr);
 
-        ok = ( (lalr != NULL) && (ielr != NULL)                    &&
-               (lalr->conflict_count > 0u)                         &&
-               (ielr->conflict_count == 0u)                        &&
-               (ielr->state_count > lalr->state_count)             );
+        ok = ( (lalr != NULL) && (ielr != NULL)         &&
+               (lalr->conflict_count > 0u)              &&
+               (ielr->conflict_count == 0u)             &&
+               (ielr->state_count > lalr->state_count)  );
     }
 
     d_parsegen_grammar_release(&grammar);
@@ -1257,32 +1257,32 @@ bool d_tests_general_lr_conflicts(void)
                                 D_PARSEGEN_LR_IELR, 0u, &tables) != 0)  &&
          (tables != NULL)                                               )
     {
-        ok = ( (tables->conflict_count == 1u)                           &&
-               (tables->undeclared_count == 1u)                         &&
-               (tables->conflicts[0].second == D_PARSEGEN_LR_NONE)      &&
+        ok = ( (tables->conflict_count == 1u)                             &&
+               (tables->undeclared_count == 1u)                           &&
+               (tables->conflicts[0].second == D_PARSEGEN_LR_NONE)        &&
                (strcmp(d_parsegen_tables_symbol_name(
                            tables, tables->conflicts[0].terminal),
-                       "else") == 0)                                    &&
+                       "else") == 0)                                      &&
                (d_parsegen_lr_counterexample(tables, 0u, 0u, &kit.arena,
-                                             &example) == 0)            &&
-               (example.unifying != 0u)                                 &&
+                                             &example) == 0)              &&
+               (example.unifying != 0u)                                   &&
                (d_parsegen_counterexample_render(tables, &example, NULL,
                                                  NULL, text,
-                                                 sizeof(text)) > 0u)    &&
-               (strstr(text, "\xe2\x80\xa2") != NULL)                   &&
-               (d_parsegen_tables_dump(tables, text, sizeof(text)) > 0u) &&
-               (strstr(text, "state") != NULL)                          );
+                                                 sizeof(text)) > 0u)      &&
+               (strstr(text, "\xe2\x80\xa2") != NULL)                     &&
+               (d_parsegen_tables_dump(tables, text, sizeof(text)) > 0u)  &&
+               (strstr(text, "state") != NULL)                            );
 
-        ok = ( ok                                                       &&
+        ok = ( ok                                        &&
                (d_parsegen_grammar_expect(&grammar, "@1", NULL,
-                                          "else") == 0)                 &&
+                                          "else") == 0)  &&
                (d_tests_general_build(&kit, &grammar, &lowered,
                                       D_PARSEGEN_LR_IELR,
                                       D_PARSEGEN_LR_NO_EXAMPLES,
-                                      &tables) == 0)                    &&
-               (tables != NULL)                                         &&
-               (tables->conflict_count == 1u)                           &&
-               (tables->undeclared_count == 0u)                         );
+                                      &tables) == 0)     &&
+               (tables != NULL)                          &&
+               (tables->conflict_count == 1u)            &&
+               (tables->undeclared_count == 0u)          );
     }
 
     d_parsegen_grammar_release(&grammar);
@@ -1323,15 +1323,15 @@ bool d_tests_general_sets_428(
     {
         const int32_t rule = d_parsegen_rule_index(_grammar, names[at]);
 
-        if ( (rule < 0)                                                     ||
+        if ( (rule < 0)                           ||
              ((d_parsegen_rule_nullable(_sets, (uint32_t)rule) != 0) !=
-              nullable[at])                                                 ||
+              nullable[at])                       ||
              (!d_tests_general_set_is(
                   d_parsegen_rule_first(_sets, (uint32_t)rule),
-                  first[at], first_count[at]))                              ||
+                  first[at], first_count[at]))    ||
              (!d_tests_general_set_is(
                   d_parsegen_rule_follow(_sets, (uint32_t)rule),
-                  follow[at], follow_count[at]))                            )
+                  follow[at], follow_count[at]))  )
         {
             return false;
         }
@@ -1366,14 +1366,14 @@ bool d_tests_general_follow_428(
         byte_ids[at] = (uint32_t)(unsigned char)marks[at][0];
     }
 
-    if ( (d_parsegen_grammar_init_heap(&tokens, 0u, 0u) == 0)          &&
-         (d_parsegen_grammar_init_heap(&bytes, 0u, 0u) == 0)           &&
-         (d_tests_general_words(&tokens, text, false))                 &&
-         (d_tests_general_words(&bytes, text, true))                   &&
+    if ( (d_parsegen_grammar_init_heap(&tokens, 0u, 0u) == 0)           &&
+         (d_parsegen_grammar_init_heap(&bytes, 0u, 0u) == 0)            &&
+         (d_tests_general_words(&tokens, text, false))                  &&
+         (d_tests_general_words(&bytes, text, true))                    &&
          (d_parsegen_rule_sets_compute(&tokens, NULL, 0u, &_kit->arena,
-                                       &token_sets, &_kit->sink) == 0) &&
+                                       &token_sets, &_kit->sink) == 0)  &&
          (d_parsegen_rule_sets_compute(&bytes, NULL, 0u, &_kit->arena,
-                                       &byte_sets, &_kit->sink) == 0)  )
+                                       &byte_sets, &_kit->sink) == 0)   )
     {
         ok = true;
 
@@ -1385,14 +1385,14 @@ bool d_tests_general_follow_428(
             token_ids[at] = (uint32_t)id;
         }
 
-        ok = ( ok                                                      &&
-               (token_sets.tokens != 0u)                               &&
-               (byte_sets.tokens == 0u)                                &&
-               (byte_sets.end == 256u)                                 &&
+        ok = ( ok                                     &&
+               (token_sets.tokens != 0u)              &&
+               (byte_sets.tokens == 0u)               &&
+               (byte_sets.end == 256u)                &&
                (d_tests_general_sets_428(&tokens, &token_sets,
-                                         token_ids))                   &&
+                                         token_ids))  &&
                (d_tests_general_sets_428(&bytes, &byte_sets,
-                                         byte_ids))                    );
+                                         byte_ids))   );
     }
 
     d_parsegen_grammar_release(&tokens);
@@ -1417,9 +1417,9 @@ const struct dj_parsegen_tables* d_tests_general_tables_of(
     struct dj_parsegen_grammar       lowered;
     const struct dj_parsegen_tables* tables = NULL;
 
-    if ( (d_parsegen_grammar_init_heap(&grammar, 0u, 0u) == 0)          &&
-         (d_parsegen_grammar_init_heap(&lowered, 0u, 0u) == 0)          &&
-         (d_tests_general_words(&grammar, _text, false))                )
+    if ( (d_parsegen_grammar_init_heap(&grammar, 0u, 0u) == 0)  &&
+         (d_parsegen_grammar_init_heap(&lowered, 0u, 0u) == 0)  &&
+         (d_tests_general_words(&grammar, _text, false))        )
     {
         (void)d_tests_general_build(_kit, &grammar, &lowered, _kind,
                                     D_PARSEGEN_LR_NO_EXAMPLES, &tables);
@@ -1508,14 +1508,14 @@ bool d_tests_general_textbook(void)
     const struct dj_parsegen_tables* const lr0449 =
         d_tests_general_tables_of(&kit, g449, D_PARSEGEN_LR_LR0);
 
-    ok = ( (d_tests_general_follow_428(&kit))                          &&
-           (d_tests_general_table(slr41, slr_41, 12u))                 &&
-           (slr41->conflict_count == 0u)                               &&
-           (d_tests_general_table(lalr455, lalr_455, 7u))              &&
-           (ielr455 != NULL) && (ielr455->state_count == 7u)           &&
-           (d_tests_general_table(lalr449, lalr_449, 10u))             &&
-           (lalr449->conflict_count == 0u)                             &&
-           (ielr449 != NULL) && (ielr449->conflict_count == 0u)        );
+    ok = ( (d_tests_general_follow_428(&kit))                    &&
+           (d_tests_general_table(slr41, slr_41, 12u))           &&
+           (slr41->conflict_count == 0u)                         &&
+           (d_tests_general_table(lalr455, lalr_455, 7u))        &&
+           (ielr455 != NULL) && (ielr455->state_count == 7u)     &&
+           (d_tests_general_table(lalr449, lalr_449, 10u))       &&
+           (lalr449->conflict_count == 0u)                       &&
+           (ielr449 != NULL) && (ielr449->conflict_count == 0u)  );
 
     // SLR(1) and LR(0) reduce R = L on `=` too, where the shift is
     for (uint32_t at = 0u; ok && (at < 2u); at++)
@@ -1523,15 +1523,15 @@ bool d_tests_general_textbook(void)
         const struct dj_parsegen_tables* const weak = (at == 0u) ? slr449
                                                                  : lr0449;
 
-        ok = ( (weak != NULL)                                           &&
-               (weak->state_count == 10u)                               &&
-               (weak->conflict_count == 1u)                             &&
-               (weak->undeclared_count == 0u)                           &&
-               (weak->conflicts[0].own == 0u)                           &&
-               (weak->conflicts[0].second == D_PARSEGEN_LR_NONE)        &&
+        ok = ( (weak != NULL)                                     &&
+               (weak->state_count == 10u)                         &&
+               (weak->conflict_count == 1u)                       &&
+               (weak->undeclared_count == 0u)                     &&
+               (weak->conflicts[0].own == 0u)                     &&
+               (weak->conflicts[0].second == D_PARSEGEN_LR_NONE)  &&
                (strcmp(d_parsegen_tables_symbol_name(
                            weak, weak->conflicts[0].terminal),
-                       "=") == 0)                                       );
+                       "=") == 0)                                 );
     }
 
     d_tests_general_kit_close(&kit);
@@ -1594,10 +1594,10 @@ bool d_tests_general_capped(
 
     d_arena_release(&arena);
 
-    return ( (result == -1)                                             &&
-             (t == NULL)                                                &&
+    return ( (result == -1)                &&
+             (t == NULL)                   &&
              (d_tests_general_has(_kit, D_PARSEGEN_DIAG_DOMAIN_FAMILY,
-                                  _code))                               );
+                                  _code))  );
 }
 
 /*
@@ -1632,18 +1632,18 @@ bool d_tests_general_lr_reports(void)
     memset(&options, 0, sizeof(options));
     options.example     = d_tests_general_example;
     options.example_ctx = buffer;
-    ok = ( (d_parsegen_grammar_init_heap(&grammar, 0u, 0u) == 0)        &&
-           (d_parsegen_grammar_init_heap(&lowered, 0u, 0u) == 0)        &&
+    ok = ( (d_parsegen_grammar_init_heap(&grammar, 0u, 0u) == 0)         &&
+           (d_parsegen_grammar_init_heap(&lowered, 0u, 0u) == 0)         &&
            (d_tests_general_words(&grammar, "S = A b c | B b d ; A = a ; "
-                                            "B = a ;", false))          &&
-           (d_parsegen_lower(&grammar, &lowered, NULL, &kit.sink) == 0) &&
+                                            "B = a ;", false))           &&
+           (d_parsegen_lower(&grammar, &lowered, NULL, &kit.sink) == 0)  &&
            (d_parsegen_lr_build(&lowered, &options, &kit.arena, NULL, &t,
-                                &kit.sink) == -1)                       &&
-           (t != NULL) && (t->conflict_count == 1u)                     &&
-           (t->conflicts[0].own == 1u)                                  &&
+                                &kit.sink) == -1)                        &&
+           (t != NULL) && (t->conflict_count == 1u)                      &&
+           (t->conflicts[0].own == 1u)                                   &&
            (d_parsegen_lr_counterexample(t, 0u, 0u, &kit.arena,
-                                         &example) == 0)                &&
-           (example.found != 0u) && (example.unifying == 0u)            );
+                                         &example) == 0)                 &&
+           (example.found != 0u) && (example.unifying == 0u)             );
 
     for (uint32_t at = 0u; ok && (at < kit.sink.count); at++)
     {
@@ -1652,9 +1652,9 @@ bool d_tests_general_lr_reports(void)
 
         if (kit.items[at].code == (uint16_t)D_PARSEGEN_DIAG_FAMILY_EXAMPLE)
         {
-            shown = ( (strstr(text, "would decide") != NULL)            &&
-                      (strstr(text, "<b> <c>") != NULL)                 &&
-                      (strstr(text, "<b> <d>") != NULL)                 );
+            shown = ( (strstr(text, "would decide") != NULL)  &&
+                      (strstr(text, "<b> <c>") != NULL)       &&
+                      (strstr(text, "<b> <d>") != NULL)       );
         }
     }
 
@@ -1727,23 +1727,23 @@ bool d_tests_general_carried(void)
         unsigned char* const copy =
             (unsigned char*)d_arena_allocate_array(&kit.arena, size, 1u, 8u);
 
-        ok = ( (copy != NULL)                                            &&
+        ok = ( (copy != NULL)                                          &&
                (d_parsegen_tables_read(bytes, size, tables->key,
-                                       &kit.arena, &back, NULL) == 0)    &&
-               (back->key == tables->key)                                &&
-               (back->state_count == tables->state_count)                &&
+                                       &kit.arena, &back, NULL) == 0)  &&
+               (back->key == tables->key)                              &&
+               (back->state_count == tables->state_count)              &&
                (d_parsegen_tables_check(back, &lowered, &kit.arena,
-                                        NULL) == 1)                      &&
+                                        NULL) == 1)                    &&
                (d_parsegen_tables_check(tables, &lowered, &kit.arena,
-                                        NULL) == 1)                      &&
+                                        NULL) == 1)                    &&
                (d_parsegen_tables_check(others, &lowered, &kit.arena,
-                                        NULL) == 0)                      &&
+                                        NULL) == 0)                    &&
                (d_parsegen_tables_check(tables, &other_lowered,
-                                        &kit.arena, NULL) == 0)          &&
+                                        &kit.arena, NULL) == 0)        &&
                (d_parsegen_tables_check(NULL, &lowered, &kit.arena,
-                                        NULL) == -1)                     &&
+                                        NULL) == -1)                   &&
                (d_parsegen_tables_read(bytes, size, tables->key + 1u,
-                                       &kit.arena, &back, NULL) != 0)    );
+                                       &kit.arena, &back, NULL) != 0)  );
 
         for (size_t cut = 0u; ok && (cut < size); cut += 7u)
         {
@@ -1858,12 +1858,12 @@ bool d_tests_general_ambiguity(void)
 
     if ( (d_tests_general_spec_open(&kit, &spec,
                                     "e = e \"+\" e / \"n\"\n", NULL, 0u,
-                                    NULL, 0u))                          &&
+                                    NULL, 0u))                  &&
          (d_tests_general_read(&kit, &spec, "n+n+n+n",
-                               D_PARSEGEN_ABNF_BEST, &result))          &&
-         (d_parsegen_forest_recognized(&result.forest))                 &&
+                               D_PARSEGEN_ABNF_BEST, &result))  &&
+         (d_parsegen_forest_recognized(&result.forest))         &&
          (d_parsegen_kbest_init(&kbest, &result.forest,
-                                &kit.arena) == 0)                       )
+                                &kit.arena) == 0)               )
     {
         uint64_t last  = 0u;
         uint32_t ranks = 0u;
@@ -1926,23 +1926,23 @@ bool d_tests_general_empty(void)
 
     ok = ( (d_tests_general_spec_open(&kit, &hidden,
                                       "s = a s \"b\" / \"x\"\na = \"\"\n",
-                                      NULL, 0u, NULL, 0u))               &&
-           (d_tests_general_parses(&kit, &hidden, "xbb") == 1u)          &&
-           (d_tests_general_parses(&kit, &hidden, "bx") == 0u)           &&
+                                      NULL, 0u, NULL, 0u))            &&
+           (d_tests_general_parses(&kit, &hidden, "xbb") == 1u)       &&
+           (d_tests_general_parses(&kit, &hidden, "bx") == 0u)        &&
            (d_tests_general_spec_open(&kit, &pair,
                                       "s = a a \"x\"\na = \"\" / \"a\"\n",
-                                      NULL, 0u, NULL, 0u))               &&
-           (d_tests_general_parses(&kit, &pair, "ax") == 2u)             &&
-           (d_tests_general_parses(&kit, &pair, "x") == 1u)              &&
-           (d_tests_general_parses(&kit, &pair, "aax") == 1u)            &&
+                                      NULL, 0u, NULL, 0u))            &&
+           (d_tests_general_parses(&kit, &pair, "ax") == 2u)          &&
+           (d_tests_general_parses(&kit, &pair, "x") == 1u)           &&
+           (d_tests_general_parses(&kit, &pair, "aax") == 1u)         &&
            (d_tests_general_spec_open(&kit, &nothing,
                                       "s = *a\na = \"\"\n", NULL, 0u,
-                                      NULL, 0u))                         &&
-           (d_tests_general_parses(&kit, &nothing, "") > 0u)             &&
+                                      NULL, 0u))                      &&
+           (d_tests_general_parses(&kit, &nothing, "") > 0u)          &&
            (d_tests_general_spec_open(&kit, &cycle,
                                       "s = t / \"x\"\nt = s\n", NULL, 0u,
-                                      NULL, 0u))                         &&
-           (d_tests_general_parses(&kit, &cycle, "x") == UINT64_MAX)     );
+                                      NULL, 0u))                      &&
+           (d_tests_general_parses(&kit, &cycle, "x") == UINT64_MAX)  );
 
     d_tests_general_spec_close(&hidden);
     d_tests_general_spec_close(&pair);
@@ -2019,13 +2019,13 @@ bool d_tests_general_lattice(void)
         lattice.positions  = 3u;
 
         ok = ( (d_parsegen_parse(t, &lattice, NULL, &kit.arena, &forest,
-                                 &kit.sink) == 0)                       &&
-               (forest.nodes[forest.top].family_count == 2u)            &&
-               (d_parsegen_kbest_init(&kbest, &forest, &kit.arena) == 0) &&
-               (d_parsegen_kbest_get(&kbest, forest.top, 0u, &cost) == 1) &&
-               (cost == 1u)                                             &&
+                                 &kit.sink) == 0)                          &&
+               (forest.nodes[forest.top].family_count == 2u)               &&
+               (d_parsegen_kbest_init(&kbest, &forest, &kit.arena) == 0)   &&
+               (d_parsegen_kbest_get(&kbest, forest.top, 0u, &cost) == 1)  &&
+               (cost == 1u)                                                &&
                (forest.families[d_parsegen_kbest_family(
-                    &kbest, forest.top, 0u)].production == 1u)          );
+                    &kbest, forest.top, 0u)].production == 1u)             );
 
         // a, then a skip worth 4, then b: s alone, at the skip's cost
         d_tests_general_edge(&edges[0], 0u, 1u, a, 0u);
@@ -2033,13 +2033,13 @@ bool d_tests_general_lattice(void)
         d_tests_general_edge(&edges[2], 2u, 3u, b, 0u);
         lattice.positions = 4u;
 
-        ok = ( ok                                                       &&
+        ok = ( ok                                                          &&
                (d_parsegen_parse(t, &lattice, NULL, &kit.arena, &forest,
-                                 &kit.sink) == 0)                       &&
-               (d_parsegen_forest_recognized(&forest))                  &&
-               (d_parsegen_kbest_init(&kbest, &forest, &kit.arena) == 0) &&
-               (d_parsegen_kbest_get(&kbest, forest.top, 0u, &cost) == 1) &&
-               (cost == 4u)                                             );
+                                 &kit.sink) == 0)                          &&
+               (d_parsegen_forest_recognized(&forest))                     &&
+               (d_parsegen_kbest_init(&kbest, &forest, &kit.arena) == 0)   &&
+               (d_parsegen_kbest_get(&kbest, forest.top, 0u, &cost) == 1)  &&
+               (cost == 4u)                                                );
     }
 
     d_tests_general_spec_close(&spec);
@@ -2079,10 +2079,10 @@ int d_tests_general_subtract(
 {
     const struct dj_tests_general_arithmetic* const arithmetic =
         (const struct dj_tests_general_arithmetic*)_ctx;
-    const char* const lhs = d_parsegen_tables_symbol_name(
-                                arithmetic->tables,
-                                arithmetic->tables->production_lhs[
-                                    _production]);
+    const char* const lhs =
+        d_parsegen_tables_symbol_name(arithmetic->tables,
+                                      arithmetic->tables->production_lhs[
+                                          _production]);
     int64_t           value = 0;
 
     (void)_handle;
@@ -2152,9 +2152,9 @@ bool d_tests_general_hook(void)
 
         ok = ( (d_parsegen_parse_bytes(arithmetic.tables, "5-2-1", 5u,
                                        &options, &kit.arena, &forest,
-                                       &kit.sink) == 0)                 &&
-               (forest.nodes[forest.top].family_count == 2u)            &&
-               (d_parsegen_kbest_init(&kbest, &forest, &kit.arena) == 0) &&
+                                       &kit.sink) == 0)                   &&
+               (forest.nodes[forest.top].family_count == 2u)              &&
+               (d_parsegen_kbest_init(&kbest, &forest, &kit.arena) == 0)  &&
                (d_parsegen_kbest_get(&kbest, forest.top, 0u, NULL) == 1) );
 
         if (ok)
@@ -2171,11 +2171,11 @@ bool d_tests_general_hook(void)
         }
 
         arithmetic.refused = 4;
-        ok = ( ok                                                       &&
+        ok = ( ok                                             &&
                (d_parsegen_parse_bytes(arithmetic.tables, "5-2-1", 5u,
                                        &options, &kit.arena, &forest,
-                                       &kit.sink) == 0)                 &&
-               (forest.nodes[forest.top].family_count == 1u)            );
+                                       &kit.sink) == 0)       &&
+               (forest.nodes[forest.top].family_count == 1u)  );
     }
 
     d_tests_general_spec_close(&spec);
@@ -2203,8 +2203,8 @@ bool d_tests_general_expects(
 
     for (uint32_t byte = 1u; ok && (byte < 256u); byte++)
     {
-        const uint32_t terminal = d_parsegen_tables_terminal_of_byte(
-                                      t, (unsigned char)byte);
+        const uint32_t terminal =
+            d_parsegen_tables_terminal_of_byte(t, (unsigned char)byte);
         const bool     want     = (strchr(_bytes, (int)byte) != NULL);
         const bool     got      = (terminal != D_PARSEGEN_LR_NONE)      &&
                                   (d_parsegen_termset_test(
@@ -2241,29 +2241,29 @@ bool d_tests_general_failure(void)
 
     ok = ( (d_tests_general_spec_open(&kit, &spec,
                                       "s = \"a\" (\"b\" / \"c\") \"d\"\n",
-                                      NULL, 0u, NULL, 0u))               &&
-           (d_tests_general_read(&kit, &spec, "ax", 0u, &result))        &&
-           (result.status == (uint32_t)D_PARSEGEN_ABNF_NO_MATCH)         &&
-           (result.at == 1u)                                             &&
-           (d_tests_general_expects(&spec, &result, "bcBC", false))      &&
-           (d_tests_general_read(&kit, &spec, "ab", 0u, &result))        &&
-           (result.at == 2u)                                             &&
-           (d_tests_general_expects(&spec, &result, "dD", false))        &&
-           (d_tests_general_read(&kit, &spec, "abdx", 0u, &result))      &&
-           (result.at == 3u)                                             &&
-           (d_tests_general_expects(&spec, &result, "", true))           &&
+                                      NULL, 0u, NULL, 0u))           &&
+           (d_tests_general_read(&kit, &spec, "ax", 0u, &result))    &&
+           (result.status == (uint32_t)D_PARSEGEN_ABNF_NO_MATCH)     &&
+           (result.at == 1u)                                         &&
+           (d_tests_general_expects(&spec, &result, "bcBC", false))  &&
+           (d_tests_general_read(&kit, &spec, "ab", 0u, &result))    &&
+           (result.at == 2u)                                         &&
+           (d_tests_general_expects(&spec, &result, "dD", false))    &&
+           (d_tests_general_read(&kit, &spec, "abdx", 0u, &result))  &&
+           (result.at == 3u)                                         &&
+           (d_tests_general_expects(&spec, &result, "", true))       &&
            (d_tests_general_has(&kit, D_PARSEGEN_DIAG_DOMAIN_FRONTEND,
-                                D_PARSEGEN_DIAG_ABNF_NO_MATCH))          );
+                                D_PARSEGEN_DIAG_ABNF_NO_MATCH))      );
 
-    ok = ( ok                                                            &&
+    ok = ( ok                                                     &&
            (d_tests_general_spec_open(&kit, &lines,
                                       "doc = *line\nline = *ALPHA LF\n",
-                                      NULL, 0u, NULL, 0u))               &&
+                                      NULL, 0u, NULL, 0u))        &&
            (d_tests_general_read(&kit, &lines, "abc\nde1f\n", 0u,
-                                 &result))                               &&
-           (result.status == (uint32_t)D_PARSEGEN_ABNF_NO_MATCH)         &&
-           (result.at == 6u) && (result.line == 2u)                      &&
-           (result.column == 3u)                                         );
+                                 &result))                        &&
+           (result.status == (uint32_t)D_PARSEGEN_ABNF_NO_MATCH)  &&
+           (result.at == 6u) && (result.line == 2u)               &&
+           (result.column == 3u)                                  );
 
     d_tests_general_spec_close(&spec);
     d_tests_general_spec_close(&lines);
@@ -2293,8 +2293,8 @@ int d_tests_general_ways(
 {
     const struct dj_parsegen_tables* const t =
         (const struct dj_parsegen_tables*)_ctx;
-    const char* const lhs = d_parsegen_tables_symbol_name(
-                                t, t->production_lhs[_production]);
+    const char* const lhs =
+        d_parsegen_tables_symbol_name(t, t->production_lhs[_production]);
     int64_t           value = 0;
 
     (void)_handle;
@@ -2422,10 +2422,10 @@ bool d_tests_general_label_is(
     memcpy(&value, bytes, 8u);
 
     return ( (_forest->nodes[_label].symbol ==
-              d_parsegen_tables_symbol(_forest->tables, _symbol))         &&
-             (_forest->nodes[_label].start == _start)                     &&
-             (_forest->nodes[_label].end == _end)                         &&
-             (value == _value)                                            );
+              d_parsegen_tables_symbol(_forest->tables, _symbol))  &&
+             (_forest->nodes[_label].start == _start)              &&
+             (_forest->nodes[_label].end == _end)                  &&
+             (value == _value)                                     );
 }
 
 /*
@@ -2464,21 +2464,21 @@ bool d_tests_general_stacks_subject(
 )
 {
     const struct dj_parsegen_tables* const t   = _forest->tables;
-    const uint32_t                         top = d_tests_general_shifter(
-                                                     _forest,
-                                                     d_parsegen_tables_symbol(
-                                                         t, "v"));
+    const uint32_t                         top =
+        d_tests_general_shifter(_forest,
+                                d_parsegen_tables_symbol(
+                                    t, "v"));
     const uint32_t other = (top == 0u) ? 1u : 0u;
     uint32_t       label = D_PARSEGEN_LR_NONE;
     uint32_t       start = D_PARSEGEN_LR_NONE;
     uint32_t       mid   = D_PARSEGEN_LR_NONE;
     uint32_t       leaf  = D_PARSEGEN_LR_NONE;
 
-    if ( (top == D_PARSEGEN_LR_NONE)                                   ||
-         (_forest->stacks.node_count != 4u)                            ||
-         (_forest->stacks.edge_count != 3u)                            ||
-         (_forest->stacks.top_count != 2u)                             ||
-         (_forest->stacks.nodes[top].edge_count != 1u)                 )
+    if ( (top == D_PARSEGEN_LR_NONE)                    ||
+         (_forest->stacks.node_count != 4u)             ||
+         (_forest->stacks.edge_count != 3u)             ||
+         (_forest->stacks.top_count != 2u)              ||
+         (_forest->stacks.nodes[top].edge_count != 1u)  )
     {
         return false;
     }
@@ -2486,19 +2486,19 @@ bool d_tests_general_stacks_subject(
     start = d_parsegen_forest_stack_edge(_forest, top, 0u, &label);
     mid   = d_parsegen_forest_stack_edge(_forest, other, 0u, &leaf);
 
-    return ( (d_tests_general_label_is(_forest, label, "Sub", 0u, 2u, 2)) &&
-             (start < _forest->stacks.node_count)                         &&
-             (_forest->stacks.nodes[start].position == 0u)                &&
-             (_forest->stacks.nodes[start].state == t->start_state[0])    &&
-             (_forest->stacks.nodes[start].edge_count == 0u)              &&
+    return ( (d_tests_general_label_is(_forest, label, "Sub", 0u, 2u, 2))  &&
+             (start < _forest->stacks.node_count)                          &&
+             (_forest->stacks.nodes[start].position == 0u)                 &&
+             (_forest->stacks.nodes[start].state == t->start_state[0])     &&
+             (_forest->stacks.nodes[start].edge_count == 0u)               &&
              (d_parsegen_forest_stack_edge(_forest, top, 1u, NULL) ==
-              D_PARSEGEN_LR_NONE)                                         &&
-             (mid < _forest->stacks.node_count)                           &&
-             (_forest->nodes[leaf].flags & D_PARSEGEN_FOREST_LEAF)        &&
-             (_forest->nodes[leaf].start == 1u)                           &&
-             (_forest->stacks.nodes[mid].position == 1u)                  &&
+              D_PARSEGEN_LR_NONE)                                          &&
+             (mid < _forest->stacks.node_count)                            &&
+             (_forest->nodes[leaf].flags & D_PARSEGEN_FOREST_LEAF)         &&
+             (_forest->nodes[leaf].start == 1u)                            &&
+             (_forest->stacks.nodes[mid].position == 1u)                   &&
              (d_parsegen_forest_stack_edge(_forest, mid, 0u, NULL) ==
-              start)                                                      );
+              start)                                                       );
 }
 
 /*
@@ -2512,10 +2512,10 @@ bool d_tests_general_stacks_ways(
     const struct dj_parsegen_forest* _forest
 )
 {
-    const uint32_t top = d_tests_general_shifter(
-                             _forest,
-                             d_parsegen_tables_symbol(_forest->tables,
-                                                      "v"));
+    const uint32_t top =
+        d_tests_general_shifter(_forest,
+                                d_parsegen_tables_symbol(_forest->tables,
+                                                         "v"));
     uint32_t       first  = D_PARSEGEN_LR_NONE;
     uint32_t       second = D_PARSEGEN_LR_NONE;
     uint32_t       to     = D_PARSEGEN_LR_NONE;
@@ -2529,9 +2529,9 @@ bool d_tests_general_stacks_ways(
     to = d_parsegen_forest_stack_edge(_forest, top, 0u, &first);
 
     return ( (d_parsegen_forest_stack_edge(_forest, top, 1u, &second) ==
-              to)                                                         &&
-             (to < _forest->stacks.node_count)                            &&
-             (_forest->stacks.nodes[to].position == 0u)                   &&
+              to)                                        &&
+             (to < _forest->stacks.node_count)           &&
+             (_forest->stacks.nodes[to].position == 0u)  &&
              ( ( (d_tests_general_label_is(_forest, first, "Who", 0u, 1u,
                                            1))                            &&
                  (d_tests_general_label_is(_forest, second, "Who", 0u, 1u,
@@ -2539,7 +2539,7 @@ bool d_tests_general_stacks_ways(
                ( (d_tests_general_label_is(_forest, first, "Who", 0u, 1u,
                                            2))                            &&
                  (d_tests_general_label_is(_forest, second, "Who", 0u, 1u,
-                                           1)) ) )                        );
+                                           1)) ) )       );
 }
 
 /*
@@ -2582,29 +2582,29 @@ bool d_tests_general_stacks(void)
             d_tests_general_tables_of(&kit, "T = Who v ; Who = X | Y ; "
                                             "X = n ; Y = n ;", kind);
 
-        ok = ( (s != NULL) && (w != NULL)                                  &&
+        ok = ( (s != NULL) && (w != NULL)                            &&
                (d_tests_general_ways_parse(&kit, s, stops, 3u, 0u, edges,
-                                           &lattice, &forest))             &&
-               (forest.status == (uint32_t)D_PARSEGEN_PARSE_FAILED)        &&
-               (forest.furthest == 2u)                                     &&
-               (d_parsegen_termset_count(&forest.expected) == 1u)          &&
-               (d_tests_general_stacks_tops(&forest))                      &&
-               (d_tests_general_stacks_subject(&forest))                   &&
+                                           &lattice, &forest))       &&
+               (forest.status == (uint32_t)D_PARSEGEN_PARSE_FAILED)  &&
+               (forest.furthest == 2u)                               &&
+               (d_parsegen_termset_count(&forest.expected) == 1u)    &&
+               (d_tests_general_stacks_tops(&forest))                &&
+               (d_tests_general_stacks_subject(&forest))             &&
                (d_tests_general_ways_parse(&kit, w, which, 2u, 0u, edges,
-                                           &lattice, &forest))             &&
-               (forest.status == (uint32_t)D_PARSEGEN_PARSE_FAILED)        &&
-               (forest.furthest == 1u)                                     &&
-               (d_tests_general_stacks_tops(&forest))                      &&
-               (d_tests_general_stacks_ways(&forest))                      &&
+                                           &lattice, &forest))       &&
+               (forest.status == (uint32_t)D_PARSEGEN_PARSE_FAILED)  &&
+               (forest.furthest == 1u)                               &&
+               (d_tests_general_stacks_tops(&forest))                &&
+               (d_tests_general_stacks_ways(&forest))                &&
                (d_tests_general_ways_parse(&kit, s, reads, 4u, 0u, edges,
-                                           &lattice, &forest))             &&
-               (forest.status == (uint32_t)D_PARSEGEN_PARSE_OK)            &&
-               (forest.stacks.node_count == 0u)                            &&
-               (forest.stacks.nodes == NULL)                               &&
+                                           &lattice, &forest))       &&
+               (forest.status == (uint32_t)D_PARSEGEN_PARSE_OK)      &&
+               (forest.stacks.node_count == 0u)                      &&
+               (forest.stacks.nodes == NULL)                         &&
                (d_tests_general_ways_parse(&kit, s, stops, 3u, 2u, edges,
-                                           &lattice, &forest))             &&
-               (forest.status == (uint32_t)D_PARSEGEN_PARSE_LIMIT)         &&
-               (forest.stacks.node_count == 0u)                            );
+                                           &lattice, &forest))       &&
+               (forest.status == (uint32_t)D_PARSEGEN_PARSE_LIMIT)   &&
+               (forest.stacks.node_count == 0u)                      );
     }
 
     d_tests_general_kit_close(&kit);
@@ -2643,19 +2643,19 @@ bool d_tests_general_limits(void)
         memset(&options, 0, sizeof(options));
         options.max_stack_nodes = 8u;
         ok = ( (d_parsegen_parse_bytes(t, input, strlen(input), &options,
-                                       &kit.arena, &forest, NULL) == 0)   &&
-               (forest.status == (uint32_t)D_PARSEGEN_PARSE_LIMIT)        &&
-               (!d_parsegen_forest_recognized(&forest))                   );
+                                       &kit.arena, &forest, NULL) == 0)  &&
+               (forest.status == (uint32_t)D_PARSEGEN_PARSE_LIMIT)       &&
+               (!d_parsegen_forest_recognized(&forest))                  );
 
         options.max_stack_nodes  = 0u;
         options.max_forest_nodes = 16u;
-        ok = ( ok                                                         &&
+        ok = ( ok                                                        &&
                (d_parsegen_parse_bytes(t, input, strlen(input), &options,
-                                       &kit.arena, &forest, NULL) == 0)   &&
-               (forest.status == (uint32_t)D_PARSEGEN_PARSE_LIMIT)        &&
+                                       &kit.arena, &forest, NULL) == 0)  &&
+               (forest.status == (uint32_t)D_PARSEGEN_PARSE_LIMIT)       &&
                (d_parsegen_parse_bytes(t, input, strlen(input), NULL,
-                                       &kit.arena, &forest, NULL) == 0)   &&
-               (forest.status == (uint32_t)D_PARSEGEN_PARSE_OK)           );
+                                       &kit.arena, &forest, NULL) == 0)  &&
+               (forest.status == (uint32_t)D_PARSEGEN_PARSE_OK)          );
     }
 
     d_tests_general_spec_close(&spec);
@@ -2729,9 +2729,9 @@ bool d_tests_general_linear(void)
         const uint64_t large = d_tests_general_steps(&spec, &kit.arena,
                                                      "x(x(x)x)", 4000u);
 
-        ok = ( (small > 0u) && (large > 0u)                 &&
-               (large <= (small * 8u) + 64u)                &&
-               (large + 64u >= small * 8u)                  );
+        ok = ( (small > 0u) && (large > 0u)   &&
+               (large <= (small * 8u) + 64u)  &&
+               (large + 64u >= small * 8u)    );
     }
 
     d_tests_general_spec_close(&spec);
@@ -2804,19 +2804,19 @@ bool d_tests_general_kinds_parse(
         uint64_t count    = 0u;
         int      infinite = 0;
 
-        ok = ( (t != NULL)                                              &&
-               (t->kind == kind)                                        &&
+        ok = ( (t != NULL)                                           &&
+               (t->kind == kind)                                     &&
                (d_tests_general_sentence(_kit, t, both, 5u, edges,
-                                         &lattice, &forest))            &&
-               (forest.status == (uint32_t)D_PARSEGEN_PARSE_OK)         &&
+                                         &lattice, &forest))         &&
+               (forest.status == (uint32_t)D_PARSEGEN_PARSE_OK)      &&
                (d_parsegen_forest_count(&forest, &_kit->arena, &count,
-                                        &infinite) == 0)                &&
-               (count == 2u) && (!infinite)                             &&
+                                        &infinite) == 0)             &&
+               (count == 2u) && (!infinite)                          &&
                (d_tests_general_sentence(_kit, t, wrong, 4u, edges,
-                                         &lattice, &forest))            &&
-               (forest.status == (uint32_t)D_PARSEGEN_PARSE_FAILED)     &&
-               (forest.furthest == 2u)                                  &&
-               (d_parsegen_termset_count(&forest.expected) == 1u)       &&
+                                         &lattice, &forest))         &&
+               (forest.status == (uint32_t)D_PARSEGEN_PARSE_FAILED)  &&
+               (forest.furthest == 2u)                               &&
+               (d_parsegen_termset_count(&forest.expected) == 1u)    &&
                (d_parsegen_termset_test(&forest.expected,
                                         d_parsegen_tables_symbol(t,
                                                                  "n")))  );
@@ -2851,47 +2851,47 @@ bool d_tests_general_kinds_exact(
         uint32_t declared = 0u;
 
         d_parse_diag_sink_reset(&_kit->sink);
-        ok = ( (d_parsegen_grammar_init_heap(&grammar, 0u, 0u) == 0)    &&
-               (d_parsegen_grammar_init_heap(&lowered, 0u, 0u) == 0)    &&
-               (d_tests_general_mysterious(&grammar))                   &&
+        ok = ( (d_parsegen_grammar_init_heap(&grammar, 0u, 0u) == 0)  &&
+               (d_parsegen_grammar_init_heap(&lowered, 0u, 0u) == 0)  &&
+               (d_tests_general_mysterious(&grammar))                 &&
                (d_parsegen_grammar_expect(&grammar, "p = `c`", "q = `c`",
-                                          "d") == 0)                    &&
+                                          "d") == 0)                  &&
                (d_tests_general_build(_kit, &grammar, &lowered, kind, 0u,
-                                      &t) == 0)                         &&
-               (t != NULL)                                              &&
-               (t->undeclared_count == 0u)                              &&
-               (t->conflict_count == conflicts[kind])                   &&
+                                      &t) == 0)                       &&
+               (t != NULL)                                            &&
+               (t->undeclared_count == 0u)                            &&
+               (t->conflict_count == conflicts[kind])                 &&
                (d_tests_general_has(_kit, D_PARSEGEN_DIAG_DOMAIN_FAMILY,
-                    D_PARSEGEN_DIAG_FAMILY_EXPECTED_GONE))              &&
+                    D_PARSEGEN_DIAG_FAMILY_EXPECTED_GONE))            &&
                (!d_tests_general_has(_kit, D_PARSEGEN_DIAG_DOMAIN_FAMILY,
-                    D_PARSEGEN_DIAG_FAMILY_CONFLICT))                   &&
+                    D_PARSEGEN_DIAG_FAMILY_CONFLICT))                 &&
                (d_tests_general_has(_kit, D_PARSEGEN_DIAG_DOMAIN_FAMILY,
                     D_PARSEGEN_DIAG_FAMILY_TABLE_CONFLICT) ==
-                (kind != D_PARSEGEN_LR_IELR))                           );
+                (kind != D_PARSEGEN_LR_IELR))                         );
 
         for (uint32_t c = 0u; ok && (c < t->conflict_count); c++)
         {
-            ok = (t->conflicts[c].own == 0u)                         &&
-                 (t->conflicts[c].declared == D_PARSEGEN_LR_NONE)    &&
+            ok = (t->conflicts[c].own == 0u)                       &&
+                 (t->conflicts[c].declared == D_PARSEGEN_LR_NONE)  &&
                  (d_parsegen_conflict_render(t, c, text,
-                                             sizeof(text)) > 0u)     &&
-                 (strstr(text, "'p = `c`'") != NULL)                 &&
+                                             sizeof(text)) > 0u)   &&
+                 (strstr(text, "'p = `c`'") != NULL)               &&
                  (strstr(text, "does not have this conflict") != NULL);
         }
 
         d_parsegen_grammar_release(&grammar);
         d_parsegen_grammar_release(&lowered);
 
-        ok = ( ok                                                       &&
-               (d_parsegen_grammar_init_heap(&grammar, 0u, 0u) == 0)    &&
-               (d_parsegen_grammar_init_heap(&lowered, 0u, 0u) == 0)    &&
-               (d_tests_general_dangling(&grammar))                     &&
+        ok = ( ok                                                     &&
+               (d_parsegen_grammar_init_heap(&grammar, 0u, 0u) == 0)  &&
+               (d_parsegen_grammar_init_heap(&lowered, 0u, 0u) == 0)  &&
+               (d_tests_general_dangling(&grammar))                   &&
                (d_parsegen_grammar_expect(&grammar, "@1", NULL,
-                                          "else") == 0)                 &&
+                                          "else") == 0)               &&
                (d_tests_general_build(_kit, &grammar, &lowered, kind,
                                       D_PARSEGEN_LR_NO_EXAMPLES,
-                                      &t) == 0)                         &&
-               (t != NULL) && (t->undeclared_count == 0u)               );
+                                      &t) == 0)                       &&
+               (t != NULL) && (t->undeclared_count == 0u)             );
 
         // every conflict of the grammar's own is the one declared
         for (uint32_t c = 0u; ok && (c < t->conflict_count); c++)
@@ -2944,16 +2944,16 @@ bool d_tests_general_lr_kinds(void)
     memset(&options, 0, sizeof(options));
     t  = d_tests_general_tables_of(&kit, "S = L = R | R ; L = * R | id ; "
                                          "R = L ;", D_PARSEGEN_LR_SLR);
-    ok = ( (d_tests_general_kinds_parse(&kit))                          &&
-           (d_tests_general_kinds_exact(&kit))                          &&
-           (t != NULL)                                                  &&
-           (d_parsegen_tables_dump(t, text, sizeof(text)) > 0u)         &&
-           (strncmp(text, "SLR(1) tables", 13u) == 0)                   &&
-           (d_parsegen_tables_write(t, &kit.arena, &bytes, &size) == 0) &&
+    ok = ( (d_tests_general_kinds_parse(&kit))                           &&
+           (d_tests_general_kinds_exact(&kit))                           &&
+           (t != NULL)                                                   &&
+           (d_parsegen_tables_dump(t, text, sizeof(text)) > 0u)          &&
+           (strncmp(text, "SLR(1) tables", 13u) == 0)                    &&
+           (d_parsegen_tables_write(t, &kit.arena, &bytes, &size) == 0)  &&
            (d_parsegen_tables_read(bytes, size, t->key, &kit.arena, &back,
-                                   &kit.sink) == 0)                     &&
-           (back->kind == D_PARSEGEN_LR_SLR)                            &&
-           (back->conflicts[0].own == 0u)                               );
+                                   &kit.sink) == 0)                      &&
+           (back->kind == D_PARSEGEN_LR_SLR)                             &&
+           (back->conflicts[0].own == 0u)                                );
 
     for (uint32_t kind = D_PARSEGEN_LR_LALR;
          ok && (kind <= D_PARSEGEN_LR_LR0);
@@ -2970,16 +2970,16 @@ bool d_tests_general_lr_kinds(void)
 
     d_parse_diag_sink_reset(&kit.sink);
     options.kind   = D_PARSEGEN_LR_LR0 + 1u;
-    ok = ( ok                                                           &&
-           (d_parsegen_grammar_init_heap(&grammar, 0u, 0u) == 0)        &&
-           (d_parsegen_grammar_init_heap(&lowered, 0u, 0u) == 0)        &&
-           (d_tests_general_dangling(&grammar))                         &&
-           (d_parsegen_lower(&grammar, &lowered, NULL, &kit.sink) == 0) &&
+    ok = ( ok                                                            &&
+           (d_parsegen_grammar_init_heap(&grammar, 0u, 0u) == 0)         &&
+           (d_parsegen_grammar_init_heap(&lowered, 0u, 0u) == 0)         &&
+           (d_tests_general_dangling(&grammar))                          &&
+           (d_parsegen_lower(&grammar, &lowered, NULL, &kit.sink) == 0)  &&
            (d_parsegen_lr_build(&lowered, &options, &kit.arena, NULL,
-                                &back, &kit.sink) == -1)                &&
-           (back == NULL)                                               &&
+                                &back, &kit.sink) == -1)                 &&
+           (back == NULL)                                                &&
            (d_tests_general_has(&kit, D_PARSEGEN_DIAG_DOMAIN_FAMILY,
-                                D_PARSEGEN_DIAG_FAMILY_BAD_OPTION))     );
+                                D_PARSEGEN_DIAG_FAMILY_BAD_OPTION))      );
 
     d_parsegen_grammar_release(&grammar);
     d_parsegen_grammar_release(&lowered);
@@ -3025,15 +3025,15 @@ bool d_tests_general_wide_grammar(
 
     if (_reversed)
     {
-        return ( (d_parsegen_rule_add(_grammar, "x", x, 0u) == 0)       &&
-                 (d_parsegen_rule_add(_grammar, "s", s, 0u) == 0)       &&
-                 (d_parsegen_grammar_set_start(_grammar, "s") == 0)     &&
-                 (d_parsegen_grammar_resolve(_grammar, NULL) == 0)      );
+        return ( (d_parsegen_rule_add(_grammar, "x", x, 0u) == 0)    &&
+                 (d_parsegen_rule_add(_grammar, "s", s, 0u) == 0)    &&
+                 (d_parsegen_grammar_set_start(_grammar, "s") == 0)  &&
+                 (d_parsegen_grammar_resolve(_grammar, NULL) == 0)   );
     }
 
-    return ( (d_parsegen_rule_add(_grammar, "s", s, 0u) == 0)           &&
-             (d_parsegen_rule_add(_grammar, "x", x, 0u) == 0)           &&
-             (d_parsegen_grammar_resolve(_grammar, NULL) == 0)          );
+    return ( (d_parsegen_rule_add(_grammar, "s", s, 0u) == 0)   &&
+             (d_parsegen_rule_add(_grammar, "x", x, 0u) == 0)   &&
+             (d_parsegen_grammar_resolve(_grammar, NULL) == 0)  );
 }
 
 /*
@@ -3061,11 +3061,11 @@ bool d_tests_general_wide_sets(
         d_parsegen_rule_first(&sets, 0u);
     const uint32_t only_stop[1] = { (uint32_t)stop };
     const uint32_t only_end[1]  = { sets.end };
-    bool           ok           = ( (sets.width > 256u)                    &&
+    bool           ok           = ( (sets.width > 256u)              &&
                                     (d_parsegen_termset_count(first) ==
-                                     D_INTERNAL_TESTS_GENERAL_WIDE)        &&
+                                     D_INTERNAL_TESTS_GENERAL_WIDE)  &&
                                     (!d_parsegen_termset_test(
-                                         first, (uint32_t)stop))           );
+                                         first, (uint32_t)stop))     );
 
     for (uint32_t at = 0u; ok && (at < _grammar->terminal_count); at++)
     {
@@ -3073,11 +3073,11 @@ bool d_tests_general_wide_sets(
                (d_parsegen_termset_test(first, at)) );
     }
 
-    return ( ok                                                         &&
+    return ( ok                                       &&
              (d_tests_general_set_is(d_parsegen_rule_follow(&sets, 1u),
-                                     only_stop, 1u))                    &&
+                                     only_stop, 1u))  &&
              (d_tests_general_set_is(d_parsegen_rule_follow(&sets, 0u),
-                                     only_end, 1u))                     );
+                                     only_end, 1u))   );
 }
 
 /*
@@ -3113,32 +3113,32 @@ bool d_tests_general_wide(void)
 
     for (uint32_t at = 0u; ok && (at < 2u); at++)
     {
-        ok = ( (d_parsegen_grammar_init_heap(&grammar[at], 0u, 0u) == 0) &&
-               (d_parsegen_grammar_init_heap(&lowered[at], 0u, 0u) == 0) &&
-               (d_tests_general_wide_grammar(&grammar[at], at == 1u))    &&
+        ok = ( (d_parsegen_grammar_init_heap(&grammar[at], 0u, 0u) == 0)  &&
+               (d_parsegen_grammar_init_heap(&lowered[at], 0u, 0u) == 0)  &&
+               (d_tests_general_wide_grammar(&grammar[at], at == 1u))     &&
                (d_tests_general_build(&kit, &grammar[at], &lowered[at],
                                       D_PARSEGEN_LR_IELR, 0u,
-                                      &t[at]) == 0)                      &&
+                                      &t[at]) == 0)                       &&
                (d_parsegen_tables_write(t[at], &kit.arena, &bytes[at],
-                                        &size[at]) == 0)                 );
+                                        &size[at]) == 0)                  );
     }
 
-    ok = ( ok                                                           &&
-           (grammar[0].terminal_count == D_INTERNAL_TESTS_GENERAL_WIDE + 1u) &&
-           (d_tests_general_wide_sets(&kit, &grammar[0]))               &&
+    ok = ( ok                                                                 &&
+           (grammar[0].terminal_count == D_INTERNAL_TESTS_GENERAL_WIDE + 1u)  &&
+           (d_tests_general_wide_sets(&kit, &grammar[0]))                     &&
            (d_parsegen_grammar_hash(&grammar[0]) ==
-            d_parsegen_grammar_hash(&grammar[1]))                       &&
-           (size[0] == size[1])                                         &&
-           (memcmp(bytes[0], bytes[1], size[0]) == 0)                   &&
+            d_parsegen_grammar_hash(&grammar[1]))                             &&
+           (size[0] == size[1])                                               &&
+           (memcmp(bytes[0], bytes[1], size[0]) == 0)                         &&
            (d_tests_general_sentence(&kit, t[0], last, 2u, edges,
-                                     &lattice, &forest))                &&
-           (forest.status == (uint32_t)D_PARSEGEN_PARSE_OK)             &&
+                                     &lattice, &forest))                      &&
+           (forest.status == (uint32_t)D_PARSEGEN_PARSE_OK)                   &&
            (d_tests_general_sentence(&kit, t[0], early, 1u, edges,
-                                     &lattice, &forest))                &&
-           (forest.status == (uint32_t)D_PARSEGEN_PARSE_FAILED)         &&
-           (forest.furthest == 0u)                                      &&
+                                     &lattice, &forest))                      &&
+           (forest.status == (uint32_t)D_PARSEGEN_PARSE_FAILED)               &&
+           (forest.furthest == 0u)                                            &&
            (d_parsegen_termset_count(&forest.expected) ==
-            D_INTERNAL_TESTS_GENERAL_WIDE)                              );
+            D_INTERNAL_TESTS_GENERAL_WIDE)                                    );
 
     for (uint32_t at = 0u; at < 2u; at++)
     {
@@ -3162,19 +3162,19 @@ bool d_tests_general_pack_core(
     struct dj_parse_diag_sink*  _diag
 )
 {
-    return ( (d_parsegen_grammar_source(_grammar, "core", 0) > 0)       &&
+    return ( (d_parsegen_grammar_source(_grammar, "core", 0) > 0)  &&
              (d_parsegen_rule_define(_grammar, "core:sentence",
                                      d_parsegen_ref(_grammar, "core:cmd"),
-                                     0u, _diag) == 0)                   &&
+                                     0u, _diag) == 0)              &&
              (d_parsegen_rule_define(_grammar, "core:cmd",
                                      d_parsegen_token_named(_grammar,
                                                             "go"),
                                      (uint16_t)D_PARSEGEN_RULE_OPEN,
-                                     _diag) == 0)                       &&
+                                     _diag) == 0)                  &&
              (d_parsegen_rule_define(_grammar, "core:num",
                                      d_parsegen_token_named(_grammar, "n"),
                                      (uint16_t)D_PARSEGEN_RULE_SEALED,
-                                     _diag) == 0)                       );
+                                     _diag) == 0)                  );
 }
 
 /*
@@ -3189,17 +3189,17 @@ bool d_tests_general_pack_extra(
     struct dj_parse_diag_sink*  _diag
 )
 {
-    return ( (d_parsegen_grammar_source(_grammar, "pack", _priority) > 0) &&
+    return ( (d_parsegen_grammar_source(_grammar, "pack", _priority) > 0)  &&
              (d_parsegen_rule_extend(_grammar, "core:cmd",
                                      d_parsegen_ref(_grammar, "pack:word"),
-                                     _diag) == 0)                         &&
+                                     _diag) == 0)                          &&
              (d_parsegen_rule_define(_grammar, "pack:word",
                                      d_parsegen_token_named(_grammar,
                                                             "go"),
-                                     0u, _diag) == 0)                     &&
+                                     0u, _diag) == 0)                      &&
              (d_parsegen_grammar_expect(_grammar, "core:cmd = `go`",
                                         "pack:word = `go`",
-                                        "$end") == 0)                     );
+                                        "$end") == 0)                      );
 }
 
 /*
@@ -3227,25 +3227,25 @@ bool d_tests_general_pack_reading(
     struct dj_parsegen_kbest         kbest;
     bool                             ok;
 
-    ok = ( (d_parsegen_grammar_init_heap(&grammar, 0u, 0u) == 0)        &&
-           (d_parsegen_grammar_init_heap(&lowered, 0u, 0u) == 0)        &&
+    ok = ( (d_parsegen_grammar_init_heap(&grammar, 0u, 0u) == 0)           &&
+           (d_parsegen_grammar_init_heap(&lowered, 0u, 0u) == 0)           &&
            ( (!_pack_first) ||
              (d_tests_general_pack_extra(&grammar, _priority,
-                                         &_kit->sink)) )                &&
-           (d_tests_general_pack_core(&grammar, &_kit->sink))           &&
+                                         &_kit->sink)) )                   &&
+           (d_tests_general_pack_core(&grammar, &_kit->sink))              &&
            ( (_pack_first) ||
              (d_tests_general_pack_extra(&grammar, _priority,
-                                         &_kit->sink)) )                &&
-           (d_parsegen_grammar_compose_check(&grammar, &_kit->sink) == 0) &&
-           (d_parsegen_grammar_set_start(&grammar, "core:sentence") == 0) &&
-           (d_parsegen_grammar_resolve(&grammar, &_kit->sink) == 0)     &&
+                                         &_kit->sink)) )                   &&
+           (d_parsegen_grammar_compose_check(&grammar, &_kit->sink) == 0)  &&
+           (d_parsegen_grammar_set_start(&grammar, "core:sentence") == 0)  &&
+           (d_parsegen_grammar_resolve(&grammar, &_kit->sink) == 0)        &&
            (d_tests_general_build(_kit, &grammar, &lowered,
-                                  D_PARSEGEN_LR_IELR, 0u, &t) == 0)     &&
-           (t->conflict_count == 1u) && (t->undeclared_count == 0u)     &&
+                                  D_PARSEGEN_LR_IELR, 0u, &t) == 0)        &&
+           (t->conflict_count == 1u) && (t->undeclared_count == 0u)        &&
            (d_tests_general_sentence(_kit, t, words, 1u, edges, &lattice,
-                                     &forest))                          &&
-           (forest.status == (uint32_t)D_PARSEGEN_PARSE_OK)             &&
-           (d_parsegen_kbest_init(&kbest, &forest, &_kit->arena) == 0)  );
+                                     &forest))                             &&
+           (forest.status == (uint32_t)D_PARSEGEN_PARSE_OK)                &&
+           (d_parsegen_kbest_init(&kbest, &forest, &_kit->arena) == 0)     );
 
     *_hash = d_parsegen_grammar_hash(&grammar);
 
@@ -3310,23 +3310,23 @@ bool d_tests_general_packs(void)
                                           &winner[at], &hash[at]);
     }
 
-    ok = ( ok                                                           &&
-           (strcmp(winner[0], "pack") == 0)                             &&
-           (strcmp(winner[1], "pack") == 0)                             &&
-           (strcmp(winner[2], "core") == 0)                             &&
-           (strcmp(winner[3], "core") == 0)                             &&
-           (hash[0] == hash[1]) && (hash[2] == hash[3])                 );
+    ok = ( ok                                            &&
+           (strcmp(winner[0], "pack") == 0)              &&
+           (strcmp(winner[1], "pack") == 0)              &&
+           (strcmp(winner[2], "core") == 0)              &&
+           (strcmp(winner[3], "core") == 0)              &&
+           (hash[0] == hash[1]) && (hash[2] == hash[3])  );
 
     d_parse_diag_sink_reset(&kit.sink);
-    ok = ( ok                                                           &&
-           (d_parsegen_grammar_init_heap(&grammar, 0u, 0u) == 0)        &&
-           (d_tests_general_pack_core(&grammar, &kit.sink))             &&
-           (d_parsegen_grammar_source(&grammar, "pack", 0) > 0)         &&
+    ok = ( ok                                                     &&
+           (d_parsegen_grammar_init_heap(&grammar, 0u, 0u) == 0)  &&
+           (d_tests_general_pack_core(&grammar, &kit.sink))       &&
+           (d_parsegen_grammar_source(&grammar, "pack", 0) > 0)   &&
            (d_parsegen_rule_extend(&grammar, "core:num",
                                    d_parsegen_token_named(&grammar, "m"),
-                                   &kit.sink) != 0)                     &&
+                                   &kit.sink) != 0)               &&
            (d_tests_general_has(&kit, D_PARSEGEN_DIAG_DOMAIN_GRAMMAR,
-                                D_PARSEGEN_DIAG_GRAMMAR_SEALED))        );
+                                D_PARSEGEN_DIAG_GRAMMAR_SEALED))  );
 
     d_parsegen_grammar_release(&grammar);
     d_tests_general_kit_close(&kit);
@@ -3378,21 +3378,21 @@ bool d_tests_general_abnf_read(void)
                                              D_PARSEGEN_CHARACTER_CLASS  |
                                              D_PARSEGEN_UNICODE);
 
-        ok = ( ((features & wanted) == wanted)                            &&
-               (d_parsegen_rule_index(&spec.grammar, "greeting") == 0)   &&
-               (d_parsegen_rule_index(&spec.grammar, "alpha") >= 0)      &&
-               (d_tests_general_parses(&kit, &spec, "Hi Bob!") == 1u)     &&
-               (d_tests_general_parses(&kit, &spec, "hi Bob") == 0u)      &&
-               (d_tests_general_parses(&kit, &spec, "Hi ABC") == 2u)      &&
-               (d_tests_general_parses(&kit, &spec, "HEY12\xc3\xa9") == 1u) &&
+        ok = ( ((features & wanted) == wanted)                               &&
+               (d_parsegen_rule_index(&spec.grammar, "greeting") == 0)       &&
+               (d_parsegen_rule_index(&spec.grammar, "alpha") >= 0)          &&
+               (d_tests_general_parses(&kit, &spec, "Hi Bob!") == 1u)        &&
+               (d_tests_general_parses(&kit, &spec, "hi Bob") == 0u)         &&
+               (d_tests_general_parses(&kit, &spec, "Hi ABC") == 2u)         &&
+               (d_tests_general_parses(&kit, &spec, "HEY12\xc3\xa9") == 1u)  &&
                (d_tests_general_parses(&kit, &spec, "hey123\xc3\xa9") == 0u) );
     }
 
-    ok = ( ok                                                             &&
+    ok = ( ok                                                 &&
            (d_parsegen_abnf_read(&refused, prose, strlen(prose), "p", NULL,
-                                 &kit.sink) != 0)                         &&
+                                 &kit.sink) != 0)             &&
            (d_tests_general_has(&kit, D_PARSEGEN_DIAG_DOMAIN_FRONTEND,
-                                D_PARSEGEN_DIAG_ABNF_PROSE))              );
+                                D_PARSEGEN_DIAG_ABNF_PROSE))  );
 
     d_parsegen_grammar_release(&refused);
     d_tests_general_spec_close(&spec);
@@ -3504,9 +3504,9 @@ bool d_tests_general_utf8_one(
 {
     struct dj_parsegen_forest forest;
     uint32_t                  code_point = 0u;
-    const size_t              width      = d_tests_general_decode(
-                                               (const char*)_bytes, _length,
-                                               &code_point);
+    const size_t              width      =
+        d_tests_general_decode((const char*)_bytes, _length,
+                               &code_point);
     const bool                want       = (width == _length)          &&
                                            (code_point >= 0x80u);
     bool                      got        = false;
@@ -3639,12 +3639,12 @@ bool d_tests_general_abnf_core_moves(
         }
 
         ok = ( (d_parsegen_abnf_read(&grammar, text, at, "core", NULL,
-                                     &_kit->sink) == 0)                  &&
+                                     &_kit->sink) == 0)         &&
                (d_parsegen_abnf_finish(&grammar, NULL, &_kit->arena,
-                                       &_kit->sink) == 0)                &&
-               (d_parsegen_rule_index(&grammar, "wsp") >= 0)             &&
-               (d_parsegen_rule_index(&grammar, "digit") >= 0)           &&
-               (d_parsegen_rule_index(&grammar, "alpha") >= 0)           );
+                                       &_kit->sink) == 0)       &&
+               (d_parsegen_rule_index(&grammar, "wsp") >= 0)    &&
+               (d_parsegen_rule_index(&grammar, "digit") >= 0)  &&
+               (d_parsegen_rule_index(&grammar, "alpha") >= 0)  );
 
         d_parsegen_grammar_release(&grammar);
     }
@@ -3676,38 +3676,38 @@ bool d_tests_general_abnf_checks(void)
     struct dj_parsegen_grammar  second;
     bool                        ok = false;
 
-    if ( (!d_tests_general_kit_open(&kit))                         ||
-         (d_parsegen_grammar_init_heap(&first, 0u, 0u) != 0)       ||
-         (d_parsegen_grammar_init_heap(&second, 0u, 0u) != 0)      )
+    if ( (!d_tests_general_kit_open(&kit))                     ||
+         (d_parsegen_grammar_init_heap(&first, 0u, 0u) != 0)   ||
+         (d_parsegen_grammar_init_heap(&second, 0u, 0u) != 0)  )
     {
         return false;
     }
 
     ok = ( (d_parsegen_abnf_read(&first, missing, strlen(missing), "m",
-                                 NULL, &kit.sink) == 0)                  &&
+                                 NULL, &kit.sink) == 0)           &&
            (d_parsegen_abnf_finish(&first, NULL, &kit.arena,
-                                   &kit.sink) != 0)                      &&
+                                   &kit.sink) != 0)               &&
            (d_tests_general_has(&kit, D_PARSEGEN_DIAG_DOMAIN_FRONTEND,
-                                D_PARSEGEN_DIAG_ABNF_UNDEFINED))         &&
-           (kit.items[kit.sink.count - 1u].span.offset == 4u)            );
+                                D_PARSEGEN_DIAG_ABNF_UNDEFINED))  &&
+           (kit.items[kit.sink.count - 1u].span.offset == 4u)     );
 
     d_parse_diag_sink_reset(&kit.sink);
-    ok = ( ok                                                            &&
+    ok = ( ok                                                              &&
            (d_parsegen_abnf_read(&second, loose, strlen(loose), "l", NULL,
-                                 &kit.sink) == 0)                        &&
+                                 &kit.sink) == 0)                          &&
            (d_parsegen_abnf_finish(&second, NULL, &kit.arena,
-                                   &kit.sink) == 0)                      &&
+                                   &kit.sink) == 0)                        &&
            (d_tests_general_has(&kit, D_PARSEGEN_DIAG_DOMAIN_ANALYSIS,
-                                D_PARSEGEN_DIAG_ANALYSIS_UNREACHABLE))   &&
+                                D_PARSEGEN_DIAG_ANALYSIS_UNREACHABLE))     &&
            (d_tests_general_has(&kit, D_PARSEGEN_DIAG_DOMAIN_ANALYSIS,
-                                D_PARSEGEN_DIAG_ANALYSIS_LEFT_RECURSIVE)) &&
+                                D_PARSEGEN_DIAG_ANALYSIS_LEFT_RECURSIVE))  &&
            (d_tests_general_has(&kit, D_PARSEGEN_DIAG_DOMAIN_FRONTEND,
-                                D_PARSEGEN_DIAG_ABNF_CYCLE))             &&
+                                D_PARSEGEN_DIAG_ABNF_CYCLE))               &&
            (d_parsegen_abnf_read(&second, left, strlen(left), "r", NULL,
-                                 &kit.sink) != 0)                        &&
+                                 &kit.sink) != 0)                          &&
            (d_tests_general_has(&kit, D_PARSEGEN_DIAG_DOMAIN_GRAMMAR,
-                                D_PARSEGEN_DIAG_GRAMMAR_REDEFINED))      &&
-           (d_tests_general_abnf_core_moves(&kit))                       );
+                                D_PARSEGEN_DIAG_GRAMMAR_REDEFINED))        &&
+           (d_tests_general_abnf_core_moves(&kit))                         );
 
     d_parsegen_grammar_release(&first);
     d_parsegen_grammar_release(&second);
@@ -3803,34 +3803,34 @@ bool d_tests_general_abnf_reader(void)
                                     6u))                                &&
          (d_tests_general_read(&kit, &spec, uri, 0u, &result))         )
     {
-        ok = ( (result.status == (uint32_t)D_PARSEGEN_ABNF_MATCHED)      &&
-               (result.match_count == 6u)                                &&
-               (result.matches[0].parent == D_PARSEGEN_LR_NONE)          &&
-               (result.matches[1].parent == 0u)                          &&
-               (d_tests_general_match(&spec, &result, "uri", 0u, 36u))   &&
-               (d_tests_general_match(&spec, &result, "scheme", 0u, 4u)) &&
-               (d_tests_general_match(&spec, &result, "host", 12u, 23u)) &&
-               (d_tests_general_match(&spec, &result, "port", 24u, 28u)) &&
+        ok = ( (result.status == (uint32_t)D_PARSEGEN_ABNF_MATCHED)       &&
+               (result.match_count == 6u)                                 &&
+               (result.matches[0].parent == D_PARSEGEN_LR_NONE)           &&
+               (result.matches[1].parent == 0u)                           &&
+               (d_tests_general_match(&spec, &result, "uri", 0u, 36u))    &&
+               (d_tests_general_match(&spec, &result, "scheme", 0u, 4u))  &&
+               (d_tests_general_match(&spec, &result, "host", 12u, 23u))  &&
+               (d_tests_general_match(&spec, &result, "port", 24u, 28u))  &&
                (d_tests_general_match(&spec, &result, "path-abempty", 28u,
-                                      32u))                              &&
+                                      32u))                               &&
                (d_tests_general_match(&spec, &result, "query", 33u,
-                                      36u))                              );
+                                      36u))                               );
 
-        ok = ( ok                                                        &&
+        ok = ( ok                                                      &&
                (d_tests_general_read(&kit, &spec, "http://1.2.3.4/", 0u,
-                                     &result))                           &&
-               (result.status == (uint32_t)D_PARSEGEN_ABNF_AMBIGUOUS)    &&
-               (result.at == 7u) && (result.length == 7u)                &&
+                                     &result))                         &&
+               (result.status == (uint32_t)D_PARSEGEN_ABNF_AMBIGUOUS)  &&
+               (result.at == 7u) && (result.length == 7u)              &&
                (d_tests_general_read(&kit, &spec, "http://1.2.3.4/",
-                                     D_PARSEGEN_ABNF_BEST, &result))     &&
-               (result.status == (uint32_t)D_PARSEGEN_ABNF_MATCHED)      &&
+                                     D_PARSEGEN_ABNF_BEST, &result))   &&
+               (result.status == (uint32_t)D_PARSEGEN_ABNF_MATCHED)    &&
                (d_tests_general_read(&kit, &spec, "http://a/%zz", 0u,
-                                     &result))                           &&
-               (result.status == (uint32_t)D_PARSEGEN_ABNF_NO_MATCH)     &&
-               (result.at == 10u)                                        &&
+                                     &result))                         &&
+               (result.status == (uint32_t)D_PARSEGEN_ABNF_NO_MATCH)   &&
+               (result.at == 10u)                                      &&
                (d_tests_general_expects(&spec, &result,
                                         "0123456789abcdefABCDEF",
-                                        false))                          );
+                                        false))                        );
     }
 
     d_tests_general_spec_close(&spec);
@@ -3857,28 +3857,28 @@ bool d_tests_general_abnf_conflicts(void)
     struct dj_parsegen_grammar  scratch;
     bool                        ok = false;
 
-    if ( (!d_tests_general_kit_open(&kit))                         ||
-         (d_parsegen_grammar_init_heap(&first, 0u, 0u) != 0)       ||
-         (d_parsegen_grammar_init_heap(&second, 0u, 0u) != 0)      ||
-         (d_parsegen_grammar_init_heap(&scratch, 0u, 0u) != 0)     )
+    if ( (!d_tests_general_kit_open(&kit))                      ||
+         (d_parsegen_grammar_init_heap(&first, 0u, 0u) != 0)    ||
+         (d_parsegen_grammar_init_heap(&second, 0u, 0u) != 0)   ||
+         (d_parsegen_grammar_init_heap(&scratch, 0u, 0u) != 0)  )
     {
         return false;
     }
 
     ok = ( (d_parsegen_abnf_read(&first, ambiguous, strlen(ambiguous), "a",
-                                 NULL, &kit.sink) == 0)                  &&
+                                 NULL, &kit.sink) == 0)             &&
            (d_parsegen_abnf_finish(&first, NULL, &kit.arena,
-                                   &kit.sink) == 0)                      &&
+                                   &kit.sink) == 0)                 &&
            (d_parsegen_abnf_conflicts(&first, &scratch, NULL, 0u,
-                                      &kit.arena, &kit.sink) > 0)        &&
+                                      &kit.arena, &kit.sink) > 0)   &&
            (d_tests_general_has(&kit, D_PARSEGEN_DIAG_DOMAIN_FAMILY,
-                                D_PARSEGEN_DIAG_FAMILY_CONFLICT))        &&
+                                D_PARSEGEN_DIAG_FAMILY_CONFLICT))   &&
            (d_parsegen_abnf_read(&second, single, strlen(single), "s",
-                                 NULL, &kit.sink) == 0)                  &&
+                                 NULL, &kit.sink) == 0)             &&
            (d_parsegen_abnf_finish(&second, NULL, &kit.arena,
-                                   &kit.sink) == 0)                      &&
+                                   &kit.sink) == 0)                 &&
            (d_parsegen_abnf_conflicts(&second, &scratch, NULL, 0u,
-                                      &kit.arena, &kit.sink) == 0)       );
+                                      &kit.arena, &kit.sink) == 0)  );
 
     d_parsegen_grammar_release(&first);
     d_parsegen_grammar_release(&second);

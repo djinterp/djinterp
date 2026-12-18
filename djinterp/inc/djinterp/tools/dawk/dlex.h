@@ -32,17 +32,17 @@
 *
 * OPTIONS
 * -------
-*   None.
+*   None: nothing in this header is chosen at run time.
 *
 * CONFIGURATION
 * -------------
-*   None. It needs only the C library.
+*   None: no knob of its own changes it. It needs only the C library.
 *
 *
 * path:      /inc/djinterp/tools/dawk/dlex.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

@@ -18,7 +18,7 @@
 * path:      /src/djinterp/c/memory/arena.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/memory/arena.h"  // corresponding header
 // std
@@ -198,6 +198,7 @@ d_internal_arena_clear_chain(
     return;
 }
 
+// forward declarations
 /**
  * @brief Links a new, empty region in just after the cursor, and moves the
  *        cursor to it.
@@ -1491,8 +1492,8 @@ d_internal_arena_grow_in_place(
     struct dj_arena_region* const region = d_internal_arena_current(_arena);
 
     // only the most recent allocation can grow in place
-    if ( (!region)                          ||
-         (_arena->last_ptr != _ptr)         ||
+    if ( (!region)                   ||
+         (_arena->last_ptr != _ptr)  ||
          (_arena->last_size != _old_bytes) )
     {
         return false;
@@ -1505,9 +1506,9 @@ d_internal_arena_grow_in_place(
 
     // it must still end the region's used bytes, and the region have room
     if ( ((dj_mem_size)(offset + _old_bytes + D_MEM_REDZONE_BYTES) !=
-              region->used)                                          ||
+              region->used)                 ||
          (d_mem_add_would_overflow(region->used,
-                                   delta))                           ||
+                                   delta))  ||
          ((dj_mem_size)(region->used + delta) > region->capacity) )
     {
         return false;
@@ -1547,8 +1548,8 @@ d_arena_extend(
 )
 {
     // a NULL argument, or a shrink, is refused
-    if ( (!_arena)                  ||
-         (!_ptr)                    ||
+    if ( (!_arena)  ||
+         (!_ptr)    ||
          (_new_bytes < _old_bytes) )
     {
         return NULL;
@@ -1610,8 +1611,8 @@ d_arena_pop_last(
     struct dj_arena_region* const region = d_internal_arena_current(_arena);
 
     // only the most recent allocation comes back
-    if ( (!region)                      ||
-         (_arena->last_ptr != _ptr)     ||
+    if ( (!region)                   ||
+         (_arena->last_ptr != _ptr)  ||
          (_arena->last_size != _bytes) )
     {
         return false;
@@ -2174,9 +2175,9 @@ d_internal_arena_source_max_size(
 
 #endif  // D_INTERNAL_MEM_SOURCE_MAX_SIZE
 
-// d_internal_arena_source_vtable
+// dj_internal_arena_source_vtable
 //   constant: the operation table that presents an arena as a byte source.
-static const struct dj_mem_source_vtable d_internal_arena_source_vtable =
+static const struct dj_mem_source_vtable dj_internal_arena_source_vtable =
 {
     d_internal_arena_source_allocate,
     d_internal_arena_source_release
@@ -2205,8 +2206,8 @@ d_arena_as_source(
 {
     const struct dj_mem_source source =
     {
-        (_arena) ? &d_internal_arena_source_vtable : NULL,  // vtable
-        (void*)_arena                                       // context
+        (_arena) ? &dj_internal_arena_source_vtable : NULL,  // vtable
+        (void*)_arena                                        // context
     };
 
     return source;

@@ -229,8 +229,8 @@ d_tests_pdf_streams(
                                              open);
         DTestsPdfStream   stream;
 
-        if ( (open == std::string::npos)   ||
-             (length == std::string::npos) ||
+        if ( (open == std::string::npos)    ||
+             (length == std::string::npos)  ||
              (length > at) )
         {
             break;

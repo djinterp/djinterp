@@ -17,7 +17,8 @@
 *
 * OPTIONS
 * -------
-*   None: a test takes no arguments.
+*   None: nothing in this header is chosen at run time. A test takes no
+* arguments.
 *
 * CONFIGURATION
 * -------------
@@ -27,20 +28,21 @@
 * path:      /tests/djinterp/tools/ui/ui_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.23
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_UI_UI_TESTS_HPP
 #define DJINTERP_TESTS_UI_UI_TESTS_HPP 1
 
 // std
-#include <cmath>   // std::fabs
-#include <string>  // std::string
-#include <vector>  // std::vector
+#include <cmath>    // std::fabs
+#include <cstddef>  // std::size_t
+#include <string>   // std::string
+#include <vector>   // std::vector
 // djinterp
-#include <djinterp/modules/test/c/test_suite.h>     // DTest's C face
-#include <djinterp/modules/test/cpp/test_text.hpp>  // check_text
-#include <djinterp/tools/ui/ui.hpp>                 // the module under test
+#include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+#include "../../../../inc/djinterp/modules/test/cpp/test_text.hpp"  // check_text
+#include "../../../../inc/djinterp/tools/ui/ui.hpp"  // the module under test
 
 
 // D_UI_CHECK
@@ -94,9 +96,9 @@ same_rgb(
 )
 {
     return ( (near(_a.r,
-                   _b.r)) &&
+                   _b.r))  &&
              (near(_a.g,
-                   _b.g)) &&
+                   _b.g))  &&
              (near(_a.b,
                    _b.b)) );
 }

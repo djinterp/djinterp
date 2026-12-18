@@ -52,14 +52,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it; below C++11 it is empty. Its concepts need
-* C++20.
+*   None: no knob of its own changes it. Below C++11 it is empty. Its concepts
+* need C++20.
 *
 *
 * path:      /inc/djinterp/cpp/functional/traversable.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.11
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -261,8 +261,7 @@ struct traversable_traits<std::vector<Type>, void>
     // traverse
     //   F<std::vector<B>> from a std::vector<A> and f : A -> F<B>.
     template<typename Function>
-    static
-    D_CONSTEXPR_CPP14
+    static D_CONSTEXPR_CPP14
     typename monad_rebind<
         decltype(std::declval<Function&>()(std::declval<const Type&>())),
         std::vector<applicative_value_type_t<decltype(
@@ -272,8 +271,8 @@ struct traversable_traits<std::vector<Type>, void>
         Function                 _function
     )
     {
-        using effect_t = decltype(
-            _function(std::declval<const Type&>()));            // F<B>
+        using effect_t =
+            decltype(_function(std::declval<const Type&>()));            // F<B>
         using inner_t  = applicative_value_type_t<effect_t>;     // B
         using vector_t = std::vector<inner_t>;
         using result_t = typename monad_rebind<effect_t, vector_t>::type;
@@ -321,8 +320,7 @@ struct traversable_traits<std::vector<Type>, void>
 // lazy sequences the elements are materialised (F<std::vector<B>>).
 template<typename Traversable,
          typename Function>
-D_NODISCARD
-D_CONSTEXPR
+D_NODISCARD D_CONSTEXPR
 auto
 traverse(
     Traversable&& _ta,
@@ -343,8 +341,7 @@ traverse(
 // - by traversing with the identity function. maybe<F<A>> becomes F<maybe<A>>;
 // a vector<F<A>> becomes F<vector<A>>, succeeding only if every effect does.
 template<typename Traversable>
-D_NODISCARD
-D_CONSTEXPR
+D_NODISCARD D_CONSTEXPR
 auto
 traverse_sequence(
     Traversable&& _ta

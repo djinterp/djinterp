@@ -42,13 +42,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/c/util/document/layout/layout_interpret.h
 * link(s):   ch-synthesis.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.11
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 /*
@@ -98,6 +98,9 @@ TABLE OF CONTENTS
 
 D_EXTERN_C_BEGIN
 
+// forward declarations
+struct dj_layout_signature;  // defined in 3; 2's children point at one
+
 
 //==============================================================================
 // 1.  THE OUTLINE
@@ -144,10 +147,6 @@ d_layout_outline_free(
 //==============================================================================
 // 2.  THE CONTEXT
 //==============================================================================
-
-// dj_layout_signature
-//   struct: declared in section 3; the children's handle points at one.
-struct dj_layout_signature;
 
 // 2.1    dj_layout_resolve_fn
 //------------------------------------------------------------------------------

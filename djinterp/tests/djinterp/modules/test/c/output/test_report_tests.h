@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/modules/test/c/output/test_report_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.12
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 /*
@@ -101,9 +101,10 @@ d_tests_test_report_file_names(void);
 
 #ifdef DTEST_SPEC_MODE
 
-// d_tests_test_report_verdict_rows
+// dj_internal_tests_test_report_verdict_rows
 //   constant: the verdicts block's rows.
-static const struct dj_test_case_spec d_tests_test_report_verdict_rows[] =
+static const struct dj_test_case_spec
+dj_internal_tests_test_report_verdict_rows[] =
 {
     D_TEST_CASE(d_tests_test_report_verdict_words,
                 "each verdict's word; any other value reads EMPTY; only passed "
@@ -113,9 +114,10 @@ static const struct dj_test_case_spec d_tests_test_report_verdict_rows[] =
                 "then passed")
 };
 
-// d_tests_test_report_model_rows
+// dj_internal_tests_test_report_model_rows
 //   constant: the model block's rows.
-static const struct dj_test_case_spec d_tests_test_report_model_rows[] =
+static const struct dj_test_case_spec
+dj_internal_tests_test_report_model_rows[] =
 {
     D_TEST_CASE(d_tests_test_report_check_rows,
                 "a check's texts and status; a row's checks made, passed and "
@@ -142,9 +144,10 @@ static const struct dj_test_case_spec d_tests_test_report_model_rows[] =
                 "contract says")
 };
 
-// d_tests_test_report_text_rows
+// dj_internal_tests_test_report_text_rows
 //   constant: the text block's rows.
-static const struct dj_test_case_spec d_tests_test_report_text_rows[] =
+static const struct dj_test_case_spec
+dj_internal_tests_test_report_text_rows[] =
 {
     D_TEST_CASE(d_tests_test_report_rates,
                 "pass rates to two places, never dividing by zero; ratios; "
@@ -154,48 +157,48 @@ static const struct dj_test_case_spec d_tests_test_report_text_rows[] =
                 "re-read")
 };
 
-// d_tests_test_report_blocks
+// dj_internal_tests_test_report_blocks
 //   constant: the suite's blocks.
-static const struct dj_test_block_spec d_tests_test_report_blocks[] =
+static const struct dj_test_block_spec dj_internal_tests_test_report_blocks[] =
 {
     { "verdicts",
       "the verdicts and how counts fold into one",
-      d_tests_test_report_verdict_rows,
-      sizeof(d_tests_test_report_verdict_rows) /
-          sizeof(d_tests_test_report_verdict_rows[0]),
+      dj_internal_tests_test_report_verdict_rows,
+      sizeof(dj_internal_tests_test_report_verdict_rows) /
+          sizeof(dj_internal_tests_test_report_verdict_rows[0]),
       NULL,
       NULL,
       NULL,
       NULL },
     { "model",
       "the check, the unit, the module and the report",
-      d_tests_test_report_model_rows,
-      sizeof(d_tests_test_report_model_rows) /
-          sizeof(d_tests_test_report_model_rows[0]),
+      dj_internal_tests_test_report_model_rows,
+      sizeof(dj_internal_tests_test_report_model_rows) /
+          sizeof(dj_internal_tests_test_report_model_rows[0]),
       NULL,
       NULL,
       NULL,
       NULL },
     { "text",
       "the pass rates, the ratios and the file names",
-      d_tests_test_report_text_rows,
-      sizeof(d_tests_test_report_text_rows) /
-          sizeof(d_tests_test_report_text_rows[0]),
+      dj_internal_tests_test_report_text_rows,
+      sizeof(dj_internal_tests_test_report_text_rows) /
+          sizeof(dj_internal_tests_test_report_text_rows[0]),
       NULL,
       NULL,
       NULL,
       NULL }
 };
 
-// d_tests_test_report_module
+// dj_internal_tests_test_report_module
 //   constant: the suite.
-static const struct dj_test_module_spec d_tests_test_report_module =
+static const struct dj_test_module_spec dj_internal_tests_test_report_module =
 {
     "test_report",
     "test.output: DTest's C report model",
-    d_tests_test_report_blocks,
-    sizeof(d_tests_test_report_blocks) /
-        sizeof(d_tests_test_report_blocks[0]),
+    dj_internal_tests_test_report_blocks,
+    sizeof(dj_internal_tests_test_report_blocks) /
+        sizeof(dj_internal_tests_test_report_blocks[0]),
     NULL,
     NULL
 };
@@ -206,7 +209,7 @@ D_STATIC_INLINE
 const struct dj_test_module_spec*
 d_tests_test_report_spec(void)
 {
-    return &d_tests_test_report_module;
+    return &dj_internal_tests_test_report_module;
 }
 
 #endif  // DTEST_SPEC_MODE

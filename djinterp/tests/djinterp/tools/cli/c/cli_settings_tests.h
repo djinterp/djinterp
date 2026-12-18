@@ -20,13 +20,14 @@
 *
 * HOW TO USE
 * ----------
-*   The kit's C suite runs each section through d_tests_cli_settings_block;
+*   The kit's C suite runs each section through dj_tests_cli_settings_block;
 * each section can be run alone, as a dj_test_case_spec's function.
 *
 * OPTIONS
 * -------
-*   None: a section takes no arguments, and reads nothing from the
-* environment it does not set and unset itself.
+*   None: nothing in this header is chosen at run time. A section takes no
+* arguments, and reads nothing from the environment it does not set and unset
+* itself.
 *
 * CONFIGURATION
 * -------------
@@ -39,7 +40,7 @@
 * path:      /tests/djinterp/tools/cli/c/cli_settings_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.11.25
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 #ifndef DJINTERP_TOOLS_CLI_C_CLI_SETTINGS_TESTS_H
@@ -134,7 +135,7 @@ d_tests_cli_settings_hooked(void);
 
 // the suite's sections, in the order they run, and the block they make;
 // none where the option core is not built, or outside testing (D_TESTING)
-extern const struct dj_test_case_spec  d_tests_cli_settings[];
-extern const struct dj_test_block_spec d_tests_cli_settings_block;
+extern const struct dj_test_case_spec  dj_tests_cli_settings[];
+extern const struct dj_test_block_spec dj_tests_cli_settings_block;
 
 #endif  // DJINTERP_TOOLS_CLI_C_CLI_SETTINGS_TESTS_H

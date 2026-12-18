@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/c/functional/interpolate_tests_helpers.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.03
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #ifndef DJINTERP_TESTS_INTERPOLATE_HELPERS_
 #define DJINTERP_TESTS_INTERPOLATE_HELPERS_ 1
@@ -46,8 +46,7 @@ struct dj_test_interp_table
  * @param[in]  _context     the table, a dj_test_interp_table.
  * @return true if a row holds the key, false otherwise.
  */
-static
-inline
+static inline
 bool
 interp_lookup(
     const char*  _key,
@@ -85,8 +84,7 @@ interp_lookup(
  * @param[in]  _max      the room in _pieces.
  * @return the number of pieces pulled, kept or not.
  */
-static
-inline
+static inline
 size_t
 interp_scan(
     struct dj_producer      _scanner,
@@ -126,8 +124,7 @@ interp_scan(
  * @param[in] _raw    the placeholder text wanted.
  * @return true if all three match.
  */
-static
-inline
+static inline
 bool
 interp_piece_is(
     const struct dj_interp_piece* _piece,
@@ -136,13 +133,13 @@ interp_piece_is(
     const char*                   _raw
 )
 {
-    return ( (_piece->kind == _kind)                                   &&
-             (_piece->length == strlen(_text))                         &&
+    return ( (_piece->kind == _kind)               &&
+             (_piece->length == strlen(_text))     &&
              (memcmp(_piece->begin,
                      _text,
-                     _piece->length) == 0)       &&
-             (_piece->raw != NULL)                                     &&
-             (_piece->raw_length == strlen(_raw))                      &&
+                     _piece->length) == 0)         &&
+             (_piece->raw != NULL)                 &&
+             (_piece->raw_length == strlen(_raw))  &&
              (memcmp(_piece->raw,
                      _raw,
                      _piece->raw_length) == 0)      );
@@ -158,8 +155,7 @@ interp_piece_is(
  * @param[out] _report    receives the report; not NULL.
  * @return what d_interpolate_text returned.
  */
-static
-inline
+static inline
 bool
 interp_render(
     const char*                   _text,
@@ -192,8 +188,7 @@ interp_render(
  * @param[out] _report    receives the report; not NULL.
  * @return what d_interpolate returned.
  */
-static
-inline
+static inline
 bool
 interp_render_sigil(
     const char*                   _text,

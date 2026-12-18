@@ -96,7 +96,7 @@ namespace testing
         D_DB_CHECK(rs.column_type(2) == k_rs_column_type);
         D_DB_CHECK(probe.last_index == 2);
 
-        D_DB_CHECK(rs.column_index("abcd") == 4);
+        D_DB_CHECK(rs.column_index("abcd") == 4u);
         D_DB_CHECK(probe.last_name == "abcd");
 
         D_DB_CHECK(rs.row_count() == k_rs_row_count);
@@ -127,22 +127,22 @@ namespace testing
         D_DB_CHECK(rs.is_null(std::size_t{2}) == true);
         D_DB_CHECK(probe.last_index == 2);
 
-        auto b = rs.get_bool(std::size_t{0});
+        D_DB_TAKE(b, rs.get_bool(std::size_t{0}));
         D_DB_CHECK(b.has_value() && b.value() == true);
 
-        auto i = rs.get_int(std::size_t{1});
+        D_DB_TAKE(i, rs.get_int(std::size_t{1}));
         D_DB_CHECK(i.has_value() && i.value() == k_rs_int_by_index);
 
-        auto l = rs.get_long(std::size_t{1});
+        D_DB_TAKE(l, rs.get_long(std::size_t{1}));
         D_DB_CHECK(l.has_value() && l.value() == k_rs_long);
 
-        auto d = rs.get_double(std::size_t{1});
+        D_DB_TAKE(d, rs.get_double(std::size_t{1}));
         D_DB_CHECK(d.has_value() && d.value() == k_rs_double);
 
-        auto s = rs.get_string(std::size_t{1});
+        D_DB_TAKE(s, rs.get_string(std::size_t{1}));
         D_DB_CHECK(s.has_value() && s.value() == "by_index");
 
-        auto bin = rs.get_binary(std::size_t{1});
+        D_DB_TAKE(bin, rs.get_binary(std::size_t{1}));
         D_DB_CHECK(bin.has_value());
         D_DB_CHECK(bin.value().size() == 3);
         D_DB_CHECK(bin.value()[0] == 1);
@@ -172,22 +172,22 @@ namespace testing
         D_DB_CHECK(rs.is_null(std::string("x")) == false);
         D_DB_CHECK(probe.last_name == "x");
 
-        auto b = rs.get_bool(std::string("y"));
+        D_DB_TAKE(b, rs.get_bool(std::string("y")));
         D_DB_CHECK(b.has_value() && b.value() == false);
 
-        auto i = rs.get_int(std::string("abc"));
+        D_DB_TAKE(i, rs.get_int(std::string("abc")));
         D_DB_CHECK(i.has_value() && i.value() == 3);
 
-        auto l = rs.get_long(std::string("abcd"));
+        D_DB_TAKE(l, rs.get_long(std::string("abcd")));
         D_DB_CHECK(l.has_value() && l.value() == 4);
 
-        auto d = rs.get_double(std::string("ab"));
+        D_DB_TAKE(d, rs.get_double(std::string("ab")));
         D_DB_CHECK(d.has_value() && d.value() == 2.0);
 
-        auto s = rs.get_string(std::string("k"));
+        D_DB_TAKE(s, rs.get_string(std::string("k")));
         D_DB_CHECK(s.has_value() && s.value() == "name:k");
 
-        auto bin = rs.get_binary(std::string("z"));
+        D_DB_TAKE(bin, rs.get_binary(std::string("z")));
         D_DB_CHECK(bin.has_value());
         D_DB_CHECK(bin.value().size() == 2);
         D_DB_CHECK(bin.value()[0] == 9);
@@ -214,7 +214,7 @@ namespace testing
         D_DB_CHECK(current.count("k") == 1);
         D_DB_CHECK(std::get<re_std::int32_t>(current.at("k")) == k_rs_int_by_index);
 
-        result_rows all = rs.get_all_rows();
+        D_DB_TAKE(all, rs.get_all_rows());
         D_DB_CHECK(probe.get_all_rows_calls == 1);
         D_DB_CHECK(all.size() == 2);
 

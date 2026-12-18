@@ -292,8 +292,8 @@ d_tests_kind_of(
     int k = 0;
 
     // not boxed, or not whole
-    if ( (_x.kind != D_MATH_VALUE_BOXED) ||
-         (_x.type == NULL) ||
+    if ( (_x.kind != D_MATH_VALUE_BOXED)  ||
+         (_x.type == NULL)                ||
          (_x.box == NULL) )
     {
         return -1;
@@ -555,9 +555,9 @@ d_tests_is_wide(
     struct dj_math_value _x
 )
 {
-    return ( (_x.kind == D_MATH_VALUE_BOXED) &&
-             (_x.type != NULL) &&
-             (_x.box != NULL) &&
+    return ( (_x.kind == D_MATH_VALUE_BOXED)  &&
+             (_x.type != NULL)                &&
+             (_x.box != NULL)                 &&
              (_x.type->rank == D_TESTS_RANK_WIDE) );
 }
 
@@ -748,8 +748,8 @@ d_tests_plus(
     long                _k
 )
 {
-    const struct dj_tests_big k = d_tests_big_of_umax(
-        (dj_math_umax)((_k < 0L) ? -_k : _k), (_k < 0L));
+    const struct dj_tests_big k =
+        d_tests_big_of_umax((dj_math_umax)((_k < 0L) ? -_k : _k), (_k < 0L));
 
     return d_tests_big_add(_a, k);
 }
@@ -915,8 +915,8 @@ d_tests_order_real(
     }
 
     // a zero, or unlike signs
-    if ( (x_sign == 0) ||
-         (f_sign == 0) ||
+    if ( (x_sign == 0)  ||
+         (f_sign == 0)  ||
          (x_sign != f_sign) )
     {
         return (x_sign < f_sign) ? -1 : ((x_sign > f_sign) ? 1 : 0);
@@ -1161,16 +1161,16 @@ d_tests_same(
     struct dj_math_value _b
 )
 {
-    return ( (_a.kind == _b.kind) &&
-             (_a.kind != D_MATH_VALUE_BOXED) &&
-             (_a.flags == _b.flags) &&
-             (_a.code == _b.code) &&
-             (_a.exact.num == _b.exact.num) &&
-             (_a.exact.den == _b.exact.den) &&
-             (d_tests_same_real(_a.real, _b.real)) &&
-             (_a.type == NULL) &&
-             (_b.type == NULL) &&
-             (_a.box == NULL) &&
+    return ( (_a.kind == _b.kind)                   &&
+             (_a.kind != D_MATH_VALUE_BOXED)        &&
+             (_a.flags == _b.flags)                 &&
+             (_a.code == _b.code)                   &&
+             (_a.exact.num == _b.exact.num)         &&
+             (_a.exact.den == _b.exact.den)         &&
+             (d_tests_same_real(_a.real, _b.real))  &&
+             (_a.type == NULL)                      &&
+             (_b.type == NULL)                      &&
+             (_a.box == NULL)                       &&
              (_b.box == NULL) );
 }
 
@@ -1185,14 +1185,14 @@ d_tests_is_fresh(
     unsigned                         _flags
 )
 {
-    return ( (d_tests_is_wide(_r)) &&
-             (_r.type == _type) &&
-             (_r.flags == _flags) &&
-             (_r.code == 0) &&
-             (_r.exact.num == 0) &&
-             (_r.exact.den == 1) &&
-             (d_tests_is_plus_zero(_r.real)) &&
-             (d_tests_holders(_r) == 1L) &&
+    return ( (d_tests_is_wide(_r))            &&
+             (_r.type == _type)               &&
+             (_r.flags == _flags)             &&
+             (_r.code == 0)                   &&
+             (_r.exact.num == 0)              &&
+             (_r.exact.den == 1)              &&
+             (d_tests_is_plus_zero(_r.real))  &&
+             (d_tests_holders(_r) == 1L)      &&
              (d_tests_wide_in_one_form(d_tests_held(_r))) );
 }
 
@@ -1219,8 +1219,8 @@ d_tests_is_float_kind(
     struct dj_math_value _x
 )
 {
-    return ( (_x.kind == D_MATH_VALUE_FLOAT) ||
-             (_x.kind == D_MATH_VALUE_DOUBLE) ||
+    return ( (_x.kind == D_MATH_VALUE_FLOAT)   ||
+             (_x.kind == D_MATH_VALUE_DOUBLE)  ||
              (_x.kind == D_MATH_VALUE_LONG_DOUBLE) );
 }
 
@@ -1231,8 +1231,8 @@ d_tests_is_other(
     struct dj_math_value _x
 )
 {
-    return ( (_x.kind == D_MATH_VALUE_NONE) ||
-             (_x.kind == D_MATH_VALUE_ERROR) ||
+    return ( (_x.kind == D_MATH_VALUE_NONE)   ||
+             (_x.kind == D_MATH_VALUE_ERROR)  ||
              (_x.kind == D_MATH_VALUE_BOOLEAN) );
 }
 
@@ -1361,9 +1361,9 @@ d_tests_is_result(
             blank.flags = _flags;
             blank.exact = _r.exact;
 
-            return ( (d_tests_same(_r, blank)) &&
-                     (_r.exact.den != 1) &&
-                     (d_tests_in_one_form(_r.exact)) &&
+            return ( (d_tests_same(_r, blank))        &&
+                     (_r.exact.den != 1)              &&
+                     (d_tests_in_one_form(_r.exact))  &&
                      (d_tests_exact_cmp(d_tests_exact_of(_r.exact.num,
                                                          _r.exact.den),
                                         _want.value) == 0) );
@@ -1748,8 +1748,8 @@ d_tests_queries(
                    d_math_value_none());
     D_TESTS_EXPECT(strcmp(d_math_value_kind_name(_x), D_TESTS_NAME_WIDE) == 0,
                    "its name", _x, d_math_value_none());
-    D_TESTS_EXPECT( (d_math_value_is_number(_x)) &&
-                    (d_math_value_is_exact(_x)) &&
+    D_TESTS_EXPECT( (d_math_value_is_number(_x))  &&
+                    (d_math_value_is_exact(_x))   &&
                     (d_math_value_is_wide(_x)),
                     "a number, exact, and a wide integer", _x,
                     d_math_value_none());
@@ -1879,10 +1879,10 @@ d_tests_convert_entry(
 
     g_shown = out;
 
-    D_TESTS_EXPECT( (ok) &&
-                    (out.kind == _to) &&
-                    (out.flags == 0u) &&
-                    (d_tests_same_real(out.real, _real)) &&
+    D_TESTS_EXPECT( (ok)                                  &&
+                    (out.kind == _to)                     &&
+                    (out.flags == 0u)                     &&
+                    (d_tests_same_real(out.real, _real))  &&
                     (direction == -d_tests_order_real(exact, _real)),
                     "its conversion's value and direction", _x,
                     d_math_value_none());
@@ -1921,15 +1921,15 @@ d_tests_conversions(
     // a float: the nearest, or an infinity at the threshold and past it
     ok = d_math_value_to_f(&f, _x);
     D_TESTS_EXPECT( (ok) &&
-                    ( ( (f <= FLT_MAX) &&
-                        (f >= -FLT_MAX) &&
+                    ( ( (f <= FLT_MAX)   &&
+                        (f >= -FLT_MAX)  &&
                         (d_tests_nearest_float(negative,
-                                               d_tests_big_abs(value), f)) ) ||
+                                               d_tests_big_abs(value), f)) )  ||
                       ( ( (f > FLT_MAX) ||
-                          (f < -FLT_MAX) ) &&
-                        ((f < 0.0f) == negative) &&
+                          (f < -FLT_MAX) )        &&
+                        ((f < 0.0f) == negative)  &&
                         (d_tests_big_cmp_mag(value, d_tests_threshold())
-                             >= 0) ) ||
+                             >= 0) )                                          ||
                       ( (f == 0.0f) &&
                         (d_tests_big_is_zero(value)) ) ),
                     "the nearest float", _x, d_math_value_none());
@@ -1956,20 +1956,20 @@ d_tests_conversions(
     d_tests_convert_entry(_x, D_MATH_VALUE_DOUBLE, (long double)d);
     d_tests_convert_entry(_x, D_MATH_VALUE_LONG_DOUBLE, ld);
     D_TESTS_EXPECT( (!d_tests_big_is_zero(value)) ||
-                    ( (d_tests_is_plus_zero((long double)f)) &&
-                      (d_tests_is_plus_zero((long double)d)) &&
+                    ( (d_tests_is_plus_zero((long double)f))  &&
+                      (d_tests_is_plus_zero((long double)d))  &&
                       (d_tests_is_plus_zero(ld)) ),
                     "0 converts to +0", _x, d_math_value_none());
 
     // an exact kind: the integer where it fits, nothing touched otherwise
     ok = d_math_value_to_rational(&r, _x);
-    D_TESTS_EXPECT( ( (fits) &&
-                      (ok) &&
-                      (r.den == 1) &&
+    D_TESTS_EXPECT( ( (fits)        &&
+                      (ok)          &&
+                      (r.den == 1)  &&
                       (d_tests_big_cmp(d_tests_big_of(r.num), value) == 0) ) ||
-                    ( (!fits) &&
-                      (!ok) &&
-                      (r.num == 3) &&
+                    ( (!fits)       &&
+                      (!ok)         &&
+                      (r.num == 3)  &&
                       (r.den == 7) ),
                     "a rational where it fits", _x, d_math_value_none());
 
@@ -1981,17 +1981,17 @@ d_tests_conversions(
                                      (enum dj_math_value_kind)k);
         g_shown   = out;
 
-        D_TESTS_EXPECT( ( (fits) &&
-                          (ok) &&
-                          (direction == 0) &&
-                          (out.kind == D_MATH_VALUE_INTEGER) &&
-                          (out.flags == 0u) &&
+        D_TESTS_EXPECT( ( (fits)                              &&
+                          (ok)                                &&
+                          (direction == 0)                    &&
+                          (out.kind == D_MATH_VALUE_INTEGER)  &&
+                          (out.flags == 0u)                   &&
                           (d_tests_big_cmp(d_tests_big_of(out.exact.num),
-                                           value) == 0) &&
+                                           value) == 0)       &&
                           (out.exact.den == 1) ) ||
-                        ( (!fits) &&
-                          (!ok) &&
-                          (direction == 7) &&
+                        ( (!fits)           &&
+                          (!ok)             &&
+                          (direction == 7)  &&
                           (out.kind == D_MATH_VALUE_BOOLEAN) ),
                         "to an exact kind, where it fits", _x,
                         d_math_value_none());
@@ -2012,8 +2012,8 @@ d_tests_conversions(
                                      (enum dj_math_value_kind)k);
         g_shown   = out;
 
-        D_TESTS_EXPECT( (!ok) &&
-                        (direction == 7) &&
+        D_TESTS_EXPECT( (!ok)             &&
+                        (direction == 7)  &&
                         (out.kind == D_MATH_VALUE_BOOLEAN),
                         "to no number, nothing", _x, d_math_value_none());
     }
@@ -2071,9 +2071,9 @@ d_tests_texts(
             const size_t kept = (length < (room[i] - 1u)) ? length
                                                           : (room[i] - 1u);
 
-            ok = ( (ok) &&
-                   (strncmp(got, want, kept) == 0) &&
-                   (got[kept] == '\0') &&
+            ok = ( (ok)                             &&
+                   (strncmp(got, want, kept) == 0)  &&
+                   (got[kept] == '\0')              &&
                    (got[room[i]] == '#') );
         }
 
@@ -2099,17 +2099,17 @@ d_tests_holds(
 
     struct dj_math_value copy = d_math_value_retain(_x);
 
-    D_TESTS_EXPECT( (copy.box == _x.box) &&
-                    (copy.type == _x.type) &&
-                    (copy.flags == _x.flags) &&
-                    (d_tests_holders(_x) == (holders + 1L)) &&
+    D_TESTS_EXPECT( (copy.box == _x.box)                     &&
+                    (copy.type == _x.type)                   &&
+                    (copy.flags == _x.flags)                 &&
+                    (d_tests_holders(_x) == (holders + 1L))  &&
                     (g_live == live),
                     "retained: one holder more", _x, d_math_value_none());
 
     d_math_value_release(&copy);
 
-    D_TESTS_EXPECT( (copy.kind == D_MATH_VALUE_NONE) &&
-                    (d_tests_holders(_x) == holders) &&
+    D_TESTS_EXPECT( (copy.kind == D_MATH_VALUE_NONE)  &&
+                    (d_tests_holders(_x) == holders)  &&
                     (g_live == live),
                     "released: one holder fewer", _x, d_math_value_none());
 
@@ -2242,8 +2242,8 @@ d_tests_two_op(
     }
 
     // the storage, and the calls into the harness's kinds
-    D_TESTS_EXPECT( (d_tests_holders(_a) == a_holders) &&
-                    (d_tests_holders(_b) == b_holders) &&
+    D_TESTS_EXPECT( (d_tests_holders(_a) == a_holders)  &&
+                    (d_tests_holders(_b) == b_holders)  &&
                     (g_live == (live + boxes)),
                     "the operands' holders as they were, and the result's box",
                     _a, _b);
@@ -2402,8 +2402,8 @@ d_tests_refused_op(
     }
     else
     {
-        D_TESTS_EXPECT( (d_tests_is_result(r, want, flags, wide.type)) &&
-                        (g_refused == refused) &&
+        D_TESTS_EXPECT( (d_tests_is_result(r, want, flags, wide.type))  &&
+                        (g_refused == refused)                          &&
                         (g_refuse == 0L),
                         "no box asked for", _a, _b);
     }
@@ -2550,8 +2550,7 @@ d_tests_random_big(
 static struct dj_math_value
 d_tests_random_wide(void)
 {
-    const struct dj_tests_big x =
-        d_tests_random_big(d_tests_random_below(257));
+    const struct dj_tests_big x = d_tests_random_big(d_tests_random_below(257));
 
     return d_tests_wide_value(
         (d_tests_random_below(2) == 0) ? x : d_tests_big_neg(x), 0u);
@@ -2782,8 +2781,7 @@ d_tests_rounding_at(
     {
         const struct dj_tests_big m =
             d_tests_random_big(precision - (int)(trial % 3L));
-        const struct dj_tests_big odd =
-            d_tests_plus(d_tests_big_twice(m), 1L);
+        const struct dj_tests_big odd = d_tests_plus(d_tests_big_twice(m), 1L);
         const struct dj_tests_big big_d =
             d_tests_random_big(1 + d_tests_random_below(512 - precision - 2));
         const struct dj_tests_big scaled = d_tests_big_mul(odd, big_d);
@@ -2951,19 +2949,19 @@ d_tests_table_held(void)
 {
     const struct dj_math_boxed_kind* table = d_math_value_wide_kind();
 
-    D_TESTS_EXPECT( (table != NULL) &&
-                    (table == d_math_value_wide_kind()) &&
-                    (strcmp(table->name, D_TESTS_NAME_WIDE) == 0) &&
-                    (table->rank == D_TESTS_RANK_WIDE) &&
-                    (D_MATH_VALUE_RANK_WIDE == D_TESTS_RANK_WIDE) &&
+    D_TESTS_EXPECT( (table != NULL)                                   &&
+                    (table == d_math_value_wide_kind())               &&
+                    (strcmp(table->name, D_TESTS_NAME_WIDE) == 0)     &&
+                    (table->rank == D_TESTS_RANK_WIDE)                &&
+                    (D_MATH_VALUE_RANK_WIDE == D_TESTS_RANK_WIDE)     &&
                     (table->traits ==
-                         (D_MATH_BOXED_NUMBER | D_MATH_BOXED_EXACT)) &&
-                    (table->retain != NULL) &&
-                    (table->release != NULL) &&
-                    (table->unary != NULL) &&
-                    (table->binary != NULL) &&
-                    (table->cmp != NULL) &&
-                    (table->convert != NULL) &&
+                         (D_MATH_BOXED_NUMBER | D_MATH_BOXED_EXACT))  &&
+                    (table->retain != NULL)                           &&
+                    (table->release != NULL)                          &&
+                    (table->unary != NULL)                            &&
+                    (table->binary != NULL)                           &&
+                    (table->cmp != NULL)                              &&
+                    (table->convert != NULL)                          &&
                     (table->text != NULL),
                     "the kind's table", d_math_value_none(),
                     d_math_value_none());
@@ -2996,8 +2994,8 @@ d_tests_table_copies(void)
     // under the copy
     r       = d_math_value_add(a, b);
     g_shown = r;
-    D_TESTS_EXPECT( (d_tests_is_wide(r)) &&
-                    (r.type == &g_kind_copy) &&
+    D_TESTS_EXPECT( (d_tests_is_wide(r))      &&
+                    (r.type == &g_kind_copy)  &&
                     (g_copy_calls[D_TESTS_BINARY] == 1L),
                     "a copy's value first", a, b);
     d_tests_drop(&r);
@@ -3007,9 +3005,9 @@ d_tests_table_copies(void)
     // the first table's operand first: the result under the first
     r       = d_math_value_sub(b, a);
     g_shown = r;
-    D_TESTS_EXPECT( (d_tests_is_wide(r)) &&
-                    (r.type == d_math_value_wide_kind()) &&
-                    (g_copy_calls[D_TESTS_BINARY] == 1L) &&
+    D_TESTS_EXPECT( (d_tests_is_wide(r))                  &&
+                    (r.type == d_math_value_wide_kind())  &&
+                    (g_copy_calls[D_TESTS_BINARY] == 1L)  &&
                     (d_math_value_cmp(r, d_math_value_from_int(0)) ==
                      D_MATH_VALUE_LESS),
                     "the first table's value first", b, a);
@@ -3022,8 +3020,8 @@ d_tests_table_copies(void)
 
     r       = d_math_value_neg(a);
     g_shown = r;
-    D_TESTS_EXPECT( (d_tests_is_wide(r)) &&
-                    (r.type == &g_kind_copy) &&
+    D_TESTS_EXPECT( (d_tests_is_wide(r))      &&
+                    (r.type == &g_kind_copy)  &&
                     (g_copy_calls[D_TESTS_UNARY] == 1L),
                     "a copy's negation", a, b);
     d_tests_drop(&r);
@@ -3094,14 +3092,14 @@ d_tests_table_breaches(void)
                     "cmp, none, or an inline number it does not read", wide,
                     d_math_value_none());
     D_TESTS_EXPECT( (!table->convert(&out, &direction, three,
-                                     D_MATH_VALUE_DOUBLE)) &&
-                    (out.kind == D_MATH_VALUE_BOOLEAN) &&
+                                     D_MATH_VALUE_DOUBLE))  &&
+                    (out.kind == D_MATH_VALUE_BOOLEAN)      &&
                     (direction == 7),
                     "convert, no value of the kind", three, out);
 
     memset(text, '#', sizeof(text));
-    D_TESTS_EXPECT( (table->text(text, sizeof(text), three) == 0u) &&
-                    (text[0] == '\0') &&
+    D_TESTS_EXPECT( (table->text(text, sizeof(text), three) == 0u)  &&
+                    (text[0] == '\0')                               &&
                     (text[1] == '#'),
                     "text, no value of the kind", three,
                     d_math_value_none());
@@ -3137,9 +3135,9 @@ d_tests_table_values(void)
     int                  i    = 0;
 
     g_shown = x;
-    D_TESTS_EXPECT( (d_tests_is_fresh(x, d_math_value_wide_kind(), 0u)) &&
+    D_TESTS_EXPECT( (d_tests_is_fresh(x, d_math_value_wide_kind(), 0u))  &&
                     (d_tests_big_is_zero(
-                         d_tests_big_of_integer(d_tests_held(x)))) &&
+                         d_tests_big_of_integer(d_tests_held(x))))       &&
                     (!d_tests_held(x).negative),
                     "a negative 0 made 0", x, d_math_value_none());
     d_math_value_release(&x);
@@ -3159,8 +3157,8 @@ d_tests_table_values(void)
               (d_tests_big_cmp_mag(exact.d, d_tests_one()) == 0) );
         const bool            ok    = d_math_value_to_wide(&read, g_others[i]);
 
-        D_TESTS_EXPECT( ( (whole) &&
-                          (ok) &&
+        D_TESTS_EXPECT( ( (whole)  &&
+                          (ok)     &&
                           (d_tests_big_cmp(d_tests_big_of_integer(read),
                                            exact.n) == 0) ) ||
                         ( (!whole) &&
@@ -3276,20 +3274,20 @@ d_tests_dirty_reads(void)
         const bool readable = d_tests_value_exact(x,  &exact);
         const bool ok       = d_internal_math_value_wide_read(&term, x);
 
-        D_TESTS_EXPECT( ( (readable) &&
-                          (ok) &&
-                          (d_tests_wide_in_one_form(term.num)) &&
+        D_TESTS_EXPECT( ( (readable)                            &&
+                          (ok)                                  &&
+                          (d_tests_wide_in_one_form(term.num))  &&
                           (d_tests_exact_cmp(
                                d_tests_exact_from(
                                    d_tests_big_of_integer(term.num),
                                    d_tests_big_of_umax(term.den, false)),
-                               exact) == 0) &&
+                               exact) == 0)                     &&
                           (term.den == ( (x.kind == D_MATH_VALUE_RATIONAL)
                                              ? (dj_math_umax)x.exact.den
                                              : 1u )) ) ||
-                        ( (!readable) &&
-                          (!ok) &&
-                          (d_math_wide_eq(term.num, dirty.num)) &&
+                        ( (!readable)                            &&
+                          (!ok)                                  &&
+                          (d_math_wide_eq(term.num, dirty.num))  &&
                           (term.den == dirty.den) ),
                         "an operand read into a written term", x,
                         d_math_value_none());
@@ -3411,9 +3409,9 @@ d_tests_ce_carry(void)
                                            d_tests_ce_top(),
                                            d_tests_ce_top());
 
-    return ( (r.num[D_MATH_WIDE_LIMBS] == 1u) &&
-             (r.num[D_MATH_WIDE_LIMBS - 1u] == 0u) &&
-             (r.den[0] == 1u) &&
+    return ( (r.num[D_MATH_WIDE_LIMBS] == 1u)       &&
+             (r.num[D_MATH_WIDE_LIMBS - 1u] == 0u)  &&
+             (r.den[0] == 1u)                       &&
              (!r.negative) );
 }
 
@@ -3428,10 +3426,10 @@ d_tests_ce_quotient(void)
                                            d_tests_ce_term(6, 1),
                                            d_tests_ce_term(-4, 1));
 
-    return ( (r.num[0] == 3u) &&
-             (r.num[1] == 0u) &&
-             (r.den[0] == 2u) &&
-             (r.den[1] == 0u) &&
+    return ( (r.num[0] == 3u)  &&
+             (r.num[1] == 0u)  &&
+             (r.den[0] == 2u)  &&
+             (r.den[1] == 0u)  &&
              (r.negative) );
 }
 
@@ -3517,11 +3515,11 @@ static_assert(!d_math_value_is_wide(d_math_value_from_int(3)),
 static void
 d_tests_constant_evaluation(void)
 {
-    D_TESTS_EXPECT( (d_tests_ce_carry()) &&
-                    (d_tests_ce_quotient()) &&
-                    (d_tests_ce_pole() == D_MATH_WIDE_POLE) &&
-                    (d_tests_ce_order() == -1) &&
-                    (d_tests_ce_third() == (1.0L / 3.0L)) &&
+    D_TESTS_EXPECT( (d_tests_ce_carry())                     &&
+                    (d_tests_ce_quotient())                  &&
+                    (d_tests_ce_pole() == D_MATH_WIDE_POLE)  &&
+                    (d_tests_ce_order() == -1)               &&
+                    (d_tests_ce_third() == (1.0L / 3.0L))    &&
                     (d_tests_ce_square() == d_tests_ce_power(510)),
                     "the constant expressions, at run time",
                     d_math_value_none(), d_math_value_none());

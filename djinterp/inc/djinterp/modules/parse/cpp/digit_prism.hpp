@@ -54,7 +54,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/digit_prism.hpp
 * link(s):   ch-parsing.tex, ch-recursion.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.30
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -263,8 +263,7 @@ namespace example {
 
 // make_digit_parser
 //   factory: the parse leg - many(digit()) collecting a digit_list.
-D_NODISCARD
-inline
+D_NODISCARD inline
 DParser<DDigitList, char> make_digit_parser()
 {
     return DParser<DDigitList, char>(many(digit()));
@@ -275,8 +274,7 @@ DParser<DDigitList, char> make_digit_parser()
 // compose leg is cata[φ] over recursive_traits<digit_list> with
 // φ = compose_traits<digit_list>::algebra - supplied automatically
 // by make_prism_via_traits.
-D_NODISCARD
-inline
+D_NODISCARD inline
 DPrism<DDigitList, char> make_digit_prism()
 {
     return make_prism_via_traits<DDigitList, char>(
@@ -292,8 +290,7 @@ DPrism<DDigitList, char> make_digit_prism()
 //   function: the F-coalgebra ψ : Σ* → F(Σ*).  One unfold step:
 // empty string -> nil, else cons(first char, rest string).  The
 // tail seed rides in the poly_var slot, mirroring project exactly.
-D_NODISCARD
-inline
+D_NODISCARD inline
 DListBase<std::string> digit_coalgebra(
     const std::string& _s
 )
@@ -320,8 +317,7 @@ DListBase<std::string> digit_coalgebra(
 // the digit language; this total one accepts any string char-for-
 // char.)  A round trip unfold_digits then compose is the identity
 // on strings, witnessing the ana/cata duality directly.
-D_NODISCARD
-inline
+D_NODISCARD inline
 DDigitList unfold_digits(
     const std::string& _s
 )
@@ -393,8 +389,7 @@ NS_END  // internal
 // eval_digits
 //   function: cata over the SAME structure map, arithmetic algebra.
 // Reads the digit list as a base-10 integer.  ['1','2','3'] -> 123.
-D_NODISCARD
-inline
+D_NODISCARD inline
 long eval_digits(
     const DDigitList& _v
 )

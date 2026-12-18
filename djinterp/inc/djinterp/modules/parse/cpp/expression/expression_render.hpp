@@ -109,9 +109,9 @@ NS_INTERNAL
     inline bool
     is_word_char(char _c)
     {
-        return ( (_c >= 'a' && _c <= 'z') ||
-                 (_c >= 'A' && _c <= 'Z') ||
-                 (_c >= '0' && _c <= '9') ||
+        return ( (_c >= 'a' && _c <= 'z')  ||
+                 (_c >= 'A' && _c <= 'Z')  ||
+                 (_c >= '0' && _c <= '9')  ||
                  (_c == '_') );
     }
 

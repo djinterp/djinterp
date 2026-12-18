@@ -163,8 +163,8 @@ d_internal_doc_table_column_bag(
         }
     }
 
-    if ( (_column->style != NULL) &&
-         (_column->style[0] != '\0') &&
+    if ( (_column->style != NULL)     &&
+         (_column->style[0] != '\0')  &&
          (!d_doc_attributes_set(_bag,
                                 D_DOC_ATTR_STYLE,
                                 _column->style)) )
@@ -377,9 +377,9 @@ d_doc_table_add_column(
     column.style  = (_style != NULL) ? d_internal_doc_table_copy(_style)
                                      : NULL;
 
-    if ( (column.header == NULL) ||
+    if ( (column.header == NULL)     ||
          ( (_style != NULL) &&
-           (column.style == NULL) ) ||
+           (column.style == NULL) )  ||
          (!d_internal_doc_table_room(&_table->columns,
                                      &_table->column_capacity,
                                      _table->column_count,
@@ -584,8 +584,8 @@ d_doc_table_render(
         ok = d_internal_doc_table_column_bag(&_table->columns[c],
                                              &bags[c]);
 
-        if ( (ok) &&
-             (_table->columns[c].style != NULL) &&
+        if ( (ok)                                &&
+             (_table->columns[c].style != NULL)  &&
              (_table->columns[c].style[0] != '\0') )
         {
             ok = d_doc_attributes_set(&bags[count + c],
@@ -600,8 +600,8 @@ d_doc_table_render(
     }
 
     // the caption rides above the table, as a heading
-    if ( (ok) &&
-         (_table->caption != NULL) &&
+    if ( (ok)                       &&
+         (_table->caption != NULL)  &&
          (_table->caption[0] != '\0') )
     {
         ok = d_doc_render_heading(_renderer,
@@ -611,7 +611,7 @@ d_doc_table_render(
                                   NULL);
     }
 
-    ok = ok &&
+    ok = ok                                                               &&
          d_doc_render_begin_table(_renderer,
                                   &_table->attrs);
 
@@ -628,10 +628,10 @@ d_doc_table_render(
                                        &bags[c]);
     }
 
-    ok = ok &&
+    ok = ok                                                               &&
          d_internal_doc_table_rows(_table,
                                    _renderer,
-                                   (bags != NULL) ? &bags[count] : NULL) &&
+                                   (bags != NULL) ? &bags[count] : NULL)  &&
          d_doc_render_end_table(_renderer);
 
     for (c = 0u; c < (2u * count); ++c)
@@ -674,8 +674,8 @@ d_doc_table_to_string(
     size_t                       length = 0u;
     int32_t                      ok     = 0;
 
-    if ( (_table == NULL) ||
-         (_out == NULL) ||
+    if ( (_table == NULL)  ||
+         (_out == NULL)    ||
          (!d_doc_plain_renderer_init(&plain,
                                      &renderer)) )
     {

@@ -257,15 +257,15 @@ d_tests_claims(void)
 {
     printf("claims\n");
 
-    d_tests_check(d_ext_cmake_accepts("CMakeLists.txt") &&
-                  d_ext_cmake_accepts("a/b/CMakeLists.txt") &&
-                  d_ext_cmake_accepts("a\\b\\run.cmake") &&
+    d_tests_check(d_ext_cmake_accepts("CMakeLists.txt")      &&
+                  d_ext_cmake_accepts("a/b/CMakeLists.txt")  &&
+                  d_ext_cmake_accepts("a\\b\\run.cmake")     &&
                   d_ext_cmake_accepts("config.cmake.in"),
                   "CMakeLists.txt, *.cmake and *.cmake.in are CMake's");
-    d_tests_check(!d_ext_cmake_accepts("notes.txt") &&
-                  !d_ext_cmake_accepts("a.cmake.bak") &&
-                  !d_ext_cmake_accepts(".cmake") &&
-                  !d_ext_cmake_accepts("CMakeLists.txt/x.c") &&
+    d_tests_check(!d_ext_cmake_accepts("notes.txt")           &&
+                  !d_ext_cmake_accepts("a.cmake.bak")         &&
+                  !d_ext_cmake_accepts(".cmake")              &&
+                  !d_ext_cmake_accepts("CMakeLists.txt/x.c")  &&
                   !d_ext_cmake_accepts(NULL),
                   "...and nothing else is");
 
@@ -325,10 +325,10 @@ d_tests_selectors(void)
                   "a block within a block, a function named");
     d_tests_check( (d_tests_matches("block[kind=if] > command:first-child"
                                     "[role=open] { a: b; }",
-                                    dj_internal_leaf) == 1u) &&
+                                    dj_internal_leaf) == 1u)  &&
                    (d_tests_matches("block[kind=if] > command:last-child"
                                     "[name=endif] { a: b; }",
-                                    dj_internal_leaf) == 1u) &&
+                                    dj_internal_leaf) == 1u)  &&
                    (d_tests_matches("block[kind=if] > command[role=branch] "
                                     "{ a: b; }",
                                     dj_internal_leaf) == 2u),
@@ -346,22 +346,22 @@ d_tests_selectors(void)
                    "depth, argument count and line span");
     d_tests_check( (d_tests_matches("argument[kind=quoted]"
                                     "[value=\"/W4 /utf-8\"] { a: b; }",
-                                    dj_internal_leaf) == 1u) &&
+                                    dj_internal_leaf) == 1u)  &&
                    (d_tests_matches("argument[kind=bracket][value=\"-Wextra\"] "
                                     "{ a: b; }",
-                                    dj_internal_leaf) == 1u) &&
+                                    dj_internal_leaf) == 1u)  &&
                    (d_tests_matches("argument[legacy] { a: b; }",
-                                    dj_internal_leaf) == 1u) &&
+                                    dj_internal_leaf) == 1u)  &&
                    (d_tests_matches("argument[paren] { a: b; }",
                                     dj_internal_leaf) == 2u),
                    "an argument's kind, value and forms");
     d_tests_check( (d_tests_matches("file > comment { a: b; }",
-                                    dj_internal_leaf) == 1u) &&
+                                    dj_internal_leaf) == 1u)  &&
                    (d_tests_matches("block > comment:not([trailing]) "
                                     "{ a: b; }",
-                                    dj_internal_leaf) == 1u) &&
+                                    dj_internal_leaf) == 1u)  &&
                    (d_tests_matches("block > comment[trailing] { a: b; }",
-                                    dj_internal_leaf) == 1u) &&
+                                    dj_internal_leaf) == 1u)  &&
                    (d_tests_matches("command > comment[trailing] "
                                     "{ a: b; }",
                                     dj_internal_leaf) == 1u),
@@ -416,13 +416,13 @@ d_tests_broken(void)
                                           "refusal",
                                           0u);
 
-    d_tests_check( ( (stats.refused)                          &&
-                     (stats.commands == 1u)                   &&
-                     (refusal != D_DSS_NO_INDEX)              &&
+    d_tests_check( ( (stats.refused)                           &&
+                     (stats.commands == 1u)                    &&
+                     (refusal != D_DSS_NO_INDEX)               &&
                      (d_node_at(tree,
-                                refusal)->line == 2u)         &&
+                                refusal)->line == 2u)          &&
                      (d_node_at(tree,
-                                refusal)->start_column == 7u) &&
+                                refusal)->start_column == 7u)  &&
                      (strstr(d_node_text(tree,
                                          d_node_at(tree,
                                                    refusal)->text),
@@ -441,14 +441,14 @@ d_tests_broken(void)
                                             NULL,
                                             &stats);
 
-    d_tests_check( (stats.generated) &&
+    d_tests_check( (stats.generated)                 &&
                    (d_tests_attribute(generated,
                                       file,
-                                      "generated")) &&
+                                      "generated"))  &&
                    (d_tests_is(generated,
                                file,
                                "lang",
-                               "cmake")) &&
+                               "cmake"))             &&
                    (d_tests_find(generated,
                                  "command",
                                  0u)
@@ -491,36 +491,33 @@ d_tests_geometry(void)
                             NULL,
                             NULL);
 
-    const struct dj_node* const command =
-        d_node_at(tree,
-                  d_tests_find(tree,
-                               "command",
-                               3u));
-    const struct dj_node* const quoted =
-        d_node_at(tree,
-                  d_tests_find(tree,
-                               "argument",
-                               11u));
-    const struct dj_node* const spanning =
-        d_node_at(tree,
-                  d_tests_find(tree,
-                               "command",
-                               8u));
+    const struct dj_node* const command = d_node_at(tree,
+                                                    d_tests_find(tree,
+                                                                 "command",
+                                                                 3u));
+    const struct dj_node* const quoted = d_node_at(tree,
+                                                   d_tests_find(tree,
+                                                                "argument",
+                                                                11u));
+    const struct dj_node* const spanning = d_node_at(tree,
+                                                     d_tests_find(tree,
+                                                                  "command",
+                                                                  8u));
 
-    d_tests_check( ( (command)                     &&
-                     (command->line == 7u)         &&
-                     (command->start_column == 9u) &&
-                     (command->width == 24u)       &&
+    d_tests_check( ( (command)                      &&
+                     (command->line == 7u)          &&
+                     (command->start_column == 9u)  &&
+                     (command->width == 24u)        &&
                      (command->end_column == 32u) ),
                    "a one-line command's place and width");
-    d_tests_check( ( (quoted)                      &&
-                     (quoted->line == 7u)          &&
-                     (quoted->start_column == 20u) &&
+    d_tests_check( ( (quoted)                       &&
+                     (quoted->line == 7u)           &&
+                     (quoted->start_column == 20u)  &&
                      (quoted->width == 12u) ),
                    "an argument's place and width, quotes and all");
-    d_tests_check( ( (spanning)                     &&
-                     (spanning->line == 12u)        &&
-                     (spanning->start_column == 5u) &&
+    d_tests_check( ( (spanning)                      &&
+                     (spanning->line == 12u)         &&
+                     (spanning->start_column == 5u)  &&
                      (spanning->width == 23u) ),
                    "a command spanning lines is measured on its first");
     d_node_tree_free(tree);
@@ -575,30 +572,30 @@ d_tests_relocation(void)
                                NULL);
 
     d_tests_check( (d_node_at(tree,
-                              first)->attribute_count == 4u) &&
+                              first)->attribute_count == 4u)  &&
                    d_tests_is(tree,
                               first,
                               "path",
-                              "a/b.cmake") &&
+                              "a/b.cmake")                    &&
                    d_tests_is(tree,
                               first,
                               "top",
-                              "tools") &&
+                              "tools")                        &&
                    d_tests_is(tree,
                               first,
                               "lang",
-                              "cmake") &&
+                              "cmake")                        &&
                    d_tests_is(tree,
                               first,
                               "generated",
                               ""),
                    "every attribute of a relocated run is kept");
     d_tests_check( (d_node_at(tree,
-                              second)->attribute_count == 2u) &&
+                              second)->attribute_count == 2u)  &&
                    d_tests_is(tree,
                               second,
                               "name",
-                              "set") &&
+                              "set")                           &&
                    d_tests_is(tree,
                               second,
                               "depth",
@@ -732,16 +729,16 @@ d_tests_banner(
     d_tests_check(d_tests_is(tree,
                              file,
                              "top",
-                             "tools") &&
+                             "tools")           &&
                   d_tests_is(tree,
                              file,
                              "root",
-                             "build/cmake") &&
+                             "build/cmake")     &&
                   d_tests_is(tree,
                              file,
                              "path",
                              "config/testing/djinterp/tools/dawk/"
-                             "CMakeLists.txt") &&
+                             "CMakeLists.txt")  &&
                   d_tests_is(tree,
                              file,
                              "name",
@@ -770,18 +767,18 @@ d_tests_banner(
         }
     }
 
-    d_tests_check( (tag != D_DSS_NO_INDEX) &&
+    d_tests_check( (tag != D_DSS_NO_INDEX)  &&
                    (strcmp(d_node_text(tree,
                                        d_node_at(tree,
                                                  tag)->text),
-                           "tools") == 0) &&
+                           "tools") == 0)   &&
                    (d_node_at(tree,
                               tag)->start_column == 13u),
                    "the title's tag, where C's would be");
-    d_tests_check( (fields == 5u) &&
-                   (close != D_DSS_NO_INDEX) &&
+    d_tests_check( (fields == 5u)                   &&
+                   (close != D_DSS_NO_INDEX)        &&
                    (d_node_at(tree,
-                              close)->line == 10u) &&
+                              close)->line == 10u)  &&
                    d_tests_is(tree,
                               close,
                               "position",

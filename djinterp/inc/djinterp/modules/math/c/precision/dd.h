@@ -37,9 +37,9 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own: every function is a constant expression from C++14. Its
-* bounds need double evaluated in double: on a 32-bit x87, build with -msse2
-* -mfpmath=sse.
+*   None: no knob of its own changes it. Every function is a constant
+* expression from C++14. Its bounds need double evaluated in double: on a
+* 32-bit x87, build with -msse2 -mfpmath=sse.
 *
 *
 * path:      /inc/djinterp/modules/math/c/precision/dd.h

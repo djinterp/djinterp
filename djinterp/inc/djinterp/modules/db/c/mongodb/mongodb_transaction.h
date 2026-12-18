@@ -96,6 +96,7 @@ D_EXTERN_C_BEGIN
 int d_mongodb_begin_transaction(
     struct dj_mongodb* _db
 ) D_NOTHROW;
+
 int d_mongodb_begin_transaction_with(
     struct dj_mongodb* _db,
     const char*        _options
@@ -114,6 +115,7 @@ int d_mongodb_begin_transaction_with(
 int d_mongodb_commit(
     struct dj_mongodb* _db
 ) D_NOTHROW;
+
 int d_mongodb_rollback(
     struct dj_mongodb* _db
 ) D_NOTHROW;
@@ -126,6 +128,7 @@ int d_mongodb_rollback(
 bool d_mongodb_in_transaction(
     const struct dj_mongodb* _db
 ) D_NOTHROW;
+
 bool d_mongodb_in_failed_transaction(
     const struct dj_mongodb* _db
 ) D_NOTHROW;

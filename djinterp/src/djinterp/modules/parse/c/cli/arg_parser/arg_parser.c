@@ -852,8 +852,8 @@ d_arg_internal_parser_run_with(
              : status;
 
     // both flags, joined
-    if ( (status == D_ARG_OK)          &&
-         (_command->help != NULL)      &&
+    if ( (status == D_ARG_OK)      &&
+         (_command->help != NULL)  &&
          (_command->help_all != NULL) )
     {
         status = d_arg_buffer_append_cstr(_text,
@@ -916,8 +916,8 @@ d_arg_failure_simple(
     void*                        _context
 )
 {
-    const bool           setting = ( (_error != NULL)                        &&
-                                     (_error->status == D_ARG_ERROR_SETTING) &&
+    const bool           setting = ( (_error != NULL)                         &&
+                                     (_error->status == D_ARG_ERROR_SETTING)  &&
                                      (_error->message != NULL) );
     struct dj_arg_buffer text    = D_ARG_BUFFER_INIT;
     int                  status  =

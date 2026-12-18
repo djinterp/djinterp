@@ -45,13 +45,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it; below C++11 it is empty.
+*   None: no knob of its own changes it. Below C++11 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/meta/lookup.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.05
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -236,8 +236,7 @@ struct DLookupResult
 
     // operator bool
     //   function: the verdict, so a result may be tested directly.
-    D_CONSTEXPR
-    explicit
+    explicit D_CONSTEXPR
     operator bool() const D_NOEXCEPT
     {
         return m_found;

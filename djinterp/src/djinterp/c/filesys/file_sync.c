@@ -29,8 +29,8 @@
 // FILE-LOCAL DEFINITIONS
 //==============================================================================
 
-#if ( (!D_FILE_BACKEND_IS_STDC) &&                                             \
-      (D_CFG_IS_OFF(D_CFG_FILE_HAS_WIN32)) &&                                  \
+#if ( (!D_FILE_BACKEND_IS_STDC)             &&                                 \
+      (D_CFG_IS_OFF(D_CFG_FILE_HAS_WIN32))  &&                                 \
       (D_INTERNAL_FILE_SYNC_FULL == 1) )
 
 // D_INTERNAL_SYNC_F_FULLFSYNC
@@ -73,8 +73,8 @@ d_internal_sync_lost(
     int _code
 )
 {
-    return ( (_code == EIO)    ||
-             (_code == ENOSPC) ||
+    return ( (_code == EIO)     ||
+             (_code == ENOSPC)  ||
              (_code == D_INTERNAL_SYNC_EDQUOT) );
 }
 

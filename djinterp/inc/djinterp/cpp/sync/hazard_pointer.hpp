@@ -39,13 +39,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/cpp/sync/hazard_pointer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.07
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -626,15 +626,13 @@ public:
         for (unsigned i = 0;
              i < _max_retries; ++i)
         {
-            Type* ptr = _source.load(
-                std::memory_order_acquire);
+            Type* ptr = _source.load(std::memory_order_acquire);
 
             m_guard.protect(
                 static_cast<void*>(ptr));
 
             // re-read and validate
-            Type* reread = _source.load(
-                std::memory_order_acquire);
+            Type* reread = _source.load(std::memory_order_acquire);
 
             if (reread == ptr)
             {

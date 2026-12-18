@@ -74,13 +74,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it; below C++11 it is empty.
+*   None: no knob of its own changes it. Below C++11 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/meta/memory_discipline.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -236,8 +236,8 @@ discipline_allocates(
     DMemoryDiscipline::value _d
 ) noexcept
 {
-    return ( ( _d == DMemoryDiscipline::individual ) ||
-             ( _d == DMemoryDiscipline::pooled )     ||
+    return ( ( _d == DMemoryDiscipline::individual )  ||
+             ( _d == DMemoryDiscipline::pooled )      ||
              ( _d == DMemoryDiscipline::arena ) );
 }
 
@@ -322,8 +322,8 @@ discipline_siting_consistent(
     DStorageDuration::value  _s
 ) noexcept
 {
-    return ( ( discipline_implies_siting(_d) == DStorageDuration::unknown ) ||
-             ( is_unknown_storage(_s) )                                     ||
+    return ( ( discipline_implies_siting(_d) == DStorageDuration::unknown )  ||
+             ( is_unknown_storage(_s) )                                      ||
              ( discipline_implies_siting(_d) == DStorageDuration::static_storage
                    ? has_static_storage_component(_s)
                    : has_dynamic_storage_component(_s) ) );

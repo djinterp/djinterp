@@ -819,9 +819,9 @@ d_parsegen_tables_write(
     size_t*                          _size
 )
 {
-    if ( (!_tables) ||
-         (!_arena)  ||
-         (!_bytes)  ||
+    if ( (!_tables)  ||
+         (!_arena)   ||
+         (!_bytes)   ||
          (!_size) )
     {
         return -1;
@@ -973,8 +973,8 @@ d_parsegen_lr_io_internal_monotone(
     uint32_t        _total
 )
 {
-    if ( (!_index)                  ||
-         (_index[0] != 0u)          ||
+    if ( (!_index)          ||
+         (_index[0] != 0u)  ||
          (_index[_count] != _total) )
     {
         return 0;
@@ -1051,20 +1051,20 @@ d_parsegen_lr_io_internal_read_header(
     _counts->gotos            = d_parsegen_lr_io_internal_r32(_bytes);
 
     // every count must leave room for what it implies, and none may wrap
-    return ( (_bytes->ok)                                                 &&
-             (_tables->kind <= D_PARSEGEN_LR_LR0)                         &&
-             (_tables->terminal_count >= 1u)                              &&
-             (_tables->symbol_count > _tables->terminal_count)            &&
-             (_tables->symbol_count < 0x10000000u)                        &&
-             (_tables->start_count >= 1u)                                 &&
-             (_tables->production_count >= _tables->start_count)          &&
-             (_tables->production_count < 0x10000000u)                    &&
-             (_tables->state_count >= _tables->start_count)               &&
-             (_tables->state_count < 0x10000000u)                         &&
-             (_tables->undeclared_count <= _tables->conflict_count)       &&
-             (_tables->conflict_count < 0x10000000u)                      &&
-             (_tables->names_size >= 1u)                                  &&
-             ((size_t)_tables->names_size <= _bytes->size - _bytes->at)   &&
+    return ( (_bytes->ok)                                                &&
+             (_tables->kind <= D_PARSEGEN_LR_LR0)                        &&
+             (_tables->terminal_count >= 1u)                             &&
+             (_tables->symbol_count > _tables->terminal_count)           &&
+             (_tables->symbol_count < 0x10000000u)                       &&
+             (_tables->start_count >= 1u)                                &&
+             (_tables->production_count >= _tables->start_count)         &&
+             (_tables->production_count < 0x10000000u)                   &&
+             (_tables->state_count >= _tables->start_count)              &&
+             (_tables->state_count < 0x10000000u)                        &&
+             (_tables->undeclared_count <= _tables->conflict_count)      &&
+             (_tables->conflict_count < 0x10000000u)                     &&
+             (_tables->names_size >= 1u)                                 &&
+             ((size_t)_tables->names_size <= _bytes->size - _bytes->at)  &&
              ((_tables->flags & ~(uint32_t)D_PARSEGEN_TABLES_BYTES) == 0u) )
            ? 1
            : 0;
@@ -1253,16 +1253,16 @@ d_parsegen_lr_io_internal_read_actions(
         const uint32_t kind     = packed & 0xFFFFu;
         const uint32_t length   = packed >> 16;
 
-        if ( (terminal >= _tables->terminal_count)                        ||
-             (kind > (uint32_t)D_PARSEGEN_ACTION_ACCEPT)                  ||
+        if ( (terminal >= _tables->terminal_count)                   ||
+             (kind > (uint32_t)D_PARSEGEN_ACTION_ACCEPT)             ||
              ( (kind == (uint32_t)D_PARSEGEN_ACTION_SHIFT) &&
-               (value >= _tables->state_count) )                          ||
+               (value >= _tables->state_count) )                     ||
              ( (kind == (uint32_t)D_PARSEGEN_ACTION_ACCEPT) &&
-               (value >= _tables->start_count) )                          ||
+               (value >= _tables->start_count) )                     ||
              ( (kind == (uint32_t)D_PARSEGEN_ACTION_REDUCE) &&
                ( (value >= _tables->production_count) ||
                  (length > d_parsegen_tables_rhs_length(_tables,
-                                                        value)) ) )       )
+                                                        value)) ) )  )
         {
             return 0;
         }
@@ -1331,18 +1331,18 @@ d_parsegen_lr_io_internal_read_states(
                                          s + 1u,
                                          _counts->actions + 1u);
 
-    if ( (!_bytes->ok)                                                     ||
-         (_counts->kernels > 0x7FFFFFFFu)                                  ||
+    if ( (!_bytes->ok)                                                ||
+         (_counts->kernels > 0x7FFFFFFFu)                             ||
          (!d_parsegen_lr_io_internal_monotone(_tables->kernel_index,
                                               s,
-                                              _counts->kernels))           ||
+                                              _counts->kernels))      ||
          (!d_parsegen_lr_io_internal_monotone(_tables->action_index,
                                               s,
-                                              _counts->actions))           ||
+                                              _counts->actions))      ||
          (!d_parsegen_lr_io_internal_read_actions(_bytes,
                                                   _arena,
                                                   _tables,
-                                                  _counts->actions))       )
+                                                  _counts->actions))  )
     {
         return 0;
     }
@@ -1372,11 +1372,11 @@ d_parsegen_lr_io_internal_read_states(
 
     _tables->gotos = (const struct dj_parsegen_goto*)(const void*)gotos;
 
-    if ( (!_bytes->ok)                                                     ||
-         (_counts->gotos > 0x7FFFFFFFu)                                    ||
+    if ( (!_bytes->ok)                                          ||
+         (_counts->gotos > 0x7FFFFFFFu)                         ||
          (!d_parsegen_lr_io_internal_monotone(_tables->goto_index,
                                               s,
-                                              _counts->gotos))             )
+                                              _counts->gotos))  )
     {
         return 0;
     }
@@ -1384,9 +1384,9 @@ d_parsegen_lr_io_internal_read_states(
     // each goto: a nonterminal, and a state of the tables
     for (uint32_t at = 0u; at < _counts->gotos; at++)
     {
-        if ( (gotos[2u * at] < _tables->terminal_count)       ||
-             (gotos[2u * at] >= _tables->symbol_count)        ||
-             (gotos[(2u * at) + 1u] >= s)                     )
+        if ( (gotos[2u * at] < _tables->terminal_count)  ||
+             (gotos[2u * at] >= _tables->symbol_count)   ||
+             (gotos[(2u * at) + 1u] >= s)                )
         {
             return 0;
         }
@@ -1456,12 +1456,12 @@ d_parsegen_lr_io_internal_read_rest(
     {
         const uint32_t* const c = &raw[6u * at];
 
-        if ( (c[0] >= _tables->state_count)                             ||
-             (c[1] >= _tables->terminal_count)                          ||
-             (c[2] >= _tables->production_count)                        ||
+        if ( (c[0] >= _tables->state_count)           ||
+             (c[1] >= _tables->terminal_count)        ||
+             (c[2] >= _tables->production_count)      ||
              ( (c[3] != D_PARSEGEN_LR_NONE) &&
-               (c[3] >= _tables->production_count) )                    ||
-             (c[5] > 1u)                                                )
+               (c[3] >= _tables->production_count) )  ||
+             (c[5] > 1u)                              )
         {
             return 0;
         }
@@ -1501,8 +1501,8 @@ d_parsegen_tables_read(
               8u)
         : NULL;
 
-    if ( (!_bytes)  ||
-         (!_tables) ||
+    if ( (!_bytes)   ||
+         (!_tables)  ||
          (!tables) )
     {
         return -1;
@@ -1535,24 +1535,24 @@ d_parsegen_tables_read(
     }
 
     // the header, then every array in order, each checked as read
-    if ( (!bytes.ok)                                            ||
+    if ( (!bytes.ok)                                             ||
          (!d_parsegen_lr_io_internal_read_header(&bytes,
                                                  tables,
-                                                 &counts))      ||
+                                                 &counts))       ||
          (!d_parsegen_lr_io_internal_read_symbols(&bytes,
                                                   _arena,
-                                                  tables))      ||
+                                                  tables))       ||
          (!d_parsegen_lr_io_internal_read_productions(&bytes,
                                                       _arena,
                                                       tables,
-                                                      &counts)) ||
+                                                      &counts))  ||
          (!d_parsegen_lr_io_internal_read_states(&bytes,
                                                  _arena,
                                                  tables,
-                                                 &counts))      ||
+                                                 &counts))       ||
          (!d_parsegen_lr_io_internal_read_rest(&bytes,
                                                _arena,
-                                               tables))         )
+                                               tables))          )
     {
         (void)d_parse_diag_emit(_diag,
                                 (int)D_PARSE_SEVERITY_ERROR,

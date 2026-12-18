@@ -49,14 +49,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own: cfg_pool.h's and cfg_arena.h's knobs, as the kernels read
-* them.
+*   None: no knob of its own changes it. The knobs that reach it are
+* cfg_pool.h's and cfg_arena.h's, as the kernels read them.
 *
 *
 * path:      /inc/djinterp/cpp/memory/pool_allocator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -207,8 +207,8 @@ public:
                       _align);
         }
 
-        if ( (m_ready) &&
-             (_bytes <= ::d_pool_slot_size(&m_pool)) &&
+        if ( (m_ready)                                &&
+             (_bytes <= ::d_pool_slot_size(&m_pool))  &&
              (_align <= ::d_pool_slot_align(&m_pool)) )
         {
             return ::d_pool_acquire(&m_pool);

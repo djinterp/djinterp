@@ -30,13 +30,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it, and it compiles at every level.
+*   None: no knob of its own changes it. It compiles at every level.
 *
 *
 * path:      /inc/djinterp/cpp/meta/write_only.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 #ifndef DJINTERP_META_WRITE_ONLY_HPP
@@ -58,8 +58,7 @@ struct DWriteOnly
 
     // name
     //   function: the capability's stable spelling.
-    static
-    D_CONSTEXPR
+    static D_CONSTEXPR
     const char* name() D_NOEXCEPT
     {
         return "write_only";

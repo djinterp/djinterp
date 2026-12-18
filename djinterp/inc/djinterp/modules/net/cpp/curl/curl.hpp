@@ -53,7 +53,7 @@
 * path:      /inc/djinterp/modules/net/cpp/curl/curl.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.16
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -143,8 +143,7 @@ D_NAMESPACE(D_KEYWORD_CURL)
  *         libcurl, is unsupported_protocol, and INVALID_ARGUMENT, a field the
  *         binding refuses, is unknown.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DTransportError::value
 to_transport_error(
     ::dj_curl_error _status
@@ -232,8 +231,7 @@ struct DFeature
  *
  * @return true when a libcurl is loaded.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 bool
 available() D_NOEXCEPT
 {
@@ -245,8 +243,7 @@ available() D_NOEXCEPT
  *
  * @return the text, such as "8.5.0"; "" without libcurl.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 const char*
 version_string() D_NOEXCEPT
 {
@@ -261,8 +258,7 @@ version_string() D_NOEXCEPT
  * @return 0xMMmmpp: the major, minor and patch versions a byte each; 0 without
  *         libcurl.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 re_std::uint32_t
 version_number() D_NOEXCEPT
 {
@@ -276,8 +272,7 @@ version_number() D_NOEXCEPT
  * @return true when it does; false without libcurl, and for a feature the
  *         build's headers predate.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 bool
 supports(
     DFeature::value _feature
@@ -291,8 +286,7 @@ supports(
  *
  * @return true when it does.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 bool
 supports_ssl() D_NOEXCEPT
 {
@@ -304,8 +298,7 @@ supports_ssl() D_NOEXCEPT
  *
  * @return true when it does.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 bool
 supports_http2() D_NOEXCEPT
 {
@@ -318,8 +311,7 @@ supports_http2() D_NOEXCEPT
  * @param[in] _code  libcurl's code.
  * @return the text; "" without libcurl.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 const char*
 error_message(
     int _code
@@ -405,8 +397,7 @@ NS_INTERNAL
      * @return none when libcurl initialized; the failure otherwise, the same on
      *         every call.
      */
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     DTransportError::value
     global_error() D_NOEXCEPT
     {
@@ -424,8 +415,7 @@ NS_END  // internal
  *
  * @return true when the global state is initialized.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 bool
 ensure_global() D_NOEXCEPT
 {
@@ -898,8 +888,7 @@ NS_INTERNAL
      * @param[in] _fields   its fields, as c_fields made them.
      * @return the record, valid while both are unchanged.
      */
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     ::dj_curl_request
     c_request(
         const DRequest&                       _request,
@@ -926,8 +915,7 @@ NS_INTERNAL
      *         or less is none, an empty user agent the default, an empty proxy
      *         the environment's, and bypass_proxy no proxy at all.
      */
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     ::dj_curl_options
     c_options(
         const DOptions& _options
@@ -973,8 +961,7 @@ NS_INTERNAL
      *                        given.
      * @return the sink, valid while `_state` is.
      */
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     ::dj_curl_sink
     c_sink(
         DStreamState& _state
@@ -1052,8 +1039,7 @@ NS_END  // internal
  * @throws whatever `_sink` threw, rethrown once the transfer has ended and
  *         been cleaned up; and std::bad_alloc.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DTransportError::value
 perform_stream(
     const DRequest&  _request,
@@ -1114,8 +1100,7 @@ perform_stream(
  *         perform_stream fills them, and the body when error is none.
  * @throws whatever perform_stream throws.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DResponse
 perform(
     const DRequest& _request,

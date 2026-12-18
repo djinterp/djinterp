@@ -88,16 +88,16 @@ bool parity_same(std::size_t                  _run,
     const int  cpp_state = static_cast<int>(_cpp.state());
     const int  c_state   = static_cast<int>(d_test_thread_state(_c));
     const bool same      =
-        ( (cpp_state == c_state) &&
-          (_cpp.joinable() == d_test_thread_joinable(_c)) &&
-          (_cpp.completed() == d_test_thread_completed(_c)) &&
-          (_cpp.failed() == d_test_thread_failed(_c)) &&
+        ( (cpp_state == c_state)                             &&
+          (_cpp.joinable() == d_test_thread_joinable(_c))    &&
+          (_cpp.completed() == d_test_thread_completed(_c))  &&
+          (_cpp.failed() == d_test_thread_failed(_c))        &&
           ( (_cpp.started_at() == dt::DTestThread::time_point()) ==
-            (d_test_thread_started_at_ns(_c) == 0u) ) &&
+            (d_test_thread_started_at_ns(_c) == 0u) )        &&
           ( (_cpp.stopped_at() == dt::DTestThread::time_point()) ==
-            (d_test_thread_stopped_at_ns(_c) == 0u) ) &&
+            (d_test_thread_stopped_at_ns(_c) == 0u) )        &&
           ( (_cpp.stopped_at() == dt::DTestThread::time_point()) ||
-            (_cpp.started_at() <= _cpp.stopped_at()) ) &&
+            (_cpp.started_at() <= _cpp.stopped_at()) )       &&
           ( (_cpp.exception() != nullptr) == _cpp.failed() ) );
 
     if (!same)

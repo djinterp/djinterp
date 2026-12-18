@@ -170,8 +170,8 @@ d_parsegen_lr_internal_reductions(
 
         // the item's lookahead: the FOLLOW of every goto it looks back to
         for (;
-             ( (at < _lalr->lookback_count)          &&
-               (_lalr->lookback[at].state == _state) &&
+             ( (at < _lalr->lookback_count)           &&
+               (_lalr->lookback[at].state == _state)  &&
                (_lalr->lookback[at].item == item) );
              at++)
         {
@@ -323,10 +323,10 @@ d_parsegen_lr_internal_actions(
                                                 a->states + 1u,
                                                 4u);
 
-    if ( (!_result->action_index)                                       ||
+    if ( (!_result->action_index)                              ||
          (d_parsegen_termset_alloc(&set,
                                    _build->scratch,
-                                   _build->g.terminals) != 0)           ||
+                                   _build->g.terminals) != 0)  ||
          (d_parsegen_lr_internal_vec_init(
               _build,
               &_result->actions,
@@ -667,10 +667,10 @@ d_parsegen_lr_internal_has_conflict(
     // the same conflict, in a state of the same core
     for (uint32_t at = 0u; at < _exact->conflicts.count; at++)
     {
-        if ( (_exact->automaton->core[list[at].state] == _conflict->state) &&
-             (list[at].terminal == _conflict->terminal)                    &&
-             (list[at].first == _conflict->first)                          &&
-             (list[at].second == _conflict->second)                        )
+        if ( (_exact->automaton->core[list[at].state] == _conflict->state)  &&
+             (list[at].terminal == _conflict->terminal)                     &&
+             (list[at].first == _conflict->first)                           &&
+             (list[at].second == _conflict->second)                         )
         {
             return 1;
         }
@@ -726,9 +726,9 @@ d_parsegen_lr_internal_exact(
                                              &lr0,
                                              &split,
                                              &lalr,
-                                             &exact) == 0)      &&
+                                             &exact) == 0)  &&
           (d_parsegen_lr_internal_actions(_build,
-                                          &exact) == 0)         &&
+                                          &exact) == 0)     &&
           (d_parsegen_lr_internal_conflicts(_build,
                                             &exact) == 0) );
 
@@ -831,8 +831,8 @@ d_parsegen_lr_internal_structure(
             sizeof(struct dj_parsegen_goto),
             8u);
 
-    if ( (!items)      ||
-         (!goto_index) ||
+    if ( (!items)       ||
+         (!goto_index)  ||
          (!gotos) )
     {
         return d_parsegen_lr_internal_fail(
@@ -961,17 +961,17 @@ d_parsegen_lr_internal_copy_grammar(
                                                      4u);
 
     // every copy must have been made
-    return ( (t->names != NULL)               &&
-             (t->symbol_name != NULL)         &&
-             (t->symbol_flags != NULL)        &&
-             (t->production_lhs != NULL)      &&
-             (t->production_rhs != NULL)      &&
-             (t->rhs != NULL)                 &&
-             (t->production_handle != NULL)   &&
-             (t->production_priority != NULL) &&
-             (t->production_offset != NULL)   &&
-             (t->production_length != NULL)   &&
-             (t->production_source != NULL)   &&
+    return ( (t->names != NULL)                &&
+             (t->symbol_name != NULL)          &&
+             (t->symbol_flags != NULL)         &&
+             (t->production_lhs != NULL)       &&
+             (t->production_rhs != NULL)       &&
+             (t->rhs != NULL)                  &&
+             (t->production_handle != NULL)    &&
+             (t->production_priority != NULL)  &&
+             (t->production_offset != NULL)    &&
+             (t->production_length != NULL)    &&
+             (t->production_source != NULL)    &&
              (t->start_symbol != NULL) )
            ? 0
            : -1;
@@ -1068,14 +1068,14 @@ d_parsegen_lr_internal_finalize(
     t->conflicts           = *_conflicts;
 
     // every copy must have been made, and the structure with them
-    if ( (copied != 0)                                   ||
-         (!t->start_state)                               ||
-         (!t->accept_state)                              ||
-         (!t->action_index)                              ||
-         (!t->actions)                                   ||
-         (!*_conflicts)                                  ||
+    if ( (copied != 0)       ||
+         (!t->start_state)   ||
+         (!t->accept_state)  ||
+         (!t->action_index)  ||
+         (!t->actions)       ||
+         (!*_conflicts)      ||
          ( (g->bytemap != NULL) &&
-           (!t->bytemap) )                               ||
+           (!t->bytemap) )   ||
          (d_parsegen_lr_internal_structure(_build,
                                            a,
                                            t) != 0) )
@@ -1112,8 +1112,8 @@ d_parsegen_lr_internal_names_production(
                                              &end,
                                              10);
 
-        return ( (end != NULL)                                        &&
-                 (*end == '\0')                                       &&
+        return ( (end != NULL)   &&
+                 (*end == '\0')  &&
                  (_tables->production_handle[_production] ==
                   (uint32_t)handle) )
                ? 1
@@ -1497,8 +1497,8 @@ d_parsegen_lr_build(
     struct dj_parse_diag_sink*           _diag
 )
 {
-    if ( (!_grammar) ||
-         (!_arena)   ||
+    if ( (!_grammar)  ||
+         (!_arena)    ||
          (!_tables) )
     {
         return -1;
@@ -1536,24 +1536,24 @@ d_parsegen_lr_build(
 
     // the grammar, then the automaton and its lookaheads, then the actions and
     // their conflicts
-    if ( (d_parsegen_lr_internal_grammar(&build) != 0)            ||
+    if ( (d_parsegen_lr_internal_grammar(&build) != 0)      ||
          (d_parsegen_lr_internal_vec_init(&build,
                                           &build.closure,
                                           4u,
-                                          256u) != 0)             ||
+                                          256u) != 0)       ||
          ((build.stamp = (uint32_t*)d_parsegen_lr_internal_alloc(
                              &build,
                              build.g.symbols - build.g.terminals,
-                             4u)) == NULL)                        ||
+                             4u)) == NULL)                  ||
          (d_parsegen_lr_internal_lookaheads(&build,
                                             &lr0,
                                             &split,
                                             &lalr,
-                                            &result) != 0)        ||
+                                            &result) != 0)  ||
          (d_parsegen_lr_internal_actions(&build,
-                                         &result) != 0)           ||
+                                         &result) != 0)     ||
          (d_parsegen_lr_internal_conflicts(&build,
-                                           &result) != 0)         )
+                                           &result) != 0)   )
     {
         return -1;
     }
@@ -1571,18 +1571,17 @@ d_parsegen_lr_build(
         return -1;
     }
 
-    tables->undeclared_count =
-        d_parsegen_lr_internal_declarations(&build,
-                                            tables,
-                                            conflicts);
+    tables->undeclared_count = d_parsegen_lr_internal_declarations(&build,
+                                                                   tables,
+                                                                   conflicts);
 
     d_parsegen_lr_internal_report(&build,
                                   tables);
 
     // an undeclared conflict fails the build unless it is not strict
-    if ( (tables->undeclared_count > 0u)                                 &&
-         (_options != NULL)                                              &&
-         ((_options->flags & D_PARSEGEN_LR_STRICT) != 0u)                )
+    if ( (tables->undeclared_count > 0u)                   &&
+         (_options != NULL)                                &&
+         ((_options->flags & D_PARSEGEN_LR_STRICT) != 0u)  )
     {
         return -1;
     }
@@ -1613,8 +1612,8 @@ d_parsegen_lr_internal_same_words(
         return true;
     }
 
-    return ( (_a != NULL)                    &&
-             (_b != NULL)                    &&
+    return ( (_a != NULL)  &&
+             (_b != NULL)  &&
              (memcmp(_a,
                      _b,
                      (size_t)_count * 4u) == 0) );
@@ -1643,13 +1642,13 @@ d_parsegen_lr_internal_same(
     *_what = "their counts";
 
     // another grammar, or another shape, is not the same
-    if ( (_tables->grammar_hash != _g->hash)                      ||
-         (_tables->terminal_count != _g->terminals)               ||
-         (_tables->symbol_count != _g->symbols)                   ||
-         (_tables->production_count != P)                         ||
-         (_tables->start_count != _g->start_count)                ||
-         (_tables->names_size != _g->names_size)                  ||
-         (bytes != (_g->bytemap != NULL))                         )
+    if ( (_tables->grammar_hash != _g->hash)         ||
+         (_tables->terminal_count != _g->terminals)  ||
+         (_tables->symbol_count != _g->symbols)      ||
+         (_tables->production_count != P)            ||
+         (_tables->start_count != _g->start_count)   ||
+         (_tables->names_size != _g->names_size)     ||
+         (bytes != (_g->bytemap != NULL))            )
     {
         return false;
     }
@@ -1659,13 +1658,13 @@ d_parsegen_lr_internal_same(
     if ( ( (_g->names_size > 0u)                                    &&
            (memcmp(_tables->names,
                    _g->names,
-                   _g->names_size) != 0) )                             ||
+                   _g->names_size) != 0) )                  ||
          (!d_parsegen_lr_internal_same_words(_tables->symbol_name,
                                              _g->name,
-                                             _g->symbols))             ||
+                                             _g->symbols))  ||
          (memcmp(_tables->symbol_flags,
                  _g->flags,
-                 _g->symbols) != 0)                                    )
+                 _g->symbols) != 0)                         )
     {
         return false;
     }
@@ -1675,28 +1674,28 @@ d_parsegen_lr_internal_same(
     // the productions, word by word
     if ( (!d_parsegen_lr_internal_same_words(_tables->production_lhs,
                                              _g->lhs,
-                                             P))                           ||
+                                             P))                 ||
          (!d_parsegen_lr_internal_same_words(_tables->production_rhs,
                                              _g->rhs_index,
-                                             P + 1u))                      ||
+                                             P + 1u))            ||
          (!d_parsegen_lr_internal_same_words(_tables->rhs,
                                              _g->rhs,
-                                             _g->rhs_index[P]))            ||
+                                             _g->rhs_index[P]))  ||
          (!d_parsegen_lr_internal_same_words(_tables->production_handle,
                                              _g->handle,
-                                             P))                           ||
+                                             P))                 ||
          (!d_parsegen_lr_internal_same_words(_tables->production_priority,
                                              _g->priority,
-                                             P))                           ||
+                                             P))                 ||
          (!d_parsegen_lr_internal_same_words(_tables->production_offset,
                                              _g->offset,
-                                             P))                           ||
+                                             P))                 ||
          (!d_parsegen_lr_internal_same_words(_tables->production_length,
                                              _g->length,
-                                             P))                           ||
+                                             P))                 ||
          (!d_parsegen_lr_internal_same_words(_tables->production_source,
                                              _g->source,
-                                             P))                           )
+                                             P))                 )
     {
         return false;
     }
@@ -1734,8 +1733,8 @@ d_parsegen_tables_check(
     struct dj_parse_diag_sink*        _diag
 )
 {
-    if ( (!_tables)  ||
-         (!_grammar) ||
+    if ( (!_tables)   ||
+         (!_grammar)  ||
          (!_scratch) )
     {
         return -1;
@@ -1874,8 +1873,8 @@ d_parsegen_tables_terminal_of_byte(
     unsigned char                    _byte
 )
 {
-    if ( (!_tables)          ||
-         (!_tables->bytemap) ||
+    if ( (!_tables)           ||
+         (!_tables->bytemap)  ||
          (_tables->bytemap[_byte] == 0xFFFFu) )
     {
         return D_PARSEGEN_LR_NONE;
@@ -2028,8 +2027,8 @@ d_parsegen_tables_key(
 
     // each start name, and a separator after it
     for (uint32_t index = 0u;
-         ( (_options != NULL)         &&
-           (_options->starts != NULL) &&
+         ( (_options != NULL)          &&
+           (_options->starts != NULL)  &&
            (index < _options->start_count) );
          index++)
     {

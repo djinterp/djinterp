@@ -126,6 +126,7 @@ int d_internal_postgres_result(
     const PGconn*   _db,
     const PGresult* _result
 );
+
 /**
  * @brief Settles a result libpq handed back: ends a COPY it started, and
  *        reads what it comes to.
@@ -144,11 +145,13 @@ int d_internal_postgres_take(
     PGresult*  _result,
     PGresult** _out
 );
+
 // the layer's result for how formatting ended: 0, or 53200, or
 // D_DB_INVALID_ARGUMENT for a format or value the formatter would not write
 int d_internal_postgres_format_result(
     enum dj_internal_db_format_status _state
 );
+
 // COPY - _copying says whether a result's status starts a COPY with the
 // client; _end_copy abandons that COPY, and every one the SQL starts after
 // it, reading every result to the last, so that the connection takes a
@@ -156,10 +159,12 @@ int d_internal_postgres_format_result(
 bool d_internal_postgres_copying(
     ExecStatusType _status
 );
+
 void d_internal_postgres_end_copy(
     PGconn*        _db,
     ExecStatusType _status
 );
+
 // pipelined - whether the connection is in pipeline mode, a failure having
 // aborted it or not; false wherever the libpq compiled against or loaded has
 // no pipelines (d_postgres_client_supports)
@@ -180,9 +185,11 @@ int d_internal_postgres_answer(
     const PGconn* _db,
     int           _result
 );
+
 void d_internal_postgres_heard(
     const PGconn* _db
 );
+
 bool d_internal_postgres_answered(
     const PGconn* _db,
     int           _result
@@ -225,17 +232,21 @@ int d_internal_postgres_ready(
 // it off, and turning it off then clears no failure's message, as libpq 15
 // and later would once every result is read.
 double d_internal_postgres_now(void);
+
 int d_internal_postgres_pend(
     int                   _socket,
     unsigned              _events,
     struct dj_db_pending* _pending
 );
+
 void d_internal_postgres_settled(
     struct dj_db_pending* _pending
 );
+
 bool d_internal_postgres_nonblocking_on(
     PGconn* _db
 );
+
 /**
  * @brief Writes what libpq holds of a send, as far as the socket takes it.
  *
@@ -258,6 +269,7 @@ int d_internal_postgres_flush(
     bool                  _turned_on,
     struct dj_db_pending* _pending
 );
+
 /**
  * @brief Reads what the server has sent, and says whether the next result
  *        has arrived.
@@ -285,6 +297,7 @@ int d_internal_postgres_arrived(
 bool d_internal_postgres_name_ok(
     const char* _name
 );
+
 bool d_internal_postgres_schema_ok(
     const char* _schema
 );
@@ -302,11 +315,13 @@ bool d_internal_postgres_quote_name(
     struct dj_internal_db_buffer* _out,
     const char*                   _name
 );
+
 bool d_internal_postgres_quote_value(
     void*                         _context,
     struct dj_internal_db_buffer* _out,
     const char*                   _text
 );
+
 struct dj_internal_db_quoting d_internal_postgres_quoting(
     PGconn* _db
 );
@@ -373,6 +388,7 @@ int d_internal_postgres_send(
     const char* _sql,
     PGresult**  _rows
 );
+
 /**
  * @brief Formats a statement and sends it, as d_internal_postgres_send.
  *
@@ -388,6 +404,7 @@ int d_internal_postgres_vrun(
     const char* _format,
     va_list     _args
 );
+
 // as d_internal_postgres_vrun, taking the arguments directly
 int d_internal_postgres_run(
     PGconn*     _db,
@@ -413,42 +430,49 @@ int d_internal_postgres_vquery(
     const char* _format,
     va_list     _args
 );
+
 int d_internal_postgres_query(
     PGconn*     _db,
     char**      _value,
     const char* _format,
     ...
 );
+
 int d_internal_postgres_vquery_int64(
     PGconn*     _db,
     int64_t*    _value,
     const char* _format,
     va_list     _args
 );
+
 int d_internal_postgres_query_int64(
     PGconn*     _db,
     int64_t*    _value,
     const char* _format,
     ...
 );
+
 int d_internal_postgres_vquery_double(
     PGconn*     _db,
     double*     _value,
     const char* _format,
     va_list     _args
 );
+
 int d_internal_postgres_vquery_bool(
     PGconn*     _db,
     bool*       _value,
     const char* _format,
     va_list     _args
 );
+
 int d_internal_postgres_query_bool(
     PGconn*     _db,
     bool*       _value,
     const char* _format,
     ...
 );
+
 int d_internal_postgres_vchanges(
     PGconn*     _db,
     int64_t*    _changes,
@@ -465,9 +489,11 @@ int d_internal_postgres_vchanges(
 enum dj_db_type d_internal_postgres_oid_type(
     Oid _oid
 );
+
 const char* d_internal_postgres_oid_name(
     Oid _oid
 );
+
 /**
  * @brief Reads every row of a result into rows, and frees the result.
  *
@@ -494,6 +520,7 @@ bool d_internal_postgres_describe_columns(
     const PGresult*             _result,
     struct dj_internal_db_rows* _builder
 );
+
 bool d_internal_postgres_keep_rows(
     const PGresult*             _result,
     struct dj_internal_db_rows* _builder
@@ -586,6 +613,7 @@ int d_internal_postgres_has(
     const struct dj_internal_postgres_path* _path,
     bool*                                   _exists
 );
+
 /**
  * @brief Lists the objects of a kind, sorted by their names' bytes.
  *
@@ -603,6 +631,7 @@ int d_internal_postgres_list(
     const struct dj_internal_postgres_path* _path,
     struct dj_db_name_list*                 _names
 );
+
 /**
  * @brief Appends a condition placing the catalogue's namespace, aliased n,
  *        at a schema.

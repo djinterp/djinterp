@@ -241,8 +241,8 @@ d_internal_lower_guid(
     size_t      length = _length;
 
     // braces are not part of it
-    if ( (length >= 2u)      &&
-         (from[0] == '{')    &&
+    if ( (length >= 2u)    &&
+         (from[0] == '{')  &&
          (from[length - 1u] == '}') )
     {
         from   += 1;
@@ -414,11 +414,11 @@ d_internal_is_name_start(
 )
 {
     return ( ( (_byte >= 'A') &&
-               (_byte <= 'Z') ) ||
+               (_byte <= 'Z') )  ||
              ( (_byte >= 'a') &&
-               (_byte <= 'z') ) ||
-             (_byte == '_')     ||
-             (_byte == ':')     ||
+               (_byte <= 'z') )  ||
+             (_byte == '_')      ||
+             (_byte == ':')      ||
              (_byte >= 0x80u) );
 }
 
@@ -435,10 +435,10 @@ d_internal_is_name_char(
     unsigned char _byte
 )
 {
-    return ( (d_internal_is_name_start(_byte)) ||
+    return ( (d_internal_is_name_start(_byte))  ||
              ( (_byte >= '0') &&
-               (_byte <= '9') )                ||
-             (_byte == '.')                    ||
+               (_byte <= '9') )                 ||
+             (_byte == '.')                     ||
              (_byte == '-') );
 }
 
@@ -525,8 +525,8 @@ d_internal_reference_length(
     unsigned long code  = 0;
 
     // the reference's digits, up to its `;`
-    while ( (at < _length) &&
-            (_text[at] != ';') &&
+    while ( (at < _length)      &&
+            (_text[at] != ';')  &&
             (code <= 0x10FFFFul) )
     {
         const char digit = _text[at];
@@ -538,14 +538,14 @@ d_internal_reference_length(
         {
             value = digit - '0';
         }
-        else if ( (hex)          &&
-                  (digit >= 'a') &&
+        else if ( (hex)           &&
+                  (digit >= 'a')  &&
                   (digit <= 'f') )
         {
             value = digit - 'a' + 10;
         }
-        else if ( (hex)          &&
-                  (digit >= 'A') &&
+        else if ( (hex)           &&
+                  (digit >= 'A')  &&
                   (digit <= 'F') )
         {
             value = digit - 'A' + 10;
@@ -563,17 +563,17 @@ d_internal_reference_length(
 
     // digits, a `;`, and a character XML allows: no control but tab and
     // the line endings, no surrogate, nothing past Unicode
-    if ( (at == first)          ||
-         (at >= _length)        ||
-         (_text[at] != ';')     ||
-         ( (code < 0x20ul)  &&
-           (code != 0x09ul) &&
-           (code != 0x0Aul) &&
-           (code != 0x0Dul) )   ||
+    if ( (at == first)           ||
+         (at >= _length)         ||
+         (_text[at] != ';')      ||
+         ( (code < 0x20ul)   &&
+           (code != 0x09ul)  &&
+           (code != 0x0Aul)  &&
+           (code != 0x0Dul) )    ||
          ( (code >= 0xD800ul) &&
-           (code <= 0xDFFFul) ) ||
-         (code == 0xFFFEul)     ||
-         (code == 0xFFFFul)     ||
+           (code <= 0xDFFFul) )  ||
+         (code == 0xFFFEul)      ||
+         (code == 0xFFFFul)      ||
          (code > 0x10FFFFul) )
     {
         return 0u;
@@ -656,9 +656,9 @@ d_internal_attributes_problem(
     while (at < _length)
     {
         // space separates attributes
-        if ( (_text[at] == ' ')  ||
-             (_text[at] == '\t') ||
-             (_text[at] == '\r') ||
+        if ( (_text[at] == ' ')   ||
+             (_text[at] == '\t')  ||
+             (_text[at] == '\r')  ||
              (_text[at] == '\n') )
         {
             at++;
@@ -668,11 +668,11 @@ d_internal_attributes_problem(
         const size_t name = at;
 
         // a name runs to `=` or space
-        while ( (at < _length)      &&
-                (_text[at] != '=')  &&
-                (_text[at] != ' ')  &&
-                (_text[at] != '\t') &&
-                (_text[at] != '\r') &&
+        while ( (at < _length)       &&
+                (_text[at] != '=')   &&
+                (_text[at] != ' ')   &&
+                (_text[at] != '\t')  &&
+                (_text[at] != '\r')  &&
                 (_text[at] != '\n') )
         {
             at++;
@@ -710,9 +710,9 @@ d_internal_attributes_problem(
 
         // past the space before `=`
         while ( (at < _length)          &&
-                ( (_text[at] == ' ')  ||
-                  (_text[at] == '\t') ||
-                  (_text[at] == '\r') ||
+                ( (_text[at] == ' ')   ||
+                  (_text[at] == '\t')  ||
+                  (_text[at] == '\r')  ||
                   (_text[at] == '\n') ) )
         {
             at++;
@@ -729,9 +729,9 @@ d_internal_attributes_problem(
 
         // past the space after it
         while ( (at < _length)          &&
-                ( (_text[at] == ' ')  ||
-                  (_text[at] == '\t') ||
-                  (_text[at] == '\r') ||
+                ( (_text[at] == ' ')   ||
+                  (_text[at] == '\t')  ||
+                  (_text[at] == '\r')  ||
                   (_text[at] == '\n') ) )
         {
             at++;
@@ -781,10 +781,10 @@ d_internal_attributes_problem(
         at++;
 
         // and the next attribute stands apart from it
-        if ( (at < _length)      &&
-             (_text[at] != ' ')  &&
-             (_text[at] != '\t') &&
-             (_text[at] != '\r') &&
+        if ( (at < _length)       &&
+             (_text[at] != ' ')   &&
+             (_text[at] != '\t')  &&
+             (_text[at] != '\r')  &&
              (_text[at] != '\n') )
         {
             *_at = at;
@@ -828,9 +828,9 @@ d_internal_pseudo(
 
     // space must come first
     if ( (at >= _length)         ||
-         ( (_text[at] != ' ')  &&
-           (_text[at] != '\t') &&
-           (_text[at] != '\r') &&
+         ( (_text[at] != ' ')   &&
+           (_text[at] != '\t')  &&
+           (_text[at] != '\r')  &&
            (_text[at] != '\n') ) )
     {
         return false;
@@ -838,9 +838,9 @@ d_internal_pseudo(
 
     // past the space before the pseudo-attribute's name
     while ( (at < _length)          &&
-            ( (_text[at] == ' ')  ||
-              (_text[at] == '\t') ||
-              (_text[at] == '\r') ||
+            ( (_text[at] == ' ')   ||
+              (_text[at] == '\t')  ||
+              (_text[at] == '\r')  ||
               (_text[at] == '\n') ) )
     {
         at++;
@@ -859,9 +859,9 @@ d_internal_pseudo(
 
     // past the space before `=`
     while ( (at < _length)          &&
-            ( (_text[at] == ' ')  ||
-              (_text[at] == '\t') ||
-              (_text[at] == '\r') ||
+            ( (_text[at] == ' ')   ||
+              (_text[at] == '\t')  ||
+              (_text[at] == '\r')  ||
               (_text[at] == '\n') ) )
     {
         at++;
@@ -878,9 +878,9 @@ d_internal_pseudo(
 
     // past the space after it
     while ( (at < _length)          &&
-            ( (_text[at] == ' ')  ||
-              (_text[at] == '\t') ||
-              (_text[at] == '\r') ||
+            ( (_text[at] == ' ')   ||
+              (_text[at] == '\t')  ||
+              (_text[at] == '\r')  ||
               (_text[at] == '\n') ) )
     {
         at++;
@@ -981,8 +981,8 @@ d_internal_declaration_problem(
     }
 
     // the version is 1. and at least one digit
-    if ( (span < 3u) ||
-         (_text[value] != '1') ||
+    if ( (span < 3u)            ||
+         (_text[value] != '1')  ||
          (_text[value + 1u] != '.') )
     {
         *_at = value;
@@ -1012,14 +1012,14 @@ d_internal_declaration_problem(
                           &span))
     {
         // the encoding UTF-8, in any case
-        if ( (span != 5u)                   ||
+        if ( (span != 5u)                    ||
              ( (_text[value] != 'u') &&
-               (_text[value] != 'U') )      ||
+               (_text[value] != 'U') )       ||
              ( (_text[value + 1u] != 't') &&
-               (_text[value + 1u] != 'T') ) ||
+               (_text[value + 1u] != 'T') )  ||
              ( (_text[value + 2u] != 'f') &&
-               (_text[value + 2u] != 'F') ) ||
-             (_text[value + 3u] != '-')     ||
+               (_text[value + 2u] != 'F') )  ||
+             (_text[value + 3u] != '-')      ||
              (_text[value + 4u] != '8') )
         {
             *_at = value;
@@ -1054,9 +1054,9 @@ d_internal_declaration_problem(
 
     // and nothing more but space
     while ( (at < inner)            &&
-            ( (_text[at] == ' ')  ||
-              (_text[at] == '\t') ||
-              (_text[at] == '\r') ||
+            ( (_text[at] == ' ')   ||
+              (_text[at] == '\t')  ||
+              (_text[at] == '\r')  ||
               (_text[at] == '\n') ) )
     {
         at++;
@@ -1120,8 +1120,8 @@ d_internal_markup_problem(
     }
 
     // an instruction is named by its target, a name
-    if ( (_length >= 4u) &&
-         (_text[0] == '<') &&
+    if ( (_length >= 4u)    &&
+         (_text[0] == '<')  &&
          (_text[1] == '?') )
     {
         size_t target = 2u;
@@ -1136,10 +1136,10 @@ d_internal_markup_problem(
         // a name, then space or the instruction's end
         if ( (!d_internal_name_sound(&_text[2],
                                      target - 2u)) ||
-             ( (_text[target] != ' ')     &&
-               (_text[target] != '\t')    &&
-               (_text[target] != '\r')    &&
-               (_text[target] != '\n')    &&
+             ( (_text[target] != ' ')   &&
+               (_text[target] != '\t')  &&
+               (_text[target] != '\r')  &&
+               (_text[target] != '\n')  &&
                ( ((target + 2u) != _length) ||
                  (_text[target] != '?') ) ) )
         {
@@ -1149,11 +1149,11 @@ d_internal_markup_problem(
         }
 
         // one named xml, in any case, is the declaration
-        if ( ((target - 2u) == 3u) &&
+        if ( ((target - 2u) == 3u)  &&
              ( (_text[2] == 'x') ||
-               (_text[2] == 'X') ) &&
+               (_text[2] == 'X') )  &&
              ( (_text[3] == 'm') ||
-               (_text[3] == 'M') ) &&
+               (_text[3] == 'M') )  &&
              ( (_text[4] == 'l') ||
                (_text[4] == 'L') ) )
         {
@@ -1197,9 +1197,9 @@ d_internal_document_problem(
         *_at = at;
 
         // a control character but tab and the line endings
-        if ( (byte < 0x20u) &&
-             (byte != '\t') &&
-             (byte != '\n') &&
+        if ( (byte < 0x20u)  &&
+             (byte != '\t')  &&
+             (byte != '\n')  &&
              (byte != '\r') )
         {
             return "a control character XML does not allow";
@@ -1338,9 +1338,9 @@ d_internal_blank(
     for (size_t at = 0; at < _length; ++at)
     {
         // anything else is text
-        if ( (_text[at] != ' ')  &&
-             (_text[at] != '\t') &&
-             (_text[at] != '\r') &&
+        if ( (_text[at] != ' ')   &&
+             (_text[at] != '\t')  &&
+             (_text[at] != '\r')  &&
              (_text[at] != '\n') )
         {
             return false;
@@ -1469,9 +1469,9 @@ d_internal_read_xml(
                 size_t stray = token.start;
 
                 // the failure is where the text begins, past its space
-                while ( (msvs->text[stray] == ' ')  ||
-                        (msvs->text[stray] == '\t') ||
-                        (msvs->text[stray] == '\r') ||
+                while ( (msvs->text[stray] == ' ')   ||
+                        (msvs->text[stray] == '\t')  ||
+                        (msvs->text[stray] == '\r')  ||
                         (msvs->text[stray] == '\n') )
                 {
                     stray++;
@@ -1576,8 +1576,8 @@ d_internal_read_xml(
 
         // a start tag or an empty one at the top is a root, and only one
         if ( ( (token.kind == D_XML_START) ||
-               (token.kind == D_XML_EMPTY) ) &&
-             (depth == 0u) &&
+               (token.kind == D_XML_EMPTY) )  &&
+             (depth == 0u)                    &&
              (++roots > 1u) )
         {
             const size_t line = d_internal_line_at(_reader,
@@ -1823,11 +1823,11 @@ d_internal_add_project(
     struct dj_msvs* const msvs = _reader->msvs;
 
     // the project needs room, and every string it holds
-    if ( (!_name)                                    ||
-         (!_path)                                    ||
-         (!_type)                                    ||
-         (!_id)                                      ||
-         (!_folder)                                  ||
+    if ( (!_name)    ||
+         (!_path)    ||
+         (!_type)    ||
+         (!_id)      ||
+         (!_folder)  ||
          (!d_internal_grow((void**)&msvs->projects,
                            &_reader->project_capacity,
                            msvs->project_count,
@@ -1883,8 +1883,8 @@ d_internal_add_folder(
     struct dj_msvs* const msvs = _reader->msvs;
 
     // the folder needs room, and both its strings
-    if ( (!_path)                                   ||
-         (!_id)                                     ||
+    if ( (!_path)  ||
+         (!_id)    ||
          (!d_internal_grow((void**)&msvs->folders,
                            &_reader->folder_capacity,
                            msvs->folder_count,
@@ -2023,10 +2023,10 @@ d_internal_read_slnx(
             ? &msvs->elements[element->parent] : NULL;
 
         // the build types and platforms the solution names
-        if ( (parent) &&
+        if ( (parent)                       &&
              (d_msvs_is(msvs,
                         parent,
-                        "Configurations")) &&
+                        "Configurations"))  &&
              ( (d_msvs_is(msvs,
                           element,
                           "BuildType")) ||
@@ -2053,10 +2053,10 @@ d_internal_read_slnx(
         }
 
         // a folder, by the path it names
-        if ( (parent) &&
+        if ( (parent)                 &&
              (d_msvs_is(msvs,
                         parent,
-                        "Solution")) &&
+                        "Solution"))  &&
              (d_msvs_is(msvs,
                         element,
                         "Folder")) )
@@ -2188,8 +2188,8 @@ d_internal_read_slnx(
     }
 
     // platforms named with no build type build Visual Studio's two
-    if ( (ok) &&
-         (type_count == 0u) &&
+    if ( (ok)                &&
+         (type_count == 0u)  &&
          (platform_count > 0u) )
     {
         ok = ( (d_internal_add_text(&types,
@@ -2360,8 +2360,8 @@ d_internal_trimmed(
 
     // back over the space it ends with
     while ( (to > from)                  &&
-            ( (_line[to - 1u] == ' ')  ||
-              (_line[to - 1u] == '\t') ||
+            ( (_line[to - 1u] == ' ')   ||
+              (_line[to - 1u] == '\t')  ||
               (_line[to - 1u] == '\r') ) )
     {
         to--;
@@ -2699,8 +2699,8 @@ d_internal_read_sln(
 
             header = true;
         }
-        else if ( (where == D_INTERNAL_SLN_TOP) &&
-                  (!global) &&
+        else if ( (where == D_INTERNAL_SLN_TOP)  &&
+                  (!global)                      &&
                   (d_internal_starts(text,
                                      length,
                                      "Project(")) )
@@ -2755,8 +2755,8 @@ d_internal_read_sln(
                                           line);
 
                 free(type);
-                ok = ( (id != NULL)                        &&
-                       (folder != NULL)                    &&
+                ok = ( (id != NULL)      &&
+                       (folder != NULL)  &&
                        (d_internal_grow((void**)&folders,
                                         &folder_capacity,
                                         folder_count,
@@ -2807,8 +2807,8 @@ d_internal_read_sln(
             where     = D_INTERNAL_SLN_PROJECT;
             open_line = line;
         }
-        else if ( (where == D_INTERNAL_SLN_PROJECT) &&
-                  (opened == D_INTERNAL_SLN_A_PROJECT) &&
+        else if ( (where == D_INTERNAL_SLN_PROJECT)     &&
+                  (opened == D_INTERNAL_SLN_A_PROJECT)  &&
                   (d_internal_starts(text,
                                      length,
                                      "ProjectSection(ProjectDependencies)")) )
@@ -2824,8 +2824,8 @@ d_internal_read_sln(
             where = D_INTERNAL_SLN_SECTION;
         }
         else if ( ( (where == D_INTERNAL_SLN_DEPENDS) ||
-                    (where == D_INTERNAL_SLN_SECTION) )                 &&
-                  (!global)                                &&
+                    (where == D_INTERNAL_SLN_SECTION) )  &&
+                  (!global)                              &&
                   (d_internal_starts(text,
                                      length,
                                      "EndProjectSection")) )
@@ -2863,11 +2863,11 @@ d_internal_read_sln(
             char* const id = d_internal_lower_guid(left,
                                                    span_left);
 
-            ok = ( (id != NULL)                     &&
+            ok = ( (id != NULL)                      &&
                    (d_internal_grow((void**)&ids,
                                     &id_capacity,
                                     msvs->dependency_count,
-                                    sizeof(char*))) &&
+                                    sizeof(char*)))  &&
                    (d_internal_add_text(&msvs->dependencies,
                                         &msvs->dependency_count,
                                         &_reader->dependency_capacity,
@@ -2902,8 +2902,8 @@ d_internal_read_sln(
             where  = D_INTERNAL_SLN_TOP;
             opened = D_INTERNAL_SLN_NOTHING;
         }
-        else if ( (where == D_INTERNAL_SLN_TOP) &&
-                  (!global) &&
+        else if ( (where == D_INTERNAL_SLN_TOP)  &&
+                  (!global)                      &&
                   (d_internal_is(text,
                                  length,
                                  "Global")) )
@@ -2912,8 +2912,8 @@ d_internal_read_sln(
             global             = true;
             open_line          = line;
         }
-        else if ( (where == D_INTERNAL_SLN_TOP) &&
-                  (global) &&
+        else if ( (where == D_INTERNAL_SLN_TOP)  &&
+                  (global)                       &&
                   (d_internal_is(text,
                                  length,
                                  "EndGlobal")) )
@@ -2945,8 +2945,8 @@ d_internal_read_sln(
                                                next,
                                                line);
         }
-        else if ( ( (where == D_INTERNAL_SLN_CONFIGS) ||
-                    (where == D_INTERNAL_SLN_NESTED)  ||
+        else if ( ( (where == D_INTERNAL_SLN_CONFIGS)  ||
+                    (where == D_INTERNAL_SLN_NESTED)   ||
                     (where == D_INTERNAL_SLN_SECTION) )                &&
                   (d_internal_starts(text,
                                      length,
@@ -3000,9 +3000,8 @@ d_internal_read_sln(
 
                 if (ok)
                 {
-                    nests[nest_count].id     =
-                        d_internal_lower_guid(left,
-                                              span_left);
+                    nests[nest_count].id     = d_internal_lower_guid(left,
+                                                                     span_left);
                     nests[nest_count].parent =
                         d_internal_lower_guid(right,
                                               span_right);
@@ -3236,9 +3235,9 @@ d_msvs_read(
     size_t from = 0;
 
     // a byte-order mark is no part of the file's content
-    if ( (_out->length >= 3u)                        &&
-         ((unsigned char)_out->text[0] == 0xEFu)     &&
-         ((unsigned char)_out->text[1] == 0xBBu)     &&
+    if ( (_out->length >= 3u)                     &&
+         ((unsigned char)_out->text[0] == 0xEFu)  &&
+         ((unsigned char)_out->text[1] == 0xBBu)  &&
          ((unsigned char)_out->text[2] == 0xBFu) )
     {
         _out->bom         = true;
@@ -3250,9 +3249,9 @@ d_msvs_read(
     size_t first = from;
 
     while ( (first < _out->length)          &&
-            ( (_out->text[first] == ' ')  ||
-              (_out->text[first] == '\t') ||
-              (_out->text[first] == '\r') ||
+            ( (_out->text[first] == ' ')   ||
+              (_out->text[first] == '\t')  ||
+              (_out->text[first] == '\r')  ||
               (_out->text[first] == '\n') ) )
     {
         first++;
@@ -3296,8 +3295,8 @@ d_msvs_read(
     // the root says what the file is, and must agree with its name
     if ( ( (_kind == D_MSVS_SOLUTION) &&
            (!solution) ) ||
-         ( (_kind != D_MSVS_SOLUTION) &&
-           (_kind != D_MSVS_OTHER)    &&
+         ( (_kind != D_MSVS_SOLUTION)  &&
+           (_kind != D_MSVS_OTHER)     &&
            (!project) ) )
     {
         return d_internal_fail(&reader,
@@ -3400,8 +3399,8 @@ d_msvs_is(
 )
 {
     // an element must be named to be compared
-    if ( (!_msvs)    ||
-         (!_element) ||
+    if ( (!_msvs)     ||
+         (!_element)  ||
          (!_name) )
     {
         return false;
@@ -3429,8 +3428,8 @@ d_msvs_attribute(
 )
 {
     // an element must be given, and the name sought
-    if ( (!_msvs)    ||
-         (!_element) ||
+    if ( (!_msvs)     ||
+         (!_element)  ||
          (!_name) )
     {
         return false;
@@ -3499,8 +3498,8 @@ d_internal_decode(
              (byte == '\n') )
         {
             _out[used++] = (_attribute) ? ' ' : '\n';
-            at += ( (byte == '\r')           &&
-                    ((at + 1u) < _length)    &&
+            at += ( (byte == '\r')         &&
+                    ((at + 1u) < _length)  &&
                     (_raw[at + 1u] == '\n') ) ? 2u : 1u;
             continue;
         }
@@ -3520,9 +3519,9 @@ d_internal_decode(
         {
             size_t end = at + 1u;
 
-            while ( (end < _length)        &&
-                    ((end - at) < 16u)    &&
-                    (_raw[end] != ';')    &&
+            while ( (end < _length)     &&
+                    ((end - at) < 16u)  &&
+                    (_raw[end] != ';')  &&
                     (_raw[end] != '&') )
             {
                 end++;
@@ -3589,8 +3588,8 @@ d_msvs_text(
 )
 {
     // text needs a file, an element and a place to go
-    if ( (!_msvs)    ||
-         (!_element) ||
+    if ( (!_msvs)     ||
+         (!_element)  ||
          (!_out) )
     {
         return 0u;
@@ -3755,9 +3754,9 @@ d_msvs_condition_of(
 
     size_t at = 0;
 
-    while ( (_condition[at] == ' ')  ||
-            (_condition[at] == '\t') ||
-            (_condition[at] == '\r') ||
+    while ( (_condition[at] == ' ')   ||
+            (_condition[at] == '\t')  ||
+            (_condition[at] == '\r')  ||
             (_condition[at] == '\n') )
     {
         at++;
@@ -3805,9 +3804,9 @@ d_msvs_condition_of(
         return D_MSVS_UNKNOWN;
     }
 
-    while ( (_condition[at] == ' ')  ||
-            (_condition[at] == '\t') ||
-            (_condition[at] == '\r') ||
+    while ( (_condition[at] == ' ')   ||
+            (_condition[at] == '\t')  ||
+            (_condition[at] == '\r')  ||
             (_condition[at] == '\n') )
     {
         at++;
@@ -3915,18 +3914,18 @@ d_msvs_config_matches(
 
     const bool configuration =
         ( ( (tested_configuration == 1u) &&
-            (_tested[0] == '*') )                      ||
+            (_tested[0] == '*') )  ||
           ( (config_configuration == 1u) &&
-            (_config[0] == '*') )                      ||
+            (_config[0] == '*') )  ||
           (d_internal_same_text(_tested,
                                 tested_configuration,
                                 _config,
                                 config_configuration)) );
     const bool platform =
         ( (strcmp(tested_platform,
-                  "*") == 0)                              ||
+                  "*") == 0)  ||
           (strcmp(config_platform,
-                  "*") == 0)                              ||
+                  "*") == 0)  ||
           (d_internal_same_text(tested_platform,
                                 strlen(tested_platform),
                                 config_platform,
@@ -4284,8 +4283,8 @@ d_internal_split(
     {
         size_t to = from;
 
-        while ( (to < length) &&
-                (_path[to] != '/') &&
+        while ( (to < length)       &&
+                (_path[to] != '/')  &&
                 (_path[to] != '\\') )
         {
             to++;
@@ -4294,11 +4293,11 @@ d_internal_split(
         const size_t span = to - from;
         const bool   dot  = ( (span == 1u)         &&
                               (_path[from] == '.') );
-        const bool   up   = ( (span == 2u)              &&
-                              (_path[from] == '.')      &&
+        const bool   up   = ( (span == 2u)          &&
+                              (_path[from] == '.')  &&
                               (_path[from + 1u] == '.') );
-        const bool   back = ( (up)                     &&
-                              (_out->count > 0u)       &&
+        const bool   back = ( (up)                &&
+                              (_out->count > 0u)  &&
                               (!( (_out->lengths[_out->count - 1u] == 2u) &&
                                   (memcmp(&_path[_out->starts[_out->count
                                                               - 1u]],
@@ -4364,8 +4363,8 @@ d_msvs_relative(
 
     size_t common = 0;
 
-    while ( (common < from.count) &&
-            (common < to.count) &&
+    while ( (common < from.count)  &&
+            (common < to.count)    &&
             (d_internal_same_text(&from.text[from.starts[common]],
                                   from.lengths[common],
                                   &to.text[to.starts[common]],

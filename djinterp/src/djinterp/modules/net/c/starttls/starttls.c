@@ -10,7 +10,7 @@
 * path:      /src/djinterp/modules/net/c/starttls/starttls.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/starttls/starttls.h"  // corresponding header
 // std
@@ -68,7 +68,7 @@ D_STATIC_ASSERT(D_INTERNAL_STARTTLS_BUFFER_BYTES >= D_STARTTLS_BUFFER_MIN,
  */
 D_STATIC
 enum dj_starttls_error
-d_starttls_internal_fail(
+d_internal_fail(
     struct dj_starttls_session* _session,
     enum dj_starttls_error      _status
 )
@@ -89,7 +89,7 @@ d_starttls_internal_fail(
  */
 D_STATIC
 enum dj_starttls_error
-d_starttls_internal_require_open(
+d_internal_require_open(
     const struct dj_starttls_session* _session
 )
 {
@@ -116,15 +116,15 @@ d_starttls_internal_require_open(
  */
 D_STATIC
 enum dj_starttls_error
-d_starttls_internal_decline(
+d_internal_decline(
     struct dj_starttls_session* _session,
     enum dj_starttls_error      _status
 )
 {
     if (_session->policy == D_STARTTLS_POLICY_REQUIRED)
     {
-        return d_starttls_internal_fail(_session,
-                                        _status);
+        return d_internal_fail(_session,
+                               _status);
     }
 
     return D_STARTTLS_OK;
@@ -143,7 +143,7 @@ d_starttls_internal_decline(
  */
 D_STATIC
 enum dj_starttls_error
-d_starttls_internal_from_connection(
+d_internal_from_connection(
     struct dj_starttls_session* _session,
     enum dj_net_error           _error
 )
@@ -175,7 +175,7 @@ d_starttls_internal_from_connection(
  */
 D_STATIC
 enum dj_starttls_error
-d_starttls_internal_tls_error(
+d_internal_tls_error(
     enum dj_tls_error _status,
     bool              _handshake,
     enum dj_net_error _cause
@@ -226,14 +226,14 @@ d_starttls_internal_tls_error(
 }
 
 /*
-d_starttls_internal_tls_detail
+d_internal_tls_detail
   File-local: a static description of why TLS failed, from the kernel's
 record of the session: the first reason the peer's certificate failed, the
 alert either end sent, or the kernel's name for the failure.
 */
 D_STATIC
 const char*
-d_starttls_internal_tls_detail(
+d_internal_tls_detail(
     const struct dj_tls_session* _ssl,
     enum dj_tls_error            _status
 )
@@ -279,7 +279,7 @@ d_starttls_internal_tls_detail(
  *                            detail.
  * @param[in]     _status     the call's status.
  * @param[in]     _handshake  whether it was the handshake.
- * @return the status, as d_starttls_internal_tls_error gives it.
+ * @return the status, as d_internal_tls_error gives it.
  *
  * File-local: a TLS call's status in this module's terms. A failure keeps the
  * connection's error as its cause, when the connection had one, and its
@@ -287,7 +287,7 @@ d_starttls_internal_tls_detail(
  */
 D_STATIC
 enum dj_starttls_error
-d_starttls_internal_tls_outcome(
+d_internal_tls_outcome(
     struct dj_starttls_session* _session,
     enum dj_tls_error           _status,
     bool                        _handshake
@@ -300,9 +300,9 @@ d_starttls_internal_tls_outcome(
     if ( (_status == D_TLS_OK) ||
          (_status == D_TLS_ERROR_CLOSED) )
     {
-        return d_starttls_internal_tls_error(_status,
-                                             _handshake,
-                                             cause);
+        return d_internal_tls_error(_status,
+                                    _handshake,
+                                    cause);
     }
 
     // the connection's own error is the cause beneath TLS
@@ -311,12 +311,12 @@ d_starttls_internal_tls_outcome(
         _session->net_error = cause;
     }
 
-    _session->detail = d_starttls_internal_tls_detail(_session->ssl,
-                                                      _status);
+    _session->detail = d_internal_tls_detail(_session->ssl,
+                                             _status);
 
-    return d_starttls_internal_tls_error(_status,
-                                         _handshake,
-                                         cause);
+    return d_internal_tls_error(_status,
+                                _handshake,
+                                cause);
 }
 
 /**
@@ -336,7 +336,7 @@ d_starttls_internal_tls_outcome(
  */
 D_STATIC
 enum dj_starttls_error
-d_starttls_internal_read_plain(
+d_internal_read_plain(
     struct dj_starttls_session* _session,
     void*                       _buffer,
     size_t                      _capacity,
@@ -362,8 +362,8 @@ d_starttls_internal_read_plain(
         return D_STARTTLS_ERROR_CLOSED;
     }
 
-    return d_starttls_internal_from_connection(_session,
-                                               result.error);
+    return d_internal_from_connection(_session,
+                                      result.error);
 }
 
 /**
@@ -385,7 +385,7 @@ d_starttls_internal_read_plain(
  */
 D_STATIC
 enum dj_starttls_error
-d_starttls_internal_read(
+d_internal_read(
     struct dj_starttls_session* _session,
     void*                       _buffer,
     size_t                      _capacity,
@@ -399,20 +399,19 @@ d_starttls_internal_read(
     // after the upgrade every byte comes through TLS
     if (_session->state == D_STARTTLS_STATE_SECURE)
     {
-        status =
-            d_starttls_internal_tls_outcome(_session,
-                                            d_tls_session_read(_session->ssl,
-                                                               _buffer,
-                                                               _capacity,
-                                                               _received),
-                                            false);
+        status = d_internal_tls_outcome(_session,
+                                        d_tls_session_read(_session->ssl,
+                                                           _buffer,
+                                                           _capacity,
+                                                           _received),
+                                        false);
     }
     else
     {
-        status = d_starttls_internal_read_plain(_session,
-                                                _buffer,
-                                                _capacity,
-                                                _received);
+        status = d_internal_read_plain(_session,
+                                       _buffer,
+                                       _capacity,
+                                       _received);
     }
 
     // the end of the stream is not yet a failure
@@ -422,8 +421,8 @@ d_starttls_internal_read(
         return status;
     }
 
-    return d_starttls_internal_fail(_session,
-                                    status);
+    return d_internal_fail(_session,
+                           status);
 }
 
 /**
@@ -440,7 +439,7 @@ d_starttls_internal_read(
  */
 D_STATIC
 enum dj_starttls_error
-d_starttls_internal_write_all(
+d_internal_write_all(
     struct dj_starttls_session* _session,
     const void*                 _data,
     size_t                      _size
@@ -451,32 +450,30 @@ d_starttls_internal_write_all(
     // after the upgrade every byte goes through TLS
     if (_session->state == D_STARTTLS_STATE_SECURE)
     {
-        status = d_starttls_internal_tls_outcome(
-                     _session,
-                     d_tls_session_write_all(_session->ssl,
-                                             _data,
-                                             _size,
-                                             NULL),
-                     false);
+        status = d_internal_tls_outcome(_session,
+                                        d_tls_session_write_all(_session->ssl,
+                                                                _data,
+                                                                _size,
+                                                                NULL),
+                                        false);
     }
     else
     {
-        const enum dj_net_error written =
-            d_net_write_all(_session->connection,
-                            _data,
-                            _size,
-                            NULL);
+        const enum dj_net_error written = d_net_write_all(_session->connection,
+                                                          _data,
+                                                          _size,
+                                                          NULL);
 
         status = (written == D_NET_OK)
                      ? D_STARTTLS_OK
-                     : d_starttls_internal_from_connection(_session,
-                                                           written);
+                     : d_internal_from_connection(_session,
+                                                  written);
     }
 
     if (status != D_STARTTLS_OK)
     {
-        return d_starttls_internal_fail(_session,
-                                        status);
+        return d_internal_fail(_session,
+                               status);
     }
 
     return D_STARTTLS_OK;
@@ -497,7 +494,7 @@ d_starttls_internal_write_all(
  */
 D_STATIC
 enum dj_starttls_error
-d_starttls_internal_fill(
+d_internal_fill(
     struct dj_starttls_session* _session
 )
 {
@@ -513,11 +510,10 @@ d_starttls_internal_fill(
     }
 
     size_t                       received = 0;
-    const enum dj_starttls_error status   =
-        d_starttls_internal_read(_session,
-                                 into,
-                                 room,
-                                 &received);
+    const enum dj_starttls_error status   = d_internal_read(_session,
+                                                            into,
+                                                            room,
+                                                            &received);
 
     if (status == D_STARTTLS_OK)
     {
@@ -549,7 +545,7 @@ d_starttls_internal_fill(
  */
 D_STATIC
 enum dj_starttls_error
-d_starttls_internal_take_line(
+d_internal_take_line(
     struct dj_starttls_session* _session,
     const struct dj_net_line*   _line,
     const char**                _out,
@@ -560,15 +556,15 @@ d_starttls_internal_take_line(
     if ( (!_line->crlf) &&
          (_session->strict_crlf) )
     {
-        return d_starttls_internal_fail(_session,
-                                        D_STARTTLS_ERROR_PROTOCOL);
+        return d_internal_fail(_session,
+                               D_STARTTLS_ERROR_PROTOCOL);
     }
 
     // no CR or NUL may remain inside the line
     if (!d_net_line_is_clean(_line->text))
     {
-        return d_starttls_internal_fail(_session,
-                                        D_STARTTLS_ERROR_PROTOCOL);
+        return d_internal_fail(_session,
+                               D_STARTTLS_ERROR_PROTOCOL);
     }
 
     const size_t at = (size_t)(_line->text.data - _session->buffer);
@@ -601,7 +597,7 @@ d_starttls_internal_take_line(
  */
 D_STATIC
 enum dj_starttls_error
-d_starttls_internal_send_text_line(
+d_internal_send_text_line(
     struct dj_starttls_session* _session,
     const char*                 _text,
     size_t                      _length
@@ -638,10 +634,9 @@ d_starttls_internal_send_text_line(
     line[_length]     = '\r';
     line[_length + 1] = '\n';
 
-    const enum dj_starttls_error status =
-        d_starttls_internal_write_all(_session,
-                                      line,
-                                      total);
+    const enum dj_starttls_error status = d_internal_write_all(_session,
+                                                               line,
+                                                               total);
 
     // release the heap copy, if one was needed
     if (line != stack)
@@ -672,7 +667,7 @@ d_starttls_internal_send_text_line(
  */
 D_STATIC
 enum dj_starttls_error
-d_starttls_internal_send_long_line(
+d_internal_send_long_line(
     struct dj_starttls_session* _session,
     size_t                      _measured,
     const char*                 _format,
@@ -698,10 +693,9 @@ d_starttls_internal_send_long_line(
                     _format,
                     _arguments);
 
-    const enum dj_starttls_error status =
-        d_starttls_internal_send_text_line(_session,
-                                           heap,
-                                           _measured);
+    const enum dj_starttls_error status = d_internal_send_text_line(_session,
+                                                                    heap,
+                                                                    _measured);
 
     free(heap);
 
@@ -709,13 +703,13 @@ d_starttls_internal_send_long_line(
 }
 
 /*
-d_starttls_internal_copy_string
+d_internal_copy_string
   File-local: a heap copy of `_text`, or NULL for a NULL `_text` or a failed
 allocation.
 */
 D_STATIC
 char*
-d_starttls_internal_copy_string(
+d_internal_copy_string(
     const char* _text
 )
 {
@@ -752,7 +746,7 @@ d_starttls_internal_copy_string(
  */
 D_STATIC
 enum dj_starttls_error
-d_starttls_internal_check_context(
+d_internal_check_context(
     const struct dj_starttls_options* _options
 )
 {
@@ -774,8 +768,8 @@ d_starttls_internal_check_context(
     }
 
     // a client checking names must be told whom to expect
-    if ( (_options->role == D_STARTTLS_ROLE_CLIENT) &&
-         (tls->plan.verify_hostname)                &&
+    if ( (_options->role == D_STARTTLS_ROLE_CLIENT)  &&
+         (tls->plan.verify_hostname)                 &&
          ( (!_options->server_name) ||
            (_options->server_name[0] == '\0') ) )
     {
@@ -799,7 +793,7 @@ d_starttls_internal_check_context(
  */
 D_STATIC
 enum dj_starttls_error
-d_starttls_internal_check_options(
+d_internal_check_options(
     const struct dj_starttls_options* _options,
     const struct dj_net_connection*   _connection
 )
@@ -811,9 +805,9 @@ d_starttls_internal_check_options(
     }
 
     // enumerations in range, and room for the shortest line limit in use
-    if ( ((unsigned int)_options->role   > D_STARTTLS_ROLE_SERVER)     ||
-         ((unsigned int)_options->policy < D_STARTTLS_POLICY_DISABLED) ||
-         ((unsigned int)_options->policy > D_STARTTLS_POLICY_REQUIRED) ||
+    if ( ((unsigned int)_options->role   > D_STARTTLS_ROLE_SERVER)      ||
+         ((unsigned int)_options->policy < D_STARTTLS_POLICY_DISABLED)  ||
+         ((unsigned int)_options->policy > D_STARTTLS_POLICY_REQUIRED)  ||
          (_options->buffer_bytes < D_STARTTLS_BUFFER_MIN) )
     {
         return D_STARTTLS_ERROR_INVALID_ARGUMENT;
@@ -825,7 +819,7 @@ d_starttls_internal_check_options(
         return D_STARTTLS_OK;
     }
 
-    return d_starttls_internal_check_context(_options);
+    return d_internal_check_context(_options);
 }
 
 /**
@@ -841,7 +835,7 @@ d_starttls_internal_check_options(
  */
 D_STATIC
 enum dj_starttls_error
-d_starttls_internal_drain(
+d_internal_drain(
     struct dj_starttls_session* _session,
     size_t                      _count
 )
@@ -857,10 +851,10 @@ d_starttls_internal_drain(
         size_t       received = 0;
 
         const enum dj_starttls_error status =
-            d_starttls_internal_read_plain(_session,
-                                           _session->buffer,
-                                           want,
-                                           &received);
+            d_internal_read_plain(_session,
+                                  _session->buffer,
+                                  want,
+                                  &received);
 
         if (status != D_STARTTLS_OK)
         {
@@ -892,7 +886,7 @@ d_starttls_internal_drain(
  */
 D_STATIC
 enum dj_starttls_error
-d_starttls_internal_check_leftover(
+d_internal_check_leftover(
     struct dj_starttls_session* _session
 )
 {
@@ -913,9 +907,9 @@ d_starttls_internal_check_leftover(
 
     // a server must not look further, and a connection that cannot count
     // leaves the rest to the handshake
-    if ( (_session->role != D_STARTTLS_ROLE_CLIENT)          ||
+    if ( (_session->role != D_STARTTLS_ROLE_CLIENT)  ||
          (!d_net_connection_available(_session->connection,
-                                      &waiting))             ||
+                                      &waiting))     ||
          (waiting == 0) )
     {
         return D_STARTTLS_OK;
@@ -923,8 +917,8 @@ d_starttls_internal_check_leftover(
 
     return (_session->reject_leftover)
                ? D_STARTTLS_ERROR_INJECTION
-               : d_starttls_internal_drain(_session,
-                                           waiting);
+               : d_internal_drain(_session,
+                                  waiting);
 }
 
 /**
@@ -944,7 +938,7 @@ d_starttls_internal_check_leftover(
  */
 D_STATIC
 enum dj_starttls_error
-d_starttls_internal_tls_start(
+d_internal_tls_start(
     struct dj_starttls_session* _session
 )
 {
@@ -1024,16 +1018,15 @@ d_starttls_init(
     struct dj_net_connection*         _connection
 )
 {
-    if ( (!_session) ||
-         (!_options) ||
+    if ( (!_session)  ||
+         (!_options)  ||
          (!_connection) )
     {
         return D_STARTTLS_ERROR_INVALID_ARGUMENT;
     }
 
-    const enum dj_starttls_error valid =
-        d_starttls_internal_check_options(_options,
-                                          _connection);
+    const enum dj_starttls_error valid = d_internal_check_options(_options,
+                                                                  _connection);
 
     if (valid != D_STARTTLS_OK)
     {
@@ -1041,8 +1034,7 @@ d_starttls_init(
     }
 
     char* buffer      = malloc(_options->buffer_bytes);
-    char* server_name =
-        d_starttls_internal_copy_string(_options->server_name);
+    char* server_name = d_internal_copy_string(_options->server_name);
 
     // either allocation failing undoes both
     if ( (!buffer) ||
@@ -1109,10 +1101,9 @@ d_starttls_close(
     if ( (_session->state == D_STARTTLS_STATE_SECURE) &&
          (_session->ssl) )
     {
-        status = d_starttls_internal_tls_outcome(
-                     _session,
-                     d_tls_session_shutdown(_session->ssl),
-                     false);
+        status = d_internal_tls_outcome(_session,
+                                        d_tls_session_shutdown(_session->ssl),
+                                        false);
     }
 
     // a borrowed connection is the caller's to close
@@ -1186,8 +1177,7 @@ d_starttls_send(
         return D_STARTTLS_ERROR_INVALID_ARGUMENT;
     }
 
-    const enum dj_starttls_error status =
-        d_starttls_internal_require_open(_session);
+    const enum dj_starttls_error status = d_internal_require_open(_session);
 
     // nowhere to send, or nothing to send
     if ( (status != D_STARTTLS_OK) ||
@@ -1196,9 +1186,9 @@ d_starttls_send(
         return status;
     }
 
-    return d_starttls_internal_write_all(_session,
-                                         _data,
-                                         _size);
+    return d_internal_write_all(_session,
+                                _data,
+                                _size);
 }
 
 /*
@@ -1214,9 +1204,9 @@ d_starttls_recv(
     size_t*                     _received
 )
 {
-    if ( (!_session)  ||
-         (!_buffer)   ||
-         (!_received) ||
+    if ( (!_session)   ||
+         (!_buffer)    ||
+         (!_received)  ||
          (_capacity == 0) )
     {
         return D_STARTTLS_ERROR_INVALID_ARGUMENT;
@@ -1224,17 +1214,15 @@ d_starttls_recv(
 
     *_received = 0;
 
-    const enum dj_starttls_error status =
-        d_starttls_internal_require_open(_session);
+    const enum dj_starttls_error status = d_internal_require_open(_session);
 
     if (status != D_STARTTLS_OK)
     {
         return status;
     }
 
-    const struct dj_pack_text held =
-        d_net_line_buffer_held(&_session->lines,
-                               _session->buffer);
+    const struct dj_pack_text held = d_net_line_buffer_held(&_session->lines,
+                                                            _session->buffer);
 
     // buffered bytes come first
     if (held.length > 0)
@@ -1252,10 +1240,10 @@ d_starttls_recv(
         return D_STARTTLS_OK;
     }
 
-    return d_starttls_internal_read(_session,
-                                    _buffer,
-                                    _capacity,
-                                    _received);
+    return d_internal_read(_session,
+                           _buffer,
+                           _capacity,
+                           _received);
 }
 
 /*
@@ -1279,8 +1267,7 @@ d_starttls_recv_exact(
 
     unsigned char*         cursor    = _buffer;
     size_t                 remaining = _size;
-    enum dj_starttls_error status    =
-        d_starttls_internal_require_open(_session);
+    enum dj_starttls_error status    = d_internal_require_open(_session);
 
     // gather until the announced length has arrived
     while ( (status == D_STARTTLS_OK) &&
@@ -1300,8 +1287,8 @@ d_starttls_recv_exact(
     if ( (status == D_STARTTLS_ERROR_CLOSED) &&
          (remaining < _size) )
     {
-        return d_starttls_internal_fail(_session,
-                                        D_STARTTLS_ERROR_PROTOCOL);
+        return d_internal_fail(_session,
+                               D_STARTTLS_ERROR_PROTOCOL);
     }
 
     return status;
@@ -1337,17 +1324,16 @@ d_starttls_send_line(
         return D_STARTTLS_ERROR_INVALID_ARGUMENT;
     }
 
-    const enum dj_starttls_error status =
-        d_starttls_internal_require_open(_session);
+    const enum dj_starttls_error status = d_internal_require_open(_session);
 
     if (status != D_STARTTLS_OK)
     {
         return status;
     }
 
-    return d_starttls_internal_send_text_line(_session,
-                                              _line,
-                                              strlen(_line));
+    return d_internal_send_text_line(_session,
+                                     _line,
+                                     strlen(_line));
 }
 
 /*
@@ -1369,8 +1355,7 @@ d_starttls_send_linef(
         return D_STARTTLS_ERROR_INVALID_ARGUMENT;
     }
 
-    const enum dj_starttls_error ready =
-        d_starttls_internal_require_open(_session);
+    const enum dj_starttls_error ready = d_internal_require_open(_session);
 
     if (ready != D_STARTTLS_OK)
     {
@@ -1400,17 +1385,17 @@ d_starttls_send_linef(
     if ( (measured >= 0) &&
          ((size_t)measured < sizeof(stack)) )
     {
-        status = d_starttls_internal_send_text_line(_session,
-                                                    stack,
-                                                    (size_t)measured);
+        status = d_internal_send_text_line(_session,
+                                           stack,
+                                           (size_t)measured);
     }
     // a long one is formatted again, if it fits the line limit
     else if (measured >= 0)
     {
-        status = d_starttls_internal_send_long_line(_session,
-                                                    (size_t)measured,
-                                                    _format,
-                                                    again);
+        status = d_internal_send_long_line(_session,
+                                           (size_t)measured,
+                                           _format,
+                                           again);
     }
 
     va_end(again);
@@ -1431,8 +1416,8 @@ d_starttls_recv_line(
     size_t*                     _length
 )
 {
-    if ( (!_session) ||
-         (!_line)    ||
+    if ( (!_session)  ||
+         (!_line)     ||
          (!_length) )
     {
         return D_STARTTLS_ERROR_INVALID_ARGUMENT;
@@ -1441,8 +1426,7 @@ d_starttls_recv_line(
     *_line   = NULL;
     *_length = 0;
 
-    enum dj_starttls_error status =
-        d_starttls_internal_require_open(_session);
+    enum dj_starttls_error status = d_internal_require_open(_session);
 
     // look for a line end, reading more until one arrives
     while (status == D_STARTTLS_OK)
@@ -1454,27 +1438,27 @@ d_starttls_recv_line(
                                    _session->buffer,
                                    &line) == D_NET_LINE_FOUND)
         {
-            return d_starttls_internal_take_line(_session,
-                                                 &line,
-                                                 _line,
-                                                 _length);
+            return d_internal_take_line(_session,
+                                        &line,
+                                        _line,
+                                        _length);
         }
 
-        status = d_starttls_internal_fill(_session);
+        status = d_internal_fill(_session);
 
         // the buffer filled up without a line end
         if (status == D_STARTTLS_ERROR_LINE_TOO_LONG)
         {
-            return d_starttls_internal_fail(_session,
-                                            status);
+            return d_internal_fail(_session,
+                                   status);
         }
 
         // the stream ended inside a line
         if ( (status == D_STARTTLS_ERROR_CLOSED) &&
              (unread > 0) )
         {
-            return d_starttls_internal_fail(_session,
-                                            D_STARTTLS_ERROR_PROTOCOL);
+            return d_internal_fail(_session,
+                                   D_STARTTLS_ERROR_PROTOCOL);
         }
     }
 
@@ -1497,9 +1481,9 @@ d_starttls_negotiate(
     bool                                 _offered
 )
 {
-    if ( (!_session)             ||
-         (!_negotiator)          ||
-         (!_negotiator->request) ||
+    if ( (!_session)              ||
+         (!_negotiator)           ||
+         (!_negotiator->request)  ||
          (!_negotiator->reply) )
     {
         return D_STARTTLS_ERROR_INVALID_ARGUMENT;
@@ -1521,8 +1505,8 @@ d_starttls_negotiate(
     // a missing offer is exactly what a stripping attacker produces
     if (!_offered)
     {
-        return d_starttls_internal_decline(_session,
-                                           D_STARTTLS_ERROR_NOT_OFFERED);
+        return d_internal_decline(_session,
+                                  D_STARTTLS_ERROR_NOT_OFFERED);
     }
 
     enum dj_starttls_error status = _negotiator->request(_session,
@@ -1539,8 +1523,8 @@ d_starttls_negotiate(
 
     if (status != D_STARTTLS_OK)
     {
-        return d_starttls_internal_fail(_session,
-                                        status);
+        return d_internal_fail(_session,
+                               status);
     }
 
     // the go-ahead: switch before anything else is read
@@ -1552,12 +1536,12 @@ d_starttls_negotiate(
     // a refusal is survivable only where the policy permits plaintext
     if (reply == D_STARTTLS_REPLY_REFUSED)
     {
-        return d_starttls_internal_decline(_session,
-                                           D_STARTTLS_ERROR_REJECTED);
+        return d_internal_decline(_session,
+                                  D_STARTTLS_ERROR_REJECTED);
     }
 
-    return d_starttls_internal_fail(_session,
-                                    D_STARTTLS_ERROR_PROTOCOL);
+    return d_internal_fail(_session,
+                           D_STARTTLS_ERROR_PROTOCOL);
 }
 
 /*
@@ -1587,31 +1571,29 @@ d_starttls_upgrade(
     // d_starttls_init guarantees a context under any other policy
     if (!_session->tls)
     {
-        return d_starttls_internal_fail(_session,
-                                        D_STARTTLS_ERROR_NO_BACKEND);
+        return d_internal_fail(_session,
+                               D_STARTTLS_ERROR_NO_BACKEND);
     }
 
-    enum dj_starttls_error status =
-        d_starttls_internal_check_leftover(_session);
+    enum dj_starttls_error status = d_internal_check_leftover(_session);
 
     if (status == D_STARTTLS_OK)
     {
-        status = d_starttls_internal_tls_start(_session);
+        status = d_internal_tls_start(_session);
     }
 
     // the handshake runs to completion on a blocking connection
     if (status == D_STARTTLS_OK)
     {
-        status = d_starttls_internal_tls_outcome(
-                     _session,
-                     d_tls_session_handshake(_session->ssl),
-                     true);
+        status = d_internal_tls_outcome(_session,
+                                        d_tls_session_handshake(_session->ssl),
+                                        true);
     }
 
     if (status != D_STARTTLS_OK)
     {
-        return d_starttls_internal_fail(_session,
-                                        status);
+        return d_internal_fail(_session,
+                               status);
     }
 
     _session->state = D_STARTTLS_STATE_SECURE;

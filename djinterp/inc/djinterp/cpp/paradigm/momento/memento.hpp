@@ -37,13 +37,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it; below C++11 it is empty.
+*   None: no knob of its own changes it. Below C++11 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/paradigm/momento/memento.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.09
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -410,9 +410,9 @@ struct DMementoCapability
 
     // true if any snapshot strategy is viable
     static constexpr bool is_snapshottable =
-        ( has_save_restore ||
-          has_copy         ||
-          has_clone        ||
+        ( has_save_restore  ||
+          has_copy          ||
+          has_clone         ||
           has_serialization );
 };
 
@@ -542,8 +542,7 @@ using clone_snapshot = DCloneSnapshot;
 struct DSerializedSnapshot
 {
     template<typename State>
-    using snapshot_type_for =
-        decltype(std::declval<const State>().serialize());
+    using snapshot_type_for = decltype(std::declval<const State>().serialize());
 
     // capture
     /**
@@ -637,8 +636,8 @@ NS_END  // internal
 struct DDeltaSnapshot
 {
     template<typename State>
-    using diff_type = decltype(
-        std::declval<const State>().diff(std::declval<const State>()));
+    using diff_type =
+        decltype(std::declval<const State>().diff(std::declval<const State>()));
 
     template<typename State>
     using snapshot_type_for = internal::delta_record<diff_type<State>>;
@@ -741,9 +740,8 @@ struct DExternalSnapshot
     RestoreCallable m_restore_fn;
 
     template<typename State>
-    using snapshot_type_for =
-        decltype(std::declval<CaptureCallable>()(
-            std::declval<const State&>()));
+    using snapshot_type_for = decltype(std::declval<CaptureCallable>()(
+                                  std::declval<const State&>()));
 
     // capture
     /**
@@ -1762,8 +1760,8 @@ public:
      */
     template<typename Snapshot,
              typename std::enable_if<
-                 ( std::is_integral<Snapshot>::value &&
-                   std::is_signed<Snapshot>::value   &&
+                 ( std::is_integral<Snapshot>::value  &&
+                   std::is_signed<Snapshot>::value    &&
                    !std::is_same<Snapshot, bool>::value ),
                  int
              >::type = 0>
@@ -1856,9 +1854,9 @@ public:
      */
     template<typename Snapshot,
              typename std::enable_if<
-                 ( !std::is_integral<Snapshot>::value       &&
-                   !std::is_floating_point<Snapshot>::value &&
-                   !std::is_enum<Snapshot>::value           &&
+                 ( !std::is_integral<Snapshot>::value        &&
+                   !std::is_floating_point<Snapshot>::value  &&
+                   !std::is_enum<Snapshot>::value            &&
                    !std::is_pointer<Snapshot>::value ),
                  int
              >::type = 0>
@@ -1877,9 +1875,9 @@ public:
      */
     template<typename Snapshot,
              typename std::enable_if<
-                 ( !std::is_integral<Snapshot>::value       &&
-                   !std::is_floating_point<Snapshot>::value &&
-                   !std::is_enum<Snapshot>::value           &&
+                 ( !std::is_integral<Snapshot>::value        &&
+                   !std::is_floating_point<Snapshot>::value  &&
+                   !std::is_enum<Snapshot>::value            &&
                    !std::is_pointer<Snapshot>::value ),
                  int
              >::type = 0>
@@ -2224,10 +2222,10 @@ concept snapshot_strategy = requires(const State& _cs, State& _s)
 template<typename Policy,
          typename Container,
          typename Snapshot>
-concept history_policy = requires(
-    const Container& _ch,
-    Container&       _h,
-    const Snapshot&  _snap)
+concept history_policy =
+    requires(const Container& _ch,
+             Container&       _h,
+             const Snapshot&  _snap)
 {
     { Policy::should_push(_ch, _snap) } -> std::convertible_to<bool>;
     { Policy::after_push(_h) };

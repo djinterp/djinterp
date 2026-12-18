@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/c/filesys/file_tests_desc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.11.26
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 // std
@@ -29,7 +29,7 @@
  *****************************************************************************/
 
 static
-void d_fs_tests_desc_stdc(
+void d_internal_tests_fs_desc_stdc(
     struct dj_test_suite* _suite
 )
 {
@@ -78,7 +78,7 @@ void d_fs_tests_desc_stdc(
  *****************************************************************************/
 
 static
-void d_fs_tests_desc_open(
+void d_internal_tests_fs_desc_open(
     struct dj_test_suite* _suite
 )
 {
@@ -140,7 +140,7 @@ void d_fs_tests_desc_open(
  *****************************************************************************/
 
 static
-void d_fs_tests_desc_fileno(
+void d_internal_tests_fs_desc_fileno(
     struct dj_test_suite* _suite
 )
 {
@@ -174,7 +174,7 @@ void d_fs_tests_desc_fileno(
  *****************************************************************************/
 
 static
-void d_fs_tests_desc_dup(
+void d_internal_tests_fs_desc_dup(
     struct dj_test_suite* _suite
 )
 {
@@ -212,7 +212,7 @@ void d_fs_tests_desc_dup(
  *****************************************************************************/
 
 static
-void d_fs_tests_desc_dup2(
+void d_internal_tests_fs_desc_dup2(
     struct dj_test_suite* _suite
 )
 {
@@ -275,7 +275,7 @@ void d_fs_tests_desc_dup2(
  *****************************************************************************/
 
 static
-void d_fs_tests_desc_close(
+void d_internal_tests_fs_desc_close(
     struct dj_test_suite* _suite
 )
 {
@@ -308,13 +308,13 @@ void d_fs_tests_desc(
     d_test_suite_module(_suite, "III. file_desc");
 
 #if D_FILE_BACKEND_IS_STDC
-    d_fs_tests_desc_stdc(_suite);
+    d_internal_tests_fs_desc_stdc(_suite);
 #else
-    d_fs_tests_desc_open(_suite);
-    d_fs_tests_desc_fileno(_suite);
-    d_fs_tests_desc_dup(_suite);
-    d_fs_tests_desc_dup2(_suite);
-    d_fs_tests_desc_close(_suite);
+    d_internal_tests_fs_desc_open(_suite);
+    d_internal_tests_fs_desc_fileno(_suite);
+    d_internal_tests_fs_desc_dup(_suite);
+    d_internal_tests_fs_desc_dup2(_suite);
+    d_internal_tests_fs_desc_close(_suite);
 #endif
 
     return;
@@ -329,11 +329,11 @@ void d_fs_tests_desc(
  *****************************************************************************/
 
 /*
-d_tests_file_open_close
+d_internal_tests_file_open_close
   Tests d_file_open / d_file_close_fd.
 */
 static
-bool d_tests_file_open_close(struct dj_test_suite* _suite)
+bool d_internal_tests_file_open_close(struct dj_test_suite* _suite)
 {
     char                  path[D_TEST_FILE_PATH_BUF];
     char                  fresh[D_TEST_FILE_PATH_BUF];
@@ -390,12 +390,12 @@ bool d_tests_file_open_close(struct dj_test_suite* _suite)
 }
 
 /*
-d_tests_file_dup
+d_internal_tests_file_dup
   Tests d_file_dup_fd / d_file_dup2_fd, and the close-on-exec property POSIX would silently
 drop.
 */
 static
-bool d_tests_file_dup(struct dj_test_suite* _suite)
+bool d_internal_tests_file_dup(struct dj_test_suite* _suite)
 {
     char                  path[D_TEST_FILE_PATH_BUF];
     int                   fd;
@@ -478,11 +478,11 @@ bool d_tests_file_dup(struct dj_test_suite* _suite)
 }
 
 /*
-d_tests_file_fileno
+d_internal_tests_file_fileno
   Tests d_file_descriptor_stream.
 */
 static
-bool d_tests_file_fileno(struct dj_test_suite* _suite)
+bool d_internal_tests_file_fileno(struct dj_test_suite* _suite)
 {
     char                  path[D_TEST_FILE_PATH_BUF];
     FILE*                 file;
@@ -520,9 +520,9 @@ bool d_tests_file_desc_all(struct dj_test_suite* _suite)
 {
     d_test_suite_block(_suite, "III. file_desc");
 
-    d_tests_file_open_close(_suite);
-    d_tests_file_dup(_suite);
-    d_tests_file_fileno(_suite);
+    d_internal_tests_file_open_close(_suite);
+    d_internal_tests_file_dup(_suite);
+    d_internal_tests_file_fileno(_suite);
 
     return true;
 }

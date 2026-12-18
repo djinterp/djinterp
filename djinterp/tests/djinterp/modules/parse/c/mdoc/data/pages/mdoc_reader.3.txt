@@ -1,0 +1,162 @@
+.\" The mdoc reader's own manual, in mdoc(7): the suite reads it through.
+.Dd December 15, 2026
+.Dt D_PARSE_MDOC_NEXT 3
+.Os djinterp
+.Sh NAME
+.Nm d_parse_mdoc_reader_init ,
+.Nm d_parse_mdoc_reader_storage ,
+.Nm d_parse_mdoc_reader_depth ,
+.Nm d_parse_mdoc_next ,
+.Nm d_parse_mdoc_reader_release
+.Nd read an mdoc page as a stream of events
+.Sh LIBRARY
+.Lb djinterp
+.Sh SYNOPSIS
+.In djinterp/modules/parse/c/mdoc/mdoc.h
+.Ft void
+.Fo d_parse_mdoc_reader_init
+.Fa "struct dj_parse_mdoc_reader *reader"
+.Fa "const struct dj_source *source"
+.Fa "struct dj_parse_diag_sink *sink"
+.Fa "unsigned options"
+.Fc
+.Ft void
+.Fn d_parse_mdoc_reader_storage "struct dj_parse_mdoc_reader *reader" "void *buffer" "uint32_t capacity"
+.Ft void
+.Fn d_parse_mdoc_reader_depth "struct dj_parse_mdoc_reader *reader" "uint32_t limit"
+.Ft int
+.Fn d_parse_mdoc_next "struct dj_parse_mdoc_reader *reader" "struct dj_parse_mdoc_event *event"
+.Ft void
+.Fn d_parse_mdoc_reader_release "struct dj_parse_mdoc_reader *reader"
+.Sh DESCRIPTION
+The reader reads a page written in
+.Xr mdoc 7 ,
+with the parts of
+.Xr roff 7
+such a page leans on, and gives it as events, one per call of
+.Fn d_parse_mdoc_next .
+The page is read whole at the first call; each event after it is the next
+node of the page, entered, left, or given whole.
+.Pp
+.Fn d_parse_mdoc_reader_init
+readies a
+.Fa reader
+over a
+.Fa source .
+Where
+.Fa sink
+is not
+.Dv NULL ,
+each diagnostic goes to it; the reader counts them either way.
+The
+.Fa options
+are any of:
+.Bl -tag -width Ds
+.It Dv D_PARSE_MDOC_OPT_NONE
+No option.
+.It Dv D_PARSE_MDOC_OPT_COMMENTS
+Each comment is given as an event of its own, as written.
+.El
+.Pp
+.Fn d_parse_mdoc_reader_storage
+gives the reader the storage it keeps the page in, which it then uses alone.
+A page needs about four to eight times its size.
+.Pp
+.Fn d_parse_mdoc_reader_depth
+sets the deepest the page may nest; a
+.Fa limit
+of 0, or one above the build's, is the build's.
+.Ss Events
+Each event is one of:
+.Bl -column "D_PARSE_MDOC_EVENT_ENTER" "a node before its children" -offset indent
+.It Sy Kind Ta Sy Meaning
+.It Dv D_PARSE_MDOC_EVENT_ENTER Ta a node, before its children
+.It Dv D_PARSE_MDOC_EVENT_EXIT Ta the same node, after them
+.It Dv D_PARSE_MDOC_EVENT_LEAF Ta text, or a comment
+.It Dv D_PARSE_MDOC_EVENT_END Ta the page is read
+.It Dv D_PARSE_MDOC_EVENT_ERROR Ta a limit stopped the reader
+.El
+.Pp
+A block holds a head, a body and a tail, as its class has them:
+.Bd -literal -offset indent
+\&.Bl \-tag \-width Ds
+\&.It Fl v
+Say more.
+\&.El
+.Ed
+.Pp
+is a block of two arguments and a body, the body an item, the item a head
+and a body.
+.Pp
+Where a block ends while a block inside it is still open, as in
+.Bd -literal -offset indent
+\&.Ao a Bo b Ac c Bc d
+.Ed
+.Pp
+both scopes are kept, as
+.Xr mandoc 1
+keeps them: the inner block, flagged
+.Dv D_PARSE_MDOC_FLAG_BROKEN ,
+stays open to its own end; an end node,
+.Dv D_PARSE_MDOC_NODE_END ,
+inside it marks where the outer block's content ends; and the outer block
+closes when the inner one does.
+So the events always nest.
+.Sh RETURN VALUES
+.Fn d_parse_mdoc_next
+returns the kind of the event it gave:
+.Dv D_PARSE_MDOC_EVENT_END
+once the page is read, and again at every call after;
+.Dv D_PARSE_MDOC_EVENT_ERROR
+once a limit stops the reader, and again at every call after.
+.Sh EXAMPLES
+Count the elements of a page, given
+.Va source ,
+a
+.Vt struct dj_source
+over it:
+.Bd -literal -offset indent
+struct dj_parse_mdoc_reader reader;
+struct dj_parse_mdoc_event  event;
+unsigned                    count = 0;
+
+d_parse_mdoc_reader_init(&reader, &source, NULL, 0u);
+while (d_parse_mdoc_next(&reader, &event) < D_PARSE_MDOC_EVENT_END)
+{
+    count += (event.kind == D_PARSE_MDOC_EVENT_ENTER) &&
+             (event.node == D_PARSE_MDOC_NODE_ELEMENT);
+}
+d_parse_mdoc_reader_release(&reader);
+.Ed
+.Sh DIAGNOSTICS
+Only a page nested too deep, one too large, and storage that fills stop the
+reader; each other condition is a caveat on a page read through, such as
+.Bl -bullet -compact
+.It
+a block left open past the end of a block around it
+.Pq Dq broken ;
+.It
+a block nothing closes
+.Pq Dq unclosed ;
+.It
+a request the reader does not run, such as
+.Ic \&.de
+or
+.Ic \&.so .
+.El
+.Sh SEE ALSO
+.Xr man 7 ,
+.Xr mdoc 7 ,
+.Xr roff 7
+.Sh STANDARDS
+The reader follows the
+.Xr mdoc 7
+and
+.Xr roff 7
+manuals of
+.Ox ,
+and reads what they do not settle as
+.Sy mandoc
+reads it.
+.Sh AUTHORS
+.An Samuel Neal-Blim

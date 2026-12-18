@@ -66,7 +66,7 @@
  */
 static
 int
-d_tests_cli_work_none(
+d_internal_cli_work_none(
     struct dj_cli_program* _program,
     struct dj_arg_command* _command,
     void*                  _context
@@ -90,7 +90,7 @@ d_tests_cli_work_none(
  */
 static
 struct dj_arg_option*
-d_tests_cli_option(
+d_internal_cli_option(
     struct dj_arg_command* _command,
     const char*            _names,
     const char*            _description,
@@ -102,8 +102,8 @@ d_tests_cli_option(
                                                                   _description);
 
     // the type name, where there is one to set
-    if ( (option != NULL) &&
-         (_type != NULL)  &&
+    if ( (option != NULL)  &&
+         (_type != NULL)   &&
          (d_arg_option_set_type_name(option,
                                      _type) != D_ARG_OK) )
     {
@@ -125,7 +125,7 @@ d_tests_cli_option(
  */
 static
 bool
-d_tests_cli_flag(
+d_internal_cli_flag(
     struct dj_arg_command* _command,
     const char*            _names,
     const char*            _description,
@@ -149,48 +149,48 @@ d_tests_cli_flag(
  */
 static
 bool
-d_tests_cli_layout_plain(
+d_internal_cli_layout_plain(
     struct dj_arg_command* _root
 )
 {
     struct dj_arg_option* const out =
-        d_tests_cli_option(_root,
-                           "-o,--out",
-                           "write the result to FILE",
-                           "FILE");
+        d_internal_cli_option(_root,
+                              "-o,--out",
+                              "write the result to FILE",
+                              "FILE");
 
-    return ( (out != NULL)                        &&
+    return ( (out != NULL)                            &&
              (d_arg_option_set_default_text(out,
                                             "standard output") ==
-              D_ARG_OK)                           &&
-             (d_tests_cli_option(_root,
-                                 "--very-long-option-name",
-                                 "an option whose names reach past the "
-                                 "column, so its description starts on "
-                                 "the line under them",
-                                 NULL) != NULL)   &&
-             (d_tests_cli_option(_root,
-                                 "-x",
-                                 "a short name alone, and its value",
-                                 NULL) != NULL)   &&
-             (d_tests_cli_flag(_root,
-                               "--format{json}",
-                               "the format: json alone, or FMT",
-                               "FMT"))            &&
-             (d_tests_cli_flag(_root,
-                               "--cache{false}",
-                               "a flag whose value is a negation",
-                               "WHEN"))           &&
-             (d_tests_cli_option(_root,
-                                 "--mode",
-                                 "the mode:\nfast, or slow",
-                                 "MODE") != NULL) &&
-             (d_tests_cli_option(_root,
-                                 "--name",
-                                 "a name such as café, naïve, ünïcödé or "
-                                 "Øresund, in any script the terminal "
-                                 "shows",
-                                 "NAME") != NULL) );
+              D_ARG_OK)                               &&
+             (d_internal_cli_option(_root,
+                                    "--very-long-option-name",
+                                    "an option whose names reach past the "
+                                    "column, so its description starts on "
+                                    "the line under them",
+                                    NULL) != NULL)    &&
+             (d_internal_cli_option(_root,
+                                    "-x",
+                                    "a short name alone, and its value",
+                                    NULL) != NULL)    &&
+             (d_internal_cli_flag(_root,
+                                  "--format{json}",
+                                  "the format: json alone, or FMT",
+                                  "FMT"))             &&
+             (d_internal_cli_flag(_root,
+                                  "--cache{false}",
+                                  "a flag whose value is a negation",
+                                  "WHEN"))            &&
+             (d_internal_cli_option(_root,
+                                    "--mode",
+                                    "the mode:\nfast, or slow",
+                                    "MODE") != NULL)  &&
+             (d_internal_cli_option(_root,
+                                    "--name",
+                                    "a name such as café, naïve, ünïcödé or "
+                                    "Øresund, in any script the terminal "
+                                    "shows",
+                                    "NAME") != NULL) );
 }
 
 /**
@@ -202,40 +202,42 @@ d_tests_cli_layout_plain(
  */
 static
 bool
-d_tests_cli_layout_grouped(
+d_internal_cli_layout_grouped(
     struct dj_arg_command* _root
 )
 {
     struct dj_arg_option* const  secret = d_arg_command_add_flag(_root,
                                                                  "--secret",
                                                                  "never shown");
-    struct dj_arg_option* const  width  = d_tests_cli_option(_root,
-                                                             "--width",
-                                                             "the page's width",
-                                                             "N");
-    struct dj_arg_option* const  depth  = d_tests_cli_option(_root,
-                                                             "--depth",
-                                                             "how deep to go",
-                                                             "N");
+    struct dj_arg_option* const  width  =
+        d_internal_cli_option(_root,
+                              "--width",
+                              "the page's width",
+                              "N");
+    struct dj_arg_option* const  depth  =
+        d_internal_cli_option(_root,
+                              "--depth",
+                              "how deep to go",
+                              "N");
     struct dj_arg_command* const tuning =
         d_arg_command_add_option_group(_root,
                                        "Tuning",
                                        "how hard to try");
 
-    return ( (secret != NULL)                                &&
+    return ( (secret != NULL)                                 &&
              (d_arg_option_set_group(secret,
-                                     "") == D_ARG_OK)        &&
-             (width != NULL)                                 &&
+                                     "") == D_ARG_OK)         &&
+             (width != NULL)                                  &&
              (d_arg_option_set_group(width,
-                                     "Output") == D_ARG_OK)  &&
-             (depth != NULL)                                 &&
+                                     "Output") == D_ARG_OK)   &&
+             (depth != NULL)                                  &&
              (d_arg_option_set_group(depth,
-                                     "OPTIONS") == D_ARG_OK) &&
-             (tuning != NULL)                                &&
-             (d_tests_cli_option(tuning,
-                                 "--effort",
-                                 "how hard",
-                                 "N") != NULL) );
+                                     "OPTIONS") == D_ARG_OK)  &&
+             (tuning != NULL)                                 &&
+             (d_internal_cli_option(tuning,
+                                    "--effort",
+                                    "how hard",
+                                    "N") != NULL) );
 }
 
 /**
@@ -251,7 +253,7 @@ d_tests_cli_layout_grouped(
  */
 static
 struct dj_arg_command*
-d_tests_cli_layout_command(
+d_internal_cli_layout_command(
     struct dj_cli_program* _program,
     struct dj_arg_command* _parent,
     const char*            _name,
@@ -264,13 +266,13 @@ d_tests_cli_layout_command(
                                   _parent,
                                   _name,
                                   _description,
-                                  d_tests_cli_work_none,
+                                  d_internal_cli_work_none,
                                   NULL,
                                   NULL);
 
     // the group, where there is one
-    if ( (command != NULL) &&
-         (_group != NULL)  &&
+    if ( (command != NULL)  &&
+         (_group != NULL)   &&
          (d_arg_command_set_group(command,
                                   _group) != D_ARG_OK) )
     {
@@ -289,24 +291,24 @@ d_tests_cli_layout_command(
  */
 static
 bool
-d_tests_cli_layout_listed(
+d_internal_cli_layout_listed(
     struct dj_cli_program* _program
 )
 {
     struct dj_arg_command* const list =
-        d_tests_cli_layout_command(_program,
-                                   NULL,
-                                   "list",
-                                   "list the rows, or those a "
-                                   "PATTERN matches",
-                                   NULL);
+        d_internal_cli_layout_command(_program,
+                                      NULL,
+                                      "list",
+                                      "list the rows, or those a "
+                                      "PATTERN matches",
+                                      NULL);
     struct dj_arg_command* const copy =
-        d_tests_cli_layout_command(_program,
-                                   NULL,
-                                   "copy",
-                                   "copy FROM to TO, or to "
-                                   "standard output",
-                                   NULL);
+        d_internal_cli_layout_command(_program,
+                                      NULL,
+                                      "copy",
+                                      "copy FROM to TO, or to "
+                                      "standard output",
+                                      NULL);
     struct dj_arg_option* const  any  = (list != NULL)
                                        ? d_arg_command_add_option(
                                              list,
@@ -334,21 +336,21 @@ d_tests_cli_layout_listed(
                               true);
 
     return ( (d_arg_command_add_alias(list,
-                                      "ls") == D_ARG_OK)            &&
+                                      "ls") == D_ARG_OK)             &&
              (d_arg_command_add_option(copy,
                                        "TO",
-                                       "where to copy it") != NULL) &&
-             (d_tests_cli_layout_command(_program,
-                                         NULL,
-                                         "build",
-                                         "make everything the sheet "
-                                         "describes",
-                                         "Making") != NULL)         &&
-             (d_tests_cli_layout_command(_program,
-                                         NULL,
-                                         "clean",
-                                         "remove what build made",
-                                         "Making") != NULL) );
+                                       "where to copy it") != NULL)  &&
+             (d_internal_cli_layout_command(_program,
+                                            NULL,
+                                            "build",
+                                            "make everything the sheet "
+                                            "describes",
+                                            "Making") != NULL)       &&
+             (d_internal_cli_layout_command(_program,
+                                            NULL,
+                                            "clean",
+                                            "remove what build made",
+                                            "Making") != NULL) );
 }
 
 /**
@@ -360,22 +362,22 @@ d_tests_cli_layout_listed(
  */
 static
 bool
-d_tests_cli_layout_edges(
+d_internal_cli_layout_edges(
     struct dj_cli_program* _program
 )
 {
     struct dj_arg_command* const custom =
-        d_tests_cli_layout_command(_program,
-                                   NULL,
-                                   "custom",
-                                   "write a usage of its own",
-                                   NULL);
+        d_internal_cli_layout_command(_program,
+                                      NULL,
+                                      "custom",
+                                      "write a usage of its own",
+                                      NULL);
     struct dj_arg_command* const both   =
-        d_tests_cli_layout_command(_program,
-                                   NULL,
-                                   "both",
-                                   "work, and subcommands",
-                                   NULL);
+        d_internal_cli_layout_command(_program,
+                                      NULL,
+                                      "both",
+                                      "work, and subcommands",
+                                      NULL);
     struct dj_arg_command* const tree   =
         d_cli_program_add_command(_program,
                                   NULL,
@@ -385,16 +387,16 @@ d_tests_cli_layout_edges(
                                   NULL,
                                   NULL);
     struct dj_arg_command* const old    =
-        d_tests_cli_layout_command(_program,
-                                   NULL,
-                                   "old",
-                                   "disabled, and not shown",
-                                   NULL);
+        d_internal_cli_layout_command(_program,
+                                      NULL,
+                                      "old",
+                                      "disabled, and not shown",
+                                      NULL);
 
     // made
-    if ( (!custom) ||
-         (!both)   ||
-         (!tree)   ||
+    if ( (!custom)  ||
+         (!both)    ||
+         (!tree)    ||
          (!old) )
     {
         return false;
@@ -405,17 +407,17 @@ d_tests_cli_layout_edges(
 
     return ( (d_arg_command_set_usage(custom,
                                       "Usage: prog custom [MAGIC]") ==
-              D_ARG_OK)                                 &&
-             (d_tests_cli_layout_command(_program,
-                                         both,
-                                         "leaf",
-                                         "a leaf",
-                                         NULL) != NULL) &&
-             (d_tests_cli_layout_command(_program,
-                                         tree,
-                                         "branch",
-                                         "a branch",
-                                         NULL) != NULL) );
+              D_ARG_OK)                                     &&
+             (d_internal_cli_layout_command(_program,
+                                            both,
+                                            "leaf",
+                                            "a leaf",
+                                            NULL) != NULL)  &&
+             (d_internal_cli_layout_command(_program,
+                                            tree,
+                                            "branch",
+                                            "a branch",
+                                            NULL) != NULL) );
 }
 
 /**
@@ -427,23 +429,23 @@ d_tests_cli_layout_edges(
  */
 static
 bool
-d_tests_cli_layout_last(
+d_internal_cli_layout_last(
     struct dj_cli_program* _program
 )
 {
-    return ( (d_tests_cli_layout_command(_program,
-                                         NULL,
-                                         "secret",
-                                         "hidden, and not shown",
-                                         "") != NULL) &&
-             (d_tests_cli_layout_command(_program,
-                                         NULL,
-                                         "long",
-                                         "a command whose description is "
-                                         "long enough that one line of the "
-                                         "page cannot hold it, so it is "
-                                         "wrapped under its own column",
-                                         NULL) != NULL) );
+    return ( (d_internal_cli_layout_command(_program,
+                                            NULL,
+                                            "secret",
+                                            "hidden, and not shown",
+                                            "") != NULL) &&
+             (d_internal_cli_layout_command(_program,
+                                            NULL,
+                                            "long",
+                                            "a command whose description is "
+                                            "long enough that one line of the "
+                                            "page cannot hold it, so it is "
+                                            "wrapped under its own column",
+                                            NULL) != NULL) );
 }
 
 /**
@@ -455,7 +457,7 @@ d_tests_cli_layout_last(
  */
 static
 bool
-d_tests_cli_make_layout(
+d_internal_cli_make_layout(
     struct dj_cli_program* _program,
     struct dj_arg_parser*  _parser
 )
@@ -464,12 +466,12 @@ d_tests_cli_make_layout(
                                  _parser,
                                  "prog",
                                  "1.2",
-                                 D_CLI_PROGRAM_COMMANDS) == D_ARG_OK) &&
-             (d_tests_cli_layout_plain(&_parser->command))            &&
-             (d_tests_cli_layout_grouped(&_parser->command))          &&
-             (d_tests_cli_layout_listed(_program))                    &&
-             (d_tests_cli_layout_edges(_program))                     &&
-             (d_tests_cli_layout_last(_program))                      &&
+                                 D_CLI_PROGRAM_COMMANDS) == D_ARG_OK)  &&
+             (d_internal_cli_layout_plain(&_parser->command))          &&
+             (d_internal_cli_layout_grouped(&_parser->command))        &&
+             (d_internal_cli_layout_listed(_program))                  &&
+             (d_internal_cli_layout_edges(_program))                   &&
+             (d_internal_cli_layout_last(_program))                    &&
              (d_arg_command_set_footer(&_parser->command,
                                        "Report a bug with the sheet and "
                                        "the command line that show it, so "
@@ -487,7 +489,7 @@ d_tests_cli_make_layout(
  */
 static
 bool
-d_tests_cli_make_narrow(
+d_internal_cli_make_narrow(
     struct dj_cli_program* _program,
     struct dj_arg_parser*  _parser
 )
@@ -495,8 +497,8 @@ d_tests_cli_make_narrow(
     d_arg_formatter_set_line_width(&_parser->formatter,
                                    40u);
 
-    return d_tests_cli_make_layout(_program,
-                                   _parser);
+    return d_internal_cli_make_layout(_program,
+                                      _parser);
 }
 
 /**
@@ -508,7 +510,7 @@ d_tests_cli_make_narrow(
  */
 static
 bool
-d_tests_cli_make_wide(
+d_internal_cli_make_wide(
     struct dj_cli_program* _program,
     struct dj_arg_parser*  _parser
 )
@@ -516,8 +518,8 @@ d_tests_cli_make_wide(
     d_arg_formatter_set_line_width(&_parser->formatter,
                                    100u);
 
-    return d_tests_cli_make_layout(_program,
-                                   _parser);
+    return d_internal_cli_make_layout(_program,
+                                      _parser);
 }
 
 // HELP_LIST
@@ -576,9 +578,9 @@ static const char BARE_REQUIRED[] =
     "Options:\n"
     "  -h, --help  Print this help message and exit\n";
 
-// PAGES
+// dj_internal_pages
 //   constant: LAYOUT's pages at 80 columns.
-static const struct dj_tests_cli_case PAGES[] =
+static const struct dj_tests_cli_case dj_internal_pages[] =
 {
     { "P01", "prog --help", 0,
       "Usage: prog [OPTION]... COMMAND [ARGUMENT]...\n"
@@ -787,9 +789,9 @@ static const struct dj_tests_cli_case PAGES[] =
       "Try 'prog tree --help' for more information.\n" }
 };
 
-// NARROW
+// dj_internal_narrow
 //   constant: LAYOUT's pages at 40 columns.
-static const struct dj_tests_cli_case NARROW[] =
+static const struct dj_tests_cli_case dj_internal_narrow[] =
 {
     { "W01", "prog --help", 0,
       "Usage: prog [OPTION]... COMMAND\n"
@@ -942,9 +944,9 @@ static const struct dj_tests_cli_case NARROW[] =
       "" }
 };
 
-// WIDE
+// dj_internal_wide
 //   constant: LAYOUT's pages at 100 columns.
-static const struct dj_tests_cli_case WIDE[] =
+static const struct dj_tests_cli_case dj_internal_wide[] =
 {
     { "W03", "prog --help", 0,
       "Usage: prog [OPTION]... COMMAND [ARGUMENT]...\n"
@@ -1037,16 +1039,16 @@ static const struct dj_tests_cli_case WIDE[] =
 
 /*
 d_tests_cli_format_pages
-  PAGES on LAYOUT.
+  dj_internal_pages on LAYOUT.
   Tests the following:
-  - PAGES: LAYOUT's pages at 80 columns
+  - dj_internal_pages: LAYOUT's pages at 80 columns
 */
 bool
 d_tests_cli_format_pages(void)
 {
-    return d_tests_cli_cases_run(PAGES,
-                                 D_TESTS_CLI_COUNT(PAGES),
-                                 d_tests_cli_make_layout);
+    return d_tests_cli_cases_run(dj_internal_pages,
+                                 D_TESTS_CLI_COUNT(dj_internal_pages),
+                                 d_internal_cli_make_layout);
 }
 
 
@@ -1056,21 +1058,22 @@ d_tests_cli_format_pages(void)
 
 /*
 d_tests_cli_format_widths
-  NARROW and WIDE.
+  dj_internal_narrow and dj_internal_wide.
   Tests the following:
-  - NARROW: LAYOUT's pages at 40 columns
-  - WIDE: LAYOUT's pages at 100 columns
+  - dj_internal_narrow: LAYOUT's pages at 40 columns
+  - dj_internal_wide: LAYOUT's pages at 100 columns
 */
 bool
 d_tests_cli_format_widths(void)
 {
-    const bool held = d_tests_cli_cases_run(NARROW,
-                                            D_TESTS_CLI_COUNT(NARROW),
-                                            d_tests_cli_make_narrow);
+    const bool held =
+        d_tests_cli_cases_run(dj_internal_narrow,
+                              D_TESTS_CLI_COUNT(dj_internal_narrow),
+                              d_internal_cli_make_narrow);
 
-    return ( (d_tests_cli_cases_run(WIDE,
-                                    D_TESTS_CLI_COUNT(WIDE),
-                                    d_tests_cli_make_wide)) &&
+    return ( (d_tests_cli_cases_run(dj_internal_wide,
+                                    D_TESTS_CLI_COUNT(dj_internal_wide),
+                                    d_internal_cli_make_wide)) &&
              (held) );
 }
 
@@ -1091,7 +1094,7 @@ d_tests_cli_format_widths(void)
  */
 static
 bool
-d_tests_cli_bare_page(
+d_internal_cli_bare_page(
     const char* _tag,
     size_t      _require,
     const char* _expected
@@ -1151,13 +1154,13 @@ d_tests_cli_format_bare
 bool
 d_tests_cli_format_bare(void)
 {
-    bool held = d_tests_cli_bare_page("B01",
-                                      0u,
-                                      BARE_OPTIONAL);
+    bool held = d_internal_cli_bare_page("B01",
+                                         0u,
+                                         BARE_OPTIONAL);
 
-    held = ( (d_tests_cli_bare_page("B02",
-                                    1u,
-                                    BARE_REQUIRED)) &&
+    held = ( (d_internal_cli_bare_page("B02",
+                                       1u,
+                                       BARE_REQUIRED)) &&
              (held) );
 
     // nothing to set
@@ -1180,7 +1183,7 @@ d_tests_cli_format_bare(void)
  */
 static
 bool
-d_tests_cli_usage_alone(
+d_internal_cli_usage_alone(
     const struct dj_arg_parser* _parser
 )
 {
@@ -1222,11 +1225,12 @@ d_tests_cli_format_modes(void)
     struct dj_arg_parser  parser  = {0};
     struct dj_arg_buffer  out     = D_ARG_BUFFER_INIT;
     struct dj_arg_buffer  err     = D_ARG_BUFFER_INIT;
-    bool                  held    = d_tests_cli_start(&program,
-                                                      &parser,
-                                                      d_tests_cli_make_layout,
-                                                      &out,
-                                                      &err);
+    bool                  held    =
+        d_tests_cli_start(&program,
+                          &parser,
+                          d_internal_cli_make_layout,
+                          &out,
+                          &err);
 
     // a program, to ask for help of
     if (!D_TESTS_CLI_CHECK(held,
@@ -1249,14 +1253,14 @@ d_tests_cli_format_modes(void)
                                                &parser.command,
                                                name,
                                                mode,
-                                               &out) == D_ARG_OK)         &&
+                                               &out) == D_ARG_OK)          &&
                             (d_arg_format_help_default(&parser.formatter,
                                                        &parser.command,
                                                        name,
                                                        mode,
-                                                       &own) == D_ARG_OK) &&
-                            (out.length == own.length)                    &&
-                            (out.length > 0u)                             &&
+                                                       &own) == D_ARG_OK)  &&
+                            (out.length == own.length)                     &&
+                            (out.length > 0u)                              &&
                             (memcmp(out.data,
                                     own.data,
                                     out.length) == 0) ),
@@ -1265,7 +1269,7 @@ d_tests_cli_format_modes(void)
                        (held) );
     }
 
-    held = ( (d_tests_cli_usage_alone(&parser)) &&
+    held = ( (d_internal_cli_usage_alone(&parser)) &&
              (held) );
 
     d_tests_cli_finish(&program,
@@ -1317,7 +1321,7 @@ d_tests_cli_format_help_width(void)
  */
 static
 int
-d_tests_cli_json_work(
+d_internal_cli_json_work(
     struct dj_cli_program* _program,
     struct dj_arg_command* _command,
     void*                  _context
@@ -1340,7 +1344,7 @@ d_tests_cli_json_work(
  */
 static
 int
-d_tests_cli_json_any(
+d_internal_cli_json_any(
     const struct dj_arg_validator* _validator,
     struct dj_arg_validation*      _validation
 )
@@ -1361,7 +1365,7 @@ d_tests_cli_json_any(
  */
 static
 int
-d_tests_cli_json_modes(
+d_internal_cli_json_modes(
     const struct dj_arg_validator* _validator,
     dj_arg_choice_fn               _each,
     void*                          _context
@@ -1390,7 +1394,7 @@ d_tests_cli_json_modes(
  */
 static
 bool
-d_tests_cli_make_json(
+d_internal_cli_make_json(
     struct dj_cli_program* _program,
     struct dj_arg_parser*  _parser
 )
@@ -1425,7 +1429,7 @@ d_tests_cli_make_json(
                                   NULL,
                                   "show",
                                   "say what is \"shown\"",
-                                  d_tests_cli_json_work,
+                                  d_internal_cli_json_work,
                                   NULL,
                                   NULL);
     struct dj_arg_command* const secret =
@@ -1433,20 +1437,20 @@ d_tests_cli_make_json(
                                   NULL,
                                   "secret",
                                   "not in help",
-                                  d_tests_cli_json_work,
+                                  d_internal_cli_json_work,
                                   NULL,
                                   NULL);
 
     // no option, group or command, or no flag or alias
-    if ( (option == NULL)                               ||
-         (group == NULL)                                ||
-         (show == NULL)                                 ||
-         (secret == NULL)                               ||
+    if ( (option == NULL)                                ||
+         (group == NULL)                                 ||
+         (show == NULL)                                  ||
+         (secret == NULL)                                ||
          (d_arg_command_add_flag(group,
                                  "--wide",
-                                 "wide lines") == NULL) ||
+                                 "wide lines") == NULL)  ||
          (d_arg_command_add_alias(show,
-                                  "sh") != D_ARG_OK)    ||
+                                  "sh") != D_ARG_OK)     ||
          (d_arg_command_set_group(secret,
                                   "") != D_ARG_OK) )
     {
@@ -1457,11 +1461,11 @@ d_tests_cli_make_json(
                                       "--mode",
                                       "how it is shown");
     struct dj_arg_validator modes =
-        d_arg_validator_custom(d_tests_cli_json_any,
+        d_arg_validator_custom(d_internal_cli_json_any,
                                NULL,
                                "fast or slow");
     d_arg_validator_set_choices(&modes,
-                                d_tests_cli_json_modes);
+                                d_internal_cli_json_modes);
     (void)d_arg_option_set_type_name(option,
                                      "MODE");
     (void)d_arg_option_check(option,
@@ -1674,9 +1678,9 @@ static const char JSON_TAIL[] =
     "  ]\n"
     "}\n";
 
-// JSON_CASES
+// dj_internal_json_cases
 //   constant: help's formats refused, and the description of a subcommand.
-static const struct dj_tests_cli_case JSON_CASES[] =
+static const struct dj_tests_cli_case dj_internal_json_cases[] =
 {
     { "J03", "prog help --format=yaml", 2, "",
       "prog: error: help: 'yaml' is not a format: text or json\n"
@@ -1697,7 +1701,7 @@ static const struct dj_tests_cli_case JSON_CASES[] =
  */
 static
 bool
-d_tests_cli_json_run(
+d_internal_cli_json_run(
     const char*        _tag,
     int                _argc,
     const char* const* _argv,
@@ -1722,21 +1726,22 @@ d_tests_cli_json_run(
     const size_t          head        = sizeof(JSON_HEAD) - 1u;
     const size_t          show        = sizeof(JSON_SHOW) - 1u;
     const size_t          tail        = sizeof(JSON_TAIL) - 1u;
-    bool                  held        = d_tests_cli_start(&program,
-                                                          &parser,
-                                                          d_tests_cli_make_json,
-                                                          &out,
-                                                          &err);
+    bool                  held        =
+        d_tests_cli_start(&program,
+                          &parser,
+                          d_internal_cli_make_json,
+                          &out,
+                          &err);
 
-    held = ( (held)                                      &&
+    held = ( (held)                                       &&
              (d_cli_program_run(&program,
                                 _argc,
-                                _argv) == D_CLI_EXIT_OK) &&
-             (err.length == 0u)                          &&
+                                _argv) == D_CLI_EXIT_OK)  &&
+             (err.length == 0u)                           &&
              (out.length > ((_root) ? head + show : 0u) + tail) );
     held = ( (D_TESTS_CLI_CHECK(held,
                                 _tag,
-                                "the description is written"))       &&
+                                "the description is written"))        &&
              ( (!_root) ||
                ( (d_tests_cli_same(_tag,
                                    "head",
@@ -1747,17 +1752,17 @@ d_tests_cli_json_run(
                                    "show",
                                    JSON_SHOW,
                                    out.data + head,
-                                   show)) ) )                        &&
+                                   show)) ) )                         &&
              ( (_root) ||
                (D_TESTS_CLI_CHECK(strstr(out.data,
                                          SHOWN) != NULL,
                                   _tag,
-                                  "the subcommand's description")) ) &&
+                                  "the subcommand's description")) )  &&
              (d_tests_cli_same(_tag,
                                "tail",
                                JSON_TAIL,
                                out.data + out.length - tail,
-                               tail))                                &&
+                               tail))                                 &&
              (D_TESTS_CLI_CHECK(( (strstr(out.data,
                                           SETTING) != NULL) &&
                                   (strstr(out.data,
@@ -1782,7 +1787,7 @@ d_tests_cli_json_run(
  */
 static
 bool
-d_tests_cli_json_writer(void)
+d_internal_cli_json_writer(void)
 {
     static const char    WRITTEN[] =
         "{\n"
@@ -1867,7 +1872,7 @@ d_tests_cli_json_writer(void)
  */
 static
 bool
-d_tests_cli_json_misused(
+d_internal_cli_json_misused(
     int _how
 )
 {
@@ -1926,7 +1931,7 @@ d_tests_cli_json_misused(
  */
 static
 int
-d_tests_cli_json_hook(
+d_internal_cli_json_hook(
     void*                        _context,
     const struct dj_cli_program* _program,
     struct dj_cli_json*          _json
@@ -1952,7 +1957,7 @@ d_tests_cli_json_hook(
  */
 static
 bool
-d_tests_cli_json_hooked(void)
+d_internal_cli_json_hooked(void)
 {
     static const char     END[]   =
         "  ],\n"
@@ -1968,19 +1973,19 @@ d_tests_cli_json_hooked(void)
     struct dj_arg_buffer  err     = D_ARG_BUFFER_INIT;
     bool                  held    = d_tests_cli_start(&program,
                                                       &parser,
-                                                      d_tests_cli_make_json,
+                                                      d_internal_cli_make_json,
                                                       &out,
                                                       &err);
 
     d_cli_program_set_help_json(&program,
-                                d_tests_cli_json_hook,
+                                d_internal_cli_json_hook,
                                 (void*)&WELL);
 
     struct dj_arg_buffer text = D_ARG_BUFFER_INIT;
-    held = ( (held)                               &&
+    held = ( (held)                                &&
              (d_cli_help_json(&program,
                               NULL,
-                              &text) == D_ARG_OK) &&
+                              &text) == D_ARG_OK)  &&
              (text.length > sizeof(END) - 1u) );
     held = ( (D_TESTS_CLI_CHECK(held,
                                 "J05",
@@ -1991,17 +1996,17 @@ d_tests_cli_json_hooked(void)
                                text.data + text.length - (sizeof(END) - 1u),
                                sizeof(END) - 1u)) );
     d_cli_program_set_help_json(&program,
-                                d_tests_cli_json_hook,
+                                d_internal_cli_json_hook,
                                 (void*)&ILL);
     text.length = 0u;
     held        = ( (D_TESTS_CLI_CHECK(
                          ( (d_cli_help_json(&program,
                                             NULL,
-                                            &text) == ILL) &&
+                                            &text) == ILL)  &&
                            (d_cli_help_json(NULL,
                                             NULL,
                                             &text) ==
-                            D_ARG_ERROR_BAD_ARGUMENT)      &&
+                            D_ARG_ERROR_BAD_ARGUMENT)       &&
                            (d_cli_help_json(&program,
                                             NULL,
                                             NULL) ==
@@ -2021,6 +2026,7 @@ d_tests_cli_json_hooked(void)
 
 /*
 d_tests_cli_format_json
+  The description as JSON: `help --format=json`, its writer.
   Tests the following:
   - `help --format=json` describes the program: its commands down, each
     option's names, value, default, variable, heading and choices, the
@@ -2034,37 +2040,37 @@ d_tests_cli_format_json
 bool
 d_tests_cli_format_json(void)
 {
-    static const char* const ROOT[] =
+    static const char* const root[] =
         { "prog", "help", "--format=json", NULL };
-    static const char* const SHOW[] =
+    static const char* const show[] =
         { "prog", "help", "show", "--format", "json", NULL };
 
-    bool held = d_tests_cli_json_run("J01",
-                                     3,
-                                     ROOT,
-                                     true);
-    held = ( (d_tests_cli_json_run("J02",
-                                   5,
-                                   SHOW,
-                                   false)) &&
+    bool held = d_internal_cli_json_run("J01",
+                                        3,
+                                        root,
+                                        true);
+    held = ( (d_internal_cli_json_run("J02",
+                                      5,
+                                      show,
+                                      false)) &&
              (held) );
-    held = ( (d_tests_cli_cases_run(JSON_CASES,
-                                    D_TESTS_CLI_COUNT(JSON_CASES),
-                                    d_tests_cli_make_json)) &&
+    held = ( (d_tests_cli_cases_run(dj_internal_json_cases,
+                                    D_TESTS_CLI_COUNT(dj_internal_json_cases),
+                                    d_internal_cli_make_json)) &&
              (held) );
-    held = ( (d_tests_cli_json_writer()) &&
+    held = ( (d_internal_cli_json_writer()) &&
              (held) );
 
     // each misuse
     for (int how = 0; how <= 4; ++how)
     {
-        held = ( (D_TESTS_CLI_CHECK(d_tests_cli_json_misused(how),
+        held = ( (D_TESTS_CLI_CHECK(d_internal_cli_json_misused(how),
                                     "J07",
                                     "a misuse fails the writer")) &&
                  (held) );
     }
 
-    return ( (d_tests_cli_json_hooked()) &&
+    return ( (d_internal_cli_json_hooked()) &&
              (held) );
 }
 
@@ -2073,11 +2079,11 @@ d_tests_cli_format_json(void)
 // THE SUITE
 //==============================================================================
 
-// d_tests_cli_format
+// dj_tests_cli_format
 //   constant: the suite's sections, in the order they run; with the kit's
 // layout compiled out, help is the parser's own, which the parser's suites
 // test, and there is nothing of the kit's here to run.
-const struct dj_test_case_spec d_tests_cli_format[] =
+const struct dj_test_case_spec dj_tests_cli_format[] =
 {
 #if (D_INTERNAL_CLI_FORMATTER == 1)
     { "cli_format_pages",
@@ -2101,14 +2107,14 @@ const struct dj_test_case_spec d_tests_cli_format[] =
       d_tests_cli_format_json, 0 }
 };
 
-// d_tests_cli_format_block
-//   constant: d_tests_cli_format as a block of the C face's spec form.
-const struct dj_test_block_spec d_tests_cli_format_block =
+// dj_tests_cli_format_block
+//   constant: dj_tests_cli_format as a block of the C face's spec form.
+const struct dj_test_block_spec dj_tests_cli_format_block =
 {
     "format",
     "the help the kit lays out (cli_format.c)",
-    d_tests_cli_format,
-    sizeof(d_tests_cli_format) / sizeof(d_tests_cli_format[0]),
+    dj_tests_cli_format,
+    sizeof(dj_tests_cli_format) / sizeof(dj_tests_cli_format[0]),
     NULL,
     NULL,
     NULL,

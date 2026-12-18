@@ -41,13 +41,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it; below C++26 it is empty.
+*   None: no knob of its own changes it. Below C++26 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/meta/stl/cpp_named26.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.27
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -176,11 +176,11 @@ D_NAMESPACE(concepts)
     // are involved in any operation).
     template<typename T>
     concept trivial_value_type =
-        ( trivially_default_constructible<T> &&
-          trivially_copy_constructible<T>    &&
-          trivially_move_constructible<T>    &&
-          trivially_copy_assignable<T>       &&
-          trivially_move_assignable<T>       &&
+        ( trivially_default_constructible<T>  &&
+          trivially_copy_constructible<T>     &&
+          trivially_move_constructible<T>     &&
+          trivially_copy_assignable<T>        &&
+          trivially_move_assignable<T>        &&
           trivially_destructible<T> );
 
     //==========================================================================
@@ -209,9 +209,9 @@ D_NAMESPACE(concepts)
     // LessThanComparable).
     template<typename T>
     concept sortable_element =
-        ( move_constructible<T>    &&
-          move_assignable<T>       &&
-          swappable<T>             &&
+        ( move_constructible<T>  &&
+          move_assignable<T>     &&
+          swappable<T>           &&
           less_than_comparable<T> );
 
     // regular_value

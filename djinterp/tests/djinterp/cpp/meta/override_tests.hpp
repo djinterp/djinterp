@@ -386,9 +386,9 @@ private:
 public:
     static constexpr bool value =
         ( std::is_same<typename l::base_only,
-                       typename r::base_only>::value    &&
+                       typename r::base_only>::value   &&
           std::is_same<typename l::delta_only,
-                       typename r::delta_only>::value   &&
+                       typename r::delta_only>::value  &&
           std::is_same<typename l::both,
                        typename r::both>::value );
 };

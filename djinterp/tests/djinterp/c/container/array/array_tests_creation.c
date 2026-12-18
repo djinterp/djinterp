@@ -550,9 +550,9 @@ d_tests_array_new_copy_through_reverse_full(
         D_TEST_CHECK_MSG(
             _suite,
             "`d_array_new_copy_through_reverse` creates reversed copy",
-            ( (copy != NULL) &&
-              (copy->count == 5) &&
-              (int_elements[0] == 5) &&
+            ( (copy != NULL)          &&
+              (copy->count == 5)      &&
+              (int_elements[0] == 5)  &&
               (int_elements[4] == 1) ),
             "`d_array_new_copy_through_reverse` failed to create reversed copy");
 
@@ -573,9 +573,9 @@ d_tests_array_new_copy_through_reverse_full(
         D_TEST_CHECK_MSG(
             _suite,
             "`d_array_new_copy_through_reverse` handles negative indices",
-            ( (copy != NULL) &&
-              (copy->count == 3) &&
-              (int_elements[0] == 5) &&
+            ( (copy != NULL)          &&
+              (copy->count == 3)      &&
+              (int_elements[0] == 5)  &&
               (int_elements[2] == 3) ),
             "`d_array_new_copy_through_reverse` failed with negative indices");
 
@@ -653,9 +653,9 @@ d_tests_array_new_copy_through(
         D_TEST_CHECK_MSG(
             _suite,
             "`d_array_new_copy_through` creates range copy",
-            ( (copy != NULL) &&
-              (copy->count == 3) &&
-              (int_elements[0] == 2) &&
+            ( (copy != NULL)          &&
+              (copy->count == 3)      &&
+              (int_elements[0] == 2)  &&
               (int_elements[2] == 4) ),
             "`d_array_new_copy_through` failed to create range copy");
 
@@ -676,9 +676,9 @@ d_tests_array_new_copy_through(
         D_TEST_CHECK_MSG(
             _suite,
             "`d_array_new_copy_through` handles negative indices",
-            ( (copy != NULL) &&
-              (copy->count == 3) &&
-              (int_elements[0] == 3) &&
+            ( (copy != NULL)          &&
+              (copy->count == 3)      &&
+              (int_elements[0] == 3)  &&
               (int_elements[2] == 5) ),
             "`d_array_new_copy_through` failed with negative indices");
 
@@ -755,9 +755,9 @@ d_tests_array_new_copy_through_reverse(
         D_TEST_CHECK_MSG(
             _suite,
             "`d_array_new_copy_through_reverse` creates reversed range copy",
-            ( (copy != NULL) &&
-              (copy->count == 3) &&
-              (int_elements[0] == 4) &&
+            ( (copy != NULL)          &&
+              (copy->count == 3)      &&
+              (int_elements[0] == 4)  &&
               (int_elements[2] == 2) ),
             "`d_array_new_copy_through_reverse` failed");
 

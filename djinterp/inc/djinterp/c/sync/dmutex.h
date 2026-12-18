@@ -103,8 +103,8 @@ TABLE OF CONTENTS
 // and MinGW-w64 alike, at every C level: MinGW-w64's GCC neither defines
 // __STDC_NO_THREADS__ nor has <threads.h>.
 #ifndef D_MUTEX_HAS_C11_THREADS
-    #if ( defined(__STDC_VERSION__) && (__STDC_VERSION__ >= 201112L) &&     \
-          !defined(__STDC_NO_THREADS__)                              &&     \
+    #if ( defined(__STDC_VERSION__) && (__STDC_VERSION__ >= 201112L)  &&    \
+          !defined(__STDC_NO_THREADS__)                               &&    \
           !defined(_WIN32) && !defined(_WIN64) )
         #if defined(__has_include)
             #if __has_include(<threads.h>)

@@ -1231,9 +1231,9 @@ bool d_tests_env_stdlib_consistency_check(
     all_assertions_passed = true;
 
     // verify at least one timer mechanism is available
-    has_any_timer = ( D_ENV_C_HAS_TIMESPEC_GET            ||
-                      D_ENV_C_HAS_CLOCK_GETTIME           ||
-                      D_ENV_C_HAS_GETTIMEOFDAY            ||
+    has_any_timer = ( D_ENV_C_HAS_TIMESPEC_GET   ||
+                      D_ENV_C_HAS_CLOCK_GETTIME  ||
+                      D_ENV_C_HAS_GETTIMEOFDAY   ||
                       D_ENV_C_HAS_QUERYPERFORMANCECOUNTER );
 
     if (!D_TEST_CHECK_MSG(_suite,
@@ -1245,8 +1245,8 @@ bool d_tests_env_stdlib_consistency_check(
     }
 
     // verify at least one aligned alloc on modern systems
-    has_any_aligned_alloc = ( D_ENV_C_HAS_ALIGNED_ALLOC  ||
-                              D_ENV_C_HAS_POSIX_MEMALIGN ||
+    has_any_aligned_alloc = ( D_ENV_C_HAS_ALIGNED_ALLOC   ||
+                              D_ENV_C_HAS_POSIX_MEMALIGN  ||
                               D_ENV_C_HAS_ALIGNED_MALLOC );
 
     // this check only matters on C11+ or POSIX or Windows

@@ -7,7 +7,7 @@
 * path:      /tests/djinterp/c/djinterp_tests_register.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.11.05
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 #include "./djinterp_tests.h"  // corresponding header
 
@@ -17,12 +17,12 @@
 
 /*
 d_tests_djinterp_index_macros
-  Decision 21: D_IS_VALID_INDEX, D_IS_VALID_INDEX_N and D_INDEX_IN_BOUNDS are
-d_index_is_valid.
+  Decision 21: D_IS_VALID_INDEX is d_index_is_valid. Its two other names,
+D_IS_VALID_INDEX_N and D_INDEX_IN_BOUNDS, were removed (2026.12.15).
   Tests the following:
   - for a count of 3: 0, 2, -1 and -3 are valid; 3 and -4 are not
   - a count of 0 has no valid index of either sign
-  - each macro agrees with d_index_is_valid
+  - the macro agrees with d_index_is_valid
 */
 bool
 d_tests_djinterp_index_macros(void)
@@ -42,10 +42,6 @@ d_tests_djinterp_index_macros(void)
     for (i = 0; i < sizeof(indices) / sizeof(indices[0]); i++)
     {
         D_TEST_REQUIRE(D_IS_VALID_INDEX(indices[i], 3) ==
-                       d_index_is_valid(indices[i], 3));
-        D_TEST_REQUIRE(D_IS_VALID_INDEX_N(indices[i], 3) ==
-                       d_index_is_valid(indices[i], 3));
-        D_TEST_REQUIRE(D_INDEX_IN_BOUNDS(indices[i], 3) ==
                        d_index_is_valid(indices[i], 3));
     }
 
@@ -71,7 +67,6 @@ d_tests_djinterp_index_most_negative(void)
     lowest = (dj_index)(-SSIZE_MAX - 1);
 
     D_TEST_REQUIRE(!D_IS_VALID_INDEX(lowest, 3));
-    D_TEST_REQUIRE(!D_IS_VALID_INDEX_N(lowest, 3));
     D_TEST_REQUIRE(!D_IS_VALID_INDEX(lowest, (size_t)SSIZE_MAX));
     D_TEST_REQUIRE(!D_IS_VALID_INDEX((dj_index)SSIZE_MAX, 3));
 

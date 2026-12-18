@@ -151,14 +151,14 @@ d_internal_counter_plain_add(
                                                       _amount,
                                                       &whole);
 
-    const bool moved = d_internal_counter_add64(
-                           d_internal_counter_field(_counter,
-                                                    _type,
-                                                    1),
-                           _type,
-                           amount,
-                           0u,
-                           0u);
+    const bool moved =
+        d_internal_counter_add64(d_internal_counter_field(_counter,
+                                                          _type,
+                                                          1),
+                                 _type,
+                                 amount,
+                                 0u,
+                                 0u);
 
     return ( (moved) &&
              (whole) );
@@ -185,14 +185,14 @@ d_internal_counter_plain_sub(
                                                       _amount,
                                                       &whole);
 
-    const bool moved = d_internal_counter_sub64(
-                           d_internal_counter_field(_counter,
-                                                    _type,
-                                                    1),
-                           _type,
-                           amount,
-                           0u,
-                           0u);
+    const bool moved =
+        d_internal_counter_sub64(d_internal_counter_field(_counter,
+                                                          _type,
+                                                          1),
+                                 _type,
+                                 amount,
+                                 0u,
+                                 0u);
 
     return ( (moved) &&
              (whole) );
@@ -303,18 +303,18 @@ d_internal_counter_bounded_add(
                                                       _amount,
                                                       &whole);
 
-    const bool moved = d_internal_counter_add64(
-                           d_internal_counter_field(_counter,
-                                                    _type,
-                                                    1),
-                           _type,
-                           amount,
-                           d_internal_counter_gap(_counter,
-                                                  _type,
-                                                  2),
-                           d_internal_counter_gap(_counter,
-                                                  _type,
-                                                  3));
+    const bool moved =
+        d_internal_counter_add64(d_internal_counter_field(_counter,
+                                                          _type,
+                                                          1),
+                                 _type,
+                                 amount,
+                                 d_internal_counter_gap(_counter,
+                                                        _type,
+                                                        2),
+                                 d_internal_counter_gap(_counter,
+                                                        _type,
+                                                        3));
 
     return ( (moved) &&
              (whole) );
@@ -341,18 +341,18 @@ d_internal_counter_bounded_sub(
                                                       _amount,
                                                       &whole);
 
-    const bool moved = d_internal_counter_sub64(
-                           d_internal_counter_field(_counter,
-                                                    _type,
-                                                    1),
-                           _type,
-                           amount,
-                           d_internal_counter_gap(_counter,
-                                                  _type,
-                                                  2),
-                           d_internal_counter_gap(_counter,
-                                                  _type,
-                                                  3));
+    const bool moved =
+        d_internal_counter_sub64(d_internal_counter_field(_counter,
+                                                          _type,
+                                                          1),
+                                 _type,
+                                 amount,
+                                 d_internal_counter_gap(_counter,
+                                                        _type,
+                                                        2),
+                                 d_internal_counter_gap(_counter,
+                                                        _type,
+                                                        3));
 
     return ( (moved) &&
              (whole) );
@@ -382,8 +382,8 @@ d_counter_ref_is_valid(
     struct dj_counter_ref _ref
 )
 {
-    return ( (_ref.ops != NULL)     &&
-             (_ref.counter != NULL) &&
+    return ( (_ref.ops != NULL)      &&
+             (_ref.counter != NULL)  &&
              (_ref.type <= (unsigned char)D_COUNTER_I64) );
 }
 

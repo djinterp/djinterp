@@ -581,10 +581,10 @@ d_tests_buffer_common_consolidate(
         // verify data integrity
         {
             int* arr = (int*)elements;
-            bool correct = ( (arr[0] == 10) &&
-                             (arr[1] == 20) &&
-                             (arr[2] == 30) &&
-                             (arr[3] == 40) &&
+            bool correct = ( (arr[0] == 10)  &&
+                             (arr[1] == 20)  &&
+                             (arr[2] == 30)  &&
+                             (arr[3] == 40)  &&
                              (arr[4] == 50) );
 
             result &= D_TEST_CHECK_MSG(

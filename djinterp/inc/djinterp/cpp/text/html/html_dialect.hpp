@@ -41,18 +41,19 @@
 *
 * OPTIONS
 * -------
-*   None: a dialect is a template argument, fixed at compile time; the
-* document's own version is its run-time counterpart.
+*   None: nothing in this header is chosen at run time. A dialect is a template
+* argument, fixed at compile time; the document's own version is its run-time
+* counterpart.
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/cpp/text/html/html_dialect.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.09
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 /*
@@ -130,13 +131,13 @@ NS_INTERNAL
         ::djinterp::html::DHtmlVersion _flag
     )
     {
-        return ( (_flag == ::djinterp::html::DHtmlVersion::html4_strict) ||
+        return ( (_flag == ::djinterp::html::DHtmlVersion::html4_strict)    ||
                  (_flag ==
-                  ::djinterp::html::DHtmlVersion::html4_transitional) ||
-                 (_flag == ::djinterp::html::DHtmlVersion::html4_frameset) ||
-                 (_flag == ::djinterp::html::DHtmlVersion::xhtml1_strict) ||
+                  ::djinterp::html::DHtmlVersion::html4_transitional)       ||
+                 (_flag == ::djinterp::html::DHtmlVersion::html4_frameset)  ||
+                 (_flag == ::djinterp::html::DHtmlVersion::xhtml1_strict)   ||
                  (_flag ==
-                  ::djinterp::html::DHtmlVersion::xhtml1_transitional) ||
+                  ::djinterp::html::DHtmlVersion::xhtml1_transitional)      ||
                  (_flag == ::djinterp::html::DHtmlVersion::xhtml1_frameset) );
     }
 
@@ -176,9 +177,9 @@ NS_INTERNAL
         ::djinterp::html::DHtmlVersion _flag
     )
     {
-        return ( (_flag == ::djinterp::html::DHtmlVersion::html4_strict)  ||
-                 (_flag == ::djinterp::html::DHtmlVersion::xhtml1_strict) ||
-                 (_flag == ::djinterp::html::DHtmlVersion::html5)         ||
+        return ( (_flag == ::djinterp::html::DHtmlVersion::html4_strict)   ||
+                 (_flag == ::djinterp::html::DHtmlVersion::xhtml1_strict)  ||
+                 (_flag == ::djinterp::html::DHtmlVersion::html5)          ||
                  (_flag == ::djinterp::html::DHtmlVersion::xhtml5) );
     }
 
@@ -210,47 +211,47 @@ NS_INTERNAL
         using K = ::djinterp::html::DHtmlElementKind;
 
         // sectioning (added HTML5)
-        return ( (_kind == K::header)     ||
-                 (_kind == K::nav)        ||
-                 (_kind == K::main_)      ||
-                 (_kind == K::section)    ||
-                 (_kind == K::article)    ||
-                 (_kind == K::aside)      ||
-                 (_kind == K::footer)     ||
+        return ( (_kind == K::header)      ||
+                 (_kind == K::nav)         ||
+                 (_kind == K::main_)       ||
+                 (_kind == K::section)     ||
+                 (_kind == K::article)     ||
+                 (_kind == K::aside)       ||
+                 (_kind == K::footer)      ||
                  // grouping (added HTML5)
-                 (_kind == K::hgroup)     ||
-                 (_kind == K::figure)     ||
-                 (_kind == K::figcaption) ||
+                 (_kind == K::hgroup)      ||
+                 (_kind == K::figure)      ||
+                 (_kind == K::figcaption)  ||
                  // text-level (added HTML5)
-                 (_kind == K::data_)      ||
-                 (_kind == K::time_)      ||
-                 (_kind == K::mark)       ||
-                 (_kind == K::bdi)        ||
-                 (_kind == K::ruby)       ||
-                 (_kind == K::rt)         ||
-                 (_kind == K::rp)         ||
-                 (_kind == K::wbr)        ||
+                 (_kind == K::data_)       ||
+                 (_kind == K::time_)       ||
+                 (_kind == K::mark)        ||
+                 (_kind == K::bdi)         ||
+                 (_kind == K::ruby)        ||
+                 (_kind == K::rt)          ||
+                 (_kind == K::rp)          ||
+                 (_kind == K::wbr)         ||
                  // embedded (added HTML5)
-                 (_kind == K::video)      ||
-                 (_kind == K::audio)      ||
-                 (_kind == K::source)     ||
-                 (_kind == K::track)      ||
-                 (_kind == K::canvas)     ||
-                 (_kind == K::picture)    ||
-                 (_kind == K::svg)        ||
-                 (_kind == K::math)       ||
-                 (_kind == K::embed)      ||
+                 (_kind == K::video)       ||
+                 (_kind == K::audio)       ||
+                 (_kind == K::source)      ||
+                 (_kind == K::track)       ||
+                 (_kind == K::canvas)      ||
+                 (_kind == K::picture)     ||
+                 (_kind == K::svg)         ||
+                 (_kind == K::math)        ||
+                 (_kind == K::embed)       ||
                  // forms (added HTML5)
-                 (_kind == K::datalist)   ||
-                 (_kind == K::output)     ||
-                 (_kind == K::progress)   ||
-                 (_kind == K::meter)      ||
+                 (_kind == K::datalist)    ||
+                 (_kind == K::output)      ||
+                 (_kind == K::progress)    ||
+                 (_kind == K::meter)       ||
                  // interactive (added HTML5)
-                 (_kind == K::details)    ||
-                 (_kind == K::summary)    ||
-                 (_kind == K::dialog)     ||
+                 (_kind == K::details)     ||
+                 (_kind == K::summary)     ||
+                 (_kind == K::dialog)      ||
                  // scripting (added HTML5)
-                 (_kind == K::template_)  ||
+                 (_kind == K::template_)   ||
                  (_kind == K::slot) );
     }
 
@@ -412,15 +413,13 @@ struct DHtmlDialect
     //   constant: whether tag names must be emitted in lowercase.
     // XHTML requires this; HTML is case-insensitive but lowercase
     // is the convention.
-    static D_CONSTEXPR_VAR bool require_lowercase_tags =
-        is_xhtml_version(Flag);
+    static D_CONSTEXPR_VAR bool require_lowercase_tags = is_xhtml_version(Flag);
 
     // require_quoted_attrs
     //   constant: whether attribute values must be quoted. XHTML
     // requires this; HTML allows unquoted values for many
     // attributes but quoting is always safe.
-    static D_CONSTEXPR_VAR bool require_quoted_attrs =
-        is_xhtml_version(Flag);
+    static D_CONSTEXPR_VAR bool require_quoted_attrs = is_xhtml_version(Flag);
 
     // attr_quote_char
     //   constant: the quote character used for attribute values.
@@ -448,9 +447,9 @@ struct DHtmlDialect
     // when not served as text/html; XHTML5 (polyglot) typically
     // omits it.
     static D_CONSTEXPR_VAR bool emit_xml_declaration =
-        ( (Flag == DHtmlVersion::xhtml1_strict) ||
-              (Flag == DHtmlVersion::xhtml1_transitional) ||
-              (Flag == DHtmlVersion::xhtml1_frameset) );
+        ( (Flag == DHtmlVersion::xhtml1_strict)        ||
+          (Flag == DHtmlVersion::xhtml1_transitional)  ||
+          (Flag == DHtmlVersion::xhtml1_frameset) );
 
     /// feature gating
 
@@ -474,10 +473,10 @@ struct DHtmlDialect
     // elsewhere. Modelled here for adapter layers that extend
     // the kind enum to cover them.
     static D_CONSTEXPR_VAR bool legacy_presentational_allowed =
-        ( (Flag == DHtmlVersion::html4_transitional) ||
-              (Flag == DHtmlVersion::html4_frameset) ||
-              (Flag == DHtmlVersion::xhtml1_transitional) ||
-              (Flag == DHtmlVersion::xhtml1_frameset) );
+        ( (Flag == DHtmlVersion::html4_transitional)   ||
+          (Flag == DHtmlVersion::html4_frameset)       ||
+          (Flag == DHtmlVersion::xhtml1_transitional)  ||
+          (Flag == DHtmlVersion::xhtml1_frameset) );
 
     /// doctype
 
@@ -487,8 +486,7 @@ struct DHtmlDialect
      *
      * @return the declaration.
      */
-    static
-    D_CONSTEXPR
+    static D_CONSTEXPR
     const char* doctype_string()
     {
         return html_doctype_string(Flag);
@@ -503,8 +501,7 @@ struct DHtmlDialect
      * @param[in] _kind  the kind.
      * @return true if it does.
      */
-    static
-    D_CONSTEXPR
+    static D_CONSTEXPR
     bool is_valid_element_kind(
         DHtmlElementKind _kind
     )
@@ -520,8 +517,7 @@ struct DHtmlDialect
      * @param[in] _kind  the kind.
      * @return true if it is both.
      */
-    static
-    D_CONSTEXPR
+    static D_CONSTEXPR
     bool is_void_element(
         DHtmlElementKind _kind
     )

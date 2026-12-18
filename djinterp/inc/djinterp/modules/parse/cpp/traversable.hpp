@@ -50,7 +50,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/traversable.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.11
-*                                                            revised: 2026.11.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -248,8 +248,7 @@ struct traversable_traits<std::vector<_Type>, void>
     // traverse
     //   F<std::vector<B>> from a std::vector<A> and f : A -> F<B>.
     template<typename _Function>
-    static
-    D_CONSTEXPR_CPP20
+    static D_CONSTEXPR_CPP20
     typename monad_rebind<
         decltype(std::declval<_Function&>()(std::declval<const _Type&>())),
         std::vector<applicative_value_type_t<decltype(
@@ -307,8 +306,7 @@ struct traversable_traits<std::vector<_Type>, void>
 // lazy sequences the elements are materialised (F<std::vector<B>>).
 template<typename _Traversable,
          typename _Function>
-D_NODISCARD
-D_CONSTEXPR
+D_NODISCARD D_CONSTEXPR
 auto traverse(
     _Traversable&& _ta,
     _Function      _function
@@ -324,8 +322,7 @@ auto traverse(
 // - by traversing with the identity function. maybe<F<A>> becomes F<maybe<A>>;
 // a vector<F<A>> becomes F<vector<A>>, succeeding only if every effect does.
 template<typename _Traversable>
-D_NODISCARD
-D_CONSTEXPR
+D_NODISCARD D_CONSTEXPR
 auto sequence(
     _Traversable&& _ta
 ) -> decltype(::djinterp::traverse( std::forward<_Traversable>(_ta), internal::traversable_identity_helper()))

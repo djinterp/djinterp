@@ -278,9 +278,9 @@ public:
     // takes a DThreadsafeArray, which goes to the copy constructor.
     template<typename... Args,
              typename = typename std::enable_if<
-                 ( (sizeof...(Args) >= 1)                              &&
+                 ( (sizeof...(Args) >= 1)                        &&
                    !internal::array_is_self_arg<DThreadsafeArray,
-                                                Args...>::value       &&
+                                                Args...>::value  &&
                    std::is_constructible<array_type, Args&&...>::value )
              >::type>
     explicit

@@ -77,9 +77,8 @@ tests_suite_case_cpp_row
 bool
 tests_suite_case_cpp_row()
 {
-    const ::djinterp::test::DTestSpec  row   =
-        D_TEST_CASE(suite_inner_passes,
-                    "passes");
+    const ::djinterp::test::DTestSpec  row   = D_TEST_CASE(suite_inner_passes,
+                                                           "passes");
     const ::djinterp::test::DBlockSpec block =
         { "b",
           "two rows",

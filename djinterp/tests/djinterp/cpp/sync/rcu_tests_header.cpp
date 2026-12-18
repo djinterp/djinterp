@@ -60,9 +60,9 @@ tests_header_is_idempotent
 bool tests_header_is_idempotent()
 {
     const bool intact =
-        ( (sizeof(DEpochCounter) > 0)             &&
-          (sizeof(DEpochRegistry) > 0)            &&
-          (sizeof(DDeferredReclaimer<int>) > 0)   &&
+        ( (sizeof(DEpochCounter) > 0)            &&
+          (sizeof(DEpochRegistry) > 0)           &&
+          (sizeof(DDeferredReclaimer<int>) > 0)  &&
           (sizeof(DRcuProtected<int>) > 0) );
 
     return intact;
@@ -125,10 +125,10 @@ tests_entities_live_in_the_djinterp_namespace
 bool tests_entities_live_in_the_djinterp_namespace()
 {
     D_CONSTEXPR bool public_surface =
-        ( std::is_same<DEpochCounter, ::djinterp::DEpochCounter>::value   &&
-          std::is_same<DEpochRegistry, ::djinterp::DEpochRegistry>::value &&
+        ( std::is_same<DEpochCounter, ::djinterp::DEpochCounter>::value    &&
+          std::is_same<DEpochRegistry, ::djinterp::DEpochRegistry>::value  &&
           std::is_same<DDeferredReclaimer<int>,
-                       ::djinterp::DDeferredReclaimer<int> >::value       &&
+                       ::djinterp::DDeferredReclaimer<int> >::value        &&
           std::is_same<DRcuProtected<int>,
                        ::djinterp::DRcuProtected<int> >::value );
 
@@ -177,8 +177,8 @@ bool tests_header_is_gated_to_cpp11()
 {
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     const bool present =
-        ( (sizeof(DEpochCounter) > 0)   &&
-          (sizeof(DEpochGuard) > 0)     &&
+        ( (sizeof(DEpochCounter) > 0)  &&
+          (sizeof(DEpochGuard) > 0)    &&
           (sizeof(DEpochRegistry) > 0) );
 
     return present;
@@ -225,9 +225,9 @@ bool tests_read_lock_is_available_from_cpp11()
     typedef DRcuProtected<int>::DRcuReadGuard guard_type;
 
     D_CONSTEXPR bool moves_but_never_copies =
-        ( !std::is_copy_constructible<guard_type>::value &&
-          !std::is_copy_assignable<guard_type>::value &&
-          std::is_move_constructible<guard_type>::value &&
+        ( !std::is_copy_constructible<guard_type>::value  &&
+          !std::is_copy_assignable<guard_type>::value     &&
+          std::is_move_constructible<guard_type>::value   &&
           std::is_move_assignable<guard_type>::value );
 
     static_assert(moves_but_never_copies,

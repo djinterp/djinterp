@@ -327,8 +327,8 @@ d_tests_array_fill(
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "`d_array_fill` fills array correctly",
-                                    ( (result == true) &&
-                                      (int_elements[0] == 99) &&
+                                    ( (result == true)         &&
+                                      (int_elements[0] == 99)  &&
                                       (int_elements[4] == 99) ),
                                     "`d_array_fill` failed");
 
@@ -1013,8 +1013,8 @@ d_tests_array_reverse(
     test_result &= D_TEST_CHECK_MSG(
                        _suite,
                        "`d_array_reverse` reverses array correctly",
-                       ( (result == true) &&
-                         (int_elements[0] == 5) &&
+                       ( (result == true)        &&
+                         (int_elements[0] == 5)  &&
                          (int_elements[4] == 1) ),
                        "`d_array_reverse` failed");
 

@@ -117,8 +117,8 @@ d_tests_ptr_array_free(
             D_TEST_CHECK_MSG(
                 _suite,
                 "free_shallow",
-                ( (values[0] == 10) &&
-                  (values[1] == 20) &&
+                ( (values[0] == 10)  &&
+                  (values[1] == 20)  &&
                   (values[2] == 30) ),
                 "Stack values should still be accessible after shallow free");
     }
@@ -182,8 +182,8 @@ d_tests_ptr_array_deep_free(
     heap_values[1] = (int*)malloc(sizeof(int));
     heap_values[2] = (int*)malloc(sizeof(int));
 
-    if ( (heap_values[0]) &&
-         (heap_values[1]) &&
+    if ( (heap_values[0])  &&
+         (heap_values[1])  &&
          (heap_values[2]) )
     {
         *(heap_values[0]) = 100;

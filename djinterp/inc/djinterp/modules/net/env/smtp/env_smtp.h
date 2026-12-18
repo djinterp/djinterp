@@ -30,8 +30,9 @@
 *
 * OPTIONS
 * -------
-*   None: whether a server offers STARTTLS, or an engine was compiled in, is a
-* run-time fact; d_tls_engine_openssl reports the latter.
+*   None: nothing in this header is chosen at run time. Whether a server offers
+* STARTTLS, or an engine was compiled in, is a run-time fact;
+* d_tls_engine_openssl reports the latter.
 *
 * CONFIGURATION
 * -------------
@@ -43,7 +44,7 @@
 * path:      /inc/djinterp/modules/net/env/smtp/env_smtp.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

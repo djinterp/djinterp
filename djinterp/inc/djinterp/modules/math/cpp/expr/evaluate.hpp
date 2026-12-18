@@ -177,14 +177,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own: it compiles from C++11, as the run-time language does, and
-* is empty below it.
+*   None: no knob of its own changes it. It compiles from C++11, as the run-time
+* language does, and is empty below it.
 *
 *
 * path:      /inc/djinterp/modules/math/cpp/expr/evaluate.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -403,8 +403,8 @@ NS_INTERNAL
         expr_op_kind _kind
     )
     {
-        return ( (_kind == expr_op_kind::vector) ||
-                 (_kind == expr_op_kind::matrix) ||
+        return ( (_kind == expr_op_kind::vector)  ||
+                 (_kind == expr_op_kind::matrix)  ||
                  (_kind == expr_op_kind::row) );
     }
 
@@ -775,8 +775,8 @@ NS_INTERNAL
         }
 
         // + of a number, a matrix or an error, itself
-        if ( (_x[0].is_number()) ||
-             (expr_is_matrix(_x[0])) ||
+        if ( (_x[0].is_number())      ||
+             (expr_is_matrix(_x[0]))  ||
              (_x[0].kind() == D_MATH_VALUE_ERROR) )
         {
             return _x[0];
@@ -806,8 +806,8 @@ NS_INTERNAL
         typedef expr_result<Type> answer;
 
         static const bool is_type =
-            ( (std::is_same<Type, float>::value)  ||
-              (std::is_same<Type, double>::value) ||
+            ( (std::is_same<Type, float>::value)   ||
+              (std::is_same<Type, double>::value)  ||
               (std::is_same<Type, long double>::value) );
 
         static Type
@@ -1036,8 +1036,8 @@ NS_INTERNAL
         typedef expr_result<number_type>     answer;
 
         static const bool is_type =
-            ( (std::is_same<Type, float>::value)  ||
-              (std::is_same<Type, double>::value) ||
+            ( (std::is_same<Type, float>::value)   ||
+              (std::is_same<Type, double>::value)  ||
               (std::is_same<Type, long double>::value) );
 
         static carrier
@@ -1309,8 +1309,8 @@ NS_INTERNAL
 
             // a real power with no real value: the principal complex one,
             // unless real results are asked (S272, S340)
-            if ( (_kind == expr_op_kind::pow) &&
-                 (!_context.real_results) &&
+            if ( (_kind == expr_op_kind::pow)  &&
+                 (!_context.real_results)      &&
                  (nan_of_real(result, reals.data(), _n)) )
             {
                 return of_complex(pow(_x[0].z, _x[1].z));
@@ -1355,8 +1355,8 @@ NS_INTERNAL
                     expr_evaluator_in<Type>(_function)(reals.data(), _n,
                                                        _context);
 
-                if ( (!nan_of_real(result, reals.data(), _n)) ||
-                     (_context.real_results) ||
+                if ( (!nan_of_real(result, reals.data(), _n))  ||
+                     (_context.real_results)                   ||
                      (evaluator == D_NULLPTR) )
                 {
                     return of_real(result);

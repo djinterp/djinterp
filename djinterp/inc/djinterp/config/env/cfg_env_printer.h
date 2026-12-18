@@ -109,7 +109,7 @@ TABLE OF CONTENTS
     // D_INTERNAL_ENV_PRINTER_C_BITS
     //   constant: the C runtime's section bit, 0x0080, where the old
     // D_ENV_PRINTER_INCLUDE_C_FEATURES is 1; else none.
-    #if ( (defined(D_ENV_PRINTER_INCLUDE_C_FEATURES)) &&                       \
+    #if ( defined(D_ENV_PRINTER_INCLUDE_C_FEATURES) &&                         \
           (D_CFG_IS_ON(D_ENV_PRINTER_INCLUDE_C_FEATURES)) )
         #define D_INTERNAL_ENV_PRINTER_C_BITS 0x0080
     #else
@@ -119,7 +119,7 @@ TABLE OF CONTENTS
     // D_INTERNAL_ENV_PRINTER_CPP_BITS
     //   constant: the two C++ feature sections' bits, 0x0300, where the old
     // D_ENV_PRINTER_INCLUDE_FEATURES is 1; else none.
-    #if ( (defined(D_ENV_PRINTER_INCLUDE_FEATURES)) &&                         \
+    #if ( defined(D_ENV_PRINTER_INCLUDE_FEATURES) &&                           \
           (D_CFG_IS_ON(D_ENV_PRINTER_INCLUDE_FEATURES)) )
         #define D_INTERNAL_ENV_PRINTER_CPP_BITS 0x0300
     #else
@@ -202,9 +202,9 @@ TABLE OF CONTENTS
     #error "D_CFG_ENV_PRINTER_STYLE must be a style, 0 to 4"
 #endif
 
-#if ( ((D_CFG_ENV_PRINTER_BINDINGS + 0) < 1)      ||                           \
-      ((D_CFG_ENV_PRINTER_VARIABLES + 0) < 22)    ||                           \
-      ((D_CFG_ENV_PRINTER_TEXT + 0) < 1)          ||                           \
+#if ( ((D_CFG_ENV_PRINTER_BINDINGS + 0) < 1)    ||                             \
+      ((D_CFG_ENV_PRINTER_VARIABLES + 0) < 22)  ||                             \
+      ((D_CFG_ENV_PRINTER_TEXT + 0) < 1)        ||                             \
       ((D_CFG_ENV_PRINTER_TEMPLATE_OPS + 0) < 1) )
     #error "D_CFG_ENV_PRINTER_* sizes must be positive; _VARIABLES 22 or more"
 #endif

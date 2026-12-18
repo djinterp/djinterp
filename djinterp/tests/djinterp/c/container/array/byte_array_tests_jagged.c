@@ -71,8 +71,8 @@ d_tests_byte_array_jagged_basic(
     // test 4: first row data
     result &= D_TEST_CHECK_MSG(_suite,
                                "byte_array_jagged_basic_row0_data",
-                               ( (arr[2] == 1) &&
-                                 (arr[3] == 2) &&
+                               ( (arr[2] == 1)  &&
+                                 (arr[3] == 2)  &&
                                  (arr[4] == 3) ),
                                "D_BYTE_ARRAY_JAGGED first row data correct");
 
@@ -139,16 +139,16 @@ d_tests_byte_array_jagged_layout(
     result &= D_TEST_CHECK_MSG(
                   _suite,
                   "byte_array_jagged_two_row_row0",
-                  ( (arr1[1] == 2) &&
-                    (arr1[2] == 0xAA) &&
+                  ( (arr1[1] == 2)     &&
+                    (arr1[2] == 0xAA)  &&
                     (arr1[3] == 0xBB) ),
                   "D_BYTE_ARRAY_JAGGED row0: len=2, data={0xAA,0xBB}");
 
     result &= D_TEST_CHECK_MSG(
                   _suite,
                   "byte_array_jagged_two_row_row1",
-                  ( (arr1[4] == 2) &&
-                    (arr1[5] == 0xCC) &&
+                  ( (arr1[4] == 2)     &&
+                    (arr1[5] == 0xCC)  &&
                     (arr1[6] == 0xDD) ),
                   "D_BYTE_ARRAY_JAGGED row1: len=2, data={0xCC,0xDD}");
 
@@ -167,17 +167,17 @@ d_tests_byte_array_jagged_layout(
     // row 0: len=2, data={1, 2}
     result &= D_TEST_CHECK_MSG(_suite,
                                "byte_array_jagged_three_row0",
-                               ( (arr2[1] == 2) &&
-                                 (arr2[2] == 1) &&
+                               ( (arr2[1] == 2)  &&
+                                 (arr2[2] == 1)  &&
                                  (arr2[3] == 2) ),
                                "D_BYTE_ARRAY_JAGGED row0: len=2, data={1,2}");
 
     // row 1: len=3, data={3, 4, 5}
     result &= D_TEST_CHECK_MSG(_suite,
                                "byte_array_jagged_three_row1",
-                               ( (arr2[4] == 3) &&
-                                 (arr2[5] == 3) &&
-                                 (arr2[6] == 4) &&
+                               ( (arr2[4] == 3)  &&
+                                 (arr2[5] == 3)  &&
+                                 (arr2[6] == 4)  &&
                                  (arr2[7] == 5) ),
                                "D_BYTE_ARRAY_JAGGED row1: len=3, data={3,4,5}");
 
@@ -185,10 +185,10 @@ d_tests_byte_array_jagged_layout(
     result &= D_TEST_CHECK_MSG(
                   _suite,
                   "byte_array_jagged_three_row2",
-                  ( (arr2[8] == 4) &&
-                    (arr2[9] == 6) &&
-                    (arr2[10] == 7) &&
-                    (arr2[11] == 8) &&
+                  ( (arr2[8] == 4)   &&
+                    (arr2[9] == 6)   &&
+                    (arr2[10] == 7)  &&
+                    (arr2[11] == 8)  &&
                     (arr2[12] == 9) ),
                   "D_BYTE_ARRAY_JAGGED row2: len=4, data={6,7,8,9}");
 
@@ -213,16 +213,16 @@ d_tests_byte_array_jagged_layout(
 
     result &= D_TEST_CHECK_MSG(_suite,
                                "byte_array_jagged_1byte_row0_data",
-                               ( (arr3[2] == 0x12) &&
-                                 (arr3[3] == 0x34) &&
+                               ( (arr3[2] == 0x12)  &&
+                                 (arr3[3] == 0x34)  &&
                                  (arr3[4] == 0x56) ),
                                "D_BYTE_ARRAY_JAGGED 1-byte row0 data correct");
 
     // row 1: len=2
     result &= D_TEST_CHECK_MSG(_suite,
                                "byte_array_jagged_1byte_row1",
-                               ( (arr3[5] == 2) &&
-                                 (arr3[6] == 0xAB) &&
+                               ( (arr3[5] == 2)     &&
+                                 (arr3[6] == 0xAB)  &&
                                  (arr3[7] == 0xCD) ),
                                "D_BYTE_ARRAY_JAGGED 1-byte row1 correct");
 
@@ -290,8 +290,8 @@ d_tests_byte_array_jagged_ex(
     // row 0 data at offset 4
     result &= D_TEST_CHECK_MSG(_suite,
                                "byte_array_jagged_ex_row0_data",
-                               ( (arr1[4] == 1) &&
-                                 (arr1[5] == 2) &&
+                               ( (arr1[4] == 1)  &&
+                                 (arr1[5] == 2)  &&
                                  (arr1[6] == 3) ),
                                "D_BYTE_ARRAY_JAGGED_EX row0 data correct");
 
@@ -353,9 +353,9 @@ d_tests_byte_array_jagged_ex(
     // row count = 2 as 4-byte: {0x02, 0x00, 0x00, 0x00}
     result &= D_TEST_CHECK_MSG(_suite,
                                "byte_array_jagged_ex_4byte_nrows",
-                               ( (arr3[0] == 0x02) &&
-                                 (arr3[1] == 0x00) &&
-                                 (arr3[2] == 0x00) &&
+                               ( (arr3[0] == 0x02)  &&
+                                 (arr3[1] == 0x00)  &&
+                                 (arr3[2] == 0x00)  &&
                                  (arr3[3] == 0x00) ),
                                "D_BYTE_ARRAY_JAGGED_EX row count as 4-byte");
 

@@ -39,13 +39,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it; below C++11 it is empty.
+*   None: no knob of its own changes it. Below C++11 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/paradigm/visitor/visitor.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.08
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -588,8 +588,8 @@ NS_INTERNAL
         decltype(std::declval<Visitor>().visit(std::declval<Element&>()))
     >>
     {
-        using type = decltype(
-            std::declval<Visitor>().visit(std::declval<Element&>()));
+        using type =
+            decltype(std::declval<Visitor>().visit(std::declval<Element&>()));
     };
 
     // visit_result_t

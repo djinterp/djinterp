@@ -597,8 +597,8 @@ d_arg_internal_validator_or_validate(
                                                                 &second);
 
     // rejected only when both rejected
-    if ( (status == D_ARG_OK)     &&
-         (first.length > 0u)      &&
+    if ( (status == D_ARG_OK)  &&
+         (first.length > 0u)   &&
          (second.length > 0u) )
     {
         status = d_arg_internal_validator_merge(d_arg_buffer_text(&first),
@@ -1573,8 +1573,8 @@ d_arg_validator_each_choice(
     }
 
     // nothing listed by an inactive or failed validator, or without a list
-    if ( (_validator->status != D_ARG_OK)                       ||
-         ((_validator->flags & D_ARG_VALIDATOR_ACTIVE) == 0u)   ||
+    if ( (_validator->status != D_ARG_OK)                      ||
+         ((_validator->flags & D_ARG_VALIDATOR_ACTIVE) == 0u)  ||
          (_validator->choices == NULL) )
     {
         return D_ARG_OK;
@@ -1978,9 +1978,9 @@ d_arg_internal_validator_range_validate(
 
     // a refused allocation, or a value in range
     if ( (status != D_ARG_OK) ||
-         ( (read)                                      &&
+         ( (read)                                       &&
            (d_arg_internal_number_compare(&value,
-                                          &low) != -1) &&
+                                          &low) != -1)  &&
            (d_arg_internal_number_compare(&value,
                                           &high) != 1) ) )
     {
@@ -2090,10 +2090,10 @@ d_arg_validator_range(
 
     // an arithmetic type that converts and whose objects fit, and both
     // bounds
-    if ( (!d_arg_internal_type_convertible(_type))            ||
-         (!_low)                                              ||
-         (!_high)                                             ||
-         (_type->size > sizeof(union dj_arg_validator_value)) ||
+    if ( (!d_arg_internal_type_convertible(_type))             ||
+         (!_low)                                               ||
+         (!_high)                                              ||
+         (_type->size > sizeof(union dj_arg_validator_value))  ||
          (d_arg_internal_number_of(_type) ==
           (int)D_ARG_INTERNAL_NUMBER_NONE) )
     {
@@ -2187,9 +2187,8 @@ d_arg_validator_non_negative_number
 struct dj_arg_validator
 d_arg_validator_non_negative_number(void)
 {
-    struct dj_arg_validator validator =
-        d_arg_validator_range_double(0.0,
-                                     DBL_MAX);
+    struct dj_arg_validator validator = d_arg_validator_range_double(0.0,
+                                                                     DBL_MAX);
 
     validator.describe = d_arg_internal_validator_non_negative_describe;
 
@@ -2266,10 +2265,10 @@ d_arg_internal_validator_escaped_validate(
 )
 {
     const struct dj_pack_text value  = _validation->value;
-    const bool                quoted = ( (value.length > 1u)                 &&
+    const bool                quoted = ( (value.length > 1u)   &&
                                          (memchr("\"'`",
                                                  value.data[0],
-                                                 3u) != NULL)                &&
+                                                 3u) != NULL)  &&
                                          (value.data[0] ==
                                           value.data[value.length - 1u]) );
     struct dj_arg_buffer      out    = D_ARG_BUFFER_INIT;

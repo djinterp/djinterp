@@ -2,42 +2,39 @@
 * djinterp [tools]                                           djinterp_commands.c
 *
 * The djinterp program's 0.8 preview, declared in djinterp_commands.h.
-*   The program registers every core djin - parse's, desc's, the
-* environment printer's and the log's - before it runs, and the kit starts
-* the run's settings at the program's first parse, so a command's work finds
-* the registry whole: those djins, the kit's, the root's variables, and every
-* binding from the user's file, the environment and the command line. `list`
-* and `describe` are the djin records' text writers (modules/interp/c/djin.h);
-* `describe --format=json` runs their fact describers (djin_desc.h) through
-* desc's JSON machine, and `describe DJIN COMMAND` describes one command.
-* The program registers the records of the djins it is built with, desc's
-* among them, and makes each with commands a command group of its parser:
-* `djinterp DJIN COMMAND` reaches the command's own options and operands, as
-* its define added them, and its work fills the call record and runs it
-* (DESIGN.html 6.2 and 6.4).
-* `get` writes each setting as a statement d_option_env_load reads back, with
-* d_option_env_format_quoted, and, at `--show-origin`, where its value came
-* from and what lies under it. `set` checks each setting as the file will
-* bind it and binds it for the run, so that a name or a value the setting
-* does not take is refused before anything is written, then writes the
-* user's file whole, under each setting's canonical name, as the run reads
-* the file: in every program's lines, or in `--section`'s program's. With
-* `--unchecked`, a setting of a djin the program does not register - another
-* program's, told as the kit tells the file's lines - is written as given,
-* its name's shape checked and its value quoted as the option core quotes a
-* text, and said to be unchecked; its own program judges it when it runs. A
-* line
-* among them that sets the same name alone is replaced; the new statements
-* go after the last statement of every program's first lines, before the
-* first header, or of the program's last section, which is made at the
-* file's end where it has none; and a line kept after them that sets the
-* same name for a program that reads them is said, by its line, since that
-* program reads it last. The headers are kept as the file's structure even
-* in a run that reads it as one part (`cli.settings_sections` false), so
-* that no other program's lines are taken for this one's. Results go
-* through the kit's watched output
-* (d_cli_program_watched), so that an output that refuses them is said with
-* the system's reason.
+*   The program registers every core djin - parse's, desc's, the environment
+* printer's and the log's - and awk's frame (dframe.h), which no djin names yet,
+* before it runs, and the kit starts the run's settings at the program's first
+* parse, so a command's work finds the registry whole: those djins and the
+* frame, the kit's, the root's variables, and every binding from the user's
+* file, the environment and the command line. `list` and `describe` are the djin
+* records' text writers (modules/interp/c/djin.h); `describe --format=json` runs
+* their fact describers (djin_desc.h) through desc's JSON machine, and `describe
+* DJIN COMMAND` describes one command. The program registers the records of the
+* djins it is built with, desc's among them, and makes each with commands a
+* command group of its parser: `djinterp DJIN COMMAND` reaches the command's own
+* options and operands, as its define added them, and its work fills the call
+* record and runs it (DESIGN.html 6.2 and 6.4). `get` writes each setting as a
+* statement d_option_env_load reads back, with d_option_env_format_quoted, and,
+* at `--show-origin`, where its value came from and what lies under it. `set`
+* checks each setting as the file will bind it and binds it for the run, so that
+* a name or a value the setting does not take is refused before anything is
+* written, then writes the user's file whole, under each setting's canonical
+* name, as the run reads the file: in every program's lines, or in `--section`'s
+* program's. With `--unchecked`, a setting of a djin the program does not
+* register - another program's, told as the kit tells the file's lines - is
+* written as given, its name's shape checked and its value quoted as the option
+* core quotes a text, and said to be unchecked; its own program judges it when
+* it runs. A line among them that sets the same name alone is replaced; the new
+* statements go after the last statement of every program's first lines, before
+* the first header, or of the program's last section, which is made at the
+* file's end where it has none; and a line kept after them that sets the same
+* name for a program that reads them is said, by its line, since that program
+* reads it last. The headers are kept as the file's structure even in a run that
+* reads it as one part (`cli.settings_sections` false), so that no other
+* program's lines are taken for this one's. Results go through the kit's watched
+* output (d_cli_program_watched), so that an output that refuses them is said
+* with the system's reason.
 *
 *
 * path:      /src/djinterp/tools/djinterp/djinterp_commands.c
@@ -77,6 +74,7 @@
 #include "../../../../inc/djinterp/tools/cli/c/cli_help.h"  // the description
 #include "../../../../inc/djinterp/tools/cli/c/cli_io.h"  // files
 #include "../../../../inc/djinterp/tools/cli/c/cli_settings.h"  // the user's file
+#include "../../../../inc/djinterp/tools/dawk/dframe.h"  // awk's frame
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, int64_t,
                                                        // uint32_t, INT64_MAX,
@@ -372,8 +370,8 @@ d_internal_djinterp_describe_command(
                  of.command->name,
                  (of.command->summary != NULL) ? of.command->summary : "");
 
-    return ( (made > 0)                    &&
-             ((size_t)made < sizeof(line)) &&
+    return ( (made > 0)                     &&
+             ((size_t)made < sizeof(line))  &&
              (d_internal_djinterp_put(_program,
                                       line,
                                       (size_t)made)) )
@@ -549,8 +547,8 @@ d_internal_djinterp_find(
                             _size);
 
     // in a djin's frame, the name after the djin's own
-    if ( (!found.is_ok) &&
-         (dot != NULL)  &&
+    if ( (!found.is_ok)  &&
+         (dot != NULL)   &&
          (frame != d_option_env_registry_frame(registry)) )
     {
         found = d_option_env_resolve(frame,
@@ -592,6 +590,79 @@ d_internal_djinterp_source_word(
     }
 }
 
+// forward declarations
+/**
+ * @brief Writes a value no setting here takes as text the file reads back as
+ *        given: quoted, with the option core's escapes, where it must be.
+ *
+ * @param[in]  _value     the value.
+ * @param[in]  _size      its length.
+ * @param[out] _buffer    receives the text, ended by a NUL.
+ * @param[in]  _capacity  the room at `_buffer`.
+ * @return how long the text is, or 0 when it does not fit.
+ */
+static
+size_t
+d_internal_djinterp_quoted(
+    const char* _value,
+    size_t      _size,
+    char*       _buffer,
+    size_t      _capacity
+);
+
+/**
+ * @brief Writes a text setting's value in double quotes, with the option
+ *        core's escapes, so that a line break in it keeps its line whole.
+ *
+ * @param[in]  _text      the text; null for one unset.
+ * @param[out] _buffer    receives it.
+ * @param[in]  _capacity  the buffer's size.
+ *
+ * "unset" for a null text, and "..." in quotes for one too long for the room.
+ * A text the core writes bare needs no escape, and is put in quotes as it is.
+ */
+static
+void
+d_internal_djinterp_text_quoted(
+    const char* _text,
+    char*       _buffer,
+    size_t      _capacity
+)
+{
+    // a null text is unset
+    if (_text == NULL)
+    {
+        (void)snprintf(_buffer,
+                       _capacity,
+                       "unset");
+
+        return;
+    }
+
+    const size_t size = d_internal_djinterp_quoted(_text,
+                                                   strlen(_text),
+                                                   _buffer,
+                                                   _capacity);
+
+    // too long for the room, said so; else written bare, needing no escape,
+    // and quoted as it is
+    if (size == 0u)
+    {
+        (void)snprintf(_buffer,
+                       _capacity,
+                       "\"...\"");
+    }
+    else if (_buffer[0] != '"')
+    {
+        (void)snprintf(_buffer,
+                       _capacity,
+                       "\"%s\"",
+                       _text);
+    }
+
+    return;
+}
+
 /**
  * @brief Writes a value as a statement writes it.
  *
@@ -602,9 +673,10 @@ d_internal_djinterp_source_word(
  * @param[out] _buffer    receives the text.
  * @param[in]  _capacity  the buffer's size.
  *
- * A bool as true or false, a real to the last bit, a text in double quotes, a
- * choice or a named integer by its name, any other integer as itself; "unset"
- * for a null text.
+ * A bool as true or false, a real to the last bit, a text in double quotes
+ * with the option core's escapes, a choice or a named integer by its name, any
+ * other integer as itself; "unset" for a null text, and "..." in quotes for a
+ * text too long for the room.
  */
 static
 void
@@ -644,21 +716,9 @@ d_internal_djinterp_value_text(
                            _real);
             break;
         case D_OPTION_ENV_KIND_TEXT:
-            // a text in quotes; a null one unset
-            if (_text != NULL)
-            {
-                (void)snprintf(_buffer,
-                               _capacity,
-                               "\"%s\"",
-                               _text);
-            }
-            else
-            {
-                (void)snprintf(_buffer,
-                               _capacity,
-                               "unset");
-            }
-
+            d_internal_djinterp_text_quoted(_text,
+                                            _buffer,
+                                            _capacity);
             break;
         default:
             // a choice or a named integer by its name; else as itself
@@ -853,8 +913,8 @@ d_internal_djinterp_get_one(
     return ( (d_internal_djinterp_put(_program,
                                       line,
                                       (size_t)size)) &&
-             ( (!_origin)        ||
-               (!in_force.bound) ||
+             ( (!_origin)         ||
+               (!in_force.bound)  ||
                (d_internal_djinterp_origins(_program,
                                             _setting)) ) );
 }
@@ -901,8 +961,8 @@ d_internal_djinterp_get_frame(
                                                                 row->name);
 
         // its full name, where it fits and names the setting
-        if ( (size > 0)                    &&
-             ((size_t)size < sizeof(name)) &&
+        if ( (size > 0)                     &&
+             ((size_t)size < sizeof(name))  &&
              (d_internal_djinterp_find(name,
                                        (size_t)size,
                                        &setting)) )
@@ -1115,20 +1175,20 @@ d_internal_djinterp_shaped(
         // the part's letters, digits and '_'
         while ( (at < _size) &&
                 ( ( (_name[at] >= 'a') &&
-                    (_name[at] <= 'z') ) ||
+                    (_name[at] <= 'z') )  ||
                   ( (_name[at] >= 'A') &&
-                    (_name[at] <= 'Z') ) ||
+                    (_name[at] <= 'Z') )  ||
                   ( (_name[at] >= '0') &&
-                    (_name[at] <= '9') ) ||
+                    (_name[at] <= '9') )  ||
                   (_name[at] == '_') ) )
         {
             ++at;
         }
 
         // an empty part, one starting with a digit, or no '.' after
-        if ( (at == start)             ||
+        if ( (at == start)              ||
              ( (_name[start] >= '0') &&
-               (_name[start] <= '9') ) ||
+               (_name[start] <= '9') )  ||
              ( (at < _size) &&
                (_name[at] != '.') ) )
         {
@@ -1410,8 +1470,8 @@ d_internal_djinterp_lines_next(
     // past the line's blanks
     for (at = _lines->start;
          ( (at < _lines->start + _lines->size) &&
-           ( (text[at] == ' ')  ||
-             (text[at] == '\t') ||
+           ( (text[at] == ' ')   ||
+             (text[at] == '\t')  ||
              (text[at] == '\r') ) );
          ++at)
     {
@@ -1592,8 +1652,8 @@ d_internal_djinterp_sets(
         ++at;
     }
 
-    return ( (at < _length)     &&
-             (_line[at] == '=') &&
+    return ( (at < _length)      &&
+             (_line[at] == '=')  &&
              ( (!_alone) ||
                ( (memchr(_line + at,
                          ';',
@@ -1715,9 +1775,9 @@ d_internal_djinterp_drops(
     size_t                                   _count
 )
 {
-    return ( (_lines->kind == D_INTERNAL_DJINTERP_LINE_STATEMENT) &&
+    return ( (_lines->kind == D_INTERNAL_DJINTERP_LINE_STATEMENT)  &&
              (d_internal_djinterp_ours(_lines,
-                                       _place))                   &&
+                                       _place))                    &&
              (d_internal_djinterp_named(_lines->text + _lines->start,
                                         _lines->size,
                                         _items,
@@ -1749,16 +1809,12 @@ static const struct dj_option_env_var dj_internal_djinterp_raw_row =
 D_OPTION_ENV_DECLARE(dj_internal_djinterp_raw, 1u, 1u,
                      D_INTERNAL_DJINTERP_ROOM);
 
-/**
- * @brief Writes a value no setting here takes as text the file reads back as
- *        given: quoted, with the option core's escapes, where it must be.
- *
- * @param[in]  _value     the value.
- * @param[in]  _size      its length.
- * @param[out] _buffer    receives the text, ended by a NUL.
- * @param[in]  _capacity  the room at `_buffer`.
- * @return how long the text is, or 0 when it does not fit.
- */
+/*
+d_internal_djinterp_quoted
+  The value is set in a frame of one text and written as the core writes a
+text, so its escapes are the core's own and cannot drift from what the file
+reads.
+*/
 static
 size_t
 d_internal_djinterp_quoted(
@@ -2055,8 +2111,8 @@ d_internal_djinterp_after(
         }
 
         // only statements after the place, for a program that reads them
-        if ( (walk.kind != D_INTERNAL_DJINTERP_LINE_STATEMENT) ||
-             (walk.start < _place->at)                         ||
+        if ( (walk.kind != D_INTERNAL_DJINTERP_LINE_STATEMENT)  ||
+             (walk.start < _place->at)                          ||
              (!reads) )
         {
             continue;
@@ -2158,13 +2214,13 @@ d_internal_djinterp_section(
     struct dj_cli_settings_header header = {0};
 
     // a name no header can hold
-    if ( (value->length == 0u)                  ||
-         (made <= 0)                            ||
-         ((size_t)made >= sizeof(line))         ||
-         (value->length >= _capacity)           ||
+    if ( (value->length == 0u)                   ||
+         (made <= 0)                             ||
+         ((size_t)made >= sizeof(line))          ||
+         (value->length >= _capacity)            ||
          (!d_cli_settings_next_header(line,
                                       0u,
-                                      &header)) ||
+                                      &header))  ||
          (header.size != value->length) )
     {
         return d_cli_usage_error(_program,
@@ -2355,8 +2411,8 @@ d_internal_djinterp_work_set(
                              &length);
 
     // a file that is not there yet is empty; any other failure is said
-    if ( (failed != 0)      &&
-         (failed != ENOENT) &&
+    if ( (failed != 0)       &&
+         (failed != ENOENT)  &&
          (failed != ENOTDIR) )
     {
         return d_cli_file_error(_program,
@@ -2687,16 +2743,16 @@ d_internal_djinterp_options(
         : NULL;
 
     // each option and flag added
-    if ( (djin == NULL)                                         ||
-         (which == NULL)                                        ||
-         (format == NULL)                                       ||
-         (names == NULL)                                        ||
-         (items == NULL)                                        ||
-         (section == NULL)                                      ||
+    if ( (djin == NULL)                                          ||
+         (which == NULL)                                         ||
+         (format == NULL)                                        ||
+         (names == NULL)                                         ||
+         (items == NULL)                                         ||
+         (section == NULL)                                       ||
          (d_arg_command_add_flag(_get,
                                  "--show-origin",
                                  "say where each value came from, and "
-                                 "what lies under it") == NULL) ||
+                                 "what lies under it") == NULL)  ||
          (d_arg_command_add_flag(_set,
                                  "--unchecked",
                                  "write a setting of a djin this program "
@@ -2783,22 +2839,28 @@ d_internal_djinterp_commands(
 
 /**
  * @brief Registers every core djin's frame in the program's registry: parse's,
- *        desc's, the environment printer's and the log's, so that their
- *        settings are read from the user's file, the environment and the
- *        command line, and listed.
+ *        desc's, the environment printer's and the log's, then awk's frame,
+ *        which no djin names yet (dframe.h), so that their settings are read
+ *        from the user's file, the environment and the command line, and
+ *        listed.
  *
  * @return `true` if each was registered, or was there already, which is kept.
+ *
+ * awk's frame is static and ready before the program runs; registering it
+ * links dframe.c alone, not the interpreter that d_awk_frame_apply calls.
  */
 static
 bool
 d_internal_djinterp_core(void)
 {
-    const struct dj_option_result made[4] =
+    const struct dj_option_result made[5] =
     {
         d_parse_register(NULL),
         d_desc_register(NULL),
         d_env_printer_register(NULL),
-        d_log_register(NULL)
+        d_log_register(NULL),
+        d_option_env_registry_add(d_option_env_registry(),
+                                  d_awk_frame())
     };
     bool                          held    = true;
 

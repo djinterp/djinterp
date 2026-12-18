@@ -736,8 +736,8 @@ d_tests_arg_suggest_case(
     (void)d_arg_buffer_append_text(_out,
                                    d_arg_buffer_text(&run.transcript));
 
-    const bool held = ( (app != NULL)                  &&
-                        (!run.failed)                  &&
+    const bool held = ( (app != NULL)  &&
+                        (!run.failed)  &&
                         (run.transcript.failed == 0) );
 
     d_tests_arg_end(&run);
@@ -6693,9 +6693,9 @@ d_tests_arg_suggest_osa(
                                                 table[i][j - 1u] + 1u));
 
             // two neighbours swapped
-            if ( (i > 1u)                             &&
-                 (j > 1u)                             &&
-                 (_a.data[i - 1u] == _b.data[j - 2u]) &&
+            if ( (i > 1u)                              &&
+                 (j > 1u)                              &&
+                 (_a.data[i - 1u] == _b.data[j - 2u])  &&
                  (_a.data[i - 2u] == _b.data[j - 1u]) )
             {
                 best = d_tests_arg_suggest_smaller(best,

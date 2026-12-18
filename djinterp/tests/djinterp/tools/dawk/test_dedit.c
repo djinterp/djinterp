@@ -243,19 +243,19 @@ d_tests_replace(
     d_tests_check( (!d_edit_replace_lines(dj_internal_path,
                                           4u,
                                           5u,
-                                          "x"))     &&
+                                          "x"))  &&
                    (!d_edit_replace_lines(dj_internal_path,
                                           5u,
                                           5u,
-                                          "x"))     &&
+                                          "x"))  &&
                    (!d_edit_replace_lines(dj_internal_path,
                                           3u,
                                           2u,
-                                          "x"))     &&
+                                          "x"))  &&
                    (!d_edit_replace_lines(dj_internal_path,
                                           0u,
                                           1u,
-                                          "x"))     &&
+                                          "x"))  &&
                    (d_tests_holds(start,
                                   _eol)),
                    "replace: a run outside the file is refused",
@@ -322,11 +322,11 @@ d_tests_shift(
     d_tests_check( (!d_edit_may_shift_lines(dj_internal_path,
                                             2u,
                                             4u,
-                                            -8)) &&
+                                            -8))  &&
                    (!d_edit_shift_lines(dj_internal_path,
                                         2u,
                                         4u,
-                                        -8))     &&
+                                        -8))      &&
                    (d_tests_holds(start,
                                   _eol)),
                    "shift: left past the spaces is refused",
@@ -367,11 +367,11 @@ d_tests_shift(
     d_tests_check( (!d_edit_may_shift_lines(dj_internal_path,
                                             4u,
                                             9u,
-                                            4)) &&
+                                            4))  &&
                    (!d_edit_may_shift_lines(dj_internal_path,
                                             0u,
                                             1u,
-                                            4)) &&
+                                            4))  &&
                    (d_tests_holds(start,
                                   _eol)),
                    "shift: a run past the file is refused",
@@ -403,13 +403,13 @@ d_tests_insert(
                         _eol);
     d_tests_check( (d_edit_insert_line(dj_internal_path,
                                        2u,
-                                       ""))  &&
+                                       ""))   &&
                    (d_edit_insert_line(dj_internal_path,
                                        1u,
-                                       "0")) &&
+                                       "0"))  &&
                    (d_edit_insert_line(dj_internal_path,
                                        5u,
-                                       "3")) &&
+                                       "3"))  &&
                    (d_tests_holds("0\none\n\ntwo\n3\n",
                                   _eol)),
                    "insert: each line ends as the file's do",

@@ -20,8 +20,8 @@
 *
 * OPTIONS
 * -------
-*   None at run time: every function takes its color and its operands by value
-* and returns the result.
+*   None: nothing in this header is chosen at run time. Every function takes its
+* color and its operands by value and returns the result.
 *
 * CONFIGURATION
 * -------------
@@ -34,7 +34,7 @@
 * path:      /inc/djinterp/c/util/color/color_convert.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.20
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -81,6 +81,7 @@ TABLE OF CONTENTS
 #include "./color_hsl.h"     // dj_color_hsl, d_color_hsl_make
 #include "./color_lab.h"     // dj_color_xyz, d_color_xyz_make, dj_color_lab
 #include "./color_ycbcr.h"   // dj_color_ycbcr, d_color_ycbcr_make
+
 
 D_COLOR_NS_OPEN
 

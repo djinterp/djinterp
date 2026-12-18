@@ -345,10 +345,10 @@ void d_tests_sqlite_face_conversions(
     D_TESTS_SQLITE_FACE_CHECK(copied.empty());
     D_TESTS_SQLITE_FACE_CHECK(_db.list_columns(0, "people", columns) ==
                               RESULT_OK);
-    D_TESTS_SQLITE_FACE_CHECK( (columns.size() == 2u)                    &&
-                               (columns.find("id"))                      &&
-                               (columns.find("id")->primary_key == 1)    &&
-                               (columns[1].not_null)                     &&
+    D_TESTS_SQLITE_FACE_CHECK( (columns.size() == 2u)                  &&
+                               (columns.find("id"))                    &&
+                               (columns.find("id")->primary_key == 1)  &&
+                               (columns[1].not_null)                   &&
                                (!columns.find("nobody")) );
 
     D_TESTS_SQLITE_FACE_CHECK(
@@ -560,12 +560,12 @@ void d_tests_sqlite_face_cpp23(
     std::printf("C++23 forms\n");
 
     const auto count     = _db.query_int64("SELECT count(*) FROM notes");
-    const auto missing   = _db.query_text(
-                               "SELECT body FROM notes WHERE id = 9");
-    const auto null_body = _db.query_text(
-                               "SELECT body FROM notes WHERE id = 1");
-    const auto body      = _db.query_textf(
-                               "SELECT body FROM notes WHERE id = %d", 2);
+    const auto missing   =
+        _db.query_text("SELECT body FROM notes WHERE id = 9");
+    const auto null_body =
+        _db.query_text("SELECT body FROM notes WHERE id = 1");
+    const auto body      =
+        _db.query_textf("SELECT body FROM notes WHERE id = %d", 2);
     const auto tables    = _db.list_tables(0);
     const auto people    = _db.list_columns(0, "people");
     const auto exists    = _db.has_table_s(0, "people");
@@ -652,11 +652,11 @@ void d_tests_sqlite_face_statements(
         _db.prepare(select, "SELECT id, flag, ratio, body, raw FROM kept "
                             "WHERE id IS NOT NULL") == RESULT_OK);
     D_TESTS_SQLITE_FACE_CHECK(select.execute_query(found) == RESULT_OK);
-    D_TESTS_SQLITE_FACE_CHECK( (found.row_count() == 1u)       &&
-                               (found.column_count() == 5u)    &&
+    D_TESTS_SQLITE_FACE_CHECK( (found.row_count() == 1u)     &&
+                               (found.column_count() == 5u)  &&
                                (!found.empty()) );
     D_TESTS_SQLITE_FACE_CHECK(
-        (d_tests_sqlite_face_same(found.column(3).name, "body")) &&
+        (d_tests_sqlite_face_same(found.column(3).name, "body"))  &&
         (found.column(1).type == D_DB_TYPE_BOOLEAN)               &&
         (d_tests_sqlite_face_same(found.column(1).type_name, "BOOLEAN")));
     D_TESTS_SQLITE_FACE_CHECK(
@@ -839,8 +839,8 @@ void d_tests_sqlite_face_cursors(
 
         D_TESTS_SQLITE_FACE_CHECK( (full.has_value()) &&
                                    (full->row_count() == 3u) );
-        D_TESTS_SQLITE_FACE_CHECK( (rest.has_value())           &&
-                                   (rest->row_count() == 0u)    &&
+        D_TESTS_SQLITE_FACE_CHECK( (rest.has_value())         &&
+                                   (rest->row_count() == 0u)  &&
                                    (rest->column_count() == 1u) );
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
@@ -943,8 +943,8 @@ void d_tests_sqlite_face_guards(
     {
         face::transaction<face::sqlite> work(_db);
 
-        D_TESTS_SQLITE_FACE_CHECK( (work.result() == RESULT_OK) &&
-                                   (work.is_active())           &&
+        D_TESTS_SQLITE_FACE_CHECK( (work.result() == RESULT_OK)  &&
+                                   (work.is_active())            &&
                                    (_db.in_transaction()) );
         D_TESTS_SQLITE_FACE_CHECK(
             _db.exec("INSERT INTO g VALUES (1)") == RESULT_OK);

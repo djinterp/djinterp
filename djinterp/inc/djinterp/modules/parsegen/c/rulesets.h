@@ -38,18 +38,19 @@
 *
 * OPTIONS
 * -------
-*   None: every set is computed, over the domain the grammar's terminals make.
+*   None: nothing in this header is chosen at run time. Every set is computed,
+* over the domain the grammar's terminals make.
 *
 * CONFIGURATION
 * -------------
-*   None of its own: the sets live in the arena given. The header declares only
-* where the build has a 64-bit integer (INT64_MAX).
+*   None: no knob of its own changes it. The sets live in the arena given. The
+* header declares only where the build has a 64-bit integer (INT64_MAX).
 *
 *
 * path:      /inc/djinterp/modules/parsegen/c/rulesets.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -171,9 +172,9 @@ d_parsegen_rule_nullable(
 )
 {
     // a rule outside the sets has none
-    if ( (!_sets)                       ||
-         (!_sets->rule_nullable)        ||
-         (_rule >= _sets->rule_count)   )
+    if ( (!_sets)                      ||
+         (!_sets->rule_nullable)       ||
+         (_rule >= _sets->rule_count)  )
     {
         return 0;
     }
@@ -196,9 +197,9 @@ d_parsegen_rule_first(
 )
 {
     // a rule outside the sets has none
-    if ( (!_sets)                       ||
-         (!_sets->rule_first)           ||
-         (_rule >= _sets->rule_count)   )
+    if ( (!_sets)                      ||
+         (!_sets->rule_first)          ||
+         (_rule >= _sets->rule_count)  )
     {
         return NULL;
     }
@@ -222,9 +223,9 @@ d_parsegen_rule_follow(
 )
 {
     // a rule outside the sets has none
-    if ( (!_sets)                       ||
-         (!_sets->rule_follow)          ||
-         (_rule >= _sets->rule_count)   )
+    if ( (!_sets)                      ||
+         (!_sets->rule_follow)         ||
+         (_rule >= _sets->rule_count)  )
     {
         return NULL;
     }
@@ -249,10 +250,10 @@ d_parsegen_node_set_nullable(
 )
 {
     // a node outside the sets has none
-    if ( (!_sets)                                   ||
-         (!_sets->node_nullable)                    ||
-         (_node < 0)                                ||
-         ((uint32_t)_node >= _sets->node_count)     )
+    if ( (!_sets)                                ||
+         (!_sets->node_nullable)                 ||
+         (_node < 0)                             ||
+         ((uint32_t)_node >= _sets->node_count)  )
     {
         return 0;
     }
@@ -274,10 +275,10 @@ d_parsegen_node_set_first(
     int32_t                             _node
 )
 {
-    if ( (!_sets)                                   ||
-         (!_sets->node_first)                       ||
-         (_node < 0)                                ||
-         ((uint32_t)_node >= _sets->node_count)     )
+    if ( (!_sets)                                ||
+         (!_sets->node_first)                    ||
+         (_node < 0)                             ||
+         ((uint32_t)_node >= _sets->node_count)  )
     {
         return NULL;
     }
@@ -299,10 +300,10 @@ d_parsegen_node_set_follow(
     int32_t                             _node
 )
 {
-    if ( (!_sets)                                   ||
-         (!_sets->node_follow)                      ||
-         (_node < 0)                                ||
-         ((uint32_t)_node >= _sets->node_count)     )
+    if ( (!_sets)                                ||
+         (!_sets->node_follow)                   ||
+         (_node < 0)                             ||
+         ((uint32_t)_node >= _sets->node_count)  )
     {
         return NULL;
     }

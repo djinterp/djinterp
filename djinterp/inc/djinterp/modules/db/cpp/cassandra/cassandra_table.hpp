@@ -122,8 +122,10 @@
 #include <vector>     // std::vector
 // djinterp
 #include "../../../../cpp/djinterp.hpp"  // framework root
+#include "../db_failure.hpp"             // DFailure, DResult,
+                                         // broken_precondition
 #include "./cassandra.hpp"               // cassandra_connection; through it,
-                                         // connection_exception, row, value
+                                         // row, value
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int32_t,
                                                           // int64_t, uint8_t
@@ -250,8 +252,7 @@ namespace cassandra {
             , m_separator("#")
             , m_consistency(cassandra_consistency_level::local_quorum)
             , m_cache()
-        {
-        }
+        {}
 
         cassandra_table(
                 connection_type*   _connection,
@@ -266,8 +267,7 @@ namespace cassandra {
             , m_separator("#")
             , m_consistency(cassandra_consistency_level::local_quorum)
             , m_cache()
-        {
-        }
+        {}
 
         cassandra_table(
                 connection_type*                _connection,
@@ -284,8 +284,7 @@ namespace cassandra {
             , m_separator("#")
             , m_consistency(cassandra_consistency_level::local_quorum)
             , m_cache()
-        {
-        }
+        {}
 
         ~cassandra_table() = default;
 
@@ -417,8 +416,8 @@ namespace cassandra {
         // build_key
         //   function: composes a row of key columns from a vector of
         // (partition + clustering) values matching the table's key
-        // schema. Throws std::invalid_argument if the value count
-        // doesn't match the key schema width.
+        // schema. A value count other than the key schema's width breaks
+        // a precondition, std::invalid_argument.
         row build_key(const std::vector<value>& _key_values) const
         {
             const std::size_t expected =
@@ -426,7 +425,8 @@ namespace cassandra {
 
             if (_key_values.size() != expected)
             {
-                throw std::invalid_argument(
+                internal::broken_precondition(
+                    precondition::invalid_argument,
                     "cassandra_table::build_key: value count does "
                     "not match the table's key schema width");
             }
@@ -454,13 +454,15 @@ namespace cassandra {
 
         // build_partition_key
         //   function: composes a row containing only the partition-key
-        // columns from a vector of partition values.
+        // columns from a vector of partition values; another count breaks
+        // a precondition, std::invalid_argument.
         row build_partition_key(
             const std::vector<value>& _partition_values) const
         {
             if (_partition_values.size() != m_partition_keys.size())
             {
-                throw std::invalid_argument(
+                internal::broken_precondition(
+                    precondition::invalid_argument,
                     "cassandra_table::build_partition_key: value "
                     "count does not match the partition-key width");
             }
@@ -506,20 +508,27 @@ namespace cassandra {
         }
 
         // -------------------------------------------------------------
-        // row CRUD
+        // row CRUD - each fails as the connection's operations do, a
+        // connection failure when the table has no open connection
         // -------------------------------------------------------------
 
         // set_row
         //   function: INSERT (or UPSERT, since Cassandra INSERT is
         // upsert by default) the row.
-        bool set_row(const row& _row)
+        D_NODISCARD DResult<bool> set_row(const row& _row)
         {
-            validate_connected("set_row");
+            DResult<void> ready = validate_connected("set_row");
 
-            const bool ok =
+            if (!ready)
+            {
+                return internal::fail(std::move(ready.error()));
+            }
+
+            DResult<bool> ok =
                 m_connection->insert_row(m_keyspace, m_table_name, _row);
 
-            if (ok)
+            if ( (ok) &&
+                 (*ok) )
             {
                 m_cache[cache_key_for(_row)] = _row;
             }
@@ -531,37 +540,53 @@ namespace cassandra {
         //   function: SELECT one row by its full primary key.
         // _key must contain values for every partition-key column and
         // every clustering-key column.
-        std::optional<row> get_row(const row& _key) const
+        D_NODISCARD DResult<std::optional<row>> get_row(const row& _key) const
         {
-            validate_connected("get_row");
+            DResult<void> ready = validate_connected("get_row");
+
+            if (!ready)
+            {
+                return internal::fail(std::move(ready.error()));
+            }
 
             const std::string cql =
                 "SELECT * FROM " + qualified_name() +
                 " WHERE " + build_where_clause(_key);
 
-            result_rows rows = m_connection->select_rows(cql);
+            DResult<result_rows> rows = m_connection->select_rows(cql);
 
-            if (rows.empty())
+            if (!rows)
             {
-                return std::nullopt;
+                return internal::fail(std::move(rows.error()));
             }
 
-            return rows.front();
+            if (rows->empty())
+            {
+                return std::optional<row>();
+            }
+
+            return std::optional<row>(std::move(rows->front()));
         }
 
         // update_row
         //   function: UPDATE _updates WHERE _key.
-        bool update_row(const row& _key, const row& _updates)
+        D_NODISCARD DResult<bool> update_row(const row& _key,
+                                             const row& _updates)
         {
-            validate_connected("update_row");
+            DResult<void> ready = validate_connected("update_row");
 
-            const bool ok =
-                m_connection->update_row(m_keyspace,
-                                         m_table_name,
-                                         _key,
-                                         _updates);
+            if (!ready)
+            {
+                return internal::fail(std::move(ready.error()));
+            }
 
-            if (ok)
+            DResult<bool> ok = m_connection->update_row(m_keyspace,
+                                                        m_table_name,
+                                                        _key,
+                                                        _updates);
+
+            if ( (ok) &&
+                 (*ok) )
             {
                 const std::string ck = cache_key_for(_key);
 
@@ -581,16 +606,21 @@ namespace cassandra {
 
         // delete_row
         //   function: DELETE WHERE _key.
-        bool delete_row(const row& _key)
+        D_NODISCARD DResult<bool> delete_row(const row& _key)
         {
-            validate_connected("delete_row");
+            DResult<void> ready = validate_connected("delete_row");
 
-            const bool ok =
-                m_connection->delete_row(m_keyspace,
-                                         m_table_name,
-                                         _key);
+            if (!ready)
+            {
+                return internal::fail(std::move(ready.error()));
+            }
 
-            if (ok)
+            DResult<bool> ok = m_connection->delete_row(m_keyspace,
+                                                        m_table_name,
+                                                        _key);
+
+            if ( (ok) &&
+                 (*ok) )
             {
                 m_cache.erase(cache_key_for(_key));
             }
@@ -600,13 +630,18 @@ namespace cassandra {
 
         // has_row
         //   function: SELECT-based existence check WHERE _key.
-        bool has_row(const row& _key) const
+        D_NODISCARD DResult<bool> has_row(const row& _key) const
         {
-            validate_connected("has_row");
+            DResult<void> ready = validate_connected("has_row");
+
+            if (!ready)
+            {
+                return internal::fail(std::move(ready.error()));
+            }
 
             return m_connection->has_row(m_keyspace,
-                                            m_table_name,
-                                            _key);
+                                         m_table_name,
+                                         _key);
         }
 
         // -------------------------------------------------------------
@@ -616,31 +651,37 @@ namespace cassandra {
         // get_field
         //   function: returns one column of the row matching _key.
         // Returns std::nullopt if the row or the field is absent.
-        std::optional<value> get_field(const row&         _key,
-                                       const std::string& _field) const
+        D_NODISCARD DResult<std::optional<value>> get_field(
+            const row&         _key,
+            const std::string& _field) const
         {
-            std::optional<row> r = get_row(_key);
+            DResult<std::optional<row>> r = get_row(_key);
 
-            if ( ! r.has_value() )
+            if (!r)
             {
-                return std::nullopt;
+                return internal::fail(std::move(r.error()));
             }
 
-            auto it = r->find(_field);
-
-            if (it == r->end())
+            if ( ! r->has_value() )
             {
-                return std::nullopt;
+                return std::optional<value>();
             }
 
-            return it->second;
+            auto it = (*r)->find(_field);
+
+            if (it == (*r)->end())
+            {
+                return std::optional<value>();
+            }
+
+            return std::optional<value>(it->second);
         }
 
         // set_field
         //   function: UPDATE one column of the row matching _key.
-        bool set_field(const row&         _key,
-                       const std::string& _field,
-                       const value&       _value)
+        D_NODISCARD DResult<bool> set_field(const row&         _key,
+                                            const std::string& _field,
+                                            const value&       _value)
         {
             row updates;
             updates.emplace(_field, _value);
@@ -653,18 +694,23 @@ namespace cassandra {
         // -------------------------------------------------------------
 
         // set_row_if_not_exists
-        //   function: INSERT ... IF NOT EXISTS — fails if a row with
+        //   function: INSERT ... IF NOT EXISTS - false if a row with
         // the same primary key already exists.
-        bool set_row_if_not_exists(const row& _row)
+        D_NODISCARD DResult<bool> set_row_if_not_exists(const row& _row)
         {
-            validate_connected("set_row_if_not_exists");
+            DResult<void> ready = validate_connected("set_row_if_not_exists");
 
-            const bool ok =
-                m_connection->insert_if_not_exists(m_keyspace,
-                                                   m_table_name,
-                                                   _row);
+            if (!ready)
+            {
+                return internal::fail(std::move(ready.error()));
+            }
 
-            if (ok)
+            DResult<bool> ok = m_connection->insert_if_not_exists(m_keyspace,
+                                                                  m_table_name,
+                                                                  _row);
+
+            if ( (ok) &&
+                 (*ok) )
             {
                 m_cache[cache_key_for(_row)] = _row;
             }
@@ -673,13 +719,19 @@ namespace cassandra {
         }
 
         // update_row_if
-        //   function: UPDATE ... IF <condition> — Paxos-coordinated
+        //   function: UPDATE ... IF <condition> - Paxos-coordinated
         // conditional update.
-        bool update_row_if(const row&         _key,
-                           const row&         _updates,
-                           const std::string& _condition)
+        D_NODISCARD DResult<bool> update_row_if(
+            const row&         _key,
+            const row&         _updates,
+            const std::string& _condition)
         {
-            validate_connected("update_row_if");
+            DResult<void> ready = validate_connected("update_row_if");
+
+            if (!ready)
+            {
+                return internal::fail(std::move(ready.error()));
+            }
 
             return m_connection->update_if(m_keyspace,
                                            m_table_name,
@@ -689,12 +741,18 @@ namespace cassandra {
         }
 
         // delete_row_if
-        //   function: DELETE ... IF <condition> — Paxos-coordinated
+        //   function: DELETE ... IF <condition> - Paxos-coordinated
         // conditional delete.
-        bool delete_row_if(const row&         _key,
-                           const std::string& _condition)
+        D_NODISCARD DResult<bool> delete_row_if(
+            const row&         _key,
+            const std::string& _condition)
         {
-            validate_connected("delete_row_if");
+            DResult<void> ready = validate_connected("delete_row_if");
+
+            if (!ready)
+            {
+                return internal::fail(std::move(ready.error()));
+            }
 
             return m_connection->delete_if(m_keyspace,
                                            m_table_name,
@@ -711,13 +769,18 @@ namespace cassandra {
         // wrapper loops through every page produced by execute_paged
         // / fetch_next_page until the paging-state is empty. _limit
         // applies a CQL LIMIT to the underlying query (0 = unbounded
-        // — use with caution on large partitions).
-        result_rows select_all(
+        // - use with caution on large partitions).
+        D_NODISCARD DResult<result_rows> select_all(
                 int _page_size = 5000,
                 int _limit     = 0
             ) const
         {
-            validate_connected("select_all");
+            DResult<void> ready = validate_connected("select_all");
+
+            if (!ready)
+            {
+                return internal::fail(std::move(ready.error()));
+            }
 
             std::string cql =
                 "SELECT * FROM " + qualified_name();
@@ -729,35 +792,41 @@ namespace cassandra {
 
             result_rows accum;
 
-            paged_result page =
+            DResult<paged_result> page =
                 m_connection->execute_paged(cql, _page_size);
 
-            for (auto& r : page.first)
+            // each page, until the paging-state is empty or a page fails
+            while (page)
             {
-                accum.push_back(std::move(r));
-            }
-
-            while ( page.second.has_value() )
-            {
-                page = const_cast<connection_type*>(m_connection)
-                       ->fetch_next_page(*page.second);
-
-                for (auto& r : page.first)
+                for (auto& r : page->first)
                 {
                     accum.push_back(std::move(r));
                 }
+
+                if ( ! page->second.has_value() )
+                {
+                    return accum;
+                }
+
+                page = const_cast<connection_type*>(m_connection)
+                       ->fetch_next_page(*page->second);
             }
 
-            return accum;
+            return internal::fail(std::move(page.error()));
         }
 
         // select_by_partition
         //   function: SELECT all rows under a given partition key
         // (efficient: hits one replica set).
-        result_rows select_by_partition(
+        D_NODISCARD DResult<result_rows> select_by_partition(
             const row& _partition_key) const
         {
-            validate_connected("select_by_partition");
+            DResult<void> ready = validate_connected("select_by_partition");
+
+            if (!ready)
+            {
+                return internal::fail(std::move(ready.error()));
+            }
 
             const std::string cql =
                 "SELECT * FROM " + qualified_name() +
@@ -773,16 +842,19 @@ namespace cassandra {
         // refresh
         //   function: paged scan of the table into the in-memory
         // cache, discarding prior cache contents. Returns the number
-        // of rows cached.
-        std::size_t refresh(int _page_size = 5000)
+        // of rows cached; on failure the cache is as it was.
+        D_NODISCARD DResult<std::size_t> refresh(int _page_size = 5000)
         {
-            validate_connected("refresh");
+            DResult<result_rows> rows = select_all(_page_size, 0);
 
-            result_rows rows = select_all(_page_size, 0);
+            if (!rows)
+            {
+                return internal::fail(std::move(rows.error()));
+            }
 
             m_cache.clear();
 
-            for (auto& r : rows)
+            for (auto& r : *rows)
             {
                 const std::string k = cache_key_for(r);
                 m_cache.emplace(k, std::move(r));
@@ -794,50 +866,81 @@ namespace cassandra {
         // commit
         //   function: writes every cached row back to the table via a
         // single batched dispatch. Returns the number of rows
-        // committed. The batch type defaults to UNLOGGED — LOGGED
+        // committed. The batch type defaults to UNLOGGED - LOGGED
         // batches cross partitions atomically but at a substantial
         // throughput cost.
-        std::size_t commit(
+        D_NODISCARD DResult<std::size_t> commit(
             cassandra_batch_type _batch_type =
                 cassandra_batch_type::unlogged)
         {
-            validate_connected("commit");
+            DResult<void> ready = validate_connected("commit");
+
+            if (!ready)
+            {
+                return internal::fail(std::move(ready.error()));
+            }
 
             if (m_cache.empty())
             {
-                return 0;
+                return std::size_t{ 0 };
             }
 
-            m_connection->batch_start(static_cast<int>(_batch_type));
+            ready = m_connection->batch_start(static_cast<int>(_batch_type));
 
             std::size_t count = 0;
 
             for (const auto& kv : m_cache)
             {
-                m_connection->batch_add(
-                    build_insert_statement(kv.second));
+                if (!ready)
+                {
+                    break;
+                }
+
+                ready =
+                    m_connection->batch_add(build_insert_statement(kv.second));
 
                 ++count;
             }
 
-            m_connection->batch_execute();
+            if (!ready)
+            {
+                return internal::fail(std::move(ready.error()));
+            }
+
+            DResult<result_rows> executed = m_connection->batch_execute();
+
+            if (!executed)
+            {
+                return internal::fail(std::move(executed.error()));
+            }
 
             return count;
         }
 
         // clear_table
-        //   function: TRUNCATE TABLE — deletes every row in the table
+        //   function: TRUNCATE TABLE - deletes every row in the table
         // and purges the cache. Note: TRUNCATE in Cassandra requires
         // all nodes to be reachable and is a heavy operation; consider
         // DROP + CREATE for fresh-table workflows.
-        bool clear_table()
+        D_NODISCARD DResult<bool> clear_table()
         {
-            validate_connected("clear_table");
+            DResult<void> ready = validate_connected("clear_table");
+
+            if (!ready)
+            {
+                return internal::fail(std::move(ready.error()));
+            }
 
             const std::string cql =
                 "TRUNCATE TABLE " + qualified_name();
 
-            m_connection->execute_cql(cql);
+            DResult<result_rows> truncated = m_connection->execute_cql(cql);
+
+            if (!truncated)
+            {
+                return internal::fail(std::move(truncated.error()));
+            }
+
             m_cache.clear();
 
             return true;
@@ -893,23 +996,27 @@ namespace cassandra {
         // -------------------------------------------------------------
 
         // validate_connected
-        //   function: throws connection_exception when the underlying
+        //   function: a connection failure when the underlying
         // connection is null or not connected.
-        void validate_connected(const char* _op) const
+        DResult<void> validate_connected(const char* _op) const
         {
             if (m_connection == nullptr)
             {
-                throw connection_exception(
-                    std::string{"cassandra_table::"} + _op +
-                    ": no connection bound");
+                return internal::fail(failure_kind::connection,
+                                      0,
+                                      std::string{"cassandra_table::"} +
+                                          _op + ": no connection bound");
             }
 
             if ( ! m_connection->is_connected() )
             {
-                throw connection_exception(
-                    std::string{"cassandra_table::"} + _op +
-                    ": connection is not open");
+                return internal::fail(failure_kind::connection,
+                                      0,
+                                      std::string{"cassandra_table::"} +
+                                          _op + ": connection is not open");
             }
+
+            return DResult<void>();
         }
 
         // cache_key_for

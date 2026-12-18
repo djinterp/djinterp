@@ -141,18 +141,18 @@ namespace
             // canonical forms in their ranges; the measures
             const Type two_pi = static_cast<Type>(6.28318530717958647692L);
 
-            D_TESTS_EXPECT( (sp[0] >= Type()) &&
-                            (sp[1] >= Type()) &&
-                            (sp[1] <= two_pi / 2) &&
-                            (sp[2] >= Type()) &&
-                            (sp[2] < two_pi) &&
-                            (pol::normalize_angle(b * 10) >= Type()) &&
+            D_TESTS_EXPECT( (sp[0] >= Type())                         &&
+                            (sp[1] >= Type())                         &&
+                            (sp[1] <= two_pi / 2)                     &&
+                            (sp[2] >= Type())                         &&
+                            (sp[2] < two_pi)                          &&
+                            (pol::normalize_angle(b * 10) >= Type())  &&
                             (pol::normalize_angle(b * 10) < two_pi),
                             "the canonical forms' ranges");
             D_TESTS_EXPECT( (d_tests_near(sph::jacobian(sp),
                                           sph::scale_factors(sp).product(),
-                                          _tol * 64)) &&
-                            (cyl::jacobian(cp) == cp[cyl::RHO]) &&
+                                          _tol * 64))            &&
+                            (cyl::jacobian(cp) == cp[cyl::RHO])  &&
                             (pol::scale_factors(pp)[1] == pp[pol::R]),
                             "Jacobians are the scale factors' products");
 
@@ -184,19 +184,19 @@ namespace
     void
     d_tests_traits_and_generic()
     {
-        D_TESTS_EXPECT( (dm::is_coord_system<dm::polar<double> >::value) &&
+        D_TESTS_EXPECT( (dm::is_coord_system<dm::polar<double> >::value)  &&
                         (dm::is_coord_system<dm::cartesian<4, float> >
-                             ::value) &&
-                        (!dm::is_coord_system<int>::value) &&
+                             ::value)                                     &&
+                        (!dm::is_coord_system<int>::value)                &&
                         (!dm::is_coord_system<
                              dm::linalg::vector<double, 3> >::value),
                         "is_coord_system");
         D_TESTS_EXPECT( (dm::are_compatible_systems<
                              dm::cylindrical<double>,
-                             dm::spherical<double> >::value) &&
+                             dm::spherical<double> >::value)  &&
                         (!dm::are_compatible_systems<
                              dm::polar<double>,
-                             dm::spherical<double> >::value) &&
+                             dm::spherical<double> >::value)  &&
                         (dm::are_same_system<dm::polar<float>,
                                              dm::polar<float> >::value),
                         "are_compatible_systems, are_same_system");

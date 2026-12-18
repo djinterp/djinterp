@@ -64,9 +64,9 @@ d_tests_path_span_file_anchor(
 
     (void)_grammar;
 
-    if ( (_length >= 3u)                        &&
-         (d_tests_path_span_is_drive(_text[0])) &&
-         (_text[1] == ':')                      &&
+    if ( (_length >= 3u)                         &&
+         (d_tests_path_span_is_drive(_text[0]))  &&
+         (_text[1] == ':')                       &&
          ( (_text[2] == '/') ||
            (_text[2] == '\\') ) )
     {
@@ -107,18 +107,18 @@ d_tests_path_span_url_anchor(
     (void)_grammar;
 
     // the scheme runs to "://", unless a "/" comes first
-    while ( (i + 2u < _length) &&
-            (_text[i] != '/')  &&
-            (!( (_text[i] == ':')      &&
-                (_text[i + 1u] == '/') &&
+    while ( (i + 2u < _length)  &&
+            (_text[i] != '/')   &&
+            (!( (_text[i] == ':')       &&
+                (_text[i + 1u] == '/')  &&
                 (_text[i + 2u] == '/') )) )
     {
         ++i;
     }
 
-    if ( (i + 2u < _length)     &&
-         (_text[i] == ':')      &&
-         (_text[i + 1u] == '/') &&
+    if ( (i + 2u < _length)      &&
+         (_text[i] == ':')       &&
+         (_text[i + 1u] == '/')  &&
          (_text[i + 2u] == '/') )
     {
         for (i += 3u;
@@ -260,9 +260,9 @@ d_tests_path_span_read
 bool
 d_tests_path_span_read(void)
 {
-    struct dj_path_span  p      = d_tests_path_span_of(
-                                      "/usr//local/./lib/../bin",
-                                      &dj_internal_tests_path_span_posix);
+    struct dj_path_span  p      =
+        d_tests_path_span_of("/usr//local/./lib/../bin",
+                             &dj_internal_tests_path_span_posix);
     struct dj_path_label label;
     size_t               cursor = 0u;
     bool                 ok     = true;
@@ -472,12 +472,12 @@ d_tests_path_span_windows
 bool
 d_tests_path_span_windows(void)
 {
-    struct dj_path_span q = d_tests_path_span_of(
-                                "C:\\Users\\Me\\x",
-                                &dj_internal_tests_path_span_windows_grammar);
-    struct dj_path_span r = d_tests_path_span_of(
-                                "c:/users/me/y",
-                                &dj_internal_tests_path_span_windows_grammar);
+    struct dj_path_span q =
+        d_tests_path_span_of("C:\\Users\\Me\\x",
+                             &dj_internal_tests_path_span_windows_grammar);
+    struct dj_path_span r =
+        d_tests_path_span_of("c:/users/me/y",
+                             &dj_internal_tests_path_span_windows_grammar);
     bool                ok = true;
 
     ok = ( (D_TEST_EXPECT(d_tests_path_span_label_is(d_path_span_anchor(&q),
@@ -507,12 +507,12 @@ d_tests_path_span_url
 bool
 d_tests_path_span_url(void)
 {
-    struct dj_path_span q = d_tests_path_span_of(
-                                "https://example.com/a/b/../c?q=1#f",
-                                &dj_internal_tests_path_span_url_grammar);
-    struct dj_path_span r = d_tests_path_span_of(
-                                "../d",
-                                &dj_internal_tests_path_span_url_grammar);
+    struct dj_path_span q =
+        d_tests_path_span_of("https://example.com/a/b/../c?q=1#f",
+                             &dj_internal_tests_path_span_url_grammar);
+    struct dj_path_span r =
+        d_tests_path_span_of("../d",
+                             &dj_internal_tests_path_span_url_grammar);
     bool                ok = true;
 
     ok = ( (D_TEST_EXPECT(d_tests_path_span_label_is(d_path_span_anchor(&q),
@@ -556,12 +556,12 @@ d_tests_path_span_tree
 bool
 d_tests_path_span_tree(void)
 {
-    struct dj_path_span q = d_tests_path_span_of(
-                                "0.3.1",
-                                &dj_internal_tests_path_span_tree_grammar);
-    struct dj_path_span r = d_tests_path_span_of(
-                                "0.3.2",
-                                &dj_internal_tests_path_span_tree_grammar);
+    struct dj_path_span q =
+        d_tests_path_span_of("0.3.1",
+                             &dj_internal_tests_path_span_tree_grammar);
+    struct dj_path_span r =
+        d_tests_path_span_of("0.3.2",
+                             &dj_internal_tests_path_span_tree_grammar);
     struct dj_path_span parent;
     bool                ok = true;
 

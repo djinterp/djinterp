@@ -115,20 +115,20 @@ d_tests_dynload_sig_round_trip(
     (void)d_crypto_ed25519_public(seed, key);
 
     result = D_TEST_CHECK_MSG(_suite, "shape",
-                              (lines == 9u) &&
+                              (lines == 9u)  &&
                               (memcmp(text, D_DYNLOAD_SIG_MAGIC "\n",
                                       strlen(D_DYNLOAD_SIG_MAGIC) + 1u) ==
-                               0) &&
+                               0)            &&
                               (strstr(text, "\nversion: 10.0.7\n") != NULL),
                               "nine lines, the magic first") && result;
     result = D_TEST_CHECK_MSG(_suite, "read_back",
                               (d_dynload_sig_parse(text, length, &read) ==
-                               D_DYNLOAD_STATUS_OK) &&
-                              (memcmp(&read, &written, sizeof(read)) == 0) &&
-                              (memcmp(read.key, key, 32) == 0) &&
-                              (read.version_parts[0] == 10u) &&
+                               D_DYNLOAD_STATUS_OK)                         &&
+                              (memcmp(&read, &written, sizeof(read)) == 0)  &&
+                              (memcmp(read.key, key, 32) == 0)              &&
+                              (read.version_parts[0] == 10u)                &&
                               (read.version_parts[2] == 7u),
-                              "the fields read are the ones written") &&
+                              "the fields read are the ones written")    &&
              result;
     result = D_TEST_CHECK_MSG(_suite, "verifies",
                               (d_dynload_sig_verify(NULL, text, length,
@@ -136,7 +136,7 @@ d_tests_dynload_sig_round_trip(
                                D_DYNLOAD_STATUS_OK) &&
                               (memcmp(text + read.signed_length,
                                       "signature: ", 11) == 0),
-                              "it verifies over all but its last line") &&
+                              "it verifies over all but its last line")  &&
              result;
 
     memcpy(&bad, &read, sizeof(bad));
@@ -161,7 +161,7 @@ d_tests_dynload_sig_round_trip(
                               d_dynload_sig_write(NULL, &bad, seed, text,
                                                   sizeof(text), &length) ==
                                   D_DYNLOAD_STATUS_MALFORMED,
-                              "a version out of shape is not written") &&
+                              "a version out of shape is not written")   &&
              result;
 
     memcpy(&bad, &written, sizeof(bad));
@@ -304,12 +304,12 @@ d_tests_dynload_sig_strict(
     result = D_TEST_CHECK_MSG(_suite, "ends",
                               (d_dynload_sig_parse(changed, length + 1u,
                                                    &sig) ==
-                               D_DYNLOAD_STATUS_MALFORMED) &&
+                               D_DYNLOAD_STATUS_MALFORMED)  &&
                               (d_dynload_sig_parse(text, length - 1u,
                                                    &sig) ==
-                               D_DYNLOAD_STATUS_MALFORMED) &&
+                               D_DYNLOAD_STATUS_MALFORMED)  &&
                               (d_dynload_sig_parse(text, 0, &sig) ==
-                               D_DYNLOAD_STATUS_MALFORMED) &&
+                               D_DYNLOAD_STATUS_MALFORMED)  &&
                               (sig.size == 0u),
                               "anything after, no last newline, nothing: "
                               "refused, the fields zeroed") && result;
@@ -485,10 +485,10 @@ d_tests_dynload_sig_prepare_attach(
                               (d_dynload_sig_prepare(&fields, prepared,
                                                      sizeof(prepared),
                                                      &prepared_length) ==
-                               D_DYNLOAD_STATUS_OK) &&
-                              (prepared_length == fields.signed_length) &&
+                               D_DYNLOAD_STATUS_OK)                      &&
+                              (prepared_length == fields.signed_length)  &&
                               (memcmp(prepared, written,
-                                      prepared_length) == 0) &&
+                                      prepared_length) == 0)             &&
                               (prepared[prepared_length] == '\0'),
                               "prepare writes the signed part of write's "
                               "text") && result;
@@ -502,10 +502,10 @@ d_tests_dynload_sig_prepare_attach(
                                                     signature, out,
                                                     sizeof(out), &out_length,
                                                     &read) ==
-                               D_DYNLOAD_STATUS_OK) &&
-                              (out_length == written_length) &&
-                              (memcmp(out, written, written_length) == 0) &&
-                              (memcmp(read.signature, signature, 64) == 0) &&
+                               D_DYNLOAD_STATUS_OK)                         &&
+                              (out_length == written_length)                &&
+                              (memcmp(out, written, written_length) == 0)   &&
+                              (memcmp(read.signature, signature, 64) == 0)  &&
                               (strcmp(read.name, "example") == 0),
                               "a signature made elsewhere attaches to give "
                               "write's text") && result;
@@ -533,7 +533,7 @@ d_tests_dynload_sig_prepare_attach(
                                                    sizeof(out), &out_length,
                                                    NULL) ==
                                   D_DYNLOAD_STATUS_BAD_SIGNATURE,
-                              "a signature by another key is refused") &&
+                              "a signature by another key is refused")    &&
              result;
 
     // the prepared text changed after it was signed
@@ -553,7 +553,7 @@ d_tests_dynload_sig_prepare_attach(
                                                    sizeof(out), &out_length,
                                                    NULL) ==
                                   D_DYNLOAD_STATUS_BAD_SIGNATURE,
-                              "a text changed after signing is refused") &&
+                              "a text changed after signing is refused")  &&
              result;
 
     // out of shape: a carriage return; a whole signature as the prepared
@@ -572,7 +572,7 @@ d_tests_dynload_sig_prepare_attach(
                                                     sizeof(out), &out_length,
                                                     NULL) ==
                                D_DYNLOAD_STATUS_MALFORMED),
-                              "a prepared text out of shape is refused") &&
+                              "a prepared text out of shape is refused")  &&
              result;
 
     // room
@@ -582,13 +582,13 @@ d_tests_dynload_sig_prepare_attach(
                                                     signature, out,
                                                     prepared_length + 20u,
                                                     &out_length, NULL) ==
-                               D_DYNLOAD_STATUS_TOO_LARGE) &&
+                               D_DYNLOAD_STATUS_TOO_LARGE)  &&
                               (d_dynload_sig_attach(NULL, prepared,
                                                     prepared_length,
                                                     signature, prepared,
                                                     sizeof(prepared),
                                                     &out_length, NULL) ==
-                               D_DYNLOAD_STATUS_INVALID) &&
+                               D_DYNLOAD_STATUS_INVALID)    &&
                               (d_dynload_sig_prepare(&fields, out, 100,
                                                      &out_length) ==
                                D_DYNLOAD_STATUS_TOO_LARGE),
@@ -604,7 +604,7 @@ d_tests_dynload_sig_prepare_attach(
                               (d_dynload_sig_prepare(NULL, out, sizeof(out),
                                                      &out_length) ==
                                D_DYNLOAD_STATUS_INVALID),
-                              "prepare refuses fields out of shape") &&
+                              "prepare refuses fields out of shape")      &&
              result;
 
     d_crypto_wipe(seed, sizeof(seed));
@@ -641,12 +641,12 @@ d_tests_dynload_versions(
     d_test_suite_describe(_suite, "MAJOR.MINOR.PATCH, strictly, compared");
 
     result = D_TEST_CHECK_MSG(_suite, "read",
-                              (d_dynload_version_parse("0.0.0", a) == 0) &&
-                              (a[0] == 0u) &&
-                              (d_dynload_version_parse("1.2.3", a) == 0) &&
-                              (a[0] == 1u) && (a[1] == 2u) && (a[2] == 3u) &&
+                              (d_dynload_version_parse("0.0.0", a) == 0)    &&
+                              (a[0] == 0u)                                  &&
+                              (d_dynload_version_parse("1.2.3", a) == 0)    &&
+                              (a[0] == 1u) && (a[1] == 2u) && (a[2] == 3u)  &&
                               (d_dynload_version_parse("999999999.0.1", a) ==
-                               0) &&
+                               0)                                           &&
                               (a[0] == 999999999u),
                               "versions read") && result;
 
@@ -668,8 +668,8 @@ d_tests_dynload_versions(
     (void)d_dynload_version_parse("1.10.0", a);
     (void)d_dynload_version_parse("1.9.99", b);
     result = D_TEST_CHECK_MSG(_suite, "compare",
-                              (d_dynload_version_compare(a, b) > 0) &&
-                              (d_dynload_version_compare(b, a) < 0) &&
+                              (d_dynload_version_compare(a, b) > 0)  &&
+                              (d_dynload_version_compare(b, a) < 0)  &&
                               (d_dynload_version_compare(a, a) == 0),
                               "numerically, part by part") && result;
 

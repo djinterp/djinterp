@@ -1969,8 +1969,8 @@ d_internal_doc_mu_cell(
     struct dj_internal_doc_mu_hints hints = d_internal_doc_mu_hints_of(_attrs);
 
     if ( (!d_doc_attributes_has(_attrs,
-                                D_DOC_ATTR_ALIGN)) &&
-         (mu->cell_index < mu->columns) &&
+                                D_DOC_ATTR_ALIGN))  &&
+         (mu->cell_index < mu->columns)             &&
          (mu->aligns[mu->cell_index] != NULL) )
     {
         d_internal_doc_mu_set(&hints,
@@ -2174,10 +2174,10 @@ d_doc_markup_renderer_init_profile(
     const struct dj_doc_markup_profile* _profile
 )
 {
-    if ( (_markup == NULL) ||
-         (_renderer == NULL) ||
-         (_profile == NULL) ||
-         (_escape < 0) ||
+    if ( (_markup == NULL)    ||
+         (_renderer == NULL)  ||
+         (_profile == NULL)   ||
+         (_escape < 0)        ||
          (_escape >= (int32_t)D_DOC_MARKUP_ESCAPE_COUNT) )
     {
         return 0;

@@ -116,9 +116,9 @@ bool tests_profunctor_traits_members()
         std::is_same<profunctor_traits<DProfn<doubler> >::is_specialized,
                      std::true_type>::value, "profn marker");
 
-    using dimap_ret = decltype(
-        profunctor_traits<DProfn<doubler> >::dimap(
-            std::declval<DProfn<doubler> >(), add_one{}, add_ten{}));
+    using dimap_ret =
+        decltype(profunctor_traits<DProfn<doubler> >::dimap(
+                     std::declval<DProfn<doubler> >(), add_one{}, add_ten{}));
     static_assert(is_profn_type<dimap_ret>::value,
                   "dimap yields a profn");
 

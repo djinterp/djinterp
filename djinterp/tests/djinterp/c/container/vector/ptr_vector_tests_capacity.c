@@ -80,9 +80,9 @@ d_tests_ptr_vector_reserve(
                       _suite,
                       "reserve_larger",
                       ( (d_container_ok(d_ptr_vector_reserve(vec,
-                                                             50))) &&
-                        (vec->capacity >= 50) &&
-                        (vec->count == 3) &&
+                                                             50)))  &&
+                        (vec->capacity >= 50)                       &&
+                        (vec->count == 3)                           &&
                         (vec->elements[0] == &g_cap_test_values[0]) ),
                       "Reserve larger should grow capacity, preserve data");
 
@@ -151,9 +151,9 @@ d_tests_ptr_vector_shrink_to_fit(
         result &= D_TEST_CHECK_MSG(
                       _suite,
                       "shrink_success",
-                      ( (d_container_ok(d_ptr_vector_shrink_to_fit(vec))) &&
-                        (vec->capacity == 3) &&
-                        (vec->count == 3) &&
+                      ( (d_container_ok(d_ptr_vector_shrink_to_fit(vec)))  &&
+                        (vec->capacity == 3)                               &&
+                        (vec->count == 3)                                  &&
                         (vec->elements[0] == &g_cap_test_values[0]) ),
                       "Shrink should reduce capacity to count, preserve data");
 
@@ -168,8 +168,8 @@ d_tests_ptr_vector_shrink_to_fit(
         result &= D_TEST_CHECK_MSG(
                       _suite,
                       "shrink_empty",
-                      ( (d_container_ok(d_ptr_vector_shrink_to_fit(vec))) &&
-                        (vec->capacity == 0) &&
+                      ( (d_container_ok(d_ptr_vector_shrink_to_fit(vec)))  &&
+                        (vec->capacity == 0)                               &&
                         (vec->count == 0) ),
                       "Shrink empty vector should have capacity=0");
 
@@ -240,9 +240,9 @@ d_tests_ptr_vector_ensure_capacity(
                       _suite,
                       "ensure_grow",
                       ( (d_container_ok(d_ptr_vector_ensure_capacity(vec,
-                                                                     100))) &&
-                        (vec->capacity >= 100) &&
-                        (vec->count == 2) &&
+                                                                     100)))  &&
+                        (vec->capacity >= 100)                               &&
+                        (vec->count == 2)                                    &&
                         (vec->elements[0] == &g_cap_test_values[0]) ),
                       "Ensure should grow capacity, preserve data");
 

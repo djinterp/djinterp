@@ -13,7 +13,7 @@
 *     - Category and classification predicates are `D_CONSTEXPR` and
 *       fold to compile-time constants when the kind is known
 *       statically.
-*     - Property name constants live as `D_STATIC_CONSTEXPR
+*     - Property name constants live as `static D_CONSTEXPR_VAR
 *       const char*` literal pointers in `props::` - zero allocation,
 *       zero dynamic init.
 *     - The bundled default backend stores rules in a single node type
@@ -44,13 +44,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/cpp/text/css/css.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.10
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*
@@ -596,7 +596,7 @@ is_keyframes_rule_kind(
 //==============================================================================
 
 // props
-//   namespace: `D_STATIC_CONSTEXPR const char*` constants for
+//   namespace: `static D_CONSTEXPR_VAR const char*` constants for
 // the most commonly-accessed CSS property names. Use these
 // instead of literal strings when calling `set_property`,
 // `find_declaration`, etc. The list is intentionally limited
@@ -609,187 +609,201 @@ namespace props
 {
 
     // box / layout
-    D_STATIC_CONSTEXPR const char* display          = "display";
-    D_STATIC_CONSTEXPR const char* position         = "position";
-    D_STATIC_CONSTEXPR const char* top              = "top";
-    D_STATIC_CONSTEXPR const char* right            = "right";
-    D_STATIC_CONSTEXPR const char* bottom           = "bottom";
-    D_STATIC_CONSTEXPR const char* left             = "left";
-    D_STATIC_CONSTEXPR const char* float_           = "float";
-    D_STATIC_CONSTEXPR const char* clear            = "clear";
-    D_STATIC_CONSTEXPR const char* z_index          = "z-index";
-    D_STATIC_CONSTEXPR const char* overflow         = "overflow";
-    D_STATIC_CONSTEXPR const char* overflow_x       = "overflow-x";
-    D_STATIC_CONSTEXPR const char* overflow_y       = "overflow-y";
-    D_STATIC_CONSTEXPR const char* visibility       = "visibility";
-    D_STATIC_CONSTEXPR const char* opacity          = "opacity";
+    static D_CONSTEXPR_VAR const char* display          = "display";
+    static D_CONSTEXPR_VAR const char* position         = "position";
+    static D_CONSTEXPR_VAR const char* top              = "top";
+    static D_CONSTEXPR_VAR const char* right            = "right";
+    static D_CONSTEXPR_VAR const char* bottom           = "bottom";
+    static D_CONSTEXPR_VAR const char* left             = "left";
+    static D_CONSTEXPR_VAR const char* float_           = "float";
+    static D_CONSTEXPR_VAR const char* clear            = "clear";
+    static D_CONSTEXPR_VAR const char* z_index          = "z-index";
+    static D_CONSTEXPR_VAR const char* overflow         = "overflow";
+    static D_CONSTEXPR_VAR const char* overflow_x       = "overflow-x";
+    static D_CONSTEXPR_VAR const char* overflow_y       = "overflow-y";
+    static D_CONSTEXPR_VAR const char* visibility       = "visibility";
+    static D_CONSTEXPR_VAR const char* opacity          = "opacity";
 
     // box dimensions
-    D_STATIC_CONSTEXPR const char* width            = "width";
-    D_STATIC_CONSTEXPR const char* height           = "height";
-    D_STATIC_CONSTEXPR const char* min_width        = "min-width";
-    D_STATIC_CONSTEXPR const char* min_height       = "min-height";
-    D_STATIC_CONSTEXPR const char* max_width        = "max-width";
-    D_STATIC_CONSTEXPR const char* max_height       = "max-height";
-    D_STATIC_CONSTEXPR const char* aspect_ratio     = "aspect-ratio";
-    D_STATIC_CONSTEXPR const char* box_sizing       = "box-sizing";
+    static D_CONSTEXPR_VAR const char* width            = "width";
+    static D_CONSTEXPR_VAR const char* height           = "height";
+    static D_CONSTEXPR_VAR const char* min_width        = "min-width";
+    static D_CONSTEXPR_VAR const char* min_height       = "min-height";
+    static D_CONSTEXPR_VAR const char* max_width        = "max-width";
+    static D_CONSTEXPR_VAR const char* max_height       = "max-height";
+    static D_CONSTEXPR_VAR const char* aspect_ratio     = "aspect-ratio";
+    static D_CONSTEXPR_VAR const char* box_sizing       = "box-sizing";
 
     // margin / padding
-    D_STATIC_CONSTEXPR const char* margin           = "margin";
-    D_STATIC_CONSTEXPR const char* margin_top       = "margin-top";
-    D_STATIC_CONSTEXPR const char* margin_right     = "margin-right";
-    D_STATIC_CONSTEXPR const char* margin_bottom    = "margin-bottom";
-    D_STATIC_CONSTEXPR const char* margin_left      = "margin-left";
-    D_STATIC_CONSTEXPR const char* padding          = "padding";
-    D_STATIC_CONSTEXPR const char* padding_top      = "padding-top";
-    D_STATIC_CONSTEXPR const char* padding_right    = "padding-right";
-    D_STATIC_CONSTEXPR const char* padding_bottom   = "padding-bottom";
-    D_STATIC_CONSTEXPR const char* padding_left     = "padding-left";
+    static D_CONSTEXPR_VAR const char* margin           = "margin";
+    static D_CONSTEXPR_VAR const char* margin_top       = "margin-top";
+    static D_CONSTEXPR_VAR const char* margin_right     = "margin-right";
+    static D_CONSTEXPR_VAR const char* margin_bottom    = "margin-bottom";
+    static D_CONSTEXPR_VAR const char* margin_left      = "margin-left";
+    static D_CONSTEXPR_VAR const char* padding          = "padding";
+    static D_CONSTEXPR_VAR const char* padding_top      = "padding-top";
+    static D_CONSTEXPR_VAR const char* padding_right    = "padding-right";
+    static D_CONSTEXPR_VAR const char* padding_bottom   = "padding-bottom";
+    static D_CONSTEXPR_VAR const char* padding_left     = "padding-left";
 
     // border
-    D_STATIC_CONSTEXPR const char* border           = "border";
-    D_STATIC_CONSTEXPR const char* border_top       = "border-top";
-    D_STATIC_CONSTEXPR const char* border_right     = "border-right";
-    D_STATIC_CONSTEXPR const char* border_bottom    = "border-bottom";
-    D_STATIC_CONSTEXPR const char* border_left      = "border-left";
-    D_STATIC_CONSTEXPR const char* border_width     = "border-width";
-    D_STATIC_CONSTEXPR const char* border_style     = "border-style";
-    D_STATIC_CONSTEXPR const char* border_color     = "border-color";
-    D_STATIC_CONSTEXPR const char* border_radius    = "border-radius";
+    static D_CONSTEXPR_VAR const char* border           = "border";
+    static D_CONSTEXPR_VAR const char* border_top       = "border-top";
+    static D_CONSTEXPR_VAR const char* border_right     = "border-right";
+    static D_CONSTEXPR_VAR const char* border_bottom    = "border-bottom";
+    static D_CONSTEXPR_VAR const char* border_left      = "border-left";
+    static D_CONSTEXPR_VAR const char* border_width     = "border-width";
+    static D_CONSTEXPR_VAR const char* border_style     = "border-style";
+    static D_CONSTEXPR_VAR const char* border_color     = "border-color";
+    static D_CONSTEXPR_VAR const char* border_radius    = "border-radius";
 
-    D_STATIC_CONSTEXPR const char* outline          = "outline";
-    D_STATIC_CONSTEXPR const char* outline_width    = "outline-width";
-    D_STATIC_CONSTEXPR const char* outline_style    = "outline-style";
-    D_STATIC_CONSTEXPR const char* outline_color    = "outline-color";
-    D_STATIC_CONSTEXPR const char* outline_offset   = "outline-offset";
+    static D_CONSTEXPR_VAR const char* outline          = "outline";
+    static D_CONSTEXPR_VAR const char* outline_width    = "outline-width";
+    static D_CONSTEXPR_VAR const char* outline_style    = "outline-style";
+    static D_CONSTEXPR_VAR const char* outline_color    = "outline-color";
+    static D_CONSTEXPR_VAR const char* outline_offset   = "outline-offset";
 
     // background
-    D_STATIC_CONSTEXPR const char* background          = "background";
-    D_STATIC_CONSTEXPR const char* background_color    = "background-color";
-    D_STATIC_CONSTEXPR const char* background_image    = "background-image";
-    D_STATIC_CONSTEXPR const char* background_position = "background-position";
-    D_STATIC_CONSTEXPR const char* background_repeat   = "background-repeat";
-    D_STATIC_CONSTEXPR const char* background_size     = "background-size";
-    D_STATIC_CONSTEXPR const char* background_clip     = "background-clip";
-    D_STATIC_CONSTEXPR const char* background_origin   = "background-origin";
+    static D_CONSTEXPR_VAR const char* background          = "background";
+    static D_CONSTEXPR_VAR const char* background_color    = "background-color";
+    static D_CONSTEXPR_VAR const char* background_image    = "background-image";
+    static D_CONSTEXPR_VAR const char* background_position =
+        "background-position";
+    static D_CONSTEXPR_VAR const char* background_repeat =
+        "background-repeat";
+    static D_CONSTEXPR_VAR const char* background_size     = "background-size";
+    static D_CONSTEXPR_VAR const char* background_clip     = "background-clip";
+    static D_CONSTEXPR_VAR const char* background_origin =
+        "background-origin";
 
     // text & font
-    D_STATIC_CONSTEXPR const char* color             = "color";
-    D_STATIC_CONSTEXPR const char* font              = "font";
-    D_STATIC_CONSTEXPR const char* font_family       = "font-family";
-    D_STATIC_CONSTEXPR const char* font_size         = "font-size";
-    D_STATIC_CONSTEXPR const char* font_weight       = "font-weight";
-    D_STATIC_CONSTEXPR const char* font_style        = "font-style";
-    D_STATIC_CONSTEXPR const char* font_variant      = "font-variant";
-    D_STATIC_CONSTEXPR const char* font_stretch      = "font-stretch";
-    D_STATIC_CONSTEXPR const char* line_height       = "line-height";
-    D_STATIC_CONSTEXPR const char* letter_spacing    = "letter-spacing";
-    D_STATIC_CONSTEXPR const char* word_spacing      = "word-spacing";
-    D_STATIC_CONSTEXPR const char* text_align        = "text-align";
-    D_STATIC_CONSTEXPR const char* text_decoration   = "text-decoration";
-    D_STATIC_CONSTEXPR const char* text_transform    = "text-transform";
-    D_STATIC_CONSTEXPR const char* text_indent       = "text-indent";
-    D_STATIC_CONSTEXPR const char* text_overflow     = "text-overflow";
-    D_STATIC_CONSTEXPR const char* white_space       = "white-space";
-    D_STATIC_CONSTEXPR const char* word_break        = "word-break";
-    D_STATIC_CONSTEXPR const char* word_wrap         = "word-wrap";
-    D_STATIC_CONSTEXPR const char* direction         = "direction";
+    static D_CONSTEXPR_VAR const char* color             = "color";
+    static D_CONSTEXPR_VAR const char* font              = "font";
+    static D_CONSTEXPR_VAR const char* font_family       = "font-family";
+    static D_CONSTEXPR_VAR const char* font_size         = "font-size";
+    static D_CONSTEXPR_VAR const char* font_weight       = "font-weight";
+    static D_CONSTEXPR_VAR const char* font_style        = "font-style";
+    static D_CONSTEXPR_VAR const char* font_variant      = "font-variant";
+    static D_CONSTEXPR_VAR const char* font_stretch      = "font-stretch";
+    static D_CONSTEXPR_VAR const char* line_height       = "line-height";
+    static D_CONSTEXPR_VAR const char* letter_spacing    = "letter-spacing";
+    static D_CONSTEXPR_VAR const char* word_spacing      = "word-spacing";
+    static D_CONSTEXPR_VAR const char* text_align        = "text-align";
+    static D_CONSTEXPR_VAR const char* text_decoration   = "text-decoration";
+    static D_CONSTEXPR_VAR const char* text_transform    = "text-transform";
+    static D_CONSTEXPR_VAR const char* text_indent       = "text-indent";
+    static D_CONSTEXPR_VAR const char* text_overflow     = "text-overflow";
+    static D_CONSTEXPR_VAR const char* white_space       = "white-space";
+    static D_CONSTEXPR_VAR const char* word_break        = "word-break";
+    static D_CONSTEXPR_VAR const char* word_wrap         = "word-wrap";
+    static D_CONSTEXPR_VAR const char* direction         = "direction";
 
     // flexbox
-    D_STATIC_CONSTEXPR const char* flex              = "flex";
-    D_STATIC_CONSTEXPR const char* flex_direction    = "flex-direction";
-    D_STATIC_CONSTEXPR const char* flex_wrap         = "flex-wrap";
-    D_STATIC_CONSTEXPR const char* flex_flow         = "flex-flow";
-    D_STATIC_CONSTEXPR const char* flex_grow         = "flex-grow";
-    D_STATIC_CONSTEXPR const char* flex_shrink       = "flex-shrink";
-    D_STATIC_CONSTEXPR const char* flex_basis        = "flex-basis";
-    D_STATIC_CONSTEXPR const char* justify_content   = "justify-content";
-    D_STATIC_CONSTEXPR const char* align_items       = "align-items";
-    D_STATIC_CONSTEXPR const char* align_self        = "align-self";
-    D_STATIC_CONSTEXPR const char* align_content     = "align-content";
-    D_STATIC_CONSTEXPR const char* gap               = "gap";
-    D_STATIC_CONSTEXPR const char* row_gap           = "row-gap";
-    D_STATIC_CONSTEXPR const char* column_gap        = "column-gap";
-    D_STATIC_CONSTEXPR const char* order             = "order";
+    static D_CONSTEXPR_VAR const char* flex              = "flex";
+    static D_CONSTEXPR_VAR const char* flex_direction    = "flex-direction";
+    static D_CONSTEXPR_VAR const char* flex_wrap         = "flex-wrap";
+    static D_CONSTEXPR_VAR const char* flex_flow         = "flex-flow";
+    static D_CONSTEXPR_VAR const char* flex_grow         = "flex-grow";
+    static D_CONSTEXPR_VAR const char* flex_shrink       = "flex-shrink";
+    static D_CONSTEXPR_VAR const char* flex_basis        = "flex-basis";
+    static D_CONSTEXPR_VAR const char* justify_content   = "justify-content";
+    static D_CONSTEXPR_VAR const char* align_items       = "align-items";
+    static D_CONSTEXPR_VAR const char* align_self        = "align-self";
+    static D_CONSTEXPR_VAR const char* align_content     = "align-content";
+    static D_CONSTEXPR_VAR const char* gap               = "gap";
+    static D_CONSTEXPR_VAR const char* row_gap           = "row-gap";
+    static D_CONSTEXPR_VAR const char* column_gap        = "column-gap";
+    static D_CONSTEXPR_VAR const char* order             = "order";
 
     // grid
-    D_STATIC_CONSTEXPR const char* grid              = "grid";
-    D_STATIC_CONSTEXPR const char* grid_template     = "grid-template";
-    D_STATIC_CONSTEXPR const char* grid_template_rows
-        = "grid-template-rows";
-    D_STATIC_CONSTEXPR const char* grid_template_columns
-        = "grid-template-columns";
-    D_STATIC_CONSTEXPR const char* grid_template_areas
-        = "grid-template-areas";
-    D_STATIC_CONSTEXPR const char* grid_area         = "grid-area";
-    D_STATIC_CONSTEXPR const char* grid_row          = "grid-row";
-    D_STATIC_CONSTEXPR const char* grid_column       = "grid-column";
-    D_STATIC_CONSTEXPR const char* grid_auto_rows    = "grid-auto-rows";
-    D_STATIC_CONSTEXPR const char* grid_auto_columns = "grid-auto-columns";
-    D_STATIC_CONSTEXPR const char* grid_auto_flow    = "grid-auto-flow";
-    D_STATIC_CONSTEXPR const char* place_items       = "place-items";
-    D_STATIC_CONSTEXPR const char* place_content     = "place-content";
-    D_STATIC_CONSTEXPR const char* place_self        = "place-self";
+    static D_CONSTEXPR_VAR const char* grid              = "grid";
+    static D_CONSTEXPR_VAR const char* grid_template     = "grid-template";
+    static D_CONSTEXPR_VAR const char* grid_template_rows =
+        "grid-template-rows";
+    static D_CONSTEXPR_VAR const char* grid_template_columns =
+        "grid-template-columns";
+    static D_CONSTEXPR_VAR const char* grid_template_areas =
+        "grid-template-areas";
+    static D_CONSTEXPR_VAR const char* grid_area         = "grid-area";
+    static D_CONSTEXPR_VAR const char* grid_row          = "grid-row";
+    static D_CONSTEXPR_VAR const char* grid_column       = "grid-column";
+    static D_CONSTEXPR_VAR const char* grid_auto_rows    = "grid-auto-rows";
+    static D_CONSTEXPR_VAR const char* grid_auto_columns = "grid-auto-columns";
+    static D_CONSTEXPR_VAR const char* grid_auto_flow    = "grid-auto-flow";
+    static D_CONSTEXPR_VAR const char* place_items       = "place-items";
+    static D_CONSTEXPR_VAR const char* place_content     = "place-content";
+    static D_CONSTEXPR_VAR const char* place_self        = "place-self";
 
     // transform / transition / animation
-    D_STATIC_CONSTEXPR const char* transform                = "transform";
-    D_STATIC_CONSTEXPR const char* transform_origin         = "transform-origin";
-    D_STATIC_CONSTEXPR const char* transition               = "transition";
-    D_STATIC_CONSTEXPR const char* transition_property      = "transition-property";
-    D_STATIC_CONSTEXPR const char* transition_duration      = "transition-duration";
-    D_STATIC_CONSTEXPR const char* transition_timing_function
-        = "transition-timing-function";
-    D_STATIC_CONSTEXPR const char* transition_delay         = "transition-delay";
-    D_STATIC_CONSTEXPR const char* animation                = "animation";
-    D_STATIC_CONSTEXPR const char* animation_name           = "animation-name";
-    D_STATIC_CONSTEXPR const char* animation_duration       = "animation-duration";
-    D_STATIC_CONSTEXPR const char* animation_timing_function
-        = "animation-timing-function";
-    D_STATIC_CONSTEXPR const char* animation_delay          = "animation-delay";
-    D_STATIC_CONSTEXPR const char* animation_iteration_count
-        = "animation-iteration-count";
-    D_STATIC_CONSTEXPR const char* animation_direction      = "animation-direction";
-    D_STATIC_CONSTEXPR const char* animation_fill_mode      = "animation-fill-mode";
-    D_STATIC_CONSTEXPR const char* animation_play_state     = "animation-play-state";
+    static D_CONSTEXPR_VAR const char* transform                = "transform";
+    static D_CONSTEXPR_VAR const char* transform_origin =
+        "transform-origin";
+    static D_CONSTEXPR_VAR const char* transition               = "transition";
+    static D_CONSTEXPR_VAR const char* transition_property =
+        "transition-property";
+    static D_CONSTEXPR_VAR const char* transition_duration =
+        "transition-duration";
+    static D_CONSTEXPR_VAR const char* transition_timing_function =
+        "transition-timing-function";
+    static D_CONSTEXPR_VAR const char* transition_delay =
+        "transition-delay";
+    static D_CONSTEXPR_VAR const char* animation                = "animation";
+    static D_CONSTEXPR_VAR const char* animation_name =
+        "animation-name";
+    static D_CONSTEXPR_VAR const char* animation_duration =
+        "animation-duration";
+    static D_CONSTEXPR_VAR const char* animation_timing_function =
+        "animation-timing-function";
+    static D_CONSTEXPR_VAR const char* animation_delay =
+        "animation-delay";
+    static D_CONSTEXPR_VAR const char* animation_iteration_count =
+        "animation-iteration-count";
+    static D_CONSTEXPR_VAR const char* animation_direction =
+        "animation-direction";
+    static D_CONSTEXPR_VAR const char* animation_fill_mode =
+        "animation-fill-mode";
+    static D_CONSTEXPR_VAR const char* animation_play_state =
+        "animation-play-state";
 
     // misc
-    D_STATIC_CONSTEXPR const char* cursor             = "cursor";
-    D_STATIC_CONSTEXPR const char* pointer_events     = "pointer-events";
-    D_STATIC_CONSTEXPR const char* user_select        = "user-select";
-    D_STATIC_CONSTEXPR const char* will_change        = "will-change";
-    D_STATIC_CONSTEXPR const char* content            = "content";
-    D_STATIC_CONSTEXPR const char* list_style         = "list-style";
-    D_STATIC_CONSTEXPR const char* list_style_type    = "list-style-type";
-    D_STATIC_CONSTEXPR const char* list_style_position= "list-style-position";
-    D_STATIC_CONSTEXPR const char* list_style_image   = "list-style-image";
-    D_STATIC_CONSTEXPR const char* table_layout       = "table-layout";
-    D_STATIC_CONSTEXPR const char* border_collapse    = "border-collapse";
-    D_STATIC_CONSTEXPR const char* border_spacing     = "border-spacing";
-    D_STATIC_CONSTEXPR const char* caption_side       = "caption-side";
-    D_STATIC_CONSTEXPR const char* empty_cells        = "empty-cells";
-    D_STATIC_CONSTEXPR const char* vertical_align     = "vertical-align";
-    D_STATIC_CONSTEXPR const char* box_shadow         = "box-shadow";
-    D_STATIC_CONSTEXPR const char* text_shadow        = "text-shadow";
-    D_STATIC_CONSTEXPR const char* filter             = "filter";
-    D_STATIC_CONSTEXPR const char* backdrop_filter    = "backdrop-filter";
-    D_STATIC_CONSTEXPR const char* clip_path          = "clip-path";
-    D_STATIC_CONSTEXPR const char* mix_blend_mode     = "mix-blend-mode";
-    D_STATIC_CONSTEXPR const char* mask               = "mask";
+    static D_CONSTEXPR_VAR const char* cursor             = "cursor";
+    static D_CONSTEXPR_VAR const char* pointer_events     = "pointer-events";
+    static D_CONSTEXPR_VAR const char* user_select        = "user-select";
+    static D_CONSTEXPR_VAR const char* will_change        = "will-change";
+    static D_CONSTEXPR_VAR const char* content            = "content";
+    static D_CONSTEXPR_VAR const char* list_style         = "list-style";
+    static D_CONSTEXPR_VAR const char* list_style_type    = "list-style-type";
+    static D_CONSTEXPR_VAR const char* list_style_position =
+        "list-style-position";
+    static D_CONSTEXPR_VAR const char* list_style_image   = "list-style-image";
+    static D_CONSTEXPR_VAR const char* table_layout       = "table-layout";
+    static D_CONSTEXPR_VAR const char* border_collapse    = "border-collapse";
+    static D_CONSTEXPR_VAR const char* border_spacing     = "border-spacing";
+    static D_CONSTEXPR_VAR const char* caption_side       = "caption-side";
+    static D_CONSTEXPR_VAR const char* empty_cells        = "empty-cells";
+    static D_CONSTEXPR_VAR const char* vertical_align     = "vertical-align";
+    static D_CONSTEXPR_VAR const char* box_shadow         = "box-shadow";
+    static D_CONSTEXPR_VAR const char* text_shadow        = "text-shadow";
+    static D_CONSTEXPR_VAR const char* filter             = "filter";
+    static D_CONSTEXPR_VAR const char* backdrop_filter    = "backdrop-filter";
+    static D_CONSTEXPR_VAR const char* clip_path          = "clip-path";
+    static D_CONSTEXPR_VAR const char* mix_blend_mode     = "mix-blend-mode";
+    static D_CONSTEXPR_VAR const char* mask               = "mask";
 
     // logical properties
-    D_STATIC_CONSTEXPR const char* inset                = "inset";
-    D_STATIC_CONSTEXPR const char* inset_inline         = "inset-inline";
-    D_STATIC_CONSTEXPR const char* inset_block          = "inset-block";
-    D_STATIC_CONSTEXPR const char* inline_size          = "inline-size";
-    D_STATIC_CONSTEXPR const char* block_size           = "block-size";
-    D_STATIC_CONSTEXPR const char* margin_inline        = "margin-inline";
-    D_STATIC_CONSTEXPR const char* margin_block         = "margin-block";
-    D_STATIC_CONSTEXPR const char* padding_inline       = "padding-inline";
-    D_STATIC_CONSTEXPR const char* padding_block        = "padding-block";
+    static D_CONSTEXPR_VAR const char* inset                = "inset";
+    static D_CONSTEXPR_VAR const char* inset_inline         = "inset-inline";
+    static D_CONSTEXPR_VAR const char* inset_block          = "inset-block";
+    static D_CONSTEXPR_VAR const char* inline_size          = "inline-size";
+    static D_CONSTEXPR_VAR const char* block_size           = "block-size";
+    static D_CONSTEXPR_VAR const char* margin_inline        = "margin-inline";
+    static D_CONSTEXPR_VAR const char* margin_block         = "margin-block";
+    static D_CONSTEXPR_VAR const char* padding_inline       = "padding-inline";
+    static D_CONSTEXPR_VAR const char* padding_block        = "padding-block";
 
     // common custom-property prefixes (just the prefix; full
     // names are application-defined).
-    D_STATIC_CONSTEXPR const char* custom_prefix        = "--";
+    static D_CONSTEXPR_VAR const char* custom_prefix        = "--";
 
 }   // namespace props
 
@@ -799,29 +813,30 @@ namespace props
 //==============================================================================
 
 // at_rules
-//   namespace: `D_STATIC_CONSTEXPR const char*` constants for
+//   namespace: `static D_CONSTEXPR_VAR const char*` constants for
 // the standard at-rule keywords (without the leading `@`).
 namespace at_rules
 {
 
-    D_STATIC_CONSTEXPR const char* media               = "media";
-    D_STATIC_CONSTEXPR const char* supports            = "supports";
-    D_STATIC_CONSTEXPR const char* keyframes           = "keyframes";
-    D_STATIC_CONSTEXPR const char* font_face           = "font-face";
-    D_STATIC_CONSTEXPR const char* page                = "page";
-    D_STATIC_CONSTEXPR const char* namespace_          = "namespace";
-    D_STATIC_CONSTEXPR const char* import_             = "import";
-    D_STATIC_CONSTEXPR const char* charset             = "charset";
-    D_STATIC_CONSTEXPR const char* document            = "document";
-    D_STATIC_CONSTEXPR const char* container           = "container";
-    D_STATIC_CONSTEXPR const char* layer               = "layer";
-    D_STATIC_CONSTEXPR const char* scope               = "scope";
-    D_STATIC_CONSTEXPR const char* starting_style      = "starting-style";
-    D_STATIC_CONSTEXPR const char* counter_style       = "counter-style";
-    D_STATIC_CONSTEXPR const char* font_feature_values = "font-feature-values";
-    D_STATIC_CONSTEXPR const char* property            = "property";
-    D_STATIC_CONSTEXPR const char* viewport            = "viewport";
-    D_STATIC_CONSTEXPR const char* apply               = "apply";
+    static D_CONSTEXPR_VAR const char* media               = "media";
+    static D_CONSTEXPR_VAR const char* supports            = "supports";
+    static D_CONSTEXPR_VAR const char* keyframes           = "keyframes";
+    static D_CONSTEXPR_VAR const char* font_face           = "font-face";
+    static D_CONSTEXPR_VAR const char* page                = "page";
+    static D_CONSTEXPR_VAR const char* namespace_          = "namespace";
+    static D_CONSTEXPR_VAR const char* import_             = "import";
+    static D_CONSTEXPR_VAR const char* charset             = "charset";
+    static D_CONSTEXPR_VAR const char* document            = "document";
+    static D_CONSTEXPR_VAR const char* container           = "container";
+    static D_CONSTEXPR_VAR const char* layer               = "layer";
+    static D_CONSTEXPR_VAR const char* scope               = "scope";
+    static D_CONSTEXPR_VAR const char* starting_style      = "starting-style";
+    static D_CONSTEXPR_VAR const char* counter_style       = "counter-style";
+    static D_CONSTEXPR_VAR const char* font_feature_values =
+        "font-feature-values";
+    static D_CONSTEXPR_VAR const char* property            = "property";
+    static D_CONSTEXPR_VAR const char* viewport            = "viewport";
+    static D_CONSTEXPR_VAR const char* apply               = "apply";
 
 }   // namespace at_rules
 
@@ -837,55 +852,57 @@ namespace pseudo_classes
 {
 
     // user action
-    D_STATIC_CONSTEXPR const char* hover                = "hover";
-    D_STATIC_CONSTEXPR const char* active               = "active";
-    D_STATIC_CONSTEXPR const char* focus                = "focus";
-    D_STATIC_CONSTEXPR const char* focus_visible        = "focus-visible";
-    D_STATIC_CONSTEXPR const char* focus_within         = "focus-within";
-    D_STATIC_CONSTEXPR const char* visited              = "visited";
-    D_STATIC_CONSTEXPR const char* link                 = "link";
-    D_STATIC_CONSTEXPR const char* target               = "target";
-    D_STATIC_CONSTEXPR const char* target_within        = "target-within";
+    static D_CONSTEXPR_VAR const char* hover                = "hover";
+    static D_CONSTEXPR_VAR const char* active               = "active";
+    static D_CONSTEXPR_VAR const char* focus                = "focus";
+    static D_CONSTEXPR_VAR const char* focus_visible        = "focus-visible";
+    static D_CONSTEXPR_VAR const char* focus_within         = "focus-within";
+    static D_CONSTEXPR_VAR const char* visited              = "visited";
+    static D_CONSTEXPR_VAR const char* link                 = "link";
+    static D_CONSTEXPR_VAR const char* target               = "target";
+    static D_CONSTEXPR_VAR const char* target_within        = "target-within";
 
     // tree-structural
-    D_STATIC_CONSTEXPR const char* root                 = "root";
-    D_STATIC_CONSTEXPR const char* empty_               = "empty";
-    D_STATIC_CONSTEXPR const char* first_child          = "first-child";
-    D_STATIC_CONSTEXPR const char* last_child           = "last-child";
-    D_STATIC_CONSTEXPR const char* only_child           = "only-child";
-    D_STATIC_CONSTEXPR const char* first_of_type        = "first-of-type";
-    D_STATIC_CONSTEXPR const char* last_of_type         = "last-of-type";
-    D_STATIC_CONSTEXPR const char* only_of_type         = "only-of-type";
-    D_STATIC_CONSTEXPR const char* nth_child            = "nth-child";
-    D_STATIC_CONSTEXPR const char* nth_last_child       = "nth-last-child";
-    D_STATIC_CONSTEXPR const char* nth_of_type          = "nth-of-type";
-    D_STATIC_CONSTEXPR const char* nth_last_of_type     = "nth-last-of-type";
+    static D_CONSTEXPR_VAR const char* root                 = "root";
+    static D_CONSTEXPR_VAR const char* empty_               = "empty";
+    static D_CONSTEXPR_VAR const char* first_child          = "first-child";
+    static D_CONSTEXPR_VAR const char* last_child           = "last-child";
+    static D_CONSTEXPR_VAR const char* only_child           = "only-child";
+    static D_CONSTEXPR_VAR const char* first_of_type        = "first-of-type";
+    static D_CONSTEXPR_VAR const char* last_of_type         = "last-of-type";
+    static D_CONSTEXPR_VAR const char* only_of_type         = "only-of-type";
+    static D_CONSTEXPR_VAR const char* nth_child            = "nth-child";
+    static D_CONSTEXPR_VAR const char* nth_last_child       = "nth-last-child";
+    static D_CONSTEXPR_VAR const char* nth_of_type          = "nth-of-type";
+    static D_CONSTEXPR_VAR const char* nth_last_of_type =
+        "nth-last-of-type";
 
     // form / input state
-    D_STATIC_CONSTEXPR const char* checked_             = "checked";
-    D_STATIC_CONSTEXPR const char* disabled             = "disabled";
-    D_STATIC_CONSTEXPR const char* enabled              = "enabled";
-    D_STATIC_CONSTEXPR const char* required_            = "required";
-    D_STATIC_CONSTEXPR const char* optional_            = "optional";
-    D_STATIC_CONSTEXPR const char* read_only            = "read-only";
-    D_STATIC_CONSTEXPR const char* read_write           = "read-write";
-    D_STATIC_CONSTEXPR const char* placeholder_shown    = "placeholder-shown";
-    D_STATIC_CONSTEXPR const char* default_             = "default";
-    D_STATIC_CONSTEXPR const char* valid                = "valid";
-    D_STATIC_CONSTEXPR const char* invalid              = "invalid";
-    D_STATIC_CONSTEXPR const char* in_range             = "in-range";
-    D_STATIC_CONSTEXPR const char* out_of_range         = "out-of-range";
-    D_STATIC_CONSTEXPR const char* indeterminate        = "indeterminate";
+    static D_CONSTEXPR_VAR const char* checked_             = "checked";
+    static D_CONSTEXPR_VAR const char* disabled             = "disabled";
+    static D_CONSTEXPR_VAR const char* enabled              = "enabled";
+    static D_CONSTEXPR_VAR const char* required_            = "required";
+    static D_CONSTEXPR_VAR const char* optional_            = "optional";
+    static D_CONSTEXPR_VAR const char* read_only            = "read-only";
+    static D_CONSTEXPR_VAR const char* read_write           = "read-write";
+    static D_CONSTEXPR_VAR const char* placeholder_shown =
+        "placeholder-shown";
+    static D_CONSTEXPR_VAR const char* default_             = "default";
+    static D_CONSTEXPR_VAR const char* valid                = "valid";
+    static D_CONSTEXPR_VAR const char* invalid              = "invalid";
+    static D_CONSTEXPR_VAR const char* in_range             = "in-range";
+    static D_CONSTEXPR_VAR const char* out_of_range         = "out-of-range";
+    static D_CONSTEXPR_VAR const char* indeterminate        = "indeterminate";
 
     // logical
-    D_STATIC_CONSTEXPR const char* not_                 = "not";
-    D_STATIC_CONSTEXPR const char* is_                  = "is";
-    D_STATIC_CONSTEXPR const char* where                = "where";
-    D_STATIC_CONSTEXPR const char* has                  = "has";
+    static D_CONSTEXPR_VAR const char* not_                 = "not";
+    static D_CONSTEXPR_VAR const char* is_                  = "is";
+    static D_CONSTEXPR_VAR const char* where                = "where";
+    static D_CONSTEXPR_VAR const char* has                  = "has";
 
     // languages / locale
-    D_STATIC_CONSTEXPR const char* lang                 = "lang";
-    D_STATIC_CONSTEXPR const char* dir                  = "dir";
+    static D_CONSTEXPR_VAR const char* lang                 = "lang";
+    static D_CONSTEXPR_VAR const char* dir                  = "dir";
 
 }   // namespace pseudo_classes
 
@@ -895,21 +912,22 @@ namespace pseudo_classes
 namespace pseudo_elements
 {
 
-    D_STATIC_CONSTEXPR const char* before               = "before";
-    D_STATIC_CONSTEXPR const char* after                = "after";
-    D_STATIC_CONSTEXPR const char* first_line           = "first-line";
-    D_STATIC_CONSTEXPR const char* first_letter         = "first-letter";
-    D_STATIC_CONSTEXPR const char* selection            = "selection";
-    D_STATIC_CONSTEXPR const char* placeholder          = "placeholder";
-    D_STATIC_CONSTEXPR const char* marker               = "marker";
-    D_STATIC_CONSTEXPR const char* backdrop             = "backdrop";
-    D_STATIC_CONSTEXPR const char* file_selector_button = "file-selector-button";
-    D_STATIC_CONSTEXPR const char* part                 = "part";
-    D_STATIC_CONSTEXPR const char* slotted              = "slotted";
-    D_STATIC_CONSTEXPR const char* highlight            = "highlight";
-    D_STATIC_CONSTEXPR const char* spelling_error       = "spelling-error";
-    D_STATIC_CONSTEXPR const char* grammar_error        = "grammar-error";
-    D_STATIC_CONSTEXPR const char* target_text          = "target-text";
+    static D_CONSTEXPR_VAR const char* before               = "before";
+    static D_CONSTEXPR_VAR const char* after                = "after";
+    static D_CONSTEXPR_VAR const char* first_line           = "first-line";
+    static D_CONSTEXPR_VAR const char* first_letter         = "first-letter";
+    static D_CONSTEXPR_VAR const char* selection            = "selection";
+    static D_CONSTEXPR_VAR const char* placeholder          = "placeholder";
+    static D_CONSTEXPR_VAR const char* marker               = "marker";
+    static D_CONSTEXPR_VAR const char* backdrop             = "backdrop";
+    static D_CONSTEXPR_VAR const char* file_selector_button =
+        "file-selector-button";
+    static D_CONSTEXPR_VAR const char* part                 = "part";
+    static D_CONSTEXPR_VAR const char* slotted              = "slotted";
+    static D_CONSTEXPR_VAR const char* highlight            = "highlight";
+    static D_CONSTEXPR_VAR const char* spelling_error       = "spelling-error";
+    static D_CONSTEXPR_VAR const char* grammar_error        = "grammar-error";
+    static D_CONSTEXPR_VAR const char* target_text          = "target-text";
 
 }   // namespace pseudo_elements
 
@@ -932,8 +950,7 @@ namespace pseudo_elements
  * @param[in] _b  the second.
  * @return true if they are equal.
  */
-D_CONSTEXPR
-inline
+D_CONSTEXPR inline
 bool
 css_internal_streq(
     const char* _a,
@@ -971,8 +988,7 @@ css_internal_lower(
  * @param[in] _b  the second.
  * @return true if they are equal.
  */
-D_CONSTEXPR
-inline
+D_CONSTEXPR inline
 bool
 css_internal_streq_ci(
     const char* _a,
@@ -1126,9 +1142,9 @@ is_custom_property_name(
     const char* _name
 )
 {
-    return ( (_name != D_NULLPTR) &&
-             (_name[0] == '-')  &&
-             (_name[1] == '-')  &&
+    return ( (_name != D_NULLPTR)  &&
+             (_name[0] == '-')     &&
+             (_name[1] == '-')     &&
              (_name[2] != '\0') );
 }
 
@@ -1304,7 +1320,7 @@ struct has_at_rule_kind_access
 {
     static D_CONSTEXPR_VAR bool value =
         ( (has_at_rule_kind_method<Type>::value) ||
-              (has_get_at_rule_kind_method<Type>::value) );
+          (has_get_at_rule_kind_method<Type>::value) );
 };
 
 // has_at_keyword_method / has_get_at_keyword_method
@@ -1335,7 +1351,7 @@ struct has_at_keyword_access
 {
     static D_CONSTEXPR_VAR bool value =
         ( (has_at_keyword_method<Type>::value) ||
-              (has_get_at_keyword_method<Type>::value) );
+          (has_get_at_keyword_method<Type>::value) );
 };
 
 // has_prelude_method / has_get_prelude_method
@@ -1590,7 +1606,7 @@ struct has_declarations_access
 {
     static D_CONSTEXPR_VAR bool value =
         ( (has_declarations_method<Type>::value) ||
-              (has_get_declarations_method<Type>::value) );
+          (has_get_declarations_method<Type>::value) );
 };
 
 // has_declaration_count_method
@@ -1750,7 +1766,7 @@ struct has_syntax_mode_access
 {
     static D_CONSTEXPR_VAR bool value =
         ( (has_syntax_mode_method<Type>::value) ||
-              (has_get_syntax_mode_method<Type>::value) );
+          (has_get_syntax_mode_method<Type>::value) );
 };
 
 // 15.8   Render method detection
@@ -1798,9 +1814,9 @@ template<typename Type>
 struct has_any_render_method
 {
     static D_CONSTEXPR_VAR bool value =
-        ( (has_render_to_css_method<Type>::value) ||
-              (has_render_to_minified_css_method<Type>::value) ||
-              (has_render_to_scss_method<Type>::value) );
+        ( (has_render_to_css_method<Type>::value)           ||
+          (has_render_to_minified_css_method<Type>::value)  ||
+          (has_render_to_scss_method<Type>::value) );
 };
 
 // 15.9   Composite classifiers
@@ -1833,10 +1849,10 @@ struct is_css_rule
 {
     static D_CONSTEXPR_VAR bool value =
         ( (has_rule_kind_access<Type>::value) &&
-              ( (has_selector_access<Type>::value) ||
-                (has_at_keyword_access<Type>::value) ||
-                (has_declarations_access<Type>::value) ||
-                (has_rules_access<Type>::value) ) );
+          ( (has_selector_access<Type>::value)      ||
+            (has_at_keyword_access<Type>::value)    ||
+            (has_declarations_access<Type>::value)  ||
+            (has_rules_access<Type>::value) ) );
 };
 
 // is_css_rule_loose
@@ -1877,8 +1893,8 @@ struct is_css_stylesheet
 {
     static D_CONSTEXPR_VAR bool value =
         ( ( (has_css_level_access<Type>::value) ||
-                (has_syntax_mode_access<Type>::value) ) &&
-              (has_rules_access<Type>::value) );
+            (has_syntax_mode_access<Type>::value) ) &&
+          (has_rules_access<Type>::value) );
 };
 
 // is_css_stylesheet_loose
@@ -2026,9 +2042,9 @@ template<typename Type>
 struct is_css_backend_complete
 {
     static D_CONSTEXPR_VAR bool value =
-        ( (has_rule_type_alias<Type>::value) &&
-              (has_declaration_type_alias<Type>::value) &&
-              (has_stylesheet_type_alias<Type>::value) );
+        ( (has_rule_type_alias<Type>::value)         &&
+          (has_declaration_type_alias<Type>::value)  &&
+          (has_stylesheet_type_alias<Type>::value) );
 };
 
 // 15.12  Variable templates
@@ -2225,8 +2241,8 @@ concept flavoured_css_stylesheet = ( ( css_stylesheet_type<Type> ) &&
 //   concept: a declaration exposing both property and value
 // mutators.
 template<typename Type>
-concept mutable_css_declaration = ( ( css_declaration_type<Type> )           &&
-                                    ( has_set_property_method<Type>::value ) &&
+concept mutable_css_declaration = ( ( css_declaration_type<Type> )            &&
+                                    ( has_set_property_method<Type>::value )  &&
                                     ( has_set_value_method<Type>::value ) );
 
 // mutable_css_rule
@@ -2261,11 +2277,11 @@ concept scss_renderable_stylesheet =
 //   concept: a stylesheet exposing every render target plus
 // both metadata accessors.
 template<typename Type>
-concept full_css_stylesheet = ( ( css_stylesheet_type<Type> )       &&
-                                ( levelled_css_stylesheet<Type> )   &&
-                                ( flavoured_css_stylesheet<Type> )  &&
-                                ( css_renderable_stylesheet<Type> ) &&
-                                ( minifiable_stylesheet<Type> )     &&
+concept full_css_stylesheet = ( ( css_stylesheet_type<Type> )        &&
+                                ( levelled_css_stylesheet<Type> )    &&
+                                ( flavoured_css_stylesheet<Type> )   &&
+                                ( css_renderable_stylesheet<Type> )  &&
+                                ( minifiable_stylesheet<Type> )      &&
                                 ( scss_renderable_stylesheet<Type> ) );
 
 // 15.19  Backend concepts
@@ -2281,8 +2297,8 @@ concept css_backend_type =
 //   concept: a CSS backend that additionally exposes the full
 // nested-type-alias protocol AND a make_stylesheet factory.
 template<typename Type>
-concept complete_css_backend = ( ( css_backend_type<Type> )               &&
-                                 ( is_css_backend_complete<Type>::value ) &&
+concept complete_css_backend = ( ( css_backend_type<Type> )                &&
+                                 ( is_css_backend_complete<Type>::value )  &&
                                  ( has_make_stylesheet_method<Type>::value ) );
 
 }   // namespace css

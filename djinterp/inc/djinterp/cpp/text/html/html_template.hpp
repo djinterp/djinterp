@@ -37,13 +37,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/cpp/text/html/html_template.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.08
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -372,9 +372,9 @@ public:
         {
             // skip whitespace.
             while ( (i < n) &&
-                    ( (v[i] == ' ')  ||
-                      (v[i] == '\t') ||
-                      (v[i] == '\n') ||
+                    ( (v[i] == ' ')   ||
+                      (v[i] == '\t')  ||
+                      (v[i] == '\n')  ||
                       (v[i] == '\r') ) )
             {
                 ++i;
@@ -385,10 +385,10 @@ public:
             }
 
             const std::size_t   start = i;
-            while ( (i < n)        &&
-                    (v[i] != ' ')  &&
-                    (v[i] != '\t') &&
-                    (v[i] != '\n') &&
+            while ( (i < n)         &&
+                    (v[i] != ' ')   &&
+                    (v[i] != '\t')  &&
+                    (v[i] != '\n')  &&
                     (v[i] != '\r') )
             {
                 ++i;

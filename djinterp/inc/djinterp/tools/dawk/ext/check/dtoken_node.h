@@ -25,7 +25,7 @@
 *
 * OPTIONS
 * -------
-*   None: nothing in this header is chosen at run time; the dialect is the
+*   None: nothing in this header is chosen at run time. The dialect is the
 * calling extension's.
 *
 * CONFIGURATION
@@ -37,7 +37,7 @@
 * path:      /inc/djinterp/tools/dawk/ext/check/dtoken_node.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

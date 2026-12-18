@@ -588,9 +588,9 @@ d_math_value_is_wide(
     struct dj_math_value _x
 )
 {
-    return ( (_x.kind == D_MATH_VALUE_BOXED) &&
-             (_x.type != NULL) &&
-             (_x.box != NULL) &&
+    return ( (_x.kind == D_MATH_VALUE_BOXED)  &&
+             (_x.type != NULL)                &&
+             (_x.box != NULL)                 &&
              (_x.type->rank == D_MATH_VALUE_RANK_WIDE) );
 }
 
@@ -697,8 +697,8 @@ d_internal_math_value_wide_result(
     size_t               i      = 0u;
 
     // an integer within 256 bits: the kind's own
-    if ( (nd == 1u) &&
-         (_r->den[0] == 1u) &&
+    if ( (nd == 1u)          &&
+         (_r->den[0] == 1u)  &&
          (nn <= D_MATH_WIDE_LIMBS) )
     {
         for (i = 0u; i < D_MATH_WIDE_LIMBS; ++i)
@@ -712,8 +712,8 @@ d_internal_math_value_wide_result(
     }
 
     // a rational whose terms fit the family: inline
-    if ( (nn <= D_INTERNAL_MATH_WIDE_WORD_LIMBS) &&
-         (nd <= D_INTERNAL_MATH_WIDE_WORD_LIMBS) &&
+    if ( (nn <= D_INTERNAL_MATH_WIDE_WORD_LIMBS)  &&
+         (nd <= D_INTERNAL_MATH_WIDE_WORD_LIMBS)  &&
          (d_internal_rational_pack(
               &packed, _r->negative,
               (dj_math_umax)_r->num[0] |
@@ -831,13 +831,13 @@ d_internal_math_value_wide_binary(
     enum dj_math_wide_status                 status = D_MATH_WIDE_OK;
 
     // one of the four, an operand of the kind, and both read exactly
-    if ( ( (_op != D_MATH_VALUE_OP_ADD) &&
-           (_op != D_MATH_VALUE_OP_SUB) &&
-           (_op != D_MATH_VALUE_OP_MUL) &&
-           (_op != D_MATH_VALUE_OP_DIV) ) ||
+    if ( ( (_op != D_MATH_VALUE_OP_ADD)  &&
+           (_op != D_MATH_VALUE_OP_SUB)  &&
+           (_op != D_MATH_VALUE_OP_MUL)  &&
+           (_op != D_MATH_VALUE_OP_DIV) )            ||
          ( (!d_math_value_is_wide(_a)) &&
-           (!d_math_value_is_wide(_b)) ) ||
-         (!d_internal_math_value_wide_read(&a, _a)) ||
+           (!d_math_value_is_wide(_b)) )             ||
+         (!d_internal_math_value_wide_read(&a, _a))  ||
          (!d_internal_math_value_wide_read(&b, _b)) )
     {
         return d_math_value_from_error(D_MATH_VALUE_ERROR_DOMAIN);
@@ -871,8 +871,8 @@ d_internal_math_value_wide_cmp(
 
     // an operand of the kind, and both read exactly
     if ( ( (!d_math_value_is_wide(_a)) &&
-           (!d_math_value_is_wide(_b)) ) ||
-         (!d_internal_math_value_wide_read(&a, _a)) ||
+           (!d_math_value_is_wide(_b)) )             ||
+         (!d_internal_math_value_wide_read(&a, _a))  ||
          (!d_internal_math_value_wide_read(&b, _b)) )
     {
         return D_MATH_VALUE_UNORDERED;

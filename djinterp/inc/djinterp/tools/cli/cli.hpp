@@ -15,7 +15,8 @@
 *
 * OPTIONS
 * -------
-*   None of its own: each header it includes says its own.
+*   None: nothing in this header is chosen at run time. Each header it includes
+* says its own.
 *
 * CONFIGURATION
 * -------------
@@ -26,7 +27,7 @@
 * path:      /inc/djinterp/tools/cli/cli.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 #ifndef DJINTERP_TOOLS_CLI_HPP

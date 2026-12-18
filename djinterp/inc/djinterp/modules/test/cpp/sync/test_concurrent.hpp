@@ -51,13 +51,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/modules/test/cpp/sync/test_concurrent.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.27
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -243,13 +243,13 @@ NS_INTERNAL
 
     // the C outcomes are the C++ ones, value for value
     static_assert( (static_cast<int>(DConcurrentRunOutcome::success) ==
-                    D_TEST_CONCURRENT_SUCCESS) &&
+                    D_TEST_CONCURRENT_SUCCESS)      &&
                    (static_cast<int>(DConcurrentRunOutcome::thread_threw) ==
-                    D_TEST_CONCURRENT_FAILED) &&
+                    D_TEST_CONCURRENT_FAILED)       &&
                    (static_cast<int>(DConcurrentRunOutcome::timed_out) ==
-                    D_TEST_CONCURRENT_TIMED_OUT) &&
+                    D_TEST_CONCURRENT_TIMED_OUT)    &&
                    (static_cast<int>(DConcurrentRunOutcome::not_started) ==
-                    D_TEST_CONCURRENT_NOT_STARTED) &&
+                    D_TEST_CONCURRENT_NOT_STARTED)  &&
                    (static_cast<int>(DConcurrentRunOutcome::unknown) ==
                     D_TEST_CONCURRENT_UNKNOWN),
                    "DConcurrentRunOutcome must match the C outcomes");

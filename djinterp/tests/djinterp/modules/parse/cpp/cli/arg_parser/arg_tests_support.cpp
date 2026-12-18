@@ -234,9 +234,9 @@ bool case_run(
 
     const bool unset = case_variables(_case.variables,
                                       false);
-    const bool held  = ( (files.ok())     &&
-                         (set)            &&
-                         (unset)          &&
+    const bool held  = ( (files.ok())  &&
+                         (set)         &&
+                         (unset)       &&
                          (!test.failed()) );
 
     _out += test.text();
@@ -1218,8 +1218,8 @@ DScratchDirectory::DScratchDirectory(
 
     // each file of the list
     for (const file_entry* at = _files;
-         ( (m_entered)               &&
-           (at != D_NULLPTR)         &&
+         ( (m_entered)        &&
+           (at != D_NULLPTR)  &&
            (at->name != D_NULLPTR) );
          ++at)
     {

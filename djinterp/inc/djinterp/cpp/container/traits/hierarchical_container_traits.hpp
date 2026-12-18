@@ -44,13 +44,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it; below C++11 it is empty.
+*   None: no knob of its own changes it. Below C++11 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/traits/hierarchical_container_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.25
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -387,8 +387,7 @@ public:
     // summary
     static constexpr DStructureKind kind =
         structure_kind_of<clean_type>::value;
-    static constexpr const char*    kind_name =
-        structure_kind_name(kind);
+    static constexpr const char*    kind_name = structure_kind_name(kind);
 };
 
 NS_END  // djinterp

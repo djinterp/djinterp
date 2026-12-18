@@ -40,8 +40,8 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own: no knob or macro changes it. Below C++17 the file is empty
-* rather than an error (D_ENV_LANG_IS_CPP17_OR_HIGHER), as every header of
+*   None: no knob of its own changes it. Below C++17 the file is empty rather
+* than an error (D_ENV_LANG_IS_CPP17_OR_HIGHER), as every header of
 * djinterp::ui's is, though the module's own floor is C++11: the FLOOR note
 * below says why.
 *
@@ -49,7 +49,7 @@
 * path:      /inc/djinterp/tools/ui/draw.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.18
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 #ifndef DJINTERP_TOOLS_UI_DRAW_HPP
@@ -181,8 +181,7 @@ NS_INTERNAL
      * @param[in] _b  the other.
      * @return the colour.
      */
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     DRgba
     average_color(
         const DRgba& _a,
@@ -499,8 +498,7 @@ NS_INTERNAL
      * @return the colour: a selection, which lasts, outranks hover and a lens's
      *         highlight, which do not, and both outrank the cell's own colour.
      */
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     DRgba
     cell_color(
         const DRenderCell&      _cell,
@@ -528,8 +526,8 @@ NS_INTERNAL
             color = _config.interaction.selection_color;
         }
 
-        const bool marked = ( (_cell.highlighted) ||
-                              (_index == _hover)  ||
+        const bool marked = ( (_cell.highlighted)  ||
+                              (_index == _hover)   ||
                               (_index == _selected) );
 
         // unmarked, and a fade asked for: fade with distance behind the focal
@@ -704,8 +702,7 @@ NS_END  // internal
  * @return the draw list: the cells as wireframe cubes, back to front, then the
  *         path, so it draws over them.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DDrawList
 project_scene(
     const DScene&             _scene,
@@ -762,8 +759,8 @@ project_scene(
     out.quads = static_cast<std::vector<DDrawQuad>&&>(face_quads);
 
     // reference axes, behind the data
-    if ( (_config.axes.show_lines)  ||
-         (_config.axes.show_scales) ||
+    if ( (_config.axes.show_lines)   ||
+         (_config.axes.show_scales)  ||
          (_config.axes.show_labels) )
     {
         internal::append_axes(out,
@@ -798,8 +795,7 @@ project_scene(
  *         point enters, or no_cell when the ray misses every cell. A cell's box
  *         is its rendered cube's, so the pick matches what the viewer sees.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 std::size_t
 pick_cell(
     const DScene&             _scene,
@@ -873,8 +869,7 @@ struct DFieldScale
  * @param[in] _colors  the colormap.
  * @return the scale.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DFieldScale
 scale_of(
     const DScalarField& _field,
@@ -912,8 +907,7 @@ struct DFieldCell
  * @return the rectangles; an absent sample (NaN) is left out, so the backdrop
  *         shows through.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DDrawList
 project_field(
     const DScalarField&     _field,
@@ -979,8 +973,7 @@ project_field(
  * @param[in] _size   the panel's size.
  * @return the rectangles.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DDrawList
 project_field(
     const DScalarField&     _field,
@@ -1000,8 +993,7 @@ project_field(
  * @param[in] _point  the point, in the panel's coordinates.
  * @return the cell, or nothing when the point is outside the panel.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 maybe<DFieldCell>
 pick_field(
     const DScalarField&     _field,
@@ -1010,11 +1002,11 @@ pick_field(
 )
 {
     // an empty field, or a point outside the panel
-    if ( (_field.width == 0)                   ||
-         (_field.height == 0)                  ||
-         (_point[0] < static_cast<DScalar>(0)) ||
-         (_point[1] < static_cast<DScalar>(0)) ||
-         (_point[0] >= _size[0])               ||
+    if ( (_field.width == 0)                    ||
+         (_field.height == 0)                   ||
+         (_point[0] < static_cast<DScalar>(0))  ||
+         (_point[1] < static_cast<DScalar>(0))  ||
+         (_point[0] >= _size[0])                ||
          (_point[1] >= _size[1]) )
     {
         return nothing<DFieldCell>();
@@ -1046,8 +1038,7 @@ pick_field(
  * @param[in] _cell   the cell.
  * @return the rectangle, its colour left transparent for the caller to set.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DDrawRect
 field_cell_rect(
     const DScalarField&     _field,
@@ -1178,8 +1169,7 @@ NS_INTERNAL
      * @param[in] _by  the offset.
      * @return the rectangle moved.
      */
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     DDrawRect
     offset_rect(
         DDrawRect               _r,
@@ -1294,8 +1284,7 @@ NS_INTERNAL
      * @return the height they take, with the padding below them; 0 when there
      *         are none.
      */
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     DScalar
     append_captions(
         DDrawList&             _out,
@@ -1345,8 +1334,7 @@ NS_INTERNAL
      * @param[in] _text  the metrics.
      * @return the width; 0 for no axis.
      */
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     DScalar
     widest_tick(
         const DAxisDecoration* _axis,
@@ -1412,8 +1400,8 @@ NS_INTERNAL
         }
 
         // hairlines only where cells are wide enough to separate
-        if (!( (_style.grid.a > 0.0f) &&
-               (_cell_width >= 4.0)   &&
+        if (!( (_style.grid.a > 0.0f)  &&
+               (_cell_width >= 4.0)    &&
                (_cell_height >= 4.0) ))
         {
             return;
@@ -1579,11 +1567,10 @@ NS_INTERNAL
                 continue;
             }
 
-            DDrawRect r =
-                offset_rect(field_cell_rect(_field,
-                                            _out.grid_size,
-                                            m.cell),
-                            _out.grid_min);
+            DDrawRect r = offset_rect(field_cell_rect(_field,
+                                                      _out.grid_size,
+                                                      m.cell),
+                                      _out.grid_min);
 
             // a filled mark, or an outlined one
             if (m.filled)
@@ -1642,8 +1629,7 @@ NS_END  // internal
  * @param[in] _overlay  the overlay.
  * @return the layout; a scene without a field lays out a one-line notice.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DFieldLayout
 layout_field(
     const DScene&           _scene,

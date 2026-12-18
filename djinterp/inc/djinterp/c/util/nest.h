@@ -287,8 +287,8 @@ D_NODISCARD D_INLINE bool d_nest_link_is_present(
 )
 {
     // an absent kind is absent whatever its field says
-    if ( (!_link) ||
-         (_link->kind == D_NEST_KIND_NONE) ||
+    if ( (!_link)                           ||
+         (_link->kind == D_NEST_KIND_NONE)  ||
          (_link->kind >= D_NEST_KIND_COUNT) )
     {
         return false;
@@ -420,8 +420,8 @@ D_NODISCARD D_INLINE bool d_nest_desc_has_children_array(
     const struct dj_nest_desc* _desc
 )
 {
-    return ( (_desc != NULL) &&
-             (!d_kv_field_is_empty(&_desc->children.array)) &&
+    return ( (_desc != NULL)                                 &&
+             (!d_kv_field_is_empty(&_desc->children.array))  &&
              (_desc->children.stride != 0u) );
 }
 
@@ -493,8 +493,8 @@ D_NODISCARD D_INLINE bool d_nest_view_is_valid(
     const struct dj_nest_view* _view
 )
 {
-    return ( (_view != NULL) &&
-             (_view->desc != NULL) &&
+    return ( (_view != NULL)        &&
+             (_view->desc != NULL)  &&
              (_view->desc->node_size != 0u) );
 }
 
@@ -535,8 +535,8 @@ D_NODISCARD D_INLINE const void* d_nest_arena_at(
 )
 {
     // an index means nothing without an arena to subscript
-    if ( (!d_nest_view_is_valid(_view)) ||
-         (!_view->arena)                ||
+    if ( (!d_nest_view_is_valid(_view))  ||
+         (!_view->arena)                 ||
          (_view->arena_stride == 0u) )
     {
         return NULL;
@@ -778,8 +778,8 @@ D_NODISCARD D_INLINE const void* d_nest_payload(
 )
 {
     // a node with no payload field is pure topology
-    if ( (!d_nest_view_is_valid(_view))                 ||
-         (!_node)                                       ||
+    if ( (!d_nest_view_is_valid(_view))  ||
+         (!_node)                        ||
          (d_kv_field_is_empty(&_view->desc->payload)) )
     {
         return NULL;
@@ -826,8 +826,8 @@ D_NODISCARD D_INLINE bool d_nest_payload_read(
 )
 {
     // refuse an unbound view, an absent node, or a payload with no width
-    if ( (!d_nest_view_is_valid(_view))                 ||
-         (!_node)                                       ||
+    if ( (!d_nest_view_is_valid(_view))  ||
+         (!_node)                        ||
          (d_kv_field_is_empty(&_view->desc->payload)) )
     {
         return false;

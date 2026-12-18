@@ -42,11 +42,12 @@
 *
 * OPTIONS
 * -------
-*   None: nothing here is chosen at run time.
+*   None: nothing in this header is chosen at run time.
 *
 * CONFIGURATION
 * -------------
-*   None of its own. From C++17; below it, the header is empty.
+*   None: no knob of its own changes it. It compiles from C++17; below it, the
+* header is empty.
 *
 *
 * path:      /inc/djinterp/cpp/option/optionator.hpp
@@ -240,8 +241,7 @@ NS_INTERNAL
          *
          * @param[in] _args  the stage's arguments, moved in.
          */
-        explicit
-        D_CONSTEXPR
+        explicit D_CONSTEXPR
         DPendingStage(
             Args... _args
         )
@@ -296,8 +296,7 @@ NS_END  // internal
  */
 template<typename    Tag,
          typename... Args>
-D_NODISCARD
-D_CONSTEXPR
+D_NODISCARD D_CONSTEXPR
 internal::DPendingStage<Tag, typename std::decay<Args>::type...>
 stage(
     Args&&... _args
@@ -395,8 +394,7 @@ NS_INTERNAL
          *
          * @param[in] _args  the terminal's arguments, moved in.
          */
-        explicit
-        D_CONSTEXPR
+        explicit D_CONSTEXPR
         DPendingTerminal(
             Args... _args
         )
@@ -466,8 +464,7 @@ into(
  * @return the terminal descriptor.
  */
 template<typename Out>
-D_NODISCARD
-D_CONSTEXPR
+D_NODISCARD D_CONSTEXPR
 internal::collect_terminal<Out>
 collect()
 {
@@ -489,8 +486,7 @@ collect()
  */
 template<typename    Tag,
          typename... Args>
-D_NODISCARD
-D_CONSTEXPR
+D_NODISCARD D_CONSTEXPR
 internal::DPendingTerminal<Tag, typename std::decay<Args>::type...>
 terminal(
     Args&&... _args
@@ -697,8 +693,7 @@ NS_INTERNAL
          * @return the extended chain, a new DOptionChain type.
          */
         template<typename Stage>
-        D_NODISCARD
-        D_CONSTEXPR
+        D_NODISCARD D_CONSTEXPR
         auto through(
             Stage _stage
         ) const

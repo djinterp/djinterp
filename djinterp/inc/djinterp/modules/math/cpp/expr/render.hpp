@@ -80,14 +80,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own: it compiles from C++11, as the run-time language does, and
-* is empty below it.
+*   None: no knob of its own changes it. It compiles from C++11, as the run-time
+* language does, and is empty below it.
 *
 *
 * path:      /inc/djinterp/modules/math/cpp/expr/render.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -420,9 +420,9 @@ NS_INTERNAL
         const std::string        im    = expr_complex_part_render(parts.im);
 
         // a negative part of a literal: its magnitude subtracted
-        if ( (!im.empty()) &&
-             (im[0] == '-') &&
-             (im.find(' ') == std::string::npos) &&
+        if ( (!im.empty())                        &&
+             (im[0] == '-')                       &&
+             (im.find(' ') == std::string::npos)  &&
              (im.find('(') == std::string::npos) )
         {
             return "(" + re + " - " + im.substr(1) + " * im)";
@@ -455,9 +455,9 @@ NS_INTERNAL
     )
     {
         // a negative part of a literal: its magnitude subtracted
-        if ( (!_part.empty()) &&
-             (_part[0] == '-') &&
-             (_part.find(' ') == std::string::npos) &&
+        if ( (!_part.empty())                        &&
+             (_part[0] == '-')                       &&
+             (_part.find(' ') == std::string::npos)  &&
              (_part.find('(') == std::string::npos) )
         {
             return " - " + _part.substr(1) + " * " + _unit;
@@ -800,12 +800,12 @@ NS_INTERNAL
 
         const expr_op_kind kind = expr_op_of(_operand).kind;
 
-        return ( (kind == expr_op_kind::call)      ||
-                 (kind == expr_op_kind::vector)    ||
-                 (kind == expr_op_kind::matrix)    ||
-                 (kind == expr_op_kind::row)       ||
-                 (kind == expr_op_kind::index)     ||
-                 (kind == expr_op_kind::factorial) ||
+        return ( (kind == expr_op_kind::call)       ||
+                 (kind == expr_op_kind::vector)     ||
+                 (kind == expr_op_kind::matrix)     ||
+                 (kind == expr_op_kind::row)        ||
+                 (kind == expr_op_kind::index)      ||
+                 (kind == expr_op_kind::factorial)  ||
                  (kind == expr_op_kind::transpose) );
     }
 

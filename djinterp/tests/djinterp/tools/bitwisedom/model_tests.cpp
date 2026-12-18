@@ -21,28 +21,35 @@
 *                                                            revised: 2026.12.07
 *******************************************************************************/
 // std
-#include <cmath>   // std::fabs
-#include <string>  // std::string
-#include <vector>  // std::vector
+#include <cmath>    // std::fabs
+#include <cstddef>  // std::size_t
+#include <string>   // std::string
+#include <vector>   // std::vector
 // bitwisedom
-#include <djinterp/tools/bitwisedom/bits.hpp>      // masks, encodings, parsing
-#include <djinterp/tools/bitwisedom/cenv.hpp>      // DCEnv, run_directives
-#include <djinterp/tools/bitwisedom/cimport.hpp>   // import_code, merge_rows
-#include <djinterp/tools/bitwisedom/codegen.hpp>   // generate
-#include <djinterp/tools/bitwisedom/edit.hpp>      // try_insert, try_change
-#include <djinterp/tools/bitwisedom/examples.hpp>  // make_example
-#include <djinterp/tools/bitwisedom/exchange.hpp>  // read_json_sheet, write_export
-#include <djinterp/tools/bitwisedom/expr.hpp>      // parse_expression, evaluate
-#include <djinterp/tools/bitwisedom/history.hpp>   // DHistory
-#include <djinterp/tools/bitwisedom/json.hpp>      // parse_json
-#include <djinterp/tools/bitwisedom/ops.hpp>       // apply_op, preview_op
-#include <djinterp/tools/bitwisedom/persist.hpp>   // save_sheet, load_sheet
-#include <djinterp/tools/bitwisedom/rename.hpp>    // rename_row
-#include <djinterp/tools/bitwisedom/resolve.hpp>   // resolve
-#include <djinterp/tools/bitwisedom/selftest.hpp>  // self_test
-#include <djinterp/tools/bitwisedom/settings.hpp>  // sheet_settings
+#include "../../../../inc/djinterp/tools/bitwisedom/bits.hpp"      // masks,
+                                                                   // encodings,
+                                                                   // parsing
+#include "../../../../inc/djinterp/tools/bitwisedom/cenv.hpp"  // DCEnv,
+                                                               // run_directives
+#include "../../../../inc/djinterp/tools/bitwisedom/cimport.hpp"  // import_code, merge_rows
+#include "../../../../inc/djinterp/tools/bitwisedom/codegen.hpp"   // generate
+#include "../../../../inc/djinterp/tools/bitwisedom/edit.hpp"  // try_insert,
+                                                               // try_change
+#include "../../../../inc/djinterp/tools/bitwisedom/examples.hpp"  // make_example
+#include "../../../../inc/djinterp/tools/bitwisedom/exchange.hpp"  // read_json_sheet, write_export
+#include "../../../../inc/djinterp/tools/bitwisedom/expr.hpp"  // parse_expression, evaluate
+#include "../../../../inc/djinterp/tools/bitwisedom/history.hpp"   // DHistory
+#include "../../../../inc/djinterp/tools/bitwisedom/json.hpp"      // parse_json
+#include "../../../../inc/djinterp/tools/bitwisedom/ops.hpp"       // apply_op,
+                                                                   // preview_op
+#include "../../../../inc/djinterp/tools/bitwisedom/persist.hpp"  // save_sheet,
+                                                                  // load_sheet
+#include "../../../../inc/djinterp/tools/bitwisedom/rename.hpp"    // rename_row
+#include "../../../../inc/djinterp/tools/bitwisedom/resolve.hpp"   // resolve
+#include "../../../../inc/djinterp/tools/bitwisedom/selftest.hpp"  // self_test
+#include "../../../../inc/djinterp/tools/bitwisedom/settings.hpp"  // sheet_settings
 // djinterp
-#include <djinterp/modules/test/c/test_suite.h>  // DTest's C face
+#include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 
 
 namespace
@@ -58,9 +65,9 @@ using namespace ::bitwisedom;
 // 1.  HELPERS
 //==============================================================================
 
-// g_held
+// dj_internal_held
 //   variable: whether every check of the running section has held.
-bool g_held = true;
+bool dj_internal_held = true;
 
 /**
  * @brief Counts a check in the running section's verdict.
@@ -73,8 +80,8 @@ checked(
     bool _held
 )
 {
-    g_held = ( (g_held) &&
-               (_held) );
+    dj_internal_held = ( (dj_internal_held) &&
+                         (_held) );
 
     return _held;
 }
@@ -91,10 +98,10 @@ template<void (*Section)()>
 bool
 section()
 {
-    g_held = true;
+    dj_internal_held = true;
     Section();
 
-    return g_held;
+    return dj_internal_held;
 }
 
 // D_BM_CHECK
@@ -384,8 +391,8 @@ bits_masks_and_runs()
                "range_mask past the top");
     D_BM_CHECK(( (is_run(0x70u,
                          lsb,
-                         width)) &&
-                 (lsb == 4)      &&
+                         width))  &&
+                 (lsb == 4)       &&
                  (width == 3) ),
                "0x70 is a run of 3 at 4");
     D_BM_CHECK(!is_run(0x50u,
@@ -658,12 +665,12 @@ bits_wide()
     // the seams
     DWide v = DWide::bit(63) | DWide::bit(64) | DWide::bit(130);
 
-    D_BM_CHECK(( (v.words() == 3)     &&
-                 (v.count() == 3)     &&
-                 (v.lowest() == 63)   &&
-                 (v.highest() == 130) &&
-                 (v.next(64) == 64)   &&
-                 (v.next(65) == 130)  &&
+    D_BM_CHECK(( (v.words() == 3)      &&
+                 (v.count() == 3)      &&
+                 (v.lowest() == 63)    &&
+                 (v.highest() == 130)  &&
+                 (v.next(64) == 64)    &&
+                 (v.next(65) == 130)   &&
                  (v.next(131) == -1) ),
                "bits at the seams");
     D_BM_CHECK(DWide::run(60,
@@ -720,13 +727,13 @@ bits_wide()
             // rotations by none, by less than a word, by a word and by more
             for (int n : { 0, 1, 3, 8, 63, 64, 65 })
             {
-                same = ( (same)                      &&
+                same = ( (same)                       &&
                          (rotate_left(big,
                                       n,
                                       width) ==
                           DWide(rotate_left(value,
                                             n,
-                                            width))) &&
+                                            width)))  &&
                          (rotate_right(big,
                                        n,
                                        width) ==
@@ -735,37 +742,37 @@ bits_wide()
                                              width))) );
             }
 
-            same = ( (same)                                         &&
+            same = ( (same)                                          &&
                      (reverse_bits(big,
                                    width) ==
                       DWide(reverse_bits(value,
-                                         width)))                   &&
+                                         width)))                    &&
                      (reverse_bytes(big,
                                     width) ==
                       DWide(reverse_bytes(value,
-                                          width)))                  &&
+                                          width)))                   &&
                      (complement(big,
                                  width) ==
-                      DWide(~value & width_mask(width)))            &&
+                      DWide(~value & width_mask(width)))             &&
                      (negate(big,
                              width) ==
-                      DWide((~value + 1u) & width_mask(width)))     &&
+                      DWide((~value + 1u) & width_mask(width)))      &&
                      (add(big,
                           DWide(0x1234u),
                           width) ==
-                      DWide((value + 0x1234u) & width_mask(width))) &&
+                      DWide((value + 0x1234u) & width_mask(width)))  &&
                      (subtract(big,
                                DWide(7u),
                                width) ==
-                      DWide((value - 7u) & width_mask(width)))      &&
+                      DWide((value - 7u) & width_mask(width)))       &&
                      (multiply(big,
                                10u,
                                width) ==
-                      DWide((value * 10u) & width_mask(width)))     &&
+                      DWide((value * 10u) & width_mask(width)))      &&
                      (shift_left(big,
                                  3,
                                  width) ==
-                      DWide((value << 3) & width_mask(width)))      &&
+                      DWide((value << 3) & width_mask(width)))       &&
                      (shift_right(big,
                                   3) == DWide(value >> 3)) );
         }
@@ -822,8 +829,8 @@ bits_wide()
     D_BM_CHECK(( (is_run(DWide::run(60,
                                     70),
                          lsb,
-                         width)) &&
-                 (lsb == 60)     &&
+                         width))  &&
+                 (lsb == 60)      &&
                  (width == 70) ),
                "a run across words");
     D_BM_CHECK(!is_run(DWide::bit(3) | DWide::bit(100),
@@ -1269,11 +1276,11 @@ resolve_names_and_values()
                           restored,
                           error),
                "naming settings survive a saved sheet");
-    D_BM_CHECK(( (restored.trim_both == names.trim_both)   &&
-                 (restored.trim_left == names.trim_left)   &&
-                 (restored.trim_right == names.trim_right) &&
+    D_BM_CHECK(( (restored.trim_both == names.trim_both)    &&
+                 (restored.trim_left == names.trim_left)    &&
+                 (restored.trim_right == names.trim_right)  &&
                  (find_row(restored,
-                          foo_id)->name_children)          &&
+                          foo_id)->name_children)           &&
                  (find_row(restored,
                           bar_id)->name_children) ),
                "trim lists and per-group inheritance survive roundtrip");
@@ -1321,9 +1328,9 @@ nested_ranges_and_symbolic_defines()
                              16);
     D_BM_CHECK(s.root.children.size() == 1,
                "new document contains root");
-    D_BM_CHECK(( (s.root.children.front().name == "root")         &&
-                 (s.root.children.front().def == DDefKind::range) &&
-                 (s.root.children.front().lsb == 0)               &&
+    D_BM_CHECK(( (s.root.children.front().name == "root")          &&
+                 (s.root.children.front().def == DDefKind::range)  &&
+                 (s.root.children.front().lsb == 0)                &&
                  (s.root.children.front().width == 16) ),
                "root spans every bit");
     const int root_id = s.root.children.front().id;
@@ -1404,8 +1411,8 @@ nested_ranges_and_symbolic_defines()
                "nested ranges and references resolve");
     D_BM_CHECK(r.collisions == DWide(),
                "contained ranges do not collide");
-    D_BM_CHECK(( (r.find(oob_id) != nullptr)                       &&
-                 (r.find(oob_id)->full == "D_ERR_ARRAY_INDEX_OOB") &&
+    D_BM_CHECK(( (r.find(oob_id) != nullptr)                        &&
+                 (r.find(oob_id)->full == "D_ERR_ARRAY_INDEX_OOB")  &&
                  (r.find(oob_id)->depth == 3) ),
                "three inherited range names produce full prefix and indent");
     D_BM_CHECK(value_of(r,
@@ -1413,12 +1420,12 @@ nested_ranges_and_symbolic_defines()
                "C preprocessor-style expression evaluates referenced symbols");
     D_BM_CHECK(( (open_groups(s,
                               index_id,
-                              false) > 0)        &&
+                              false) > 0)         &&
                  (find_row(s,
-                           index_id)->collapsed) &&
+                           index_id)->collapsed)  &&
                  (open_groups(s,
                               index_id,
-                              true) > 0)         &&
+                              true) > 0)          &&
                  (!find_row(s,
                             index_id)->collapsed) ),
                "range nodes with children can collapse and expand");
@@ -1441,9 +1448,9 @@ nested_ranges_and_symbolic_defines()
                           error),
                "native JSON roundtrips nested ranges");
     D_BM_CHECK(( (find_row(reloaded,
-                           root_id)->transparent)    &&
+                           root_id)->transparent)     &&
                  (find_row(reloaded,
-                           index_id)->name_children) &&
+                           index_id)->name_children)  &&
                  (find_row(reloaded,
                            oob_id)->expr == oob.expr) ),
                "transparent, nested naming and expressions are persisted");
@@ -1581,9 +1588,9 @@ tree_operations()
     walk(s,
          [&index, &s, &agrees](const DRow& _row, const DRow&, int)
          {
-             agrees = ( (agrees)                                   &&
+             agrees = ( (agrees)                                    &&
                         (index.find(_row.id) == find_row(s,
-                                                         _row.id)) &&
+                                                         _row.id))  &&
                         (index.find(_row.id) == &_row) );
 
              return;
@@ -1591,8 +1598,8 @@ tree_operations()
 
     D_BM_CHECK(agrees,
                "an index finds each row, the root too");
-    D_BM_CHECK(( (index.find(first) == nullptr) &&
-                 (index.find(-1) == nullptr)    &&
+    D_BM_CHECK(( (index.find(first) == nullptr)  &&
+                 (index.find(-1) == nullptr)     &&
                  (index.find(s.next_id + 10) == nullptr) ),
                "and no row for a removed id, a negative one or one past them");
 
@@ -1657,8 +1664,8 @@ groups_opened_and_closed()
                "closing every group closes both");
     groups(closed,
            open);
-    D_BM_CHECK(( (closed == 2) &&
-                 (open == 0)   &&
+    D_BM_CHECK(( (closed == 2)  &&
+                 (open == 0)    &&
                  (!s.root.collapsed) ),
                "and leaves none open, the root as it was");
     D_BM_CHECK(open_groups(s,
@@ -1754,8 +1761,8 @@ operations_values()
                                            1,
                                            4);
 
-    D_BM_CHECK(( (flow.size() == 4) &&
-                 (flow[0] == 3)     &&
+    D_BM_CHECK(( (flow.size() == 4)  &&
+                 (flow[0] == 3)      &&
                  (flow[1] == 0) ),
                "rotate left: bit 0 comes from bit 3");
     D_BM_CHECK(bit_flow(DOpKind::add,
@@ -2256,8 +2263,8 @@ void
 cenv_evaluation()
 {
     DCResult r = c_eval("0x0A00 | (1u << 3)");
-    D_BM_CHECK(( (r.ok)                   &&
-                 (r.value.bits == 0xA08u) &&
+    D_BM_CHECK(( (r.ok)                    &&
+                 (r.value.bits == 0xA08u)  &&
                  (r.value.type.name == "unsigned int") ),
                "an int and an unsigned int");
 
@@ -2322,8 +2329,8 @@ cenv_evaluation()
                "division by zero");
 
     r = c_eval("1 ? 2 : 1 / 0");
-    D_BM_CHECK(( (r.ok)               &&
-                 (r.value.bits == 2u) &&
+    D_BM_CHECK(( (r.ok)                &&
+                 (r.value.bits == 2u)  &&
                  (r.diagnostics.empty()) ),
                "the arm of ?: not taken is not evaluated");
 
@@ -2333,16 +2340,16 @@ cenv_evaluation()
                "nor the right of a decided &&");
 
     r = c_eval("(int8_t)200");
-    D_BM_CHECK(( (r.ok)                       &&
-                 (r.value.as_signed() == -56) &&
+    D_BM_CHECK(( (r.ok)                        &&
+                 (r.value.as_signed() == -56)  &&
                  (said(r,
                        DCLevel::note,
                        "implementation-defined")) ),
                "a narrowing conversion, noted");
 
     r = c_eval("-1 < 0u");
-    D_BM_CHECK(( (r.ok)               &&
-                 (r.value.bits == 0u) &&
+    D_BM_CHECK(( (r.ok)                &&
+                 (r.value.bits == 0u)  &&
                  (said(r,
                        DCLevel::note,
                        "becomes 4294967295")) ),
@@ -2356,8 +2363,8 @@ cenv_evaluation()
                "sizeof, by the data model");
 
     r = c_eval("UINT64_C(1) << 63");
-    D_BM_CHECK(( (r.ok)                            &&
-                 (r.value.bits == (DU64(1) << 63)) &&
+    D_BM_CHECK(( (r.ok)                             &&
+                 (r.value.bits == (DU64(1) << 63))  &&
                  (r.value.type.name == "unsigned long long") ),
                "UINT64_C pastes its suffix on");
 
@@ -2735,12 +2742,12 @@ import_the_attachment()
         const DRow*         then  = find_row(again.result,
                                              other->id);
 
-        same = ( (same)                               &&
-                 (other->has_value == each.has_value) &&
-                 (other->value == each.value)         &&
-                 (first->def == then->def)            &&
-                 (first->params == then->params)      &&
-                 (first->body == then->body)          &&
+        same = ( (same)                                &&
+                 (other->has_value == each.has_value)  &&
+                 (other->value == each.value)          &&
+                 (first->def == then->def)             &&
+                 (first->params == then->params)       &&
+                 (first->body == then->body)           &&
                  (first->digits == then->digits) );
     }
 
@@ -3081,9 +3088,9 @@ exchange_json()
                "a negative one");
     D_BM_CHECK(read.result.gen.file_name == "dev.h",
                "the generator's settings it gives");
-    D_BM_CHECK(( (read.notes.size() == 1)    &&
+    D_BM_CHECK(( (read.notes.size() == 1)     &&
                  (contains(read.notes.front(),
-                           "rows[5] (TOP)")) &&
+                           "rows[5] (TOP)"))  &&
                  (contains(read.notes.front(),
                            "\"nmae\"")) ),
                "a misspelt key is passed over, and noted with where");
@@ -3148,21 +3155,20 @@ exchange_json()
         const DGenerated  header   = generate(original,
                                               resolved,
                                               "2026.10.11");
-        const DJsonRead   through  = read_json_sheet(
-                                         write_bitfield(original));
+        const DJsonRead   through  = read_json_sheet(write_bitfield(original));
         const std::string all      = write_export(original,
                                                   resolved,
                                                   header);
         const DJsonRead   whole    = read_json_sheet(all);
 
-        same_header = ( (same_header) &&
-                        (through.ok)  &&
+        same_header = ( (same_header)  &&
+                        (through.ok)   &&
                         (generate(through.result,
                                   resolve(through.result),
                                   "2026.10.11").text == header.text) );
-        same_sheet  = ( (same_sheet)                            &&
-                        (whole.ok)                              &&
-                        (whole.shape == DJsonShape::everything) &&
+        same_sheet  = ( (same_sheet)                             &&
+                        (whole.ok)                               &&
+                        (whole.shape == DJsonShape::everything)  &&
                         (save_sheet(whole.result) == save_sheet(original)) );
 
         // an export lists every row
@@ -3176,11 +3182,11 @@ exchange_json()
                  ++rows;
              });
 
-        every_row = ( (every_row)                         &&
+        every_row = ( (every_row)                          &&
                       (parse_json(all,
                                   parsed,
-                                  error))                 &&
-                      (parsed.find("symbols") != nullptr) &&
+                                  error))                  &&
+                      (parsed.find("symbols") != nullptr)  &&
                       (static_cast<int>(
                            parsed.find("symbols")->items.size()) == rows) );
     }
@@ -3362,13 +3368,13 @@ files_new_fields()
                "it loads");
     D_BM_CHECK(loaded.environment == s.environment,
                "its environment");
-    D_BM_CHECK(( (loaded.definitions.size() == 1)                  &&
-                 (loaded.definitions.front().path == "external.h") &&
+    D_BM_CHECK(( (loaded.definitions.size() == 1)                   &&
+                 (loaded.definitions.front().path == "external.h")  &&
                  (loaded.definitions.front().text ==
                   s.definitions.front().text) ),
                "the imported header survives a JSON round trip");
-    D_BM_CHECK(( (loaded.grid.show_values) &&
-                 (!loaded.grid.show_bits)  &&
+    D_BM_CHECK(( (loaded.grid.show_values)  &&
+                 (!loaded.grid.show_bits)   &&
                  (loaded.grid.values_first) ),
                "column choices round trip");
     D_BM_CHECK(!loaded.grid.show_cell_boxes,
@@ -3382,8 +3388,8 @@ files_new_fields()
 
     const DResolution   resolved    = resolve(s);
     const DResolvedRow* from_header = resolved.find(external_id);
-    D_BM_CHECK(( (from_header != nullptr) &&
-                 (from_header->has_value) &&
+    D_BM_CHECK(( (from_header != nullptr)  &&
+                 (from_header->has_value)  &&
                  (from_header->value == 42u) ),
                "an imported #define can supply a symbolic value");
     const std::string defs = generate_simple_defines(s,
@@ -3421,9 +3427,9 @@ files_new_document()
     const DSheet made = make_document("untitled",
                                       32);
 
-    D_BM_CHECK(( (made.root.children.size() == 1)                    &&
-                 (made.root.children.front().name == "root")         &&
-                 (made.root.children.front().def == DDefKind::range) &&
+    D_BM_CHECK(( (made.root.children.size() == 1)                     &&
+                 (made.root.children.front().name == "root")          &&
+                 (made.root.children.front().def == DDefKind::range)  &&
                  (made.root.children.front().width == 32) ),
                "a new document is one full-width range");
     D_BM_CHECK(made.root.children.front().transparent,
@@ -3431,10 +3437,10 @@ files_new_document()
 
     const DRow& root = made.root.children.front();
 
-    D_BM_CHECK(( (root.children.size() == 1)                      &&
-                 (root.children.front().kind == DRowKind::symbol) &&
-                 (root.children.front().def == DDefKind::bit)     &&
-                 (root.children.front().bit == 0)                 &&
+    D_BM_CHECK(( (root.children.size() == 1)                       &&
+                 (root.children.front().kind == DRowKind::symbol)  &&
+                 (root.children.front().def == DDefKind::bit)      &&
+                 (root.children.front().bit == 0)                  &&
                  (root.children.front().name == "FLAG") ),
                "holding one bit, FLAG, at bit 0");
 
@@ -3541,8 +3547,8 @@ files_names_by()
     DSheet      loaded;
     std::string error;
 
-    D_BM_CHECK(( (!made.grid.names_by_value) &&
-                 (!made.grid.full_names)     &&
+    D_BM_CHECK(( (!made.grid.names_by_value)  &&
+                 (!made.grid.full_names)      &&
                  (made.grid.names_value_form == DValueForm::written) ),
                "a new sheet lists its rows by their own names");
 
@@ -3552,9 +3558,9 @@ files_names_by()
 
     D_BM_CHECK(( (load_sheet(save_sheet(made),
                              loaded,
-                             error))          &&
-                 (loaded.grid.names_by_value) &&
-                 (loaded.grid.full_names)     &&
+                             error))           &&
+                 (loaded.grid.names_by_value)  &&
+                 (loaded.grid.full_names)      &&
                  (loaded.grid.names_value_form == DValueForm::shift) ),
                "by value, the choice is kept, the way and the macro names with "
                "it");
@@ -3566,10 +3572,10 @@ files_names_by()
     {
         made.grid.names_value_form = static_cast<DValueForm>(form);
 
-        kept = ( (kept)              &&
+        kept = ( (kept)               &&
                  (load_sheet(save_sheet(made),
                              loaded,
-                             error)) &&
+                             error))  &&
                  (loaded.grid.names_value_form ==
                   static_cast<DValueForm>(form)) );
     }
@@ -3594,8 +3600,8 @@ files_names_by()
 
     D_BM_CHECK(( (load_sheet(older,
                              loaded,
-                             error))           &&
-                 (!loaded.grid.names_by_value) &&
+                             error))            &&
+                 (!loaded.grid.names_by_value)  &&
                  (loaded.grid.full_names) ),
                "and a file from before it lists rows by name, as it did");
 
@@ -3615,10 +3621,10 @@ files_names_by()
                     "\"runes\"");
     }
 
-    D_BM_CHECK(( (word != std::string::npos) &&
+    D_BM_CHECK(( (word != std::string::npos)  &&
                  (load_sheet(odd,
                              loaded,
-                             error))         &&
+                             error))          &&
                  (loaded.grid.names_value_form == DValueForm::written) ),
                "and one with a way no one knows writes values as the header "
                "does");
@@ -3717,9 +3723,9 @@ rename_and_references()
                            "#define UART_CR_ENABLE")) ),
                "a group as code");
     D_BM_CHECK(( (!contains(code.text,
-                            "UART_CR_PARITY")) &&
+                            "UART_CR_PARITY"))  &&
                  (!contains(code.text,
-                            "#ifndef"))        &&
+                            "#ifndef"))         &&
                  (!contains(code.text,
                             "TABLE OF CONTENTS")) ),
                "and nothing else");
@@ -3750,8 +3756,8 @@ colours_and_schemes()
 {
     DSheet s = make_example("uart_cr");
 
-    D_BM_CHECK(( (s.colours.palette == -1) &&
-                 (s.colours.accent == 0)   &&
+    D_BM_CHECK(( (s.colours.palette == -1)  &&
+                 (s.colours.accent == 0)    &&
                  (s.grid.minor.colour == 0) ),
                "a new sheet's colours are automatic");
 
@@ -3765,18 +3771,18 @@ colours_and_schemes()
                                   1,
                                   2);
 
-    D_BM_CHECK(( (dark.colours.theme == 0)                             &&
-                 (light.colours.theme == 1)                            &&
-                 (dark.colours.empty_cell != light.colours.empty_cell) &&
+    D_BM_CHECK(( (dark.colours.theme == 0)                              &&
+                 (light.colours.theme == 1)                             &&
+                 (dark.colours.empty_cell != light.colours.empty_cell)  &&
                  (dark.grid.minor.colour != light.grid.minor.colour) ),
                "a look is the theme's");
-    D_BM_CHECK(( (earth.colours.palette == 2)                           &&
+    D_BM_CHECK(( (earth.colours.palette == 2)                            &&
                  (earth.colours.accent == scheme_for(1,
-                                                     2).colours.accent) &&
+                                                     2).colours.accent)  &&
                  (earth.colours.accent != light.colours.accent) ),
                "and the scheme's");
-    D_BM_CHECK(( (dark.colours.accent != 0)    &&
-                 (dark.colours.selection != 0) &&
+    D_BM_CHECK(( (dark.colours.accent != 0)     &&
+                 (dark.colours.selection != 0)  &&
                  (dark.grid.segments.colour != 0) ),
                "with nothing left automatic");
 
@@ -3815,9 +3821,9 @@ colours_and_schemes()
                           back,
                           error),
                "the sheet reads back");
-    D_BM_CHECK(( (back.colours.accent == 0x123456FFu) &&
-                 (back.colours.palette == 3)          &&
-                 (back.colours.empty_cell == 0)       &&
+    D_BM_CHECK(( (back.colours.accent == 0x123456FFu)  &&
+                 (back.colours.palette == 3)           &&
+                 (back.colours.empty_cell == 0)        &&
                  (back.grid.minor.colour == 0) ),
                "with what it set, and the rest automatic");
     D_BM_CHECK(( (!contains(text,
@@ -3848,11 +3854,11 @@ colours_and_schemes()
                           older,
                           error),
                "an old file reads");
-    D_BM_CHECK(( (older.colours.accent == 0)       &&
-                 (older.colours.empty_cell == 0)   &&
-                 (older.colours.probe == 0)        &&
-                 (older.colours.palette == -1)     &&
-                 (older.colours.saturation < 0.0f) &&
+    D_BM_CHECK(( (older.colours.accent == 0)        &&
+                 (older.colours.empty_cell == 0)    &&
+                 (older.colours.probe == 0)         &&
+                 (older.colours.palette == -1)      &&
+                 (older.colours.saturation < 0.0f)  &&
                  (older.grid.minor.colour == 0) ),
                "its defaults are automatic");
     D_BM_CHECK(( (older.colours.collision == 0xAA0000FFu) &&
@@ -3992,8 +3998,8 @@ sorted_and_shown()
     const DResolution res     = resolve(s);
     const int         en      = res.by_full.at("UART_CR_EN");
     const int         top     = res.find(en)->parent;
-    const int         presets = res.find(
-                                    res.by_full.at("UART_CR_DEFAULT"))->parent;
+    const int         presets =
+        res.find(res.by_full.at("UART_CR_DEFAULT"))->parent;
 
     // the sheet's own order
     std::vector<std::size_t> order = display_order(s,
@@ -4079,8 +4085,8 @@ sorted_and_shown()
 
     D_BM_CHECK(( (load_sheet(save_sheet(s),
                              back,
-                             error))                         &&
-                 (back.grid.sort_by == DSortKey::short_name) &&
+                             error))                          &&
+                 (back.grid.sort_by == DSortKey::short_name)  &&
                  (back.grid.sort_descending) ),
                "the order is kept in a file");
 
@@ -4112,9 +4118,9 @@ sorted_and_shown()
     };
 
     D_BM_CHECK(( (!at(first,
-                      0).digits) &&
+                      0).digits)  &&
                  (at(first,
-                     0).names)   &&
+                     0).names)    &&
                  (at(first,
                      0).colour) ),
                "at first, the grid's own: no digits; names and colours");
@@ -4127,9 +4133,9 @@ sorted_and_shown()
               1,
               false);
     D_BM_CHECK(( (at(first,
-                     0).digits)  &&
+                     0).digits)   &&
                  (at(txen,
-                     20).digits) &&
+                     20).digits)  &&
                  (!at(parity,
                       4).digits) ),
                "digits in a group's rows: every row in it, and no other");
@@ -4142,11 +4148,11 @@ sorted_and_shown()
               0,
               false);
     D_BM_CHECK(( (!at(parity,
-                      4).colour)  &&
+                      4).colour)   &&
                  (!at(first,
-                      11).colour) &&
+                      11).colour)  &&
                  (at(parity,
-                     3).colour)   &&
+                     3).colour)    &&
                  (at(parity,
                      12).colour) ),
                "no colour in a run of bits, in every row");
@@ -4159,9 +4165,9 @@ sorted_and_shown()
               0,
               false);
     D_BM_CHECK(( (!at(txen,
-                      1).names) &&
+                      1).names)  &&
                  (at(txen,
-                     4).names)  &&
+                     4).names)   &&
                  (at(first,
                      1).names) ),
                "a region: one row's run of bits");
@@ -4209,8 +4215,8 @@ sorted_and_shown()
               1,
               false);
     D_BM_CHECK(( (at(first,
-                     0).digits)                    &&
-                 (d.grid.rules.back().digits == 1) &&
+                     0).digits)                     &&
+                 (d.grid.rules.back().digits == 1)  &&
                  (d.grid.rules.back().rows == std::vector<int>({ group })) ),
                "set again, a region's setting is the last rule, and wins");
 
@@ -4221,11 +4227,11 @@ sorted_and_shown()
               DShownPart::colour,
               1,
               true);
-    D_BM_CHECK(( (!d.grid.show_colours) &&
+    D_BM_CHECK(( (!d.grid.show_colours)  &&
                  (at(parity,
-                     31).colour)        &&
+                     31).colour)         &&
                  (!at(first,
-                      0).colour)        &&
+                      0).colour)         &&
                  (!at(txen,
                       7).colour) ),
                "a colour shown in one row only");
@@ -4235,8 +4241,8 @@ sorted_and_shown()
 
     D_BM_CHECK(( (load_sheet(save_sheet(d),
                              kept,
-                             error))       &&
-                 (!kept.grid.show_colours) &&
+                             error))        &&
+                 (!kept.grid.show_colours)  &&
                  (kept.grid.rules.size() == d.grid.rules.size()) ),
                "the rules are kept in a file");
 
@@ -4251,11 +4257,11 @@ sorted_and_shown()
         const DDisplayRule& a = d.grid.rules[i];
         const DDisplayRule& b = kept.grid.rules[i];
 
-        alike = ( (a.rows == b.rows)     &&
-                  (a.lsb == b.lsb)       &&
-                  (a.msb == b.msb)       &&
-                  (a.digits == b.digits) &&
-                  (a.names == b.names)   &&
+        alike = ( (a.rows == b.rows)      &&
+                  (a.lsb == b.lsb)        &&
+                  (a.msb == b.msb)        &&
+                  (a.digits == b.digits)  &&
+                  (a.names == b.names)    &&
                   (a.colour == b.colour) );
     }
 
@@ -4306,14 +4312,14 @@ special_rows()
     const int         top = res.find(en)->parent;
     DGridSettings&    g   = s.grid;
 
-    D_BM_CHECK(( (g.specials.size() == 2)                       &&
-                 (g.specials[0].kind == DSpecialKind::probe)    &&
-                 (g.specials[1].kind == DSpecialKind::usage)    &&
-                 (g.specials[0].place == DSpecialPlace::bottom) &&
-                 (g.specials[1].place == DSpecialPlace::bottom) &&
-                 (g.specials[0].id != g.specials[1].id)         &&
-                 (!g.show_probe)                                &&
-                 (!g.show_usage)                                &&
+    D_BM_CHECK(( (g.specials.size() == 2)                        &&
+                 (g.specials[0].kind == DSpecialKind::probe)     &&
+                 (g.specials[1].kind == DSpecialKind::usage)     &&
+                 (g.specials[0].place == DSpecialPlace::bottom)  &&
+                 (g.specials[1].place == DSpecialPlace::bottom)  &&
+                 (g.specials[0].id != g.specials[1].id)          &&
+                 (!g.show_probe)                                 &&
+                 (!g.show_usage)                                 &&
                  (!g.lines_past_rows) ),
                "a sheet has a probe and a usage row, at the bottom, hidden");
 
@@ -4325,10 +4331,10 @@ special_rows()
                                   DSpecialKind::usage,
                                   usage);
 
-    D_BM_CHECK(( (g.specials.size() == 3)    &&
-                 (g.specials[2].id == again) &&
-                 (again != probe)            &&
-                 (again != usage)            &&
+    D_BM_CHECK(( (g.specials.size() == 3)     &&
+                 (g.specials[2].id == again)  &&
+                 (again != probe)             &&
+                 (again != usage)             &&
                  (g.specials[2].place == DSpecialPlace::bottom) ),
                "another usage row, just after the first, placed as it is");
 
@@ -4339,11 +4345,11 @@ special_rows()
                                 DSpecialPlace::tree,
                                 top,
                                 0,
-                                0))                                  &&
+                                0))                                   &&
                  (find_special(g,
-                               usage)->place == DSpecialPlace::tree) &&
+                               usage)->place == DSpecialPlace::tree)  &&
                  (find_special(g,
-                               usage)->parent == top)                &&
+                               usage)->parent == top)                 &&
                  (find_special(g,
                                usage)->before == 0) ),
                "moved to the end of a group's rows");
@@ -4361,13 +4367,13 @@ special_rows()
                                 DSpecialPlace::top,
                                 5,
                                 7,
-                                again))                             &&
+                                again))                              &&
                  (find_special(g,
-                               probe)->place == DSpecialPlace::top) &&
+                               probe)->place == DSpecialPlace::top)  &&
                  (find_special(g,
-                               probe)->parent == 0)                 &&
+                               probe)->parent == 0)                  &&
                  (find_special(g,
-                               probe)->before == 0)                 &&
+                               probe)->before == 0)                  &&
                  (g.specials[1].id == probe) ),
                "pinned at the top, anchored to no row, ahead of another");
 
@@ -4380,30 +4386,30 @@ special_rows()
 
     D_BM_CHECK(( (load_sheet(save_sheet(s),
                              loaded,
-                             error))                                    &&
-                 (loaded.grid.specials.size() == 3)                     &&
-                 (loaded.grid.show_usage)                               &&
-                 (loaded.grid.lines_past_rows)                          &&
-                 (loaded.grid.specials[0].place == DSpecialPlace::tree) &&
-                 (loaded.grid.specials[0].parent == top)                &&
-                 (loaded.grid.specials[1].place == DSpecialPlace::top)  &&
-                 (loaded.grid.specials[1].kind == DSpecialKind::probe)  &&
+                             error))                                     &&
+                 (loaded.grid.specials.size() == 3)                      &&
+                 (loaded.grid.show_usage)                                &&
+                 (loaded.grid.lines_past_rows)                           &&
+                 (loaded.grid.specials[0].place == DSpecialPlace::tree)  &&
+                 (loaded.grid.specials[0].parent == top)                 &&
+                 (loaded.grid.specials[1].place == DSpecialPlace::top)   &&
+                 (loaded.grid.specials[1].kind == DSpecialKind::probe)   &&
                  (loaded.grid.specials[2].before == en) ),
                "kept in a file, in their order and places");
 
     // removed; the last of a kind is hidden, and keeps its place
     D_BM_CHECK(( (remove_special(g,
-                                 again))  &&
-                 (g.specials.size() == 2) &&
+                                 again))   &&
+                 (g.specials.size() == 2)  &&
                  (find_special(g,
                                again) == nullptr) ),
                "one of two usage rows removed");
     D_BM_CHECK(( (remove_special(g,
-                                 usage))          &&
-                 (g.specials.size() == 2)         &&
-                 (!g.show_usage)                  &&
+                                 usage))           &&
+                 (g.specials.size() == 2)          &&
+                 (!g.show_usage)                   &&
                  (find_special(g,
-                               usage) != nullptr) &&
+                               usage) != nullptr)  &&
                  (find_special(g,
                                usage)->parent == top) ),
                "the last is hidden instead, its place kept");
@@ -4411,9 +4417,9 @@ special_rows()
     // a group gone: its special rows let go of it
     (void)remove_row(s,
                      top);
-    D_BM_CHECK(( (settle_specials(s))                                &&
+    D_BM_CHECK(( (settle_specials(s))                                 &&
                  (find_special(g,
-                               usage)->place == DSpecialPlace::tree) &&
+                               usage)->place == DSpecialPlace::tree)  &&
                  (find_special(g,
                                usage)->parent == 0) ),
                "a group gone, its special rows end the sheet's rows instead");
@@ -4436,9 +4442,9 @@ special_rows()
 
     D_BM_CHECK(( (load_sheet(older,
                              loaded,
-                             error))                                   &&
-                 (loaded.grid.specials.size() == 2)                    &&
-                 (loaded.grid.specials[0].kind == DSpecialKind::probe) &&
+                             error))                                    &&
+                 (loaded.grid.specials.size() == 2)                     &&
+                 (loaded.grid.specials[0].kind == DSpecialKind::probe)  &&
                  (loaded.grid.specials[1].place == DSpecialPlace::bottom) ),
                "and a file from before them opens with the two at the bottom");
 
@@ -4572,10 +4578,10 @@ edits_tried()
                               symbol("NEXT",
                                      DDefKind::bit));
 
-    D_BM_CHECK(( (added.refused.empty())            &&
-                 (added.added != 0)                 &&
+    D_BM_CHECK(( (added.refused.empty())             &&
+                 (added.added != 0)                  &&
                  (find_row(added.result,
-                           added.added) != nullptr) &&
+                           added.added) != nullptr)  &&
                  (added.named.by_full.count("NEXT") == 1u) ),
                "a row added to the copy, which resolves with it");
     D_BM_CHECK(find_row(s,
@@ -4655,10 +4661,10 @@ edits_changed()
     const DRow*  now     = find_row(changed.result,
                                     en);
 
-    D_BM_CHECK(( (changed.refused.empty()) &&
-                 (changed.added == en)     &&
-                 (now != nullptr)          &&
-                 (now->bit == 20)          &&
+    D_BM_CHECK(( (changed.refused.empty())  &&
+                 (changed.added == en)      &&
+                 (now != nullptr)           &&
+                 (now->bit == 20)           &&
                  (now->note == "moved") ),
                "the row's fields replaced, its id kept");
     D_BM_CHECK(value_of(changed.named,
@@ -4845,18 +4851,18 @@ settings_by_path()
     D_BM_CHECK(same == static_cast<int>(sheet_settings().size()),
                "every setting written back as its text says it");
 
-    const DSheetSetting* level = find_sheet_setting("gen.level");
-    const DSheetSetting* lines = find_sheet_setting("grid.lines");
-    const DSheetSetting* every = find_sheet_setting("grid.major_every");
-    DSheet               s     = original;
+    const DSheetSetting* const level = find_sheet_setting("gen.level");
+    const DSheetSetting* const lines = find_sheet_setting("grid.lines");
+    const DSheetSetting* const every = find_sheet_setting("grid.major_every");
+    DSheet                     s     = original;
 
-    D_BM_CHECK(( (level != nullptr) &&
-                 (lines != nullptr) &&
-                 (every != nullptr) &&
+    D_BM_CHECK(( (level != nullptr)  &&
+                 (lines != nullptr)  &&
+                 (every != nullptr)  &&
                  (find_sheet_setting("no.such") == nullptr) ),
                "settings found by path, and only those");
     D_BM_CHECK(( (set_setting(s,
-                            *level,
+                              *level,
                               "cpp17",
                               error)) &&
                  (s.gen.level == DStandard::cpp17) ),
@@ -4870,12 +4876,12 @@ settings_by_path()
     D_BM_CHECK(( (set_setting(s,
                             *lines,
                               "off",
-                              error)) &&
-                 (!s.grid.lines)      &&
+                              error))  &&
+                 (!s.grid.lines)       &&
                  (set_setting(s,
                              *lines,
                               "YES",
-                              error)) &&
+                              error))  &&
                  (s.grid.lines) ),
                "a flag in its words, any case");
     D_BM_CHECK(( (!set_setting(s,
@@ -4916,20 +4922,20 @@ settings_by_file_path()
     DJsonValue                     value;
     std::string                    error;
 
-    D_BM_CHECK(( (!paths.empty())                  &&
-                 (paths.front() == "format")       &&
+    D_BM_CHECK(( (!paths.empty())                   &&
+                 (paths.front() == "format")        &&
                  (has_path(paths,
-                           "rows.0.rows.0.width")) &&
+                           "rows.0.rows.0.width"))  &&
                  (has_path(paths,
                            "generator.upper_hex")) ),
                "every path, members and elements, in the file's order");
     D_BM_CHECK(( (sheet_file_value(original,
                                    "rows.0.rows.0.width",
-                                   value))         &&
-                 (value.type == DJsonType::number) &&
+                                   value))          &&
+                 (value.type == DJsonType::number)  &&
                  (!sheet_file_value(original,
                                     "rows.99",
-                                    value))        &&
+                                    value))         &&
                  (!sheet_file_value(original,
                                     "title.x",
                                     value)) ),
@@ -4937,38 +4943,38 @@ settings_by_file_path()
     D_BM_CHECK(( (set_sheet_file_value(s,
                                        "rows.0.rows.0.name",
                                        "TXEN",
-                                       error)) &&
+                                       error))  &&
                  (sheet_file_value(s,
                                    "rows.0.rows.0.name",
-                                   value))     &&
+                                   value))      &&
                  (value.text == "TXEN") ),
                "a text, as it is");
     D_BM_CHECK(( (set_sheet_file_value(s,
                                        "generator.upper_hex",
                                        "false",
-                                       error))      &&
+                                       error))       &&
                  (sheet_file_value(s,
                                    "generator.upper_hex",
-                                   value))          &&
-                 (value.type == DJsonType::boolean) &&
+                                   value))           &&
+                 (value.type == DJsonType::boolean)  &&
                  (!value.flag) ),
                "a flag");
     D_BM_CHECK(( (set_sheet_file_value(s,
                                        "generator.word",
                                        "64",
-                                       error)) &&
+                                       error))  &&
                  (sheet_file_value(s,
                                    "generator.word",
-                                   value))     &&
+                                   value))      &&
                  (compact_json(value) == "64") ),
                "a number");
     D_BM_CHECK(( (set_sheet_file_value(s,
                                        "segments",
                                        "[]",
-                                       error)) &&
+                                       error))  &&
                  (sheet_file_value(s,
                                    "segments",
-                                   value))     &&
+                                   value))      &&
                  (compact_json(value) == "[]") ),
                "an array, as JSON");
 
@@ -5044,9 +5050,9 @@ self_test_written()
 // 3.  THE SUITE
 //==============================================================================
 
-// SECTIONS
+// sections
 //   constant: the suite's sections, in the order they run.
-const struct dj_test_case_spec SECTIONS[] =
+const struct dj_test_case_spec sections[] =
 {
     { "bits_masks_and_runs",
       "bits: masks and runs",
@@ -5218,27 +5224,27 @@ const struct dj_test_case_spec SECTIONS[] =
       0 }
 };
 
-// BLOCKS
+// blocks
 //   constant: the suite's one block.
-const struct dj_test_block_spec BLOCKS[] =
+const struct dj_test_block_spec blocks[] =
 {
     { "model",
       "the model: bits, sheets, the generator, files, edits and settings",
-      SECTIONS,
-      sizeof(SECTIONS) / sizeof(SECTIONS[0]),
+      sections,
+      sizeof(sections) / sizeof(sections[0]),
       NULL,
       NULL,
       NULL,
       NULL }
 };
 
-// MODULE
+// module
 //   constant: the suite, as a module of DTest's C face.
-const struct dj_test_module_spec MODULE =
+const struct dj_test_module_spec module =
 {
     "bitwisedom",
     "bitwisedom's model (inc/djinterp/tools/bitwisedom)",
-    BLOCKS,
+    blocks,
     1u,
     NULL,
     NULL
@@ -5259,14 +5265,14 @@ main(
     char** _argv
 )
 {
-    static const struct dj_test_module_spec* const MODULES[] =
+    static const struct dj_test_module_spec* const modules[] =
     {
-        &MODULE
+        &module
     };
 
     return d_test_run_modules(_argc,
                               _argv,
                               "bitwisedom: the model",
-                              MODULES,
+                              modules,
                               1u);
 }

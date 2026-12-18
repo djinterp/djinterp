@@ -330,9 +330,9 @@ d_internal_builtin_name_valid(
         const char c = _name[i];
 
         if ( (i >= 32) ||
-             ( !( (c >= 'a') && (c <= 'z') ) &&
-               !( (c >= '0') && (c <= '9') ) &&
-               (c != '_') &&
+             ( !( (c >= 'a') && (c <= 'z') )  &&
+               !( (c >= '0') && (c <= '9') )  &&
+               (c != '_')                     &&
                (c != '-') ) )
         {
             return false;
@@ -359,11 +359,11 @@ d_crypto_internal_provider_valid(
     const uint32_t hashes = ( D_CRYPTO_ALG_BIT(D_CRYPTO_ALG_SHA256) |
                               D_CRYPTO_ALG_BIT(D_CRYPTO_ALG_SHA512) );
 
-    if ( (!_provider) ||
-         (_provider->abi != D_CRYPTO_PROVIDER_ABI) ||
-         (_provider->size < (uint32_t)sizeof(struct dj_crypto_provider)) ||
-         (!d_internal_builtin_name_valid(_provider->name)) ||
-         (_provider->algorithms == 0) ||
+    if ( (!_provider)                                                     ||
+         (_provider->abi != D_CRYPTO_PROVIDER_ABI)                        ||
+         (_provider->size < (uint32_t)sizeof(struct dj_crypto_provider))  ||
+         (!d_internal_builtin_name_valid(_provider->name))                ||
+         (_provider->algorithms == 0)                                     ||
          ((_provider->algorithms & ~all) != 0) )
     {
         return false;
@@ -371,9 +371,9 @@ d_crypto_internal_provider_valid(
 
     // a function for each operation of each algorithm offered
     if ( ((_provider->algorithms & hashes) != 0) &&
-         ( (!_provider->hash_begin) ||
-           (!_provider->hash_update) ||
-           (!_provider->hash_finish) ||
+         ( (!_provider->hash_begin)   ||
+           (!_provider->hash_update)  ||
+           (!_provider->hash_finish)  ||
            (!_provider->hash_abort) ) )
     {
         return false;
@@ -381,8 +381,8 @@ d_crypto_internal_provider_valid(
 
     if ( ((_provider->algorithms &
            D_CRYPTO_ALG_BIT(D_CRYPTO_ALG_ED25519)) != 0) &&
-         ( (!_provider->sign_public) ||
-           (!_provider->sign) ||
+         ( (!_provider->sign_public)  ||
+           (!_provider->sign)         ||
            (!_provider->verify) ) )
     {
         return false;

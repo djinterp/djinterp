@@ -17,7 +17,8 @@
 *                   linker-correct.
 *     strip         D_CFG_TESTING_STRIP_CONSTEXPR == 1 means "define D_CONSTEXPR
 *                   as EMPTY in a test build" so constant-evaluated paths can be
-*                   run and instrumented.  Used by CONSTEXPR only.
+*                   run and instrumented.  Used by CONSTEXPR only: a constant
+*                   object's D_CONSTEXPR_VAR keeps constexpr.
 *
 *   EXTERN_C takes TWO knobs rather than one, because EXISTENCE and BEHAVIOUR
 * are different questions: whether the family is defined at all
@@ -61,7 +62,7 @@
 * path:      /inc/djinterp/config/cfg_qualifiers.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.18
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 /*
@@ -214,8 +215,10 @@ TABLE OF CONTENTS
 // D_CFG_TESTING_STRIP_CONSTEXPR
 //   brief: STRIP semantics - when 1, D_CONSTEXPR expands to nothing in a test
 // build so otherwise constant-evaluated code can execute and be instrumented.
+// A constant object (D_CONSTEXPR_VAR, D_CONSTEXPR_INLINE_VAR) keeps constexpr.
 // Off by default: stripping breaks contexts that REQUIRE a constant
-// expression (array bounds, template args, static_assert, ...).
+// expression (array bounds, template args, static_assert, ...) unless what
+// they call is D_CONSTEXPR_REQ.
 #ifndef D_CFG_TESTING_STRIP_CONSTEXPR
     #define D_CFG_TESTING_STRIP_CONSTEXPR   0
 #endif  // D_CFG_TESTING_STRIP_CONSTEXPR

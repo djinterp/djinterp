@@ -12,7 +12,9 @@
 # scripts/ci/mongodb_up.sh, and Dovecot's LMTP by scripts/ci/lmtp_up.sh.
 # And the wasm module's checks: its small C library and the module, built
 # for wasm32 with clang 18 and run in node 22, against the same programs
-# built natively.
+# built natively. And filesys's two: its width harnesses run natively and in
+# 32-bit processes, and its sources built for the platforms a Linux runner
+# cannot run, with its WASI harnesses run under wasmtime.
 #   One run says every failure it can: each gate runs whatever an earlier gate
 # found, the build keeps going past a unit that fails, and the tests run over
 # whatever was built (a test whose program didn't build fails as not run).
@@ -122,11 +124,17 @@ jobs:
         if: ${{ !cancelled() && steps.base.outcome == 'success' }}
         run: python3 -I scripts/ci/check_modules.py
 
+      - name: the codes and events, one key space
+        if: ${{ !cancelled() && steps.base.outcome == 'success' }}
+        run: >
+          python3 -I scripts/ci/codes_manifest.py
+          --check docs/djinterp/codes_manifest.tsv
+
       - name: the roots only grow
         if: ${{ !cancelled() && steps.base.outcome == 'success' }}
         run: >
           python3 -I scripts/ci/check_root_growth.py
-          --base "${{ steps.base.outputs.rev }}"
+          --base "${{ steps.base.outputs.rev }}" --from-log
 
       - name: the version
         if: ${{ !cancelled() && steps.base.outcome == 'success' }}
@@ -315,3 +323,32 @@ jobs:
       - name: the module's checks
         if: ${{ !cancelled() }}
         run: bash tests/djinterp/modules/wasm/c/check/module.sh
+
+  #   filesys's two checks. Neither passes a row it cannot run, so the job
+  # gives them every tool their rows need: gcc's 32-bit libraries, and zig
+  # and wasmtime from pip at the versions scripts/ci/filesys_requirements.txt
+  # pins (pip's downloads kept between runs, keyed by that file). A job of
+  # its own, so that the gates wait on none of it.
+  filesys:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: djinterp/scripts/ci/filesys_requirements.txt
+
+      - name: gcc's 32-bit libraries, zig and wasmtime
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-multilib g++-multilib
+          python3 -m pip install -r scripts/ci/filesys_requirements.txt
+
+      - name: filesys's widths, natively and in 32-bit processes
+        run: bash scripts/ci/check_filesys.sh
+
+      - name: filesys on the platforms the runner cannot run, and on WASI
+        if: ${{ !cancelled() }}
+        run: bash scripts/ci/check_filesys_platforms.sh

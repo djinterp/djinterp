@@ -151,14 +151,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own: it compiles from C++11, as the run-time language does, and
-* is empty below it.
+*   None: no knob of its own changes it. It compiles from C++11, as the run-time
+* language does, and is empty below it.
 *
 *
 * path:      /inc/djinterp/modules/math/cpp/expr/arithmetic.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.14
-*                                                            revised: 2026.11.29
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -523,8 +523,8 @@ NS_INTERNAL
         for (std::size_t i = 1; i < _count; ++i)
         {
             const bool past  = ( _greatest ? (_x[i] > best) : (_x[i] < best) );
-            const bool other = ( (_x[i] == best) &&
-                                 (std::signbit(_x[i]) != std::signbit(best)) &&
+            const bool other = ( (_x[i] == best)                              &&
+                                 (std::signbit(_x[i]) != std::signbit(best))  &&
                                  (std::signbit(_x[i]) != _greatest) );
 
             if ( (past) ||
@@ -960,9 +960,9 @@ NS_INTERNAL
         // a negative number: an odd root, of a magnitude a word holds
         if (_q.num < 0)
         {
-            if ( ((_k % 2) == 0) ||
-                 (_q.num == std::numeric_limits<dj_math_imax>::min()) ||
-                 (!expr_whole_root(-_q.num, _k, num_root)) ||
+            if ( ((_k % 2) == 0)                                       ||
+                 (_q.num == std::numeric_limits<dj_math_imax>::min())  ||
+                 (!expr_whole_root(-_q.num, _k, num_root))             ||
                  (!expr_whole_root(_q.den, _k, den_root)) )
             {
                 return false;
@@ -1044,8 +1044,8 @@ NS_INTERNAL
         dj_math_imax den_root = 1;
 
         // terms that are whole q-th powers
-        if ( (_base.to(terms)) &&
-             (expr_whole_root(terms.num, _exponent.den, num_root)) &&
+        if ( (_base.to(terms))                                      &&
+             (expr_whole_root(terms.num, _exponent.den, num_root))  &&
              (expr_whole_root(terms.den, _exponent.den, den_root)) )
         {
             _out = expr_whole_power(value::ratio(num_root, den_root),
@@ -1104,10 +1104,10 @@ NS_INTERNAL
         long double zi  = 0.0L;
 
         // exact parts of the family, and a root of the word's width
-        if ( (!_z.is_exact()) ||
-             (!expr_real(_z).to(re)) ||
-             (!expr_imag(_z).to(im)) ||
-             (_q < 2) ||
+        if ( (!_z.is_exact())         ||
+             (!expr_real(_z).to(re))  ||
+             (!expr_imag(_z).to(im))  ||
+             (_q < 2)                 ||
              (_q >= static_cast<dj_math_imax>(
                         std::numeric_limits<dj_math_imax>::digits)) )
         {
@@ -1130,16 +1130,16 @@ NS_INTERNAL
         const long double limit = 9.0e18L;
 
         // D w within the family
-        if ( (!den.is_exact()) ||
-             (!(std::fabs(gr) < limit)) ||
+        if ( (!den.is_exact())           ||
+             (!(std::fabs(gr) < limit))  ||
              (!(std::fabs(gi) < limit)) )
         {
             return false;
         }
 
-        const value       root  = expr_complex(
-                                      value(static_cast<dj_math_imax>(gr)),
-                                      value(static_cast<dj_math_imax>(gi))) /
+        const value       root  =
+            expr_complex(value(static_cast<dj_math_imax>(gr)),
+                         value(static_cast<dj_math_imax>(gi))) /
                                   den;
         const value       power = expr_whole_power(root, _q);
         const long double dr    = (gr / d) - principal.real();
@@ -1147,9 +1147,9 @@ NS_INTERNAL
         const long double size  = ((gr * gr) + (gi * gi)) / (d * d);
 
         // the root's q-th power z, exactly, and the root the principal one
-        if ( (!root.is_exact()) ||
-             (!power.is_exact()) ||
-             (!(power == _z)) ||
+        if ( (!root.is_exact())   ||
+             (!power.is_exact())  ||
+             (!(power == _z))     ||
              ( ((dr * dr) + (di * di)) * 1048576.0L > size ) )
         {
             return false;
@@ -1303,8 +1303,8 @@ NS_INTERNAL
             product = product * value(factor);
 
             // past the family, and past long double's range
-            if ( (!product.is_exact()) &&
-                 (product.to(nearest)) &&
+            if ( (!product.is_exact())  &&
+                 (product.to(nearest))  &&
                  (std::isinf(nearest)) )
             {
                 break;
@@ -1565,9 +1565,9 @@ NS_INTERNAL
         {
             case expr_fn::atan2:
                 // the angle of (b, a): 0 on the positive axis, none at 0
-                if ( (!_a.to(y)) ||
-                     (!_b.to(x)) ||
-                     (y.num != 0) ||
+                if ( (!_a.to(y))   ||
+                     (!_b.to(x))   ||
+                     (y.num != 0)  ||
                      (x.num < 0) )
                 {
                     return false;
@@ -1614,8 +1614,8 @@ NS_INTERNAL
     )
     {
         // an inline inexact kind: its own
-        if ( (_x.kind() == D_MATH_VALUE_FLOAT)  ||
-             (_x.kind() == D_MATH_VALUE_DOUBLE) ||
+        if ( (_x.kind() == D_MATH_VALUE_FLOAT)   ||
+             (_x.kind() == D_MATH_VALUE_DOUBLE)  ||
              (_x.kind() == D_MATH_VALUE_LONG_DOUBLE) )
         {
             return _x.kind();
@@ -1771,8 +1771,8 @@ NS_INTERNAL
                      (q.den != 1) );
         }
 
-        return ( (_x.to(nearest)) &&
-                 (std::isfinite(nearest)) &&
+        return ( (_x.to(nearest))          &&
+                 (std::isfinite(nearest))  &&
                  (std::floor(nearest) != nearest) );
     }
 
@@ -1925,8 +1925,8 @@ NS_INTERNAL
         value       root;
 
         // |v| irrational, or no Gaussian root in the plane
-        if ( (!expr_is_quaternion(_q)) ||
-             (!r.is_exact()) ||
+        if ( (!expr_is_quaternion(_q))  ||
+             (!r.is_exact())            ||
              (!expr_gaussian_root(expr_complex(parts.w, r), _den, root)) )
         {
             return false;
@@ -1935,13 +1935,12 @@ NS_INTERNAL
         const value c = expr_real(root);
         const value d = expr_imag(root);
 
-        _out = expr_complex_flagged(
-            expr_quaternion_made(c,
-                                 (d * parts.x) / r,
-                                 (d * parts.y) / r,
-                                 (d * parts.z) / r,
-                                 0u),
-            _q.flags());
+        _out = expr_complex_flagged(expr_quaternion_made(c,
+                                                         (d * parts.x) / r,
+                                                         (d * parts.y) / r,
+                                                         (d * parts.z) / r,
+                                                         0u),
+                                    _q.flags());
 
         return true;
     }
@@ -2009,8 +2008,8 @@ NS_INTERNAL
     {
         long double nearest = 0.0L;
 
-        return ( (!_x.is_exact()) &&
-                 (_x.to(nearest)) &&
+        return ( (!_x.is_exact())  &&
+                 (_x.to(nearest))  &&
                  (std::signbit(nearest)) );
     }
 
@@ -2070,9 +2069,9 @@ NS_INTERNAL
                                      ? (order == D_MATH_VALUE_GREATER)
                                      : (order == D_MATH_VALUE_LESS) );
             const bool other =
-                ( (order == D_MATH_VALUE_EQUAL) &&
+                ( (order == D_MATH_VALUE_EQUAL)       &&
                   (expr_value_signbit(_x[i]) !=
-                       expr_value_signbit(_x[best])) &&
+                       expr_value_signbit(_x[best]))  &&
                   (expr_value_signbit(_x[i]) != _greatest) );
 
             if ( (past) ||
@@ -2198,8 +2197,8 @@ NS_INTERNAL
         // squaring, and to a rational one where the base's principal root is
         // a Gaussian rational (S337); otherwise the principal value,
         // expr_fn_complex's in the tower's type (S336)
-        if ( (expr_is_complex(_a)) ||
-             (expr_is_complex(_b)) ||
+        if ( (expr_is_complex(_a))  ||
+             (expr_is_complex(_b))  ||
              ( (expr_value_negative(_a)) &&
                (expr_value_fraction(_b)) ) )
         {
@@ -2304,9 +2303,9 @@ NS_INTERNAL
 
         // of a matrix, each element's, element by element: matrix_kind.hpp's
         // (S350), real and conj quaternion_kind.hpp's, which take every number
-        if ( ( (_fn == expr_fn::real) ||
-               (_fn == expr_fn::imag) ||
-               (_fn == expr_fn::conj) ||
+        if ( ( (_fn == expr_fn::real)  ||
+               (_fn == expr_fn::imag)  ||
+               (_fn == expr_fn::conj)  ||
                (_fn == expr_fn::arg) ) &&
              (expr_is_matrix(_x[0])) )
         {
@@ -2416,8 +2415,8 @@ NS_INTERNAL
         const value& _x
     )
     {
-        return ( (expr_is_complex(_x)) ||
-                 (expr_is_quaternion(_x)) ||
+        return ( (expr_is_complex(_x))     ||
+                 (expr_is_quaternion(_x))  ||
                  ( (expr_is_matrix(_x)) &&
                    ( (expr_matrix_has_complex(_x)) ||
                      (expr_matrix_has_quaternion(_x)) ) ) );

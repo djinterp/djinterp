@@ -91,8 +91,8 @@ bool tests_backoff_pause_is_noexcept()
     DBackoff bo;
 
     const bool ops_noexcept =
-        ( noexcept(bo.pause()) &&
-          noexcept(bo.reset()) &&
+        ( noexcept(bo.pause())  &&
+          noexcept(bo.reset())  &&
           std::is_nothrow_default_constructible<DBackoff>::value );
 
     static_assert(std::is_nothrow_default_constructible<DBackoff>::value,
@@ -230,9 +230,9 @@ tests_backoff_is_copyable
 bool tests_backoff_is_copyable()
 {
     const bool is_value_like =
-        ( std::is_copy_constructible<DBackoff>::value &&
-          std::is_copy_assignable<DBackoff>::value    &&
-          std::is_move_constructible<DBackoff>::value &&
+        ( std::is_copy_constructible<DBackoff>::value  &&
+          std::is_copy_assignable<DBackoff>::value     &&
+          std::is_move_constructible<DBackoff>::value  &&
           std::is_move_assignable<DBackoff>::value );
 
     // and a copy is independently usable

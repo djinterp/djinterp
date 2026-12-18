@@ -192,8 +192,8 @@ d_tests_template_json_write_all(
                sizeof(value));
 
         // the finite ones: not-a-number and the infinities are null
-        if ( (value != value)  ||
-             (value > DBL_MAX) ||
+        if ( (value != value)   ||
+             (value > DBL_MAX)  ||
              (value < -DBL_MAX) )
         {
             continue;
@@ -247,10 +247,10 @@ d_tests_template_json_bad(
                        "%.17g",
                        _values[i]);
 
-        if ( (end == text)                    ||
-             (*end != '\0')                   ||
-             (back != _values[i])             ||
-             (strlen(text) > strlen(longest)) ||
+        if ( (end == text)                     ||
+             (*end != '\0')                    ||
+             (back != _values[i])              ||
+             (strlen(text) > strlen(longest))  ||
              (strchr(text,
                      ',') != NULL) )
         {

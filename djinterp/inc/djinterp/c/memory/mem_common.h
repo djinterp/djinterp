@@ -464,8 +464,8 @@ d_mem_align_is_valid(
     dj_mem_size _align
 )
 {
-    return ( d_mem_is_pow2(_align) &&
-             (_align >= D_MEM_ALIGN_MIN) &&
+    return ( d_mem_is_pow2(_align)        &&
+             (_align >= D_MEM_ALIGN_MIN)  &&
              (_align <= D_MEM_ALIGN_MAX) );
 }
 

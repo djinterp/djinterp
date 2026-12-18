@@ -116,8 +116,8 @@ TABLE OF CONTENTS
 #endif
 
 // the minimal profile and an allocating queue are contradictory.
-#if D_CFG_IS_OFF(D_CFG_EVENT_TABLE_ALLOC) &&                                  \
-    D_CFG_IS_ON(D_CFG_EVENT_QUEUE) &&                                         \
+#if D_CFG_IS_OFF(D_CFG_EVENT_TABLE_ALLOC)  &&                                 \
+    D_CFG_IS_ON(D_CFG_EVENT_QUEUE)         &&                                 \
     D_CFG_IS_ON(D_CFG_EVENT_QUEUE_DEFAULT_BYTES)
     // not an error: the queue still works over caller-provided storage. The
     // default sizes simply go unused, exactly as the table's do.

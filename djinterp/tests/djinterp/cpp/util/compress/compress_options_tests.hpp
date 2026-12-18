@@ -121,9 +121,9 @@ inline
 bool
 pod_ish_layout()
 {
-    return ( (std::is_trivially_copyable<Type>::value)     &&
-             (std::is_standard_layout<Type>::value)        &&
-             (std::is_trivially_destructible<Type>::value) &&
+    return ( (std::is_trivially_copyable<Type>::value)      &&
+             (std::is_standard_layout<Type>::value)         &&
+             (std::is_trivially_destructible<Type>::value)  &&
              (!std::is_polymorphic<Type>::value) );
 }
 

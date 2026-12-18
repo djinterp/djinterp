@@ -25,18 +25,18 @@
 *
 * OPTIONS
 * -------
-*   None: nothing in this header is chosen at run time; the sheet says where
+*   None: nothing in this header is chosen at run time. The sheet says where
 * each column starts.
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/tools/dawk/dlayout.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

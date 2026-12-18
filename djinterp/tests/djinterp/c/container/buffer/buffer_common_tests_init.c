@@ -266,10 +266,10 @@ d_tests_buffer_common_init_from_data(
                                    "Count should be 5");
 
         {
-            bool correct = ( (arr[0] == 10) &&
-                             (arr[1] == 20) &&
-                             (arr[2] == 30) &&
-                             (arr[3] == 40) &&
+            bool correct = ( (arr[0] == 10)  &&
+                             (arr[1] == 20)  &&
+                             (arr[2] == 30)  &&
+                             (arr[3] == 40)  &&
                              (arr[4] == 50) );
 
             result &= D_TEST_CHECK_MSG(_suite,
@@ -373,8 +373,8 @@ d_tests_buffer_common_init_copy(
                                    "Count should be 3");
 
         {
-            bool correct = ( (arr[0] == 100) &&
-                             (arr[1] == 200) &&
+            bool correct = ( (arr[0] == 100)  &&
+                             (arr[1] == 200)  &&
                              (arr[2] == 300) );
 
             result &= D_TEST_CHECK_MSG(

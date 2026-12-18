@@ -42,14 +42,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+*   None: no knob of its own changes it. The language level config.hpp finds
 * chooses what it declares.
 *
 *
 * path:      /inc/re_std/cpp/compare/common_comparison_category.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.17
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -80,6 +80,7 @@ TABLE OF CONTENTS
 #include "../type_traits/conditional.hpp"        // conditional
 #include "../type_traits/is_same.hpp"            // is_same
 
+
 namespace re_std
 {
 
@@ -98,8 +99,8 @@ namespace internal
     template<typename T>
     struct is_cmp_category
         : integral_constant<bool,
-              is_same<T, partial_ordering>::value ||
-              is_same<T, weak_ordering>::value    ||
+              is_same<T, partial_ordering>::value  ||
+              is_same<T, weak_ordering>::value     ||
               is_same<T, strong_ordering>::value>
     {};
 

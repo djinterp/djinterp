@@ -9,7 +9,7 @@
 * path:      /src/djinterp/modules/net/c/ssh/ssh_known_hosts.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_known_hosts.h"  // corresponding header
 // std
@@ -62,8 +62,8 @@ d_ssh_internal_host_valid(
 )
 {
     // a name, and not a marker such as @revoked
-    if ( (!_host)             ||
-         (_host[0] == '\0')   ||
+    if ( (!_host)            ||
+         (_host[0] == '\0')  ||
          (_host[0] == '@') )
     {
         return false;
@@ -75,10 +75,10 @@ d_ssh_internal_host_valid(
         const unsigned char c = (unsigned char)_host[length];
 
         // what a pattern would read as its own is no host name
-        if ( (c < 0x21)               ||
-             (c > 0x7E)               ||
+        if ( (c < 0x21)                ||
+             (c > 0x7E)                ||
              (strchr(",*?![]|#",
-                     (int)c) != NULL) ||
+                     (int)c) != NULL)  ||
              (length >= 255) )
         {
             return false;
@@ -141,7 +141,7 @@ d_ssh_internal_host_string(
 }
 
 /*
-d_ssh_internal_glob
+d_internal_glob
   File-local: matches `_text` against `_length` bytes of a pattern in which
 '*' matches any run and '?' any one character, without regard to case. A
 mismatch backtracks to the last '*' only, so the worst case is the product
@@ -149,7 +149,7 @@ of the two lengths, never exponential.
 */
 D_STATIC
 bool
-d_ssh_internal_glob(
+d_internal_glob(
     const char* _pattern,
     size_t      _length,
     const char* _text
@@ -202,13 +202,13 @@ d_ssh_internal_glob(
 }
 
 /*
-d_ssh_internal_patterns_match
+d_internal_patterns_match
   File-local: matches a comma list of patterns. A matching negated pattern
 excludes the line outright, whatever else matched, as in OpenSSH.
 */
 D_STATIC
 bool
-d_ssh_internal_patterns_match(
+d_internal_patterns_match(
     const char* _patterns,
     const char* _name
 )
@@ -230,9 +230,9 @@ d_ssh_internal_patterns_match(
 
         // a negated pattern that matches refuses the host outright
         if ( (size > 0) &&
-             (d_ssh_internal_glob(pattern,
-                                  size,
-                                  _name)) )
+             (d_internal_glob(pattern,
+                              size,
+                              _name)) )
         {
             if (negated)
             {
@@ -254,14 +254,14 @@ d_ssh_internal_patterns_match(
 }
 
 /*
-d_ssh_internal_hashed_match
+d_internal_hashed_match
   File-local: matches a hashed "|1|salt|hash" field: the HMAC-SHA1 of the
 name, keyed with the salt, must equal the hash. Both are 20 bytes, as
 OpenSSH writes them.
 */
 D_STATIC
 bool
-d_ssh_internal_hashed_match(
+d_internal_hashed_match(
     const char* _field,
     const char* _name
 )
@@ -299,9 +299,9 @@ d_ssh_internal_hashed_match(
                             &hash_size);
 
     // salt and hash both SHA-1's size, or no match
-    if ( (salt_status != D_NET_CODEC_OK)       ||
-         (hash_status != D_NET_CODEC_OK)       ||
-         (salt_size != D_NET_DIGEST_SHA1_SIZE) ||
+    if ( (salt_status != D_NET_CODEC_OK)        ||
+         (hash_status != D_NET_CODEC_OK)        ||
+         (salt_size != D_NET_DIGEST_SHA1_SIZE)  ||
          (hash_size != D_NET_DIGEST_SHA1_SIZE) )
     {
         return false;
@@ -375,13 +375,13 @@ d_ssh_internal_scan_init(
 }
 
 /*
-d_ssh_internal_token
+d_internal_token
   File-local: splits the next whitespace-delimited field off `*_cursor` in
 place, or returns NULL at the end of the line.
 */
 D_STATIC
 char*
-d_ssh_internal_token(
+d_internal_token(
     char** _cursor
 )
 {
@@ -393,8 +393,8 @@ d_ssh_internal_token(
         start++;
     }
 
-    if ( (*start == '\0') ||
-         (*start == '\r') ||
+    if ( (*start == '\0')  ||
+         (*start == '\r')  ||
          (*start == '\n') )
     {
         *_cursor = start;
@@ -404,9 +404,9 @@ d_ssh_internal_token(
 
     char* end = start;
 
-    while ( (*end != '\0')                &&
-            (!d_net_ascii_is_blank(*end)) &&
-            (*end != '\r')                &&
+    while ( (*end != '\0')                 &&
+            (!d_net_ascii_is_blank(*end))  &&
+            (*end != '\r')                 &&
             (*end != '\n') )
     {
         end++;
@@ -425,13 +425,13 @@ d_ssh_internal_token(
 }
 
 /*
-d_ssh_internal_scan_note_type
+d_internal_scan_note_type
   File-local: adds a key type to the scan's list once. A list that would
 overflow is left as it is: it only orders preferences.
 */
 D_STATIC
 void
-d_ssh_internal_scan_note_type(
+d_internal_scan_note_type(
     struct dj_ssh_internal_scan* _scan,
     const char*                  _type
 )
@@ -466,13 +466,13 @@ d_ssh_internal_scan_note_type(
 }
 
 /*
-d_ssh_internal_scan_names
+d_internal_scan_names
   File-local: whether a hosts field names the scan's host, as a hashed entry
 or as patterns.
 */
 D_STATIC
 bool
-d_ssh_internal_scan_names(
+d_internal_scan_names(
     const struct dj_ssh_internal_scan* _scan,
     const char*                        _field
 )
@@ -480,20 +480,20 @@ d_ssh_internal_scan_names(
     return (strncmp(_field,
                     "|1|",
                     3) == 0)
-               ? d_ssh_internal_hashed_match(_field,
-                                             _scan->name)
-               : d_ssh_internal_patterns_match(_field,
-                                               _scan->name);
+               ? d_internal_hashed_match(_field,
+                                         _scan->name)
+               : d_internal_patterns_match(_field,
+                                           _scan->name);
 }
 
 /*
-d_ssh_internal_scan_key
+d_internal_scan_key
   File-local: decodes a line's key into the scan's blob buffer, and checks
 that the type embedded in it is the one the line claims.
 */
 D_STATIC
 bool
-d_ssh_internal_scan_key(
+d_internal_scan_key(
     struct dj_ssh_internal_scan* _scan,
     const char*                  _type,
     const char*                  _encoded,
@@ -519,20 +519,20 @@ d_ssh_internal_scan_key(
 }
 
 /*
-d_ssh_internal_scan_line
+d_internal_scan_line
   File-local: applies the line in the scan's buffer. A line counts only if it
 parses completely and its key's embedded type equals its type field; any
 other line is skipped, as OpenSSH skips it.
 */
 D_STATIC
 void
-d_ssh_internal_scan_line(
+d_internal_scan_line(
     struct dj_ssh_internal_scan* _scan
 )
 {
     char*       cursor = _scan->line;
     const char* marker = NULL;
-    char*       field  = d_ssh_internal_token(&cursor);
+    char*       field  = d_internal_token(&cursor);
 
     // blank lines and comments
     if ( (!field) ||
@@ -545,33 +545,33 @@ d_ssh_internal_scan_line(
     if (field[0] == '@')
     {
         marker = field;
-        field  = d_ssh_internal_token(&cursor);
+        field  = d_internal_token(&cursor);
     }
 
-    const char* const type    = d_ssh_internal_token(&cursor);
-    const char* const encoded = d_ssh_internal_token(&cursor);
+    const char* const type    = d_internal_token(&cursor);
+    const char* const encoded = d_internal_token(&cursor);
     size_t            size    = 0;
 
     // a @cert-authority line vouches for certificates, not for this key, and
     // an unknown marker is not understood well enough to act on
-    if ( (!field)                            ||
-         (!type)                             ||
-         (!encoded)                          ||
+    if ( (!field)                         ||
+         (!type)                          ||
+         (!encoded)                       ||
          ( (marker) &&
            (strcmp(marker,
-                   "@revoked") != 0) )       ||
-         (!d_ssh_internal_scan_names(_scan,
-                                     field)) ||
-         (!d_ssh_internal_scan_key(_scan,
-                                   type,
-                                   encoded,
-                                   &size)) )
+                   "@revoked") != 0) )    ||
+         (!d_internal_scan_names(_scan,
+                                 field))  ||
+         (!d_internal_scan_key(_scan,
+                               type,
+                               encoded,
+                               &size)) )
     {
         return;
     }
 
-    const bool same = ( (_scan->key)              &&
-                        (size == _scan->key_size) &&
+    const bool same = ( (_scan->key)               &&
+                        (size == _scan->key_size)  &&
                         (memcmp(_scan->blob,
                                 _scan->key,
                                 size) == 0) );
@@ -588,8 +588,8 @@ d_ssh_internal_scan_line(
     _scan->recorded = true;
     _scan->found    = ( (_scan->found) ||
                         (same) );
-    d_ssh_internal_scan_note_type(_scan,
-                                  type);
+    d_internal_scan_note_type(_scan,
+                              type);
 
     return;
 }
@@ -631,8 +631,8 @@ d_ssh_internal_scan_file(
         const size_t length = strlen(_scan->line);
 
         // a line too long for the buffer: not a file ssh wrote
-        if ( (length > 0)                          &&
-             (_scan->line[length - 1] != '\n')     &&
+        if ( (length > 0)                       &&
+             (_scan->line[length - 1] != '\n')  &&
              (!feof(file)) )
         {
             status = D_SSH_ERROR_KNOWN_HOSTS;
@@ -640,7 +640,7 @@ d_ssh_internal_scan_file(
             break;
         }
 
-        d_ssh_internal_scan_line(_scan);
+        d_internal_scan_line(_scan);
     }
 
     if ( (status == D_SSH_OK) &&
@@ -759,7 +759,7 @@ d_ssh_known_hosts_check(
  */
 D_STATIC
 enum dj_ssh_error
-d_ssh_internal_hashed_field(
+d_internal_hashed_field(
     const uint8_t* _salt,
     const uint8_t* _mac,
     char*          _field,
@@ -820,7 +820,7 @@ d_ssh_internal_hashed_field(
  */
 D_STATIC
 enum dj_ssh_error
-d_ssh_internal_hosts_field(
+d_internal_hosts_field(
     const char* _name,
     bool        _hashed,
     char*       _field,
@@ -870,10 +870,10 @@ d_ssh_internal_hosts_field(
         return D_SSH_ERROR_INVALID_ARGUMENT;
     }
 
-    return d_ssh_internal_hashed_field(salt,
-                                       mac,
-                                       _field,
-                                       _capacity);
+    return d_internal_hashed_field(salt,
+                                   mac,
+                                   _field,
+                                   _capacity);
 }
 
 /**
@@ -890,7 +890,7 @@ d_ssh_internal_hosts_field(
  */
 D_STATIC
 enum dj_ssh_error
-d_ssh_internal_append_line(
+d_internal_append_line(
     const char* _path,
     const char* _line,
     size_t      _length
@@ -909,8 +909,8 @@ d_ssh_internal_append_line(
     // look at the last byte, if there is one
     if ( (fseek(file,
                 0,
-                SEEK_END) == 0) &&
-         (ftell(file) > 0)      &&
+                SEEK_END) == 0)  &&
+         (ftell(file) > 0)       &&
          (fseek(file,
                 -1,
                 SEEK_END) == 0) )
@@ -967,7 +967,7 @@ d_ssh_internal_append_line(
  */
 D_STATIC
 enum dj_ssh_error
-d_ssh_internal_compose_line(
+d_internal_compose_line(
     const char*          _prefix,
     const unsigned char* _key,
     size_t               _key_size,
@@ -1045,7 +1045,7 @@ d_ssh_internal_compose_line(
  */
 D_STATIC
 enum dj_ssh_error
-d_ssh_internal_write_entry(
+d_internal_write_entry(
     const char*          _path,
     char*                _prefix,
     const char*          _type,
@@ -1062,17 +1062,17 @@ d_ssh_internal_write_entry(
            _type,
            strlen(_type) + 1);
 
-    enum dj_ssh_error status = d_ssh_internal_compose_line(_prefix,
-                                                           _key,
-                                                           _key_size,
-                                                           &line,
-                                                           &length);
+    enum dj_ssh_error status = d_internal_compose_line(_prefix,
+                                                       _key,
+                                                       _key_size,
+                                                       &line,
+                                                       &length);
 
     if (status == D_SSH_OK)
     {
-        status = d_ssh_internal_append_line(_path,
-                                            line,
-                                            length);
+        status = d_internal_append_line(_path,
+                                        line,
+                                        length);
         free(line);
     }
 
@@ -1125,10 +1125,10 @@ d_ssh_known_hosts_add(
     // the hosts field, then the type after a space
     if (status == D_SSH_OK)
     {
-        status = d_ssh_internal_hosts_field(name,
-                                            _hashed,
-                                            prefix,
-                                            D_SSH_INTERNAL_FIELD_MAX);
+        status = d_internal_hosts_field(name,
+                                        _hashed,
+                                        prefix,
+                                        D_SSH_INTERNAL_FIELD_MAX);
     }
 
     if (status != D_SSH_OK)
@@ -1136,11 +1136,11 @@ d_ssh_known_hosts_add(
         return status;
     }
 
-    return d_ssh_internal_write_entry(_path,
-                                      prefix,
-                                      type,
-                                      _key,
-                                      _key_size);
+    return d_internal_write_entry(_path,
+                                  prefix,
+                                  type,
+                                  _key,
+                                  _key_size);
 }
 
 /*

@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/c/filesys/file_tests_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.11.06
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 // std
@@ -30,12 +30,13 @@
  * INTERNAL: a counting notification handler
  *****************************************************************************/
 
-// g_notify_count
-//   variable: bumped once per notice delivered to d_fs_notify_counter.
-static int g_notify_count = 0;
+// dj_internal_tests_notify_count
+//   variable: bumped once per notice delivered to
+// d_internal_tests_fs_notify_counter.
+static int dj_internal_tests_notify_count = 0;
 
 /*
-d_fs_name_is
+d_internal_tests_fs_name_is
   NUL-safe name comparison. These accessors are documented never to return
 NULL, but a check records its result and CONTINUES rather than aborting, so an
 unguarded strcmp would turn a regression into a crash that takes the whole run
@@ -48,7 +49,7 @@ Return:
   true iff _got is non-NULL and equal to _want.
 */
 static
-bool d_fs_name_is(
+bool d_internal_tests_fs_name_is(
     const char* _got,
     const char* _want
 )
@@ -58,7 +59,7 @@ bool d_fs_name_is(
 }
 
 /*
-d_fs_notify_counter
+d_internal_tests_fs_notify_counter
   A handler that counts notices through its context. It touches nothing else,
 so it cannot clobber errno or re-enter the module that raised the notice.
 
@@ -69,7 +70,7 @@ Return:
   none.
 */
 static
-void d_fs_notify_counter(
+void d_internal_tests_fs_notify_counter(
     const struct dj_file_notice* _notice,
     void*                        _context
 )
@@ -89,7 +90,7 @@ void d_fs_notify_counter(
  *****************************************************************************/
 
 static
-void d_fs_tests_common_backend_name(
+void d_internal_tests_fs_common_backend_name(
     struct dj_test_suite* _suite
 )
 {
@@ -101,9 +102,9 @@ void d_fs_tests_common_backend_name(
     name = d_file_backend_name();
     D_FS_CHECK(_suite, name != NULL);
     D_FS_CHECK(_suite,
-               d_fs_name_is(name, "native") ||
-               d_fs_name_is(name, "posix")  ||
-               d_fs_name_is(name, "stdc"));
+               d_internal_tests_fs_name_is(name, "native")  ||
+               d_internal_tests_fs_name_is(name, "posix")   ||
+               d_internal_tests_fs_name_is(name, "stdc"));
 }
 
 /******************************************************************************
@@ -111,7 +112,7 @@ void d_fs_tests_common_backend_name(
  *****************************************************************************/
 
 static
-void d_fs_tests_common_level_name(
+void d_internal_tests_fs_common_level_name(
     struct dj_test_suite* _suite
 )
 {
@@ -119,27 +120,34 @@ void d_fs_tests_common_level_name(
 
     d_test_suite_test(_suite, "each severity has its documented name");
     D_FS_CHECK(_suite,
-               d_fs_name_is(d_file_notify_level_name(D_FILE_NOTIFY_NONE),
-                            "none"));
+               d_internal_tests_fs_name_is(
+                   d_file_notify_level_name(D_FILE_NOTIFY_NONE),
+                   "none"));
     D_FS_CHECK(_suite,
-               d_fs_name_is(d_file_notify_level_name(D_FILE_NOTIFY_ERROR),
-                            "error"));
+               d_internal_tests_fs_name_is(
+                   d_file_notify_level_name(D_FILE_NOTIFY_ERROR),
+                   "error"));
     // WARN's name is "warning", not "warn"
     D_FS_CHECK(_suite,
-               d_fs_name_is(d_file_notify_level_name(D_FILE_NOTIFY_WARN),
-                            "warning"));
+               d_internal_tests_fs_name_is(
+                   d_file_notify_level_name(D_FILE_NOTIFY_WARN),
+                   "warning"));
     D_FS_CHECK(_suite,
-               d_fs_name_is(d_file_notify_level_name(D_FILE_NOTIFY_INFO),
-                            "info"));
+               d_internal_tests_fs_name_is(
+                   d_file_notify_level_name(D_FILE_NOTIFY_INFO),
+                   "info"));
     D_FS_CHECK(_suite,
-               d_fs_name_is(d_file_notify_level_name(D_FILE_NOTIFY_TRACE),
-                            "trace"));
+               d_internal_tests_fs_name_is(
+                   d_file_notify_level_name(D_FILE_NOTIFY_TRACE),
+                   "trace"));
 
     d_test_suite_test(_suite, "a value outside the enum -> \"unknown\"");
-    D_FS_CHECK(_suite,
-               d_fs_name_is(d_file_notify_level_name(99), "unknown"));
-    D_FS_CHECK(_suite,
-               d_fs_name_is(d_file_notify_level_name(-1), "unknown"));
+    D_FS_CHECK(
+        _suite,
+        d_internal_tests_fs_name_is(d_file_notify_level_name(99), "unknown"));
+    D_FS_CHECK(
+        _suite,
+        d_internal_tests_fs_name_is(d_file_notify_level_name(-1), "unknown"));
 }
 
 /******************************************************************************
@@ -147,7 +155,7 @@ void d_fs_tests_common_level_name(
  *****************************************************************************/
 
 static
-void d_fs_tests_common_notify(
+void d_internal_tests_fs_common_notify(
     struct dj_test_suite* _suite
 )
 {
@@ -172,16 +180,18 @@ void d_fs_tests_common_notify(
 #if D_FILE_NOTIFY_IS_ACTIVE
     d_test_suite_test(_suite,
                       "set then get returns the same handler and context");
-    d_file_notify_set_handler(d_fs_notify_counter, &g_notify_count);
+    d_file_notify_set_handler(
+        d_internal_tests_fs_notify_counter, &dj_internal_tests_notify_count);
     got_context = NULL;
     got_handler = d_file_notify_get_handler(&got_context);
-    D_FS_CHECK(_suite, got_handler == d_fs_notify_counter);
-    D_FS_CHECK(_suite, got_context == &g_notify_count);
+    D_FS_CHECK(_suite, got_handler == d_internal_tests_fs_notify_counter);
+    D_FS_CHECK(_suite, got_context == &dj_internal_tests_notify_count);
 #else
     d_test_suite_test(_suite,
                       "compiled out, set is accepted and get stays empty");
-    d_file_notify_set_handler(d_fs_notify_counter, &g_notify_count);
-    got_context = &g_notify_count;
+    d_file_notify_set_handler(
+        d_internal_tests_fs_notify_counter, &dj_internal_tests_notify_count);
+    got_context = &dj_internal_tests_notify_count;
     got_handler = d_file_notify_get_handler(&got_context);
     D_FS_CHECK(_suite, got_handler == NULL);
     D_FS_CHECK(_suite, got_context == NULL);
@@ -190,7 +200,7 @@ void d_fs_tests_common_notify(
 #if D_FILE_NOTIFY_IS_ACTIVE
 #if D_FILE_VALIDATE_IS_ACTIVE
     d_test_suite_test(_suite, "a provoked error notice reaches the handler");
-    g_notify_count = 0;
+    dj_internal_tests_notify_count = 0;
     // a NULL argument is a validation failure, which is exactly the path that
     // raises an ERROR notice - and ERROR is compiled in whenever notices are
     {
@@ -204,7 +214,7 @@ void d_fs_tests_common_notify(
             d_file_close_stream(file);
         }
     }
-    D_FS_CHECK(_suite, g_notify_count > 0);
+    D_FS_CHECK(_suite, dj_internal_tests_notify_count > 0);
 #endif
 #endif
 
@@ -217,7 +227,7 @@ void d_fs_tests_common_notify(
  *****************************************************************************/
 
 static
-void d_fs_tests_common_default_handler(
+void d_internal_tests_fs_common_default_handler(
     struct dj_test_suite* _suite
 )
 {
@@ -291,10 +301,10 @@ void d_fs_tests_common(
 {
     d_test_suite_module(_suite, "I. file_common");
 
-    d_fs_tests_common_backend_name(_suite);
-    d_fs_tests_common_level_name(_suite);
-    d_fs_tests_common_default_handler(_suite);
-    d_fs_tests_common_notify(_suite);
+    d_internal_tests_fs_common_backend_name(_suite);
+    d_internal_tests_fs_common_level_name(_suite);
+    d_internal_tests_fs_common_default_handler(_suite);
+    d_internal_tests_fs_common_notify(_suite);
 
     return;
 }
@@ -311,38 +321,38 @@ void d_fs_tests_common(
  * wrong, the rest are testing something other than what they say.
  *****************************************************************************/
 
-// d_tests_file_notice_count
+// dj_internal_tests_file_notice_count
 //   variable: how many notices the handler below has seen.
-static int d_tests_file_notice_count = 0;
+static int dj_internal_tests_file_notice_count = 0;
 
 /*
-d_tests_file_notice_handler
+d_internal_tests_file_notice_handler
   Counts notices. The suite installs it to prove the hook actually fires when
 D_CFG_FILE_NOTIFY is on - and, more usefully, that it fires NEVER when the
 knob is off, because a notification layer that survives being switched off is
 not switched off.
 */
-// d_tests_file_notice_marker
+// dj_internal_tests_file_notice_marker
 //   An object whose ADDRESS is the payload. Its value is never read; it exists
 // so the context round-trip can be asserted against something that cannot be
 // produced by accident.
-static int d_tests_file_notice_marker;
+static int dj_internal_tests_file_notice_marker;
 
 static
-void d_tests_file_notice_handler(
+void d_internal_tests_file_notice_handler(
     const struct dj_file_notice* _notice,
     void*                        _context
 )
 {
     (void)_notice;
     (void)_context;
-    ++d_tests_file_notice_count;
+    ++dj_internal_tests_file_notice_count;
 
     return;
 }
 
 /*
-d_tests_file_notify
+d_internal_tests_file_notify
   Tests the notification hook.
   Tests the following:
   - a handler can be installed and read back
@@ -350,7 +360,7 @@ d_tests_file_notify
   - NULL removes the handler
 */
 static
-bool d_tests_file_notify(struct dj_test_suite* _suite)
+bool d_internal_tests_file_notify(struct dj_test_suite* _suite)
 {
     size_t                size;
 #if D_FILE_NOTIFY_IS_ACTIVE
@@ -367,41 +377,45 @@ bool d_tests_file_notify(struct dj_test_suite* _suite)
     // back if it was kept.
     d_test_suite_test(_suite, "notifications");
 
-    d_file_notify_set_handler(d_tests_file_notice_handler, &d_tests_file_notice_marker);
+    d_file_notify_set_handler(
+        d_internal_tests_file_notice_handler,
+        &dj_internal_tests_file_notice_marker);
 
 #if D_FILE_NOTIFY_IS_ACTIVE
-    D_TEST_CHECK_MSG(_suite,
-                     "get_handler",
-                     ((void*)d_file_notify_get_handler(&ctx)) == ((void*)d_tests_file_notice_handler),
-                     "the installed handler reads back");
+    D_TEST_CHECK_MSG(
+        _suite,
+        "get_handler",
+        ((void*)d_file_notify_get_handler(
+                    &ctx)) == ((void*)d_internal_tests_file_notice_handler),
+        "the installed handler reads back");
     D_TEST_CHECK_MSG(_suite,
                      "get_context",
-                     (ctx) == ((void*)&d_tests_file_notice_marker),
+                     (ctx) == ((void*)&dj_internal_tests_file_notice_marker),
                      "the installed context reads back with it");
 
-    d_tests_file_notice_count = 0;
+    dj_internal_tests_file_notice_count = 0;
     (void)d_file_read_all("no/such/file/at/all", &size);
     D_TEST_CHECK_MSG(_suite,
                      "fires",
-                     d_tests_file_notice_count > 0,
+                     dj_internal_tests_file_notice_count > 0,
                      "a failure raises a notice when NOTIFY is on");
 
     d_file_notify_set_handler(NULL, NULL);
-    d_tests_file_notice_count = 0;
+    dj_internal_tests_file_notice_count = 0;
     (void)d_file_read_all("no/such/file/at/all", &size);
     D_TEST_CHECK_MSG(_suite,
                      "removable",
-                     (d_tests_file_notice_count) == (0),
+                     (dj_internal_tests_file_notice_count) == (0),
                      "a NULL handler silences the hook");
 #else
     // the knob is off, so the hook must be GONE - not merely quiet. This is
     // the assertion that catches a notification layer which was compiled in
     // and then filtered at runtime, which is what the knob exists to avoid.
-    d_tests_file_notice_count = 0;
+    dj_internal_tests_file_notice_count = 0;
     (void)d_file_read_all("no/such/file/at/all", &size);
     D_TEST_CHECK_MSG(_suite,
                      "compiled_out",
-                     (d_tests_file_notice_count) == (0),
+                     (dj_internal_tests_file_notice_count) == (0),
                      "NOTIFY=0 removes the hook entirely");
 #endif
 
@@ -420,7 +434,7 @@ bool d_tests_file_notify(struct dj_test_suite* _suite)
 }
 
 /*
-d_tests_file_introspection
+d_internal_tests_file_introspection
   Reports the resolved build configuration.
   These are not really tests - they are the preamble every other group's
 assertions are conditioned on. Asserting them makes the configuration visible
@@ -428,7 +442,7 @@ in the output, so a surprising result elsewhere can be read against the build
 that produced it rather than guessed at.
 */
 static
-bool d_tests_file_introspection(struct dj_test_suite* _suite)
+bool d_internal_tests_file_introspection(struct dj_test_suite* _suite)
 {
     d_test_suite_test(_suite, "build introspection");
 
@@ -481,8 +495,8 @@ bool d_tests_file_common_all(struct dj_test_suite* _suite)
 {
     d_test_suite_block(_suite, "I. file_common");
 
-    d_tests_file_introspection(_suite);
-    d_tests_file_notify(_suite);
+    d_internal_tests_file_introspection(_suite);
+    d_internal_tests_file_notify(_suite);
 
     return true;
 }

@@ -816,8 +816,7 @@ const step_fn LAMBDA_STEPS[] =
 
 // LAMBDA_COUNT
 //   constant: how many steps LAMBDA_STEPS holds.
-const std::size_t LAMBDA_COUNT =
-    sizeof(LAMBDA_STEPS) / sizeof(LAMBDA_STEPS[0]);
+const std::size_t LAMBDA_COUNT = sizeof(LAMBDA_STEPS) / sizeof(LAMBDA_STEPS[0]);
 
 // 1.5    Steps replaced
 //------------------------------------------------------------------------------
@@ -1441,8 +1440,7 @@ const step_fn COPIES_STEPS[] =
 
 // COPIES_COUNT
 //   constant: how many steps COPIES_STEPS holds.
-const std::size_t COPIES_COUNT =
-    sizeof(COPIES_STEPS) / sizeof(COPIES_STEPS[0]);
+const std::size_t COPIES_COUNT = sizeof(COPIES_STEPS) / sizeof(COPIES_STEPS[0]);
 
 }  // namespace
 
@@ -1520,8 +1518,7 @@ const step_fn FAILED_STEPS[] =
 
 // FAILED_COUNT
 //   constant: how many steps FAILED_STEPS holds.
-const std::size_t FAILED_COUNT =
-    sizeof(FAILED_STEPS) / sizeof(FAILED_STEPS[0]);
+const std::size_t FAILED_COUNT = sizeof(FAILED_STEPS) / sizeof(FAILED_STEPS[0]);
 
 // 2.2    Lines
 //------------------------------------------------------------------------------

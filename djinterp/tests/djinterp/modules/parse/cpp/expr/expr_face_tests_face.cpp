@@ -472,13 +472,13 @@ d_tests_face_term_storage(void)
 
     D_TEST_REQUIRE( (heap.good()) && (heap.size() == 3u) &&
                     (heap.root() == 2u) && (heap.verify()) );
-    D_TEST_REQUIRE( (heap.root_node().is_apply()) &&
-                    (heap.root_node().op() == D_TESTS_FACE_O_ADD) &&
-                    (heap.root_node().size() == 2u) &&
+    D_TEST_REQUIRE( (heap.root_node().is_apply())                  &&
+                    (heap.root_node().op() == D_TESTS_FACE_O_ADD)  &&
+                    (heap.root_node().size() == 2u)                &&
                     (heap.root_node().length() == 5u) );
-    D_TEST_REQUIRE( (heap.root_node().child(0u).is_leaf()) &&
-                    (heap.root_node().child(0u).value() == 7u) &&
-                    (heap.root_node().child(1u).offset() == 4u) &&
+    D_TEST_REQUIRE( (heap.root_node().child(0u).is_leaf())       &&
+                    (heap.root_node().child(0u).value() == 7u)   &&
+                    (heap.root_node().child(1u).offset() == 4u)  &&
                     (!heap.root_node().child(2u).valid()) );
     D_TEST_REQUIRE( (!heap.has_holes()) && (!DNodeView().valid()) );
 
@@ -500,8 +500,8 @@ d_tests_face_term_storage(void)
 
     // cleared
     heap.clear();
-    D_TEST_REQUIRE( (heap.empty()) &&
-                    (heap.root() == D_PARSE_EXPR_NO_NODE) &&
+    D_TEST_REQUIRE( (heap.empty())                         &&
+                    (heap.root() == D_PARSE_EXPR_NO_NODE)  &&
                     (heap.leaf(D_TESTS_FACE_C_NUM, 1u) == 0u) );
 
     return true;
@@ -537,9 +537,9 @@ d_tests_face_term_copies(void)
 
     DTerm b(a);
 
-    D_TEST_REQUIRE( (b.good()) && (b == a) && (b.size() == a.size()) &&
-                    (b.get()->nodes != a.get()->nodes) &&
-                    (b.digest() == a.digest()) &&
+    D_TEST_REQUIRE( (b.good()) && (b == a) && (b.size() == a.size())  &&
+                    (b.get()->nodes != a.get()->nodes)                &&
+                    (b.digest() == a.digest())                        &&
                     (d_tests_face_same_nodes(a.get(), b.get())) );
 
     DTerm c;
@@ -566,8 +566,8 @@ d_tests_face_term_copies(void)
 
     (void)d.leaf(D_TESTS_FACE_C_NUM, 1u);
     copied = d.copy(a, sum);
-    D_TEST_REQUIRE( (copied == 3u) && (d.size() == 4u) &&
-                    (d.equal(copied, a, sum, true)) &&
+    D_TEST_REQUIRE( (copied == 3u) && (d.size() == 4u)  &&
+                    (d.equal(copied, a, sum, true))     &&
                     (d.digest(copied) == a.digest(sum)) );
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
@@ -608,14 +608,14 @@ d_tests_face_signature_building(void)
     const ::dj_parse_expr_op* le  = s.find(D_TESTS_FACE_O_LE);
     const ::dj_parse_expr_op* idx = s.find(D_TESTS_FACE_O_INDEX);
 
-    D_TEST_REQUIRE( (add) && (add->form == D_PARSE_EXPR_FORM_INFIX) &&
-                    (add->precedence == 50) &&
-                    ((add->flags & D_PARSE_EXPR_OP_COMMUTATIVE) != 0u) &&
+    D_TEST_REQUIRE( (add) && (add->form == D_PARSE_EXPR_FORM_INFIX)     &&
+                    (add->precedence == 50)                             &&
+                    ((add->flags & D_PARSE_EXPR_OP_COMMUTATIVE) != 0u)  &&
                     (std::strcmp(add->spelling, "+") == 0) );
     D_TEST_REQUIRE( (le) && (le->assoc == D_PARSE_EXPR_ASSOC_CHAIN) &&
                     (le->join == D_TESTS_FACE_O_AND) );
-    D_TEST_REQUIRE( (idx) && (idx->mixfix.lead == 1u) &&
-                    (idx->mixfix.min_items == 1u) &&
+    D_TEST_REQUIRE( (idx) && (idx->mixfix.lead == 1u)  &&
+                    (idx->mixfix.min_items == 1u)      &&
                     (idx->mixfix.max_items == 2u) );
     D_TEST_REQUIRE(!s.find(999u));
 
@@ -664,8 +664,8 @@ d_tests_face_sources(void)
     DTestsFaceTokens tokens;
     DResult          first = djinterp::parse::expr::parse(s, tokens);
 
-    D_TEST_REQUIRE( (first.ok()) && (first.errors() == 0u) &&
-                    (first.term().root_node().op() == D_TESTS_FACE_O_ADD) &&
+    D_TEST_REQUIRE( (first.ok()) && (first.errors() == 0u)                 &&
+                    (first.term().root_node().op() == D_TESTS_FACE_O_ADD)  &&
                     (first.next().cls == D_PARSE_EXPR_CLASS_END) );
 
     // a callable
@@ -760,11 +760,11 @@ d_tests_face_diagnostics(void)
     const djinterp::parse::expr::DDiagnostic& d =
         r.diagnostics()[r.diag_index()];
 
-    D_TEST_REQUIRE( (d.severity() == D_PARSE_SEVERITY_ERROR) &&
-                    (!d.continuation()) && (d.domain() == r.domain()) &&
-                    (d.code() == r.code()) &&
+    D_TEST_REQUIRE( (d.severity() == D_PARSE_SEVERITY_ERROR)           &&
+                    (!d.continuation()) && (d.domain() == r.domain())  &&
+                    (d.code() == r.code())                             &&
                     (d.message().empty() ==
-                     (D_INTERNAL_PARSE_DIAG_TEXT == 0)) &&
+                     (D_INTERNAL_PARSE_DIAG_TEXT == 0))                &&
                     (d_tests_face_same_span(d.span(), r.span())) );
 
     // its facts, where the build keeps them: "1 +" ends at the input's end
@@ -772,10 +772,10 @@ d_tests_face_diagnostics(void)
     const djinterp::parse::expr::DDiagnosticFact* const at_end =
         d.fact("at_end");
 
-    D_TEST_REQUIRE( (!d.facts().empty()) && (at_end != NULL) &&
+    D_TEST_REQUIRE( (!d.facts().empty()) && (at_end != NULL)      &&
                     (at_end->kind() ==
-                     (re_std::uint8_t)D_PARSE_DIAG_FACT_FLAG) &&
-                    (at_end->flag()) && (at_end->text().empty()) &&
+                     (re_std::uint8_t)D_PARSE_DIAG_FACT_FLAG)     &&
+                    (at_end->flag()) && (at_end->text().empty())  &&
                     (d.fact("no_such_fact") == NULL) );
 #else
     D_TEST_REQUIRE(d.facts().empty());
@@ -783,11 +783,11 @@ d_tests_face_diagnostics(void)
 
     DResult copy = r;
 
-    D_TEST_REQUIRE( (copy.diagnostics().size() == r.diagnostics().size()) &&
+    D_TEST_REQUIRE( (copy.diagnostics().size() == r.diagnostics().size())  &&
                     (copy.diagnostics()[0].message() ==
-                     r.diagnostics()[0].message()) &&
+                     r.diagnostics()[0].message())                         &&
                     (copy.diagnostics()[0].facts().size() ==
-                     r.diagnostics()[0].facts().size()) &&
+                     r.diagnostics()[0].facts().size())                    &&
                     (copy.term() == r.term()) );
 
     // the caller's sink
@@ -803,8 +803,8 @@ d_tests_face_diagnostics(void)
     DResult kept = djinterp::parse::expr::parse(s, scanner.source(), NULL,
                                                 &sink);
 
-    D_TEST_REQUIRE( (!kept.ok()) && (kept.diagnostics().empty()) &&
-                    (sink.count == r.diagnostics().size()) &&
+    D_TEST_REQUIRE( (!kept.ok()) && (kept.diagnostics().empty())  &&
+                    (sink.count == r.diagnostics().size())        &&
                     (kept.diag_index() == r.diag_index()) );
     D_TEST_REQUIRE(std::strcmp(d_parse_diag_message(&sink,
                                                     &sink.items[0]),
@@ -922,9 +922,9 @@ d_tests_face_fold(void)
     DTestsFaceEval    eval(SUM);
     double            value = 0.0;
 
-    D_TEST_REQUIRE( (sum.ok()) &&
+    D_TEST_REQUIRE( (sum.ok())                                       &&
                     (djinterp::parse::expr::fold(sum.term(), sum.root(),
-                                                 eval, value) == 0) &&
+                                                 eval, value) == 0)  &&
                     (value == -5.0) && (eval.calls() == sum.term().size()) );
 
     // a chain's shared operand, once
@@ -949,8 +949,8 @@ d_tests_face_fold(void)
     std::string       left;
 
     D_TEST_REQUIRE( (djinterp::parse::expr::fold(chain.term(), lt.index(),
-                                                 part, left) == 0) &&
-                    (left == "(14 a b)") &&
+                                                 part, left) == 0)  &&
+                    (left == "(14 a b)")                            &&
                     (part.seen()[chain.root()] == 0u) );
 
     // holes, and a root that is no node
@@ -1058,8 +1058,8 @@ d_tests_face_walk(void)
     DTestsFaceVisits stopped(0u, 3u, false);
 
     D_TEST_REQUIRE( (djinterp::parse::expr::walk(r.term(), r.root(),
-                                                 stopped)) &&
-                    (stopped.visits().size() == 9u) &&
+                                                 stopped))  &&
+                    (stopped.visits().size() == 9u)         &&
                     (std::equal(stopped.visits().begin(),
                                 stopped.visits().end(),
                                 reference.begin())) );

@@ -31,8 +31,8 @@
 *
 * OPTIONS
 * -------
-*   None here: a stream's buffer is the caller's wherever the caller gives one
-* (d_ostream_set_buffer).
+*   None: nothing in this header is chosen at run time. A stream's buffer is the
+* caller's wherever the caller gives one (d_ostream_set_buffer).
 *
 * CONFIGURATION
 * -------------
@@ -46,7 +46,7 @@
 * path:      /inc/djinterp/config/c/util/ostream/cfg_ostream.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -180,7 +180,7 @@ TABLE OF CONTENTS
 #if (D_CFG_NORM(D_CFG_OSTREAM_CONSOLE_BACKEND) != D_CFG_OSTREAM_CONSOLE_AUTO)
     #define D_INTERNAL_OSTREAM_CONSOLE                                         \
         D_CFG_NORM(D_CFG_OSTREAM_CONSOLE_BACKEND)
-#elif ( (defined(__STDC_HOSTED__)) &&                                          \
+#elif ( defined(__STDC_HOSTED__) &&                                            \
         (__STDC_HOSTED__ == 0) )
     #define D_INTERNAL_OSTREAM_CONSOLE D_CFG_OSTREAM_CONSOLE_NONE
 #elif ( (D_FILE_BACKEND_IS_NATIVE) &&                                          \

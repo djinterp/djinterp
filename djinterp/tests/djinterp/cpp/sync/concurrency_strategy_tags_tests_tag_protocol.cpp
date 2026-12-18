@@ -124,12 +124,12 @@ tests_self_tagging_is_detected
 bool tests_self_tagging_is_detected()
 {
     D_CONSTEXPR bool detected =
-        ( has_strategy_tag<mock_none>::value   &&
-          has_strategy_tag<mock_locked>::value &&
-          has_strategy_tag<mock_cow>::value    &&
-          has_strategy_tag<mock_rcu>::value    &&
-          has_strategy_tag<mock_atomic>::value &&
-          has_strategy_tag<mock_hazard>::value &&
+        ( has_strategy_tag<mock_none>::value    &&
+          has_strategy_tag<mock_locked>::value  &&
+          has_strategy_tag<mock_cow>::value     &&
+          has_strategy_tag<mock_rcu>::value     &&
+          has_strategy_tag<mock_atomic>::value  &&
+          has_strategy_tag<mock_hazard>::value  &&
           has_strategy_tag<mock_hybrid>::value );
 
     static_assert(detected,
@@ -150,17 +150,17 @@ bool tests_the_declared_tag_is_recovered()
 {
     D_CONSTEXPR bool recovered =
         ( std::is_same<strategy_tag_of_t<mock_none>,
-                       DNoneStrategyTag>::value   &&
+                       DNoneStrategyTag>::value    &&
           std::is_same<strategy_tag_of_t<mock_locked>,
-                       DLockedStrategyTag>::value &&
+                       DLockedStrategyTag>::value  &&
           std::is_same<strategy_tag_of_t<mock_cow>,
-                       DCowStrategyTag>::value    &&
+                       DCowStrategyTag>::value     &&
           std::is_same<strategy_tag_of_t<mock_rcu>,
-                       DRcuStrategyTag>::value    &&
+                       DRcuStrategyTag>::value     &&
           std::is_same<strategy_tag_of_t<mock_atomic>,
-                       DAtomicStrategyTag>::value &&
+                       DAtomicStrategyTag>::value  &&
           std::is_same<strategy_tag_of_t<mock_hazard>,
-                       DHazardStrategyTag>::value &&
+                       DHazardStrategyTag>::value  &&
           std::is_same<strategy_tag_of_t<mock_hybrid>,
                        DHybridStrategyTag>::value );
 
@@ -181,22 +181,22 @@ tests_every_tag_is_declarable
 bool tests_every_tag_is_declarable()
 {
     const bool end_to_end =
-        ( (dispatch_on(strategy_tag_of_t<mock_none>())   == 0) &&
-          (dispatch_on(strategy_tag_of_t<mock_locked>()) == 1) &&
-          (dispatch_on(strategy_tag_of_t<mock_cow>())    == 2) &&
-          (dispatch_on(strategy_tag_of_t<mock_rcu>())    == 3) &&
-          (dispatch_on(strategy_tag_of_t<mock_atomic>()) == 4) &&
-          (dispatch_on(strategy_tag_of_t<mock_hazard>()) == 5) &&
+        ( (dispatch_on(strategy_tag_of_t<mock_none>())   == 0)  &&
+          (dispatch_on(strategy_tag_of_t<mock_locked>()) == 1)  &&
+          (dispatch_on(strategy_tag_of_t<mock_cow>())    == 2)  &&
+          (dispatch_on(strategy_tag_of_t<mock_rcu>())    == 3)  &&
+          (dispatch_on(strategy_tag_of_t<mock_atomic>()) == 4)  &&
+          (dispatch_on(strategy_tag_of_t<mock_hazard>()) == 5)  &&
           (dispatch_on(strategy_tag_of_t<mock_hybrid>()) == 6) );
 
     // and every tag recovered through the protocol is one of the seven
     D_CONSTEXPR bool all_known =
-        ( is_strategy_tag<strategy_tag_of_t<mock_none>>::value   &&
-          is_strategy_tag<strategy_tag_of_t<mock_locked>>::value &&
-          is_strategy_tag<strategy_tag_of_t<mock_cow>>::value    &&
-          is_strategy_tag<strategy_tag_of_t<mock_rcu>>::value    &&
-          is_strategy_tag<strategy_tag_of_t<mock_atomic>>::value &&
-          is_strategy_tag<strategy_tag_of_t<mock_hazard>>::value &&
+        ( is_strategy_tag<strategy_tag_of_t<mock_none>>::value    &&
+          is_strategy_tag<strategy_tag_of_t<mock_locked>>::value  &&
+          is_strategy_tag<strategy_tag_of_t<mock_cow>>::value     &&
+          is_strategy_tag<strategy_tag_of_t<mock_rcu>>::value     &&
+          is_strategy_tag<strategy_tag_of_t<mock_atomic>>::value  &&
+          is_strategy_tag<strategy_tag_of_t<mock_hazard>>::value  &&
           is_strategy_tag<strategy_tag_of_t<mock_hybrid>>::value );
 
     return (end_to_end && all_known);
@@ -213,8 +213,8 @@ tests_untagged_types_are_not_detected
 bool tests_untagged_types_are_not_detected()
 {
     D_CONSTEXPR bool not_detected =
-        ( !has_strategy_tag<mock_untagged>::value      &&
-          !has_strategy_tag<DCowStrategyTag>::value    &&
+        ( !has_strategy_tag<mock_untagged>::value    &&
+          !has_strategy_tag<DCowStrategyTag>::value  &&
           !has_strategy_tag<DHybridStrategyTag>::value );
 
     static_assert(not_detected,
@@ -355,10 +355,10 @@ tests_a_template_can_self_tag
 bool tests_a_template_can_self_tag()
 {
     D_CONSTEXPR bool instantiations_detected =
-        ( has_strategy_tag<template_tagged<int>>::value    &&
-          has_strategy_tag<template_tagged<double>>::value &&
+        ( has_strategy_tag<template_tagged<int>>::value     &&
+          has_strategy_tag<template_tagged<double>>::value  &&
           std::is_same<strategy_tag_of_t<template_tagged<int>>,
-                       DAtomicStrategyTag>::value         &&
+                       DAtomicStrategyTag>::value           &&
           std::is_same<strategy_tag_of_t<template_tagged<double>>,
                        DAtomicStrategyTag>::value );
 
@@ -427,8 +427,8 @@ bool tests_detection_after_decay()
     static_assert(decay_recovers,
                   "std::decay must recover the tagged class from a reference");
 
-    return ( references_and_pointers_are_not_classes &&
-             cv_survives                             &&
+    return ( references_and_pointers_are_not_classes  &&
+             cv_survives                              &&
              decay_recovers );
 }
 

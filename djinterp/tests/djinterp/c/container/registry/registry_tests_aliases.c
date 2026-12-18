@@ -289,10 +289,10 @@ d_tests_registry_add_aliases(
                                    "aliases_batch_lookup",
                                    ( (d_container_yes(d_registry_get(reg,
                                                                      "a",
-                                                                     &got))) &&
+                                                                     &got)))  &&
                                      (d_container_yes(d_registry_get(reg,
                                                                      "al",
-                                                                     &got))) &&
+                                                                     &got)))  &&
                                      (d_container_yes(d_registry_get(reg,
                                                                      "alp",
                                                                      &got))) ),

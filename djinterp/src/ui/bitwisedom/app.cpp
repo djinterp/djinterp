@@ -715,8 +715,8 @@ app::app(
     std::string text;
     std::string error;
 
-    if ( (!m_preferences.empty())                  &&
-         (ImGui::GetCurrentContext() != nullptr)   &&
+    if ( (!m_preferences.empty())                 &&
+         (ImGui::GetCurrentContext() != nullptr)  &&
          (read_file(m_preferences, text, error)) )
     {
         const std::string kept = readable(text);
@@ -972,12 +972,12 @@ bool app::restore_session()
     std::string error;
     DJsonValue  root;
 
-    if ( (m_session.empty())                                      ||
-         (!m_shell.prefs.restore)                                 ||
-         (!read_file(m_session, text, error))                     ||
-         (!parse_json(text, root, error))                         ||
-         (root.type != DJsonType::object)                         ||
-         (root.find("format") == nullptr)                         ||
+    if ( (m_session.empty())                   ||
+         (!m_shell.prefs.restore)              ||
+         (!read_file(m_session, text, error))  ||
+         (!parse_json(text, root, error))      ||
+         (root.type != DJsonType::object)      ||
+         (root.find("format") == nullptr)      ||
          (root.find("format")->as_string("") != SESSION_FORMAT) )
     {
         return false;
@@ -986,9 +986,9 @@ bool app::restore_session()
     const DJsonValue* sheets = root.find("documents");
     const DJsonValue* spaces = root.find("workspaces");
 
-    if ( (sheets == nullptr)                  ||
-         (spaces == nullptr)                  ||
-         (sheets->type != DJsonType::array)   ||
+    if ( (sheets == nullptr)                 ||
+         (spaces == nullptr)                 ||
+         (sheets->type != DJsonType::array)  ||
          (spaces->type != DJsonType::array) )
     {
         return false;
@@ -1086,8 +1086,8 @@ bool app::restore_session()
 
         // a sheet saved, and unchanged since, is its file's - which may
         // have changed while the window was closed
-        if ( (!ui.dirty)         &&
-             (!ui.browsing)      &&
+        if ( (!ui.dirty)     &&
+             (!ui.browsing)  &&
              (!ui.file.empty()) )
         {
             std::string body;
@@ -1442,8 +1442,8 @@ void app::activate(
 
     workspace* holder = holding(_id);
 
-    if ( (found == m_doc)                       &&
-         (holder == &current())                 &&
+    if ( (found == m_doc)        &&
+         (holder == &current())  &&
          (current().active == _id) )
     {
         return;
@@ -1564,8 +1564,8 @@ void app::move_document(
 {
     workspace* from = holding(_document);
 
-    if ( (from == nullptr) ||
-         (_index >= m_shell.workspaces.size()) ||
+    if ( (from == nullptr)                      ||
+         (_index >= m_shell.workspaces.size())  ||
          (&m_shell.workspaces[_index] == from) )
     {
         return;
@@ -2027,8 +2027,8 @@ void app::frame()
         }
     }
 
-    if ( (m_built != doc().version)       ||
-         (m_built_doc != doc().id)        ||
+    if ( (m_built != doc().version)  ||
+         (m_built_doc != doc().id)   ||
          (m_built_shell != m_shell.version) )
     {
         std::vector<const model*> here;
@@ -2098,16 +2098,16 @@ void app::frame()
     // a menu opened, a field focused, the columns fitted, a window brought
     // to the front, documents docked afresh and a layout built again are
     // so for one frame only; an arrangement, until it is made
-    const bool drawn = ( (m_built == doc().version)          &&
-                         (m_built_doc == doc().id)           &&
+    const bool drawn = ( (m_built == doc().version)  &&
+                         (m_built_doc == doc().id)   &&
                          (m_built_shell == m_shell.version) );
 
     if ( (drawn) &&
-         ( (doc().ui.menu_open)         ||
-           (doc().ui.rename_focus)      ||
-           (doc().ui.adding_focus)      ||
-           (doc().ui.file_rename_focus) ||
-           (doc().ui.definition_raise)  ||
+         ( (doc().ui.menu_open)          ||
+           (doc().ui.rename_focus)       ||
+           (doc().ui.adding_focus)       ||
+           (doc().ui.file_rename_focus)  ||
+           (doc().ui.definition_raise)   ||
            (doc().ui.fit_columns) ) )
     {
         doc().ui.menu_open         = false;
@@ -2120,9 +2120,9 @@ void app::frame()
     }
 
     workspace& here = current();
-    const bool asked = ( (!here.placed.empty())                      ||
-                         (here.reset)                                ||
-                         (here.raise != 0)                           ||
+    const bool asked = ( (!here.placed.empty())  ||
+                         (here.reset)            ||
+                         (here.raise != 0)       ||
                          (std::find(here.focus.begin(),
                                     here.focus.end(),
                                     true) != here.focus.end()) );
@@ -2924,12 +2924,12 @@ void app::apply(
         const auto                found  = std::find(pinned.begin(),
                                                      pinned.end(),
                                                      key);
-        const bool                pin    = payload.as_bool(
-                                               "value",
-                                               found == pinned.end());
+        const bool                pin    =
+            payload.as_bool("value",
+                            found == pinned.end());
 
-        if ( (pin) &&
-             (found == pinned.end()) &&
+        if ( (pin)                    &&
+             (found == pinned.end())  &&
              (!key.empty()) )
         {
             pinned.push_back(key);
@@ -3199,8 +3199,8 @@ bool app::apply_shell(
         m_shell.focused = payload.as_string("target", "");
     }
     // ---------------------------------------------------------- tool windows
-    else if ( (kind == "tool.open")  ||
-              (kind == "tool.close") ||
+    else if ( (kind == "tool.open")   ||
+              (kind == "tool.close")  ||
               (kind == "tool.toggle") )
     {
         const int  index = static_cast<int>(
@@ -3274,9 +3274,9 @@ bool app::apply_shell(
     {
         const tool which = (kind == "view.symbols") ? tool::symbols
                                                     : tool::inspector;
-        const bool open  = payload.as_bool(
-            "value",
-            !current().tools[static_cast<std::size_t>(which)]);
+        const bool open  =
+            payload.as_bool("value",
+                            !current().tools[static_cast<std::size_t>(which)]);
 
         tool_to(which, open, open);
     }
@@ -4018,8 +4018,8 @@ void app::cursor_to(
     {
         const int id = static_cast<int>(_id);
 
-        if ( (id > 0) &&
-             (find_row(doc().doc, id) != nullptr) &&
+        if ( (id > 0)                              &&
+             (find_row(doc().doc, id) != nullptr)  &&
              (std::find(covered.begin(), covered.end(), id) ==
               covered.end()) )
         {
@@ -4082,9 +4082,9 @@ void app::cursor_to(
     const bool one  = ( (ui.from_row == ui.to_row) &&
                         (ui.from_column == ui.to_column) );
 
-    if ( (!one)            &&
-         (low >= 0)        &&
-         (high >= low)     &&
+    if ( (!one)         &&
+         (low >= 0)     &&
+         (high >= low)  &&
          (!covered.empty()) )
     {
         ui.grid_rect_rows = covered;
@@ -4152,8 +4152,8 @@ void app::add_row(
                 const std::vector<int> ranges = range_choices(doc().doc);
 
                 // the selected range, else the last range in the sheet
-                if ( (selected != nullptr) &&
-                     (selected->kind == DRowKind::symbol) &&
+                if ( (selected != nullptr)                 &&
+                     (selected->kind == DRowKind::symbol)  &&
                      (selected->def == DDefKind::range) )
                 {
                     made.field = selected->id;
@@ -4524,8 +4524,8 @@ void write_field(
             std::clamp<long>(number, 0, DEF_KIND_COUNT - 1));
 
         // a value with nowhere to go takes the last range
-        if ( (r.def == DDefKind::field_value) &&
-             (r.field == 0)                   &&
+        if ( (r.def == DDefKind::field_value)  &&
+             (r.field == 0)                    &&
              (!ranges.empty()) )
         {
             r.field = ranges.back();
@@ -4592,11 +4592,10 @@ void write_field(
     else if (field == "colour")
     {
         r.transparent = false;
-        r.colour = make_rgba(
-            static_cast<float>(_payload.as_double("r", 1.0)),
-            static_cast<float>(_payload.as_double("g", 1.0)),
-            static_cast<float>(_payload.as_double("b", 1.0)),
-            static_cast<float>(_payload.as_double("a", 1.0)));
+        r.colour = make_rgba(static_cast<float>(_payload.as_double("r", 1.0)),
+                             static_cast<float>(_payload.as_double("g", 1.0)),
+                             static_cast<float>(_payload.as_double("b", 1.0)),
+                             static_cast<float>(_payload.as_double("a", 1.0)));
     }
 
     return;
@@ -4648,10 +4647,10 @@ void app::grid_toggle(
     const DRow*         source   = find_row(doc().doc, _id);
     const DResolvedRow* resolved = doc().res.find(_id);
 
-    if ( (source == nullptr)                  ||
-         (resolved == nullptr)                ||
-         (source->kind != DRowKind::symbol)   ||
-         (_bit < 0)                           ||
+    if ( (source == nullptr)                 ||
+         (resolved == nullptr)               ||
+         (source->kind != DRowKind::symbol)  ||
+         (_bit < 0)                          ||
          (_bit >= doc().doc.width) )
     {
         return;
@@ -4735,8 +4734,8 @@ void app::grid_span(
     const int   low    = std::min(_low, _high);
     const int   high   = std::max(_low, _high);
 
-    if ( (source == nullptr) ||
-         (low < 0)           ||
+    if ( (source == nullptr)  ||
+         (low < 0)            ||
          (high >= doc().doc.width) )
     {
         return;
@@ -4916,13 +4915,13 @@ void app::note_action(
     const ::djinterp::option_value* target = _event.payload.find("target");
 
     // the same action again, on the same target: one more time
-    if ( (!actions.empty())                      &&
-         (actions.back().kind == _event.kind)    &&
-         (actions.back().sheet == sheet)         &&
+    if ( (!actions.empty())                    &&
+         (actions.back().kind == _event.kind)  &&
+         (actions.back().sheet == sheet)       &&
          ( (actions.back().detail == detail)  ||
-           ( (target != nullptr) &&
+           ( (target != nullptr)  &&
              (detail.find("target " + value_text(*target)) !=
-              std::string::npos) &&
+              std::string::npos)  &&
              (actions.back().detail.find("target " + value_text(*target)) !=
               std::string::npos) ) ) )
     {
@@ -5030,8 +5029,8 @@ void app::node_edit(
                 const DRow*            holder = find_row(doc().doc,
                                                          n.parent);
 
-                made.field = ( (holder != nullptr)                    &&
-                               (holder->kind == DRowKind::symbol)     &&
+                made.field = ( (holder != nullptr)                 &&
+                               (holder->kind == DRowKind::symbol)  &&
                                (holder->def == DDefKind::range) )
                                  ? holder->id
                                  : (ranges.empty() ? 0 : ranges.back());
@@ -5069,12 +5068,12 @@ void app::node_edit(
     {
         write_field(n.draft, field, payload, doc().doc, doc().res);
 
-        n.bits_set = ( (n.bits_set)              ||
-                       (field == "bit")          ||
-                       (field == "lsb")          ||
-                       (field == "width")        ||
-                       (field == "msb")          ||
-                       (field == "byte_low")     ||
+        n.bits_set = ( (n.bits_set)           ||
+                       (field == "bit")       ||
+                       (field == "lsb")       ||
+                       (field == "width")     ||
+                       (field == "msb")       ||
+                       (field == "byte_low")  ||
                        (field == "byte_high") );
     }
 
@@ -5485,9 +5484,9 @@ void app::display_edit(
     const long choice = payload.as_long("value", 0);
     const int  value  = (choice == 1) ? 1 : ( (choice == 2) ? 0 : -1 );
 
-    if ( (index < 0) ||
-         (static_cast<std::size_t>(index) >= doc().doc.grid.rules.size()) ||
-         (part < 0) ||
+    if ( (index < 0)                                                       ||
+         (static_cast<std::size_t>(index) >= doc().doc.grid.rules.size())  ||
+         (part < 0)                                                        ||
          (part >= SHOWN_PART_COUNT) )
     {
         return;
@@ -5504,8 +5503,8 @@ void app::display_edit(
              // a rule left setting nothing goes
              const DDisplayRule& each = rules[static_cast<std::size_t>(index)];
 
-             if ( (each.digits < 0) &&
-                  (each.names < 0)  &&
+             if ( (each.digits < 0)  &&
+                  (each.names < 0)   &&
                   (each.colour < 0) )
              {
                  rules.erase(rules.begin() + index);
@@ -5559,8 +5558,8 @@ void app::segment_edit(
         int         msb      = std::min(7, doc().doc.width - 1);
 
         // a selected range gives the new segment its bits
-        if ( (selected != nullptr) &&
-             (selected->kind == DRowKind::symbol) &&
+        if ( (selected != nullptr)                 &&
+             (selected->kind == DRowKind::symbol)  &&
              (selected->def == DDefKind::range) )
         {
             lsb = selected->lsb;
@@ -5643,11 +5642,11 @@ void app::segment_edit(
              }
              else if (field == "colour")
              {
-                 segment.colour = make_rgba(
-                     static_cast<float>(payload.as_double("r", 1.0)),
-                     static_cast<float>(payload.as_double("g", 1.0)),
-                     static_cast<float>(payload.as_double("b", 1.0)),
-                     static_cast<float>(payload.as_double("a", 1.0)));
+                 segment.colour =
+                     make_rgba(static_cast<float>(payload.as_double("r", 1.0)),
+                               static_cast<float>(payload.as_double("g", 1.0)),
+                               static_cast<float>(payload.as_double("b", 1.0)),
+                               static_cast<float>(payload.as_double("a", 1.0)));
              }
          });
 
@@ -5850,9 +5849,9 @@ void app::open_file(
         return;
     }
 
-    if ( (!doc().ui.pristine)        &&
-         (!doc().ui.browsing)        &&
-         (!doc().ui.file.empty())    &&
+    if ( (!doc().ui.pristine)      &&
+         (!doc().ui.browsing)      &&
+         (!doc().ui.file.empty())  &&
          (doc().ui.path != doc().ui.file) )
     {
         doc().ui.path = doc().ui.file;
@@ -5907,9 +5906,8 @@ void app::save_file(
     file_parts(path, name, stem, extension);
     if (extension != "json") path += ".bitwisedom.json";
 
-    const std::string header_path =
-        directory_of(path) + json_stem(path) +
-        ((kind == 1) ? ".hpp" : ".h");
+    const std::string header_path = directory_of(path) + json_stem(path) +
+                                    ((kind == 1) ? ".hpp" : ".h");
 
     // The companion's extension is part of the saved document settings.
     doc().doc.gen.file_name = json_stem(path) +
@@ -6109,8 +6107,8 @@ void app::rename_file(
 
     std::string name = _text.substr(first, last - first + 1);
 
-    if ( (name.find_first_of("/\\<>:\"|?*") != std::string::npos) ||
-         (name == ".") ||
+    if ( (name.find_first_of("/\\<>:\"|?*") != std::string::npos)  ||
+         (name == ".")                                             ||
          (name == "..") )
     {
         status("'" + name + "' is not a file's name: no folders, and none "
@@ -6993,8 +6991,8 @@ void app::finish_segment_rename(
     doc().ui.renaming_segment = -1;
     ++doc().version;
 
-    if ( (index < 0) ||
-         (static_cast<std::size_t>(index) >= doc().doc.segments.size()) ||
+    if ( (index < 0)                                                     ||
+         (static_cast<std::size_t>(index) >= doc().doc.segments.size())  ||
          (doc().doc.segments[static_cast<std::size_t>(index)].name ==
           _text) )
     {
@@ -7116,10 +7114,10 @@ void app::import_code_text(
 
     file_parts(_path, name, stem, extension);
 
-    const bool cpp_file = ( (extension == "hpp") || (extension == "hh")  ||
-                            (extension == "hxx") || (extension == "h++") ||
-                            (extension == "cpp") || (extension == "cc")  ||
-                            (extension == "cxx") || (extension == "ipp") ||
+    const bool cpp_file = ( (extension == "hpp") || (extension == "hh")   ||
+                            (extension == "hxx") || (extension == "h++")  ||
+                            (extension == "cpp") || (extension == "cc")   ||
+                            (extension == "cxx") || (extension == "ipp")  ||
                             (extension == "inl") );
     const bool header   = ( (cpp_file) ||
                             (extension == "h") );

@@ -1525,9 +1525,9 @@ d_tests_arg_parser_vector_kept(
         ((_flags & D_ARG_ARGS_COPY) != 0u);
 
     // each extra borrowed, or each copied, as asked
-    if ( (status != D_ARG_OK)      ||
+    if ( (status != D_ARG_OK)       ||
          ( (copy) &&
-           (alias.borrowed > 0u) ) ||
+           (alias.borrowed > 0u) )  ||
          ( (!copy) &&
            (alias.copied > 0u) ) )
     {
@@ -4570,10 +4570,10 @@ d_tests_arg_parser_nulls_empty(
                                      d_tests_arg_parser_nulls_bytes,
                                      &bytes);
 
-    return ( (status == D_ARG_OK)                        &&
+    return ( (status == D_ARG_OK)                         &&
              (d_arg_command_remaining_size(&_run->parser.command,
-                                           false) == 1u) &&
-             (each == D_ARG_OK)                          &&
+                                           false) == 1u)  &&
+             (each == D_ARG_OK)                           &&
              (bytes == 0u) );
 }
 
@@ -4613,14 +4613,14 @@ d_tests_arg_parser_nulls_parsed(void)
     const bool                   nothing =
         ( (d_arg_parser_parse(&run.parser,
                               0,
-                              NULL) == D_ARG_OK)       &&
+                              NULL) == D_ARG_OK)        &&
           (d_arg_parser_parse_args(&run.parser,
                                    NULL,
                                    0u,
-                                   0u) == D_ARG_OK)    &&
+                                   0u) == D_ARG_OK)     &&
           (d_arg_parser_parse_line(&run.parser,
                                    none,
-                                   false) == D_ARG_OK) &&
+                                   false) == D_ARG_OK)  &&
           (d_arg_parser_parse_line(&run.parser,
                                    none,
                                    true) == D_ARG_OK) );
@@ -4632,11 +4632,11 @@ d_tests_arg_parser_nulls_parsed(void)
 
     d_tests_arg_end(&run);
 
-    return ( (app != NULL)       &&
-             (alone == D_ARG_OK) &&
-             (refused)           &&
-             (kept)              &&
-             (nothing)           &&
+    return ( (app != NULL)        &&
+             (alone == D_ARG_OK)  &&
+             (refused)            &&
+             (kept)               &&
+             (nothing)            &&
              (empty) );
 }
 

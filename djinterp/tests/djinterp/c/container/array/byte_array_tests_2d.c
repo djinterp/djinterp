@@ -69,16 +69,16 @@ d_tests_byte_array_2d_basic(
     // test 4: first row data
     result &= D_TEST_CHECK_MSG(_suite,
                                "byte_array_2d_basic_row0",
-                               ( (arr[2] == 1) &&
-                                 (arr[3] == 2) &&
+                               ( (arr[2] == 1)  &&
+                                 (arr[3] == 2)  &&
                                  (arr[4] == 3) ),
                                "D_BYTE_ARRAY_2D first row data correct");
 
     // test 5: second row data
     result &= D_TEST_CHECK_MSG(_suite,
                                "byte_array_2d_basic_row1",
-                               ( (arr[5] == 4) &&
-                                 (arr[6] == 5) &&
+                               ( (arr[5] == 4)  &&
+                                 (arr[6] == 5)  &&
                                  (arr[7] == 6) ),
                                "D_BYTE_ARRAY_2D second row data correct");
 
@@ -131,9 +131,9 @@ d_tests_byte_array_2d_layout(
 
     result &= D_TEST_CHECK_MSG(_suite,
                                "byte_array_2d_2x2_data",
-                               ( (arr1[2] == 0xAA) &&
-                                 (arr1[3] == 0xBB) &&
-                                 (arr1[4] == 0xCC) &&
+                               ( (arr1[2] == 0xAA)  &&
+                                 (arr1[3] == 0xBB)  &&
+                                 (arr1[4] == 0xCC)  &&
                                  (arr1[5] == 0xDD) ),
                                "D_BYTE_ARRAY_2D 2x2 data correct");
 
@@ -153,11 +153,11 @@ d_tests_byte_array_2d_layout(
     // row-major order: row0, row1, row2
     result &= D_TEST_CHECK_MSG(_suite,
                                "byte_array_2d_three_rows_data",
-                               ( (arr2[2] == 1) &&
-                                 (arr2[3] == 2) &&
-                                 (arr2[4] == 3) &&
-                                 (arr2[5] == 4) &&
-                                 (arr2[6] == 5) &&
+                               ( (arr2[2] == 1)  &&
+                                 (arr2[3] == 2)  &&
+                                 (arr2[4] == 3)  &&
+                                 (arr2[5] == 4)  &&
+                                 (arr2[6] == 5)  &&
                                  (arr2[7] == 6) ),
                                "D_BYTE_ARRAY_2D row-major data order");
 
@@ -177,9 +177,9 @@ d_tests_byte_array_2d_layout(
     // first row data
     result &= D_TEST_CHECK_MSG(_suite,
                                "byte_array_2d_more_cols_row0",
-                               ( (arr3[2] == 0x12) &&
-                                 (arr3[3] == 0x34) &&
-                                 (arr3[4] == 0x56) &&
+                               ( (arr3[2] == 0x12)  &&
+                                 (arr3[3] == 0x34)  &&
+                                 (arr3[4] == 0x56)  &&
                                  (arr3[5] == 0x78) ),
                                "D_BYTE_ARRAY_2D first row data correct");
 
@@ -248,11 +248,11 @@ d_tests_byte_array_2d_ex(
     // data starts at offset 4
     result &= D_TEST_CHECK_MSG(_suite,
                                "byte_array_2d_ex_data",
-                               ( (arr1[4] == 1) &&
-                                 (arr1[5] == 2) &&
-                                 (arr1[6] == 3) &&
-                                 (arr1[7] == 4) &&
-                                 (arr1[8] == 5) &&
+                               ( (arr1[4] == 1)  &&
+                                 (arr1[5] == 2)  &&
+                                 (arr1[6] == 3)  &&
+                                 (arr1[7] == 4)  &&
+                                 (arr1[8] == 5)  &&
                                  (arr1[9] == 6) ),
                                "D_BYTE_ARRAY_2D_EX data correct");
 
@@ -293,9 +293,9 @@ d_tests_byte_array_2d_ex(
     // row count = 2 as 4-byte: {0x02, 0x00, 0x00, 0x00}
     result &= D_TEST_CHECK_MSG(_suite,
                                "byte_array_2d_ex_4byte_row",
-                               ( (arr3[0] == 0x02) &&
-                                 (arr3[1] == 0x00) &&
-                                 (arr3[2] == 0x00) &&
+                               ( (arr3[0] == 0x02)  &&
+                                 (arr3[1] == 0x00)  &&
+                                 (arr3[2] == 0x00)  &&
                                  (arr3[3] == 0x00) ),
                                "D_BYTE_ARRAY_2D_EX row count as 4-byte");
 
@@ -309,9 +309,9 @@ d_tests_byte_array_2d_ex(
     // data at offset 5
     result &= D_TEST_CHECK_MSG(_suite,
                                "byte_array_2d_ex_data_offset",
-                               ( (arr3[5] == 0xAA) &&
-                                 (arr3[6] == 0xBB) &&
-                                 (arr3[7] == 0xCC) &&
+                               ( (arr3[5] == 0xAA)  &&
+                                 (arr3[6] == 0xBB)  &&
+                                 (arr3[7] == 0xCC)  &&
                                  (arr3[8] == 0xDD) ),
                                "D_BYTE_ARRAY_2D_EX data at correct offset");
 

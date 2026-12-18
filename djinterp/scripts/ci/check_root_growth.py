@@ -14,12 +14,17 @@
 # namespaces and namespace aliases, its type aliases and its types - and
 # fails when the tree's root lacks one of them.
 #   A declaration removed on purpose is named with --allow, in the commit
-# that removes it.
+# that removes it: with --from-log, each "--allow NAME" a message of the
+# commits after REV writes is allowed as if given here, so CI's run over a
+# push passes the removals its commits name, and no other.
 #
 #   usage:   python3 scripts/ci/check_root_growth.py [--base REV]
 #                                                    [--allow NAME ...]
+#                                                    [--from-log]
 #   options: --base REV     the revision to compare with (default HEAD)
 #            --allow NAME   a declaration the tree may lack (repeat)
+#            --from-log     also each NAME the messages of REV..HEAD give
+#                           as "--allow NAME"
 #            --tree DIR     the tree to check (default: the one this script
 #                           is in); REV is read from its repository
 #   exit:    0 when each root declares everything it declared at REV; 1 when
@@ -29,7 +34,7 @@
 # path:      /scripts/ci/check_root_growth.py
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-#                                                            revised: 2026.11.05
+#                                                            revised: 2026.12.17
 #*******************************************************************************
 import argparse
 import os
@@ -74,6 +79,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--base', default='HEAD')
     parser.add_argument('--allow', action='append', default=[])
+    parser.add_argument('--from-log', action='store_true')
     parser.add_argument('--tree')
     options = parser.parse_args()
 
@@ -85,6 +91,21 @@ def main():
         print('check_root_growth.py: not in a git repository: %s' %
               prefix.stderr.strip(), file=sys.stderr)
         return 2
+
+    if options.from_log:
+        log = subprocess.run(['git', 'log', '--format=%B',
+                              '%s..HEAD' % options.base], cwd=tree,
+                             stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                             universal_newlines=True)
+        if log.returncode != 0:
+            print('check_root_growth.py: no log from %s: %s' % (
+                options.base, log.stderr.strip()), file=sys.stderr)
+            return 2
+        named = re.findall(r'--allow\s+(\w+)', log.stdout)
+        for name in named:
+            print('NOTE %s: removed on purpose, as a commit after %s says'
+                  % (name, options.base))
+        options.allow += named
 
     lost_any = False
     for root in ROOTS:

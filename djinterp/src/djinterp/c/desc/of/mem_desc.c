@@ -1042,8 +1042,8 @@ d_internal_mem_desc_arena_plan(
     }
 
     // a caller's buffer is its one region, whatever its source is
-    if ( (_ring >= D_DESC_RING_DETAILED)                       &&
-         ((arena->flags & D_ARENA_FLAG_FOREIGN_HEAD) == 0u)    &&
+    if ( (_ring >= D_DESC_RING_DETAILED)                     &&
+         ((arena->flags & D_ARENA_FLAG_FOREIGN_HEAD) == 0u)  &&
          (d_internal_mem_desc_source_name(&arena->source) != NULL) )
     {
         bits |= D_MEM_DESC_ARENA_IF_NAMED;

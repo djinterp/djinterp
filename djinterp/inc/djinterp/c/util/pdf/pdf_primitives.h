@@ -53,17 +53,17 @@
 *
 * OPTIONS
 * -------
-*   None: these are values.
+*   None: nothing in this header is chosen at run time. These are values.
 *
 * CONFIGURATION
 * -------------
-*   None.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/c/util/pdf/pdf_primitives.h
 * link(s):   ch-pdf.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.09
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

@@ -914,10 +914,10 @@ d_libc_decimal_bits(
 {
     const int exp10 = _a->dp - _a->nd;
 
-    if ( (_a->nd > 0) &&
-         (_a->nd <= 15) &&
-         (!_a->trunc) &&
-         (exp10 >= -22) &&
+    if ( (_a->nd > 0)    &&
+         (_a->nd <= 15)  &&
+         (!_a->trunc)    &&
+         (exp10 >= -22)  &&
          (exp10 <= 22) )
     {
         uint64_t mant = 0u;

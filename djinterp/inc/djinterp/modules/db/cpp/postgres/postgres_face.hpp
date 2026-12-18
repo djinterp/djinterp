@@ -46,12 +46,10 @@
 *     }
 * face::rows (db_face.hpp) holds the rows a query or a statement returned.
 * Finalize a statement before closing its connection.
-*   The members that forward are generated, by scripts/gen_db_face.py from the
-* layer's prototypes and scripts/db_face/postgres_face.hpp.in, and keep the C
-* functions' contracts, in the headers each part names; those written by
-* hand in the template - the ones that connect, close or hand over the
-* connection or the statement, and result_sqlstate - carry their own. Edit
-* the template, not this file.
+*   The members that forward keep the C functions' contracts, in the headers
+* each part names; the ones that connect, close or hand over the connection or
+* the statement, and result_sqlstate, carry their own. Each is written by
+* hand.
 *
 * HOW TO USE
 * ----------
@@ -1234,11 +1232,11 @@ public:
     ) D_NOEXCEPT
     {
         struct pg_conn* made   = D_NULLPTR;
-        const int       result = d_postgres_connect_string_start(
-                                     _conninfo.c_str(),
-                                     &made,
-                                     &_pending,
-                                     D_NULLPTR);
+        const int       result =
+            d_postgres_connect_string_start(_conninfo.c_str(),
+                                            &made,
+                                            &_pending,
+                                            D_NULLPTR);
 
         return m_take_started(result, made);
     }
@@ -1264,11 +1262,11 @@ public:
     ) D_NOEXCEPT
     {
         struct pg_conn* made   = D_NULLPTR;
-        const int       result = d_postgres_connect_string_start(
-                                     _conninfo.c_str(),
-                                     &made,
-                                     &_pending,
-                                     _message.out());
+        const int       result =
+            d_postgres_connect_string_start(_conninfo.c_str(),
+                                            &made,
+                                            &_pending,
+                                            _message.out());
 
         return m_take_started(result, made);
     }
@@ -1298,14 +1296,14 @@ public:
     ) D_NOEXCEPT
     {
         struct pg_conn* made   = D_NULLPTR;
-        const int       result = d_postgres_connect_with_start(
-                                     _conninfo.c_str(),
-                                     _keywords,
-                                     _values,
-                                     _count,
-                                     &made,
-                                     &_pending,
-                                     D_NULLPTR);
+        const int       result =
+            d_postgres_connect_with_start(_conninfo.c_str(),
+                                          _keywords,
+                                          _values,
+                                          _count,
+                                          &made,
+                                          &_pending,
+                                          D_NULLPTR);
 
         return m_take_started(result, made);
     }
@@ -1338,14 +1336,14 @@ public:
     ) D_NOEXCEPT
     {
         struct pg_conn* made   = D_NULLPTR;
-        const int       result = d_postgres_connect_with_start(
-                                     _conninfo.c_str(),
-                                     _keywords,
-                                     _values,
-                                     _count,
-                                     &made,
-                                     &_pending,
-                                     _message.out());
+        const int       result =
+            d_postgres_connect_with_start(_conninfo.c_str(),
+                                          _keywords,
+                                          _values,
+                                          _count,
+                                          &made,
+                                          &_pending,
+                                          _message.out());
 
         return m_take_started(result, made);
     }

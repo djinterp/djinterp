@@ -34,14 +34,15 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own: it compiles from C++11 and is empty below it (N1). Each
-* header it includes keeps its own level and knobs, as its banner says.
+*   None: no knob of its own changes it. It compiles from C++11 and is empty
+* below it (N1). Each header it includes keeps its own level and knobs, as its
+* banner says.
 *
 *
 * path:      /inc/djinterp/modules/math/cpp/calculus/calculus.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.20
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 #ifndef DJINTERP_MATH_CALCULUS_CALCULUS_HPP

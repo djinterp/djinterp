@@ -58,8 +58,8 @@ d_arg_internal_option_push_value(
 )
 {
     // a stable value that ends at its terminator is kept as it is
-    if ( (_stable)                              &&
-         (_value.data != NULL)                  &&
+    if ( (_stable)              &&
+         (_value.data != NULL)  &&
          (_value.data[_value.length] == '\0') )
     {
         return d_arg_internal_text_push(_list,
@@ -170,10 +170,10 @@ d_arg_internal_option_is_escape(
     const size_t      length = _value.length;
 
     // `[[` and `]]` around the text
-    if ( (length < 4u)              ||
-         (data[0] != '[')           ||
-         (data[1] != '[')           ||
-         (data[length - 1u] != ']') ||
+    if ( (length < 4u)               ||
+         (data[0] != '[')            ||
+         (data[1] != '[')            ||
+         (data[length - 1u] != ']')  ||
          (data[length - 2u] != ']') )
     {
         return false;
@@ -262,11 +262,11 @@ d_arg_internal_option_is_list(
 )
 {
     return ( ( (d_arg_option_has_flag(_option,
-                                      D_ARG_OPTION_ALLOW_EXTRA_ARGS)) ||
-               (_option->expected_max > 1)                            ||
-               (_option->type_size_min > 1) )                         &&
-             (_value.length > 0u)                                     &&
-             (_value.data[0] == '[')                                  &&
+                                      D_ARG_OPTION_ALLOW_EXTRA_ARGS))  ||
+               (_option->expected_max > 1)                             ||
+               (_option->type_size_min > 1) )  &&
+             (_value.length > 0u)              &&
+             (_value.data[0] == '[')           &&
              (_value.data[_value.length - 1u] == ']') );
 }
 
@@ -354,8 +354,8 @@ d_arg_internal_option_add_one(
 )
 {
     // the delimiter splits the value into pieces
-    if ( (_option->delimiter != '\0') &&
-         (_value.length > 0u)         &&
+    if ( (_option->delimiter != '\0')  &&
+         (_value.length > 0u)          &&
          (memchr(_value.data,
                  (unsigned char)_option->delimiter,
                  _value.length) != NULL) )
@@ -439,8 +439,8 @@ d_arg_internal_option_add_value(
            (index < pieces.count) );
          ++index)
     {
-        const struct dj_pack_text piece = d_arg_internal_text_of(
-                                              pieces.items[index]);
+        const struct dj_pack_text piece =
+            d_arg_internal_text_of(pieces.items[index]);
 
         if (piece.length > 0u)
         {
@@ -809,8 +809,8 @@ d_arg_internal_option_first_index(
     const bool from_end = ( (policy == (int)D_ARG_MULTI_TAKE_LAST) ||
                             (policy == (int)D_ARG_MULTI_REVERSE) );
 
-    return ( (from_end)                    &&
-             (_count <= (size_t)INT_MAX)   &&
+    return ( (from_end)                   &&
+             (_count <= (size_t)INT_MAX)  &&
              ((size_t)limit < _count) )
            ? (limit - (int)_count)
            : 0;
@@ -1367,10 +1367,10 @@ d_arg_internal_option_check_count(
     }
 
     // too many, but for the empty container
-    return ( (count == 2u)                                   &&
-             (most == 1u)                                    &&
+    return ( (count == 2u)                      &&
+             (most == 1u)                       &&
              (d_arg_internal_equal_cstr(_original->items[0],
-                                        "{}"))               &&
+                                        "{}"))  &&
              (d_arg_internal_equal_cstr(_original->items[1],
                                         "%%")) )
            ? d_arg_internal_text_append(_out,
@@ -1418,8 +1418,8 @@ d_arg_internal_option_mark_empty(
     int                       status    = D_ARG_OK;
 
     // nothing kept of a lone `{}`
-    if ( (_out->count == 0u)      &&
-         (_original->count == 1u) &&
+    if ( (_out->count == 0u)       &&
+         (_original->count == 1u)  &&
          (d_arg_internal_equal(_original->items[0],
                                empty)) )
     {

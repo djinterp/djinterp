@@ -40,9 +40,9 @@ d_ptr_array_new(
 
     void* out_ptr = NULL;
 
-    dj_container_status_t status = d_array_common_alloc(
-                                       sizeof(struct dj_ptr_array),
-                                       &out_ptr);
+    dj_container_status_t status =
+        d_array_common_alloc(sizeof(struct dj_ptr_array),
+                             &out_ptr);
     struct dj_ptr_array* arr = out_ptr;
 
     // ensure that memory allocation was successful
@@ -122,9 +122,9 @@ d_ptr_array_new_from_arr(
 
     void* out_ptr = NULL;
 
-    dj_container_status_t status = d_array_common_alloc(
-                                       sizeof(struct dj_ptr_array),
-                                       &out_ptr);
+    dj_container_status_t status =
+        d_array_common_alloc(sizeof(struct dj_ptr_array),
+                             &out_ptr);
     struct dj_ptr_array* arr = out_ptr;
 
     // ensure that memory allocation was successful
@@ -176,9 +176,9 @@ d_ptr_array_new_from_args(
 
     void* out_ptr = NULL;
 
-    dj_container_status_t status = d_array_common_alloc(
-                                       sizeof(struct dj_ptr_array),
-                                       &out_ptr);
+    dj_container_status_t status =
+        d_array_common_alloc(sizeof(struct dj_ptr_array),
+                             &out_ptr);
     struct dj_ptr_array* arr = out_ptr;
 
     if (d_container_failed(status))
@@ -241,9 +241,9 @@ d_ptr_array_new_copy(
 
     void* out_ptr = NULL;
 
-    dj_container_status_t status = d_array_common_alloc(
-                                       sizeof(struct dj_ptr_array),
-                                       &out_ptr);
+    dj_container_status_t status =
+        d_array_common_alloc(sizeof(struct dj_ptr_array),
+                             &out_ptr);
     struct dj_ptr_array* arr = out_ptr;
 
     if (d_container_failed(status))
@@ -404,9 +404,9 @@ d_ptr_array_new_slice(
 
     void* out_ptr = NULL;
 
-    dj_container_status_t status = d_array_common_alloc(
-                                       sizeof(struct dj_ptr_array),
-                                       &out_ptr);
+    dj_container_status_t status =
+        d_array_common_alloc(sizeof(struct dj_ptr_array),
+                             &out_ptr);
     struct dj_ptr_array* arr = out_ptr;
 
     // ensure that memory allocation was successful
@@ -489,9 +489,9 @@ d_ptr_array_new_slice_through(
 
     void* out_ptr = NULL;
 
-    dj_container_status_t status = d_array_common_alloc(
-                                       sizeof(struct dj_ptr_array),
-                                       &out_ptr);
+    dj_container_status_t status =
+        d_array_common_alloc(sizeof(struct dj_ptr_array),
+                             &out_ptr);
     struct dj_ptr_array* arr = out_ptr;
 
     // ensure that memory allocation was successful
@@ -547,11 +547,11 @@ d_ptr_array_append_element(
     // relayed through a `void*` local, and written back whatever the result,
     // since the helper may have moved the storage; see d_ptr_array_new
     void* elements = _ptr_array->elements;
-    dj_container_status_t status = d_array_common_append_element(
-                                       &elements,
-                                       &(_ptr_array->count),
-                                       sizeof(void*),
-                                       &_element);
+    dj_container_status_t status =
+        d_array_common_append_element(&elements,
+                                      &(_ptr_array->count),
+                                      sizeof(void*),
+                                      &_element);
 
     _ptr_array->elements = elements;
 
@@ -578,8 +578,8 @@ d_ptr_array_append_elements(
 
     // relayed through a `void*` local; see d_ptr_array_append_element
     void* elements = _ptr_array->elements;
-    dj_container_status_t status = d_array_common_append_elements(
-                                       &elements,
+    dj_container_status_t status =
+        d_array_common_append_elements(&elements,
                                        &(_ptr_array->count),
                                        sizeof(void*),
                                        _elements,
@@ -721,12 +721,12 @@ d_ptr_array_insert_element(
 
     // relayed through a `void*` local; see d_ptr_array_append_element
     void* elements = _ptr_array->elements;
-    dj_container_status_t status = d_array_common_insert_element(
-                                       &elements,
-                                       &(_ptr_array->count),
-                                       sizeof(void*),
-                                       &_element,
-                                       _index);
+    dj_container_status_t status =
+        d_array_common_insert_element(&elements,
+                                      &(_ptr_array->count),
+                                      sizeof(void*),
+                                      &_element,
+                                      _index);
 
     _ptr_array->elements = elements;
 
@@ -754,8 +754,8 @@ d_ptr_array_insert_elements(
 
     // relayed through a `void*` local; see d_ptr_array_append_element
     void* elements = _ptr_array->elements;
-    dj_container_status_t status = d_array_common_insert_elements(
-                                       &elements,
+    dj_container_status_t status =
+        d_array_common_insert_elements(&elements,
                                        &(_ptr_array->count),
                                        sizeof(void*),
                                        _elements,
@@ -981,10 +981,10 @@ d_ptr_array_resize_amount(
     size_t new_count = 0;
 
     // calculate new count
-    dj_container_status_t status = d_array_common_is_valid_resize_amount(
-                                       _ptr_array->count,
-                                       _amount,
-                                       &new_count);
+    dj_container_status_t status =
+        d_array_common_is_valid_resize_amount(_ptr_array->count,
+                                              _amount,
+                                              &new_count);
 
     if (d_container_failed(status))
     {
@@ -1046,11 +1046,11 @@ d_ptr_array_resize_factor(
     double new_count_d = 0;
 
     // calculate new count
-    dj_container_status_t status = d_array_common_is_valid_resize_factor(
-                                       _ptr_array->count,
-                                       _factor,
-                                       &new_count_d,
-                                       true);
+    dj_container_status_t status =
+        d_array_common_is_valid_resize_factor(_ptr_array->count,
+                                              _factor,
+                                              &new_count_d,
+                                              true);
 
     if (d_container_failed(status))
     {

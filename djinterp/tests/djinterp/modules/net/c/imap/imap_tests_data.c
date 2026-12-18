@@ -385,15 +385,15 @@ d_tests_imap_capabilities_row(
     // a failure leaves the set as it was
     if (error != D_IMAP_OK)
     {
-        return ( (error == _row->error) &&
-                 (caps.set == 7u)       &&
+        return ( (error == _row->error)  &&
+                 (caps.set == 7u)        &&
                  (caps.append_limit == 7u) );
     }
 
-    return ( (_row->error == D_IMAP_OK)      &&
-             (caps.set == _row->set)         &&
-             (caps.auth == _row->auth)       &&
-             (caps.unknown == _row->unknown) &&
+    return ( (_row->error == D_IMAP_OK)       &&
+             (caps.set == _row->set)          &&
+             (caps.auth == _row->auth)        &&
+             (caps.unknown == _row->unknown)  &&
              (caps.append_limit == _row->limit) );
 }
 
@@ -444,7 +444,7 @@ d_tests_imap_capabilities(
           (!d_imap_capabilities_has(caps,
                                     D_IMAP_CAPABILITY_MOVE))          &&
           (!d_imap_capabilities_has(caps,
-                                    (enum dj_imap_capability)64))      &&
+                                    (enum dj_imap_capability)64))     &&
           (d_imap_capabilities_has_auth(caps,
                                         D_IMAP_AUTH_PLAIN))           &&
           (!d_imap_capabilities_has_auth(caps,
@@ -570,8 +570,8 @@ d_tests_imap_flags(
     const bool optional =
         ( (d_imap_flags_parse(d_pack_text_from_cstr("(\\Seen x)"),
                               &set,
-                              NULL) == D_IMAP_OK)             &&
-          (set == D_IMAP_FLAG_BIT(D_IMAP_FLAG_SEEN))          &&
+                              NULL) == D_IMAP_OK)     &&
+          (set == D_IMAP_FLAG_BIT(D_IMAP_FLAG_SEEN))  &&
           (d_imap_flags_parse(d_pack_text_from_cstr("()"),
                               NULL,
                               NULL) ==
@@ -617,15 +617,15 @@ d_tests_imap_mailbox_attributes(
     }
 
     const bool special =
-        ( (D_IMAP_MAILBOX_SPECIAL_USE == 0x1FE00u)                     &&
+        ( (D_IMAP_MAILBOX_SPECIAL_USE == 0x1FE00u)                      &&
           ( (D_IMAP_MAILBOX_SPECIAL_USE &
-             D_IMAP_MAILBOX_BIT(D_IMAP_MAILBOX_SENT)) != 0u )          &&
+             D_IMAP_MAILBOX_BIT(D_IMAP_MAILBOX_SENT)) != 0u )           &&
           ( (D_IMAP_MAILBOX_SPECIAL_USE &
-             D_IMAP_MAILBOX_BIT(D_IMAP_MAILBOX_HASNOCHILDREN)) == 0u ) &&
+             D_IMAP_MAILBOX_BIT(D_IMAP_MAILBOX_HASNOCHILDREN)) == 0u )  &&
           (d_imap_mailbox_attributes_parse(d_pack_text_from_cstr("()"),
                                            NULL,
                                            NULL) ==
-           D_IMAP_ERROR_INVALID_ARGUMENT)                              &&
+           D_IMAP_ERROR_INVALID_ARGUMENT)                               &&
           (d_imap_mailbox_attributes_parse(d_pack_text_from_cstr("()"),
                                            &set,
                                            NULL) == D_IMAP_OK) );
@@ -652,14 +652,14 @@ d_tests_imap_status_same(
     const struct dj_imap_status_data* _b
 )
 {
-    return ( (_a->size == _b->size)                   &&
-             (_a->highestmodseq == _b->highestmodseq) &&
-             (_a->present == _b->present)             &&
-             (_a->messages == _b->messages)           &&
-             (_a->recent == _b->recent)               &&
-             (_a->uidnext == _b->uidnext)             &&
-             (_a->uidvalidity == _b->uidvalidity)     &&
-             (_a->unseen == _b->unseen)               &&
+    return ( (_a->size == _b->size)                    &&
+             (_a->highestmodseq == _b->highestmodseq)  &&
+             (_a->present == _b->present)              &&
+             (_a->messages == _b->messages)            &&
+             (_a->recent == _b->recent)                &&
+             (_a->uidnext == _b->uidnext)              &&
+             (_a->uidvalidity == _b->uidvalidity)      &&
+             (_a->unseen == _b->unseen)                &&
              (_a->deleted == _b->deleted) );
 }
 
@@ -769,8 +769,8 @@ d_tests_imap_search_row(
 
     // each result, on success
     for (size_t i = 0u;
-         ( (same)               &&
-           (error == D_IMAP_OK) &&
+         ( (same)                &&
+           (error == D_IMAP_OK)  &&
            (i < count) );
          ++i)
     {
@@ -819,9 +819,9 @@ d_tests_imap_search(
                                two,
                                2u,
                                &count,
-                               NULL) == D_IMAP_ERROR_BUFFER_TOO_SMALL) &&
-          (count == 3u)                                                &&
-          (two[0] == 2u)                                               &&
+                               NULL) == D_IMAP_ERROR_BUFFER_TOO_SMALL)  &&
+          (count == 3u)                                                 &&
+          (two[0] == 2u)                                                &&
           (two[1] == 84u) );
     const bool nulls =
         ( (d_imap_search_parse(data,
@@ -871,18 +871,18 @@ d_tests_imap_list_row(
     // a failure leaves the entry as it was
     if (error != D_IMAP_OK)
     {
-        return ( (error == _row->error) &&
-                 (entry.attributes == 7u) &&
+        return ( (error == _row->error)    &&
+                 (entry.attributes == 7u)  &&
                  (entry.delimiter == 7) );
     }
 
-    return ( (_row->error == D_IMAP_OK)                &&
-             (entry.attributes == _row->attributes)    &&
-             (entry.unknown == _row->unknown)          &&
-             (entry.delimiter == _row->delimiter)      &&
-             (entry.name.kind == _row->kind)           &&
+    return ( (_row->error == D_IMAP_OK)              &&
+             (entry.attributes == _row->attributes)  &&
+             (entry.unknown == _row->unknown)        &&
+             (entry.delimiter == _row->delimiter)    &&
+             (entry.name.kind == _row->kind)         &&
              (d_tests_imap_span_is(entry.name.text,
-                                   _row->name))        &&
+                                   _row->name))      &&
              (d_tests_imap_span_is(entry.extended,
                                    _row->extended)) );
 }
@@ -920,12 +920,12 @@ d_tests_imap_list(
 
     const bool decoded =
         ( (d_imap_list_parse(d_pack_text_from_cstr(LISTINGS[9].data),
-                             &entry) == D_IMAP_OK)                  &&
+                             &entry) == D_IMAP_OK)                           &&
           (d_imap_mailbox_decode(d_tests_imap_capture_sink(&capture),
                                  &entry.name,
-                                 0u) == D_IMAP_OK)                  &&
+                                 0u) == D_IMAP_OK)                           &&
           (d_tests_imap_capture_is(&capture,
-                                   "~peter/mail/\xe5\x8f\xb0\xe5\x8c\x97")) &&
+                                   "~peter/mail/\xe5\x8f\xb0\xe5\x8c\x97"))  &&
           (d_imap_list_parse(d_pack_text_from_cstr(LISTINGS[0].data),
                              NULL) == D_IMAP_ERROR_INVALID_ARGUMENT) );
 

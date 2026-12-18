@@ -58,14 +58,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it; below C++17 it is empty. Its concepts need
-* C++20.
+*   None: no knob of its own changes it. Below C++17 it is empty. Its concepts
+* need C++20.
 *
 *
 * path:      /inc/djinterp/cpp/container/map/map.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.30
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -370,9 +370,9 @@ struct is_map_backing_writable
     using C = clean_t<Container>;
 
     static constexpr bool value =
-        ( is_map_backing_iterable_v<C> &&
+        ( is_map_backing_iterable_v<C>  &&
           ( has_push_back_v<C> ||
-            has_insert_v<C> )          &&
+            has_insert_v<C> )           &&
           has_erase_v<C> );
 };
 
@@ -419,11 +419,11 @@ struct has_compatible_map_key
         ( has_pair_element_v<C> &&
           ( std::is_same_v<
                 pair_key_type_of_t<C>,
-                const Key>            ||
+                const Key>  ||
             std::is_same_v<
                 std::remove_const_t<
                     pair_key_type_of_t<C>>,
-                Key>                  ||
+                Key>        ||
             std::is_convertible_v<
                 pair_key_type_of_t<C>,
                 Key> ) );
@@ -533,10 +533,10 @@ struct has_native_map_semantics
     using C = clean_t<Container>;
 
     static constexpr bool value =
-        ( has_key_type_v<C>          &&
-          has_mapped_type_v<C>       &&
-          has_native_map_find_v<C>   &&
-          is_iterable_container_v<C> &&
+        ( has_key_type_v<C>           &&
+          has_mapped_type_v<C>        &&
+          has_native_map_find_v<C>    &&
+          is_iterable_container_v<C>  &&
           enforces_uniqueness_v<C> );
 };
 
@@ -574,8 +574,8 @@ struct has_sorted_contiguous_layout
     using C = clean_t<Container>;
 
     static constexpr bool value =
-        ( is_sorted_container_v<C>       &&
-          has_data_accessor_v<C>         &&
+        ( is_sorted_container_v<C>  &&
+          has_data_accessor_v<C>    &&
           is_random_access_iterable_v<C> );
 };
 
@@ -592,8 +592,8 @@ struct has_sorted_node_layout
     using C = clean_t<Container>;
 
     static constexpr bool value =
-        ( is_sorted_container_v<C>       &&
-          !has_data_accessor_v<C>        &&
+        ( is_sorted_container_v<C>  &&
+          !has_data_accessor_v<C>   &&
           is_iterable_container_v<C> );
 };
 
@@ -840,11 +840,9 @@ public:
     using size_type              = std::size_t;
     using difference_type        = std::ptrdiff_t;
 
-    using iterator =
-        decltype(std::declval<Backing&>().begin());
-    using const_iterator =
-        decltype(std::declval<
-            const Backing&>().cbegin());
+    using iterator = decltype(std::declval<Backing&>().begin());
+    using const_iterator = decltype(std::declval<
+                               const Backing&>().cbegin());
 
     using insert_result = DMapResult<iterator>;
 
@@ -1318,10 +1316,9 @@ private:
     )
     {
         // check for duplicate via linear scan
-        auto it = m_linear_find(
-            m_derived().backing().begin(),
-            m_derived().backing().end(),
-            _entry.first);
+        auto it = m_linear_find(m_derived().backing().begin(),
+                                m_derived().backing().end(),
+                                _entry.first);
 
         if (it != m_derived().backing().end())
         {

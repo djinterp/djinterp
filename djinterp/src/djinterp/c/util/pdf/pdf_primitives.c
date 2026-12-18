@@ -289,9 +289,9 @@ d_pdf_font_is_monospaced(
     int32_t _font
 )
 {
-    return ( (_font == (int32_t)D_PDF_FONT_COURIER)         ||
-             (_font == (int32_t)D_PDF_FONT_COURIER_BOLD)    ||
-             (_font == (int32_t)D_PDF_FONT_COURIER_OBLIQUE) ||
+    return ( (_font == (int32_t)D_PDF_FONT_COURIER)          ||
+             (_font == (int32_t)D_PDF_FONT_COURIER_BOLD)     ||
+             (_font == (int32_t)D_PDF_FONT_COURIER_OBLIQUE)  ||
              (_font == (int32_t)D_PDF_FONT_COURIER_BOLD_OBLIQUE) ) ? 1 : 0;
 }
 
@@ -612,11 +612,11 @@ d_pdf_image_is_valid(
 {
     size_t expected = 0u;
 
-    return ( (_image)                               &&
-             (_image->width > 0u)                   &&
-             (_image->height > 0u)                  &&
-             (_image->samples)                      &&
+    return ( (_image)                                &&
+             (_image->width > 0u)                    &&
+             (_image->height > 0u)                   &&
+             (_image->samples)                       &&
              (d_pdf_image_expected_size(_image,
-                                        &expected)) &&
+                                        &expected))  &&
              (_image->length >= expected) ) ? 1 : 0;
 }

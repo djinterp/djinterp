@@ -64,10 +64,10 @@ d_tests_pipeline_end(
     bool all_passed = true;
 
     // ---- valid pipeline with _out_count ----
-    struct dj_functional_pipeline pipe = d_functional_pipeline_begin(
-                                             data,
-                                             4,
-                                             sizeof(int));
+    struct dj_functional_pipeline pipe =
+        d_functional_pipeline_begin(data,
+                                    4,
+                                    sizeof(int));
 
     size_t out_count = 0;
 
@@ -78,9 +78,9 @@ d_tests_pipeline_end(
     // is copied
     all_passed &= D_TEST_CHECK_MSG(_suite,
                                    "end: returns a copy of a view",
-                                   (result != NULL) &&
-                                   (result != (void*)data) &&
-                                   (((int*)result)[0] == 5) &&
+                                   (result != NULL)          &&
+                                   (result != (void*)data)   &&
+                                   (((int*)result)[0] == 5)  &&
                                    (((int*)result)[3] == 20),
                                    "a view's elements, in a block of its own");
 
@@ -156,8 +156,8 @@ d_tests_pipeline_end(
 
         all_passed &= D_TEST_CHECK_MSG(_suite,
                                        "end: after map values are 3,6,9",
-                                       ( (mapped_data[0] == 3) &&
-                                         (mapped_data[1] == 6) &&
+                                       ( (mapped_data[0] == 3)  &&
+                                         (mapped_data[1] == 6)  &&
                                          (mapped_data[2] == 9) ),
                                        "1*3=3, 2*3=6, 3*3=9");
 
@@ -273,10 +273,10 @@ d_tests_pipeline_free(
     bool all_passed = true;
 
     // ---- free owned pipeline (begin_copy) ----
-    struct dj_functional_pipeline pipe = d_functional_pipeline_begin_copy(
-                                             data,
-                                             3,
-                                             sizeof(int));
+    struct dj_functional_pipeline pipe =
+        d_functional_pipeline_begin_copy(data,
+                                         3,
+                                         sizeof(int));
 
     all_passed &= D_TEST_CHECK_MSG(
                       _suite,
@@ -379,10 +379,10 @@ d_tests_pipeline_free(
         pipe   = d_functional_pipeline_begin(src,
                                              2,
                                              sizeof(int));
-        struct dj_functional_pipeline mapped = d_functional_pipeline_map(
-                                                   pipe,
-                                                   test_helper_triple_int,
-                                                   NULL);
+        struct dj_functional_pipeline mapped =
+            d_functional_pipeline_map(pipe,
+                                      test_helper_triple_int,
+                                      NULL);
 
         all_passed &= D_TEST_CHECK_MSG(
                           _suite,

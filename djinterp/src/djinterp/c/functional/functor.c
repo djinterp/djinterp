@@ -248,9 +248,9 @@ d_internal_monad_bind_maybe(
     struct dj_maybe*       out = (struct dj_maybe*)_out;
 
     // an unusable request leaves the destination alone
-    if ( (!d_maybe_is_valid(in))  ||
-         (!d_maybe_is_valid(out)) ||
-         (!_arrow)                )
+    if ( (!d_maybe_is_valid(in))   ||
+         (!d_maybe_is_valid(out))  ||
+         (!_arrow)                 )
     {
         return false;
     }
@@ -292,9 +292,9 @@ d_internal_monad_bind_result(
     struct dj_result*       out = (struct dj_result*)_out;
 
     // an unusable request leaves the destination alone
-    if ( (!d_result_is_valid(in))  ||
-         (!d_result_is_valid(out)) ||
-         (!_arrow)                 )
+    if ( (!d_result_is_valid(in))   ||
+         (!d_result_is_valid(out))  ||
+         (!_arrow)                  )
     {
         return false;
     }

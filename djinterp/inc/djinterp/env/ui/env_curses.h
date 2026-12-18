@@ -25,13 +25,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/env/ui/env_curses.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2024.12.26
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -193,23 +193,23 @@ TABLE OF CONTENTS
 // curses header.
 #ifndef D_ENV_CURSES_TYPE
     #if defined(NCURSES_VERSION)
-        #if ( ( (defined(NCURSES_WIDECHAR)) &&                                 \
+        #if ( ( defined(NCURSES_WIDECHAR) &&                                   \
                 (NCURSES_WIDECHAR) )                ||                         \
-              ( (!defined(NCURSES_WIDECHAR)) &&                                \
-                (defined(_XOPEN_SOURCE_EXTENDED)) ) )
+              ( !defined(NCURSES_WIDECHAR) &&                                  \
+                defined(_XOPEN_SOURCE_EXTENDED) ) )
             #define D_ENV_CURSES_TYPE D_ENV_CURSES_TYPE_NCURSESW
         #else
             #define D_ENV_CURSES_TYPE D_ENV_CURSES_TYPE_NCURSES
         #endif
-    #elif ( (defined(__PDCURSESMOD__))     ||                                  \
-            ( (defined(PDC_VER_MAJOR)) &&                                      \
+    #elif ( defined(__PDCURSESMOD__)     ||                                    \
+            ( defined(PDC_VER_MAJOR) &&                                        \
               (PDC_VER_MAJOR >= 4) ) )
         // D_ENV_CURSES_TYPE
         //   feature: the detected library, a D_ENV_CURSES_TYPE_* value: ncurses
         // from NCURSES_VERSION, wide when NCURSES_WIDECHAR is 1 (#51);
         #define D_ENV_CURSES_TYPE D_ENV_CURSES_TYPE_PDCURSESMOD
-    #elif ( (defined(PDC_VER_MAJOR)) ||                                        \
-            (defined(__PDCURSES__)) )
+    #elif ( defined(PDC_VER_MAJOR) ||                                          \
+            defined(__PDCURSES__) )
         // D_ENV_CURSES_TYPE
         //   feature: the detected library, a D_ENV_CURSES_TYPE_* value: ncurses
         // from NCURSES_VERSION, wide when NCURSES_WIDECHAR is 1 (#51);
@@ -242,16 +242,16 @@ TABLE OF CONTENTS
                                        D_ENV_CURSES_FEAT_RESIZE   |            \
                                        D_ENV_CURSES_FEAT_EXTENDED)
     #elif ( ( (D_ENV_CURSES_TYPE == D_ENV_CURSES_TYPE_PDCURSES)    ||          \
-              (D_ENV_CURSES_TYPE == D_ENV_CURSES_TYPE_PDCURSESMOD) ) &&        \
-            (defined(PDC_VER_MAJOR))                                &&         \
-            (defined(PDC_WIDE)) )
+              (D_ENV_CURSES_TYPE == D_ENV_CURSES_TYPE_PDCURSESMOD) )  &&       \
+            defined(PDC_VER_MAJOR)                                    &&       \
+            defined(PDC_WIDE) )
         #define D_ENV_CURSES_FEATURES (D_ENV_CURSES_FEAT_WIDE     |            \
                                        D_ENV_CURSES_FEAT_COLOR    |            \
                                        D_ENV_CURSES_FEAT_MOUSE    |            \
                                        D_ENV_CURSES_FEAT_RESIZE)
     #elif ( ( (D_ENV_CURSES_TYPE == D_ENV_CURSES_TYPE_PDCURSES)    ||          \
               (D_ENV_CURSES_TYPE == D_ENV_CURSES_TYPE_PDCURSESMOD) ) &&        \
-            (defined(PDC_VER_MAJOR)) )
+            defined(PDC_VER_MAJOR) )
         #define D_ENV_CURSES_FEATURES (D_ENV_CURSES_FEAT_COLOR    |            \
                                        D_ENV_CURSES_FEAT_MOUSE    |            \
                                        D_ENV_CURSES_FEAT_RESIZE)

@@ -832,10 +832,10 @@ d_arg_internal_split_posix_special(
     char _c
 )
 {
-    return ( (_c == '$')  ||
-             (_c == '`')  ||
-             (_c == '"')  ||
-             (_c == '\\') ||
+    return ( (_c == '$')   ||
+             (_c == '`')   ||
+             (_c == '"')   ||
+             (_c == '\\')  ||
              (_c == '\n') );
 }
 
@@ -923,8 +923,8 @@ d_arg_internal_split_posix_blank(
     char _c
 )
 {
-    return ( (_c == ' ')  ||
-             (_c == '\t') ||
+    return ( (_c == ' ')   ||
+             (_c == '\t')  ||
              (_c == '\n') );
 }
 
@@ -1059,8 +1059,8 @@ d_arg_internal_split_windows_separates(
     bool _line_breaks
 )
 {
-    return ( (_c == ' ')         ||
-             (_c == '\t')        ||
+    return ( (_c == ' ')   ||
+             (_c == '\t')  ||
              ( (_line_breaks) &&
                ( (_c == '\n') ||
                  (_c == '\r') ) ) );
@@ -1149,8 +1149,8 @@ d_arg_internal_split_windows_quote(
     const size_t next = *_at + 1u;
 
     // two quotes within quotes are one
-    if ( (*_in_quotes)               &&
-         (next < _line.length)       &&
+    if ( (*_in_quotes)          &&
+         (next < _line.length)  &&
          (_line.data[next] == '"') )
     {
         d_arg_internal_split_take(_word,
@@ -1450,8 +1450,8 @@ d_arg_internal_split_cli11_quote(
     char _c
 )
 {
-    return ( (_c == '"')  ||
-             (_c == '\'') ||
+    return ( (_c == '"')   ||
+             (_c == '\'')  ||
              (_c == '`') );
 }
 
@@ -1479,9 +1479,9 @@ d_arg_internal_split_cli11_lead(
     {
         const char c = _text->data[at - 1u];
 
-        if ( (c == '-') ||
-             (c == '/') ||
-             (c == ' ') ||
+        if ( (c == '-')  ||
+             (c == '/')  ||
+             (c == ' ')  ||
              (d_arg_internal_split_cli11_quote(c)) )
         {
             return c;
@@ -1521,8 +1521,8 @@ d_arg_internal_split_cli11_detect(
                           ? _text->data[at + 1u]
                           : '\0';
 
-        if ( (_text->data[at] == _trigger)                   &&
-             (d_arg_internal_split_cli11_quote(next))        &&
+        if ( (_text->data[at] == _trigger)             &&
+             (d_arg_internal_split_cli11_quote(next))  &&
              (d_arg_internal_split_cli11_lead(_text,
                                               at) == lead) )
         {
@@ -1738,9 +1738,9 @@ d_arg_internal_quoting_known(
     int _quoting
 )
 {
-    return ( (_quoting == (int)D_ARG_QUOTING_POSIX)   ||
-             (_quoting == (int)D_ARG_QUOTING_WINDOWS) ||
-             (_quoting == (int)D_ARG_QUOTING_CLI11)   ||
+    return ( (_quoting == (int)D_ARG_QUOTING_POSIX)    ||
+             (_quoting == (int)D_ARG_QUOTING_WINDOWS)  ||
+             (_quoting == (int)D_ARG_QUOTING_CLI11)    ||
              (_quoting == (int)D_ARG_QUOTING_GNU) );
 }
 
@@ -1815,10 +1815,10 @@ d_arg_internal_split_words(
 )
 {
     // validate the parameters
-    if ( (!_words)                            ||
-         (!_words->strings)                   ||
+    if ( (!_words)                ||
+         (!_words->strings)       ||
          ( (!_line.data) &&
-           (_line.length > 0u) )              ||
+           (_line.length > 0u) )  ||
          (!d_arg_internal_quoting_known(_quoting)) )
     {
         return D_ARG_ERROR_BAD_ARGUMENT;
@@ -1924,8 +1924,8 @@ d_arg_internal_quote_special(
     // anything a shell might read specially
     if (_quoting == (int)D_ARG_QUOTING_POSIX)
     {
-        return ( (!d_arg_internal_is_alpha(_c)) &&
-                 (!d_arg_internal_is_digit(_c)) &&
+        return ( (!d_arg_internal_is_alpha(_c))  &&
+                 (!d_arg_internal_is_digit(_c))  &&
                  ( (_c == '\0') ||
                    (strchr(POSIX_SAFE,
                            _c) == NULL) ) );
@@ -1945,9 +1945,9 @@ d_arg_internal_quote_special(
         return d_arg_internal_is_space(_c);
     }
 
-    return ( (d_arg_internal_is_space(_c)) ||
-             (_c == '\'')                  ||
-             (_c == '"')                   ||
+    return ( (d_arg_internal_is_space(_c))  ||
+             (_c == '\'')                   ||
+             (_c == '"')                    ||
              (_c == '\\') );
 }
 
@@ -2013,8 +2013,8 @@ d_arg_internal_quote_needed(
     {
         if ( (d_arg_internal_quote_special(_word.data[at],
                                            _quoting)) ||
-             ( (cli11)                                    &&
-               ((at + 1u) < _word.length)                 &&
+             ( (cli11)                     &&
+               ((at + 1u) < _word.length)  &&
                (d_arg_internal_quote_cli11_trigger(_word,
                                                    at)) ) )
         {
@@ -2293,9 +2293,9 @@ d_arg_quote_word(
 )
 {
     // validate the parameters
-    if ( (!_out)                              ||
+    if ( (!_out)                  ||
          ( (!_word.data) &&
-           (_word.length > 0u) )              ||
+           (_word.length > 0u) )  ||
          (!d_arg_internal_quoting_known(_quoting)) )
     {
         return D_ARG_ERROR_BAD_ARGUMENT;

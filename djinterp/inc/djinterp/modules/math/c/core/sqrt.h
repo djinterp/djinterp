@@ -71,8 +71,8 @@ d_internal_math_sqrt_pure_f(
 )
 {
     // NaN, zero (of either sign) and +inf are their own roots
-    if ( (_x != _x) ||
-         (_x == (float)0) ||
+    if ( (_x != _x)        ||
+         (_x == (float)0)  ||
          (_x > FLT_MAX) )
     {
         return _x;
@@ -164,8 +164,8 @@ d_internal_math_sqrt_pure_dbl(
 )
 {
     // NaN, zero (of either sign) and +inf are their own roots
-    if ( (_x != _x) ||
-         (_x == (double)0) ||
+    if ( (_x != _x)         ||
+         (_x == (double)0)  ||
          (_x > DBL_MAX) )
     {
         return _x;
@@ -257,8 +257,8 @@ d_internal_math_sqrt_pure_ldbl(
 )
 {
     // NaN, zero (of either sign) and +inf are their own roots
-    if ( (_x != _x) ||
-         (_x == (long double)0) ||
+    if ( (_x != _x)              ||
+         (_x == (long double)0)  ||
          (_x > LDBL_MAX) )
     {
         return _x;

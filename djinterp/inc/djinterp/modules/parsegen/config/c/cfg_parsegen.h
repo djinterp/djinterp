@@ -26,7 +26,8 @@
 *
 * OPTIONS
 * -------
-*   None at run time: these are compile-time knobs.
+*   None: nothing in this header is chosen at run time. These are compile-time
+* knobs.
 *
 * CONFIGURATION
 * -------------
@@ -37,7 +38,7 @@
 * path:      /inc/djinterp/modules/parsegen/config/c/cfg_parsegen.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

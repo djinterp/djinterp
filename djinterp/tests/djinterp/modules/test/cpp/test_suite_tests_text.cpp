@@ -339,9 +339,8 @@ tests_suite_text_parity()
 {
     const struct dj_test_case_spec c_row   = D_TEST_CASE(text_parity_inner_c,
                                                          "the C face");
-    const struct dj_test_case_spec cpp_row = D_TEST_CASE(
-                                                 text_parity_inner_cpp,
-                                                 "check_text");
+    const struct dj_test_case_spec cpp_row = D_TEST_CASE(text_parity_inner_cpp,
+                                                         "check_text");
     bool                           all     = true;
 
     for (text_parity_case = 0; text_parity_case < 6; ++text_parity_case)

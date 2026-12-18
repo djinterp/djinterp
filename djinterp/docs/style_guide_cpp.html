@@ -755,11 +755,11 @@ individual lines, parenthesized, and enclosed in one set of top-level
 parentheses. Each condition should be on its own line with the boolean
 operators aligned for consecutive terms of similar length.</p>
 <p><strong>Format:</strong></p>
-<div class="sourceCode" id="cb5"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(</span> <span class="op">(!</span>_array<span class="op">)</span>                                        <span class="op">||</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>     <span class="op">(!</span>_elements<span class="op">)</span>                                     <span class="op">||</span></span>
+<div class="sourceCode" id="cb5"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(</span> <span class="op">(!</span>_array<span class="op">)</span>                                         <span class="op">||</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>     <span class="op">(!</span>_elements<span class="op">)</span>                                      <span class="op">||</span></span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>     <span class="op">(</span> <span class="op">(</span>some_condition<span class="op">)</span> <span class="op">&amp;&amp;</span></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>       <span class="op">(</span>other_condition<span class="op">)</span> <span class="op">)</span>                            <span class="op">||</span></span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>     <span class="op">(!</span>d_array_common_validate_params<span class="op">(</span>_element_size<span class="op">))</span> <span class="op">||</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>       <span class="op">(</span>other_condition<span class="op">)</span> <span class="op">)</span>                             <span class="op">||</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>     <span class="op">(!</span>d_array_common_validate_params<span class="op">(</span>_element_size<span class="op">))</span>  <span class="op">||</span></span>
 <span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>     <span class="op">(</span>_count <span class="op">==</span> <span class="dv">0</span><span class="op">)</span> <span class="op">)</span></span>
 <span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="op">{</span></span>
 <span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    <span class="co">// handle condition</span></span>
@@ -770,13 +770,32 @@ operators aligned for consecutive terms of similar length.</p>
 parentheses</li>
 <li>Each condition on its own line</li>
 <li>Line up the opening parentheses of conditions</li>
-<li>Align boolean operators (<code>||</code>, <code>&amp;&amp;</code>)
-for readability</li>
 <li>Add space between the operator and the next condition</li>
-<li>Use judgment for what is easiest to read when aligning
-operators</li>
 <li>Always parenthesize multi-condition boolean expressions</li>
+<li>Where two or more operators of one parenthesized group end lines,
+they stand in one column, exactly two spaces after the widest of the
+group's members, a member being the text before its operator on its line
+(ruled 2026.12.15). A group of one operator aligns with nothing: its
+operator follows its member after one space, as the nested
+<code>&amp;&amp;</code> above does</li>
+<li>A closing parenthesis written in the operators' column is one of the
+column's rows: its member counts as one of the widest, and it moves with
+the operators</li>
+<li>In an <code>#if</code> or <code>#elif</code>, a member that is
+<code>defined(X)</code> or <code>!defined(X)</code> alone takes no
+parentheses of its own, since its meaning cannot change; every other
+member keeps its own. A continuation's backslash keeps its column</li>
+<li><code>scripts/ci/bool_operators.py --fix</code> applies these rules,
+and <code>check_style.py</code> fails a run (<code>O</code>) on a file
+it would change. A group it cannot align without breaking a line anew,
+one that would pass 80 characters or reach its backslash, it leaves for
+a hand and <code>check_style.py</code> counts as a warning
+(<code>K</code>)</li>
 </ul>
+<div class="sourceCode" id="cbbool2"><pre class="sourceCode c"><code class="sourceCode c"><span id="cbbool2-1"><a href="#cbbool2-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#elif ( defined(__GNUC__)      &amp;&amp;                                              </span><span class="op">\</span></span>
+<span id="cbbool2-2"><a href="#cbbool2-2" aria-hidden="true" tabindex="-1"></a><span class="pp">        !defined(__cplusplus)  &amp;&amp;                                              </span><span class="op">\</span></span>
+<span id="cbbool2-3"><a href="#cbbool2-3" aria-hidden="true" tabindex="-1"></a><span class="pp">        ( (__GNUC__ &gt; 4) ||                                                    </span><span class="op">\</span></span>
+<span id="cbbool2-4"><a href="#cbbool2-4" aria-hidden="true" tabindex="-1"></a><span class="pp">          ( (__GNUC__ == 4) &amp;&amp; (__GNUC_MINOR__ &gt;= 6) ) ) )</span></span></code></pre></div>
 <h3 id="function-calls-and-returns">Function Calls and Returns</h3>
 <p>Function calls and return statements should be broken across multiple
 lines when:</p>
@@ -797,6 +816,14 @@ natural, readable break is available</li>
 <li>Align parameters with the first parameter after the opening
 parenthesis</li>
 </ul>
+<p>A call's arguments take the first of three shapes that keeps them
+within 80 characters: beside its <code>=</code>, aligned after the
+parenthesis; below the <code>=</code>, four columns in, aligned after the
+parenthesis there; broken after the parenthesis, each argument on a line
+of its own, four columns past the start of the call's expression, or past
+the line's indentation where that too would pass 80. So a call that fits
+beside its <code>=</code> stands there, and one below it that would fit
+beside it moves up.</p>
 <h3 id="variable-declarations-and-initialization">Variable Declarations
 and Initialization</h3>
 <p>Validate parameters first. Then declare each variable at its point of
@@ -1145,13 +1172,19 @@ over a row of dashes as long as itself, and its text is indented as the
 description's first line is.</li>
 <li>HOW TO USE says how a caller includes the header and uses it;
 OPTIONS, what it lets a run choose; CONFIGURATION, the
-<code>D_CFG_</code> knobs that change it at build time. A section with
-nothing to say says so in one line:
-<code>None: nothing in this header is chosen at run time.</code></li>
+<code>D_CFG_</code> knobs that change it at build time.</li>
+<li>A section with nothing to say opens with its own sentence (ruled
+2026.12.15): OPTIONS with
+<code>None: nothing in this header is chosen at run time.</code>, and
+CONFIGURATION with <code>None: no knob of its own changes it.</code>
+Anything more follows as sentences of its own: where a run's choices are
+made instead, the level a header compiles from, the knob of another
+header's that reaches it.</li>
 <li>A generated header gets its sections from its generator.</li>
 <li><code>check_style.py</code> warns (<code>H</code>) on a header
 without them. The warning fails no run; the punch list tracks the
-headers still without them.</li>
+headers still without them. It fails a run (<code>N</code>) on a section
+that says None without opening with its sentence.</li>
 </ul>
 <p>Capitals: in a banner, only the three dashed headings are uppercase.
 The uppercase rule for numbered sections (see <strong>Header Structure,
@@ -1197,6 +1230,12 @@ sections. Any header that uses section/subsection/item delineations must
 also contain a table of contents, even if it currently contains only one
 top-level section. The table of contents must agree with the numbering
 and names used in the body.</p>
+<p><code>dcheck --toc PATH...</code> holds each header's table to its
+headings and says where the two differ. With <code>--fix</code> it adds
+the entries a table leaves out, lays a table out again in the format
+below, and writes a missing table after the banner; a line no heading
+claims, a name that differs from its heading's, and a number used twice
+it leaves for a hand.</p>
 <h4 id="table-of-contents-format">Table of Contents Format</h4>
 <p>Tables of contents use local numbering at each indentation level.
 Parent numbers are communicated by indentation and are not repeated on
@@ -1724,6 +1763,34 @@ keeps the declarations of a group together:</p>
 <p>A function carries its own block when it <strong>allocates,
 invalidates, transfers ownership, or can fail</strong>. Those four are
 the cases a caller cannot infer from the signature.</p>
+<h4 id="modifiers">Modifiers</h4>
+<p>A function's modifiers stand together on one line, never one to a
+line (ruled 2026.12.15), in this order:</p>
+<ol type="1">
+<li>attributes: <code>D_NODISCARD</code>, <code>D_MAYBE_UNUSED</code>,
+<code>D_NORETURN</code>, a standard attribute in
+<code>[[ ]]</code>;</li>
+<li>linkage and storage: <code>D_EXTERN_C</code>, <code>D_EXPORT</code>,
+<code>static</code>, <code>D_STATIC</code>, <code>extern</code>, and in
+C++ <code>friend</code>, <code>virtual</code> and
+<code>explicit</code>;</li>
+<li>inline and constexpr: <code>D_INLINE</code>, the
+<code>D_CONSTEXPR</code> levels and compounds, a module's own function
+qualifier such as <code>D_MEM_FN</code>, <code>inline</code> and
+<code>constexpr</code>.</li>
+</ol>
+<p>An attribute comes first because a standard attribute written after a
+declaration specifier is ill-formed. The line stands above the return
+type, or begins the return type's own line, as a file-local definition's
+<code>static</code> does under <strong>File-local functions</strong>. A
+declaration's modifiers take the same line.</p>
+<div class="sourceCode" id="cbmod"><pre class="sourceCode c"><code class="sourceCode c"><span id="cbmod-1"><a href="#cbmod-1" aria-hidden="true" tabindex="-1"></a>D_NODISCARD D_INLINE</span>
+<span id="cbmod-2"><a href="#cbmod-2" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span></span>
+<span id="cbmod-3"><a href="#cbmod-3" aria-hidden="true" tabindex="-1"></a>d_ckd_add<span class="op">(</span></span>
+<span id="cbmod-4"><a href="#cbmod-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span><span class="op">*</span> _result<span class="op">,</span></span>
+<span id="cbmod-5"><a href="#cbmod-5" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span>  _a<span class="op">,</span></span>
+<span id="cbmod-6"><a href="#cbmod-6" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span>  _b</span>
+<span id="cbmod-7"><a href="#cbmod-7" aria-hidden="true" tabindex="-1"></a><span class="op">)</span></span></code></pre></div>
 <h4 id="void-function-requirements">Void Function Requirements</h4>
 <p>Functions with a <code>void</code> return type must:</p>
 <ol type="1">
@@ -2021,7 +2088,8 @@ level</td>
 </tr>
 <tr class="even">
 <td><code>D_CONSTEXPR_VAR</code></td>
-<td><code>constexpr</code></td>
+<td><code>constexpr</code>, even in testing builds that strip
+<code>D_CONSTEXPR</code></td>
 <td><code>const</code></td>
 </tr>
 <tr class="odd">
@@ -2113,7 +2181,16 @@ member defined in its class, or a template, needs neither.</li>
 C each level form is empty and each <code>_INLINE</code> form is
 <code>D_INLINE</code>.</li>
 <li>Code a constant expression needs at every level from C++11 takes
-<code>D_CONSTEXPR_REQ</code>, which testing builds never strip.</li>
+<code>D_CONSTEXPR_REQ</code>, which testing builds never strip.
+A constant object, <code>D_CONSTEXPR_VAR</code> or
+<code>D_CONSTEXPR_INLINE_VAR</code>, keeps <code>constexpr</code> in a
+testing build too: an object has no body to run. So what its initializer
+calls, a function or a constructor, a constant expression needs, and it
+takes <code>D_CONSTEXPR_REQ</code>. An object is never spelled with a
+function's forms (<code>D_CONSTEXPR</code>,
+<code>D_STATIC_CONSTEXPR</code>): stripped, a static member so spelled
+loses its <code>const</code>, and its initializer in the class is
+ill-formed.</li>
 <li>Never compose a level and <code>D_INLINE</code> by hand, or keep a
 module's own copy of a compound: the root's is the one spelling.</li>
 <li>One exception: a function that calls itself, and that runs at run
@@ -2333,12 +2410,13 @@ source-file header, followed by any further headers the definitions
 require</p></li>
 <li><p>Follow the same general source structure as C source
 files</p></li>
-<li><p>After the last <code>#include</code>, use exactly two empty lines
-before the first function comment.</p></li>
+<li><p>After the last <code>#include</code>, or after the
+<code>#endif</code> of a conditional that holds it, use exactly two empty
+lines before the first function comment.</p></li>
 <li><p>Two consecutive empty lines appear in three places only, in every
 file: the two empty <code>*</code> lines before the banner's
-<code>path:</code> line, the two after the last <code>#include</code>,
-and the two before a section's opening
+<code>path:</code> line, the two after the last <code>#include</code>
+(or its conditional's <code>#endif</code>), and the two before a section's opening
 <code>//==============================================================================</code>
 delimiter. Everywhere else, use at most one empty line between logical
 units, before <code>NS_END</code> and a namespace's close as well.</p></li>
@@ -2386,8 +2464,8 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb40-1"><a href="#
 <span id="cb40-31"><a href="#cb40-31" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> array_like</span>
 <span id="cb40-32"><a href="#cb40-32" aria-hidden="true" tabindex="-1"></a><span class="op">{</span></span>
 <span id="cb40-33"><a href="#cb40-33" aria-hidden="true" tabindex="-1"></a>    <span class="at">static</span> <span class="kw">constexpr</span> <span class="dt">bool</span> value <span class="op">=</span></span>
-<span id="cb40-34"><a href="#cb40-34" aria-hidden="true" tabindex="-1"></a>        <span class="op">(</span> is_array_like_interface<span class="op">&lt;</span>T<span class="op">&gt;::</span>value <span class="op">&amp;&amp;</span></span>
-<span id="cb40-35"><a href="#cb40-35" aria-hidden="true" tabindex="-1"></a>          has_tuple_protocol<span class="op">&lt;</span>T<span class="op">&gt;::</span>value      <span class="op">&amp;&amp;</span></span>
+<span id="cb40-34"><a href="#cb40-34" aria-hidden="true" tabindex="-1"></a>        <span class="op">(</span> is_array_like_interface<span class="op">&lt;</span>T<span class="op">&gt;::</span>value  <span class="op">&amp;&amp;</span></span>
+<span id="cb40-35"><a href="#cb40-35" aria-hidden="true" tabindex="-1"></a>          has_tuple_protocol<span class="op">&lt;</span>T<span class="op">&gt;::</span>value       <span class="op">&amp;&amp;</span></span>
 <span id="cb40-36"><a href="#cb40-36" aria-hidden="true" tabindex="-1"></a>          has_constexpr_size<span class="op">&lt;</span>T<span class="op">&gt;::</span>value <span class="op">);</span></span>
 <span id="cb40-37"><a href="#cb40-37" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
 <p><strong>Categories</strong> (use as appropriate):</p>
@@ -2559,15 +2637,17 @@ parenthesized with a top-level set of parentheses.</p>
 <p><strong>Format:</strong></p>
 <div class="sourceCode" id="cb46"><pre
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a><span class="at">static</span> <span class="kw">constexpr</span> <span class="dt">bool</span> value <span class="op">=</span></span>
-<span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a>    <span class="op">(</span> is_array_like_interface<span class="op">&lt;</span><span class="dt">clean_type</span><span class="op">&gt;::</span>value <span class="op">&amp;&amp;</span></span>
-<span id="cb46-3"><a href="#cb46-3" aria-hidden="true" tabindex="-1"></a>      has_tuple_protocol<span class="op">&lt;</span><span class="dt">clean_type</span><span class="op">&gt;::</span>value      <span class="op">&amp;&amp;</span></span>
+<span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a>    <span class="op">(</span> is_array_like_interface<span class="op">&lt;</span><span class="dt">clean_type</span><span class="op">&gt;::</span>value  <span class="op">&amp;&amp;</span></span>
+<span id="cb46-3"><a href="#cb46-3" aria-hidden="true" tabindex="-1"></a>      has_tuple_protocol<span class="op">&lt;</span><span class="dt">clean_type</span><span class="op">&gt;::</span>value       <span class="op">&amp;&amp;</span></span>
 <span id="cb46-4"><a href="#cb46-4" aria-hidden="true" tabindex="-1"></a>      has_constexpr_size<span class="op">&lt;</span><span class="dt">clean_type</span><span class="op">&gt;::</span>value <span class="op">);</span></span></code></pre></div>
 <p><strong>Rules:</strong></p>
 <ul>
 <li>Enclose entire expression in top-level parentheses</li>
 <li>Each condition on its own line</li>
 <li>Align boolean operators (<code>&amp;&amp;</code>, <code>||</code>)
-vertically</li>
+vertically, exactly two spaces after the widest member, as
+<strong>Boolean Expressions</strong> under General Formatting has it
+(ruled 2026.12.15)</li>
 <li>Closing <code>);</code> on the same line as the last condition</li>
 </ul>
 <h2 id="classes">Classes</h2>

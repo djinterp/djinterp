@@ -45,13 +45,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/cpp/util/document/report_dialect.hpp
 * link(s):   ch-synthesis.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.22
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -282,26 +282,22 @@ cover_lower(
 {
     DTitlePage _page;
 
-    const std::string _title =
-        attr_or(_bag,
-                std::string("title"),
-                attr_or(_ctx.metadata,
-                        std::string("title")));
-    const std::string _subtitle =
-        attr_or(_bag,
-                std::string("subtitle"),
-                attr_or(_ctx.metadata,
-                        std::string("subtitle")));
-    const std::string _author =
-        attr_or(_bag,
-                std::string("author"),
-                attr_or(_ctx.metadata,
-                        std::string("author")));
-    const std::string _date =
-        attr_or(_bag,
-                std::string("date"),
-                attr_or(_ctx.metadata,
-                        std::string("date")));
+    const std::string _title = attr_or(_bag,
+                                       std::string("title"),
+                                       attr_or(_ctx.metadata,
+                                               std::string("title")));
+    const std::string _subtitle = attr_or(_bag,
+                                          std::string("subtitle"),
+                                          attr_or(_ctx.metadata,
+                                                  std::string("subtitle")));
+    const std::string _author = attr_or(_bag,
+                                        std::string("author"),
+                                        attr_or(_ctx.metadata,
+                                                std::string("author")));
+    const std::string _date = attr_or(_bag,
+                                      std::string("date"),
+                                      attr_or(_ctx.metadata,
+                                              std::string("date")));
 
     if (!_title.empty())
     {
@@ -344,8 +340,7 @@ cover_lower(
  * @param[in] _children  its children.
  * @return the node.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DLayoutDoc<DReportOp>
 body(
     std::vector<DLayoutDoc<DReportOp> > _children
@@ -363,8 +358,7 @@ body(
  * @param[in] _fields  the fields: subtitle, author, date, title.
  * @return the node.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DLayoutDoc<DReportOp>
 cover(
     std::initializer_list<std::pair<std::string, std::string> > _fields
@@ -389,8 +383,7 @@ cover(
  *
  * @return the node.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DLayoutDoc<DReportOp>
 clearpage()
 {
@@ -406,8 +399,7 @@ clearpage()
  *
  * @return the node.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DLayoutDoc<DReportOp>
 toc()
 {
@@ -424,8 +416,7 @@ toc()
  * @param[in] _children  its children.
  * @return the node.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DLayoutDoc<DReportOp>
 section(
     std::string                         _title,
@@ -449,8 +440,7 @@ section(
  * @param[in] _name  its name.
  * @return the node.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DLayoutDoc<DReportOp>
 content(
     std::string _name
@@ -468,8 +458,7 @@ content(
  * @param[in] _name  its name.
  * @return the node.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DLayoutDoc<DReportOp>
 table(
     std::string _name
@@ -495,8 +484,7 @@ table(
  *
  * @return the signature.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DLayoutSignature<DReportOp>
 make_report_signature()
 {

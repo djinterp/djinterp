@@ -50,13 +50,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/modules/test/cpp/sync/test_race.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.27
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -414,10 +414,10 @@ public:
         std::exception_ptr                failure;
 
         // nothing to run
-        if ( (m_thread_count == 0) ||
-             (m_iterations == 0) ||
-             (m_runs == 0) ||
-             (!m_operation) ||
+        if ( (m_thread_count == 0)  ||
+             (m_iterations == 0)    ||
+             (m_runs == 0)          ||
+             (!m_operation)         ||
              (!m_invariant) )
         {
             return report;
@@ -795,9 +795,9 @@ public:
         bool                            ran = false;
 
         // nothing to run
-        if ( (m_observer_count == 0) ||
-             (m_observations == 0) ||
-             (!m_reader) ||
+        if ( (m_observer_count == 0)  ||
+             (m_observations == 0)    ||
+             (!m_reader)              ||
              (!m_allowed) )
         {
             return report;

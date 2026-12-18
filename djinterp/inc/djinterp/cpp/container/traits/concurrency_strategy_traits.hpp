@@ -65,13 +65,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it; below C++17 it is empty.
+*   None: no knob of its own changes it. Below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/traits/concurrency_strategy_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.26
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -632,11 +632,11 @@ template<typename Type>
 struct is_concurrent_container
 {
     static constexpr bool value =
-        ( is_locked_container_v<Type>       ||
-          is_cow_container_v<Type>          ||
-          is_rcu_container_v<Type>          ||
-          is_atomic_container_v<Type>       ||
-          is_hazard_container_v<Type>       ||
+        ( is_locked_container_v<Type>  ||
+          is_cow_container_v<Type>     ||
+          is_rcu_container_v<Type>     ||
+          is_atomic_container_v<Type>  ||
+          is_hazard_container_v<Type>  ||
           is_vacuously_concurrent_v<Type> );
 };
 

@@ -25,8 +25,8 @@ d_value_arena_init(
 )
 {
     // an unusable request leaves the arena untouched
-    if ( (!_arena)         ||
-         (!_bytes)         ||
+    if ( (!_arena)  ||
+         (!_bytes)  ||
          (_value_size == 0) )
     {
         return false;
@@ -51,8 +51,8 @@ d_value_arena_take(
 {
 
     // an exhausted or unusable arena yields nothing
-    if ( (!_arena)                        ||
-         (!_arena->bytes)                 ||
+    if ( (!_arena)         ||
+         (!_arena->bytes)  ||
          (_arena->used >= _arena->capacity) )
     {
         return NULL;
@@ -125,8 +125,8 @@ d_internal_free_take(
 {
 
     // an exhausted or unusable arena yields nothing
-    if ( (!_arena)                          ||
-         (!_arena->nodes)                   ||
+    if ( (!_arena)         ||
+         (!_arena->nodes)  ||
          (_arena->used >= _arena->capacity) )
     {
         return NULL;
@@ -435,11 +435,11 @@ d_free_fold(
 {
 
     // an unusable request folds nothing
-    if ( (!_tree)          ||
-         (!_on_hole)       ||
-         (!_on_node)       ||
-         (!_out)           ||
-         (!_scratch)       ||
+    if ( (!_tree)     ||
+         (!_on_hole)  ||
+         (!_on_node)  ||
+         (!_out)      ||
+         (!_scratch)  ||
          (_result_size == 0) )
     {
         return false;
@@ -472,10 +472,10 @@ d_free_drive_holes(
 )
 {
     // an unusable request or a latched state delivers nothing
-    if ( (!_tree)                        ||
-         (!d_reducer_is_valid(_reducer)) ||
-         (!_state)                       ||
-         (_state->done)                  )
+    if ( (!_tree)                         ||
+         (!d_reducer_is_valid(_reducer))  ||
+         (!_state)                        ||
+         (_state->done)                   )
     {
         return 0;
     }
@@ -613,10 +613,10 @@ d_free_map(
 {
 
     // an unusable request rebuilds nothing
-    if ( (!_tree)      ||
-         (!_arena)     ||
-         (!_transform) ||
-         (!_values)    )
+    if ( (!_tree)       ||
+         (!_arena)      ||
+         (!_transform)  ||
+         (!_values)     )
     {
         return NULL;
     }
@@ -745,8 +745,8 @@ d_free_bind(
 {
 
     // an unusable request rebuilds nothing
-    if ( (!_tree)  ||
-         (!_arena) ||
+    if ( (!_tree)   ||
+         (!_arena)  ||
          (!_graft) )
     {
         return NULL;
@@ -794,9 +794,9 @@ d_free_traverse(
 {
 
     // an unusable request traverses nothing
-    if ( (!_tree)  ||
-         (!_visit) ||
-         (!_arena) ||
+    if ( (!_tree)   ||
+         (!_visit)  ||
+         (!_arena)  ||
          (!_values) )
     {
         return false;
@@ -883,9 +883,9 @@ d_cofree_node(
 {
 
     // a node claiming children must have them
-    if ( (!_arena)                          ||
-         (!_arena->nodes)                   ||
-         (_arena->used >= _arena->capacity) ||
+    if ( (!_arena)                           ||
+         (!_arena->nodes)                    ||
+         (_arena->used >= _arena->capacity)  ||
          ( (!_children) &&
            (_child_count > 0) ) )
     {
@@ -993,10 +993,10 @@ d_cofree_drive(
 )
 {
     // an unusable request or a latched state delivers nothing
-    if ( (!_tree)                        ||
-         (!d_reducer_is_valid(_reducer)) ||
-         (!_state)                       ||
-         (_state->done)                  )
+    if ( (!_tree)                         ||
+         (!d_reducer_is_valid(_reducer))  ||
+         (!_state)                        ||
+         (_state->done)                   )
     {
         return 0;
     }

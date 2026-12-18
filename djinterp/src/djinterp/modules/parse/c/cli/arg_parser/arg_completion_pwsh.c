@@ -567,10 +567,10 @@ d_arg_internal_complete_pwsh_decode(
     *_size = 1u;
 
     // ASCII, a stray byte, or a sequence cut short
-    if ( (lead < 0x80u)          ||
-         (size == 1u)            ||
-         (left < size)           ||
-         (bytes[1] < low)        ||
+    if ( (lead < 0x80u)    ||
+         (size == 1u)      ||
+         (left < size)     ||
+         (bytes[1] < low)  ||
          (bytes[1] > high) )
     {
         return (lead < 0x80u) ? lead : REPLACEMENT;
@@ -702,8 +702,8 @@ d_arg_internal_complete_pwsh_put(
                                      : "");
 
     // the character itself
-    if ( (_point != (uint32_t)'\'') &&
-         (_point >= 0x20u)          &&
+    if ( (_point != (uint32_t)'\'')  &&
+         (_point >= 0x20u)           &&
          (_point < 0x7Fu) )
     {
         (void)d_arg_buffer_append_char(_out,

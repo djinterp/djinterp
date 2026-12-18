@@ -280,9 +280,9 @@ template<typename... _Pack>
 struct pe_routes_agree
     : std::bool_constant<
         ( std::is_same_v<typename DPeRebuild<_Pack...>::via_alias,
-                         DPeOrigin<_Pack...>>   &&
+                         DPeOrigin<_Pack...>>  &&
           std::is_same_v<typename DPeRebuild<_Pack...>::via_struct,
-                         DPeOrigin<_Pack...>>   &&
+                         DPeOrigin<_Pack...>>  &&
           std::is_same_v<typename DPeRebuild<_Pack...>::via_tuple,
                          DPeOrigin<_Pack...>> )>
 {};

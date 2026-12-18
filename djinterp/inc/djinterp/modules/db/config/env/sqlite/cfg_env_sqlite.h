@@ -27,7 +27,8 @@
 *
 * OPTIONS
 * -------
-*   None: detection is fixed when the build compiles.
+*   None: nothing in this header is chosen at run time. Detection is fixed when
+* the build compiles.
 *
 * CONFIGURATION
 * -------------
@@ -42,7 +43,7 @@
 * path:      /inc/djinterp/modules/db/config/env/sqlite/cfg_env_sqlite.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.22
-*                                                            revised: 2026.11.01
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -111,29 +112,29 @@ TABLE OF CONTENTS
 // A pre-defined D_ENV_*_DETECTED_* result makes 1 the default, and an
 // explicit setting still wins (decision 118 of the register).
 #ifndef D_CFG_ENV_SQLITE_CUSTOM
-    #if ( (defined(D_ENV_SQLITE_DETECTED_VERSION)) ||                          \
-          (defined(D_ENV_SQLITE_DETECTED_3_7))     ||                          \
-          (defined(D_ENV_SQLITE_DETECTED_3_8))     ||                          \
-          (defined(D_ENV_SQLITE_DETECTED_3_9))     ||                          \
-          (defined(D_ENV_SQLITE_DETECTED_3_24))    ||                          \
-          (defined(D_ENV_SQLITE_DETECTED_3_25))    ||                          \
-          (defined(D_ENV_SQLITE_DETECTED_3_31))    ||                          \
-          (defined(D_ENV_SQLITE_DETECTED_3_35))    ||                          \
-          (defined(D_ENV_SQLITE_DETECTED_3_36))    ||                          \
-          (defined(D_ENV_SQLITE_DETECTED_3_37))    ||                          \
-          (defined(D_ENV_SQLITE_DETECTED_3_38))    ||                          \
-          (defined(D_ENV_SQLITE_DETECTED_3_39))    ||                          \
-          (defined(D_ENV_SQLITE_DETECTED_3_40))    ||                          \
-          (defined(D_ENV_SQLITE_DETECTED_3_43))    ||                          \
-          (defined(D_ENV_SQLITE_DETECTED_3_45))    ||                          \
-          (defined(D_ENV_SQLITE_DETECTED_3_46))    ||                          \
-          (defined(D_ENV_SQLITE_DETECTED_3_47))    ||                          \
-          (defined(D_ENV_SQLITE_DETECTED_3_48))    ||                          \
-          (defined(D_ENV_SQLITE_DETECTED_3_49))    ||                          \
-          (defined(D_ENV_SQLITE_DETECTED_3_50))    ||                          \
-          (defined(D_ENV_SQLITE_DETECTED_3_51))    ||                          \
-          (defined(D_ENV_SQLITE_DETECTED_3_53))    ||                          \
-          (defined(D_ENV_SQLITE_DETECTED_3_54)) )
+    #if ( defined(D_ENV_SQLITE_DETECTED_VERSION)  ||                           \
+          defined(D_ENV_SQLITE_DETECTED_3_7)      ||                           \
+          defined(D_ENV_SQLITE_DETECTED_3_8)      ||                           \
+          defined(D_ENV_SQLITE_DETECTED_3_9)      ||                           \
+          defined(D_ENV_SQLITE_DETECTED_3_24)     ||                           \
+          defined(D_ENV_SQLITE_DETECTED_3_25)     ||                           \
+          defined(D_ENV_SQLITE_DETECTED_3_31)     ||                           \
+          defined(D_ENV_SQLITE_DETECTED_3_35)     ||                           \
+          defined(D_ENV_SQLITE_DETECTED_3_36)     ||                           \
+          defined(D_ENV_SQLITE_DETECTED_3_37)     ||                           \
+          defined(D_ENV_SQLITE_DETECTED_3_38)     ||                           \
+          defined(D_ENV_SQLITE_DETECTED_3_39)     ||                           \
+          defined(D_ENV_SQLITE_DETECTED_3_40)     ||                           \
+          defined(D_ENV_SQLITE_DETECTED_3_43)     ||                           \
+          defined(D_ENV_SQLITE_DETECTED_3_45)     ||                           \
+          defined(D_ENV_SQLITE_DETECTED_3_46)     ||                           \
+          defined(D_ENV_SQLITE_DETECTED_3_47)     ||                           \
+          defined(D_ENV_SQLITE_DETECTED_3_48)     ||                           \
+          defined(D_ENV_SQLITE_DETECTED_3_49)     ||                           \
+          defined(D_ENV_SQLITE_DETECTED_3_50)     ||                           \
+          defined(D_ENV_SQLITE_DETECTED_3_51)     ||                           \
+          defined(D_ENV_SQLITE_DETECTED_3_53)     ||                           \
+          defined(D_ENV_SQLITE_DETECTED_3_54) )
         #define D_CFG_ENV_SQLITE_CUSTOM 1
     #else
         #define D_CFG_ENV_SQLITE_CUSTOM 0

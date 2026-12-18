@@ -81,7 +81,7 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it. From C++11 every macro is the void_t
+*   None: no knob of its own changes it. From C++11 every macro is the void_t
 * engine; at C++98 the name-taking shapes use the sizeof engine and the rest are
 * absent.
 *
@@ -89,7 +89,7 @@
 * path:      /inc/djinterp/cpp/meta/trait_detect.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.04
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

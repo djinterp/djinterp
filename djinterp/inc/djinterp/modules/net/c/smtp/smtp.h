@@ -13,19 +13,19 @@
 *
 * OPTIONS
 * -------
-*   None of its own: the client's dj_smtp_client_options and the server's
-* dj_smtp_server_config.
+*   None: nothing in this header is chosen at run time. The run-time choices are
+* the client's dj_smtp_client_options and the server's dj_smtp_server_config.
 *
 * CONFIGURATION
 * -------------
-*   None of its own: the vocabulary and the client compile to nothing where
-* D_INTERNAL_NET_HAS_INT64 is 0.
+*   None: no knob of its own changes it. The vocabulary and the client compile
+* to nothing where D_INTERNAL_NET_HAS_INT64 is 0.
 *
 *
 * path:      /inc/djinterp/modules/net/c/smtp/smtp.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 #ifndef DJINTERP_C_NET_SMTP_H

@@ -883,8 +883,7 @@ const step_fn SIMPLE_STEPS[] =
 
 // SIMPLE_COUNT
 //   constant: how many steps SIMPLE_STEPS holds.
-const std::size_t SIMPLE_COUNT =
-    sizeof(SIMPLE_STEPS) / sizeof(SIMPLE_STEPS[0]);
+const std::size_t SIMPLE_COUNT = sizeof(SIMPLE_STEPS) / sizeof(SIMPLE_STEPS[0]);
 
 // 1.3    subcommands
 //------------------------------------------------------------------------------
@@ -1677,8 +1676,8 @@ void example_custom_validator(
                                          (read.peek() ==
                                           std::char_traits<char>::eof()) );
 
-            return ( (whole)                                         &&
-                     (value >= (range->center_point - range->delta)) &&
+            return ( (whole)                                          &&
+                     (value >= (range->center_point - range->delta))  &&
                      (value <= (range->center_point + range->delta)) )
                    ? std::string()
                    : std::string("value not within range");
@@ -1868,8 +1867,7 @@ const step_fn SHAPES_STEPS[] =
 
 // SHAPES_COUNT
 //   constant: how many steps SHAPES_STEPS holds.
-const std::size_t SHAPES_COUNT =
-    sizeof(SHAPES_STEPS) / sizeof(SHAPES_STEPS[0]);
+const std::size_t SHAPES_COUNT = sizeof(SHAPES_STEPS) / sizeof(SHAPES_STEPS[0]);
 
 // 1.12   ranges
 //------------------------------------------------------------------------------
@@ -1976,8 +1974,7 @@ const step_fn RANGES_STEPS[] =
 
 // RANGES_COUNT
 //   constant: how many steps RANGES_STEPS holds.
-const std::size_t RANGES_COUNT =
-    sizeof(RANGES_STEPS) / sizeof(RANGES_STEPS[0]);
+const std::size_t RANGES_COUNT = sizeof(RANGES_STEPS) / sizeof(RANGES_STEPS[0]);
 
 #if (D_INTERNAL_ARG_PARSER_PATH_VALIDATORS == 1)
 
@@ -2142,8 +2139,7 @@ const step_fn GROUPS_STEPS[] =
 
 // GROUPS_COUNT
 //   constant: how many steps GROUPS_STEPS holds.
-const std::size_t GROUPS_COUNT =
-    sizeof(GROUPS_STEPS) / sizeof(GROUPS_STEPS[0]);
+const std::size_t GROUPS_COUNT = sizeof(GROUPS_STEPS) / sizeof(GROUPS_STEPS[0]);
 
 // 1.15   inter_argument_order
 //------------------------------------------------------------------------------
@@ -3193,9 +3189,9 @@ void example_nested(
     camera_app->require_subcommand(0u,
                                    1u);
 
-    cli::DCommand mvcamera_app = camera_app->add_subcommand(
-                                    "mvcamera",
-                                    "MatrixVision Camera Configuration");
+    cli::DCommand mvcamera_app =
+        camera_app->add_subcommand("mvcamera",
+                                   "MatrixVision Camera Configuration");
 
     mvcamera_app->add_option("-c,--config",
                              mvcamera_config_file,
@@ -3203,9 +3199,9 @@ void example_nested(
                 ->capture_default_str()
                 ->check(cli::existing_file());
 
-    cli::DCommand mockcamera_app = camera_app->add_subcommand(
-                                      "mock",
-                                      "Mock Camera Configuration");
+    cli::DCommand mockcamera_app =
+        camera_app->add_subcommand("mock",
+                                   "Mock Camera Configuration");
 
     mockcamera_app->add_option("-p,--path",
                                mock_camera_path,
@@ -3233,8 +3229,7 @@ const step_fn NESTED_STEPS[] =
 
 // NESTED_COUNT
 //   constant: how many steps NESTED_STEPS holds.
-const std::size_t NESTED_COUNT =
-    sizeof(NESTED_STEPS) / sizeof(NESTED_STEPS[0]);
+const std::size_t NESTED_COUNT = sizeof(NESTED_STEPS) / sizeof(NESTED_STEPS[0]);
 
 #endif  // D_INTERNAL_ARG_PARSER_PATH_VALIDATORS
 

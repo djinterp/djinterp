@@ -693,9 +693,9 @@ d_tests_doc_l_c_resolve(
     *_found = 1;
     d_doc_attributes_init(&from);
     d_doc_attributes_init(&none);
-    done = d_doc_attributes_set(&from, "from", key.c_str()) &&
+    done = d_doc_attributes_set(&from, "from", key.c_str())  &&
            d_doc_render_paragraph(_renderer, body.c_str(), body.size(),
-                                  &from) &&
+                                  &from)                     &&
            d_doc_render_key_value(_renderer, key.c_str(), key.size(), "v",
                                   1u, &none);
     d_doc_attributes_free(&from);
@@ -1119,8 +1119,8 @@ d_tests_doc_l_parse_same(
     else if ( (!cpp.ok()) &&
               (!parsed) )
     {
-        same = (cpp.error().status() == error.status) &&
-               (cpp.error().offset() == error.offset) &&
+        same = (cpp.error().status() == error.status)  &&
+               (cpp.error().offset() == error.offset)  &&
                (cpp.error().message() ==
                 std::string((error.message.text != NULL) ? error.message.text
                                                          : "",
@@ -1426,10 +1426,10 @@ d_tests_doc_l_c_cursor(
         }
         else
         {
-            ok = ok &&
+            ok = ok                                                       &&
                  d_report_cursor_open_section(_cursor,
-                                              kid.bag[0].second.c_str()) &&
-                 d_tests_doc_l_c_cursor(kid, _cursor) &&
+                                              kid.bag[0].second.c_str())  &&
+                 d_tests_doc_l_c_cursor(kid, _cursor)                     &&
                  d_report_cursor_close_section(_cursor);
         }
     }
@@ -1477,10 +1477,10 @@ d_tests_doc_l_surfaces_group(void)
 
         const auto from_text = djinterp::parse_document<djinterp::DReportOp>(
             text, djinterp::report_grammar());
-        bool       ok        = (d_report_body_init(&added) != 0) &&
+        bool       ok        = (d_report_body_init(&added) != 0)  &&
                                d_tests_doc_l_c_report(spec, &added);
 
-        ok = ok && (d_report_cursor_init(&c_cursor) != 0) &&
+        ok = ok && (d_report_cursor_init(&c_cursor) != 0)         &&
              d_tests_doc_l_c_cursor(spec, &c_cursor);
         depths += (d_layout_cursor_depth(&c_cursor) == 1u) ? 1 : 0;
         ok = ok && (d_layout_cursor_build(&c_cursor, &built) != 0);
@@ -1489,12 +1489,12 @@ d_tests_doc_l_surfaces_group(void)
         ok = ok && from_text.ok();
         deep += (want.find("B4{title=") != want.rfind("B4{title=")) ? 1 : 0;
 
-        if ( ok &&
-             (d_tests_doc_l_cpp_spell(cursor.build()) == want) &&
-             (d_tests_doc_l_cpp_spell(djinterp::to_layout(whole)) == want) &&
-             (d_tests_doc_l_cpp_spell(from_text.value()) == want) &&
-             (d_tests_doc_l_c_spell(&added) == want) &&
-             (d_tests_doc_l_c_spell(&built) == want) &&
+        if ( ok                                                             &&
+             (d_tests_doc_l_cpp_spell(cursor.build()) == want)              &&
+             (d_tests_doc_l_cpp_spell(djinterp::to_layout(whole)) == want)  &&
+             (d_tests_doc_l_cpp_spell(from_text.value()) == want)           &&
+             (d_tests_doc_l_c_spell(&added) == want)                        &&
+             (d_tests_doc_l_c_spell(&built) == want)                        &&
              (d_tests_doc_l_c_spell(&parsed) == want) )
         {
             ++same;
@@ -1534,9 +1534,9 @@ d_tests_doc_l_outline_same(
 
     for (std::size_t i = 0; same && (i < rows.size()); ++i)
     {
-        same = (rows[i].number == c.entries[i].number) &&
-               (rows[i].title == c.entries[i].title) &&
-               (rows[i].anchor == c.entries[i].anchor) &&
+        same = (rows[i].number == c.entries[i].number)  &&
+               (rows[i].title == c.entries[i].title)    &&
+               (rows[i].anchor == c.entries[i].anchor)  &&
                (rows[i].level == c.entries[i].level);
     }
 
@@ -1857,9 +1857,9 @@ d_tests_doc_l_parse_one(
     }
     else
     {
-        same = (error.status == _status) && (error.offset == _offset) &&
+        same = (error.status == _status) && (error.offset == _offset)  &&
                (std::string(error.message.text, error.message.size) ==
-                _want) &&
+                _want)                                                 &&
                (tree.children.count == 0u) && (tree.bag.count == 0u);
     }
 

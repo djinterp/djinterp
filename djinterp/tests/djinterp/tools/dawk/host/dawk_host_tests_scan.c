@@ -96,12 +96,12 @@ d_tests_dawk_scan_closes(
 
     return ( (d_tests_dawk_scan(_text,
                                 &sink,
-                                &end))   &&
-             (end.status == D_AWK_BLOCK_CLOSED)       &&
-             (end.offset == _offset)                  &&
-             (end.line == _line)                      &&
-             (end.column == _column)                  &&
-             (end.message == NULL)                    &&
+                                &end))           &&
+             (end.status == D_AWK_BLOCK_CLOSED)  &&
+             (end.offset == _offset)             &&
+             (end.line == _line)                 &&
+             (end.column == _column)             &&
+             (end.message == NULL)               &&
              (sink.sink.count == 0u) );
 }
 
@@ -143,16 +143,16 @@ d_tests_dawk_scan_fails(
     diag = d_parse_diag_at(&sink.sink,
                            0u);
 
-    return ( (end.status == _status)                                    &&
-             (end.code == _code)                                        &&
-             (end.offset == _offset)                                    &&
-             (end.message != NULL)                                      &&
-             (sink.sink.count == 1u)                                    &&
-             (diag != NULL)                                             &&
-             (diag->severity == (uint8_t)D_PARSE_SEVERITY_ERROR)        &&
-             ((diag->flags & D_PARSE_DIAG_FLAG_INCOMPLETE) == flag)     &&
-             (diag->domain == (uint16_t)D_PARSE_DIAG_DOMAIN_AWK)        &&
-             (diag->code == (uint16_t)_code)                            &&
+    return ( (end.status == _status)                                 &&
+             (end.code == _code)                                     &&
+             (end.offset == _offset)                                 &&
+             (end.message != NULL)                                   &&
+             (sink.sink.count == 1u)                                 &&
+             (diag != NULL)                                          &&
+             (diag->severity == (uint8_t)D_PARSE_SEVERITY_ERROR)     &&
+             ((diag->flags & D_PARSE_DIAG_FLAG_INCOMPLETE) == flag)  &&
+             (diag->domain == (uint16_t)D_PARSE_DIAG_DOMAIN_AWK)     &&
+             (diag->code == (uint16_t)_code)                         &&
              (diag->span.offset == (uint32_t)_offset) );
 }
 
@@ -298,9 +298,9 @@ d_tests_dawk_scan_unclosed(void)
                                     NULL,
                                     NULL,
                                     &end));
-    D_TEST_EXPECT( (end.line == 2u) &&
-                   (end.column == 3u) &&
-                   (end.offset == 4u) &&
+    D_TEST_EXPECT( (end.line == 2u)    &&
+                   (end.column == 3u)  &&
+                   (end.offset == 4u)  &&
                    (strcmp(end.message,
                            "the text ends before the block's closing brace")
                     == 0) );
@@ -389,12 +389,12 @@ d_tests_dawk_scan_span(void)
     diag = d_parse_diag_at(&sink.sink,
                            0u);
     D_TEST_REQUIRE(diag != NULL);
-    D_TEST_EXPECT( (diag->span.source == 3u) &&
-                   (diag->span.offset == 107u) &&
-                   (diag->span.line == 5u) &&
+    D_TEST_EXPECT( (diag->span.source == 3u)    &&
+                   (diag->span.offset == 107u)  &&
+                   (diag->span.line == 5u)      &&
                    (diag->span.column == 16u) );
-    D_TEST_EXPECT( (end.offset == 7u) &&
-                   (end.line == 1u) &&
+    D_TEST_EXPECT( (end.offset == 7u)  &&
+                   (end.line == 1u)    &&
                    (end.column == 8u) );
 
     d_tests_dawk_scan_sink_init(&sink);
@@ -406,8 +406,8 @@ d_tests_dawk_scan_span(void)
     diag = d_parse_diag_at(&sink.sink,
                            0u);
     D_TEST_REQUIRE(diag != NULL);
-    D_TEST_EXPECT( (diag->span.offset == 105u) &&
-                   (diag->span.line == 6u) &&
+    D_TEST_EXPECT( (diag->span.offset == 105u)  &&
+                   (diag->span.line == 6u)      &&
                    (diag->span.column == 4u) );
 
     at.line = 0u;
@@ -420,8 +420,8 @@ d_tests_dawk_scan_span(void)
     diag = d_parse_diag_at(&sink.sink,
                            0u);
     D_TEST_REQUIRE(diag != NULL);
-    D_TEST_EXPECT( (diag->span.offset == 107u) &&
-                   (diag->span.line == 0u) &&
+    D_TEST_EXPECT( (diag->span.offset == 107u)  &&
+                   (diag->span.line == 0u)      &&
                    (diag->span.column == 0u) );
 
     d_tests_dawk_scan_sink_init(&sink);
@@ -433,9 +433,9 @@ d_tests_dawk_scan_span(void)
     diag = d_parse_diag_at(&sink.sink,
                            0u);
     D_TEST_REQUIRE(diag != NULL);
-    D_TEST_EXPECT( (diag->span.source == 0u) &&
-                   (diag->span.offset == 3u) &&
-                   (diag->span.line == 2u) &&
+    D_TEST_EXPECT( (diag->span.source == 0u)  &&
+                   (diag->span.offset == 3u)  &&
+                   (diag->span.line == 2u)    &&
                    (diag->span.column == 2u) );
 
     return true;
@@ -492,10 +492,10 @@ d_tests_dawk_scan_parser(void)
                        end.line,
                        end.column + ((end.line == 1u) ? 1u : 0u));
 
-        same = ( (same)                                     &&
-                 (end.status == D_AWK_BLOCK_LEXICAL)        &&
-                 (parsed == NULL)                           &&
-                 (error != NULL)                            &&
+        same = ( (same)                               &&
+                 (end.status == D_AWK_BLOCK_LEXICAL)  &&
+                 (parsed == NULL)                     &&
+                 (error != NULL)                      &&
                  (strncmp(error,
                           want,
                           strlen(want)) == 0) );

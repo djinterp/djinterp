@@ -89,9 +89,9 @@ d_tests_ptr_vector_swap(
                                    "swap_success",
                                    ( (d_container_ok(d_ptr_vector_swap(vec,
                                                                        0,
-                                                                       2))) &&
+                                                                       2)))  &&
                                      (vec->elements[0] ==
-                                      &g_util_test_values[2]) &&
+                                      &g_util_test_values[2])                &&
                                      (vec->elements[2] ==
                                       &g_util_test_values[0]) ),
                                    "Swap should exchange elements");
@@ -164,11 +164,11 @@ d_tests_ptr_vector_reverse(
         result &= D_TEST_CHECK_MSG(
                       _suite,
                       "reverse_success",
-                      ( (d_container_ok(d_ptr_vector_reverse(vec))) &&
-                        (vec->elements[0] == &g_util_test_values[4]) &&
-                        (vec->elements[1] == &g_util_test_values[3]) &&
-                        (vec->elements[2] == &g_util_test_values[2]) &&
-                        (vec->elements[3] == &g_util_test_values[1]) &&
+                      ( (d_container_ok(d_ptr_vector_reverse(vec)))   &&
+                        (vec->elements[0] == &g_util_test_values[4])  &&
+                        (vec->elements[1] == &g_util_test_values[3])  &&
+                        (vec->elements[2] == &g_util_test_values[2])  &&
+                        (vec->elements[3] == &g_util_test_values[1])  &&
                         (vec->elements[4] == &g_util_test_values[0]) ),
                       "Reverse should reverse element order");
 
@@ -239,10 +239,10 @@ d_tests_ptr_vector_sort(
         // after sort: 10, 20, 30, 40, 50
         result &= D_TEST_CHECK_MSG(_suite,
                                    "sort_success",
-                                   ( (*(int*)vec->elements[0] == 10) &&
-                                     (*(int*)vec->elements[1] == 20) &&
-                                     (*(int*)vec->elements[2] == 30) &&
-                                     (*(int*)vec->elements[3] == 40) &&
+                                   ( (*(int*)vec->elements[0] == 10)  &&
+                                     (*(int*)vec->elements[1] == 20)  &&
+                                     (*(int*)vec->elements[2] == 30)  &&
+                                     (*(int*)vec->elements[3] == 40)  &&
                                      (*(int*)vec->elements[4] == 50) ),
                                    "Sort should order elements correctly");
 
@@ -326,9 +326,9 @@ d_tests_ptr_vector_copy_to(
                                    ( (d_container_ok(d_ptr_vector_copy_to(
                                                          vec,
                                                          dest,
-                                                         10))) &&
-                                     (dest[0] == &g_util_test_values[0]) &&
-                                     (dest[1] == &g_util_test_values[1]) &&
+                                                         10)))            &&
+                                     (dest[0] == &g_util_test_values[0])  &&
+                                     (dest[1] == &g_util_test_values[1])  &&
                                      (dest[2] == &g_util_test_values[2]) ),
                                    "Copy to should copy all elements");
 

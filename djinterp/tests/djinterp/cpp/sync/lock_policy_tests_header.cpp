@@ -114,8 +114,8 @@ tests_header_provides_the_std_facilities
 bool tests_header_provides_the_std_facilities()
 {
     const bool cpp11_types =
-        ( (sizeof(std::mutex) > 0)                             &&
-          (sizeof(std::timed_mutex) > 0)                       &&
+        ( (sizeof(std::mutex) > 0)        &&
+          (sizeof(std::timed_mutex) > 0)  &&
           (sizeof(std::unique_lock<std::mutex>) > 0) );
 
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
@@ -146,12 +146,12 @@ tests_entities_live_in_the_djinterp_namespace
 bool tests_entities_live_in_the_djinterp_namespace()
 {
     D_CONSTEXPR bool public_surface =
-        ( std::is_same<DNoOpMutex, ::djinterp::DNoOpMutex>::value           &&
-          std::is_same<DNoOpGuard, ::djinterp::DNoOpGuard>::value           &&
+        ( std::is_same<DNoOpMutex, ::djinterp::DNoOpMutex>::value  &&
+          std::is_same<DNoOpGuard, ::djinterp::DNoOpGuard>::value  &&
           std::is_same<DNullLockPolicy,
-                       ::djinterp::DNullLockPolicy>::value                   &&
+                       ::djinterp::DNullLockPolicy>::value         &&
           std::is_same<DExclusiveLockPolicy,
-                       ::djinterp::DExclusiveLockPolicy>::value              &&
+                       ::djinterp::DExclusiveLockPolicy>::value    &&
           std::is_same<DTimedLockPolicy,
                        ::djinterp::DTimedLockPolicy>::value );
 
@@ -206,10 +206,10 @@ tests_header_defines_no_stray_macros
 */
 bool tests_header_defines_no_stray_macros()
 {
-#if ( defined(DNullLockPolicy)      || \
-      defined(DExclusiveLockPolicy) || \
-      defined(DNoOpMutex)           || \
-      defined(select_lock_policy)   || \
+#if ( defined(DNullLockPolicy)       || \
+      defined(DExclusiveLockPolicy)  || \
+      defined(DNoOpMutex)            || \
+      defined(select_lock_policy)    || \
       defined(DDefaultLockPolicy) )
     const bool names_are_types = false;
 #else
@@ -237,8 +237,8 @@ bool tests_the_policies_are_gated_by_standard()
 {
     // always at the floor
     const bool floor_present =
-        ( (sizeof(DNullLockPolicy) > 0)      &&
-          (sizeof(DExclusiveLockPolicy) > 0) &&
+        ( (sizeof(DNullLockPolicy) > 0)       &&
+          (sizeof(DExclusiveLockPolicy) > 0)  &&
           (sizeof(DTimedLockPolicy) > 0) );
 
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
@@ -255,8 +255,8 @@ bool tests_the_policies_are_gated_by_standard()
     const bool shared_tracks_cpp17 = true;
 #endif
 
-    return ( floor_present            &&
-             shared_timed_tracks_cpp14 &&
+    return ( floor_present              &&
+             shared_timed_tracks_cpp14  &&
              shared_tracks_cpp17 );
 }
 

@@ -58,8 +58,8 @@
 *
 * OPTIONS
 * -------
-*   None yet: the grammar is the `|` subset of djinterp.peg, and the verbs are
-* the program's.
+*   None: nothing in this header is chosen at run time. The grammar is the `|`
+* subset of djinterp.peg, and the verbs are the program's.
 *
 * CONFIGURATION
 * -------------
@@ -69,7 +69,7 @@
 * path:      /inc/djinterp/modules/interp/cpp/spine.hpp
 * link(s):   ch-command.tex, ch-behavior.tex, ch-synthesis.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.11.21
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -228,8 +228,7 @@ struct DArgToken
  * @param[in] _text  the word.
  * @return the token.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DArgToken
 word_token(
     const std::string& _text
@@ -249,8 +248,7 @@ word_token(
  * @param[in] _has_value  whether one is.
  * @return the token.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DArgToken
 long_token(
     const std::string& _name,
@@ -270,8 +268,7 @@ long_token(
  * @param[in] _cluster  the letters.
  * @return the token.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DArgToken
 short_token(
     const std::string& _cluster
@@ -288,8 +285,7 @@ short_token(
  *
  * @return the token.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DArgToken
 terminator_token()
 {
@@ -304,8 +300,7 @@ terminator_token()
  *
  * @return the token.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DArgToken
 pipe_token()
 {
@@ -333,8 +328,7 @@ pipe_token()
  *         single-quoted span taken without its quotes, so that a quoted operand
  *         may hold spaces or a literal `|`.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 std::string
 read_word(
     const std::string& _line,
@@ -350,8 +344,8 @@ read_word(
         const char c = _line[_pos];
 
         // an unquoted separator ends the word
-        if ( (c == ' ')  ||
-             (c == '\t') ||
+        if ( (c == ' ')   ||
+             (c == '\t')  ||
              (c == '|') )
         {
             break;
@@ -396,8 +390,7 @@ read_word(
  *                            word is an operand.
  * @return the token; a lone `-` is a word, not a short option.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DArgToken
 classify_word(
     const std::string& _raw,
@@ -417,8 +410,8 @@ classify_word(
     }
 
     // a long option: --name  or  --name=value
-    if ( (_raw.size() >= 2) &&
-         (_raw[0] == '-')   &&
+    if ( (_raw.size() >= 2)  &&
+         (_raw[0] == '-')    &&
          (_raw[1] == '-') )
     {
         const std::string            body = _raw.substr(2);
@@ -458,8 +451,7 @@ classify_word(
  * @return the tokens: words split at unquoted whitespace, and a `|` between
  *         stages, which starts the options afresh for the next stage.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 std::vector<DArgToken>
 read_line(
     const std::string& _line
@@ -520,8 +512,7 @@ read_line(
  * @return the tokens: each entry a word, the shell having done the splitting;
  *         an entry that is `|` a stage's end.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 std::vector<DArgToken>
 read_argv(
     const std::vector<std::string>& _args
@@ -566,8 +557,7 @@ read_argv(
  * @param[in,out] _argv  the arguments.
  * @return the words, argv[0], the program's name, left out.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 std::vector<std::string>
 from_argv(
     int    _argc,
@@ -813,8 +803,7 @@ token_satisfy(
  * @return the invocation: a long option a flag or a key's binding, a short
  *         cluster a flag for each letter, and a word an operand.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DCommandInvocation
 build_invocation(
     const DArgToken&              _verb,
@@ -867,8 +856,7 @@ build_invocation(
  *
  * @return the parser, mapped into a DCommandInvocation.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 parse::DParser<DCommandInvocation, DArgToken>
 stage_parser()
 {
@@ -917,8 +905,7 @@ stage_parser()
  *
  * @return the parser, which yields the command term, the pipeline.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 parse::DParser<DCommandPipeline, DArgToken>
 build_command_parser()
 {
@@ -942,8 +929,7 @@ build_command_parser()
  * @param[in] _tokens  the tokens.
  * @return the command term, or the parse's failure as a DCliStatus.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 result<DCommandPipeline, DCliStatus>
 parse_tokens(
     const std::vector<DArgToken>& _tokens
@@ -971,8 +957,7 @@ parse_tokens(
  * @param[in] _line  the line.
  * @return the command term, or the parse's failure as a DCliStatus.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 result<DCommandPipeline, DCliStatus>
 parse_line(
     const std::string& _line
@@ -987,8 +972,7 @@ parse_line(
  * @param[in] _args  the words, already split.
  * @return the command term, or the parse's failure as a DCliStatus.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 result<DCommandPipeline, DCliStatus>
 parse_argv(
     const std::vector<std::string>& _args

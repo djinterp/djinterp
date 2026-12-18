@@ -131,8 +131,7 @@ bool tests_wait_for_returns_no_timeout_when_notified()
 
         publisher = std::thread(&delayed_publisher, &ch, 10u);
 
-        status = ch.cv.wait_for(
-            lock, std::chrono::milliseconds(k_deadline_ms));
+        status = ch.cv.wait_for(lock, std::chrono::milliseconds(k_deadline_ms));
     }
 
     publisher.join();
@@ -162,8 +161,8 @@ bool tests_wait_for_with_a_predicate_returns_false_on_timeout()
 
     const long long elapsed = elapsed_ms(start);
 
-    return ( (!satisfied) &&
-             (elapsed >= static_cast<long long>(k_expired_floor_ms)) &&
+    return ( (!satisfied)                                             &&
+             (elapsed >= static_cast<long long>(k_expired_floor_ms))  &&
              (ch.pred_calls.load() >= 1) );
 }
 
@@ -185,10 +184,9 @@ bool tests_wait_for_with_a_predicate_returns_true_when_satisfied()
 
         publisher = std::thread(&delayed_publisher, &ch, 10u);
 
-        satisfied = ch.cv.wait_for(
-            lock,
-            std::chrono::milliseconds(k_deadline_ms),
-            ch.predicate());
+        satisfied = ch.cv.wait_for(lock,
+                                   std::chrono::milliseconds(k_deadline_ms),
+                                   ch.predicate());
     }
 
     publisher.join();
@@ -242,16 +240,15 @@ bool tests_wait_for_with_a_zero_duration_times_out()
     const std::cv_status status =
         ch.cv.wait_for(lock, std::chrono::milliseconds(0));
 
-    const bool satisfied =
-        ch.cv.wait_for(lock,
-                            std::chrono::milliseconds(0),
-                            ch.predicate());
+    const bool satisfied = ch.cv.wait_for(lock,
+                                               std::chrono::milliseconds(0),
+                                               ch.predicate());
 
     const long long elapsed = elapsed_ms(start);
 
-    return ( (status == std::cv_status::timeout)                     &&
-             (!satisfied)                                            &&
-             (ch.pred_calls.load() >= 1)                        &&
+    return ( (status == std::cv_status::timeout)  &&
+             (!satisfied)                         &&
+             (ch.pred_calls.load() >= 1)          &&
              (elapsed < static_cast<long long>(k_immediate_ceiling_ms)) );
 }
 
@@ -281,10 +278,9 @@ bool tests_wait_for_keeps_waiting_while_the_predicate_is_false()
 
         notifier = std::thread(&delayed_empty_notifier, &ch, 20u);
 
-        satisfied = ch.cv.wait_for(
-            lock,
-            std::chrono::milliseconds(k_long_wait_ms),
-            ch.predicate());
+        satisfied = ch.cv.wait_for(lock,
+                                   std::chrono::milliseconds(k_long_wait_ms),
+                                   ch.predicate());
 
         elapsed = elapsed_ms(start);
     }

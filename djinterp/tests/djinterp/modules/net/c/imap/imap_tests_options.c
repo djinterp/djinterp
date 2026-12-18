@@ -366,10 +366,10 @@ d_tests_imap_tags_refusals(
     const bool nulls =
         ( (d_imap_tagger_init(NULL,
                               d_pack_text_from_cstr("A")) ==
-           D_IMAP_ERROR_INVALID_ARGUMENT)                    &&
+           D_IMAP_ERROR_INVALID_ARGUMENT)  &&
           (d_imap_tagger_next(NULL,
                               &tag) ==
-           D_IMAP_ERROR_INVALID_ARGUMENT)                    &&
+           D_IMAP_ERROR_INVALID_ARGUMENT)  &&
           (d_imap_tagger_next(&tagger,
                               NULL) ==
            D_IMAP_ERROR_INVALID_ARGUMENT) );
@@ -414,14 +414,14 @@ d_tests_imap_tags(
 
     const bool issued =
         ( (d_imap_tagger_init(&tagger,
-                              d_pack_text_from_cstr("")) == D_IMAP_OK) &&
+                              d_pack_text_from_cstr("")) == D_IMAP_OK)  &&
           (d_imap_tagger_next(&tagger,
-                              &first) == D_IMAP_OK)                    &&
+                              &first) == D_IMAP_OK)                     &&
           (d_imap_tagger_next(&tagger,
-                              &second) == D_IMAP_OK)                   &&
+                              &second) == D_IMAP_OK)                    &&
           (strcmp(first.text,
-                  "A0001") == 0)                                       &&
-          (first.length == 5u)                                         &&
+                  "A0001") == 0)                                        &&
+          (first.length == 5u)                                          &&
           (strcmp(second.text,
                   "A0002") == 0) );
     const bool viewed =
@@ -430,13 +430,13 @@ d_tests_imap_tags(
           (d_imap_tag_text(NULL).length == 0u) );
     const bool matched =
         ( (d_imap_tag_matches(&first,
-                              d_pack_text_from_cstr("A0001")))   &&
+                              d_pack_text_from_cstr("A0001")))    &&
           (!d_imap_tag_matches(&first,
-                               d_pack_text_from_cstr("a0001")))  &&
+                               d_pack_text_from_cstr("a0001")))   &&
           (!d_imap_tag_matches(&first,
-                               d_pack_text_from_cstr("A00011"))) &&
+                               d_pack_text_from_cstr("A00011")))  &&
           (!d_imap_tag_matches(&first,
-                               d_pack_text_from_cstr("")))       &&
+                               d_pack_text_from_cstr("")))        &&
           (!d_imap_tag_matches(NULL,
                                d_pack_text_from_cstr("A0001"))) );
 
@@ -566,16 +566,16 @@ d_tests_imap_options_ports(
     const bool unknown = ( (d_imap_options_port(&options) == 0u) &&
                            (d_imap_options_port(NULL) == 0u) );
     const bool defaults =
-        ( (d_imap_security_default_port(D_IMAP_SECURITY_TLS) == 993u)      &&
-          (d_imap_security_default_port(D_IMAP_SECURITY_STARTTLS) == 143u) &&
+        ( (d_imap_security_default_port(D_IMAP_SECURITY_TLS) == 993u)       &&
+          (d_imap_security_default_port(D_IMAP_SECURITY_STARTTLS) == 143u)  &&
           (d_imap_security_default_port(
-               D_IMAP_SECURITY_OPPORTUNISTIC) == 143u)                     &&
-          (d_imap_security_default_port(D_IMAP_SECURITY_NONE) == 143u)     &&
+               D_IMAP_SECURITY_OPPORTUNISTIC) == 143u)                      &&
+          (d_imap_security_default_port(D_IMAP_SECURITY_NONE) == 143u)      &&
           (d_imap_security_default_port(
                (enum dj_imap_security)D_IMAP_SECURITY_COUNT) == 0u) );
 
-    result = D_TESTS_NET_ASSERT(( (tls)   &&
-                                  (plain) &&
+    result = D_TESTS_NET_ASSERT(( (tls)    &&
+                                  (plain)  &&
                                   (explicit_port) ),
                                 "d_imap_options_port",
                                 "an explicit port, else the mode's default",
@@ -617,10 +617,10 @@ d_tests_imap_options(
     d_imap_options_init(NULL);
     d_imap_options_init(&options);
 
-    const bool zeroed = ( (options.literal_limit == 0u) &&
-                          (options.port == 0u)          &&
-                          (options.security == 0)       &&
-                          (options.flags == 0u)         &&
+    const bool zeroed = ( (options.literal_limit == 0u)  &&
+                          (options.port == 0u)           &&
+                          (options.security == 0)        &&
+                          (options.flags == 0u)          &&
                           (options.host.length == 0u) );
 
     result = D_TESTS_NET_ASSERT(zeroed,
@@ -672,15 +672,14 @@ d_tests_imap_auth_row(
     const bool parsed =
         (d_imap_capabilities_parse(d_pack_text_from_cstr(_row->capabilities),
                                    &capabilities) == D_IMAP_OK);
-    const enum dj_imap_error error =
-        d_imap_auth_select(&options,
-                           capabilities,
-                           _row->supported,
-                           _row->secure,
-                           &chosen);
+    const enum dj_imap_error error = d_imap_auth_select(&options,
+                                                        capabilities,
+                                                        _row->supported,
+                                                        _row->secure,
+                                                        &chosen);
 
-    return ( (parsed)               &&
-             (error == _row->error) &&
+    return ( (parsed)                &&
+             (error == _row->error)  &&
              ( (_row->chosen < 0) ||
                ((int)chosen == _row->chosen) ) );
 }

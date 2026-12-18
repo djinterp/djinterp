@@ -32,13 +32,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it; below C++17 it is empty.
+*   None: no knob of its own changes it. Below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/list/linked/linked_list_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.28
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -691,9 +691,9 @@ struct is_skip_list<
 template<typename Type>
 struct is_linked_list
     : djinterp::bool_constant<
-          ( is_singly_linked_list<Type>::value ||
-            is_doubly_linked_list<Type>::value ||
-            is_xor_linked_list<Type>::value    ||
+          ( is_singly_linked_list<Type>::value  ||
+            is_doubly_linked_list<Type>::value  ||
+            is_xor_linked_list<Type>::value     ||
             is_skip_list<Type>::value )>
 {};
 
@@ -776,8 +776,7 @@ using linked_list_option = DLinkedListOption;
 
 // operator|
 //   operator: bitwise OR of linked_list_option flags.
-inline
-constexpr
+inline constexpr
 DLinkedListOption
 operator|(
     DLinkedListOption _lhs,
@@ -791,8 +790,7 @@ operator|(
 
 // operator&
 //   operator: bitwise AND of linked_list_option flags.
-inline
-constexpr
+inline constexpr
 DLinkedListOption
 operator&(
     DLinkedListOption _lhs,
@@ -805,8 +803,7 @@ operator&(
 
 // operator~
 //   operator: bitwise NOT of a linked_list_option flag.
-inline
-constexpr
+inline constexpr
 DLinkedListOption
 operator~(
     DLinkedListOption _v
@@ -911,10 +908,10 @@ linked_list_option_axis_valid(
     return (
         ( internal::ll_popcount_constexpr(
               static_cast<unsigned>(linked_list_option_direction(_flags)))
-          <= 1u ) &&
+          <= 1u )  &&
         ( internal::ll_popcount_constexpr(
               static_cast<unsigned>(linked_list_option_ends(_flags)))
-          <= 1u ) &&
+          <= 1u )  &&
         ( internal::ll_popcount_constexpr(
               static_cast<unsigned>(linked_list_option_sentinel(_flags)))
           <= 1u ) );

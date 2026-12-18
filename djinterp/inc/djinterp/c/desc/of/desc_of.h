@@ -201,13 +201,13 @@ d_desc_of_agree(
     for (index = 0u; index < count; ++index)
     {
         if ( (strcmp(_built[index].type,
-                     _here[index].type) != 0)       ||
+                     _here[index].type) != 0)               ||
              ((_built[index].field == NULL) !=
-              (_here[index].field == NULL))                            ||
+              (_here[index].field == NULL))                 ||
              ( (_built[index].field != NULL) &&
                (strcmp(_built[index].field,
-                       _here[index].field) != 0) ) ||
-             (_built[index].actual != _here[index].actual)              ||
+                       _here[index].field) != 0) )          ||
+             (_built[index].actual != _here[index].actual)  ||
              (_built[index].actual_width != _here[index].actual_width) )
         {
             break;

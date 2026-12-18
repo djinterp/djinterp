@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/test/c/test_suite_machine_tests_djin.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 #include "./test_suite_machine_tests.h"  // corresponding header
 
@@ -36,17 +36,17 @@
      * @return its status; D_OPTION_STATUS_OK for a success.
      */
     static int32_t
-    d_tests_test_suite_machine_status(
+    d_internal_tests_test_suite_machine_status(
         struct dj_option_result _result
     )
     {
         return d_option_result_status(&_result);
     }
 
-    // d_tests_test_suite_machine_names
+    // dj_internal_tests_test_suite_machine_names
     //   constant: the schema's rows, in order.
     static const char* const
-    d_tests_test_suite_machine_names[D_TEST_SUITE_ENV_VAR_COUNT] =
+    dj_internal_tests_test_suite_machine_names[D_TEST_SUITE_ENV_VAR_COUNT] =
     {
         "show",         "table",           "filter",       "output",
         "color",        "timing",          "time_unit",    "stop_on_failure",
@@ -65,7 +65,7 @@
      * @return `true` when the frame was made, and declared if asked.
      */
     static bool
-    d_tests_test_suite_machine_frame(
+    d_internal_tests_test_suite_machine_frame(
         struct dj_option_env*                       _env,
         struct dj_tests_test_suite_machine_storage* _storage,
         bool                                        _is_declared
@@ -98,31 +98,31 @@
      * @return `true` when every member matches.
      */
     static bool
-    d_tests_test_suite_machine_same(
+    d_internal_tests_test_suite_machine_same(
         const struct dj_test_suite_options* _a,
         const struct dj_test_suite_options* _b
     )
     {
-        return ( (_a->show == _b->show)                       &&
-                 (_a->table == _b->table)                     &&
-                 (_a->color == _b->color)                     &&
-                 (_a->stream == _b->stream)                   &&
-                 (_a->filter == _b->filter)                   &&
-                 (_a->ostream == _b->ostream)                 &&
-                 (_a->output == _b->output)                   &&
-                 (_a->timing == _b->timing)                   &&
-                 (_a->time_unit == _b->time_unit)             &&
-                 (_a->stop_on_failure == _b->stop_on_failure) &&
-                 (_a->max_failures == _b->max_failures)       &&
-                 (_a->repeat == _b->repeat)                   &&
-                 (_a->repeat_until == _b->repeat_until)       &&
-                 (_a->update == _b->update)                   &&
-                 (_a->timeout_ms == _b->timeout_ms)           &&
-                 (_a->timeout_mode == _b->timeout_mode)       &&
-                 (_a->listeners == _b->listeners)             &&
-                 (_a->hook_failure == _b->hook_failure)       &&
-                 (_a->paused_tests == _b->paused_tests)       &&
-                 (_a->array_diffs == _b->array_diffs)         &&
+        return ( (_a->show == _b->show)                        &&
+                 (_a->table == _b->table)                      &&
+                 (_a->color == _b->color)                      &&
+                 (_a->stream == _b->stream)                    &&
+                 (_a->filter == _b->filter)                    &&
+                 (_a->ostream == _b->ostream)                  &&
+                 (_a->output == _b->output)                    &&
+                 (_a->timing == _b->timing)                    &&
+                 (_a->time_unit == _b->time_unit)              &&
+                 (_a->stop_on_failure == _b->stop_on_failure)  &&
+                 (_a->max_failures == _b->max_failures)        &&
+                 (_a->repeat == _b->repeat)                    &&
+                 (_a->repeat_until == _b->repeat_until)        &&
+                 (_a->update == _b->update)                    &&
+                 (_a->timeout_ms == _b->timeout_ms)            &&
+                 (_a->timeout_mode == _b->timeout_mode)        &&
+                 (_a->listeners == _b->listeners)              &&
+                 (_a->hook_failure == _b->hook_failure)        &&
+                 (_a->paused_tests == _b->paused_tests)        &&
+                 (_a->array_diffs == _b->array_diffs)          &&
                  (_a->report_junit == _b->report_junit) );
     }
 
@@ -151,12 +151,13 @@
         // each row's name, in order, and whether it names a knob
         for (uint32_t i = 0; i < D_TEST_SUITE_ENV_VAR_COUNT; ++i)
         {
-            const bool unknobbed = ( (i == 2u) ||
-                                     (i == 3u) ||
+            const bool unknobbed = ( (i == 2u)  ||
+                                     (i == 3u)  ||
                                      (i == 14u) );
 
-            D_TEST_REQUIRE(strcmp(vars[i].name,
-                                  d_tests_test_suite_machine_names[i]) == 0);
+            D_TEST_REQUIRE(
+                strcmp(vars[i].name,
+                       dj_internal_tests_test_suite_machine_names[i]) == 0);
             D_TEST_REQUIRE((vars[i].knob == NULL) == unknobbed);
         }
 
@@ -189,9 +190,9 @@
         D_TEST_REQUIRE( (vars[17].minimum == 1) &&
                         (vars[17].maximum == 64) );
 
-        D_TEST_REQUIRE(d_tests_test_suite_machine_frame(&env,
-                                                        &storage,
-                                                        true));
+        D_TEST_REQUIRE(d_internal_tests_test_suite_machine_frame(&env,
+                                                                 &storage,
+                                                                 true));
         D_TEST_REQUIRE(!d_option_env_declare_all(&env,
                                                  vars,
                                                  D_TEST_SUITE_ENV_VAR_COUNT)
@@ -218,29 +219,29 @@
 
         d_test_suite_options_init(&knobs);
 
-        D_TEST_REQUIRE(d_tests_test_suite_machine_frame(&env,
-                                                        &storage,
-                                                        true));
+        D_TEST_REQUIRE(d_internal_tests_test_suite_machine_frame(&env,
+                                                                 &storage,
+                                                                 true));
         D_TEST_REQUIRE(d_test_suite_options_from_env(&env,
                                                      D_OPTION_ENV_GLOBAL,
                                                      &read));
-        D_TEST_REQUIRE(d_tests_test_suite_machine_same(&read,
-                                                       &knobs));
+        D_TEST_REQUIRE(d_internal_tests_test_suite_machine_same(&read,
+                                                                &knobs));
 
-        D_TEST_REQUIRE(d_tests_test_suite_machine_frame(&env,
-                                                        &storage,
-                                                        false));
+        D_TEST_REQUIRE(d_internal_tests_test_suite_machine_frame(&env,
+                                                                 &storage,
+                                                                 false));
         D_TEST_REQUIRE(d_test_suite_options_from_env(&env,
                                                      D_OPTION_ENV_GLOBAL,
                                                      &read));
-        D_TEST_REQUIRE(d_tests_test_suite_machine_same(&read,
-                                                       &knobs));
+        D_TEST_REQUIRE(d_internal_tests_test_suite_machine_same(&read,
+                                                                &knobs));
 
         D_TEST_REQUIRE(d_test_suite_options_from_env(NULL,
                                                      D_OPTION_ENV_GLOBAL,
                                                      &read));
-        D_TEST_REQUIRE(d_tests_test_suite_machine_same(&read,
-                                                       &knobs));
+        D_TEST_REQUIRE(d_internal_tests_test_suite_machine_same(&read,
+                                                                &knobs));
         D_TEST_REQUIRE(!d_test_suite_options_from_env(&env,
                                                       D_OPTION_ENV_GLOBAL,
                                                       NULL));
@@ -276,9 +277,9 @@
         struct dj_option_env                       env;
         struct dj_test_suite_options               read = {0};
 
-        D_TEST_REQUIRE(d_tests_test_suite_machine_frame(&env,
-                                                        &storage,
-                                                        true));
+        D_TEST_REQUIRE(d_internal_tests_test_suite_machine_frame(&env,
+                                                                 &storage,
+                                                                 true));
 
         // each binding, by text
         for (size_t i = 0; i < sizeof(lines) / sizeof(lines[0]); ++i)
@@ -358,9 +359,9 @@
 
         d_test_suite_options_init(&knobs);
 
-        D_TEST_REQUIRE(d_tests_test_suite_machine_frame(&env,
-                                                        &storage,
-                                                        true));
+        D_TEST_REQUIRE(d_internal_tests_test_suite_machine_frame(&env,
+                                                                 &storage,
+                                                                 true));
 
         // each binding refused
         for (size_t i = 0; i < sizeof(refused) / sizeof(refused[0]); ++i)
@@ -373,25 +374,25 @@
 #if !D_TEST_SUITE_HAS_WATCHDOG
         r = d_option_env_put(&env,
                              "timeout_mode=watchdog");
-        D_TEST_REQUIRE(d_tests_test_suite_machine_status(r) ==
+        D_TEST_REQUIRE(d_internal_tests_test_suite_machine_status(r) ==
                        (int32_t)D_OPTION_STATUS_POLICY_REJECTED);
 #endif  // !D_TEST_SUITE_HAS_WATCHDOG
 #if !D_TEST_SUITE_HAS_ISOLATE
         r = d_option_env_put(&env,
                              "timeout_mode=isolate");
-        D_TEST_REQUIRE(d_tests_test_suite_machine_status(r) ==
+        D_TEST_REQUIRE(d_internal_tests_test_suite_machine_status(r) ==
                        (int32_t)D_OPTION_STATUS_POLICY_REJECTED);
 #endif  // !D_TEST_SUITE_HAS_ISOLATE
         r = d_option_env_put(&env,
                              "timeout_mode=sometimes");
-        D_TEST_REQUIRE(d_tests_test_suite_machine_status(r) !=
+        D_TEST_REQUIRE(d_internal_tests_test_suite_machine_status(r) !=
                        (int32_t)D_OPTION_STATUS_POLICY_REJECTED);
 
         D_TEST_REQUIRE(d_test_suite_options_from_env(&env,
                                                      D_OPTION_ENV_GLOBAL,
                                                      &read));
-        D_TEST_REQUIRE(d_tests_test_suite_machine_same(&read,
-                                                       &knobs));
+        D_TEST_REQUIRE(d_internal_tests_test_suite_machine_same(&read,
+                                                                &knobs));
 
         return true;
     }
@@ -417,7 +418,7 @@
      * @return 1 when set, 0 when not, -1 when `_size` is too small.
      */
     static int32_t
-    d_tests_test_suite_machine_getenv(
+    d_internal_tests_test_suite_machine_getenv(
         void*       _context,
         const char* _name,
         char*       _value,
@@ -514,7 +515,7 @@
             D_TEST_REQUIRE(d_test_suite_unregister().is_ok);
         }
 
-        D_TEST_REQUIRE(d_tests_test_suite_machine_status(
+        D_TEST_REQUIRE(d_internal_tests_test_suite_machine_status(
                            d_test_suite_unregister()) ==
                        (int32_t)D_OPTION_STATUS_KEY_ABSENT);
 
@@ -523,13 +524,13 @@
                                                   "program").is_ok);
         D_TEST_REQUIRE(d_option_env_registry_set_getenv(
                            &registry,
-                           d_tests_test_suite_machine_getenv,
+                           d_internal_tests_test_suite_machine_getenv,
                            &vars).is_ok);
         D_TEST_REQUIRE(d_test_suite_register(&registry).is_ok);
         D_TEST_REQUIRE(d_option_env_registry_find(&registry,
                                                   "test",
                                                   4u) == djin);
-        D_TEST_REQUIRE(d_tests_test_suite_machine_status(
+        D_TEST_REQUIRE(d_internal_tests_test_suite_machine_status(
                            d_test_suite_register(&registry)) ==
                        (int32_t)D_OPTION_STATUS_KEY_DUPLICATE);
 
@@ -561,7 +562,7 @@
         D_TEST_REQUIRE(d_option_env_registry_find(&registry,
                                                   "test",
                                                   4u) == NULL);
-        D_TEST_REQUIRE(d_tests_test_suite_machine_status(
+        D_TEST_REQUIRE(d_internal_tests_test_suite_machine_status(
                            d_test_suite_unregister()) ==
                        (int32_t)D_OPTION_STATUS_KEY_ABSENT);
 

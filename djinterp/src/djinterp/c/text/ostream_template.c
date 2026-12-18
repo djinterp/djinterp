@@ -246,9 +246,9 @@ d_internal_template_is_name_start(
 )
 {
     return ( ( (_c >= 'a') &&
-               (_c <= 'z') ) ||
+               (_c <= 'z') )  ||
              ( (_c >= 'A') &&
-               (_c <= 'Z') ) ||
+               (_c <= 'Z') )  ||
              (_c == '_') ) ? 1 : 0;
 }
 
@@ -465,10 +465,10 @@ d_internal_template_read_count(
         const size_t length = d_internal_template_name_length(_text + at + 1u,
                                                               _size - at - 1u);
 
-        if ( (_field == NULL)            ||
-             (_compiler == NULL)         ||
-             (length == 0u)              ||
-             (at + 1u + length >= _size) ||
+        if ( (_field == NULL)             ||
+             (_compiler == NULL)          ||
+             (length == 0u)               ||
+             (at + 1u + length >= _size)  ||
              (_text[at + 1u + length] != '}') )
         {
             return D_OSTREAM_TEMPLATE_BAD_SPEC;
@@ -500,8 +500,8 @@ d_internal_template_read_count(
     }
 
     // digits, up to the largest width allowed
-    while ( (at < _size)       &&
-            (_text[at] >= '0') &&
+    while ( (at < _size)        &&
+            (_text[at] >= '0')  &&
             (_text[at] <= '9') )
     {
         value = (value * 10u) + (uint32_t)(_text[at] - '0');
@@ -554,9 +554,9 @@ d_internal_template_read_flags(
     {
         const unsigned char fill = (unsigned char)_text[0];
 
-        if ( (fill < 0x20u)  ||
-             (fill >= 0x7Fu) ||
-             (fill == '{')   ||
+        if ( (fill < 0x20u)   ||
+             (fill >= 0x7Fu)  ||
+             (fill == '{')    ||
              (fill == '}') )
         {
             *_at = 0u;
@@ -640,10 +640,10 @@ d_internal_template_check_grouping(
         return D_OSTREAM_TEMPLATE_OK;
     }
 
-    if ( (_spec->convert == D_OSTREAM_CONVERT_JSON) ||
+    if ( (_spec->convert == D_OSTREAM_CONVERT_JSON)     ||
          ( (based != 0) &&
            ((flags & (D_OSTREAM_SPEC_GROUP_COMMA |
-                      D_OSTREAM_SPEC_LOCALE)) != 0u) ) ||
+                      D_OSTREAM_SPEC_LOCALE)) != 0u) )  ||
          ( ((flags & groups) != 0u) &&
            ((flags & D_OSTREAM_SPEC_LOCALE) != 0u) ) )
     {
@@ -699,8 +699,8 @@ d_internal_template_read_spec(
                                                 _compiler);
     }
 
-    if ( (status == D_OSTREAM_TEMPLATE_OK) &&
-         (at < _size)                      &&
+    if ( (status == D_OSTREAM_TEMPLATE_OK)  &&
+         (at < _size)                       &&
          ( (_text[at] == ',') ||
            (_text[at] == '_') ) )
     {
@@ -711,8 +711,8 @@ d_internal_template_read_spec(
         ++at;
     }
 
-    if ( (status == D_OSTREAM_TEMPLATE_OK) &&
-         (at < _size)                      &&
+    if ( (status == D_OSTREAM_TEMPLATE_OK)  &&
+         (at < _size)                       &&
          (_text[at] == '.') )
     {
         const size_t dot = ++at;
@@ -733,17 +733,17 @@ d_internal_template_read_spec(
     }
 
     // [L][type], and then nothing
-    if ( (status == D_OSTREAM_TEMPLATE_OK) &&
-         (at < _size)                      &&
+    if ( (status == D_OSTREAM_TEMPLATE_OK)  &&
+         (at < _size)                       &&
          (_text[at] == 'L') )
     {
         _spec->flags = (uint8_t)(_spec->flags | D_OSTREAM_SPEC_LOCALE);
         ++at;
     }
 
-    if ( (status == D_OSTREAM_TEMPLATE_OK) &&
-         (at < _size)                      &&
-         (_text[at] != '\0')               &&
+    if ( (status == D_OSTREAM_TEMPLATE_OK)  &&
+         (at < _size)                       &&
+         (_text[at] != '\0')                &&
          (strchr("dxXobefgs",
                  _text[at]) != NULL) )
     {
@@ -958,8 +958,8 @@ d_internal_template_replacement(
                 default:
                     // XML 1.0 has no other controls: U+FFFD stands in
                     if ( (_c < 0x20u)  &&
-                         (_c != '\t') &&
-                         (_c != '\n') &&
+                         (_c != '\t')  &&
+                         (_c != '\n')  &&
                          (_c != '\r') )
                     {
                         text = "\xEF\xBF\xBD";
@@ -1085,10 +1085,10 @@ d_internal_template_utf8_valid(
     while (i < _size)
     {
         size_t       bad    = 0u;
-        const size_t length = d_internal_template_utf8_length(
-                                  (const unsigned char*)_text + i,
-                                  _size - i,
-                                  &bad);
+        const size_t length =
+            d_internal_template_utf8_length((const unsigned char*)_text + i,
+                                            _size - i,
+                                            &bad);
 
         if (length == 0u)
         {
@@ -1117,9 +1117,9 @@ d_internal_template_csv_quoted(
 )
 {
     if ( (_size > 0u) &&
-         ( (_text[0] == ' ')          ||
-           (_text[0] == '\t')         ||
-           (_text[_size - 1u] == ' ') ||
+         ( (_text[0] == ' ')           ||
+           (_text[0] == '\t')          ||
+           (_text[_size - 1u] == ' ')  ||
            (_text[_size - 1u] == '\t') ) )
     {
         return 1;
@@ -1127,9 +1127,9 @@ d_internal_template_csv_quoted(
 
     for (size_t i = 0u; i < _size; ++i)
     {
-        if ( (_text[i] == ',')  ||
-             (_text[i] == '"')  ||
-             (_text[i] == '\n') ||
+        if ( (_text[i] == ',')   ||
+             (_text[i] == '"')   ||
+             (_text[i] == '\n')  ||
              (_text[i] == '\r') )
         {
             return 1;
@@ -1199,10 +1199,10 @@ d_internal_template_convert_text(
         {
             size_t bad = 0u;
 
-            step = d_internal_template_utf8_length(
-                       (const unsigned char*)_text + i,
-                       _size - i,
-                       &bad);
+            step =
+                d_internal_template_utf8_length((const unsigned char*)_text + i,
+                                                _size - i,
+                                                &bad);
 
             if (step == 0u)
             {
@@ -1374,9 +1374,9 @@ d_internal_template_write_body(
     int32_t align = (int32_t)_spec->align;
 
     // zeros go between the sign and the digits, and only with no alignment
-    if ( (_numeric != 0)                              &&
-         ((_spec->flags & D_OSTREAM_SPEC_ZERO) != 0u) &&
-         (align == D_OSTREAM_ALIGN_DEFAULT)           &&
+    if ( (_numeric != 0)                               &&
+         ((_spec->flags & D_OSTREAM_SPEC_ZERO) != 0u)  &&
+         (align == D_OSTREAM_ALIGN_DEFAULT)            &&
          ((size_t)_spec->width > _size) )
     {
         (void)d_ostream_write(_os,
@@ -1853,10 +1853,10 @@ d_internal_template_write_number(
                                           _number,
                                           counter.count);
 
-        if ( (pass != 0)                                                ||
-             (_number->quote != 0)                                      ||
-             (_spec->convert != D_OSTREAM_CONVERT_CSV)                  ||
-             (d_internal_template_csv_special(_number->separator) == 0) ||
+        if ( (pass != 0)                                                 ||
+             (_number->quote != 0)                                       ||
+             (_spec->convert != D_OSTREAM_CONVERT_CSV)                   ||
+             (d_internal_template_csv_special(_number->separator) == 0)  ||
              (d_internal_template_has_group(_number,
                                             _number->count + zeros) == 0) )
         {
@@ -2035,19 +2035,18 @@ d_internal_template_write_integer(
                                         ? 'd'
                                         : (int32_t)_spec->type;
     const char*            prefix = "";
-    const uint32_t         base   =
-        d_internal_template_base_of(type,
-                                    &prefix);
+    const uint32_t         base   = d_internal_template_base_of(type,
+                                                                &prefix);
     struct dj_ostream_spec spec   = *_spec;
 
-    const size_t count = d_internal_template_digits(
-                             end,
-                             (_value->kind == D_OSTREAM_VALUE_INTEGER)
-                                 ? _value->high
-                                 : 0u,
-                             _value->low,
-                             base,
-                             (type == 'X') ? 1 : 0);
+    const size_t count =
+        d_internal_template_digits(end,
+                                   (_value->kind == D_OSTREAM_VALUE_INTEGER)
+                                       ? _value->high
+                                       : 0u,
+                                   _value->low,
+                                   base,
+                                   (type == 'X') ? 1 : 0);
     char*        start = end - count;
 
     // a JSON number has no '+', no prefix, no leading zeros and no groups;
@@ -2182,8 +2181,8 @@ d_internal_template_reads_back(
 )
 {
     const struct lconv* const conv  = localeconv();
-    const char* const         point = ( (conv != NULL)                &&
-                                        (conv->decimal_point != NULL) &&
+    const char* const         point = ( (conv != NULL)                 &&
+                                        (conv->decimal_point != NULL)  &&
                                         (conv->decimal_point[0] != '\0') )
                                         ? conv->decimal_point
                                         : ".";
@@ -2292,9 +2291,9 @@ d_internal_template_real_above(
                                                   size)
                             : NULL;
 
-    if ( (mark == NULL)   ||
-         (mark == _text)  ||
-         (mark[-1] < '0') ||
+    if ( (mark == NULL)    ||
+         (mark == _text)   ||
+         (mark[-1] < '0')  ||
          (mark[-1] > '8') )
     {
         return 0u;
@@ -2332,8 +2331,8 @@ d_internal_template_real_in_full(
                                                      _size);
 
     char wide[40] = { 0 };
-    if ( (exponent != NULL)                         &&
-         ((size_t)(exponent - _text) + 4u == _size) &&
+    if ( (exponent != NULL)                          &&
+         ((size_t)(exponent - _text) + 4u == _size)  &&
          (exponent[1] == '+') )
     {
         const size_t power = (size_t)(((exponent[2] - '0') * 10) +
@@ -2345,8 +2344,8 @@ d_internal_template_real_in_full(
 
         // the mantissa's digits, which %g never gives more of than fit
         for (;
-             ( (power < 17u)          &&
-               (_text + i < exponent) &&
+             ( (power < 17u)           &&
+               (_text + i < exponent)  &&
                (count < full) );
              ++i)
         {
@@ -2356,9 +2355,9 @@ d_internal_template_real_in_full(
             }
         }
 
-        if ( (power < 17u)           &&
-             (_text + i == exponent) &&
-             (full < _size)          &&
+        if ( (power < 17u)            &&
+             (_text + i == exponent)  &&
+             (full < _size)           &&
              (full < _capacity) )
         {
             while (count < full)
@@ -2412,13 +2411,13 @@ d_internal_template_json_real(
 )
 {
     size_t  size      = 0u;
-    int32_t precision = ( (_value < DBL_MIN)  &&
-                          (_value > -DBL_MIN) &&
+    int32_t precision = ( (_value < DBL_MIN)   &&
+                          (_value > -DBL_MIN)  &&
                           (_value != 0.0) ) ? 1 : 15;
 
     // an integer of 15 digits or fewer is exact at 15: nothing to read back
-    if ( (_value > -1e15) &&
-         (_value < 1e15)  &&
+    if ( (_value > -1e15)  &&
+         (_value < 1e15)   &&
          (_value == (double)(long long)_value) )
     {
         return d_internal_template_real_text(_value,
@@ -2446,11 +2445,11 @@ d_internal_template_json_real(
     }
 
     // %g's 16 digits in an exponent's form, below a power of two
-    if ( (precision > 16)       &&
-         (size != 0u)           &&
+    if ( (precision > 16)        &&
+         (size != 0u)            &&
          (memchr(_text,
                  'e',
-                 size) != NULL) &&
+                 size) != NULL)  &&
          (d_internal_template_power_of_two(_value) != 0) )
     {
         size = d_internal_template_real_above(_value,
@@ -2523,11 +2522,11 @@ d_internal_template_real_body(
     }
 
     // JSON's default for a finite value is the fewest digits that read back
-    if ( (json != 0)                                       &&
-         (style == 'g')                                    &&
-         (_spec->precision == D_OSTREAM_SPEC_NO_PRECISION) &&
-         (_value == _value)                                &&
-         (_value <= DBL_MAX)                               &&
+    if ( (json != 0)                                        &&
+         (style == 'g')                                     &&
+         (_spec->precision == D_OSTREAM_SPEC_NO_PRECISION)  &&
+         (_value == _value)                                 &&
+         (_value <= DBL_MAX)                                &&
          (_value >= -DBL_MAX) )
     {
         return d_internal_template_json_real(_value,
@@ -2579,8 +2578,8 @@ d_internal_template_real_grouped(
     size_t at = _lead;
 
     // the integer digits, then a point and what follows it, or an exponent
-    while ( (at < _size)       &&
-            (_body[at] >= '0') &&
+    while ( (at < _size)        &&
+            (_body[at] >= '0')  &&
             (_body[at] <= '9') )
     {
         ++at;
@@ -2797,9 +2796,9 @@ d_internal_template_write_text(
     // JSON and XML can't carry invalid UTF-8: where it is refused, refused
     // before any of it is written, padding included
     if ( ( (_spec->convert == D_OSTREAM_CONVERT_JSON) ||
-           (_spec->convert == D_OSTREAM_CONVERT_XML) ) &&
+           (_spec->convert == D_OSTREAM_CONVERT_XML) )  &&
          (d_internal_template_refuses(_os,
-                                      _spec) != 0)     &&
+                                      _spec) != 0)      &&
          (d_internal_template_utf8_valid(_text,
                                          size) == 0) )
     {
@@ -2916,9 +2915,9 @@ d_internal_template_write(
             break;
         case D_OSTREAM_VALUE_BOOLEAN:
             // a number when the type asks for one, else a word
-            if ( (json == 0)          &&
-                 (_spec->type != 0u)  &&
-                 (_spec->type != 's') &&
+            if ( (json == 0)           &&
+                 (_spec->type != 0u)   &&
+                 (_spec->type != 's')  &&
                  (strchr("dxXob",
                          (int)_spec->type) != NULL) )
             {
@@ -3273,8 +3272,8 @@ d_internal_template_block(
                                                           _size - 1u);
 
     // the name, where there is one, is the whole rest of the tag
-    if ( ( (kind == '?') ||
-           (kind == '^') ||
+    if ( ( (kind == '?')  ||
+           (kind == '^')  ||
            (kind == '/') ) &&
          (length != _size - 1u) )
     {
@@ -3415,14 +3414,14 @@ d_internal_template_field(
                        (size_t)(_tag - _compiler->source) + at);
         }
 
-        const int32_t status = d_internal_template_read_spec(
-                                   _tag + at + 1u,
-                                   _size - at - 1u,
-                                   &op.spec,
-                                   &op.width_field,
-                                   &op.precision_field,
-                                   _compiler,
-                                   &stop);
+        const int32_t status =
+            d_internal_template_read_spec(_tag + at + 1u,
+                                          _size - at - 1u,
+                                          &op.spec,
+                                          &op.width_field,
+                                          &op.precision_field,
+                                          _compiler,
+                                          &stop);
 
         if (status != D_OSTREAM_TEMPLATE_OK)
         {
@@ -3498,9 +3497,9 @@ d_internal_template_tag(
                                          _open_at);
     }
 
-    if ( (tag[0] == '?') ||
-         (tag[0] == '^') ||
-         (tag[0] == ':') ||
+    if ( (tag[0] == '?')  ||
+         (tag[0] == '^')  ||
+         (tag[0] == ':')  ||
          (tag[0] == '/') )
     {
         return d_internal_template_block(_compiler,

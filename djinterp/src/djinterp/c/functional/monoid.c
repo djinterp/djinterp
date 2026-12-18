@@ -32,9 +32,9 @@
     {                                                                       \
         (void)_semigroup;                                                   \
                                                                             \
-        if ( (!_result) ||                                                  \
-             (!_left)   ||                                                  \
-             (!_right)  )                                                   \
+        if ( (!_result)  ||                                                 \
+             (!_left)    ||                                                 \
+             (!_right)   )                                                  \
         {                                                                   \
             return;                                                         \
         }                                                                   \
@@ -86,9 +86,9 @@
                                                                             \
         (void)_semigroup;                                                   \
                                                                             \
-        if ( (!_result) ||                                                  \
-             (!_left)   ||                                                  \
-             (!_right)  )                                                   \
+        if ( (!_result)  ||                                                 \
+             (!_left)    ||                                                 \
+             (!_right)   )                                                  \
         {                                                                   \
             return;                                                         \
         }                                                                   \
@@ -197,8 +197,8 @@ d_internal_monoid_fold_step(
 {
 
     // a NULL state, binding, or element is a caller error
-    if ( (!_state)   ||
-         (!_context) ||
+    if ( (!_state)    ||
+         (!_context)  ||
          (!_element) )
     {
         return;
@@ -208,10 +208,10 @@ d_internal_monoid_fold_step(
         (struct dj_internal_fold_monoid_binding*)_context;
 
     // without a mapping, scratch, or an accumulator there is nothing to fold
-    if ( (!binding->to_monoid)    ||
-         (!binding->scratch)      ||
-         (!binding->monoid)       ||
-         (!_state->accumulator)   )
+    if ( (!binding->to_monoid)   ||
+         (!binding->scratch)     ||
+         (!binding->monoid)      ||
+         (!_state->accumulator)  )
     {
         return;
     }
@@ -350,8 +350,8 @@ d_mconcat(
 )
 {
     // an unusable request writes nothing
-    if ( (!d_monoid_is_valid(_monoid))    ||
-         (!_out)                          ||
+    if ( (!d_monoid_is_valid(_monoid))  ||
+         (!_out)                        ||
          ( (!_elements) &&
            (_count > 0) ) )
     {
@@ -397,9 +397,9 @@ d_mconcat_producer(
 )
 {
     // an unusable request writes nothing
-    if ( (!d_monoid_is_valid(_monoid)) ||
-         (!_out)                       ||
-         (!_scratch)                   )
+    if ( (!d_monoid_is_valid(_monoid))  ||
+         (!_out)                        ||
+         (!_scratch)                    )
     {
         return false;
     }
@@ -448,11 +448,11 @@ d_fold_monoid(
 )
 {
     // an unusable request writes nothing
-    if ( (!d_monoid_is_valid(_monoid))    ||
-         (!_to_monoid)                    ||
-         (!_out)                          ||
-         (!_scratch)                      ||
-         (_element_size == 0)             ||
+    if ( (!d_monoid_is_valid(_monoid))  ||
+         (!_to_monoid)                  ||
+         (!_out)                        ||
+         (!_scratch)                    ||
+         (_element_size == 0)           ||
          ( (!_elements) &&
            (_count > 0) ) )
     {

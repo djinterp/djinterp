@@ -171,8 +171,11 @@ enum dj_sqlite_feature
 // one the layer was compiled against; numbers are MAJOR*1000000 + MINOR*1000
 // + PATCH, as SQLITE_VERSION_NUMBER encodes them
 const char* d_sqlite_library_version(void) D_NOTHROW;
+
 int d_sqlite_library_version_number(void) D_NOTHROW;
+
 int d_sqlite_header_version_number(void) D_NOTHROW;
+
 bool d_sqlite_library_at_least(
     int _major,
     int _minor,
@@ -191,6 +194,7 @@ bool d_sqlite_library_at_least(
 bool d_sqlite_supports(
     enum dj_sqlite_feature _feature
 ) D_NOTHROW;
+
 int d_sqlite_library_threadsafe(void) D_NOTHROW;
 
 // 2.3    Result messages
@@ -221,10 +225,12 @@ const char* d_sqlite_result_message(
 enum dj_db_vendor_kind d_sqlite_kind(
     int32_t _result
 ) D_NOTHROW;
+
 void d_sqlite_kind_set(
     dj_db_kind_fn _fn,
     void*         _user
 ) D_NOTHROW;
+
 enum dj_db_vendor_kind d_sqlite_kind_default(
     int32_t     _result,
     const char* _sqlstate,

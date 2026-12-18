@@ -160,8 +160,8 @@ d_internal_complex_log_modulus_dbl(
     const double small = (a > b) ? b : a;
 
     // near the unit circle: |z|^2 - 1 exactly as far as it goes
-    if ( (big >= (double)0.5) &&
-         (big <= (double)1.5) &&
+    if ( (big >= (double)0.5)  &&
+         (big <= (double)1.5)  &&
          (small < (double)1.0) )
     {
 #if D_MATH_DBL_EVAL_WIDE
@@ -492,9 +492,9 @@ d_internal_complex_pow_dbl(
     }
 
     // a NaN anywhere: NaNs
-    if ( (x != x) ||
-         (y != y) ||
-         (a != a) ||
+    if ( (x != x)  ||
+         (y != y)  ||
+         (a != a)  ||
          (b != b) )
     {
         return d_internal_complex_make_dbl(nan, nan);
@@ -504,10 +504,10 @@ d_internal_complex_pow_dbl(
     if (b == (double)0)
     {
         // whole, of an int: repeated squaring of a finite z not 0
-        if ( (d_internal_math_floor_pure_dbl(a) == a) &&
-             (a >= (double)-1073741824.0L) &&
-             (a <= (double)1073741824.0L) &&
-             (d_internal_complex_finite_dbl(_z)) &&
+        if ( (d_internal_math_floor_pure_dbl(a) == a)  &&
+             (a >= (double)-1073741824.0L)             &&
+             (a <= (double)1073741824.0L)              &&
+             (d_internal_complex_finite_dbl(_z))       &&
              ( (x != (double)0) ||
                (y != (double)0) ) )
         {
@@ -536,8 +536,8 @@ d_internal_complex_pow_dbl(
         }
 
         // an imaginary z: |y|^w (cos + i sin)(+-w pi/2)
-        if ( (x == (double)0) &&
-             (y != (double)0) &&
+        if ( (x == (double)0)  &&
+             (y != (double)0)  &&
              (!d_internal_complex_is_inf_dbl(y)) )
         {
             const double r = d_math_pow_dbl(d_internal_complex_abs_dbl(y), a);

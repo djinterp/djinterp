@@ -105,9 +105,9 @@ operable(
     const DResolvedRow* _row
 )
 {
-    return ( (_row != nullptr)                &&
-             (_row->kind == DRowKind::symbol) &&
-             (_row->def != DDefKind::macro)   &&
+    return ( (_row != nullptr)                 &&
+             (_row->kind == DRowKind::symbol)  &&
+             (_row->def != DDefKind::macro)    &&
              (_row->has_value) );
 }
 
@@ -218,10 +218,10 @@ wrapped(
     const std::string count = format_dec(_operand.low());
 
     // a count or a sum past an integer is nothing C's operators write
-    if ( (_operand.highest() >= INTEGER_WIDTH) &&
-         (_op != DOpKind::bit_and)             &&
-         (_op != DOpKind::bit_or)              &&
-         (_op != DOpKind::bit_xor)             &&
+    if ( (_operand.highest() >= INTEGER_WIDTH)  &&
+         (_op != DOpKind::bit_and)              &&
+         (_op != DOpKind::bit_or)               &&
+         (_op != DOpKind::bit_xor)              &&
          (_op != DOpKind::and_not) )
     {
         return std::string();
@@ -502,8 +502,8 @@ count_usage(
     for (const DResolvedRow& each : _resolution.rows)
     {
         // only bits and ranges allocate bits
-        if ( (each.kind != DRowKind::symbol) ||
-             (!each.has_value)               ||
+        if ( (each.kind != DRowKind::symbol)  ||
+             (!each.has_value)                ||
              ( (each.def != DDefKind::bit) &&
                (each.def != DDefKind::range) ) )
         {
@@ -727,8 +727,8 @@ rewrite_deferred(
         const DResolvedRow* now    = moved.find(each.first);
 
         // its operands moved, and it moved with them
-        if ( (now != nullptr) &&
-             (now->has_value) &&
+        if ( (now != nullptr)  &&
+             (now->has_value)  &&
              (now->bits == each.second) )
         {
             continue;
@@ -748,8 +748,8 @@ rewrite_deferred(
             const DResolvedRow* after = check.find(each.first);
 
             // it already comes to its value
-            if ( (after != nullptr) &&
-                 (after->has_value) &&
+            if ( (after != nullptr)  &&
+                 (after->has_value)  &&
                  (after->bits == each.second) )
             {
                 continue;

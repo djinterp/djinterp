@@ -250,8 +250,8 @@ using DOp = ::dj_parse_op;
     // an empty functor.  These register with no context pointer at all, which
     // is the case that reduces to a direct call after inlining.
     template<typename Op>
-    concept StatelessVoperator = ( Voperator<Op>                  &&
-                                   std::is_empty<Op>::value            &&
+    concept StatelessVoperator = ( Voperator<Op>             &&
+                                   std::is_empty<Op>::value  &&
                                    std::is_default_constructible<Op>::value );
 
     #define D_INTERNAL_PARSE_VOP          Voperator

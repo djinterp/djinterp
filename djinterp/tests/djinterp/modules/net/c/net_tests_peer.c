@@ -427,8 +427,8 @@ d_tests_net_peer_say_bytes(
     size_t                    _length
 )
 {
-    if ( (_peer->count == D_TESTS_NET_PEER_TURNS) ||
-         (_length > D_TESTS_NET_PEER_TURN_BYTES)  ||
+    if ( (_peer->count == D_TESTS_NET_PEER_TURNS)  ||
+         (_length > D_TESTS_NET_PEER_TURN_BYTES)   ||
          (strlen(_after) >= sizeof(_peer->turns[0].after)) )
     {
         return false;
@@ -741,9 +741,8 @@ d_tests_net_toy_session_create(
         return toy->create_status;
     }
 
-    struct dj_tests_net_toy_session* const session =
-        calloc(1,
-               sizeof(*session));
+    struct dj_tests_net_toy_session* const session = calloc(1,
+                                                            sizeof(*session));
 
     if (!session)
     {
@@ -943,8 +942,8 @@ d_tests_net_toy_read(
     }
 
     // unseal until the close_notify, the end of what was fed, or no room
-    while ( (!session->closed)        &&
-            (used < session->in_size) &&
+    while ( (!session->closed)         &&
+            (used < session->in_size)  &&
             (count < _capacity) )
     {
         const unsigned char byte = session->in[used++];
@@ -1008,8 +1007,7 @@ d_tests_net_toy_write(
 
     for (size_t i = 0; i < count; ++i)
     {
-        session->out[session->out_size + i] =
-            d_tests_net_toy_byte(data[i]);
+        session->out[session->out_size + i] = d_tests_net_toy_byte(data[i]);
     }
 
     session->out_size += count;
@@ -1102,8 +1100,8 @@ d_tests_net_toy_peer_name(
                                  ? session->toy->cert_name
                                  : D_TESTS_NET_TOY_SERVER_NAME;
 
-    if ( (session->toy->role != D_TLS_ROLE_CLIENT) ||
-         (session->state != 2)                     ||
+    if ( (session->toy->role != D_TLS_ROLE_CLIENT)  ||
+         (session->state != 2)                      ||
          (_index > 0) )
     {
         return false;

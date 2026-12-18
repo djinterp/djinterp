@@ -452,8 +452,8 @@ d_arg_internal_command_skip(
     size_t at = _at;
 
     // underscores are not read
-    while ( (_underscore)          &&
-            (at < _text.length)    &&
+    while ( (_underscore)        &&
+            (at < _text.length)  &&
             (_text.data[at] == '_') )
     {
         at++;
@@ -648,8 +648,8 @@ d_arg_internal_fallthrough_parent(
                                   : NULL;
 
     // past the option groups
-    while ( (parent != NULL)                       &&
-            (parent->parent != NULL)               &&
+    while ( (parent != NULL)          &&
+            (parent->parent != NULL)  &&
             (!d_arg_internal_command_named(parent)) )
     {
         parent = parent->parent;
@@ -1016,8 +1016,8 @@ d_arg_internal_find_option(
     }
 
     return ( (d_arg_command_has_flag(_command,
-                                     D_ARG_COMMAND_FALLTHROUGH)) &&
-             (_command->parent != NULL)                          &&
+                                     D_ARG_COMMAND_FALLTHROUGH))  &&
+             (_command->parent != NULL)                           &&
              (d_arg_internal_command_named(_command)) )
            ? d_arg_internal_find_option(
                  d_arg_internal_fallthrough_parent(_command),
@@ -1097,8 +1097,8 @@ d_arg_internal_command_has_display(
 
     // each option kept, by its display name
     for (size_t index = 0u;
-         ( (status == D_ARG_OK) &&
-           (!*_found)           &&
+         ( (status == D_ARG_OK)  &&
+           (!*_found)            &&
            (index < _list->count) );
          ++index)
     {
@@ -1252,10 +1252,10 @@ d_arg_internal_command_options_where(
                  : D_ARG_OK;
     }
 
-    return ( (status == D_ARG_OK)                                    &&
+    return ( (status == D_ARG_OK)                                 &&
              (d_arg_command_has_flag(_command,
-                                     D_ARG_COMMAND_FALLTHROUGH))     &&
-             (_command->parent != NULL)                              &&
+                                     D_ARG_COMMAND_FALLTHROUGH))  &&
+             (_command->parent != NULL)                           &&
              (d_arg_internal_command_named(_command)) )
            ? d_arg_internal_command_collect_parent(_command,
                                                    _help,

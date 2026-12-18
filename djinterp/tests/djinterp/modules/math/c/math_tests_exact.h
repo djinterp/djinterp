@@ -809,14 +809,14 @@ d_tests_nearest(
     const int scale = (least < 0) ? -least : 0;
 
     const struct dj_tests_big at = d_tests_distance(_n, _d, _r, scale);
-    const int to_below = d_tests_big_cmp_mag(
-        at, d_tests_distance(_n, _d, _below, scale));
-    const int to_above = d_tests_big_cmp_mag(
-        at, d_tests_distance(_n, _d, _above, scale));
+    const int to_below =
+        d_tests_big_cmp_mag(at, d_tests_distance(_n, _d, _below, scale));
+    const int to_above =
+        d_tests_big_cmp_mag(at, d_tests_distance(_n, _d, _above, scale));
     const bool even = ((_r.mantissa.limb[0] & 1UL) == 0UL);
 
-    return ( (to_below <= 0) &&
-             (to_above <= 0) &&
+    return ( (to_below <= 0)  &&
+             (to_above <= 0)  &&
              ( ( (to_below < 0) &&
                  (to_above < 0) ) ||
                (even) ) );
@@ -959,8 +959,8 @@ d_tests_exact_cmp_real(
     }
 
     // a zero, or unlike signs
-    if ( (r_sign == 0) ||
-         (f_sign == 0) ||
+    if ( (r_sign == 0)  ||
+         (f_sign == 0)  ||
          (r_sign != f_sign) )
     {
         return (r_sign < f_sign) ? -1 : ((r_sign > f_sign) ? 1 : 0);

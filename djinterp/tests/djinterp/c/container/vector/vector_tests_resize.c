@@ -65,8 +65,8 @@ d_tests_vector_resize(
 
         {
             int* arr = (int*)vec->elements;
-            bool correct = ( (arr[0] == 10) &&
-                             (arr[1] == 20) &&
+            bool correct = ( (arr[0] == 10)  &&
+                             (arr[1] == 20)  &&
                              (arr[2] == 30) );
 
             result &= D_TEST_CHECK_MSG(_suite,
@@ -89,8 +89,8 @@ d_tests_vector_resize(
 
         {
             int* arr = (int*)vec->elements;
-            bool original_ok  = ( (arr[0] == 10) &&
-                                  (arr[1] == 20) &&
+            bool original_ok  = ( (arr[0] == 10)  &&
+                                  (arr[1] == 20)  &&
                                   (arr[2] == 30) );
             bool new_zeroed   = ( (arr[3] == 0) &&
                                   (arr[4] == 0) );
@@ -181,8 +181,8 @@ d_tests_vector_resize_fill(
             int* arr = (int*)vec->elements;
             bool original_ok  = ( (arr[0] == 10) &&
                                   (arr[1] == 20) );
-            bool new_filled   = ( (arr[2] == 777) &&
-                                  (arr[3] == 777) &&
+            bool new_filled   = ( (arr[2] == 777)  &&
+                                  (arr[3] == 777)  &&
                                   (arr[4] == 777) );
 
             result &= D_TEST_CHECK_MSG(

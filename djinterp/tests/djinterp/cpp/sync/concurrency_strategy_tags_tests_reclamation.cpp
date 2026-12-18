@@ -76,11 +76,11 @@ tests_reclamation_enumerator_values
 bool tests_reclamation_enumerator_values()
 {
     D_CONSTEXPR bool values =
-        ( (underlying(obligation::none)            == 0) &&
-          (underlying(obligation::individual)      == 1) &&
-          (underlying(obligation::reference_count) == 2) &&
-          (underlying(obligation::grace_period)    == 3) &&
-          (underlying(obligation::hazard)          == 4) &&
+        ( (underlying(obligation::none)            == 0)  &&
+          (underlying(obligation::individual)      == 1)  &&
+          (underlying(obligation::reference_count) == 2)  &&
+          (underlying(obligation::grace_period)    == 3)  &&
+          (underlying(obligation::hazard)          == 4)  &&
           (underlying(obligation::collector)       == 5) );
 
     static_assert(values, "the obligations must be 0 through 5");
@@ -106,12 +106,12 @@ bool tests_reclamation_is_scoped()
         typename std::underlying_type<DReclamationObligation::value>::type;
 
     D_CONSTEXPR bool scoped =
-        ( std::is_class<DReclamationObligation>::value                &&
-          std::is_enum<DReclamationObligation::value>::value                         &&
-          std::is_convertible<DReclamationObligation::value, int>::value            &&
+        ( std::is_class<DReclamationObligation>::value                     &&
+          std::is_enum<DReclamationObligation::value>::value               &&
+          std::is_convertible<DReclamationObligation::value, int>::value   &&
           std::is_convertible<DReclamationObligation::value,
-                                underlying_type>::value                        &&
-          std::is_convertible<DReclamationObligation::value, bool>::value           &&
+                                underlying_type>::value                    &&
+          std::is_convertible<DReclamationObligation::value, bool>::value  &&
           !std::is_convertible<int, DReclamationObligation::value>::value );
 
     static_assert(scoped, "DReclamationObligation must scope an enum named value");
@@ -157,10 +157,10 @@ tests_reclamation_orders_the_disciplines
 bool tests_reclamation_orders_the_disciplines()
 {
     D_CONSTEXPR bool ascending =
-        ( (obligation::none            < obligation::individual)      &&
-          (obligation::individual      < obligation::reference_count) &&
-          (obligation::reference_count < obligation::grace_period)    &&
-          (obligation::grace_period    < obligation::hazard)          &&
+        ( (obligation::none            < obligation::individual)       &&
+          (obligation::individual      < obligation::reference_count)  &&
+          (obligation::reference_count < obligation::grace_period)     &&
+          (obligation::grace_period    < obligation::hazard)           &&
           (obligation::hazard          < obligation::collector) );
 
     D_CONSTEXPR bool transitive =
@@ -174,8 +174,8 @@ bool tests_reclamation_orders_the_disciplines()
     static_assert(ascending,
                   "the disciplines must ascend in the order the header lists");
 
-    return ( ascending  &&
-             transitive &&
+    return ( ascending   &&
+             transitive  &&
              not_descending );
 }
 
@@ -215,9 +215,9 @@ bool tests_reclamation_none_is_the_floor()
 
     static_assert(is_zero, "none must be the zero of the obligations");
 
-    return ( is_zero                       &&
-             is_the_minimum                &&
-             defaults_to_none              &&
+    return ( is_zero           &&
+             is_the_minimum    &&
+             defaults_to_none  &&
              individual_is_the_unsound_one );
 }
 
@@ -231,15 +231,15 @@ bool tests_reclamation_round_trips_through_the_underlying_type()
 {
     D_CONSTEXPR bool round_trips =
         ( (static_cast<obligation>(underlying(obligation::none)) ==
-           obligation::none) &&
+           obligation::none)             &&
           (static_cast<obligation>(underlying(obligation::individual)) ==
-           obligation::individual) &&
+           obligation::individual)       &&
           (static_cast<obligation>(underlying(obligation::reference_count)) ==
-           obligation::reference_count) &&
+           obligation::reference_count)  &&
           (static_cast<obligation>(underlying(obligation::grace_period)) ==
-           obligation::grace_period) &&
+           obligation::grace_period)     &&
           (static_cast<obligation>(underlying(obligation::hazard)) ==
-           obligation::hazard) &&
+           obligation::hazard)           &&
           (static_cast<obligation>(underlying(obligation::collector)) ==
            obligation::collector) );
 
@@ -283,25 +283,19 @@ tests_reclamation_switch_covers_every_obligation
 */
 bool tests_reclamation_switch_covers_every_obligation()
 {
-    const char* const none =
-        reclamation_name(obligation::none);
-    const char* const individual =
-        reclamation_name(obligation::individual);
-    const char* const refcount =
-        reclamation_name(obligation::reference_count);
-    const char* const grace =
-        reclamation_name(obligation::grace_period);
-    const char* const hazard_arm =
-        reclamation_name(obligation::hazard);
-    const char* const collector =
-        reclamation_name(obligation::collector);
+    const char* const none = reclamation_name(obligation::none);
+    const char* const individual = reclamation_name(obligation::individual);
+    const char* const refcount = reclamation_name(obligation::reference_count);
+    const char* const grace = reclamation_name(obligation::grace_period);
+    const char* const hazard_arm = reclamation_name(obligation::hazard);
+    const char* const collector = reclamation_name(obligation::collector);
 
     const bool all_named =
-        ( (none       != nullptr) &&
-          (individual != nullptr) &&
-          (refcount   != nullptr) &&
-          (grace      != nullptr) &&
-          (hazard_arm != nullptr) &&
+        ( (none       != nullptr)  &&
+          (individual != nullptr)  &&
+          (refcount   != nullptr)  &&
+          (grace      != nullptr)  &&
+          (hazard_arm != nullptr)  &&
           (collector  != nullptr) );
 
     // check if any obligation fell through before comparing the arms
@@ -311,11 +305,11 @@ bool tests_reclamation_switch_covers_every_obligation()
     }
 
     const bool correct_arms =
-        ( (std::strcmp(none,       "none")       == 0) &&
-          (std::strcmp(individual, "individual") == 0) &&
-          (std::strcmp(refcount,   "refcount")   == 0) &&
-          (std::strcmp(grace,      "grace")      == 0) &&
-          (std::strcmp(hazard_arm, "hazard")     == 0) &&
+        ( (std::strcmp(none,       "none")       == 0)  &&
+          (std::strcmp(individual, "individual") == 0)  &&
+          (std::strcmp(refcount,   "refcount")   == 0)  &&
+          (std::strcmp(grace,      "grace")      == 0)  &&
+          (std::strcmp(hazard_arm, "hazard")     == 0)  &&
           (std::strcmp(collector,  "collector")  == 0) );
 
     return correct_arms;
@@ -331,11 +325,11 @@ tests_reclamation_has_exactly_six_obligations
 bool tests_reclamation_has_exactly_six_obligations()
 {
     const bool six_named =
-        ( (reclamation_name(static_cast<obligation>(0)) != nullptr) &&
-          (reclamation_name(static_cast<obligation>(1)) != nullptr) &&
-          (reclamation_name(static_cast<obligation>(2)) != nullptr) &&
-          (reclamation_name(static_cast<obligation>(3)) != nullptr) &&
-          (reclamation_name(static_cast<obligation>(4)) != nullptr) &&
+        ( (reclamation_name(static_cast<obligation>(0)) != nullptr)  &&
+          (reclamation_name(static_cast<obligation>(1)) != nullptr)  &&
+          (reclamation_name(static_cast<obligation>(2)) != nullptr)  &&
+          (reclamation_name(static_cast<obligation>(3)) != nullptr)  &&
+          (reclamation_name(static_cast<obligation>(4)) != nullptr)  &&
           (reclamation_name(static_cast<obligation>(5)) != nullptr) );
 
     const bool no_seventh =
@@ -344,8 +338,8 @@ bool tests_reclamation_has_exactly_six_obligations()
     D_CONSTEXPR bool collector_is_the_ceiling =
         (underlying(obligation::collector) == 5);
 
-    return ( six_named                &&
-             no_seventh               &&
+    return ( six_named   &&
+             no_seventh  &&
              collector_is_the_ceiling );
 }
 
@@ -369,8 +363,8 @@ bool tests_reclamation_unnamed_value_falls_through()
     const bool falls_through  = (reclamation_name(unnamed) == nullptr);
     const bool still_ordered  = (unnamed > obligation::collector);
 
-    return ( value_survives &&
-             falls_through  &&
+    return ( value_survives  &&
+             falls_through   &&
              still_ordered );
 }
 
@@ -401,9 +395,9 @@ bool tests_reclamation_enumerators_do_not_collide_with_the_tags()
                        DReclamationObligation::value>::value );
 
     D_CONSTEXPR bool the_tags_are_untouched =
-        ( (sizeof(DHazardStrategyTag) == 1) &&
-          (sizeof(DNoneStrategyTag)   == 1) &&
-          is_strategy_tag<DHazardStrategyTag>::value &&
+        ( (sizeof(DHazardStrategyTag) == 1)           &&
+          (sizeof(DNoneStrategyTag)   == 1)           &&
+          is_strategy_tag<DHazardStrategyTag>::value  &&
           is_strategy_tag<DNoneStrategyTag>::value );
 
     const bool the_obligation_still_reads =

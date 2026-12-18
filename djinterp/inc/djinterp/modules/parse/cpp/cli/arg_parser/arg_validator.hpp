@@ -2361,12 +2361,12 @@ int internal::DValidationFailure::operator()(
 
     const char* const words    = internal::exception_words(_exception);
     // the exception's own words are the reason, or the status's own
-    const int         rejected = d_arg_validation_reject(
-                                     m_validation,
-                                     (words != D_NULLPTR)
-                                     ? words
-                                     : d_arg_status_message(
-                                           D_ARG_ERROR_VALIDATION));
+    const int         rejected =
+        d_arg_validation_reject(m_validation,
+                                (words != D_NULLPTR)
+                                ? words
+                                : d_arg_status_message(
+                                      D_ARG_ERROR_VALIDATION));
 
     return (rejected != D_ARG_OK) ? rejected : D_ARG_ERROR_VALIDATION;
 }

@@ -28,13 +28,19 @@
 # is known. The number of configurations that reported is compared with the
 # matrix's, so that a row lost to an edit fails too. PRINT_GATES=1 prints
 # each row's gates as they resolve now, for recording a row's change.
+#   zig and wasmtime come from pip, at the versions
+# scripts/ci/filesys_requirements.txt pins: the gates a row records are the
+# ones zig's headers give, so a new zig comes in there once every row passes
+# with it. CI runs this on every push and pull request (the repository's
+# .github/workflows/ci.yml, its filesys job), with both and the multilib
+# packages installed, so that no row is skipped there.
 #
 #   usage:   bash scripts/ci/check_filesys_platforms.sh
 #   env:     ZIG             the zig command (default: python3 -m ziglang,
-#                            pip's ziglang)
+#                            pip's ziglang, at the pinned version)
 #            WASI_RUNNER     runs <program.wasm> <directory> (default:
 #                            python3 scripts/ci/wasi_run.py, which needs pip's
-#                            wasmtime)
+#                            wasmtime, at the pinned version)
 #            ALLOW_SKIP      1 lets a configuration whose tools are missing
 #                            be skipped
 #            EXPECT_CONFIGS  the number of configurations that must report
@@ -47,7 +53,7 @@
 # path:      /scripts/ci/check_filesys_platforms.sh
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.19
-#                                                            revised: 2026.10.19
+#                                                            revised: 2026.12.18
 #*******************************************************************************
 # the flag lists below are split into words on purpose, everywhere
 # shellcheck disable=SC2086
@@ -64,6 +70,8 @@ allow_skip="${ALLOW_SKIP-0}"
 print_gates="${PRINT_GATES-0}"
 zig="${ZIG-python3 -m ziglang}"
 wasi_runner="${WASI_RUNNER-python3 $root/scripts/ci/wasi_run.py}"
+# how a skipped row's tools are had, at the pinned versions
+install="python3 -m pip install -r scripts/ci/filesys_requirements.txt"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 
@@ -324,7 +332,7 @@ for row in "${zig_rows[@]}"; do
     if [[ $have_zig == 1 ]]; then
         zig_row "$row"
     else
-        skip "${row%%|*} (no zig: pip install ziglang)"
+        skip "${row%%|*} (no zig: $install)"
     fi
 done
 
@@ -332,7 +340,7 @@ for row in "${wasi_rows[@]}"; do
     if [[ $have_zig == 1 && $have_runtime == 1 ]]; then
         wasi_row "$row"
     else
-        skip "${row%%|*} (no zig or no WASI runtime: pip install ziglang wasmtime)"
+        skip "${row%%|*} (no zig or no WASI runtime: $install)"
     fi
 done
 

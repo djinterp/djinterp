@@ -437,9 +437,9 @@ d_internal_classify_target(
 
         return ( (d_net_url_parse_authority(target,
                                             &url,
-                                            NULL) == D_NET_URL_OK) &&
-                 (!url.has_userinfo)                               &&
-                 (url.host.length > 0u)                            &&
+                                            NULL) == D_NET_URL_OK)  &&
+                 (!url.has_userinfo)                                &&
+                 (url.host.length > 0u)                             &&
                  (url.port_text.length > 0u) ) ? D_HTTP_OK
                                                 : D_HTTP_ERROR_TARGET;
     }
@@ -618,8 +618,8 @@ d_internal_parse_status_line(
     }
 
     // eight bytes of version, a space, three of code, a space before more
-    if ( (_line.length < 12u)       ||
-         (_line.data[8] != ' ')     ||
+    if ( (_line.length < 12u)    ||
+         (_line.data[8] != ' ')  ||
          ( (_line.length > 12u) &&
            (_line.data[12] != ' ') ) )
     {
@@ -725,11 +725,11 @@ d_http1_parse_request(
 )
 {
     // parameter validation
-    if ( (!_parser)                         ||
-         (!_out)                            ||
-         (!_consumed)                       ||
+    if ( (!_parser)                ||
+         (!_out)                   ||
+         (!_consumed)              ||
          ( (!_data.data) &&
-           (_data.length != 0u) )           ||
+           (_data.length != 0u) )  ||
          ( (!_out->fields.items) &&
            (_out->fields.capacity != 0u) ) )
     {
@@ -796,11 +796,11 @@ d_http1_parse_response(
 )
 {
     // parameter validation
-    if ( (!_parser)                         ||
-         (!_out)                            ||
-         (!_consumed)                       ||
+    if ( (!_parser)                ||
+         (!_out)                   ||
+         (!_consumed)              ||
          ( (!_data.data) &&
-           (_data.length != 0u) )           ||
+           (_data.length != 0u) )  ||
          ( (!_out->fields.items) &&
            (_out->fields.capacity != 0u) ) )
     {

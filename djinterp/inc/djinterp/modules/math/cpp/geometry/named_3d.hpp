@@ -50,14 +50,15 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own: it compiles at every level from ISO strict C++98, as its
-* LEVELS paragraph above says, which names any form that needs a later level.
+*   None: no knob of its own changes it. It compiles at every level from ISO
+* strict C++98, as its LEVELS paragraph above says, which names any form that
+* needs a later level.
 *
 *
 * path:      /inc/djinterp/modules/math/cpp/geometry/named_3d.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -415,11 +416,11 @@ struct box
         const point_type p_cart = System::to_cartesian(_p);
         const point_type c_cart = System::to_cartesian(m_corner);
 
-        return ( (p_cart[0] >=  c_cart[0]) &&
-                 (p_cart[0] <= (c_cart[0] + m_width))  &&
-                 (p_cart[1] >=  c_cart[1]) &&
-                 (p_cart[1] <= (c_cart[1] + m_height)) &&
-                 (p_cart[2] >=  c_cart[2]) &&
+        return ( (p_cart[0] >=  c_cart[0])              &&
+                 (p_cart[0] <= (c_cart[0] + m_width))   &&
+                 (p_cart[1] >=  c_cart[1])              &&
+                 (p_cart[1] <= (c_cart[1] + m_height))  &&
+                 (p_cart[2] >=  c_cart[2])              &&
                  (p_cart[2] <= (c_cart[2] + m_depth)) );
     }
 
@@ -531,11 +532,11 @@ struct cube
         const point_type p_cart = System::to_cartesian(_p);
         const point_type c_cart = System::to_cartesian(m_corner);
 
-        return ( (p_cart[0] >=  c_cart[0]) &&
-                 (p_cart[0] <= (c_cart[0] + m_side)) &&
-                 (p_cart[1] >=  c_cart[1]) &&
-                 (p_cart[1] <= (c_cart[1] + m_side)) &&
-                 (p_cart[2] >=  c_cart[2]) &&
+        return ( (p_cart[0] >=  c_cart[0])            &&
+                 (p_cart[0] <= (c_cart[0] + m_side))  &&
+                 (p_cart[1] >=  c_cart[1])            &&
+                 (p_cart[1] <= (c_cart[1] + m_side))  &&
+                 (p_cart[2] >=  c_cart[2])            &&
                  (p_cart[2] <= (c_cart[2] + m_side)) );
     }
 

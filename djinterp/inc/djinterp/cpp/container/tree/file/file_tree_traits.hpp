@@ -33,13 +33,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it; below C++17 it is empty.
+*   None: no knob of its own changes it. Below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/tree/file/file_tree_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.22
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -480,9 +480,9 @@ template<typename Payload>
 struct is_file_entry_payload
 {
     static constexpr bool value =
-        ( payload_has_name_offset<Payload>::value &&
-          payload_has_name_length<Payload>::value &&
-          payload_has_type<Payload>::value        &&
+        ( payload_has_name_offset<Payload>::value  &&
+          payload_has_name_length<Payload>::value  &&
+          payload_has_type<Payload>::value         &&
           payload_has_size<Payload>::value );
 };
 

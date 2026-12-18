@@ -93,9 +93,9 @@ bool d_tests_dtime_timespec_add(struct dj_test_suite* _suite)
     memset(&result, 0, sizeof(result));
 
     d_timespec_add(&a, &b, &result);
-    test_normalized = (result.tv_nsec >= 0) &&
-                      (result.tv_nsec < D_TIME_NSEC_PER_SEC) &&
-                      (result.tv_sec == 2) &&
+    test_normalized = (result.tv_nsec >= 0)                   &&
+                      (result.tv_nsec < D_TIME_NSEC_PER_SEC)  &&
+                      (result.tv_sec == 2)                    &&
                       (result.tv_nsec == 1);
 
     // test 6: adding to zero
@@ -130,7 +130,7 @@ bool d_tests_dtime_timespec_add(struct dj_test_suite* _suite)
 
     d_timespec_add(&a, &b, &result1);
     d_timespec_add(&b, &a, &result2);
-    test_commutative = (result1.tv_sec == result2.tv_sec) &&
+    test_commutative = (result1.tv_sec == result2.tv_sec)     &&
                        (result1.tv_nsec == result2.tv_nsec);
 
     // build result tree
@@ -248,9 +248,9 @@ bool d_tests_dtime_timespec_sub(struct dj_test_suite* _suite)
 
     d_timespec_sub(&a, &b, &result);
     // 10.1s - 5.9s = 4.2s
-    test_normalized = (result.tv_nsec >= 0) &&
-                      (result.tv_nsec < D_TIME_NSEC_PER_SEC) &&
-                      (result.tv_sec == 4) &&
+    test_normalized = (result.tv_nsec >= 0)                   &&
+                      (result.tv_nsec < D_TIME_NSEC_PER_SEC)  &&
+                      (result.tv_sec == 4)                    &&
                       (result.tv_nsec == 200000000);
 
     // test 6: a > b gives positive result
@@ -898,8 +898,8 @@ bool d_tests_dtime_ms_to_timespec(struct dj_test_suite* _suite)
     ms = -500;
     d_ms_to_timespec(ms, &ts);
     // -500ms should be -1 sec + 500000000 nsec or -0.5s equivalent
-    test_negative = (ts.tv_sec < 0) || (ts.tv_nsec < 0) ||
-                    (ts.tv_sec == -1 && ts.tv_nsec == 500000000) ||
+    test_negative = (ts.tv_sec < 0) || (ts.tv_nsec < 0)           ||
+                    (ts.tv_sec == -1 && ts.tv_nsec == 500000000)  ||
                     (ts.tv_sec == 0 && ts.tv_nsec == -500000000);
 
     // test 8: consistency - multiple conversions of same value

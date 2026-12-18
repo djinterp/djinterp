@@ -42,14 +42,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it; below C++11 it is empty. Its concepts need
-* C++20.
+*   None: no knob of its own changes it. Below C++11 it is empty. Its concepts
+* need C++20.
 *
 *
 * path:      /inc/djinterp/cpp/functional/producer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -336,8 +336,8 @@ NS_INTERNAL
         {
             // exhausted if step is zero, or if direction would not
             // close the gap
-            if ( (m_step == Int(0)) ||
-                 ( (m_step > Int(0)) && (m_current >= m_end) ) ||
+            if ( (m_step == Int(0))                             ||
+                 ( (m_step > Int(0)) && (m_current >= m_end) )  ||
                  ( (m_step < Int(0)) && (m_current <= m_end) ) )
             {
                 return no_step<Int>();
@@ -1481,8 +1481,8 @@ NS_INTERNAL
              typename Next>
     struct unfold_ct_helper<Step, Acc, some_t<Value, Next>>
     {
-        using grown = decltype(
-            append(std::declval<Acc>(), std::declval<Value>()));
+        using grown =
+            decltype(append(std::declval<Acc>(), std::declval<Value>()));
 
         using type = typename unfold_ct_helper<
             Step,

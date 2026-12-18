@@ -137,8 +137,8 @@ d_internal_interval_snap_finite_f(
 
     // the quotient was rounded: down while the member passes _value...
     for (tries = 0;
-         ( (tries < 4) &&
-           (index > 0u) &&
+         ( (tries < 4)   &&
+           (index > 0u)  &&
            (d_internal_interval_member_f(_first, _step, index) > _value) );
          ++tries)
     {
@@ -147,8 +147,8 @@ d_internal_interval_snap_finite_f(
 
     // ...and up while the next one does not
     for (tries = 0;
-         ( (tries < 4) &&
-           (index < D_MATH_UMAX_MAX) &&
+         ( (tries < 4)                &&
+           (index < D_MATH_UMAX_MAX)  &&
            (d_internal_interval_member_f(_first, _step, index + 1u) <=
             _value) );
          ++tries)
@@ -172,8 +172,8 @@ d_internal_interval_snap_f(
 )
 {
     // an infinite first member or step: the first is the only member
-    if ( (_first > FLT_MAX) ||
-         (_first < -FLT_MAX) ||
+    if ( (_first > FLT_MAX)   ||
+         (_first < -FLT_MAX)  ||
          (_step > FLT_MAX) )
     {
         return 0u;
@@ -463,8 +463,8 @@ d_interval_clamp_nearest_f(
 )
 {
     // NaN, a continuous interval, and anything outside one: as clamp
-    if ( (_value != _value) ||
-         (!(_interval.step > (float)0)) ||
+    if ( (_value != _value)              ||
+         (!(_interval.step > (float)0))  ||
          (!d_interval_contains_in_range_f(_interval, _value)) )
     {
         return d_interval_clamp_f(_interval, _value);

@@ -83,8 +83,8 @@ d_crypto_internal_os_random(
 
 #else
 
-#if ( (D_ENV_CRYPTO_RANDOM == D_ENV_CRYPTO_RANDOM_GETRANDOM) ||                \
-      (D_ENV_CRYPTO_RANDOM == D_ENV_CRYPTO_RANDOM_RESOLVED)  ||                \
+#if ( (D_ENV_CRYPTO_RANDOM == D_ENV_CRYPTO_RANDOM_GETRANDOM)  ||               \
+      (D_ENV_CRYPTO_RANDOM == D_ENV_CRYPTO_RANDOM_RESOLVED)   ||               \
       (D_ENV_CRYPTO_RANDOM == D_ENV_CRYPTO_RANDOM_DEVICE) )
 
 /**

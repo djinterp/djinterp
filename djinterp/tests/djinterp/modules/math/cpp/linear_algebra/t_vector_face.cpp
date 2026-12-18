@@ -201,12 +201,12 @@ namespace
             D_TESTS_EXPECT( (ar == ar) &&
                             (a == a),
                             "a vector equals itself, generic and C");
-            D_TESTS_EXPECT( (d_tests_same(a.sum_fast(), ar.sum().v)) &&
+            D_TESTS_EXPECT( (d_tests_same(a.sum_fast(), ar.sum().v))         &&
                             (d_tests_same(a.sum(),
-                                          d_vector_sum(a.data(), 4u))) &&
-                            (d_tests_same(sum_fast(a), ar.sum_fast().v)) &&
-                            (d_tests_same(a.product(), ar.product().v)) &&
-                            (d_tests_same(a.min_coeff(), ar.min_coeff().v)) &&
+                                          d_vector_sum(a.data(), 4u)))       &&
+                            (d_tests_same(sum_fast(a), ar.sum_fast().v))     &&
+                            (d_tests_same(a.product(), ar.product().v))      &&
+                            (d_tests_same(a.min_coeff(), ar.min_coeff().v))  &&
                             (d_tests_same(a.max_coeff(), ar.max_coeff().v)),
                             "reductions, generic and C");
         }
@@ -231,8 +231,8 @@ namespace
                                     static_cast<Type>(std::sqrt(
                                         static_cast<Type>(10.25)))),
                        "norm is the library root");
-        D_TESTS_EXPECT( (a.cross(b)[0] == static_cast<Type>(1 + 2)) &&
-                        (a.cross(b)[1] == static_cast<Type>(6 - 0.5)) &&
+        D_TESTS_EXPECT( (a.cross(b)[0] == static_cast<Type>(1 + 2))    &&
+                        (a.cross(b)[1] == static_cast<Type>(6 - 0.5))  &&
                         (a.cross(b)[2] == static_cast<Type>(-1 - 6)),
                         "cross");
         D_TESTS_EXPECT(a.dot(b) == static_cast<Type>(3 - 2 + 1), "dot");
@@ -250,22 +250,22 @@ namespace
                        "perpendicular vectors are at the library's pi/2");
         D_TESTS_EXPECT(a.cos_angle(zero) == static_cast<Type>(0),
                        "the zero vector's cosine is 0");
-        D_TESTS_EXPECT( (a + b == a.plus(b)) &&
-                        (a - b == a.minus(b)) &&
-                        (-a == a.negated()) &&
-                        (a * 2 == a.scaled(static_cast<Type>(2))) &&
-                        (2 * a == a.scaled(static_cast<Type>(2))) &&
-                        (a / 2 == a.divided(static_cast<Type>(2))) &&
+        D_TESTS_EXPECT( (a + b == a.plus(b))                        &&
+                        (a - b == a.minus(b))                       &&
+                        (-a == a.negated())                         &&
+                        (a * 2 == a.scaled(static_cast<Type>(2)))   &&
+                        (2 * a == a.scaled(static_cast<Type>(2)))   &&
+                        (a / 2 == a.divided(static_cast<Type>(2)))  &&
                         (a != b),
                         "the operators");
         // (scalars compared once stored: x87 keeps excess precision)
-        D_TESTS_EXPECT( (d_tests_same(dot(a, b), a.dot(b))) &&
-                        (d_tests_same(norm(a), a.norm())) &&
-                        (d_tests_same(length(a), a.norm())) &&
-                        (d_tests_same(distance(a, b), a.distance(b))) &&
-                        (cross(a, b) == a.cross(b)) &&
+        D_TESTS_EXPECT( (d_tests_same(dot(a, b), a.dot(b)))            &&
+                        (d_tests_same(norm(a), a.norm()))              &&
+                        (d_tests_same(length(a), a.norm()))            &&
+                        (d_tests_same(distance(a, b), a.distance(b)))  &&
+                        (cross(a, b) == a.cross(b))                    &&
                         (lerp(a, b, static_cast<Type>(0.25)) ==
-                         a.lerp(b, static_cast<Type>(0.25))) &&
+                         a.lerp(b, static_cast<Type>(0.25)))           &&
                         (approx_equal(a, a)),
                         "the procedural spellings");
         D_TESTS_EXPECT( (vector<Type, 3>::template basis<1>()[1] ==
@@ -274,8 +274,8 @@ namespace
                              .sum() == static_cast<Type>(12)),
                         "the factories");
         D_TESTS_EXPECT( (a.with(0, static_cast<Type>(9)).x() ==
-                         static_cast<Type>(9)) &&
-                        (a.y() == static_cast<Type>(2)) &&
+                         static_cast<Type>(9))           &&
+                        (a.y() == static_cast<Type>(2))  &&
                         (a.z() == static_cast<Type>(2)),
                         "access");
 
@@ -370,8 +370,8 @@ namespace
             total += c;
         }
 
-        D_TESTS_EXPECT( (braced.norm() == 3.0) &&
-                        (d_tests_point_sum(arr) == 15.0) &&
+        D_TESTS_EXPECT( (braced.norm() == 3.0)            &&
+                        (d_tests_point_sum(arr) == 15.0)  &&
                         (total == 5.0),
                         "{{x, y, z}}, a std::array where a point is taken, "
                         "range-for");

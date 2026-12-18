@@ -22,13 +22,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: it reads no knob.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/c/string_fn.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.30
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

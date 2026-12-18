@@ -48,11 +48,11 @@ namespace cmd
 namespace
 {
 
-// MODELS / NEW_SHAPES
+// models / new_shapes
 //   constants: the data models' words, and the shapes a new sheet is
 // written in.
-const std::vector<std::string> MODELS     = { "lp64", "llp64", "ilp32" };
-const std::vector<std::string> NEW_SHAPES = { "sheet", "bitfield" };
+const std::vector<std::string> models     = { "lp64", "llp64", "ilp32" };
+const std::vector<std::string> new_shapes = { "sheet", "bitfield" };
 
 // NEXT
 //   constant: what --bit and --lsb are, given alone: the next bit free.
@@ -62,10 +62,10 @@ const char* const NEXT = "next";
 //   constant: the heading help lists the definitions' options under.
 const char* const DEFINITIONS = "Definitions";
 
-// KINDS
+// kinds
 //   constant: the options that choose each definition, in DDefKind's order,
 // then a group's: one or two names each, the second "" where there is none.
-const char* const KINDS[][2] = {
+const char* const kinds[][2] = {
     { "--bit",   ""            },
     { "--bits",  "--lsb"       },
     { "--field", ""            },
@@ -89,9 +89,9 @@ struct DPart
     DDefKind    kind;
 };
 
-// PARTS
+// part_options
 //   constant: every part's option.
-const DPart PARTS[] = {
+const DPart part_options[] = {
     { "--width",    DDefKind::range       },
     { "--number",   DDefKind::field_value },
     { "--encoding", DDefKind::field_value },
@@ -99,19 +99,19 @@ const DPart PARTS[] = {
     { "--params",   DDefKind::macro       },
     { "--callable", DDefKind::macro       } };
 
-// ROW_OPTIONS
+// row_options
 //   constant: the options of what a row says besides its definition.
-const char* const ROW_OPTIONS[] = {
+const char* const row_options[] = {
     "--note", "--short", "--prefix", "--suffix", "--colour", "--emit",
     "--isolate", "--name-children", "--exclusive", "--radix", "--int-suffix",
     "--digits" };
 
-// KIND_WORDS / KIND_OPTION
+// kind_words / kind_option
 //   constants: each definition as a person names it, and the option that
 // chooses it, in DDefKind's order.
-const char* const KIND_WORDS[]  = { "a bit", "a range", "a value",
+const char* const kind_words[]  = { "a bit", "a range", "a value",
                                     "a literal", "an expression", "a macro" };
-const char* const KIND_OPTION[] = { "--bit", "--lsb", "--field", "--value",
+const char* const kind_option[] = { "--bit", "--lsb", "--field", "--value",
                                     "--expr", "--body" };
 
 // ONE_DEFINITION
@@ -223,12 +223,12 @@ run_new(
 {
     DI64      width = 0;
     const int shape = choice_of(_request.to,
-                                NEW_SHAPES);
+                                new_shapes);
 
     // a --width that is no width a sheet can have
     if ( (!read_number(_request.width,
-                       width)) ||
-         (width < 1)           ||
+                       width))  ||
+         (width < 1)            ||
          (width > MAX_WIDTH) )
     {
         return _program.usage_error(_command,
@@ -244,7 +244,7 @@ run_new(
                         _command,
                         "--to",
                         _request.to,
-                        NEW_SHAPES);
+                        new_shapes);
     }
 
     DSheet made = make_document(_request.title,
@@ -310,12 +310,12 @@ import_settings(
     const int                      model  = given(_command,
                                                   "--model")
                                             ? choice_of(_request.model,
-                                                        MODELS)
+                                                        models)
                                             : static_cast<int>(
                                                   host_data_model());
 
     _shape = choice_of(_request.to,
-                       NEW_SHAPES);
+                       new_shapes);
 
     // a --level it does not take
     if (level < 0)
@@ -334,7 +334,7 @@ import_settings(
                         _command,
                         "--model",
                         _request.model,
-                        MODELS);
+                        models);
     }
 
     // a shape it does not take
@@ -344,7 +344,7 @@ import_settings(
                         _command,
                         "--to",
                         _request.to,
-                        NEW_SHAPES);
+                        new_shapes);
     }
 
     _options.level     = static_cast<DStandard>(level);
@@ -544,9 +544,9 @@ struct DRowOptions
  * @brief Says which definition the options choose.
  *
  * @param[in] _command  the command.
- * @return its index in KINDS; -1 for none, and KIND_COUNT for more than one.
+ * @return its index in kinds; -1 for none, and KIND_COUNT for more than one.
  *
- * Which definition the options choose: its index in KINDS; -1 for none, and
+ * Which definition the options choose: its index in kinds; -1 for none, and
  * KIND_COUNT for more than one.
  */
 int
@@ -561,10 +561,10 @@ chosen_kind(
     for (int i = 0; i < KIND_COUNT; ++i)
     {
         const bool named = ( (given(_command,
-                                    KINDS[i][0])) ||
-                             ( (KINDS[i][1][0] != '\0') &&
+                                    kinds[i][0])) ||
+                             ( (kinds[i][1][0] != '\0') &&
                                (given(_command,
-                                      KINDS[i][1])) ) );
+                                      kinds[i][1])) ) );
 
         found = named ? i : found;
         count += named ? 1 : 0;
@@ -601,7 +601,7 @@ parts_fit(
     const int kind = static_cast<int>(_kind);
 
     // each part's option, given for another definition
-    for (const DPart& each : PARTS)
+    for (const DPart& each : part_options)
     {
         // not given, or the chosen definition's
         if ( (!given(_command,
@@ -617,16 +617,16 @@ parts_fit(
                    _command,
                    _chosen
                        ? std::string(each.option) + " goes with " +
-                         KIND_OPTION[owner]
+                         kind_option[owner]
                        : std::string(each.option) + " is " +
-                         KIND_WORDS[owner] + "'s, and " + _name + " is " +
-                         KIND_WORDS[kind]);
+                         kind_words[owner] + "'s, and " + _name + " is " +
+                         kind_words[kind]);
     }
 
     // a range's own bits give its width
-    if ( (_kind == DDefKind::range) &&
+    if ( (_kind == DDefKind::range)  &&
          (given(_command,
-                "--bits"))          &&
+                "--bits"))           &&
          (given(_command,
                 "--width")) )
     {
@@ -739,8 +739,8 @@ read_range(
     _lsb   = static_cast<int>(low);
     _width = static_cast<int>(high - low + 1);
 
-    return ( (read)     &&
-             (low >= 0) &&
+    return ( (read)      &&
+             (low >= 0)  &&
              (high < MAX_WIDTH) );
 }
 
@@ -774,8 +774,8 @@ define_bit(
     // a --bit that is no bit of the sheet
     if ( (_options.bit != NEXT) &&
          ( (!read_number(_options.bit,
-                         at)) ||
-           (at < 0)           ||
+                         at))  ||
+           (at < 0)            ||
            (at >= _sheet.width) ) )
     {
         return _program.usage_error(_command,
@@ -969,10 +969,10 @@ value_parts(
     const DResolvedRow* range = _resolution.find(_row.field);
 
     // offset binary's bias, where none was given
-    if ( (_row.enc == DEncoding::offset_binary) &&
-         (_row.bias == 0)                       &&
+    if ( (_row.enc == DEncoding::offset_binary)  &&
+         (_row.bias == 0)                        &&
          (!given(_command,
-                 "--bias"))                     &&
+                 "--bias"))                      &&
          (range != nullptr) )
     {
         _row.bias = default_bias(range->span_width);
@@ -1019,9 +1019,9 @@ define_value(
     const DResolvedRow* range = _resolution.find(field);
 
     // the field is not a range, or is the value itself
-    if ( (range == nullptr)                ||
-         (range->kind != DRowKind::symbol) ||
-         (range->def != DDefKind::range)   ||
+    if ( (range == nullptr)                 ||
+         (range->kind != DRowKind::symbol)  ||
+         (range->def != DDefKind::range)    ||
          (field == _row.id) )
     {
         return _program.usage_error(_command,
@@ -1270,8 +1270,8 @@ row_colour(
     DRgba read = 0;
 
     // not #RRGGBB or #RRGGBBAA
-    if ( (_colour.empty())   ||
-         (_colour[0] != '#') ||
+    if ( (_colour.empty())    ||
+         (_colour[0] != '#')  ||
          (!parse_rgba(_colour,
                       read)) )
     {
@@ -1410,8 +1410,8 @@ row_form(
     if ( (given(_command,
                 "--digits")) &&
          ( (!read_number(_options.digits,
-                         digits)) ||
-           (digits < 0)           ||
+                         digits))  ||
+           (digits < 0)            ||
            (digits > 64) ) )
     {
         return _program.usage_error(_command,
@@ -1591,9 +1591,9 @@ keep_trial(
     const DResolvedRow* now   = _tried.named.find(_tried.added);
     const DRow*         made  = find_row(_tried.result,
                                          _tried.added);
-    const bool          span  = ( (now != nullptr)     &&
-                                  (made != nullptr)    &&
-                                  (now->span_lsb >= 0) &&
+    const bool          span  = ( (now != nullptr)      &&
+                                  (made != nullptr)     &&
+                                  (now->span_lsb >= 0)  &&
                                   (made->def != DDefKind::field_value) );
     const std::string   where = span ? ", at " +
                                        runs_text(DWide::run(now->span_lsb,
@@ -1743,7 +1743,7 @@ anything_given(
     bool found = (_kind >= 0);
 
     // each definition's part
-    for (const DPart& each : PARTS)
+    for (const DPart& each : part_options)
     {
         found = ( (found) ||
                   (given(_command,
@@ -1751,7 +1751,7 @@ anything_given(
     }
 
     // each of a row's options
-    for (const char* const each : ROW_OPTIONS)
+    for (const char* const each : row_options)
     {
         found = ( (found) ||
                   (given(_command,
@@ -1790,7 +1790,7 @@ change_definition(
     bool              parts  = false;
 
     // a part of a definition given?
-    for (const DPart& each : PARTS)
+    for (const DPart& each : part_options)
     {
         parts = ( (parts) ||
                   (given(_command,
@@ -2162,15 +2162,15 @@ define_new(
 )
 {
     const auto   request = std::make_shared<DNewRequest>();
-    kit::DCommand made    = _program.add_command(
-        "new",
-        "write a new sheet, as File > New makes one",
-        [request](kit::DProgram& _p, kit::DCommand _c)
-        {
-            return run_new(_p,
-                           _c,
-                           *request);
-        });
+    kit::DCommand made    =
+        _program.add_command("new",
+                             "write a new sheet, as File > New makes one",
+                             [request](kit::DProgram& _p, kit::DCommand _c)
+                             {
+                                 return run_new(_p,
+                                                _c,
+                                                *request);
+                             });
 
     made.group(changing);
     made.add_option("--title",
@@ -2240,7 +2240,7 @@ define_import(
         .default_str("c99");
     made.add_option("--model",
                     request->model,
-                    "the data model: " + word_list(MODELS))
+                    "the data model: " + word_list(models))
         .type_name("MODEL")
         .default_str("this machine's");
     made.add_option("--title",
@@ -2278,15 +2278,15 @@ define_add(
 )
 {
     const auto   request = std::make_shared<DAddRequest>();
-    kit::DCommand made    = _program.add_command(
-        "add",
-        "add a row, defined as a bitfield's row is",
-        [request](kit::DProgram& _p, kit::DCommand _c)
-        {
-            return run_add(_p,
-                           _c,
-                           *request);
-        });
+    kit::DCommand made    =
+        _program.add_command("add",
+                             "add a row, defined as a bitfield's row is",
+                             [request](kit::DProgram& _p, kit::DCommand _c)
+                             {
+                                 return run_add(_p,
+                                                _c,
+                                                *request);
+                             });
 
     made.group(changing);
     add_sheet(_program,

@@ -76,56 +76,56 @@ d_tests_text_template_error_string(
 
     // gather all error strings
     s_success     = d_text_template_error_string(D_TEXT_TEMPLATE_SUCCESS);
-    s_null        = d_text_template_error_string(
-                        D_TEXT_TEMPLATE_ERROR_NULL_PARAM);
-    s_buffer      = d_text_template_error_string(
-                        D_TEXT_TEMPLATE_ERROR_BUFFER_TOO_SMALL);
-    s_key         = d_text_template_error_string(
-                        D_TEXT_TEMPLATE_ERROR_KEY_NOT_FOUND);
-    s_nest        = d_text_template_error_string(
-                        D_TEXT_TEMPLATE_ERROR_NESTING_TOO_DEEP);
-    s_alloc       = d_text_template_error_string(
-                        D_TEXT_TEMPLATE_ERROR_ALLOCATION_FAILED);
-    s_marker      = d_text_template_error_string(
-                        D_TEXT_TEMPLATE_ERROR_INVALID_MARKER);
-    s_interp      = d_text_template_error_string(
-                        D_TEXT_TEMPLATE_ERROR_INTERP_FAILED);
-    s_cycle       = d_text_template_error_string(
-                        D_TEXT_TEMPLATE_ERROR_CYCLE_DETECTED);
-    s_func        = d_text_template_error_string(
-                        D_TEXT_TEMPLATE_ERROR_FUNCTION_FAILED);
+    s_null        =
+        d_text_template_error_string(D_TEXT_TEMPLATE_ERROR_NULL_PARAM);
+    s_buffer      =
+        d_text_template_error_string(D_TEXT_TEMPLATE_ERROR_BUFFER_TOO_SMALL);
+    s_key         =
+        d_text_template_error_string(D_TEXT_TEMPLATE_ERROR_KEY_NOT_FOUND);
+    s_nest        =
+        d_text_template_error_string(D_TEXT_TEMPLATE_ERROR_NESTING_TOO_DEEP);
+    s_alloc       =
+        d_text_template_error_string(D_TEXT_TEMPLATE_ERROR_ALLOCATION_FAILED);
+    s_marker      =
+        d_text_template_error_string(D_TEXT_TEMPLATE_ERROR_INVALID_MARKER);
+    s_interp      =
+        d_text_template_error_string(D_TEXT_TEMPLATE_ERROR_INTERP_FAILED);
+    s_cycle       =
+        d_text_template_error_string(D_TEXT_TEMPLATE_ERROR_CYCLE_DETECTED);
+    s_func        =
+        d_text_template_error_string(D_TEXT_TEMPLATE_ERROR_FUNCTION_FAILED);
     s_list_cb     = d_text_template_error_string(
                         D_TEXT_TEMPLATE_ERROR_LIST_CALLBACK_FAILED);
     s_list_render = d_text_template_error_string(
                         D_TEXT_TEMPLATE_ERROR_LIST_ITEM_RENDER_FAILED);
-    s_unknown     = d_text_template_error_string(
-                        (enum dj_text_template_error)999);
+    s_unknown     =
+        d_text_template_error_string((enum dj_text_template_error)999);
 
     // test 1: all non-NULL
-    test_all_non_null = ( (s_success     != NULL) &&
-                          (s_null        != NULL) &&
-                          (s_buffer      != NULL) &&
-                          (s_key         != NULL) &&
-                          (s_nest        != NULL) &&
-                          (s_alloc       != NULL) &&
-                          (s_marker      != NULL) &&
-                          (s_interp      != NULL) &&
-                          (s_cycle       != NULL) &&
-                          (s_func        != NULL) &&
-                          (s_list_cb     != NULL) &&
-                          (s_list_render != NULL) &&
+    test_all_non_null = ( (s_success     != NULL)  &&
+                          (s_null        != NULL)  &&
+                          (s_buffer      != NULL)  &&
+                          (s_key         != NULL)  &&
+                          (s_nest        != NULL)  &&
+                          (s_alloc       != NULL)  &&
+                          (s_marker      != NULL)  &&
+                          (s_interp      != NULL)  &&
+                          (s_cycle       != NULL)  &&
+                          (s_func        != NULL)  &&
+                          (s_list_cb     != NULL)  &&
+                          (s_list_render != NULL)  &&
                           (s_unknown     != NULL) );
 
     // test 2: distinct strings (spot-check several pairs)
-    test_distinct = ( (s_success     != s_null)    &&
-                      (s_success     != s_buffer)  &&
-                      (s_null        != s_key)     &&
-                      (s_key         != s_nest)    &&
-                      (s_nest        != s_alloc)   &&
-                      (s_marker      != s_interp)  &&
-                      (s_interp      != s_cycle)   &&
-                      (s_cycle       != s_func)    &&
-                      (s_func        != s_list_cb) &&
+    test_distinct = ( (s_success     != s_null)     &&
+                      (s_success     != s_buffer)   &&
+                      (s_null        != s_key)      &&
+                      (s_key         != s_nest)     &&
+                      (s_nest        != s_alloc)    &&
+                      (s_marker      != s_interp)   &&
+                      (s_interp      != s_cycle)    &&
+                      (s_cycle       != s_func)     &&
+                      (s_func        != s_list_cb)  &&
                       (s_list_cb     != s_list_render) );
 
     // test 3: SUCCESS contains "success"

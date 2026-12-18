@@ -392,8 +392,8 @@ bool tests_write_only_detection_battery_is_sound()
                (raw.subscript || raw.front  || raw.back   || raw.data ||
                 raw.begin     || raw.end    || raw.cbegin || raw.cend));
     D_WO_CHECK(wo_any_positional_edit(raw) ==
-               (raw.push_front || raw.pop_back || raw.pop_front ||
-                raw.resize     || raw.reserve  || raw.insert    ||
+               (raw.push_front || raw.pop_back || raw.pop_front  ||
+                raw.resize     || raw.reserve  || raw.insert     ||
                 raw.erase));
 
     // an array has readers but essentially no edits

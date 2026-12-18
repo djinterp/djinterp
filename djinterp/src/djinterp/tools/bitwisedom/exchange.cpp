@@ -207,10 +207,10 @@ public:
         DI64                    bits  = 0;
 
         // no width, or not 1 to the widest
-        if ( (width == nullptr) ||
+        if ( (width == nullptr)  ||
              (!m_integer(*width,
-                         bits)) ||
-             (bits < 1)         ||
+                         bits))  ||
+             (bits < 1)          ||
              (bits > MAX_WIDTH) )
         {
             return m_fail("width",
@@ -343,11 +343,11 @@ private:
         if ( (!m_word(m_in,
                       "numbering",
                       std::string(),
-                      m_sheet.bits))  ||
+                      m_sheet.bits))   ||
              (!m_word(m_in,
                       "byte_order",
                       std::string(),
-                      m_sheet.bytes)) ||
+                      m_sheet.bytes))  ||
              (!m_flag(m_in,
                       "msb_left",
                       std::string(),
@@ -547,8 +547,8 @@ private:
 
         // not a number, or outside 0 to the widest
         if ( (!m_integer(*found,
-                         value)) ||
-             (value < 0)         ||
+                         value))  ||
+             (value < 0)          ||
              (value > MAX_WIDTH) )
         {
             return m_fail(_where,
@@ -661,10 +661,10 @@ private:
         DI64 last  = 0;
 
         // [low, high], or [high, low]
-        if ( (_value.type == DJsonType::array) &&
-             (_value.items.size() == 2)        &&
+        if ( (_value.type == DJsonType::array)  &&
+             (_value.items.size() == 2)         &&
              (m_integer(_value.items[0],
-                        first))                &&
+                        first))                 &&
              (m_integer(_value.items[1],
                         last)) )
         {
@@ -698,9 +698,9 @@ private:
         }
 
         // a bit outside the widest sheet
-        if ( (first < 0)          ||
-             (last < 0)           ||
-             (first >= MAX_WIDTH) ||
+        if ( (first < 0)           ||
+             (last < 0)            ||
+             (first >= MAX_WIDTH)  ||
              (last >= MAX_WIDTH) )
         {
             return m_fail(_where,
@@ -763,19 +763,19 @@ private:
         return ( (m_flag(_object,
                          "transparent",
                          _where,
-                         _row.transparent)) &&
+                         _row.transparent))  &&
                  (m_flag(_object,
                          "emit",
                          _where,
-                         _row.emit))        &&
+                         _row.emit))         &&
                  (m_word(_object,
                          "radix",
                          _where,
-                         _row.fmt))         &&
+                         _row.fmt))          &&
                  (m_word(_object,
                          "int_suffix",
                          _where,
-                         _row.suf))         &&
+                         _row.suf))          &&
                  (m_small(_object,
                           "digits",
                           _where,
@@ -890,19 +890,19 @@ private:
         // its keys and flags
         if ( (!m_common(_entry,
                         where,
-                        made))             ||
+                        made))              ||
              (!m_flag(_entry,
                       "exclusive",
                       where,
-                      made.exclusive))     ||
+                      made.exclusive))      ||
              (!m_flag(_entry,
                       "isolate",
                       where,
-                      made.isolate))       ||
+                      made.isolate))        ||
              (!m_flag(_entry,
                       "name_children",
                       where,
-                      made.name_children)) ||
+                      made.name_children))  ||
              (!m_flag(_entry,
                       "collapsed",
                       where,
@@ -1146,8 +1146,8 @@ private:
                 return false;
             }
         }
-        else if ( (_kind == "bits") ||
-                  (_kind == "lsb")  ||
+        else if ( (_kind == "bits")  ||
+                  (_kind == "lsb")   ||
                   (_kind == "number") )
         {
             const bool number = (_kind == "number");
@@ -1207,15 +1207,15 @@ private:
              ( (!m_flag(_entry,
                         "name_children",
                         _where,
-                        _made.name_children)) ||
+                        _made.name_children))  ||
                (!m_flag(_entry,
                         "exclusive",
                         _where,
-                        _made.exclusive))     ||
+                        _made.exclusive))      ||
                (!m_flag(_entry,
                         "isolate",
                         _where,
-                        _made.isolate))       ||
+                        _made.isolate))        ||
                (!m_flag(_entry,
                         "collapsed",
                         _where,
@@ -1246,9 +1246,9 @@ private:
     )
     {
         // a value with its range named and its own bits
-        if ( (_value)       &&
+        if ( (_value)        &&
              (has(_entry,
-                  "field")) &&
+                  "field"))  &&
              ( (has(_entry,
                     "bits")) ||
                (has(_entry,
@@ -1260,11 +1260,11 @@ private:
         }
 
         // a value with neither
-        if ( (_value)        &&
+        if ( (_value)         &&
              (!has(_entry,
-                   "field")) &&
+                   "field"))  &&
              (!has(_entry,
-                   "bits"))  &&
+                   "bits"))   &&
              (!has(_entry,
                    "lsb")) )
         {
@@ -1740,9 +1740,8 @@ public:
                     m_segments());
         }
 
-        const DJsonValue generator =
-            differences(generator_object(m_sheet.gen),
-                        generator_object(fresh.gen));
+        const DJsonValue generator = differences(generator_object(m_sheet.gen),
+                                                 generator_object(fresh.gen));
 
         // generator settings a new sheet does not have
         if (!generator.members.empty())
@@ -2251,10 +2250,10 @@ private:
                 DJsonValue values = DJsonValue::object();
 
                 // each value right after it that names it, once
-                while ( (i + 1 < children.size())                      &&
-                        (children[i + 1].kind == DRowKind::symbol)     &&
-                        (children[i + 1].def == DDefKind::field_value) &&
-                        (children[i + 1].field == each.id)             &&
+                while ( (i + 1 < children.size())                       &&
+                        (children[i + 1].kind == DRowKind::symbol)      &&
+                        (children[i + 1].def == DDefKind::field_value)  &&
+                        (children[i + 1].field == each.id)              &&
                         (values.find(children[i + 1].name) == nullptr) )
                 {
                     ++i;
@@ -2774,8 +2773,8 @@ read_json_sheet(
     }
 
     // a format it does not read
-    if ( (!format.empty())         &&
-         (format != EXPORT_FORMAT) &&
+    if ( (!format.empty())          &&
+         (format != EXPORT_FORMAT)  &&
          (format != BITFIELD_FORMAT) )
     {
         out.error = "\"" + format + "\" is not a format this reads: a "

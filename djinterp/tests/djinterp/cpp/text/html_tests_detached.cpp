@@ -65,8 +65,7 @@ d_tests_html_attribute(
     const char*         _name
 )
 {
-    const djinterp::xml::DXmlAttribute* found =
-        _element.find_attribute(_name);
+    const djinterp::xml::DXmlAttribute* found = _element.find_attribute(_name);
 
     return (found) ? found->value : std::string("(none)");
 }
@@ -100,28 +99,28 @@ d_tests_html_detached_factories(void)
     html_new by    = make_element_by_kind<html_backend>(
                          DHtmlElementKind::section);
 
-    D_TESTS_TEXT_CHECK( (div.valid())             &&
-                        (div->name() == "div")    &&
-                        (div->get_id() == "main") &&
-                        (div->has_class("wide"))  &&
+    D_TESTS_TEXT_CHECK( (div.valid())              &&
+                        (div->name() == "div")     &&
+                        (div->get_id() == "main")  &&
+                        (div->has_class("wide"))   &&
                         (div.backend_handle()->parent == nullptr) );
-    D_TESTS_TEXT_CHECK( (span->name() == "span") &&
-                        (span->text() == "s")    &&
+    D_TESTS_TEXT_CHECK( (span->name() == "span")  &&
+                        (span->text() == "s")     &&
                         (span->has_class("note")) );
-    D_TESTS_TEXT_CHECK( (link->name() == "a") &&
-                        (link->text() == "A") &&
+    D_TESTS_TEXT_CHECK( (link->name() == "a")  &&
+                        (link->text() == "A")  &&
                         (d_tests_html_attribute(link.get(),
                                                 "href") == "/a") );
-    D_TESTS_TEXT_CHECK( (image->name() == "img")                   &&
+    D_TESTS_TEXT_CHECK( (image->name() == "img")                    &&
                         (d_tests_html_attribute(image.get(),
-                                                "src") == "p.png") &&
+                                                "src") == "p.png")  &&
                         (d_tests_html_attribute(image.get(),
                                                 "alt") == "P") );
     D_TESTS_TEXT_CHECK( (para->name() == "p") &&
                         (para->text() == "p") );
-    D_TESTS_TEXT_CHECK( (h3->name() == "h3") &&
-                        (h3->text() == "h")  &&
-                        (h9->name() == "h1") &&
+    D_TESTS_TEXT_CHECK( (h3->name() == "h3")  &&
+                        (h3->text() == "h")   &&
+                        (h9->name() == "h1")  &&
                         (make_heading<html_backend>(0)->name() == "h1") );
     D_TESTS_TEXT_CHECK( (by->name() == "section") &&
                         (by->html_kind() == DHtmlElementKind::section) );
@@ -156,8 +155,8 @@ d_tests_html_detached_adopt(void)
     html_element placed;
 
     D_TESTS_TEXT_CHECK(
-        ( (span.valid())          &&
-          (span.name() == "span") &&
+        ( (span.valid())           &&
+          (span.name() == "span")  &&
           (span.backend_handle()->parent == seen.backend_handle()) ));
     D_TESTS_TEXT_CHECK( (!html_element().adopt(std::move(div)).valid()) &&
                         (div.valid()) );
@@ -171,17 +170,17 @@ d_tests_html_detached_adopt(void)
     D_TESTS_TEXT_CHECK( (!div.valid()) &&
                         (placed.backend_handle() == seen.backend_handle()) );
     D_TESTS_TEXT_CHECK(
-        ( (body.child_count() == 1u) &&
-          (placed.backend_handle()->parent == body.backend_handle()) &&
-          (seen.child_count() == 1u) &&
+        ( (body.child_count() == 1u)                                  &&
+          (placed.backend_handle()->parent == body.backend_handle())  &&
+          (seen.child_count() == 1u)                                  &&
           (seen.first_child().name() == "span") ));
     D_TESTS_TEXT_CHECK(
         ( (body.adopt(make_paragraph<html_backend>("2")).valid()) &&
           (body.child_count() == 2u) ));
 
     const bool refused =
-        ( (!d_tests_html_adopts<html_element, html_element>::value) &&
-          (!d_tests_html_adopts<html_element, html_new&>::value) &&
+        ( (!d_tests_html_adopts<html_element, html_element>::value)  &&
+          (!d_tests_html_adopts<html_element, html_new&>::value)     &&
           (d_tests_html_adopts<html_element, html_new>::value) );
 
     D_TESTS_TEXT_CHECK(refused);

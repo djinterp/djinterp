@@ -138,8 +138,8 @@ TABLE OF CONTENTS
 #endif
 
 #if ( (D_CFG_NORM(D_CFG_FILE_LOCK_BACKEND) ==                                  \
-       D_CFG_FILE_LOCK_BACKEND_FLOCK) &&                                       \
-      (D_CFG_IS_OFF(D_CFG_FILE_HAS_FLOCK)) &&                                  \
+       D_CFG_FILE_LOCK_BACKEND_FLOCK)       &&                                 \
+      (D_CFG_IS_OFF(D_CFG_FILE_HAS_FLOCK))  &&                                 \
       (D_CFG_IS_OFF(D_CFG_FILE_HAS_WIN32)) )
     #error "D_CFG_FILE_LOCK_BACKEND == FLOCK but D_CFG_FILE_HAS_FLOCK is 0"
 #endif

@@ -468,8 +468,8 @@ d_strncasecmp(
         return 1;
     }
 
-    while ( (_n > 0) &&
-            (*_s1)   &&
+    while ( (_n > 0)  &&
+            (*_s1)    &&
             (*_s2) )
     {
         const int c1 = d_internal_ascii_tolower((unsigned char)*_s1);
@@ -749,17 +749,17 @@ d_strchrnul(
 // the BSDs always declare it.
 #if defined(D_ENV_PLATFORM_WINDOWS)
     #define D_INTERNAL_STRING_FN_STRERROR 1
-#elif ( ( (defined(_POSIX_C_SOURCE)) &&                                        \
-          (_POSIX_C_SOURCE >= 200112L) )     ||                                \
-        ( (defined(_XOPEN_SOURCE)) &&                                          \
-          (_XOPEN_SOURCE >= 600) )           ||                                \
-        (defined(_GNU_SOURCE))               ||                                \
-        (defined(_DEFAULT_SOURCE))           ||                                \
-        (defined(_BSD_SOURCE))               ||                                \
-        (defined(D_ENV_PLATFORM_MACOS))      ||                                \
-        (defined(D_ENV_PLATFORM_UNIX)) )
-    #if ( (defined(__GLIBC__)) &&                                              \
-          (defined(_GNU_SOURCE)) )
+#elif ( ( defined(_POSIX_C_SOURCE) &&                                          \
+          (_POSIX_C_SOURCE >= 200112L) )  ||                                   \
+        ( defined(_XOPEN_SOURCE) &&                                            \
+          (_XOPEN_SOURCE >= 600) )        ||                                   \
+        defined(_GNU_SOURCE)              ||                                   \
+        defined(_DEFAULT_SOURCE)          ||                                   \
+        defined(_BSD_SOURCE)              ||                                   \
+        defined(D_ENV_PLATFORM_MACOS)     ||                                   \
+        defined(D_ENV_PLATFORM_UNIX) )
+    #if ( defined(__GLIBC__) &&                                                \
+          defined(_GNU_SOURCE) )
         #define D_INTERNAL_STRING_FN_STRERROR 3
     #else
         #define D_INTERNAL_STRING_FN_STRERROR 2
@@ -1493,8 +1493,8 @@ d_strcount_substr(
     const char* _substr
 )
 {
-    if ( (_str == NULL)    ||
-         (_substr == NULL) ||
+    if ( (_str == NULL)     ||
+         (_substr == NULL)  ||
          (*_substr == '\0') )
     {
         return 0;

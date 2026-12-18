@@ -174,11 +174,11 @@ d_tests_interval_one(
                                                              _bounds,
                                                              _step);
     const long                    off = 64;   // shifts the window to >= 0
-    const struct dj_interval_umax uv  = d_interval_umax_make(
-                                           (dj_math_umax)(_lower + off),
-                                           (dj_math_umax)(_upper + off),
-                                           _bounds,
-                                           (dj_math_umax)_step);
+    const struct dj_interval_umax uv  =
+        d_interval_umax_make((dj_math_umax)(_lower + off),
+                             (dj_math_umax)(_upper + off),
+                             _bounds,
+                             (dj_math_umax)_step);
     long   value = 0;
     size_t i     = 0u;
 
@@ -446,8 +446,8 @@ d_tests_interval_pair(
     d_tests_reference_build(&ra, _al, _ah, _ab, 0);
     d_tests_reference_build(&rb, _bl, _bh, _bb, 0);
 
-    const bool ranges = ( (ra.count > 0u) &&
-                          (rb.count > 0u) &&
+    const bool ranges = ( (ra.count > 0u)  &&
+                          (rb.count > 0u)  &&
                           !( (ra.inclusive_upper < rb.inclusive_lower) ||
                              (ra.inclusive_lower > rb.inclusive_upper) ) );
 
@@ -781,8 +781,8 @@ d_tests_interval_number_theory(void)
         // a member of the first that the second has
         for (x = a0; x <= a0 + (a_n * a_step); x += a_step)
         {
-            if ( (x >= b0) &&
-                 (x <= b0 + (b_n * b_step)) &&
+            if ( (x >= b0)                   &&
+                 (x <= b0 + (b_n * b_step))  &&
                  (((x - b0) % b_step) == 0) )
             {
                 shared = true;
@@ -868,8 +868,8 @@ d_tests_interval_extremes(void)
         char         small[6];
         const size_t full = d_interval_imax_format(small, sizeof(small), all);
 
-        D_TESTS_EXPECT( (full == strlen(text)) &&
-                        (strlen(small) == sizeof(small) - 1u) &&
+        D_TESTS_EXPECT( (full == strlen(text))                 &&
+                        (strlen(small) == sizeof(small) - 1u)  &&
                         (strncmp(small, text, sizeof(small) - 1u) == 0),
                         "imax format truncates", (long)full, 0);
     }

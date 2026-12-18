@@ -2,16 +2,16 @@
 * djinterp [utility]                                     compress_tests_gzip.cpp
 *
 *   Tests for the gzip pair, compress.hpp's face of the kernel's gzip header
-* functions: try_compress_gzip and try_decompress_gzip, the throwing
-* compress_gzip and decompress_gzip, and DGzipHeader. A header's name, time
-* and OS byte are checked where RFC 1952 puts them in the stream, as well as
-* read back. Where the build has no gzip, each test checks the pair says so.
+* functions: try_compress_gzip and try_decompress_gzip, and DGzipHeader. A
+* header's name, time and OS byte are checked where RFC 1952 puts them in the
+* stream, as well as read back. Where the build has no gzip, each test checks
+* the pair says so.
 *
 *
 * path:      /tests/djinterp/cpp/util/compress/compress_tests_gzip.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.18
-*                                                            revised: 2026.11.18
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 #include "./compress_tests.hpp"  // corresponding header
 // std
@@ -101,9 +101,9 @@ tests_compress_gzip_default_header()
                                    back,
                                    header) == status_ok);
     D_CP_CHECK(back == in);
-    D_CP_CHECK( (header.name.empty()) &&
-                (header.mtime == 0u)  &&
-                (header.os == 255)    &&
+    D_CP_CHECK( (header.name.empty())  &&
+                (header.mtime == 0u)   &&
+                (header.os == 255)     &&
                 (!header.name_truncated) );
 
     return true;
@@ -142,9 +142,9 @@ tests_compress_gzip_header_round_trip()
                                  stream,
                                  header) == status_ok);
     D_CP_CHECK( (gzip_byte(stream,
-                           0) == 0x1Fu) &&
+                           0) == 0x1Fu)  &&
                 (gzip_byte(stream,
-                           1) == 0x8Bu) &&
+                           1) == 0x8Bu)  &&
                 ((gzip_byte(stream,
                             3) & 0x08u) != 0u) );
     D_CP_CHECK((gzip_byte(stream,
@@ -167,9 +167,9 @@ tests_compress_gzip_header_round_trip()
                                    back,
                                    read) == status_ok);
     D_CP_CHECK(back == in);
-    D_CP_CHECK( (read.name == name)         &&
-                (read.mtime == 1763500000u) &&
-                (read.os == 3)              &&
+    D_CP_CHECK( (read.name == name)          &&
+                (read.mtime == 1763500000u)  &&
+                (read.os == 3)               &&
                 (!read.name_truncated) );
 
     return true;
@@ -205,8 +205,8 @@ tests_compress_gzip_names()
     D_CP_CHECK(try_decompress_gzip(stream,
                                    back,
                                    read) == status_ok);
-    D_CP_CHECK( (read.name == header.name) &&
-                (!read.name_truncated)     &&
+    D_CP_CHECK( (read.name == header.name)  &&
+                (!read.name_truncated)      &&
                 (back == in) );
 
     header.name.assign(gzip_name_max + 10u,
@@ -218,8 +218,8 @@ tests_compress_gzip_names()
                                    back,
                                    read) == status_ok);
     D_CP_CHECK( (read.name == header.name.substr(0,
-                                                 gzip_name_max)) &&
-                (read.name_truncated)                            &&
+                                                 gzip_name_max))  &&
+                (read.name_truncated)                             &&
                 (back == in) );
 
     header.name = std::string("a\0b",
@@ -326,68 +326,6 @@ tests_compress_gzip_corrupt()
                                    read) != status_ok);
 
     return true;
-}
-
-/*
-tests_compress_gzip_throwing
-  Tests the following:
-  - compress_gzip and decompress_gzip give what the try_ forms give
-  - each throws DCompressionError on failure, naming itself
-  (trivial pass when exceptions are disabled, or the build has no gzip)
-
-*/
-bool
-tests_compress_gzip_throwing()
-{
-#if D_INTERNAL_COMPRESS_EXCEPTIONS
-    const byte_blob in = test::make_text(256);
-    DGzipHeader     header;
-    DGzipHeader     read;
-    std::string     what;
-
-    if (!codec_is_available<codecs::gzip>())
-    {
-        return true;
-    }
-
-    header.name = "t.txt";
-    D_CP_CHECK(decompress_gzip(compress_gzip(in,
-                                             header),
-                               read) == in);
-    D_CP_CHECK(read.name == "t.txt");
-
-    try
-    {
-        (void)decompress_gzip(byte_blob("garbage"),
-                              read);
-    }
-    catch (const DCompressionError& _error)
-    {
-        what = _error.what();
-    }
-
-    D_CP_CHECK(what.find("decompress_gzip") != std::string::npos);
-
-    what.clear();
-    header.name = std::string("\0",
-                              1);
-
-    try
-    {
-        (void)compress_gzip(in,
-                            header);
-    }
-    catch (const DCompressionError& _error)
-    {
-        what = _error.what();
-    }
-
-    D_CP_CHECK(what.find("compress_gzip") != std::string::npos);
-
-    return true;
-#else
-    return true;
-#endif
 }
 
 NS_END  // testing

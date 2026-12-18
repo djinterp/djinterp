@@ -193,11 +193,11 @@ t_replies(void)
                            &used,
                            &r) ==
                       D_FTP_STATUS_COMPLETE);
-    D_TESTS_FTP_CHECK( (used == strlen(s1))                   &&
-                       (r.code == 220)                        &&
-                       (r.line_count == 1)                    &&
+    D_TESTS_FTP_CHECK( (used == strlen(s1))                    &&
+                       (r.code == 220)                         &&
+                       (r.line_count == 1)                     &&
                        (d_tests_ftp_span_is(r.text,
-                                            "Service ready")) &&
+                                            "Service ready"))  &&
                        (!r.truncated) );
     const char* m = "211-Features:\r\n EPSV\r\n MDTM\r\n211 End\r\n";
     D_TESTS_FTP_CHECK(feed(&p,
@@ -206,8 +206,8 @@ t_replies(void)
                            &used,
                            &r) ==
                       D_FTP_STATUS_COMPLETE);
-    D_TESTS_FTP_CHECK( (r.code == 211)     &&
-                       (r.line_count == 4) &&
+    D_TESTS_FTP_CHECK( (r.code == 211)      &&
+                       (r.line_count == 4)  &&
                        (d_tests_ftp_span_is(r.text,
                                             "Features:\n EPSV\n MDTM\nEnd")) );
     enum dj_ftp_status s     = D_FTP_STATUS_PENDING;
@@ -230,8 +230,8 @@ t_replies(void)
         }
     }
 
-    D_TESTS_FTP_CHECK( (s == D_FTP_STATUS_COMPLETE) &&
-                       (total == strlen(m))         &&
+    D_TESTS_FTP_CHECK( (s == D_FTP_STATUS_COMPLETE)  &&
+                       (total == strlen(m))          &&
                        (d_tests_ftp_span_is(r.text,
                                             "Features:\n EPSV\n MDTM\nEnd")) );
     const char* two = "150 Opening\r\n226 Done\r\n";
@@ -239,16 +239,16 @@ t_replies(void)
                              two,
                              strlen(two),
                              &used,
-                             &r) == D_FTP_STATUS_COMPLETE) &&
-                       (r.code == 150)                     &&
+                             &r) == D_FTP_STATUS_COMPLETE)  &&
+                       (r.code == 150)                      &&
                        (used == 13) );
     const size_t off = used;
     D_TESTS_FTP_CHECK( (feed(&p,
                              two + off,
                              strlen(two) - off,
                              &used,
-                             &r) == D_FTP_STATUS_COMPLETE) &&
-                       (r.code == 226)                     &&
+                             &r) == D_FTP_STATUS_COMPLETE)  &&
+                       (r.code == 226)                      &&
                        (d_tests_ftp_span_is(r.text,
                                             "Done")) );
     const char tel[] = "\xff\xfb\x01"
@@ -274,16 +274,16 @@ t_replies(void)
                              h,
                              strlen(h),
                              &used,
-                             &r) == D_FTP_STATUS_COMPLETE) &&
+                             &r) == D_FTP_STATUS_COMPLETE)  &&
                        (d_tests_ftp_span_is(r.text,
-                                            "a\nb\nc"))    &&
+                                            "a\nb\nc"))     &&
                        (r.line_count == 3) );
     D_TESTS_FTP_CHECK( (feed(&p,
                              "226\r\n",
                              5,
                              &used,
-                             &r) == D_FTP_STATUS_COMPLETE) &&
-                       (r.code == 226)                     &&
+                             &r) == D_FTP_STATUS_COMPLETE)  &&
+                       (r.code == 226)                      &&
                        (r.text.length == 0) );
     const char* o = "211-x\r\n123 y\r\n211 z\r\n";
     D_TESTS_FTP_CHECK( (feed(&p,
@@ -315,10 +315,10 @@ t_replies(void)
                              "220 0123456789\r\n",
                              16,
                              &used,
-                             &r) == D_FTP_STATUS_COMPLETE) &&
-                       (r.truncated)                       &&
+                             &r) == D_FTP_STATUS_COMPLETE)  &&
+                       (r.truncated)                        &&
                        (d_tests_ftp_span_is(r.text,
-                                            "0123456"))    &&
+                                            "0123456"))     &&
                        (sm[7] == '\0') );
     d_ftp_reply_parser_reset(&p);
     D_TESTS_FTP_CHECK(feed(&p,
@@ -354,8 +354,8 @@ t_replies(void)
                              "200 x\r\n",
                              7,
                              &used,
-                             &r) == D_FTP_STATUS_COMPLETE) &&
-                       (r.code == 200)                     &&
+                             &r) == D_FTP_STATUS_COMPLETE)  &&
+                       (r.code == 200)                      &&
                        (r.text.length == 0) );
     D_TESTS_FTP_CHECK(d_ftp_reply_parser_feed(NULL,
                                               "x",
@@ -425,8 +425,8 @@ t_replies_2(void)
     D_TESTS_FTP_CHECK( (d_ftp_reply_format(220,
                                            "Ready now",
                                            &tb) ==
-                        D_FTP_ERROR_BUFFER_TOO_SMALL) &&
-                       (tb.length == 0)               &&
+                        D_FTP_ERROR_BUFFER_TOO_SMALL)  &&
+                       (tb.length == 0)                &&
                        (t8[0] == '\0') );
     D_TESTS_FTP_CHECK( (d_ftp_error_from_reply(530) ==
                         D_FTP_ERROR_LOGIN_DENIED) &&
@@ -459,9 +459,9 @@ static
 void
 t_replies_3(void)
 {
-    D_TESTS_FTP_CHECK( (d_ftp_reply_is_valid(553))  &&
-                       (!d_ftp_reply_is_valid(599)) &&
-                       (!d_ftp_reply_is_valid(700)) &&
+    D_TESTS_FTP_CHECK( (d_ftp_reply_is_valid(553))   &&
+                       (!d_ftp_reply_is_valid(599))  &&
+                       (!d_ftp_reply_is_valid(700))  &&
                        (!d_ftp_reply_is_valid(99)) );
     D_TESTS_FTP_CHECK( (d_ftp_reply_text(227) != NULL) &&
                        (d_ftp_reply_text(299) == NULL) );
@@ -547,22 +547,22 @@ t_commands_2(void)
 
     D_TESTS_FTP_CHECK( (d_ftp_command_parse(l1,
                                             strlen(l1),
-                                            &cl) == D_FTP_OK) &&
-                       (cl.command == D_FTP_COMMAND_RETR)     &&
-                       (cl.has_argument)                      &&
+                                            &cl) == D_FTP_OK)  &&
+                       (cl.command == D_FTP_COMMAND_RETR)      &&
+                       (cl.has_argument)                       &&
                        (d_tests_ftp_span_is(cl.argument,
-                                            "file name.txt")) &&
+                                            "file name.txt"))  &&
                        (d_tests_ftp_span_is(cl.verb,
                                             "retr")) );
     D_TESTS_FTP_CHECK( (d_ftp_command_parse("NOOP",
                                             4,
-                                            &cl) == D_FTP_OK) &&
-                       (cl.command == D_FTP_COMMAND_NOOP)     &&
+                                            &cl) == D_FTP_OK)  &&
+                       (cl.command == D_FTP_COMMAND_NOOP)      &&
                        (!cl.has_argument) );
     D_TESTS_FTP_CHECK( (d_ftp_command_parse("FOO bar",
                                             7,
-                                            &cl) == D_FTP_OK) &&
-                       (cl.command == D_FTP_COMMAND_UNKNOWN)  &&
+                                            &cl) == D_FTP_OK)  &&
+                       (cl.command == D_FTP_COMMAND_UNKNOWN)   &&
                        (d_tests_ftp_span_is(cl.verb,
                                             "FOO")) );
     D_TESTS_FTP_CHECK( (d_ftp_command_parse("",
@@ -635,8 +635,8 @@ t_commands_3(void)
                       D_FTP_ERROR_INVALID_ARGUMENT);
     D_TESTS_FTP_CHECK( (d_ftp_type_parse("a n",
                                          3,
-                                         &t) == D_FTP_OK) &&
-                       (t.data_type == D_FTP_TYPE_ASCII)  &&
+                                         &t) == D_FTP_OK)  &&
+                       (t.data_type == D_FTP_TYPE_ASCII)   &&
                        (t.format == D_FTP_FORMAT_NON_PRINT) );
     D_TESTS_FTP_CHECK( (d_ftp_type_parse("I",
                                          1,
@@ -644,8 +644,8 @@ t_commands_3(void)
                        (t.data_type == D_FTP_TYPE_IMAGE) );
     D_TESTS_FTP_CHECK( (d_ftp_type_parse("L 36",
                                          4,
-                                         &t) == D_FTP_OK) &&
-                       (t.data_type == D_FTP_TYPE_LOCAL)  &&
+                                         &t) == D_FTP_OK)  &&
+                       (t.data_type == D_FTP_TYPE_LOCAL)   &&
                        (t.byte_size == 36) );
     D_TESTS_FTP_CHECK( (d_ftp_type_parse("X",
                                          1,
@@ -663,8 +663,8 @@ t_commands_3(void)
                                              &mo)) &&
                        (mo == D_FTP_MODE_DEFLATE) );
     D_TESTS_FTP_CHECK( (d_ftp_protection_from_code('p',
-                                                   &pr)) &&
-                       (pr == D_FTP_PROTECTION_PRIVATE)  &&
+                                                   &pr))  &&
+                       (pr == D_FTP_PROTECTION_PRIVATE)   &&
                        (!d_ftp_protection_from_code('x',
                                                     &pr)) );
 
@@ -689,24 +689,24 @@ t_endpoints(void)
     const char*           p1 = "Entering Passive Mode (192,168,1,2,19,137).";
     D_TESTS_FTP_CHECK( (d_ftp_parse_pasv(p1,
                                          strlen(p1),
-                                         &ep) == D_FTP_OK) &&
-                       (ep.family == D_FTP_FAMILY_IPV4)    &&
+                                         &ep) == D_FTP_OK)  &&
+                       (ep.family == D_FTP_FAMILY_IPV4)     &&
                        (strcmp(ep.address,
-                               "192.168.1.2") == 0)        &&
+                               "192.168.1.2") == 0)         &&
                        (ep.port == 5001) );
     const char* p2 = "Entering Passive Mode 10,0,0,1,4,1";
     D_TESTS_FTP_CHECK( (d_ftp_parse_pasv(p2,
                                          strlen(p2),
-                                         &ep) == D_FTP_OK) &&
+                                         &ep) == D_FTP_OK)  &&
                        (strcmp(ep.address,
-                               "10.0.0.1") == 0)           &&
+                               "10.0.0.1") == 0)            &&
                        (ep.port == 1025) );
     const char* p3 = "v2 mode =127,0,0,1,0,21";
     D_TESTS_FTP_CHECK( (d_ftp_parse_pasv(p3,
                                          strlen(p3),
-                                         &ep) == D_FTP_OK) &&
+                                         &ep) == D_FTP_OK)  &&
                        (strcmp(ep.address,
-                               "127.0.0.1") == 0)          &&
+                               "127.0.0.1") == 0)           &&
                        (ep.port == 21) );
     D_TESTS_FTP_CHECK(d_ftp_parse_pasv("(300,1,1,1,1,1)",
                                        15,
@@ -715,8 +715,8 @@ t_endpoints(void)
     const char* e1 = "Entering Extended Passive Mode (|||6446|)";
     D_TESTS_FTP_CHECK( (d_ftp_parse_epsv(e1,
                                          strlen(e1),
-                                         &ep) == D_FTP_OK) &&
-                       (ep.port == 6446)                   &&
+                                         &ep) == D_FTP_OK)  &&
+                       (ep.port == 6446)                    &&
                        (ep.family == D_FTP_FAMILY_NONE) );
     D_TESTS_FTP_CHECK( (d_ftp_parse_epsv("(!!!80!)",
                                          8,
@@ -730,9 +730,9 @@ t_endpoints(void)
                                          &ep) == D_FTP_ERROR_MALFORMED) );
     D_TESTS_FTP_CHECK( (d_ftp_parse_port("132,235,1,2,24,131",
                                          18,
-                                         &ep) == D_FTP_OK) &&
+                                         &ep) == D_FTP_OK)  &&
                        (strcmp(ep.address,
-                               "132.235.1.2") == 0)        &&
+                               "132.235.1.2") == 0)         &&
                        (ep.port == 6275) );
     D_TESTS_FTP_CHECK(d_ftp_parse_port("1,2,3,4,5,6,7",
                                        13,
@@ -742,13 +742,13 @@ t_endpoints(void)
     const char* x2 = "|2|1080::8:800:200C:417A|5282|";
     D_TESTS_FTP_CHECK( (d_ftp_parse_eprt(x1,
                                          strlen(x1),
-                                         &ep) == D_FTP_OK) &&
-                       (ep.family == D_FTP_FAMILY_IPV4)    &&
+                                         &ep) == D_FTP_OK)  &&
+                       (ep.family == D_FTP_FAMILY_IPV4)     &&
                        (ep.port == 6275) );
     D_TESTS_FTP_CHECK( (d_ftp_parse_eprt(x2,
                                          strlen(x2),
-                                         &ep) == D_FTP_OK) &&
-                       (ep.family == D_FTP_FAMILY_IPV6)    &&
+                                         &ep) == D_FTP_OK)  &&
+                       (ep.family == D_FTP_FAMILY_IPV6)     &&
                        (strcmp(ep.address,
                                "1080::8:800:200C:417A") == 0) );
     D_TESTS_FTP_CHECK(d_ftp_parse_eprt("|3|x|1|",
@@ -871,10 +871,10 @@ t_paths_time(void)
     d_tests_ftp_buffer_reset(&B);
     D_TESTS_FTP_CHECK( (d_ftp_pathname_unquote("no quotes",
                                                9,
-                                               &B) == D_FTP_ERROR_MALFORMED) &&
+                                               &B) == D_FTP_ERROR_MALFORMED)  &&
                        (d_ftp_pathname_unquote("\"open",
                                                5,
-                                               &B) == D_FTP_ERROR_MALFORMED) &&
+                                               &B) == D_FTP_ERROR_MALFORMED)  &&
                        (B.length == 0) );
     d_tests_ftp_buffer_reset(&B);
     D_TESTS_FTP_CHECK( (d_ftp_path_resolve("/home/user",
@@ -952,12 +952,12 @@ t_paths_time_3(void)
 
     D_TESTS_FTP_CHECK( (d_ftp_time_parse("20260925123456",
                                          14,
-                                         &tm) == D_FTP_OK) &&
-                       (tm.year == 2026)                   &&
-                       (tm.month == 9)                     &&
-                       (tm.day == 25)                      &&
-                       (tm.hour == 12)                     &&
-                       (tm.minute == 34)                   &&
+                                         &tm) == D_FTP_OK)  &&
+                       (tm.year == 2026)                    &&
+                       (tm.month == 9)                      &&
+                       (tm.day == 25)                       &&
+                       (tm.hour == 12)                      &&
+                       (tm.minute == 34)                    &&
                        (tm.second == 56) );
     D_TESTS_FTP_CHECK( (d_ftp_time_parse(" 20260925123456.5 ",
                                          18,
@@ -998,25 +998,25 @@ t_paths_time_3(void)
                                            &sec) == D_FTP_OK) &&
                        (sec == 951868800) );
     D_TESTS_FTP_CHECK( (d_ftp_time_from_unix(951868800,
-                                             &tm) == D_FTP_OK) &&
-                       (tm.year == 2000)                       &&
-                       (tm.month == 3)                         &&
+                                             &tm) == D_FTP_OK)  &&
+                       (tm.year == 2000)                        &&
+                       (tm.month == 3)                          &&
                        (tm.day == 1) );
     D_TESTS_FTP_CHECK( (d_ftp_time_from_unix(-1,
-                                             &tm) == D_FTP_OK) &&
-                       (tm.year == 1969)                       &&
-                       (tm.month == 12)                        &&
-                       (tm.day == 31)                          &&
-                       (tm.hour == 23)                         &&
-                       (tm.minute == 59)                       &&
+                                             &tm) == D_FTP_OK)  &&
+                       (tm.year == 1969)                        &&
+                       (tm.month == 12)                         &&
+                       (tm.day == 31)                           &&
+                       (tm.hour == 23)                          &&
+                       (tm.minute == 59)                        &&
                        (tm.second == 59) );
     D_TESTS_FTP_CHECK( (d_ftp_time_from_unix(1000000000,
-                                             &tm) == D_FTP_OK) &&
-                       (tm.year == 2001)                       &&
-                       (tm.month == 9)                         &&
-                       (tm.day == 9)                           &&
-                       (tm.hour == 1)                          &&
-                       (tm.minute == 46)                       &&
+                                             &tm) == D_FTP_OK)  &&
+                       (tm.year == 2001)                        &&
+                       (tm.month == 9)                          &&
+                       (tm.day == 9)                            &&
+                       (tm.hour == 1)                           &&
+                       (tm.minute == 46)                        &&
                        (tm.second == 40) );
 
     return;
@@ -1082,9 +1082,9 @@ t_paths_time_4(void)
                           D_FTP_FEATURE_UTF8        |
                           D_FTP_FEATURE_LANG        |
                           D_FTP_FEATURE_MODE_Z;
-    D_TESTS_FTP_CHECK( (f.flags == want)                             &&
+    D_TESTS_FTP_CHECK( (f.flags == want)                              &&
                        (d_tests_ftp_span_is(f.mlst_facts,
-                                            "type*;size*;modify*;")) &&
+                                            "type*;size*;modify*;"))  &&
                        (d_tests_ftp_span_is(f.languages,
                                             "EN*")) );
 
@@ -1143,20 +1143,20 @@ t_listings(void)
     D_TESTS_FTP_CHECK( (P(L1,
                           D_FTP_LISTING_AUTO,
                           &now,
-                          &e) == D_FTP_LINE_ENTRY)  &&
-                       (e.type == D_FTP_ENTRY_FILE) &&
-                       (e.size == 1234)             &&
+                          &e) == D_FTP_LINE_ENTRY)   &&
+                       (e.type == D_FTP_ENTRY_FILE)  &&
+                       (e.size == 1234)              &&
                        (e.mode == 0644) );
     D_TESTS_FTP_CHECK( (d_tests_ftp_span_is(e.owner,
-                                            "owner")) &&
+                                            "owner"))  &&
                        (d_tests_ftp_span_is(e.group,
-                                            "group")) &&
+                                            "group"))  &&
                        (d_tests_ftp_span_is(e.name,
                                             "my file.txt")) );
-    D_TESTS_FTP_CHECK( (e.modified.year == 2026) &&
-                       (e.modified.month == 9)   &&
-                       (e.modified.day == 25)    &&
-                       (e.modified.hour == 12)   &&
+    D_TESTS_FTP_CHECK( (e.modified.year == 2026)  &&
+                       (e.modified.month == 9)    &&
+                       (e.modified.day == 25)     &&
+                       (e.modified.hour == 12)    &&
                        (e.modified.minute == 34) );
     D_TESTS_FTP_CHECK( ((e.known & (D_FTP_ENTRY_KNOWN_MODIFIED |
                                     D_FTP_ENTRY_KNOWN_TIME     |
@@ -1168,18 +1168,18 @@ t_listings(void)
     D_TESTS_FTP_CHECK( (P(L1,
                           D_FTP_LISTING_UNIX,
                           NULL,
-                          &e) == D_FTP_LINE_ENTRY)               &&
-                       (!(e.known & D_FTP_ENTRY_KNOWN_MODIFIED)) &&
+                          &e) == D_FTP_LINE_ENTRY)                &&
+                       (!(e.known & D_FTP_ENTRY_KNOWN_MODIFIED))  &&
                        (d_tests_ftp_span_is(e.name,
                                             "my file.txt")) );
     D_TESTS_FTP_CHECK( (P("drwxr-xr-x 2 root root 4096 Jan  5  2024 dir",
                           D_FTP_LISTING_AUTO,
                           &now,
-                          &e) == D_FTP_LINE_ENTRY)       &&
-                       (e.type == D_FTP_ENTRY_DIRECTORY) &&
-                       (e.modified.year == 2024)         &&
-                       (e.modified.day == 5)             &&
-                       (e.mode == 0755)                  &&
+                          &e) == D_FTP_LINE_ENTRY)        &&
+                       (e.type == D_FTP_ENTRY_DIRECTORY)  &&
+                       (e.modified.year == 2024)          &&
+                       (e.modified.day == 5)              &&
+                       (e.mode == 0755)                   &&
                        (!(e.known & D_FTP_ENTRY_KNOWN_TIME)) );
     D_TESTS_FTP_CHECK( (P("-rw-r--r-- 1 a b 1 Dec 31 23:59 f",
                           D_FTP_LISTING_AUTO,
@@ -1194,36 +1194,36 @@ t_listings(void)
     D_TESTS_FTP_CHECK( (P("lrwxrwxrwx 1 root root 7 Jan 1 2020 bin -> usr/bin",
                           D_FTP_LISTING_AUTO,
                           &now,
-                          &e) == D_FTP_LINE_ENTRY)     &&
-                       (e.type == D_FTP_ENTRY_SYMLINK) &&
+                          &e) == D_FTP_LINE_ENTRY)      &&
+                       (e.type == D_FTP_ENTRY_SYMLINK)  &&
                        (d_tests_ftp_span_is(e.name,
-                                            "bin"))    &&
+                                            "bin"))     &&
                        (d_tests_ftp_span_is(e.link_target,
                                             "usr/bin")) );
     D_TESTS_FTP_CHECK( (P("crw-rw-rw- 1 root root 1, 3 Jan 1 2020 null",
                           D_FTP_LISTING_AUTO,
                           &now,
-                          &e) == D_FTP_LINE_ENTRY)           &&
-                       (e.type == D_FTP_ENTRY_OTHER)         &&
-                       (!(e.known & D_FTP_ENTRY_KNOWN_SIZE)) &&
+                          &e) == D_FTP_LINE_ENTRY)            &&
+                       (e.type == D_FTP_ENTRY_OTHER)          &&
+                       (!(e.known & D_FTP_ENTRY_KNOWN_SIZE))  &&
                        (d_tests_ftp_span_is(e.owner,
-                                            "root"))         &&
+                                            "root"))          &&
                        (d_tests_ftp_span_is(e.group,
                                             "root")) );
     D_TESTS_FTP_CHECK( (P("-rw-r--r-- 1 ftp 42 Mar 3 2021 x",
                           D_FTP_LISTING_AUTO,
                           &now,
-                          &e) == D_FTP_LINE_ENTRY)            &&
+                          &e) == D_FTP_LINE_ENTRY)             &&
                        (d_tests_ftp_span_is(e.owner,
-                                            "ftp"))           &&
-                       (!(e.known & D_FTP_ENTRY_KNOWN_GROUP)) &&
+                                            "ftp"))            &&
+                       (!(e.known & D_FTP_ENTRY_KNOWN_GROUP))  &&
                        (e.size == 42) );
     D_TESTS_FTP_CHECK( (P("-rw-r--r-- 1 u g 10 2026-09-25 12:34 iso.txt",
                           D_FTP_LISTING_AUTO,
                           &now,
-                          &e) == D_FTP_LINE_ENTRY) &&
-                       (e.modified.year == 2026)   &&
-                       (e.modified.minute == 34)   &&
+                          &e) == D_FTP_LINE_ENTRY)  &&
+                       (e.modified.year == 2026)    &&
+                       (e.modified.minute == 34)    &&
                        (d_tests_ftp_span_is(e.name,
                                             "iso.txt")) );
     D_TESTS_FTP_CHECK( (P("-rwsr-xr-x 1 root root 10 Jan 1 2020 su",
@@ -1258,24 +1258,24 @@ t_listings(void)
     D_TESTS_FTP_CHECK( (P("09-25-26  12:34PM       <DIR>          My Dir",
                           D_FTP_LISTING_AUTO,
                           &now,
-                          &e) == D_FTP_LINE_ENTRY)       &&
-                       (e.type == D_FTP_ENTRY_DIRECTORY) &&
-                       (e.modified.year == 2026)         &&
-                       (e.modified.hour == 12)           &&
+                          &e) == D_FTP_LINE_ENTRY)        &&
+                       (e.type == D_FTP_ENTRY_DIRECTORY)  &&
+                       (e.modified.year == 2026)          &&
+                       (e.modified.hour == 12)            &&
                        (d_tests_ftp_span_is(e.name,
                                             "My Dir")) );
     D_TESTS_FTP_CHECK( (P("09-25-2026  01:05AM              1,234 file.txt",
                           D_FTP_LISTING_AUTO,
                           &now,
-                          &e) == D_FTP_LINE_ENTRY)  &&
-                       (e.type == D_FTP_ENTRY_FILE) &&
-                       (e.size == 1234)             &&
+                          &e) == D_FTP_LINE_ENTRY)   &&
+                       (e.type == D_FTP_ENTRY_FILE)  &&
+                       (e.size == 1234)              &&
                        (e.modified.hour == 1) );
     D_TESTS_FTP_CHECK( (P("12-01-99  12:00AM   5 old.txt",
                           D_FTP_LISTING_AUTO,
                           &now,
-                          &e) == D_FTP_LINE_ENTRY) &&
-                       (e.modified.year == 1999)   &&
+                          &e) == D_FTP_LINE_ENTRY)  &&
+                       (e.modified.year == 1999)    &&
                        (e.modified.hour == 0) );
     D_TESTS_FTP_CHECK(P("09-25-26  13:34PM   5 x",
                         D_FTP_LISTING_DOS,
@@ -1286,38 +1286,38 @@ t_listings(void)
                           "perm=adfrw;unique=U1; report.pdf",
                           D_FTP_LISTING_AUTO,
                           NULL,
-                          &e) == D_FTP_LINE_ENTRY)       &&
-                       (e.type == D_FTP_ENTRY_FILE)      &&
-                       (e.size == 1024)                  &&
-                       (e.known & D_FTP_ENTRY_KNOWN_UTC) &&
+                          &e) == D_FTP_LINE_ENTRY)        &&
+                       (e.type == D_FTP_ENTRY_FILE)       &&
+                       (e.size == 1024)                   &&
+                       (e.known & D_FTP_ENTRY_KNOWN_UTC)  &&
                        (d_tests_ftp_span_is(e.permissions,
-                                            "adfrw"))    &&
+                                            "adfrw"))     &&
                        (d_tests_ftp_span_is(e.unique,
-                                            "U1"))       &&
+                                            "U1"))        &&
                        (d_tests_ftp_span_is(e.name,
                                             "report.pdf")) );
     D_TESTS_FTP_CHECK( (P(" type=dir;modify=20260101000000; /pub",
                           D_FTP_LISTING_AUTO,
                           NULL,
-                          &e) == D_FTP_LINE_ENTRY)       &&
-                       (e.type == D_FTP_ENTRY_DIRECTORY) &&
+                          &e) == D_FTP_LINE_ENTRY)        &&
+                       (e.type == D_FTP_ENTRY_DIRECTORY)  &&
                        (d_tests_ftp_span_is(e.name,
                                             "/pub")) );
     D_TESTS_FTP_CHECK( (P("type=cdir; .",
                           D_FTP_LISTING_MLSX,
                           NULL,
-                          &e) == D_FTP_LINE_ENTRY)               &&
-                       (e.type == D_FTP_ENTRY_CURRENT_DIRECTORY) &&
+                          &e) == D_FTP_LINE_ENTRY)                &&
+                       (e.type == D_FTP_ENTRY_CURRENT_DIRECTORY)  &&
                        (d_tests_ftp_span_is(e.name,
                                             ".")) );
     D_TESTS_FTP_CHECK( (P("type=OS.unix=slink:/target;UNIX.mode=0777; link",
                           D_FTP_LISTING_AUTO,
                           NULL,
-                          &e) == D_FTP_LINE_ENTRY)      &&
-                       (e.type == D_FTP_ENTRY_SYMLINK)  &&
+                          &e) == D_FTP_LINE_ENTRY)       &&
+                       (e.type == D_FTP_ENTRY_SYMLINK)   &&
                        (d_tests_ftp_span_is(e.link_target,
-                                            "/target")) &&
-                       (e.mode == 0777)                 &&
+                                            "/target"))  &&
+                       (e.mode == 0777)                  &&
                        (d_tests_ftp_span_is(e.name,
                                             "link")) );
     D_TESTS_FTP_CHECK( (d_ftp_listing_detect("random",
@@ -1356,53 +1356,53 @@ t_urls_ascii(void)
         "ftp://user:p%40ss@ftp.example.com:2121/pub/file.txt;type=i";
     D_TESTS_FTP_CHECK( (d_ftp_url_parse(u1,
                                         strlen(u1),
-                                        &u) == D_FTP_OK) &&
-                       (u.scheme == D_FTP_SCHEME_FTP)    &&
+                                        &u) == D_FTP_OK)  &&
+                       (u.scheme == D_FTP_SCHEME_FTP)     &&
                        (d_tests_ftp_span_is(u.user,
-                                            "user"))     &&
+                                            "user"))      &&
                        (d_tests_ftp_span_is(u.password,
                                             "p%40ss")) );
     D_TESTS_FTP_CHECK( (d_tests_ftp_span_is(u.host,
-                                            "ftp.example.com")) &&
-                       (u.has_port)                             &&
-                       (u.port == 2121)                         &&
+                                            "ftp.example.com"))  &&
+                       (u.has_port)                              &&
+                       (u.port == 2121)                          &&
                        (d_tests_ftp_span_is(u.path,
-                                            "pub/file.txt"))    &&
-                       (u.type_code == 'i')                     &&
+                                            "pub/file.txt"))     &&
+                       (u.type_code == 'i')                      &&
                        (d_ftp_url_port(&u) == 2121) );
     const char* u2 = "ftps://[2001:db8::1]/x";
     D_TESTS_FTP_CHECK( (d_ftp_url_parse(u2,
                                         strlen(u2),
-                                        &u) == D_FTP_OK)    &&
-                       (u.scheme == D_FTP_SCHEME_FTPS)      &&
-                       (u.ipv6_literal)                     &&
+                                        &u) == D_FTP_OK)     &&
+                       (u.scheme == D_FTP_SCHEME_FTPS)       &&
+                       (u.ipv6_literal)                      &&
                        (d_tests_ftp_span_is(u.host,
-                                            "2001:db8::1")) &&
-                       (d_ftp_url_port(&u) == 990)          &&
+                                            "2001:db8::1"))  &&
+                       (d_ftp_url_port(&u) == 990)           &&
                        (d_tests_ftp_span_is(u.path,
                                             "x")) );
     D_TESTS_FTP_CHECK( (d_ftp_url_parse("ftp://host",
                                         10,
-                                        &u) == D_FTP_OK) &&
+                                        &u) == D_FTP_OK)  &&
                        (d_tests_ftp_span_is(u.host,
-                                            "host"))     &&
-                       (u.path.length == 0)              &&
-                       (!u.has_user)                     &&
+                                            "host"))      &&
+                       (u.path.length == 0)               &&
+                       (!u.has_user)                      &&
                        (d_ftp_url_port(&u) == 21) );
     D_TESTS_FTP_CHECK( (d_ftp_url_parse("FTPES://a@b/",
                                         12,
-                                        &u) == D_FTP_OK) &&
-                       (u.scheme == D_FTP_SCHEME_FTPES)  &&
+                                        &u) == D_FTP_OK)  &&
+                       (u.scheme == D_FTP_SCHEME_FTPES)   &&
                        (d_tests_ftp_span_is(u.user,
-                                            "a"))        &&
+                                            "a"))         &&
                        (d_tests_ftp_span_is(u.host,
-                                            "b"))        &&
+                                            "b"))         &&
                        (!u.has_password) );
     D_TESTS_FTP_CHECK( (d_ftp_url_parse("ftp://u:p@ss@h/",
                                         15,
-                                        &u) == D_FTP_OK) &&
+                                        &u) == D_FTP_OK)  &&
                        (d_tests_ftp_span_is(u.password,
-                                            "p@ss"))     &&
+                                            "p@ss"))      &&
                        (d_tests_ftp_span_is(u.host,
                                             "h")) );
     D_TESTS_FTP_CHECK( (d_ftp_url_parse("http://x/",
@@ -1425,16 +1425,16 @@ t_urls_ascii(void)
                                         &u) == D_FTP_ERROR_MALFORMED) );
     D_TESTS_FTP_CHECK( (d_ftp_url_parse("ftp://h:/p",
                                         10,
-                                        &u) == D_FTP_OK) &&
-                       (!u.has_port)                     &&
+                                        &u) == D_FTP_OK)  &&
+                       (!u.has_port)                      &&
                        (d_ftp_url_port(&u) == 21) );
     /* hosts and ports are net_url's, as RFC 3986 and RFC 6874 have them */
     D_TESTS_FTP_CHECK( (d_ftp_url_parse("ftp://[fe80::1%25eth0]/x",
                                         24,
-                                        &u) == D_FTP_OK)       &&
-                       (u.ipv6_literal)                        &&
+                                        &u) == D_FTP_OK)        &&
+                       (u.ipv6_literal)                         &&
                        (d_tests_ftp_span_is(u.host,
-                                            "fe80::1%25eth0")) &&
+                                            "fe80::1%25eth0"))  &&
                        (d_ftp_url_port(&u) == 21) );
     D_TESTS_FTP_CHECK( (d_ftp_url_parse("ftp://[fe80::1%eth0]/",
                                         21,
@@ -1450,11 +1450,11 @@ t_urls_ascii(void)
                                         &u) == D_FTP_ERROR_MALFORMED) );
     D_TESTS_FTP_CHECK( (d_ftp_url_parse("ftp://u@10.0.0.1:00021/",
                                         23,
-                                        &u) == D_FTP_OK) &&
+                                        &u) == D_FTP_OK)  &&
                        (d_tests_ftp_span_is(u.host,
-                                            "10.0.0.1")) &&
-                       (u.has_port)                      &&
-                       (u.port == 21)                    &&
+                                            "10.0.0.1"))  &&
+                       (u.has_port)                       &&
+                       (u.port == 21)                     &&
                        (!u.ipv6_literal) );
     D_TESTS_FTP_CHECK( (d_ftp_url_parse("ftp://h:65536/",
                                         14,
@@ -1464,9 +1464,9 @@ t_urls_ascii(void)
                                         &u) == D_FTP_ERROR_MALFORMED) );
     D_TESTS_FTP_CHECK( (d_ftp_url_parse("ftp://h:7/",
                                         10,
-                                        &u) == D_FTP_OK) &&
-                       (u.has_port)                      &&
-                       (u.port == 7)                     &&
+                                        &u) == D_FTP_OK)  &&
+                       (u.has_port)                       &&
+                       (u.port == 7)                      &&
                        (d_ftp_url_port(&u) == 7) );
 
     return;
@@ -1484,9 +1484,9 @@ void
 t_urls_ascii_2(void)
 {
     D_TESTS_FTP_CHECK( (d_ftp_scheme_security(D_FTP_SCHEME_FTPS) ==
-                        D_FTP_SECURITY_IMPLICIT) &&
+                        D_FTP_SECURITY_IMPLICIT)  &&
                        (d_ftp_scheme_security(D_FTP_SCHEME_FTPES) ==
-                        D_FTP_SECURITY_EXPLICIT) &&
+                        D_FTP_SECURITY_EXPLICIT)  &&
                        (d_ftp_scheme_security(D_FTP_SCHEME_FTP) ==
                         D_FTP_SECURITY_NONE) );
     d_tests_ftp_buffer_reset(&B);
@@ -1502,10 +1502,10 @@ t_urls_ascii_2(void)
                        (B.length == 0) );
     D_TESTS_FTP_CHECK( (d_ftp_percent_decode("%zz",
                                              3,
-                                             &B) == D_FTP_ERROR_MALFORMED) &&
+                                             &B) == D_FTP_ERROR_MALFORMED)  &&
                        (d_ftp_percent_decode("%4",
                                              2,
-                                             &B) == D_FTP_ERROR_MALFORMED) &&
+                                             &B) == D_FTP_ERROR_MALFORMED)  &&
                        (d_ftp_percent_decode("a%00",
                                              4,
                                              &B) == D_FTP_ERROR_MALFORMED) );
@@ -1514,8 +1514,8 @@ t_urls_ascii_2(void)
     d_tests_ftp_buffer_reset(&B);
     D_TESTS_FTP_CHECK( (d_ftp_percent_decode("a\rb",
                                              3,
-                                             &B) == D_FTP_ERROR_MALFORMED) &&
-                       (B.length == 0)                                     &&
+                                             &B) == D_FTP_ERROR_MALFORMED)  &&
+                       (B.length == 0)                                      &&
                        (d_ftp_percent_decode("a\0b",
                                              3,
                                              &B) == D_FTP_ERROR_MALFORMED) );
@@ -1543,21 +1543,21 @@ t_urls_ascii_3(void)
         D_TESTS_FTP_CHECK( (d_ftp_percent_decode("abcdef%zz",
                                                  9,
                                                  &sb) ==
-                            D_FTP_ERROR_MALFORMED) &&
-                           (sb.length == 0)        &&
+                            D_FTP_ERROR_MALFORMED)  &&
+                           (sb.length == 0)         &&
                            (small[0] == '\0') );
         D_TESTS_FTP_CHECK( (d_ftp_percent_decode("abcdef",
                                                  6,
                                                  &sb) ==
-                            D_FTP_ERROR_BUFFER_TOO_SMALL) &&
-                           (sb.length == 0)               &&
+                            D_FTP_ERROR_BUFFER_TOO_SMALL)  &&
+                           (sb.length == 0)                &&
                            (small[0] == '\0') );
         D_TESTS_FTP_CHECK( (d_ftp_percent_encode("a b",
                                                  3,
                                                  false,
                                                  &sb) ==
-                            D_FTP_ERROR_BUFFER_TOO_SMALL) &&
-                           (sb.length == 0)               &&
+                            D_FTP_ERROR_BUFFER_TOO_SMALL)  &&
+                           (sb.length == 0)                &&
                            (small[0] == '\0') );
         D_TESTS_FTP_CHECK( (d_ftp_percent_encode("a/b",
                                                  3,
@@ -1591,10 +1591,10 @@ t_urls_ascii_4(void)
                           sizeof(room));
         D_TESTS_FTP_CHECK( (d_ftp_percent_decode("ab",
                                                  2,
-                                                 &ab) == D_FTP_OK) &&
+                                                 &ab) == D_FTP_OK)  &&
                            (d_ftp_percent_decode("c%41",
                                                  4,
-                                                 &ab) == D_FTP_OK) &&
+                                                 &ab) == D_FTP_OK)  &&
                            (d_tests_ftp_buffer_is(&ab,
                                                   "abcA")) );
         D_TESTS_FTP_CHECK( (d_ftp_percent_decode("%0d",
@@ -1704,8 +1704,8 @@ t_urls_ascii_6(void)
                                                "a\nb\r\nc",
                                                6,
                                                &used,
-                                               &B) == D_FTP_OK) &&
-                       (used == 6)                              &&
+                                               &B) == D_FTP_OK)  &&
+                       (used == 6)                               &&
                        (d_tests_ftp_buffer_is(&B,
                                               "a\r\nb\r\nc")) );
     d_ftp_ascii_init(&st);
@@ -1728,9 +1728,9 @@ t_urls_ascii_6(void)
                                                  "a\r\nb\r\0c",
                                                  7,
                                                  &used,
-                                                 &B) == D_FTP_OK) &&
-                       (used == 7)                                &&
-                       (B.length == 5)                            &&
+                                                 &B) == D_FTP_OK)  &&
+                       (used == 7)                                 &&
+                       (B.length == 5)                             &&
                        (memcmp(B.data,
                                "a\nb\rc",
                                5) == 0) );
@@ -1756,9 +1756,9 @@ t_urls_ascii_6(void)
                              &used,
                              &B);
     D_TESTS_FTP_CHECK( (d_tests_ftp_buffer_is(&B,
-                                              "x"))         &&
+                                              "x"))          &&
                        (d_ftp_ascii_finish(&st,
-                                           &B) == D_FTP_OK) &&
+                                           &B) == D_FTP_OK)  &&
                        (d_tests_ftp_buffer_is(&B,
                                               "x\r")) );
     d_ftp_ascii_init(&st);
@@ -1780,8 +1780,8 @@ t_urls_ascii_6(void)
                                                "\n\n",
                                                2,
                                                &used,
-                                               &b3) == D_FTP_OK) &&
-                       (used == 1)                               &&
+                                               &b3) == D_FTP_OK)  &&
+                       (used == 1)                                &&
                        (d_tests_ftp_buffer_is(&b3,
                                               "\r\n")) );
 
@@ -1804,15 +1804,15 @@ t_urls_ascii_7(void)
 {
     struct dj_ftp_options o = { 0 };
     d_ftp_options_init(&o);
-    D_TESTS_FTP_CHECK( (o.user == NULL)                                &&
-                       (o.require_security)                            &&
-                       (o.data_protection == D_FTP_PROTECTION_PRIVATE) &&
+    D_TESTS_FTP_CHECK( (o.user == NULL)                                 &&
+                       (o.require_security)                             &&
+                       (o.data_protection == D_FTP_PROTECTION_PRIVATE)  &&
                        (o.data_mode == D_FTP_DATA_PASSIVE_AUTO) );
-    D_TESTS_FTP_CHECK( (o.type.data_type == D_FTP_TYPE_IMAGE) &&
-                       (o.ignore_pasv_address)                &&
-                       (o.verify_peer)                        &&
-                       (o.verify_host)                        &&
-                       (o.connect_timeout_ms == 30000)        &&
+    D_TESTS_FTP_CHECK( (o.type.data_type == D_FTP_TYPE_IMAGE)  &&
+                       (o.ignore_pasv_address)                 &&
+                       (o.verify_peer)                         &&
+                       (o.verify_host)                         &&
+                       (o.connect_timeout_ms == 30000)         &&
                        (o.response_timeout_ms == 60000) );
     struct dj_ftp_buffer nb = { 0 };
     d_ftp_buffer_init(&nb,
@@ -1947,11 +1947,11 @@ t_adapter_plain_2(void)
                                                    k,
                                                    buf,
                                                    sizeof buf,
-                                                   &n) == D_FTP_IO_OK) &&
-                       (n == 8)                                        &&
+                                                   &n) == D_FTP_IO_OK)  &&
+                       (n == 8)                                         &&
                        (!memcmp(buf,
                                 "220 hi\r\n",
-                                8))                                    &&
+                                8))                                     &&
                        (k->failure == D_NET_OK) );
     D_TESTS_FTP_CHECK( (d_ftp_internal_client_read(&g_cl,
                                                    k,
@@ -1981,11 +1981,11 @@ t_adapter_plain_2(void)
     D_TESTS_FTP_CHECK( (d_ftp_internal_client_write(&g_cl,
                                                     k,
                                                     "NOOP\r\n",
-                                                    6) == D_FTP_IO_OK) &&
-                       (g_ftp_fake.out_len == 6)                       &&
+                                                    6) == D_FTP_IO_OK)  &&
+                       (g_ftp_fake.out_len == 6)                        &&
                        (!memcmp(g_ftp_fake.out,
                                 "NOOP\r\n",
-                                6))                                    &&
+                                6))                                     &&
                        (k->failure == D_NET_OK) );
     for (size_t i = 0; i < sizeof GONE / sizeof GONE[0]; i++)
     {
@@ -2157,12 +2157,12 @@ t_timeouts(void)
            sizeof a);
     a.sin_family      = AF_INET;
     a.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
-    D_TESTS_FTP_CHECK( (l >= 0)              &&
+    D_TESTS_FTP_CHECK( (l >= 0)               &&
                        (bind(l,
                              (struct sockaddr*)&a,
-                             sizeof a) == 0) &&
+                             sizeof a) == 0)  &&
                        (listen(l,
-                               4) == 0)      &&
+                               4) == 0)       &&
                        (getsockname(l,
                                     (struct sockaddr*)&a,
                                     &al) == 0) );
@@ -2176,10 +2176,9 @@ t_timeouts(void)
     struct timespec t1 = { 0 };
     clock_gettime(CLOCK_MONOTONIC,
                   &t0);
-    const enum dj_ftp_error e =
-        d_ftp_client_connect(&c,
-                             "127.0.0.1",
-                             ntohs(a.sin_port));
+    const enum dj_ftp_error e = d_ftp_client_connect(&c,
+                                                     "127.0.0.1",
+                                                     ntohs(a.sin_port));
     clock_gettime(CLOCK_MONOTONIC,
                   &t1);
     const long ms = (long)(t1.tv_sec - t0.tv_sec) * 1000L +

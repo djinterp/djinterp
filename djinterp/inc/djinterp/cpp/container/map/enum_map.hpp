@@ -52,13 +52,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it; below C++17 it is empty.
+*   None: no knob of its own changes it. Below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/map/enum_map.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.30
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -272,8 +272,7 @@ public:
         }
 
         // key does not exist: default-insert
-        auto result = this->insert(
-            value_type(_key, Value{}));
+        auto result = this->insert(value_type(_key, Value{}));
 
         return result.iterator->second;
     }
@@ -322,8 +321,7 @@ public:
 
     // --- comparison ---
 
-    friend
-    constexpr
+    friend constexpr
     bool operator==(
         const DEnumMap& _a,
         const DEnumMap& _b
@@ -348,8 +346,7 @@ public:
         return true;
     }
 
-    friend
-    constexpr
+    friend constexpr
     bool operator!=(
         const DEnumMap& _a,
         const DEnumMap& _b

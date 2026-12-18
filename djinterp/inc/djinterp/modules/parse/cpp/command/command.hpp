@@ -121,9 +121,9 @@ bool is_data_kind(
     re_std::uint16_t _kind
 )
 {
-    return ( (_kind == symbol_kind::field_decl)     ||
-             (_kind == symbol_kind::variable_decl)  ||
-             (_kind == symbol_kind::parameter_decl) ||
+    return ( (_kind == symbol_kind::field_decl)      ||
+             (_kind == symbol_kind::variable_decl)   ||
+             (_kind == symbol_kind::parameter_decl)  ||
              (_kind == symbol_kind::enum_constant) );
 }
 
@@ -136,10 +136,10 @@ bool is_scope_kind(
     re_std::uint16_t _kind
 )
 {
-    return ( (_kind == symbol_kind::struct_decl)        ||
-             (_kind == symbol_kind::enum_decl)          ||
-             (_kind == symbol_kind::function_decl)      ||
-             (_kind == symbol_kind::translation_unit)   ||
+    return ( (_kind == symbol_kind::struct_decl)       ||
+             (_kind == symbol_kind::enum_decl)         ||
+             (_kind == symbol_kind::function_decl)     ||
+             (_kind == symbol_kind::translation_unit)  ||
              (_kind >= 0x00A0 && _kind <= 0x00A6) );
 }
 

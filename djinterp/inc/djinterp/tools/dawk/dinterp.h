@@ -38,8 +38,9 @@
 *
 * OPTIONS
 * -------
-*   None at run time: a run's settings are awk's variables, which -v and the
-* operands assign. A djin's come from its frame (dframe.h).
+*   None: nothing in this header is chosen at run time. A run's settings are
+* awk's variables, which -v and the operands assign. A djin's come from its
+* frame (dframe.h).
 *
 * CONFIGURATION
 * -------------

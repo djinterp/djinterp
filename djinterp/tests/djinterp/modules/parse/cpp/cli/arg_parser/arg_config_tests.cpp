@@ -1619,8 +1619,7 @@ const step_fn PARSED_STEPS[] =
 
 // PARSED_COUNT
 //   constant: how many steps PARSED_STEPS holds.
-const std::size_t PARSED_COUNT =
-    sizeof(PARSED_STEPS) / sizeof(PARSED_STEPS[0]);
+const std::size_t PARSED_COUNT = sizeof(PARSED_STEPS) / sizeof(PARSED_STEPS[0]);
 
 // 1.5    Operations replaced
 //------------------------------------------------------------------------------
@@ -1983,8 +1982,7 @@ const step_fn COPIES_STEPS[] =
 
 // COPIES_COUNT
 //   constant: how many steps COPIES_STEPS holds.
-const std::size_t COPIES_COUNT =
-    sizeof(COPIES_STEPS) / sizeof(COPIES_STEPS[0]);
+const std::size_t COPIES_COUNT = sizeof(COPIES_STEPS) / sizeof(COPIES_STEPS[0]);
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
 
@@ -2406,8 +2404,7 @@ const step_fn FAILED_STEPS[] =
 
 // FAILED_COUNT
 //   constant: how many steps FAILED_STEPS holds.
-const std::size_t FAILED_COUNT =
-    sizeof(FAILED_STEPS) / sizeof(FAILED_STEPS[0]);
+const std::size_t FAILED_COUNT = sizeof(FAILED_STEPS) / sizeof(FAILED_STEPS[0]);
 
 // 2.4    Departures
 //------------------------------------------------------------------------------
@@ -2524,12 +2521,12 @@ void unbuilt_operations(
     const cli::status        read = format.from_config(cli::text("a = 1"),
                                                        items,
                                                        error);
-    const cli::status        wrote = format.to_config(
-                                         _run.root(),
-                                         cli::config_output_mode::active,
-                                         false,
-                                         cli::text(),
-                                         out);
+    const cli::status        wrote =
+        format.to_config(_run.root(),
+                         cli::config_output_mode::active,
+                         false,
+                         cli::text(),
+                         out);
     cli::status              flagged;
 
     _run.note(std::string("from_config: ") + read.get_name() +

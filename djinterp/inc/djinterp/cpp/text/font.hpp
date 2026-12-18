@@ -57,13 +57,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/cpp/text/font.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.18
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -353,9 +353,9 @@ struct DFontColor
         const DFontColor& _o
     ) const D_NOEXCEPT
     {
-        return ( (r == _o.r) &&
-                 (g == _o.g) &&
-                 (b == _o.b) &&
+        return ( (r == _o.r)  &&
+                 (g == _o.g)  &&
+                 (b == _o.b)  &&
                  (a == _o.a) );
     }
 };
@@ -821,54 +821,39 @@ struct DFont
     using color_type = ColorType;
 
     static D_CONSTEXPR_VAR unsigned features = Feat;
-    static D_CONSTEXPR_VAR bool has_underline =
-        has_ff(Feat,
-               ff_underline);
-    static D_CONSTEXPR_VAR bool has_strikethrough =
-        has_ff(Feat,
-               ff_strikethrough);
-    static D_CONSTEXPR_VAR bool has_overline =
-        has_ff(Feat,
-               ff_overline);
-    static D_CONSTEXPR_VAR bool has_small_caps =
-        has_ff(Feat,
-               ff_small_caps);
-    static D_CONSTEXPR_VAR bool has_all_caps =
-        has_ff(Feat,
-               ff_all_caps);
-    static D_CONSTEXPR_VAR bool has_subscript =
-        has_ff(Feat,
-               ff_subscript);
-    static D_CONSTEXPR_VAR bool has_superscript =
-        has_ff(Feat,
-               ff_superscript);
-    static D_CONSTEXPR_VAR bool has_letter_spacing =
-        has_ff(Feat,
-               ff_letter_spacing);
-    static D_CONSTEXPR_VAR bool has_line_height =
-        has_ff(Feat,
-               ff_line_height);
-    static D_CONSTEXPR_VAR bool has_stretch =
-        has_ff(Feat,
-               ff_stretch);
-    static D_CONSTEXPR_VAR bool has_spacing =
-        has_ff(Feat,
-               ff_spacing);
-    static D_CONSTEXPR_VAR bool has_color =
-        has_ff(Feat,
-               ff_color);
-    static D_CONSTEXPR_VAR bool has_background =
-        has_ff(Feat,
-               ff_background);
+    static D_CONSTEXPR_VAR bool has_underline = has_ff(Feat,
+                                                       ff_underline);
+    static D_CONSTEXPR_VAR bool has_strikethrough = has_ff(Feat,
+                                                           ff_strikethrough);
+    static D_CONSTEXPR_VAR bool has_overline = has_ff(Feat,
+                                                      ff_overline);
+    static D_CONSTEXPR_VAR bool has_small_caps = has_ff(Feat,
+                                                        ff_small_caps);
+    static D_CONSTEXPR_VAR bool has_all_caps = has_ff(Feat,
+                                                      ff_all_caps);
+    static D_CONSTEXPR_VAR bool has_subscript = has_ff(Feat,
+                                                       ff_subscript);
+    static D_CONSTEXPR_VAR bool has_superscript = has_ff(Feat,
+                                                         ff_superscript);
+    static D_CONSTEXPR_VAR bool has_letter_spacing = has_ff(Feat,
+                                                            ff_letter_spacing);
+    static D_CONSTEXPR_VAR bool has_line_height = has_ff(Feat,
+                                                         ff_line_height);
+    static D_CONSTEXPR_VAR bool has_stretch = has_ff(Feat,
+                                                     ff_stretch);
+    static D_CONSTEXPR_VAR bool has_spacing = has_ff(Feat,
+                                                     ff_spacing);
+    static D_CONSTEXPR_VAR bool has_color = has_ff(Feat,
+                                                   ff_color);
+    static D_CONSTEXPR_VAR bool has_background = has_ff(Feat,
+                                                        ff_background);
     static D_CONSTEXPR_VAR bool has_opentype_features =
         has_ff(Feat,
                ff_opentype_features);
-    static D_CONSTEXPR_VAR bool has_variable_axes =
-        has_ff(Feat,
-               ff_variable_axes);
-    static D_CONSTEXPR_VAR bool has_script_hint =
-        has_ff(Feat,
-               ff_script_hint);
+    static D_CONSTEXPR_VAR bool has_variable_axes = has_ff(Feat,
+                                                           ff_variable_axes);
+    static D_CONSTEXPR_VAR bool has_script_hint = has_ff(Feat,
+                                                         ff_script_hint);
     static D_CONSTEXPR_VAR bool has_backend_handles =
         has_ff(Feat,
                ff_backend_handles);
@@ -1992,20 +1977,17 @@ using font_empty_t = decltype(std::declval<const Type&>().empty());
 // font_underline_t
 //   detector: `.underline` member.
 template<typename Type>
-using font_underline_t =
-    decltype(std::declval<Type&>().underline);
+using font_underline_t = decltype(std::declval<Type&>().underline);
 
 // font_strikethrough_t
 //   detector: `.strikethrough` member.
 template<typename Type>
-using font_strikethrough_t =
-    decltype(std::declval<Type&>().strikethrough);
+using font_strikethrough_t = decltype(std::declval<Type&>().strikethrough);
 
 // font_overline_t
 //   detector: `.overline` member.
 template<typename Type>
-using font_overline_t =
-    decltype(std::declval<Type&>().overline);
+using font_overline_t = decltype(std::declval<Type&>().overline);
 
 // 10.1.3
 // Casing
@@ -2013,26 +1995,22 @@ using font_overline_t =
 // font_small_caps_t
 //   detector: `.small_caps` member.
 template<typename Type>
-using font_small_caps_t =
-    decltype(std::declval<Type&>().small_caps);
+using font_small_caps_t = decltype(std::declval<Type&>().small_caps);
 
 // font_all_caps_t
 //   detector: `.all_caps` member.
 template<typename Type>
-using font_all_caps_t =
-    decltype(std::declval<Type&>().all_caps);
+using font_all_caps_t = decltype(std::declval<Type&>().all_caps);
 
 // font_subscript_t
 //   detector: `.subscript` member.
 template<typename Type>
-using font_subscript_t =
-    decltype(std::declval<Type&>().subscript);
+using font_subscript_t = decltype(std::declval<Type&>().subscript);
 
 // font_superscript_t
 //   detector: `.superscript` member.
 template<typename Type>
-using font_superscript_t =
-    decltype(std::declval<Type&>().superscript);
+using font_superscript_t = decltype(std::declval<Type&>().superscript);
 
 // 10.1.4
 // Metrics overrides
@@ -2040,14 +2018,12 @@ using font_superscript_t =
 // font_letter_spacing_t
 //   detector: `.letter_spacing` member.
 template<typename Type>
-using font_letter_spacing_t =
-    decltype(std::declval<Type&>().letter_spacing);
+using font_letter_spacing_t = decltype(std::declval<Type&>().letter_spacing);
 
 // font_line_height_t
 //   detector: `.line_height` member.
 template<typename Type>
-using font_line_height_t =
-    decltype(std::declval<Type&>().line_height);
+using font_line_height_t = decltype(std::declval<Type&>().line_height);
 
 // 10.1.5
 // Axes
@@ -2055,14 +2031,12 @@ using font_line_height_t =
 // font_stretch_t
 //   detector: `.stretch` member.
 template<typename Type>
-using font_stretch_t =
-    decltype(std::declval<Type&>().stretch);
+using font_stretch_t = decltype(std::declval<Type&>().stretch);
 
 // font_spacing_t
 //   detector: `.spacing` member.
 template<typename Type>
-using font_spacing_t =
-    decltype(std::declval<Type&>().spacing);
+using font_spacing_t = decltype(std::declval<Type&>().spacing);
 
 // 10.1.6
 // Color / background
@@ -2070,14 +2044,12 @@ using font_spacing_t =
 // font_foreground_t
 //   detector: `.foreground` member.
 template<typename Type>
-using font_foreground_t =
-    decltype(std::declval<Type&>().foreground);
+using font_foreground_t = decltype(std::declval<Type&>().foreground);
 
 // font_background_t
 //   detector: `.background` member.
 template<typename Type>
-using font_background_t =
-    decltype(std::declval<Type&>().background);
+using font_background_t = decltype(std::declval<Type&>().background);
 
 // font_background_enabled_t
 //   detector: `.background_enabled` member.
@@ -2100,8 +2072,7 @@ using font_opentype_features_t =
 // font_variable_axes_t
 //   detector: `.variable_axes` member.
 template<typename Type>
-using font_variable_axes_t =
-    decltype(std::declval<Type&>().variable_axes);
+using font_variable_axes_t = decltype(std::declval<Type&>().variable_axes);
 
 // 10.1.9
 // Script hint
@@ -2109,14 +2080,12 @@ using font_variable_axes_t =
 // font_script_tag_t
 //   detector: `.script_tag` member.
 template<typename Type>
-using font_script_tag_t =
-    decltype(std::declval<Type&>().script_tag);
+using font_script_tag_t = decltype(std::declval<Type&>().script_tag);
 
 // font_language_tag_t
 //   detector: `.language_tag` member.
 template<typename Type>
-using font_language_tag_t =
-    decltype(std::declval<Type&>().language_tag);
+using font_language_tag_t = decltype(std::declval<Type&>().language_tag);
 
 // 10.1.10
 // Backend handles
@@ -2124,32 +2093,27 @@ using font_language_tag_t =
 // font_postscript_name_t
 //   detector: `.postscript_name` member.
 template<typename Type>
-using font_postscript_name_t =
-    decltype(std::declval<Type&>().postscript_name);
+using font_postscript_name_t = decltype(std::declval<Type&>().postscript_name);
 
 // font_full_name_t
 //   detector: `.full_name` member.
 template<typename Type>
-using font_full_name_t =
-    decltype(std::declval<Type&>().full_name);
+using font_full_name_t = decltype(std::declval<Type&>().full_name);
 
 // font_file_path_t
 //   detector: `.file_path` member.
 template<typename Type>
-using font_file_path_t =
-    decltype(std::declval<Type&>().file_path);
+using font_file_path_t = decltype(std::declval<Type&>().file_path);
 
 // font_face_index_t
 //   detector: `.face_index` member.
 template<typename Type>
-using font_face_index_t =
-    decltype(std::declval<Type&>().face_index);
+using font_face_index_t = decltype(std::declval<Type&>().face_index);
 
 // font_native_handle_t
 //   detector: `.native_handle` member.
 template<typename Type>
-using font_native_handle_t =
-    decltype(std::declval<Type&>().native_handle);
+using font_native_handle_t = decltype(std::declval<Type&>().native_handle);
 
 // 10.1.11
 // Color-type alias
@@ -2735,7 +2699,7 @@ using enable_if_is_font_rich =
 //==============================================================================
 // consolidated from font_concepts.hpp.
 
-#if ( (defined(__cpp_concepts)) &&                                            \
+#if ( defined(__cpp_concepts) &&                                              \
       (__cpp_concepts >= 201907L) )
 
 // 11.1   Core identity concepts

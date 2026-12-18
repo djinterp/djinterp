@@ -177,11 +177,11 @@ namespace
     {
         typedef dk::of<Type> k;
 
-        D_TESTS_EXPECT( (d_tests_same(k::two_pi(), k::pi() * 2)) &&
-                        (d_tests_same(k::half_pi(), k::pi() / 2)) &&
-                        (d_tests_same(k::quarter_pi(), k::pi() / 4)) &&
-                        (d_tests_same(k::tau(), k::two_pi())) &&
-                        (d_tests_same(k::phi(), k::golden_ratio())) &&
+        D_TESTS_EXPECT( (d_tests_same(k::two_pi(), k::pi() * 2))      &&
+                        (d_tests_same(k::half_pi(), k::pi() / 2))     &&
+                        (d_tests_same(k::quarter_pi(), k::pi() / 4))  &&
+                        (d_tests_same(k::tau(), k::two_pi()))         &&
+                        (d_tests_same(k::phi(), k::golden_ratio()))   &&
                         (d_tests_same(k::inv_sqrt2(), k::sqrt2() / 2)),
                         _type);
 
@@ -219,9 +219,9 @@ namespace
         // evaluated wider (S418)
 #if !D_MATH_DBL_EVAL_WIDE
         D_TESTS_EXPECT( (d_tests_same(dk::of<double>::e(),
-                                      d_internal_math_exp_pure(1.0))) &&
+                                      d_internal_math_exp_pure(1.0)))  &&
                         (d_tests_same(dk::of<double>::ln2(),
-                                      d_internal_math_log_pure(2.0))) &&
+                                      d_internal_math_log_pure(2.0)))  &&
                         (d_tests_same(dk::of<double>::ln10(),
                                       d_internal_math_log_pure(10.0))),
                         "double: e, ln2, ln10 as the C core's");
@@ -232,11 +232,11 @@ namespace
                                       d_internal_math_sqrt_pure(3.0))),
                         "double: sqrt2, sqrt3 as the C core's");
         D_TESTS_EXPECT( (d_tests_same(dk::of<float>::e(),
-                                      d_internal_math_exp_pure_f(1.0f))) &&
+                                      d_internal_math_exp_pure_f(1.0f)))   &&
                         (d_tests_same(dk::of<float>::ln2(),
-                                      d_internal_math_log_pure_f(2.0f))) &&
+                                      d_internal_math_log_pure_f(2.0f)))   &&
                         (d_tests_same(dk::of<float>::ln10(),
-                                      d_internal_math_log_pure_f(10.0f))) &&
+                                      d_internal_math_log_pure_f(10.0f)))  &&
                         (d_tests_same(dk::of<float>::sqrt2(),
                                       d_internal_math_sqrt_pure_f(2.0f))),
                         "float: e, ln2, ln10, sqrt2 as the C core's");
@@ -245,8 +245,8 @@ namespace
                        "long double: sqrt2 as the C core's");
 
         // the default type is double; any arithmetic type converts once
-        D_TESTS_EXPECT( (d_tests_same(dk::of<>::pi(), d[0])) &&
-                        (dk::of<int>::pi() == 3) &&
+        D_TESTS_EXPECT( (d_tests_same(dk::of<>::pi(), d[0]))  &&
+                        (dk::of<int>::pi() == 3)              &&
                         (dk::of<int>::deg_per_rad() == 57),
                         "of<> is of<double>; of<int> truncates");
 
@@ -316,56 +316,56 @@ namespace
         // odr-used: the definition below C++17 must exist
         const std::size_t* radix = &b7::radix;
 
-        D_TESTS_EXPECT( (*radix == 7u) &&
-                        (b7::max_digit() == 6) &&
-                        (!b7::is_valid_digit(-1)) &&
-                        (b7::is_valid_digit(0)) &&
-                        (b7::is_valid_digit(6)) &&
+        D_TESTS_EXPECT( (*radix == 7u)             &&
+                        (b7::max_digit() == 6)     &&
+                        (!b7::is_valid_digit(-1))  &&
+                        (b7::is_valid_digit(0))    &&
+                        (b7::is_valid_digit(6))    &&
                         (!b7::is_valid_digit(7)),
                         "number_base<int, 7>");
-        D_TESTS_EXPECT( (b16::max_digit() == 15) &&
-                        (b16::is_valid_digit(15)) &&
-                        (!b16::is_valid_digit(16)) &&
-                        (b10::is_valid_digit(9u)) &&
+        D_TESTS_EXPECT( (b16::max_digit() == 15)    &&
+                        (b16::is_valid_digit(15))   &&
+                        (!b16::is_valid_digit(16))  &&
+                        (b10::is_valid_digit(9u))   &&
                         (!b10::is_valid_digit(static_cast<std::size_t>(-1))),
                         "number_base over unsigned types");
 
         // the values the header gave before its port, at C++14 and up, but
         // for the non-static radix
-        D_TESTS_EXPECT( (d_tests_traits_of<int>()              == 0x006u) &&
-                        (d_tests_traits_of<unsigned>()         == 0x006u) &&
-                        (d_tests_traits_of<bool>()             == 0x006u) &&
-                        (d_tests_traits_of<char>()             == 0x006u) &&
-                        (d_tests_traits_of<float>()            == 0x003u) &&
-                        (d_tests_traits_of<double>()           == 0x003u) &&
-                        (d_tests_traits_of<long double>()      == 0x003u) &&
+        D_TESTS_EXPECT( (d_tests_traits_of<int>()              == 0x006u)  &&
+                        (d_tests_traits_of<unsigned>()         == 0x006u)  &&
+                        (d_tests_traits_of<bool>()             == 0x006u)  &&
+                        (d_tests_traits_of<char>()             == 0x006u)  &&
+                        (d_tests_traits_of<float>()            == 0x003u)  &&
+                        (d_tests_traits_of<double>()           == 0x003u)  &&
+                        (d_tests_traits_of<long double>()      == 0x003u)  &&
                         (d_tests_traits_of<void*>()            == 0x000u),
                         "the traits over the library's types");
-        D_TESTS_EXPECT( (d_tests_traits_of<b7>()               == 0x108u) &&
-                        (d_tests_traits_of<b16>()              == 0x110u) &&
-                        (d_tests_traits_of<b10>()              == 0x120u) &&
-                        (d_tests_traits_of<b2>()               == 0x180u) &&
+        D_TESTS_EXPECT( (d_tests_traits_of<b7>()               == 0x108u)  &&
+                        (d_tests_traits_of<b16>()              == 0x110u)  &&
+                        (d_tests_traits_of<b10>()              == 0x120u)  &&
+                        (d_tests_traits_of<b2>()               == 0x180u)  &&
                         (d_tests_traits_of<b8>()               == 0x140u),
                         "the traits over number_base");
-        D_TESTS_EXPECT( (d_tests_traits_of<t_user16>()         == 0x110u) &&
-                        (d_tests_traits_of<t_user_rational>()  == 0x200u) &&
-                        (d_tests_traits_of<t_only_numerator>() == 0x000u) &&
-                        (d_tests_traits_of<t_radix_function>() == 0x100u) &&
+        D_TESTS_EXPECT( (d_tests_traits_of<t_user16>()         == 0x110u)  &&
+                        (d_tests_traits_of<t_user_rational>()  == 0x200u)  &&
+                        (d_tests_traits_of<t_only_numerator>() == 0x000u)  &&
+                        (d_tests_traits_of<t_radix_function>() == 0x100u)  &&
                         (d_tests_traits_of<t_radix_member>()   == 0x000u),
                         "the traits over a user's types");
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
         D_TESTS_EXPECT( (re_std::is_same<dm::binary_base<>,
                                          dm::number_base<std::size_t, 2> >::
-                             value) &&
+                             value)                                         &&
                         (re_std::is_same<dm::octal_base<int>,
-                                         dm::number_base<int, 8> >::value) &&
+                                         dm::number_base<int, 8> >::value)  &&
                         (re_std::is_same<dm::decimal_base<long>,
                                          dm::number_base<long, 10> >::
-                             value) &&
+                             value)                                         &&
                         (re_std::is_same<dm::hexadecimal_base<char>,
                                          dm::number_base<char, 16> >::
-                             value) &&
+                             value)                                         &&
                         (re_std::is_same<dm::base<short, 7>,
                                          dm::number_base<short, 7> >::value),
                         "the alias templates (C++11)");
@@ -384,24 +384,24 @@ namespace
     {
         typedef dk::of<Type> k;
 
-        return ( (d_tests_same(dk::pi<Type>, k::pi())) &&
-                 (d_tests_same(dk::two_pi<Type>, k::two_pi())) &&
-                 (d_tests_same(dk::half_pi<Type>, k::half_pi())) &&
-                 (d_tests_same(dk::quarter_pi<Type>, k::quarter_pi())) &&
-                 (d_tests_same(dk::inv_pi<Type>, k::inv_pi())) &&
-                 (d_tests_same(dk::tau<Type>, k::tau())) &&
-                 (d_tests_same(dk::e<Type>, k::e())) &&
-                 (d_tests_same(dk::ln2<Type>, k::ln2())) &&
-                 (d_tests_same(dk::ln10<Type>, k::ln10())) &&
-                 (d_tests_same(dk::log2e<Type>, k::log2e())) &&
-                 (d_tests_same(dk::log10e<Type>, k::log10e())) &&
-                 (d_tests_same(dk::sqrt2<Type>, k::sqrt2())) &&
-                 (d_tests_same(dk::sqrt3<Type>, k::sqrt3())) &&
-                 (d_tests_same(dk::inv_sqrt2<Type>, k::inv_sqrt2())) &&
-                 (d_tests_same(dk::euler_gamma<Type>, k::euler_gamma())) &&
-                 (d_tests_same(dk::golden_ratio<Type>, k::golden_ratio())) &&
-                 (d_tests_same(dk::phi<Type>, k::phi())) &&
-                 (d_tests_same(dk::rad_per_deg<Type>, k::rad_per_deg())) &&
+        return ( (d_tests_same(dk::pi<Type>, k::pi()))                      &&
+                 (d_tests_same(dk::two_pi<Type>, k::two_pi()))              &&
+                 (d_tests_same(dk::half_pi<Type>, k::half_pi()))            &&
+                 (d_tests_same(dk::quarter_pi<Type>, k::quarter_pi()))      &&
+                 (d_tests_same(dk::inv_pi<Type>, k::inv_pi()))              &&
+                 (d_tests_same(dk::tau<Type>, k::tau()))                    &&
+                 (d_tests_same(dk::e<Type>, k::e()))                        &&
+                 (d_tests_same(dk::ln2<Type>, k::ln2()))                    &&
+                 (d_tests_same(dk::ln10<Type>, k::ln10()))                  &&
+                 (d_tests_same(dk::log2e<Type>, k::log2e()))                &&
+                 (d_tests_same(dk::log10e<Type>, k::log10e()))              &&
+                 (d_tests_same(dk::sqrt2<Type>, k::sqrt2()))                &&
+                 (d_tests_same(dk::sqrt3<Type>, k::sqrt3()))                &&
+                 (d_tests_same(dk::inv_sqrt2<Type>, k::inv_sqrt2()))        &&
+                 (d_tests_same(dk::euler_gamma<Type>, k::euler_gamma()))    &&
+                 (d_tests_same(dk::golden_ratio<Type>, k::golden_ratio()))  &&
+                 (d_tests_same(dk::phi<Type>, k::phi()))                    &&
+                 (d_tests_same(dk::rad_per_deg<Type>, k::rad_per_deg()))    &&
                  (d_tests_same(dk::deg_per_rad<Type>, k::deg_per_rad())) );
     }
 
@@ -411,20 +411,20 @@ namespace
     d_tests_by_level()
     {
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-        D_TESTS_EXPECT( (d_tests_variable_templates<float>()) &&
-                        (d_tests_variable_templates<double>()) &&
-                        (d_tests_variable_templates<long double>()) &&
+        D_TESTS_EXPECT( (d_tests_variable_templates<float>())        &&
+                        (d_tests_variable_templates<double>())       &&
+                        (d_tests_variable_templates<long double>())  &&
                         (d_tests_same(dk::pi<>, dk::of<double>::pi())),
                         "the variable templates are of's constants (C++14)");
-        D_TESTS_EXPECT( (dm::is_rational_v<t_user_rational>) &&
-                        (dm::has_number_base_v<t_user16>) &&
-                        (dm::is_using_base_v<dm::number_base<int, 7>, 7>) &&
-                        (dm::is_hexadecimal_v<t_user16>) &&
-                        (!dm::is_binary_v<t_user16>) &&
-                        (!dm::is_octal_v<int>) &&
-                        (!dm::is_decimal_v<int>) &&
-                        (dm::is_integer_type_v<long>) &&
-                        (dm::is_real_number_v<float>) &&
+        D_TESTS_EXPECT( (dm::is_rational_v<t_user_rational>)               &&
+                        (dm::has_number_base_v<t_user16>)                  &&
+                        (dm::is_using_base_v<dm::number_base<int, 7>, 7>)  &&
+                        (dm::is_hexadecimal_v<t_user16>)                   &&
+                        (!dm::is_binary_v<t_user16>)                       &&
+                        (!dm::is_octal_v<int>)                             &&
+                        (!dm::is_decimal_v<int>)                           &&
+                        (dm::is_integer_type_v<long>)                      &&
+                        (dm::is_real_number_v<float>)                      &&
                         (dm::is_floating_point_type_v<double>),
                         "the traits' variable templates (C++14)");
 #endif
@@ -437,19 +437,19 @@ namespace
             typedef dm::rational<2, 3>::multiply<3, 4> product;
             typedef dm::rational<2, 3>::divide<4, 9>   quotient;
 
-            D_TESTS_EXPECT( (r::numerator == -1) &&
-                            (r::denominator == 2) &&
-                            (d_tests_same(r::value, -0.5)) &&
-                            (d_tests_same(r()(1, 2.0, 'c'), -0.5)) &&
-                            (sum::numerator == 1) &&
-                            (sum::denominator == 2) &&
-                            (difference::numerator == -1) &&
-                            (difference::denominator == 6) &&
-                            (product::numerator == 1) &&
-                            (product::denominator == 2) &&
-                            (quotient::numerator == 3) &&
-                            (quotient::denominator == 2) &&
-                            (dm::is_rational<r>::value) &&
+            D_TESTS_EXPECT( (r::numerator == -1)                    &&
+                            (r::denominator == 2)                   &&
+                            (d_tests_same(r::value, -0.5))          &&
+                            (d_tests_same(r()(1, 2.0, 'c'), -0.5))  &&
+                            (sum::numerator == 1)                   &&
+                            (sum::denominator == 2)                 &&
+                            (difference::numerator == -1)           &&
+                            (difference::denominator == 6)          &&
+                            (product::numerator == 1)               &&
+                            (product::denominator == 2)             &&
+                            (quotient::numerator == 3)              &&
+                            (quotient::denominator == 2)            &&
+                            (dm::is_rational<r>::value)             &&
                             (!dm::has_number_base<r>::value),
                             "rational (C++14)");
         }

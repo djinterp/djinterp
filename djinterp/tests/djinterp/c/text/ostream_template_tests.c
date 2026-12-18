@@ -200,13 +200,13 @@ d_tests_template_values(void)
     value = d_ostream_value_ulong(ULONG_MAX);
     D_TESTS_TEMPLATE_CHECK(d_ostream_value_to_long(&value) == LONG_MAX);
     value = d_ostream_value_int64(INT64_MIN);
-    D_TESTS_TEMPLATE_CHECK( (value.high == 0x80000000u) &&
-                            (value.low == 0u)           &&
+    D_TESTS_TEMPLATE_CHECK( (value.high == 0x80000000u)  &&
+                            (value.low == 0u)            &&
                             (value.negative == 1) );
     D_TESTS_TEMPLATE_CHECK(d_ostream_value_to_long(&value) == LONG_MIN);
     value = d_ostream_value_uint64(UINT64_MAX);
-    D_TESTS_TEMPLATE_CHECK( (value.high == 0xFFFFFFFFu) &&
-                            (value.low == 0xFFFFFFFFu)  &&
+    D_TESTS_TEMPLATE_CHECK( (value.high == 0xFFFFFFFFu)  &&
+                            (value.low == 0xFFFFFFFFu)   &&
                             (value.negative == 0) );
     value = d_ostream_value_size((size_t)-1);
     D_TESTS_TEMPLATE_CHECK(value.low == 0xFFFFFFFFu);
@@ -267,29 +267,29 @@ d_tests_template_specs(void)
                                                 "",
                                                 0u)
                            == D_OSTREAM_TEMPLATE_OK);
-    D_TESTS_TEMPLATE_CHECK( (spec.width == 0u)                              &&
-                            (spec.precision == D_OSTREAM_SPEC_NO_PRECISION) &&
+    D_TESTS_TEMPLATE_CHECK( (spec.width == 0u)                               &&
+                            (spec.precision == D_OSTREAM_SPEC_NO_PRECISION)  &&
                             (spec.fill == ' ') );
     D_TESTS_TEMPLATE_CHECK(d_ostream_spec_parse(&spec,
                                                 "!csv:*^+#012.5x",
                                                 15u)
                            == D_OSTREAM_TEMPLATE_OK);
-    D_TESTS_TEMPLATE_CHECK( (spec.convert == D_OSTREAM_CONVERT_CSV) &&
-                            (spec.fill == '*') &&
-                            (spec.align == D_OSTREAM_ALIGN_CENTER) &&
-                            (spec.sign == D_OSTREAM_SIGN_PLUS) &&
+    D_TESTS_TEMPLATE_CHECK( (spec.convert == D_OSTREAM_CONVERT_CSV)  &&
+                            (spec.fill == '*')                       &&
+                            (spec.align == D_OSTREAM_ALIGN_CENTER)   &&
+                            (spec.sign == D_OSTREAM_SIGN_PLUS)       &&
                             (spec.flags == (D_OSTREAM_SPEC_ALTERNATE |
-                                            D_OSTREAM_SPEC_ZERO)) &&
-                            (spec.width == 12u) &&
-                            (spec.precision == 5u) &&
+                                            D_OSTREAM_SPEC_ZERO))    &&
+                            (spec.width == 12u)                      &&
+                            (spec.precision == 5u)                   &&
                             (spec.type == 'x') );
     D_TESTS_TEMPLATE_CHECK(d_ostream_spec_parse(&spec,
                                                 ":0>4",
                                                 4u)
                            == D_OSTREAM_TEMPLATE_OK);
-    D_TESTS_TEMPLATE_CHECK( (spec.fill == '0')                    &&
-                            (spec.align == D_OSTREAM_ALIGN_RIGHT) &&
-                            (spec.width == 4u)                    &&
+    D_TESTS_TEMPLATE_CHECK( (spec.fill == '0')                     &&
+                            (spec.align == D_OSTREAM_ALIGN_RIGHT)  &&
+                            (spec.width == 4u)                     &&
                             (spec.flags == 0u) );
 
     // refusals, each leaving the default
@@ -578,8 +578,8 @@ d_tests_template_random_integers(void)
         const int      left  = ((flags & 2u) != 0u);
         const int      zero  = ( ((flags & 4u) != 0u) &&
                                  (left == 0) );
-        const int      alt   = ( ((flags & 8u) != 0u) &&
-                                 (type != 'o')        &&
+        const int      alt   = ( ((flags & 8u) != 0u)  &&
+                                 (type != 'o')         &&
                                  (type != 'd') );
         char           spec[32];
         char           mine[128];
@@ -961,9 +961,9 @@ d_tests_template_fails(
                                                       NULL,
                                                       &error);
 
-    if ( (status != _status)       ||
-         (error.status != _status) ||
-         (error.offset != _offset) ||
+    if ( (status != _status)        ||
+         (error.status != _status)  ||
+         (error.offset != _offset)  ||
          (compiled.count != 0u) )
     {
         (void)d_test_suite_note(dj_tests_template_suite,

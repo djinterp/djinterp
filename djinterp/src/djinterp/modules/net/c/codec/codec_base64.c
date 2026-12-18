@@ -198,9 +198,9 @@ d_net_base64_encode(
 {
     // parameter validation
     if ( ( (_data.data == NULL) &&
-           (_data.size > 0) )                            ||
+           (_data.size > 0) )  ||
          ( (_text == NULL) &&
-           (_capacity > 0) )                             ||
+           (_capacity > 0) )   ||
          ((_flags & ~D_INTERNAL_NET_BASE64_FLAGS) != 0u) )
     {
         return D_NET_CODEC_ERROR_INVALID_ARGUMENT;
@@ -345,8 +345,8 @@ d_internal_net_base64_acceptable(
     // padding completes the last group, or is absent where that is allowed
     if ( ( (_scan->padding > 0u) &&
            (remainder + _scan->padding != 4u) ) ||
-         ( (_scan->padding == 0u) &&
-           (remainder != 0u) &&
+         ( (_scan->padding == 0u)  &&
+           (remainder != 0u)       &&
            ((_flags & D_NET_BASE64_UNPADDED) == 0u) ) )
     {
         return false;
@@ -416,11 +416,11 @@ d_net_base64_decode(
 )
 {
     // parameter validation
-    if ( (_size == NULL)                                 ||
+    if ( (_size == NULL)         ||
          ( (_text.data == NULL) &&
-           (_text.length > 0) )                          ||
+           (_text.length > 0) )  ||
          ( (_data == NULL) &&
-           (_capacity > 0) )                             ||
+           (_capacity > 0) )     ||
          ((_flags & ~D_INTERNAL_NET_BASE64_FLAGS) != 0u) )
     {
         return D_NET_CODEC_ERROR_INVALID_ARGUMENT;

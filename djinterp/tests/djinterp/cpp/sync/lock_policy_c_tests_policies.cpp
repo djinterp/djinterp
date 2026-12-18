@@ -89,8 +89,8 @@ bool tests_c_exclusive_descriptors()
     static_assert(!DCExclusive::is_timed,
                   "DCExclusive is not timed");
 
-    return ( DCExclusive::is_threadsafe    &&
-             (!DCExclusive::is_shared)     &&
+    return ( DCExclusive::is_threadsafe  &&
+             (!DCExclusive::is_shared)   &&
              (!DCExclusive::is_timed) );
 }
 
@@ -166,8 +166,8 @@ bool tests_c_shared_descriptors()
     static_assert(DCShared::is_shared,     "DCShared IS shared");
     static_assert(!DCShared::is_timed,     "DCShared is not timed");
 
-    return ( DCShared::is_threadsafe &&
-             DCShared::is_shared     &&
+    return ( DCShared::is_threadsafe  &&
+             DCShared::is_shared      &&
              (!DCShared::is_timed) );
 }
 
@@ -207,9 +207,9 @@ bool tests_c_recursive_aliases_and_descriptors()
 {
     D_CONSTEXPR bool aliases_ok =
         ( std::is_same<DCRecursive::read_lock_type,
-                       DCLockGuard<DCRecursive::mutex_type> >::value &&
+                       DCLockGuard<DCRecursive::mutex_type> >::value  &&
           std::is_same<DCRecursive::write_lock_type,
-                       DCLockGuard<DCRecursive::mutex_type> >::value &&
+                       DCLockGuard<DCRecursive::mutex_type> >::value  &&
           std::is_same<DCRecursive::read_lock_type,
                        DCRecursive::write_lock_type>::value );
 
@@ -217,8 +217,8 @@ bool tests_c_recursive_aliases_and_descriptors()
                   "DCRecursive must use one c_lock_guard for read and write");
 
     const bool descriptors_ok =
-        ( DCRecursive::is_threadsafe    &&
-          (!DCRecursive::is_shared)     &&
+        ( DCRecursive::is_threadsafe  &&
+          (!DCRecursive::is_shared)   &&
           (!DCRecursive::is_timed) );
 
     return (aliases_ok && descriptors_ok);

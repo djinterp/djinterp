@@ -208,8 +208,8 @@ TABLE OF CONTENTS
 #ifndef D_ENV_CLI_EXECUTABLE
     #if D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)
         #define D_ENV_CLI_EXECUTABLE D_ENV_CLI_EXECUTABLE_WINDOWS
-    #elif ( (D_ENV_IS_OS_LINUX(D_ENV_OS_ID))           ||                     \
-            (D_ENV_OS_ID == D_ENV_OS_FLAG_ANDROID)     ||                     \
+    #elif ( (D_ENV_IS_OS_LINUX(D_ENV_OS_ID))        ||                        \
+            (D_ENV_OS_ID == D_ENV_OS_FLAG_ANDROID)  ||                        \
             (D_ENV_OS_ID == D_ENV_OS_FLAG_BSD_NET) )
         #define D_ENV_CLI_EXECUTABLE D_ENV_CLI_EXECUTABLE_PROC
     #elif D_ENV_IS_OS_MACOS(D_ENV_OS_ID)
@@ -358,8 +358,8 @@ TABLE OF CONTENTS
     #elif ( (D_ENV_IS_OS_LINUX(D_ENV_OS_ID)) ||                               \
             (D_ENV_OS_ID == D_ENV_OS_FLAG_ANDROID) )
         #define D_ENV_CLI_PRIVILEGE D_ENV_CLI_PRIVILEGE_AUXVAL
-    #elif ( (D_ENV_IS_OS_BSD(D_ENV_OS_ID)) ||                                 \
-            (D_ENV_IS_OS_MACOS(D_ENV_OS_ID)) ||                               \
+    #elif ( (D_ENV_IS_OS_BSD(D_ENV_OS_ID))    ||                              \
+            (D_ENV_IS_OS_MACOS(D_ENV_OS_ID))  ||                              \
             (D_ENV_OS_ID == D_ENV_OS_FLAG_IOS) )
         #define D_ENV_CLI_PRIVILEGE D_ENV_CLI_PRIVILEGE_ISSETUGID
     #elif D_ENV_IS_OS_POSIX_COMPLIANT(D_ENV_OS_ID)

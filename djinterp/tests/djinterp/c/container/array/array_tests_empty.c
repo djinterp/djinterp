@@ -363,8 +363,8 @@ d_tests_array_zero_constructors(
                        ( (d_container_code(d_array_s_new_merge(sizeof(int),
                                                                0,
                                                                &arr_s)) ==
-                          D_CONTAINER_STATUS_OK) &&
-                         (arr_s != NULL) &&
+                          D_CONTAINER_STATUS_OK)  &&
+                         (arr_s != NULL)          &&
                          (arr_s->count == 0) ),
                        "a merge of no arrays is not an empty array");
     d_array_s_free(arr_s);
@@ -376,8 +376,8 @@ d_tests_array_zero_constructors(
                                                               0,
                                                               &x,
                                                               &arr_s)) ==
-                          D_CONTAINER_STATUS_OK) &&
-                         (arr_s != NULL) &&
+                          D_CONTAINER_STATUS_OK)  &&
+                         (arr_s != NULL)          &&
                          (arr_s->count == 0) ),
                        "a fill of no elements is not an empty array");
     d_array_s_free(arr_s);
@@ -392,8 +392,8 @@ d_tests_array_zero_constructors(
                                                              sizeof(int),
                                                              5,
                                                              &arr)) ==
-                          D_CONTAINER_STATUS_OK) &&
-                         (arr != NULL) &&
+                          D_CONTAINER_STATUS_OK)  &&
+                         (arr != NULL)            &&
                          (arr->count == 0) ),
                        "a slice from the end position is not empty");
     d_array_free(arr);
@@ -405,8 +405,8 @@ d_tests_array_zero_constructors(
                                                             sizeof(int),
                                                             0,
                                                             &arr)) ==
-                                       D_CONTAINER_STATUS_OK) &&
-                                      (arr != NULL) &&
+                                       D_CONTAINER_STATUS_OK)  &&
+                                      (arr != NULL)            &&
                                       (arr->count == 0) ),
                                     "a slice of an empty array is not empty");
     d_array_free(arr);
@@ -432,9 +432,9 @@ d_tests_array_zero_constructors(
                                   source,
                                   sizeof(int),
                                   2,
-                                  &arr)) == D_CONTAINER_STATUS_OK) &&
-                         (arr != NULL) &&
-                         (arr->count == 3) &&
+                                  &arr)) == D_CONTAINER_STATUS_OK)  &&
+                         (arr != NULL)                              &&
+                         (arr->count == 3)                          &&
                          (memcmp(arr->elements,
                                  from_two,
                                  sizeof(from_two)) == 0) ),
@@ -449,9 +449,9 @@ d_tests_array_zero_constructors(
                                   source,
                                   sizeof(int),
                                   -2,
-                                  &arr_s)) == D_CONTAINER_STATUS_OK) &&
-                         (arr_s != NULL) &&
-                         (arr_s->count == 2) &&
+                                  &arr_s)) == D_CONTAINER_STATUS_OK)  &&
+                         (arr_s != NULL)                              &&
+                         (arr_s->count == 2)                          &&
                          (memcmp(arr_s->elements,
                                  last_two,
                                  sizeof(last_two)) == 0) ),
@@ -466,8 +466,8 @@ d_tests_array_zero_constructors(
                                   source,
                                   sizeof(int),
                                   5,
-                                  &arr)) == D_CONTAINER_STATUS_OK) &&
-                         (arr != NULL) &&
+                                  &arr)) == D_CONTAINER_STATUS_OK)  &&
+                         (arr != NULL)                              &&
                          (arr->count == 0) ),
                        "the reversed slice from the end position is not empty");
     d_array_free(arr);
@@ -554,8 +554,8 @@ d_tests_array_slice_positions(
                                                             5,
                                                             sizeof(int),
                                                             &slice)) ==
-                                       D_CONTAINER_STATUS_OK) &&
-                                      (slice != NULL) &&
+                                       D_CONTAINER_STATUS_OK)  &&
+                                      (slice != NULL)          &&
                                       (memcmp(slice,
                                               to_end,
                                               sizeof(to_end)) == 0) ),

@@ -394,11 +394,11 @@ d_internal_desc_identifier(
     for (const char* at = _name; *at != '\0'; ++at)
     {
         if ( !( ( (*at >= 'a') &&
-                  (*at <= 'z') ) ||
+                  (*at <= 'z') )  ||
                 ( (*at >= 'A') &&
-                  (*at <= 'Z') ) ||
+                  (*at <= 'Z') )  ||
                 ( (*at >= '0') &&
-                  (*at <= '9') ) ||
+                  (*at <= '9') )  ||
                 (*at == '_') ) )
         {
             return 0;

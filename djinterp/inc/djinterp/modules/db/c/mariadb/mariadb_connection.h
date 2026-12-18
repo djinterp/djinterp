@@ -283,6 +283,7 @@ int d_mariadb_connect(
     const struct dj_mariadb_options* _options,
     struct dj_mariadb**              _db
 ) D_NOTHROW;
+
 /**
  * @brief Connects as d_mariadb_connect does, with the client settings given
  *        applied first.
@@ -322,6 +323,7 @@ int d_mariadb_connect_with(
     struct dj_mariadb**              _db,
     char**                           _message
 ) D_NOTHROW;
+
 /**
  * @brief Wraps a connection a program made with the client's own calls.
  *
@@ -338,6 +340,7 @@ int d_mariadb_adopt(
     bool                _owned,
     struct dj_mariadb** _db
 ) D_NOTHROW;
+
 // closes a handle, and the client's connection with it when the layer owns
 // that; NULL is accepted. Returns 0.
 int d_mariadb_close(
@@ -411,11 +414,13 @@ int d_mariadb_reset_connection(
 int d_mariadb_ping(
     struct dj_mariadb* _db
 ) D_NOTHROW;
+
 // the server's id for the connection, as CONNECTION_ID() and KILL see it; 0
 // for NULL
 unsigned long d_mariadb_connection_id(
     const struct dj_mariadb* _db
 ) D_NOTHROW;
+
 // the server's summary of itself, as mysql_stat words it ("Uptime: 3600
 // Threads: 2  Questions: 15 ..."), in `_status`, which the caller releases
 // with d_db_free; written only on success. Returns 0, the client's error
@@ -437,9 +442,11 @@ int d_mariadb_server_status(
 uint64_t d_mariadb_last_insert_id(
     const struct dj_mariadb* _db
 ) D_NOTHROW;
+
 int64_t d_mariadb_changes(
     const struct dj_mariadb* _db
 ) D_NOTHROW;
+
 unsigned d_mariadb_warning_count(
     const struct dj_mariadb* _db
 ) D_NOTHROW;
@@ -524,6 +531,7 @@ int d_mariadb_connect_start(
     struct dj_mariadb**              _db,
     struct dj_db_pending*            _pending
 ) D_NOTHROW;
+
 /**
  * @brief Starts a connection as d_mariadb_connect_with makes one, without
  *        waiting.
@@ -547,6 +555,7 @@ int d_mariadb_connect_with_start(
     struct dj_db_pending*            _pending,
     char**                           _message
 ) D_NOTHROW;
+
 /**
  * @brief Continues a connection a start of 1.8 began.
  *
@@ -568,6 +577,7 @@ int d_mariadb_connect_continue(
     struct dj_db_pending* _pending,
     char**                _message
 ) D_NOTHROW;
+
 /**
  * @brief Starts signing the connection in as another user, as
  *        d_mariadb_change_user does, without waiting.
@@ -589,6 +599,7 @@ int d_mariadb_change_user_start(
     const char*           _database,
     struct dj_db_pending* _pending
 ) D_NOTHROW;
+
 /**
  * @brief Gives the connection a fresh session, as
  *        d_mariadb_reset_connection does, without waiting: the reset, then
@@ -606,6 +617,7 @@ int d_mariadb_reset_connection_start(
     struct dj_mariadb*    _db,
     struct dj_db_pending* _pending
 ) D_NOTHROW;
+
 /**
  * @brief Asks whether the server still answers, as d_mariadb_ping does,
  *        without waiting.
@@ -620,6 +632,7 @@ int d_mariadb_ping_start(
     struct dj_mariadb*    _db,
     struct dj_db_pending* _pending
 ) D_NOTHROW;
+
 // continuing - each continues what its start of this subsection began,
 // told what came, as dj_db_wait, and given what the start or the last
 // continuation wrote, which receives what to wait for next: D_DB_WAIT, or the
@@ -630,11 +643,13 @@ int d_mariadb_change_user_continue(
     unsigned              _events,
     struct dj_db_pending* _pending
 ) D_NOTHROW;
+
 int d_mariadb_reset_connection_continue(
     struct dj_mariadb*    _db,
     unsigned              _events,
     struct dj_db_pending* _pending
 ) D_NOTHROW;
+
 int d_mariadb_ping_continue(
     struct dj_mariadb*    _db,
     unsigned              _events,
@@ -680,6 +695,7 @@ int d_mariadb_cancel(
     struct dj_mariadb* _db,
     char**             _message
 ) D_NOTHROW;
+
 /**
  * @brief Starts asking the server to stop what the connection runs,
  *        without waiting.
@@ -703,6 +719,7 @@ int d_mariadb_cancel_start(
     struct dj_db_pending* _pending,
     char**                _message
 ) D_NOTHROW;
+
 /**
  * @brief Continues a request d_mariadb_cancel_start began.
  *

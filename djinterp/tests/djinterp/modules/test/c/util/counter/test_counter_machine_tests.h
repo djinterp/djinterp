@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/test/c/util/counter/test_counter_machine_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.11
-*                                                            revised: 2026.11.11
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 /*
@@ -65,9 +65,10 @@ d_tests_test_counter_machine_refused(void);
 //------------------------------------------------------------------------------
 #ifdef DTEST_SPEC_MODE
 
-// d_tests_test_counter_machine_rows
+// dj_internal_tests_test_counter_machine_rows
 //   constant: the machine block's rows.
-static const struct dj_test_case_spec d_tests_test_counter_machine_rows[] =
+static const struct dj_test_case_spec
+dj_internal_tests_test_counter_machine_rows[] =
 {
     { "d_tests_test_counter_machine_schema",
       "four variables, each declared once, with the knobs as defaults",
@@ -83,26 +84,28 @@ static const struct dj_test_case_spec d_tests_test_counter_machine_rows[] =
       d_tests_test_counter_machine_refused }
 };
 
-// d_tests_test_counter_machine_blocks
+// dj_internal_tests_test_counter_machine_blocks
 //   constant: the module's blocks.
-static const struct dj_test_block_spec d_tests_test_counter_machine_blocks[] =
+static const struct dj_test_block_spec
+dj_internal_tests_test_counter_machine_blocks[] =
 {
     { "machine",
       "the counters' settings as an option_env schema",
-      d_tests_test_counter_machine_rows,
-      sizeof(d_tests_test_counter_machine_rows) /
-          sizeof(d_tests_test_counter_machine_rows[0]) }
+      dj_internal_tests_test_counter_machine_rows,
+      sizeof(dj_internal_tests_test_counter_machine_rows) /
+          sizeof(dj_internal_tests_test_counter_machine_rows[0]) }
 };
 
-// d_tests_test_counter_machine_module
+// dj_internal_tests_test_counter_machine_module
 //   constant: the module spec.
-static const struct dj_test_module_spec d_tests_test_counter_machine_module =
+static const struct dj_test_module_spec
+dj_internal_tests_test_counter_machine_module =
 {
     "test_counter_machine",
     "modules/test/c: the test counters' opt-in abstract machine",
-    d_tests_test_counter_machine_blocks,
-    sizeof(d_tests_test_counter_machine_blocks) /
-        sizeof(d_tests_test_counter_machine_blocks[0])
+    dj_internal_tests_test_counter_machine_blocks,
+    sizeof(dj_internal_tests_test_counter_machine_blocks) /
+        sizeof(dj_internal_tests_test_counter_machine_blocks[0])
 };
 
 // d_tests_test_counter_machine_spec
@@ -111,7 +114,7 @@ D_STATIC_INLINE
 const struct dj_test_module_spec*
 d_tests_test_counter_machine_spec(void)
 {
-    return &d_tests_test_counter_machine_module;
+    return &dj_internal_tests_test_counter_machine_module;
 }
 
 #endif  // DTEST_SPEC_MODE

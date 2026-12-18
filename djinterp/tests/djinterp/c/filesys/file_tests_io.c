@@ -17,7 +17,7 @@
 * path:      /tests/djinterp/c/filesys/file_tests_io.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.11.06
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 // std
@@ -36,7 +36,7 @@
  *****************************************************************************/
 
 static
-void d_fs_tests_io_desc_stdc(
+void d_internal_tests_fs_io_desc_stdc(
     struct dj_test_suite* _suite
 )
 {
@@ -72,7 +72,7 @@ void d_fs_tests_io_desc_stdc(
  *****************************************************************************/
 
 static
-void d_fs_tests_io_read_write(
+void d_internal_tests_fs_io_read_write(
     struct dj_test_suite* _suite
 )
 {
@@ -183,7 +183,7 @@ void d_fs_tests_io_read_write(
  *****************************************************************************/
 
 static
-void d_fs_tests_io_full(
+void d_internal_tests_fs_io_full(
     struct dj_test_suite* _suite
 )
 {
@@ -259,7 +259,7 @@ void d_fs_tests_io_full(
  *****************************************************************************/
 
 static
-void d_fs_tests_io_positional(
+void d_internal_tests_fs_io_positional(
     struct dj_test_suite* _suite
 )
 {
@@ -292,8 +292,8 @@ void d_fs_tests_io_positional(
         // four was demanding a guarantee d_file_pread_fd does not make - true at the
         // default chunk size, false at a chunk of 1.
         n = d_file_pread_fd(fd, buf, 4, 5);
-        at_offset = (n > 0) &&
-                    (n <= 4) &&
+        at_offset = (n > 0)   &&
+                    (n <= 4)  &&
                     (memcmp(buf, "5678", (size_t)n) == 0);
 
         // the position was never moved, so a plain read still starts at 0
@@ -389,7 +389,7 @@ void d_fs_tests_io_positional(
  *****************************************************************************/
 
 static
-void d_fs_tests_io_fread_all(
+void d_internal_tests_fs_io_fread_all(
     struct dj_test_suite* _suite
 )
 {
@@ -408,8 +408,8 @@ void d_fs_tests_io_fread_all(
     d_fs_test_path(path, sizeof(path), D_FS_TEST_FILE);
     size    = 0;
     content = d_file_read_all(path, &size);
-    correct = (content != NULL) &&
-              (size == expect) &&
+    correct = (content != NULL)  &&
+              (size == expect)   &&
               (memcmp(content, D_FS_TEST_CONTENT, expect) == 0);
     D_FS_CHECK(_suite, correct);
 #if D_CFG_FILE_READ_NUL_TERMINATE
@@ -456,7 +456,7 @@ void d_fs_tests_io_fread_all(
  *****************************************************************************/
 
 static
-void d_fs_tests_io_fread_all_stream(
+void d_internal_tests_fs_io_fread_all_stream(
     struct dj_test_suite* _suite
 )
 {
@@ -483,8 +483,8 @@ void d_fs_tests_io_fread_all_stream(
         d_file_close_stream(file);
     }
 
-    correct = (content != NULL) &&
-              (size == expect) &&
+    correct = (content != NULL)  &&
+              (size == expect)   &&
               (memcmp(content, D_FS_TEST_CONTENT, expect) == 0);
     D_FS_CHECK(_suite, correct);
 
@@ -513,8 +513,8 @@ void d_fs_tests_io_fread_all_stream(
     }
 
     D_FS_CHECK(_suite,
-               (content != NULL) &&
-               (size == 6) &&
+               (content != NULL)  &&
+               (size == 6)        &&
                (memcmp(content, "abcdef", 6) == 0));
 
     if (content)
@@ -530,7 +530,7 @@ void d_fs_tests_io_fread_all_stream(
  *****************************************************************************/
 
 static
-void d_fs_tests_io_fread_all_into(
+void d_internal_tests_fs_io_fread_all_into(
     struct dj_test_suite* _suite
 )
 {
@@ -584,7 +584,7 @@ void d_fs_tests_io_fread_all_into(
  *****************************************************************************/
 
 static
-void d_fs_tests_io_fwrite_all(
+void d_internal_tests_fs_io_fwrite_all(
     struct dj_test_suite* _suite
 )
 {
@@ -602,8 +602,8 @@ void d_fs_tests_io_fwrite_all(
     read_back = (char*)d_file_read_all(path, &size);
     D_FS_CHECK(_suite, rc == 0);
     D_FS_CHECK(_suite,
-               (read_back != NULL) &&
-               (size == 13) &&
+               (read_back != NULL)  &&
+               (size == 13)         &&
                (memcmp(read_back, "first content", 13) == 0));
 
     if (read_back)
@@ -616,8 +616,8 @@ void d_fs_tests_io_fwrite_all(
     read_back = (char*)d_file_read_all(path, &size);
     D_FS_CHECK(_suite, rc == 0);
     D_FS_CHECK(_suite,
-               (read_back != NULL) &&
-               (size == 3) &&
+               (read_back != NULL)  &&
+               (size == 3)          &&
                (memcmp(read_back, "new", 3) == 0));
 
     if (read_back)
@@ -679,7 +679,7 @@ void d_fs_tests_io_fwrite_all(
  *****************************************************************************/
 
 static
-void d_fs_tests_io_fappend_all(
+void d_internal_tests_fs_io_fappend_all(
     struct dj_test_suite* _suite
 )
 {
@@ -698,8 +698,8 @@ void d_fs_tests_io_fappend_all(
     read_back = (char*)d_file_read_all(path, &size);
     D_FS_CHECK(_suite, rc == 0);
     D_FS_CHECK(_suite,
-               (read_back != NULL) &&
-               (size == 11) &&
+               (read_back != NULL)  &&
+               (size == 11)         &&
                (memcmp(read_back, "Hello World", 11) == 0));
 
     if (read_back)
@@ -744,18 +744,18 @@ void d_fs_tests_io(
     d_test_suite_module(_suite, "IV. file_io");
 
 #if D_FILE_BACKEND_IS_STDC
-    d_fs_tests_io_desc_stdc(_suite);
+    d_internal_tests_fs_io_desc_stdc(_suite);
 #else
-    d_fs_tests_io_read_write(_suite);
-    d_fs_tests_io_full(_suite);
-    d_fs_tests_io_positional(_suite);
+    d_internal_tests_fs_io_read_write(_suite);
+    d_internal_tests_fs_io_full(_suite);
+    d_internal_tests_fs_io_positional(_suite);
 #endif
 
-    d_fs_tests_io_fread_all(_suite);
-    d_fs_tests_io_fread_all_stream(_suite);
-    d_fs_tests_io_fread_all_into(_suite);
-    d_fs_tests_io_fwrite_all(_suite);
-    d_fs_tests_io_fappend_all(_suite);
+    d_internal_tests_fs_io_fread_all(_suite);
+    d_internal_tests_fs_io_fread_all_stream(_suite);
+    d_internal_tests_fs_io_fread_all_into(_suite);
+    d_internal_tests_fs_io_fwrite_all(_suite);
+    d_internal_tests_fs_io_fappend_all(_suite);
 
     return;
 }
@@ -769,11 +769,11 @@ void d_fs_tests_io(
  *****************************************************************************/
 
 /*
-d_tests_file_read_write
+d_internal_tests_file_read_write
   Tests d_file_read_fd / d_file_write_fd and their _full forms.
 */
 static
-bool d_tests_file_read_write(struct dj_test_suite* _suite)
+bool d_internal_tests_file_read_write(struct dj_test_suite* _suite)
 {
     char                  path[D_TEST_FILE_PATH_BUF];
     char                  write_buf[] = "Test data for read/write";
@@ -870,7 +870,7 @@ bool d_tests_file_read_write(struct dj_test_suite* _suite)
 }
 
 /*
-d_tests_file_fread_all
+d_internal_tests_file_fread_all
   Tests d_file_read_all.
   Tests the following:
   - reads a whole file, reporting payload bytes only
@@ -878,7 +878,7 @@ d_tests_file_fread_all
   - reads an UNSIZED source (the /proc case) rather than returning empty
 */
 static
-bool d_tests_file_fread_all(struct dj_test_suite* _suite)
+bool d_internal_tests_file_fread_all(struct dj_test_suite* _suite)
 {
     char                  path[D_TEST_FILE_PATH_BUF];
     void*                 content;
@@ -930,11 +930,11 @@ bool d_tests_file_fread_all(struct dj_test_suite* _suite)
 }
 
 /*
-d_tests_file_fwrite_all
+d_internal_tests_file_fwrite_all
   Tests d_file_write_all and d_file_append_all.
 */
 static
-bool d_tests_file_fwrite_all(struct dj_test_suite* _suite)
+bool d_internal_tests_file_fwrite_all(struct dj_test_suite* _suite)
 {
     char                  path[D_TEST_FILE_PATH_BUF];
     char*                 back;
@@ -1021,11 +1021,11 @@ bool d_tests_file_fwrite_all(struct dj_test_suite* _suite)
 }
 
 /*
-d_tests_file_fread_all_into
+d_internal_tests_file_fread_all_into
   Tests d_file_read_all_into - the no-allocation form.
 */
 static
-bool d_tests_file_fread_all_into(struct dj_test_suite* _suite)
+bool d_internal_tests_file_fread_all_into(struct dj_test_suite* _suite)
 {
     char                  path[D_TEST_FILE_PATH_BUF];
     char                  buf[128];
@@ -1076,10 +1076,10 @@ bool d_tests_file_io_all(struct dj_test_suite* _suite)
 {
     d_test_suite_block(_suite, "IV. file_io");
 
-    d_tests_file_read_write(_suite);
-    d_tests_file_fread_all(_suite);
-    d_tests_file_fwrite_all(_suite);
-    d_tests_file_fread_all_into(_suite);
+    d_internal_tests_file_read_write(_suite);
+    d_internal_tests_file_fread_all(_suite);
+    d_internal_tests_file_fwrite_all(_suite);
+    d_internal_tests_file_fread_all_into(_suite);
 
     return true;
 }

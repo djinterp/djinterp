@@ -12,7 +12,7 @@
 * path:      /src/djinterp/modules/net/c/sftp/sftp_client.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/sftp/sftp_client.h"  // corresponding header
 // std
@@ -70,7 +70,7 @@ static const uint64_t PACKET_ROOM = 1024u;
  */
 D_STATIC
 enum dj_sftp_error
-d_sftp_internal_client_failed(
+d_internal_client_failed(
     struct dj_sftp_client* _client,
     enum dj_net_error      _error
 )
@@ -153,8 +153,8 @@ d_sftp_internal_client_receive(
         // nothing arrived: the stream's end, or its failure
         if (result.count == 0u)
         {
-            return d_sftp_internal_client_failed(_client,
-                                                 result.error);
+            return d_internal_client_failed(_client,
+                                            result.error);
         }
 
         _client->buffer_end += result.count;
@@ -162,14 +162,14 @@ d_sftp_internal_client_receive(
 }
 
 /*
-d_sftp_internal_client_begin
+d_internal_client_begin
   File-local: starts a request in the emptied writer, under the next id.
 Ids run from 1 and wrap back to 1, so a reply can never be mistaken for one
 to a request long gone: no more than a pipeline's worth are outstanding.
 */
 D_STATIC
 bool
-d_sftp_internal_client_begin(
+d_internal_client_begin(
     struct dj_sftp_client* _client,
     uint8_t                _type,
     uint32_t*              _out_id,
@@ -205,7 +205,7 @@ d_sftp_internal_client_begin(
  */
 D_STATIC
 enum dj_sftp_error
-d_sftp_internal_client_send(
+d_internal_client_send(
     struct dj_sftp_client* _client,
     bool                   _built,
     size_t                 _mark
@@ -227,8 +227,8 @@ d_sftp_internal_client_send(
                                                       NULL);
 
     return (written == D_NET_OK) ? D_SFTP_OK
-                                 : d_sftp_internal_client_failed(_client,
-                                                                 written);
+                                 : d_internal_client_failed(_client,
+                                                            written);
 }
 
 /**
@@ -245,7 +245,7 @@ d_sftp_internal_client_send(
  */
 D_STATIC
 enum dj_sftp_error
-d_sftp_internal_client_reply(
+d_internal_client_reply(
     struct dj_sftp_client* _client,
     uint32_t               _id,
     struct dj_sftp_packet* _out
@@ -319,15 +319,15 @@ d_sftp_internal_client_status(
  */
 D_STATIC
 enum dj_sftp_error
-d_sftp_internal_client_done(
+d_internal_client_done(
     struct dj_sftp_client* _client,
     uint32_t               _id
 )
 {
     struct dj_sftp_packet    packet = { 0u, 0u, { NULL, 0u, 0u, false } };
-    const enum dj_sftp_error error  = d_sftp_internal_client_reply(_client,
-                                                                   _id,
-                                                                   &packet);
+    const enum dj_sftp_error error  = d_internal_client_reply(_client,
+                                                              _id,
+                                                              &packet);
 
     return (error != D_SFTP_OK) ? error
                                 : d_sftp_internal_client_status(_client,
@@ -350,16 +350,16 @@ d_sftp_internal_client_done(
  */
 D_STATIC
 enum dj_sftp_error
-d_sftp_internal_client_answer(
+d_internal_client_answer(
     struct dj_sftp_client* _client,
     uint32_t               _id,
     uint8_t                _type,
     struct dj_sftp_packet* _out
 )
 {
-    enum dj_sftp_error error = d_sftp_internal_client_reply(_client,
-                                                            _id,
-                                                            _out);
+    enum dj_sftp_error error = d_internal_client_reply(_client,
+                                                       _id,
+                                                       _out);
 
     // a failure, or the reply asked for
     if ( (error != D_SFTP_OK) ||
@@ -391,7 +391,7 @@ d_sftp_internal_client_answer(
  */
 D_STATIC
 enum dj_sftp_error
-d_sftp_internal_client_path(
+d_internal_client_path(
     struct dj_sftp_client* _client,
     uint8_t                _type,
     const char*            _path,
@@ -399,16 +399,16 @@ d_sftp_internal_client_path(
 )
 {
     size_t     mark  = 0u;
-    const bool built = ( (d_sftp_internal_client_begin(_client,
-                                                       _type,
-                                                       _out_id,
-                                                       &mark)) &&
+    const bool built = ( (d_internal_client_begin(_client,
+                                                  _type,
+                                                  _out_id,
+                                                  &mark)) &&
                          (d_ssh_write_cstring(&_client->writer,
                                               _path)) );
 
-    return d_sftp_internal_client_send(_client,
-                                       built,
-                                       mark);
+    return d_internal_client_send(_client,
+                                  built,
+                                  mark);
 }
 
 /**
@@ -428,7 +428,7 @@ d_sftp_internal_client_path(
  */
 D_STATIC
 enum dj_sftp_error
-d_sftp_internal_client_path_attributes(
+d_internal_client_path_attributes(
     struct dj_sftp_client*           _client,
     uint8_t                          _type,
     const char*                      _path,
@@ -437,18 +437,18 @@ d_sftp_internal_client_path_attributes(
 )
 {
     size_t     mark  = 0u;
-    const bool built = ( (d_sftp_internal_client_begin(_client,
-                                                       _type,
-                                                       _out_id,
-                                                       &mark))       &&
+    const bool built = ( (d_internal_client_begin(_client,
+                                                  _type,
+                                                  _out_id,
+                                                  &mark))  &&
                          (d_ssh_write_cstring(&_client->writer,
-                                              _path))                &&
+                                              _path))      &&
                          (d_sftp_write_attributes(&_client->writer,
                                                   _attributes)) );
 
-    return d_sftp_internal_client_send(_client,
-                                       built,
-                                       mark);
+    return d_internal_client_send(_client,
+                                  built,
+                                  mark);
 }
 
 /**
@@ -469,7 +469,7 @@ d_sftp_internal_client_path_attributes(
  */
 D_STATIC
 enum dj_sftp_error
-d_sftp_internal_client_handle_request(
+d_internal_client_handle_request(
     struct dj_sftp_client*       _client,
     uint8_t                      _type,
     const char*                  _extension,
@@ -478,20 +478,20 @@ d_sftp_internal_client_handle_request(
 )
 {
     size_t     mark  = 0u;
-    const bool built = ( (d_sftp_internal_client_begin(_client,
-                                                       _type,
-                                                       _out_id,
-                                                       &mark))         &&
+    const bool built = ( (d_internal_client_begin(_client,
+                                                  _type,
+                                                  _out_id,
+                                                  &mark))       &&
                          ( (!_extension) ||
                            (d_ssh_write_cstring(&_client->writer,
-                                                _extension)) )         &&
+                                                _extension)) )  &&
                          (d_ssh_write_string(&_client->writer,
                                              _handle->bytes,
                                              _handle->length)) );
 
-    return d_sftp_internal_client_send(_client,
-                                       built,
-                                       mark);
+    return d_internal_client_send(_client,
+                                  built,
+                                  mark);
 }
 
 /*
@@ -508,21 +508,21 @@ d_sftp_internal_client_read_request(
 )
 {
     size_t     mark  = 0u;
-    const bool built = ( (d_sftp_internal_client_begin(_client,
-                                                       D_SFTP_FXP_READ,
-                                                       _out_id,
-                                                       &mark))      &&
+    const bool built = ( (d_internal_client_begin(_client,
+                                                  D_SFTP_FXP_READ,
+                                                  _out_id,
+                                                  &mark))       &&
                          (d_ssh_write_string(&_client->writer,
                                              _handle->bytes,
-                                             _handle->length))      &&
+                                             _handle->length))  &&
                          (d_ssh_write_uint64(&_client->writer,
-                                             _offset))              &&
+                                             _offset))          &&
                          (d_ssh_write_uint32(&_client->writer,
                                              _length)) );
 
-    return d_sftp_internal_client_send(_client,
-                                       built,
-                                       mark);
+    return d_internal_client_send(_client,
+                                  built,
+                                  mark);
 }
 
 /*
@@ -539,22 +539,22 @@ d_sftp_internal_client_write_request(
 )
 {
     size_t     mark  = 0u;
-    const bool built = ( (d_sftp_internal_client_begin(_client,
-                                                       D_SFTP_FXP_WRITE,
-                                                       _out_id,
-                                                       &mark))      &&
+    const bool built = ( (d_internal_client_begin(_client,
+                                                  D_SFTP_FXP_WRITE,
+                                                  _out_id,
+                                                  &mark))       &&
                          (d_ssh_write_string(&_client->writer,
                                              _handle->bytes,
-                                             _handle->length))      &&
+                                             _handle->length))  &&
                          (d_ssh_write_uint64(&_client->writer,
-                                             _offset))              &&
+                                             _offset))          &&
                          (d_ssh_write_string(&_client->writer,
                                              _data.data,
                                              _data.size)) );
 
-    return d_sftp_internal_client_send(_client,
-                                       built,
-                                       mark);
+    return d_internal_client_send(_client,
+                                  built,
+                                  mark);
 }
 
 /**
@@ -570,7 +570,7 @@ d_sftp_internal_client_write_request(
  */
 D_STATIC
 enum dj_sftp_error
-d_sftp_internal_client_handle(
+d_internal_client_handle(
     struct dj_sftp_client* _client,
     uint32_t               _id,
     struct dj_sftp_handle* _out
@@ -578,10 +578,10 @@ d_sftp_internal_client_handle(
 {
     struct dj_sftp_packet    packet = { 0u, 0u, { NULL, 0u, 0u, false } };
     const enum dj_sftp_error error  =
-        d_sftp_internal_client_answer(_client,
-                                      _id,
-                                      D_SFTP_FXP_HANDLE,
-                                      &packet);
+        d_internal_client_answer(_client,
+                                 _id,
+                                 D_SFTP_FXP_HANDLE,
+                                 &packet);
 
     return (error != D_SFTP_OK) ? error
                                 : d_sftp_read_handle(&packet.body,
@@ -601,18 +601,17 @@ d_sftp_internal_client_handle(
  */
 D_STATIC
 enum dj_sftp_error
-d_sftp_internal_client_attributes(
+d_internal_client_attributes(
     struct dj_sftp_client*     _client,
     uint32_t                   _id,
     struct dj_sftp_attributes* _out
 )
 {
     struct dj_sftp_packet packet = { 0u, 0u, { NULL, 0u, 0u, false } };
-    enum dj_sftp_error    error  =
-        d_sftp_internal_client_answer(_client,
-                                      _id,
-                                      D_SFTP_FXP_ATTRS,
-                                      &packet);
+    enum dj_sftp_error    error  = d_internal_client_answer(_client,
+                                                            _id,
+                                                            D_SFTP_FXP_ATTRS,
+                                                            &packet);
 
     // one record, and nothing after it
     if ( (error == D_SFTP_OK) &&
@@ -643,7 +642,7 @@ d_sftp_internal_client_attributes(
  */
 D_STATIC
 enum dj_sftp_error
-d_sftp_internal_client_single_name(
+d_internal_client_single_name(
     struct dj_sftp_client* _client,
     uint32_t               _id,
     char*                  _out,
@@ -653,11 +652,10 @@ d_sftp_internal_client_single_name(
     struct dj_sftp_packet packet = { 0u, 0u, { NULL, 0u, 0u, false } };
     struct dj_sftp_name   name   = { 0 };
     uint32_t              count  = 0u;
-    enum dj_sftp_error    error  =
-        d_sftp_internal_client_answer(_client,
-                                      _id,
-                                      D_SFTP_FXP_NAME,
-                                      &packet);
+    enum dj_sftp_error    error  = d_internal_client_answer(_client,
+                                                            _id,
+                                                            D_SFTP_FXP_NAME,
+                                                            &packet);
 
     memset(&name,
            0,
@@ -666,10 +664,10 @@ d_sftp_internal_client_single_name(
     // exactly one entry, and nothing after it
     if ( (error == D_SFTP_OK) &&
          ( (!d_ssh_read_uint32(&packet.body,
-                               &count))                      ||
-           (count != 1u)                                     ||
+                               &count))            ||
+           (count != 1u)                           ||
            (d_sftp_read_name(&packet.body,
-                             &name) != D_SFTP_OK)            ||
+                             &name) != D_SFTP_OK)  ||
            (!d_ssh_reader_done(&packet.body)) ) )
     {
         error = D_SFTP_ERROR_PROTOCOL;
@@ -713,8 +711,8 @@ d_sftp_internal_client_ready(
 )
 {
     // parameter validation
-    if ( (!_client) ||
-         (!_first)  ||
+    if ( (!_client)  ||
+         (!_first)   ||
          (!_second) )
     {
         return D_SFTP_ERROR_INVALID_ARGUMENT;
@@ -724,13 +722,13 @@ d_sftp_internal_client_ready(
 }
 
 /*
-d_sftp_internal_attributes_ok
+d_internal_attributes_ok
   File-local: reports whether attributes can be sent: none at all, or a
 record flagging only fields version 3 defines.
 */
 D_STATIC
 bool
-d_sftp_internal_attributes_ok(
+d_internal_attributes_ok(
     const struct dj_sftp_attributes* _attributes
 )
 {
@@ -744,13 +742,13 @@ d_sftp_internal_attributes_ok(
 }
 
 /*
-d_sftp_internal_chunk
+d_internal_chunk
   File-local: the chunk size a stated limit allows: the limit, capped at
 D_SFTP_CHUNK_MAX; D_SFTP_CHUNK_SIZE where the server states none.
 */
 D_STATIC
 uint32_t
-d_sftp_internal_chunk(
+d_internal_chunk(
     uint64_t _limit
 )
 {
@@ -764,13 +762,13 @@ d_sftp_internal_chunk(
 }
 
 /*
-d_sftp_internal_packet_cap
+d_internal_packet_cap
   File-local: tightens a data limit so a chunk and PACKET_ROOM fit the
 server's packet limit, where it states one.
 */
 D_STATIC
 uint64_t
-d_sftp_internal_packet_cap(
+d_internal_packet_cap(
     uint64_t _data_limit,
     uint64_t _packet_limit
 )
@@ -799,7 +797,7 @@ d_sftp_internal_packet_cap(
  */
 D_STATIC
 enum dj_sftp_error
-d_sftp_internal_client_limits(
+d_internal_client_limits(
     struct dj_sftp_client* _client
 )
 {
@@ -808,23 +806,23 @@ d_sftp_internal_client_limits(
     uint32_t              id     = 0u;
     size_t                mark   = 0u;
     const bool            built  =
-        ( (d_sftp_internal_client_begin(_client,
-                                        D_SFTP_FXP_EXTENDED,
-                                        &id,
-                                        &mark)) &&
+        ( (d_internal_client_begin(_client,
+                                   D_SFTP_FXP_EXTENDED,
+                                   &id,
+                                   &mark)) &&
           (d_ssh_write_cstring(&_client->writer,
                                "limits@openssh.com")) );
-    enum dj_sftp_error    error  = d_sftp_internal_client_send(_client,
-                                                               built,
-                                                               mark);
+    enum dj_sftp_error    error  = d_internal_client_send(_client,
+                                                          built,
+                                                          mark);
 
     // the reply, and the limits in it
     if (error == D_SFTP_OK)
     {
-        error = d_sftp_internal_client_answer(_client,
-                                              id,
-                                              D_SFTP_FXP_EXTENDED_REPLY,
-                                              &packet);
+        error = d_internal_client_answer(_client,
+                                         id,
+                                         D_SFTP_FXP_EXTENDED_REPLY,
+                                         &packet);
     }
 
     if (error == D_SFTP_OK)
@@ -847,11 +845,11 @@ d_sftp_internal_client_limits(
     }
 
     _client->read_size  =
-        d_sftp_internal_chunk(d_sftp_internal_packet_cap(limits.read_length,
-                                                         limits.packet_length));
+        d_internal_chunk(d_internal_packet_cap(limits.read_length,
+                                               limits.packet_length));
     _client->write_size =
-        d_sftp_internal_chunk(d_sftp_internal_packet_cap(limits.write_length,
-                                                         limits.packet_length));
+        d_internal_chunk(d_internal_packet_cap(limits.write_length,
+                                               limits.packet_length));
 
     return D_SFTP_OK;
 }
@@ -871,7 +869,7 @@ d_sftp_internal_client_limits(
  */
 D_STATIC
 enum dj_sftp_error
-d_sftp_internal_client_handshake(
+d_internal_client_handshake(
     struct dj_sftp_client* _client
 )
 {
@@ -885,9 +883,9 @@ d_sftp_internal_client_handshake(
                                                    D_SFTP_FXP_INIT,
                                                    D_SFTP_VERSION,
                                                    &mark);
-    enum dj_sftp_error error = d_sftp_internal_client_send(_client,
-                                                           built,
-                                                           mark);
+    enum dj_sftp_error error = d_internal_client_send(_client,
+                                                      built,
+                                                      mark);
 
     // the server's VERSION
     if (error == D_SFTP_OK)
@@ -920,7 +918,7 @@ d_sftp_internal_client_handshake(
     if ( (error == D_SFTP_OK) &&
          ((_client->extensions & D_SFTP_EXT_LIMITS) != 0u) )
     {
-        error = d_sftp_internal_client_limits(_client);
+        error = d_internal_client_limits(_client);
     }
 
     _client->version = D_SFTP_VERSION;
@@ -1045,7 +1043,7 @@ d_sftp_client_open_connection(
     _client->net_error         = D_NET_OK;
     _client->ssh_status        = D_SSH_OK;
 
-    const enum dj_sftp_error error = d_sftp_internal_client_handshake(_client);
+    const enum dj_sftp_error error = d_internal_client_handshake(_client);
 
     // a failed exchange leaves the client closed; the channel is the
     // caller's to release, or d_sftp_client_open()'s
@@ -1152,17 +1150,17 @@ d_sftp_client_realpath(
 
     if (error == D_SFTP_OK)
     {
-        error = d_sftp_internal_client_path(_client,
-                                            D_SFTP_FXP_REALPATH,
-                                            _path,
-                                            &id);
+        error = d_internal_client_path(_client,
+                                       D_SFTP_FXP_REALPATH,
+                                       _path,
+                                       &id);
     }
 
     return (error != D_SFTP_OK) ? error
-                                : d_sftp_internal_client_single_name(_client,
-                                                                     id,
-                                                                     _out,
-                                                                     _capacity);
+                                : d_internal_client_single_name(_client,
+                                                                id,
+                                                                _out,
+                                                                _capacity);
 }
 
 /*
@@ -1183,16 +1181,16 @@ d_sftp_client_stat(
 
     if (error == D_SFTP_OK)
     {
-        error = d_sftp_internal_client_path(_client,
-                                            D_SFTP_FXP_STAT,
-                                            _path,
-                                            &id);
+        error = d_internal_client_path(_client,
+                                       D_SFTP_FXP_STAT,
+                                       _path,
+                                       &id);
     }
 
     return (error != D_SFTP_OK) ? error
-                                : d_sftp_internal_client_attributes(_client,
-                                                                    id,
-                                                                    _out);
+                                : d_internal_client_attributes(_client,
+                                                               id,
+                                                               _out);
 }
 
 /*
@@ -1213,16 +1211,16 @@ d_sftp_client_lstat(
 
     if (error == D_SFTP_OK)
     {
-        error = d_sftp_internal_client_path(_client,
-                                            D_SFTP_FXP_LSTAT,
-                                            _path,
-                                            &id);
+        error = d_internal_client_path(_client,
+                                       D_SFTP_FXP_LSTAT,
+                                       _path,
+                                       &id);
     }
 
     return (error != D_SFTP_OK) ? error
-                                : d_sftp_internal_client_attributes(_client,
-                                                                    id,
-                                                                    _out);
+                                : d_internal_client_attributes(_client,
+                                                               id,
+                                                               _out);
 }
 
 /*
@@ -1244,23 +1242,23 @@ d_sftp_client_setstat(
 
     // a record this version can send
     if ( (error == D_SFTP_OK) &&
-         (!d_sftp_internal_attributes_ok(_attributes)) )
+         (!d_internal_attributes_ok(_attributes)) )
     {
         error = D_SFTP_ERROR_INVALID_ARGUMENT;
     }
 
     if (error == D_SFTP_OK)
     {
-        error = d_sftp_internal_client_path_attributes(_client,
-                                                       D_SFTP_FXP_SETSTAT,
-                                                       _path,
-                                                       _attributes,
-                                                       &id);
+        error = d_internal_client_path_attributes(_client,
+                                                  D_SFTP_FXP_SETSTAT,
+                                                  _path,
+                                                  _attributes,
+                                                  &id);
     }
 
     return (error != D_SFTP_OK) ? error
-                                : d_sftp_internal_client_done(_client,
-                                                              id);
+                                : d_internal_client_done(_client,
+                                                         id);
 }
 
 /*
@@ -1280,15 +1278,15 @@ d_sftp_client_remove(
 
     if (error == D_SFTP_OK)
     {
-        error = d_sftp_internal_client_path(_client,
-                                            D_SFTP_FXP_REMOVE,
-                                            _path,
-                                            &id);
+        error = d_internal_client_path(_client,
+                                       D_SFTP_FXP_REMOVE,
+                                       _path,
+                                       &id);
     }
 
     return (error != D_SFTP_OK) ? error
-                                : d_sftp_internal_client_done(_client,
-                                                              id);
+                                : d_internal_client_done(_client,
+                                                         id);
 }
 
 /*
@@ -1311,8 +1309,8 @@ d_sftp_client_rename(
                                                             _to);
 
     // replacing needs the extension; version 3's RENAME refuses to
-    if ( (error == D_SFTP_OK) &&
-         (_replace)           &&
+    if ( (error == D_SFTP_OK)  &&
+         (_replace)            &&
          ((_client->extensions & D_SFTP_EXT_POSIX_RENAME) == 0u) )
     {
         error = D_SFTP_ERROR_UNSUPPORTED;
@@ -1323,26 +1321,26 @@ d_sftp_client_rename(
         const uint8_t type  = (_replace) ? D_SFTP_FXP_EXTENDED
                                          : D_SFTP_FXP_RENAME;
         const bool    built =
-            ( (d_sftp_internal_client_begin(_client,
-                                            type,
-                                            &id,
-                                            &mark))                       &&
+            ( (d_internal_client_begin(_client,
+                                       type,
+                                       &id,
+                                       &mark))                       &&
               ( (!_replace) ||
                 (d_ssh_write_cstring(&_client->writer,
-                                     "posix-rename@openssh.com")) )       &&
+                                     "posix-rename@openssh.com")) )  &&
               (d_ssh_write_cstring(&_client->writer,
-                                   _from))                                &&
+                                   _from))                           &&
               (d_ssh_write_cstring(&_client->writer,
                                    _to)) );
 
-        error = d_sftp_internal_client_send(_client,
-                                            built,
-                                            mark);
+        error = d_internal_client_send(_client,
+                                       built,
+                                       mark);
     }
 
     return (error != D_SFTP_OK) ? error
-                                : d_sftp_internal_client_done(_client,
-                                                              id);
+                                : d_internal_client_done(_client,
+                                                         id);
 }
 
 /*
@@ -1371,17 +1369,17 @@ d_sftp_client_readlink(
 
     if (error == D_SFTP_OK)
     {
-        error = d_sftp_internal_client_path(_client,
-                                            D_SFTP_FXP_READLINK,
-                                            _path,
-                                            &id);
+        error = d_internal_client_path(_client,
+                                       D_SFTP_FXP_READLINK,
+                                       _path,
+                                       &id);
     }
 
     return (error != D_SFTP_OK) ? error
-                                : d_sftp_internal_client_single_name(_client,
-                                                                     id,
-                                                                     _out,
-                                                                     _capacity);
+                                : d_internal_client_single_name(_client,
+                                                                id,
+                                                                _out,
+                                                                _capacity);
 }
 
 /*
@@ -1404,23 +1402,23 @@ d_sftp_client_symlink(
 
     if (error == D_SFTP_OK)
     {
-        const bool built = ( (d_sftp_internal_client_begin(_client,
-                                                           D_SFTP_FXP_SYMLINK,
-                                                           &id,
-                                                           &mark))   &&
+        const bool built = ( (d_internal_client_begin(_client,
+                                                      D_SFTP_FXP_SYMLINK,
+                                                      &id,
+                                                      &mark))  &&
                              (d_ssh_write_cstring(&_client->writer,
-                                                  _target))          &&
+                                                  _target))    &&
                              (d_ssh_write_cstring(&_client->writer,
                                                   _link)) );
 
-        error = d_sftp_internal_client_send(_client,
-                                            built,
-                                            mark);
+        error = d_internal_client_send(_client,
+                                       built,
+                                       mark);
     }
 
     return (error != D_SFTP_OK) ? error
-                                : d_sftp_internal_client_done(_client,
-                                                              id);
+                                : d_internal_client_done(_client,
+                                                         id);
 }
 
 /*
@@ -1441,23 +1439,23 @@ d_sftp_client_mkdir(
 
     // a record this version can send
     if ( (error == D_SFTP_OK) &&
-         (!d_sftp_internal_attributes_ok(_attributes)) )
+         (!d_internal_attributes_ok(_attributes)) )
     {
         error = D_SFTP_ERROR_INVALID_ARGUMENT;
     }
 
     if (error == D_SFTP_OK)
     {
-        error = d_sftp_internal_client_path_attributes(_client,
-                                                       D_SFTP_FXP_MKDIR,
-                                                       _path,
-                                                       _attributes,
-                                                       &id);
+        error = d_internal_client_path_attributes(_client,
+                                                  D_SFTP_FXP_MKDIR,
+                                                  _path,
+                                                  _attributes,
+                                                  &id);
     }
 
     return (error != D_SFTP_OK) ? error
-                                : d_sftp_internal_client_done(_client,
-                                                              id);
+                                : d_internal_client_done(_client,
+                                                         id);
 }
 
 /*
@@ -1477,15 +1475,15 @@ d_sftp_client_rmdir(
 
     if (error == D_SFTP_OK)
     {
-        error = d_sftp_internal_client_path(_client,
-                                            D_SFTP_FXP_RMDIR,
-                                            _path,
-                                            &id);
+        error = d_internal_client_path(_client,
+                                       D_SFTP_FXP_RMDIR,
+                                       _path,
+                                       &id);
     }
 
     return (error != D_SFTP_OK) ? error
-                                : d_sftp_internal_client_done(_client,
-                                                              id);
+                                : d_internal_client_done(_client,
+                                                         id);
 }
 
 /**
@@ -1503,7 +1501,7 @@ d_sftp_client_rmdir(
  */
 D_STATIC
 enum dj_sftp_error
-d_sftp_internal_client_entries(
+d_internal_client_entries(
     struct dj_sftp_client*       _client,
     const struct dj_sftp_handle* _handle,
     dj_sftp_entry_fn             _callback,
@@ -1514,19 +1512,19 @@ d_sftp_internal_client_entries(
     uint32_t              id     = 0u;
     uint32_t              count  = 0u;
     enum dj_sftp_error    error  =
-        d_sftp_internal_client_handle_request(_client,
-                                              D_SFTP_FXP_READDIR,
-                                              NULL,
-                                              _handle,
-                                              &id);
+        d_internal_client_handle_request(_client,
+                                         D_SFTP_FXP_READDIR,
+                                         NULL,
+                                         _handle,
+                                         &id);
 
     // a NAME, or the directory's end
     if (error == D_SFTP_OK)
     {
-        error = d_sftp_internal_client_answer(_client,
-                                              id,
-                                              D_SFTP_FXP_NAME,
-                                              &packet);
+        error = d_internal_client_answer(_client,
+                                         id,
+                                         D_SFTP_FXP_NAME,
+                                         &packet);
     }
 
     if ( (error == D_SFTP_OK) &&
@@ -1601,17 +1599,17 @@ d_sftp_client_list(
     // the directory's handle
     if (error == D_SFTP_OK)
     {
-        error = d_sftp_internal_client_path(_client,
-                                            D_SFTP_FXP_OPENDIR,
-                                            _path,
-                                            &id);
+        error = d_internal_client_path(_client,
+                                       D_SFTP_FXP_OPENDIR,
+                                       _path,
+                                       &id);
     }
 
     if (error == D_SFTP_OK)
     {
-        error = d_sftp_internal_client_handle(_client,
-                                              id,
-                                              &handle);
+        error = d_internal_client_handle(_client,
+                                         id,
+                                         &handle);
     }
 
     if (error != D_SFTP_OK)
@@ -1622,10 +1620,10 @@ d_sftp_client_list(
     // READDIR until the server reports the end
     do
     {
-        error = d_sftp_internal_client_entries(_client,
-                                               &handle,
-                                               _callback,
-                                               _context);
+        error = d_internal_client_entries(_client,
+                                          &handle,
+                                          _callback,
+                                          _context);
     } while (error == D_SFTP_OK);
 
     const enum dj_sftp_error closing = d_sftp_client_close_file(_client,
@@ -1666,33 +1664,33 @@ d_sftp_client_open_file(
     // flags and attributes this version can send
     if ( (error == D_SFTP_OK)                              &&
          ( ((_flags & ~known) != 0u) ||
-           (!d_sftp_internal_attributes_ok(_attributes)) ) )
+           (!d_internal_attributes_ok(_attributes)) ) )
     {
         error = D_SFTP_ERROR_INVALID_ARGUMENT;
     }
 
     if (error == D_SFTP_OK)
     {
-        const bool built = ( (d_sftp_internal_client_begin(_client,
-                                                           D_SFTP_FXP_OPEN,
-                                                           &id,
-                                                           &mark))       &&
+        const bool built = ( (d_internal_client_begin(_client,
+                                                      D_SFTP_FXP_OPEN,
+                                                      &id,
+                                                      &mark))  &&
                              (d_ssh_write_cstring(&_client->writer,
-                                                  _path))                &&
+                                                  _path))      &&
                              (d_ssh_write_uint32(&_client->writer,
-                                                 _flags))                &&
+                                                 _flags))      &&
                              (d_sftp_write_attributes(&_client->writer,
                                                       _attributes)) );
 
-        error = d_sftp_internal_client_send(_client,
-                                            built,
-                                            mark);
+        error = d_internal_client_send(_client,
+                                       built,
+                                       mark);
     }
 
     return (error != D_SFTP_OK) ? error
-                                : d_sftp_internal_client_handle(_client,
-                                                                id,
-                                                                _out);
+                                : d_internal_client_handle(_client,
+                                                           id,
+                                                           _out);
 }
 
 /*
@@ -1712,16 +1710,16 @@ d_sftp_client_close_file(
 
     if (error == D_SFTP_OK)
     {
-        error = d_sftp_internal_client_handle_request(_client,
-                                                      D_SFTP_FXP_CLOSE,
-                                                      NULL,
-                                                      _handle,
-                                                      &id);
+        error = d_internal_client_handle_request(_client,
+                                                 D_SFTP_FXP_CLOSE,
+                                                 NULL,
+                                                 _handle,
+                                                 &id);
     }
 
     return (error != D_SFTP_OK) ? error
-                                : d_sftp_internal_client_done(_client,
-                                                              id);
+                                : d_internal_client_done(_client,
+                                                         id);
 }
 
 /*
@@ -1773,10 +1771,10 @@ d_sftp_client_read(
     // DATA, or a status: EOF at the end of the file
     if (error == D_SFTP_OK)
     {
-        error = d_sftp_internal_client_answer(_client,
-                                              id,
-                                              D_SFTP_FXP_DATA,
-                                              &packet);
+        error = d_internal_client_answer(_client,
+                                         id,
+                                         D_SFTP_FXP_DATA,
+                                         &packet);
     }
 
     if ( (error == D_SFTP_OK) &&
@@ -1819,17 +1817,17 @@ d_sftp_client_fstat(
 
     if (error == D_SFTP_OK)
     {
-        error = d_sftp_internal_client_handle_request(_client,
-                                                      D_SFTP_FXP_FSTAT,
-                                                      NULL,
-                                                      _handle,
-                                                      &id);
+        error = d_internal_client_handle_request(_client,
+                                                 D_SFTP_FXP_FSTAT,
+                                                 NULL,
+                                                 _handle,
+                                                 &id);
     }
 
     return (error != D_SFTP_OK) ? error
-                                : d_sftp_internal_client_attributes(_client,
-                                                                    id,
-                                                                    _out);
+                                : d_internal_client_attributes(_client,
+                                                               id,
+                                                               _out);
 }
 
 /*
@@ -1856,14 +1854,14 @@ d_sftp_client_fsync(
 
     if (error == D_SFTP_OK)
     {
-        error = d_sftp_internal_client_handle_request(_client,
-                                                      D_SFTP_FXP_EXTENDED,
-                                                      "fsync@openssh.com",
-                                                      _handle,
-                                                      &id);
+        error = d_internal_client_handle_request(_client,
+                                                 D_SFTP_FXP_EXTENDED,
+                                                 "fsync@openssh.com",
+                                                 _handle,
+                                                 &id);
     }
 
     return (error != D_SFTP_OK) ? error
-                                : d_sftp_internal_client_done(_client,
-                                                              id);
+                                : d_internal_client_done(_client,
+                                                         id);
 }

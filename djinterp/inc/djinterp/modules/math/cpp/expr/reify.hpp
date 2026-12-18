@@ -60,14 +60,15 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own: it compiles from C++11, as the run-time language does, and
-* is empty below it. Integral constants are exact below 2^53 (S458).
+*   None: no knob of its own changes it. It compiles from C++11, as the run-time
+* language does, and is empty below it. Integral constants are exact below 2^53
+* (S458).
 *
 *
 * path:      /inc/djinterp/modules/math/cpp/expr/reify.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -155,9 +156,9 @@ NS_INTERNAL
         const Float limit = static_cast<Float>(9007199254740992.0);
 
         // an integer below 2^53, -0 apart
-        if ( (_x > -limit) &&
-             (_x < limit)  &&
-             (_x == static_cast<Float>(static_cast<long long>(_x))) &&
+        if ( (_x > -limit)                                           &&
+             (_x < limit)                                            &&
+             (_x == static_cast<Float>(static_cast<long long>(_x)))  &&
              (!( (_x == static_cast<Float>(0)) && (std::signbit(_x)) )) )
         {
             return value(static_cast<long long>(_x));

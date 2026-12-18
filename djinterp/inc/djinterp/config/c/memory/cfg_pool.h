@@ -357,14 +357,14 @@ TABLE OF CONTENTS
     !D_CFG_IS_OFF(D_CFG_POOL_GENERATIONAL)
 #   error "D_CFG_POOL_GENERATIONAL must be 0 or 1"
 #endif
-#if ( (D_CFG_NORM(D_CFG_POOL_INDEX_BITS) != 16) &&                            \
-      (D_CFG_NORM(D_CFG_POOL_INDEX_BITS) != 32) &&                            \
+#if ( (D_CFG_NORM(D_CFG_POOL_INDEX_BITS) != 16)  &&                           \
+      (D_CFG_NORM(D_CFG_POOL_INDEX_BITS) != 32)  &&                           \
       (D_CFG_NORM(D_CFG_POOL_INDEX_BITS) != 64) )
 #   error "D_CFG_POOL_INDEX_BITS must be 16, 32 or 64"
 #endif
-#if ( (D_CFG_NORM(D_CFG_POOL_GENERATION_BITS) != 8)  &&                       \
-      (D_CFG_NORM(D_CFG_POOL_GENERATION_BITS) != 16) &&                       \
-      (D_CFG_NORM(D_CFG_POOL_GENERATION_BITS) != 32) &&                       \
+#if ( (D_CFG_NORM(D_CFG_POOL_GENERATION_BITS) != 8)   &&                      \
+      (D_CFG_NORM(D_CFG_POOL_GENERATION_BITS) != 16)  &&                      \
+      (D_CFG_NORM(D_CFG_POOL_GENERATION_BITS) != 32)  &&                      \
       (D_CFG_NORM(D_CFG_POOL_GENERATION_BITS) != 64) )
 #   error "D_CFG_POOL_GENERATION_BITS must be 8, 16, 32 or 64"
 #endif

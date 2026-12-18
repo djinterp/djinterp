@@ -111,13 +111,13 @@ bool tests_workbench_refusals()
 
         const wb::DRefusal said = wb::refusal_of(run);
 
-        if ( (verdict.m_ok)                                   ||
-             (!run.m_read_ok)                                 ||
-             (run.m_built)                                    ||
-             (run.m_build_error != verdict.m_error)             ||
-             (run.m_recognition.m_ran)                          ||
-             (!has(wb::headline(run), verdict.m_error))       ||
-             (said.m_line != 0)                               ||
+        if ( (verdict.m_ok)                              ||
+             (!run.m_read_ok)                            ||
+             (run.m_built)                               ||
+             (run.m_build_error != verdict.m_error)      ||
+             (run.m_recognition.m_ran)                   ||
+             (!has(wb::headline(run), verdict.m_error))  ||
+             (said.m_line != 0)                          ||
              (said.m_sentence != wb::headline(run)) )
         {
             return false;
@@ -164,8 +164,8 @@ bool tests_workbench_refusals()
              (unread.m_build_error.empty())                    &&
              (has(unread.m_read_error, "the reader stopped"))  &&
              (!unread.m_built)                                 &&
-             (found != std::string::npos)                    &&
-             (at.first == 2)                                 &&
+             (found != std::string::npos)                      &&
+             (at.first == 2)                                   &&
              (placed.m_line == at.first)                       &&
              (placed.m_column == at.second)                    &&
              (placed.m_sentence == without)                    &&
@@ -205,9 +205,9 @@ bool tests_workbench_parity()
                            ? vp::DFrontend::ebnf
                            : vp::DFrontend::metacircular).m_ok;
 
-        if ( (!loaded)                                              ||
-             (!run.m_built)                                           ||
-             (disassembly(run.m_program) != judge.disassembly())      ||
+        if ( (!loaded)                                            ||
+             (!run.m_built)                                       ||
+             (disassembly(run.m_program) != judge.disassembly())  ||
              (!run.m_recognition.m_matched) )
         {
             return false;
@@ -247,12 +247,12 @@ bool tests_workbench_failure()
         wb::execute(1, request("notation", SUMS, "12+3-*45"));
     const wb::DParsePass& pass = failed.m_recognition;
 
-    if ( (pass.m_matched)                              ||
-         (pass.m_far.m_offset != 5)                      ||
-         (pass.m_far.m_stack.empty())                    ||
-         (pass.m_far.m_stack.back() != "Term")           ||
-         (pass.m_far.m_expected.empty())                 ||
-         (pass.m_matches.empty())                      ||
+    if ( (pass.m_matched)                       ||
+         (pass.m_far.m_offset != 5)             ||
+         (pass.m_far.m_stack.empty())           ||
+         (pass.m_far.m_stack.back() != "Term")  ||
+         (pass.m_far.m_expected.empty())        ||
+         (pass.m_matches.empty())               ||
          (!has(wb::headline(failed), "column 6")) )
     {
         return false;
@@ -263,8 +263,8 @@ bool tests_workbench_failure()
 
     const wb::DRunRecord loops = wb::execute(1, looping);
 
-    if ( (loops.m_recognition.m_matched)                       ||
-         (loops.m_recognition.m_error != "step limit")         ||
+    if ( (loops.m_recognition.m_matched)                ||
+         (loops.m_recognition.m_error != "step limit")  ||
          (!has(wb::headline(loops), "step limit of 500")) )
     {
         return false;
@@ -275,11 +275,11 @@ bool tests_workbench_failure()
 
     const wb::DRunRecord unseen = wb::execute(1, blind);
 
-    return ( (unseen.m_recognition.m_ran)                &&
-             (!unseen.m_recognition.m_matched)           &&
-             (unseen.m_recognition.m_trace.empty())      &&
-             (unseen.m_recognition.m_far.m_offset < 0)     &&
-             (!unseen.m_heat)                          &&
+    return ( (unseen.m_recognition.m_ran)               &&
+             (!unseen.m_recognition.m_matched)          &&
+             (unseen.m_recognition.m_trace.empty())     &&
+             (unseen.m_recognition.m_far.m_offset < 0)  &&
+             (!unseen.m_heat)                           &&
              (!wb::part_listing(unseen, "heat").m_note.empty()) );
 }
 
@@ -340,8 +340,8 @@ bool tests_workbench_reading()
         }
 
         more = ( (more) ||
-                 ( (row[1] == "NAME") &&
-                   (row[2] == "2:1")  &&
+                 ( (row[1] == "NAME")  &&
+                   (row[2] == "2:1")   &&
                    (row[3] == "More") ) );
         term = ( (term) ||
                  ( (row[1] == "REF")  &&
@@ -349,16 +349,16 @@ bool tests_workbench_reading()
                    (row[3] == "Term") ) );
     }
 
-    return ( (loaded)                                                 &&
+    return ( (loaded)                                                   &&
              (read.m_read_ok)                                           &&
-             (read.m_reading.m_steps > wb::DRunRequest().m_step_limit)      &&
+             (read.m_reading.m_steps > wb::DRunRequest().m_step_limit)  &&
              (read.m_built)                                             &&
-             (read.m_recognition.m_matched)                               &&
+             (read.m_recognition.m_matched)                             &&
              (disassembly(read.m_program) == judge.disassembly())       &&
              (stopped.m_read_ok)                                        &&
-             (!stopped.m_recognition.m_matched)                           &&
-             (stopped.m_recognition.m_error == "step limit")              &&
-             (more)                                                   &&
+             (!stopped.m_recognition.m_matched)                         &&
+             (stopped.m_recognition.m_error == "step limit")            &&
+             (more)                                                     &&
              (term) );
 }
 
@@ -386,11 +386,11 @@ bool tests_workbench_heat()
 
     const wb::DHeatSpace& heat = *run.m_heat;
 
-    if ( (heat.m_touched != 56u)                              ||
-         (heat.m_revisits != 7350u)                           ||
-         (heat.m_max_entries != 540u)                         ||
-         (heat.m_hot_row < 0)                                 ||
-         (heat.m_rows[static_cast<std::size_t>(heat.m_hot_row)] != "Atom") ||
+    if ( (heat.m_touched != 56u)                                            ||
+         (heat.m_revisits != 7350u)                                         ||
+         (heat.m_max_entries != 540u)                                       ||
+         (heat.m_hot_row < 0)                                               ||
+         (heat.m_rows[static_cast<std::size_t>(heat.m_hot_row)] != "Atom")  ||
          (heat.m_columns[static_cast<std::size_t>(heat.m_hot_col)] != ")") )
     {
         return false;
@@ -398,9 +398,9 @@ bool tests_workbench_heat()
 
     const wb::DListing spots = wb::part_listing(run, "heat");
 
-    if ( (spots.m_rows.empty())                       ||
-         (spots.m_rows[0][0] != "Atom")               ||
-         (spots.m_rows[0][3] != "540")                ||
+    if ( (spots.m_rows.empty())          ||
+         (spots.m_rows[0][0] != "Atom")  ||
+         (spots.m_rows[0][3] != "540")   ||
          (!has(wb::heat_summary(heat), "540")) )
     {
         return false;
@@ -409,8 +409,8 @@ bool tests_workbench_heat()
     const wb::DRunRecord wide = wb::execute(
         1, request("notation", "S = [a-z]* ;", std::string(1000u, 'q')));
 
-    if ( (!wide.m_heat)                       ||
-         (wide.m_heat->m_bucket != 7u)          ||
+    if ( (!wide.m_heat)                 ||
+         (wide.m_heat->m_bucket != 7u)  ||
          (wide.m_heat->m_columns.size() != 143u) )
     {
         return false;
@@ -424,9 +424,9 @@ bool tests_workbench_heat()
 
     // the frontier is outlined in the ribbon's red, and only a failed run
     // has one
-    return ( (picture.rfind("<svg", 0) == 0u)           &&
-             (has(picture, "</svg>"))                    &&
-             (!has(picture, "stroke=\"#b42318\""))      &&
+    return ( (picture.rfind("<svg", 0) == 0u)       &&
+             (has(picture, "</svg>"))               &&
+             (!has(picture, "stroke=\"#b42318\""))  &&
              (has(frontier, "stroke=\"#b42318\"")) );
 }
 
@@ -457,25 +457,25 @@ bool tests_workbench_store()
     std::string    error;
     const fs::path folder  = wb::save_run(first, session, &error);
 
-    bool ok = ( (!folder.empty())                             &&
-                (error.empty())                               &&
-                (fs::exists(folder / "heat.svg"))             &&
-                (fs::exists(folder / "grammar.txt"))          &&
+    bool ok = ( (!folder.empty())                     &&
+                (error.empty())                       &&
+                (fs::exists(folder / "heat.svg"))     &&
+                (fs::exists(folder / "grammar.txt"))  &&
                 (fs::exists(folder / "trace.txt")) );
 
     const std::vector<wb::DSavedRun> saved = wb::list_saved(root);
 
-    ok = ( (ok)                                  &&
-           (saved.size() == 1u)                  &&
-           (saved[0].m_id == 1)                    &&
+    ok = ( (ok)                  &&
+           (saved.size() == 1u)  &&
+           (saved[0].m_id == 1)  &&
            (saved[0].m_frontend == "notation") );
 
     wb::DRunRequest again;
 
     ok = ( (ok)                                            &&
            (wb::load_request(folder, again, &error))       &&
-           (again.m_grammar == first.m_request.m_grammar)        &&
-           (again.m_input == first.m_request.m_input)            &&
+           (again.m_grammar == first.m_request.m_grammar)  &&
+           (again.m_input == first.m_request.m_input)      &&
            (again.m_frontend == first.m_request.m_frontend) );
 
     if (ok)
@@ -495,8 +495,8 @@ bool tests_workbench_store()
                     for (std::vector<std::string>& row : each->m_rows)
                     {
                         if ( (row.size() == 2u)      &&
-                             ( (row[0] == "when")   ||
-                               (row[0] == "time")   ||
+                             ( (row[0] == "when")  ||
+                               (row[0] == "time")  ||
                                (row[0] == "origin") ) )
                         {
                             row[1].clear();
@@ -604,14 +604,14 @@ bool tests_workbench_memo()
                                                   &unknown);
 
     // the rules, in program order, by name
-    if ( (all.size() != 5u)                                        ||
-         (two.size() != 2u)                                        ||
-         (plain.m_entry[static_cast<std::size_t>(two[0])] != "Sum")  ||
-         (plain.m_entry[static_cast<std::size_t>(two[1])] != "Prod") ||
-         (!none.empty())                                           ||
-         (!chose.empty())                                          ||
-         (!clean)                                                  ||
-         (!nope.empty())                                           ||
+    if ( (all.size() != 5u)                                           ||
+         (two.size() != 2u)                                           ||
+         (plain.m_entry[static_cast<std::size_t>(two[0])] != "Sum")   ||
+         (plain.m_entry[static_cast<std::size_t>(two[1])] != "Prod")  ||
+         (!none.empty())                                              ||
+         (!chose.empty())                                             ||
+         (!clean)                                                     ||
+         (!nope.empty())                                              ||
          (unknown != "Nope") )
     {
         return false;
@@ -641,13 +641,13 @@ bool tests_workbench_memo()
                                                 vp::peg::MEMO);
 
     // the same run, by fewer steps
-    if ( (!memo.m_built)                                                ||
-         (memo.m_memoized != std::vector<std::string>{ "Sum", "Prod" }) ||
-         (memos != called)                                            ||
-         (called == 0u)                                               ||
-         (memo.m_recognition.m_matched != plain.m_recognition.m_matched)      ||
-         (memo.m_recognition.m_steps >= plain.m_recognition.m_steps)          ||
-         (wb::listing_text(matches) != wb::listing_text(plain_ones))  ||
+    if ( (!memo.m_built)                                                  ||
+         (memo.m_memoized != std::vector<std::string>{ "Sum", "Prod" })   ||
+         (memos != called)                                                ||
+         (called == 0u)                                                   ||
+         (memo.m_recognition.m_matched != plain.m_recognition.m_matched)  ||
+         (memo.m_recognition.m_steps >= plain.m_recognition.m_steps)      ||
+         (wb::listing_text(matches) != wb::listing_text(plain_ones))      ||
          (failed_memo.m_recognition.m_matched)                            ||
          (wb::headline(failed_memo) != wb::headline(failed)) )
     {
@@ -661,11 +661,11 @@ bool tests_workbench_memo()
 
     // chosen by a run without it, and refused for a name
     if ( (automatic.m_memoized !=
-          std::vector<std::string>{ "Sum", "Prod", "Atom" })         ||
-         (automatic.m_unmemoized_steps != plain.m_recognition.m_steps)     ||
-         (refused.m_built)                                             ||
+          std::vector<std::string>{ "Sum", "Prod", "Atom" })            ||
+         (automatic.m_unmemoized_steps != plain.m_recognition.m_steps)  ||
+         (refused.m_built)                                              ||
          (!has(refused.m_build_error,
-               "Nope"))                                              ||
+               "Nope"))                                                 ||
          (!has(wb::headline(refused),
                "could not be built")) )
     {
@@ -744,11 +744,11 @@ bool tests_workbench_profile()
         }
 
         // the map's totals, its frames among them
-        if ( (rules != 5u)                          ||
-             (heat.m_rows.size() != rules)            ||
-             (counts.m_revisits != heat.m_revisits)     ||
-             (counts.m_touched != heat.m_touched)       ||
-             (place != counts.m_revisits)             ||
+        if ( (rules != 5u)                           ||
+             (heat.m_rows.size() != rules)           ||
+             (counts.m_revisits != heat.m_revisits)  ||
+             (counts.m_touched != heat.m_touched)    ||
+             (place != counts.m_revisits)            ||
              (heat.m_frames.size() != entered) )
         {
             return false;
@@ -812,16 +812,16 @@ bool tests_workbench_profile()
     const std::string plain_row = row_of(plain,
                                          "memo");
 
-    return ( (part.m_rows.size() == 7u)                             &&
-             (part.m_rows[5][0] == "gate")                          &&
-             (part.m_rows[6][0] == "all")                           &&
-             (part.m_rows[6][7] == "7350")                          &&
-             (plain.m_recognition.m_counts.m_revisits == 7350u)         &&
-             (memo.m_recognition.m_counts.m_memo_hits > 0u)             &&
+    return ( (part.m_rows.size() == 7u)                          &&
+             (part.m_rows[5][0] == "gate")                       &&
+             (part.m_rows[6][0] == "all")                        &&
+             (part.m_rows[6][7] == "7350")                       &&
+             (plain.m_recognition.m_counts.m_revisits == 7350u)  &&
+             (memo.m_recognition.m_counts.m_memo_hits > 0u)      &&
              (has(stacks,
-                  "at most "))                                    &&
+                  "at most "))                                   &&
              (has(memo_row,
-                  "results kept"))                                &&
+                  "results kept"))                               &&
              (plain_row == "none") );
 }
 

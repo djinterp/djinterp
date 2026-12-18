@@ -43,14 +43,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header. C++98 or later. Built with
+*   None: no knob of its own changes it. It compiles from C++98. Built with
 * -ffinite-math-only or its kin, no weight is refused as infinite or NaN.
 *
 *
 * path:      /inc/djinterp/cpp/container/graph/graph_path.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -378,8 +378,8 @@ public:
         DGraphVertexId _vertex
     ) const D_NOEXCEPT
     {
-        return ( (_vertex.index() < m_generation.size()) &&
-                 (!_vertex.is_none()) &&
+        return ( (_vertex.index() < m_generation.size())  &&
+                 (!_vertex.is_none())                     &&
                  (m_generation[_vertex.index()] == _vertex.generation()) );
     }
 
@@ -1042,9 +1042,8 @@ NS_INTERNAL
                     return false;
                 }
 
-                const re_std::uint32_t other =
-                    _graph.opposite(current,
-                                    _here).index();
+                const re_std::uint32_t other = _graph.opposite(current,
+                                                               _here).index();
 
                 // an unsettled vertex reached more cheaply is queued again
                 if ( (m_settled[other] == 0u) &&

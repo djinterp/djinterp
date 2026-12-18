@@ -28,17 +28,18 @@
 *
 * OPTIONS
 * -------
-*   None: the traits are answered at compile time.
+*   None: nothing in this header is chosen at run time. The traits are answered
+* at compile time.
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/cpp/text/markdown/markdown_template_concepts.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.10
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -272,10 +273,10 @@ concept plaintext_renderable_document =
 //   concept: a document exposing every render target plus the
 // flavor accessor.
 template<typename Type>
-concept full_markdown_document = ( ( markdown_document_type<Type> )       &&
-                                   ( markdown_renderable_document<Type> ) &&
-                                   ( html_renderable_document<Type> )     &&
-                                   ( xml_renderable_document<Type> )      &&
+concept full_markdown_document = ( ( markdown_document_type<Type> )        &&
+                                   ( markdown_renderable_document<Type> )  &&
+                                   ( html_renderable_document<Type> )      &&
+                                   ( xml_renderable_document<Type> )       &&
                                    ( plaintext_renderable_document<Type> ) );
 
 
@@ -296,8 +297,8 @@ concept markdown_backend_type =
 // factory.
 template<typename Type>
 concept complete_markdown_backend =
-    ( ( markdown_backend_type<Type> ) &&
-      ( is_markdown_backend_complete<Type>::value ) &&
+    ( ( markdown_backend_type<Type> )                &&
+      ( is_markdown_backend_complete<Type>::value )  &&
       ( has_make_markdown_document_method<Type>::value ) );
 
 }   // namespace markdown

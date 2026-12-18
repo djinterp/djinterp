@@ -45,7 +45,7 @@
 *
 * OPTIONS
 * -------
-*   None: nothing here is chosen at run time.
+*   None: nothing in this header is chosen at run time.
 *
 * CONFIGURATION
 * -------------
@@ -56,7 +56,7 @@
 * path:      /inc/djinterp/config/cpp/option/cfg_option.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.06
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 #ifndef DJINTERP_CONFIG_CPP_OPTION_CFG_OPTION_H
@@ -139,8 +139,8 @@
 // would mean comparing tokens, and that is the imprecision the paragraph above
 // exists to reject.
 #define D_INTERNAL_OPTION_LAYOUT_IS_DEFAULT                                    \
-    ( (sizeof(D_CFG_OPTION_KEY_TYPE)    == 8u) &&                              \
-      (sizeof(D_CFG_OPTION_OFFSET_TYPE) == 4u) &&                              \
+    ( (sizeof(D_CFG_OPTION_KEY_TYPE)    == 8u)  &&                             \
+      (sizeof(D_CFG_OPTION_OFFSET_TYPE) == 4u)  &&                             \
       (sizeof(D_CFG_OPTION_SIZE_TYPE)   == 4u) )
 
 #endif  // DJINTERP_CONFIG_CPP_OPTION_CFG_OPTION_H

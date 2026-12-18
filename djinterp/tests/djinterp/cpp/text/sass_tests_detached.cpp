@@ -87,15 +87,15 @@ d_tests_sass_detached_factories(void)
                                                "1, 2");
     sass_new when    = make_if<sass_backend>("$a > 0");
 
-    D_TESTS_TEXT_CHECK( (var.valid())                    &&
-                        (var->is_variable_declaration()) &&
+    D_TESTS_TEXT_CHECK( (var.valid())                     &&
+                        (var->is_variable_declaration())  &&
                         (var.backend_handle()->parent == nullptr) );
-    D_TESTS_TEXT_CHECK( (mixin->is_mixin_declaration())   &&
-                        (include->is_include_statement()) &&
+    D_TESTS_TEXT_CHECK( (mixin->is_mixin_declaration())    &&
+                        (include->is_include_statement())  &&
                         (extend->is_extend_statement()) );
-    D_TESTS_TEXT_CHECK( (use->is_use_rule())            &&
-                        (holder->is_placeholder_rule()) &&
-                        (each->is_each_statement())     &&
+    D_TESTS_TEXT_CHECK( (use->is_use_rule())             &&
+                        (holder->is_placeholder_rule())  &&
+                        (each->is_each_statement())      &&
                         (when->is_if_statement()) );
 
     return;
@@ -122,24 +122,24 @@ d_tests_sass_detached_adopt(void)
     sass_new   mixin   = make_mixin<sass_backend>("m");
     sass_rule  held    = mixin.get();
     sass_rule  include = mixin->adopt(make_include<sass_backend>("n"));
-    sass_rule  plain   = held.adopt(
-                             djinterp::css::make_style_rule<sass_backend>("a"));
+    sass_rule  plain   =
+        held.adopt(djinterp::css::make_style_rule<sass_backend>("a"));
 
     D_TESTS_TEXT_CHECK(
-        ( (include.valid()) &&
-          (include.is_include_statement()) &&
-          (include.backend_handle()->parent == held.backend_handle()) &&
-          (plain.valid()) &&
+        ( (include.valid())                                            &&
+          (include.is_include_statement())                             &&
+          (include.backend_handle()->parent == held.backend_handle())  &&
+          (plain.valid())                                              &&
           (held.rule_count() == 2u) ));
-    D_TESTS_TEXT_CHECK( (!sass_rule().adopt(std::move(mixin)).valid()) &&
-                        (!sheet.adopt(sass_new()).valid())             &&
+    D_TESTS_TEXT_CHECK( (!sass_rule().adopt(std::move(mixin)).valid())  &&
+                        (!sheet.adopt(sass_new()).valid())              &&
                         (mixin.valid()) );
-    D_TESTS_TEXT_CHECK( (!held.adopt(std::move(mixin)).valid())    &&
-                        (!include.adopt(std::move(mixin)).valid()) &&
+    D_TESTS_TEXT_CHECK( (!held.adopt(std::move(mixin)).valid())     &&
+                        (!include.adopt(std::move(mixin)).valid())  &&
                         (mixin.valid()) );
     D_TESTS_TEXT_CHECK( (sheet.adopt(std::move(mixin)).backend_handle() ==
-                         held.backend_handle()) &&
-                        (!mixin.valid()) &&
+                         held.backend_handle())  &&
+                        (!mixin.valid())         &&
                         (sheet.rule_count() == 1u) );
     D_TESTS_TEXT_CHECK(
         ( (sheet.adopt(djinterp::css::make_comment<sass_backend>(
@@ -154,15 +154,15 @@ d_tests_sass_detached_adopt(void)
                         (css_sheet.rule_count() == 1u) );
 
     const bool adopts =
-        ( (d_tests_sass_adopts<sass_sheet, sass_new>::value) &&
-          (d_tests_sass_adopts<sass_sheet, sass_css_new>::value) &&
-          (d_tests_sass_adopts<sass_rule, sass_css_new>::value) &&
+        ( (d_tests_sass_adopts<sass_sheet, sass_new>::value)      &&
+          (d_tests_sass_adopts<sass_sheet, sass_css_new>::value)  &&
+          (d_tests_sass_adopts<sass_rule, sass_css_new>::value)   &&
           (std::is_same<decltype(std::declval<sass_sheet&>().adopt(
                                      std::declval<sass_css_new>())),
                         sass_rule>::value) );
     const bool refused =
-        ( (!d_tests_sass_adopts<sass_sheet, sass_rule>::value) &&
-          (!d_tests_sass_adopts<sass_rule, sass_new&>::value) &&
+        ( (!d_tests_sass_adopts<sass_sheet, sass_rule>::value)  &&
+          (!d_tests_sass_adopts<sass_rule, sass_new&>::value)   &&
           (!std::is_constructible<sass_new, sass_css_new&&>::value) );
 
     D_TESTS_TEXT_CHECK(adopts);

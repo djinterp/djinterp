@@ -43,14 +43,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own: it compiles at every level from C++98, the
-* std::string_view constructor from C++17.
+*   None: no knob of its own changes it. It compiles at every level from C++98,
+* the std::string_view constructor from C++17.
 *
 *
 * path:      /inc/djinterp/modules/math/cpp/numeric_compare.hpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -271,8 +271,8 @@ integer_value::integer_value(
     std::size_t       count = 0u;
 
     // the digits at the start
-    while ( (count < _digits.size()) &&
-            (text[count] >= '0')     &&
+    while ( (count < _digits.size())  &&
+            (text[count] >= '0')      &&
             (text[count] <= '9') )
     {
         ++count;
@@ -1091,8 +1091,8 @@ NS_INTERNAL
             i    = part;
 
             // the digits
-            while ( (i < _length) &&
-                    (_text[i] >= '0') &&
+            while ( (i < _length)      &&
+                    (_text[i] >= '0')  &&
                     (_text[i] <= '9') )
             {
                 ++i;
@@ -1119,12 +1119,12 @@ NS_INTERNAL
                                                       ? (i + 2u)
                                                       : (i + 1u);
 
-            _exponent = numeric_signed_add(
-                            _exponent,
-                            numeric_signed(integer_value(numeric_text(
-                                               _text + first,
-                                               _length - first)),
-                                           exponent_negative));
+            _exponent =
+                numeric_signed_add(_exponent,
+                                   numeric_signed(integer_value(numeric_text(
+                                                      _text + first,
+                                                      _length - first)),
+                                                  exponent_negative));
         }
 
         return;
@@ -1159,8 +1159,8 @@ parse_number(
     std::size_t       i     = start;
 
     // the first run of digits
-    while ( (i < length) &&
-            (text[i] >= '0') &&
+    while ( (i < length)      &&
+            (text[i] >= '0')  &&
             (text[i] <= '9') )
     {
         ++i;

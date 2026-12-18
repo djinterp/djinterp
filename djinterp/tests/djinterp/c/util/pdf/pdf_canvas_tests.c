@@ -139,8 +139,8 @@ d_tests_canvas_draw_text(
         rec->lowest_text = _at.y;
     }
 
-    if ( (rec->watched != NULL) &&
-         (strlen(rec->watched) == _length) &&
+    if ( (rec->watched != NULL)             &&
+         (strlen(rec->watched) == _length)  &&
          (memcmp(rec->watched,
                  _text,
                  _length) == 0) )

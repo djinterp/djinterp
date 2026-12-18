@@ -59,16 +59,16 @@ namespace
                                       Type(6), Type(3), Type(2),
                                       Type(1), Type(5), Type(7) };
         const Type     right[3]   = { Type(1), Type(2), Type(3) };
-        const m::value a          = d_tests_made(
-                                        m::expr_matrix(3,
-                                                       3,
-                                                       d_tests_dense_values(
-                                                           entries,
-                                                           9)));
-        const m::value b          = d_tests_made(
-                                        m::expr_vector(d_tests_dense_values(
-                                                           right,
-                                                           3)));
+        const m::value a          =
+            d_tests_made(m::expr_matrix(3,
+                                        3,
+                                        d_tests_dense_values(
+                                            entries,
+                                            9)));
+        const m::value b          =
+            d_tests_made(m::expr_vector(d_tests_dense_values(
+                                            right,
+                                            3)));
         Type           lu[9]      = {};
         Type           inverse[9] = {};
         Type           scratch[9] = {};
@@ -106,20 +106,20 @@ namespace
                                       Type(0), Type(0), Type(1) };
         const Type     across[3]  = { Type(0), Type(1), Type(0) };
         const Type     product[3] = { Type(-3), Type(0), Type(1) };
-        const m::value singular   = d_tests_made(
-                                        m::expr_matrix(2,
-                                                       2,
-                                                       d_tests_dense_values(
-                                                           flat,
-                                                           4)));
-        const m::value pair       = d_tests_made(
-                                        m::expr_vector(d_tests_dense_values(
-                                                           right,
-                                                           2)));
-        const m::value other      = d_tests_made(
-                                        m::expr_vector(d_tests_dense_values(
-                                                           across,
-                                                           3)));
+        const m::value singular   =
+            d_tests_made(m::expr_matrix(2,
+                                        2,
+                                        d_tests_dense_values(
+                                            flat,
+                                            4)));
+        const m::value pair       =
+            d_tests_made(m::expr_vector(d_tests_dense_values(
+                                            right,
+                                            2)));
+        const m::value other      =
+            d_tests_made(m::expr_vector(d_tests_dense_values(
+                                            across,
+                                            3)));
         const m::value pole(D_MATH_VALUE_ERROR_POLE);
         const m::value nans       = d_tests_made(m::expr_eig(
                                         d_tests_made(m::expr_matrix(
@@ -137,36 +137,36 @@ namespace
                                                        0)).to(first));
 
         return ( (d_tests_same_values(d_tests_made(m::expr_det(a)),
-                                      m::value(static_cast<Type>(det)))) &&
+                                      m::value(static_cast<Type>(det))))   &&
                  (d_tests_is_matrix(d_tests_made(m::expr_inv(a)),
                                     3, 3,
                                     d_tests_dense_values(inverse,
                                                          9),
-                                    _storage)) &&
+                                    _storage))                             &&
                  (d_tests_is_matrix(d_tests_made(m::expr_solve(a,
                                                                b)),
                                     1, 3,
                                     d_tests_dense_values(x,
                                                          3),
-                                    _storage)) &&
+                                    _storage))                             &&
                  (d_tests_same_values(d_tests_made(m::expr_trace(a)),
-                                      m::value(Type(14)))) &&
+                                      m::value(Type(14))))                 &&
                  (d_tests_same_values(d_tests_made(m::expr_inv(singular)),
-                                      pole)) &&
+                                      pole))                               &&
                  (d_tests_same_values(d_tests_made(m::expr_solve(singular,
                                                                  pair)),
-                                      pole)) &&
+                                      pole))                               &&
                  (d_tests_same_values(d_tests_made(m::expr_dot(b,
                                                                b)),
-                                      m::value(static_cast<Type>(dot)))) &&
+                                      m::value(static_cast<Type>(dot))))   &&
                  (d_tests_same_values(d_tests_made(m::expr_norm(b)),
-                                      m::value(static_cast<Type>(norm)))) &&
+                                      m::value(static_cast<Type>(norm))))  &&
                  (d_tests_is_matrix(d_tests_made(m::expr_cross(b,
                                                                other)),
                                     1, 3,
                                     d_tests_dense_values(product,
                                                          3),
-                                    _storage)) &&
+                                    _storage))                             &&
                  (d_tests_is_matrix(d_tests_made(m::expr_cross(
                                         d_tests_made(m::expr_matrix(
                                             3,
@@ -177,7 +177,7 @@ namespace
                                     3, 1,
                                     d_tests_dense_values(product,
                                                          3),
-                                    _storage)) &&
+                                    _storage))                             &&
                  (d_tests_is_matrix(d_tests_made(m::expr_eig(
                                         d_tests_made(m::expr_matrix(
                                             2,
@@ -186,7 +186,7 @@ namespace
                                                                  4))))),
                                     1, 2,
                                     { m::value(Type(2)), m::value(Type(3)) },
-                                    _storage)) &&
+                                    _storage))                             &&
                  (d_tests_is_matrix(d_tests_made(m::expr_eig(
                                         d_tests_made(m::expr_matrix(
                                             2,
@@ -195,7 +195,7 @@ namespace
                                                                  4))))),
                                     1, 2,
                                     { m::value(Type(0)), m::value(Type(0)) },
-                                    _storage)) &&
+                                    _storage))                             &&
                  (d_tests_is_matrix(d_tests_made(m::expr_eig(
                                         d_tests_made(m::expr_matrix(
                                             2,
@@ -210,23 +210,23 @@ namespace
                                           m::complex<Type>(Type(0),
                                                            Type(1))) },
                                     m::internal::expr_storage_complex_of(
-                                        _storage))) &&
-                 (first != first) &&
+                                        _storage)))                        &&
+                 (first != first)                                          &&
                  (d_tests_stored_as(nans,
-                                    _storage)) &&
+                                    _storage))                             &&
                  (d_tests_same_values(d_tests_made(m::expr_norm(
                                           d_tests_made(m::expr_matrix(
                                               2,
                                               2,
                                               d_tests_dense_values(zeros,
                                                                    4))))),
-                                      m::value(Type(0)))) &&
+                                      m::value(Type(0))))                  &&
                  (d_tests_made(m::expr_norm(
                       d_tests_made(m::expr_matrix(
                           2,
                           2,
                           d_tests_dense_values(nan,
-                                               4))))).to(nan_norm)) &&
+                                               4))))).to(nan_norm))        &&
                  (nan_norm != nan_norm) );
     }
 
@@ -311,8 +311,8 @@ namespace
     {
         long double x = 0.0L;
 
-        return ( (_x.is_number()) &&
-                 (_x.to(x)) &&
+        return ( (_x.is_number())  &&
+                 (_x.to(x))        &&
                  (std::fabs(x - _want) <= _tolerance) );
     }
 
@@ -351,8 +351,8 @@ namespace
         const m::value domain(D_MATH_VALUE_ERROR_DOMAIN);
         const m::value pole(D_MATH_VALUE_ERROR_POLE);
 
-        D_TESTS_EXPECT( (d_tests_algebra_in<float>(storage::floats)) &&
-                        (d_tests_algebra_in<double>(storage::doubles)) &&
+        D_TESTS_EXPECT( (d_tests_algebra_in<float>(storage::floats))    &&
+                        (d_tests_algebra_in<double>(storage::doubles))  &&
                         (d_tests_algebra_in<long double>(
                             storage::long_doubles)),
                         "each dense type's algebra in that type, the C "
@@ -366,20 +366,20 @@ namespace
 
         const long double root_two = 1.4142135623730950488L;
         const long double mixed[4] = { root_two, 1.0L, 1.0L, 1.0L };
-        const m::value    with_ld  = d_tests_made(
-                                         m::expr_matrix(2,
-                                                        2,
-                                                        { m::value(root_two),
-                                                          1,
-                                                          1,
-                                                          1 }));
-        const m::value    with_f   = d_tests_made(
-                                         m::expr_matrix(2,
-                                                        2,
-                                                        { m::value(0.5f),
-                                                          1,
-                                                          1,
-                                                          2 }));
+        const m::value    with_ld  =
+            d_tests_made(m::expr_matrix(2,
+                                        2,
+                                        { m::value(root_two),
+                                          1,
+                                          1,
+                                          1 }));
+        const m::value    with_f   =
+            d_tests_made(m::expr_matrix(2,
+                                        2,
+                                        { m::value(0.5f),
+                                          1,
+                                          1,
+                                          2 }));
         long double       lu[4]    = { root_two, 1.0L, 1.0L, 1.0L };
         long double       inv[4]   = {};
         long double       work[4]  = {};
@@ -388,13 +388,13 @@ namespace
         float             lu_f[4]  = { 0.5f, 1.0f, 1.0f, 2.0f };
         std::size_t       perm_f[2] = {};
         float             sign_f   = 1.0f;
-        const m::value    with_two = d_tests_made(
-                                         m::expr_matrix(2,
-                                                        2,
-                                                        { m::value(0.1L),
-                                                          1,
-                                                          1,
-                                                          m::value(0.25f) }));
+        const m::value    with_two =
+            d_tests_made(m::expr_matrix(2,
+                                        2,
+                                        { m::value(0.1L),
+                                          1,
+                                          1,
+                                          m::value(0.25f) }));
         long double       lu_two[4] = { 0.1L, 1.0L, 1.0L, 0.25L };
         std::size_t       perm_two[2] = {};
         long double       sign_two = 1.0L;
@@ -444,18 +444,18 @@ namespace
 
         D_TESTS_EXPECT( (d_tests_same_values(
                             d_tests_made(m::expr_det(with_ld)),
-                            m::value(static_cast<long double>(det_ld)))) &&
+                            m::value(static_cast<long double>(det_ld))))   &&
                         (d_tests_is_matrix(d_tests_made(m::expr_inv(with_ld)),
                                            2, 2,
                                            d_tests_dense_values(inv,
                                                                 4),
-                                           storage::long_doubles)) &&
+                                           storage::long_doubles))         &&
                         (d_tests_same_values(
                             d_tests_made(m::expr_det(with_f)),
-                            m::value(static_cast<float>(det_f)))) &&
+                            m::value(static_cast<float>(det_f))))          &&
                         (d_tests_same_values(
                             d_tests_made(m::expr_det(with_two)),
-                            m::value(static_cast<long double>(det_two)))) &&
+                            m::value(static_cast<long double>(det_two))))  &&
                         (d_tests_is_matrix(
                             d_tests_made(m::expr_solve(
                                 exact_a,
@@ -479,19 +479,19 @@ namespace
         D_TESTS_EXPECT( (d_tests_same_values(
                             d_tests_made(m::expr_norm(d_tests_made(
                                 m::expr_vector({ m::value(0.5f), 1 })))),
-                            m::value(static_cast<float>(norm_f)))) &&
+                            m::value(static_cast<float>(norm_f))))         &&
                         (d_tests_same_values(
                             d_tests_made(m::expr_norm(d_tests_made(
                                 m::expr_vector({ m::value(0.5), 1 })))),
-                            m::value(static_cast<double>(norm_d)))) &&
+                            m::value(static_cast<double>(norm_d))))        &&
                         (d_tests_same_values(
                             d_tests_made(m::expr_norm(d_tests_made(
                                 m::expr_vector({ m::value(0.5L), 1 })))),
-                            m::value(static_cast<long double>(norm_ld)))) &&
+                            m::value(static_cast<long double>(norm_ld))))  &&
                         (d_tests_same_values(
                             d_tests_made(m::expr_norm(d_tests_made(
                                 m::expr_vector({ 1, 1 })))),
-                            m::value(d_math_sqrt(2.0L)))) &&
+                            m::value(d_math_sqrt(2.0L))))                  &&
                         (d_tests_same_values(
                             d_tests_made(m::expr_norm(d_tests_made(
                                 m::expr_vector({ m::value(std::ldexp(1.0,
@@ -537,33 +537,33 @@ namespace
 
         static_cast<void>(nan_big.to(nan_out));
 
-        D_TESTS_EXPECT( (big.kind() == D_MATH_VALUE_DOUBLE) &&
+        D_TESTS_EXPECT( (big.kind() == D_MATH_VALUE_DOUBLE)       &&
                         (d_tests_near(big,
                                       1.4142135623730950488e200L,
-                                      1e185L)) &&
+                                      1e185L))                    &&
                         (d_tests_near(tiny,
                                       1.4142135623730950488e-200L,
-                                      1e-215L)) &&
+                                      1e-215L))                   &&
                         (d_tests_same_values(
                             d_tests_made(m::expr_norm(d_tests_made(
                                 m::expr_vector({ m::value(
                                     std::numeric_limits<double>::
                                         denorm_min()) })))),
                             m::value(std::numeric_limits<double>::
-                                         denorm_min()))) &&
-                        (big_f.kind() == D_MATH_VALUE_FLOAT) &&
+                                         denorm_min())))          &&
+                        (big_f.kind() == D_MATH_VALUE_FLOAT)      &&
                         (d_tests_near(big_f,
                                       1.41421356e30L,
-                                      1e24L)) &&
+                                      1e24L))                     &&
                         ( (!wide) ||
                           ( (big_ld.kind() == D_MATH_VALUE_LONG_DOUBLE) &&
                             (d_tests_near(big_ld,
                                           1.4142135623730950488L * wide_ld,
-                                          wide_ld * 1e-15L)) ) ) &&
-                        (big_mix.kind() == D_MATH_VALUE_DOUBLE) &&
+                                          wide_ld * 1e-15L)) ) )  &&
+                        (big_mix.kind() == D_MATH_VALUE_DOUBLE)   &&
                         (d_tests_near(big_mix,
                                       1e200L,
-                                      1e185L)) &&
+                                      1e185L))                    &&
                         (d_tests_same_values(
                             d_tests_made(m::expr_norm(d_tests_made(
                                 m::expr_vector({ m::value(
@@ -571,7 +571,7 @@ namespace
                                         infinity()),
                                                  m::value(1.0) })))),
                             m::value(std::numeric_limits<double>::
-                                         infinity()))) &&
+                                         infinity())))            &&
                         (nan_out != nan_out),
                         "a norm whose squares pass the type's range, or "
                         "fall below its normal numbers' precision, scaled "
@@ -601,15 +601,15 @@ namespace
         D_TESTS_EXPECT( (d_tests_same_values(d_tests_made(m::expr_det(exact)),
                                              d_tests_cofactors(
                                                  exact_elements,
-                                                 3))) &&
+                                                 3)))  &&
                         (d_tests_same_values(inv_a * exact,
-                                             eye)) &&
+                                             eye))     &&
                         (d_tests_same_values(exact * inv_a,
-                                             eye)) &&
+                                             eye))     &&
                         (d_tests_same_values(exact * x,
-                                             right)) &&
-                        (d_tests_all_exact(inv_a)) &&
-                        (d_tests_all_exact(x)) &&
+                                             right))   &&
+                        (d_tests_all_exact(inv_a))     &&
+                        (d_tests_all_exact(x))         &&
                         (d_tests_same_values(
                             d_tests_made(m::expr_trace(exact)),
                             m::value::ratio(3, 2))),
@@ -631,21 +631,21 @@ namespace
 
         D_TESTS_EXPECT( (d_tests_same_values(
                             d_tests_made(m::expr_det(singular)),
-                            m::value(0))) &&
+                            m::value(0)))  &&
                         (d_tests_same_values(
                             d_tests_made(m::expr_inv(singular)),
-                            pole)) &&
+                            pole))         &&
                         (d_tests_same_values(
                             d_tests_made(m::expr_solve(singular,
                                                        pair)),
-                            pole)) &&
+                            pole))         &&
                         (d_tests_same_values(
                             d_tests_made(m::expr_inv(dense)),
-                            pole)) &&
+                            pole))         &&
                         (d_tests_same_values(
                             d_tests_made(m::expr_solve(dense,
                                                        pair)),
-                            pole)) &&
+                            pole))         &&
                         (d_tests_same_values(
                             d_tests_made(m::expr_det(dense)),
                             m::value(0.0))),
@@ -654,28 +654,28 @@ namespace
                         "its determinant 0");
 
         const long double two_real = 2.0L;
-        const m::value    boxed    = d_tests_made(
-                                         m::expr_matrix(1,
-                                                        1,
-                                                        { d_tests_real_of(
-                                                              &two_real) }));
-        const m::value    beside   = d_tests_made(
-                                         m::expr_matrix(2,
-                                                        2,
-                                                        { d_tests_real_of(
-                                                              &two_real),
-                                                          m::value(0.5),
-                                                          1,
-                                                          1 }));
+        const m::value    boxed    =
+            d_tests_made(m::expr_matrix(1,
+                                        1,
+                                        { d_tests_real_of(
+                                              &two_real) }));
+        const m::value    beside   =
+            d_tests_made(m::expr_matrix(2,
+                                        2,
+                                        { d_tests_real_of(
+                                              &two_real),
+                                          m::value(0.5),
+                                          1,
+                                          1 }));
 
         D_TESTS_EXPECT( (d_tests_same_values(m::internal::expr_matrix_det(
                                                  boxed),
-                                             m::value())) &&
+                                             m::value()))  &&
                         (m::internal::expr_matrix_det(beside).kind() !=
-                             D_MATH_VALUE_DOUBLE) &&
+                             D_MATH_VALUE_DOUBLE)          &&
                         (d_tests_same_values(m::internal::expr_matrix_inverse(
                                                  boxed),
-                                             domain)) &&
+                                             domain))      &&
                         (d_tests_same_values(m::internal::expr_matrix_solve(
                                                  boxed,
                                                  boxed),
@@ -717,28 +717,28 @@ namespace
                                      1,
                                      { m::value::adopt(held_r) }));
 
-        D_TESTS_EXPECT( ((flagged.flags() & inexact) != 0u) &&
+        D_TESTS_EXPECT( ((flagged.flags() & inexact) != 0u)  &&
                         ((d_tests_made(m::expr_det(flagged)).flags() &
-                          inexact) != 0u) &&
+                          inexact) != 0u)                    &&
                         ((d_tests_made(m::expr_inv(flagged)).flags() &
-                          inexact) != 0u) &&
+                          inexact) != 0u)                    &&
                         ((d_tests_made(m::expr_trace(flagged)).flags() &
-                          inexact) != 0u) &&
+                          inexact) != 0u)                    &&
                         ((d_tests_made(m::expr_norm(flagged)).flags() &
-                          inexact) != 0u) &&
+                          inexact) != 0u)                    &&
                         ((d_tests_made(m::expr_eig(flagged)).flags() &
-                          inexact) != 0u) &&
+                          inexact) != 0u)                    &&
                         ((d_tests_made(m::expr_solve(flagged,
                                                      column)).flags() &
-                          inexact) != 0u) &&
+                          inexact) != 0u)                    &&
                         ((d_tests_made(m::expr_solve(d_tests_two_by_two(),
                                                      right_f)).flags() &
-                          inexact) != 0u) &&
+                          inexact) != 0u)                    &&
                         ((d_tests_made(m::expr_eig(real_f)).flags() &
-                          inexact) != 0u) &&
+                          inexact) != 0u)                    &&
                         (m::expr_is_matrix(d_tests_made(m::expr_solve(
                             d_tests_two_by_two(),
-                            column)))) &&
+                            column))))                       &&
                         ((d_tests_made(m::expr_solve(d_tests_two_by_two(),
                                                      column)).flags() &
                           inexact) == 0u),
@@ -793,17 +793,17 @@ namespace
                         "of one sort, a matrix dot a matrix and a number's "
                         "cross: a domain error");
         D_TESTS_EXPECT( (d_tests_holds_value(m::expr_det(m::value(true)),
-                                             domain)) &&
+                                             domain))       &&
                         (d_tests_holds_value(m::expr_inv(error_value),
-                                             error_value)) &&
+                                             error_value))  &&
                         (d_tests_holds_value(m::expr_eig(m::value()),
-                                             domain)) &&
+                                             domain))       &&
                         (d_tests_holds_value(m::expr_dot(error_value,
                                                          a),
-                                             error_value)) &&
+                                             error_value))  &&
                         (d_tests_holds_value(m::expr_cross(a,
                                                            m::value(true)),
-                                             domain)) &&
+                                             domain))       &&
                         (d_tests_holds_value(m::expr_solve(a,
                                                            error_value),
                                              error_value)),
@@ -831,18 +831,18 @@ namespace
                             d_tests_value_of("eig([2, 1; 1, 2])"),
                             1, 2,
                             { 1, 3 },
-                            storage::values)) &&
+                            storage::values))  &&
                         (d_tests_is_matrix(
                             d_tests_value_of("eig([1/2, 1/3; 1/3, 1/2])"),
                             1, 2,
                             { m::value::ratio(1, 6), m::value::ratio(5, 6) },
-                            storage::values)) &&
+                            storage::values))  &&
                         (d_tests_is_matrix(
                             d_tests_value_of("eig([2, 0, 0; 1, 3, 0; "
                                              "4, 5, 6])"),
                             1, 3,
                             { 2, 3, 6 },
-                            storage::values)) &&
+                            storage::values))  &&
                         (d_tests_is_matrix(
                             d_tests_value_of("eig([5])"),
                             1, 1,
@@ -854,18 +854,18 @@ namespace
                             d_tests_value_of("eig([2, 1; 0, 2])"),
                             1, 2,
                             { 2, 2 },
-                            storage::values)) &&
+                            storage::values))  &&
                         (d_tests_is_matrix(
                             d_tests_value_of("eig([1, 1; -1, 3])"),
                             1, 2,
                             { 2, 2 },
-                            storage::values)) &&
+                            storage::values))  &&
                         (d_tests_is_matrix(
                             d_tests_value_of("eig([4, 1, 0; -1, 2, 0; "
                                              "0, 0, 3])"),
                             1, 3,
                             { 3, 3, 3 },
-                            storage::values)) &&
+                            storage::values))  &&
                         (d_tests_is_matrix(
                             d_tests_value_of("eig([0, 0; 0, 0])"),
                             1, 2,
@@ -879,14 +879,14 @@ namespace
                                                  "0, 1, 0])");
         const std::vector<m::value> found = d_tests_elements_of(golden);
 
-        D_TESTS_EXPECT( (found.size() == 3) &&
-                        (found[0].kind() == D_MATH_VALUE_LONG_DOUBLE) &&
-                        (found[1].kind() == D_MATH_VALUE_LONG_DOUBLE) &&
+        D_TESTS_EXPECT( (found.size() == 3)                            &&
+                        (found[0].kind() == D_MATH_VALUE_LONG_DOUBLE)  &&
+                        (found[1].kind() == D_MATH_VALUE_LONG_DOUBLE)  &&
                         (d_tests_same_values(found[2],
-                                             m::value(2))) &&
+                                             m::value(2)))             &&
                         (d_tests_near(found[0],
                                       -0.6180339887498948482L,
-                                      1e-17L)) &&
+                                      1e-17L))                         &&
                         (d_tests_near(found[1],
                                       1.6180339887498948482L,
                                       1e-17L)),
@@ -905,19 +905,19 @@ namespace
 
         D_TESTS_EXPECT( (d_tests_same_values(
                             d_tests_value_of("eig([0, -1; 1, 0])"),
-                            d_tests_value_of("[-im, im]"))) &&
+                            d_tests_value_of("[-im, im]")))           &&
                         (d_tests_value_of("eig([0, -1; 1, 0])").kind() !=
-                             D_MATH_VALUE_ERROR) &&
+                             D_MATH_VALUE_ERROR)                      &&
                         (d_tests_all_exact(
-                            d_tests_value_of("eig([0, -1; 1, 0])"))) &&
-                        (d_tests_shape(pair) == m::expr_shape(1, 2)) &&
+                            d_tests_value_of("eig([0, -1; 1, 0])")))  &&
+                        (d_tests_shape(pair) == m::expr_shape(1, 2))  &&
                         (m::expr_is_complex(d_tests_made(
-                             m::expr_element(pair, 0, 0)))) &&
-                        (low.real() == high.real()) &&
-                        (low.imag() == -high.imag()) &&
+                             m::expr_element(pair, 0, 0))))           &&
+                        (low.real() == high.real())                   &&
+                        (low.imag() == -high.imag())                  &&
                         (std::fabs(high.imag() -
-                                   2.4494897427831780982L) < 1e-17L) &&
-                        (std::fabs(low.real() - 1.0L) < 1e-17L) &&
+                                   2.4494897427831780982L) < 1e-17L)  &&
+                        (std::fabs(low.real() - 1.0L) < 1e-17L)       &&
                         (d_tests_same_values(
                             m::internal::expr_matrix_eig(
                                 d_tests_made(m::expr_matrix(
@@ -968,45 +968,45 @@ namespace
                                              4.0, 8.0, 8.0, 8.0 })));
 
         D_TESTS_EXPECT( (d_tests_stored_as(symmetric,
-                                           storage::doubles)) &&
+                                           storage::doubles))  &&
                         (d_tests_element_near(symmetric,
                                               0,
                                               1.0L,
-                                              1e-15L)) &&
+                                              1e-15L))         &&
                         (d_tests_element_near(symmetric,
                                               1,
                                               3.0L,
-                                              1e-15L)) &&
+                                              1e-15L))         &&
                         (d_tests_stored_as(huge,
-                                           storage::doubles)) &&
+                                           storage::doubles))  &&
                         (d_tests_element_near(huge,
                                               0,
                                               0.0L,
-                                              1e292L)) &&
+                                              1e292L))         &&
                         (d_tests_element_near(huge,
                                               1,
                                               2e307L,
-                                              2e292L)) &&
+                                              2e292L))         &&
                         (d_tests_stored_as(floats,
-                                           storage::floats)) &&
+                                           storage::floats))   &&
                         (d_tests_element_near(floats,
                                               1,
                                               3.0L,
-                                              1e-6L)) &&
+                                              1e-6L))          &&
                         (d_tests_stored_as(repeated,
-                                           storage::doubles)) &&
+                                           storage::doubles))  &&
                         (d_tests_element_near(repeated,
                                               0,
                                               0.0L,
-                                              1e-13L)) &&
+                                              1e-13L))         &&
                         (d_tests_element_near(repeated,
                                               1,
                                               0.0L,
-                                              1e-13L)) &&
+                                              1e-13L))         &&
                         (d_tests_element_near(repeated,
                                               2,
                                               5.1075560105501954925L,
-                                              1e-13L)) &&
+                                              1e-13L))         &&
                         (d_tests_element_near(repeated,
                                               3,
                                               32.89244398944980452L,
@@ -1017,11 +1017,11 @@ namespace
                         "a repeated eigenvalue, 0 twice, which Hessenberg "
                         "QR finds as a complex pair, real");
         D_TESTS_EXPECT( (d_tests_stored_as(general,
-                                           storage::doubles)) &&
+                                           storage::doubles))  &&
                         (d_tests_element_near(general,
                                               0,
                                               -0.3722813232690143L,
-                                              1e-14L)) &&
+                                              1e-14L))         &&
                         (d_tests_element_near(general,
                                               1,
                                               5.3722813232690143L,
@@ -1038,37 +1038,35 @@ namespace
                                              0,
                                              0,
                                              1 })));
-        const m::value past      = d_tests_value_of(
-                                       "eig([1099511627776, 1; 1, "
-                                       "1099511627776])");
-        const m::value lcm       = d_tests_value_of(
-                                       "eig([0, 1 / 4611686018427387904; "
-                                       "0, 1 / 3])");
-        const m::value far       = d_tests_value_of(
-                                       "eig([9000000000000000000])");
-        const std::vector<m::value> wide_values =
-            d_tests_elements_of(wide_eig);
+        const m::value past      = d_tests_value_of("eig([1099511627776, 1; 1, "
+                                                    "1099511627776])");
+        const m::value lcm       =
+            d_tests_value_of("eig([0, 1 / 4611686018427387904; "
+                             "0, 1 / 3])");
+        const m::value far       =
+            d_tests_value_of("eig([9000000000000000000])");
+        const std::vector<m::value> wide_values = d_tests_elements_of(wide_eig);
         const std::vector<m::value> past_values = d_tests_elements_of(past);
         const std::vector<m::value> lcm_values  = d_tests_elements_of(lcm);
         const std::vector<m::value> far_values  = d_tests_elements_of(far);
 
-        D_TESTS_EXPECT( (wide_values.size() == 2) &&
-                        (wide_values[0].kind() == D_MATH_VALUE_LONG_DOUBLE) &&
+        D_TESTS_EXPECT( (wide_values.size() == 2)                            &&
+                        (wide_values[0].kind() == D_MATH_VALUE_LONG_DOUBLE)  &&
                         (d_tests_near(wide_values[1],
                                       1e20L,
-                                      1e5L)) &&
-                        (past_values.size() == 2) &&
-                        (past_values[1].kind() == D_MATH_VALUE_LONG_DOUBLE) &&
+                                      1e5L))                                 &&
+                        (past_values.size() == 2)                            &&
+                        (past_values[1].kind() == D_MATH_VALUE_LONG_DOUBLE)  &&
                         (d_tests_near(past_values[1],
                                       1099511627777.0L,
-                                      1e-6L)) &&
-                        (lcm_values.size() == 2) &&
-                        (lcm_values[1].kind() == D_MATH_VALUE_LONG_DOUBLE) &&
+                                      1e-6L))                                &&
+                        (lcm_values.size() == 2)                             &&
+                        (lcm_values[1].kind() == D_MATH_VALUE_LONG_DOUBLE)   &&
                         (d_tests_near(lcm_values[1],
                                       1.0L / 3.0L,
-                                      1e-18L)) &&
-                        (far_values.size() == 1) &&
-                        (far_values[0].kind() == D_MATH_VALUE_LONG_DOUBLE) &&
+                                      1e-18L))                               &&
+                        (far_values.size() == 1)                             &&
+                        (far_values[0].kind() == D_MATH_VALUE_LONG_DOUBLE)   &&
                         (d_tests_near(far_values[0],
                                       9e18L,
                                       1.0L)),
@@ -1091,11 +1089,11 @@ namespace
         double                      first = 0.0;
         double                      second = 0.0;
 
-        D_TESTS_EXPECT( (nans.size() == 2) &&
-                        (nans[0].to(first)) &&
-                        (nans[1].to(second)) &&
-                        (first != first) &&
-                        (second != second) &&
+        D_TESTS_EXPECT( (nans.size() == 2)    &&
+                        (nans[0].to(first))   &&
+                        (nans[1].to(second))  &&
+                        (first != first)      &&
+                        (second != second)    &&
                         (d_tests_stored_as(nan,
                                            storage::doubles)),
                         "a NaN or an infinity in a dense matrix: NaNs, "
@@ -1118,7 +1116,7 @@ namespace
         D_TESTS_EXPECT( (d_tests_same_values(
                             m::internal::expr_matrix_power(a,
                                                            m::value(-1)),
-                            d_tests_made(m::expr_inv(a)))) &&
+                            d_tests_made(m::expr_inv(a))))       &&
                         (d_tests_is_matrix(
                             m::internal::expr_matrix_power(a,
                                                            m::value(-2)),
@@ -1127,12 +1125,12 @@ namespace
                               m::value::ratio(-5, 2),
                               m::value::ratio(-15, 4),
                               m::value::ratio(7, 4) },
-                            storage::values)) &&
+                            storage::values))                    &&
                         (d_tests_valued("[1, 1; 1, 0] ^ (-1)",
                                         d_tests_made(m::expr_matrix(
                                             2,
                                             2,
-                                            { 0, 1, 1, -1 })))) &&
+                                            { 0, 1, 1, -1 }))))  &&
                         (d_tests_valued("pow([1, 2; 3, 4], -1) = "
                                         "inv([1, 2; 3, 4])",
                                         m::value(true))),
@@ -1143,9 +1141,9 @@ namespace
         const m::value domain(D_MATH_VALUE_ERROR_DOMAIN);
 
         D_TESTS_EXPECT( (d_tests_valued("[1, 2; 2, 4] ^ (-1)",
-                                        pole)) &&
+                                        pole))  &&
                         (d_tests_valued("[1, 2; 2, 4] ^ (-3)",
-                                        pole)) &&
+                                        pole))  &&
                         (d_tests_valued("[1, 2, 3] ^ (-1)",
                                         domain)),
                         "a singular matrix's negative power a pole; a "
@@ -1261,17 +1259,17 @@ namespace
                                                            {}));
         const m::value one   = d_tests_made(m::expr_vector({ 1 }));
 
-        D_TESTS_EXPECT( (m::expr_is_matrix(empty)) &&
-                        (d_tests_shape(empty) == m::expr_shape()) &&
+        D_TESTS_EXPECT( (m::expr_is_matrix(empty))                       &&
+                        (d_tests_shape(empty) == m::expr_shape())        &&
                         (d_tests_stored_as(
                             empty,
-                            m::internal::expr_matrix_storage::values)) &&
+                            m::internal::expr_matrix_storage::values))   &&
                         (d_tests_same_values(
                             d_tests_made(m::expr_vector({})),
-                            empty)) &&
-                        (d_tests_kind_text(empty, 64) == "[]") &&
-                        (m::expr_render(m::expr_number(empty)) == "[]") &&
-                        (empty == empty) &&
+                            empty))                                      &&
+                        (d_tests_kind_text(empty, 64) == "[]")           &&
+                        (m::expr_render(m::expr_number(empty)) == "[]")  &&
+                        (empty == empty)                                 &&
                         (empty != one),
                         "the empty matrix: expr_matrix of 0 by 0, and "
                         "expr_vector of none, of values, its text [], "
@@ -1281,14 +1279,14 @@ namespace
 
         // that [] parsed, asked first: where it does not, parsed is a term
         // made by default, which has no layer to read
-        D_TESTS_EXPECT( (m::expr_parse("[]").is_ok()) &&
-                        (m::expr_is_application(parsed)) &&
+        D_TESTS_EXPECT( (m::expr_parse("[]").is_ok())          &&
+                        (m::expr_is_application(parsed))       &&
                         (m::expr_op_of(parsed).kind ==
-                             m::expr_op_kind::vector) &&
-                        (m::expr_operands_of(parsed).empty()) &&
-                        (m::expr_render(parsed) == "[]") &&
-                        (d_tests_valued("[]", empty)) &&
-                        (d_tests_valued("[[]]", empty)) &&
+                             m::expr_op_kind::vector)          &&
+                        (m::expr_operands_of(parsed).empty())  &&
+                        (m::expr_render(parsed) == "[]")       &&
+                        (d_tests_valued("[]", empty))          &&
+                        (d_tests_valued("[[]]", empty))        &&
                         (d_tests_is_error(m::expr_evaluate<double>(parsed),
                                           m::expr_status::bad_shape,
                                           m::expr_no_offset,
@@ -1332,12 +1330,12 @@ namespace
                         "its sums, negation, scalar products, product, "
                         "transpose, powers, inverse, eigenvalues and "
                         "solution: the empty matrix");
-        D_TESTS_EXPECT( (refused) &&
-                        (d_tests_valued("det([])", m::value(1))) &&
-                        (d_tests_valued("trace([])", m::value(0))) &&
-                        (d_tests_valued("norm([])", m::value(0))) &&
-                        (d_tests_valued("dot([], [])", m::value(0))) &&
-                        (d_tests_valued("[] = []", m::value(true))) &&
+        D_TESTS_EXPECT( (refused)                                     &&
+                        (d_tests_valued("det([])", m::value(1)))      &&
+                        (d_tests_valued("trace([])", m::value(0)))    &&
+                        (d_tests_valued("norm([])", m::value(0)))     &&
+                        (d_tests_valued("dot([], [])", m::value(0)))  &&
+                        (d_tests_valued("[] = []", m::value(true)))   &&
                         (d_tests_valued("[] != [1]", m::value(true))),
                         "its determinant 1, trace, norm and dot product 0; "
                         "a shape of other matrices, an index, and cross of "
@@ -1358,25 +1356,25 @@ namespace
         const m::expr_bindings bindings = m::at("A", a).at("x", 1);
         const m::value       domain(D_MATH_VALUE_ERROR_DOMAIN);
 
-        D_TESTS_EXPECT( (m::expr_parse("[A, b]").is_ok()) &&
-                        (m::expr_parse("[A; B]").is_ok()) &&
-                        (m::expr_parse("[[1, 2], 3; 4, 5, 6]").is_ok()) &&
-                        (m::expr_parse("[x, 2; 3]").is_ok()) &&
-                        (m::expr_parse("[1, 2; 3, x]").is_ok()) &&
-                        (m::expr_parse("[pi, 1; 2]").is_ok()) &&
-                        (m::expr_parse("[2 * x, 2; 3]").is_ok()) &&
-                        (m::expr_parse("[[1, 2; 3, 4]; 5, 6]").is_ok()) &&
-                        (m::expr_parse("[1, 2; A]").is_ok()) &&
+        D_TESTS_EXPECT( (m::expr_parse("[A, b]").is_ok())                &&
+                        (m::expr_parse("[A; B]").is_ok())                &&
+                        (m::expr_parse("[[1, 2], 3; 4, 5, 6]").is_ok())  &&
+                        (m::expr_parse("[x, 2; 3]").is_ok())             &&
+                        (m::expr_parse("[1, 2; 3, x]").is_ok())          &&
+                        (m::expr_parse("[pi, 1; 2]").is_ok())            &&
+                        (m::expr_parse("[2 * x, 2; 3]").is_ok())         &&
+                        (m::expr_parse("[[1, 2; 3, 4]; 5, 6]").is_ok())  &&
+                        (m::expr_parse("[1, 2; A]").is_ok())             &&
                         (d_tests_is_error(m::expr_parse("[1, 2; 3]"),
                                           m::expr_status::bad_shape,
                                           8,
                                           "a row of 1 element, where the "
-                                          "first row has 2 elements")) &&
+                                          "first row has 2 elements"))   &&
                         (d_tests_is_error(m::expr_parse("[1, 2; x, 1; 3]"),
                                           m::expr_status::bad_shape,
                                           14,
                                           "a row of 1 element, where the "
-                                          "first row has 2 elements")) &&
+                                          "first row has 2 elements"))   &&
                         (d_tests_is_error(m::expr_parse("[1 + 2, 3!; "
                                                         "-4]"),
                                           m::expr_status::bad_shape,
@@ -1393,63 +1391,63 @@ namespace
                                             2,
                                             4,
                                             { 1, 2, 1, 2, 3, 4, 3, 4 })),
-                                        bindings)) &&
+                                        bindings))                    &&
                         (d_tests_valued("[A; A]",
                                         d_tests_made(m::expr_matrix(
                                             4,
                                             2,
                                             { 1, 2, 3, 4, 1, 2, 3, 4 })),
-                                        bindings)) &&
+                                        bindings))                    &&
                         (d_tests_valued("[A, [5; 6]]",
                                         d_tests_made(m::expr_matrix(
                                             2,
                                             3,
                                             { 1, 2, 5, 3, 4, 6 })),
-                                        bindings)) &&
+                                        bindings))                    &&
                         (d_tests_valued("[[1, 2], 3; 4, 5, 6]",
                                         d_tests_made(m::expr_matrix(
                                             2,
                                             3,
-                                            { 1, 2, 3, 4, 5, 6 })))) &&
+                                            { 1, 2, 3, 4, 5, 6 }))))  &&
                         (d_tests_valued("[[1; 2], [3; 4]]",
                                         d_tests_made(m::expr_matrix(
                                             2,
                                             2,
-                                            { 1, 3, 2, 4 })))) &&
+                                            { 1, 3, 2, 4 }))))        &&
                         (d_tests_valued("[A, []; [], A]",
                                         d_tests_made(m::expr_matrix(
                                             4,
                                             2,
                                             { 1, 2, 3, 4, 1, 2, 3, 4 })),
-                                        bindings)) &&
+                                        bindings))                    &&
                         (d_tests_valued("[[1, 2; 3, 4]; 5, 6]",
                                         d_tests_made(m::expr_matrix(
                                             3,
                                             2,
-                                            { 1, 2, 3, 4, 5, 6 })))) &&
+                                            { 1, 2, 3, 4, 5, 6 }))))  &&
                         (d_tests_valued("[1, 2; A]",
                                         d_tests_made(m::expr_matrix(
                                             3,
                                             2,
                                             { 1, 2, 1, 2, 3, 4 })),
-                                        bindings)) &&
-                        (d_tests_valued("[A; []]", a, bindings)) &&
+                                        bindings))                    &&
+                        (d_tests_valued("[A; []]", a, bindings))      &&
                         (d_tests_valued("[[]; A]", a, bindings)),
                         "blocks as values: a row's beside one another, a "
                         "matrix's rows one above another, a number a block "
                         "of 1 by 1, the empty matrix skipped, beside or "
                         "above");
-        D_TESTS_EXPECT( (d_tests_valued("[A, 1]", domain, bindings)) &&
-                        (d_tests_valued("[A; 1, 2, 3]", domain, bindings)) &&
-                        (d_tests_valued("[x, 2; 3]", domain, bindings)) &&
-                        (d_tests_valued("[[1; 2], 2]", domain)) &&
-                        (d_tests_valued("[[1, 2]; [3, 4, 5]]", domain)) &&
+        D_TESTS_EXPECT( (d_tests_valued("[A, 1]", domain, bindings))        &&
+                        (d_tests_valued("[A; 1, 2, 3]", domain, bindings))  &&
+                        (d_tests_valued("[x, 2; 3]", domain, bindings))     &&
+                        (d_tests_valued("[[1; 2], 2]", domain))             &&
+                        (d_tests_valued("[[1, 2]; [3, 4, 5]]", domain))     &&
                         (d_tests_valued("[[1, 2], [3, 4; 5, 6; 7, 8], "
                                         "[9; 10]]",
-                                        domain)) &&
+                                        domain))                            &&
                         (d_tests_valued("[[1, 2, 3]; [4]; [5, 6]]",
-                                        domain)) &&
-                        (d_tests_valued("[A, true]", domain, bindings)) &&
+                                        domain))                            &&
+                        (d_tests_valued("[A, true]", domain, bindings))     &&
                         (d_tests_valued("[A, 1 / 0]",
                                         m::value(D_MATH_VALUE_ERROR_POLE),
                                         bindings)),
@@ -1480,26 +1478,26 @@ namespace
         D_TESTS_EXPECT( (d_tests_is_matrix(dense,
                                            1, 2,
                                            { 0.5, 0.25 },
-                                           storage::doubles)) &&
+                                           storage::doubles))  &&
                         (d_tests_stored_as(mixed,
-                                           storage::values)) &&
+                                           storage::values))   &&
                         ((flagged.flags() & D_MATH_VALUE_FLAG_INEXACT) !=
-                             0u) &&
+                             0u)                               &&
                         (d_tests_shape(flagged) == m::expr_shape(4, 2)),
                         "a matrix of blocks stored as S239 stores any, "
                         "dense where each element is floating, values "
                         "otherwise; its blocks' flags carried");
         D_TESTS_EXPECT( (d_tests_parses("[[1, 2], 3; 4, 5, 6]",
                                         d_tests_parsed("[[1, 2], 3; 4, 5, "
-                                                       "6]"))) &&
+                                                       "6]")))  &&
                         (m::expr_render(d_tests_parsed("[A,[5;6]]")) ==
-                             "[A, [5; 6]]") &&
+                             "[A, [5; 6]]")                     &&
                         (m::expr_render(m::expr_simplify(
                              d_tests_parsed("[[1, 2]] ^ 1"))) ==
-                             "[[1, 2]] ^ 1") &&
+                             "[[1, 2]] ^ 1")                    &&
                         (m::expr_render(m::expr_simplify(
                              d_tests_parsed("[[1; 2], [3; 4]] ^ 1"))) ==
-                             "[[1; 2], [3; 4]] ^ 1") &&
+                             "[[1; 2], [3; 4]] ^ 1")            &&
                         (d_tests_valued("[[1, 2]] ^ 1", domain)),
                         "a literal of blocks written as it is read, read "
                         "back as itself; never square by its structure, "
@@ -1527,13 +1525,13 @@ namespace
     {
         const m::expr_bindings at = m::at("x", 2);
 
-        return ( (d_tests_typed<Type>("det(x)", Type(2), at)) &&
-                 (d_tests_typed<Type>("inv(x)", Type(0.5), at)) &&
-                 (d_tests_typed<Type>("trace(x)", Type(2), at)) &&
-                 (d_tests_typed<Type>("norm(-x)", Type(2), at)) &&
-                 (d_tests_typed<Type>("eig(x)", Type(2), at)) &&
-                 (d_tests_typed<Type>("dot(x, 3)", Type(6), at)) &&
-                 (d_tests_typed<Type>("solve(x, 6)", Type(3), at)) &&
+        return ( (d_tests_typed<Type>("det(x)", Type(2), at))       &&
+                 (d_tests_typed<Type>("inv(x)", Type(0.5), at))     &&
+                 (d_tests_typed<Type>("trace(x)", Type(2), at))     &&
+                 (d_tests_typed<Type>("norm(-x)", Type(2), at))     &&
+                 (d_tests_typed<Type>("eig(x)", Type(2), at))       &&
+                 (d_tests_typed<Type>("dot(x, 3)", Type(6), at))    &&
+                 (d_tests_typed<Type>("solve(x, 6)", Type(3), at))  &&
                  (d_tests_typed<Type>(
                      "cross(x, x)",
                      std::numeric_limits<Type>::quiet_NaN(),
@@ -1564,52 +1562,52 @@ namespace
                                                .at("C", c).at("v", v)
                                                .at("x", 2);
 
-        D_TESTS_EXPECT( (d_tests_valued("det(A)", m::value(-2), bindings)) &&
+        D_TESTS_EXPECT( (d_tests_valued("det(A)", m::value(-2), bindings))   &&
                         (d_tests_valued("inv(A) * A = A ^ 0",
                                         m::value(true),
-                                        bindings)) &&
-                        (d_tests_valued("trace(A)", m::value(5), bindings)) &&
-                        (d_tests_valued("norm([3, 4])", m::value(5))) &&
+                                        bindings))                           &&
+                        (d_tests_valued("trace(A)", m::value(5), bindings))  &&
+                        (d_tests_valued("norm([3, 4])", m::value(5)))        &&
                         (d_tests_valued("dot(v, v)", m::value(110),
-                                        bindings)) &&
+                                        bindings))                           &&
                         (d_tests_valued("cross(v, [1, 0, 0])",
                                         d_tests_made(m::expr_vector(
                                             { 0, 7, -6 })),
-                                        bindings)) &&
+                                        bindings))                           &&
                         (d_tests_valued("solve(A, [1, 2])",
                                         d_tests_made(m::expr_vector(
                                             { 0, m::value::ratio(1, 2) })),
-                                        bindings)) &&
+                                        bindings))                           &&
                         (d_tests_valued("A * solve(A, B) = B",
                                         m::value(true),
-                                        bindings)) &&
+                                        bindings))                           &&
                         (d_tests_valued("eig([2, 1; 1, 2])",
                                         d_tests_made(m::expr_vector(
                                             { 1, 3 })))),
                         "as values: det, inv, trace, norm, dot, cross, "
                         "solve and eig of matrices bound and of literals, "
                         "exact");
-        D_TESTS_EXPECT( (d_tests_valued("det(x)", m::value(2), bindings)) &&
+        D_TESTS_EXPECT( (d_tests_valued("det(x)", m::value(2), bindings))    &&
                         (d_tests_valued("inv(x)",
                                         m::value::ratio(1, 2),
-                                        bindings)) &&
+                                        bindings))                           &&
                         (d_tests_valued("inv(0)",
-                                        m::value(D_MATH_VALUE_ERROR_POLE))) &&
+                                        m::value(D_MATH_VALUE_ERROR_POLE)))  &&
                         (d_tests_valued("trace(x)", m::value(2),
-                                        bindings)) &&
-                        (d_tests_valued("norm(-3)", m::value(3))) &&
-                        (d_tests_valued("eig(x)", m::value(2), bindings)) &&
-                        (d_tests_valued("dot(2, 3)", m::value(6))) &&
-                        (d_tests_valued("solve(2, 6)", m::value(3))) &&
+                                        bindings))                           &&
+                        (d_tests_valued("norm(-3)", m::value(3)))            &&
+                        (d_tests_valued("eig(x)", m::value(2), bindings))    &&
+                        (d_tests_valued("dot(2, 3)", m::value(6)))           &&
+                        (d_tests_valued("solve(2, 6)", m::value(3)))         &&
                         (d_tests_valued("solve(2, [4, 6])",
                                         d_tests_made(m::expr_vector(
                                             { 2, 3 })))),
                         "of numbers, scalars, as in Julia: det, trace and "
                         "eig itself, inv the reciprocal, norm the "
                         "magnitude, dot the product, solve(a, B) B / a");
-        D_TESTS_EXPECT( (d_tests_algebra_typed<float>()) &&
-                        (d_tests_algebra_typed<double>()) &&
-                        (d_tests_algebra_typed<long double>()) &&
+        D_TESTS_EXPECT( (d_tests_algebra_typed<float>())        &&
+                        (d_tests_algebra_typed<double>())       &&
+                        (d_tests_algebra_typed<long double>())  &&
                         (d_tests_typed<double>(
                             "det(A)",
                             std::numeric_limits<double>::quiet_NaN(),
@@ -1721,14 +1719,13 @@ namespace
         for (std::size_t i = 0; i < count; ++i)
         {
             const std::size_t           n = 1 + rng.below(4u);
-            const std::vector<m::value> elements =
-                d_tests_random_square(rng,
-                                      n,
-                                      false);
-            const m::value              a = d_tests_made(
-                                                m::expr_matrix(n,
-                                                               n,
-                                                               elements));
+            const std::vector<m::value> elements = d_tests_random_square(rng,
+                                                                         n,
+                                                                         false);
+            const m::value              a =
+                d_tests_made(m::expr_matrix(n,
+                                            n,
+                                            elements));
             std::vector<m::value>       right;
             std::vector<m::value>       identity;
             m::value                    diagonal(0);
@@ -1781,8 +1778,7 @@ namespace
                                                   b) ? 1 : 0 );
             }
 
-            const m::value              eig    = d_tests_made(
-                                                     m::expr_eig(a));
+            const m::value              eig    = d_tests_made(m::expr_eig(a));
             const std::vector<m::value> values = d_tests_elements_of(eig);
             bool                        roots  = true;
             long double                 sum    = 0.0L;
@@ -1802,14 +1798,14 @@ namespace
                     shifted[(r * n) + r] = shifted[(r * n) + r] - values[k];
                 }
 
-                roots = ( (roots) &&
+                roots = ( (roots)                                    &&
                           ( (!values[k].is_exact()) ||
                             (d_tests_cofactors(shifted,
-                                               n) == m::value(0)) ) &&
+                                               n) == m::value(0)) )  &&
                           ( (k == 0) ||
                             (!m::internal::expr_eigenvalue_before(
                                  values[k],
-                                 values[k - 1])) ) &&
+                                 values[k - 1])) )                   &&
                           (m::expr_complex_to(values[k],
                                               part)) );
                 pairs = ( (pairs) ||
@@ -1821,11 +1817,11 @@ namespace
             static_cast<void>(diagonal.to(trace));
 
             complex_spectra += ( pairs ? 1 : 0 );
-            rooted += ( ( (eig.kind() != D_MATH_VALUE_ERROR) &&
-                          (values.size() == n) &&
-                          (roots) &&
+            rooted += ( ( (eig.kind() != D_MATH_VALUE_ERROR)          &&
+                          (values.size() == n)                        &&
+                          (roots)                                     &&
                           (std::fabs(sum - trace) <=
-                               (1e-12L * (1.0L + std::fabs(trace)))) &&
+                               (1e-12L * (1.0L + std::fabs(trace))))  &&
                           (std::fabs(turn) <=
                                (1e-12L * (1.0L + std::fabs(trace)))) )
                             ? 1 : 0 );
@@ -1863,8 +1859,8 @@ namespace
                         "1,000 random exact matrices: det the test's own "
                         "cofactor expansion, and trace the diagonal's sum, "
                         "exactly");
-        D_TESTS_EXPECT( (inverted + singular == count) &&
-                        (singular > (count / 20)) &&
+        D_TESTS_EXPECT( (inverted + singular == count)  &&
+                        (singular > (count / 20))       &&
                         (solved == inverted),
                         "inv and solve exact, A inv(A) = I and A x = b, "
                         "each invertible matrix's; a singular one's a pole, "

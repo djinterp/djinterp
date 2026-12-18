@@ -250,8 +250,8 @@ d_tests_index(
     int k = 0;
 
     // not boxed, or not whole
-    if ( (_x.kind != D_MATH_VALUE_BOXED) ||
-         (_x.type == NULL) ||
+    if ( (_x.kind != D_MATH_VALUE_BOXED)  ||
+         (_x.type == NULL)                ||
          (_x.box == NULL) )
     {
         return -1;
@@ -550,8 +550,8 @@ d_tests_inline_of(
     }
 
     // a lower boxed number, through its table
-    if ( (_x.type->rank < _rank) &&
-         ((_x.type->traits & D_MATH_BOXED_NUMBER) != 0u) &&
+    if ( (_x.type->rank < _rank)                          &&
+         ((_x.type->traits & D_MATH_BOXED_NUMBER) != 0u)  &&
          ( ( ((_x.type->traits & D_MATH_BOXED_EXACT) != 0u) &&
              (_x.type->convert(&result, &direction, _x,
                                D_MATH_VALUE_RATIONAL)) ) ||
@@ -924,9 +924,9 @@ d_tests_pair_cmp(
         ++g_breaches;
     }
 
-    return ( (d_tests_index(_a) == D_TESTS_PAIR) &&
-             (d_tests_index(_b) == D_TESTS_PAIR) &&
-             (d_math_value_eq(d_tests_part(_a, 0), d_tests_part(_b, 0))) &&
+    return ( (d_tests_index(_a) == D_TESTS_PAIR)                          &&
+             (d_tests_index(_b) == D_TESTS_PAIR)                          &&
+             (d_math_value_eq(d_tests_part(_a, 0), d_tests_part(_b, 0)))  &&
              (d_math_value_eq(d_tests_part(_a, 1), d_tests_part(_b, 1))) )
                ? D_MATH_VALUE_EQUAL
                : D_MATH_VALUE_UNORDERED;
@@ -1196,11 +1196,11 @@ d_tests_same(
 )
 {
     // the fields
-    if ( (_a.kind != _b.kind)                        ||
-         (_a.flags != _b.flags)                      ||
-         (_a.code != _b.code)                        ||
-         (_a.exact.num != _b.exact.num)              ||
-         (_a.exact.den != _b.exact.den)              ||
+    if ( (_a.kind != _b.kind)            ||
+         (_a.flags != _b.flags)          ||
+         (_a.code != _b.code)            ||
+         (_a.exact.num != _b.exact.num)  ||
+         (_a.exact.den != _b.exact.den)  ||
          (!d_tests_same_real(_a.real, _b.real)) )
     {
         return false;
@@ -1209,17 +1209,17 @@ d_tests_same(
     // inline: no table, no box
     if (_a.kind != D_MATH_VALUE_BOXED)
     {
-        return ( (_a.type == NULL) &&
-                 (_b.type == NULL) &&
-                 (_a.box == NULL) &&
+        return ( (_a.type == NULL)  &&
+                 (_b.type == NULL)  &&
+                 (_a.box == NULL)   &&
                  (_b.box == NULL) );
     }
 
-    return ( (d_tests_index(_a) >= 0) &&
-             (d_tests_index(_b) >= 0) &&
-             (d_tests_index(_a) == d_tests_index(_b)) &&
+    return ( (d_tests_index(_a) >= 0)                     &&
+             (d_tests_index(_b) >= 0)                     &&
+             (d_tests_index(_a) == d_tests_index(_b))     &&
              (d_tests_same(d_tests_box_of(_a)->part[0],
-                           d_tests_box_of(_b)->part[0])) &&
+                           d_tests_box_of(_b)->part[0]))  &&
              (d_tests_same(d_tests_box_of(_a)->part[1],
                            d_tests_box_of(_b)->part[1])) );
 }
@@ -1234,14 +1234,14 @@ d_tests_is_boxed_as(
     unsigned             _flags
 )
 {
-    return ( (_r.kind == D_MATH_VALUE_BOXED) &&
-             (d_tests_index(_r) == _kind) &&
-             (_r.flags == _flags) &&
-             (_r.code == 0) &&
-             (_r.exact.num == 0) &&
-             (_r.exact.den == 1) &&
-             (d_tests_is_plus_zero(_r.real)) &&
-             (_r.box != NULL) &&
+    return ( (_r.kind == D_MATH_VALUE_BOXED)  &&
+             (d_tests_index(_r) == _kind)     &&
+             (_r.flags == _flags)             &&
+             (_r.code == 0)                   &&
+             (_r.exact.num == 0)              &&
+             (_r.exact.den == 1)              &&
+             (d_tests_is_plus_zero(_r.real))  &&
+             (_r.box != NULL)                 &&
              (d_tests_box_of(_r)->refs == 1) );
 }
 
@@ -1266,8 +1266,8 @@ d_tests_is_kept(
 
     held.flags = 0u;
 
-    return ( (d_tests_is_boxed_as(_r, _kind, _want.flags)) &&
-             (d_tests_same(d_tests_box_of(_r)->part[0], held)) &&
+    return ( (d_tests_is_boxed_as(_r, _kind, _want.flags))      &&
+             (d_tests_same(d_tests_box_of(_r)->part[0], held))  &&
              (d_tests_same(d_tests_box_of(_r)->part[1],
                            d_math_value_none())) );
 }
@@ -1329,8 +1329,8 @@ d_tests_is_other(
     struct dj_math_value _x
 )
 {
-    return ( (_x.kind == D_MATH_VALUE_NONE)  ||
-             (_x.kind == D_MATH_VALUE_ERROR) ||
+    return ( (_x.kind == D_MATH_VALUE_NONE)   ||
+             (_x.kind == D_MATH_VALUE_ERROR)  ||
              (_x.kind == D_MATH_VALUE_BOOLEAN) );
 }
 
@@ -1484,18 +1484,18 @@ d_tests_check_settled(
         const struct dj_math_value first =
             (_a.kind == D_MATH_VALUE_ERROR) ? _a : _b;
 
-        return ( (_r.kind == D_MATH_VALUE_ERROR) &&
-                 (_r.code == first.code) &&
-                 (_r.flags == flags) &&
-                 (_r.type == NULL) &&
+        return ( (_r.kind == D_MATH_VALUE_ERROR)  &&
+                 (_r.code == first.code)          &&
+                 (_r.flags == flags)              &&
+                 (_r.type == NULL)                &&
                  (_r.box == NULL) );
     }
 
     // a boolean or none: a domain error
-    return ( (_r.kind == D_MATH_VALUE_ERROR) &&
-             (_r.code == (int)D_MATH_VALUE_ERROR_DOMAIN) &&
-             (_r.flags == flags) &&
-             (_r.type == NULL) &&
+    return ( (_r.kind == D_MATH_VALUE_ERROR)              &&
+             (_r.code == (int)D_MATH_VALUE_ERROR_DOMAIN)  &&
+             (_r.flags == flags)                          &&
+             (_r.type == NULL)                            &&
              (_r.box == NULL) );
 }
 
@@ -1510,8 +1510,8 @@ d_tests_check_pair_result(
     unsigned             _flags
 )
 {
-    const bool ok = ( (d_tests_is_boxed_as(_r, D_TESTS_PAIR, _flags)) &&
-                      (d_tests_same(d_tests_box_of(_r)->part[0], _first)) &&
+    const bool ok = ( (d_tests_is_boxed_as(_r, D_TESTS_PAIR, _flags))      &&
+                      (d_tests_same(d_tests_box_of(_r)->part[0], _first))  &&
                       (d_tests_same(d_tests_box_of(_r)->part[1], _second)) );
 
     d_tests_drop(&_first);
@@ -1597,18 +1597,18 @@ d_tests_check_binary(
             const int low = d_tests_index(boxed);
 
             ok = ( (d_tests_calls_only(&before, &after, low,
-                                       D_TESTS_CONVERT, 1L)) &&
-                   (after.target[low] == other.kind) &&
+                                       D_TESTS_CONVERT, 1L))  &&
+                   (after.target[low] == other.kind)          &&
                    (d_tests_same(r, want)) );
         }
     }
 
     // the operands' holds as they were, the result's boxes new
-    ok = ( (ok) &&
-           (d_tests_no_holds_moved(&before, &after)) &&
-           (d_tests_refs(_a) == a_refs) &&
-           (d_tests_refs(_b) == b_refs) &&
-           (after.live == before.live + d_tests_boxes_in(r)) &&
+    ok = ( (ok)                                               &&
+           (d_tests_no_holds_moved(&before, &after))          &&
+           (d_tests_refs(_a) == a_refs)                       &&
+           (d_tests_refs(_b) == b_refs)                       &&
+           (after.live == before.live + d_tests_boxes_in(r))  &&
            (after.breaches == before.breaches) );
 
     d_tests_drop(&r);
@@ -1652,10 +1652,10 @@ d_tests_check_unary(
     if (kind == D_TESTS_PAIR)
     {
         ok = ( (d_tests_calls(&before, &after, D_TESTS_PAIR,
-                              D_TESTS_UNARY) >= 2L) &&
+                              D_TESTS_UNARY) >= 2L)                   &&
                (d_tests_check_pair_result(
                    negated, d_math_value_neg(d_tests_part(_x, 0)),
-                   d_math_value_neg(d_tests_part(_x, 1)), _x.flags)) &&
+                   d_math_value_neg(d_tests_part(_x, 1)), _x.flags))  &&
                (d_tests_check_pair_result(
                    absolute, d_math_value_abs(d_tests_part(_x, 0)),
                    d_math_value_abs(d_tests_part(_x, 1)), _x.flags)) );
@@ -1663,18 +1663,18 @@ d_tests_check_unary(
     else
     {
         ok = ( (d_tests_calls_only(&before, &after, kind, D_TESTS_UNARY,
-                                   2L)) &&
+                                   2L))                                &&
                (d_tests_is_kept(negated, kind,
-                                d_math_value_neg(d_tests_plain(_x)))) &&
+                                d_math_value_neg(d_tests_plain(_x))))  &&
                (d_tests_is_kept(absolute, kind,
                                 d_math_value_abs(d_tests_plain(_x)))) );
     }
 
-    ok = ( (ok) &&
-           (d_tests_no_holds_moved(&before, &after)) &&
-           (d_tests_refs(_x) == refs) &&
+    ok = ( (ok)                                        &&
+           (d_tests_no_holds_moved(&before, &after))   &&
+           (d_tests_refs(_x) == refs)                  &&
            (after.live == before.live + d_tests_boxes_in(negated) +
-                          d_tests_boxes_in(absolute)) &&
+                          d_tests_boxes_in(absolute))  &&
            (after.breaches == before.breaches) );
 
     d_tests_drop(&negated);
@@ -1729,10 +1729,10 @@ d_tests_check_compare(
     {
         ok   = (d_tests_calls(&before, &after, D_TESTS_PAIR, D_TESTS_CMP) >=
                 1L);
-        want = ( (d_tests_index(_a) == D_TESTS_PAIR) &&
-                 (d_tests_index(_b) == D_TESTS_PAIR) &&
+        want = ( (d_tests_index(_a) == D_TESTS_PAIR)     &&
+                 (d_tests_index(_b) == D_TESTS_PAIR)     &&
                  (d_math_value_eq(d_tests_part(_a, 0),
-                                  d_tests_part(_b, 0))) &&
+                                  d_tests_part(_b, 0)))  &&
                  (d_math_value_eq(d_tests_part(_a, 1),
                                   d_tests_part(_b, 1))) )
                    ? D_MATH_VALUE_EQUAL
@@ -1768,9 +1768,9 @@ d_tests_check_compare(
         }
     }
 
-    ok   = ( (ok) &&
-             (d_tests_no_holds_moved(&before, &after)) &&
-             (after.live == before.live) &&
+    ok   = ( (ok)                                       &&
+             (d_tests_no_holds_moved(&before, &after))  &&
+             (after.live == before.live)                &&
              (after.breaches == before.breaches) );
     back = d_math_value_cmp(_b, _a);
     turn = (want == D_MATH_VALUE_LESS)
@@ -1778,9 +1778,9 @@ d_tests_check_compare(
                : ( (want == D_MATH_VALUE_GREATER) ? D_MATH_VALUE_LESS
                                                   : want );
 
-    D_TESTS_EXPECT( (ok) &&
-                    (got == want) &&
-                    (back == turn) &&
+    D_TESTS_EXPECT( (ok)            &&
+                    (got == want)   &&
+                    (back == turn)  &&
                     (d_math_value_eq(_a, _b) == (want == D_MATH_VALUE_EQUAL)),
                     "cmp and eq", _a, _b);
 
@@ -1822,14 +1822,14 @@ d_tests_check_convert(
     if (kind == D_TESTS_PAIR)
     {
         before = d_tests_counted();
-        ok     = ( (!d_math_value_to_f(&f, _x)) &&
-                   (!d_math_value_to_d(&d, _x)) &&
-                   (!d_math_value_to_ld(&ld, _x)) &&
-                   (!d_math_value_to_rational(&r, _x)) &&
-                   (f == 12345.0f) &&
-                   (d == 12345.0) &&
-                   (ld == 12345.0L) &&
-                   (r.num == 12345) &&
+        ok     = ( (!d_math_value_to_f(&f, _x))         &&
+                   (!d_math_value_to_d(&d, _x))         &&
+                   (!d_math_value_to_ld(&ld, _x))       &&
+                   (!d_math_value_to_rational(&r, _x))  &&
+                   (f == 12345.0f)                      &&
+                   (d == 12345.0)                       &&
+                   (ld == 12345.0L)                     &&
+                   (r.num == 12345)                     &&
                    (r.den == 0) );
         after  = d_tests_counted();
         ok     = ( (ok) &&
@@ -1844,34 +1844,34 @@ d_tests_check_convert(
     before = d_tests_counted();
     ok     = d_math_value_to_f(&f, _x);
     after  = d_tests_counted();
-    ok     = ( (ok) &&
+    ok     = ( (ok)                      &&
                (d_tests_calls_only(&before, &after, kind, D_TESTS_CONVERT,
-                                   1L)) &&
+                                   1L))  &&
                (after.target[kind] == D_MATH_VALUE_FLOAT) );
     before = d_tests_counted();
     ok     = ( (d_math_value_to_d(&d, _x)) &&
                (ok) );
     after  = d_tests_counted();
-    ok     = ( (ok) &&
+    ok     = ( (ok)                      &&
                (d_tests_calls_only(&before, &after, kind, D_TESTS_CONVERT,
-                                   1L)) &&
+                                   1L))  &&
                (after.target[kind] == D_MATH_VALUE_DOUBLE) );
     before = d_tests_counted();
     ok     = ( (d_math_value_to_ld(&ld, _x)) &&
                (ok) );
     after  = d_tests_counted();
-    ok     = ( (ok) &&
+    ok     = ( (ok)                      &&
                (d_tests_calls_only(&before, &after, kind, D_TESTS_CONVERT,
-                                   1L)) &&
+                                   1L))  &&
                (after.target[kind] == D_MATH_VALUE_LONG_DOUBLE) );
 
     // the values the inline number gives
     (void)d_math_value_to_f(&wf, d_tests_plain(_x));
     (void)d_math_value_to_d(&wd, d_tests_plain(_x));
     (void)d_math_value_to_ld(&wld, d_tests_plain(_x));
-    ok = ( (ok) &&
-           (d_tests_same_real((long double)f, (long double)wf)) &&
-           (d_tests_same_real((long double)d, (long double)wd)) &&
+    ok = ( (ok)                                                  &&
+           (d_tests_same_real((long double)f, (long double)wf))  &&
+           (d_tests_same_real((long double)d, (long double)wd))  &&
            (d_tests_same_real(ld, wld)) );
 
     // to_rational: exact kinds, one call; inexact, none
@@ -1881,11 +1881,11 @@ d_tests_check_convert(
         ok     = ( (d_math_value_to_rational(&r, _x)) &&
                    (ok) );
         after  = d_tests_counted();
-        ok     = ( (ok) &&
-                   (r.num == wr.num) &&
-                   (r.den == wr.den) &&
+        ok     = ( (ok)                                       &&
+                   (r.num == wr.num)                          &&
+                   (r.den == wr.den)                          &&
                    (d_tests_calls_only(&before, &after, kind,
-                                       D_TESTS_CONVERT, 1L)) &&
+                                       D_TESTS_CONVERT, 1L))  &&
                    (after.target[kind] == D_MATH_VALUE_RATIONAL) );
     }
     else
@@ -1894,9 +1894,9 @@ d_tests_check_convert(
         ok     = ( (!d_math_value_to_rational(&r, _x)) &&
                    (ok) );
         after  = d_tests_counted();
-        ok     = ( (ok) &&
-                   (r.num == 12345) &&
-                   (r.den == 0) &&
+        ok     = ( (ok)              &&
+                   (r.num == 12345)  &&
+                   (r.den == 0)      &&
                    (d_tests_calls_only(&before, &after, -1, 0, 0L)) );
     }
 
@@ -1946,9 +1946,9 @@ d_tests_check_queries(
         name   = inline_names[_x.kind];
     }
 
-    D_TESTS_EXPECT( (d_math_value_is_number(_x) == number) &&
-                    (d_math_value_is_exact(_x) == exact) &&
-                    (d_math_value_rank(_x) == d_tests_rank_of(_x)) &&
+    D_TESTS_EXPECT( (d_math_value_is_number(_x) == number)          &&
+                    (d_math_value_is_exact(_x) == exact)            &&
+                    (d_math_value_rank(_x) == d_tests_rank_of(_x))  &&
                     (strcmp(d_math_value_kind_name(_x), name) == 0),
                     "is_number, is_exact, rank, kind_name", _x, _x);
 
@@ -1973,10 +1973,10 @@ d_tests_check_holds(
     bool                  ok     = false;
 
     // the copy, and one hold more
-    ok = ( (d_tests_same(copy, _x)) &&
-           (copy.box == _x.box) &&
-           (copy.type == _x.type) &&
-           (d_tests_refs(_x) == refs + (boxed ? 1L : 0L)) &&
+    ok = ( (d_tests_same(copy, _x))                        &&
+           (copy.box == _x.box)                            &&
+           (copy.type == _x.type)                          &&
+           (d_tests_refs(_x) == refs + (boxed ? 1L : 0L))  &&
            (d_tests_calls_only(&before, &after, kind, D_TESTS_RETAIN,
                                boxed ? 1L : 0L)) );
 
@@ -1986,11 +1986,11 @@ d_tests_check_holds(
     d_math_value_release(NULL);
     after  = d_tests_counted();
 
-    ok = ( (ok) &&
-           (d_tests_refs(_x) == refs) &&
-           (d_tests_same(copy, d_math_value_none())) &&
+    ok = ( (ok)                                       &&
+           (d_tests_refs(_x) == refs)                 &&
+           (d_tests_same(copy, d_math_value_none()))  &&
            (d_tests_calls_only(&before, &after, kind, D_TESTS_RELEASE,
-                               boxed ? 1L : 0L)) &&
+                               boxed ? 1L : 0L))      &&
            (after.live == before.live) );
 
     D_TESTS_EXPECT(ok, "retain and release", _x, _x);
@@ -2309,17 +2309,17 @@ d_tests_named(void)
 
     // a boxed 1/3 plus an inline 1/6: exact's box holding 1/2
     r = d_math_value_add(boxed_third, sixth);
-    D_TESTS_EXPECT( (d_tests_is_boxed_as(r, D_TESTS_EXACT, 0u)) &&
-                    (d_tests_box_of(r)->part[0].exact.num == 1) &&
+    D_TESTS_EXPECT( (d_tests_is_boxed_as(r, D_TESTS_EXACT, 0u))  &&
+                    (d_tests_box_of(r)->part[0].exact.num == 1)  &&
                     (d_tests_box_of(r)->part[0].exact.den == 2),
                     "exact 1/3 + 1/6 is exact 1/2", boxed_third, sixth);
     d_tests_drop(&r);
 
     // two copies of one table, as two translation units have them: one kind
     r = d_math_value_add(boxed_third, copy_sixth);
-    D_TESTS_EXPECT( (d_tests_is_boxed_as(r, D_TESTS_EXACT, 0u)) &&
-                    (d_tests_box_of(r)->part[0].exact.num == 1) &&
-                    (d_tests_box_of(r)->part[0].exact.den == 2) &&
+    D_TESTS_EXPECT( (d_tests_is_boxed_as(r, D_TESTS_EXACT, 0u))  &&
+                    (d_tests_box_of(r)->part[0].exact.num == 1)  &&
+                    (d_tests_box_of(r)->part[0].exact.den == 2)  &&
                     (g_breaches == 0),
                     "two copies of exact's table are one kind", boxed_third,
                     copy_sixth);
@@ -2327,8 +2327,8 @@ d_tests_named(void)
 
     // small's MAX + 1: the long double, flagged, inline (G2)
     r = d_math_value_add(most, d_math_value_from_int(1));
-    D_TESTS_EXPECT( (r.kind == D_MATH_VALUE_LONG_DOUBLE) &&
-                    (r.flags == D_MATH_VALUE_FLAG_INEXACT) &&
+    D_TESTS_EXPECT( (r.kind == D_MATH_VALUE_LONG_DOUBLE)    &&
+                    (r.flags == D_MATH_VALUE_FLAG_INEXACT)  &&
                     (r.real == (long double)D_TESTS_MOST + 1.0L),
                     "small MAX + 1 is a flagged long double", most, most);
     d_tests_drop(&r);
@@ -2342,8 +2342,8 @@ d_tests_named(void)
         (void)d_math_value_to_d(&third_d, third);
         sum = third_d + 0.5;
         r   = d_math_value_add(boxed_third, d_math_value_from_d(0.5));
-        D_TESTS_EXPECT( (r.kind == D_MATH_VALUE_DOUBLE) &&
-                        (r.real == (long double)sum) &&
+        D_TESTS_EXPECT( (r.kind == D_MATH_VALUE_DOUBLE)  &&
+                        (r.real == (long double)sum)     &&
                         (r.type == NULL),
                         "exact 1/3 + 0.5 is a double", boxed_third, r);
         d_tests_drop(&r);
@@ -2372,14 +2372,14 @@ d_tests_named(void)
             d_tests_pair_of(d_math_value_from_int(1), boxed_third);
 
         r = d_math_value_mul(pair, d_math_value_from_int(3));
-        D_TESTS_EXPECT( (d_tests_is_boxed_as(r, D_TESTS_PAIR, 0u)) &&
+        D_TESTS_EXPECT( (d_tests_is_boxed_as(r, D_TESTS_PAIR, 0u))   &&
                         (d_tests_box_of(r)->part[0].kind ==
-                         D_MATH_VALUE_INTEGER) &&
-                        (d_tests_box_of(r)->part[0].exact.num == 3) &&
+                         D_MATH_VALUE_INTEGER)                       &&
+                        (d_tests_box_of(r)->part[0].exact.num == 3)  &&
                         (d_tests_is_boxed_as(d_tests_box_of(r)->part[1],
-                                             D_TESTS_EXACT, 0u)) &&
+                                             D_TESTS_EXACT, 0u))     &&
                         (d_tests_box_of(d_tests_box_of(r)->part[1])
-                             ->part[0].exact.num == 1) &&
+                             ->part[0].exact.num == 1)               &&
                         (d_tests_box_of(d_tests_box_of(r)->part[1])
                              ->part[0].exact.den == 1),
                         "(1, exact 1/3) * 3 is (3, exact 1)", pair, r);
@@ -2426,8 +2426,8 @@ d_tests_memory(void)
     // each mirror kind's own result refused
     g_refuse = 0;
     r        = d_math_value_add(two, d_math_value_from_int(1));
-    D_TESTS_EXPECT( (r.kind == D_MATH_VALUE_ERROR) &&
-                    (r.code == (int)D_MATH_VALUE_ERROR_MEMORY) &&
+    D_TESTS_EXPECT( (r.kind == D_MATH_VALUE_ERROR)              &&
+                    (r.code == (int)D_MATH_VALUE_ERROR_MEMORY)  &&
                     (r.flags == D_MATH_VALUE_FLAG_INEXACT),
                     "small 2 + 1, refused", two, r);
     g_refuse = 0;
@@ -2450,11 +2450,11 @@ d_tests_memory(void)
 
         if (k < 2)
         {
-            D_TESTS_EXPECT( (d_tests_is_boxed_as(r, D_TESTS_PAIR, 0u)) &&
+            D_TESTS_EXPECT( (d_tests_is_boxed_as(r, D_TESTS_PAIR, 0u))  &&
                             (d_tests_box_of(r)->part[k].kind ==
-                             D_MATH_VALUE_ERROR) &&
+                             D_MATH_VALUE_ERROR)                        &&
                             (d_tests_box_of(r)->part[k].code ==
-                             (int)D_MATH_VALUE_ERROR_MEMORY) &&
+                             (int)D_MATH_VALUE_ERROR_MEMORY)            &&
                             (d_tests_box_of(r)->part[1 - k].kind ==
                              D_MATH_VALUE_BOXED),
                             "(small 2, exact 1/3) + 1, a part refused", pair,
@@ -2462,9 +2462,9 @@ d_tests_memory(void)
         }
         else
         {
-            D_TESTS_EXPECT( (r.kind == D_MATH_VALUE_ERROR) &&
-                            (r.code == (int)D_MATH_VALUE_ERROR_MEMORY) &&
-                            (r.flags == 0u) &&
+            D_TESTS_EXPECT( (r.kind == D_MATH_VALUE_ERROR)              &&
+                            (r.code == (int)D_MATH_VALUE_ERROR_MEMORY)  &&
+                            (r.flags == 0u)                             &&
                             (g_live == held),
                             "(small 2, exact 1/3) + 1, the pair refused",
                             pair, r);
@@ -2512,13 +2512,13 @@ d_tests_text_entries(void)
     size_t length = 0u;
 
     // each kind's text
-    D_TESTS_EXPECT( (small.type->text(text, sizeof(text), small) == 3u) &&
-                    (strcmp(text, "-42") == 0) &&
-                    (exact.type->text(text, sizeof(text), exact) == 4u) &&
-                    (strcmp(text, "-5/6") == 0) &&
-                    (tiny.type->text(text, sizeof(text), tiny) == 4u) &&
-                    (strcmp(text, "0.25") == 0) &&
-                    (pair.type->text(text, sizeof(text), pair) == 16u) &&
+    D_TESTS_EXPECT( (small.type->text(text, sizeof(text), small) == 3u)  &&
+                    (strcmp(text, "-42") == 0)                           &&
+                    (exact.type->text(text, sizeof(text), exact) == 4u)  &&
+                    (strcmp(text, "-5/6") == 0)                          &&
+                    (tiny.type->text(text, sizeof(text), tiny) == 4u)    &&
+                    (strcmp(text, "0.25") == 0)                          &&
+                    (pair.type->text(text, sizeof(text), pair) == 16u)   &&
                     (strcmp(text, "((1, -42), -5/6)") == 0),
                     "text: -42, -5/6, 0.25, ((1, -42), -5/6)", small, pair);
 
@@ -2526,9 +2526,9 @@ d_tests_text_entries(void)
     room[0] = 'x';
     room[3] = 'y';
     length  = small.type->text(room, 3u, small);
-    D_TESTS_EXPECT( (length == 3u) &&
-                    (strcmp(room, "-4") == 0) &&
-                    (room[3] == 'y') &&
+    D_TESTS_EXPECT( (length == 3u)             &&
+                    (strcmp(room, "-4") == 0)  &&
+                    (room[3] == 'y')           &&
                     (small.type->text(room + 4, 0u, small) == 3u),
                     "text: a buffer too short", small, small);
 
@@ -2631,11 +2631,11 @@ d_tests_exactness(void)
     // asked of each value: its mark, once each
     g_exact_calls = 0;
     D_TESTS_EXPECT( (d_math_value_is_number(
-                         d_tests_marked_value(&by_value, &exact))) &&
+                         d_tests_marked_value(&by_value, &exact)))    &&
                     (d_math_value_is_exact(
-                         d_tests_marked_value(&by_value, &exact))) &&
+                         d_tests_marked_value(&by_value, &exact)))    &&
                     (!d_math_value_is_exact(
-                         d_tests_marked_value(&by_value, &inexact))) &&
+                         d_tests_marked_value(&by_value, &inexact)))  &&
                     (g_exact_calls == 2),
                     "exact: the entry's answer, value by value, asked once "
                     "each", none, none);
@@ -2643,22 +2643,22 @@ d_tests_exactness(void)
     // not asked: the traits say it, or no number, or no entry
     g_exact_calls = 0;
     D_TESTS_EXPECT( (d_math_value_is_exact(
-                         d_tests_marked_value(&all_exact, &inexact))) &&
+                         d_tests_marked_value(&all_exact, &inexact)))  &&
                     (!d_math_value_is_exact(
-                         d_tests_marked_value(&no_number, &exact))) &&
+                         d_tests_marked_value(&no_number, &exact)))    &&
                     (!d_math_value_is_number(
-                         d_tests_marked_value(&no_number, &exact))) &&
+                         d_tests_marked_value(&no_number, &exact)))    &&
                     (!d_math_value_is_exact(
-                         d_tests_marked_value(&no_entry, &exact))) &&
+                         d_tests_marked_value(&no_entry, &exact)))     &&
                     (g_exact_calls == 0),
                     "exact: the traits' answer for every value, none for no "
                     "number or no entry, and the entry not asked",
                     none, none);
 
     // the harness's own kinds and the wide integer have no entry
-    D_TESTS_EXPECT( (g_kind_small.exact == NULL) &&
-                    (g_kind_exact.exact == NULL) &&
-                    (g_kind_inexact.exact == NULL) &&
+    D_TESTS_EXPECT( (g_kind_small.exact == NULL)    &&
+                    (g_kind_exact.exact == NULL)    &&
+                    (g_kind_inexact.exact == NULL)  &&
                     (g_kind_pair.exact == NULL),
                     "exact: no entry in a table written without one",
                     none, none);
@@ -2667,8 +2667,8 @@ d_tests_exactness(void)
     d_math_boxed_hold(&holders);
     last_1 = d_math_boxed_unhold(&holders);
     last_2 = d_math_boxed_unhold(&holders);
-    D_TESTS_EXPECT( (!last_1) &&
-                    (last_2) &&
+    D_TESTS_EXPECT( (!last_1)  &&
+                    (last_2)   &&
                     (holders == 0u),
                     "holders: 1, 2, 1, 0, the last said", none, none);
 
@@ -2886,11 +2886,11 @@ d_tests_constexpr_released()
     return x;
 }
 
-static_assert( (d_math_value_rank(d_math_value_from_int(1)) == 100) &&
-               (d_math_value_rank(d_math_value_from_ratio(1, 2)) == 200) &&
-               (d_math_value_rank(d_math_value_from_f(0.5f)) == 300) &&
-               (d_math_value_rank(d_math_value_from_d(0.5)) == 400) &&
-               (d_math_value_rank(d_math_value_from_ld(0.5L)) == 500) &&
+static_assert( (d_math_value_rank(d_math_value_from_int(1)) == 100)       &&
+               (d_math_value_rank(d_math_value_from_ratio(1, 2)) == 200)  &&
+               (d_math_value_rank(d_math_value_from_f(0.5f)) == 300)      &&
+               (d_math_value_rank(d_math_value_from_d(0.5)) == 400)       &&
+               (d_math_value_rank(d_math_value_from_ld(0.5L)) == 500)     &&
                (d_math_value_rank(d_math_value_none()) == 0),
                "the ranks as constant expressions");
 static_assert(d_tests_constexpr_same_text(
@@ -2912,11 +2912,11 @@ d_tests_constant_evaluation(void)
 {
     const struct dj_math_value released = d_tests_constexpr_released();
 
-    D_TESTS_EXPECT( (d_math_value_rank(d_math_value_from_ld(0.5L)) == 500) &&
+    D_TESTS_EXPECT( (d_math_value_rank(d_math_value_from_ld(0.5L)) == 500)  &&
                     (d_tests_constexpr_same_text(
                         d_math_value_kind_name(d_math_value_from_ratio(1, 3)),
-                        "rational")) &&
-                    (released.kind == D_MATH_VALUE_NONE) &&
+                        "rational"))                                        &&
+                    (released.kind == D_MATH_VALUE_NONE)                    &&
                     (d_math_value_eq(d_math_value_from_ratio(1, 2),
                                      d_math_value_from_d(0.5))),
                     "the constant expressions, at run time", released,
@@ -2933,10 +2933,10 @@ main(void)
     const struct dj_math_value none = d_math_value_none();
 
     // the ranks value.h states, as the harness states them
-    D_TESTS_EXPECT( (D_MATH_VALUE_RANK_INTEGER == 100) &&
-                    (D_MATH_VALUE_RANK_RATIONAL == 200) &&
-                    (D_MATH_VALUE_RANK_FLOAT == 300) &&
-                    (D_MATH_VALUE_RANK_DOUBLE == 400) &&
+    D_TESTS_EXPECT( (D_MATH_VALUE_RANK_INTEGER == 100)   &&
+                    (D_MATH_VALUE_RANK_RATIONAL == 200)  &&
+                    (D_MATH_VALUE_RANK_FLOAT == 300)     &&
+                    (D_MATH_VALUE_RANK_DOUBLE == 400)    &&
                     (D_MATH_VALUE_RANK_LONG_DOUBLE == 500),
                     "the inline numbers' ranks", none, none);
 

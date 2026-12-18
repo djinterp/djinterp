@@ -260,14 +260,14 @@ NS_INTERNAL
         net::DTlsContext& context = _server.acceptor.context();
 
         _server.running =
-            ( (pem().written)       &&
+            ( (pem().written)        &&
               (context.use_certificate_file(pem().certificate) ==
-               net::DIoError::none) &&
+               net::DIoError::none)  &&
               (context.use_private_key_file(pem().key) ==
-               net::DIoError::none) &&
+               net::DIoError::none)  &&
               (_server.acceptor.bind(net::DEndpoint("127.0.0.1",
                                                     0u)) ==
-               net::DIoError::none) &&
+               net::DIoError::none)  &&
               (::d_thread_create(&_server.thread,
                                  &serve,
                                  &_server) == 0) );
@@ -316,10 +316,10 @@ NS_INTERNAL
 
         return ( (net::write_all(_client,
                                  "hello",
-                                 5u) == net::DIoError::none)               &&
+                                 5u) == net::DIoError::none)                &&
                  (net::read_exactly(_client,
                                     &answer[0],
-                                    answer.size()) == net::DIoError::none) &&
+                                    answer.size()) == net::DIoError::none)  &&
                  (answer == "world") );
     }
 
@@ -732,9 +732,9 @@ NS_INTERNAL
                                        _host,
                                        out);
 
-        return ( (adopted == _error)   &&
-                 (out.error == _error) &&
-                 (!out.ok())           &&
+        return ( (adopted == _error)    &&
+                 (out.error == _error)  &&
+                 (!out.ok())            &&
                  (deletes == 1) );
     }
 
@@ -954,10 +954,10 @@ tests_tls_context()
     result = D_TESTS_NET_CHECK( (client.is_valid()) &&
                                 (server.is_valid()),
                                 "a context is valid in either role") && result;
-    result = D_TESTS_NET_CHECK( (internal::pem().written) &&
+    result = D_TESTS_NET_CHECK( (internal::pem().written)  &&
                                 (server.use_certificate_file(
                                             internal::pem().certificate) ==
-                                 net::DIoError::none)     &&
+                                 net::DIoError::none)      &&
                                 (server.use_private_key_file(
                                             internal::pem().key) ==
                                  net::DIoError::none),
@@ -991,29 +991,29 @@ tests_tls_prepare()
     bool                result = true;
 
     result = D_TESTS_NET_CHECK( (bare.prepare() ==
-                                 net::DIoError::invalid_argument)      &&
-                                (bare.failure() == D_TLS_ERROR_CONFIG) &&
+                                 net::DIoError::invalid_argument)       &&
+                                (bare.failure() == D_TLS_ERROR_CONFIG)  &&
                                 (acceptor.accept(refused) ==
-                                 net::DIoError::invalid_argument)      &&
-                                (!refused.ok())                        &&
+                                 net::DIoError::invalid_argument)       &&
+                                (!refused.ok())                         &&
                                 (refused.error ==
                                  net::DIoError::invalid_argument),
-                                "a server without a certificate is refused") &&
+                                "a server without a certificate is refused")  &&
              result;
-    result = D_TESTS_NET_CHECK( (internal::pem().written)         &&
+    result = D_TESTS_NET_CHECK( (internal::pem().written)          &&
                                 (wrong.use_certificate_file(
                                            internal::pem().certificate) ==
-                                 net::DIoError::none)             &&
+                                 net::DIoError::none)              &&
                                 (wrong.use_private_key_file(
                                            internal::pem().certificate) ==
-                                 net::DIoError::invalid_argument) &&
+                                 net::DIoError::invalid_argument)  &&
                                 (wrong.failure() == D_TLS_ERROR_CONFIG),
                                 "a key that is no key is refused") && result;
-    result = D_TESTS_NET_CHECK( (!none.is_valid())                &&
+    result = D_TESTS_NET_CHECK( (!none.is_valid())                 &&
                                 (none.prepare() ==
-                                 net::DIoError::invalid_argument) &&
+                                 net::DIoError::invalid_argument)  &&
                                 (none.failure() == D_TLS_ERROR_UNSUPPORTED),
-                                "without an engine nothing is made live") &&
+                                "without an engine nothing is made live")     &&
              result;
 
     return result;
@@ -1040,8 +1040,8 @@ tests_tls_settings()
         static_cast<const net::DTlsContext&>(server).config();
     bool                  result = true;
 
-    const bool defaults = ( (mine.verify == D_TLS_VERIFY_REQUIRED) &&
-                            (mine.verify_hostname)                 &&
+    const bool defaults = ( (mine.verify == D_TLS_VERIFY_REQUIRED)  &&
+                            (mine.verify_hostname)                  &&
                             (theirs.verify == D_TLS_VERIFY_NONE) );
 
     client.set_verify_peer(false);
@@ -1051,11 +1051,11 @@ tests_tls_settings()
 
     client.set_verify_peer(true);
     server.set_verify_peer(true);
-    result = D_TESTS_NET_CHECK( (defaults)                               &&
-                                (off)                                    &&
-                                (mine.verify == D_TLS_VERIFY_REQUIRED)   &&
-                                (mine.verify_hostname)                   &&
-                                (theirs.verify == D_TLS_VERIFY_OPTIONAL) &&
+    result = D_TESTS_NET_CHECK( (defaults)                                &&
+                                (off)                                     &&
+                                (mine.verify == D_TLS_VERIFY_REQUIRED)    &&
+                                (mine.verify_hostname)                    &&
+                                (theirs.verify == D_TLS_VERIFY_OPTIONAL)  &&
                                 (!theirs.verify_hostname),
                                 "set_verify_peer, in either role") && result;
     client.config().use_system_trust = false;
@@ -1080,8 +1080,8 @@ tests_tls_settings()
                                       internal::pem().certificate) ==
                            net::DIoError::none) );
 
-    result = D_TESTS_NET_CHECK( (named)       &&
-                                (before >= 0) &&
+    result = D_TESTS_NET_CHECK( (named)        &&
+                                (before >= 0)  &&
                                 (internal::free_descriptor() == before),
                                 "naming a file leaves it closed") && result;
 
@@ -1108,26 +1108,26 @@ tests_tls_naming()
     const std::string& key         = internal::pem().key;
     bool               result      = true;
 
-    result = D_TESTS_NET_CHECK( (internal::pem().written)                &&
+    result = D_TESTS_NET_CHECK( (internal::pem().written)                 &&
                                 (client.use_verify_file(key) ==
-                                 net::DIoError::invalid_argument)        &&
-                                (client.failure() == D_TLS_ERROR_CONFIG) &&
+                                 net::DIoError::invalid_argument)         &&
+                                (client.failure() == D_TLS_ERROR_CONFIG)  &&
                                 (client.prepare() ==
-                                 net::DIoError::invalid_argument)        &&
+                                 net::DIoError::invalid_argument)         &&
                                 (client.use_verify_file(certificate) ==
                                  net::DIoError::none),
                                 "a bundle that does not load is refused when "
                                 "named") && result;
     result = D_TESTS_NET_CHECK( (server.use_certificate_file(certificate) ==
-                                 net::DIoError::none)             &&
+                                 net::DIoError::none)              &&
                                 (server.use_private_key_file(key) ==
-                                 net::DIoError::none)             &&
+                                 net::DIoError::none)              &&
                                 (server.use_certificate_file(key) ==
-                                 net::DIoError::none)             &&
+                                 net::DIoError::none)              &&
                                 (server.prepare() ==
-                                 net::DIoError::invalid_argument) &&
+                                 net::DIoError::invalid_argument)  &&
                                 (server.use_certificate_file(certificate) ==
-                                 net::DIoError::none)             &&
+                                 net::DIoError::none)              &&
                                 (server.prepare() == net::DIoError::none),
                                 "a certificate waits for its key") && result;
     result = D_TESTS_NET_CHECK( (waiting.use_verify_file(key) ==
@@ -1179,12 +1179,12 @@ tests_tls_remaking()
     seen[5] = made;
     (void)client.use_verify_file(internal::pem().certificate);
     seen[6] = made;
-    result = D_TESTS_NET_CHECK( (seen[0] == 1) &&
-                                (seen[1] == 2) &&
-                                (seen[2] == 3) &&
-                                (seen[3] == 4) &&
-                                (seen[4] == 4) &&
-                                (seen[5] == 5) &&
+    result = D_TESTS_NET_CHECK( (seen[0] == 1)  &&
+                                (seen[1] == 2)  &&
+                                (seen[2] == 3)  &&
+                                (seen[3] == 4)  &&
+                                (seen[4] == 4)  &&
+                                (seen[5] == 5)  &&
                                 (seen[6] == 6),
                                 "a context is made again after each change, "
                                 "and only then") && result;
@@ -1193,11 +1193,11 @@ tests_tls_remaking()
 
     result = D_TESTS_NET_CHECK( (server.use_certificate_file(
                                             internal::pem().certificate) ==
-                                 net::DIoError::none) &&
-                                (made == before)      &&
+                                 net::DIoError::none)  &&
+                                (made == before)       &&
                                 (server.use_private_key_file(
                                             internal::pem().key) ==
-                                 net::DIoError::none) &&
+                                 net::DIoError::none)  &&
                                 (made == before + 1),
                                 "a server is made live by its key") && result;
 
@@ -1248,27 +1248,27 @@ tests_tls_identity()
 
     const int before = made;
 
-    result = D_TESTS_NET_CHECK( (internal::pem().written) &&
+    result = D_TESTS_NET_CHECK( (internal::pem().written)  &&
                                 (files.use_verify_file(bundle) ==
-                                 net::DIoError::none)     &&
-                                (made == before + 1)      &&
+                                 net::DIoError::none)      &&
+                                (made == before + 1)       &&
                                 (memory.use_default_verify_paths() ==
-                                 net::DIoError::none)     &&
+                                 net::DIoError::none)      &&
                                 (made == before + 2),
                                 "an identity set through config() completes "
                                 "a server") && result;
     result = D_TESTS_NET_CHECK( (keyed.use_verify_file(bundle) ==
-                                 net::DIoError::none) &&
+                                 net::DIoError::none)  &&
                                 (chained.use_default_verify_paths() ==
-                                 net::DIoError::none) &&
+                                 net::DIoError::none)  &&
                                 (made == before + 2),
-                                "half an identity leaves a client waiting") &&
+                                "half an identity leaves a client waiting")  &&
              result;
     result = D_TESTS_NET_CHECK( (tiny.use_verify_file(bundle) ==
                                  net::DIoError::invalid_argument) &&
                                 (tiny.failure() == D_TLS_ERROR_CONFIG),
                                 "a one-byte identity is complete, and "
-                                "refused") &&
+                                "refused")                                   &&
              result;
 
     return result;
@@ -1364,8 +1364,8 @@ tests_tls_loopback()
     result = D_TESTS_NET_CHECK(opened,
                                "a verified connect completes its handshake") &&
              result;
-    result = D_TESTS_NET_CHECK( (crossed)                    &&
-                                (server.received == "hello") &&
+    result = D_TESTS_NET_CHECK( (crossed)                     &&
+                                (server.received == "hello")  &&
                                 (server.outcome == net::DIoError::none),
                                 "bytes cross both ways") && result;
     result = D_TESTS_NET_CHECK(version >= D_TLS_VERSION_TLS1_2,
@@ -1394,13 +1394,13 @@ tests_tls_hostname()
     good.set_server_name("localhost");
     bad.set_server_name("example.com");
 
-    const bool started = ( (internal::trusting(good)) &&
-                           (internal::trusting(bad))  &&
-                           (internal::start(named))   &&
+    const bool started = ( (internal::trusting(good))  &&
+                           (internal::trusting(bad))   &&
+                           (internal::start(named))    &&
                            (internal::start(wrong)) );
-    const bool matched = ( (started)                                     &&
+    const bool matched = ( (started)                                      &&
                            (good.connect(named.acceptor.local_endpoint(),
-                                         client) == net::DIoError::none) &&
+                                         client) == net::DIoError::none)  &&
                            (internal::exchange(*client)) );
     const net::DIoError::value mismatched =
         (started) ? bad.connect(wrong.acceptor.local_endpoint(),
@@ -1411,12 +1411,12 @@ tests_tls_hostname()
     internal::finish(named);
     internal::finish(wrong);
     result = D_TESTS_NET_CHECK(matched,
-                               "a name the certificate carries verifies") &&
+                               "a name the certificate carries verifies")  &&
              result;
-    result = D_TESTS_NET_CHECK( (mismatched == net::DIoError::access_denied) &&
-                                (!refused.ok())                              &&
+    result = D_TESTS_NET_CHECK( (mismatched == net::DIoError::access_denied)  &&
+                                (!refused.ok())                               &&
                                 (refused.error == net::DIoError::access_denied),
-                                "a name it lacks is refused at connect") &&
+                                "a name it lacks is refused at connect")   &&
              result;
 
     return result;
@@ -1448,8 +1448,8 @@ tests_tls_untrusted()
                                 (client.get() == D_NULLPTR),
                                 "an untrusted certificate is refused") &&
              result;
-    result = D_TESTS_NET_CHECK( (started)                               &&
-                                (server.outcome != net::DIoError::none) &&
+    result = D_TESTS_NET_CHECK( (started)                                &&
+                                (server.outcome != net::DIoError::none)  &&
                                 (server.received.empty()),
                                 "the server's read fails with the handshake") &&
              result;
@@ -1478,11 +1478,11 @@ tests_tls_verify_off()
     connector.set_verify(false);
 
     const bool started = internal::start(server);
-    const bool crossed = ( (started)             &&
+    const bool crossed = ( (started)              &&
                            (connector.connect(server.acceptor
                                               .local_endpoint(),
                                               client) ==
-                            net::DIoError::none) &&
+                            net::DIoError::none)  &&
                            (internal::exchange(*client)) );
 
     client.reset();
@@ -1491,13 +1491,13 @@ tests_tls_verify_off()
     verifying.set_server_name("not a host!");
 
     const bool unnamed =
-        ( (internal::start(odd))                             &&
+        ( (internal::start(odd))                              &&
           (verifying.connect(odd.acceptor.local_endpoint(),
                              refused) ==
-           net::DIoError::invalid_argument)                  &&
-          (refused.error == net::DIoError::invalid_argument) &&
+           net::DIoError::invalid_argument)                   &&
+          (refused.error == net::DIoError::invalid_argument)  &&
           (connector.connect(odd.acceptor.local_endpoint(),
-                             client) == net::DIoError::none) &&
+                             client) == net::DIoError::none)  &&
           (internal::exchange(*client)) );
 
     client.reset();
@@ -1540,11 +1540,11 @@ tests_tls_versions()
     const bool                 started  = ( (internal::start(older)) &&
                                             (internal::start(oldest)) );
     const bool                 settled  =
-        ( (started)                                         &&
+        ( (started)                                          &&
           (settling.connect(older.acceptor.local_endpoint(),
-                            client) == net::DIoError::none) &&
+                            client) == net::DIoError::none)  &&
           (static_cast<net::DTlsConnection*>(client.get())
-           ->info().version == D_TLS_VERSION_TLS1_2)    &&
+           ->info().version == D_TLS_VERSION_TLS1_2)         &&
           (internal::exchange(*client)) );
     const net::DIoError::value demanded =
         (started) ? demanding.connect(oldest.acceptor.local_endpoint(),
@@ -1557,8 +1557,8 @@ tests_tls_versions()
     result = D_TESTS_NET_CHECK(settled,
                                "TLS 1.2 is agreed where it is all a server "
                                "offers") && result;
-    result = D_TESTS_NET_CHECK( (demanded == net::DIoError::protocol)      &&
-                                (refused.error == net::DIoError::protocol) &&
+    result = D_TESTS_NET_CHECK( (demanded == net::DIoError::protocol)       &&
+                                (refused.error == net::DIoError::protocol)  &&
                                 (oldest.outcome != net::DIoError::none),
                                 "a client that will have TLS 1.3 is refused") &&
              result;
@@ -1593,17 +1593,17 @@ tests_tls_closing()
     counting.set_verify(false);
 
     const bool half =
-        ( (internal::start(polite))                          &&
+        ( (internal::start(polite))                           &&
           (connector.connect(polite.acceptor.local_endpoint(),
-                             client) == net::DIoError::none) &&
+                             client) == net::DIoError::none)  &&
           (net::write_all(*client,
                           "hello",
-                          5u) == net::DIoError::none)        &&
+                          5u) == net::DIoError::none)         &&
           (client->shutdown(net::DShutdownMode::write) ==
-           net::DIoError::none)                              &&
+           net::DIoError::none)                               &&
           (net::read_exactly(*client,
                              buffer,
-                             5u) == net::DIoError::none)     &&
+                             5u) == net::DIoError::none)      &&
           (std::memcmp(buffer,
                        "world",
                        5u) == 0) );
@@ -1612,9 +1612,9 @@ tests_tls_closing()
     internal::finish(polite);
 
     const bool opened =
-        ( (internal::start(closing))                        &&
+        ( (internal::start(closing))                         &&
           (counting.connect(closing.acceptor.local_endpoint(),
-                            client) == net::DIoError::none) &&
+                            client) == net::DIoError::none)  &&
           (internal::exchange(*client)) );
 
     // only a connection opened has anything to close
@@ -1623,10 +1623,10 @@ tests_tls_closing()
         client->close();
     }
 
-    const bool closed = ( (opened)                                       &&
-                          (closes == 1)                                  &&
+    const bool closed = ( (opened)                                        &&
+                          (closes == 1)                                   &&
                           (internal::shut(client->read(buffer,
-                                                       sizeof(buffer)))) &&
+                                                       sizeof(buffer))))  &&
                           (!client->is_open()) );
 
     client.reset();
@@ -1662,16 +1662,16 @@ tests_tls_truncation()
     connector.set_verify(false);
     rude.abrupt = true;
 
-    const bool opened = ( (internal::start(rude)) &&
+    const bool opened = ( (internal::start(rude))  &&
                           (connector.connect(rude.acceptor.local_endpoint(),
                                              client) ==
-                           net::DIoError::none)   &&
-                          (client->is_open())     &&
+                           net::DIoError::none)    &&
+                          (client->is_open())      &&
                           (internal::exchange(*client)) );
-    const bool cut    = ( (opened)                &&
+    const bool cut    = ( (opened)                 &&
                           (client->read(buffer,
                                         sizeof(buffer)).error ==
-                           net::DIoError::closed) &&
+                           net::DIoError::closed)  &&
                           (!client->is_open()) );
 
     client.reset();
@@ -1765,10 +1765,10 @@ tests_tls_alpn()
 
     client.reset();
     internal::finish(server);
-    result = D_TESTS_NET_CHECK( (crossed)                               &&
+    result = D_TESTS_NET_CHECK( (crossed)                                &&
                                 (std::string(info.alpn,
-                                             info.alpn_length) == "h2") &&
-                                (info.version >= D_TLS_VERSION_TLS1_2)  &&
+                                             info.alpn_length) == "h2")  &&
+                                (info.version >= D_TLS_VERSION_TLS1_2)   &&
                                 (info.has_peer_certificate),
                                 "ALPN set through config() is agreed") &&
              result;
@@ -1798,32 +1798,32 @@ tests_tls_upgrade()
                                         internal::pem().certificate) ==
                             net::DIoError::none) );
     const bool asked   =
-        ( (started)                                              &&
+        ( (started)                                               &&
           (plain.connect(server.acceptor.local_endpoint(),
-                         client) == net::DIoError::none)         &&
+                         client) == net::DIoError::none)          &&
           (net::write_all(*client,
                           "STARTTLS\r\n",
-                          10u) == net::DIoError::none)           &&
+                          10u) == net::DIoError::none)            &&
           (net::read_exactly(*client,
                              go,
-                             sizeof(go)) == net::DIoError::none) &&
+                             sizeof(go)) == net::DIoError::none)  &&
           (std::memcmp(go,
                        "GO\r\n",
                        sizeof(go)) == 0) );
     const bool secured =
-        ( (asked)                                                     &&
+        ( (asked)                                                      &&
           (net::DTlsConnection::adopt(client.release(),
                                       context,
                                       "127.0.0.1",
-                                      client) == net::DIoError::none) &&
+                                      client) == net::DIoError::none)  &&
           (static_cast<net::DTlsConnection*>(client.get())
-           ->handshake() == net::DIoError::none)                  &&
+           ->handshake() == net::DIoError::none)                       &&
           (internal::exchange(*client)) );
 
     client.reset();
     internal::finish_upgrader(server);
-    result = D_TESTS_NET_CHECK( (secured)                    &&
-                                (server.received == "hello") &&
+    result = D_TESTS_NET_CHECK( (secured)                     &&
+                                (server.received == "hello")  &&
                                 (server.outcome == net::DIoError::none),
                                 "a plaintext connection upgrades in place") &&
              result;
@@ -1866,20 +1866,20 @@ tests_tls_moves()
     net::DTcpConnector plain;
     net::DOpenResult   opened;
     const bool         crossed =
-        ( (made)                                                      &&
-          (internal::start(listening))                                &&
+        ( (made)                                                       &&
+          (internal::start(listening))                                 &&
           (plain.connect(listening.acceptor.local_endpoint(),
-                         opened) == net::DIoError::none)              &&
+                         opened) == net::DIoError::none)               &&
           (net::DTlsConnection::adopt(opened.release(),
                                       client,
                                       "127.0.0.1",
-                                      opened) == net::DIoError::none) &&
+                                      opened) == net::DIoError::none)  &&
           (internal::exchange(*opened)) );
 
     opened.reset();
     internal::finish(listening);
-    result = D_TESTS_NET_CHECK( (crossed)          &&
-                                (!live.is_valid()) &&
+    result = D_TESTS_NET_CHECK( (crossed)           &&
+                                (!live.is_valid())  &&
                                 (!carried.is_valid()),
                                 "a live context moves, and runs TLS where it "
                                 "goes") && result;
@@ -1891,9 +1891,9 @@ tests_tls_moves()
            net::DIoError::none) );
     net::DTlsAcceptor<>    taking(std::move(server));
     const bool             bound    =
-        ( (loaded)                                                &&
+        ( (loaded)                                                  &&
           (taking.bind(net::DEndpoint("127.0.0.1",
-                                      0u)) == net::DIoError::none) &&
+                                      0u)) == net::DIoError::none)  &&
           (plain.connect(taking.local_endpoint(),
                          opened) == net::DIoError::none) );
     const net::DOpenResult accepted =
@@ -1955,17 +1955,17 @@ tests_tls_moving()
     net::DTlsConnection& over  = *static_cast<net::DTlsConnection*>(two.get());
     net::DTlsConnection  moved(std::move(from));
     const bool empty   =
-        ( (!from.is_open())                           &&
+        ( (!from.is_open())                            &&
           (internal::shut(from.read(&byte,
-                                    1u)))             &&
+                                    1u)))              &&
           (internal::shut(from.write(&byte,
-                                     1u)))            &&
-          (from.handshake() == net::DIoError::closed) &&
+                                     1u)))             &&
+          (from.handshake() == net::DIoError::closed)  &&
           (from.shutdown(net::DShutdownMode::write) ==
-           net::DIoError::closed)                     &&
-          (from.session() == D_NULLPTR)               &&
-          (from.info().version == D_TLS_VERSION_NONE) &&
-          (from.remote_endpoint().port == 0u)         &&
+           net::DIoError::closed)                      &&
+          (from.session() == D_NULLPTR)                &&
+          (from.info().version == D_TLS_VERSION_NONE)  &&
+          (from.remote_endpoint().port == 0u)          &&
           (from.local_endpoint().port == 0u) );
     const bool carried = internal::exchange(moved);
 

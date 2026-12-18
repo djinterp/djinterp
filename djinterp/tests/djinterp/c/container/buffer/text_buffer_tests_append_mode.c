@@ -560,11 +560,11 @@ d_tests_text_buffer_append_mode_all(
     d_test_suite_block(_suite,
                        "text_buffer_append_mode_all");
 
-    return d_tests_text_buffer_append_string_chunked(_suite)    &&
-           d_tests_text_buffer_append_buffer_chunked(_suite)    &&
-           d_tests_text_buffer_append_char_chunked(_suite)      &&
-           d_tests_text_buffer_append_formatted_chunked(_suite) &&
-           d_tests_text_buffer_consolidate(_suite)              &&
-           d_tests_text_buffer_total_length(_suite)             &&
+    return d_tests_text_buffer_append_string_chunked(_suite)     &&
+           d_tests_text_buffer_append_buffer_chunked(_suite)     &&
+           d_tests_text_buffer_append_char_chunked(_suite)       &&
+           d_tests_text_buffer_append_formatted_chunked(_suite)  &&
+           d_tests_text_buffer_consolidate(_suite)               &&
+           d_tests_text_buffer_total_length(_suite)              &&
            d_tests_text_buffer_has_chunks(_suite);
 }

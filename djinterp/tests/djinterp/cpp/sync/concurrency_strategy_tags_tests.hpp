@@ -137,12 +137,12 @@ template<typename _Type>
 struct is_strategy_tag
 {
     static D_CONSTEXPR bool value =
-        ( std::is_same<_Type, DNoneStrategyTag>::value   ||
-          std::is_same<_Type, DLockedStrategyTag>::value ||
-          std::is_same<_Type, DCowStrategyTag>::value    ||
-          std::is_same<_Type, DRcuStrategyTag>::value    ||
-          std::is_same<_Type, DAtomicStrategyTag>::value ||
-          std::is_same<_Type, DHazardStrategyTag>::value ||
+        ( std::is_same<_Type, DNoneStrategyTag>::value    ||
+          std::is_same<_Type, DLockedStrategyTag>::value  ||
+          std::is_same<_Type, DCowStrategyTag>::value     ||
+          std::is_same<_Type, DRcuStrategyTag>::value     ||
+          std::is_same<_Type, DAtomicStrategyTag>::value  ||
+          std::is_same<_Type, DHazardStrategyTag>::value  ||
           std::is_same<_Type, DHybridStrategyTag>::value );
 };
 

@@ -12,10 +12,10 @@ NONE_RUN = "None: nothing in this header is chosen at run time."
 FAMILY = ("Each name comes for each family, its tag last, _f, _dbl or "
           "_ldbl: d_math_sqrt_f, d_math_sqrt_dbl, d_math_sqrt_ldbl; in C++ the "
           "name without its tag, d_math_sqrt, is overloaded on the three.")
-TWICE = ("None at run time: each function is one name, and which of its "
-         "two bodies the name calls, the pure one, a constant expression, "
-         "or the library one, on the C library, is chosen once for the "
-         "whole program (CONFIGURATION).")
+TWICE = ("None: nothing in this header is chosen at run time. Each function "
+         "is one name, and which of its two bodies the name calls, the pure "
+         "one, a constant expression, or the library one, on the C library, "
+         "is chosen once for the whole program (CONFIGURATION).")
 BUILD = ("it compiles as C, and as C++ from ISO strict C++98; its pure "
          "bodies and kernels are constant expressions from C++14 "
          "(the root's D_CONSTEXPR_CPP14_INLINE).")
@@ -25,11 +25,12 @@ KNOB = ("math_common.h's D_CFG_MATH_LIBRARY, which picks for the whole "
         "platform; 1, the C library's wherever it has the function; in C++ "
         "the pure one in a constant evaluation wherever the compiler can "
         "tell one. ")
-LEVELS = "None of its own but " + KNOB + BUILD[0].upper() + BUILD[1:]
+LEVELS = ("None: no knob of its own changes it. The knob that reaches it "
+          "is " + KNOB + BUILD[0].upper() + BUILD[1:])
 # a header whose functions have one body each, pure arithmetic
-PURE = ("None of its own: it compiles as C, and as C++ from ISO strict "
-        "C++98; its functions are constant expressions from C++14 "
-        "(the root's D_CONSTEXPR_CPP14_INLINE).")
+PURE = ("None: no knob of its own changes it. It compiles as C, and as C++ "
+        "from ISO strict C++98; its functions are constant expressions from "
+        "C++14 (the root's D_CONSTEXPR_CPP14_INLINE).")
 WIDE = (" Where double is evaluated wider than double, a 32-bit x87, the "
         "double family's correctly rounded forms need -msse2 -mfpmath=sse "
         "(math_common.h's D_MATH_DBL_EVAL_WIDE).")
@@ -47,9 +48,9 @@ SECTIONS = {
         "_sqrt of pairs, d_math_dd_of to make one and d_math_dd_value to "
         "round one to a double.",
         NONE_RUN,
-        "None of its own: every function is a constant expression from "
-        "C++14. Its bounds need double evaluated in double: on a 32-bit "
-        "x87, build with -msse2 -mfpmath=sse."),
+        "None: no knob of its own changes it. Every function is a constant "
+        "expression from C++14. Its bounds need double evaluated in double: "
+        "on a 32-bit x87, build with -msse2 -mfpmath=sse."),
     "self_test.h": (
         "Include it from C or C++ and call d_math_self_test() once, at "
         "start-up: it says whether this translation unit's build keeps the "
@@ -57,29 +58,30 @@ SECTIONS = {
         "the build fuses a multiply and an add, which changes the plain "
         "formulas' bits and the _fast forms', never the correctly rounded "
         "functions'.",
-        "None: what it checks is fixed; what to do on a failure is the "
-        "caller's.",
-        "None of its own: it checks the build it is compiled in, such "
-        "flags as -ffast-math among what it can catch."),
+        "None: nothing in this header is chosen at run time. What it checks "
+        "is fixed; what to do on a failure is the caller's.",
+        "None: no knob of its own changes it. It checks the build it is "
+        "compiled in, such flags as -ffast-math among what it can catch."),
     "float_order.h": (
         "Include it from C or C++. d_math_next_up_dbl and _next_down give a "
         "double's neighbours, d_math_steps_dbl the count of values between "
         "two and d_math_advance_dbl the value some steps away, with _f and "
         "_ld beside them; interval_float.h walks its intervals by them.",
         NONE_RUN,
-        "None of its own: it is pure arithmetic, a constant expression "
-        "from C++14. It assumes subnormals: a build that flushes them to "
-        "zero sees gaps the order does not know."),
+        "None: no knob of its own changes it. It is pure arithmetic, a "
+        "constant expression from C++14. It assumes subnormals: a build "
+        "that flushes them to zero sees gaps the order does not know."),
     "interval_float.h": (
         "Include it from C or C++, or through the C++ interval templates "
         "with a floating-point value type; it includes its four parts. Make an interval with "
         "d_interval_make_dbl, its bounds, their openness and its step, then "
         "ask it what it contains and how it meets another, as interval.h's "
         "integer families do; _f and _ld beside it.",
-        "None: an interval's bounds, openness and step are its arguments.",
-        "None of its own: every kernel but formatting is a constant "
-        "expression from C++14; it assumes subnormals, as float_order.h "
-        "does."),
+        "None: nothing in this header is chosen at run time. An interval's "
+        "bounds, openness and step are its arguments.",
+        "None: no knob of its own changes it. Every kernel but formatting "
+        "is a constant expression from C++14; it assumes subnormals, as "
+        "float_order.h does."),
     "elementary.h": (
         "Include it from C or C++; it includes its six parts. "
         "d_math_sqrt_dbl, _asin, _acos, _sin and "
@@ -139,16 +141,18 @@ SECTIONS = {
         "Include it from C or C++. d_math_fmod_dbl, _remainder and _remquo "
         "each call their pure body or their library body, which calls the "
         "C library, and the two agree bit for bit. " + FAMILY,
-        "None: the two bodies give the same bits, so which one the "
-        "program's configuration picks changes nothing.",
+        "None: nothing in this header is chosen at run time. The two bodies "
+        "give the same bits, so which one the program's configuration picks "
+        "changes nothing.",
         LEVELS),
     "nearest_integer.h": (
         "Include it from C or C++. d_math_floor_dbl, _ceil, _trunc and "
         "_round each call their pure body or their library body, which "
         "calls the C library, and the two agree bit for bit, a zero's sign "
         "included. " + FAMILY,
-        "None: the two bodies give the same bits, so which one the "
-        "program's configuration picks changes nothing.",
+        "None: nothing in this header is chosen at run time. The two bodies "
+        "give the same bits, so which one the program's configuration picks "
+        "changes nothing.",
         LEVELS),
     "circular.h": (
         "Include it from C or C++; it includes its six parts. "
@@ -200,12 +204,12 @@ SECTIONS = {
         "two, each truncating, and _round gives the double nearest. Internal "
         "alone: stumpff.h's Stumpff functions and circular.h's tangent "
         "compute in it (chunks 77 and 78).",
-        "None: nothing in this header is chosen at run time; every operation "
-        "is one way, on integers.",
-        "None of its own. It compiles as C, and as C++ from ISO strict "
-        "C++98; its functions are constant expressions from C++14 "
-        "(the root's D_CONSTEXPR_CPP14_INLINE), and give the same bits wherever they "
-        "compile, the 32-bit x87 among them."),
+        "None: nothing in this header is chosen at run time. Every "
+        "operation is one way, on integers.",
+        "None: no knob of its own changes it. It compiles as C, and as C++ "
+        "from ISO strict C++98; its functions are constant expressions from "
+        "C++14 (the root's D_CONSTEXPR_CPP14_INLINE), and give the same "
+        "bits wherever they compile, the 32-bit x87 among them."),
     "stumpff.h": (
         "Include it from C or C++. d_math_stumpff_dbl(k, z) gives the "
         "Stumpff function c_k(z) for 0 <= k <= 7, correctly rounded where its "
@@ -213,16 +217,16 @@ SECTIONS = {
         "c0 to c(n-1) at once, from one square root and one reduction, and "
         "returns n, or 0 where n is outside [1, 8]. Double alone: the double "
         "family's work in 6a, on circular.h's reduction (chunk 77).",
-        "None: nothing in this header is chosen at run time; every value is "
+        "None: nothing in this header is chosen at run time. Every value is "
         "computed first in pairs of doubles and rounded where its bound "
         "allows, else in a big float of 256 bits and rounded once, the same "
         "bits either way.",
-        "None of its own. It compiles as C, and as C++ from ISO strict C++98; "
-        "its functions are constant expressions from C++14 (math_common.h's "
-        "D_CONSTEXPR_CPP14_INLINE). Where double is evaluated wider than double, a 32-bit "
-        "x87, its functions need -msse2 -mfpmath=sse, as "
-        "d_math_reduce_half_pi_dbl does (math_common.h's "
-        "D_MATH_DBL_EVAL_WIDE)."),
+        "None: no knob of its own changes it. It compiles as C, and as C++ "
+        "from ISO strict C++98; its functions are constant expressions from "
+        "C++14 (math_common.h's D_CONSTEXPR_CPP14_INLINE). Where double is "
+        "evaluated wider than double, a 32-bit x87, its functions need "
+        "-msse2 -mfpmath=sse, as d_math_reduce_half_pi_dbl does "
+        "(math_common.h's D_MATH_DBL_EVAL_WIDE)."),
     "scalar.h": (
         "Include it from C or C++. d_math_abs_dbl, _copysign and _is_finite, "
         "d_math_min_dbl and _max, IEEE 754-2019's minimum and maximum, "
@@ -230,10 +234,11 @@ SECTIONS = {
         "d_math_clamp_dbl, d_math_lerp_dbl, and d_math_ldexp_dbl and _frexp; "
         "abs, copysign, is_finite, ldexp and frexp have two bodies, a "
         "pure one and a library one. " + FAMILY,
-        "None: nothing in this header is chosen at run time; the body a "
+        "None: nothing in this header is chosen at run time. The body a "
         "name calls is chosen once for the program (CONFIGURATION), and "
         "both give the same bits.",
-        "None of its own but " + KNOB + "It compiles as C, and as C++ "
+        "None: no knob of its own changes it. The knob that reaches it "
+        "is " + KNOB + "It compiles as C, and as C++ "
         "from ISO strict C++98, where copysign's and is_finite's library "
         "bodies are their pure ones; every function but the library bodies "
         "is a constant expression from C++14 (the root's D_CONSTEXPR_CPP14_INLINE). "
@@ -243,18 +248,19 @@ SECTIONS = {
         "is the caller's array and its count: d_vector_add_dbl, _dot, _cross, "
         "_norm, _normalize, _lerp and the rest, with _f and _ld beside "
         "them; linear_algebra/vector.hpp is its C++ face.",
-        "None: dot, cross and sum are compensated, and their _fast forms "
-        "are the formulas as written, chosen by name (S404); a root is "
-        "the pure one or the library one as the program's configuration "
-        "picks.",
+        "None: nothing in this header is chosen at run time. Dot, cross and "
+        "sum are compensated, and their _fast forms are the formulas as "
+        "written, chosen by name (S404); a root is the pure one or the "
+        "library one as the program's configuration picks.",
         LEVELS + WIDE),
     "matrix.h": (
         "Include it from C or C++; it includes its four parts. A matrix "
         "is the caller's row-major array: d_matrix_multiply_dbl, _transpose, "
         "_determinant, _inverse, _solve and the rest, with _f and _ld "
         "beside them; linear_algebra/matrix.hpp is its C++ face.",
-        "None: the products, the trace and the solve have _fast forms, "
-        "the formulas as written, chosen by name (S404, S406).",
+        "None: nothing in this header is chosen at run time. The products, "
+        "the trace and the solve have _fast forms, the formulas as written, "
+        "chosen by name (S404, S406).",
         REFINE),
     "quaternion.h": (
         "Include it from C or C++; it includes its five parts. A "
@@ -262,9 +268,10 @@ SECTIONS = {
         "_inverse, _from_axis_angle, _rotate, _slerp, _exp, _log and the "
         "rest, with _f and _ld beside them; quaternion.hpp is its C++ "
         "face.",
-        "None: each accurate operation has a _fast form, the formula as "
-        "written, chosen by name (S405); a root or a sine is the pure one "
-        "or the library one as the program's configuration picks.",
+        "None: nothing in this header is chosen at run time. Each accurate "
+        "operation has a _fast form, the formula as written, chosen by name "
+        "(S405); a root or a sine is the pure one or the library one as the "
+        "program's configuration picks.",
         LEVELS + WIDE),
     "coord.h": (
         "Include it from C or C++; it includes its four parts. A point is "
@@ -273,10 +280,11 @@ SECTIONS = {
         "forms, with _f and _ld beside them; in C++ "
         "d_coord_polar_from_cartesian_dbl and the rest are overloaded on the "
         "three, and the math/coordinate headers are its C++ faces.",
-        "None: each function that needs a root, a sine or an arc-tangent "
-        "has a pure body and a library one, the program's configuration "
-        "picking which its name calls, and in C++ an _auto form that from "
-        "C++20 takes the pure one in a constant expression.",
+        "None: nothing in this header is chosen at run time. Each function "
+        "that needs a root, a sine or an arc-tangent has a pure body and a "
+        "library one, the program's configuration picking which its name "
+        "calls, and in C++ an _auto form that from C++20 takes the pure one "
+        "in a constant expression.",
         LEVELS),
     "isect.h": (
         "Include it from C or C++. d_isect_ray_aabb_dbl and "
@@ -311,9 +319,9 @@ SECTIONS = {
         "d_complex_exp_dbl, _log, _sqrt, _pow and the rest; complex.hpp is its "
         "C++ face. Where the C compiler has _Complex, its section 5 "
         "converts.",
-        "None at run time: the body each function's name calls, the pure "
-        "one or the library one, is chosen once for the program "
-        "(CONFIGURATION).",
+        "None: nothing in this header is chosen at run time. The body each "
+        "function's name calls, the pure one or the library one, is chosen "
+        "once for the program (CONFIGURATION).",
         LEVELS + " Where float and double are evaluated wider, as on a "
         "32-bit x87, their exact steps are taken in long double "
         "(D_MATH_FLT_EVAL_WIDE, D_MATH_DBL_EVAL_WIDE)."),
@@ -323,9 +331,10 @@ SECTIONS = {
         "_ld): d_complex_matrix_lu_dbl, _determinant, _inverse, _solve, "
         "_hermitian_eigen and _eigen, with _f and _ld beside them; the "
         "linear-algebra faces' complex element types reach them.",
-        "None: the product and the solve have _fast forms, the formulas "
-        "as written, chosen by name (S410); the iterative kernels take a "
-        "tolerance and a step budget as arguments.",
+        "None: nothing in this header is chosen at run time. The product "
+        "and the solve have _fast forms, the formulas as written, chosen by "
+        "name (S410); the iterative kernels take a tolerance and a step "
+        "budget as arguments.",
         REFINE),
 }
 

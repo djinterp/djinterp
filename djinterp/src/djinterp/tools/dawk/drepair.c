@@ -40,9 +40,9 @@ d_internal_is_blank(
     // a blank line holds only spaces and line ends
     for (size_t at = 0u; _text[at] != '\0'; ++at)
     {
-        if ( (_text[at] != ' ')  &&
-             (_text[at] != '\t') &&
-             (_text[at] != '\r') &&
+        if ( (_text[at] != ' ')   &&
+             (_text[at] != '\t')  &&
+             (_text[at] != '\r')  &&
              (_text[at] != '\n') )
         {
             return false;
@@ -220,11 +220,11 @@ d_internal_apply_blanks(
     }
 
     // the empty lines already above it
-    while ( (line > (have + 1u))                                         &&
+    while ( (line > (have + 1u))              &&
             (d_edit_read_line(_path,
                               line - have - 1u,
                               text,
-                              sizeof(text)))                             &&
+                              sizeof(text)))  &&
             (d_internal_is_blank(text)) )
     {
         ++have;
@@ -251,8 +251,8 @@ d_internal_apply_blanks(
         if ( (!d_edit_read_line(_path,
                                 line - 1u,
                                 text,
-                                sizeof(text))) ||
-             (!d_internal_is_blank(text))                              ||
+                                sizeof(text)))  ||
+             (!d_internal_is_blank(text))       ||
              (!d_edit_delete_line(_path,
                                   line - 1u)) )
         {
@@ -367,12 +367,12 @@ d_internal_apply_comment(
 
     // a comment already, or no room for one within the line's 80 characters
     if ( (strstr(before,
-                 "//") != NULL)           ||
+                 "//") != NULL)  ||
          (strstr(before,
-                 "/*") != NULL)           ||
-         ( (!_unmeasured)  &&
-           (length <= 80u) &&
-           (wanted > 80u) )               ||
+                 "/*") != NULL)  ||
+         ( (!_unmeasured)   &&
+           (length <= 80u)  &&
+           (wanted > 80u) )      ||
          ((wanted + 1u) >= sizeof(after)) )
     {
         return 0u;
@@ -541,9 +541,9 @@ d_internal_read_region(
     _out->close           = _out->begins[lines - 1u] + _edit->close_column
                           - 1u;
 
-    return ( (_out->open < _out->close)             &&
-             (_out->close < (used - 1u))            &&
-             (_out->text[_out->open] == _pair[0])   &&
+    return ( (_out->open < _out->close)            &&
+             (_out->close < (used - 1u))           &&
+             (_out->text[_out->open] == _pair[0])  &&
              (_out->text[_out->close] == _pair[1]) );
 }
 
@@ -624,10 +624,10 @@ d_internal_put(
         const char next = _text ? _text[at] : ' ';
 
         // one space where the text had several
-        if ( (_words)                &&
-             (_text)                 &&
-             (next == ' ')           &&
-             (at > 0u)               &&
+        if ( (_words)       &&
+             (_text)        &&
+             (next == ' ')  &&
+             (at > 0u)      &&
              (_text[at - 1u] == ' ') )
         {
             continue;
@@ -691,13 +691,13 @@ d_internal_put_head(
     }
 
     // `}`, then `else` as a whole word
-    if ( (brace != _indent)            ||
-         (brace >= _length)            ||
-         (_head[brace] != '}')         ||
-         ((word + 4u) > _length)       ||
+    if ( (brace != _indent)       ||
+         (brace >= _length)       ||
+         (_head[brace] != '}')    ||
+         ((word + 4u) > _length)  ||
          (memcmp(_head + word,
                  "else",
-                 4u) != 0)             ||
+                 4u) != 0)        ||
          ( ((word + 4u) < _length)   &&
            (_head[word + 4u] != ' ') ) )
     {
@@ -710,15 +710,15 @@ d_internal_put_head(
     return ( (d_internal_put(_out,
                              _head,
                              brace + 1u,
-                             false))        &&
+                             false))  &&
              (d_internal_put(_out,
                              "\n",
                              1u,
-                             false))                 &&
+                             false))  &&
              (d_internal_put(_out,
                              NULL,
                              _indent,
-                             false))            &&
+                             false))  &&
              (d_internal_put(_out,
                              _head + word,
                              _length - word,
@@ -763,8 +763,8 @@ d_internal_apply_split(
     before[length] = '\0';
 
     // the brace where it was, and last on its line
-    if ( (_edit->column == 0u)                   ||
-         (_edit->column != length)               ||
+    if ( (_edit->column == 0u)      ||
+         (_edit->column != length)  ||
          (before[_edit->column - 1u] != '{') )
     {
         return 0u;
@@ -780,19 +780,19 @@ d_internal_apply_split(
     }
 
     // nothing before it: it opens its line already
-    if ( (kept == 0u)                                                  ||
+    if ( (kept == 0u)                           ||
          (!d_internal_put_head(&fresh,
                                before,
                                kept,
-                               _edit->indent))   ||
+                               _edit->indent))  ||
          (!d_internal_put(&fresh,
                           "\n",
                           1u,
-                          false))                    ||
+                          false))               ||
          (!d_internal_put(&fresh,
                           NULL,
                           _edit->indent,
-                          false))         ||
+                          false))               ||
          (!d_internal_put(&fresh,
                           "{",
                           1u,
@@ -888,8 +888,8 @@ d_internal_part(
 
     // every parameter but the last ends in its comma, which is put back
     // when the line is written
-    if ( (!last)                 &&
-         (end > start)           &&
+    if ( (!last)        &&
+         (end > start)  &&
          (text[end - 1u] == ',') )
     {
         --end;
@@ -1003,8 +1003,8 @@ d_internal_put_part(
     size_t            type = _parts->named ? _parts->name[_which]
                                            : _parts->length[_which];
 
-    while ( (_parts->named)          &&
-            (type > 0u)              &&
+    while ( (_parts->named)  &&
+            (type > 0u)      &&
             (text[type - 1u] == ' ') )
     {
         --type;
@@ -1016,11 +1016,11 @@ d_internal_put_part(
     if ( (!d_internal_put(_out,
                           "\n",
                           1u,
-                          false))     ||
+                          false))  ||
          (!d_internal_put(_out,
                           NULL,
                           _indent,
-                          false)) ||
+                          false))  ||
          (!d_internal_put(_out,
                           text,
                           type,
@@ -1097,11 +1097,11 @@ d_internal_lay_out(
     return ( (d_internal_put(_out,
                              "\n",
                              1u,
-                             false))            &&
+                             false))  &&
              (d_internal_put(_out,
                              NULL,
                              _edit->indent,
-                             false)) &&
+                             false))  &&
              (d_internal_put(_out,
                              _region->text + _region->close,
                              strlen(_region->text + _region->close),
@@ -1136,19 +1136,19 @@ d_internal_apply_layout(
     // the head must still open its line, and the region be readable
     if ( (!d_internal_opens_line(_path,
                                  _edit->owner_line,
-                                 _edit->indent + 1u))        ||
+                                 _edit->indent + 1u))  ||
          (!d_internal_read_region(_path,
                                   _edit,
                                   "()",
-                                  &region)) ||
+                                  &region))            ||
          (strstr(region.text,
-                 "//") != NULL)                 ||
+                 "//") != NULL)                        ||
          (strstr(region.text,
-                 "/*") != NULL)                 ||
+                 "/*") != NULL)                        ||
          (strchr(region.text,
-                 '#') != NULL)                  ||
+                 '#') != NULL)                         ||
          (strchr(region.text,
-                 '"') != NULL)                  ||
+                 '"') != NULL)                         ||
          (strchr(region.text,
                  '\'') != NULL) )
     {
@@ -1311,16 +1311,16 @@ d_internal_put_held(
             --end;
         }
 
-        if ( (end <= start)           ||
-             (start <= _region->open) ||
+        if ( (end <= start)            ||
+             (start <= _region->open)  ||
              (!d_internal_put(_out,
                               "\n",
                               1u,
-                              false)) ||
+                              false))  ||
              (!d_internal_put(_out,
                               NULL,
                               _edit->indent + 4u,
-                              false)) ||
+                              false))  ||
              (!d_internal_put(_out,
                               _region->text + start,
                               end - start,
@@ -1360,15 +1360,15 @@ d_internal_apply_expand(
     struct dj_internal_writer fresh  = { "", 0u };
 
     // a body on one line, readable, to spread over lines
-    if ( (_edit->close_line != _edit->line)                       ||
+    if ( (_edit->close_line != _edit->line)  ||
          (!d_internal_read_region(_path,
                                   _edit,
                                   "{}",
-                                  &region))   ||
+                                  &region))  ||
          (strstr(region.text + region.open,
-                 "//") != NULL)        ||
+                 "//") != NULL)              ||
          (strstr(region.text + region.open,
-                 "/*") != NULL)        ||
+                 "/*") != NULL)              ||
          (strpbrk(region.text + region.close + 1u,
                   "{}") != NULL) )
     {
@@ -1384,34 +1384,34 @@ d_internal_apply_expand(
     }
 
     // something before the brace, or it opens its line already
-    if ( (head == 0u)                                                  ||
+    if ( (head == 0u)                           ||
          (!d_internal_put_head(&fresh,
                                region.text,
                                head,
-                               _edit->indent))                         ||
+                               _edit->indent))  ||
          (!d_internal_put(&fresh,
                           "\n",
                           1u,
-                          false))                    ||
+                          false))               ||
          (!d_internal_put(&fresh,
                           NULL,
                           _edit->indent,
-                          false))         ||
+                          false))               ||
          (!d_internal_put(&fresh,
                           "{",
                           1u,
-                          false))                     ||
+                          false))               ||
          (!d_internal_put_held(&region,
                                _edit,
-                               &fresh))                ||
+                               &fresh))         ||
          (!d_internal_put(&fresh,
                           "\n",
                           1u,
-                          false))                    ||
+                          false))               ||
          (!d_internal_put(&fresh,
                           NULL,
                           _edit->indent,
-                          false))         ||
+                          false))               ||
          (!d_internal_put(&fresh,
                           region.text + region.close,
                           strlen(region.text + region.close),
@@ -1463,8 +1463,8 @@ d_internal_number_of(
                                 _node->first_attribute + which);
 
         // a numeric attribute by its name
-        if ( (attribute)          &&
-             (attribute->numeric) &&
+        if ( (attribute)           &&
+             (attribute->numeric)  &&
              (strcmp(d_node_name(_tree,
                                  attribute->name),
                      _name) == 0) )
@@ -1769,8 +1769,8 @@ d_internal_words(
         : NULL;
 
     // words that are there, and fit
-    if ( (!words)                             ||
-         (words[0] == '\0')                   ||
+    if ( (!words)            ||
+         (words[0] == '\0')  ||
          (strlen(words) >= D_REPAIR_TEXT_MAX) )
     {
         return NULL;
@@ -1803,12 +1803,12 @@ d_internal_owner_indent(
     const struct dj_node* const owner = d_node_at(_tree,
                                                   _node->parent);
 
-    if ( (!owner)                    ||
-         (owner->line == 0u)         ||
-         (owner->start_column == 0u) ||
+    if ( (!owner)                     ||
+         (owner->line == 0u)          ||
+         (owner->start_column == 0u)  ||
          (strcmp(d_node_name(_tree,
                              owner->type),
-                 "group") == 0)      ||
+                 "group") == 0)       ||
          (strcmp(d_node_name(_tree,
                              owner->type),
                  "file") == 0) )
@@ -1846,8 +1846,8 @@ d_internal_owner_indent(
         at     = sibling->next_sibling;
     }
 
-    if ( (!before)                     ||
-         (before->line != _node->line) ||
+    if ( (!before)                      ||
+         (before->line != _node->line)  ||
          (strcmp(d_node_name(_tree,
                              before->type),
                  "label") != 0) )
@@ -1909,8 +1909,8 @@ d_internal_brace_from(
                                                      at);
 
         // every part on the opening line, and no more than the record holds
-        if ( (!part)                             ||
-             (part->line != _node->line)         ||
+        if ( (!part)                      ||
+             (part->line != _node->line)  ||
              (_out->parts == D_REPAIR_PARAM_MAX) )
         {
             return false;
@@ -1948,8 +1948,8 @@ d_internal_third_is(
                          _stated->first_value + 2u)
         : NULL;
 
-    return ( (third)                            &&
-             (third->kind == D_DSS_VALUE_IDENT) &&
+    return ( (third)                             &&
+             (third->kind == D_DSS_VALUE_IDENT)  &&
              (strcmp(d_dss_text(_sheet,
                                 third->text),
                      _word) == 0) );
@@ -2070,8 +2070,8 @@ d_internal_edit_from(
     _out->column = _node->start_column;
 
     if ( (strcmp(word,
-                 "blank-before") == 0) &&
-         (what)                              &&
+                 "blank-before") == 0)  &&
+         (what)                         &&
          (what->kind == D_DSS_VALUE_NUMBER) )
     {
         _out->kind  = D_REPAIR_BLANKS;
@@ -2322,8 +2322,8 @@ d_internal_shift_from(
             : NULL;
 
         // a shift names its column
-        if ( (!column)                                             ||
-             (column->kind != D_DSS_VALUE_NUMBER)                  ||
+        if ( (!column)                             ||
+             (column->kind != D_DSS_VALUE_NUMBER)  ||
              (strcmp(d_dss_text(_sheet,
                                 declaration->property),
                      "start-column") != 0) )
@@ -2347,12 +2347,12 @@ d_internal_shift_from(
                                                      _node,
                                                      _out->close_line);
 
-        return ( (last != 0u)                                        &&
+        return ( (last != 0u)            &&
                  (!d_internal_is(_tree,
                                  _node,
                                  "param",
-                                 NULL))       &&
-                 (_out->delta != 0)                                  &&
+                                 NULL))  &&
+                 (_out->delta != 0)      &&
                  ((_out->delta % 4) == 0) );
     }
 
@@ -2475,8 +2475,8 @@ d_internal_apply_shifts(
                (other < count) );
              ++other)
         {
-            held = ( (!moves[other].may)                        &&
-                     (moves[other].group == moves[at].group)    &&
+            held = ( (!moves[other].may)                      &&
+                     (moves[other].group == moves[at].group)  &&
                      (moves[other].delta == moves[at].delta) );
         }
 
@@ -2578,9 +2578,9 @@ d_repair_plan_note(
                                                                       _rule);
     struct dj_repair_edit                  edit   = { 0 };
 
-    if ( (!node)                     ||
-         (node->line == 0u)          ||
-         (!stated)                   ||
+    if ( (!node)             ||
+         (node->line == 0u)  ||
+         (!stated)           ||
          (stated->value_count == 0u) )
     {
         return false;
@@ -2590,8 +2590,8 @@ d_repair_plan_note(
                                                           stated->first_value);
 
     // a shift is told by the rule's own column; the rest by their words
-    if ( (how)                            &&
-         (how->kind == D_DSS_VALUE_IDENT) &&
+    if ( (how)                             &&
+         (how->kind == D_DSS_VALUE_IDENT)  &&
          (strcmp(d_dss_text(_sheet,
                             how->text),
                  "shift") == 0) )
@@ -2770,8 +2770,8 @@ d_repair_plan_apply(
         const struct dj_repair_edit* const edit = &_plan->edits[at];
         bool                               skip =
             ( (edit->kind == D_REPAIR_SHIFT)                 ||
-              ( (at > 0u)                                    &&
-                (_plan->edits[at - 1u].line == edit->line)   &&
+              ( (at > 0u)                                   &&
+                (_plan->edits[at - 1u].line == edit->line)  &&
                 (_plan->edits[at - 1u].kind == edit->kind) ) );
 
         // a line rewritten this pass is measured again next pass

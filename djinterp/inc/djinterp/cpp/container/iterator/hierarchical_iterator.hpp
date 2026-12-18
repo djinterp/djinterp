@@ -38,13 +38,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it; below C++11 it is empty.
+*   None: no knob of its own changes it. Below C++11 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/iterator/hierarchical_iterator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.30
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -86,10 +86,8 @@ class DHierarchicalIterator
 private:
     // the inner range is what the outer iterator dereferences to; the inner
     // iterator traverses it, and its dereference is the leaf.
-    using inner_iterator =
-        decltype(std::begin(*std::declval<OuterIter&>()));
-    using leaf_natural_reference =
-        decltype(*std::declval<inner_iterator&>());
+    using inner_iterator = decltype(std::begin(*std::declval<OuterIter&>()));
+    using leaf_natural_reference = decltype(*std::declval<inner_iterator&>());
     using leaf_value =
         typename std::remove_reference<leaf_natural_reference>::type;
 
@@ -246,8 +244,7 @@ template<typename Container,
 class DHierarchicalView
 {
 private:
-    using outer_iterator =
-        decltype(std::begin(std::declval<Container&>()));
+    using outer_iterator = decltype(std::begin(std::declval<Container&>()));
 
 public:
     using iterator = DHierarchicalIterator<outer_iterator, Const>;

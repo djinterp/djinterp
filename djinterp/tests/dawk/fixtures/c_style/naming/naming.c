@@ -40,6 +40,12 @@ enum bad_enum
 //   constant: the upper one.
 #define D_GOOD_HIGH 2
 
+// D_GOOD_EARLY / D_GOOD_LATE
+//   constant: negative -- a pair named on one line, the last defined first:
+// a name is found wherever it stands in the list.
+#define D_GOOD_LATE  2
+#define D_GOOD_EARLY 1
+
 // DTEST_SPEC_MODE
 //   constant: negative -- a switch the test framework's header reads by
 //   this name.

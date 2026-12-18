@@ -35,8 +35,8 @@
         // the section's bit is set
         #define D_CFG_ENV_BUILD_ENABLED 0
     #elif ( (D_CFG_ENV_CUSTOM > 0) &&                                          \
-            ( (defined(D_ENV_DETECTED_BUILD_DEBUG))   ||                       \
-              (defined(D_ENV_DETECTED_BUILD_RELEASE)) ) )
+            ( defined(D_ENV_DETECTED_BUILD_DEBUG)   ||                         \
+              defined(D_ENV_DETECTED_BUILD_RELEASE) ) )
         // a pre-defined result switches the section off
         #define D_CFG_ENV_BUILD_ENABLED 0
     #else

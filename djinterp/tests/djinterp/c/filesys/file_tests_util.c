@@ -18,7 +18,7 @@
 * path:      /tests/djinterp/c/filesys/file_tests_util.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.12.01
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 // std
@@ -32,13 +32,13 @@
  * INTERNAL STATE
  *****************************************************************************/
 
-// g_fs_test_root
+// dj_internal_tests_fs_test_root
 //   variable: absolute path of the scratch directory, filled by setup.
-static char g_fs_test_root[D_FS_TEST_PATH_BUF];
+static char dj_internal_tests_fs_test_root[D_FS_TEST_PATH_BUF];
 
-// g_fs_test_ready
-//   variable: 1 once setup has resolved g_fs_test_root.
-static int g_fs_test_ready = 0;
+// dj_internal_tests_fs_test_ready
+//   variable: 1 once setup has resolved dj_internal_tests_fs_test_root.
+static int dj_internal_tests_fs_test_ready = 0;
 
 /******************************************************************************
  * TEST ENVIRONMENT HELPERS
@@ -46,7 +46,7 @@ static int g_fs_test_ready = 0;
 
 const char* d_fs_test_root(void)
 {
-    return g_fs_test_root;
+    return dj_internal_tests_fs_test_root;
 }
 
 char* d_fs_test_path(
@@ -60,7 +60,7 @@ char* d_fs_test_path(
     if ( (!_buf)          ||
          (_bufsize == 0)  ||
          (!_name)         ||
-         (!g_fs_test_ready) )
+         (!dj_internal_tests_fs_test_ready) )
     {
         return NULL;
     }
@@ -76,7 +76,7 @@ char* d_fs_test_path(
     // because that is precisely what they are testing. This helper is not one
     // of them: it exists to hand real paths to real syscalls.
     {
-        const size_t root_len = strlen(g_fs_test_root);
+        const size_t root_len = strlen(dj_internal_tests_fs_test_root);
         const size_t name_len = strlen(_name);
 
         if ((root_len + 1 + name_len + 1) > _bufsize)
@@ -84,7 +84,7 @@ char* d_fs_test_path(
             return NULL;
         }
 
-        memcpy(_buf, g_fs_test_root, root_len);
+        memcpy(_buf, dj_internal_tests_fs_test_root, root_len);
         _buf[root_len] = D_FILE_PATH_SEP;
         memcpy(_buf + root_len + 1, _name, name_len);
         _buf[root_len + 1 + name_len] = '\0';
@@ -149,20 +149,24 @@ bool d_fs_test_setup(void)
         return false;
     }
 
-    if (!d_path_join(g_fs_test_root, sizeof(g_fs_test_root), cwd, D_FS_TEST_DIR))
+    if (!d_path_join(
+             dj_internal_tests_fs_test_root,
+             sizeof(dj_internal_tests_fs_test_root),
+             cwd,
+             D_FS_TEST_DIR))
     {
         return false;
     }
 
-    g_fs_test_ready = 1;
+    dj_internal_tests_fs_test_ready = 1;
 
     // create it; a directory left over from a previous run is fine
-    mkdir_result = d_dir_create(g_fs_test_root, S_IRWXU);
+    mkdir_result = d_dir_create(dj_internal_tests_fs_test_root, S_IRWXU);
 
     if ( (mkdir_result != 0) &&
-         (!d_dir_exists(g_fs_test_root)) )
+         (!d_dir_exists(dj_internal_tests_fs_test_root)) )
     {
-        g_fs_test_ready = 0;
+        dj_internal_tests_fs_test_ready = 0;
 
         return false;
     }
@@ -170,7 +174,7 @@ bool d_fs_test_setup(void)
     // stage the standard fixture file with a known, exact byte count
     if (!d_fs_test_path(file_path, sizeof(file_path), D_FS_TEST_FILE))
     {
-        g_fs_test_ready = 0;
+        dj_internal_tests_fs_test_ready = 0;
 
         return false;
     }
@@ -179,7 +183,7 @@ bool d_fs_test_setup(void)
                          D_FS_TEST_CONTENT,
                          strlen(D_FS_TEST_CONTENT)))
     {
-        g_fs_test_ready = 0;
+        dj_internal_tests_fs_test_ready = 0;
 
         return false;
     }
@@ -193,14 +197,14 @@ bool d_fs_test_teardown(void)
     struct dj_dirent_t* entry;
     char               path_buf[D_FS_TEST_PATH_BUF];
 
-    if (!g_fs_test_ready)
+    if (!dj_internal_tests_fs_test_ready)
     {
         return true;
     }
 
     // sweep every entry the scratch directory still holds. SKIP_DOTS is off by
     // default, so "." and ".." arrive here and must be stepped over by hand.
-    dir = d_dir_open(g_fs_test_root);
+    dir = d_dir_open(dj_internal_tests_fs_test_root);
 
     if (dir)
     {
@@ -224,8 +228,8 @@ bool d_fs_test_teardown(void)
         d_dir_close(dir);
     }
 
-    d_dir_remove(g_fs_test_root);
-    g_fs_test_ready = 0;
+    d_dir_remove(dj_internal_tests_fs_test_root);
+    dj_internal_tests_fs_test_ready = 0;
 
     return true;
 }
@@ -392,8 +396,8 @@ char* d_tests_file_path(
 )
 {
     // parameter validation
-    if ( (!_buf) ||
-         (_bufsize == 0) ||
+    if ( (!_buf)          ||
+         (_bufsize == 0)  ||
          (!_filename) )
     {
         return NULL;

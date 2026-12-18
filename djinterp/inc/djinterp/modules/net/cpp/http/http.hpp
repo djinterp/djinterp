@@ -31,13 +31,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/modules/net/cpp/http/http.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -291,8 +291,7 @@ struct DHttpError
  * @return the C value of the same number; the enumerators are defined as each
  *         other's, so this is a cast.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 dj_http_method
 to_c(
     DHttpMethod::value _method
@@ -308,8 +307,7 @@ to_c(
  * @return the C++ value of the same number; the enumerators are defined as each
  *         other's, so this is a cast.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DHttpMethod::value
 from_c(
     dj_http_method _method
@@ -325,8 +323,7 @@ from_c(
  * @return the C value of the same number; the enumerators are defined as each
  *         other's, so this is a cast.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 dj_http_version
 to_c(
     DHttpVersion::value _version
@@ -342,8 +339,7 @@ to_c(
  * @return the C++ value of the same number; the enumerators are defined as each
  *         other's, so this is a cast.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DHttpVersion::value
 from_c(
     dj_http_version _version
@@ -359,8 +355,7 @@ from_c(
  * @return the C value of the same number; the enumerators are defined as each
  *         other's, so this is a cast.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 dj_http_status_class
 to_c(
     DHttpStatusClass::value _class
@@ -376,8 +371,7 @@ to_c(
  * @return the C++ value of the same number; the enumerators are defined as each
  *         other's, so this is a cast.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DHttpStatusClass::value
 from_c(
     dj_http_status_class _class
@@ -393,8 +387,7 @@ from_c(
  * @return the C value of the same number; the enumerators are defined as each
  *         other's, so this is a cast.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 dj_http_error
 to_c(
     DHttpError::value _error
@@ -410,8 +403,7 @@ to_c(
  * @return the C++ value of the same number; the enumerators are defined as each
  *         other's, so this is a cast.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DHttpError::value
 from_c(
     dj_http_error _error
@@ -428,8 +420,7 @@ NS_INTERNAL
      * @param[in] _text  the string.
      * @return the view, valid while `_text` is unchanged.
      */
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     ::dj_pack_text
     http_pack(
         const std::string& _text
@@ -448,8 +439,7 @@ NS_INTERNAL
      * @return the status; 0, which is no status code either, for a negative
      *         one.
      */
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     unsigned int
     http_code(
         int _status
@@ -541,8 +531,7 @@ NS_END  // http_media
  * @param[in] _method  the method.
  * @return the name, such as "GET"; NULL for other.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 const char*
 http_method_name(
     DHttpMethod::value _method
@@ -558,8 +547,7 @@ http_method_name(
  * @return true for GET, HEAD, OPTIONS and TRACE; false otherwise, other
  *         included.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 bool
 http_method_is_safe(
     DHttpMethod::value _method
@@ -575,8 +563,7 @@ http_method_is_safe(
  * @return true for the safe methods, PUT and DELETE; false otherwise, other
  *         included.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 bool
 http_method_is_idempotent(
     DHttpMethod::value _method
@@ -594,8 +581,7 @@ http_method_is_idempotent(
  * @return DHttpError::none, or DHttpError::method when the text is not a
  *         token.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DHttpError::value
 parse_http_method(
     const std::string&  _text,
@@ -624,8 +610,7 @@ parse_http_method(
  * @param[in] _version  the version.
  * @return the name, such as "HTTP/1.1"; NULL for unknown.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 const char*
 http_version_name(
     DHttpVersion::value _version
@@ -642,8 +627,7 @@ http_version_name(
  * @param[out] _out   receives the version; untouched on failure.
  * @return DHttpError::none, or DHttpError::version for any other text.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DHttpError::value
 parse_http_version(
     const std::string&   _text,
@@ -675,8 +659,7 @@ parse_http_version(
  * @param[in] _status  the status.
  * @return true from 100 to 599.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 bool
 http_status_is_valid(
     int _status
@@ -691,8 +674,7 @@ http_status_is_valid(
  * @param[in] _status  the status.
  * @return the class; none for an invalid status.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DHttpStatusClass::value
 http_status_class_of(
     int _status
@@ -707,8 +689,7 @@ http_status_class_of(
  * @param[in] _status  the status.
  * @return the class.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DHttpStatusClass::value
 http_status_class_of(
     DHttpStatus::value _status
@@ -723,8 +704,7 @@ http_status_class_of(
  * @param[in] _status  the status.
  * @return the phrase; "" for none, never NULL.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 const char*
 http_status_reason(
     int _status
@@ -739,8 +719,7 @@ http_status_reason(
  * @param[in] _status  the status.
  * @return the phrase; "" for none, never NULL.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 const char*
 http_status_reason(
     DHttpStatus::value _status
@@ -756,8 +735,7 @@ http_status_reason(
  * @return false for 1xx, 204, 304 and a number that is no status code; true
  *         otherwise.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 bool
 http_status_allows_content(
     int _status
@@ -772,8 +750,7 @@ http_status_allows_content(
  * @param[in] _status  the status.
  * @return false for 1xx, 204 and 304; true otherwise.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 bool
 http_status_allows_content(
     DHttpStatus::value _status
@@ -788,8 +765,7 @@ http_status_allows_content(
  * @param[in] _status  the status.
  * @return true for 301, 302, 303, 307 and 308.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 bool
 http_status_is_redirect(
     int _status
@@ -804,8 +780,7 @@ http_status_is_redirect(
  * @param[in] _status  the status.
  * @return true for 301, 302, 303, 307 and 308.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 bool
 http_status_is_redirect(
     DHttpStatus::value _status
@@ -822,8 +797,7 @@ http_status_is_redirect(
  * @param[out] _out   receives the code; untouched on failure.
  * @return DHttpError::none, or DHttpError::status.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DHttpError::value
 parse_http_status(
     const std::string& _text,
@@ -855,8 +829,7 @@ parse_http_status(
  * @param[in] _text  the string.
  * @return true for one or more tchar; false otherwise.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 bool
 http_is_token(
     const std::string& _text
@@ -871,8 +844,7 @@ http_is_token(
  * @param[in] _text  the string.
  * @return true when it is; false for one holding a NUL, as a C++ string may.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 bool
 http_is_field_value(
     const std::string& _text
@@ -887,8 +859,7 @@ http_is_field_value(
  * @param[in] _text  the string.
  * @return the trimmed copy.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 std::string
 http_trim_whitespace(
     const std::string& _text
@@ -908,8 +879,7 @@ http_trim_whitespace(
  * @param[in] _other  the other.
  * @return true when they are.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 bool
 http_field_name_equal(
     const std::string& _name,
@@ -928,8 +898,7 @@ http_field_name_equal(
  * @param[in] _error  the error.
  * @return the phrase; never NULL.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 const char*
 http_error_name(
     DHttpError::value _error
@@ -945,8 +914,7 @@ http_error_name(
  * @param[in] _error  the error.
  * @return the DIoError.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DIoError::value
 http_error_to_net(
     DHttpError::value _error
@@ -997,9 +965,7 @@ struct DTransportError
  * @param[in] _error  the error.
  * @return the label; "unknown error" for a value it does not name.
  */
-D_NODISCARD
-inline
-D_CONSTEXPR_CPP14
+D_NODISCARD inline D_CONSTEXPR_CPP14
 const char*
 to_string(
     DTransportError::value _error
@@ -1048,9 +1014,7 @@ to_string(
  * @param[in] _method  the method.
  * @return the token, such as "GET"; "" for other.
  */
-D_NODISCARD
-inline
-D_CONSTEXPR_CPP14
+D_NODISCARD inline D_CONSTEXPR_CPP14
 const char*
 to_string(
     net::DHttpMethod::value _method
@@ -1081,9 +1045,7 @@ to_string(
  * @param[in] _version  the version.
  * @return the token, such as "HTTP/1.1"; "" when unknown.
  */
-D_NODISCARD
-inline
-D_CONSTEXPR_CPP14
+D_NODISCARD inline D_CONSTEXPR_CPP14
 const char*
 to_string(
     net::DHttpVersion::value _version
@@ -1110,8 +1072,7 @@ to_string(
  * @param[out] _out    receives the method; unchanged when the token is not one.
  * @return true when the token named a method; false otherwise.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 bool
 method_from_string(
     const std::string&       _token,
@@ -1159,9 +1120,7 @@ method_from_string(
  * @param[in] _code  the code.
  * @return true from 100 to 199.
  */
-D_NODISCARD
-inline
-D_CONSTEXPR
+D_NODISCARD inline D_CONSTEXPR
 bool
 is_informational(
     int _code
@@ -1178,9 +1137,7 @@ is_informational(
  * @param[in] _code  the code.
  * @return true from 200 to 299.
  */
-D_NODISCARD
-inline
-D_CONSTEXPR
+D_NODISCARD inline D_CONSTEXPR
 bool
 is_success(
     int _code
@@ -1198,9 +1155,7 @@ is_success(
  * @param[in] _code  the code.
  * @return true from 300 to 399.
  */
-D_NODISCARD
-inline
-D_CONSTEXPR
+D_NODISCARD inline D_CONSTEXPR
 bool
 is_redirection(
     int _code
@@ -1218,9 +1173,7 @@ is_redirection(
  * @param[in] _code  the code.
  * @return true from 400 to 499.
  */
-D_NODISCARD
-inline
-D_CONSTEXPR
+D_NODISCARD inline D_CONSTEXPR
 bool
 is_client_error(
     int _code
@@ -1238,9 +1191,7 @@ is_client_error(
  * @param[in] _code  the code.
  * @return true from 500 to 599.
  */
-D_NODISCARD
-inline
-D_CONSTEXPR
+D_NODISCARD inline D_CONSTEXPR
 bool
 is_server_error(
     int _code
@@ -1257,9 +1208,7 @@ is_server_error(
  * @param[in] _code  the code.
  * @return true from 400 to 599.
  */
-D_NODISCARD
-inline
-D_CONSTEXPR
+D_NODISCARD inline D_CONSTEXPR
 bool
 is_error(
     int _code
@@ -1276,9 +1225,7 @@ is_error(
  * @param[in] _code  the code.
  * @return the class; none for a code outside 100 to 599.
  */
-D_NODISCARD
-inline
-D_CONSTEXPR_CPP14
+D_NODISCARD inline D_CONSTEXPR_CPP14
 net::DHttpStatusClass::value
 classify(
     int _code
@@ -1320,9 +1267,7 @@ classify(
  * @return the phrase, such as "Not Found" for 404; "" for a code without one
  *         here.
  */
-D_NODISCARD
-inline
-D_CONSTEXPR_CPP14
+D_NODISCARD inline D_CONSTEXPR_CPP14
 const char*
 reason_phrase(
     int _code
@@ -1376,9 +1321,7 @@ reason_phrase(
  * @param[in] _status  the status.
  * @return the phrase; "" for a code without one here.
  */
-D_NODISCARD
-inline
-D_CONSTEXPR_CPP14
+D_NODISCARD inline D_CONSTEXPR_CPP14
 const char*
 reason_phrase(
     net::DHttpStatus::value _status
@@ -1414,8 +1357,7 @@ typedef DHeaderList DHeaders;
  * @param[in] _name     the name.
  * @return the field; NULL when there is none.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 const DHeaderField*
 find_header(
     const DHeaderList& _headers,
@@ -1444,8 +1386,7 @@ find_header(
  * @param[in] _name     the name.
  * @return true when one is.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 bool
 has_header(
     const DHeaderList& _headers,
@@ -1465,8 +1406,7 @@ has_header(
  * @param[in] _fallback  what to give when there is none.
  * @return the field's value; `_fallback` when there is none.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 std::string
 header_value(
     const DHeaderList& _headers,

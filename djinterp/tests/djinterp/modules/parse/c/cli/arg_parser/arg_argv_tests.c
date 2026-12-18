@@ -1798,8 +1798,8 @@ d_tests_arg_argv_splits(
 
     d_arg_buffer_release(&written);
 
-    return ( (same) &&
-             (held) &&
+    return ( (same)  &&
+             (held)  &&
              (kept) );
 }
 
@@ -1836,9 +1836,9 @@ d_tests_arg_argv_splits_back(
                          &words,
                          &error);
     const bool                back   =
-        ( (status == D_ARG_OK)                               &&
-          (words.count == 1u)                                &&
-          (strlen(words.items[0]) == _row->length)           &&
+        ( (status == D_ARG_OK)                      &&
+          (words.count == 1u)                       &&
+          (strlen(words.items[0]) == _row->length)  &&
           (memcmp(words.items[0],
                   _row->word,
                   _row->length) == 0) );
@@ -1863,8 +1863,8 @@ d_tests_arg_argv_splits_back(
     d_arg_buffer_release(&error);
     free(exact);
 
-    return ( (back) &&
-             (had)  &&
+    return ( (back)  &&
+             (had)   &&
              (kept) );
 }
 
@@ -1929,8 +1929,8 @@ d_tests_arg_argv_quote_row(
     d_arg_buffer_release(&quoted);
     free(exact);
 
-    return d_tests_arg_argv_held(( (status == D_ARG_OK) &&
-                                   (had)                &&
+    return d_tests_arg_argv_held(( (status == D_ARG_OK)  &&
+                                   (had)                 &&
                                    (back) ),
                                  _row->tag);
 }
@@ -1972,8 +1972,8 @@ d_tests_arg_argv_quotes(
 
     d_arg_buffer_release(&written);
 
-    return ( (same) &&
-             (held) &&
+    return ( (same)  &&
+             (held)  &&
              (kept) );
 }
 
@@ -2028,8 +2028,8 @@ d_tests_arg_argv_program_row(
     d_arg_buffer_release(&name);
     free(exact);
 
-    return d_tests_arg_argv_held(( (status == D_ARG_OK) &&
-                                   (within)             &&
+    return d_tests_arg_argv_held(( (status == D_ARG_OK)  &&
+                                   (within)              &&
                                    (had) ),
                                  _row->tag);
 }
@@ -2109,8 +2109,8 @@ d_tests_arg_argv_programs(
 
     d_arg_buffer_release(&written);
 
-    return ( (same) &&
-             (held) &&
+    return ( (same)  &&
+             (held)  &&
              (kept) );
 }
 
@@ -2244,8 +2244,8 @@ d_tests_arg_argv_reads(
 
     d_arg_buffer_release(&written);
 
-    return ( (same) &&
-             (held) &&
+    return ( (same)  &&
+             (held)  &&
              (kept) );
 }
 
@@ -2384,8 +2384,8 @@ d_tests_arg_argv_expand_row(
     (void)d_arg_buffer_append_text(_out,
                                    d_arg_buffer_text(&run.transcript));
 
-    const bool held = ( (app != NULL)                &&
-                        (!run.failed)                &&
+    const bool held = ( (app != NULL)  &&
+                        (!run.failed)  &&
                         (run.transcript.failed == 0) );
 
     d_tests_arg_end(&run);
@@ -2444,8 +2444,8 @@ d_tests_arg_argv_expand_rows(
 
     d_arg_buffer_release(&written);
 
-    return ( (same) &&
-             (held) &&
+    return ( (same)  &&
+             (held)  &&
              (kept) );
 }
 
@@ -2604,8 +2604,8 @@ d_tests_arg_argv_entry_row(
     (void)d_arg_buffer_append_text(_out,
                                    d_arg_buffer_text(&run.transcript));
 
-    const bool held = ( (app != NULL)                &&
-                        (!run.failed)                &&
+    const bool held = ( (app != NULL)  &&
+                        (!run.failed)  &&
                         (run.transcript.failed == 0) );
 
     d_tests_arg_end(&run);
@@ -2663,8 +2663,8 @@ d_tests_arg_argv_entries(
 
     d_arg_buffer_release(&written);
 
-    return ( (same) &&
-             (held) &&
+    return ( (same)  &&
+             (held)  &&
              (kept) );
 }
 
@@ -3648,10 +3648,10 @@ d_tests_arg_argv_split_nothing(void)
                                         &words,
                                         NULL);
 
-    held = ( (held)                         &&
-             (empty)                        &&
-             (named == D_ARG_OK)            &&
-             (words.count == 1u)            &&
+    held = ( (held)               &&
+             (empty)              &&
+             (named == D_ARG_OK)  &&
+             (words.count == 1u)  &&
              (words.items[0][0] == '\0') );
     d_arg_string_list_release(&words);
 
@@ -3694,15 +3694,15 @@ d_tests_arg_argv_split_kept(void)
                          &words,
                          NULL);
     const bool                held  =
-        ( (first == D_ARG_OK)                    &&
-          (gnu == D_ARG_OK)                      &&
-          (posix == D_ARG_ERROR_INVALID)         &&
-          (cli11 == D_ARG_ERROR_INVALID)         &&
-          (words.count == 3u)                    &&
+        ( (first == D_ARG_OK)             &&
+          (gnu == D_ARG_OK)               &&
+          (posix == D_ARG_ERROR_INVALID)  &&
+          (cli11 == D_ARG_ERROR_INVALID)  &&
+          (words.count == 3u)             &&
           (strcmp(words.items[0],
-                  "x") == 0)                     &&
+                  "x") == 0)              &&
           (strcmp(words.items[1],
-                  "a") == 0)                     &&
+                  "a") == 0)              &&
           (strcmp(words.items[2],
                   "b") == 0) );
 
@@ -3752,12 +3752,12 @@ d_tests_arg_argv_split_described(void)
                          &words,
                          &error);
     const bool                held   =
-        ( (before == D_ARG_OK)                                         &&
-          (single == D_ARG_ERROR_INVALID)                              &&
-          (twice == D_ARG_ERROR_INVALID)                               &&
-          (fine == D_ARG_OK)                                           &&
-          (escape == D_ARG_ERROR_INVALID)                              &&
-          (words.count == 1u)                                          &&
+        ( (before == D_ARG_OK)             &&
+          (single == D_ARG_ERROR_INVALID)  &&
+          (twice == D_ARG_ERROR_INVALID)   &&
+          (fine == D_ARG_OK)               &&
+          (escape == D_ARG_ERROR_INVALID)  &&
+          (words.count == 1u)              &&
           (d_tests_arg_same("the descriptions of three failures",
                             d_arg_buffer_text(&error),
                             "<a single quote is not closed"
@@ -3838,10 +3838,10 @@ d_tests_arg_argv_split_refusals(void)
     const bool described = d_tests_arg_argv_split_described();
     const bool native    = d_tests_arg_argv_split_native();
 
-    return ( (refused)   &&
-             (nothing)   &&
-             (kept)      &&
-             (described) &&
+    return ( (refused)    &&
+             (nothing)    &&
+             (kept)       &&
+             (described)  &&
              (native) );
 }
 
@@ -4230,9 +4230,9 @@ d_tests_arg_argv_quote_bytes(
     const int            status = d_arg_quote_word(_word,
                                                    _quoting,
                                                    &out);
-    const bool           held   = ( (before == D_ARG_OK)             &&
-                                    (status == D_ARG_OK)             &&
-                                    (out.length == (_length + 1u))   &&
+    const bool           held   = ( (before == D_ARG_OK)            &&
+                                    (status == D_ARG_OK)            &&
+                                    (out.length == (_length + 1u))  &&
                                     (memcmp(out.data + 1,
                                             _expected,
                                             _length) == 0) );
@@ -4263,35 +4263,35 @@ d_tests_arg_argv_quote_kept(void)
         ( (d_tests_arg_argv_quote_bytes(none,
                                         (int)D_ARG_QUOTING_POSIX,
                                         "''",
-                                        2u))                          &&
+                                        2u))  &&
           (d_tests_arg_argv_quote_bytes(none,
                                         (int)D_ARG_QUOTING_WINDOWS,
                                         "\"\"",
-                                        2u))                          &&
+                                        2u))  &&
           (d_tests_arg_argv_quote_bytes(none,
                                         (int)D_ARG_QUOTING_CLI11,
                                         "\"\"",
-                                        2u))                          &&
+                                        2u))  &&
           (d_tests_arg_argv_quote_bytes(none,
                                         (int)D_ARG_QUOTING_GNU,
                                         "''",
-                                        2u))                          &&
+                                        2u))  &&
           (d_tests_arg_argv_quote_bytes(nul,
                                         (int)D_ARG_QUOTING_POSIX,
                                         "'a\0b'",
-                                        5u))                          &&
+                                        5u))  &&
           (d_tests_arg_argv_quote_bytes(nul,
                                         (int)D_ARG_QUOTING_WINDOWS,
                                         "a\0b",
-                                        3u))                          &&
+                                        3u))  &&
           (d_tests_arg_argv_quote_bytes(nul,
                                         (int)D_ARG_QUOTING_CLI11,
                                         "a\0b",
-                                        3u))                          &&
+                                        3u))  &&
           (d_tests_arg_argv_quote_bytes(nul,
                                         (int)D_ARG_QUOTING_GNU,
                                         "a\0b",
-                                        3u))                          &&
+                                        3u))  &&
           (d_tests_arg_argv_quote_bytes(both,
                                         (int)D_ARG_QUOTING_CLI11,
                                         "\"a b\0\"",
@@ -4461,15 +4461,15 @@ d_tests_arg_argv_program_kept(void)
     const int                 absent = d_arg_split_program_name(none,
                                                                 &name,
                                                                 &rest);
-    const bool                empty  = ( (absent == D_ARG_OK) &&
-                                         (name.length == 0u)  &&
+    const bool                empty  = ( (absent == D_ARG_OK)  &&
+                                         (name.length == 0u)   &&
                                          (rest.length == 0u) );
     const int                 spaces =
         d_arg_split_program_name(d_pack_text_from_cstr("   "),
                                  &name,
                                  &rest);
-    const bool                blank  = ( (spaces == D_ARG_OK) &&
-                                         (name.length == 0u)  &&
+    const bool                blank  = ( (spaces == D_ARG_OK)  &&
+                                         (name.length == 0u)   &&
                                          (rest.length == 0u) );
     const int                 before = d_arg_buffer_append_char(&name,
                                                                 '<');
@@ -4478,14 +4478,14 @@ d_tests_arg_argv_program_kept(void)
                                  &name,
                                  &rest);
     const bool                held   =
-        ( (empty)                                        &&
-          (blank)                                        &&
-          (before == D_ARG_OK)                           &&
-          (found == D_ARG_OK)                            &&
+        ( (empty)                      &&
+          (blank)                      &&
+          (before == D_ARG_OK)         &&
+          (found == D_ARG_OK)          &&
           (d_tests_arg_same("a name appended",
                             d_arg_buffer_text(&name),
-                            "<prog"))                    &&
-          (rest.data == (LINE + 6))                      &&
+                            "<prog"))  &&
+          (rest.data == (LINE + 6))    &&
           (rest.length == 3u) );
 
     d_arg_buffer_release(&name);
@@ -4981,17 +4981,17 @@ d_tests_arg_argv_response_kept(void)
                                  &words,
                                  &error);
     const bool                held    =
-        ( (first == D_ARG_OK)                                         &&
-          (missing == D_ARG_ERROR_FILE)                               &&
-          (folder == D_ARG_ERROR_FILE)                                &&
-          (silent == D_ARG_ERROR_FILE)                                &&
-          (broken == D_ARG_ERROR_INVALID)                             &&
-          (read == D_ARG_OK)                                          &&
-          (words.count == 4u)                                         &&
+        ( (first == D_ARG_OK)              &&
+          (missing == D_ARG_ERROR_FILE)    &&
+          (folder == D_ARG_ERROR_FILE)     &&
+          (silent == D_ARG_ERROR_FILE)     &&
+          (broken == D_ARG_ERROR_INVALID)  &&
+          (read == D_ARG_OK)               &&
+          (words.count == 4u)              &&
           (strcmp(words.items[0],
-                  "x") == 0)                                          &&
+                  "x") == 0)               &&
           (strcmp(words.items[3],
-                  "c") == 0)                                          &&
+                  "c") == 0)               &&
           (d_tests_arg_same("the descriptions of three failures",
                             d_arg_buffer_text(&error),
                             "missing.rsp was not readable (missing?)"
@@ -5184,10 +5184,10 @@ d_tests_arg_argv_response_switch(void)
                                          "cmd app n=1 miss=[@simple.rsp] "
                                          "subs=[] order=[]\n");
 
-    return d_tests_arg_argv_held(( (first)   &&
-                                   (on)      &&
-                                   (unknown) &&
-                                   (off)     &&
+    return d_tests_arg_argv_held(( (first)    &&
+                                   (on)       &&
+                                   (unknown)  &&
+                                   (off)      &&
                                    (kept) ),
                                  "the parser's switch for response files");
 }
@@ -5227,9 +5227,9 @@ d_tests_arg_argv_response_refusals(void)
 
     d_tests_arg_files_leave(&scratch);
 
-    return ( (refused) &&
-             (kept)    &&
-             (whole)   &&
+    return ( (refused)  &&
+             (kept)     &&
+             (whole)    &&
              (toggled) );
 }
 
@@ -5319,19 +5319,19 @@ d_tests_arg_argv_wide_kept(void)
     const int            before = d_arg_buffer_append_char(&out,
                                                            '<');
     const bool           held   =
-        ( (before == D_ARG_OK)                                        &&
+        ( (before == D_ARG_OK)                                      &&
           (d_arg_utf8_from_wide(TEXT,
                                 2u,
-                                NULL) == D_ARG_ERROR_BAD_ARGUMENT)    &&
+                                NULL) == D_ARG_ERROR_BAD_ARGUMENT)  &&
           (d_arg_utf8_from_wide(NULL,
                                 1u,
-                                &out) == D_ARG_ERROR_BAD_ARGUMENT)    &&
+                                &out) == D_ARG_ERROR_BAD_ARGUMENT)  &&
           (d_arg_utf8_from_wide(NULL,
                                 0u,
-                                &out) == D_ARG_OK)                    &&
+                                &out) == D_ARG_OK)                  &&
           (d_arg_utf8_from_wide(TEXT,
                                 2u,
-                                &out) == D_ARG_OK)                    &&
+                                &out) == D_ARG_OK)                  &&
           (d_tests_arg_same("wide text appended",
                             d_arg_buffer_text(&out),
                             "<ab")) );
@@ -5391,8 +5391,8 @@ d_tests_arg_argv_wide_text(void)
 
     d_arg_buffer_release(&written);
 
-    return ( (held) &&
-             (same) &&
+    return ( (held)  &&
+             (same)  &&
              (kept) );
 }
 
@@ -5497,8 +5497,8 @@ d_tests_arg_argv_untouched(
 
     free(room);
 
-    return ( (status == _status) &&
-             (needed == _needed) &&
+    return ( (status == _status)  &&
+             (needed == _needed)  &&
              (marked) );
 }
 
@@ -5544,12 +5544,12 @@ d_tests_arg_argv_utf8_units(
 
     // the units, as UTF-8 again, are the bytes they came from
     const bool returned =
-        ( (status == D_ARG_OK)                             &&
-          (written == _needed)                             &&
+        ( (status == D_ARG_OK)                       &&
+          (written == _needed)                       &&
           (d_arg_utf8_from_wide(units,
                                 written,
-                                &back) == D_ARG_OK)        &&
-          (back.length == _length)                         &&
+                                &back) == D_ARG_OK)  &&
+          (back.length == _length)                   &&
           ( (_length == 0u) ||
             (memcmp(back.data,
                     _text,
@@ -5751,8 +5751,8 @@ d_tests_arg_argv_wide_back(void)
 
     d_arg_buffer_release(&written);
 
-    return ( (held) &&
-             (same) &&
+    return ( (held)  &&
+             (same)  &&
              (kept) );
 }
 
@@ -5862,8 +5862,8 @@ d_tests_arg_argv_wide_args(
                                                                        &run,
                                                                        status);
 
-    return d_tests_arg_argv_held(( (app != NULL) &&
-                                   (named)       &&
+    return d_tests_arg_argv_held(( (app != NULL)  &&
+                                   (named)        &&
                                    (held) ),
                                  "V01");
 }
@@ -5921,8 +5921,8 @@ d_tests_arg_argv_wide_line(
     d_arg_buffer_release(&line);
     d_arg_buffer_release(&utf8);
 
-    return d_tests_arg_argv_held(( (app != NULL) &&
-                                   (held)        &&
+    return d_tests_arg_argv_held(( (app != NULL)  &&
+                                   (held)         &&
                                    (kept) ),
                                  _tag);
 }
@@ -5964,8 +5964,8 @@ d_tests_arg_argv_wide_lines(
                                                     (sizeof V04 /
                                                      sizeof V04[0]) - 1u);
 
-    return ( (wide)    &&
-             (escaped) &&
+    return ( (wide)     &&
+             (escaped)  &&
              (nul) );
 }
 
@@ -6004,8 +6004,8 @@ d_tests_arg_argv_wide_repaired(void)
                             ARGS,
                             2u);
 
-    const bool held = ( (first != NULL)                                   &&
-                        (again != NULL)                                   &&
+    const bool held = ( (first != NULL)  &&
+                        (again != NULL)  &&
                         (d_tests_arg_same("an unpaired surrogate, parsed",
                                           d_arg_buffer_text(
                                               &wide.transcript),
@@ -6103,8 +6103,8 @@ d_tests_arg_argv_wide_refused(void)
     const int                    alone    = d_arg_parser_parse_wide(&run.parser,
                                                                     1,
                                                                     ALONE);
-    const bool                   refused  = d_tests_arg_argv_wide_refusals(
-                                                &run);
+    const bool                   refused  =
+        d_tests_arg_argv_wide_refusals(&run);
     const bool                   kept     =
         ( (run.parser.program != NULL)   &&
           (strcmp(run.parser.program,
@@ -6118,12 +6118,12 @@ d_tests_arg_argv_wide_refused(void)
                                      NULL,
                                      0u,
                                      true);
-    const bool                   held     = ( (app != NULL)       &&
-                                              (alone == D_ARG_OK) &&
-                                              (refused)           &&
-                                              (kept)              &&
-                                              (none == D_ARG_OK)  &&
-                                              (nameless)          &&
+    const bool                   held     = ( (app != NULL)        &&
+                                              (alone == D_ARG_OK)  &&
+                                              (refused)            &&
+                                              (kept)               &&
+                                              (none == D_ARG_OK)   &&
+                                              (nameless)           &&
                                               (empty == D_ARG_OK) );
 
     d_tests_arg_end(&run);
@@ -6232,11 +6232,11 @@ d_tests_arg_argv_wide_untouched(
     static char* NONE[] = { NULL };
 
     return ( (d_arg_parser_ensure_utf8(NULL,
-                                       _full) == _full)        &&
+                                       _full) == _full)  &&
              (d_arg_parser_ensure_utf8(NULL,
-                                       NONE) == NONE)          &&
+                                       NONE) == NONE)    &&
              (d_arg_parser_ensure_utf8(&_run->parser,
-                                       NONE) == NONE)          &&
+                                       NONE) == NONE)    &&
              (d_arg_parser_ensure_utf8(&_run->parser,
                                        NULL) == NULL) );
 }
@@ -6285,9 +6285,9 @@ d_tests_arg_argv_wide_ensured(void)
         if (got != fake)
         {
             recovered++;
-            held = ( ( (got[count] == NULL)                    &&
-                       (run.parser.utf8_argv.count == count)   &&
-                       (run.parser.utf8_argv.capacity > count) &&
+            held = ( ( (got[count] == NULL)                     &&
+                       (run.parser.utf8_argv.count == count)    &&
+                       (run.parser.utf8_argv.capacity > count)  &&
                        (d_tests_arg_argv_wide_runtime(got,
                                                       count)) ) &&
                      (held) );
@@ -6296,9 +6296,9 @@ d_tests_arg_argv_wide_ensured(void)
         fake[count] = EMPTY;
     }
 
-    held = ( (held)                                  &&
-             (begun)                                 &&
-             (recovered == ((windows) ? 1u : 0u))    &&
+    held = ( (held)                                &&
+             (begun)                               &&
+             (recovered == ((windows) ? 1u : 0u))  &&
              (d_tests_arg_argv_wide_untouched(&run,
                                               fake)) );
     d_tests_arg_end(&run);
@@ -6343,12 +6343,12 @@ d_tests_arg_argv_wide_parse(void)
 
     d_arg_buffer_release(&written);
 
-    return ( (args)     &&
-             (lines)    &&
-             (same)     &&
-             (kept)     &&
-             (repaired) &&
-             (refused)  &&
+    return ( (args)      &&
+             (lines)     &&
+             (same)      &&
+             (kept)      &&
+             (repaired)  &&
+             (refused)   &&
              (ensured) );
 }
 

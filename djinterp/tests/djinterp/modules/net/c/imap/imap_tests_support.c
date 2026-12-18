@@ -120,8 +120,8 @@ d_tests_imap_span_is(
                  (_span.length == 0u) );
     }
 
-    return ( (_span.data != NULL)       &&
-             (_span.length == length)   &&
+    return ( (_span.data != NULL)      &&
+             (_span.length == length)  &&
              (memcmp(_span.data,
                      _text,
                      length) == 0) );

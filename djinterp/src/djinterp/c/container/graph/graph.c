@@ -904,10 +904,9 @@ d_graph_internal_reaches(
         depth -= 1u;
 
         const uint32_t vertex = _graph->stack[depth];
-        struct dj_graph_cursor cursor =
-            d_graph_internal_cursor_begin(_graph,
-                                          vertex,
-                                          walk);
+        struct dj_graph_cursor cursor = d_graph_internal_cursor_begin(_graph,
+                                                                      vertex,
+                                                                      walk);
 
         // each edge it has, but the one left out
         for (; cursor.edge != D_INTERNAL_GRAPH_NIL;
@@ -931,9 +930,8 @@ d_graph_internal_reaches(
                 return d_container_status_of(D_CONTAINER_STATUS_OK);
             }
 
-            struct dj_graph_vertex_slot* slot =
-                d_graph_internal_vertex(_graph,
-                                        other);
+            struct dj_graph_vertex_slot* slot = d_graph_internal_vertex(_graph,
+                                                                        other);
 
             // a vertex not yet reached goes on the stack, once
             if (slot->mark != epoch)
@@ -1393,11 +1391,11 @@ d_graph_new(
     const unsigned int flags = _options->flags;
 
     // a flag outside the mask, or a pair of flags that contradict each other
-    if ( ((flags & ~D_GRAPH_FLAG_MASK) != 0u)                  ||
+    if ( ((flags & ~D_GRAPH_FLAG_MASK) != 0u)      ||
          ( ((flags & D_GRAPH_FLAG_ACYCLIC) != 0u) &&
-           ((flags & D_GRAPH_FLAG_LOOPS) != 0u) )              ||
-         ( ((flags & D_GRAPH_FLAG_ACYCLIC) != 0u)    &&
-           ((flags & D_GRAPH_FLAG_UNDIRECTED) != 0u) &&
+           ((flags & D_GRAPH_FLAG_LOOPS) != 0u) )  ||
+         ( ((flags & D_GRAPH_FLAG_ACYCLIC) != 0u)     &&
+           ((flags & D_GRAPH_FLAG_UNDIRECTED) != 0u)  &&
            ((flags & D_GRAPH_FLAG_PARALLEL) != 0u) ) )
     {
         return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
@@ -2268,9 +2266,8 @@ d_graph_find_vertex(
     // each vertex in turn, until the test accepts one
     while (index != D_INTERNAL_GRAPH_NIL)
     {
-        const struct dj_graph_vertex_id id =
-            d_graph_internal_vertex_id(_graph,
-                                       index);
+        const struct dj_graph_vertex_id id = d_graph_internal_vertex_id(_graph,
+                                                                        index);
         const void* payload = (_graph->vertices.payload_size != 0u)
                                   ? d_graph_internal_payload(&_graph->vertices,
                                                              index)
@@ -2960,10 +2957,10 @@ d_graph_reconnect_edge(
     // a live edge, and live vertices to move it to
     if ( (!d_graph_internal_live(&_graph->edges,
                                  _edge.index,
-                                 _edge.generation))   ||
+                                 _edge.generation))  ||
          (!d_graph_internal_live(&_graph->vertices,
                                  _from.index,
-                                 _from.generation))   ||
+                                 _from.generation))  ||
          (!d_graph_internal_live(&_graph->vertices,
                                  _to.index,
                                  _to.generation)) )

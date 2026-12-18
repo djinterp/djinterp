@@ -116,9 +116,8 @@ d_internal_space_ask(
 )
 {
     struct dj_internal_file_native        held = {0};
-    const dj_internal_file_nchar_t* const dir =
-        d_internal_file_native_of(&held,
-                                  _dir);
+    const dj_internal_file_nchar_t* const dir = d_internal_file_native_of(&held,
+                                                                          _dir);
 
     // the conversion has set errno
     if (!dir)
@@ -415,8 +414,8 @@ d_file_space32(
     const uint64_t available_kib = bytes.available / 1024u;
 
     // a count that does not fit fails the whole answer
-    if ( (capacity_kib  > (uint64_t)UINT32_MAX) ||
-         (free_kib      > (uint64_t)UINT32_MAX) ||
+    if ( (capacity_kib  > (uint64_t)UINT32_MAX)  ||
+         (free_kib      > (uint64_t)UINT32_MAX)  ||
          (available_kib > (uint64_t)UINT32_MAX) )
     {
         D_INTERNAL_FILE_FAIL(EOVERFLOW,

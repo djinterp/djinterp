@@ -159,12 +159,12 @@ run_primitive_tests
 */
 bool run_primitive_tests()
 {
-    return ( test_primitive_identity()              &&
-             test_primitive_constant()              &&
-             test_primitive_from_function_functor() &&
-             test_primitive_from_function_pointer() &&
-             test_primitive_from_member()           &&
-             test_primitive_from_index()            &&
+    return ( test_primitive_identity()               &&
+             test_primitive_constant()               &&
+             test_primitive_from_function_functor()  &&
+             test_primitive_from_function_pointer()  &&
+             test_primitive_from_member()            &&
+             test_primitive_from_index()             &&
              test_primitive_constexpr() );
 }
 

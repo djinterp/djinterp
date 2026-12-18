@@ -22,13 +22,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it; below C++20 it is empty.
+*   None: no knob of its own changes it. Below C++20 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/map/map_concepts.hpp
 * link(s):   TBA
 * author(s): OpenAI ChatGPT                                  created: 2026.04.06
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -265,12 +265,12 @@ concept backing_typed_map =
 //   concept: constrains types recognized by at least one public map trait.
 template<typename Type>
 concept classified_map =
-    ( map_container<Type>             ||
-      pair_valued_map<Type>           ||
-      overlay_map<Type>               ||
-      sorted_map<Type>                ||
-      hashed_map<Type>                ||
-      findable_map<Type>              ||
+    ( map_container<Type>    ||
+      pair_valued_map<Type>  ||
+      overlay_map<Type>      ||
+      sorted_map<Type>       ||
+      hashed_map<Type>       ||
+      findable_map<Type>     ||
       insertable_map<Type> );
 
 NS_END  // traits

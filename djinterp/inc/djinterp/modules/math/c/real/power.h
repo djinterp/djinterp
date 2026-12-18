@@ -32,19 +32,21 @@
 *
 * OPTIONS
 * -------
-*   None at run time: each function is one name, and which of its two bodies
-* the name calls, the pure one, a constant expression, or the library one, on
-* the C library, is chosen once for the whole program (CONFIGURATION).
+*   None: nothing in this header is chosen at run time. Each function is one
+* name, and which of its two bodies the name calls, the pure one, a constant
+* expression, or the library one, on the C library, is chosen once for the
+* whole program (CONFIGURATION).
 *
 * CONFIGURATION
 * -------------
-*   None of its own but math_common.h's D_CFG_MATH_LIBRARY, which picks for the
-* whole program the body each function's name calls: undefined, each as ruling
-* 12 left it; 0, the pure ones, the same bits on every platform; 1, the C
-* library's wherever it has the function; in C++ the pure one in a constant
-* evaluation wherever the compiler can tell one. It compiles as C, and as C++
-* from ISO strict C++98; its pure bodies and kernels are constant expressions
-* from C++14 (the root's D_CONSTEXPR_CPP14_INLINE).
+*   None: no knob of its own changes it. The knob that reaches it is
+* math_common.h's D_CFG_MATH_LIBRARY, which picks for the whole program the
+* body each function's name calls: undefined, each as ruling 12 left it; 0, the
+* pure ones, the same bits on every platform; 1, the C library's wherever it
+* has the function; in C++ the pure one in a constant evaluation wherever the
+* compiler can tell one. It compiles as C, and as C++ from ISO strict C++98;
+* its pure bodies and kernels are constant expressions from C++14 (the root's
+* D_CONSTEXPR_CPP14_INLINE).
 *
 *
 * path:      /inc/djinterp/modules/math/c/real/power.h
@@ -556,8 +558,8 @@ d_internal_math_exp_accurate_ldbl(
 
         // on a midpoint, the rounding went the way rest.low does not:
         // a whole gap the other way, and what is left changes sign
-        if ( (left != 0.0L) &&
-             (rest.low != 0.0L) &&
+        if ( (left != 0.0L)      &&
+             (rest.low != 0.0L)  &&
              ((left > 0.0L) == (rest.low > 0.0L)) )
         {
             const long double next = high + (left + left);
@@ -1085,9 +1087,9 @@ d_internal_math_cbrt_pure_f(
 )
 {
     // NaN, the zeros and the infinities are their own cube roots
-    if ( (_x != _x) ||
-         (_x == (float)0) ||
-         (_x > FLT_MAX) ||
+    if ( (_x != _x)        ||
+         (_x == (float)0)  ||
+         (_x > FLT_MAX)    ||
          (_x < -FLT_MAX) )
     {
         return _x;
@@ -1447,9 +1449,9 @@ d_internal_math_hypot_pure_f(
 )
 {
     // an infinity gives +inf, the other NaN or not
-    if ( (_x > FLT_MAX)  ||
-         (_x < -FLT_MAX) ||
-         (_y > FLT_MAX)  ||
+    if ( (_x > FLT_MAX)   ||
+         (_x < -FLT_MAX)  ||
+         (_y > FLT_MAX)   ||
          (_y < -FLT_MAX) )
     {
         return d_internal_math_infinity_f();
@@ -1712,9 +1714,9 @@ d_internal_math_cbrt_pure_dbl(
 )
 {
     // NaN, the zeros and the infinities are their own cube roots
-    if ( (_x != _x) ||
-         (_x == (double)0) ||
-         (_x > DBL_MAX) ||
+    if ( (_x != _x)         ||
+         (_x == (double)0)  ||
+         (_x > DBL_MAX)     ||
          (_x < -DBL_MAX) )
     {
         return _x;
@@ -2074,9 +2076,9 @@ d_internal_math_hypot_pure_dbl(
 )
 {
     // an infinity gives +inf, the other NaN or not
-    if ( (_x > DBL_MAX)  ||
-         (_x < -DBL_MAX) ||
-         (_y > DBL_MAX)  ||
+    if ( (_x > DBL_MAX)   ||
+         (_x < -DBL_MAX)  ||
+         (_y > DBL_MAX)   ||
          (_y < -DBL_MAX) )
     {
         return d_internal_math_infinity_dbl();
@@ -2339,9 +2341,9 @@ d_internal_math_cbrt_pure_ldbl(
 )
 {
     // NaN, the zeros and the infinities are their own cube roots
-    if ( (_x != _x) ||
-         (_x == (long double)0) ||
-         (_x > LDBL_MAX) ||
+    if ( (_x != _x)              ||
+         (_x == (long double)0)  ||
+         (_x > LDBL_MAX)         ||
          (_x < -LDBL_MAX) )
     {
         return _x;
@@ -2701,9 +2703,9 @@ d_internal_math_hypot_pure_ldbl(
 )
 {
     // an infinity gives +inf, the other NaN or not
-    if ( (_x > LDBL_MAX)  ||
-         (_x < -LDBL_MAX) ||
-         (_y > LDBL_MAX)  ||
+    if ( (_x > LDBL_MAX)   ||
+         (_x < -LDBL_MAX)  ||
+         (_y > LDBL_MAX)   ||
          (_y < -LDBL_MAX) )
     {
         return d_internal_math_infinity_ldbl();

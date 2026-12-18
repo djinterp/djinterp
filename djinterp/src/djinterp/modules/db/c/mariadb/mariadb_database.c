@@ -84,8 +84,8 @@ int d_mariadb_create_database(
 )
 {
     // parameter validation
-    if ( (!_db)                                 ||
-         (!d_internal_mariadb_name_ok(_name))   ||
+    if ( (!_db)                                ||
+         (!d_internal_mariadb_name_ok(_name))  ||
          ((_flags & ~D_DB_IF_NOT_EXISTS) != 0u) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -122,8 +122,8 @@ int d_mariadb_drop_database(
 )
 {
     // parameter validation
-    if ( (!_db)                               ||
-         (!d_internal_mariadb_name_ok(_name)) ||
+    if ( (!_db)                                ||
+         (!d_internal_mariadb_name_ok(_name))  ||
          ((_flags & ~D_DB_IF_EXISTS) != 0u) )
     {
         return D_DB_INVALID_ARGUMENT;

@@ -9,7 +9,7 @@
 * path:      /src/djinterp/c/text/ostream_format.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/text/ostream_format.h"  // corresponding header
 // std
@@ -60,13 +60,13 @@
 
 #if ( (D_INTERNAL_OSTREAM_FORMAT_LOCALE ==                                     \
        D_CFG_OSTREAM_FORMAT_LOCALE_POSIX) &&                                   \
-      (!defined(LC_NUMERIC_MASK)) )
+      !defined(LC_NUMERIC_MASK) )
     #error "D_CFG_OSTREAM_FORMAT_LOCALE is POSIX; <locale.h> has no newlocale"
 #endif
 
 #if ( (D_INTERNAL_OSTREAM_FORMAT_LOCALE ==                                     \
        D_CFG_OSTREAM_FORMAT_LOCALE_WINDOWS) &&                                 \
-      (!defined(_MSC_VER)) )
+      !defined(_MSC_VER) )
     #error "D_CFG_OSTREAM_FORMAT_LOCALE is WINDOWS, the Microsoft CRT's"
 #endif
 
@@ -83,11 +83,11 @@
 // without a lock: the compilers' atomic builtins. Elsewhere it is made for
 // each call that needs it.
 #if ( (D_INTERNAL_FORMAT_OBJECTS == 1) &&                                      \
-      ( (defined(__GNUC__)) ||                                                 \
-        (defined(__clang__)) ) )
+      ( defined(__GNUC__) ||                                                   \
+        defined(__clang__) ) )
     #define D_INTERNAL_FORMAT_SHARED  1
 #elif ( (D_INTERNAL_FORMAT_OBJECTS == 1) &&                                    \
-        (defined(_MSC_VER)) )
+        defined(_MSC_VER) )
     #define D_INTERNAL_FORMAT_SHARED  1
 #else
     #define D_INTERNAL_FORMAT_SHARED  0
@@ -140,8 +140,8 @@ d_internal_format_c_point(
 )
 {
     const struct lconv* const conv  = localeconv();
-    const char* const         point = ( (conv != NULL)                &&
-                                        (conv->decimal_point != NULL) &&
+    const char* const         point = ( (conv != NULL)                 &&
+                                        (conv->decimal_point != NULL)  &&
                                         (conv->decimal_point[0] != '\0') )
                                         ? conv->decimal_point
                                         : ".";
@@ -494,8 +494,8 @@ d_internal_format_double(
 // that needs it, published with a compare-and-swap, never released.
 static void* dj_internal_format_c_object = NULL;
 
-#if ( (defined(__GNUC__)) ||                                                   \
-      (defined(__clang__)) )
+#if ( defined(__GNUC__) ||                                                     \
+      defined(__clang__) )
 
 /**
  * @brief The published C locale object, read with the compilers' atomic
@@ -760,11 +760,11 @@ d_ostream_write_double_l(
         return 0;
     }
 
-    if ( ( (_style != 'g') &&
-           (_style != 'f') &&
+    if ( ( (_style != 'g')  &&
+           (_style != 'f')  &&
            (_style != 'e') ) ||
-         ( (_locale != NULL)    &&
-           (_locale->is_c == 0) &&
+         ( (_locale != NULL)     &&
+           (_locale->is_c == 0)  &&
            (_locale->handle == NULL) ) )
     {
         return d_ostream_fail(_os,
@@ -1251,15 +1251,15 @@ d_internal_grouping_text_ok(
     while (i < size)
     {
         const unsigned char c      = (unsigned char)_text[i];
-        const size_t        length = d_internal_grouping_utf8(
-                                         (const unsigned char*)_text + i,
-                                         size - i);
+        const size_t        length =
+            d_internal_grouping_utf8((const unsigned char*)_text + i,
+                                     size - i);
 
-        if ( (length == 0u) ||
-             (c < 0x20u)    ||
-             (c == 0x7Fu)   ||
+        if ( (length == 0u)  ||
+             (c < 0x20u)     ||
+             (c == 0x7Fu)    ||
              ( (c >= '0') &&
-               (c <= '9') ) ||
+               (c <= '9') )  ||
              (strchr("\"{}+-",
                      (int)c) != NULL) )
         {
@@ -1345,19 +1345,19 @@ d_ostream_grouping_set(
     const char*                 _sizes
 )
 {
-    if ( (_grouping == NULL)  ||
-         (_point == NULL)     ||
-         (_separator == NULL) ||
+    if ( (_grouping == NULL)   ||
+         (_point == NULL)      ||
+         (_separator == NULL)  ||
          (_sizes == NULL) )
     {
         return EINVAL;
     }
 
     if ( (d_internal_grouping_text_ok(_point,
-                                      0) == 0)       ||
+                                      0) == 0)        ||
          (d_internal_grouping_text_ok(_separator,
-                                      1) == 0)       ||
-         (d_internal_grouping_sizes_ok(_sizes) == 0) ||
+                                      1) == 0)        ||
+         (d_internal_grouping_sizes_ok(_sizes) == 0)  ||
          (strcmp(_point,
                  _separator) == 0) )
     {
@@ -1435,8 +1435,8 @@ d_internal_grouping_take(
 
     copied[count] = '\0';
 
-    if ( (strlen(point) >= D_OSTREAM_GROUPING_TEXT)     ||
-         (strlen(separator) >= D_OSTREAM_GROUPING_TEXT) ||
+    if ( (strlen(point) >= D_OSTREAM_GROUPING_TEXT)      ||
+         (strlen(separator) >= D_OSTREAM_GROUPING_TEXT)  ||
          ( (sizes[count] != '\0') &&
            ((unsigned char)copied[(count > 0u) ? (count - 1u) : 0u] !=
             D_OSTREAM_GROUPING_STOP) ) )
@@ -1517,7 +1517,7 @@ d_internal_grouping_named(
     const char*                 _name
 )
 {
-    char          saved[256];
+    char          saved[256];  // filled before it is read
     int32_t       status = ENOENT;
     const int     config = _configthreadlocale(_ENABLE_PER_THREAD_LOCALE);
     const char*   now    = (config == -1) ? NULL : setlocale(LC_NUMERIC,

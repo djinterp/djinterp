@@ -155,10 +155,10 @@ d_tests_isect_##S(void)                                                        \
                 w[i]  = p[i] - v0[i];                                          \
             }                                                                  \
             d_vector_cross_##S(n, e1, e2);                                     \
-            D_TESTS_EXPECT( (t > (T)1e-9) &&                                   \
+            D_TESTS_EXPECT( (t > (T)1e-9)                        &&            \
                             (d_vector_dot_##S(n, w, 3u) <                      \
                              (T)E * (T)256 * d_vector_norm_##S(n, 3u) *        \
-                             ((T)1 + d_vector_norm_##S(w, 3u))) &&             \
+                             ((T)1 + d_vector_norm_##S(w, 3u)))  &&            \
                             (d_vector_dot_##S(n, w, 3u) >                      \
                              -(T)E * (T)256 * d_vector_norm_##S(n, 3u) *       \
                              ((T)1 + d_vector_norm_##S(w, 3u))),               \
@@ -194,8 +194,8 @@ d_tests_isect_##S(void)                                                        \
         /* through a vertex: a hit (the edges are inclusive); in the plane: */ \
         /* parallel, a miss                                                 */ \
         D_TESTS_EXPECT( (d_isect_ray_triangle_##S(ahead, x, t0, t1, t2,        \
-                                                    (T)1e-9, &t)) &&           \
-                        (t == (T)5) &&                                         \
+                                                    (T)1e-9, &t))  &&          \
+                        (t == (T)5)                                &&          \
                         (d_isect_ray_triangle_##S(t1, t1, t0, t1, t2,          \
                                                     (T)1e-9, &t) == false),    \
                         #S " through a vertex, and in the plane");             \

@@ -904,11 +904,11 @@ d_arg_command_set_immediate_callback(
                                   _value);
 
     // the callback set alone moves to where the switch now runs it
-    if ( ( (_value)                                  &&
-           (_command->final_fn != NULL)              &&
+    if ( ( (_value)                      &&
+           (_command->final_fn != NULL)  &&
            (_command->parse_complete_fn == NULL) )   ||
-         ( (!_value)                                 &&
-           (_command->final_fn == NULL)              &&
+         ( (!_value)                     &&
+           (_command->final_fn == NULL)  &&
            (_command->parse_complete_fn != NULL) ) )
     {
         d_arg_internal_command_swap_callbacks(_command);

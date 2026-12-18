@@ -192,6 +192,7 @@ int d_sqlite_open(
     const char*      _path,
     struct sqlite3** _db
 ) D_NOTHROW;
+
 /**
  * @brief Opens an existing database file for reading only, and applies the
  *        layer's connection defaults.
@@ -206,6 +207,7 @@ int d_sqlite_open_readonly(
     const char*      _path,
     struct sqlite3** _db
 ) D_NOTHROW;
+
 /**
  * @brief Opens a private in-memory database, which vanishes when it is
  *        closed, and applies the layer's connection defaults.
@@ -245,6 +247,7 @@ int d_sqlite_open_with(
     const char*      _vfs,
     struct sqlite3** _db
 ) D_NOTHROW;
+
 /**
  * @brief Gives a connection the defaults d_sqlite_open would have: the busy
  *        timeout, foreign keys and result codes cfg_sqlite_connection.h
@@ -257,6 +260,7 @@ int d_sqlite_open_with(
 int d_sqlite_apply_defaults(
     struct sqlite3* _db
 ) D_NOTHROW;
+
 /**
  * @brief Closes a connection.
  *
@@ -283,6 +287,7 @@ const char* d_sqlite_database_path(
     struct sqlite3* _db,
     const char*     _schema
 ) D_NOTHROW;
+
 bool d_sqlite_is_readonly(
     struct sqlite3* _db,
     const char*     _schema
@@ -297,9 +302,11 @@ bool d_sqlite_is_readonly(
 int64_t d_sqlite_last_insert_id(
     struct sqlite3* _db
 ) D_NOTHROW;
+
 int64_t d_sqlite_changes(
     struct sqlite3* _db
 ) D_NOTHROW;
+
 int64_t d_sqlite_total_changes(
     struct sqlite3* _db
 ) D_NOTHROW;

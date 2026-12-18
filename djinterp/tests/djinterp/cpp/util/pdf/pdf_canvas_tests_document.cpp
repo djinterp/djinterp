@@ -473,8 +473,8 @@ d_tests_pdf_d_documents_group(void)
         {
             std::size_t at = 0;
 
-            while ( (at < cpp.size()) &&
-                    (at < c.size()) &&
+            while ( (at < cpp.size())  &&
+                    (at < c.size())    &&
                     (cpp[at] == c[at]) )
             {
                 ++at;

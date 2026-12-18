@@ -34,14 +34,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it. The bit definitions are always visible;
+*   None: no knob of its own changes it. The bit definitions are always visible;
 * each set macro needs the language level of its keyword.
 *
 *
 * path:      /inc/djinterp/cpp/meta/type_info_cpp.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.06
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

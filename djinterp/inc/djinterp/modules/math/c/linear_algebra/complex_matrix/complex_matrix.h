@@ -33,9 +33,9 @@
 *
 * OPTIONS
 * -------
-*   None: the product and the solve have _fast forms, the formulas as written,
-* chosen by name (S410); the iterative kernels take a tolerance and a step
-* budget as arguments.
+*   None: nothing in this header is chosen at run time. The product and the
+* solve have _fast forms, the formulas as written, chosen by name (S410); the
+* iterative kernels take a tolerance and a step budget as arguments.
 *
 * CONFIGURATION
 * -------------

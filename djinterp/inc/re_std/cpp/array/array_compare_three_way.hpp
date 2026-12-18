@@ -37,14 +37,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+*   None: no knob of its own changes it. The language level config.hpp finds
 * chooses what it declares.
 *
 *
 * path:      /inc/re_std/cpp/array/array_compare_three_way.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.05.19
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -82,8 +82,8 @@ namespace internal
     // two same-type, same-extent arrays. Equivalent to
     // compare_three_way_result_t<Type> for the homogeneous case.
     template<typename Type>
-    using array_3way_result = decltype(
-        std::declval<Type const&>() <=> std::declval<Type const&>());
+    using array_3way_result =
+        decltype(std::declval<Type const&>() <=> std::declval<Type const&>());
 
 }  // internal
 

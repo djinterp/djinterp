@@ -156,8 +156,7 @@ NS_INTERNAL
      * @param[out] _out_status  the kernel's reason, when it cannot be made.
      * @return the share, which tls_share_release lets go; or null.
      */
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     DTlsShare*
     tls_share_make(
         const ::dj_tls_engine* _engine,
@@ -402,8 +401,7 @@ public:
      *
      * @return the context, by value, which C++11 can move.
      */
-    D_NODISCARD
-    static
+    D_NODISCARD static
     DTlsContext client()
     {
         return DTlsContext(DRole::client);
@@ -414,8 +412,7 @@ public:
      *
      * @return the context, by value, which C++11 can move.
      */
-    D_NODISCARD
-    static
+    D_NODISCARD static
     DTlsContext server()
     {
         return DTlsContext(DRole::server);
@@ -834,12 +831,12 @@ private:
     DIoError::value m_settle()
     {
         const bool certificate =
-            ( (!m_certificate_file.empty())            ||
-              (m_config.certificate_file != D_NULLPTR) ||
+            ( (!m_certificate_file.empty())             ||
+              (m_config.certificate_file != D_NULLPTR)  ||
               (m_config.certificate_pem.length > 0u) );
         const bool key         =
-            ( (!m_private_key_file.empty())            ||
-              (m_config.private_key_file != D_NULLPTR) ||
+            ( (!m_private_key_file.empty())             ||
+              (m_config.private_key_file != D_NULLPTR)  ||
               (m_config.private_key_pem.length > 0u) );
 
         // half an identity, or a server without one, waits for the rest
@@ -904,8 +901,7 @@ NS_INTERNAL
      * @return the transport's own error behind a transport failure, else
      *         d_tls_error_to_net's, as the session's view reports them.
      */
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     DIoError::value
     tls_error(
         const ::dj_tls_session* _session,
@@ -930,8 +926,7 @@ NS_INTERNAL
      *         session that checks no names, with none and no SNI; false when a
      *         session that checks names has no name to check.
      */
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     bool
     tls_host(
         const ::dj_tls_config& _config,
@@ -1194,8 +1189,8 @@ public:
     D_NODISCARD
     bool is_open() const D_OVERRIDE
     {
-        return ( (m_state != D_NULLPTR)                               &&
-                 (::d_net_connection_is_open(&m_state->session.base)) &&
+        return ( (m_state != D_NULLPTR)                                &&
+                 (::d_net_connection_is_open(&m_state->session.base))  &&
                  (m_transport->is_open()) );
     }
 

@@ -59,13 +59,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/cpp/text/css/css_template.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.10
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -819,8 +819,8 @@ public:
         for (std::size_t i = 0; i < m_node->children.size(); ++i)
         {
             node_type*  c = m_node->children[i].get();
-            if ( (c != D_NULLPTR)                                    &&
-                 (c->rule_kind == DCssRuleKind::declaration_block) &&
+            if ( (c != D_NULLPTR)                                   &&
+                 (c->rule_kind == DCssRuleKind::declaration_block)  &&
                  (c->property == _name) )
             {
                 return declaration_facade(c);
@@ -883,8 +883,8 @@ public:
              ++it)
         {
             node_type*  c = it->get();
-            if ( (c != D_NULLPTR)                                    &&
-                 (c->rule_kind == DCssRuleKind::declaration_block) &&
+            if ( (c != D_NULLPTR)                                   &&
+                 (c->rule_kind == DCssRuleKind::declaration_block)  &&
                  (c->property == _name) )
             {
                 m_node->children.erase(it);
@@ -1350,8 +1350,8 @@ NS_INTERNAL
         for (std::size_t i = 0; i < _text.size(); ++i)
         {
             _out << _text[i];
-            if ( (_text[i] == '*')      &&
-                 (i + 1 < _text.size()) &&
+            if ( (_text[i] == '*')       &&
+                 (i + 1 < _text.size())  &&
                  (_text[i + 1] == '/') )
             {
                 _out << ' ';
@@ -1500,8 +1500,8 @@ NS_INTERNAL
             return;
         }
 
-        if ( (_node.rule_kind != K::comment) &&
-             (!styled)                       &&
+        if ( (_node.rule_kind != K::comment)  &&
+             (!styled)                        &&
              (!at) )
         {
             // unknown / unsupported - emit nothing
@@ -1542,8 +1542,8 @@ NS_INTERNAL
         // which can name several layers, as "@layer a, b;"
         const bool statement = ( (_node.rule_kind == K::layer_rule) &&
                                  (_node.children.empty()) );
-        if ( (styled)                  ||
-             (!_node.children.empty()) ||
+        if ( (styled)                   ||
+             (!_node.children.empty())  ||
              ( (!statement) &&
                ( (::djinterp::css::is_grouping_rule_kind(_node.rule_kind)) ||
                  (::djinterp::css::is_descriptor_rule_kind(

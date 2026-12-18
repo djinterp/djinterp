@@ -62,7 +62,7 @@
 * path:      /inc/djinterp/modules/parse/c/diagnostic.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -80,10 +80,12 @@ TABLE OF CONTENTS
               4.  D_PARSE_DIAG_DOMAIN_LEX
               5.  D_PARSE_DIAG_DOMAIN_EXPR
               6.  D_PARSE_DIAG_DOMAIN_JSON
-              7.  D_PARSE_DIAG_DOMAIN_PARSEGEN
-              8.  D_PARSE_DIAG_DOMAIN_TOOLS
-              9.  D_PARSE_DIAG_DOMAIN_AWK
-              10. D_PARSE_DIAG_DOMAIN_USER
+              7.  D_PARSE_DIAG_DOMAIN_COMMONMARK
+              8.  D_PARSE_DIAG_DOMAIN_MDOC
+              9.  D_PARSE_DIAG_DOMAIN_PARSEGEN
+              10. D_PARSE_DIAG_DOMAIN_TOOLS
+              11. D_PARSE_DIAG_DOMAIN_AWK
+              12. D_PARSE_DIAG_DOMAIN_USER
     3.  Core codes
          1.  dj_parse_diag_code
          2.  D_PARSE_CORE_CODES
@@ -215,26 +217,39 @@ enum dj_parse_severity
 #define D_PARSE_DIAG_DOMAIN_JSON        5u
 
 // 1.2.1.7
+// D_PARSE_DIAG_DOMAIN_COMMONMARK
+//   constant: diagnostics emitted by the CommonMark reader and its tree
+// (commonmark/commonmark.h, commonmark/commonmark_tree.h). Codes are enum
+// dj_parse_commonmark_diag.
+#define D_PARSE_DIAG_DOMAIN_COMMONMARK  6u
+
+// 1.2.1.8
+// D_PARSE_DIAG_DOMAIN_MDOC
+//   constant: diagnostics emitted by the mdoc reader and its tree
+// (mdoc/mdoc.h, mdoc/mdoc_tree.h). Codes are enum dj_parse_mdoc_diag.
+#define D_PARSE_DIAG_DOMAIN_MDOC        7u
+
+// 1.2.1.9
 // D_PARSE_DIAG_DOMAIN_PARSEGEN
 //   constant: the first domain reserved for the generator subsystem. parsegen
 // numbers its frontends, families, passes, and backends upward from here,
 // below D_PARSE_DIAG_DOMAIN_TOOLS.
 #define D_PARSE_DIAG_DOMAIN_PARSEGEN    64u
 
-// 1.2.1.8
+// 1.2.1.10
 // D_PARSE_DIAG_DOMAIN_TOOLS
 //   constant: the first domain reserved for djinterp's tools. A tool takes
 // the domains it needs upward from here, below D_PARSE_DIAG_DOMAIN_USER, and
 // each is listed after this one; a domain once listed is never reassigned.
 #define D_PARSE_DIAG_DOMAIN_TOOLS       512u
 
-// 1.2.1.9
+// 1.2.1.11
 // D_PARSE_DIAG_DOMAIN_AWK
 //   constant: diagnostics emitted by dawk's scanner (tools/dawk). Codes are
 // enum dj_awk_scan_diag (dscan.h).
 #define D_PARSE_DIAG_DOMAIN_AWK         512u
 
-// 1.2.1.10
+// 1.2.1.12
 // D_PARSE_DIAG_DOMAIN_USER
 //   constant: the first domain djinterp will never claim. Application code
 // numbers its own emitters upward from here.
@@ -1081,8 +1096,8 @@ d_parse_diag_at(
 )
 {
     // reject a missing sink, an unstored index, or storage that was never set
-    if ( (!_sink)                ||
-         (!_sink->items)         ||
+    if ( (!_sink)         ||
+         (!_sink->items)  ||
          (_index >= _sink->count) )
     {
         return NULL;
@@ -1109,10 +1124,10 @@ d_parse_diag_message(
 {
     // reject a missing sink, a missing record, an absent or truncated message,
     // and an offset that does not point into the live part of the arena
-    if ( (!_sink)                                    ||
-         (!_diag)                                    ||
-         (!_sink->text)                              ||
-         (_diag->message == D_PARSE_DIAG_NO_MESSAGE) ||
+    if ( (!_sink)                                     ||
+         (!_diag)                                     ||
+         (!_sink->text)                               ||
+         (_diag->message == D_PARSE_DIAG_NO_MESSAGE)  ||
          (_diag->message >= _sink->text_used) )
     {
         return "";
@@ -1137,8 +1152,8 @@ d_parse_diag_tally(
 )
 {
     // reject a missing sink or a severity outside the enum
-    if ( (!_sink)              ||
-         (_severity < 0)       ||
+    if ( (!_sink)         ||
+         (_severity < 0)  ||
          (_severity >= D_PARSE_SEVERITY_COUNT) )
     {
         return 0u;

@@ -260,10 +260,10 @@ d_tests_text_intern_growth(void)
 
         if ( (d_text_intern_find(table,
                                  name,
-                                 (size_t)length) != (uint32_t)at) ||
+                                 (size_t)length) != (uint32_t)at)  ||
              (strcmp(d_text_intern_text(table,
                                         (uint32_t)at),
-                     name) != 0)                                  ||
+                     name) != 0)                                   ||
              (d_text_intern_length(table,
                                    (uint32_t)at) != (size_t)length) )
         {

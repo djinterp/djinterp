@@ -214,8 +214,8 @@ int d_tests_db_face_cost_c_statement(
 )
 {
     struct dj_postgres_statement* statement = D_NULLPTR;
-    int                          result    = d_postgres_prepare(
-        *_db, &statement, "INSERT INTO t VALUES ($1)");
+    int                          result    =
+        d_postgres_prepare(*_db, &statement, "INSERT INTO t VALUES ($1)");
 
     // bound and run, once prepared
     if (result == 0)
@@ -244,8 +244,8 @@ int d_tests_db_face_cost_face_statement(
 )
 {
     face::postgres_statement statement;
-    int                      result = _db.prepare(
-        statement, "INSERT INTO t VALUES ($1)");
+    int                      result =
+        _db.prepare(statement, "INSERT INTO t VALUES ($1)");
 
     // bound and run, once prepared
     if (result == 0)

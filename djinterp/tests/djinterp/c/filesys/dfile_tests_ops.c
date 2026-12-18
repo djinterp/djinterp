@@ -141,8 +141,8 @@ bool d_tests_dfile_rename(struct dj_test_suite* _suite)
     // test 1: simple rename
     d_file_write_all(src_buf, "source", 6);
     result = d_file_rename(src_buf, dst_buf, 0);
-    test_rename = (result == 0) &&
-                  d_file_exists(dst_buf) &&
+    test_rename = (result == 0)              &&
+                  d_file_exists(dst_buf)     &&
                   (!d_file_exists(src_buf));
 
     // cleanup
@@ -152,8 +152,8 @@ bool d_tests_dfile_rename(struct dj_test_suite* _suite)
     d_file_write_all(src_buf, "new source", 10);
     d_file_write_all(dst_buf, "old dest", 8);
     result = d_file_rename(src_buf, dst_buf, 1);  // overwrite = 1
-    test_overwrite = (result == 0) &&
-                     d_file_exists(dst_buf) &&
+    test_overwrite = (result == 0)           &&
+                     d_file_exists(dst_buf)  &&
                      (!d_file_exists(src_buf));
 
     // cleanup

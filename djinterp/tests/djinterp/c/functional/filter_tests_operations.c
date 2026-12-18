@@ -398,8 +398,8 @@ d_tests_filter_op_range_slice(
     result &= D_TEST_CHECK_MSG(
                   _suite,
                   "slice_params",
-                  ( (op->params.start == 1) &&
-                    (op->params.end == 10) &&
+                  ( (op->params.start == 1)  &&
+                    (op->params.end == 10)   &&
                     (op->params.step == 3) ),
                   "slice(1,10,3) should store start=1, end=10, step=3");
 
@@ -584,9 +584,9 @@ d_tests_filter_op_indices(
     {
         result &= D_TEST_CHECK_MSG(_suite,
                                    "at_indices_values",
-                                   ( (op->params.indices[0] == 0) &&
-                                     (op->params.indices[1] == 3) &&
-                                     (op->params.indices[2] == 5) &&
+                                   ( (op->params.indices[0] == 0)  &&
+                                     (op->params.indices[1] == 3)  &&
+                                     (op->params.indices[2] == 5)  &&
                                      (op->params.indices[3] == 9) ),
                                    "at_indices should copy all index values");
 

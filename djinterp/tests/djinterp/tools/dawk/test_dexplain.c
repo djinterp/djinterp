@@ -74,8 +74,8 @@ d_tests_slice_is(
 {
     const size_t length = strlen(_expected);
 
-    return ( (_end >= _start) &&
-             ((_end - _start) == length) &&
+    return ( (_end >= _start)             &&
+             ((_end - _start) == length)  &&
              (strncmp(&_source[_start],
                       _expected,
                       length) == 0) );
@@ -104,13 +104,12 @@ d_tests_has_item(
 {
     for (size_t at = 0u; at < d_awk_explain_item_count(_ex); ++at)
     {
-        const struct dj_awk_explained_item* const item =
-            d_awk_explain_item(_ex,
-                               at);
+        const struct dj_awk_explained_item* const item = d_awk_explain_item(_ex,
+                                                                            at);
 
-        if ( (item->level == _level) &&
+        if ( (item->level == _level)  &&
              (strcmp(item->kind,
-                     _kind) == 0) &&
+                     _kind) == 0)     &&
              (d_tests_slice_is(_source,
                                item->start,
                                item->end,
@@ -470,9 +469,8 @@ d_tests_items(void)
 
     for (size_t at = 0u; at < d_awk_explain_item_count(ex); ++at)
     {
-        const struct dj_awk_explained_item* const item =
-            d_awk_explain_item(ex,
-                               at);
+        const struct dj_awk_explained_item* const item = d_awk_explain_item(ex,
+                                                                            at);
 
         // every item sits inside its parent, and below it
         if (item->parent != D_AWK_EXPLAIN_NONE)
@@ -481,8 +479,8 @@ d_tests_items(void)
                 d_awk_explain_item(ex,
                                    item->parent);
 
-            d_tests_check( (parent->start <= item->start) &&
-                           (item->end <= parent->end) &&
+            d_tests_check( (parent->start <= item->start)  &&
+                           (item->end <= parent->end)      &&
                            (item->depth == (parent->depth + 1u)),
                            "items: inside the parent, one deeper");
         }
@@ -738,21 +736,21 @@ d_tests_json(void)
                     (*at == '[') ) ? 1 : 0;
         depth  -= ( (*at == '}') ||
                     (*at == ']') ) ? 1 : 0;
-        sound   = ( (sound)                       &&
-                    (depth >= 0)                  &&
+        sound   = ( (sound)       &&
+                    (depth >= 0)  &&
                     ((unsigned char)*at >= 0x20u) );
     }
 
-    d_tests_check( (sound) &&
-                   (depth == 0) &&
+    d_tests_check( (sound)       &&
+                   (depth == 0)  &&
                    (!quoted),
                    "json: brackets and strings balance");
     d_tests_check( (strstr(json,
-                           "\"ok\":true") != NULL) &&
+                           "\"ok\":true") != NULL)   &&
                    (strstr(json,
-                           "\"tokens\":[") != NULL) &&
+                           "\"tokens\":[") != NULL)  &&
                    (strstr(json,
-                           "\"items\":[") != NULL) &&
+                           "\"items\":[") != NULL)   &&
                    (strstr(json,
                            "\"role\":\"comment\"") != NULL),
                    "json: the facts, the tokens and the items");

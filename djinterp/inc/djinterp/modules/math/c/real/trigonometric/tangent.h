@@ -27,19 +27,21 @@
 *
 * OPTIONS
 * -------
-*   None at run time: each function is one name, and which of its two bodies
-* the name calls, the pure one, a constant expression, or the library one, on
-* the C library, is chosen once for the whole program (CONFIGURATION).
+*   None: nothing in this header is chosen at run time. Each function is one
+* name, and which of its two bodies the name calls, the pure one, a constant
+* expression, or the library one, on the C library, is chosen once for the
+* whole program (CONFIGURATION).
 *
 * CONFIGURATION
 * -------------
-*   None of its own but math_common.h's D_CFG_MATH_LIBRARY, which picks for the
-* whole program the body each function's name calls: undefined, each as ruling
-* 12 left it; 0, the pure ones, the same bits on every platform; 1, the C
-* library's wherever it has the function; in C++ the pure one in a constant
-* evaluation wherever the compiler can tell one. It compiles as C, and as C++
-* from ISO strict C++98; its pure bodies and kernels are constant expressions
-* from C++14 (the root's D_CONSTEXPR_CPP14_INLINE).
+*   None: no knob of its own changes it. The knob that reaches it is
+* math_common.h's D_CFG_MATH_LIBRARY, which picks for the whole program the
+* body each function's name calls: undefined, each as ruling 12 left it; 0, the
+* pure ones, the same bits on every platform; 1, the C library's wherever it
+* has the function; in C++ the pure one in a constant evaluation wherever the
+* compiler can tell one. It compiles as C, and as C++ from ISO strict C++98;
+* its pure bodies and kernels are constant expressions from C++14 (the root's
+* D_CONSTEXPR_CPP14_INLINE).
 *
 *
 * path:      /inc/djinterp/modules/math/c/real/trigonometric/tangent.h
@@ -397,8 +399,8 @@ d_internal_math_negative_f(
         return (_x < (float)0);
     }
 
-#if ( (defined(D_ENV_COMPILER_GCC)) ||                                         \
-      (defined(D_ENV_COMPILER_CLANG)) )
+#if ( defined(D_ENV_COMPILER_GCC) ||                                           \
+      defined(D_ENV_COMPILER_CLANG) )
     return (__builtin_copysignf((float)1, _x) < (float)0);
 #else
     return (((float)1 / _x) < (float)0);
@@ -630,8 +632,8 @@ d_internal_math_negative_dbl(
         return (_x < (double)0);
     }
 
-#if ( (defined(D_ENV_COMPILER_GCC)) ||                                         \
-      (defined(D_ENV_COMPILER_CLANG)) )
+#if ( defined(D_ENV_COMPILER_GCC) ||                                           \
+      defined(D_ENV_COMPILER_CLANG) )
     return (__builtin_copysign((double)1, _x) < (double)0);
 #else
     return (((double)1 / _x) < (double)0);
@@ -923,8 +925,8 @@ d_internal_math_negative_ldbl(
         return (_x < (long double)0);
     }
 
-#if ( (defined(D_ENV_COMPILER_GCC)) ||                                         \
-      (defined(D_ENV_COMPILER_CLANG)) )
+#if ( defined(D_ENV_COMPILER_GCC) ||                                           \
+      defined(D_ENV_COMPILER_CLANG) )
     return (__builtin_copysignl((long double)1, _x) < (long double)0);
 #else
     return (((long double)1 / _x) < (long double)0);

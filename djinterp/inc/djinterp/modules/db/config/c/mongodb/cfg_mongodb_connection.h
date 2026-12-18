@@ -26,8 +26,9 @@
 *
 * OPTIONS
 * -------
-*   None at run time: a connection string that names the same option wins over
-* the knob, and a client made with the driver's own calls gets neither.
+*   None: nothing in this header is chosen at run time. A connection string that
+* names the same option wins over the knob, and a client made with the driver's
+* own calls gets neither.
 *
 * CONFIGURATION
 * -------------
@@ -40,7 +41,7 @@
 * path:      /inc/djinterp/modules/db/config/c/mongodb/cfg_mongodb_connection.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.10.28
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

@@ -166,7 +166,7 @@ d_internal_newline_length(
     }
 
     // CR ends one only when LF follows it
-    if ( ((_at + 1u) < _reader->length) &&
+    if ( ((_at + 1u) < _reader->length)  &&
          (_reader->text[_at] == '\r')    &&
          (_reader->text[_at + 1u] == '\n') )
     {
@@ -227,8 +227,8 @@ d_internal_is_space(
 {
     const char byte = _reader->text[_at];
 
-    return ( (byte == ' ')  ||
-             (byte == '\t') ||
+    return ( (byte == ' ')   ||
+             (byte == '\t')  ||
              ( (byte == '\r') &&
                (d_internal_newline_length(_reader,
                                           _at) == 0u) ) );
@@ -338,15 +338,15 @@ d_internal_bracket_body(
             size_t at = _reader->at + 1u;
 
             // the `=` after a `]`
-            while ( (at < _reader->length)          &&
-                    (_reader->text[at] == '=')      &&
+            while ( (at < _reader->length)      &&
+                    (_reader->text[at] == '=')  &&
                     ((at - _reader->at - 1u) < _equals) )
             {
                 at++;
             }
 
             // as many as opened it, and a `]` after them, closes it
-            if ( ((at - _reader->at - 1u) == _equals) &&
+            if ( ((at - _reader->at - 1u) == _equals)  &&
                  (at < _reader->length)                &&
                  (_reader->text[at] == ']') )
             {
@@ -588,8 +588,8 @@ d_internal_ends_unquoted(
                                   _at))              ||
              (d_internal_newline_length(_reader,
                                         _at) != 0u)  ||
-             (byte == '(')                                    ||
-             (byte == ')')                                    ||
+             (byte == '(')                           ||
+             (byte == ')')                           ||
              (byte == '#') );
 }
 
@@ -646,14 +646,14 @@ d_internal_unquoted(
             _reader->at++;
 
             // the quoted run, to its closing quote or the line's end
-            while ( (_reader->at < _reader->length)                     &&
-                    (_reader->text[_reader->at] != '"')                 &&
+            while ( (_reader->at < _reader->length)      &&
+                    (_reader->text[_reader->at] != '"')  &&
                     (d_internal_newline_length(_reader,
                                                _reader->at) == 0u) )
             {
                 // an escape takes the next character with it
-                if ( (_reader->text[_reader->at] == '\\')               &&
-                     ((_reader->at + 1u) < _reader->length)             &&
+                if ( (_reader->text[_reader->at] == '\\')    &&
+                     ((_reader->at + 1u) < _reader->length)  &&
                      (d_internal_newline_length(_reader,
                                                 _reader->at + 1u) == 0u) )
                 {
@@ -680,8 +680,8 @@ d_internal_unquoted(
         }
 
         // a make variable is `$(`, a name, and `)`
-        if ( (byte == '$')                                   &&
-             ((_reader->at + 1u) < _reader->length)         &&
+        if ( (byte == '$')                           &&
+             ((_reader->at + 1u) < _reader->length)  &&
              (_reader->text[_reader->at + 1u] == '(') )
         {
             size_t at = _reader->at + 2u;
@@ -689,11 +689,11 @@ d_internal_unquoted(
             // the name of a make variable
             while ( (at < _reader->length)                              &&
                     ( ( (_reader->text[at] >= 'A') &&
-                        (_reader->text[at] <= 'Z') )   ||
+                        (_reader->text[at] <= 'Z') )  ||
                       ( (_reader->text[at] >= 'a') &&
-                        (_reader->text[at] <= 'z') )   ||
+                        (_reader->text[at] <= 'z') )  ||
                       ( (_reader->text[at] >= '0') &&
-                        (_reader->text[at] <= '9') )   ||
+                        (_reader->text[at] <= '9') )  ||
                       (_reader->text[at] == '_') ) )
             {
                 at++;
@@ -735,9 +735,9 @@ d_internal_is_name_start(
 )
 {
     return ( ( (_byte >= 'A') &&
-               (_byte <= 'Z') ) ||
+               (_byte <= 'Z') )  ||
              ( (_byte >= 'a') &&
-               (_byte <= 'z') ) ||
+               (_byte <= 'z') )  ||
              (_byte == '_') );
 }
 
@@ -1155,9 +1155,9 @@ d_cmake_read(
     reader.capacity = _capacity;
 
     // a byte-order mark is no element, and columns count from after it
-    if ( (reader.length >= 3u)                          &&
-         ((unsigned char)reader.text[0] == 0xEFu)       &&
-         ((unsigned char)reader.text[1] == 0xBBu)       &&
+    if ( (reader.length >= 3u)                     &&
+         ((unsigned char)reader.text[0] == 0xEFu)  &&
+         ((unsigned char)reader.text[1] == 0xBBu)  &&
          ((unsigned char)reader.text[2] == 0xBFu) )
     {
         reader.at         = 3u;
@@ -1336,8 +1336,8 @@ d_cmake_is(
 )
 {
     // a command must be named to be compared
-    if ( (!_cmake)   ||
-         (!_command) ||
+    if ( (!_cmake)    ||
+         (!_command)  ||
          (!_name) )
     {
         return false;
@@ -1431,9 +1431,9 @@ d_internal_unescape(
     while (at < _length)
     {
         // a CR LF inside a quoted argument is read as the LF CMake reads
-        if ( (_quoted)                 &&
-             (_raw[at] == '\r')        &&
-             ((at + 1u) < _length)     &&
+        if ( (_quoted)              &&
+             (_raw[at] == '\r')     &&
+             ((at + 1u) < _length)  &&
              (_raw[at + 1u] == '\n') )
         {
             _out[used++] = '\n';
@@ -1454,7 +1454,7 @@ d_internal_unescape(
         // a continuation joins the lines, in a quoted argument only
         if ( (_quoted) &&
              ( (next == '\n') ||
-               ( (next == '\r')          &&
+               ( (next == '\r')         &&
                  ((at + 2u) < _length)  &&
                  (_raw[at + 2u] == '\n') ) ) )
         {
@@ -1463,9 +1463,9 @@ d_internal_unescape(
         }
 
         const bool alnum = ( ( (next >= 'A') &&
-                               (next <= 'Z') ) ||
+                               (next <= 'Z') )  ||
                              ( (next >= 'a') &&
-                               (next <= 'z') ) ||
+                               (next <= 'z') )  ||
                              ( (next >= '0') &&
                                (next <= '9') ) );
 
@@ -1485,8 +1485,8 @@ d_internal_unescape(
         {
             _out[used++] = '\r';
         }
-        else if ( (next == ';') &&
-                  (!_quoted)    &&
+        else if ( (next == ';')  &&
+                  (!_quoted)     &&
                   (!_keep) )
         {
             _out[used++] = ';';
@@ -1521,8 +1521,8 @@ d_cmake_value(
 )
 {
     // no argument has no value
-    if ( (!_cmake)    ||
-         (!_argument) ||
+    if ( (!_cmake)     ||
+         (!_argument)  ||
          (!_out) )
     {
         return 0u;
@@ -1547,8 +1547,8 @@ d_cmake_value(
         {
             from += 1u;
         }
-        else if ( ((from + 1u) < to)  &&
-                  (raw[from] == '\r') &&
+        else if ( ((from + 1u) < to)   &&
+                  (raw[from] == '\r')  &&
                   (raw[from + 1u] == '\n') )
         {
             from += 2u;
@@ -1558,8 +1558,8 @@ d_cmake_value(
         for (size_t at = from; at < to; ++at)
         {
             // a CR before an LF is dropped
-            if ( (raw[at] == '\r')    &&
-                 ((at + 1u) < to)    &&
+            if ( (raw[at] == '\r')  &&
+                 ((at + 1u) < to)   &&
                  (raw[at + 1u] == '\n') )
             {
                 continue;
@@ -1603,8 +1603,8 @@ d_cmake_passed(
 )
 {
     // no argument passes nothing
-    if ( (!_cmake)    ||
-         (!_argument) ||
+    if ( (!_cmake)     ||
+         (!_argument)  ||
          (!_out) )
     {
         return 0u;
@@ -1653,8 +1653,8 @@ d_cmake_list_items(
     bool   divided = false;
 
     // nothing to divide, or nowhere to write, is no item
-    if ( (!_list)      ||
-         (!_out)       ||
+    if ( (!_list)  ||
+         (!_out)   ||
          (_length == 0u) )
     {
         // nothing written
@@ -1678,9 +1678,9 @@ d_cmake_list_items(
 
         // a table of what each byte does: `\;` is a `;` kept, a bracket
         // counted, a `;` outside them the end of an item
-        if ( (divided)                 &&
-             (c == '\\')               &&
-             ((at + 1u) < _length)     &&
+        if ( (divided)              &&
+             (c == '\\')            &&
+             ((at + 1u) < _length)  &&
              (_list[at + 1u] == ';') )
         {
             _out[used++] = ';';
@@ -1697,8 +1697,8 @@ d_cmake_list_items(
         {
             nesting--;
         }
-        else if ( (divided)    &&
-                  (c == ';')   &&
+        else if ( (divided)   &&
+                  (c == ';')  &&
                   (nesting == 0) )
         {
             // an item ends here; an empty one is kept only when asked
@@ -1755,9 +1755,9 @@ d_cmake_is_name(
     {
         const char c     = _text[at];
         const bool alpha = ( ( (c >= 'A') &&
-                               (c <= 'Z') ) ||
+                               (c <= 'Z') )  ||
                              ( (c >= 'a') &&
-                               (c <= 'z') ) ||
+                               (c <= 'z') )  ||
                              (c == '_') );
         const bool digit = ( (c >= '0') &&
                              (c <= '9') );
@@ -1790,13 +1790,13 @@ d_internal_plain(
 {
     const unsigned char c = (unsigned char)_c;
 
-    return ( (c > 0x20u)  &&
-             (c != 0x7Fu) &&
-             (c != '(')   &&
-             (c != ')')   &&
-             (c != '#')   &&
-             (c != '"')   &&
-             (c != '\\')  &&
+    return ( (c > 0x20u)   &&
+             (c != 0x7Fu)  &&
+             (c != '(')    &&
+             (c != ')')    &&
+             (c != '#')    &&
+             (c != '"')    &&
+             (c != '\\')   &&
              (c != ';') );
 }
 
@@ -1831,15 +1831,15 @@ d_internal_fence(
             size_t run = 0;
 
             // the `=` after a `]`
-            while ( (_value[at] == ']') &&
-                    (run < equals)      &&
+            while ( (_value[at] == ']')  &&
+                    (run < equals)       &&
                     (_value[at + 1u + run] == '=') )
             {
                 run++;
             }
 
-            found = ( (_value[at] == ']')           &&
-                      (run == equals)               &&
+            found = ( (_value[at] == ']')  &&
+                      (run == equals)      &&
                       (_value[at + 1u + run] == ']') );
         }
 
@@ -1877,8 +1877,8 @@ d_cmake_write(
     // what would not read back; a bracket one is fenced past its value
     if (_kind == D_CMAKE_UNQUOTED)
     {
-        bool plain = ( (span > 0u)       &&
-                       (value[0] != '[') &&
+        bool plain = ( (span > 0u)        &&
+                       (value[0] != '[')  &&
                        (value[0] != '=') );
 
         // each byte, plain

@@ -97,8 +97,8 @@ d_internal_place(
     size_t                last = _start;
 
     // the record's first line ends at its end or at a line ending
-    while ( (last < _end) &&
-            (text[last] != '\n') &&
+    while ( (last < _end)         &&
+            (text[last] != '\n')  &&
             (text[last] != '\r') )
     {
         last++;
@@ -427,8 +427,8 @@ d_internal_command(
               (cmake->comments[*_comment].within == _which) ) )
     {
         const bool comment_first =
-            ( (*_comment < cmake->comment_count)            &&
-              (cmake->comments[*_comment].within == _which) &&
+            ( (*_comment < cmake->comment_count)             &&
+              (cmake->comments[*_comment].within == _which)  &&
               ( (argument >= last)                 ||
                 (cmake->comments[*_comment].start <
                  cmake->arguments[argument].start) ) );
@@ -695,10 +695,10 @@ d_ext_cmake_accepts(
     const size_t span = strlen(name);
 
     return ( (strcmp(name,
-                     "CMakeLists.txt") == 0)                 ||
+                     "CMakeLists.txt") == 0)  ||
              ( (span > 6u) &&
                (strcmp(&name[span - 6u],
-                       ".cmake") == 0) )         ||
+                       ".cmake") == 0) )      ||
              ( (span > 9u) &&
                (strcmp(&name[span - 9u],
                        ".cmake.in") == 0) ) );
@@ -895,8 +895,8 @@ d_ext_cmake_build_path(
 )
 {
     // parameter validation first
-    if ( (!_tree)                        ||
-         (_file == D_DSS_NO_INDEX)       ||
+    if ( (!_tree)                   ||
+         (_file == D_DSS_NO_INDEX)  ||
          (!d_ext_cmake_accepts(_path)) )
     {
         return D_DSS_NO_INDEX;

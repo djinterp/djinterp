@@ -63,13 +63,13 @@ d_tests_markdown_tree_build(void)
     D_TESTS_TEXT_CHECK(root.child_count() == 4u);
     D_TESTS_TEXT_CHECK( (heading.is_heading()) &&
                         (heading.heading_level() == 6) );
-    D_TESTS_TEXT_CHECK( (code.is_code())             &&
-                        (code.language() == "py")    &&
-                        (code.info_string() == "py") &&
+    D_TESTS_TEXT_CHECK( (code.is_code())              &&
+                        (code.language() == "py")     &&
+                        (code.info_string() == "py")  &&
                         (code.text() == "x = 1\n") );
-    D_TESTS_TEXT_CHECK( (list.is_list())         &&
-                        (list.is_ordered())      &&
-                        (list.list_start() == 4) &&
+    D_TESTS_TEXT_CHECK( (list.is_list())          &&
+                        (list.is_ordered())       &&
+                        (list.list_start() == 4)  &&
                         (!list.is_loose()) );
     D_TESTS_TEXT_CHECK(para.backend_handle()->parent ==
                        root.backend_handle());
@@ -85,17 +85,17 @@ d_tests_markdown_tree_build(void)
                                                "T");
 
     link->add_inline(d_tests_markdown_text("site"));
-    D_TESTS_TEXT_CHECK( (link->url() == "https://example.com/") &&
-                        (link->title() == "T")                  &&
+    D_TESTS_TEXT_CHECK( (link->url() == "https://example.com/")  &&
+                        (link->title() == "T")                   &&
                         (link->child_count() == 1u) );
     para.add_inline(std::move(link));
     D_TESTS_TEXT_CHECK(para.child_count() == 2u);
 
     md_block nothing;
 
-    D_TESTS_TEXT_CHECK( (!nothing.valid())            &&
-                        (nothing.child_count() == 0u) &&
-                        (nothing.text().empty())      &&
+    D_TESTS_TEXT_CHECK( (!nothing.valid())             &&
+                        (nothing.child_count() == 0u)  &&
+                        (nothing.text().empty())       &&
                         (!nothing.block_child_at(0).valid()) );
     D_TESTS_TEXT_CHECK(!nothing.add_block(md_new_block()).valid());
     D_TESTS_TEXT_CHECK(!root.add_block(md_new_block()).valid());

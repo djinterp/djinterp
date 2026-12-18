@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/c/sync/dmutex_tests_mutex_recursive.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.11.06
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 // djinterp
 #include "dmutex_tests.h"
@@ -24,7 +24,7 @@ struct dj_test_reentrant_data
 
 // helper: worker that tries to acquire a recursive mutex from another thread
 static
-dj_thread_result_t d_test_reentrant_worker(
+dj_thread_result_t d_internal_tests_reentrant_worker(
     void* _arg
 )
 {
@@ -360,7 +360,7 @@ bool d_tests_recursive_mutex_reentrant(
             shared.acquired = false;
 
             rc = d_thread_create(&thd,
-                                 d_test_reentrant_worker,
+                                 d_internal_tests_reentrant_worker,
                                  &shared);
 
             if (rc == D_MUTEX_SUCCESS)

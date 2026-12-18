@@ -23,14 +23,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+*   None: no knob of its own changes it. The language level config.hpp finds
 * chooses what it declares.
 *
 *
 * path:      /inc/re_std/cpp/ranges/borrowed_iterator_t.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -54,6 +54,7 @@ TABLE OF CONTENTS
 #include "./iterator_t.hpp"                // iterator_t
 #include "./dangling.hpp"                  // dangling
 #include "./enable_borrowed_range.hpp"     // enable_borrowed_range
+
 
 namespace re_std
 {

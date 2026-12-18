@@ -33,11 +33,11 @@
 *
 * OPTIONS
 * -------
-*   None: this header holds build-time knobs alone. The run-time settings
-* whose defaults they are - `cli.plugin_strict_version`,
-* `cli.plugin_search`, `plugin_path`, `cli.unknown_settings`,
-* `cli.shared_refusals`, `cli.unknown_djin`, `cli.settings_sections` and
-* `cli.privileged_refuse` - are cli_settings.h's.
+*   None: nothing in this header is chosen at run time. This header holds
+* build-time knobs alone. The run-time settings whose defaults they are -
+* `cli.plugin_strict_version`, `cli.plugin_search`, `plugin_path`,
+* `cli.unknown_settings`, `cli.shared_refusals`, `cli.unknown_djin`,
+* `cli.settings_sections` and `cli.privileged_refuse` - are cli_settings.h's.
 *
 * CONFIGURATION
 * -------------
@@ -52,7 +52,7 @@
 * path:      /inc/djinterp/config/tools/cli/cfg_cli.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

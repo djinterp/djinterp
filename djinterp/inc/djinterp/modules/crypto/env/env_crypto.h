@@ -125,7 +125,7 @@ TABLE OF CONTENTS
 #ifndef D_ENV_CRYPTO_LOADER
     #if D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)
         #define D_ENV_CRYPTO_LOADER D_ENV_CRYPTO_LOADER_WINDOWS
-    #elif ( (defined(D_ENV_MOBILE_NO_DLOPEN)) &&                              \
+    #elif ( defined(D_ENV_MOBILE_NO_DLOPEN) &&                                \
             (D_ENV_MOBILE_NO_DLOPEN) )
         #define D_ENV_CRYPTO_LOADER D_ENV_CRYPTO_LOADER_NONE
     #elif D_ENV_IS_OS_POSIX_COMPLIANT(D_ENV_OS_ID)
@@ -206,9 +206,9 @@ TABLE OF CONTENTS
 // D_ENV_CRYPTO_HAS_SYSTEM
 //   capability: 1 when a build can use at least one system tool.
 #ifndef D_ENV_CRYPTO_HAS_SYSTEM
-    #if ( (D_ENV_CRYPTO_HAS_OPENSSL) ||                                       \
-          (D_ENV_CRYPTO_HAS_SODIUM)  ||                                       \
-          (D_ENV_CRYPTO_HAS_CNG)     ||                                       \
+    #if ( (D_ENV_CRYPTO_HAS_OPENSSL)  ||                                      \
+          (D_ENV_CRYPTO_HAS_SODIUM)   ||                                      \
+          (D_ENV_CRYPTO_HAS_CNG)      ||                                      \
           (D_ENV_CRYPTO_HAS_COMMONCRYPTO) )
         #define D_ENV_CRYPTO_HAS_SYSTEM 1
     #else

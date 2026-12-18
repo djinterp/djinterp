@@ -54,7 +54,7 @@
  */
 static
 int
-d_tests_cli_operand_work_show(
+d_internal_cli_operand_work_show(
     struct dj_cli_program* _program,
     struct dj_arg_command* _command,
     void*                  _context
@@ -96,7 +96,7 @@ d_tests_cli_operand_work_show(
  */
 static
 bool
-d_tests_cli_operand_make(
+d_internal_cli_operand_make(
     struct dj_cli_program* _program,
     struct dj_arg_parser*  _parser
 )
@@ -116,7 +116,7 @@ d_tests_cli_operand_make(
                                   NULL,
                                   "show",
                                   "say what a word names",
-                                  d_tests_cli_operand_work_show,
+                                  d_internal_cli_operand_work_show,
                                   NULL,
                                   NULL);
     struct dj_arg_option* const  word = (show != NULL)
@@ -141,12 +141,12 @@ d_tests_cli_operand_make(
 // 1.  NAMED OPERANDS
 //==============================================================================
 
-// NAMES
+// dj_internal_names
 //   constant: a named operand, where no file has its name; then words that
 // are files' names: another file's, the prefix with no name, the prefix
 // spelled otherwise, the word written as a path, a prefix a letter short and
 // one a letter long.
-static const struct dj_tests_cli_case NAMES[] =
+static const struct dj_tests_cli_case dj_internal_names[] =
 {
     { "O01", "prog show example:uart_cr", 0, "named uart_cr\n", "" },
     { "O02", "prog show notes.txt",       0, "file notes.txt\n", "" },
@@ -159,11 +159,11 @@ static const struct dj_tests_cli_case NAMES[] =
 
 #if (D_TESTS_ARG_FILES_POSIX == 1)
 
-// FILES
+// dj_internal_files
 //   constant: a named operand that is a file's name too: said, and still the
 // example; not said under `-q`; a directory, not said; a link to a file,
 // said; a link that leads nowhere, not said.
-static const struct dj_tests_cli_case FILES[] =
+static const struct dj_tests_cli_case dj_internal_files[] =
 {
     { "O08", "prog show example:x", 0, "named x\n",
       "prog: warning: 'example:x' is the built-in example; the file is "
@@ -188,7 +188,7 @@ static const struct dj_tests_cli_case FILES[] =
  */
 static
 bool
-d_tests_cli_operand_files(
+d_internal_cli_operand_files(
     struct dj_tests_arg_files* _files
 )
 {
@@ -197,15 +197,15 @@ d_tests_cli_operand_files(
                                        "one\n");
 
 #if (D_TESTS_ARG_FILES_POSIX == 1)
-    made = ( (made)                                    &&
+    made = ( (made)                                     &&
              (d_tests_arg_files_file(_files,
                                      "example:x",
-                                     "a file\n"))      &&
+                                     "a file\n"))       &&
              (d_tests_arg_files_folder(_files,
-                                       "example:dir")) &&
+                                       "example:dir"))  &&
              (d_tests_arg_files_link(_files,
                                      "example:link",
-                                     "notes.txt"))     &&
+                                     "notes.txt"))      &&
              (d_tests_arg_files_link(_files,
                                      "example:gone",
                                      "nowhere.txt")) );
@@ -216,19 +216,19 @@ d_tests_cli_operand_files(
 
 /*
 d_tests_cli_operand_named
-  NAMES, and where a name may hold a colon FILES, on NAMED, in a scratch
-directory.
+  dj_internal_names, and where a name may hold a colon dj_internal_files, on
+NAMED, in a scratch directory.
   Tests the following:
   - makes what the cases look at in the scratch directory: `notes.txt` and,
     where a name may hold a colon, the file, the directory and the two links
   - O01: the scratch directory could not be made
-  - NAMES: a named operand, where no file has its name; then words that are
-    files' names: another file's, the prefix with no name, the prefix spelled
-    otherwise, the word written as a path, a prefix a letter short and one a
-    letter long
-  - FILES: a named operand that is a file's name too: said, and still the
-    example; not said under `-q`; a directory, not said; a link to a file, said;
-    a link that leads nowhere, not said
+  - dj_internal_names: a named operand, where no file has its name; then words
+    that are files' names: another file's, the prefix with no name, the prefix
+    spelled otherwise, the word written as a path, a prefix a letter short and
+    one a letter long
+  - dj_internal_files: a named operand that is a file's name too: said, and
+    still the example; not said under `-q`; a directory, not said; a link to a
+    file, said; a link that leads nowhere, not said
 */
 bool
 d_tests_cli_operand_named(void)
@@ -237,7 +237,7 @@ d_tests_cli_operand_named(void)
     bool                      held  = d_tests_arg_files_enter(&files);
 
     held = ( (held) &&
-             (d_tests_cli_operand_files(&files)) );
+             (d_internal_cli_operand_files(&files)) );
 
     // no scratch directory: nothing to test in
     if (!D_TESTS_CLI_CHECK(held,
@@ -249,14 +249,15 @@ d_tests_cli_operand_named(void)
         return false;
     }
 
-    held = d_tests_cli_cases_run(NAMES,
-                                 D_TESTS_CLI_OPERAND_COUNT(NAMES),
-                                 d_tests_cli_operand_make);
+    held = d_tests_cli_cases_run(dj_internal_names,
+                                 D_TESTS_CLI_OPERAND_COUNT(dj_internal_names),
+                                 d_internal_cli_operand_make);
 #if (D_TESTS_ARG_FILES_POSIX == 1)
-    held = ( (d_tests_cli_cases_run(FILES,
-                                    D_TESTS_CLI_OPERAND_COUNT(FILES),
-                                    d_tests_cli_operand_make)) &&
-             (held) );
+    held =
+        ( (d_tests_cli_cases_run(dj_internal_files,
+                                 D_TESTS_CLI_OPERAND_COUNT(dj_internal_files),
+                                 d_internal_cli_operand_make)) &&
+          (held) );
 #endif
 
     d_tests_arg_files_leave(&files);
@@ -280,7 +281,7 @@ d_tests_cli_operand_named(void)
  */
 static
 bool
-d_tests_cli_operand_refused(
+d_internal_cli_operand_refused(
     const struct dj_cli_program* _program,
     const char*                  _word,
     const char*                  _prefix,
@@ -314,11 +315,12 @@ d_tests_cli_operand_nulls(void)
     struct dj_arg_parser  parser  = {0};
     struct dj_arg_buffer  out     = D_ARG_BUFFER_INIT;
     struct dj_arg_buffer  err     = D_ARG_BUFFER_INIT;
-    bool                  held    = d_tests_cli_start(&program,
-                                                      &parser,
-                                                      d_tests_cli_operand_make,
-                                                      &out,
-                                                      &err);
+    bool                  held    =
+        d_tests_cli_start(&program,
+                          &parser,
+                          d_internal_cli_operand_make,
+                          &out,
+                          &err);
 
     // no program: nothing to test
     if (!D_TESTS_CLI_CHECK(held,
@@ -328,22 +330,22 @@ d_tests_cli_operand_nulls(void)
         return false;
     }
 
-    held = D_TESTS_CLI_CHECK(( (d_tests_cli_operand_refused(NULL,
-                                                            "ex:a",
-                                                            "ex",
-                                                            "x"))  &&
-                               (d_tests_cli_operand_refused(&program,
-                                                            NULL,
-                                                            "ex",
-                                                            "x"))  &&
-                               (d_tests_cli_operand_refused(&program,
-                                                            "ex:a",
-                                                            NULL,
-                                                            "x"))  &&
-                               (d_tests_cli_operand_refused(&program,
-                                                            "ex:a",
-                                                            "ex",
-                                                            NULL)) &&
+    held = D_TESTS_CLI_CHECK(( (d_internal_cli_operand_refused(NULL,
+                                                               "ex:a",
+                                                               "ex",
+                                                               "x"))   &&
+                               (d_internal_cli_operand_refused(&program,
+                                                               NULL,
+                                                               "ex",
+                                                               "x"))   &&
+                               (d_internal_cli_operand_refused(&program,
+                                                               "ex:a",
+                                                               NULL,
+                                                               "x"))   &&
+                               (d_internal_cli_operand_refused(&program,
+                                                               "ex:a",
+                                                               "ex",
+                                                               NULL))  &&
                                (d_cli_named_operand(&program,
                                                     "ex:a",
                                                     "ex",
@@ -355,31 +357,31 @@ d_tests_cli_operand_nulls(void)
 
     const char* name = NULL;
     held = ( (D_TESTS_CLI_CHECK(
-                ( (d_tests_cli_operand_refused(&program,
-                                               "c:a",
-                                               "c",
-                                               "x")) &&
-                  (d_tests_cli_operand_refused(&program,
-                                               ":a",
-                                               "",
-                                               "x")) &&
-                  (d_tests_cli_operand_refused(&program,
-                                               "Ex:a",
-                                               "Ex",
-                                               "x")) &&
-                  (d_tests_cli_operand_refused(&program,
-                                               "e1:a",
-                                               "e1",
-                                               "x")) &&
+                ( (d_internal_cli_operand_refused(&program,
+                                                  "c:a",
+                                                  "c",
+                                                  "x"))  &&
+                  (d_internal_cli_operand_refused(&program,
+                                                  ":a",
+                                                  "",
+                                                  "x"))  &&
+                  (d_internal_cli_operand_refused(&program,
+                                                  "Ex:a",
+                                                  "Ex",
+                                                  "x"))  &&
+                  (d_internal_cli_operand_refused(&program,
+                                                  "e1:a",
+                                                  "e1",
+                                                  "x"))  &&
                   (d_cli_named_operand(&program,
                                        "ex:a",
                                        "ex",
                                        "x",
                                        &name) ==
-                   D_ARG_OK)                         &&
-                  (name != NULL)                     &&
-                  (name[0] == 'a')                   &&
-                  (out.length == 0u)                 &&
+                   D_ARG_OK)                             &&
+                  (name != NULL)                         &&
+                  (name[0] == 'a')                       &&
+                  (out.length == 0u)                     &&
                   (err.length == 0u) ),
                 "N02",
                 "prefixes R13 does not allow, and one it does")) &&
@@ -398,9 +400,9 @@ d_tests_cli_operand_nulls(void)
 // THE SUITE
 //==============================================================================
 
-// d_tests_cli_operand
+// dj_tests_cli_operand
 //   constant: the suite's sections, in the order they run.
-const struct dj_test_case_spec d_tests_cli_operand[] =
+const struct dj_test_case_spec dj_tests_cli_operand[] =
 {
     { "cli_operand_named",
       "named operands, and names holding a colon",
@@ -410,14 +412,14 @@ const struct dj_test_case_spec d_tests_cli_operand[] =
       d_tests_cli_operand_nulls, 0 }
 };
 
-// d_tests_cli_operand_block
-//   constant: d_tests_cli_operand as a block of the C face's spec form.
-const struct dj_test_block_spec d_tests_cli_operand_block =
+// dj_tests_cli_operand_block
+//   constant: dj_tests_cli_operand as a block of the C face's spec form.
+const struct dj_test_block_spec dj_tests_cli_operand_block =
 {
     "operand",
     "operands that name no file (cli_operand.c)",
-    d_tests_cli_operand,
-    sizeof(d_tests_cli_operand) / sizeof(d_tests_cli_operand[0]),
+    dj_tests_cli_operand,
+    sizeof(dj_tests_cli_operand) / sizeof(dj_tests_cli_operand[0]),
     NULL,
     NULL,
     NULL,

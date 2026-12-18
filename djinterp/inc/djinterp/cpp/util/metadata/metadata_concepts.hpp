@@ -39,13 +39,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/cpp/util/metadata/metadata_concepts.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -131,8 +131,8 @@ concept has_metadata_nested_type = requires
 // member function taking no arguments, or a nested type alias.
 template<typename Type>
 concept has_metadata =
-    ( (has_metadata_data_member<Type>) ||
-      (has_metadata_method<Type>)      ||
+    ( (has_metadata_data_member<Type>)  ||
+      (has_metadata_method<Type>)       ||
       (has_metadata_nested_type<Type>) );
 
 
@@ -176,8 +176,8 @@ concept has_metadata_type_nested_type = requires
 // a member function taking no arguments, or a nested type alias.
 template<typename Type>
 concept has_metadata_type =
-    ( (has_metadata_type_data_member<Type>) ||
-      (has_metadata_type_method<Type>)      ||
+    ( (has_metadata_type_data_member<Type>)  ||
+      (has_metadata_type_method<Type>)       ||
       (has_metadata_type_nested_type<Type>) );
 
 
@@ -219,8 +219,8 @@ concept has_metadata_container_type_nested_type = requires
 // data member, a member function taking no arguments, or a nested type alias.
 template<typename Type>
 concept has_metadata_container_type =
-    ( (has_metadata_container_type_data_member<Type>) ||
-      (has_metadata_container_type_method<Type>)      ||
+    ( (has_metadata_container_type_data_member<Type>)  ||
+      (has_metadata_container_type_method<Type>)       ||
       (has_metadata_container_type_nested_type<Type>) );
 
 

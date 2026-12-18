@@ -1,13 +1,15 @@
 /*******************************************************************************
 * djinterp [interp]                                           skeleton_tests.hpp
 *
-* The suite of the interpreter's skeleton, its second step (language.hpp,
+* The suite of the interpreter's skeleton, its third step (language.hpp,
 * evaluate.hpp): a line and a command line read into their terms - words,
-* quotes, comments, separators, brackets, the keywords, the comparisons and
-* literals, by precedence - and what each refuses; the value's stand-in;
-* sequences and pipelines run, a pipeline ended by its first stage in
-* trouble, its later stages not run; `and` and `or` short-circuiting by
-* truth, `not`, and the comparisons by number, by text and by structure.
+* quotes, comments, separators, brackets, the keywords, the comparisons,
+* literals and blocks, by precedence - and what each refuses, and which
+* texts are incomplete; the value's stand-in; sequences and pipelines run, a
+* pipeline ended by its first stage in trouble, its later stages not run;
+* `and` and `or` short-circuiting by truth, `not`, and the comparisons by
+* number, by text and by structure; blocks run by the commands given them,
+* on each item or once.
 *
 * HOW TO USE
 * ----------
@@ -17,7 +19,8 @@
 *
 * OPTIONS
 * -------
-*   None: a section takes no arguments.
+*   None: nothing in this header is chosen at run time. A section takes no
+* arguments.
 *
 * CONFIGURATION
 * -------------
@@ -27,7 +30,7 @@
 * path:      /tests/djinterp/modules/interp/cpp/skeleton_tests.hpp
 * link(s):   /docs/djinterp/modules/interp/cpp/DESIGN.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.22
-*                                                            revised: 2026.11.25
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 #ifndef DJINTERP_INTERP_SKELETON_TESTS_HPP
@@ -72,6 +75,23 @@ d_tests_interp_read_refused();
  */
 bool
 d_tests_interp_read_logic();
+
+/**
+ * @brief Tests reading blocks: a command's arguments, read as sequences.
+ *
+ * @return whether every check held.
+ */
+bool
+d_tests_interp_read_blocks();
+
+/**
+ * @brief Tests which texts read as incomplete: ended before what they opened
+ *        was closed.
+ *
+ * @return whether every check held.
+ */
+bool
+d_tests_interp_read_incomplete();
 
 /**
  * @brief Tests reading a command line the shell split.
@@ -128,6 +148,14 @@ d_tests_interp_run_logic();
  */
 bool
 d_tests_interp_run_compare();
+
+/**
+ * @brief Tests running blocks: on each item, or once, as their commands say.
+ *
+ * @return whether every check held.
+ */
+bool
+d_tests_interp_run_blocks();
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 

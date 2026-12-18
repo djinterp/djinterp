@@ -609,8 +609,8 @@ d_internal_same_index(
     // one among those cut, when they are not as many, is any of them
     if (mapped == D_INTERNAL_BETWEEN)
     {
-        return ( (_new != D_CMAKE_NONE)      &&
-                 (_new >= _candidate->before) &&
+        return ( (_new != D_CMAKE_NONE)        &&
+                 (_new >= _candidate->before)  &&
                  (_new < _candidate->new_after) );
     }
 
@@ -635,18 +635,18 @@ d_internal_same_argument(
     ptrdiff_t                       _lines
 )
 {
-    return ( (_a->kind == _b->kind)                             &&
+    return ( (_a->kind == _b->kind)                   &&
              (d_internal_moved(_a->start,
-                               _shift) == _b->start) &&
+                               _shift) == _b->start)  &&
              (d_internal_moved(_a->end,
-                               _shift) == _b->end)     &&
+                               _shift) == _b->end)    &&
              (d_internal_moved(_a->line,
                                _lines) == _b->line)   &&
              (d_internal_moved(_a->end_line,
                                _lines) ==
-                  _b->end_line)                                 &&
-             (_a->paren == _b->paren)                           &&
-             (_a->legacy == _b->legacy)                         &&
+                  _b->end_line)                       &&
+             (_a->paren == _b->paren)                 &&
+             (_a->legacy == _b->legacy)               &&
              (_a->equals == _b->equals) );
 }
 
@@ -679,21 +679,21 @@ d_internal_same_command(
 
     // the command itself
     if ( (d_internal_moved(a->start,
-                           shift) != b->start)              ||
-         (a->name_length != b->name_length)                           ||
+                           shift) != b->start)     ||
+         (a->name_length != b->name_length)        ||
          (d_internal_moved(a->open,
-                           shift) != b->open)                ||
+                           shift) != b->open)      ||
          (d_internal_moved(a->end,
-                           shift) != b->end)                  ||
+                           shift) != b->end)       ||
          (d_internal_moved(a->line,
-                           lines) != b->line)                ||
+                           lines) != b->line)      ||
          (d_internal_moved(a->end_line,
-                           lines) != b->end_line)        ||
-         (a->argument_count != b->argument_count)                     ||
-         (a->depth != b->depth)                                       ||
-         (a->block != b->block)                                       ||
-         (a->role != b->role)                                         ||
-         (a->unpaired != b->unpaired)                                 ||
+                           lines) != b->end_line)  ||
+         (a->argument_count != b->argument_count)  ||
+         (a->depth != b->depth)                    ||
+         (a->block != b->block)                    ||
+         (a->role != b->role)                      ||
+         (a->unpaired != b->unpaired)              ||
          (!d_internal_same_index(_candidate,
                                  a->partner,
                                  b->partner)) )
@@ -745,15 +745,15 @@ d_internal_same_comment(
     const ptrdiff_t lines = (_after) ? _candidate->lines : 0;
 
     return ( (d_internal_moved(a->start,
-                               shift) == b->start)           &&
+                               shift) == b->start)     &&
              (d_internal_moved(a->end,
-                               shift) == b->end)               &&
+                               shift) == b->end)       &&
              (d_internal_moved(a->line,
-                               lines) == b->line)             &&
+                               lines) == b->line)      &&
              (d_internal_moved(a->end_line,
-                               lines) == b->end_line)     &&
-             (a->bracket == b->bracket)                                &&
-             (a->trailing == b->trailing)                              &&
+                               lines) == b->end_line)  &&
+             (a->bracket == b->bracket)                &&
+             (a->trailing == b->trailing)              &&
              (d_internal_same_index(_candidate,
                                     a->within,
                                     b->within)) );
@@ -1043,8 +1043,8 @@ d_internal_with_endings(
     for (size_t at = 0; at < _length; ++at)
     {
         // a lone line feed, in a CR LF file, gets its CR
-        if ( (_doc->records.crlf)         &&
-             (_text[at] == '\n')          &&
+        if ( (_doc->records.crlf)  &&
+             (_text[at] == '\n')   &&
              ( (at == 0u)               ||
                (_text[at - 1u] != '\r') ) )
         {
@@ -1431,9 +1431,8 @@ d_internal_argument(
     size_t                 _k
 )
 {
-    const struct dj_cmake_command* const command =
-        d_internal_command(_cmake,
-                           _n);
+    const struct dj_cmake_command* const command = d_internal_command(_cmake,
+                                                                      _n);
 
     // an argument the command does not have is none
     if ( (!command) ||
@@ -1577,10 +1576,10 @@ d_internal_at_line_end(
     size_t                     _at
 )
 {
-    return ( (_at >= _doc->length)       ||
-             (_doc->text[_at] == '\n')   ||
+    return ( (_at >= _doc->length)      ||
+             (_doc->text[_at] == '\n')  ||
              ( (_doc->text[_at] == '\r')    &&
-               ((_at + 1u) < _doc->length) &&
+               ((_at + 1u) < _doc->length)  &&
                (_doc->text[_at + 1u] == '\n') ) );
 }
 
@@ -1646,8 +1645,8 @@ d_internal_comment_after(
             &_doc->records.comments[at];
 
         // within the command, on that line, after the place
-        if ( (comment->within == _n)    &&
-             (comment->line == _line)   &&
+        if ( (comment->within == _n)   &&
+             (comment->line == _line)  &&
              (comment->start >= _from) )
         {
             end = comment->end;
@@ -1670,11 +1669,11 @@ d_internal_separates(
     char _byte
 )
 {
-    return ( (_byte == ' ')  ||
-             (_byte == '\t') ||
-             (_byte == '\r') ||
-             (_byte == '\n') ||
-             (_byte == '(')  ||
+    return ( (_byte == ' ')   ||
+             (_byte == '\t')  ||
+             (_byte == '\r')  ||
+             (_byte == '\n')  ||
+             (_byte == '(')   ||
              (_byte == ')') );
 }
 
@@ -1713,7 +1712,7 @@ d_internal_space_after(
 )
 {
     return ( (_at < _doc->length)                      &&
-             (!d_internal_separates(_doc->text[_at])) &&
+             (!d_internal_separates(_doc->text[_at]))  &&
              (_doc->text[_at] != '#') );
 }
 
@@ -1753,17 +1752,17 @@ d_internal_one_argument(
         wrapped[span + 2u] = ')';
         wrapped[span + 3u] = '\0';
 
-        one = ( (span > 0u)                                          &&
+        one = ( (span > 0u)                              &&
                 (d_cmake_read(&cmake,
                               wrapped,
                               span + 3u,
                               NULL,
-                              0u)) &&
-                (cmake.command_count == 1u)                          &&
-                (cmake.argument_count == 1u)                         &&
-                (cmake.comment_count == 0u)                          &&
-                (cmake.arguments[0].start == 2u)                     &&
-                (cmake.arguments[0].end == (span + 2u))              &&
+                              0u))                       &&
+                (cmake.command_count == 1u)              &&
+                (cmake.argument_count == 1u)             &&
+                (cmake.comment_count == 0u)              &&
+                (cmake.arguments[0].start == 2u)         &&
+                (cmake.arguments[0].end == (span + 2u))  &&
                 (cmake.arguments[0].paren == '\0') );
         d_cmake_release(&cmake);
         free(wrapped);
@@ -1903,8 +1902,8 @@ d_internal_arguments_read_back(
       :                                  a->argument_count;
 
     // the one command cut, and no other
-    if ( (_candidate->before != _n)                ||
-         (_candidate->old_after != (_n + 1u))      ||
+    if ( (_candidate->before != _n)            ||
+         (_candidate->old_after != (_n + 1u))  ||
          (_candidate->new_after != (_n + 1u)) )
     {
         return d_internal_fail(_doc,
@@ -1917,9 +1916,9 @@ d_internal_arguments_read_back(
     if ( (!d_internal_same_text(&old->text[a->start],
                                 a->name_length,
                                 &fresh->text[b->start],
-                                b->name_length)) ||
-         (a->block != b->block)                                          ||
-         (a->role != b->role)                                            ||
+                                b->name_length))  ||
+         (a->block != b->block)                   ||
+         (a->role != b->role)                     ||
          (b->argument_count != count) )
     {
         return d_internal_fail(_doc,
@@ -1961,8 +1960,8 @@ d_internal_arguments_read_back(
             &old->arguments[a->first_argument + from];
 
         // the rest, as they were
-        if ( (x->kind != y->kind)   ||
-             (x->paren != y->paren) ||
+        if ( (x->kind != y->kind)    ||
+             (x->paren != y->paren)  ||
              (!d_internal_same_text(&old->text[x->start],
                                     x->end - x->start,
                                     &fresh->text[y->start],
@@ -2206,8 +2205,8 @@ d_internal_insert_place(
     const bool                            own  =
         ( (d_internal_starts_line(_doc,
                                   near->start)) &&
-          ( (!_after)                      ||
-            (!next)                        ||
+          ( (!_after)  ||
+            (!next)    ||
             (next->line != near->end_line) ) );
 
     *_out_own_line = own;
@@ -2261,8 +2260,8 @@ d_cmake_doc_insert_argument(
     const size_t count = (command) ? command->argument_count : 0u;
 
     // a place the command has: beside an argument, or past the last
-    if ( (!command)          ||
-         (_argument > count) ||
+    if ( (!command)           ||
+         (_argument > count)  ||
          ( (_argument == count) &&
            (_after) ) )
     {
@@ -2692,8 +2691,8 @@ d_cmake_doc_indent(
     size_t      from   = 0;
 
     // parameter validation first
-    if ( (!_doc) ||
-         (!_out) ||
+    if ( (!_doc)  ||
+         (!_out)  ||
          (_capacity == 0u) )
     {
         return 0u;
@@ -2719,9 +2718,9 @@ d_cmake_doc_indent(
                                         &from);
         text   = &_doc->text[from];
     }
-    else if ( (next) &&
-              (next->depth == depth) &&
-              (next->role != D_CMAKE_ROLE_CLOSE) &&
+    else if ( (next)                              &&
+              (next->depth == depth)              &&
+              (next->role != D_CMAKE_ROLE_CLOSE)  &&
               (next->role != D_CMAKE_ROLE_BRANCH) )
     {
         length = d_internal_indentation(_doc,
@@ -2799,11 +2798,11 @@ d_internal_lead(
         }
 
         // the next line up, wholly a comment's, or the lead is done
-        if ( (comment->within != D_CMAKE_NONE)                           ||
-             (comment->trailing)                                         ||
-             ((comment->end_line + 1u) != top)                           ||
+        if ( (comment->within != D_CMAKE_NONE)          ||
+             (comment->trailing)                        ||
+             ((comment->end_line + 1u) != top)          ||
              (!d_internal_starts_line(_doc,
-                                      comment->start))             ||
+                                      comment->start))  ||
              (!d_internal_at_line_end(_doc,
                                       d_internal_skip_blanks(_doc,
                                                              comment->end))) )
@@ -2860,8 +2859,8 @@ d_internal_same_values(
 
         char* const one   = malloc((x->end - x->start) + 1u);
         char* const other = malloc((y->end - y->start) + 1u);
-        bool        same  = ( (one)                &&
-                              (other)              &&
+        bool        same  = ( (one)    &&
+                              (other)  &&
                               (x->kind == y->kind) );
 
         // the values, compared
@@ -3047,8 +3046,8 @@ d_internal_command_change(
     }
 
     // the commands cut, and those made in their place, as many as asked
-    const char* why = ( (candidate.before == _first)             &&
-                        (candidate.old_after == (_first + _cut)) &&
+    const char* why = ( (candidate.before == _first)              &&
+                        (candidate.old_after == (_first + _cut))  &&
                         (candidate.new_after == (_first + made)) )
                           ? NULL
                           : "the change does not read back as given";
@@ -3212,8 +3211,8 @@ d_cmake_doc_set_command(
     }
 
     const size_t span = strlen(_text);
-    bool         one  = ( (cmake.command_count == 1u)  &&
-                          (cmake.commands[0].start == 0u) &&
+    bool         one  = ( (cmake.command_count == 1u)      &&
+                          (cmake.commands[0].start == 0u)  &&
                           (cmake.commands[0].end == span) );
 
     // no comment outside the command's own parentheses
@@ -3328,14 +3327,14 @@ d_internal_margin(
         }
 
         const size_t end  = line + blanks;
-        const bool   held = ( (end < _length)        &&
-                              (_text[end] != '\n')   &&
+        const bool   held = ( (end < _length)       &&
+                              (_text[end] != '\n')  &&
                               (_text[end] != '\r') );
 
         // a line that holds something, outside an argument
-        if ( (held) &&
+        if ( (held)                      &&
              (!d_internal_inside(_cmake,
-                                 line)) &&
+                                 line))  &&
              (blanks < margin) )
         {
             margin = blanks;

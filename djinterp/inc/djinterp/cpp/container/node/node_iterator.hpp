@@ -25,13 +25,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it; below C++17 it is empty.
+*   None: no knob of its own changes it. Below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/node/node_iterator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.30
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -412,8 +412,7 @@ NS_DJINTERP
 
         // 3.4    comparison
         //----------------------------------------------------------------------
-        D_CONSTEXPR
-        friend
+        friend D_CONSTEXPR
         bool operator==(
             const DArenaIterator& _a,
             const DArenaIterator& _b
@@ -422,8 +421,7 @@ NS_DJINTERP
             return (_a.m_current_id == _b.m_current_id);
         }
 
-        D_CONSTEXPR
-        friend
+        friend D_CONSTEXPR
         bool operator!=(
             const DArenaIterator& _a,
             const DArenaIterator& _b

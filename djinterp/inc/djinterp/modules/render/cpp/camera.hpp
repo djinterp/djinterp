@@ -27,13 +27,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it; below C++17 it is empty.
+*   None: no knob of its own changes it. Below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/modules/render/cpp/camera.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.18
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -119,8 +119,7 @@ struct viewport
      *
      * @return m_width / m_height.
      */
-    D_NODISCARD
-    constexpr
+    D_NODISCARD constexpr
     T aspect() const noexcept
     {
         return m_width / m_height;
@@ -177,8 +176,7 @@ struct camera
      *
      * @return +y.
      */
-    D_NODISCARD
-    constexpr
+    D_NODISCARD constexpr
     vec3_type world_up() const noexcept
     {
         return vec3_type(static_cast<T>(0),

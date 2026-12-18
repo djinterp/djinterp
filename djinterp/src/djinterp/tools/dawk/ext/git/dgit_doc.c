@@ -172,8 +172,8 @@ d_internal_new_doc(
                                                            _length);
 
     // a document, and its path and first text kept
-    if ( (!doc)  ||
-         (!path) ||
+    if ( (!doc)   ||
+         (!path)  ||
          (!original) )
     {
         (void)snprintf(_problem,
@@ -627,14 +627,14 @@ d_internal_same_pattern(
                                  o->end,
                                  n->start,
                                  n->end,
-                                 _after))                               ||
-         (o->negated != n->negated)                                    ||
-         (o->directory != n->directory)                                ||
-         (o->macro != n->macro)                                        ||
+                                 _after))    ||
+         (o->negated != n->negated)          ||
+         (o->directory != n->directory)      ||
+         (o->macro != n->macro)              ||
          (!d_internal_same_string(ot,
                                   o->text,
                                   nt,
-                                  n->text))           ||
+                                  n->text))  ||
          (o->attribute_count != n->attribute_count) )
     {
         return false;
@@ -649,11 +649,11 @@ d_internal_same_pattern(
             &nt->attributes[n->first_attribute + at];
 
         // the same state of the same name, the same value, in its place
-        if ( (os->state != ns->state)                                   ||
-             ((os->end - os->start) != (ns->end - ns->start))          ||
+        if ( (os->state != ns->state)                          ||
+             ((os->end - os->start) != (ns->end - ns->start))  ||
              (memcmp(&ot->text[os->start],
                      &nt->text[ns->start],
-                     os->end - os->start) != 0)                         ||
+                     os->end - os->start) != 0)                ||
              (!d_internal_same_place(_compare,
                                      os->start,
                                      os->end,
@@ -694,8 +694,8 @@ d_internal_same_section(
                                     o->end,
                                     n->start,
                                     n->end,
-                                    _after))              &&
-             (o->legacy == n->legacy)                    &&
+                                    _after))  &&
+             (o->legacy == n->legacy)         &&
              (d_internal_same_string(_compare->old,
                                      o->prefix,
                                      _compare->now,
@@ -801,12 +801,12 @@ d_internal_same_entry(
                                         o->end,
                                         n->start,
                                         n->end,
-                                        false))                         &&
-                 (o->section == n->section)                            &&
+                                        false))    &&
+                 (o->section == n->section)        &&
                  (d_internal_same_string(_compare->old,
                                          o->key,
                                          _compare->now,
-                                         n->key))                       &&
+                                         n->key))  &&
                  (d_internal_same_string(_compare->old,
                                          o->value,
                                          _compare->now,
@@ -818,15 +818,15 @@ d_internal_same_entry(
                                     o->end,
                                     n->start,
                                     n->end,
-                                    true))                              &&
+                                    true))            &&
              (strcmp(d_internal_name_of(_compare->old,
                                         _old),
                      d_internal_name_of(_compare->now,
-                                        _new)) == 0)     &&
+                                        _new)) == 0)  &&
              (d_internal_same_string(_compare->old,
                                      o->value,
                                      _compare->now,
-                                     n->value))                         &&
+                                     n->value))       &&
              (d_internal_same_membership(_compare,
                                          o->section,
                                          n->section)) );
@@ -1564,8 +1564,8 @@ d_internal_valid_name(
 )
 {
     // a name has a byte, and does not begin with `-`
-    if ( (!_name)              ||
-         (_name[0] == '\0')    ||
+    if ( (!_name)            ||
+         (_name[0] == '\0')  ||
          (_name[0] == '-') )
     {
         return false;
@@ -1576,13 +1576,13 @@ d_internal_valid_name(
     {
         // letters, digits, and three marks
         if ( (!( (*at >= 'a') &&
-                 (*at <= 'z') )) &&
+                 (*at <= 'z') ))  &&
              (!( (*at >= 'A') &&
-                 (*at <= 'Z') )) &&
+                 (*at <= 'Z') ))  &&
              (!( (*at >= '0') &&
-                 (*at <= '9') )) &&
-             (*at != '-')                        &&
-             (*at != '.')                        &&
+                 (*at <= '9') ))  &&
+             (*at != '-')         &&
+             (*at != '.')         &&
              (*at != '_') )
         {
             return false;
@@ -1687,11 +1687,11 @@ d_git_doc_insert_line(
                                                 at,
                                                 at,
                                                 text.text,
-                                                text.length)) &&
+                                                text.length))  &&
                         ( (_doc->records.line_count == (count + 1u)) ||
                           (!d_internal_fail(_doc,
                                             "the text would not be one line "
-                                            "more")) ) &&
+                                            "more")) )         &&
                         ( (d_internal_line_reads(_doc,
                                                  _before,
                                                  _text)) ||
@@ -1754,11 +1754,11 @@ d_git_doc_set_line(
                                                         _line),
                              _doc->records.lines[_line].end,
                              _text,
-                             strlen(_text)))                       &&
+                             strlen(_text)))            &&
                         ( (_doc->records.line_count == count) ||
                           (!d_internal_fail(_doc,
                                             "the line would not stay a "
-                                            "line")) )                 &&
+                                            "line")) )  &&
                         ( (d_internal_line_reads(_doc,
                                                  _line,
                                                  _text)) ||
@@ -2562,10 +2562,10 @@ d_internal_add(
     d_git_buffer_free(&text);
 
     // one more of the key, its last the value
-    if ( (!spliced) ||
+    if ( (!spliced)                                      ||
          (d_internal_count_key(&_doc->records,
                                _key->canonical.text,
-                               &last) != (before + 1u)) ||
+                               &last) != (before + 1u))  ||
          (!d_internal_value_reads(&_doc->records,
                                   last,
                                   _value)) )
@@ -2646,8 +2646,8 @@ d_internal_after_value(
     for (size_t at = entry->end; at < end; ++at)
     {
         // anything else
-        if ( (_text->text[at] != ' ')  &&
-             (_text->text[at] != '\t') &&
+        if ( (_text->text[at] != ' ')   &&
+             (_text->text[at] != '\t')  &&
              (_text->text[at] != '\r') )
         {
             return true;
@@ -2777,9 +2777,9 @@ d_internal_set_entry(
            sizeof(value));
 
     // a comment after the value would follow a name alone
-    if ( (!_value) &&
+    if ( (!_value)                        &&
          (!d_internal_continued(text,
-                                _entry)) &&
+                                _entry))  &&
          (d_internal_after_value(text,
                                  _entry)) )
     {
@@ -2810,12 +2810,12 @@ d_internal_set_entry(
                                                 (value.text) ? value.text
                                                              : "",
                                                 value.length);
-    const bool reads   = ( (spliced)                                    &&
-                           (_doc->records.entry_count == count)         &&
+    const bool reads   = ( (spliced)                             &&
+                           (_doc->records.entry_count == count)  &&
                            (strcmp(d_git_text_string(
                                &_doc->records,
                                _doc->records.entries[_entry].key),
-                                   key) == 0)                           &&
+                                   key) == 0)                    &&
                            (d_internal_value_reads(&_doc->records,
                                                    _entry,
                                                    _value)) );
@@ -2964,8 +2964,8 @@ d_internal_first_on_line(
          ++at)
     {
         // anything but a blank
-        if ( (_doc->text[at] != ' ')  &&
-             (_doc->text[at] != '\t') &&
+        if ( (_doc->text[at] != ' ')   &&
+             (_doc->text[at] != '\t')  &&
              (_doc->text[at] != '\r') )
         {
             return false;
@@ -3201,13 +3201,13 @@ d_internal_removal_span(
     struct dj_internal_span         span    = { 0u, 0u };
 
     // an entry in a section that goes with it
-    if ( (section != D_GIT_TEXT_NONE) &&
+    if ( (section != D_GIT_TEXT_NONE)             &&
          (d_internal_emptied_begin(_doc,
                                    _entry,
                                    d_git_text_string(
                                        text,
                                        text->sections[section].prefix),
-                                   &span.start)) &&
+                                   &span.start))  &&
          (d_internal_emptied_end(_doc,
                                  _entry,
                                  d_git_text_string(
@@ -3399,8 +3399,8 @@ d_internal_unset(
                                     _key,
                                     at))
     {
-        removing[at] = ( (_all) ||
-                         (_entry == D_GIT_TEXT_NONE) ||
+        removing[at] = ( (_all)                       ||
+                         (_entry == D_GIT_TEXT_NONE)  ||
                          (at == _entry) );
     }
 
@@ -3717,9 +3717,9 @@ d_git_doc_rename_section(
     const bool found = (d_internal_last_section(&_doc->records,
                                                 from.prefix.text)
                             != D_GIT_TEXT_NONE);
-    const bool kept  = ( (found) &&
+    const bool kept  = ( (found)                     &&
                          (d_internal_begin(_doc,
-                                           &saved)) &&
+                                           &saved))  &&
                          (d_internal_rename(_doc,
                                             &from,
                                             &to)) );
@@ -3882,8 +3882,8 @@ d_git_doc_save(
                              : ( (_doc) ? _doc->path : NULL );
 
     // a document, and somewhere to write it
-    if ( (!_doc) ||
-         (!path) ||
+    if ( (!_doc)  ||
+         (!path)  ||
          (path[0] == '\0') )
     {
         (void)snprintf(_problem,
@@ -3898,8 +3898,8 @@ d_git_doc_save(
                                          &length);
 
     // a file that holds the text already is left as it is
-    if ( (there) &&
-         (length == _doc->length) &&
+    if ( (there)                   &&
+         (length == _doc->length)  &&
          ( (length == 0u) ||
            (memcmp(there,
                    _doc->text,

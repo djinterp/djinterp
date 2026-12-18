@@ -42,8 +42,8 @@ bool tests_tree_size_and_empty()
 
     const bool two_ok = (t.size() == 3);
 
-    return ( fresh_ok &&
-             one_ok   &&
+    return ( fresh_ok  &&
+             one_ok    &&
              two_ok );
 }
 
@@ -67,16 +67,16 @@ bool tests_tree_root_accessor()
     DTestTree<DBasicTest>::node_type* r = t.root();
 
     const bool after =
-        ( (r != nullptr)            &&
-          (r->data().type_id() == 0) &&
+        ( (r != nullptr)              &&
+          (r->data().type_id() == 0)  &&
           status_is(r->data(), DTestStatus::pending) );
 
     const DTestTree<DBasicTest>& ct = t;
 
     const bool const_ok = (ct.root() != nullptr);
 
-    return ( before   &&
-             after    &&
+    return ( before  &&
+             after   &&
              const_ok );
 }
 
@@ -156,8 +156,8 @@ bool tests_tree_clear()
     t.clear();
 
     const bool cleared =
-        ( (t.size()  == 0)       &&
-          (t.empty() == true)    &&
+        ( (t.size()  == 0)     &&
+          (t.empty() == true)  &&
           (t.root()  == nullptr) );
 
     // reusable: the conjunctive root is created afresh on the next add_root

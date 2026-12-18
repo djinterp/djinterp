@@ -9,7 +9,7 @@
 *   The suite is split, one translation unit per semantic section of the
 * module, mirroring the header's own section layout:
 *     - database_tests_enums.cpp        (enumerations + type aliases)
-*     - database_tests_exceptions.cpp   (exception hierarchy)
+*     - database_tests_exceptions.cpp   (failures, db_failure.hpp)
 *     - database_tests_config.cpp       (connection_config / pool_config)
 *     - database_tests_vendor.cpp       (vendor_info / vendor_traits)
 *     - database_tests_result_set.cpp   (result_set CRTP base)
@@ -116,6 +116,43 @@ namespace testing
             }                                                              \
         }                                                                  \
         while (0)
+
+    // D_DB_OK
+    //   macro: fail the enclosing bool test unless an operation that returns
+    // a DResult succeeded.
+    #define D_DB_OK(_result)                                               \
+        D_DB_CHECK((_result).has_value())
+
+    // D_DB_FAILS
+    //   macro: fail the enclosing bool test unless an operation that returns
+    // a DResult failed with the kind and code named.
+    #define D_DB_FAILS(_result, _kind, _code)                              \
+        do                                                                 \
+        {                                                                  \
+            const auto dj_failed_ = (_result);                             \
+                                                                           \
+            if ( (dj_failed_.has_value())               ||                 \
+                 (dj_failed_.error().m_kind !=                             \
+                  ::djinterp::db::failure_kind::_kind)  ||                 \
+                 (dj_failed_.error().m_code != (_code)) )                  \
+            {                                                              \
+                std::printf("      [check] expected a %s failure, %s, "    \
+                            "from %s\n        at %s:%d\n",                \
+                            #_kind, #_code, #_result, __FILE__, __LINE__); \
+                return false;                                              \
+            }                                                              \
+        }                                                                  \
+        while (0)
+
+    // D_DB_TAKE
+    //   macro: declares _name, the value of an operation that returns a
+    // DResult; fails the enclosing bool test where the operation failed.
+    #define D_DB_TAKE(_name, _result)                                      \
+        auto _name##_taken_ = (_result);                                   \
+                                                                           \
+        D_DB_OK(_name##_taken_);                                           \
+                                                                           \
+        auto _name = std::move(*_name##_taken_)
 
     // D_DB_CHECK_THROWS
     //   macro: fail unless evaluating _expr throws an exception of
@@ -473,15 +510,17 @@ namespace testing
             : m_probe(_probe)
         {}
 
-        void bind_null(
+        DResult<void> bind_null(
             std::size_t _i
         )
         {
             m_probe->last_method = "null";
             m_probe->last_index  = _i;
+
+            return DResult<void>();
         }
 
-        void bind_bool(
+        DResult<void> bind_bool(
             std::size_t _i,
             bool        _v
         )
@@ -489,9 +528,11 @@ namespace testing
             m_probe->last_method = "bool";
             m_probe->last_index  = _i;
             m_probe->v_bool      = _v;
+
+            return DResult<void>();
         }
 
-        void bind_int(
+        DResult<void> bind_int(
             std::size_t     _i,
             re_std::int32_t _v
         )
@@ -499,9 +540,11 @@ namespace testing
             m_probe->last_method = "int";
             m_probe->last_index  = _i;
             m_probe->v_int       = _v;
+
+            return DResult<void>();
         }
 
-        void bind_long(
+        DResult<void> bind_long(
             std::size_t     _i,
             re_std::int64_t _v
         )
@@ -509,9 +552,11 @@ namespace testing
             m_probe->last_method = "long";
             m_probe->last_index  = _i;
             m_probe->v_long      = _v;
+
+            return DResult<void>();
         }
 
-        void bind_double(
+        DResult<void> bind_double(
             std::size_t _i,
             double      _v
         )
@@ -519,9 +564,11 @@ namespace testing
             m_probe->last_method = "double";
             m_probe->last_index  = _i;
             m_probe->v_double    = _v;
+
+            return DResult<void>();
         }
 
-        void bind_string(
+        DResult<void> bind_string(
             std::size_t        _i,
             const std::string& _v
         )
@@ -529,9 +576,11 @@ namespace testing
             m_probe->last_method = "string";
             m_probe->last_index  = _i;
             m_probe->v_string    = _v;
+
+            return DResult<void>();
         }
 
-        void bind_binary(
+        DResult<void> bind_binary(
             std::size_t                         _i,
             const std::vector<re_std::uint8_t>& _v
         )
@@ -539,6 +588,8 @@ namespace testing
             m_probe->last_method = "binary";
             m_probe->last_index  = _i;
             m_probe->v_binary    = _v;
+
+            return DResult<void>();
         }
 
         int execute_query()
@@ -553,17 +604,24 @@ namespace testing
             return k_stmt_update_val;
         }
 
-        bool execute()
+        DResult<void> execute()
         {
             ++m_probe->execute_calls;
-            return true;
+
+            return DResult<void>();
         }
 
         std::size_t parameter_count() const { return k_stmt_param_count; }
 
-        void clear_parameters() { ++m_probe->clear_calls; }
-        void reset()            { ++m_probe->reset_calls; }
-        void close()            { ++m_probe->close_calls; }
+        DResult<void> clear_parameters()
+        {
+            ++m_probe->clear_calls;
+
+            return DResult<void>();
+        }
+
+        void reset() { ++m_probe->reset_calls; }
+        void close() { ++m_probe->close_calls; }
 
     private:
         stmt_probe* m_probe;
@@ -579,15 +637,17 @@ namespace testing
             : m_probe(_probe)
         {}
 
-        void bind_null(
+        DResult<void> bind_null(
             const std::string& _n
         )
         {
             m_probe->last_method = "null";
             m_probe->last_name   = _n;
+
+            return DResult<void>();
         }
 
-        void bind_bool(
+        DResult<void> bind_bool(
             const std::string& _n,
             bool               _v
         )
@@ -595,9 +655,11 @@ namespace testing
             m_probe->last_method = "bool";
             m_probe->last_name   = _n;
             m_probe->v_bool      = _v;
+
+            return DResult<void>();
         }
 
-        void bind_int(
+        DResult<void> bind_int(
             const std::string& _n,
             re_std::int32_t    _v
         )
@@ -605,9 +667,11 @@ namespace testing
             m_probe->last_method = "int";
             m_probe->last_name   = _n;
             m_probe->v_int       = _v;
+
+            return DResult<void>();
         }
 
-        void bind_long(
+        DResult<void> bind_long(
             const std::string& _n,
             re_std::int64_t    _v
         )
@@ -615,9 +679,11 @@ namespace testing
             m_probe->last_method = "long";
             m_probe->last_name   = _n;
             m_probe->v_long      = _v;
+
+            return DResult<void>();
         }
 
-        void bind_double(
+        DResult<void> bind_double(
             const std::string& _n,
             double             _v
         )
@@ -625,9 +691,11 @@ namespace testing
             m_probe->last_method = "double";
             m_probe->last_name   = _n;
             m_probe->v_double    = _v;
+
+            return DResult<void>();
         }
 
-        void bind_string(
+        DResult<void> bind_string(
             const std::string& _n,
             const std::string& _v
         )
@@ -635,9 +703,11 @@ namespace testing
             m_probe->last_method = "string";
             m_probe->last_name   = _n;
             m_probe->v_string    = _v;
+
+            return DResult<void>();
         }
 
-        void bind_binary(
+        DResult<void> bind_binary(
             const std::string&                  _n,
             const std::vector<re_std::uint8_t>& _v
         )
@@ -645,6 +715,8 @@ namespace testing
             m_probe->last_method = "binary";
             m_probe->last_name   = _n;
             m_probe->v_binary    = _v;
+
+            return DResult<void>();
         }
 
     private:
@@ -682,7 +754,7 @@ namespace testing
         int             release_sp_calls  = 0;
         isolation_level last_iso          = isolation_level::read_uncommitted;
         std::string     last_savepoint;
-        bool            rollback_throws   = false;
+        bool            rollback_fails    = false;
     };
 
     // mock_txn_conn
@@ -695,65 +767,81 @@ namespace testing
             : m_probe(_probe)
         {}
 
-        void begin_transaction()
+        DResult<void> begin_transaction()
         {
             ++m_probe->begin_calls;
             m_in_transaction = true;
+
+            return DResult<void>();
         }
 
-        void begin_transaction(
+        DResult<void> begin_transaction(
             isolation_level _i
         )
         {
             ++m_probe->begin_iso_calls;
             m_probe->last_iso = _i;
             m_in_transaction  = true;
+
+            return DResult<void>();
         }
 
-        void commit()
+        DResult<void> commit()
         {
             ++m_probe->commit_calls;
             m_in_transaction = false;
+
+            return DResult<void>();
         }
 
-        // a rollback that throws leaves the transaction open
-        void rollback()
+        // a rollback that fails leaves the transaction open
+        DResult<void> rollback()
         {
             ++m_probe->rollback_calls;
 
-            if (m_probe->rollback_throws)
+            if (m_probe->rollback_fails)
             {
-                throw transaction_exception("mock rollback failed");
+                return internal::fail(failure_kind::transaction,
+                                      0,
+                                      "mock rollback failed");
             }
 
             m_in_transaction = false;
+
+            return DResult<void>();
         }
 
         // asked by transaction<> after a commit or a rollback that failed
         bool in_transaction() const noexcept { return m_in_transaction; }
 
-        void create_savepoint(
+        DResult<void> create_savepoint(
             const std::string& _n
         )
         {
             ++m_probe->savepoint_calls;
             m_probe->last_savepoint = _n;
+
+            return DResult<void>();
         }
 
-        void rollback_to_savepoint(
+        DResult<void> rollback_to_savepoint(
             const std::string& _n
         )
         {
             ++m_probe->rollback_sp_calls;
             m_probe->last_savepoint = _n;
+
+            return DResult<void>();
         }
 
-        void release_savepoint(
+        DResult<void> release_savepoint(
             const std::string& _n
         )
         {
             ++m_probe->release_sp_calls;
             m_probe->last_savepoint = _n;
+
+            return DResult<void>();
         }
 
     private:
@@ -771,10 +859,33 @@ namespace testing
             : m_probe(_probe)
         {}
 
-        void begin_transaction()                 { ++m_probe->begin_calls; }
-        void begin_transaction(isolation_level)  { ++m_probe->begin_iso_calls; }
-        void commit()                            { ++m_probe->commit_calls; }
-        void rollback()                          { ++m_probe->rollback_calls; }
+        DResult<void> begin_transaction()
+        {
+            ++m_probe->begin_calls;
+
+            return DResult<void>();
+        }
+
+        DResult<void> begin_transaction(isolation_level)
+        {
+            ++m_probe->begin_iso_calls;
+
+            return DResult<void>();
+        }
+
+        DResult<void> commit()
+        {
+            ++m_probe->commit_calls;
+
+            return DResult<void>();
+        }
+
+        DResult<void> rollback()
+        {
+            ++m_probe->rollback_calls;
+
+            return DResult<void>();
+        }
 
         // asked by transaction<> after a commit or a rollback that failed,
         // which this stand-in never has
@@ -840,9 +951,21 @@ namespace testing
         {}
 
         // connection management
-        void connect()    { ++m_probe->connect_calls;    }
+        DResult<void> connect()
+        {
+            ++m_probe->connect_calls;
+
+            return DResult<void>();
+        }
+
         void disconnect() { ++m_probe->disconnect_calls; }
-        void reconnect()  { ++m_probe->reconnect_calls;  }
+
+        DResult<void> reconnect()
+        {
+            ++m_probe->reconnect_calls;
+
+            return DResult<void>();
+        }
 
         bool is_connected() const
         {
@@ -873,12 +996,13 @@ namespace testing
             return k_conn_update_val;
         }
 
-        bool execute(
+        DResult<void> execute(
             const std::string& _q
         )
         {
             m_probe->last_query = _q;
-            return true;
+
+            return DResult<void>();
         }
 
         int prepare(
@@ -891,7 +1015,7 @@ namespace testing
 
         // transactions (default arg serves no-arg + isolation base paths);
         // the base asks the helper whether one is open
-        void begin_transaction(
+        DResult<void> begin_transaction(
             isolation_level _i = isolation_level::default_level
         )
         {
@@ -906,10 +1030,25 @@ namespace testing
             }
 
             m_in_transaction = true;
+
+            return DResult<void>();
         }
 
-        void commit()   { ++m_probe->commit_calls;   m_in_transaction = false; }
-        void rollback() { ++m_probe->rollback_calls; m_in_transaction = false; }
+        DResult<void> commit()
+        {
+            ++m_probe->commit_calls;
+            m_in_transaction = false;
+
+            return DResult<void>();
+        }
+
+        DResult<void> rollback()
+        {
+            ++m_probe->rollback_calls;
+            m_in_transaction = false;
+
+            return DResult<void>();
+        }
 
         bool in_transaction() const noexcept { return m_in_transaction; }
 
@@ -919,37 +1058,45 @@ namespace testing
             return isolation_level::repeatable_read;
         }
 
-        void set_isolation_level(
+        DResult<void> set_isolation_level(
             isolation_level _l
         )
         {
             ++m_probe->set_iso_calls;
             m_probe->last_set_iso = _l;
+
+            return DResult<void>();
         }
 
         // savepoints
-        void create_savepoint(
+        DResult<void> create_savepoint(
             const std::string& _n
         )
         {
             ++m_probe->savepoint_calls;
             m_probe->last_savepoint = _n;
+
+            return DResult<void>();
         }
 
-        void rollback_to_savepoint(
+        DResult<void> rollback_to_savepoint(
             const std::string& _n
         )
         {
             ++m_probe->rollback_sp_calls;
             m_probe->last_savepoint = _n;
+
+            return DResult<void>();
         }
 
-        void release_savepoint(
+        DResult<void> release_savepoint(
             const std::string& _n
         )
         {
             ++m_probe->release_sp_calls;
             m_probe->last_savepoint = _n;
+
+            return DResult<void>();
         }
 
         // metadata, and the state, which no mock connection leaves
@@ -965,12 +1112,14 @@ namespace testing
         re_std::int64_t  get_affected_rows()   const { return k_conn_affected;       }
 
         // configuration; the base asks the helper for auto-commit
-        void set_auto_commit(
+        DResult<void> set_auto_commit(
             bool _e
         )
         {
             ++m_probe->set_autocommit_calls;
             m_probe->last_autocommit = _e;
+
+            return DResult<void>();
         }
 
         bool get_auto_commit() const { return m_probe->last_autocommit; }
@@ -982,11 +1131,13 @@ namespace testing
         // the hooks the base's gated operations ask for, which
         // database_connection implements its operations over: each does
         // what the operation of its name does here
-        void begin_transaction_impl(
+        DResult<void> begin_transaction_impl(
             isolation_level _i
         )
         {
             begin_transaction(_i);
+
+            return DResult<void>();
         }
 
         isolation_level get_isolation_level_impl() const
@@ -994,39 +1145,49 @@ namespace testing
             return get_isolation_level();
         }
 
-        void set_isolation_level_impl(
+        DResult<void> set_isolation_level_impl(
             isolation_level _l
         )
         {
             set_isolation_level(_l);
+
+            return DResult<void>();
         }
 
-        void create_savepoint_impl(
+        DResult<void> create_savepoint_impl(
             const std::string& _n
         )
         {
             create_savepoint(_n);
+
+            return DResult<void>();
         }
 
-        void rollback_to_savepoint_impl(
+        DResult<void> rollback_to_savepoint_impl(
             const std::string& _n
         )
         {
             rollback_to_savepoint(_n);
+
+            return DResult<void>();
         }
 
-        void release_savepoint_impl(
+        DResult<void> release_savepoint_impl(
             const std::string& _n
         )
         {
             release_savepoint(_n);
+
+            return DResult<void>();
         }
 
-        void set_auto_commit_impl(
+        DResult<void> set_auto_commit_impl(
             bool _e
         )
         {
             set_auto_commit(_e);
+
+            return DResult<void>();
         }
 
     private:
@@ -1041,7 +1202,12 @@ namespace testing
     class mock_conn_minimal : public connection<mock_conn_minimal>
     {
     public:
-        void begin_transaction() { m_in_transaction = true; }
+        DResult<void> begin_transaction()
+        {
+            m_in_transaction = true;
+
+            return DResult<void>();
+        }
 
         // the base asks the helper whether a transaction is open
         bool in_transaction() const noexcept { return m_in_transaction; }
@@ -1115,7 +1281,7 @@ namespace testing
         int  connect_calls = 0;      // total connect() calls
         int  ping_calls    = 0;      // total ping() calls
         bool factory_null  = false;  // factory returns nullptr when true
-        int  ping_mode     = 0;      // 0 => true, 1 => false, 2 => throw
+        int  ping_mode     = 0;      // 0 => true, 1 => false
     };
 
     // mock_pool_conn
@@ -1150,7 +1316,7 @@ namespace testing
             const mock_pool_conn&
         ) = delete;
 
-        void connect()
+        DResult<void> connect()
         {
             if (m_probe)
             {
@@ -1158,6 +1324,8 @@ namespace testing
             }
 
             m_connected = true;
+
+            return DResult<void>();
         }
 
         bool ping() const
@@ -1165,11 +1333,6 @@ namespace testing
             if (m_probe)
             {
                 ++m_probe->ping_calls;
-
-                if (m_probe->ping_mode == 2)
-                {
-                    throw connection_exception("mock ping failed");
-                }
 
                 return (m_probe->ping_mode != 1);
             }
@@ -1230,14 +1393,13 @@ namespace testing
     bool tests_value_variant();
     bool tests_type_aliases();
 
-    // exception hierarchy (database_tests_exceptions.cpp)
-    bool tests_exception_base();
-    bool tests_exception_what_and_code();
-    bool tests_connection_exception();
-    bool tests_query_exception();
-    bool tests_transaction_exception();
-    bool tests_type_conversion_exception();
-    bool tests_exception_polymorphism();
+    // failures (database_tests_exceptions.cpp)
+    bool tests_failure_kinds();
+    bool tests_failure_fields();
+    bool tests_failure_equality();
+    bool tests_result_value();
+    bool tests_broken_precondition();
+    bool tests_refuse_nul();
 
     // configuration structs (database_tests_config.cpp)
     bool tests_connection_config_defaults();
@@ -1273,7 +1435,7 @@ namespace testing
     bool tests_transaction_begin_isolation();
     bool tests_transaction_rollback();
     bool tests_transaction_dtor_rollback();
-    bool tests_transaction_inactive_throws();
+    bool tests_transaction_inactive_fails();
     bool tests_transaction_move_ctor();
     bool tests_transaction_move_assign();
     bool tests_transaction_savepoints();

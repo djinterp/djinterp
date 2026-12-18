@@ -57,14 +57,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it; below C++11 it is empty. Its concepts need
-* C++20.
+*   None: no knob of its own changes it. Below C++11 it is empty. Its concepts
+* need C++20.
 *
 *
 * path:      /inc/djinterp/cpp/functional/recursion.hpp
 * link(s):   ch-parsing.tex, ch-recursion.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.30
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -138,8 +138,7 @@ public:
 
     // In
     //   factory: the initial algebra F(μF) → μF.  Boxes one layer.
-    D_NODISCARD
-    static
+    D_NODISCARD static
     DMu In(
         const layer_type& _layer
     )
@@ -433,8 +432,7 @@ ana(
     using corec = corecursive_traits<Carrier>;
 
     // seed one layer: F(Seed)
-    typename corec::template base<Seed> layer =
-        _coalgebra(_seed);
+    typename corec::template base<Seed> layer = _coalgebra(_seed);
 
     // expand seeds: F(Seed) --fmap(ana)--> F(Carrier)
     auto expanded =

@@ -92,9 +92,8 @@ d_internal_fn_builder_append(
             return NULL;
         }
 
-        struct dj_fn_builder_step* const steps =
-            realloc(_builder->steps,
-                    bytes);
+        struct dj_fn_builder_step* const steps = realloc(_builder->steps,
+                                                         bytes);
 
         if (!steps)
         {
@@ -316,8 +315,8 @@ d_fn_builder_execute(
     // a builder, and both arrays whenever there is anything to run
     if ( (!_builder) ||
          ( (_count > 0u) &&
-           ( (!_input) ||
-             (!_output) ||
+           ( (!_input)   ||
+             (!_output)  ||
              (_element_size == 0u) ) ) )
     {
         return false;

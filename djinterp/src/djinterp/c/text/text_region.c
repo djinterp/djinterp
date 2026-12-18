@@ -51,11 +51,11 @@ d_text_region_name_ok(
         const char c = _name[i];
 
         // what ends a word, or a comment, or the string
-        if ( (c == ' ')  ||
-             (c == '\t') ||
-             (c == '\r') ||
-             (c == '\n') ||
-             (c == '>')  ||
+        if ( (c == ' ')   ||
+             (c == '\t')  ||
+             (c == '\r')  ||
+             (c == '\n')  ||
+             (c == '>')   ||
              (c == '\0') )
         {
             return false;
@@ -238,13 +238,13 @@ d_text_region_write(
     // the two markers, the text, its line ending and a terminator, checked
     if ( (d_ckd_add(&total,
                     begin,
-                    end))             ||
+                    end))              ||
          (d_ckd_add(&total,
                     total,
-                    _text_length))    ||
+                    _text_length))     ||
          (d_ckd_add(&total,
                     total,
-                    (eol) ? 1u : 0u)) ||
+                    (eol) ? 1u : 0u))  ||
          (d_ckd_add(&size,
                     total,
                     1u)) )

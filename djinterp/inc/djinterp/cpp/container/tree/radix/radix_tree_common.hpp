@@ -103,13 +103,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it; below C++14 it is empty.
+*   None: no knob of its own changes it. Below C++14 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/tree/radix/radix_tree_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.29
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -557,8 +557,8 @@ struct has_option_flags
 template<typename Type>
 struct is_radix_tree_base
     : re_std::bool_constant<
-          ( has_options_type<Type>::value &&
-            has_option_flags<Type>::value &&
+          ( has_options_type<Type>::value  &&
+            has_option_flags<Type>::value  &&
             has_radix_value<Type>::value )>
 {};
 
@@ -850,9 +850,9 @@ container_option_axis_valid(
 {
     return (
         ( internal::popcount_constexpr(static_cast<unsigned>(
-              container_option_mutability(_flags))) <= 1u ) &&
+              container_option_mutability(_flags))) <= 1u )  &&
         ( internal::popcount_constexpr(static_cast<unsigned>(
-              container_option_ordering(_flags))) <= 1u ) &&
+              container_option_ordering(_flags))) <= 1u )    &&
         ( internal::popcount_constexpr(static_cast<unsigned>(
               container_option_storage(_flags))) <= 1u ) );
 }

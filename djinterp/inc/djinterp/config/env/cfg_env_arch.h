@@ -34,18 +34,18 @@
         // the section's bit is set
         #define D_CFG_ENV_ARCH_ENABLED 0
     #elif ( (D_CFG_ENV_CUSTOM > 0) &&                                          \
-            ( (defined(D_ENV_DETECTED_ARCH_X86))     ||                        \
-              (defined(D_ENV_DETECTED_ARCH_X64))     ||                        \
-              (defined(D_ENV_DETECTED_ARCH_ARM))     ||                        \
-              (defined(D_ENV_DETECTED_ARCH_ARM64))   ||                        \
-              (defined(D_ENV_DETECTED_ARCH_RISCV))   ||                        \
-              (defined(D_ENV_DETECTED_ARCH_POWERPC)) ||                        \
-              (defined(D_ENV_DETECTED_ARCH_MIPS))    ||                        \
-              (defined(D_ENV_DETECTED_ARCH_SPARC))   ||                        \
-              (defined(D_ENV_DETECTED_ARCH_S390))    ||                        \
-              (defined(D_ENV_DETECTED_ARCH_IA64))    ||                        \
-              (defined(D_ENV_DETECTED_ARCH_ALPHA))   ||                        \
-              (defined(D_ENV_DETECTED_ARCH_UNKNOWN)) ) )
+            ( defined(D_ENV_DETECTED_ARCH_X86)      ||                         \
+              defined(D_ENV_DETECTED_ARCH_X64)      ||                         \
+              defined(D_ENV_DETECTED_ARCH_ARM)      ||                         \
+              defined(D_ENV_DETECTED_ARCH_ARM64)    ||                         \
+              defined(D_ENV_DETECTED_ARCH_RISCV)    ||                         \
+              defined(D_ENV_DETECTED_ARCH_POWERPC)  ||                         \
+              defined(D_ENV_DETECTED_ARCH_MIPS)     ||                         \
+              defined(D_ENV_DETECTED_ARCH_SPARC)    ||                         \
+              defined(D_ENV_DETECTED_ARCH_S390)     ||                         \
+              defined(D_ENV_DETECTED_ARCH_IA64)     ||                         \
+              defined(D_ENV_DETECTED_ARCH_ALPHA)    ||                         \
+              defined(D_ENV_DETECTED_ARCH_UNKNOWN) ) )
         // a pre-defined result switches the section off
         #define D_CFG_ENV_ARCH_ENABLED 0
     #else

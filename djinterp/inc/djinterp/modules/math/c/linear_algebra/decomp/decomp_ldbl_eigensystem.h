@@ -2322,9 +2322,9 @@ d_internal_decomp_eigenvector_lib_ldbl(
     size_t i        = 0u;
 
     // nothing to find: a NaN or an infinity, the zero matrix, or no value
-    if ( (!sc.finite) ||
-         (sc.zero) ||
-         (_lambda != _lambda) ||
+    if ( (!sc.finite)          ||
+         (sc.zero)             ||
+         (_lambda != _lambda)  ||
          (d_internal_math_abs_ldbl(_lambda) > LDBL_MAX) )
     {
         return false;

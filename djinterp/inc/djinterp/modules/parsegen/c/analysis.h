@@ -45,7 +45,8 @@
 *
 * OPTIONS
 * -------
-*   None: analysis derives every fact on every run.
+*   None: nothing in this header is chosen at run time. Analysis derives every
+* fact on every run.
 *
 * CONFIGURATION
 * -------------
@@ -57,7 +58,7 @@
 * path:      /inc/djinterp/modules/parsegen/c/analysis.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -362,10 +363,10 @@ d_parsegen_node_facts_at(
 )
 {
     // a node outside the facts has none
-    if ( (!_facts)                                  ||
-         (!_facts->nodes)                           ||
-         (_node < 0)                                ||
-         ((uint32_t)_node >= _facts->node_count)    )
+    if ( (!_facts)                                ||
+         (!_facts->nodes)                         ||
+         (_node < 0)                              ||
+         ((uint32_t)_node >= _facts->node_count)  )
     {
         return NULL;
     }
@@ -388,10 +389,10 @@ d_parsegen_rule_facts_at(
 )
 {
     // a rule outside the facts has none
-    if ( (!_facts)                                  ||
-         (!_facts->rules)                           ||
-         (_rule < 0)                                ||
-         ((uint32_t)_rule >= _facts->rule_count)    )
+    if ( (!_facts)                                ||
+         (!_facts->rules)                         ||
+         (_rule < 0)                              ||
+         ((uint32_t)_rule >= _facts->rule_count)  )
     {
         return NULL;
     }

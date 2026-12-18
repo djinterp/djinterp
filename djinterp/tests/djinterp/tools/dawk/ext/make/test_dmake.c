@@ -115,10 +115,10 @@ d_tests_lines(
         const struct dj_make_line* const line  = &lines.lines[index];
         const size_t* const              place = _places + (index * 5u);
 
-        same = ( (line->start == place[0]) &&
-                 (line->end == place[1]) &&
-                 (line->next == place[2]) &&
-                 (line->line == place[3]) &&
+        same = ( (line->start == place[0])  &&
+                 (line->end == place[1])    &&
+                 (line->next == place[2])   &&
+                 (line->line == place[3])   &&
                  (line->end_line == place[4]) );
     }
 
@@ -1280,9 +1280,9 @@ d_tests_doc_parts(void)
     d_tests_check( (d_make_doc_changed(doc,
                                        &start,
                                        &old_end,
-                                       &new_end)) &&
-                   (start == 4u) &&
-                   (old_end == 5u) &&
+                                       &new_end))  &&
+                   (start == 4u)                   &&
+                   (old_end == 5u)                 &&
                    (new_end == 5u),
                    "where the change was");
     (void)d_make_doc_set(doc,
@@ -1694,8 +1694,8 @@ d_tests_sound(
         };
 
         // in order and apart from the one before
-        if ( (s->start >= s->end) ||
-             (s->end > _make->length) ||
+        if ( (s->start >= s->end)      ||
+             (s->end > _make->length)  ||
              ( (index > 0u) &&
                (_make->statements[index - 1u].end > s->start) ) )
         {
@@ -1706,8 +1706,8 @@ d_tests_sound(
         for (size_t part = 0; part < sizeof(parts) / sizeof(parts[0]); part++)
         {
             // a part outside its statement
-            if ( (parts[part].start > parts[part].end) ||
-                 (parts[part].start < s->start) ||
+            if ( (parts[part].start > parts[part].end)  ||
+                 (parts[part].start < s->start)         ||
                  (parts[part].end > s->end) )
             {
                 return "a part outside its statement";
@@ -1753,8 +1753,8 @@ d_tests_sound(
         const struct dj_make_comment* const c = &_make->comments[index];
 
         // in order, and a `#` that begins it
-        if ( (c->end > _make->length) ||
-             (_make->text[c->start] != '#') ||
+        if ( (c->end > _make->length)        ||
+             (_make->text[c->start] != '#')  ||
              ( (index > 0u) &&
                (_make->comments[index - 1u].end > c->start) ) )
         {
@@ -2043,8 +2043,8 @@ d_tests_kept_sound(
     // the bytes outside the change
     if ( (memcmp(_old->text,
                  _new->text,
-                 _splice[0]) != 0) ||
-         (_old->length - _splice[1] != _new->length - _splice[2]) ||
+                 _splice[0]) != 0)                                 ||
+         (_old->length - _splice[1] != _new->length - _splice[2])  ||
          (memcmp(_old->text + _splice[1],
                  _new->text + _splice[2],
                  _old->length - _splice[1]) != 0) )
@@ -2063,13 +2063,13 @@ d_tests_kept_sound(
         const struct dj_make_statement* const b = &_new->statements[before];
 
         // the same kind, place and parts
-        if ( (before >= _new->statement_count) ||
-             (a->kind != b->kind) ||
-             (a->start != b->start) ||
-             (a->end != b->end) ||
-             (a->text.start != b->text.start) ||
-             (a->text.end != b->text.end) ||
-             (a->orphan != b->orphan) ||
+        if ( (before >= _new->statement_count)  ||
+             (a->kind != b->kind)               ||
+             (a->start != b->start)             ||
+             (a->end != b->end)                 ||
+             (a->text.start != b->text.start)   ||
+             (a->text.end != b->text.end)       ||
+             (a->orphan != b->orphan)           ||
              (a->depth != b->depth) )
         {
             return "a statement before the change changed";
@@ -2079,8 +2079,8 @@ d_tests_kept_sound(
     }
 
     // the statements wholly after it, moved
-    while ( (after < _old->statement_count) &&
-            (after < _new->statement_count) &&
+    while ( (after < _old->statement_count)  &&
+            (after < _new->statement_count)  &&
             (_old->statements[_old->statement_count - 1u - after].start >=
              _splice[1]) )
     {
@@ -2090,12 +2090,12 @@ d_tests_kept_sound(
             &_new->statements[_new->statement_count - 1u - after];
 
         // the same kind, place and parts, moved
-        if ( (a->kind != b->kind) ||
-             ((ptrdiff_t)a->start + shift != (ptrdiff_t)b->start) ||
-             ((ptrdiff_t)a->end + shift != (ptrdiff_t)b->end) ||
-             ((ptrdiff_t)a->text.start + shift != (ptrdiff_t)b->text.start) ||
-             ((ptrdiff_t)a->text.end + shift != (ptrdiff_t)b->text.end) ||
-             (a->orphan != b->orphan) ||
+        if ( (a->kind != b->kind)                                            ||
+             ((ptrdiff_t)a->start + shift != (ptrdiff_t)b->start)            ||
+             ((ptrdiff_t)a->end + shift != (ptrdiff_t)b->end)                ||
+             ((ptrdiff_t)a->text.start + shift != (ptrdiff_t)b->text.start)  ||
+             ((ptrdiff_t)a->text.end + shift != (ptrdiff_t)b->text.end)      ||
+             (a->orphan != b->orphan)                                        ||
              (a->depth != b->depth) )
         {
             return "a statement after the change changed";

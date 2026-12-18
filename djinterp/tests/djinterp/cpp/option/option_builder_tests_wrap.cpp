@@ -48,9 +48,9 @@ namespace  // internal-helper alias, local to this TU
 bool wrap_has_value_member()
 {
     constexpr bool ok =
-        ic::has_value_member<ob_key<ob_enum::a>>::value &&
-        ic::has_value_member<std::true_type>::value &&
-        !ic::has_value_member<DObNotKey>::value                               &&
+        ic::has_value_member<ob_key<ob_enum::a>>::value  &&
+        ic::has_value_member<std::true_type>::value      &&
+        !ic::has_value_member<DObNotKey>::value          &&
         !ic::has_value_member<int>::value;
 
     static_assert(ok,

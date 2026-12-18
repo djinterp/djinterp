@@ -7,9 +7,11 @@ host's that the program sees as its working directory.
 The program gets its own name as its only argument, this process's standard
 output and error, and <directory> preopened as ".", which WASI's libc resolves
 relative paths against; it reaches nothing else of the host's. The exit
-status is the program's. wasmtime is pip's (pip install wasmtime), the
-runtime with its Python bindings, so a runner needs no other install;
-scripts/ci/check_filesys_platforms.sh runs c/filesys's WASI harnesses with it.
+status is the program's. wasmtime is pip's, the runtime with its Python
+bindings, so a runner needs no other install, at the version
+scripts/ci/filesys_requirements.txt pins (python3 -m pip install -r
+scripts/ci/filesys_requirements.txt); scripts/ci/check_filesys_platforms.sh
+runs c/filesys's WASI harnesses with it.
 """
 import sys
 

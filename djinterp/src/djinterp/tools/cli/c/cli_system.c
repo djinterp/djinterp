@@ -77,8 +77,8 @@
 #if (D_ENV_CLI_PRIVILEGE == D_ENV_CLI_PRIVILEGE_AUXVAL)
     // after the C library's own headers, which say which it is
     #include "../../../../../inc/djinterp/env/os/env_linux.h"  // D_ENV_LINUX_*
-    #if ( (D_ENV_LINUX_GLIBC_HAS_GETAUXVAL) ||                                \
-          (D_ENV_LINUX_MUSL_HAS_GETAUXVAL) ||                                 \
+    #if ( (D_ENV_LINUX_GLIBC_HAS_GETAUXVAL)  ||                               \
+          (D_ENV_LINUX_MUSL_HAS_GETAUXVAL)   ||                               \
           (D_ENV_OS_ID == D_ENV_OS_FLAG_ANDROID) )
         #include <sys/auxv.h>   // getauxval, AT_SECURE
 
@@ -119,7 +119,7 @@
  */
 static
 wchar_t*
-d_cli_internal_widen(
+d_internal_cli_widen(
     const char* _text,
     size_t      _length,
     size_t*     _units
@@ -192,7 +192,7 @@ d_cli_internal_widen(
  */
 static
 char*
-d_cli_internal_narrow(
+d_internal_cli_narrow(
     const wchar_t* _text
 )
 {
@@ -240,7 +240,7 @@ d_cli_internal_narrow(
  */
 static
 HANDLE
-d_cli_internal_console(
+d_internal_cli_console(
     int _stream
 )
 {
@@ -253,8 +253,8 @@ d_cli_internal_console(
     DWORD        mode   = 0;
 
     // a console answers GetConsoleMode; a file or a pipe does not
-    if ( (handle == NULL)                 ||
-         (handle == INVALID_HANDLE_VALUE) ||
+    if ( (handle == NULL)                  ||
+         (handle == INVALID_HANDLE_VALUE)  ||
          (!GetConsoleMode(handle,
                           &mode)) )
     {
@@ -291,7 +291,7 @@ d_cli_internal_is_terminal(
     }
 
 #if D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)
-    return (d_cli_internal_console(_stream) != NULL);
+    return (d_internal_cli_console(_stream) != NULL);
 #elif (D_ENV_CLI_CONSOLE == D_ENV_CLI_CONSOLE_POSIX)
     return (d_file_is_terminal(_stream) == 1);
 #else
@@ -319,7 +319,7 @@ d_cli_internal_take_sequences(
     int _stream
 )
 {
-    const HANDLE console = d_cli_internal_console(_stream);
+    const HANDLE console = d_internal_cli_console(_stream);
     DWORD        mode    = 0;
 
     // no console, or one that will not say its mode
@@ -345,8 +345,8 @@ system will not say.
 size_t
 d_cli_internal_terminal_columns(void)
 {
-    const HANDLE               console = d_cli_internal_console(
-                                             (int)D_CLI_STREAM_OUTPUT);
+    const HANDLE               console =
+        d_internal_cli_console((int)D_CLI_STREAM_OUTPUT);
     CONSOLE_SCREEN_BUFFER_INFO info;
 
     // no console, or one that will not say
@@ -375,7 +375,7 @@ d_cli_internal_take_sequences(
 }
 
 #if ( (D_ENV_CLI_CONSOLE == D_ENV_CLI_CONSOLE_POSIX) &&                        \
-      (defined(TIOCGWINSZ)) )
+      defined(TIOCGWINSZ) )
 
 /*
 d_cli_internal_terminal_columns
@@ -474,7 +474,7 @@ d_cli_internal_binary_streams(void)
  */
 static
 size_t
-d_cli_internal_utf8_length(
+d_internal_cli_utf8_length(
     unsigned char _lead
 )
 {
@@ -509,14 +509,14 @@ d_cli_internal_utf8_length(
  */
 static
 bool
-d_cli_internal_console_write(
+d_internal_cli_console_write(
     HANDLE      _console,
     const char* _data,
     size_t      _size
 )
 {
     size_t         units = 0u;
-    wchar_t* const wide  = d_cli_internal_widen(_data,
+    wchar_t* const wide  = d_internal_cli_widen(_data,
                                                 _size,
                                                 &units);
 
@@ -560,11 +560,11 @@ d_cli_internal_console_write(
 
 #if (D_INTERNAL_CLI_CONSOLE_WIDE == 1)
 
-// dj_cli_internal_held / dj_cli_internal_held_size
+// dj_internal_cli_held / dj_internal_cli_held_size
 //   variables: the start of a UTF-8 sequence a write to each standard stream
 // ended in, held back until the write that finishes it.
-static unsigned char dj_cli_internal_held[3][4];
-static size_t        dj_cli_internal_held_size[3];
+static unsigned char dj_internal_cli_held[3][4];
+static size_t        dj_internal_cli_held_size[3];
 
 /**
  * @brief Finishes the sequence held back from a stream's last write with
@@ -581,7 +581,7 @@ static size_t        dj_cli_internal_held_size[3];
  */
 static
 int
-d_cli_internal_console_finish(
+d_internal_cli_console_finish(
     HANDLE               _console,
     size_t               _which,
     const unsigned char* _bytes,
@@ -589,8 +589,8 @@ d_cli_internal_console_finish(
     size_t*              _used
 )
 {
-    unsigned char* const held = dj_cli_internal_held[_which];
-    size_t* const        size = &dj_cli_internal_held_size[_which];
+    unsigned char* const held = dj_internal_cli_held[_which];
+    size_t* const        size = &dj_internal_cli_held_size[_which];
 
     *_used = 0u;
 
@@ -600,7 +600,7 @@ d_cli_internal_console_finish(
         return 1;
     }
 
-    const size_t need = d_cli_internal_utf8_length(held[0]);
+    const size_t need = d_internal_cli_utf8_length(held[0]);
 
     // the sequence's bytes, as many as this write has
     while ( (*size < need) &&
@@ -617,7 +617,7 @@ d_cli_internal_console_finish(
 
     *size = 0u;
 
-    return d_cli_internal_console_write(_console,
+    return d_internal_cli_console_write(_console,
                                         (const char*)held,
                                         need)
            ? 1
@@ -636,7 +636,7 @@ d_cli_internal_console_finish(
  */
 static
 size_t
-d_cli_internal_console_hold(
+d_internal_cli_console_hold(
     size_t               _which,
     const unsigned char* _bytes,
     size_t               _used,
@@ -647,8 +647,8 @@ d_cli_internal_console_hold(
     size_t back = 0u;
 
     // the continuation bytes at the end, at most three
-    while ( (back < 3u)   &&
-            (end > _used) &&
+    while ( (back < 3u)    &&
+            (end > _used)  &&
             ((_bytes[end - 1u] & 0xC0u) == 0x80u) )
     {
         --end;
@@ -657,11 +657,11 @@ d_cli_internal_console_hold(
 
     // a lead byte whose sequence is longer than what follows it
     if ( (end > _used) &&
-         (d_cli_internal_utf8_length(_bytes[end - 1u]) > (back + 1u)) )
+         (d_internal_cli_utf8_length(_bytes[end - 1u]) > (back + 1u)) )
     {
         --end;
-        dj_cli_internal_held_size[_which] = _size - end;
-        memcpy(dj_cli_internal_held[_which],
+        dj_internal_cli_held_size[_which] = _size - end;
+        memcpy(dj_internal_cli_held[_which],
                _bytes + end,
                _size - end);
 
@@ -685,7 +685,7 @@ d_cli_internal_console_hold(
  */
 static
 size_t
-d_cli_internal_write_console(
+d_internal_cli_write_console(
     HANDLE      _console,
     int         _stream,
     const void* _data,
@@ -695,7 +695,7 @@ d_cli_internal_write_console(
     const unsigned char* const bytes = (const unsigned char*)_data;
     size_t                     used  = 0u;
     const int                  done  =
-        d_cli_internal_console_finish(_console,
+        d_internal_cli_console_finish(_console,
                                       (size_t)_stream,
                                       bytes,
                                       _size,
@@ -707,13 +707,13 @@ d_cli_internal_write_console(
         return (done == 0) ? _size : 0u;
     }
 
-    const size_t end = d_cli_internal_console_hold((size_t)_stream,
+    const size_t end = d_internal_cli_console_hold((size_t)_stream,
                                                    bytes,
                                                    used,
                                                    _size);
 
     return ( (end == used) ||
-             (d_cli_internal_console_write(_console,
+             (d_internal_cli_console_write(_console,
                                            (const char*)(bytes + used),
                                            end - used)) )
            ? _size
@@ -733,7 +733,7 @@ d_cli_internal_write_console(
  */
 static
 bool
-d_cli_internal_write_if_console(
+d_internal_cli_write_if_console(
     int         _stream,
     FILE*       _file,
     const void* _data,
@@ -741,7 +741,7 @@ d_cli_internal_write_if_console(
     size_t*     _written
 )
 {
-    const HANDLE console = d_cli_internal_console(_stream);
+    const HANDLE console = d_internal_cli_console(_stream);
 
     // no console: the bytes go to the stream
     if (console == NULL)
@@ -750,7 +750,7 @@ d_cli_internal_write_if_console(
     }
 
     (void)fflush(_file);
-    *_written = d_cli_internal_write_console(console,
+    *_written = d_internal_cli_write_console(console,
                                              _stream,
                                              _data,
                                              _size);
@@ -772,7 +772,7 @@ d_cli_internal_write_if_console(
  */
 static
 bool
-d_cli_internal_write_if_console(
+d_internal_cli_write_if_console(
     int         _stream,
     FILE*       _file,
     const void* _data,
@@ -821,7 +821,7 @@ d_cli_internal_write_stream(
     size_t      held   = 0u;
 
     // a console: what the C runtime buffered first, then the text
-    if (d_cli_internal_write_if_console(_stream,
+    if (d_internal_cli_write_if_console(_stream,
                                         stream,
                                         _data,
                                         _size,
@@ -859,12 +859,12 @@ d_cli_internal_write_stream(
  */
 static
 int
-d_cli_internal_getenv_system(
+d_internal_cli_getenv_system(
     const char* _name,
     char**      _value
 )
 {
-    wchar_t* const name = d_cli_internal_widen(_name,
+    wchar_t* const name = d_internal_cli_widen(_name,
                                                (size_t)-1,
                                                NULL);
 
@@ -876,7 +876,7 @@ d_cli_internal_getenv_system(
 
     const wchar_t* const value = _wgetenv(name);
 
-    *_value = (value != NULL) ? d_cli_internal_narrow(value) : NULL;
+    *_value = (value != NULL) ? d_internal_cli_narrow(value) : NULL;
     D_INTERNAL_CLI_FREE(name);
 
     return ( (value != NULL) &&
@@ -895,7 +895,7 @@ d_cli_internal_getenv_system(
  */
 static
 int
-d_cli_internal_getenv_system(
+d_internal_cli_getenv_system(
     const char* _name,
     char**      _value
 )
@@ -969,7 +969,7 @@ d_cli_internal_getenv(
         return 0;
     }
 
-    return d_cli_internal_getenv_system(_name,
+    return d_internal_cli_getenv_system(_name,
                                         _value);
 }
 
@@ -991,8 +991,8 @@ d_cli_internal_main_arguments(
     char** const given = __argv;
 
     // none to compare, or not as many
-    if ( (!_argv) ||
-         (!given) ||
+    if ( (!_argv)  ||
+         (!given)  ||
          (_argc != __argc) )
     {
         return false;
@@ -1002,8 +1002,8 @@ d_cli_internal_main_arguments(
     for (int index = 0; index < _argc; ++index)
     {
         // one that differs, or is missing from either
-        if ( (!_argv[index]) ||
-             (!given[index]) ||
+        if ( (!_argv[index])  ||
+             (!given[index])  ||
              (strcmp(_argv[index],
                      given[index]) != 0) )
         {
@@ -1052,7 +1052,7 @@ d_cli_internal_main_arguments(
  */
 static
 int
-d_cli_internal_try_path(
+d_internal_cli_try_path(
     const char* _directory,
     size_t      _length,
     const char* _name,
@@ -1106,7 +1106,7 @@ d_cli_internal_try_path(
  */
 static
 int
-d_cli_internal_executable_argv(
+d_internal_cli_executable_argv(
     const char* _argv0,
     char**      _path
 )
@@ -1142,7 +1142,7 @@ d_cli_internal_executable_argv(
         const char* const end = strchr(at,
                                        ':');
 
-        result = d_cli_internal_try_path(at,
+        result = d_internal_cli_try_path(at,
                                          (end != NULL) ? (size_t)(end - at)
                                                        : strlen(at),
                                          _argv0,
@@ -1168,7 +1168,7 @@ d_cli_internal_executable_argv(
  */
 static
 int
-d_cli_internal_executable_system(
+d_internal_cli_executable_system(
     char** _path
 )
 {
@@ -1206,7 +1206,7 @@ d_cli_internal_executable_system(
         room *= 2u;
     }
 
-    *_path = (length > 0u) ? d_cli_internal_narrow(wide) : NULL;
+    *_path = (length > 0u) ? d_internal_cli_narrow(wide) : NULL;
     D_INTERNAL_CLI_FREE(wide);
 
     // a name the system gave, and no room to convert it
@@ -1224,7 +1224,7 @@ d_cli_internal_executable_system(
  */
 static
 int
-d_cli_internal_executable_system(
+d_internal_cli_executable_system(
     char** _path
 )
 {
@@ -1282,7 +1282,7 @@ d_cli_internal_executable_system(
  */
 static
 int
-d_cli_internal_executable_system(
+d_internal_cli_executable_system(
     char** _path
 )
 {
@@ -1327,7 +1327,7 @@ d_cli_internal_executable_system(
  */
 static
 int
-d_cli_internal_executable_system(
+d_internal_cli_executable_system(
     char** _path
 )
 {
@@ -1391,15 +1391,15 @@ d_cli_internal_executable(
     const char* const name = getexecname();
 
     // relative to where the process started, as argv[0] would be
-    return d_cli_internal_executable_argv((name != NULL) ? name : _argv0,
+    return d_internal_cli_executable_argv((name != NULL) ? name : _argv0,
                                           _path);
 #elif (D_ENV_CLI_EXECUTABLE == D_ENV_CLI_EXECUTABLE_ARGV)
-    return d_cli_internal_executable_argv(_argv0,
+    return d_internal_cli_executable_argv(_argv0,
                                           _path);
 #else
     (void)_argv0;
 
-    return d_cli_internal_executable_system(_path);
+    return d_internal_cli_executable_system(_path);
 #endif
 }
 
@@ -1439,10 +1439,10 @@ d_cli_internal_stem_length(
     const size_t length = strlen(_file);
 
     // `.exe`, in any case, is not part of the name
-    return ( (length > 4u)                          &&
-             (_file[length - 4u] == '.')            &&
-             ( (_file[length - 3u] | 0x20) == 'e' ) &&
-             ( (_file[length - 2u] | 0x20) == 'x' ) &&
+    return ( (length > 4u)                           &&
+             (_file[length - 4u] == '.')             &&
+             ( (_file[length - 3u] | 0x20) == 'e' )  &&
+             ( (_file[length - 2u] | 0x20) == 'x' )  &&
              ( (_file[length - 1u] | 0x20) == 'e' ) )
            ? (length - 4u)
            : length;
@@ -1493,7 +1493,7 @@ d_cli_internal_stem_length(
  */
 static
 int
-d_cli_internal_open_system(
+d_internal_cli_open_system(
     const char*           _path,
     void**                _module,
     struct dj_arg_buffer* _why
@@ -1532,13 +1532,13 @@ d_cli_internal_open_system(
  */
 static
 int
-d_cli_internal_open_system(
+d_internal_cli_open_system(
     const char*           _path,
     void**                _module,
     struct dj_arg_buffer* _why
 )
 {
-    wchar_t* const path  = d_cli_internal_widen(_path,
+    wchar_t* const path  = d_internal_cli_widen(_path,
                                                 (size_t)-1,
                                                 NULL);
     const int      wrong = errno;
@@ -1594,7 +1594,7 @@ d_cli_internal_open_system(
  */
 static
 int
-d_cli_internal_open_system(
+d_internal_cli_open_system(
     const char*           _path,
     void**                _module,
     struct dj_arg_buffer* _why
@@ -1629,7 +1629,7 @@ d_cli_internal_module_open(
 {
     *_module = NULL;
 
-    return d_cli_internal_open_system(_path,
+    return d_internal_cli_open_system(_path,
                                       _module,
                                       _why);
 }

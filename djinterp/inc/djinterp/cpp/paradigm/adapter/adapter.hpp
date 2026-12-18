@@ -39,13 +39,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it; below C++11 it is empty.
+*   None: no knob of its own changes it. Below C++11 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/paradigm/adapter/adapter.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.09
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -558,9 +558,9 @@ struct is_structurally_adaptable
 {
     static constexpr bool value =
         ( (internal::has_begin_end<Adaptee>::value &&
-           internal::has_begin_end<Target>::value)  ||
+           internal::has_begin_end<Target>::value)    ||
           (internal::has_size_method<Adaptee>::value &&
-           internal::has_size_method<Target>::value) ||
+           internal::has_size_method<Target>::value)  ||
           (internal::has_subscript_operator<Adaptee>::value &&
            internal::has_subscript_operator<Target>::value) );
 };

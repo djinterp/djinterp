@@ -343,9 +343,9 @@ D_DEFINE_MEMBER_TYPE_OR(grammar_start_symbol, start_symbol, void)
     // grammar_surface
     template<typename T>
     concept grammar_surface =
-        ( has_nonterminals<T>::value &&
-          has_terminals<T>::value    &&
-          has_productions<T>::value  &&
+        ( has_nonterminals<T>::value  &&
+          has_terminals<T>::value     &&
+          has_productions<T>::value   &&
           has_start_symbol<T>::value );
 
     // production_concept

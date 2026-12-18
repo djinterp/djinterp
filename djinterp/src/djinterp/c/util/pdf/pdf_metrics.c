@@ -701,8 +701,8 @@ d_internal_pdf_word_end(
 {
     size_t end = _pos;
 
-    while ( (end < _length)     &&
-            (_text[end] != ' ') &&
+    while ( (end < _length)      &&
+            (_text[end] != ' ')  &&
             (_text[end] != '\n') )
     {
         ++end;

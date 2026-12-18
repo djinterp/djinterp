@@ -126,8 +126,8 @@ d_arg_internal_formatter_copy_labels(
 
     // each key with its value
     for (size_t index = 0u;
-         ( (status == D_ARG_OK)                &&
-           (index < _source->label_keys.count) &&
+         ( (status == D_ARG_OK)                 &&
+           (index < _source->label_keys.count)  &&
            (index < _source->label_values.count) );
          ++index)
     {
@@ -195,8 +195,8 @@ d_arg_formatter_set_label(
 )
 {
     // validate the parameters
-    if ( (!_formatter) ||
-         (!_key)       ||
+    if ( (!_formatter)  ||
+         (!_key)        ||
          (!_value) )
     {
         return D_ARG_ERROR_BAD_ARGUMENT;
@@ -465,9 +465,9 @@ d_arg_format_help(
 )
 {
     // validate the parameters
-    if ( (!_formatter)                      ||
-         (!_command)                        ||
-         (!_out)                            ||
+    if ( (!_formatter)  ||
+         (!_command)    ||
+         (!_out)        ||
          (!d_arg_internal_help_mode(_mode)) )
     {
         return D_ARG_ERROR_BAD_ARGUMENT;
@@ -501,8 +501,8 @@ d_arg_format_group(
 )
 {
     // validate the parameters
-    if ( (!_formatter) ||
-         (!_options)   ||
+    if ( (!_formatter)  ||
+         (!_options)    ||
          (!_out) )
     {
         return D_ARG_ERROR_BAD_ARGUMENT;
@@ -534,8 +534,8 @@ d_arg_format_positionals(
 )
 {
     // validate the parameters
-    if ( (!_formatter) ||
-         (!_command)   ||
+    if ( (!_formatter)  ||
+         (!_command)    ||
          (!_out) )
     {
         return D_ARG_ERROR_BAD_ARGUMENT;
@@ -564,9 +564,9 @@ d_arg_format_subcommands(
 )
 {
     // validate the parameters
-    if ( (!_formatter)                      ||
-         (!_command)                        ||
-         (!_out)                            ||
+    if ( (!_formatter)  ||
+         (!_command)    ||
+         (!_out)        ||
          (!d_arg_internal_help_mode(_mode)) )
     {
         return D_ARG_ERROR_BAD_ARGUMENT;
@@ -596,8 +596,8 @@ d_arg_format_subcommand(
 )
 {
     // validate the parameters
-    if ( (!_formatter) ||
-         (!_command)   ||
+    if ( (!_formatter)  ||
+         (!_command)    ||
          (!_out) )
     {
         return D_ARG_ERROR_BAD_ARGUMENT;
@@ -626,9 +626,9 @@ d_arg_format_expanded(
 )
 {
     // validate the parameters
-    if ( (!_formatter)                      ||
-         (!_command)                        ||
-         (!_out)                            ||
+    if ( (!_formatter)  ||
+         (!_command)    ||
+         (!_out)        ||
          (!d_arg_internal_help_mode(_mode)) )
     {
         return D_ARG_ERROR_BAD_ARGUMENT;
@@ -658,8 +658,8 @@ d_arg_format_footer(
 )
 {
     // validate the parameters
-    if ( (!_formatter) ||
-         (!_command)   ||
+    if ( (!_formatter)  ||
+         (!_command)    ||
          (!_out) )
     {
         return D_ARG_ERROR_BAD_ARGUMENT;
@@ -687,8 +687,8 @@ d_arg_format_description(
 )
 {
     // validate the parameters
-    if ( (!_formatter) ||
-         (!_command)   ||
+    if ( (!_formatter)  ||
+         (!_command)    ||
          (!_out) )
     {
         return D_ARG_ERROR_BAD_ARGUMENT;
@@ -717,8 +717,8 @@ d_arg_format_usage(
 )
 {
     // validate the parameters
-    if ( (!_formatter) ||
-         (!_command)   ||
+    if ( (!_formatter)  ||
+         (!_command)    ||
          (!_out) )
     {
         return D_ARG_ERROR_BAD_ARGUMENT;
@@ -749,8 +749,8 @@ d_arg_format_option(
 )
 {
     // validate the parameters
-    if ( (!_formatter) ||
-         (!_option)    ||
+    if ( (!_formatter)  ||
+         (!_option)     ||
          (!_out) )
     {
         return D_ARG_ERROR_BAD_ARGUMENT;
@@ -781,8 +781,8 @@ d_arg_format_option_name(
 )
 {
     // validate the parameters
-    if ( (!_formatter) ||
-         (!_option)    ||
+    if ( (!_formatter)  ||
+         (!_option)     ||
          (!_out) )
     {
         return D_ARG_ERROR_BAD_ARGUMENT;
@@ -812,8 +812,8 @@ d_arg_format_option_opts(
 )
 {
     // validate the parameters
-    if ( (!_formatter) ||
-         (!_option)    ||
+    if ( (!_formatter)  ||
+         (!_option)     ||
          (!_out) )
     {
         return D_ARG_ERROR_BAD_ARGUMENT;
@@ -841,8 +841,8 @@ d_arg_format_option_desc(
 )
 {
     // validate the parameters
-    if ( (!_formatter) ||
-         (!_option)    ||
+    if ( (!_formatter)  ||
+         (!_option)     ||
          (!_out) )
     {
         return D_ARG_ERROR_BAD_ARGUMENT;
@@ -870,8 +870,8 @@ d_arg_format_option_usage(
 )
 {
     // validate the parameters
-    if ( (!_formatter) ||
-         (!_option)    ||
+    if ( (!_formatter)  ||
+         (!_option)     ||
          (!_out) )
     {
         return D_ARG_ERROR_BAD_ARGUMENT;
@@ -905,8 +905,8 @@ d_arg_internal_help_mode(
     int _mode
 )
 {
-    return ( (_mode == (int)D_ARG_HELP_NORMAL) ||
-             (_mode == (int)D_ARG_HELP_ALL)    ||
+    return ( (_mode == (int)D_ARG_HELP_NORMAL)  ||
+             (_mode == (int)D_ARG_HELP_ALL)     ||
              (_mode == (int)D_ARG_HELP_SUB) );
 }
 
@@ -1370,8 +1370,8 @@ d_arg_internal_help_fit(
         }
     }
 
-    return ( (width > 0u)  &&
-             (_limit > 0u) &&
+    return ( (width > 0u)   &&
+             (_limit > 0u)  &&
              (_limit < width) )
            ? _limit
            : width;
@@ -1443,8 +1443,8 @@ d_arg_internal_help_make(
 )
 {
     // validate the parameters
-    if ( (!_command)                        ||
-         (!_out)                            ||
+    if ( (!_command)  ||
+         (!_out)      ||
          (!d_arg_internal_help_mode(_mode)) )
     {
         return D_ARG_ERROR_BAD_ARGUMENT;

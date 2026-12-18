@@ -58,8 +58,8 @@ d_tests_overflow_syntax(void)
                                              &groups,
                                              "",
                                              &items));
-        D_TEST_REQUIRE( (!items.item_of)  &&
-                        (!items.level_of) &&
+        D_TEST_REQUIRE( (!items.item_of)   &&
+                        (!items.level_of)  &&
                         (!items.pp_of) );
     }
 #endif  // D_INTERNAL_PARSE_HEAP

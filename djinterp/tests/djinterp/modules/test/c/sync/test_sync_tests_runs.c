@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/modules/test/c/sync/test_sync_tests_runs.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 #include "./test_sync_tests.h"  // corresponding header
@@ -18,18 +18,18 @@
 #include "../../../../../../inc/djinterp/c/sync/dcoord.h"   // dj_gate, dj_latch
 
 
-// d_tests_sync_run_hold
+// dj_internal_tests_sync_run_hold
 //   struct: what the held worker of a run waits at, and says it is done by.
-struct d_tests_sync_run_hold
+struct dj_internal_tests_sync_run_hold
 {
     struct dj_gate  gate;  // opened to let the worker go
     struct dj_latch done;  // counted down as it ends
 };
 
-// d_tests_sync_phases
+// dj_internal_tests_sync_phases
 //   struct: a pipeline's shared record: how many threads ended each phase,
 // whether any began a phase early, and which thread fails, if any.
-struct d_tests_sync_phases
+struct dj_internal_tests_sync_phases
 {
     dj_atomic_int ended[3];   // threads past each phase
     dj_atomic_int early;      // phases begun before the last one ended
@@ -38,30 +38,33 @@ struct d_tests_sync_phases
                               // `threads` for none
 };
 
-// d_tests_sync_kinds
+// dj_internal_tests_sync_kinds
 //   struct: which ids the readers and the writers ran with.
-struct d_tests_sync_kinds
+struct dj_internal_tests_sync_kinds
 {
     dj_atomic_int reader_ids;  // one bit an id
     dj_atomic_int writer_ids;  // one bit an id
 };
 
-// d_tests_sync_owned
+// dj_internal_tests_sync_owned
 //   struct: a context a run or a pipeline owns: its held worker's gate and
 // latch, and how many times it was given back.
-struct d_tests_sync_owned
+struct dj_internal_tests_sync_owned
 {
-    struct d_tests_sync_run_hold hold;      // thread 0 waits here
-    struct dj_latch              released;  // counted down by the release
-    dj_atomic_int                releases;  // the releases
+    // thread 0 waits here
+    struct dj_internal_tests_sync_run_hold hold;
+    // counted down by the release
+    struct dj_latch                        released;
+    // the releases
+    dj_atomic_int                          releases;
 };
 
 /*
-d_tests_sync_run_bump
+d_internal_tests_sync_run_bump
   Adds 1000 to the shared count, one at a time.
 */
 static bool
-d_tests_sync_run_bump(
+d_internal_tests_sync_run_bump(
     size_t _id,
     void*  _count
 )
@@ -80,11 +83,11 @@ d_tests_sync_run_bump(
 }
 
 /*
-d_tests_sync_run_fail_two
+d_internal_tests_sync_run_fail_two
   Fails for id 2.
 */
 static bool
-d_tests_sync_run_fail_two(
+d_internal_tests_sync_run_fail_two(
     size_t _id,
     void*  _context
 )
@@ -95,17 +98,18 @@ d_tests_sync_run_fail_two(
 }
 
 /*
-d_tests_sync_run_held
+d_internal_tests_sync_run_held
   Thread 0 waits at the gate, then says it is done; every other thread
 completes at once.
 */
 static bool
-d_tests_sync_run_held(
+d_internal_tests_sync_run_held(
     size_t _id,
     void*  _hold
 )
 {
-    struct d_tests_sync_run_hold* hold = (struct d_tests_sync_run_hold*)_hold;
+    struct dj_internal_tests_sync_run_hold*
+    hold = (struct dj_internal_tests_sync_run_hold*)_hold;
 
     // not the held one
     if (_id != 0u)
@@ -121,53 +125,54 @@ d_tests_sync_run_held(
 }
 
 /*
-d_tests_sync_reader
+d_internal_tests_sync_reader
   Records its id as a reader's.
 */
 static bool
-d_tests_sync_reader(
+d_internal_tests_sync_reader(
     size_t _id,
     void*  _kinds
 )
 {
     (void)d_atomic_fetch_or_int(
-        &((struct d_tests_sync_kinds*)_kinds)->reader_ids,
+        &((struct dj_internal_tests_sync_kinds*)_kinds)->reader_ids,
         (int)(1u << _id));
 
     return true;
 }
 
 /*
-d_tests_sync_writer
+d_internal_tests_sync_writer
   Records its id as a writer's.
 */
 static bool
-d_tests_sync_writer(
+d_internal_tests_sync_writer(
     size_t _id,
     void*  _kinds
 )
 {
     (void)d_atomic_fetch_or_int(
-        &((struct d_tests_sync_kinds*)_kinds)->writer_ids,
+        &((struct dj_internal_tests_sync_kinds*)_kinds)->writer_ids,
         (int)(1u << _id));
 
     return true;
 }
 
 /*
-d_tests_sync_phase
+d_internal_tests_sync_phase
   Every phase: notes if the last phase had not ended on every thread, fails
 phase 0 on the failing thread, and counts itself past this phase.
 */
 static bool
-d_tests_sync_phase(
+d_internal_tests_sync_phase(
     size_t _id,
     size_t _phase,
     void*  _record
 )
 {
-    struct d_tests_sync_phases* r = (struct d_tests_sync_phases*)_record;
-    size_t                      expected = r->threads;
+    struct dj_internal_tests_sync_phases*
+    r = (struct dj_internal_tests_sync_phases*)_record;
+    size_t                                expected = r->threads;
 
     // a failing thread never ends phase 0, so no phase counts it
     if (r->failing < r->threads)
@@ -197,15 +202,16 @@ d_tests_sync_phase(
 }
 
 /*
-d_tests_sync_owned_release
+d_internal_tests_sync_owned_release
   Gives back an owned context: counts the release, and says it happened.
 */
 static void
-d_tests_sync_owned_release(
+d_internal_tests_sync_owned_release(
     void* _owned
 )
 {
-    struct d_tests_sync_owned* owned = (struct d_tests_sync_owned*)_owned;
+    struct dj_internal_tests_sync_owned*
+    owned = (struct dj_internal_tests_sync_owned*)_owned;
 
     (void)d_atomic_fetch_add_int(&owned->releases,
                                  1);
@@ -216,26 +222,27 @@ d_tests_sync_owned_release(
 }
 
 /*
-d_tests_sync_owned_held
-  As d_tests_sync_run_held, on an owned context.
+d_internal_tests_sync_owned_held
+  As d_internal_tests_sync_run_held, on an owned context.
 */
 static bool
-d_tests_sync_owned_held(
+d_internal_tests_sync_owned_held(
     size_t _id,
     void*  _owned
 )
 {
-    return d_tests_sync_run_held(_id,
-                                 &((struct d_tests_sync_owned*)_owned)->hold);
+    return d_internal_tests_sync_run_held(
+               _id,
+               &((struct dj_internal_tests_sync_owned*)_owned)->hold);
 }
 
 /*
-d_tests_sync_owned_phase
+d_internal_tests_sync_owned_phase
   A pipeline's one phase on an owned context: thread 0 is held, as
-d_tests_sync_owned_held holds it.
+d_internal_tests_sync_owned_held holds it.
 */
 static bool
-d_tests_sync_owned_phase(
+d_internal_tests_sync_owned_phase(
     size_t _id,
     size_t _phase,
     void*  _owned
@@ -243,37 +250,37 @@ d_tests_sync_owned_phase(
 {
     (void)_phase;
 
-    return d_tests_sync_owned_held(_id,
-                                   _owned);
+    return d_internal_tests_sync_owned_held(_id,
+                                            _owned);
 }
 
 /*
-d_tests_sync_owned_init
+d_internal_tests_sync_owned_init
   A closed gate, a latch for the held thread and one for the release, and no
 release yet.
 */
 static bool
-d_tests_sync_owned_init(
-    struct d_tests_sync_owned* _owned
+d_internal_tests_sync_owned_init(
+    struct dj_internal_tests_sync_owned* _owned
 )
 {
     d_atomic_init_int(&_owned->releases,
                       0);
 
-    return ( (d_gate_init(&_owned->hold.gate))          &&
+    return ( (d_gate_init(&_owned->hold.gate))  &&
              (d_latch_init(&_owned->hold.done,
-                           1u))                         &&
+                           1u))                 &&
              (d_latch_init(&_owned->released,
                            1u)) );
 }
 
 /*
-d_tests_sync_owned_free
+d_internal_tests_sync_owned_free
   Gives back the gate and the latches.
 */
 static void
-d_tests_sync_owned_free(
-    struct d_tests_sync_owned* _owned
+d_internal_tests_sync_owned_free(
+    struct dj_internal_tests_sync_owned* _owned
 )
 {
     d_latch_destroy(&_owned->released);
@@ -284,12 +291,12 @@ d_tests_sync_owned_free(
 }
 
 /*
-d_tests_sync_phases_init
+d_internal_tests_sync_phases_init
   No phase ended, none begun early.
 */
 static void
-d_tests_sync_phases_init(
-    struct d_tests_sync_phases* _record,
+d_internal_tests_sync_phases_init(
+    struct dj_internal_tests_sync_phases* _record,
     size_t                      _threads,
     size_t                      _failing
 )
@@ -328,11 +335,12 @@ d_tests_test_sync_run_counts(void)
     d_atomic_init_int(&count,
                       0);
 
-    D_TEST_REQUIRE(d_test_concurrent_run_simultaneous(8u,
-                                                      d_tests_sync_run_bump,
-                                                      (void*)&count,
-                                                      10000000000u,
-                                                      &r));
+    D_TEST_REQUIRE(d_test_concurrent_run_simultaneous(
+                       8u,
+                       d_internal_tests_sync_run_bump,
+                       (void*)&count,
+                       10000000000u,
+                       &r));
     D_TEST_EXPECT(d_test_concurrent_report_success(&r));
     D_TEST_EXPECT(d_atomic_load_int(&count) == 8000);
     D_TEST_EXPECT(r.thread_count == 8u);
@@ -368,7 +376,7 @@ d_tests_test_sync_run_failure(void)
     struct dj_test_concurrent_report  r = D_TEST_CONCURRENT_REPORT_INIT;
 
     o.thread_count    = 5u;
-    o.worker          = d_tests_sync_run_fail_two;
+    o.worker          = d_internal_tests_sync_run_fail_two;
     o.join_timeout_ns = 10000000000u;
 
     D_TEST_REQUIRE(d_test_concurrent_run(&o,
@@ -398,16 +406,17 @@ d_tests_test_sync_run_timeout
 bool
 d_tests_test_sync_run_timeout(void)
 {
-    struct dj_test_concurrent_options o    = D_TEST_CONCURRENT_OPTIONS_INIT;
-    struct dj_test_concurrent_report  r    = D_TEST_CONCURRENT_REPORT_INIT;
-    struct d_tests_sync_run_hold      hold;
+    struct dj_test_concurrent_options
+    o    = D_TEST_CONCURRENT_OPTIONS_INIT;
+    struct dj_test_concurrent_report       r    = D_TEST_CONCURRENT_REPORT_INIT;
+    struct dj_internal_tests_sync_run_hold hold;
 
     D_TEST_REQUIRE(d_gate_init(&hold.gate));
     D_TEST_REQUIRE(d_latch_init(&hold.done,
                                 1u));
 
     o.thread_count    = 3u;
-    o.worker          = d_tests_sync_run_held;
+    o.worker          = d_internal_tests_sync_run_held;
     o.context         = &hold;
     o.join_timeout_ns = 20000000u;
 
@@ -445,7 +454,7 @@ d_tests_test_sync_run_refused(void)
     struct dj_test_concurrent_report  r          =
         D_TEST_CONCURRENT_REPORT_INIT;
     struct dj_test_concurrent_worker  workers[2] =
-        { { d_tests_sync_run_fail_two, NULL, "a" },
+        { { d_internal_tests_sync_run_fail_two, NULL, "a" },
           { NULL, NULL, "b" } };
 
     D_TEST_EXPECT(!d_test_concurrent_run(NULL,
@@ -458,7 +467,7 @@ d_tests_test_sync_run_refused(void)
     D_TEST_EXPECT(r.threads == NULL);
 
     // no thread
-    o.worker       = d_tests_sync_run_fail_two;
+    o.worker       = d_internal_tests_sync_run_fail_two;
     o.thread_count = 0u;
     D_TEST_EXPECT(!d_test_concurrent_run(&o,
                                         &r));
@@ -477,13 +486,14 @@ d_tests_test_sync_run_refused(void)
                                         NULL));
 
     // no readers and no writers
-    D_TEST_EXPECT(!d_test_concurrent_run_reader_writer(0u,
-                                                      0u,
-                                                      d_tests_sync_reader,
-                                                      d_tests_sync_writer,
-                                                      NULL,
-                                                      0u,
-                                                      &r));
+    D_TEST_EXPECT(!d_test_concurrent_run_reader_writer(
+                       0u,
+                       0u,
+                       d_internal_tests_sync_reader,
+                       d_internal_tests_sync_writer,
+                       NULL,
+                       0u,
+                       &r));
 
     return true;
 }
@@ -498,21 +508,22 @@ d_tests_test_sync_run_reader_writer
 bool
 d_tests_test_sync_run_reader_writer(void)
 {
-    struct dj_test_concurrent_report r = D_TEST_CONCURRENT_REPORT_INIT;
-    struct d_tests_sync_kinds        kinds;
+    struct dj_test_concurrent_report    r = D_TEST_CONCURRENT_REPORT_INIT;
+    struct dj_internal_tests_sync_kinds kinds;
 
     d_atomic_init_int(&kinds.reader_ids,
                       0);
     d_atomic_init_int(&kinds.writer_ids,
                       0);
 
-    D_TEST_REQUIRE(d_test_concurrent_run_reader_writer(3u,
-                                                       2u,
-                                                       d_tests_sync_reader,
-                                                       d_tests_sync_writer,
-                                                       &kinds,
-                                                       10000000000u,
-                                                       &r));
+    D_TEST_REQUIRE(d_test_concurrent_run_reader_writer(
+                       3u,
+                       2u,
+                       d_internal_tests_sync_reader,
+                       d_internal_tests_sync_writer,
+                       &kinds,
+                       10000000000u,
+                       &r));
     D_TEST_EXPECT(d_test_concurrent_report_success(&r));
     D_TEST_EXPECT(d_atomic_load_int(&kinds.reader_ids) == 0x07);
     D_TEST_EXPECT(d_atomic_load_int(&kinds.writer_ids) == 0x18);
@@ -540,12 +551,13 @@ d_tests_test_sync_pipeline_lock_step(void)
     struct dj_test_pipeline_options  o         = D_TEST_PIPELINE_OPTIONS_INIT;
     struct dj_test_concurrent_report r         = D_TEST_CONCURRENT_REPORT_INIT;
     const dj_test_phase_fn           phases[3] =
-        { d_tests_sync_phase, d_tests_sync_phase, d_tests_sync_phase };
-    struct d_tests_sync_phases       record;
+        { d_internal_tests_sync_phase, d_internal_tests_sync_phase,
+          d_internal_tests_sync_phase };
+    struct dj_internal_tests_sync_phases record;
 
-    d_tests_sync_phases_init(&record,
-                             4u,
-                             4u);
+    d_internal_tests_sync_phases_init(&record,
+                                      4u,
+                                      4u);
 
     o.thread_count    = 4u;
     o.phases          = phases;
@@ -578,12 +590,13 @@ d_tests_test_sync_pipeline_failure(void)
     struct dj_test_pipeline_options  o         = D_TEST_PIPELINE_OPTIONS_INIT;
     struct dj_test_concurrent_report r         = D_TEST_CONCURRENT_REPORT_INIT;
     const dj_test_phase_fn           phases[3] =
-        { d_tests_sync_phase, d_tests_sync_phase, d_tests_sync_phase };
-    struct d_tests_sync_phases       record;
+        { d_internal_tests_sync_phase, d_internal_tests_sync_phase,
+          d_internal_tests_sync_phase };
+    struct dj_internal_tests_sync_phases record;
 
-    d_tests_sync_phases_init(&record,
-                             4u,
-                             1u);
+    d_internal_tests_sync_phases_init(&record,
+                                      4u,
+                                      1u);
 
     o.thread_count    = 4u;
     o.phases          = phases;
@@ -614,23 +627,23 @@ d_tests_test_sync_run_owned
 bool
 d_tests_test_sync_run_owned(void)
 {
-    struct dj_test_concurrent_options o = D_TEST_CONCURRENT_OPTIONS_INIT;
-    struct dj_test_concurrent_report  r = D_TEST_CONCURRENT_REPORT_INIT;
-    struct d_tests_sync_owned         owned;
+    struct dj_test_concurrent_options   o = D_TEST_CONCURRENT_OPTIONS_INIT;
+    struct dj_test_concurrent_report    r = D_TEST_CONCURRENT_REPORT_INIT;
+    struct dj_internal_tests_sync_owned owned;
 
-    D_TEST_REQUIRE(d_tests_sync_owned_init(&owned));
+    D_TEST_REQUIRE(d_internal_tests_sync_owned_init(&owned));
 
     // refused: no thread
     o.thread_count = 0u;
-    o.worker       = d_tests_sync_owned_held;
+    o.worker       = d_internal_tests_sync_owned_held;
     o.context      = &owned;
-    o.release      = d_tests_sync_owned_release;
+    o.release      = d_internal_tests_sync_owned_release;
     D_TEST_EXPECT(!d_test_concurrent_run(&o,
                                         &r));
     D_TEST_EXPECT(d_atomic_load_int(&owned.releases) == 1);
 
-    d_tests_sync_owned_free(&owned);
-    D_TEST_REQUIRE(d_tests_sync_owned_init(&owned));
+    d_internal_tests_sync_owned_free(&owned);
+    D_TEST_REQUIRE(d_internal_tests_sync_owned_init(&owned));
 
     // timed out, thread 0 held
     o.thread_count    = 3u;
@@ -647,7 +660,7 @@ d_tests_test_sync_run_owned(void)
     d_latch_wait(&owned.released);
     D_TEST_EXPECT(d_atomic_load_int(&owned.releases) == 1);
 
-    d_tests_sync_owned_free(&owned);
+    d_internal_tests_sync_owned_free(&owned);
 
     return true;
 }
@@ -662,24 +675,27 @@ d_tests_test_sync_pipeline_owned
 bool
 d_tests_test_sync_pipeline_owned(void)
 {
-    struct dj_test_pipeline_options  o         = D_TEST_PIPELINE_OPTIONS_INIT;
-    struct dj_test_concurrent_report r         = D_TEST_CONCURRENT_REPORT_INIT;
-    const dj_test_phase_fn           phases[1] = { d_tests_sync_owned_phase };
-    struct d_tests_sync_owned        owned;
+    struct dj_test_pipeline_options
+    o         = D_TEST_PIPELINE_OPTIONS_INIT;
+    struct dj_test_concurrent_report
+    r         = D_TEST_CONCURRENT_REPORT_INIT;
+    const dj_test_phase_fn              phases[1] =
+        { d_internal_tests_sync_owned_phase };
+    struct dj_internal_tests_sync_owned owned;
 
-    D_TEST_REQUIRE(d_tests_sync_owned_init(&owned));
+    D_TEST_REQUIRE(d_internal_tests_sync_owned_init(&owned));
 
     // refused: phases missing
     o.thread_count = 3u;
     o.phase_count  = 1u;
     o.context      = &owned;
-    o.release      = d_tests_sync_owned_release;
+    o.release      = d_internal_tests_sync_owned_release;
     D_TEST_EXPECT(!d_test_pipeline_run(&o,
                                       &r));
     D_TEST_EXPECT(d_atomic_load_int(&owned.releases) == 1);
 
-    d_tests_sync_owned_free(&owned);
-    D_TEST_REQUIRE(d_tests_sync_owned_init(&owned));
+    d_internal_tests_sync_owned_free(&owned);
+    D_TEST_REQUIRE(d_internal_tests_sync_owned_init(&owned));
 
     // timed out, thread 0 held in its one phase
     o.phases          = phases;
@@ -696,7 +712,7 @@ d_tests_test_sync_pipeline_owned(void)
     d_latch_wait(&owned.released);
     D_TEST_EXPECT(d_atomic_load_int(&owned.releases) == 1);
 
-    d_tests_sync_owned_free(&owned);
+    d_internal_tests_sync_owned_free(&owned);
 
     return true;
 }

@@ -381,7 +381,7 @@ TABLE OF CONTENTS
 //   include: mbedTLS's version and, through it, its build configuration
 // (MBEDTLS_SSL_PROTO_TLS1_3, MBEDTLS_X509_CRT_PARSE_C), which the header
 // includes in every release.
-#if ( (D_CFG_ENV_TLS_PROBE_VERSION) &&                                         \
+#if ( (D_CFG_ENV_TLS_PROBE_VERSION)  &&                                        \
       (D_ENV_TLS_HAS_MBEDTLS)        &&                                        \
       ( (D_CFG_ENV_TLS_PROBE_ALL) ||                                           \
         (D_ENV_TLS_BACKEND == D_ENV_TLS_BACKEND_MBEDTLS) ) )
@@ -393,7 +393,7 @@ TABLE OF CONTENTS
 // <gnutls/gnutls.h>
 //   include: GnuTLS's version, which only its main header defines; the
 // header also declares the library's API.
-#if ( (D_CFG_ENV_TLS_PROBE_VERSION) &&                                         \
+#if ( (D_CFG_ENV_TLS_PROBE_VERSION)  &&                                        \
       (D_ENV_TLS_HAS_GNUTLS)         &&                                        \
       ( (D_CFG_ENV_TLS_PROBE_ALL) ||                                           \
         (D_ENV_TLS_BACKEND == D_ENV_TLS_BACKEND_GNUTLS) ) )
@@ -408,7 +408,7 @@ TABLE OF CONTENTS
 // WOLFSSL_USER_SETTINGS instead and keeps its options in user_settings.h,
 // which <wolfssl/wolfcrypt/settings.h> reads. A build with neither tells
 // nothing, and its flags read 0 unless pre-defined.
-#if ( (D_CFG_ENV_TLS_PROBE_VERSION) &&                                         \
+#if ( (D_CFG_ENV_TLS_PROBE_VERSION)  &&                                        \
       (D_ENV_TLS_HAS_WOLFSSL)        &&                                        \
       ( (D_CFG_ENV_TLS_PROBE_ALL) ||                                           \
         (D_ENV_TLS_BACKEND == D_ENV_TLS_BACKEND_WOLFSSL) ) )
@@ -688,8 +688,8 @@ TABLE OF CONTENTS
 // from 3.6. 3.1 offered a client only, which could not fall back to TLS 1.2;
 // 3.2 added the server and the version negotiation.
 #ifndef D_ENV_TLS_MBEDTLS_HAS_TLS1_3
-    #if ( (D_ENV_TLS_HAS_MBEDTLS)             &&                               \
-          (defined(MBEDTLS_SSL_PROTO_TLS1_3)) &&                               \
+    #if ( (D_ENV_TLS_HAS_MBEDTLS)            &&                                \
+          defined(MBEDTLS_SSL_PROTO_TLS1_3)  &&                                \
           (D_ENV_TLS_MBEDTLS_AT_LEAST(3, 2, 0)) )
         #define D_ENV_TLS_MBEDTLS_HAS_TLS1_3 1
     #else
@@ -716,9 +716,9 @@ TABLE OF CONTENTS
 // (configure's --enable-tls13), and not WOLFSSL_TLS13_DRAFT, which speaks a
 // draft's version numbers instead of RFC 8446's.
 #ifndef D_ENV_TLS_WOLFSSL_HAS_TLS1_3
-    #if ( (D_ENV_TLS_HAS_WOLFSSL)   &&                                         \
-          (defined(WOLFSSL_TLS13)) &&                                          \
-          (!defined(WOLFSSL_TLS13_DRAFT)) )
+    #if ( (D_ENV_TLS_HAS_WOLFSSL)  &&                                          \
+          defined(WOLFSSL_TLS13)   &&                                          \
+          !defined(WOLFSSL_TLS13_DRAFT) )
         #define D_ENV_TLS_WOLFSSL_HAS_TLS1_3 1
     #else
         #define D_ENV_TLS_WOLFSSL_HAS_TLS1_3 0
@@ -795,7 +795,7 @@ TABLE OF CONTENTS
 // MBEDTLS_X509_CRT_PARSE_C.
 #ifndef D_ENV_TLS_MBEDTLS_HAS_HOSTNAME_VALIDATION
     #if ( (D_ENV_TLS_HAS_MBEDTLS) &&                                           \
-          (defined(MBEDTLS_X509_CRT_PARSE_C)) )
+          defined(MBEDTLS_X509_CRT_PARSE_C) )
         #define D_ENV_TLS_MBEDTLS_HAS_HOSTNAME_VALIDATION 1
     #else
         #define D_ENV_TLS_MBEDTLS_HAS_HOSTNAME_VALIDATION 0

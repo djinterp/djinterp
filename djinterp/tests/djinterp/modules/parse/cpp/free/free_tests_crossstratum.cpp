@@ -36,8 +36,8 @@ bool tests_ap_to_sel_preserves()
 {
     dp::DFreeSelParser<char, char> s = dp::ap_to_sel(dp::ap_lift(atom_char('a')));
 
-    return ( (run(s, "abc").value() == 'a') &&
-             (run_pos(s, "abc") == 1) &&
+    return ( (run(s, "abc").value() == 'a')  &&
+             (run_pos(s, "abc") == 1)        &&
              (!run(dp::ap_to_sel(dp::ap_lift(atom_char('a'))), "xyz").ok()) );
 }
 

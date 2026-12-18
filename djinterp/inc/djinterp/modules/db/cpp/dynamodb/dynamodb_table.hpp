@@ -84,7 +84,8 @@
 #include <vector>    // std::vector
 // djinterp
 #include "../../../../cpp/djinterp.hpp"  // framework root
-#include "../database.hpp"               // connection_exception, value
+#include "../db_failure.hpp"             // DFailure, DResult
+#include "../database.hpp"               // value
 #include "./dynamodb.hpp"                // dynamodb_connection
 
 
@@ -176,8 +177,7 @@ namespace dynamodb {
             : m_connection(nullptr)
             , m_separator(dynamodb_default_key_separator)
             , m_consistency(dynamodb_read_consistency::eventual)
-        {
-        }
+        {}
 
         // dynamodb_table(connection, table_name)
         //   constructor: binds to a DynamoDB connection and table name
@@ -191,8 +191,7 @@ namespace dynamodb {
                 , m_table_name(std::move(_table_name))
                 , m_separator(dynamodb_default_key_separator)
                 , m_consistency(dynamodb_read_consistency::eventual)
-        {
-        }
+        {}
 
         // dynamodb_table(connection, table_name, partition_key, sort_key)
         //   constructor: binds with an explicit key schema. An empty
@@ -209,8 +208,7 @@ namespace dynamodb {
                 , m_sort_key(std::move(_sort_key))
                 , m_separator(dynamodb_default_key_separator)
                 , m_consistency(dynamodb_read_consistency::eventual)
-        {
-        }
+        {}
 
         ~dynamodb_table() = default;
 
@@ -385,30 +383,44 @@ namespace dynamodb {
         }
 
         // =================================================================
-        //  row operations (simple key schema)
+        //  row operations (simple key schema) - each fails as the
+        //  connection's operations do, a connection failure when the
+        //  table has no live connection
         // =================================================================
 
         // set_row
         //   function: writes (or replaces) an item under the given
-        // partition value.
-        void set_row(const std::string& _partition_value,
-                     const item_type&   _item)
+        // partition value, which the item's partition attribute takes.
+        D_NODISCARD DResult<bool> set_row(const std::string& _partition_value,
+                                          const item_type&   _item)
         {
-            validate_connected("set_row");
+            DResult<void> ready = validate_connected("set_row");
 
-            m_connection->put_item(m_table_name, _item);
+            if (!ready)
+            {
+                return internal::fail(std::move(ready.error()));
+            }
 
-            return;
+            item_type keyed = _item;
+
+            keyed.insert_or_assign(m_partition_key, value{_partition_value});
+
+            return m_connection->put_item(m_table_name, keyed);
         }
 
         // get_row
         //   function: reads an item by partition value. Returns an empty
         // optional if the item does not exist.
-        std::optional<item_type> get_row(
+        D_NODISCARD DResult<std::optional<item_type>> get_row(
                 const std::string& _partition_value
             ) const
         {
-            validate_connected("get_row");
+            DResult<void> ready = validate_connected("get_row");
+
+            if (!ready)
+            {
+                return internal::fail(std::move(ready.error()));
+            }
 
             return m_connection->get_item(m_table_name,
                                           build_key(_partition_value));
@@ -416,9 +428,15 @@ namespace dynamodb {
 
         // delete_row
         //   function: removes an item by partition value.
-        bool delete_row(const std::string& _partition_value)
+        D_NODISCARD DResult<bool> delete_row(
+            const std::string& _partition_value)
         {
-            validate_connected("delete_row");
+            DResult<void> ready = validate_connected("delete_row");
+
+            if (!ready)
+            {
+                return internal::fail(std::move(ready.error()));
+            }
 
             return m_connection->delete_item(
                 m_table_name,
@@ -428,13 +446,17 @@ namespace dynamodb {
         // has_row
         //   function: returns true if an item with the given partition
         // value exists.
-        bool has_row(const std::string& _partition_value) const
+        D_NODISCARD DResult<bool> has_row(
+            const std::string& _partition_value) const
         {
-            validate_connected("has_row");
+            DResult<std::optional<item_type>> item = get_row(_partition_value);
 
-            return m_connection->get_item(
-                m_table_name,
-                build_key(_partition_value)).has_value();
+            if (!item)
+            {
+                return internal::fail(std::move(item.error()));
+            }
+
+            return item->has_value();
         }
 
         // =================================================================
@@ -443,12 +465,17 @@ namespace dynamodb {
 
         // get_row
         //   function: reads an item by partition + sort value.
-        std::optional<item_type> get_row(
+        D_NODISCARD DResult<std::optional<item_type>> get_row(
                 const std::string& _partition_value,
                 const std::string& _sort_value
             ) const
         {
-            validate_connected("get_row");
+            DResult<void> ready = validate_connected("get_row");
+
+            if (!ready)
+            {
+                return internal::fail(std::move(ready.error()));
+            }
 
             return m_connection->get_item(
                 m_table_name,
@@ -457,10 +484,16 @@ namespace dynamodb {
 
         // delete_row
         //   function: removes an item by partition + sort value.
-        bool delete_row(const std::string& _partition_value,
-                        const std::string& _sort_value)
+        D_NODISCARD DResult<bool> delete_row(
+            const std::string& _partition_value,
+            const std::string& _sort_value)
         {
-            validate_connected("delete_row");
+            DResult<void> ready = validate_connected("delete_row");
+
+            if (!ready)
+            {
+                return internal::fail(std::move(ready.error()));
+            }
 
             return m_connection->delete_item(
                 m_table_name,
@@ -470,14 +503,19 @@ namespace dynamodb {
         // has_row
         //   function: returns true if an item with the given partition +
         // sort value exists.
-        bool has_row(const std::string& _partition_value,
-                        const std::string& _sort_value) const
+        D_NODISCARD DResult<bool> has_row(
+            const std::string& _partition_value,
+            const std::string& _sort_value) const
         {
-            validate_connected("has_row");
+            DResult<std::optional<item_type>> item =
+                get_row(_partition_value, _sort_value);
 
-            return m_connection->get_item(
-                m_table_name,
-                build_key(_partition_value, _sort_value)).has_value();
+            if (!item)
+            {
+                return internal::fail(std::move(item.error()));
+            }
+
+            return item->has_value();
         }
 
         // =================================================================
@@ -488,49 +526,54 @@ namespace dynamodb {
         //   function: reads a single attribute from the item identified
         // by partition value. Returns an empty optional if the item or
         // attribute does not exist.
-        std::optional<value> get_field(
+        D_NODISCARD DResult<std::optional<value>> get_field(
                 const std::string& _partition_value,
                 const std::string& _field
             ) const
         {
-            validate_connected("get_field");
+            DResult<std::optional<item_type>> item = get_row(_partition_value);
 
-            const auto item = m_connection->get_item(
-                m_table_name,
-                build_key(_partition_value));
-
-            if (!item.has_value())
+            if (!item)
             {
-                return std::nullopt;
+                return internal::fail(std::move(item.error()));
             }
 
-            const auto it = item->find(_field);
-
-            if (it == item->end())
+            if (!item->has_value())
             {
-                return std::nullopt;
+                return std::optional<value>();
             }
 
-            return it->second;
+            const auto it = (*item)->find(_field);
+
+            if (it == (*item)->end())
+            {
+                return std::optional<value>();
+            }
+
+            return std::optional<value>(it->second);
         }
 
         // set_field
         //   function: writes a single attribute into the item identified
         // by partition value via an UpdateItem call.
-        void set_field(const std::string& _partition_value,
-                       const std::string& _field,
-                       const value&       _value)
+        D_NODISCARD DResult<bool> set_field(
+            const std::string& _partition_value,
+            const std::string& _field,
+            const value&       _value)
         {
-            validate_connected("set_field");
+            DResult<void> ready = validate_connected("set_field");
+
+            if (!ready)
+            {
+                return internal::fail(std::move(ready.error()));
+            }
 
             item_type updates;
             updates.emplace(_field, _value);
 
-            m_connection->update_item(m_table_name,
-                                      build_key(_partition_value),
-                                      updates);
-
-            return;
+            return m_connection->update_item(m_table_name,
+                                             build_key(_partition_value),
+                                             updates);
         }
 
         // =================================================================
@@ -538,69 +581,44 @@ namespace dynamodb {
         // =================================================================
 
         // scan_all
-        //   function: reads every item in the table, following the
-        // LastEvaluatedKey cursor across pages. WARNING: a full Scan
+        //   function: reads every item in the table. WARNING: a full Scan
         // consumes read capacity proportional to table size; prefer
-        // query_partition() when the partition is known.
-        std::vector<item_type> scan_all() const
+        // query_partition() when the partition is known. The connection's
+        // scan takes no LastEvaluatedKey to go on from, so a table of more
+        // than one page is a query failure, D_DB_UNSUPPORTED, rather than
+        // the first page read again without end.
+        D_NODISCARD DResult<std::vector<item_type>> scan_all() const
         {
-            validate_connected("scan_all");
+            DResult<void> ready = validate_connected("scan_all");
 
-            std::vector<item_type> result;
-            auto                   page = m_connection->scan(m_table_name);
-
-            while (true)
+            if (!ready)
             {
-                for (auto& item : page.first)
-                {
-                    result.push_back(std::move(item));
-                }
-
-                // no continuation cursor -> final page
-                if (!page.second.has_value())
-                {
-                    break;
-                }
-
-                page = m_connection->scan(m_table_name);
+                return internal::fail(std::move(ready.error()));
             }
 
-            return result;
+            return m_all_items(m_connection->scan(m_table_name), "scan_all");
         }
 
         // query_partition
         //   function: returns the items sharing the given partition key
-        // value, following pagination across pages. Builds a key
-        // condition expression over the partition key attribute.
-        std::vector<item_type> query_partition(
+        // value. Builds a key condition expression over the partition key
+        // attribute; more than one page fails as scan_all's does.
+        D_NODISCARD DResult<std::vector<item_type>> query_partition(
                 const std::string& _partition_value
             ) const
         {
-            validate_connected("query_partition");
+            DResult<void> ready = validate_connected("query_partition");
+
+            if (!ready)
+            {
+                return internal::fail(std::move(ready.error()));
+            }
 
             const std::string condition =
                 m_partition_key + " = " + _partition_value;
 
-            std::vector<item_type> result;
-            auto                   page =
-                m_connection->query(m_table_name, condition);
-
-            while (true)
-            {
-                for (auto& item : page.first)
-                {
-                    result.push_back(std::move(item));
-                }
-
-                if (!page.second.has_value())
-                {
-                    break;
-                }
-
-                page = m_connection->query(m_table_name, condition);
-            }
-
-            return result;
+            return m_all_items(m_connection->query(m_table_name, condition),
+                               "query_partition");
         }
 
         // row_count_remote
@@ -608,9 +626,16 @@ namespace dynamodb {
         // scanning. Expensive on large tables; DynamoDB's item_count in
         // DescribeTable is only updated periodically, so a scan is used
         // here for an exact figure.
-        size_type row_count_remote() const
+        D_NODISCARD DResult<size_type> row_count_remote() const
         {
-            return scan_all().size();
+            DResult<std::vector<item_type>> items = scan_all();
+
+            if (!items)
+            {
+                return internal::fail(std::move(items.error()));
+            }
+
+            return items->size();
         }
 
         // =================================================================
@@ -620,30 +645,39 @@ namespace dynamodb {
         // refresh
         //   function: read-only sync from DynamoDB. Scans the whole
         // table into the in-memory cache, keyed by the composite of the
-        // item's partition (and sort) attribute values.
-        void refresh()
+        // item's partition (and sort) attribute values; on failure the
+        // cache is as it was.
+        D_NODISCARD DResult<void> refresh()
         {
-            validate_connected("refresh");
+            DResult<std::vector<item_type>> items = scan_all();
+
+            if (!items)
+            {
+                return internal::fail(std::move(items.error()));
+            }
 
             m_cache.clear();
 
-            const auto items = scan_all();
-
-            for (const auto& item : items)
+            for (const auto& item : *items)
             {
                 m_cache.emplace(cache_key_for(item), item);
             }
 
-            return;
+            return DResult<void>();
         }
 
         // commit
         //   function: writes all cached items back to DynamoDB. Uses
         // BatchWriteItem, which caps each request at 25 items; the
         // connection's _impl is expected to chunk larger batches.
-        void commit()
+        D_NODISCARD DResult<void> commit()
         {
-            validate_connected("commit");
+            DResult<void> ready = validate_connected("commit");
+
+            if (!ready)
+            {
+                return ready;
+            }
 
             std::vector<item_type> items;
             items.reserve(m_cache.size());
@@ -655,32 +689,48 @@ namespace dynamodb {
 
             if (!items.empty())
             {
-                m_connection->batch_write_item(m_table_name, items);
+                DResult<bool> written =
+                    m_connection->batch_write_item(m_table_name, items);
+
+                if (!written)
+                {
+                    return internal::fail(std::move(written.error()));
+                }
             }
 
-            return;
+            return DResult<void>();
         }
 
         // clear_table
         //   function: deletes every item in the table by scanning and
         // issuing a DeleteItem per item. DESTRUCTIVE. DynamoDB has no
         // TRUNCATE; for very large tables dropping and recreating the
-        // table is cheaper than a per-item delete.
-        void clear_table()
+        // table is cheaper than a per-item delete. A failure stops it,
+        // the items before it deleted and the cache as it was.
+        D_NODISCARD DResult<void> clear_table()
         {
-            validate_connected("clear_table");
+            DResult<std::vector<item_type>> items = scan_all();
 
-            const auto items = scan_all();
-
-            for (const auto& item : items)
+            if (!items)
             {
-                m_connection->delete_item(m_table_name,
-                                          key_from_item(item));
+                return internal::fail(std::move(items.error()));
+            }
+
+            for (const auto& item : *items)
+            {
+                DResult<bool> deleted =
+                    m_connection->delete_item(m_table_name,
+                                              key_from_item(item));
+
+                if (!deleted)
+                {
+                    return internal::fail(std::move(deleted.error()));
+                }
             }
 
             m_cache.clear();
 
-            return;
+            return DResult<void>();
         }
 
         // =================================================================
@@ -749,28 +799,65 @@ namespace dynamodb {
         // =================================================================
 
         // validate_connected
-        //   function: throws if no connection is bound or the bound
-        // connection is not live. Naming and behaviour mirror the
-        // database_table convention so call sites read consistently.
-        void validate_connected(const char* _op) const
+        //   function: a connection failure if no connection is bound or
+        // the bound connection is not live. Naming and behaviour mirror
+        // the database_table convention so call sites read consistently.
+        DResult<void> validate_connected(const char* _op) const
         {
             if (m_connection == nullptr)
             {
-                throw connection_exception(
-                    std::string("dynamodb_table::")
-                    + _op
-                    + ": no connection bound.");
+                return internal::fail(failure_kind::connection,
+                                      0,
+                                      std::string("dynamodb_table::")
+                                      + _op
+                                      + ": no connection bound.");
             }
 
             if (!m_connection->is_connected())
             {
-                throw connection_exception(
-                    std::string("dynamodb_table::")
-                    + _op
-                    + ": connection is not live.");
+                return internal::fail(failure_kind::connection,
+                                      0,
+                                      std::string("dynamodb_table::")
+                                      + _op
+                                      + ": connection is not live.");
             }
 
-            return;
+            return DResult<void>();
+        }
+
+        // m_all_items
+        //   function: the items of a scan's or a query's one page; a
+        // query failure, D_DB_UNSUPPORTED, where the page says more
+        // follow, which the connection cannot ask for.
+        template<typename Page>
+        static DResult<std::vector<item_type>> m_all_items(
+            DResult<Page> _page,
+            const char*   _op)
+        {
+            if (!_page)
+            {
+                return internal::fail(std::move(_page.error()));
+            }
+
+            if (_page->second.has_value())
+            {
+                return internal::fail(failure_kind::query,
+                                      D_DB_UNSUPPORTED,
+                                      std::string("dynamodb_table::")
+                                      + _op
+                                      + ": the result has more than one "
+                                        "page, which the connection cannot "
+                                        "go on to");
+            }
+
+            std::vector<item_type> result;
+
+            for (auto& item : _page->first)
+            {
+                result.push_back(std::move(item));
+            }
+
+            return result;
         }
 
         // value_to_key_string

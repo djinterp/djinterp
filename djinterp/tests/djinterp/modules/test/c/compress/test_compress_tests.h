@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/test/c/compress/test_compress_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 /*
@@ -82,9 +82,10 @@ d_tests_test_compress_is_valid_stream(void);
 //------------------------------------------------------------------------------
 #ifdef DTEST_SPEC_MODE
 
-// d_tests_test_compress_payload_rows
+// dj_internal_tests_test_compress_payload_rows
 //   constant: the payloads block's rows.
-static const struct dj_test_case_spec d_tests_test_compress_payload_rows[] =
+static const struct dj_test_case_spec
+dj_internal_tests_test_compress_payload_rows[] =
 {
     { "d_tests_test_compress_fills",
       "the run, the byte cycle, the prose and the NULs, byte for byte",
@@ -97,9 +98,10 @@ static const struct dj_test_case_spec d_tests_test_compress_payload_rows[] =
       d_tests_test_compress_corpus }
 };
 
-// d_tests_test_compress_verify_rows
+// dj_internal_tests_test_compress_verify_rows
 //   constant: the verification block's rows.
-static const struct dj_test_case_spec d_tests_test_compress_verify_rows[] =
+static const struct dj_test_case_spec
+dj_internal_tests_test_compress_verify_rows[] =
 {
     { "d_tests_test_compress_signatures",
       "store, deflate and brotli pass anything; gzip and zlib need magic",
@@ -121,31 +123,32 @@ static const struct dj_test_case_spec d_tests_test_compress_verify_rows[] =
       d_tests_test_compress_is_valid_stream }
 };
 
-// d_tests_test_compress_blocks
+// dj_internal_tests_test_compress_blocks
 //   constant: the module's blocks.
-static const struct dj_test_block_spec d_tests_test_compress_blocks[] =
+static const struct dj_test_block_spec
+dj_internal_tests_test_compress_blocks[] =
 {
     { "payloads",
       "the fills and the standard corpus",
-      d_tests_test_compress_payload_rows,
-      sizeof(d_tests_test_compress_payload_rows) /
-          sizeof(d_tests_test_compress_payload_rows[0]) },
+      dj_internal_tests_test_compress_payload_rows,
+      sizeof(dj_internal_tests_test_compress_payload_rows) /
+          sizeof(dj_internal_tests_test_compress_payload_rows[0]) },
     { "verify",
       "signatures, the round trip, its verdicts and another module's bytes",
-      d_tests_test_compress_verify_rows,
-      sizeof(d_tests_test_compress_verify_rows) /
-          sizeof(d_tests_test_compress_verify_rows[0]) }
+      dj_internal_tests_test_compress_verify_rows,
+      sizeof(dj_internal_tests_test_compress_verify_rows) /
+          sizeof(dj_internal_tests_test_compress_verify_rows[0]) }
 };
 
-// d_tests_test_compress_module
+// dj_internal_tests_test_compress_module
 //   constant: the module spec.
-static const struct dj_test_module_spec d_tests_test_compress_module =
+static const struct dj_test_module_spec dj_internal_tests_test_compress_module =
 {
     "test_compress",
     "modules/test/c/compress: DTest's C compression helpers",
-    d_tests_test_compress_blocks,
-    sizeof(d_tests_test_compress_blocks) /
-        sizeof(d_tests_test_compress_blocks[0])
+    dj_internal_tests_test_compress_blocks,
+    sizeof(dj_internal_tests_test_compress_blocks) /
+        sizeof(dj_internal_tests_test_compress_blocks[0])
 };
 
 // d_tests_test_compress_spec
@@ -154,7 +157,7 @@ D_STATIC_INLINE
 const struct dj_test_module_spec*
 d_tests_test_compress_spec(void)
 {
-    return &d_tests_test_compress_module;
+    return &dj_internal_tests_test_compress_module;
 }
 
 #endif  // DTEST_SPEC_MODE

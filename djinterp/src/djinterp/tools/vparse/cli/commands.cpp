@@ -700,8 +700,8 @@ std::string run_inputs(
         }
 
         // watched again, to say where it stopped
-        if ( (!each.m_run.m_recognition.m_matched) &&
-             (!saving)                       &&
+        if ( (!each.m_run.m_recognition.m_matched)  &&
+             (!saving)                              &&
              (explain) )
         {
             request.m_trace = true;

@@ -62,12 +62,12 @@ struct dj_internal_mariadb_spelling
     const char*    key;    // without one, on a key column; NULL: as plain
 };
 
-// d_internal_mariadb_spellings
+// dj_internal_mariadb_spellings
 //   table: mariadb_schema.h's mapping, but for DECIMAL's two numbers. A key
 // column cannot be LONGTEXT or LONGBLOB without a prefix length, so it takes
 // a bounded type instead.
 static const struct dj_internal_mariadb_spelling
-d_internal_mariadb_spellings[] =
+dj_internal_mariadb_spellings[] =
 {
     { D_DB_TYPE_BOOLEAN,        NULL, " BOOLEAN", NULL },
     { D_DB_TYPE_INTEGER,        NULL, " INT",     NULL },
@@ -84,19 +84,19 @@ d_internal_mariadb_spellings[] =
     { D_DB_TYPE_UUID,      NULL, " CHAR(36) CHARACTER SET ascii", NULL }
 };
 
-// d_internal_mariadb_sql_types
+// dj_internal_mariadb_sql_types
 //   table: the DATA_TYPE of each type whose default MySQL's information_schema
 // writes as SQL already: numbers, and bit values (b'101').
-static const char* const d_internal_mariadb_sql_types[] =
+static const char* const dj_internal_mariadb_sql_types[] =
 {
     "tinyint", "smallint", "mediumint", "int",    "bigint",
     "decimal", "float",    "double",    "bit",    "year"
 };
 
-// d_internal_mariadb_binary_types
+// dj_internal_mariadb_binary_types
 //   table: the DATA_TYPE of each binary string type, whose default MySQL 8.0
 // writes in hexadecimal (0x7879), which is SQL.
-static const char* const d_internal_mariadb_binary_types[] =
+static const char* const dj_internal_mariadb_binary_types[] =
 {
     "binary", "varbinary", "tinyblob", "blob", "mediumblob", "longblob"
 };
@@ -144,8 +144,8 @@ d_internal_mariadb_append_type(
 {
     const struct dj_internal_db_quoting quoting =
         d_internal_mariadb_quoting(_db);
-    const size_t count = sizeof(d_internal_mariadb_spellings) /
-                         sizeof(d_internal_mariadb_spellings[0]);
+    const size_t count = sizeof(dj_internal_mariadb_spellings) /
+                         sizeof(dj_internal_mariadb_spellings[0]);
 
     // the caller's own spelling wins
     if (_column->type_sql)
@@ -166,7 +166,7 @@ d_internal_mariadb_append_type(
     for (size_t i = 0u; i < count; ++i)
     {
         const struct dj_internal_mariadb_spelling* const spelling =
-            &d_internal_mariadb_spellings[i];
+            &dj_internal_mariadb_spellings[i];
 
         // the type's row: sized, plain, or as a key
         if (spelling->type == _column->type)
@@ -229,8 +229,8 @@ d_internal_mariadb_append_column(
 
     const bool  keyed     = ((flags & (D_DB_COLUMN_PRIMARY_KEY |
                                        D_DB_COLUMN_UNIQUE)) != 0u);
-    const bool  timestamp = ( (!_column->type_sql) &&
-                              (_column->type == D_DB_TYPE_TIMESTAMP) &&
+    const bool  timestamp = ( (!_column->type_sql)                    &&
+                              (_column->type == D_DB_TYPE_TIMESTAMP)  &&
                               (!keyed) );
     const char* dflt      = _column->default_sql;
     enum dj_internal_db_format_status status =
@@ -360,8 +360,8 @@ d_internal_mariadb_build_definition(
 
     // a composite key, as a constraint naming its columns in the key's
     // order
-    for (size_t place = 1u; (status == D_INTERNAL_DB_FORMAT_OK) &&
-                            (keys > 1u) &&
+    for (size_t place = 1u; (status == D_INTERNAL_DB_FORMAT_OK)  &&
+                            (keys > 1u)                          &&
                             (place <= keys);
          ++place)
     {
@@ -465,10 +465,10 @@ bool d_internal_mariadb_needs_quotes(
     const char*              _value
 )
 {
-    const size_t sql_types    = sizeof(d_internal_mariadb_sql_types) /
-                                sizeof(d_internal_mariadb_sql_types[0]);
-    const size_t binary_types = sizeof(d_internal_mariadb_binary_types) /
-                                sizeof(d_internal_mariadb_binary_types[0]);
+    const size_t sql_types    = sizeof(dj_internal_mariadb_sql_types) /
+                                sizeof(dj_internal_mariadb_sql_types[0]);
+    const size_t binary_types = sizeof(dj_internal_mariadb_binary_types) /
+                                sizeof(dj_internal_mariadb_binary_types[0]);
 
     // an expression, marked
     if ( (_extra) &&
@@ -478,9 +478,9 @@ bool d_internal_mariadb_needs_quotes(
     }
 
     // CURRENT_TIMESTAMP, unmarked before 8.0.13
-    if ( (_type)                                              &&
+    if ( (_type)                               &&
          ( (strcmp(_type, "timestamp") == 0) ||
-           (strcmp(_type, "datetime") == 0) )                 &&
+           (strcmp(_type, "datetime") == 0) )  &&
          (strncmp(_value, "CURRENT_TIMESTAMP", 17u) == 0) )
     {
         return false;
@@ -489,12 +489,12 @@ bool d_internal_mariadb_needs_quotes(
     // numbers and bit values; binary values in hexadecimal from 8.0
     return !( (_type) &&
               ( (d_internal_mariadb_listed(_type,
-                                           d_internal_mariadb_sql_types,
+                                           dj_internal_mariadb_sql_types,
                                            sql_types)) ||
-                ( (_db->version >= 80000ul)                         &&
-                  (strncmp(_value, "0x", 2u) == 0)                  &&
+                ( (_db->version >= 80000ul)         &&
+                  (strncmp(_value, "0x", 2u) == 0)  &&
                   (d_internal_mariadb_listed(_type,
-                                             d_internal_mariadb_binary_types,
+                                             dj_internal_mariadb_binary_types,
                                              binary_types)) ) ) );
 }
 
@@ -594,8 +594,8 @@ int d_internal_mariadb_add_column_info(
         ( (_row[3]) &&
           (strcmp(_row[3], "NO") == 0) ),
         ( (_row[4]) &&
-          ( (strstr(_row[4], "VIRTUAL GENERATED"))    ||
-            (strstr(_row[4], "STORED GENERATED"))     ||
+          ( (strstr(_row[4], "VIRTUAL GENERATED"))  ||
+            (strstr(_row[4], "STORED GENERATED"))   ||
             (strstr(_row[4], "PERSISTENT GENERATED")) ) )
     };
     const bool added = ( (_row[0]) &&
@@ -846,11 +846,11 @@ int d_mariadb_create_table(
     struct dj_internal_db_buffer definition = { NULL, 0u, 0u };
 
     // parameter validation
-    if ( (!_db)                                   ||
-         (!d_internal_mariadb_schema_ok(_schema)) ||
-         (!d_internal_mariadb_name_ok(_table))    ||
-         (!_columns)                              ||
-         (_count == 0u)                           ||
+    if ( (!_db)                                    ||
+         (!d_internal_mariadb_schema_ok(_schema))  ||
+         (!d_internal_mariadb_name_ok(_table))     ||
+         (!_columns)                               ||
+         (_count == 0u)                            ||
          ((_flags & ~D_DB_IF_NOT_EXISTS) != 0u) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -891,10 +891,10 @@ int d_mariadb_create_table_sql(
 )
 {
     // parameter validation
-    if ( (!_db)                                     ||
-         (!d_internal_mariadb_schema_ok(_schema))   ||
-         (!d_internal_mariadb_name_ok(_table))      ||
-         (!d_internal_mariadb_name_ok(_definition)) ||
+    if ( (!_db)                                      ||
+         (!d_internal_mariadb_schema_ok(_schema))    ||
+         (!d_internal_mariadb_name_ok(_table))       ||
+         (!d_internal_mariadb_name_ok(_definition))  ||
          ((_flags & ~D_DB_IF_NOT_EXISTS) != 0u) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -919,9 +919,9 @@ int d_mariadb_drop_table(
 )
 {
     // parameter validation
-    if ( (!_db)                                   ||
-         (!d_internal_mariadb_schema_ok(_schema)) ||
-         (!d_internal_mariadb_name_ok(_table))    ||
+    if ( (!_db)                                    ||
+         (!d_internal_mariadb_schema_ok(_schema))  ||
+         (!d_internal_mariadb_name_ok(_table))     ||
          ((_flags & ~D_DB_IF_EXISTS) != 0u) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -951,9 +951,9 @@ int d_mariadb_rename_table(
 )
 {
     // parameter validation
-    if ( (!_db)                                   ||
-         (!d_internal_mariadb_schema_ok(_schema)) ||
-         (!d_internal_mariadb_name_ok(_table))    ||
+    if ( (!_db)                                    ||
+         (!d_internal_mariadb_schema_ok(_schema))  ||
+         (!d_internal_mariadb_name_ok(_table))     ||
          (!d_internal_mariadb_name_ok(_new_name)) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -981,8 +981,8 @@ int d_mariadb_truncate_table(
 )
 {
     // parameter validation
-    if ( (!_db)                                   ||
-         (!d_internal_mariadb_schema_ok(_schema)) ||
+    if ( (!_db)                                    ||
+         (!d_internal_mariadb_schema_ok(_schema))  ||
          (!d_internal_mariadb_name_ok(_table)) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -1007,9 +1007,9 @@ int d_mariadb_count_rows(
 )
 {
     // parameter validation
-    if ( (!_db)                                   ||
-         (!d_internal_mariadb_schema_ok(_schema)) ||
-         (!d_internal_mariadb_name_ok(_table))    ||
+    if ( (!_db)                                    ||
+         (!d_internal_mariadb_schema_ok(_schema))  ||
+         (!d_internal_mariadb_name_ok(_table))     ||
          (!_count) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -1108,10 +1108,10 @@ int d_mariadb_add_column(
     size_t                      keys       = 0u;
 
     // parameter validation
-    if ( (!_db)                                   ||
-         (!d_internal_mariadb_schema_ok(_schema)) ||
-         (!d_internal_mariadb_name_ok(_table))    ||
-         (!_column)                               ||
+    if ( (!_db)                                    ||
+         (!d_internal_mariadb_schema_ok(_schema))  ||
+         (!d_internal_mariadb_name_ok(_table))     ||
+         (!_column)                                ||
          (!d_internal_mariadb_count_keys(_column, 1u, &keys)) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -1153,9 +1153,9 @@ int d_mariadb_add_column_sql(
 )
 {
     // parameter validation
-    if ( (!_db)                                     ||
-         (!d_internal_mariadb_schema_ok(_schema))   ||
-         (!d_internal_mariadb_name_ok(_table))      ||
+    if ( (!_db)                                    ||
+         (!d_internal_mariadb_schema_ok(_schema))  ||
+         (!d_internal_mariadb_name_ok(_table))     ||
          (!d_internal_mariadb_name_ok(_definition)) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -1185,10 +1185,10 @@ int d_mariadb_modify_column(
     size_t                      keys       = 0u;
 
     // parameter validation
-    if ( (!_db)                                   ||
-         (!d_internal_mariadb_schema_ok(_schema)) ||
-         (!d_internal_mariadb_name_ok(_table))    ||
-         (!_column)                               ||
+    if ( (!_db)                                    ||
+         (!d_internal_mariadb_schema_ok(_schema))  ||
+         (!d_internal_mariadb_name_ok(_table))     ||
+         (!_column)                                ||
          (!d_internal_mariadb_count_keys(_column, 1u, &keys)) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -1229,10 +1229,10 @@ int d_mariadb_rename_column(
 )
 {
     // parameter validation
-    if ( (!_db)                                   ||
-         (!d_internal_mariadb_schema_ok(_schema)) ||
-         (!d_internal_mariadb_name_ok(_table))    ||
-         (!d_internal_mariadb_name_ok(_column))   ||
+    if ( (!_db)                                    ||
+         (!d_internal_mariadb_schema_ok(_schema))  ||
+         (!d_internal_mariadb_name_ok(_table))     ||
+         (!d_internal_mariadb_name_ok(_column))    ||
          (!d_internal_mariadb_name_ok(_new_name)) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -1265,9 +1265,9 @@ int d_mariadb_drop_column(
 )
 {
     // parameter validation
-    if ( (!_db)                                   ||
-         (!d_internal_mariadb_schema_ok(_schema)) ||
-         (!d_internal_mariadb_name_ok(_table))    ||
+    if ( (!_db)                                    ||
+         (!d_internal_mariadb_schema_ok(_schema))  ||
+         (!d_internal_mariadb_name_ok(_table))     ||
          (!d_internal_mariadb_name_ok(_column)) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -1300,9 +1300,9 @@ int d_mariadb_list_columns(
     int                         rule = 0;
 
     // parameter validation
-    if ( (!_db)                                   ||
-         (!d_internal_mariadb_schema_ok(_schema)) ||
-         (!d_internal_mariadb_name_ok(_table))    ||
+    if ( (!_db)                                    ||
+         (!d_internal_mariadb_schema_ok(_schema))  ||
+         (!d_internal_mariadb_name_ok(_table))     ||
          (!_columns) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -1401,11 +1401,11 @@ int d_mariadb_create_index(
     bool                                 done = false;
 
     // parameter validation
-    if ( (!_db)                                                ||
-         (!d_internal_mariadb_schema_ok(_schema))              ||
-         (!d_internal_mariadb_name_ok(_index))                 ||
-         (!d_internal_mariadb_name_ok(_table))                 ||
-         (!d_internal_mariadb_name_ok(_columns))               ||
+    if ( (!_db)                                    ||
+         (!d_internal_mariadb_schema_ok(_schema))  ||
+         (!d_internal_mariadb_name_ok(_index))     ||
+         (!d_internal_mariadb_name_ok(_table))     ||
+         (!d_internal_mariadb_name_ok(_columns))   ||
          ((_flags & ~(D_DB_UNIQUE | D_DB_IF_NOT_EXISTS)) != 0u) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -1463,10 +1463,10 @@ int d_mariadb_drop_index(
     bool                                 done = false;
 
     // parameter validation
-    if ( (!_db)                                   ||
-         (!d_internal_mariadb_schema_ok(_schema)) ||
-         (!d_internal_mariadb_name_ok(_index))    ||
-         (!d_internal_mariadb_name_ok(_table))    ||
+    if ( (!_db)                                    ||
+         (!d_internal_mariadb_schema_ok(_schema))  ||
+         (!d_internal_mariadb_name_ok(_index))     ||
+         (!d_internal_mariadb_name_ok(_table))     ||
          ((_flags & ~D_DB_IF_EXISTS) != 0u) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -1587,10 +1587,10 @@ int d_mariadb_create_view(
     bool                                 done = false;
 
     // parameter validation
-    if ( (!_db)                                   ||
-         (!d_internal_mariadb_schema_ok(_schema)) ||
-         (!d_internal_mariadb_name_ok(_view))     ||
-         (!d_internal_mariadb_name_ok(_select))   ||
+    if ( (!_db)                                    ||
+         (!d_internal_mariadb_schema_ok(_schema))  ||
+         (!d_internal_mariadb_name_ok(_view))      ||
+         (!d_internal_mariadb_name_ok(_select))    ||
          ((_flags & ~D_DB_IF_NOT_EXISTS) != 0u) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -1605,12 +1605,12 @@ int d_mariadb_create_view(
     if ( (unless) &&
          (!native) )
     {
-        const int result = d_internal_mariadb_settled(
-            _db,
-            D_INTERNAL_MARIADB_RELATION,
-            &path,
-            false,
-            &done);
+        const int result =
+            d_internal_mariadb_settled(_db,
+                                       D_INTERNAL_MARIADB_RELATION,
+                                       &path,
+                                       false,
+                                       &done);
 
         if ( (result != 0) ||
              (done) )
@@ -1641,9 +1641,9 @@ int d_mariadb_drop_view(
 )
 {
     // parameter validation
-    if ( (!_db)                                   ||
-         (!d_internal_mariadb_schema_ok(_schema)) ||
-         (!d_internal_mariadb_name_ok(_view))     ||
+    if ( (!_db)                                    ||
+         (!d_internal_mariadb_schema_ok(_schema))  ||
+         (!d_internal_mariadb_name_ok(_view))      ||
          ((_flags & ~D_DB_IF_EXISTS) != 0u) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -1740,10 +1740,10 @@ int d_mariadb_create_trigger(
     bool                                 done = false;
 
     // parameter validation
-    if ( (!_db)                                     ||
-         (!d_internal_mariadb_schema_ok(_schema))   ||
-         (!d_internal_mariadb_name_ok(_trigger))    ||
-         (!d_internal_mariadb_name_ok(_definition)) ||
+    if ( (!_db)                                      ||
+         (!d_internal_mariadb_schema_ok(_schema))    ||
+         (!d_internal_mariadb_name_ok(_trigger))     ||
+         (!d_internal_mariadb_name_ok(_definition))  ||
          ((_flags & ~D_DB_IF_NOT_EXISTS) != 0u) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -1760,12 +1760,12 @@ int d_mariadb_create_trigger(
     if ( (unless) &&
          (!native) )
     {
-        const int result = d_internal_mariadb_settled(
-            _db,
-            D_INTERNAL_MARIADB_TRIGGER,
-            &path,
-            false,
-            &done);
+        const int result =
+            d_internal_mariadb_settled(_db,
+                                       D_INTERNAL_MARIADB_TRIGGER,
+                                       &path,
+                                       false,
+                                       &done);
 
         if ( (result != 0) ||
              (done) )
@@ -1796,9 +1796,9 @@ int d_mariadb_drop_trigger(
 )
 {
     // parameter validation
-    if ( (!_db)                                   ||
-         (!d_internal_mariadb_schema_ok(_schema)) ||
-         (!d_internal_mariadb_name_ok(_trigger))  ||
+    if ( (!_db)                                    ||
+         (!d_internal_mariadb_schema_ok(_schema))  ||
+         (!d_internal_mariadb_name_ok(_trigger))   ||
          ((_flags & ~D_DB_IF_EXISTS) != 0u) )
     {
         return D_DB_INVALID_ARGUMENT;

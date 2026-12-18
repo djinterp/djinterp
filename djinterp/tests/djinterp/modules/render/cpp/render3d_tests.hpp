@@ -52,8 +52,8 @@ bool near_vec(
     double      _eps = 1e-9
 )
 {
-    return ( (near(_a[0], _b[0], _eps)) &&
-             (near(_a[1], _b[1], _eps)) &&
+    return ( (near(_a[0], _b[0], _eps))  &&
+             (near(_a[1], _b[1], _eps))  &&
              (near(_a[2], _b[2], _eps)) );
 }
 

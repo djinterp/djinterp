@@ -599,8 +599,8 @@ d_internal_tls_version_digits(
     if (pos < _name.length)
     {
         if ( ( (_name.data[pos] != '.') &&
-               (_name.data[pos] != '_') ) ||
-             (pos + 2 != _name.length) ||
+               (_name.data[pos] != '_') )  ||
+             (pos + 2 != _name.length)     ||
              (!d_net_ascii_is_digit(_name.data[pos + 1])) )
         {
             return false;
@@ -651,10 +651,10 @@ d_tls_version_from_name(
     }
 
     // one separator may follow a prefix
-    if ( (pos > 0) &&
-         (pos < name.length) &&
-         ( (d_net_ascii_lower(name.data[pos]) == 'v') ||
-           (name.data[pos] == ' ')                    ||
+    if ( (pos > 0)            &&
+         (pos < name.length)  &&
+         ( (d_net_ascii_lower(name.data[pos]) == 'v')  ||
+           (name.data[pos] == ' ')                     ||
            (name.data[pos] == '_') ) )
     {
         ++pos;
@@ -1016,8 +1016,8 @@ d_internal_tls_is_label_char(
     char _c
 )
 {
-    return ( (d_net_ascii_is_alnum(_c)) ||
-             (_c == '-')                ||
+    return ( (d_net_ascii_is_alnum(_c))  ||
+             (_c == '-')                 ||
              (_c == '_') );
 }
 
@@ -1036,8 +1036,8 @@ d_internal_tls_name_ok(
     struct dj_pack_text _name
 )
 {
-    return ( (_name.length > 0)                       &&
-             (_name.data[_name.length - 1] != '.')    &&
+    return ( (_name.length > 0)                     &&
+             (_name.data[_name.length - 1] != '.')  &&
              (d_tls_hostname_is_valid(_name)) );
 }
 
@@ -1095,8 +1095,8 @@ d_internal_tls_ipv4_parse(
         unsigned     value = 0;
 
         // up to three digits; a fourth is caught by the separator test
-        while ( (pos < _length)     &&
-                (pos - start < 3)   &&
+        while ( (pos < _length)    &&
+                (pos - start < 3)  &&
                 (d_net_ascii_is_digit(_text[pos])) )
         {
             value = (value * 10u) + (unsigned)(_text[pos] - '0');
@@ -1104,8 +1104,8 @@ d_internal_tls_ipv4_parse(
         }
 
         // a field of digits, at most 255, with no leading zero
-        if ( (pos == start)          ||
-             (value > 255u)          ||
+        if ( (pos == start)  ||
+             (value > 255u)  ||
              ( (pos - start > 1) &&
                (_text[start] == '0') ) )
         {
@@ -1166,8 +1166,8 @@ d_internal_tls_ipv6_group(
     unsigned     value = 0;
 
     // one to four hex digits
-    while ( (_ip->pos < _ip->length)                    &&
-            (_ip->pos - start < 4)                      &&
+    while ( (_ip->pos < _ip->length)  &&
+            (_ip->pos - start < 4)    &&
             (d_net_hex_value(_ip->text[_ip->pos]) >= 0) )
     {
         value = (value << 4) |
@@ -1198,9 +1198,9 @@ d_internal_tls_ipv6_group(
     }
 
     // an empty group, a fifth digit, or a ninth group
-    if ( (_ip->pos == start)                             ||
+    if ( (_ip->pos == start)                              ||
          ( (_ip->pos < _ip->length) &&
-           (d_net_hex_value(_ip->text[_ip->pos]) >= 0) ) ||
+           (d_net_hex_value(_ip->text[_ip->pos]) >= 0) )  ||
          (_ip->count == 8) )
     {
         return false;
@@ -1447,9 +1447,9 @@ d_tls_hostname_is_valid(
         }
 
         // a label of 1 to 63 characters, no hyphen at either end
-        if ( (i == start)                    ||
-             (i - start > D_TLS_LABEL_MAX)   ||
-             (host.data[start] == '-')       ||
+        if ( (i == start)                   ||
+             (i - start > D_TLS_LABEL_MAX)  ||
+             (host.data[start] == '-')      ||
              (host.data[i - 1] == '-') )
         {
             return false;
@@ -1495,8 +1495,8 @@ d_tls_ip_parse(
     bool    parsed                = false;
 
     // parameter validation
-    if ( (!d_internal_tls_text_ok(_text)) ||
-         (_out == NULL)                   ||
+    if ( (!d_internal_tls_text_ok(_text))  ||
+         (_out == NULL)                    ||
          (_out_length == NULL) )
     {
         return D_TLS_ERROR_INVALID_ARGUMENT;
@@ -1618,8 +1618,8 @@ d_tls_hostname_match(
         size_t              skip   = 0;
 
         // a wildcard needs a dotted host, under a suffix of two labels
-        if ( (dot == NULL)                            ||
-             (!d_internal_tls_name_ok(suffix))        ||
+        if ( (dot == NULL)                      ||
+             (!d_internal_tls_name_ok(suffix))  ||
              (d_internal_tls_label_count(suffix) < 2) )
         {
             return false;
@@ -1721,8 +1721,8 @@ d_tls_alpn_is_valid(
     size_t         offset = 0;
 
     // parameter validation, and the bounds on a whole list
-    if ( (!d_internal_tls_bytes_ok(_list)) ||
-         (_list.size < 2)                  ||
+    if ( (!d_internal_tls_bytes_ok(_list))  ||
+         (_list.size < 2)                   ||
          (_list.size > D_TLS_ALPN_LIST_MAX) )
     {
         return false;
@@ -1759,8 +1759,8 @@ d_tls_alpn_contains(
     struct dj_pack_text protocol = { NULL, 0 };
 
     // parameter validation
-    if ( (!d_tls_alpn_is_valid(_list))           ||
-         (!d_internal_tls_text_ok(_protocol))    ||
+    if ( (!d_tls_alpn_is_valid(_list))         ||
+         (!d_internal_tls_text_ok(_protocol))  ||
          (_protocol.length == 0) )
     {
         return false;
@@ -1803,8 +1803,8 @@ d_tls_alpn_encode(
     enum dj_tls_error status = D_TLS_OK;
 
     // parameter validation
-    if ( (_protocols == NULL) ||
-         (_count == 0)        ||
+    if ( (_protocols == NULL)  ||
+         (_count == 0)         ||
          (!d_internal_tls_out_args_ok(_out,
                                       _capacity,
                                       _out_size)) )
@@ -1876,9 +1876,9 @@ d_tls_alpn_next(
     size_t      length = 0;
 
     // parameter validation
-    if ( (!d_internal_tls_bytes_ok(_list)) ||
-         (_offset == NULL)                 ||
-         (_out_protocol == NULL)           ||
+    if ( (!d_internal_tls_bytes_ok(_list))  ||
+         (_offset == NULL)                  ||
+         (_out_protocol == NULL)            ||
          (*_offset > _list.size) )
     {
         return D_TLS_ERROR_INVALID_ARGUMENT;
@@ -1982,8 +1982,8 @@ d_internal_tls_sniff_ssl2(
 )
 {
     // a record of length zero carries no ClientHello
-    if ( (_size >= 2)                  &&
-         ((_data[0] & 0x7Fu) == 0)     &&
+    if ( (_size >= 2)               &&
+         ((_data[0] & 0x7Fu) == 0)  &&
          (_data[1] == 0) )
     {
         return D_TLS_SNIFF_NOT_TLS;
@@ -1995,8 +1995,8 @@ d_internal_tls_sniff_ssl2(
         return D_TLS_SNIFF_NOT_TLS;
     }
 
-    if ( (_size >= 4) &&
-         (_data[3] != 0) &&
+    if ( (_size >= 4)     &&
+         (_data[3] != 0)  &&
          (_data[3] != 3) )
     {
         return D_TLS_SNIFF_NOT_TLS;
@@ -2120,9 +2120,9 @@ d_internal_tls_pem_label_ok(
 
         // separators stand singly, between two label characters
         if ( (separator) &&
-             ( (i == 0)                         ||
-               (i + 1 == _label.length)         ||
-               (_label.data[i + 1] == '-')      ||
+             ( (i == 0)                     ||
+               (i + 1 == _label.length)     ||
+               (_label.data[i + 1] == '-')  ||
                (_label.data[i + 1] == ' ') ) )
         {
             return false;
@@ -2189,14 +2189,14 @@ d_internal_tls_pem_end(
                                              "-----END ");
     const size_t after = end + 9 + _label.length + 5;
 
-    if ( (end == _text.length)                      ||
+    if ( (end == _text.length)                       ||
          (d_internal_tls_find(_text,
                               _body_start,
-                              "-----BEGIN ") < end) ||
-         (after > _text.length)                     ||
+                              "-----BEGIN ") < end)  ||
+         (after > _text.length)                      ||
          (memcmp(_text.data + end + 9,
                  _label.data,
-                 _label.length) != 0)               ||
+                 _label.length) != 0)                ||
          (memcmp(_text.data + end + 9 + _label.length,
                  "-----",
                  5) != 0) )
@@ -2229,9 +2229,9 @@ d_tls_pem_next(
     struct dj_pack_text label       = { NULL, 0 };
 
     // parameter validation
-    if ( (!d_internal_tls_text_ok(_text)) ||
-         (_offset == NULL)                ||
-         (_out == NULL)                   ||
+    if ( (!d_internal_tls_text_ok(_text))  ||
+         (_offset == NULL)                 ||
+         (_out == NULL)                    ||
          (*_offset > _text.length) )
     {
         return D_TLS_ERROR_INVALID_ARGUMENT;
@@ -2486,10 +2486,10 @@ d_tls_fingerprint_parse(
         const int    high = d_net_hex_value(text.data[at]);
         const int    low  = d_net_hex_value(text.data[at + 1]);
 
-        if ( (high < 0)                                  ||
-             (low < 0)                                   ||
-             ( (stride == 3)                          &&
-               (i + 1 < D_TLS_FINGERPRINT_LENGTH)     &&
+        if ( (high < 0)  ||
+             (low < 0)   ||
+             ( (stride == 3)                       &&
+               (i + 1 < D_TLS_FINGERPRINT_LENGTH)  &&
                (text.data[at + 2] != ':') ) )
         {
             return D_TLS_ERROR_MALFORMED;
@@ -2691,10 +2691,10 @@ d_internal_tls_identity_ok(
                                     (key_pem) );
 
     return ( (!( (certificate_file) &&
-                 (certificate_pem) ))     &&
+                 (certificate_pem) ))      &&
              (!( (key_file) &&
-                 (key_pem) ))             &&
-             (has_certificate == has_key) &&
+                 (key_pem) ))              &&
+             (has_certificate == has_key)  &&
              ( (_config->role == D_TLS_ROLE_CLIENT) ||
                (has_certificate) ) );
 }
@@ -2778,14 +2778,14 @@ d_internal_tls_verify_ok(
 )
 {
     const bool verifies    = (_config->verify != D_TLS_VERIFY_NONE);
-    const bool has_anchors = ( (_config->use_system_trust)   ||
-                               (_config->ca_file != NULL)    ||
-                               (_config->ca_path != NULL)    ||
+    const bool has_anchors = ( (_config->use_system_trust)  ||
+                               (_config->ca_file != NULL)   ||
+                               (_config->ca_path != NULL)   ||
                                (_config->ca_pem.length > 0) );
 
     // verification modes, and OPTIONAL being a server's alone
-    if ( ( (_config->verify != D_TLS_VERIFY_NONE)     &&
-           (_config->verify != D_TLS_VERIFY_OPTIONAL) &&
+    if ( ( (_config->verify != D_TLS_VERIFY_NONE)      &&
+           (_config->verify != D_TLS_VERIFY_OPTIONAL)  &&
            (_config->verify != D_TLS_VERIFY_REQUIRED) ) ||
          ( (_config->verify == D_TLS_VERIFY_OPTIONAL) &&
            (_config->role == D_TLS_ROLE_CLIENT) ) )
@@ -2831,9 +2831,9 @@ d_internal_tls_alpn_pins_ok(
     }
 
     // pins fit, pin_only has some, and they only mean something when verifying
-    if ( (_config->pin_count > D_TLS_PINS_MAX)     ||
+    if ( (_config->pin_count > D_TLS_PINS_MAX)  ||
          ( (_config->pin_only) &&
-           (_config->pin_count == 0) )             ||
+           (_config->pin_count == 0) )          ||
          ( (_config->pin_count > 0) &&
            (!verifies) ) )
     {
@@ -2857,10 +2857,10 @@ d_tls_config_validate(
     enum dj_tls_error status = D_TLS_OK;
 
     // parameter validation
-    if ( (_config == NULL)                                  ||
-         (!d_internal_tls_text_ok(_config->ca_pem))         ||
-         (!d_internal_tls_text_ok(_config->certificate_pem)) ||
-         (!d_internal_tls_text_ok(_config->private_key_pem)) ||
+    if ( (_config == NULL)                                    ||
+         (!d_internal_tls_text_ok(_config->ca_pem))           ||
+         (!d_internal_tls_text_ok(_config->certificate_pem))  ||
+         (!d_internal_tls_text_ok(_config->private_key_pem))  ||
          (!d_internal_tls_bytes_ok(_config->alpn)) )
     {
         return D_TLS_ERROR_INVALID_ARGUMENT;
@@ -2880,14 +2880,14 @@ d_tls_config_validate(
     }
 
     // verification, identity, files and ciphers, then ALPN and pins
-    if ( (!d_internal_tls_verify_ok(_config))                       ||
-         (!d_internal_tls_identity_ok(_config))                     ||
-         (!d_internal_tls_path_ok(_config->ca_file))                ||
-         (!d_internal_tls_path_ok(_config->ca_path))                ||
-         (!d_internal_tls_path_ok(_config->certificate_file))       ||
-         (!d_internal_tls_path_ok(_config->private_key_file))       ||
-         (!d_internal_tls_cipher_ok(_config->cipher_list))          ||
-         (!d_internal_tls_cipher_ok(_config->cipher_suites))        ||
+    if ( (!d_internal_tls_verify_ok(_config))                  ||
+         (!d_internal_tls_identity_ok(_config))                ||
+         (!d_internal_tls_path_ok(_config->ca_file))           ||
+         (!d_internal_tls_path_ok(_config->ca_path))           ||
+         (!d_internal_tls_path_ok(_config->certificate_file))  ||
+         (!d_internal_tls_path_ok(_config->private_key_file))  ||
+         (!d_internal_tls_cipher_ok(_config->cipher_list))     ||
+         (!d_internal_tls_cipher_ok(_config->cipher_suites))   ||
          (!d_internal_tls_alpn_pins_ok(_config)) )
     {
         return D_TLS_ERROR_CONFIG;
@@ -2988,13 +2988,13 @@ d_internal_tls_engine_status(
     bool              _may_close
 )
 {
-    if ( (_status == D_TLS_OK)                               ||
+    if ( (_status == D_TLS_OK)                    ||
          ( (d_tls_error_is_formal(_status)) &&
-           (d_tls_error_name(_status) != NULL) )             ||
-         (_status == D_TLS_ERROR_OUT_OF_MEMORY)              ||
-         (_status == D_TLS_ERROR_BACKEND)                    ||
+           (d_tls_error_name(_status) != NULL) )  ||
+         (_status == D_TLS_ERROR_OUT_OF_MEMORY)   ||
+         (_status == D_TLS_ERROR_BACKEND)         ||
          ( (_may_want) &&
-           (_status == D_TLS_ERROR_WANT_READ) )              ||
+           (_status == D_TLS_ERROR_WANT_READ) )   ||
          ( (_may_close) &&
            (_status == D_TLS_ERROR_CLOSED) ) )
     {
@@ -3076,16 +3076,16 @@ d_internal_tls_fit_engine(
     }
 
     // trust anchors: the platform store alone needs an engine that can read it
-    other_anchor = ( (_config->ca_file != NULL) ||
-                     (_config->ca_path != NULL) ||
+    other_anchor = ( (_config->ca_file != NULL)  ||
+                     (_config->ca_path != NULL)  ||
                      (_config->ca_pem.length > 0) );
-    memory_pem   = ( (_config->ca_pem.length > 0)          ||
-                     (_config->certificate_pem.length > 0) ||
+    memory_pem   = ( (_config->ca_pem.length > 0)           ||
+                     (_config->certificate_pem.length > 0)  ||
                      (_config->private_key_pem.length > 0) );
 
-    if ( ( (_plan->verify_chain)                             &&
-           (_config->use_system_trust)                       &&
-           (!other_anchor)                                   &&
+    if ( ( (_plan->verify_chain)        &&
+           (_config->use_system_trust)  &&
+           (!other_anchor)              &&
            ((features & D_TLS_ENGINE_SYSTEM_TRUST) == 0) )   ||
          ( (memory_pem) &&
            ((features & D_TLS_ENGINE_MEMORY_PEM) == 0) ) )
@@ -3100,9 +3100,9 @@ d_internal_tls_fit_engine(
                         (_config->certificate_pem.length > 0) ) ) );
 
     if ( ( (client_auth) &&
-           ((features & D_TLS_ENGINE_CLIENT_AUTH) == 0) )   ||
+           ((features & D_TLS_ENGINE_CLIENT_AUTH) == 0) )  ||
          ( (_plan->offer_alpn) &&
-           ((features & D_TLS_ENGINE_ALPN) == 0) )          ||
+           ((features & D_TLS_ENGINE_ALPN) == 0) )         ||
          ( (_config->keylog != NULL) &&
            ((features & D_TLS_ENGINE_KEYLOG) == 0) ) )
     {
@@ -3110,8 +3110,8 @@ d_internal_tls_fit_engine(
     }
 
     // names and pins are the kernel's to check, with the engine's help
-    if ( ( (_plan->verify_hostname)                         &&
-           (_engine->peer_name == NULL)                     &&
+    if ( ( (_plan->verify_hostname)      &&
+           (_engine->peer_name == NULL)  &&
            ((features & D_TLS_ENGINE_HOSTNAME) == 0) )      ||
          ( (_plan->check_pins) &&
            (_engine->peer_certificate == NULL) ) )
@@ -3150,8 +3150,8 @@ d_tls_context_init(
            0,
            sizeof(*_context));
 
-    if ( (_engine == NULL) ||
-         (_config == NULL) ||
+    if ( (_engine == NULL)  ||
+         (_config == NULL)  ||
          (!d_internal_tls_engine_complete(_engine)) )
     {
         return D_TLS_ERROR_INVALID_ARGUMENT;
@@ -3252,8 +3252,8 @@ d_internal_tls_session_ok(
     const struct dj_tls_session* _session
 )
 {
-    return ( (_session != NULL)          &&
-             (_session->context != NULL) &&
+    return ( (_session != NULL)           &&
+             (_session->context != NULL)  &&
              (_session->context->engine != NULL) );
 }
 
@@ -3393,8 +3393,8 @@ d_internal_tls_lost(
     enum dj_net_error _error
 )
 {
-    return ( (_error == D_NET_ERROR_CLOSED)             ||
-             (_error == D_NET_ERROR_CONNECTION_RESET)   ||
+    return ( (_error == D_NET_ERROR_CLOSED)            ||
+             (_error == D_NET_ERROR_CONNECTION_RESET)  ||
              (_error == D_NET_ERROR_CONNECTION_ABORTED) )
            ? D_TLS_ERROR_CLOSED
            : D_TLS_ERROR_TRANSPORT;
@@ -3804,8 +3804,8 @@ d_internal_tls_peer_present(
     }
 
     present = ( (engine->peer_certificate(_session->handle,
-                                          &der)) &&
-                (der.data != NULL)               &&
+                                          &der))  &&
+                (der.data != NULL)                &&
                 (der.size > 0) );
 
     if ( (present) &&
@@ -3853,8 +3853,8 @@ d_internal_tls_peer_verdict(
 
     // an engine without peer_name checked the name itself, as context
     // creation required; one with it is checked here as well
-    if ( (plan->verify_hostname)            &&
-         (engine->peer_name != NULL)        &&
+    if ( (plan->verify_hostname)      &&
+         (engine->peer_name != NULL)  &&
          (!d_internal_tls_names_match(_session)) )
     {
         verify |= D_TLS_VERIFY_FLAG_HOSTNAME_MISMATCH;
@@ -3889,8 +3889,8 @@ d_internal_tls_check_peer(
     d_internal_tls_capture(_session);
 
     // the version window, which a correct engine never breaches
-    if ( (!d_tls_version_is_known(info->version))              ||
-         ((int)info->version < (int)plan->min_version)         ||
+    if ( (!d_tls_version_is_known(info->version))       ||
+         ((int)info->version < (int)plan->min_version)  ||
          ((int)info->version > (int)plan->max_version) )
     {
         return D_TLS_ERROR_HANDSHAKE;
@@ -4326,9 +4326,9 @@ d_tls_session_init(
 
     d_internal_tls_session_clear(_session);
 
-    if ( (_context == NULL)                          ||
-         (_context->engine == NULL)                  ||
-         (!d_net_connection_is_complete(_transport)) ||
+    if ( (_context == NULL)                           ||
+         (_context->engine == NULL)                   ||
+         (!d_net_connection_is_complete(_transport))  ||
          (!d_internal_tls_text_ok(_host)) )
     {
         return D_TLS_ERROR_INVALID_ARGUMENT;
@@ -4390,12 +4390,12 @@ d_tls_session_resume(
 )
 {
     // parameter validation
-    if ( (_session == NULL)                                  ||
-         (_from == NULL)                                     ||
-         (_session->context == NULL)                         ||
-         (_session->context != _from->context)               ||
-         (_session->context->plan.role == D_TLS_ROLE_SERVER) ||
-         (_session->state != D_TLS_STATE_IDLE)               ||
+    if ( (_session == NULL)                                   ||
+         (_from == NULL)                                      ||
+         (_session->context == NULL)                          ||
+         (_session->context != _from->context)                ||
+         (_session->context->plan.role == D_TLS_ROLE_SERVER)  ||
+         (_session->state != D_TLS_STATE_IDLE)                ||
          (_from->state != D_TLS_STATE_ESTABLISHED) )
     {
         return D_TLS_ERROR_INVALID_ARGUMENT;
@@ -4498,9 +4498,9 @@ d_tls_session_read(
     enum dj_tls_error status = D_TLS_OK;
 
     // parameter validation
-    if ( (!d_internal_tls_session_ok(_session)) ||
-         (_buffer == NULL)                      ||
-         (_capacity == 0)                       ||
+    if ( (!d_internal_tls_session_ok(_session))  ||
+         (_buffer == NULL)                       ||
+         (_capacity == 0)                        ||
          (_out_read == NULL) )
     {
         return D_TLS_ERROR_INVALID_ARGUMENT;
@@ -4557,9 +4557,9 @@ d_tls_session_write(
     enum dj_tls_error status = D_TLS_OK;
 
     // parameter validation
-    if ( (!d_internal_tls_session_ok(_session)) ||
-         (_data == NULL)                        ||
-         (_size == 0)                           ||
+    if ( (!d_internal_tls_session_ok(_session))  ||
+         (_data == NULL)                         ||
+         (_size == 0)                            ||
          (_out_written == NULL) )
     {
         return D_TLS_ERROR_INVALID_ARGUMENT;
@@ -5022,9 +5022,9 @@ d_internal_tls_view_is_open(
     const struct dj_tls_session* const session =
         (const struct dj_tls_session*)_connection;
 
-    return ( (d_internal_tls_session_ok(session))            &&
-             (!session->view_closed)                         &&
-             (session->state != D_TLS_STATE_FAILED)          &&
+    return ( (d_internal_tls_session_ok(session))    &&
+             (!session->view_closed)                 &&
+             (session->state != D_TLS_STATE_FAILED)  &&
              (session->state != D_TLS_STATE_CLOSED) );
 }
 

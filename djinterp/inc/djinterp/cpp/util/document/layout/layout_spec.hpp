@@ -34,13 +34,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/cpp/util/document/layout/layout_spec.hpp
 * link(s):   ch-synthesis.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.22
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 #ifndef DJINTERP_UTIL_DOCUMENT_LAYOUT_SPEC_HPP
@@ -100,8 +100,7 @@ struct DSpecNode
      * @param[in] _children  its children.
      * @return the spec.
      */
-    D_NODISCARD
-    static
+    D_NODISCARD static
     DSpecNode branch(
         const OpId&            _op,
         DDocAttributes         _bag,
@@ -124,8 +123,7 @@ struct DSpecNode
      * @param[in] _bag   its hints.
      * @return the spec.
      */
-    D_NODISCARD
-    static
+    D_NODISCARD static
     DSpecNode leaf(
         const Atom&    _atom,
         DDocAttributes _bag = DDocAttributes()

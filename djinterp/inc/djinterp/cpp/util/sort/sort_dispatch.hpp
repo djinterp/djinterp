@@ -64,7 +64,7 @@
 * path:      /inc/djinterp/cpp/util/sort/sort_dispatch.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.22
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 /*
@@ -146,8 +146,7 @@ enum class DSortAlgorithm : re_std::uint8_t
 //   struct: the empty base every algorithm tag inherits, so is_sort_tag can
 // recognise one.
 struct DSortTagBase
-{
-};
+{};
 
 // D_INTERNAL_SORT_TAG
 //   macro: defines the tag TAG for the algorithm whose entry point is ENTRY,
@@ -231,8 +230,7 @@ D_INTERNAL_SORT_TAG(DHeapSortTag,
 // tag and has no apply(); DSorter<DDynamicAlgorithm> holds a DSortAlgorithm
 // and resolves it through the switch of section 4.
 struct DDynamicAlgorithm
-{
-};
+{};
 
 // DDefaultSortTag
 //   type: the algorithm a caller gets by not naming one.  Quicksort: median-
@@ -245,8 +243,7 @@ typedef DQuickSortTag DDefaultSortTag;
 template<typename Type>
 struct is_sort_tag
     : std::is_base_of<DSortTagBase, Type>
-{
-};
+{};
 
 
 //==============================================================================

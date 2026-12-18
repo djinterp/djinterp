@@ -31,13 +31,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it; below C++17 it is empty.
+*   None: no knob of its own changes it. Below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/iterator/hierarchical_iterator_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.24
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -475,8 +475,7 @@ enum class DTraversalCapability : re_std::uint8_t
     leaf_only   = 0x10
 };
 
-inline
-constexpr
+inline constexpr
 DTraversalCapability
 operator|(
     DTraversalCapability _a,
@@ -665,10 +664,9 @@ template<typename Type>
 struct supports_pre_order
 {
     static constexpr bool value =
-        has_traversal(
-            container_traversal_capabilities_v<
-                Type>,
-            DTraversalCapability::pre_order);
+        has_traversal(container_traversal_capabilities_v<
+                          Type>,
+                      DTraversalCapability::pre_order);
 };
 
 template<typename Type>
@@ -680,10 +678,9 @@ template<typename Type>
 struct supports_level_order
 {
     static constexpr bool value =
-        has_traversal(
-            container_traversal_capabilities_v<
-                Type>,
-            DTraversalCapability::level_order);
+        has_traversal(container_traversal_capabilities_v<
+                          Type>,
+                      DTraversalCapability::level_order);
 };
 
 template<typename Type>

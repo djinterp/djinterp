@@ -24,15 +24,16 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own. It includes cfg_crypto.h, whose D_CFG_CRYPTO_BACKEND
-* gives D_CRYPTO_BACKEND_DEFAULT its meaning. Built shared, the library
-* defines D_CRYPTO_SHARED, and D_CRYPTO_BUILDING for its own sources.
+*   None: no knob of its own changes it. It includes cfg_crypto.h, whose
+* D_CFG_CRYPTO_BACKEND gives D_CRYPTO_BACKEND_DEFAULT its meaning. Built shared,
+* the library defines D_CRYPTO_SHARED, and D_CRYPTO_BUILDING for its own
+* sources.
 *
 *
 * path:      /inc/djinterp/modules/crypto/c/crypto_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.04
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

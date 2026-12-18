@@ -75,7 +75,7 @@
 * path:      /inc/djinterp/modules/test/cpp/test_pack.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.25
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -357,8 +357,7 @@ NS_END  // internal
  * @param[in] _opts  the options.
  * @return `true` when pack is not none.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 bool
 pack_enabled(
     const DTestOptionSet& _opts
@@ -377,8 +376,7 @@ pack_enabled(
  * @param[in] _codec  the codec.
  * @return `true` when it is available.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 bool
 report_codec_available(
     DTestCompressor _codec
@@ -419,8 +417,7 @@ report_codec_available(
  * @param[in] _format  the format.
  * @return `true` when it can.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 bool
 report_format_available(
     DTestArchiveFormat _format
@@ -472,8 +469,7 @@ report_format_available(
  *
  * It does no file I/O.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 status
 pack_report(
     const DTestOptionSet& _opts,

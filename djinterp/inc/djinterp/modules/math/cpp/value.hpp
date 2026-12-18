@@ -69,15 +69,15 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own: it compiles at every level from C++98; inline_value is
-* constexpr from C++14 and value from C++20. value.h's
+*   None: no knob of its own changes it. It compiles at every level from C++98;
+* inline_value is constexpr from C++14 and value from C++20. value.h's
 * D_CFG_MATH_VALUE_ATOMIC_HOLDERS reaches its boxes.
 *
 *
 * path:      /inc/djinterp/modules/math/cpp/value.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -1551,8 +1551,8 @@ NS_INTERNAL
                 return Value(D_MATH_VALUE_ERROR_DOMAIN);
             }
 
-            if ( (_x.to(exact)) &&
-                 (value_whole_root(exact.num, num_root)) &&
+            if ( (_x.to(exact))                           &&
+                 (value_whole_root(exact.num, num_root))  &&
                  (value_whole_root(exact.den, den_root)) )
             {
                 return Value::ratio(num_root, den_root);
@@ -1897,8 +1897,8 @@ number_modulus_squared(
     long double nearest = 0.0L;
 
     // a boxed number of no real value: the modulus of its square
-    if ( (_x.kind() == D_MATH_VALUE_BOXED) &&
-         (_x.is_number())                  &&
+    if ( (_x.kind() == D_MATH_VALUE_BOXED)  &&
+         (_x.is_number())                   &&
          (!_x.to(nearest)) )
     {
         return abs(_x * _x);

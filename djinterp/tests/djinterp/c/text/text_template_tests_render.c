@@ -404,15 +404,15 @@ d_tests_text_template_render(
            _is_last, and "item" - the exact output depends
            on key ordering; verify call succeeds and output
            contains the domain values */
-        test_list_binding = ( (err == D_TEXT_TEMPLATE_SUCCESS) &&
+        test_list_binding = ( (err == D_TEXT_TEMPLATE_SUCCESS)  &&
                               (d_strcontains(buf,
                                              d_strnlen(buf,
                                                        sizeof(buf)),
-                                             "a"))             &&
+                                             "a"))              &&
                               (d_strcontains(buf,
                                              d_strnlen(buf,
                                                        sizeof(buf)),
-                                             "b"))             &&
+                                             "b"))              &&
                               (d_strcontains(buf,
                                              d_strnlen(buf,
                                                        sizeof(buf)),
@@ -602,8 +602,8 @@ d_tests_text_template_render_alloc(
         err = d_text_template_render_alloc(tmpl,
                                            "Hello %WHO%",
                                            &result);
-        test_correct = ( (err == D_TEXT_TEMPLATE_SUCCESS) &&
-                         (result != NULL)                 &&
+        test_correct = ( (err == D_TEXT_TEMPLATE_SUCCESS)  &&
+                         (result != NULL)                  &&
                          (d_strequals(result,
                                       d_strnlen(result,
                                                 256),
@@ -636,8 +636,8 @@ d_tests_text_template_render_alloc(
         err = d_text_template_render_alloc(tmpl,
                                            "",
                                            &result);
-        test_empty = ( (err == D_TEXT_TEMPLATE_SUCCESS) &&
-                       (result != NULL)                 &&
+        test_empty = ( (err == D_TEXT_TEMPLATE_SUCCESS)  &&
+                       (result != NULL)                  &&
                        (result[0] == '\0') );
         if (result)
         {
@@ -659,8 +659,8 @@ d_tests_text_template_render_alloc(
         err = d_text_template_render_alloc(tmpl,
                                            "abc",
                                            &result);
-        test_no_match = ( (err == D_TEXT_TEMPLATE_SUCCESS) &&
-                          (result != NULL)                 &&
+        test_no_match = ( (err == D_TEXT_TEMPLATE_SUCCESS)  &&
+                          (result != NULL)                  &&
                           (d_strequals(result,
                                        d_strnlen(result,
                                                  256),
@@ -692,8 +692,8 @@ d_tests_text_template_render_alloc(
         err = d_text_template_render_alloc(tmpl,
                                            "a%X%b",
                                            &result);
-        test_expansion = ( (err == D_TEXT_TEMPLATE_SUCCESS) &&
-                           (result != NULL)                 &&
+        test_expansion = ( (err == D_TEXT_TEMPLATE_SUCCESS)  &&
+                           (result != NULL)                  &&
                            (d_strequals(result,
                                         d_strnlen(result,
                                                   256),
@@ -719,8 +719,8 @@ d_tests_text_template_render_alloc(
         err = d_text_template_render_alloc(tmpl,
                                            "a%LONGKEYNAME%b",
                                            &result);
-        test_contraction = ( (err == D_TEXT_TEMPLATE_SUCCESS) &&
-                             (result != NULL)                 &&
+        test_contraction = ( (err == D_TEXT_TEMPLATE_SUCCESS)  &&
+                             (result != NULL)                  &&
                              (d_strequals(result,
                                           d_strnlen(result,
                                                     256),
@@ -761,8 +761,8 @@ d_tests_text_template_render_alloc(
         err = d_text_template_render_alloc(tmpl,
                                            "out=%FN%",
                                            &result);
-        test_fn_alloc = ( (err == D_TEXT_TEMPLATE_SUCCESS) &&
-                          (result != NULL)                 &&
+        test_fn_alloc = ( (err == D_TEXT_TEMPLATE_SUCCESS)  &&
+                          (result != NULL)                  &&
                           (d_strequals(result,
                                        d_strnlen(result,
                                                  256),
@@ -803,8 +803,8 @@ d_tests_text_template_render_alloc(
                                            "%K00%-%K31%-%K32%-%K39%",
                                            &result);
         test_many = ( (test_many)                       &&
-                      (err == D_TEXT_TEMPLATE_SUCCESS) &&
-                      (result != NULL)                 &&
+                      (err == D_TEXT_TEMPLATE_SUCCESS)  &&
+                      (result != NULL)                  &&
                       (d_strequals(result,
                                    d_strnlen(result,
                                              256),
@@ -1135,8 +1135,8 @@ d_tests_text_template_render_nested(
     child      = d_text_template_new();
     grandchild = d_text_template_new();
     test_two_level = false;
-    if ( (parent) &&
-         (child)  &&
+    if ( (parent)  &&
+         (child)   &&
          (grandchild) )
     {
         d_text_template_bind_string(grandchild,

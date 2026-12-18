@@ -454,8 +454,8 @@ d_tests_text_buffer_to_upper(
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "to_upper_noop_content",
-                                   ( (buffer->data[0] == 'A') &&
-                                     (buffer->data[1] == 'B') &&
+                                   ( (buffer->data[0] == 'A')  &&
+                                     (buffer->data[1] == 'B')  &&
                                      (buffer->data[2] == 'C') ),
                                    "Content should remain 'ABC'");
 
@@ -529,10 +529,10 @@ d_tests_text_buffer_to_lower(
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "to_lower_mixed",
-                                   ( (buffer->data[0] == 'h') &&
-                                     (buffer->data[1] == 'e') &&
-                                     (buffer->data[2] == 'l') &&
-                                     (buffer->data[3] == 'l') &&
+                                   ( (buffer->data[0] == 'h')  &&
+                                     (buffer->data[1] == 'e')  &&
+                                     (buffer->data[2] == 'l')  &&
+                                     (buffer->data[3] == 'l')  &&
                                      (buffer->data[4] == 'o') ),
                                    "Mixed case should all become lowercase");
 

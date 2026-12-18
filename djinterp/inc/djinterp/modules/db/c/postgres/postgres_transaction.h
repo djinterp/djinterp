@@ -118,9 +118,11 @@ int d_postgres_begin_transaction(
     struct pg_conn*                   _db,
     enum dj_postgres_transaction_mode _mode
 ) D_NOTHROW;
+
 int d_postgres_commit(
     struct pg_conn* _db
 ) D_NOTHROW;
+
 int d_postgres_rollback(
     struct pg_conn* _db
 ) D_NOTHROW;
@@ -150,9 +152,11 @@ enum dj_postgres_transaction_state
 bool d_postgres_in_transaction(
     const struct pg_conn* _db
 ) D_NOTHROW;
+
 bool d_postgres_in_failed_transaction(
     const struct pg_conn* _db
 ) D_NOTHROW;
+
 // the state - every state libpq knows, as above; D_POSTGRES_STATE_UNKNOWN
 // for NULL
 enum dj_postgres_transaction_state d_postgres_transaction_status(
@@ -176,10 +180,12 @@ int d_postgres_create_savepoint(
     struct pg_conn* _db,
     const char*     _name
 ) D_NOTHROW;
+
 int d_postgres_release_savepoint(
     struct pg_conn* _db,
     const char*     _name
 ) D_NOTHROW;
+
 int d_postgres_rollback_to_savepoint(
     struct pg_conn* _db,
     const char*     _name

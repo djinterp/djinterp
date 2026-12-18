@@ -136,8 +136,8 @@ d_tests_vector_free_deep(
         ptr2 = malloc(200);
         ptr3 = malloc(300);
 
-        if ( (ptr1) &&
-             (ptr2) &&
+        if ( (ptr1)  &&
+             (ptr2)  &&
              (ptr3) )
         {
             d_vector_push_back(vec,

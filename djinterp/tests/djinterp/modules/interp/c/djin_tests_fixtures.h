@@ -15,26 +15,30 @@
 #ifndef DJINTERP_TESTS_INTERP_DJIN_TESTS_FIXTURES_H
 #define DJINTERP_TESTS_INTERP_DJIN_TESTS_FIXTURES_H 1
 
+// std
+#include <stdbool.h>  // bool
 // djinterp
 #include "./djin_tests.h"  // the suite, and djin.h
+// re_std
+#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
 
 
-// d_tests_djin_room
+// dj_tests_djin_room
 //   struct: the room one test frame needs.
-D_OPTION_ENV_DECLARE(d_tests_djin_room,
+D_OPTION_ENV_DECLARE(dj_tests_djin_room,
                      16,
                      8,
                      256);
 
 // the rows of the djin "awk" (four) and of the frame "printer" (one)
-extern const struct dj_option_env_var d_tests_djin_awk_rows[4];
-extern const struct dj_option_env_var d_tests_djin_printer_rows[1];
+extern const struct dj_option_env_var dj_tests_djin_awk_rows[4];
+extern const struct dj_option_env_var dj_tests_djin_printer_rows[1];
 
 // the program's own command names, ending in a null
-extern const char* const d_tests_djin_reserved[];
+extern const char* const dj_tests_djin_reserved[];
 
 // the djin "awk"'s two commands
-extern const struct dj_djin_command d_tests_djin_awk_commands[2];
+extern const struct dj_djin_command dj_tests_djin_awk_commands[2];
 
 /**
  * @brief Makes a frame named `_name` in `_room`, declaring `_rows`.
@@ -49,7 +53,7 @@ extern const struct dj_djin_command d_tests_djin_awk_commands[2];
 bool
 d_tests_djin_frame_make(
     struct dj_option_env*           _frame,
-    struct d_tests_djin_room*       _room,
+    struct dj_tests_djin_room*      _room,
     const char*                     _name,
     const struct dj_option_env_var* _rows,
     uint32_t                        _count

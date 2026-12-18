@@ -45,17 +45,19 @@
 *
 * OPTIONS
 * -------
-*   None: these are values to read.
+*   None: nothing in this header is chosen at run time. These are values to
+* read.
 *
 * CONFIGURATION
 * -------------
-*   None of its own: which libraries a build has is env_pdf.h's detection.
+*   None: no knob of its own changes it. Which libraries a build has is
+* env_pdf.h's detection.
 *
 *
 * path:      /inc/djinterp/c/util/pdf/pdf_backend.h
 * link(s):   ch-pdf.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.09
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

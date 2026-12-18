@@ -160,8 +160,8 @@ bool tests_protocol_layering()
     const bool int_functor = ::djinterp::is_functor< int >::value;             // false
     const bool int_comonad = ::djinterp::is_comonad< int >::value;             // false
 
-    return ( opt_functor && (!opt_comonad) &&
-             cof_functor && cof_comonad &&
+    return ( opt_functor && (!opt_comonad)  &&
+             cof_functor && cof_comonad     &&
              (!int_functor) && (!int_comonad) );
 }
 

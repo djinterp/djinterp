@@ -65,7 +65,7 @@
 * path:      /inc/djinterp/modules/net/c/tls/tls.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -507,8 +507,8 @@ enum dj_tls_content_type
 // 3.3.2
 // dj_tls_alert
 //   enum: alert descriptions (RFC 9846 section 6). Values retired by TLS 1.3
-// are kept, since a TLS 1.2 peer may still send them; they are marked below.
-// Values: tls_codes.h, 3.
+// are kept, since a TLS 1.2 peer may still send them; tls_codes.h, 3, where
+// the values are, marks them.
 enum dj_tls_alert
 {
     D_TLS_ALERT_CLOSE_NOTIFY             = D_TLS_ALERT_CLOSE_NOTIFY_V,

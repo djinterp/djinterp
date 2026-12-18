@@ -86,8 +86,8 @@ int d_postgres_create_database(
 )
 {
     // parameter validation
-    if ( (!_db)                                  ||
-         (!d_internal_postgres_name_ok(_name))   ||
+    if ( (!_db)                                 ||
+         (!d_internal_postgres_name_ok(_name))  ||
          ((_flags & ~D_DB_IF_NOT_EXISTS) != 0u) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -116,8 +116,8 @@ int d_postgres_drop_database(
 )
 {
     // parameter validation
-    if ( (!_db)                                                ||
-         (!d_internal_postgres_name_ok(_name))                 ||
+    if ( (!_db)                                 ||
+         (!d_internal_postgres_name_ok(_name))  ||
          ((_flags & ~(D_DB_IF_EXISTS | D_POSTGRES_FORCE)) != 0u) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -228,8 +228,8 @@ int d_postgres_create_schema(
 )
 {
     // parameter validation
-    if ( (!_db)                                  ||
-         (!d_internal_postgres_name_ok(_name))   ||
+    if ( (!_db)                                 ||
+         (!d_internal_postgres_name_ok(_name))  ||
          ((_flags & ~D_DB_IF_NOT_EXISTS) != 0u) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -256,8 +256,8 @@ int d_postgres_drop_schema(
 )
 {
     // parameter validation
-    if ( (!_db)                                                  ||
-         (!d_internal_postgres_name_ok(_name))                   ||
+    if ( (!_db)                                 ||
+         (!d_internal_postgres_name_ok(_name))  ||
          ((_flags & ~(D_DB_IF_EXISTS | D_POSTGRES_CASCADE)) != 0u) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -313,10 +313,10 @@ int d_postgres_current_schema(
         return D_DB_INVALID_ARGUMENT;
     }
 
-    const int result = d_internal_postgres_query(
-                           _db,
-                           &name,
-                           "SELECT pg_catalog.current_schema()");
+    const int result =
+        d_internal_postgres_query(_db,
+                                  &name,
+                                  "SELECT pg_catalog.current_schema()");
 
     // a failure, or no schema
     if (result != 0)
@@ -433,8 +433,8 @@ int d_postgres_drop_extension(
 )
 {
     // parameter validation
-    if ( (!_db)                                                  ||
-         (!d_internal_postgres_name_ok(_name))                   ||
+    if ( (!_db)                                 ||
+         (!d_internal_postgres_name_ok(_name))  ||
          ((_flags & ~(D_DB_IF_EXISTS | D_POSTGRES_CASCADE)) != 0u) )
     {
         return D_DB_INVALID_ARGUMENT;

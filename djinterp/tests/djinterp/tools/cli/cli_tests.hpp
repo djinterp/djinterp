@@ -41,10 +41,6 @@
 /**
  * @brief Sets the directory the probe modules were built in.
  *
- * @note The directory given is made absolute while the working directory is
- *       still the one it was given from, as the C suite makes it; the runner's
- *       own is its file's name cut off.
- *
  * @param[in] _directory  the directory; NULL for the runner's own.
  */
 void
@@ -56,10 +52,6 @@ d_tests_cli_cpp_modules(
  * @brief Tests the program: its commands, their work run and its status passed
  *        on.
  *
- * @note A program made, its commands' work run and its status passed on; the
- *       command the run reached and its path; output to streams; and the root's
- *       help, the kit's.
- *
  * @return whether every check held.
  */
 bool
@@ -67,10 +59,6 @@ d_tests_cli_cpp_program();
 
 /**
  * @brief Tests parse_or_exit and dispatch, apart.
- *
- * @note parse_or_exit and dispatch, apart: a parse that goes on leaves the
- *       status alone, and dispatch runs the work; one that asks for help ends
- *       the run with 0 and the help on the output, a stream here.
  *
  * @return whether every check held.
  */
@@ -117,10 +105,6 @@ d_tests_cli_cpp_lambdas();
 
 /**
  * @brief Tests a module's program, made from its host.
- *
- * @note A program made from its host: named and versioned as the host, its
- *       usage under the host's command, its verbosity counting from the host's
- *       and its colour the host's until its own `--color`.
  *
  * @return whether every check held.
  */
@@ -169,11 +153,6 @@ d_tests_cli_cpp_plugins();
 
 /**
  * @brief Tests the version.
- *
- * @note A program and a module's program each carry the build their constructor
- *       was compiled in, with nothing asked of them; add_build's line is said
- *       before the kit's, a key it refuses refused with the C call's status;
- *       and a module's program names its host's file and its own.
  *
  * @return whether every check held.
  */

@@ -73,8 +73,8 @@ int64_t d_internal_mongodb_number_at(
     bson_iter_t top;
     bson_iter_t found;
 
-    return ( (bson_iter_init(&top, _document))                    &&
-             (bson_iter_find_descendant(&top, _path, &found))     &&
+    return ( (bson_iter_init(&top, _document))                 &&
+             (bson_iter_find_descendant(&top, _path, &found))  &&
              (BSON_ITER_HOLDS_NUMBER(&found)) )
                ? bson_iter_as_int64(&found)
                : 0;
@@ -101,8 +101,8 @@ int64_t d_internal_mongodb_upserts(
     _id->found = false;
 
     // each entry of upserted, {index, _id}
-    if ( (bson_iter_init_find(&field, _reply, "upserted")) &&
-         (BSON_ITER_HOLDS_ARRAY(&field))                   &&
+    if ( (bson_iter_init_find(&field, _reply, "upserted"))  &&
+         (BSON_ITER_HOLDS_ARRAY(&field))                    &&
          (bson_iter_recurse(&field, &entry)) )
     {
         while (bson_iter_next(&entry))
@@ -111,8 +111,8 @@ int64_t d_internal_mongodb_upserts(
 
             ++count;
 
-            if ( (BSON_ITER_HOLDS_DOCUMENT(&entry))     &&
-                 (bson_iter_recurse(&entry, &id))       &&
+            if ( (BSON_ITER_HOLDS_DOCUMENT(&entry))  &&
+                 (bson_iter_recurse(&entry, &id))    &&
                  (bson_iter_find(&id, "_id")) )
             {
                 _id->value = *bson_iter_value(&id);
@@ -308,7 +308,7 @@ int d_internal_mongodb_after(
 )
 {
     struct dj_mongodb_write_counts      counts = { 0, 0, 0, 0, 0 };
-    struct dj_internal_mongodb_found_id id;
+    struct dj_internal_mongodb_found_id id;  // filled before it is read
     const bool                         writes =
         d_internal_mongodb_command_counts(_command, _reply, &counts, &id);
 
@@ -491,10 +491,10 @@ int d_internal_mongodb_rows_of(
         mongoc_cursor_destroy(cursor);
     }
     else if ( (result == 0) &&
-              ( (!d_internal_mongodb_rows_column(&builder, false))       ||
+              ( (!d_internal_mongodb_rows_column(&builder, false))  ||
                 (!d_internal_mongodb_rows_document(&builder,
                                                    &reply,
-                                                   _db->format))         ||
+                                                   _db->format))    ||
                 (!d_internal_db_rows_finish(&builder, _rows)) ) )
     {
         d_internal_db_rows_release(&builder);

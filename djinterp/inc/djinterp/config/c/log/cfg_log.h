@@ -474,8 +474,8 @@ TABLE OF CONTENTS
     #error "D_CFG_LOG_BODY_MAX >= 16, _TEMPLATE_OPS >= 4, _TEXT_ROOM >= 64"
 #endif
 
-#if ( (D_CFG_LOG_FORMATS < 1) || (D_CFG_LOG_FORMATS > 0x7) ||                 \
-      (D_CFG_LOG_FORMAT < 0) || (D_CFG_LOG_FORMAT > 2) ||                     \
+#if ( (D_CFG_LOG_FORMATS < 1) || (D_CFG_LOG_FORMATS > 0x7)  ||                \
+      (D_CFG_LOG_FORMAT < 0) || (D_CFG_LOG_FORMAT > 2)      ||                \
       (((D_CFG_LOG_FORMATS >> D_CFG_LOG_FORMAT) & 1) == 0) )
     #error "D_CFG_LOG_FORMATS is a mask of 3 bits; D_CFG_LOG_FORMAT one built"
 #endif

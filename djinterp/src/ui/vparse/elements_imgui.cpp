@@ -349,8 +349,8 @@ void draw_table(
             ImGui::TableSetBgColor(ImGuiTableBgTarget_RowBg0,
                                    col(((r / 3) % 2) ? GREEN_BAR : PAPER));
 
-            if ( (_flags) &&
-                 (row < _flags->size()) &&
+            if ( (_flags)                &&
+                 (row < _flags->size())  &&
                  ((*_flags)[row]) )
             {
                 ImGui::TableSetBgColor(ImGuiTableBgTarget_RowBg1,
@@ -981,8 +981,8 @@ void draw_tape(
     }
 
     // arrow keys step while the pointer rests on the tape
-    if ( (hovered) &&
-         (step >= 0) &&
+    if ( (hovered)    &&
+         (step >= 0)  &&
          (!ImGui::GetIO().WantTextInput) )
     {
         long to = step;
@@ -1212,8 +1212,8 @@ imgui_blueprint render_heat(
         };
 
         // one run: the map fills the space under a caption
-        if ( (!other) ||
-             (other == run) ||
+        if ( (!other)        ||
+             (other == run)  ||
              (!other->m_heat) )
         {
             ImGui::PushStyleColor(ImGuiCol_Text, vec(PENCIL));

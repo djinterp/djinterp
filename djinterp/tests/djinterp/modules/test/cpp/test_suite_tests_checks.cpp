@@ -82,8 +82,8 @@ suite_inner_expects()
     const bool second = D_TEST_EXPECT(std::is_same<int, long>::value);
     const bool third  = D_TEST_EXPECT(std::is_same<long, long>::value);
 
-    suite_expect_reached = ( (first) &&
-                             (!second) &&
+    suite_expect_reached = ( (first)    &&
+                             (!second)  &&
                              (third) ) ? 3 : -1;
 
     return true;

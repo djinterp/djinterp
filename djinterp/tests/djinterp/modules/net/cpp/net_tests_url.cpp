@@ -118,10 +118,10 @@ NS_INTERNAL
         const std::string& _text
     )
     {
-        return ( (_url.str() == _text) &&
-                 (owns(_url))          &&
+        return ( (_url.str() == _text)  &&
+                 (owns(_url))           &&
                  (same(_url.query(),
-                       "q"))           &&
+                       "q"))            &&
                  (same(_url.fragment(),
                        "f")) );
     }
@@ -155,13 +155,13 @@ tests_net_url_vocabulary()
 
     result = D_TESTS_NET_CHECK(
                  ( (net::to_c(net::DUrlError::buffer_too_small) ==
-                    D_NET_URL_ERROR_BUFFER_TOO_SMALL) &&
+                    D_NET_URL_ERROR_BUFFER_TOO_SMALL)  &&
                    (net::from_c(D_NET_URL_ERROR_PORT) ==
-                    net::DUrlError::port)             &&
+                    net::DUrlError::port)              &&
                    (net::to_c(net::DUrlHost::ipv_future) ==
-                    D_NET_URL_HOST_IPVFUTURE)         &&
+                    D_NET_URL_HOST_IPVFUTURE)          &&
                    (net::from_c(D_NET_URL_HOST_IPV4) ==
-                    net::DUrlHost::ipv4)              &&
+                    net::DUrlHost::ipv4)               &&
                    (net::from_c(D_NET_URL_PART_SEGMENT) ==
                     net::DUrlPart::segment) ),
                  "url enumerators equal their C counterparts") && result;
@@ -192,34 +192,34 @@ tests_net_url_parse()
     const net::DUrl&      parsed = full.value;
     bool                  result = true;
 
-    result = D_TESTS_NET_CHECK(
-                 ( (full.ok())                     &&
-                   (internal::same(parsed.scheme(),
-                                   "https"))       &&
-                   (internal::same(parsed.userinfo(),
-                                   "user"))        &&
-                   (internal::same(parsed.host(),
-                                   "Example.COM")) &&
-                   (internal::same(parsed.path(),
-                                   "/a/b"))        &&
-                   (internal::owns(parsed)) ),
-                 "a url's components are views into its own text") &&
+    result =
+        D_TESTS_NET_CHECK(( (full.ok())                      &&
+                            (internal::same(parsed.scheme(),
+                                            "https"))        &&
+                            (internal::same(parsed.userinfo(),
+                                            "user"))         &&
+                            (internal::same(parsed.host(),
+                                            "Example.COM"))  &&
+                            (internal::same(parsed.path(),
+                                            "/a/b"))         &&
+                            (internal::owns(parsed)) ),
+                          "a url's components are views into its own text")   &&
              result;
-    result = D_TESTS_NET_CHECK(
-                 ( (parsed.has_userinfo())           &&
-                   (!parsed.has_port())              &&
-                   (parsed.effective_port() == 443u) &&
-                   (parsed.is_tls())                 &&
-                   (parsed.is_absolute())            &&
-                   (parsed.host_kind() == net::DUrlHost::name) ),
-                 "presence, kind, effective port, and TLS") && result;
-    result = D_TESTS_NET_CHECK(
-                 ( (!bad.ok())                         &&
-                   (bad.error == net::DUrlError::port) &&
-                   (bad.position == 9u)                &&
-                   (bad.value.str().empty())           &&
-                   (bad.value.path().empty()) ),
-                 "a refusal says why and where, with an empty url") &&
+    result =
+        D_TESTS_NET_CHECK(( (parsed.has_userinfo())            &&
+                            (!parsed.has_port())               &&
+                            (parsed.effective_port() == 443u)  &&
+                            (parsed.is_tls())                  &&
+                            (parsed.is_absolute())             &&
+                            (parsed.host_kind() == net::DUrlHost::name) ),
+                          "presence, kind, effective port, and TLS") && result;
+    result =
+        D_TESTS_NET_CHECK(( (!bad.ok())                          &&
+                            (bad.error == net::DUrlError::port)  &&
+                            (bad.position == 9u)                 &&
+                            (bad.value.str().empty())            &&
+                            (bad.value.path().empty()) ),
+                          "a refusal says why and where, with an empty url")  &&
              result;
 
     return result;
@@ -272,14 +272,14 @@ tests_net_url_ownership()
 
         duplicate = alias;
 
-        result = D_TESTS_NET_CHECK(
-                     ( (internal::intact(copied,
-                                         text)) &&
-                       (internal::intact(taken,
-                                         text)) &&
-                       (internal::intact(duplicate,
-                                         text)) ),
-                     "copies and swaps own their views") && result;
+        result =
+            D_TESTS_NET_CHECK(( (internal::intact(copied,
+                                                  text))  &&
+                                (internal::intact(taken,
+                                                  text))  &&
+                                (internal::intact(duplicate,
+                                                  text)) ),
+                              "copies and swaps own their views") && result;
 
 #if (D_MOVE_ENABLED == 1)
         net::DUrl moved;
@@ -290,10 +290,10 @@ tests_net_url_ownership()
 
             moved = std::move(source);
 
-            result = D_TESTS_NET_CHECK(
-                         ( (source.str().empty()) &&
-                           (internal::owns(source)) ),
-                         "a moved-from url is the empty reference") &&
+            result =
+                D_TESTS_NET_CHECK(( (source.str().empty()) &&
+                                    (internal::owns(source)) ),
+                                  "a moved-from url is the empty reference") &&
                      result;
         }
 
@@ -326,8 +326,8 @@ tests_net_url_resolution()
                                                 'x');
     const net::DUrl        base   = net::DUrl::parse(
                                         "http://a/b/c/d;p?q").value;
-    const net::DUrlResult near    = base.resolve(
-                                             net::DUrl::parse("../g").value);
+    const net::DUrlResult near    =
+        base.resolve(net::DUrl::parse("../g").value);
     const net::DUrlResult far     = base.resolve(net::DUrl::parse("g/../../" +
                                                                   tail).value);
     const net::DUrlResult refused = net::DUrl::parse("g").value.resolve(base);
@@ -336,19 +336,19 @@ tests_net_url_resolution()
                                         .value.normalized();
     bool                  result  = true;
 
-    result = D_TESTS_NET_CHECK(( (near.ok())                          &&
-                                 (near.value.str() == "http://a/b/g") &&
-                                 (internal::owns(near.value))         &&
-                                 (far.ok())                           &&
+    result = D_TESTS_NET_CHECK(( (near.ok())                           &&
+                                 (near.value.str() == "http://a/b/g")  &&
+                                 (internal::owns(near.value))          &&
+                                 (far.ok())                            &&
                                  (far.value.str() == "http://a/b/" + tail) ),
                                "targets resolve, at any length") && result;
     result = D_TESTS_NET_CHECK(( (!refused.ok()) &&
                                  (refused.error == net::DUrlError::base) ),
                                "a relative base is refused") && result;
-    result = D_TESTS_NET_CHECK(
-                 ( (normal.ok()) &&
-                   (normal.value.str() == "http://example.com/~a/b") ),
-                 "a normal form is a url of its own") && result;
+    result =
+        D_TESTS_NET_CHECK(( (normal.ok()) &&
+                            (normal.value.str() == "http://example.com/~a/b") ),
+                          "a normal form is a url of its own") && result;
 
     return result;
 }
@@ -375,19 +375,19 @@ tests_net_url_encoding()
 
     result = D_TESTS_NET_CHECK(( (net::url_encode(raw,
                                                   net::DUrlPart::component) ==
-                                  "a%20b%2Fc%3Fd%23e%25f") &&
+                                  "a%20b%2Fc%3Fd%23e%25f")  &&
                                  (net::url_encode(raw,
                                                   net::DUrlPart::path) ==
-                                  "a%20b/c%3Fd%23e%25f")   &&
+                                  "a%20b/c%3Fd%23e%25f")    &&
                                  (encoded.size() == 900u) ),
                                "each part encodes what it must") && result;
     result = D_TESTS_NET_CHECK(
-                 ( (net::url_decode(encoded).text == spaces) &&
-                   (nul.ok())                                &&
+                 ( (net::url_decode(encoded).text == spaces)  &&
+                   (nul.ok())                                 &&
                    (nul.text == std::string("x\0y",
-                                            3u))             &&
-                   (!bad.ok())                               &&
-                   (bad.error == net::DUrlError::percent)    &&
+                                            3u))              &&
+                   (!bad.ok())                                &&
+                   (bad.error == net::DUrlError::percent)     &&
                    (bad.text.empty()) ),
                  "decoding reverses, keeps NULs, refuses bad escapes") &&
              result;
@@ -424,22 +424,22 @@ tests_net_url_endpoints()
     const net::DIoError::value refused = net::url_endpoint(mail,
                                                            untouched);
 
-    result = D_TESTS_NET_CHECK(( (reached == net::DIoError::none)  &&
-                                 (web.host == "example.com")       &&
-                                 (web.port == 443u)                &&
-                                 (web.proto == net::DProtocol::tcp) &&
-                                 (scoped == net::DIoError::none)   &&
-                                 (zoned.host == "fe80::1%eth0")    &&
+    result = D_TESTS_NET_CHECK(( (reached == net::DIoError::none)    &&
+                                 (web.host == "example.com")         &&
+                                 (web.port == 443u)                  &&
+                                 (web.proto == net::DProtocol::tcp)  &&
+                                 (scoped == net::DIoError::none)     &&
+                                 (zoned.host == "fe80::1%eth0")      &&
                                  (zoned.port == 8080u) ),
                                "URLs reach their endpoints") && result;
     result = D_TESTS_NET_CHECK(
-                 ( (refused == net::DIoError::address_invalid) &&
-                   (untouched.host == "keep")                  &&
+                 ( (refused == net::DIoError::address_invalid)  &&
+                   (untouched.host == "keep")                   &&
                    (untouched.port == 7u) ),
                  "a URL naming no host is refused, output untouched") &&
              result;
-    result = D_TESTS_NET_CHECK(( (net::url_default_port("HTTPS") == 443u) &&
-                                 (net::url_scheme_is_tls("wss"))          &&
+    result = D_TESTS_NET_CHECK(( (net::url_default_port("HTTPS") == 443u)  &&
+                                 (net::url_scheme_is_tls("wss"))           &&
                                  (!net::url_scheme_is_tls("http")) ),
                                "default ports and TLS schemes") && result;
 

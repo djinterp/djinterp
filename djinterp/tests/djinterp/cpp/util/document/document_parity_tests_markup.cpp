@@ -496,8 +496,8 @@ d_tests_doc_m_note(
 {
     std::size_t at = 0u;
 
-    while ( (at < _cpp.size()) &&
-            (at < _c.size()) &&
+    while ( (at < _cpp.size())  &&
+            (at < _c.size())    &&
             (_cpp[at] == _c[at]) )
     {
         ++at;
@@ -660,8 +660,8 @@ d_tests_doc_m_edges_group(void)
 {
     struct dj_doc_markup_renderer mu;
     struct dj_doc_renderer        c;
-    struct dj_doc_markup_profile  p = d_doc_markup_profile_for(
-        D_DOC_MARKUP_ESCAPE_HTML);
+    struct dj_doc_markup_profile  p =
+        d_doc_markup_profile_for(D_DOC_MARKUP_ESCAPE_HTML);
     djinterp::DHtmlDocumentRenderer cpp;
     std::size_t                     length = 0u;
     const char*                     text   = NULL;

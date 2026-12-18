@@ -84,7 +84,7 @@
 * path:      /inc/djinterp/modules/test/cpp/test_options.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.19
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 /*
@@ -150,8 +150,12 @@ TABLE OF CONTENTS
     #include "../../../cpp/option/option.hpp"      // DOption<>
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER && ... NONTYPE_TEMPLATE_ARGS
 
+
 NS_DJINTERP
 NS_TEST
+
+// forward declarations
+struct DTestOptionSet;  // defined in 2.2
 
 
 //==============================================================================
@@ -194,8 +198,7 @@ enum class DTestSink : unsigned
  * @param[in] _b  another.
  * @return every sink in either.
  */
-D_NODISCARD
-D_CONSTEXPR
+D_NODISCARD D_CONSTEXPR
 DTestSink
 operator|(
     DTestSink _a,
@@ -213,8 +216,7 @@ operator|(
  * @param[in] _b  another.
  * @return every sink in both.
  */
-D_NODISCARD
-D_CONSTEXPR
+D_NODISCARD D_CONSTEXPR
 DTestSink
 operator&(
     DTestSink _a,
@@ -231,8 +233,7 @@ operator&(
  * @param[in] _a  the set.
  * @return every defined sink not in it.
  */
-D_NODISCARD
-D_CONSTEXPR
+D_NODISCARD D_CONSTEXPR
 DTestSink
 operator~(
     DTestSink _a
@@ -271,8 +272,7 @@ operator|=(
  * @param[in] _bit  the sinks asked about.
  * @return `true` when `_set` holds them all and `_bit` is not none.
  */
-D_NODISCARD
-D_CONSTEXPR
+D_NODISCARD D_CONSTEXPR
 bool
 test_sink_has(
     DTestSink _set,
@@ -645,8 +645,7 @@ struct DTestPredicate
  *
  * @return the predicate.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 DTestPredicate
 match_any()
 {
@@ -662,8 +661,7 @@ match_any()
  *
  * @return the predicate.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 DTestPredicate
 match_none()
 {
@@ -680,8 +678,7 @@ match_none()
  * @param[in] _name  the name; moved in.
  * @return the predicate.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 DTestPredicate
 match_name(
     std::string _name
@@ -701,8 +698,7 @@ match_name(
  * @param[in] _needle  the text; moved in.
  * @return the predicate.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 DTestPredicate
 match_name_contains(
     std::string _needle
@@ -723,8 +719,7 @@ match_name_contains(
  * @param[in] _pattern  the pattern; moved in.
  * @return the predicate.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 DTestPredicate
 match_name_regex(
     std::string _pattern
@@ -744,8 +739,7 @@ match_name_regex(
  * @param[in] _id  the id.
  * @return the predicate.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 DTestPredicate
 match_kind(
     DTestTypeId _id
@@ -765,8 +759,7 @@ match_kind(
  * @param[in] _status  the status.
  * @return the predicate.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 DTestPredicate
 match_status(
     DTestStatus _status
@@ -786,8 +779,7 @@ match_status(
  * @param[in] _tag  the tag; moved in.
  * @return the predicate.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 DTestPredicate
 match_tag(
     std::string _tag
@@ -807,8 +799,7 @@ match_tag(
  * @param[in] _kids  the children; moved in.
  * @return the predicate.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 DTestPredicate
 match_all(
     std::vector<DTestPredicate> _kids
@@ -828,8 +819,7 @@ match_all(
  * @param[in] _kids  the children; moved in.
  * @return the predicate.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 DTestPredicate
 match_any_of(
     std::vector<DTestPredicate> _kids
@@ -849,8 +839,7 @@ match_any_of(
  * @param[in] _child  the child; moved in.
  * @return the predicate.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 DTestPredicate
 match_not(
     DTestPredicate _child
@@ -926,8 +915,7 @@ struct DTestRoute
  *
  *     r.timing = DTestTribool::on;
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 DTestRoute
 make_route(
     DTestPredicate _match
@@ -972,8 +960,7 @@ NS_INTERNAL
      * @param[in] _t     the toggle.
      * @return `_base` for inherit; otherwise whether the toggle is on.
      */
-    D_NODISCARD
-    D_INLINE
+    D_NODISCARD D_INLINE
     bool
     apply_tribool_helper(
         bool         _base,
@@ -1067,8 +1054,6 @@ enum class DTestOption
 
 // 2.2    DTestOptionSet
 //------------------------------------------------------------------------------
-struct DTestOptionSet;
-
 // DTestOstreamPtr
 //   type: the ostream slot's value, a pointer to c/util/ostream's stream,
 // named so that a `const` read of the slot qualifies the pointer.
@@ -1758,8 +1743,7 @@ NS_END  // internal
  * The struct's constructor carries the defaults; this is the spelling
  * runners use.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 DTestOptionSet
 default_test_options()
 {
@@ -1785,8 +1769,7 @@ default_test_options()
  * member, as it reads through the accessors, as every consumer of the set
  * does.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 DTestResolved
 resolve(
     const DTestOptionSet& _opts,

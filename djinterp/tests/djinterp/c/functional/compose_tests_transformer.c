@@ -41,12 +41,12 @@ d_tests_compose_new(
     int  context2 = 3;
 
     // test 1: NULL first transformer should return NULL
-    struct dj_composed_transformer* composed = d_functional_compose_new(
-                                                   NULL,
-                                                   NULL,
-                                                   transform_add_10,
-                                                   NULL,
-                                                   sizeof(int));
+    struct dj_composed_transformer* composed =
+        d_functional_compose_new(NULL,
+                                 NULL,
+                                 transform_add_10,
+                                 NULL,
+                                 sizeof(int));
     result  &= D_TEST_CHECK_MSG(_suite,
                                 "compose_new_null_first",
                                 composed == NULL,
@@ -269,12 +269,12 @@ d_tests_compose_apply(
                                "NULL composed should return false");
 
     // test 2: NULL input should return false
-    struct dj_composed_transformer* composed = d_functional_compose_new(
-                                                   transform_double,
-                                                   NULL,
-                                                   transform_add_10,
-                                                   NULL,
-                                                   sizeof(int));
+    struct dj_composed_transformer* composed =
+        d_functional_compose_new(transform_double,
+                                 NULL,
+                                 transform_add_10,
+                                 NULL,
+                                 sizeof(int));
 
     if (composed)
     {
@@ -702,12 +702,12 @@ d_tests_compose_apply(
     // input: 3 -> square -> 9 -> double -> 18
     {
 
-        struct dj_composed_transformer* inner = d_functional_compose_new(
-                                                    transform_square,
-                                                    NULL,
-                                                    transform_double,
-                                                    NULL,
-                                                    sizeof(int));
+        struct dj_composed_transformer* inner =
+            d_functional_compose_new(transform_square,
+                                     NULL,
+                                     transform_double,
+                                     NULL,
+                                     sizeof(int));
 
         if (inner)
         {
@@ -763,12 +763,12 @@ d_tests_compose_free(
                                "Freeing NULL should not crash");
 
     // test 2: normal free after creation
-    struct dj_composed_transformer* composed = d_functional_compose_new(
-                                                   transform_double,
-                                                   NULL,
-                                                   transform_add_10,
-                                                   NULL,
-                                                   sizeof(int));
+    struct dj_composed_transformer* composed =
+        d_functional_compose_new(transform_double,
+                                 NULL,
+                                 transform_add_10,
+                                 NULL,
+                                 sizeof(int));
 
     if (composed)
     {

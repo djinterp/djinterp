@@ -12,7 +12,7 @@
 * path:      /src/djinterp/tools/dawk/dtokens.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.19
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dtokens.h"  // corresponding header
 // std
@@ -947,7 +947,8 @@ d_internal_clang_lead(
 }
 
 /**
- * @brief Whether two spellings of a comment agree, carriage returns aside.
+ * @brief Whether two spellings of a token as it is written, a comment or a raw
+ *        string, agree, carriage returns aside.
  *
  * @param[in] _a         one spelling.
  * @param[in] _a_length  its length.
@@ -956,15 +957,16 @@ d_internal_clang_lead(
  * @return true when the two hold the same bytes once every carriage return is
  *         left out of each; false otherwise.
  *
- * A file checked out on Windows ends its lines CR LF. Parse's lexer keeps a
- * comment's carriage returns, as the file holds them; Clang's dump, as the
- * Windows runner writes and reads it, does not. Where a comment ends is the
- * same either way, and so is every line and column after it, so the two are
- * held to the same text without them.
+ * A file checked out on Windows ends its lines CR LF. Parse's lexer keeps the
+ * carriage returns of a token that runs over lines, a comment or a raw string,
+ * as the file holds them; Clang's dump, as the Windows runner writes and reads
+ * it, does not. Where such a token ends is the same either way, and so is
+ * every line and column after it, so the two are held to the same text without
+ * them.
  */
 static
 bool
-d_internal_clang_same_comment(
+d_internal_clang_same_written(
     const char* _a,
     size_t      _a_length,
     const char* _b,
@@ -1019,10 +1021,11 @@ d_internal_clang_same_comment(
  * @return true if so; false otherwise.
  *
  * Clang spells a token without its line splices, as the compiler reads it, but
- * a comment as it is written, from its first character: the splices before that
- * are left out, those inside kept, and its carriage returns aside (see
- * d_internal_clang_same_comment). Line and column are where the token begins,
- * at its first splice.
+ * a comment and a raw string as they are written, from their first character:
+ * the splices before that are left out, those inside kept, as a raw string's
+ * text keeps them to the compiler too. Carriage returns are set aside in
+ * those two (see d_internal_clang_same_written). Line and column are where
+ * the token begins, at its first splice.
  */
 static
 bool
@@ -1033,19 +1036,21 @@ d_internal_clang_matches(
     const struct dj_internal_clang_token* _clang
 )
 {
-    const char* const name = d_tokens_clang_name(_file,
-                                                 _token);
-    const size_t      lead = (_token->kind == D_TOKEN_COMMENT)
-                             ? d_internal_clang_lead(_file,
-                                                     _token)
-                             : 0u;
+    const char* const name    = d_tokens_clang_name(_file,
+                                                    _token);
+    const bool        written = ( (_token->kind == D_TOKEN_COMMENT)    ||
+                                  (_token->kind == D_TOKEN_RAW_STRING) );
+    const size_t      lead    = (written)
+                                ? d_internal_clang_lead(_file,
+                                                        _token)
+                                : 0u;
 
-    return ( (strlen(name) == _clang->name_length)                      &&
+    return ( (strlen(name) == _clang->name_length)                       &&
              (memcmp(name,
                      _clang->name,
-                     _clang->name_length) == 0)     &&
-             ( (_token->kind == D_TOKEN_COMMENT)
-                 ? d_internal_clang_same_comment(_file->source.text
+                     _clang->name_length) == 0)                          &&
+             ( (written)
+                 ? d_internal_clang_same_written(_file->source.text
                                                      + _token->span.offset
                                                      + lead,
                                                  _token->span.length - lead,
@@ -1054,8 +1059,8 @@ d_internal_clang_matches(
                  : d_internal_tokens_text_is(_file,
                                              _token,
                                              _clang->spelling,
-                                             _clang->spelling_length) )   &&
-             (_token->span.line == _clang->line)                        &&
+                                             _clang->spelling_length) )  &&
+             (_token->span.line == _clang->line)                         &&
              (_column == _clang->column) );
 }
 
@@ -1102,16 +1107,16 @@ d_internal_clang_compare(
                                                                     token);
 
         // <header> is one token to us and several to Clang
-        if ( (more) &&
-             (token->kind == D_TOKEN_HEADER_NAME) &&
-             (_file->source.text[token->span.offset] == '<') &&
-             (next.line == token->span.line) &&
+        if ( (more)                                           &&
+             (token->kind == D_TOKEN_HEADER_NAME)             &&
+             (_file->source.text[token->span.offset] == '<')  &&
+             (next.line == token->span.line)                  &&
              (next.column == column) )
         {
             const uint32_t last = next.column + token->span.length;
 
-            while ( (more) &&
-                    (next.line == token->span.line) &&
+            while ( (more)                           &&
+                    (next.line == token->span.line)  &&
                     (next.column < last) )
             {
                 more = d_internal_clang_advance(&at,
@@ -1305,8 +1310,8 @@ d_internal_tokens_is(
 {
     const char* const spelling = d_token_spelling(_token->kind);
 
-    return ( (d_token_is_punctuator(_token->kind)) &&
-             (spelling) &&
+    return ( (d_token_is_punctuator(_token->kind))  &&
+             (spelling)                             &&
              (strcmp(spelling,
                      _spelling) == 0) );
 }
@@ -1330,8 +1335,8 @@ d_internal_tokens_word(
     const size_t length = strlen(_word);
 
     return ( ( (_token->kind == D_TOKEN_IDENTIFIER) ||
-               (d_token_is_keyword(_token->kind)) )                   &&
-             (_token->span.length == length)                          &&
+               (d_token_is_keyword(_token->kind)) )  &&
+             (_token->span.length == length)         &&
              (memcmp(_file->source.text + _token->span.offset,
                      _word,
                      length) == 0) );
@@ -1427,8 +1432,8 @@ d_internal_tokens_stringifies(
 
         // the directive ends at its line
         if ( (!(token->flags & D_TOKEN_FLAG_IN_DIRECTIVE)) ||
-             ( (token->flags & D_TOKEN_FLAG_LINE_START) &&
-               (token->span.line != line) &&
+             ( (token->flags & D_TOKEN_FLAG_LINE_START)  &&
+               (token->span.line != line)                &&
                (d_internal_tokens_is(token,
                                      "#")) ) )
         {
@@ -1486,11 +1491,11 @@ d_internal_tokens_stringifier(
     {
         const struct dj_token* const token = &_file->tokens[at];
 
-        if ( (token->flags & D_TOKEN_FLAG_MACRO_NAME) &&
-             (token->span.length == callee->span.length) &&
+        if ( (token->flags & D_TOKEN_FLAG_MACRO_NAME)     &&
+             (token->span.length == callee->span.length)  &&
              (memcmp(_file->source.text + token->span.offset,
                      _file->source.text + callee->span.offset,
-                     callee->span.length) == 0) &&
+                     callee->span.length) == 0)           &&
              (d_internal_tokens_stringifies(_file,
                                             at)) )
         {
@@ -1616,11 +1621,11 @@ d_internal_tokens_space_call(
     // spaces around a call's commas and parentheses do not count
     if ( (outer) &&
          ( (d_internal_tokens_is(previous,
-                                 "(")) ||
+                                 "("))  ||
            (d_internal_tokens_is(previous,
-                                 ",")) ||
+                                 ","))  ||
            (d_internal_tokens_is(token,
-                                 ",")) ||
+                                 ","))  ||
            (d_internal_tokens_is(token,
                                  ")")) ) )
     {
@@ -1687,9 +1692,9 @@ d_internal_tokens_space(
                                              _state);
     }
     else if ( (d_internal_tokens_is(token,
-                                    "(")) &&
-              (_at > 0u) &&
-              (_file->tokens[_state->previous].kind == D_TOKEN_IDENTIFIER) &&
+                                    "("))                                   &&
+              (_at > 0u)                                                    &&
+              (_file->tokens[_state->previous].kind == D_TOKEN_IDENTIFIER)  &&
               (d_internal_tokens_stringifier(_file,
                                              _state->previous)) )
     {
@@ -1731,8 +1736,8 @@ d_internal_tokens_sigs(
         const struct dj_token* const token = &_file->tokens[at];
         const bool directive =
             ((token->flags & D_TOKEN_FLAG_IN_DIRECTIVE) != 0u);
-        const bool opens = ( (directive)                              &&
-                             (token->flags & D_TOKEN_FLAG_LINE_START) &&
+        const bool opens = ( (directive)                               &&
+                             (token->flags & D_TOKEN_FLAG_LINE_START)  &&
                              (d_internal_tokens_is(token,
                                                    "#")) );
 
@@ -1744,9 +1749,9 @@ d_internal_tokens_sigs(
         }
 
         // a directive's end is a signature too
-        if ( (inside)                    &&
+        if ( (inside)     &&
              ( (!directive) ||
-               (opens) )                 &&
+               (opens) )  &&
              (!d_internal_sigs_push(_sigs,
                                     last,
                                     true,
@@ -1908,8 +1913,8 @@ d_internal_tokens_same_files(
 
     // signature by signature, until two differ
     for (;
-         ( (same)         &&
-           (at < a.count) &&
+         ( (same)          &&
+           (at < a.count)  &&
            (at < b.count) );
          ++at)
     {
@@ -1927,8 +1932,8 @@ d_internal_tokens_same_files(
         ++at;
     }
 
-    if ( (!same)   &&
-         (a.items) &&
+    if ( (!same)    &&
+         (a.items)  &&
          (b.items) )
     {
         --at;
@@ -2239,9 +2244,9 @@ d_internal_moved_label_starts(
         return true;
     }
 
-    return ( (next) &&
+    return ( (next)                       &&
              (d_internal_tokens_is(next,
-                                   ":")) &&
+                                   ":"))  &&
              ( (token->kind == D_TOKEN_IDENTIFIER) ||
                (d_token_is_keyword(token->kind)) ) );
 }
@@ -2407,12 +2412,12 @@ d_internal_moved_structure(
     struct dj_internal_frame* const stack =
         malloc((n + 1u) * sizeof(struct dj_internal_frame));
     size_t                          depth = 1u;
-    bool                            ok    = ( (_moved->opener)    &&
-                                              (_moved->frame)     &&
-                                              (_moved->stmt)      &&
-                                              (_moved->head)      &&
-                                              (_moved->label)     &&
-                                              (_moved->label_end) &&
+    bool                            ok    = ( (_moved->opener)     &&
+                                              (_moved->frame)      &&
+                                              (_moved->stmt)       &&
+                                              (_moved->head)       &&
+                                              (_moved->label)      &&
+                                              (_moved->label_end)  &&
                                               (stack) );
 
     for (size_t c = 0u;
@@ -2742,10 +2747,10 @@ d_internal_moved_expect(
 
     // a { not first in its statement goes under its head
     if ( (d_internal_tokens_is(token,
-                               "{"))                 &&
-         (kind != '(')                               &&
-         (kind != '[')                               &&
-         (_moved->head[_c] != _c)                    &&
+                               "{"))  &&
+         (kind != '(')                &&
+         (kind != '[')                &&
+         (_moved->head[_c] != _c)     &&
          (_moved->head[_c] != D_INTERNAL_MOVED_NONE) )
     {
         _expect->column = d_internal_moved_line_col(_moved,
@@ -2756,15 +2761,15 @@ d_internal_moved_expect(
     }
 
     // else, while and catch go under the } before them
-    if ( (before)                              &&
+    if ( (before)                     &&
          (d_internal_tokens_is(before,
-                               "}"))           &&
+                               "}"))  &&
          ( (d_internal_tokens_word(file,
                                    token,
-                                   "else"))  ||
+                                   "else"))   ||
            (d_internal_tokens_word(file,
                                    token,
-                                   "while")) ||
+                                   "while"))  ||
            (d_internal_tokens_word(file,
                                    token,
                                    "catch")) ) )
@@ -2818,9 +2823,8 @@ d_internal_moved_given(
     size_t                    _c
 )
 {
-    const struct dj_token* const token  =
-        d_internal_moved_token(&_moved->after,
-                               _c);
+    const struct dj_token* const token  = d_internal_moved_token(&_moved->after,
+                                                                 _c);
     struct dj_internal_expect    expect = { 0u, "" };
 
     // a token not where it belongs
@@ -2866,9 +2870,8 @@ d_internal_moved_follow(
     const char*               _what
 )
 {
-    const struct dj_token* const token  =
-        d_internal_moved_token(&_moved->after,
-                               _c);
+    const struct dj_token* const token  = d_internal_moved_token(&_moved->after,
+                                                                 _c);
     const int                    moved  = (int)token->span.column -
                          (int)d_internal_moved_col(&_moved->before,
                                                    _c);
@@ -2879,8 +2882,8 @@ d_internal_moved_follow(
     if ( (!d_internal_moved_line_delta(_moved,
                                        _anchor,
                                        &delta,
-                                       &line)) ||
-         (moved == delta) ||
+                                       &line))  ||
+         (moved == delta)                       ||
          ( (d_internal_moved_expect(_moved,
                                     _c,
                                     &expect)) &&
@@ -3077,8 +3080,8 @@ d_internal_moved_siblings(
         size_t         g      = 0u;
 
         while ( (g < groups) &&
-                ( (_moved->frame[anchors[g]] != _moved->frame[c]) ||
-                  (_moved->label[anchors[g]] != _moved->label[c]) ||
+                ( (_moved->frame[anchors[g]] != _moved->frame[c])  ||
+                  (_moved->label[anchors[g]] != _moved->label[c])  ||
                   (d_internal_moved_col(&_moved->before,
                                         anchors[g]) !=
                    column) ) )
@@ -3200,8 +3203,8 @@ d_internal_moved_comment(
         ++next;
     }
 
-    if ( (next < before->count) &&
-         (before->tokens[next].span.column == k->span.column) &&
+    if ( (next < before->count)                                &&
+         (before->tokens[next].span.column == k->span.column)  &&
          (d_internal_moved_ref(_moved,
                                _map,
                                next,
@@ -3227,13 +3230,13 @@ d_internal_moved_comment(
     const size_t prev = (_k > 0u) ? _moved->before.line[_k - 1u]
                                   : D_INTERNAL_MOVED_NONE;
 
-    if ( (prev != D_INTERNAL_MOVED_NONE) &&
-         (before->tokens[prev].span.column == k->span.column) &&
+    if ( (prev != D_INTERNAL_MOVED_NONE)                       &&
+         (before->tokens[prev].span.column == k->span.column)  &&
          (d_internal_moved_ref(_moved,
                                _map,
                                prev,
                                &delta,
-                               &line)) &&
+                               &line))                         &&
          (moved != delta) )
     {
         d_internal_moved_say(_moved,
@@ -3321,8 +3324,8 @@ d_internal_moved_comments(
 
     for (size_t at = 0u; at < before->count; ++at)
     {
-        if ( (map[at] != D_INTERNAL_MOVED_NONE) &&
-             (_moved->before.first[at]) &&
+        if ( (map[at] != D_INTERNAL_MOVED_NONE)  &&
+             (_moved->before.first[at])          &&
              (_moved->after.first[map[at]]) )
         {
             d_internal_moved_comment(_moved,
@@ -3351,12 +3354,10 @@ d_internal_moved_same_code(
 {
     for (size_t c = 0u; c < _moved->count; ++c)
     {
-        const struct dj_token* const x =
-            d_internal_moved_token(&_moved->before,
-                                   c);
-        const struct dj_token* const y =
-            d_internal_moved_token(&_moved->after,
-                                   c);
+        const struct dj_token* const x = d_internal_moved_token(&_moved->before,
+                                                                c);
+        const struct dj_token* const y = d_internal_moved_token(&_moved->after,
+                                                                c);
 
         // a code token that is not the same
         if ( (x->kind != y->kind) ||

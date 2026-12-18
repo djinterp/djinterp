@@ -75,7 +75,8 @@
 *
 * OPTIONS
 * -------
-*   None at run time: what a grammar holds is what was built into it.
+*   None: nothing in this header is chosen at run time. What a grammar holds is
+* what was built into it.
 *
 * CONFIGURATION
 * -------------
@@ -89,7 +90,7 @@
 * path:      /inc/djinterp/modules/parsegen/c/grammar.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -865,10 +866,10 @@ d_parsegen_node_at(
 )
 {
     // reject a missing grammar, absent storage, and an index outside the arena
-    if ( (!_grammar)                                    ||
-         (!_grammar->nodes)                             ||
-         (_index < 0)                                   ||
-         ((uint32_t)_index >= _grammar->node_count)     )
+    if ( (!_grammar)                                 ||
+         (!_grammar->nodes)                          ||
+         (_index < 0)                                ||
+         ((uint32_t)_index >= _grammar->node_count)  )
     {
         return NULL;
     }
@@ -891,9 +892,9 @@ d_parsegen_rule_at(
 )
 {
     // an index past the rules names no rule
-    if ( (!_grammar)                            ||
-         (!_grammar->rules)                     ||
-         (_index >= _grammar->rule_count)       )
+    if ( (!_grammar)                       ||
+         (!_grammar->rules)                ||
+         (_index >= _grammar->rule_count)  )
     {
         return NULL;
     }
@@ -915,9 +916,8 @@ d_parsegen_rule_name(
     uint32_t                          _index
 )
 {
-    const struct dj_parsegen_rule* const rule =
-        d_parsegen_rule_at(_grammar,
-                           _index);
+    const struct dj_parsegen_rule* const rule = d_parsegen_rule_at(_grammar,
+                                                                   _index);
 
     if (!rule)
     {

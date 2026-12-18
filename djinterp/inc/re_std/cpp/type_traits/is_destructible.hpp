@@ -40,14 +40,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+*   None: no knob of its own changes it. The language level config.hpp finds
 * chooses what it declares.
 *
 *
 * path:      /inc/re_std/cpp/type_traits/is_destructible.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.28
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -137,8 +137,8 @@ namespace re_std
         //   function: routes to the four cases per [meta.unary.prop].
         template<typename Type,
                  bool     IsExcluded =
-                     ( is_void<Type>::value           ||
-                       is_function<Type>::value       ||
+                     ( is_void<Type>::value      ||
+                       is_function<Type>::value  ||
                        is_unbounded_array<Type>::value ),
                  bool     IsRef = is_reference<Type>::value>
         struct is_destructible_dispatch;

@@ -225,8 +225,8 @@ int main()
         std::printf("FAIL: compile-time kernel outside tolerance\n");
         return 1;
     }
-    if (!approx(g_pack, 7.0, 1e-12) ||
-        !approx(g_array, 7.0, 1e-12) ||
+    if (!approx(g_pack, 7.0, 1e-12)   ||
+        !approx(g_array, 7.0, 1e-12)  ||
         !approx(g_tuple, 7.0, 1e-12))
     {
         std::printf("FAIL: array/tuple/pack evaluation disagree\n");

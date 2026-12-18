@@ -69,7 +69,7 @@
 * path:      /tests/djinterp/cpp/sync/lock_policy_c_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*
@@ -206,6 +206,34 @@ bool spin_until_count(
     }
 
     return true;
+}
+
+// try_lock_elsewhere
+//   function: whether another thread takes _mutex without waiting; if it
+// does, it lets it go at once. Whether a mutex is held is asked from another
+// thread: a thread's own try on a mutex it holds tells nothing portable, as
+// the CRITICAL_SECTION that DCExclusive wraps on Windows lets its holder in
+// again.
+template<typename MutexType>
+bool try_lock_elsewhere(
+    MutexType& _mutex
+)
+{
+    bool        took = false;
+    std::thread other([&_mutex, &took]()
+    {
+        took = _mutex.try_lock();
+
+        // it took it: it lets it go on the thread that took it
+        if (took)
+        {
+            _mutex.unlock();
+        }
+    });
+
+    other.join();
+
+    return took;
 }
 
 ///////////////////////////////////////////////////////////////////////////////

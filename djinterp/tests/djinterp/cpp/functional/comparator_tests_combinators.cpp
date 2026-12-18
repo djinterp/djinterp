@@ -192,8 +192,8 @@ run_combinators_tests
 */
 bool run_combinators_tests()
 {
-    return ( test_combinators_reversed()            &&
-             test_combinators_reversed_strictness() &&
+    return ( test_combinators_reversed()             &&
+             test_combinators_reversed_strictness()  &&
              test_combinators_then_tiebreak()        &&
              test_combinators_then_primary_wins()    &&
              test_combinators_then_nested()          &&

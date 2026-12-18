@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [db]                                                     database.cpp
 *
-* Definitions for database.hpp: its exceptions and configurations, and the
+* Definitions for database.hpp: its refusals and configurations, and the
 * utilities - connection strings, quoting and escaping, values as text, and
 * names.
 *   Text is read and written without the C locale: numbers go through the C
@@ -23,21 +23,24 @@
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <chrono>    // std::chrono::system_clock, duration_cast, floor
-#include <cmath>     // std::isnan, std::isinf
-#include <cstddef>   // std::size_t
-#include <iomanip>   // std::setprecision
-#include <limits>    // std::numeric_limits
-#include <locale>    // std::locale::classic
-#include <map>       // std::map
-#include <optional>  // std::optional
-#include <sstream>   // std::ostringstream
-#include <string>    // std::string, std::to_string
-#include <utility>   // std::pair
-#include <variant>   // std::visit, std::monostate
-#include <vector>    // std::vector
+#include <chrono>     // std::chrono::system_clock, duration_cast, floor
+#include <cmath>      // std::isnan, std::isinf
+#include <cstddef>    // std::size_t
+#include <iomanip>    // std::setprecision
+#include <limits>     // std::numeric_limits
+#include <locale>     // std::locale::classic
+#include <map>        // std::map
+#include <optional>   // std::optional
+#include <sstream>    // std::ostringstream
+#include <stdexcept>  // std::invalid_argument, std::logic_error,
+                      // std::out_of_range
+#include <string>     // std::string, std::to_string
+#include <utility>    // std::pair, std::move
+#include <variant>    // std::visit, std::monostate
+#include <vector>     // std::vector
 // djinterp
 #include "../../../../../inc/djinterp/modules/db/c/db_common.h"  // d_db_value_*, d_db_type_name
+#include "../../../../../inc/djinterp/modules/db/cpp/db_failure.hpp"  // DFailure, DResult, the guard
 // re_std
 #include "../../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::int32_t,
                                                               // int64_t,
@@ -68,11 +71,11 @@ bool ascii_space(
     char _c
 ) noexcept
 {
-    return ( (_c == ' ')  ||
-             (_c == '\t') ||
-             (_c == '\n') ||
-             (_c == '\r') ||
-             (_c == '\v') ||
+    return ( (_c == ' ')   ||
+             (_c == '\t')  ||
+             (_c == '\n')  ||
+             (_c == '\r')  ||
+             (_c == '\v')  ||
              (_c == '\f') );
 }
 
@@ -176,29 +179,30 @@ int hex_value(
 }
 
 /**
- * @brief Throws the exception for a connection string that cannot be read.
+ * @brief The failure for a connection string that cannot be read.
  *
  * @param[in] _why  what is wrong with it.
- * @throws exception with D_DB_INVALID_ARGUMENT, always.
+ * @return a connection failure, D_DB_INVALID_ARGUMENT.
  */
-[[noreturn]]
-void refuse_string(
+re_std::unexpected<DFailure>
+refuse_string(
     const std::string& _why
 )
 {
-    throw exception("parse_connection_string: " + _why,
-                    D_DB_INVALID_ARGUMENT);
+    return internal::fail(failure_kind::connection,
+                          D_DB_INVALID_ARGUMENT,
+                          "parse_connection_string: " + _why);
 }
 
 /**
- * @brief Throws the exception for text that is not a value of a type.
+ * @brief The failure for text that is not a value of a type.
  *
  * @param[in] _text  the text.
  * @param[in] _type  the type's name.
- * @throws type_conversion_exception with D_DB_MISMATCH, always.
+ * @return a conversion failure, D_DB_MISMATCH.
  */
-[[noreturn]]
-void refuse_value(
+re_std::unexpected<DFailure>
+refuse_value(
     const std::string& _text,
     const char*        _type
 )
@@ -208,9 +212,9 @@ void refuse_value(
                                   ? _text.substr(0u, 64u) + "..."
                                   : _text;
 
-    throw type_conversion_exception("string_to_value: '" + shown +
-                                    "' is not " + _type,
-                                    D_DB_MISMATCH);
+    return internal::fail(failure_kind::conversion,
+                          D_DB_MISMATCH,
+                          "string_to_value: '" + shown + "' is not " + _type);
 }
 
 /**
@@ -276,10 +280,10 @@ bool read_double(
  *        PostgreSQL writes for the values with no digits.
  *
  * @param[in] _str  the text.
- * @return the value.
- * @throws exception with D_DB_INVALID_ARGUMENT for text that is neither.
+ * @return the value; a conversion failure, D_DB_MISMATCH, for text that is
+ *         neither.
  */
-double read_floating(
+DResult<double> read_floating(
     const std::string& _str
 )
 {
@@ -305,7 +309,7 @@ double read_floating(
 
     if (!read_double(_str, read))
     {
-        refuse_value(_str, "a number");
+        return refuse_value(_str, "a number");
     }
 
     return read;
@@ -645,8 +649,8 @@ bool read_utc_offset(
     unsigned   offset_minutes = 0u;
 
     if ( ( (!_reader.skip('+')) &&
-           (!_reader.skip('-')) ) ||
-         (!_reader.number(2u, offset_hours)) ||
+           (!_reader.skip('-')) )             ||
+         (!_reader.number(2u, offset_hours))  ||
          (offset_hours > 23u) )
     {
         return false;
@@ -706,11 +710,11 @@ bool read_time_of_day(
 
     // HH:MM, with :SS and a fraction optional
     if ( ( (!_reader.skip(' ')) &&
-           (!_reader.skip('T')) ) ||
-         (!_reader.number(2u, hour))   ||
-         (!_reader.skip(':'))          ||
-         (!_reader.number(2u, minute)) ||
-         (hour > 23u)                  ||
+           (!_reader.skip('T')) )       ||
+         (!_reader.number(2u, hour))    ||
+         (!_reader.skip(':'))           ||
+         (!_reader.number(2u, minute))  ||
+         (hour > 23u)                   ||
          (minute > 59u) )
     {
         return false;
@@ -791,14 +795,14 @@ bool read_time_point(
     re_std::int64_t nanos  = 0;
 
     // YYYY-MM-DD, a day the month has
-    if ( (!reader.number(4u, year))  ||
-         (!reader.skip('-'))         ||
-         (!reader.number(2u, month)) ||
-         (!reader.skip('-'))         ||
-         (!reader.number(2u, day))   ||
-         (month < 1u)                ||
-         (month > 12u)               ||
-         (day < 1u)                  ||
+    if ( (!reader.number(4u, year))   ||
+         (!reader.skip('-'))          ||
+         (!reader.number(2u, month))  ||
+         (!reader.skip('-'))          ||
+         (!reader.number(2u, day))    ||
+         (month < 1u)                 ||
+         (month > 12u)                ||
+         (day < 1u)                   ||
          (day > days_in_month(year, month)) )
     {
         return false;
@@ -850,8 +854,8 @@ bool read_hex(
 
     // the prefixes PostgreSQL and C write
     if ( (_text.size() >= 2u) &&
-         ( (_text.compare(0u, 2u, "\\x") == 0) ||
-           (_text.compare(0u, 2u, "0x") == 0)  ||
+         ( (_text.compare(0u, 2u, "\\x") == 0)  ||
+           (_text.compare(0u, 2u, "0x") == 0)   ||
            (_text.compare(0u, 2u, "0X") == 0) ) )
     {
         at = 2u;
@@ -891,11 +895,10 @@ bool read_hex(
  * @brief Percent-decodes a part of a URI.
  *
  * @param[in] _part  the part.
- * @return the decoded part.
- * @throws exception with D_DB_INVALID_ARGUMENT for a `%` not followed by two
- *         hexadecimal digits.
+ * @return the decoded part; a connection failure, D_DB_INVALID_ARGUMENT, for
+ *         a `%` not followed by two hexadecimal digits.
  */
-std::string percent_decode(
+DResult<std::string> percent_decode(
     const std::string& _part
 )
 {
@@ -914,12 +917,12 @@ std::string percent_decode(
         }
 
         // two hexadecimal digits must follow
-        if ( (i + 2u >= _part.size()) ||
-             (hex_value(_part[i + 1u]) < 0) ||
+        if ( (i + 2u >= _part.size())        ||
+             (hex_value(_part[i + 1u]) < 0)  ||
              (hex_value(_part[i + 2u]) < 0) )
         {
-            refuse_string("a '%' in the URI is not followed by two "
-                          "hexadecimal digits");
+            return refuse_string("a '%' in the URI is not followed by two "
+                                 "hexadecimal digits");
         }
 
         decoded += static_cast<char>((hex_value(_part[i + 1u]) * 16) +
@@ -934,25 +937,24 @@ std::string percent_decode(
  * @brief Reads a port number.
  *
  * @param[in] _text  the text.
- * @return the port.
- * @throws exception with D_DB_INVALID_ARGUMENT for anything but a number
- *         from 1 to 65535.
+ * @return the port; a connection failure, D_DB_INVALID_ARGUMENT, for
+ *         anything but a number from 1 to 65535.
  */
-re_std::uint16_t read_port(
+DResult<re_std::uint16_t> read_port(
     const std::string& _text
 )
 {
     re_std::int64_t port = 0;
 
     // digits only, a port's range
-    if ( (_text.empty())                       ||
-         (_text[0] == '+')                     ||
-         (_text[0] == '-')                     ||
-         (!read_int64(_text, port))            ||
-         (port < 1)                            ||
+    if ( (_text.empty())             ||
+         (_text[0] == '+')           ||
+         (_text[0] == '-')           ||
+         (!read_int64(_text, port))  ||
+         (port < 1)                  ||
          (port > 65535) )
     {
-        refuse_string("'" + _text + "' is not a port from 1 to 65535");
+        return refuse_string("'" + _text + "' is not a port from 1 to 65535");
     }
 
     return static_cast<re_std::uint16_t>(port);
@@ -964,10 +966,10 @@ re_std::uint16_t read_port(
  *
  * @param[in,out] _config  the configuration.
  * @param[in]     _value   the mode, in any case.
- * @throws exception with D_DB_INVALID_ARGUMENT for a word that is not a
- *         mode.
+ * @return nothing; a connection failure, D_DB_INVALID_ARGUMENT, for a word
+ *         that is not a mode.
  */
-void apply_sslmode(
+DResult<void> apply_sslmode(
     connection_config& _config,
     const std::string& _value
 )
@@ -975,8 +977,8 @@ void apply_sslmode(
     const std::string mode = ascii_lower(_value);
 
     // the modes that do not ask for TLS, then those that do
-    if ( (mode == "disable") ||
-         (mode == "allow")   ||
+    if ( (mode == "disable")  ||
+         (mode == "allow")    ||
          (mode == "prefer") )
     {
         _config.enable_ssl = false;
@@ -994,10 +996,10 @@ void apply_sslmode(
     }
     else
     {
-        refuse_string("'" + _value + "' is not an sslmode");
+        return refuse_string("'" + _value + "' is not an sslmode");
     }
 
-    return;
+    return DResult<void>();
 }
 
 /**
@@ -1005,24 +1007,24 @@ void apply_sslmode(
  *        most a day.
  *
  * @param[in] _value  the value, as written.
- * @return the timeout.
- * @throws exception with D_DB_INVALID_ARGUMENT for any other value.
+ * @return the timeout; a connection failure, D_DB_INVALID_ARGUMENT, for any
+ *         other value.
  */
-std::chrono::seconds read_connect_timeout(
+DResult<std::chrono::seconds> read_connect_timeout(
     const std::string& _value
 )
 {
     re_std::int64_t seconds = 0;
 
     // whole seconds, none of them negative
-    if ( (_value.empty())               ||
-         (_value[0] == '+')             ||
-         (_value[0] == '-')             ||
-         (!read_int64(_value, seconds)) ||
+    if ( (_value.empty())                ||
+         (_value[0] == '+')              ||
+         (_value[0] == '-')              ||
+         (!read_int64(_value, seconds))  ||
          (seconds > 86400) )
     {
-        refuse_string("'" + _value + "' is not a connect_timeout in "
-                      "seconds");
+        return refuse_string("'" + _value + "' is not a connect_timeout in "
+                             "seconds");
     }
 
     return std::chrono::seconds(seconds);
@@ -1034,10 +1036,10 @@ std::chrono::seconds read_connect_timeout(
  * @param[in,out] _config  the configuration.
  * @param[in]     _key     the key, as written.
  * @param[in]     _value   the value, unquoted.
- * @throws exception with D_DB_INVALID_ARGUMENT for a value its key cannot
- *         take: a port, an sslmode, a timeout.
+ * @return nothing; a connection failure, D_DB_INVALID_ARGUMENT, for a value
+ *         its key cannot take: a port, an sslmode, a timeout.
  */
-void apply_keyword(
+DResult<void> apply_keyword(
     connection_config& _config,
     const std::string& _key,
     const std::string& _value
@@ -1046,27 +1048,34 @@ void apply_keyword(
     const std::string key = ascii_lower(ascii_trim(_key));
 
     // each well-known key to its field, any other into custom_options
-    if ( (key == "host")        ||
-         (key == "server")      ||
-         (key == "hostaddr")    ||
-         (key == "data source") ||
+    if ( (key == "host")         ||
+         (key == "server")       ||
+         (key == "hostaddr")     ||
+         (key == "data source")  ||
          (key == "address") )
     {
         _config.host = _value;
     }
     else if (key == "port")
     {
-        _config.port = read_port(_value);
+        DResult<re_std::uint16_t> port = read_port(_value);
+
+        if (!port)
+        {
+            return internal::fail(std::move(port.error()));
+        }
+
+        _config.port = *port;
     }
-    else if ( (key == "dbname")          ||
-              (key == "database")        ||
+    else if ( (key == "dbname")    ||
+              (key == "database")  ||
               (key == "initial catalog") )
     {
         _config.database = _value;
     }
-    else if ( (key == "user")     ||
-              (key == "username") ||
-              (key == "uid")      ||
+    else if ( (key == "user")      ||
+              (key == "username")  ||
+              (key == "uid")       ||
               (key == "user id") )
     {
         _config.username = _value;
@@ -1088,7 +1097,7 @@ void apply_keyword(
     }
     else if (key == "sslmode")
     {
-        apply_sslmode(_config, _value);
+        return apply_sslmode(_config, _value);
     }
     else if (key == "sslcert")
     {
@@ -1105,14 +1114,21 @@ void apply_keyword(
     }
     else if (key == "connect_timeout")
     {
-        _config.connect_timeout = read_connect_timeout(_value);
+        DResult<std::chrono::seconds> timeout = read_connect_timeout(_value);
+
+        if (!timeout)
+        {
+            return internal::fail(std::move(timeout.error()));
+        }
+
+        _config.connect_timeout = *timeout;
     }
     else
     {
         _config.custom_options[ascii_trim(_key)] = _value;
     }
 
-    return;
+    return DResult<void>();
 }
 
 /**
@@ -1158,10 +1174,10 @@ bool has_bare_semicolon(
  * @param[in]     _text  the string.
  * @param[in,out] _at    where the value starts; receives where it ends.
  * @param[in]     _key   the pair's key, for a refusal's message.
- * @return the value, unquoted.
- * @throws exception with D_DB_INVALID_ARGUMENT for an unterminated quote.
+ * @return the value, unquoted; a connection failure, D_DB_INVALID_ARGUMENT,
+ *         for an unterminated quote.
  */
-std::string read_libpq_value(
+DResult<std::string> read_libpq_value(
     const std::string& _text,
     std::size_t&       _at,
     const std::string& _key
@@ -1197,8 +1213,8 @@ std::string read_libpq_value(
 
         if (!closed)
         {
-            refuse_string("the value of '" + _key + "' has no closing "
-                          "quote");
+            return refuse_string("the value of '" + _key + "' has no "
+                                 "closing quote");
         }
     }
     else
@@ -1226,10 +1242,10 @@ std::string read_libpq_value(
  *
  * @param[in]     _text    the string.
  * @param[in,out] _config  the configuration each pair applies to.
- * @throws exception with D_DB_INVALID_ARGUMENT for a pair without `=` or an
- *         unterminated quote; and as apply_keyword.
+ * @return nothing; a connection failure, D_DB_INVALID_ARGUMENT, for a pair
+ *         without `=` or an unterminated quote, and as apply_keyword.
  */
-void read_libpq_keywords(
+DResult<void> read_libpq_keywords(
     const std::string& _text,
     connection_config& _config
 )
@@ -1253,8 +1269,8 @@ void read_libpq_keywords(
         const std::size_t key_start = at;
 
         // the key, up to `=` or white space
-        while ( (at < _text.size()) &&
-                (_text[at] != '=')  &&
+        while ( (at < _text.size())  &&
+                (_text[at] != '=')   &&
                 (!ascii_space(_text[at])) )
         {
             ++at;
@@ -1269,11 +1285,11 @@ void read_libpq_keywords(
         }
 
         // every key has its `=`
-        if ( (key.empty())            ||
-             (at >= _text.size())     ||
+        if ( (key.empty())         ||
+             (at >= _text.size())  ||
              (_text[at] != '=') )
         {
-            refuse_string("'" + key + "' has no '=' and value");
+            return refuse_string("'" + key + "' has no '=' and value");
         }
 
         ++at;
@@ -1284,12 +1300,63 @@ void read_libpq_keywords(
             ++at;
         }
 
-        const std::string value = read_libpq_value(_text, at, key);
+        DResult<std::string> value = read_libpq_value(_text, at, key);
 
-        apply_keyword(_config, key, value);
+        if (!value)
+        {
+            return internal::fail(std::move(value.error()));
+        }
+
+        DResult<void> applied = apply_keyword(_config, key, *value);
+
+        if (!applied)
+        {
+            return applied;
+        }
     }
 
-    return;
+    return DResult<void>();
+}
+
+/**
+ * @brief Reads ODBC's braced value, `}}` standing for `}`.
+ *
+ * @param[in]  _text  the string.
+ * @param[in]  _open  where the value's `{` is.
+ * @param[in]  _key   the value's key, which a failure names.
+ * @param[out] _value receives the value, without its braces.
+ * @return where the closing `}` is followed; a connection failure,
+ *         D_DB_INVALID_ARGUMENT, where no `}` closes it.
+ */
+DResult<std::size_t> read_odbc_braced(
+    const std::string& _text,
+    std::size_t        _open,
+    const std::string& _key,
+    std::string&       _value
+)
+{
+    // the characters up to the `}` that closes it, `}}` one `}`
+    for (std::size_t pos = _open + 1u; pos < _text.size(); ++pos)
+    {
+        if (_text[pos] == '}')
+        {
+            if ( (pos + 1u < _text.size()) &&
+                 (_text[pos + 1u] == '}') )
+            {
+                _value += '}';
+                ++pos;
+
+                continue;
+            }
+
+            return pos + 1u;
+        }
+
+        _value += _text[pos];
+    }
+
+    return refuse_string("the value of '" + _key + "' has no closing "
+                         "brace");
 }
 
 /**
@@ -1298,10 +1365,10 @@ void read_libpq_keywords(
  *
  * @param[in]     _text    the string.
  * @param[in,out] _config  the configuration each pair applies to.
- * @throws exception with D_DB_INVALID_ARGUMENT for a pair without `=` or an
- *         unterminated brace; and as apply_keyword.
+ * @return nothing; a connection failure, D_DB_INVALID_ARGUMENT, for a pair
+ *         without `=` or an unterminated brace, and as apply_keyword.
  */
-void read_odbc_keywords(
+DResult<void> read_odbc_keywords(
     const std::string& _text,
     connection_config& _config
 )
@@ -1325,8 +1392,9 @@ void read_odbc_keywords(
 
             if (!ascii_trim(_text.substr(at, stop - at)).empty())
             {
-                refuse_string("'" + ascii_trim(_text.substr(at, stop - at)) +
-                              "' has no '=' and value");
+                return refuse_string("'" +
+                                     ascii_trim(_text.substr(at, stop - at)) +
+                                     "' has no '=' and value");
             }
 
             at = stop + 1u;
@@ -1349,37 +1417,15 @@ void read_odbc_keywords(
         if ( (pos < _text.size()) &&
              (_text[pos] == '{') )
         {
-            bool closed = false;
+            DResult<std::size_t> after =
+                read_odbc_braced(_text, pos, key, value);
 
-            for (++pos; pos < _text.size(); ++pos)
+            if (!after)
             {
-                if (_text[pos] == '}')
-                {
-                    if ( (pos + 1u < _text.size()) &&
-                         (_text[pos + 1u] == '}') )
-                    {
-                        value += '}';
-                        ++pos;
-
-                        continue;
-                    }
-
-                    closed = true;
-                    ++pos;
-
-                    break;
-                }
-
-                value += _text[pos];
+                return internal::fail(std::move(after.error()));
             }
 
-            if (!closed)
-            {
-                refuse_string("the value of '" + key + "' has no closing "
-                              "brace");
-            }
-
-            const std::size_t next = _text.find(';', pos);
+            const std::size_t next = _text.find(';', *after);
 
             at = (next == std::string::npos) ? _text.size()
                                              : next + 1u;
@@ -1399,13 +1445,18 @@ void read_odbc_keywords(
         // a key, at least
         if (key.empty())
         {
-            refuse_string("a value has no key");
+            return refuse_string("a value has no key");
         }
 
-        apply_keyword(_config, key, value);
+        DResult<void> applied = apply_keyword(_config, key, value);
+
+        if (!applied)
+        {
+            return applied;
+        }
     }
 
-    return;
+    return DResult<void>();
 }
 
 /**
@@ -1415,15 +1466,18 @@ void read_odbc_keywords(
  * @param[in]     _authority  the authority, its user and password taken off.
  * @param[in]     _text       the whole URI, for a refusal's message.
  * @param[in,out] _config     the configuration.
- * @throws exception with D_DB_INVALID_ARGUMENT for a bracket left open, or
- *         a port that is not one.
+ * @return nothing; a connection failure, D_DB_INVALID_ARGUMENT, for a
+ *         bracket left open, a port that is not one, or an escape that
+ *         decodes to no byte.
  */
-void read_uri_host(
+DResult<void> read_uri_host(
     const std::string& _authority,
     const std::string& _text,
     connection_config& _config
 )
 {
+    std::string port;
+
     if ( (!_authority.empty()) &&
          (_authority[0] == '[') )
     {
@@ -1431,7 +1485,8 @@ void read_uri_host(
 
         if (close == std::string::npos)
         {
-            refuse_string("an IPv6 host in '" + _text + "' has no ']'");
+            return refuse_string("an IPv6 host in '" + _text + "' has no "
+                                 "']'");
         }
 
         _config.host = _authority.substr(1u, close - 1u);
@@ -1440,30 +1495,50 @@ void read_uri_host(
         {
             if (_authority[close + 1u] != ':')
             {
-                refuse_string("'" + _authority + "' is not a host and "
-                              "port");
+                return refuse_string("'" + _authority + "' is not a host "
+                                     "and port");
             }
 
-            _config.port = read_port(_authority.substr(close + 2u));
+            port = _authority.substr(close + 2u);
         }
-    }
-    else if (_authority.find(',') != std::string::npos)
-    {
-        _config.host = percent_decode(_authority);
     }
     else
     {
-        const std::size_t colon = _authority.find(':');
+        // several hosts, as libpq takes them, keep their ports
+        const std::size_t    colon =
+            (_authority.find(',') != std::string::npos)
+                ? std::string::npos
+                : _authority.find(':');
+        DResult<std::string> host  =
+            percent_decode(_authority.substr(0u, colon));
 
-        _config.host = percent_decode(_authority.substr(0u, colon));
+        if (!host)
+        {
+            return internal::fail(std::move(host.error()));
+        }
+
+        _config.host = std::move(*host);
 
         if (colon != std::string::npos)
         {
-            _config.port = read_port(_authority.substr(colon + 1u));
+            port = _authority.substr(colon + 1u);
         }
     }
 
-    return;
+    // the port, where one follows the host
+    if (!port.empty())
+    {
+        DResult<re_std::uint16_t> number = read_port(port);
+
+        if (!number)
+        {
+            return internal::fail(std::move(number.error()));
+        }
+
+        _config.port = *number;
+    }
+
+    return DResult<void>();
 }
 
 /**
@@ -1472,10 +1547,10 @@ void read_uri_host(
  *
  * @param[in]     _query   the query, after the `?`.
  * @param[in,out] _config  the configuration.
- * @throws exception with D_DB_INVALID_ARGUMENT for a pair without `=`; and
- *         as apply_keyword.
+ * @return nothing; a connection failure, D_DB_INVALID_ARGUMENT, for a pair
+ *         without `=`; and apply_keyword's and percent_decode's.
  */
-void read_uri_query(
+DResult<void> read_uri_query(
     const std::string& _query,
     connection_config& _config
 )
@@ -1502,15 +1577,73 @@ void read_uri_query(
 
         if (equal == std::string::npos)
         {
-            refuse_string("'" + pair + "' in the URI's query has no '='");
+            return refuse_string("'" + pair + "' in the URI's query has no "
+                                 "'='");
         }
 
-        apply_keyword(_config,
-                      percent_decode(pair.substr(0u, equal)),
-                      percent_decode(pair.substr(equal + 1u)));
+        DResult<std::string> key   = percent_decode(pair.substr(0u, equal));
+        DResult<std::string> value = percent_decode(pair.substr(equal + 1u));
+
+        if (!key)
+        {
+            return internal::fail(std::move(key.error()));
+        }
+
+        if (!value)
+        {
+            return internal::fail(std::move(value.error()));
+        }
+
+        DResult<void> applied = apply_keyword(_config, *key, *value);
+
+        if (!applied)
+        {
+            return applied;
+        }
     }
 
-    return;
+    return DResult<void>();
+}
+
+/**
+ * @brief Reads a URI's user and password, `user[:password]`, each
+ *        percent-decoded.
+ *
+ * @param[in]     _userinfo  what comes before the authority's last `@`.
+ * @param[in,out] _config    the configuration.
+ * @return nothing; a connection failure, D_DB_INVALID_ARGUMENT, for a
+ *         malformed percent escape.
+ */
+DResult<void> read_uri_userinfo(
+    const std::string& _userinfo,
+    connection_config& _config
+)
+{
+    const std::size_t    colon = _userinfo.find(':');
+    DResult<std::string> user  = percent_decode(_userinfo.substr(0u, colon));
+
+    if (!user)
+    {
+        return internal::fail(std::move(user.error()));
+    }
+
+    _config.username = std::move(*user);
+
+    // a password, where a `:` gives one
+    if (colon != std::string::npos)
+    {
+        DResult<std::string> password =
+            percent_decode(_userinfo.substr(colon + 1u));
+
+        if (!password)
+        {
+            return internal::fail(std::move(password.error()));
+        }
+
+        _config.password = std::move(*password);
+    }
+
+    return DResult<void>();
 }
 
 /**
@@ -1519,10 +1652,10 @@ void read_uri_query(
  * @param[in]     _text    the string, `scheme:` and the rest.
  * @param[in]     _colon   where the scheme's `:` is.
  * @param[in,out] _config  the configuration.
- * @throws exception with D_DB_INVALID_ARGUMENT for a malformed URI; and as
- *         apply_keyword.
+ * @return nothing; a connection failure, D_DB_INVALID_ARGUMENT, for a
+ *         malformed URI, and as apply_keyword.
  */
-void read_uri(
+DResult<void> read_uri(
     const std::string& _text,
     std::size_t        _colon,
     connection_config& _config
@@ -1546,16 +1679,24 @@ void read_uri(
     // SQLite's: everything after the scheme, or after `//`, is the file
     if (scheme == "sqlite")
     {
-        _config.database =
+        DResult<std::string> file =
             percent_decode((rest.compare(0u, 2u, "//") == 0) ? rest.substr(2u)
                                                              : rest);
+
+        if (!file)
+        {
+            return internal::fail(std::move(file.error()));
+        }
+
+        _config.database = std::move(*file);
     }
     else
     {
         // a server's: //[user[:password]@]host[:port][/database]
         if (rest.compare(0u, 2u, "//") != 0)
         {
-            refuse_string("'" + _text + "' has no '//' after its scheme");
+            return refuse_string("'" + _text + "' has no '//' after its "
+                                 "scheme");
         }
 
         rest = rest.substr(2u);
@@ -1566,34 +1707,44 @@ void read_uri(
         // the database, after the authority
         if (slash != std::string::npos)
         {
-            _config.database = percent_decode(rest.substr(slash + 1u));
+            DResult<std::string> database =
+                percent_decode(rest.substr(slash + 1u));
+
+            if (!database)
+            {
+                return internal::fail(std::move(database.error()));
+            }
+
+            _config.database = std::move(*database);
         }
 
         // user and password, before the last `@`
         if (authority.rfind('@') != std::string::npos)
         {
-            const std::size_t at       = authority.rfind('@');
-            const std::string userinfo = authority.substr(0u, at);
-            const std::size_t colon    = userinfo.find(':');
+            const std::size_t at = authority.rfind('@');
 
-            _config.username = percent_decode(userinfo.substr(0u, colon));
+            DResult<void> user =
+                read_uri_userinfo(authority.substr(0u, at), _config);
 
-            if (colon != std::string::npos)
+            if (!user)
             {
-                _config.password = percent_decode(userinfo.substr(colon + 1u));
+                return user;
             }
 
             authority = authority.substr(at + 1u);
         }
 
         // the host - an IPv6 address in brackets - and the port
-        read_uri_host(authority, _text, _config);
+        DResult<void> host = read_uri_host(authority, _text, _config);
+
+        if (!host)
+        {
+            return host;
+        }
     }
 
     // the query's pairs, as keywords
-    read_uri_query(query, _config);
-
-    return;
+    return read_uri_query(query, _config);
 }
 
 /**
@@ -1621,11 +1772,11 @@ bool is_uri(
     }
 
     while ( (at < _text.size()) &&
-            ( ( (_text[at] >= 'a') && (_text[at] <= 'z') ) ||
-              ( (_text[at] >= 'A') && (_text[at] <= 'Z') ) ||
-              (ascii_digit(_text[at]))                    ||
-              (_text[at] == '+')                          ||
-              (_text[at] == '-')                          ||
+            ( ( (_text[at] >= 'a') && (_text[at] <= 'z') )  ||
+              ( (_text[at] >= 'A') && (_text[at] <= 'Z') )  ||
+              (ascii_digit(_text[at]))                      ||
+              (_text[at] == '+')                            ||
+              (_text[at] == '-')                            ||
               (_text[at] == '.') ) )
     {
         ++at;
@@ -1656,8 +1807,9 @@ bool is_uri(
  * @param[in,out] _out    the string.
  * @param[in]     _key    the key.
  * @param[in]     _value  the value.
- * @throws exception with D_DB_INVALID_ARGUMENT for a key the keyword form
- *         cannot write: empty, or holding white space, `=`, `'`, `;` or `\`.
+ * @pre The key is one the keyword form can write: not empty, and holding no
+ *      white space, `=`, `'`, `;` or `\`; otherwise a broken precondition,
+ *      std::invalid_argument.
  */
 void append_keyword(
     std::string&       _out,
@@ -1670,31 +1822,32 @@ void append_keyword(
     // a key is written bare, so it must need no quoting
     if (_key.empty())
     {
-        throw exception("build_connection_string: an option has an empty "
-                        "key",
-                        D_DB_INVALID_ARGUMENT);
+        internal::broken_precondition(
+            precondition::invalid_argument,
+            "build_connection_string: an option has an empty key");
     }
 
     for (const char c : _key)
     {
-        if ( (ascii_space(c)) ||
-             (c == '=')       ||
-             (c == '\'')      ||
-             (c == ';')       ||
+        if ( (ascii_space(c))  ||
+             (c == '=')        ||
+             (c == '\'')       ||
+             (c == ';')        ||
              (c == '\\') )
         {
-            throw exception("build_connection_string: the key '" + _key +
-                            "' cannot be written in the keyword form",
-                            D_DB_INVALID_ARGUMENT);
+            internal::broken_precondition(
+                precondition::invalid_argument,
+                "build_connection_string: the key '" + _key +
+                "' cannot be written in the keyword form");
         }
     }
 
     // a value with space, a quote, a backslash or a `;` is quoted
     for (const char c : _value)
     {
-        if ( (ascii_space(c)) ||
-             (c == '\'')      ||
-             (c == '\\')      ||
+        if ( (ascii_space(c))  ||
+             (c == '\'')       ||
+             (c == '\\')       ||
              (c == ';') )
         {
             quote = true;
@@ -1778,53 +1931,27 @@ to_layer_type(
 
 
 //==============================================================================
-// 2.  EXCEPTIONS
+// 2.  FAILURES
 //==============================================================================
 
-// 2.1    Exceptions
-//------------------------------------------------------------------------------
-exception::exception(
-    const std::string& _message,
-    int                _error_code
-)
-    : std::runtime_error(_message),
-      m_error_code(_error_code)
-{}
-
-exception::exception(
-    const char* _message,
-    int         _error_code
-)
-    : std::runtime_error((_message) ? _message
-                                    : ""),
-      m_error_code(_error_code)
-{}
-
-int exception::error_code() const noexcept
-{
-    return m_error_code;
-}
-
-// 2.2    Refusals
+// 2.1    Refusals
 //------------------------------------------------------------------------------
 /*
 internal::relabel
-  The exception is thrown again as a new object of its own type, the most
-derived of the four kinds, since a message cannot change in place; a type
-derived from them elsewhere would arrive as the kind it derives from.
+  Only the message changes: the kind and the code are the failure's own.
 */
-void internal::relabel(
-    const exception& _e,
-    const char*      _from,
-    const char*      _to
+DFailure internal::relabel(
+    DFailure    _failure,
+    const char* _from,
+    const char* _to
 )
 {
-    std::string       message = _e.what();
+    std::string&      message = _failure.m_message;
     const std::string label   = std::string(_from) + ": ";
     const std::size_t at      = message.find(label);
     const bool        placed  = ( (at == 0u) ||
-                                  ( (at != std::string::npos)     &&
-                                    (message[at - 1u] == ' ')     &&
+                                  ( (at != std::string::npos)  &&
+                                    (message[at - 1u] == ' ')  &&
                                     (message.find(' ') == at - 1u) ) );
 
     // the label where a label stands: first, or after the vendor's name
@@ -1833,31 +1960,49 @@ void internal::relabel(
         message.replace(at, label.size(), std::string(_to) + ": ");
     }
 
-    const int code = _e.error_code();
-
-    // the same kind, as the most derived of the four
-    if (dynamic_cast<const connection_exception*>(&_e))
-    {
-        throw connection_exception(message, code);
-    }
-
-    if (dynamic_cast<const transaction_exception*>(&_e))
-    {
-        throw transaction_exception(message, code);
-    }
-
-    if (dynamic_cast<const type_conversion_exception*>(&_e))
-    {
-        throw type_conversion_exception(message, code);
-    }
-
-    if (dynamic_cast<const query_exception*>(&_e))
-    {
-        throw query_exception(message, code);
-    }
-
-    throw exception(message, code);
+    return _failure;
 }
+
+// 2.2    The guard (db_failure.hpp)
+//------------------------------------------------------------------------------
+// Defined once for each setting of D_ENV_CPP98_HAS_EXCEPTION, so that no body
+// holds a conditional.
+#if (D_ENV_CPP98_HAS_EXCEPTION == 1)
+/*
+internal::broken_precondition
+  The standard exception the kind names, made from the words given.
+*/
+D_NORETURN void internal::broken_precondition(
+    precondition       _kind,
+    const std::string& _what
+)
+{
+    // the exception the kind names; a call out of its order otherwise
+    if (_kind == precondition::out_of_range)
+    {
+        throw std::out_of_range(_what);
+    }
+
+    if (_kind == precondition::invalid_argument)
+    {
+        throw std::invalid_argument(_what);
+    }
+
+    throw std::logic_error(_what);
+}
+#else
+/*
+internal::broken_precondition
+  Nothing can be thrown, and the call cannot return: the program ends.
+*/
+D_NORETURN void internal::broken_precondition(
+    precondition       /*_kind*/,
+    const std::string& /*_what*/
+)
+{
+    std::abort();
+}
+#endif  // D_ENV_CPP98_HAS_EXCEPTION
 
 
 //==============================================================================
@@ -1903,26 +2048,33 @@ scheme) is a URI; otherwise a `;` outside quotes is ODBC's keyword form, and
 anything else libpq's. Every field the string names is applied in order, so a
 key named twice keeps its last value, as libpq keeps it.
 */
-connection_config parse_connection_string(
+DResult<connection_config> parse_connection_string(
     const std::string& _connection_string
 )
 {
     const std::string text   = ascii_trim(_connection_string);
     connection_config config;
     std::size_t       colon  = 0u;
+    DResult<void>     read;
 
     // the URI form, then the two keyword forms
     if (is_uri(text, colon))
     {
-        read_uri(text, colon, config);
+        read = read_uri(text, colon, config);
     }
     else if (has_bare_semicolon(text))
     {
-        read_odbc_keywords(text, config);
+        read = read_odbc_keywords(text, config);
     }
     else
     {
-        read_libpq_keywords(text, config);
+        read = read_libpq_keywords(text, config);
+    }
+
+    // a string read to its end, or the failure that stopped it
+    if (!read)
+    {
+        return internal::fail(std::move(read.error()));
     }
 
     return config;
@@ -2026,17 +2178,17 @@ std::string build_connection_string(
 
 // 6.2    Quoting and escaping
 //------------------------------------------------------------------------------
-std::string escape_string(
+DResult<std::string> escape_string(
     const std::string& _input
 )
 {
-    std::string escaped;
+    std::string   escaped;
+    DResult<void> clean = internal::refuse_nul(_input, "escape_string");
 
     // no SQL string literal can hold a NUL
-    if (_input.find('\0') != std::string::npos)
+    if (!clean)
     {
-        throw exception("escape_string: the text holds a NUL character",
-                        D_DB_INVALID_ARGUMENT);
+        return internal::fail(std::move(clean.error()));
     }
 
     escaped.reserve(_input.size() + 2u);
@@ -2060,19 +2212,21 @@ quote_identifier
   The closing quote is the one doubled inside: a backtick for backticks, a
 double quote for double quotes, and `]` - not `[` - for brackets.
 */
-std::string quote_identifier(
+DResult<std::string> quote_identifier(
     const std::string& _identifier,
     database_type      _database_type
 )
 {
-    char opening = '"';
-    char closing = '"';
+    char          opening = '"';
+    char          closing = '"';
+    DResult<void> clean   = internal::refuse_nul(_identifier,
+                                                 "quote_identifier",
+                                                 "the name");
 
     // no name can hold a NUL
-    if (_identifier.find('\0') != std::string::npos)
+    if (!clean)
     {
-        throw exception("quote_identifier: the name holds a NUL character",
-                        D_DB_INVALID_ARGUMENT);
+        return internal::fail(std::move(clean.error()));
     }
 
     // each vendor's quote; double quotes, the standard's, for the rest
@@ -2176,7 +2330,7 @@ std::string value_to_string(
         _value);
 }
 
-value string_to_value(
+DResult<value> string_to_value(
     const std::string& _str,
     field_type         _type
 )
@@ -2195,7 +2349,7 @@ value string_to_value(
             if ( (_str.find('\0') != std::string::npos) ||
                  (d_db_value_bool(&described, &read) != 0) )
             {
-                refuse_value(_str, "a boolean");
+                return refuse_value(_str, "a boolean");
             }
 
             return read;
@@ -2205,11 +2359,11 @@ value string_to_value(
         {
             re_std::int64_t read = 0;
 
-            if ( (!read_int64(_str, read))                                 ||
-                 (read < std::numeric_limits<re_std::int32_t>::min()) ||
+            if ( (!read_int64(_str, read))                             ||
+                 (read < std::numeric_limits<re_std::int32_t>::min())  ||
                  (read > std::numeric_limits<re_std::int32_t>::max()) )
             {
-                refuse_value(_str, "a 32-bit integer");
+                return refuse_value(_str, "a 32-bit integer");
             }
 
             return static_cast<re_std::int32_t>(read);
@@ -2221,14 +2375,23 @@ value string_to_value(
 
             if (!read_int64(_str, read))
             {
-                refuse_value(_str, "a 64-bit integer");
+                return refuse_value(_str, "a 64-bit integer");
             }
 
             return read;
         }
 
         case field_type::floating_point:
-            return read_floating(_str);
+        {
+            DResult<double> read = read_floating(_str);
+
+            if (!read)
+            {
+                return internal::fail(std::move(read.error()));
+            }
+
+            return *read;
+        }
 
         case field_type::binary:
         {
@@ -2236,7 +2399,7 @@ value string_to_value(
 
             if (!read_hex(_str, bytes))
             {
-                refuse_value(_str, "hexadecimal");
+                return refuse_value(_str, "hexadecimal");
             }
 
             return bytes;
@@ -2250,7 +2413,7 @@ value string_to_value(
 
             if (!read_time_point(_str, point))
             {
-                refuse_value(_str, "a date and time");
+                return refuse_value(_str, "a date and time");
             }
 
             return point;

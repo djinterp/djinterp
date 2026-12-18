@@ -389,9 +389,11 @@ bool d_postgres_result_sqlstate(
     int  _result,
     char _sqlstate[6]
 ) D_NOTHROW;
+
 int d_postgres_result_from_sqlstate(
     const char* _sqlstate
 ) D_NOTHROW;
+
 // result messages - an English description of a result the layer returns:
 // db_common.h's own words for its values; the layer's own for the five
 // SQLSTATEs it gives itself; the PostgreSQL manual's for the conditions
@@ -421,10 +423,12 @@ const char* d_postgres_result_message(
 enum dj_db_vendor_kind d_postgres_kind(
     int32_t _result
 ) D_NOTHROW;
+
 void d_postgres_kind_set(
     dj_db_kind_fn _fn,
     void*         _user
 ) D_NOTHROW;
+
 enum dj_db_vendor_kind d_postgres_kind_default(
     int32_t     _result,
     const char* _sqlstate,
@@ -444,6 +448,7 @@ enum dj_db_vendor_kind d_postgres_kind_default(
 // its release or later; 0 and false in a build without libpq, and false for a
 // value outside enum dj_postgres_client_feature. Neither can fail.
 int d_postgres_client_version_number(void) D_NOTHROW;
+
 bool d_postgres_client_supports(
     enum dj_postgres_client_feature _feature
 ) D_NOTHROW;
@@ -466,9 +471,11 @@ bool d_postgres_client_supports(
 const char* d_postgres_server_version(
     const struct pg_conn* _db
 ) D_NOTHROW;
+
 int d_postgres_server_version_number(
     const struct pg_conn* _db
 ) D_NOTHROW;
+
 bool d_postgres_server_at_least(
     const struct pg_conn* _db,
     unsigned              _major,
@@ -513,6 +520,7 @@ const char* d_postgres_parameter_status(
 const char* d_postgres_error_message(
     const struct pg_conn* _db
 ) D_NOTHROW;
+
 /**
  * @brief Says whether a result is the layer's own: given before anything was
  *        sent on the connection, which then says nothing about it.

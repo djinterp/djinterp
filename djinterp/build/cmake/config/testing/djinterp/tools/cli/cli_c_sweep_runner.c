@@ -41,7 +41,7 @@ main(
 {
     const struct dj_test_block_spec  blocks[]                          =
     {
-        d_tests_cli_sweep_block
+        dj_tests_cli_sweep_block
     };
     const struct dj_test_module_spec module                            =
     {

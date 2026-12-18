@@ -117,8 +117,8 @@ void d_internal_postgres_add(
 )
 {
     // only a value there is, and room for it beside the terminator
-    if ( (_value)                                                 &&
-         (_value[0] != '\0')                                      &&
+    if ( (_value)             &&
+         (_value[0] != '\0')  &&
          (_params->count + 1u < D_INTERNAL_POSTGRES_KEYWORDS) )
     {
         _params->keywords[_params->count] = _keyword;
@@ -372,8 +372,8 @@ int d_internal_postgres_check_keywords(
             return D_DB_INVALID_ARGUMENT;
         }
 
-        while ( ( (*letter >= 'a') && (*letter <= 'z') ) ||
-                ( (*letter >= '0') && (*letter <= '9') ) ||
+        while ( ( (*letter >= 'a') && (*letter <= 'z') )  ||
+                ( (*letter >= '0') && (*letter <= '9') )  ||
                 (*letter == '_') )
         {
             ++letter;
@@ -578,8 +578,8 @@ int d_internal_postgres_digits_ahead(
     }
 
     // the layer's own, or options that set the digits themselves
-    if ( (last == _count)                                      ||
-         (_plan->values[last] == _plan->defaults.startup)      ||
+    if ( (last == _count)                                  ||
+         (_plan->values[last] == _plan->defaults.startup)  ||
          (strstr(_plan->values[last], "extra_float_digits")) )
     {
         return 0;
@@ -703,8 +703,8 @@ int d_internal_postgres_plan_fill(
         }
     }
 
-    if ( (_conninfo)               &&
-         (_conninfo[0] != '\0')    &&
+    if ( (_conninfo)             &&
+         (_conninfo[0] != '\0')  &&
          (!_plan->parsed) )
     {
         _plan->keywords[count] = "dbname";
@@ -745,8 +745,8 @@ int d_internal_postgres_plan_with(
                                                            _message);
 
     // the string, read as libpq reads it, with its reason when it cannot be
-    if ( (result == 0) &&
-         (given)       &&
+    if ( (result == 0)  &&
+         (given)        &&
          (d_internal_postgres_is_conninfo(_conninfo)) )
     {
         result = d_internal_postgres_parse(_conninfo,
@@ -850,8 +850,8 @@ int d_internal_postgres_deadline(
          ++option)
     {
         // the timeout libpq settled on, where there is one
-        if ( (strcmp(option->keyword, "connect_timeout") != 0) ||
-             (!option->val) ||
+        if ( (strcmp(option->keyword, "connect_timeout") != 0)  ||
+             (!option->val)                                     ||
              (option->val[0] == '\0') )
         {
             continue;
@@ -860,8 +860,8 @@ int d_internal_postgres_deadline(
         char*      end     = NULL;
         const long seconds = strtol(option->val, &end, 10);
 
-        while ( (*end == ' ')  ||
-                (*end == '\t') ||
+        while ( (*end == ' ')   ||
+                (*end == '\t')  ||
                 (*end == '\n') )
         {
             ++end;
@@ -1069,7 +1069,7 @@ int d_postgres_connect(
     char**                            _message
 )
 {
-    struct dj_internal_postgres_plan plan;
+    struct dj_internal_postgres_plan plan;  // filled before it is read
 
     // nothing yet, whatever follows
     if (_message)
@@ -1129,7 +1129,7 @@ int d_postgres_connect_with(
     char**             _message
 )
 {
-    struct dj_internal_postgres_plan plan;
+    struct dj_internal_postgres_plan plan;  // filled before it is read
 
     // nothing yet, whatever follows
     if (_message)
@@ -1242,7 +1242,7 @@ int d_postgres_connect_start(
     char**                            _message
 )
 {
-    struct dj_internal_postgres_plan plan;
+    struct dj_internal_postgres_plan plan;  // filled before it is read
 
     // parameter validation
     if (!d_internal_postgres_starting(_db, _pending, _message))
@@ -1299,7 +1299,7 @@ int d_postgres_connect_with_start(
     char**                _message
 )
 {
-    struct dj_internal_postgres_plan plan;
+    struct dj_internal_postgres_plan plan;  // filled before it is read
 
     // parameter validation
     if ( (!d_internal_postgres_starting(_db, _pending, _message)) ||
@@ -1351,8 +1351,8 @@ int d_postgres_connect_continue(
     }
 
     // parameter validation
-    if ( (!_db)  ||
-         (!*_db) ||
+    if ( (!_db)   ||
+         (!*_db)  ||
          (!_pending) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -1661,8 +1661,8 @@ int d_postgres_cancel_start(
     }
 
     // parameter validation
-    if ( (!_db)     ||
-         (!_cancel) ||
+    if ( (!_db)      ||
+         (!_cancel)  ||
          (!_pending) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -1691,9 +1691,9 @@ int d_postgres_cancel_start(
     if ( (PQcancelStatus(cancel) == CONNECTION_BAD) ||
          (PQcancelStart(cancel) != 1) )
     {
-        const int failed = d_internal_postgres_cancel_failed(
-                               PQcancelErrorMessage(cancel),
-                               _message);
+        const int failed =
+            d_internal_postgres_cancel_failed(PQcancelErrorMessage(cancel),
+                                              _message);
 
         PQcancelFinish(cancel);
 
@@ -1741,8 +1741,8 @@ int d_postgres_cancel_continue(
     }
 
     // parameter validation
-    if ( (!_cancel)  ||
-         (!*_cancel) ||
+    if ( (!_cancel)   ||
+         (!*_cancel)  ||
          (!_pending) )
     {
         return D_DB_INVALID_ARGUMENT;

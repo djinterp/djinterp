@@ -9,7 +9,7 @@
 * path:      /src/djinterp/modules/net/c/ftp/ftp_url.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_url.h"  // corresponding header
 // std
@@ -87,12 +87,12 @@ d_ftp_scheme_security(
 }
 
 /*
-d_ftp_internal_scheme
+d_internal_scheme
   File-local: the scheme a URL's leading name selects, case-insensitively.
 */
 D_STATIC
 enum dj_ftp_scheme
-d_ftp_internal_scheme(
+d_internal_scheme(
     const char* _text,
     size_t      _length
 )
@@ -123,13 +123,13 @@ d_ftp_internal_scheme(
 }
 
 /*
-d_ftp_internal_url_userinfo
+d_internal_url_userinfo
   File-local: splits "user[:password]" at its first ':'; either part may be
 empty.
 */
 D_STATIC
 void
-d_ftp_internal_url_userinfo(
+d_internal_url_userinfo(
     const char*        _text,
     size_t             _start,
     size_t             _end,
@@ -178,7 +178,7 @@ d_ftp_internal_url_userinfo(
  */
 D_STATIC
 enum dj_ftp_error
-d_ftp_internal_url_host(
+d_internal_url_host(
     const char*        _text,
     size_t             _start,
     size_t             _end,
@@ -192,8 +192,8 @@ d_ftp_internal_url_host(
     // RFC 3986's host and port; a host there is, and no port 0
     if ( (d_net_url_parse_authority(authority,
                                     &parsed,
-                                    NULL) != D_NET_URL_OK) ||
-         (parsed.host.length == 0u)                       ||
+                                    NULL) != D_NET_URL_OK)  ||
+         (parsed.host.length == 0u)                         ||
          ( (parsed.port_text.length > 0u) &&
            (parsed.port == 0u) ) )
     {
@@ -223,7 +223,7 @@ d_ftp_internal_url_host(
  */
 D_STATIC
 enum dj_ftp_error
-d_ftp_internal_url_path(
+d_internal_url_path(
     const char*        _text,
     size_t             _length,
     struct dj_ftp_url* _out
@@ -243,8 +243,8 @@ d_ftp_internal_url_path(
                                 ";type="))
         {
             // any other type refuses the URL
-            if ( (code != 'a') &&
-                 (code != 'i') &&
+            if ( (code != 'a')  &&
+                 (code != 'i')  &&
                  (code != 'd') )
             {
                 return D_FTP_ERROR_MALFORMED;
@@ -262,13 +262,13 @@ d_ftp_internal_url_path(
 }
 
 /*
-d_ftp_internal_url_clean
+d_internal_url_clean
   File-local: reports whether a URL is free of spaces and control
 characters, which must be percent-encoded.
 */
 D_STATIC
 bool
-d_ftp_internal_url_clean(
+d_internal_url_clean(
     const char* _text,
     size_t      _length
 )
@@ -303,7 +303,7 @@ d_ftp_internal_url_clean(
  */
 D_STATIC
 enum dj_ftp_error
-d_ftp_internal_url_authority(
+d_internal_url_authority(
     const char*        _text,
     size_t             _start,
     size_t             _end,
@@ -324,16 +324,16 @@ d_ftp_internal_url_authority(
     // user[:password]
     if (host_start > _start)
     {
-        d_ftp_internal_url_userinfo(_text,
-                                    _start,
-                                    host_start - 1u,
-                                    _out);
+        d_internal_url_userinfo(_text,
+                                _start,
+                                host_start - 1u,
+                                _out);
     }
 
-    return d_ftp_internal_url_host(_text,
-                                   host_start,
-                                   _end,
-                                   _out);
+    return d_internal_url_host(_text,
+                               host_start,
+                               _end,
+                               _out);
 }
 
 /**
@@ -350,7 +350,7 @@ d_ftp_internal_url_authority(
  */
 D_STATIC
 enum dj_ftp_error
-d_ftp_internal_url_rest(
+d_internal_url_rest(
     const char*        _text,
     size_t             _length,
     size_t             _authority,
@@ -362,19 +362,18 @@ d_ftp_internal_url_rest(
                                              _length - _authority);
     const size_t      authority_end = (slash) ? (size_t)(slash - _text)
                                               : _length;
-    enum dj_ftp_error error         =
-        d_ftp_internal_url_authority(_text,
-                                     _authority,
-                                     authority_end,
-                                     _out);
+    enum dj_ftp_error error         = d_internal_url_authority(_text,
+                                                               _authority,
+                                                               authority_end,
+                                                               _out);
 
     // the path follows the '/' that ends the authority
     if ( (error == D_FTP_OK) &&
          (authority_end < _length) )
     {
-        error = d_ftp_internal_url_path(_text + authority_end + 1u,
-                                        _length - authority_end - 1u,
-                                        _out);
+        error = d_internal_url_path(_text + authority_end + 1u,
+                                    _length - authority_end - 1u,
+                                    _out);
     }
 
     return error;
@@ -410,17 +409,17 @@ d_ftp_url_parse(
                                            : _length;
 
     // encoded throughout, and a scheme that ends in "://"
-    if ( (!d_ftp_internal_url_clean(_text,
-                                    _length))      ||
-         ((scheme_end + 3u) > _length)             ||
-         (_text[scheme_end + 1u] != '/')           ||
+    if ( (!d_internal_url_clean(_text,
+                                _length))  ||
+         ((scheme_end + 3u) > _length)     ||
+         (_text[scheme_end + 1u] != '/')   ||
          (_text[scheme_end + 2u] != '/') )
     {
         return D_FTP_ERROR_MALFORMED;
     }
 
-    const enum dj_ftp_scheme scheme = d_ftp_internal_scheme(_text,
-                                                            scheme_end);
+    const enum dj_ftp_scheme scheme = d_internal_scheme(_text,
+                                                        scheme_end);
 
     // only the FTP family is understood here
     if (scheme == D_FTP_SCHEME_NONE)
@@ -428,10 +427,10 @@ d_ftp_url_parse(
         return D_FTP_ERROR_UNSUPPORTED;
     }
 
-    const enum dj_ftp_error error = d_ftp_internal_url_rest(_text,
-                                                            _length,
-                                                            scheme_end + 3u,
-                                                            _out);
+    const enum dj_ftp_error error = d_internal_url_rest(_text,
+                                                        _length,
+                                                        scheme_end + 3u,
+                                                        _out);
 
     // the scheme, once the rest has parsed
     if (error == D_FTP_OK)
@@ -511,14 +510,14 @@ d_ftp_percent_decode(
 }
 
 /*
-d_ftp_internal_encode_segment
+d_internal_encode_segment
   File-local: appends one segment, every byte but RFC 3986's unreserved ones
 escaped by net_url's encoder; false when it does not fit, leaving the caller
 to roll the buffer back.
 */
 D_STATIC
 bool
-d_ftp_internal_encode_segment(
+d_internal_encode_segment(
     struct dj_pack_text   _segment,
     struct dj_ftp_buffer* _out
 )
@@ -577,8 +576,8 @@ d_ftp_percent_encode(
                                              end - start };
 
         // the segment, then its slash, or nothing at all
-        if ( (!d_ftp_internal_encode_segment(segment,
-                                             _out)) ||
+        if ( (!d_internal_encode_segment(segment,
+                                         _out)) ||
              ( (slash) &&
                (!d_ftp_internal_append_char(_out,
                                             '/')) ) )

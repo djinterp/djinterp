@@ -59,13 +59,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/modules/test/c/compress/test_compress.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -448,8 +448,8 @@ d_test_compress_has_expected_signature(
 )
 {
     // the codecs that write no fixed magic
-    if ( (_codec == D_CODEC_ID_STORE)   ||
-         (_codec == D_CODEC_ID_DEFLATE) ||
+    if ( (_codec == D_CODEC_ID_STORE)    ||
+         (_codec == D_CODEC_ID_DEFLATE)  ||
          (_codec == D_CODEC_ID_BROTLI) )
     {
         return true;
@@ -601,10 +601,10 @@ d_test_compress_roundtrip_passed(
     const struct dj_test_compress_roundtrip* _report
 )
 {
-    return ( (_report != NULL)                                    &&
-             (_report->available)                                 &&
-             (_report->compress_status   == D_PACK_STATUS_OK)     &&
-             (_report->decompress_status == D_PACK_STATUS_OK)     &&
+    return ( (_report != NULL)                                 &&
+             (_report->available)                              &&
+             (_report->compress_status   == D_PACK_STATUS_OK)  &&
+             (_report->decompress_status == D_PACK_STATUS_OK)  &&
              (_report->restored_equals_input) );
 }
 
@@ -632,8 +632,8 @@ d_test_compress_roundtrip_facade_ok(
     // there: the cycle completes and gives the input back
     if (_report->available)
     {
-        return ( (_report->compress_status   == D_PACK_STATUS_OK) &&
-                 (_report->decompress_status == D_PACK_STATUS_OK) &&
+        return ( (_report->compress_status   == D_PACK_STATUS_OK)  &&
+                 (_report->decompress_status == D_PACK_STATUS_OK)  &&
                  (_report->restored_equals_input) );
     }
 

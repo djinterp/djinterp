@@ -83,8 +83,8 @@ d_internal_tests_array_common_init_sized_part1(
         D_TEST_CHECK_MSG(
             _suite,
             "zero size initialization returns NULL elements and count = 0",
-            ( (result == true) &&
-              (elements == NULL) &&
+            ( (result == true)    &&
+              (elements == NULL)  &&
               (count == 0) ),
             "failed to handle zero size correctly");
 
@@ -106,8 +106,8 @@ d_internal_tests_array_common_init_sized_part1(
         D_TEST_CHECK_MSG(
             _suite,
             "valid size allocates memory with count initialized to 0",
-            ( (result == true) &&
-              (elements != NULL) &&
+            ( (result == true)    &&
+              (elements != NULL)  &&
               (count == 0) ),
             "failed to allocate memory for valid size");
 
@@ -133,8 +133,8 @@ d_internal_tests_array_common_init_sized_part1(
     test_result &= D_TEST_CHECK_MSG(
                        _suite,
                        "different element sizes (double) are handled correctly",
-                       ( (result == true) &&
-                         (elements != NULL) &&
+                       ( (result == true)    &&
+                         (elements != NULL)  &&
                          (count == 0) ),
                        "failed with different element size (double)");
 
@@ -189,8 +189,8 @@ d_internal_tests_array_common_init_sized_part2(
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "large allocations are handled correctly",
-                                    ( (result == true) &&
-                                      (elements != NULL) &&
+                                    ( (result == true)    &&
+                                      (elements != NULL)  &&
                                       (count == 0) ),
                                     "failed with large allocation");
 
@@ -215,8 +215,8 @@ d_internal_tests_array_common_init_sized_part2(
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "size of 1 allocates correctly",
-                                    ( (result == true) &&
-                                      (elements != NULL) &&
+                                    ( (result == true)    &&
+                                      (elements != NULL)  &&
                                       (count == 0) ),
                                     "failed with size of 1");
 
@@ -311,11 +311,11 @@ d_tests_array_common_init_from_array(
     test_result &= D_TEST_CHECK_MSG(
                        _suite,
                        "copies from source array correctly with proper count",
-                       ( (result == true) &&
-                         (elements != NULL) &&
-                         (count == 5) &&
-                         (int_elements[0] == 1) &&
-                         (int_elements[2] == 3) &&
+                       ( (result == true)        &&
+                         (elements != NULL)      &&
+                         (count == 5)            &&
+                         (int_elements[0] == 1)  &&
+                         (int_elements[2] == 3)  &&
                          (int_elements[4] == 5) ),
                        "failed to copy from source array");
 
@@ -342,8 +342,8 @@ d_tests_array_common_init_from_array(
     test_result &= D_TEST_CHECK_MSG(
                        _suite,
                        "zero count returns NULL elements correctly",
-                       ( (result == true) &&
-                         (elements == NULL) &&
+                       ( (result == true)    &&
+                         (elements == NULL)  &&
                          (count == 0) ),
                        "failed with zero count");
 
@@ -363,8 +363,8 @@ d_tests_array_common_init_from_array(
     test_result &= D_TEST_CHECK_MSG(
                        _suite,
                        "NULL source returns NULL elements correctly",
-                       ( (result == true) &&
-                         (elements == NULL) &&
+                       ( (result == true)    &&
+                         (elements == NULL)  &&
                          (count == 0) ),
                        "failed with NULL source");
 
@@ -386,8 +386,8 @@ d_tests_array_common_init_from_array(
     test_result &= D_TEST_CHECK_MSG(
                        _suite,
                        "all elements copied with correct values and order",
-                       ( (result == true) &&
-                         (elements != NULL) &&
+                       ( (result == true)    &&
+                         (elements != NULL)  &&
                          (d_test_verify_array_contents(int_elements,
                                                        5,
                                                        source)) ),
@@ -450,11 +450,11 @@ d_internal_tests_array_common_init_from_args_part1(
     test_result &= D_TEST_CHECK_MSG(
                        _suite,
                        "initializes from variadic arguments correctly",
-                       ( (result == true) &&
-                         (elements != NULL) &&
-                         (count == 3) &&
-                         (int_elements[0] == 10) &&
-                         (int_elements[1] == 20) &&
+                       ( (result == true)         &&
+                         (elements != NULL)       &&
+                         (count == 3)             &&
+                         (int_elements[0] == 10)  &&
+                         (int_elements[1] == 20)  &&
                          (int_elements[2] == 30) ),
                        "failed to initialize from variadic arguments");
 
@@ -480,8 +480,8 @@ d_internal_tests_array_common_init_from_args_part1(
     test_result &= D_TEST_CHECK_MSG(
                        _suite,
                        "zero arguments returns NULL elements correctly",
-                       ( (result == true) &&
-                         (elements == NULL) &&
+                       ( (result == true)    &&
+                         (elements == NULL)  &&
                          (count == 0) ),
                        "failed with zero arguments");
 
@@ -503,9 +503,9 @@ d_internal_tests_array_common_init_from_args_part1(
     test_result &= D_TEST_CHECK_MSG(
                        _suite,
                        "single argument creates single-element array",
-                       ( (result == true) &&
-                         (elements != NULL) &&
-                         (count == 1) &&
+                       ( (result == true)    &&
+                         (elements != NULL)  &&
+                         (count == 1)        &&
                          (int_elements[0] == 42) ),
                        "failed with single argument");
 
@@ -564,10 +564,10 @@ d_internal_tests_array_common_init_from_args_part2(
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "multiple arguments populate all elements",
-                                    ( (result == true) &&
-                                      (elements != NULL) &&
-                                      (count == 5) &&
-                                      (int_elements[0] == 100) &&
+                                    ( (result == true)          &&
+                                      (elements != NULL)        &&
+                                      (count == 5)              &&
+                                      (int_elements[0] == 100)  &&
                                       (int_elements[4] == 500) ),
                                     "failed with multiple arguments");
 
@@ -657,11 +657,11 @@ d_tests_array_common_init_copy(
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "performs copy initialization correctly",
-                                    ( (result == true) &&
-                                      (elements != NULL) &&
-                                      (count == 3) &&
-                                      (int_elements[0] == 100) &&
-                                      (int_elements[1] == 200) &&
+                                    ( (result == true)          &&
+                                      (elements != NULL)        &&
+                                      (count == 3)              &&
+                                      (int_elements[0] == 100)  &&
+                                      (int_elements[1] == 200)  &&
                                       (int_elements[2] == 300) ),
                                     "failed to perform copy initialization");
 
@@ -757,11 +757,11 @@ d_tests_array_common_init_copy_through_reverse_full(
     test_result &= D_TEST_CHECK_MSG(
                        _suite,
                        "copies range in reverse with positive indices",
-                       ( (result == true) &&
-                         (elements != NULL) &&
-                         (count == 3) &&
-                         (int_elements[0] == 4) &&
-                         (int_elements[1] == 3) &&
+                       ( (result == true)        &&
+                         (elements != NULL)      &&
+                         (count == 3)            &&
+                         (int_elements[0] == 4)  &&
+                         (int_elements[1] == 3)  &&
                          (int_elements[2] == 2) ),
                        "failed with positive indices");
 
@@ -792,11 +792,11 @@ d_tests_array_common_init_copy_through_reverse_full(
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "handles negative indices correctly",
-                                    ( (result == true) &&
-                                      (elements != NULL) &&
-                                      (count == 3) &&
-                                      (int_elements[0] == 5) &&
-                                      (int_elements[1] == 4) &&
+                                    ( (result == true)        &&
+                                      (elements != NULL)      &&
+                                      (count == 3)            &&
+                                      (int_elements[0] == 5)  &&
+                                      (int_elements[1] == 4)  &&
                                       (int_elements[2] == 3) ),
                                     "failed with negative indices");
 
@@ -825,8 +825,8 @@ d_tests_array_common_init_copy_through_reverse_full(
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "rejects invalid range (start > end)",
-                                    ( (result == false) &&
-                                      (elements == NULL) &&
+                                    ( (result == false)   &&
+                                      (elements == NULL)  &&
                                       (count == 0) ),
                                     "failed to reject invalid range");
 
@@ -848,8 +848,8 @@ d_tests_array_common_init_copy_through_reverse_full(
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "rejects out-of-bounds indices",
-                                    ( (result == false) &&
-                                      (elements == NULL) &&
+                                    ( (result == false)   &&
+                                      (elements == NULL)  &&
                                       (count == 0) ),
                                     "failed to reject out-of-bounds indices");
 
@@ -871,8 +871,8 @@ d_tests_array_common_init_copy_through_reverse_full(
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "handles NULL source correctly",
-                                    ( (result == false) &&
-                                      (elements == NULL) &&
+                                    ( (result == false)   &&
+                                      (elements == NULL)  &&
                                       (count == 0) ),
                                     "failed with NULL source");
 
@@ -896,10 +896,10 @@ d_tests_array_common_init_copy_through_reverse_full(
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "reverses full array correctly",
-                                    ( (result == true) &&
-                                      (elements != NULL) &&
-                                      (count == 5) &&
-                                      (int_elements[0] == 5) &&
+                                    ( (result == true)        &&
+                                      (elements != NULL)      &&
+                                      (count == 5)            &&
+                                      (int_elements[0] == 5)  &&
                                       (int_elements[4] == 1) ),
                                     "failed to reverse full array");
 
@@ -960,11 +960,11 @@ d_tests_array_common_init_copy_through(
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "copies range with positive indices",
-                                    ( (result == true) &&
-                                      (elements != NULL) &&
-                                      (count == 3) &&
-                                      (int_elements[0] == 20) &&
-                                      (int_elements[1] == 30) &&
+                                    ( (result == true)         &&
+                                      (elements != NULL)       &&
+                                      (count == 3)             &&
+                                      (int_elements[0] == 20)  &&
+                                      (int_elements[1] == 30)  &&
                                       (int_elements[2] == 40) ),
                                     "failed with positive indices");
 
@@ -994,10 +994,10 @@ d_tests_array_common_init_copy_through(
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "handles negative indices correctly",
-                                    ( (result == true) &&
-                                      (elements != NULL) &&
-                                      (count == 2) &&
-                                      (int_elements[0] == 40) &&
+                                    ( (result == true)         &&
+                                      (elements != NULL)       &&
+                                      (count == 2)             &&
+                                      (int_elements[0] == 40)  &&
                                       (int_elements[1] == 50) ),
                                     "failed with negative indices");
 
@@ -1025,8 +1025,8 @@ d_tests_array_common_init_copy_through(
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "rejects invalid range (start > end)",
-                                    ( (result == false) &&
-                                      (elements == NULL) &&
+                                    ( (result == false)   &&
+                                      (elements == NULL)  &&
                                       (count == 0) ),
                                     "failed to reject invalid range");
 
@@ -1048,9 +1048,9 @@ d_tests_array_common_init_copy_through(
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "handles single element range correctly",
-                                    ( (result == true) &&
-                                      (elements != NULL) &&
-                                      (count == 1) &&
+                                    ( (result == true)    &&
+                                      (elements != NULL)  &&
+                                      (count == 1)        &&
                                       (int_elements[0] == 30) ),
                                     "failed with single element range");
 
@@ -1080,10 +1080,10 @@ d_tests_array_common_init_copy_through(
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "handles mixed positive/negative indices",
-                                    ( (result == true) &&
-                                      (elements != NULL) &&
-                                      (count == 3) &&
-                                      (int_elements[0] == 20) &&
+                                    ( (result == true)         &&
+                                      (elements != NULL)       &&
+                                      (count == 3)             &&
+                                      (int_elements[0] == 20)  &&
                                       (int_elements[2] == 40) ),
                                     "failed with mixed indices");
 
@@ -1146,11 +1146,11 @@ d_tests_array_common_init_copy_through_reverse(
     test_result &= D_TEST_CHECK_MSG(
                        _suite,
                        "copies range in reverse with positive indices",
-                       ( (result == true) &&
-                         (elements != NULL) &&
-                         (count == 3) &&
-                         (int_elements[0] == 40) &&
-                         (int_elements[1] == 30) &&
+                       ( (result == true)         &&
+                         (elements != NULL)       &&
+                         (count == 3)             &&
+                         (int_elements[0] == 40)  &&
+                         (int_elements[1] == 30)  &&
                          (int_elements[2] == 20) ),
                        "failed with positive indices");
 
@@ -1181,11 +1181,11 @@ d_tests_array_common_init_copy_through_reverse(
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "handles negative indices correctly",
-                                    ( (result == true) &&
-                                      (elements != NULL) &&
-                                      (count == 3) &&
-                                      (int_elements[0] == 50) &&
-                                      (int_elements[1] == 40) &&
+                                    ( (result == true)         &&
+                                      (elements != NULL)       &&
+                                      (count == 3)             &&
+                                      (int_elements[0] == 50)  &&
+                                      (int_elements[1] == 40)  &&
                                       (int_elements[2] == 30) ),
                                     "failed with negative indices");
 
@@ -1243,11 +1243,11 @@ d_internal_tests_array_common_init_fill_part1(
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "fills array with specified value",
-                                    ( (result == true) &&
-                                      (elements != NULL) &&
-                                      (count == 5) &&
-                                      (int_elements[0] == 42) &&
-                                      (int_elements[2] == 42) &&
+                                    ( (result == true)         &&
+                                      (elements != NULL)       &&
+                                      (count == 5)             &&
+                                      (int_elements[0] == 42)  &&
+                                      (int_elements[2] == 42)  &&
                                       (int_elements[4] == 42) ),
                                     "failed to fill array");
 
@@ -1273,8 +1273,8 @@ d_internal_tests_array_common_init_fill_part1(
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "handles zero size correctly",
-                                    ( (result == true) &&
-                                      (elements == NULL) &&
+                                    ( (result == true)    &&
+                                      (elements == NULL)  &&
                                       (count == 0) ),
                                     "failed with zero size");
 
@@ -1293,8 +1293,8 @@ d_internal_tests_array_common_init_fill_part1(
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "handles NULL value correctly",
-                                    ( (result == false) &&
-                                      (elements == NULL) &&
+                                    ( (result == false)   &&
+                                      (elements == NULL)  &&
                                       (count == 0) ),
                                     "failed with NULL value");
 
@@ -1345,11 +1345,11 @@ d_internal_tests_array_common_init_fill_part2(
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "fills with negative value correctly",
-                                    ( (result == true) &&
-                                      (elements != NULL) &&
-                                      (count == 3) &&
-                                      (int_elements[0] == -999) &&
-                                      (int_elements[1] == -999) &&
+                                    ( (result == true)           &&
+                                      (elements != NULL)         &&
+                                      (count == 3)               &&
+                                      (int_elements[0] == -999)  &&
+                                      (int_elements[1] == -999)  &&
                                       (int_elements[2] == -999) ),
                                     "failed with negative fill value");
 
@@ -1377,9 +1377,9 @@ d_internal_tests_array_common_init_fill_part2(
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "handles single element fill",
-                                    ( (result == true) &&
-                                      (elements != NULL) &&
-                                      (count == 1) &&
+                                    ( (result == true)    &&
+                                      (elements != NULL)  &&
+                                      (count == 1)        &&
                                       (int_elements[0] == 777) ),
                                     "failed with single element fill");
 
@@ -1488,11 +1488,11 @@ d_tests_array_common_init_slice(
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "slices from positive index to end",
-                                    ( (result == true) &&
-                                      (elements != NULL) &&
-                                      (count == 3) &&
-                                      (result_ptrs[0] == &val3) &&
-                                      (result_ptrs[1] == &val4) &&
+                                    ( (result == true)           &&
+                                      (elements != NULL)         &&
+                                      (count == 3)               &&
+                                      (result_ptrs[0] == &val3)  &&
+                                      (result_ptrs[1] == &val4)  &&
                                       (result_ptrs[2] == &val5) ),
                                     "failed with positive start index");
 
@@ -1521,10 +1521,10 @@ d_tests_array_common_init_slice(
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "handles negative start index correctly",
-                                    ( (result == true) &&
-                                      (elements != NULL) &&
-                                      (count == 2) &&
-                                      (result_ptrs[0] == &val4) &&
+                                    ( (result == true)           &&
+                                      (elements != NULL)         &&
+                                      (count == 2)               &&
+                                      (result_ptrs[0] == &val4)  &&
                                       (result_ptrs[1] == &val5) ),
                                     "failed with negative start index");
 
@@ -1552,10 +1552,10 @@ d_tests_array_common_init_slice(
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "slices from index 0 (full array)",
-                                    ( (result == true) &&
-                                      (elements != NULL) &&
-                                      (count == 5) &&
-                                      (result_ptrs[0] == &val1) &&
+                                    ( (result == true)           &&
+                                      (elements != NULL)         &&
+                                      (count == 5)               &&
+                                      (result_ptrs[0] == &val1)  &&
                                       (result_ptrs[4] == &val5) ),
                                     "failed with index 0");
 
@@ -1583,9 +1583,9 @@ d_tests_array_common_init_slice(
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "handles slice from last element (-1)",
-                                    ( (result == true) &&
-                                      (elements != NULL) &&
-                                      (count == 1) &&
+                                    ( (result == true)    &&
+                                      (elements != NULL)  &&
+                                      (count == 1)        &&
                                       (result_ptrs[0] == &val5) ),
                                     "failed with -1 index");
 
@@ -1657,11 +1657,11 @@ d_tests_array_common_init_slice_reverse(
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "reverses full array correctly",
-                                    ( (result == true) &&
-                                      (elements != NULL) &&
-                                      (count == 3) &&
-                                      (result_ptrs[0] == &val3) &&
-                                      (result_ptrs[1] == &val2) &&
+                                    ( (result == true)           &&
+                                      (elements != NULL)         &&
+                                      (count == 3)               &&
+                                      (result_ptrs[0] == &val3)  &&
+                                      (result_ptrs[1] == &val2)  &&
                                       (result_ptrs[2] == &val1) ),
                                     "failed to reverse full array");
 
@@ -1740,11 +1740,11 @@ d_tests_array_common_init_slice_through(
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "slices range with positive indices",
-                                    ( (result == true) &&
-                                      (elements != NULL) &&
-                                      (count == 3) &&
-                                      (result_ptrs[0] == &val2) &&
-                                      (result_ptrs[1] == &val3) &&
+                                    ( (result == true)           &&
+                                      (elements != NULL)         &&
+                                      (count == 3)               &&
+                                      (result_ptrs[0] == &val2)  &&
+                                      (result_ptrs[1] == &val3)  &&
                                       (result_ptrs[2] == &val4) ),
                                     "failed with positive indices");
 
@@ -1773,10 +1773,10 @@ d_tests_array_common_init_slice_through(
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "handles negative indices correctly",
-                                    ( (result == true) &&
-                                      (elements != NULL) &&
-                                      (count == 2) &&
-                                      (result_ptrs[0] == &val4) &&
+                                    ( (result == true)           &&
+                                      (elements != NULL)         &&
+                                      (count == 2)               &&
+                                      (result_ptrs[0] == &val4)  &&
                                       (result_ptrs[1] == &val5) ),
                                     "failed with negative indices");
 
@@ -1857,11 +1857,11 @@ d_tests_array_common_init_slice_through_reverse(
     test_result &= D_TEST_CHECK_MSG(
                        _suite,
                        "slices range in reverse with positive indices",
-                       ( (result == true) &&
-                         (elements != NULL) &&
-                         (count == 3) &&
-                         (result_ptrs[0] == &val3) &&
-                         (result_ptrs[1] == &val2) &&
+                       ( (result == true)           &&
+                         (elements != NULL)         &&
+                         (count == 3)               &&
+                         (result_ptrs[0] == &val3)  &&
+                         (result_ptrs[1] == &val2)  &&
                          (result_ptrs[2] == &val1) ),
                        "failed with positive indices");
 
@@ -1892,10 +1892,10 @@ d_tests_array_common_init_slice_through_reverse(
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "handles negative indices correctly",
-                                    ( (result == true) &&
-                                      (elements != NULL) &&
-                                      (count == 2) &&
-                                      (result_ptrs[0] == &val4) &&
+                                    ( (result == true)           &&
+                                      (elements != NULL)         &&
+                                      (count == 2)               &&
+                                      (result_ptrs[0] == &val4)  &&
                                       (result_ptrs[1] == &val3) ),
                                     "failed with negative indices");
 

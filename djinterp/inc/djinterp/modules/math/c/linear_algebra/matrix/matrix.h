@@ -26,8 +26,9 @@
 *
 * OPTIONS
 * -------
-*   None: the products, the trace and the solve have _fast forms, the formulas
-* as written, chosen by name (S404, S406).
+*   None: nothing in this header is chosen at run time. The products, the trace
+* and the solve have _fast forms, the formulas as written, chosen by name
+* (S404, S406).
 *
 * CONFIGURATION
 * -------------

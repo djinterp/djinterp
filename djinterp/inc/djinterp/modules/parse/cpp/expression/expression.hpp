@@ -50,7 +50,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/expression/expression.hpp
 * link(s):   ch-recursion.tex, ch-synthesis.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -369,8 +369,7 @@ public:
 
     // leaf
     //   factory: a leaf node carrying an atom.
-    D_NODISCARD
-    static
+    D_NODISCARD static
     DExprLayer leaf(
         const Atom& _atom
     )
@@ -385,8 +384,7 @@ public:
     // apply
     //   factory: an application of an operator to its children (which may be
     // empty, for a nullary operator).
-    D_NODISCARD
-    static
+    D_NODISCARD static
     DExprLayer apply(
         const OpId&          _op,
         const children_type& _children

@@ -1336,8 +1336,7 @@ const step_fn NAMES_STEPS[] =
 
 // NAMES_COUNT
 //   constant: how many steps NAMES_STEPS holds.
-const std::size_t NAMES_COUNT =
-    sizeof(NAMES_STEPS) / sizeof(NAMES_STEPS[0]);
+const std::size_t NAMES_COUNT = sizeof(NAMES_STEPS) / sizeof(NAMES_STEPS[0]);
 
 // 1.3    Defaults
 //------------------------------------------------------------------------------
@@ -1774,12 +1773,12 @@ void validators_functions(
 {
     static const char* const EVEN[] = { "--word", "ab", "--plain", "cd" };
     static const char* const ODD[]  = { "--word", "abc", "--plain", "cde" };
-    cli::DOption              word   = _run.watch(
-                                          "word",
-                                          _run.app().add_option("--word"));
-    cli::DOption              plain  = _run.watch(
-                                          "plain",
-                                          _run.app().add_option("--plain"));
+    cli::DOption              word   =
+        _run.watch("word",
+                   _run.app().add_option("--word"));
+    cli::DOption              plain  =
+        _run.watch("plain",
+                   _run.app().add_option("--plain"));
 
     word->check(DEvenLength(),
                 "EVEN",
@@ -1936,8 +1935,7 @@ const step_fn EACH_STEPS[] =
 
 // EACH_COUNT
 //   constant: how many steps EACH_STEPS holds.
-const std::size_t EACH_COUNT =
-    sizeof(EACH_STEPS) / sizeof(EACH_STEPS[0]);
+const std::size_t EACH_COUNT = sizeof(EACH_STEPS) / sizeof(EACH_STEPS[0]);
 
 // 1.7    Results
 //------------------------------------------------------------------------------
@@ -2302,8 +2300,7 @@ const step_fn HANDLE_STEPS[] =
 
 // HANDLE_COUNT
 //   constant: how many steps HANDLE_STEPS holds.
-const std::size_t HANDLE_COUNT =
-    sizeof(HANDLE_STEPS) / sizeof(HANDLE_STEPS[0]);
+const std::size_t HANDLE_COUNT = sizeof(HANDLE_STEPS) / sizeof(HANDLE_STEPS[0]);
 
 // DValuesCounter
 //   struct: an option's callback returning nothing, taking the values as a

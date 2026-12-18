@@ -10,7 +10,7 @@
 * path:      /src/djinterp/modules/net/env/tls/env_tls.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.06
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/env/tls/env_tls.h"  // corresponding header
 
@@ -46,7 +46,7 @@ typedef LONG (WINAPI* rtl_get_version_fn)(PRTL_OSVERSIONINFOW);
  */
 static
 int
-d_env_tls_internal_schannel_has_tls1_3(void)
+d_internal_schannel_has_tls1_3(void)
 {
     const HMODULE ntdll = GetModuleHandleW(L"ntdll.dll");
 
@@ -85,7 +85,7 @@ d_env_tls_internal_schannel_has_tls1_3(void)
  */
 static
 int
-d_env_tls_internal_schannel_has_tls1_3(void)
+d_internal_schannel_has_tls1_3(void)
 {
     return 0;
 }
@@ -113,7 +113,7 @@ d_env_tls_backend_has_tls1_3(
         case D_ENV_TLS_BACKEND_WOLFSSL:
             return D_ENV_TLS_WOLFSSL_HAS_TLS1_3;
         case D_ENV_TLS_BACKEND_SCHANNEL:
-            return d_env_tls_internal_schannel_has_tls1_3();
+            return d_internal_schannel_has_tls1_3();
         case D_ENV_TLS_BACKEND_SECURETRANSPORT:
             return D_ENV_TLS_SECURETRANSPORT_HAS_TLS1_3;
         default:

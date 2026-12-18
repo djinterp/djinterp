@@ -58,14 +58,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own: it compiles from C++11, as the run-time language does, and
-* is empty below it.
+*   None: no knob of its own changes it. It compiles from C++11, as the run-time
+* language does, and is empty below it.
 *
 *
 * path:      /inc/djinterp/modules/math/cpp/expr/expr_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -202,8 +202,8 @@ operator==(
     const expr_error& _b
 )
 {
-    return ( (_a.status == _b.status) &&
-             (_a.offset == _b.offset) &&
+    return ( (_a.status == _b.status)  &&
+             (_a.offset == _b.offset)  &&
              (_a.message == _b.message) );
 }
 
@@ -334,8 +334,8 @@ NS_INTERNAL
     struct expr_floating
     {
         static const bool value =
-            ( (std::is_same<Type, float>::value)  ||
-              (std::is_same<Type, double>::value) ||
+            ( (std::is_same<Type, float>::value)   ||
+              (std::is_same<Type, double>::value)  ||
               (std::is_same<Type, long double>::value) );
     };
 

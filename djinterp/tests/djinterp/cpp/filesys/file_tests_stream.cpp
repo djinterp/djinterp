@@ -105,8 +105,8 @@ void tests_fs_stream(
           {
               DFile f;
 
-              return ( (!f.is_open()) &&
-                       (!static_cast<bool>(f)) &&
+              return ( (!f.is_open())           &&
+                       (!static_cast<bool>(f))  &&
                        (f.native_handle() == 0) );
           });
 
@@ -115,8 +115,8 @@ void tests_fs_stream(
           {
               DFile f(fs_test_path(D_CF_TEST_FILE), "rb");
 
-              return ( (f.is_open()) &&
-                       (static_cast<bool>(f)) &&
+              return ( (f.is_open())           &&
+                       (static_cast<bool>(f))  &&
                        (f.native_handle() != 0) );
           });
 
@@ -147,8 +147,8 @@ void tests_fs_stream(
               DError ec(EIO);
               DFile  f;
 
-              return ( (f.open(fs_test_path(D_CF_TEST_FILE), "rb", ec)) &&
-                       (!ec.failed()) &&
+              return ( (f.open(fs_test_path(D_CF_TEST_FILE), "rb", ec))  &&
+                       (!ec.failed())                                    &&
                        (f.is_open()) );
           });
 
@@ -193,9 +193,9 @@ void tests_fs_stream(
               DError ec(EIO);
               DFile  f(fs_test_path(D_CF_TEST_FILE), "rb");
 
-              return ( (f.close(ec)) &&
-                       (!ec.failed()) &&
-                       (!f.is_open()) &&
+              return ( (f.close(ec))   &&
+                       (!ec.failed())  &&
+                       (!f.is_open())  &&
                        (f.native_handle() == 0) );
           });
 
@@ -264,9 +264,9 @@ void tests_fs_stream(
               FILE* raw = source.native_handle();
               DFile sink(static_cast<DFile&&>(source));
 
-              return ( (sink.is_open())              &&
-                       (sink.native_handle() == raw) &&
-                       (!source.is_open())           &&
+              return ( (sink.is_open())               &&
+                       (sink.native_handle() == raw)  &&
+                       (!source.is_open())            &&
                        (source.native_handle() == 0) );
           });
 
@@ -321,8 +321,8 @@ void tests_fs_stream(
 
               // still usable: a naive move-assign would have closed the
               // stream and then adopted the closed handle
-              return ( (f.is_open()) &&
-                       (f.read(buf, 4, ec) == 4) &&
+              return ( (f.is_open())              &&
+                       (f.read(buf, 4, ec) == 4)  &&
                        (!ec.failed()) );
           });
 
@@ -366,8 +366,8 @@ void tests_fs_stream(
 
                   std::memset(buf, 0, sizeof(buf));
 
-                  ok = ( (r.read(buf, 10, ec) == 10) &&
-                         (!ec.failed())              &&
+                  ok = ( (r.read(buf, 10, ec) == 10)  &&
+                         (!ec.failed())               &&
                          (std::memcmp(buf, "round trip", 10) == 0) );
               }
 
@@ -451,11 +451,11 @@ void tests_fs_stream(
               DError ec;
               DFile  f(fs_test_path(D_CF_TEST_FILE), "rb");
 
-              return ( (f.seek(5, SEEK_SET, ec)) &&
-                       (f.tell(ec) == 5)         &&
-                       (f.seek(3, SEEK_CUR, ec)) &&
-                       (f.tell(ec) == 8)         &&
-                       (f.seek(0, SEEK_END, ec)) &&
+              return ( (f.seek(5, SEEK_SET, ec))  &&
+                       (f.tell(ec) == 5)          &&
+                       (f.seek(3, SEEK_CUR, ec))  &&
+                       (f.tell(ec) == 8)          &&
+                       (f.seek(0, SEEK_END, ec))  &&
                        (f.tell(ec)
                             == static_cast<dj_off_t>(std::strlen(D_CF_TEST_CONTENT))) );
           });
@@ -631,9 +631,9 @@ void tests_fs_stream(
               DError ec;
               DFile  f(fs_test_path(D_CF_TEST_FILE), "rb");
 
-              return ( (f.try_lock_exclusive(ec)) &&
-                       (!ec.failed())             &&
-                       (f.unlock(ec))             &&
+              return ( (f.try_lock_exclusive(ec))  &&
+                       (!ec.failed())              &&
+                       (f.unlock(ec))              &&
                        (!ec.failed()) );
           });
 
@@ -654,9 +654,9 @@ void tests_fs_stream(
               DFile  f(fs_test_path(D_CF_TEST_FILE), "rb");
 
               // uncontended, so these cannot block the suite
-              return ( (f.lock_shared(ec)) &&
-                       (f.unlock(ec))      &&
-                       (f.lock_exclusive(ec)) &&
+              return ( (f.lock_shared(ec))     &&
+                       (f.unlock(ec))          &&
+                       (f.lock_exclusive(ec))  &&
                        (f.unlock(ec)) );
           });
 
@@ -703,8 +703,8 @@ void tests_fs_stream(
               DFile       f(fs_test_path(D_CF_TEST_FILE), "rb");
               DFileStatus s = f.status(ec);
 
-              return ( (!ec.failed())        &&
-                       (s.is_regular_file()) &&
+              return ( (!ec.failed())         &&
+                       (s.is_regular_file())  &&
                        (s.size() == std::strlen(D_CF_TEST_CONTENT)) );
           });
 
@@ -739,10 +739,10 @@ void tests_fs_stream(
 
               std::memset(buf, 0, sizeof(buf));
 
-              return ( (f.is_open())                    &&
-                       (f.write("tmp", 3, ec) == 3)     &&
-                       (f.seek(0, SEEK_SET, ec))        &&
-                       (f.read(buf, 3, ec) == 3)        &&
+              return ( (f.is_open())                 &&
+                       (f.write("tmp", 3, ec) == 3)  &&
+                       (f.seek(0, SEEK_SET, ec))     &&
+                       (f.read(buf, 3, ec) == 3)     &&
                        (std::memcmp(buf, "tmp", 3) == 0) );
           });
 

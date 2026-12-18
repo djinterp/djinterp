@@ -107,11 +107,11 @@ d_cli_internal_lower_first(
     size_t      _length
 )
 {
-    return ( (_text != NULL)   &&
-             (_length >= 2u)   &&
-             (_text[0] >= 'A') &&
-             (_text[0] <= 'Z') &&
-             (_text[1] >= 'a') &&
+    return ( (_text != NULL)    &&
+             (_length >= 2u)    &&
+             (_text[0] >= 'A')  &&
+             (_text[0] <= 'Z')  &&
+             (_text[1] >= 'a')  &&
              (_text[1] <= 'z') );
 }
 
@@ -126,7 +126,7 @@ d_cli_internal_lower_first(
  */
 static
 int
-d_cli_internal_vappend(
+d_internal_cli_vappend(
     struct dj_arg_buffer* _out,
     const char*           _format,
     va_list               _arguments
@@ -183,7 +183,7 @@ d_cli_internal_vappend(
  */
 static
 int
-d_cli_internal_append_lowered(
+d_internal_cli_append_lowered(
     struct dj_arg_buffer* _out,
     const char*           _text,
     size_t                _length
@@ -248,7 +248,7 @@ d_cli_internal_append_lowered(
  */
 static
 const char*
-d_cli_internal_severity(
+d_internal_cli_severity(
     const struct dj_cli_program* _program,
     int                          _severity,
     const char**                 _shade
@@ -292,7 +292,7 @@ d_cli_internal_severity(
  */
 static
 int
-d_cli_internal_locus(
+d_internal_cli_locus(
     const struct dj_cli_program* _program,
     int                          _severity,
     const char*                  _file,
@@ -313,8 +313,8 @@ d_cli_internal_locus(
                                         (_file != NULL) ? _file
                                                         : _program->name)
              : status;
-    status = ( (status == D_ARG_OK) &&
-               (_file != NULL)      &&
+    status = ( (status == D_ARG_OK)  &&
+               (_file != NULL)       &&
                (_line > 0L) )
              ? ( (_column > 0L)
                  ? d_arg_buffer_printf(_out,
@@ -334,7 +334,7 @@ d_cli_internal_locus(
              : status;
 
     const char*       shade = NULL;
-    const char* const word  = d_cli_internal_severity(_program,
+    const char* const word  = d_internal_cli_severity(_program,
                                                       _severity,
                                                       &shade);
 
@@ -370,7 +370,7 @@ d_cli_internal_locus(
  */
 static
 bool
-d_cli_internal_shown(
+d_internal_cli_shown(
     const struct dj_cli_program* _program,
     int                          _severity
 )
@@ -388,14 +388,14 @@ d_cli_internal_shown(
  */
 static
 void
-d_cli_internal_emit(
+d_internal_cli_emit(
     const struct dj_cli_program* _program,
     const struct dj_arg_buffer*  _out
 )
 {
     // nothing composed, or nowhere to write
-    if ( (_out->failed != 0)  ||
-         (_out->length == 0u) ||
+    if ( (_out->failed != 0)   ||
+         (_out->length == 0u)  ||
          (_program->err.write == NULL) )
     {
         return;
@@ -431,6 +431,7 @@ struct dj_cli_internal_shape
     bool                        pointer;
 };
 
+// forward declarations
 /**
  * @brief Appends to a room of its own, cut at the room's end; asks for no
  *        memory.
@@ -444,7 +445,7 @@ struct dj_cli_internal_shape
 static
 D_FORMAT_PRINTF(4, 5)
 void
-d_cli_internal_room_add(
+d_internal_cli_room_add(
     char*       _room,
     size_t      _size,
     size_t*     _used,
@@ -453,13 +454,13 @@ d_cli_internal_room_add(
 );
 
 /*
-d_cli_internal_room_add
+d_internal_cli_room_add
   vsnprintf at the room's end; a room already full takes nothing, and a text cut
 short leaves `*_used` at the room's end.
 */
 static
 void
-d_cli_internal_room_add(
+d_internal_cli_room_add(
     char*       _room,
     size_t      _size,
     size_t*     _used,
@@ -498,7 +499,7 @@ d_cli_internal_room_add(
  */
 static
 void
-d_cli_internal_room_path(
+d_internal_cli_room_path(
     const struct dj_arg_command* _command,
     char*                        _room,
     size_t                       _size,
@@ -525,7 +526,7 @@ d_cli_internal_room_path(
     while (depth > 0u)
     {
         --depth;
-        d_cli_internal_room_add(_room,
+        d_internal_cli_room_add(_room,
                                 _size,
                                 _used,
                                 "%s%s",
@@ -538,7 +539,7 @@ d_cli_internal_room_path(
 
 /**
  * @brief Appends a command's place to a room - its full name less the
- *        program's own, and a colon - as d_cli_internal_place appends it,
+ *        program's own, and a colon - as d_internal_cli_place appends it,
  *        asking for no memory.
  *
  * @param[in]     _program  the program.
@@ -549,7 +550,7 @@ d_cli_internal_room_path(
  */
 static
 void
-d_cli_internal_room_place(
+d_internal_cli_room_place(
     const struct dj_cli_program* _program,
     const struct dj_arg_command* _command,
     char*                        _room,
@@ -565,7 +566,7 @@ d_cli_internal_room_place(
     // the command's path, where there is a command
     if (_command != NULL)
     {
-        d_cli_internal_room_path(_command,
+        d_internal_cli_room_path(_command,
                                  path,
                                  sizeof(path),
                                  &length);
@@ -587,7 +588,7 @@ d_cli_internal_room_place(
     // the rest of the path, where there is any
     if (rest[0] != '\0')
     {
-        d_cli_internal_room_add(_room,
+        d_internal_cli_room_add(_room,
                                 _size,
                                 _used,
                                 "%s: ",
@@ -599,7 +600,7 @@ d_cli_internal_room_place(
 
 /**
  * @brief Appends a diagnostic's locus and severity to a room, as
- *        d_cli_internal_locus appends them, coloured as it colours them:
+ *        d_internal_cli_locus appends them, coloured as it colours them:
  *        `FILE:LINE:COLUMN: warning: `, or `PROGRAM: error: `; the locus
  *        alone for an error said without its word.
  *
@@ -611,7 +612,7 @@ d_cli_internal_room_place(
  */
 static
 void
-d_cli_internal_room_locus(
+d_internal_cli_room_locus(
     const struct dj_cli_program*        _program,
     const struct dj_cli_internal_shape* _shape,
     char*                               _room,
@@ -621,7 +622,7 @@ d_cli_internal_room_locus(
 {
     const bool colour = _program->colour_error;
 
-    d_cli_internal_room_add(_room,
+    d_internal_cli_room_add(_room,
                             _size,
                             _used,
                             "%s%s",
@@ -633,7 +634,7 @@ d_cli_internal_room_locus(
     if ( (_shape->file != NULL) &&
          (_shape->line > 0L) )
     {
-        d_cli_internal_room_add(_room,
+        d_internal_cli_room_add(_room,
                                 _size,
                                 _used,
                                 ":%ld",
@@ -642,7 +643,7 @@ d_cli_internal_room_locus(
         // and the column, where it is known
         if (_shape->column > 0L)
         {
-            d_cli_internal_room_add(_room,
+            d_internal_cli_room_add(_room,
                                     _size,
                                     _used,
                                     ":%ld",
@@ -654,11 +655,11 @@ d_cli_internal_room_locus(
                                        : ": ";
 
     const char*       shade = NULL;
-    const char* const word  = d_cli_internal_severity(_program,
+    const char* const word  = d_internal_cli_severity(_program,
                                                       _shape->severity,
                                                       &shade);
 
-    d_cli_internal_room_add(_room,
+    d_internal_cli_room_add(_room,
                             _size,
                             _used,
                             "%s%s%s%s",
@@ -682,7 +683,7 @@ d_cli_internal_room_locus(
  */
 static
 void
-d_cli_internal_room_try(
+d_internal_cli_room_try(
     const struct dj_arg_command* _command,
     char*                        _room,
     size_t                       _size,
@@ -692,15 +693,15 @@ d_cli_internal_room_try(
     // the help to try, where there is a command
     if (_command != NULL)
     {
-        d_cli_internal_room_add(_room,
+        d_internal_cli_room_add(_room,
                                 _size,
                                 _used,
                                 "Try '");
-        d_cli_internal_room_path(_command,
+        d_internal_cli_room_path(_command,
                                  _room,
                                  _size,
                                  _used);
-        d_cli_internal_room_add(_room,
+        d_internal_cli_room_add(_room,
                                 _size,
                                 _used,
                                 " --help' for more information.\n");
@@ -727,7 +728,7 @@ d_cli_internal_room_try(
  */
 static
 int
-d_cli_internal_spare(
+d_internal_cli_spare(
     const struct dj_cli_program*        _program,
     const struct dj_cli_internal_shape* _shape,
     struct dj_pack_sink                 _sink,
@@ -740,12 +741,12 @@ d_cli_internal_spare(
     room[0] = '\0';
     size_t used = 0u;
 
-    d_cli_internal_room_locus(_program,
+    d_internal_cli_room_locus(_program,
                               _shape,
                               room,
                               sizeof(room),
                               &used);
-    d_cli_internal_room_place(_program,
+    d_internal_cli_room_place(_program,
                               _shape->command,
                               room,
                               sizeof(room),
@@ -770,11 +771,11 @@ d_cli_internal_spare(
         room[start] = (char)(room[start] - 'A' + 'a');
     }
 
-    d_cli_internal_room_add(room,
+    d_internal_cli_room_add(room,
                             sizeof(room),
                             &used,
                             "\n");
-    d_cli_internal_room_try((_shape->pointer) ? _shape->command : NULL,
+    d_internal_cli_room_try((_shape->pointer) ? _shape->command : NULL,
                             room,
                             sizeof(room),
                             &used);
@@ -788,20 +789,21 @@ d_cli_internal_spare(
            : D_ARG_OK;
 }
 
+// forward declarations
 /**
- * @brief d_cli_internal_spare with its arguments given.
+ * @brief d_internal_cli_spare with its arguments given.
  *
  * @param[in] _program  the program.
  * @param[in] _shape    the diagnostic's shape.
  * @param[in] _sink     where it goes.
  * @param[in] _format   the message's format.
  * @param[in] ...       its arguments.
- * @return as d_cli_internal_spare.
+ * @return as d_internal_cli_spare.
  */
 static
 D_FORMAT_PRINTF(4, 5)
 int
-d_cli_internal_spare_say(
+d_internal_cli_spare_say(
     const struct dj_cli_program*        _program,
     const struct dj_cli_internal_shape* _shape,
     struct dj_pack_sink                 _sink,
@@ -810,12 +812,12 @@ d_cli_internal_spare_say(
 );
 
 /*
-d_cli_internal_spare_say
-  d_cli_internal_spare with the arguments as a va_list.
+d_internal_cli_spare_say
+  d_internal_cli_spare with the arguments as a va_list.
 */
 static
 int
-d_cli_internal_spare_say(
+d_internal_cli_spare_say(
     const struct dj_cli_program*        _program,
     const struct dj_cli_internal_shape* _shape,
     struct dj_pack_sink                 _sink,
@@ -828,7 +830,7 @@ d_cli_internal_spare_say(
     va_start(arguments,
              _format);
 
-    const int status = d_cli_internal_spare(_program,
+    const int status = d_internal_cli_spare(_program,
                                             _shape,
                                             _sink,
                                             _format,
@@ -857,16 +859,16 @@ d_cli_vreport(
 )
 {
     // nothing to say, or nothing to say it with
-    if ( (!_program) ||
-         (!_format)  ||
-         (!d_cli_internal_shown(_program,
+    if ( (!_program)  ||
+         (!_format)   ||
+         (!d_internal_cli_shown(_program,
                                 _severity)) )
     {
         return;
     }
 
     struct dj_arg_buffer out    = D_ARG_BUFFER_INIT;
-    int                  status = d_cli_internal_locus(_program,
+    int                  status = d_internal_cli_locus(_program,
                                                        _severity,
                                                        _file,
                                                        _line,
@@ -877,7 +879,7 @@ d_cli_vreport(
     va_copy(spare,
             _arguments);
     status = (status == D_ARG_OK)
-             ? d_cli_internal_vappend(&out,
+             ? d_internal_cli_vappend(&out,
                                       _format,
                                       _arguments)
              : status;
@@ -897,12 +899,12 @@ d_cli_vreport(
     // written whole, or in a room of its own
     if (status == D_ARG_OK)
     {
-        d_cli_internal_emit(_program,
+        d_internal_cli_emit(_program,
                             &out);
     }
     else
     {
-        (void)d_cli_internal_spare(_program,
+        (void)d_internal_cli_spare(_program,
                                    &shape,
                                    _program->err,
                                    _format,
@@ -1074,7 +1076,7 @@ d_cli_command_path(
  */
 static
 int
-d_cli_internal_try(
+d_internal_cli_try(
     const struct dj_arg_command* _command,
     struct dj_arg_buffer*        _out
 )
@@ -1106,7 +1108,7 @@ d_cli_internal_try(
  */
 static
 int
-d_cli_internal_place(
+d_internal_cli_place(
     const struct dj_cli_program* _program,
     const struct dj_arg_command* _command,
     struct dj_arg_buffer*        _out
@@ -1164,7 +1166,7 @@ d_cli_internal_place(
  */
 static
 void
-d_cli_internal_vusage(
+d_internal_cli_vusage(
     const struct dj_cli_program* _program,
     const struct dj_arg_command* _command,
     const char*                  _format,
@@ -1173,7 +1175,7 @@ d_cli_internal_vusage(
 {
     struct dj_arg_buffer out    = D_ARG_BUFFER_INIT;
     int                  status =
-        d_cli_internal_locus(_program,
+        d_internal_cli_locus(_program,
                              (int)D_CLI_SEVERITY_ERROR,
                              NULL,
                              0L,
@@ -1184,12 +1186,12 @@ d_cli_internal_vusage(
     va_copy(spare,
             _arguments);
     status = (status == D_ARG_OK)
-             ? d_cli_internal_place(_program,
+             ? d_internal_cli_place(_program,
                                     _command,
                                     &out)
              : status;
     status = (status == D_ARG_OK)
-             ? d_cli_internal_vappend(&out,
+             ? d_internal_cli_vappend(&out,
                                       _format,
                                       _arguments)
              : status;
@@ -1198,7 +1200,7 @@ d_cli_internal_vusage(
                                         '\n')
              : status;
     status = (status == D_ARG_OK)
-             ? d_cli_internal_try(_command,
+             ? d_internal_cli_try(_command,
                                   &out)
              : status;
 
@@ -1213,12 +1215,12 @@ d_cli_internal_vusage(
     // written whole, or in a room of its own
     if (status == D_ARG_OK)
     {
-        d_cli_internal_emit(_program,
+        d_internal_cli_emit(_program,
                             &out);
     }
     else
     {
-        (void)d_cli_internal_spare(_program,
+        (void)d_internal_cli_spare(_program,
                                    &shape,
                                    _program->err,
                                    _format,
@@ -1254,7 +1256,7 @@ d_cli_usage_error(
 
     va_start(arguments,
              _format);
-    d_cli_internal_vusage(_program,
+    d_internal_cli_vusage(_program,
                           (_command != NULL) ? _command
                                              : &_program->parser->command,
                           _format,
@@ -1383,7 +1385,7 @@ d_cli_output_error(
  */
 static
 const struct dj_arg_command*
-d_cli_internal_deepest(
+d_internal_cli_deepest(
     const struct dj_arg_command* _command
 )
 {
@@ -1425,7 +1427,7 @@ d_cli_internal_deepest(
  */
 static
 bool
-d_cli_internal_has_commands(
+d_internal_cli_has_commands(
     const struct dj_arg_command* _command
 )
 {
@@ -1436,9 +1438,9 @@ d_cli_internal_has_commands(
             _command->subcommands.items[index];
 
         // a named subcommand, shown and enabled
-        if ( (!d_arg_command_is_option_group(each)) &&
+        if ( (!d_arg_command_is_option_group(each))  &&
              ( (each->group == NULL) ||
-               (each->group[0] != '\0') )           &&
+               (each->group[0] != '\0') )            &&
              (!d_arg_command_has_flag(each,
                                       D_ARG_COMMAND_DISABLED)) )
         {
@@ -1459,7 +1461,7 @@ d_cli_internal_has_commands(
  */
 static
 void
-d_cli_internal_drop_root(
+d_internal_cli_drop_root(
     const struct dj_arg_command* _command,
     const char**                 _text,
     size_t*                      _length
@@ -1477,11 +1479,11 @@ d_cli_internal_drop_root(
     const size_t      length = strlen(name);
 
     // `ROOT: `, and something after it
-    if ( (*_length > length + 2u)  &&
+    if ( (*_length > length + 2u)   &&
          (strncmp(*_text,
                   name,
-                  length) == 0)    &&
-         ((*_text)[length] == ':') &&
+                  length) == 0)     &&
+         ((*_text)[length] == ':')  &&
          ((*_text)[length + 1u] == ' ') )
     {
         *_text   += length + 2u;
@@ -1507,7 +1509,7 @@ d_cli_internal_drop_root(
  */
 static
 const char*
-d_cli_internal_stray_word(
+d_internal_cli_stray_word(
     const struct dj_arg_command* _command,
     const char*                  _text,
     size_t                       _length,
@@ -1536,10 +1538,10 @@ d_cli_internal_stray_word(
              : (_length - (size_t)(word - _text));
 
     return ( ( (alone) ||
-               (first) )                                             &&
-             (word[0] != '-')                                        &&
-             (d_arg_command_parsed_subcommand_count(_command) == 0u) &&
-             (d_cli_internal_has_commands(_command)) )
+               (first) )                                              &&
+             (word[0] != '-')                                         &&
+             (d_arg_command_parsed_subcommand_count(_command) == 0u)  &&
+             (d_internal_cli_has_commands(_command)) )
            ? word
            : NULL;
 }
@@ -1556,7 +1558,7 @@ d_cli_internal_stray_word(
  */
 static
 int
-d_cli_internal_not_a_command(
+d_internal_cli_not_a_command(
     const struct dj_cli_program* _program,
     const struct dj_arg_command* _command,
     const char*                  _word,
@@ -1564,7 +1566,7 @@ d_cli_internal_not_a_command(
     struct dj_arg_buffer*        _out
 )
 {
-    int status = d_cli_internal_place(_program,
+    int status = d_internal_cli_place(_program,
                                       _command,
                                       _out);
 
@@ -1599,7 +1601,7 @@ d_cli_internal_not_a_command(
  */
 static
 int
-d_cli_internal_first_line(
+d_internal_cli_first_line(
     const struct dj_cli_program* _program,
     const struct dj_arg_command* _command,
     const char*                  _text,
@@ -1607,12 +1609,12 @@ d_cli_internal_first_line(
     struct dj_arg_buffer*        _out
 )
 {
-    d_cli_internal_drop_root(_command,
+    d_internal_cli_drop_root(_command,
                              &_text,
                              &_length);
 
     size_t            word_length = 0u;
-    const char* const word        = d_cli_internal_stray_word(_command,
+    const char* const word        = d_internal_cli_stray_word(_command,
                                                               _text,
                                                               _length,
                                                               &word_length);
@@ -1620,7 +1622,7 @@ d_cli_internal_first_line(
     // a word where a command was due: no such command
     if (word != NULL)
     {
-        return d_cli_internal_not_a_command(_program,
+        return d_internal_cli_not_a_command(_program,
                                             _command,
                                             word,
                                             word_length,
@@ -1630,15 +1632,15 @@ d_cli_internal_first_line(
     // the command's place, unless the message begins with its name
     const char* const own        = d_arg_command_name(_command);
     const size_t      own_length = strlen(own);
-    const bool        named      = ( (_command->parent != NULL)  &&
-                                     (_length > own_length + 1u) &&
+    const bool        named      = ( (_command->parent != NULL)   &&
+                                     (_length > own_length + 1u)  &&
                                      (strncmp(_text,
                                               own,
-                                              own_length) == 0)  &&
+                                              own_length) == 0)   &&
                                      (_text[own_length] == ':') );
     int               status     = (named)
                                    ? D_ARG_OK
-                                   : d_cli_internal_place(_program,
+                                   : d_internal_cli_place(_program,
                                                           _command,
                                                           _out);
 
@@ -1654,7 +1656,7 @@ d_cli_internal_first_line(
     }
 
     return (status == D_ARG_OK)
-           ? d_cli_internal_append_lowered(_out,
+           ? d_internal_cli_append_lowered(_out,
                                            _text,
                                            _length)
            : status;
@@ -1675,7 +1677,7 @@ d_cli_internal_first_line(
  */
 static
 int
-d_cli_internal_message_line(
+d_internal_cli_message_line(
     const struct dj_cli_program* _program,
     const struct dj_arg_command* _command,
     const char*                  _text,
@@ -1684,7 +1686,7 @@ d_cli_internal_message_line(
     struct dj_arg_buffer*        _out
 )
 {
-    int status = d_cli_internal_locus(_program,
+    int status = d_internal_cli_locus(_program,
                                       (_first)
                                       ? (int)D_CLI_SEVERITY_ERROR
                                       : (int)D_CLI_SEVERITY_NOTE,
@@ -1696,12 +1698,12 @@ d_cli_internal_message_line(
     status = (status != D_ARG_OK)
              ? status
              : (_first)
-               ? d_cli_internal_first_line(_program,
+               ? d_internal_cli_first_line(_program,
                                            _command,
                                            _text,
                                            _length,
                                            _out)
-               : d_cli_internal_append_lowered(_out,
+               : d_internal_cli_append_lowered(_out,
                                                _text,
                                                _length);
 
@@ -1720,7 +1722,7 @@ d_cli_internal_message_line(
  */
 static
 int
-d_cli_internal_to_sink(
+d_internal_cli_to_sink(
     struct dj_pack_sink         _sink,
     const struct dj_arg_buffer* _out
 )
@@ -1747,7 +1749,7 @@ d_cli_internal_to_sink(
  */
 static
 int
-d_cli_internal_spare_failure(
+d_internal_cli_spare_failure(
     const struct dj_cli_program* _program,
     const struct dj_arg_command* _command,
     const struct dj_arg_error*   _error,
@@ -1769,7 +1771,7 @@ d_cli_internal_spare_failure(
     const char* const                  end     = strchr(text,
                                                         '\n');
 
-    return d_cli_internal_spare_say(_program,
+    return d_internal_cli_spare_say(_program,
                                     &shape,
                                     _sink,
                                     "%.*s",
@@ -1792,7 +1794,7 @@ d_cli_internal_spare_failure(
  */
 static
 int
-d_cli_internal_failure(
+d_internal_cli_failure(
     const struct dj_arg_command* _command,
     const struct dj_arg_error*   _error,
     struct dj_pack_sink          _sink,
@@ -1802,15 +1804,15 @@ d_cli_internal_failure(
     const struct dj_cli_program* const program =
         (const struct dj_cli_program*)_context;
     const struct dj_arg_command* const command =
-        d_cli_internal_deepest(_command);
+        d_internal_cli_deepest(_command);
     const char*                        text    = d_arg_error_message(_error);
     struct dj_arg_buffer               out     = D_ARG_BUFFER_INIT;
     int                                status  = D_ARG_OK;
     bool                               first   = true;
 
     // each line of the message; a blank one says nothing
-    while ( (status == D_ARG_OK) &&
-            (text != NULL)       &&
+    while ( (status == D_ARG_OK)  &&
+            (text != NULL)        &&
             (*text != '\0') )
     {
         const char* const end    = strchr(text,
@@ -1822,7 +1824,7 @@ d_cli_internal_failure(
         // a line with text: said
         if (length > 0u)
         {
-            status = d_cli_internal_message_line(program,
+            status = d_internal_cli_message_line(program,
                                                  command,
                                                  text,
                                                  length,
@@ -1838,14 +1840,14 @@ d_cli_internal_failure(
     status = ( (status == D_ARG_OK) &&
                ( (_error == NULL) ||
                  (_error->status != (int)D_ARG_ERROR_OUT_OF_MEMORY) ) )
-             ? d_cli_internal_try(command,
+             ? d_internal_cli_try(command,
                                   &out)
              : status;
     status = (status == D_ARG_OK)
-             ? d_cli_internal_to_sink(_sink,
+             ? d_internal_cli_to_sink(_sink,
                                       &out)
              : (status == D_ARG_ERROR_OUT_OF_MEMORY)
-             ? d_cli_internal_spare_failure(program,
+             ? d_internal_cli_spare_failure(program,
                                             command,
                                             _error,
                                             _sink)
@@ -1873,7 +1875,7 @@ d_cli_internal_failure(
  */
 static
 size_t
-d_cli_internal_watch_write(
+d_internal_cli_watch_write(
     void*       _context,
     const void* _data,
     size_t      _size
@@ -1919,7 +1921,7 @@ d_cli_program_watched(
     _watch->sink   = _program->out;
     _watch->errnum = 0;
 
-    const struct dj_pack_sink sink = { d_cli_internal_watch_write,
+    const struct dj_pack_sink sink = { d_internal_cli_watch_write,
                                       _watch };
 
     return sink;
@@ -1938,7 +1940,7 @@ d_cli_program_watched(
  */
 static
 int
-d_cli_internal_unwritten(
+d_internal_cli_unwritten(
     const struct dj_cli_program* _program,
     int                          _status,
     const struct dj_cli_watch*   _watch
@@ -1969,7 +1971,7 @@ d_cli_internal_unwritten(
  */
 static
 int
-d_cli_internal_help_of(
+d_internal_cli_help_of(
     const struct dj_arg_command* _command,
     struct dj_pack_sink          _sink
 )
@@ -1988,7 +1990,7 @@ d_cli_internal_help_of(
              : status;
 
     status = (status == D_ARG_OK)
-             ? d_cli_internal_to_sink(_sink,
+             ? d_internal_cli_to_sink(_sink,
                                       &out)
              : status;
 
@@ -2008,7 +2010,7 @@ d_cli_internal_help_of(
  */
 static
 int
-d_cli_internal_help_json_of(
+d_internal_cli_help_json_of(
     const struct dj_cli_program* _program,
     const struct dj_arg_command* _command,
     struct dj_pack_sink          _sink
@@ -2020,7 +2022,7 @@ d_cli_internal_help_json_of(
                                                   &out);
 
     status = (status == D_ARG_OK)
-             ? d_cli_internal_to_sink(_sink,
+             ? d_internal_cli_to_sink(_sink,
                                       &out)
              : status;
 
@@ -2039,7 +2041,7 @@ d_cli_internal_help_json_of(
  */
 static
 int
-d_cli_internal_help_format(
+d_internal_cli_help_format(
     const struct dj_arg_command* _command,
     const struct dj_pack_text**  _word
 )
@@ -2077,14 +2079,14 @@ d_cli_internal_help_format(
  */
 static
 int
-d_cli_internal_help_command(
+d_internal_cli_help_command(
     struct dj_cli_program* _program,
     struct dj_arg_command* _command,
     void*                  _context
 )
 {
     const struct dj_pack_text* word = NULL;
-    const int                  json = d_cli_internal_help_format(_command,
+    const int                  json = d_internal_cli_help_format(_command,
                                                                  &word);
 
     (void)_context;
@@ -2129,19 +2131,19 @@ d_cli_internal_help_command(
 
     struct dj_cli_watch watch   = {0};
     const int           written = (json != 0)
-                                  ? d_cli_internal_help_json_of(
+                                  ? d_internal_cli_help_json_of(
                                         _program,
                                         target,
                                         d_cli_program_watched(_program,
                                                               &watch))
-                                  : d_cli_internal_help_of(
+                                  : d_internal_cli_help_of(
                                         target,
                                         d_cli_program_watched(_program,
                                                               &watch));
 
     return (written == D_ARG_OK)
            ? D_CLI_EXIT_OK
-           : d_cli_internal_unwritten(_program,
+           : d_internal_cli_unwritten(_program,
                                       written,
                                       &watch);
 }
@@ -2160,7 +2162,7 @@ d_cli_internal_help_command(
  */
 static
 int
-d_cli_internal_completion_command(
+d_internal_cli_completion_command(
     struct dj_cli_program* _program,
     struct dj_arg_command* _command,
     void*                  _context
@@ -2197,7 +2199,7 @@ d_cli_internal_completion_command(
 
     return (written == D_ARG_OK)
            ? D_CLI_EXIT_OK
-           : d_cli_internal_unwritten(_program,
+           : d_internal_cli_unwritten(_program,
                                       written,
                                       &watch);
 }
@@ -2210,7 +2212,7 @@ d_cli_internal_completion_command(
  */
 static
 int
-d_cli_internal_add_completion(
+d_internal_cli_add_completion(
     struct dj_cli_program* _program
 )
 {
@@ -2219,7 +2221,7 @@ d_cli_internal_add_completion(
                                   NULL,
                                   "completion",
                                   "print a completion script for a shell",
-                                  d_cli_internal_completion_command,
+                                  d_internal_cli_completion_command,
                                   NULL,
                                   NULL);
 
@@ -2252,7 +2254,7 @@ d_cli_internal_add_completion(
  */
 static
 int
-d_cli_internal_add_completion(
+d_internal_cli_add_completion(
     struct dj_cli_program* _program
 )
 {
@@ -2271,7 +2273,7 @@ d_cli_internal_add_completion(
  */
 static
 int
-d_cli_internal_standard_commands(
+d_internal_cli_standard_commands(
     struct dj_cli_program* _program
 )
 {
@@ -2280,7 +2282,7 @@ d_cli_internal_standard_commands(
                                   NULL,
                                   "help",
                                   "display help for a command",
-                                  d_cli_internal_help_command,
+                                  d_internal_cli_help_command,
                                   NULL,
                                   NULL);
 
@@ -2317,7 +2319,7 @@ d_cli_internal_standard_commands(
     d_arg_option_set_type_name(format,
                                "FORMAT");
 
-    return d_cli_internal_add_completion(_program);
+    return d_internal_cli_add_completion(_program);
 }
 
 
@@ -2336,7 +2338,7 @@ d_cli_internal_standard_commands(
  */
 static
 int
-d_cli_internal_refused(
+d_internal_cli_refused(
     const struct dj_cli_program* _program
 )
 {
@@ -2360,7 +2362,7 @@ d_cli_internal_refused(
  */
 static
 int
-d_cli_internal_version_flag(
+d_internal_cli_version_flag(
     struct dj_cli_program* _program
 )
 {
@@ -2399,7 +2401,7 @@ d_cli_internal_version_flag(
            ? D_ARG_OK
            : (status != D_ARG_OK)
            ? status
-           : d_cli_internal_refused(_program);
+           : d_internal_cli_refused(_program);
 }
 
 /**
@@ -2411,7 +2413,7 @@ d_cli_internal_version_flag(
  */
 static
 int
-d_cli_internal_colour_flags(
+d_internal_cli_colour_flags(
     struct dj_cli_program* _program
 )
 {
@@ -2430,7 +2432,7 @@ d_cli_internal_colour_flags(
     if ( (!_program->colour_option) ||
          (!_program->colour_alias) )
     {
-        return d_cli_internal_refused(_program);
+        return d_internal_cli_refused(_program);
     }
 
     // `--colour` is taken and not shown, as GNU grep takes it
@@ -2457,7 +2459,7 @@ d_cli_internal_colour_flags(
  */
 static
 int
-d_cli_internal_standard_options(
+d_internal_cli_standard_options(
     struct dj_cli_program* _program
 )
 {
@@ -2468,11 +2470,11 @@ d_cli_internal_standard_options(
                                     "-h,--help",
                                     "display this help and exit") == NULL)
     {
-        return d_cli_internal_refused(_program);
+        return d_internal_cli_refused(_program);
     }
 
     // the version
-    const int version = d_cli_internal_version_flag(_program);
+    const int version = d_internal_cli_version_flag(_program);
 
     // the version flag refused
     if (version != D_ARG_OK)
@@ -2491,14 +2493,14 @@ d_cli_internal_standard_options(
     if ( (!_program->quiet) ||
          (!_program->verbose) )
     {
-        return d_cli_internal_refused(_program);
+        return d_internal_cli_refused(_program);
     }
 
     // -v counts: every use is kept
     d_arg_option_set_multi_option_policy(_program->verbose,
                                          (int)D_ARG_MULTI_TAKE_ALL);
 
-    return d_cli_internal_colour_flags(_program);
+    return d_internal_cli_colour_flags(_program);
 }
 
 /**
@@ -2511,7 +2513,7 @@ d_cli_internal_standard_options(
  */
 static
 void
-d_cli_internal_configure(
+d_internal_cli_configure(
     struct dj_cli_program* _program,
     struct dj_arg_parser*  _parser,
     uint32_t               _flags
@@ -2564,7 +2566,7 @@ d_cli_internal_configure(
     }
 
     d_arg_command_set_failure_message(root,
-                                      d_cli_internal_failure,
+                                      d_internal_cli_failure,
                                       _program,
                                       NULL);
     d_arg_parser_set_output(_parser,
@@ -2594,8 +2596,8 @@ d_cli_program_init(
 )
 {
     // parameter validation
-    if ( (!_program) ||
-         (!_parser)  ||
+    if ( (!_program)  ||
+         (!_parser)   ||
          (!_name) )
     {
         return D_ARG_ERROR_BAD_ARGUMENT;
@@ -2627,12 +2629,12 @@ d_cli_program_init(
         return D_ARG_ERROR_OUT_OF_MEMORY;
     }
 
-    d_cli_internal_configure(_program,
+    d_internal_cli_configure(_program,
                              _parser,
                              _flags);
 
     // the standard commands wait for the first parse, to come last
-    const int status = d_cli_internal_standard_options(_program);
+    const int status = d_internal_cli_standard_options(_program);
 
     // a failure kept past the release, for a run to say, with the flags
     // that say how
@@ -2709,7 +2711,7 @@ d_cli_program_release(
  */
 static
 int
-d_cli_internal_keep(
+d_internal_cli_keep(
     struct dj_cli_program* _program,
     struct dj_arg_command* _command,
     dj_cli_command_fn      _run,
@@ -2834,7 +2836,7 @@ d_cli_program_add_command(
 
     // the work, kept
     if ( (_run != NULL) &&
-         (d_cli_internal_keep(_program,
+         (d_internal_cli_keep(_program,
                               command,
                               _run,
                               _context,
@@ -2873,7 +2875,7 @@ d_cli_program_set_main(
         return D_ARG_ERROR_BAD_ARGUMENT;
     }
 
-    return d_cli_internal_keep(_program,
+    return d_internal_cli_keep(_program,
                                &_program->parser->command,
                                _run,
                                _context,
@@ -2896,7 +2898,7 @@ d_cli_program_set_main(
  */
 static
 const struct dj_arg_option*
-d_cli_internal_colour_given(
+d_internal_cli_colour_given(
     const struct dj_cli_program* _program,
     struct dj_pack_text*         _value
 )
@@ -2940,7 +2942,7 @@ d_cli_internal_colour_given(
  */
 static
 void
-d_cli_internal_read_standard(
+d_internal_cli_read_standard(
     struct dj_cli_program* _program
 )
 {
@@ -2953,7 +2955,7 @@ d_cli_internal_read_standard(
     struct dj_pack_text last = d_pack_text_from_cstr("");
 
     // --color's last word; one that is none of the three changes nothing
-    if (d_cli_internal_colour_given(_program,
+    if (d_internal_cli_colour_given(_program,
                                     &last) != NULL)
     {
         // always, never, or auto
@@ -2991,21 +2993,21 @@ d_cli_internal_read_standard(
  */
 static
 bool
-d_cli_internal_colour_valid(
+d_internal_cli_colour_valid(
     const struct dj_cli_program* _program
 )
 {
     struct dj_pack_text               last  = d_pack_text_from_cstr("");
     const struct dj_arg_option* const given =
-        d_cli_internal_colour_given(_program,
+        d_internal_cli_colour_given(_program,
                                     &last);
 
     // nothing given, or a word it knows
-    if ( (!given)                                             ||
+    if ( (!given)                                              ||
          (d_pack_text_equal(last,
-                            d_pack_text_from_cstr("always"))) ||
+                            d_pack_text_from_cstr("always")))  ||
          (d_pack_text_equal(last,
-                            d_pack_text_from_cstr("never")))  ||
+                            d_pack_text_from_cstr("never")))   ||
          (d_pack_text_equal(last,
                             d_pack_text_from_cstr("auto"))) )
     {
@@ -3033,7 +3035,7 @@ d_cli_internal_colour_valid(
  */
 static
 const struct dj_cli_handler*
-d_cli_internal_handler(
+d_internal_cli_handler(
     const struct dj_cli_program* _program,
     const struct dj_arg_command* _command
 )
@@ -3062,7 +3064,7 @@ d_cli_internal_handler(
  */
 static
 size_t
-d_cli_internal_times_given(
+d_internal_cli_times_given(
     const struct dj_arg_option* _option
 )
 {
@@ -3099,7 +3101,7 @@ d_cli_internal_times_given(
  */
 static
 bool
-d_cli_internal_differs(
+d_internal_cli_differs(
     const struct dj_arg_option* _option,
     struct dj_pack_text         _last
 )
@@ -3133,14 +3135,14 @@ d_cli_internal_differs(
  */
 static
 bool
-d_cli_internal_keeps_last(
+d_internal_cli_keeps_last(
     const struct dj_arg_option* _option
 )
 {
-    return ( (d_arg_option_is_nonpositional(_option))        &&
+    return ( (d_arg_option_is_nonpositional(_option))         &&
              (_option->multi_option_policy ==
-                  (int)D_ARG_MULTI_TAKE_LAST)                &&
-             (d_arg_option_items_expected_max(_option) <= 1) &&
+                  (int)D_ARG_MULTI_TAKE_LAST)                 &&
+             (d_arg_option_items_expected_max(_option) <= 1)  &&
              ( (_option->long_names.count > 0u) ||
                (_option->short_names.count > 0u) ) );
 }
@@ -3160,7 +3162,7 @@ d_cli_internal_keeps_last(
  */
 static
 void
-d_cli_internal_say_repeat(
+d_internal_cli_say_repeat(
     const struct dj_cli_program* _program,
     const struct dj_arg_option*  _option,
     size_t                       _times,
@@ -3173,7 +3175,7 @@ d_cli_internal_say_repeat(
     place[0] = '\0';
     size_t used = 0u;
 
-    d_cli_internal_room_place(_program,
+    d_internal_cli_room_place(_program,
                               _option->parent,
                               place,
                               sizeof(place),
@@ -3202,14 +3204,14 @@ d_cli_internal_say_repeat(
 /**
  * @brief Says an option given more than once with values that differ, where
  *        it keeps one value; `--colour` with `--color`, as one option named
- *        `--color`, its value the one d_cli_internal_colour_given finds.
+ *        `--color`, its value the one d_internal_cli_colour_given finds.
  *
  * @param[in] _program  the program.
  * @param[in] _option   the option.
  */
 static
 void
-d_cli_internal_repeat_of(
+d_internal_cli_repeat_of(
     const struct dj_cli_program* _program,
     const struct dj_arg_option*  _option
 )
@@ -3228,23 +3230,23 @@ d_cli_internal_repeat_of(
     // --color and its alias count as one option
     if (colour)
     {
-        times  = d_cli_internal_times_given(_program->colour_option) +
-                 d_cli_internal_times_given(_program->colour_alias);
-        differ = ( (d_cli_internal_colour_given(_program,
+        times  = d_internal_cli_times_given(_program->colour_option) +
+                 d_internal_cli_times_given(_program->colour_alias);
+        differ = ( (d_internal_cli_colour_given(_program,
                                                 &last) != NULL) &&
-                   ( (d_cli_internal_differs(_program->colour_option,
+                   ( (d_internal_cli_differs(_program->colour_option,
                                              last)) ||
-                     (d_cli_internal_differs(_program->colour_alias,
+                     (d_internal_cli_differs(_program->colour_alias,
                                              last)) ) );
     }
-    else if (d_cli_internal_keeps_last(_option))
+    else if (d_internal_cli_keeps_last(_option))
     {
-        times = d_cli_internal_times_given(_option);
+        times = d_internal_cli_times_given(_option);
         size_t                           count  = 0u;
         const struct dj_pack_text* const values = d_arg_option_results(_option,
                                                                        &count);
         last   = (count > 0u) ? values[count - 1u] : last;
-        differ = d_cli_internal_differs(_option,
+        differ = d_internal_cli_differs(_option,
                                         last);
     }
 
@@ -3252,7 +3254,7 @@ d_cli_internal_repeat_of(
     if ( (times >= 2u) &&
          (differ) )
     {
-        d_cli_internal_say_repeat(_program,
+        d_internal_cli_say_repeat(_program,
                                   _option,
                                   times,
                                   last);
@@ -3271,7 +3273,7 @@ d_cli_internal_repeat_of(
  */
 static
 void
-d_cli_internal_repeats_in(
+d_internal_cli_repeats_in(
     const struct dj_cli_program* _program,
     const struct dj_arg_command* _command
 )
@@ -3279,7 +3281,7 @@ d_cli_internal_repeats_in(
     // each of the command's options
     for (size_t index = 0u; index < _command->options.count; ++index)
     {
-        d_cli_internal_repeat_of(_program,
+        d_internal_cli_repeat_of(_program,
                                  _command->options.items[index]);
     }
 
@@ -3292,7 +3294,7 @@ d_cli_internal_repeats_in(
         // an option group
         if (d_arg_command_is_option_group(group))
         {
-            d_cli_internal_repeats_in(_program,
+            d_internal_cli_repeats_in(_program,
                                       group);
         }
     }
@@ -3309,7 +3311,7 @@ d_cli_internal_repeats_in(
  */
 static
 const struct dj_arg_command*
-d_cli_internal_next_reached(
+d_internal_cli_next_reached(
     const struct dj_arg_command* _command
 )
 {
@@ -3342,19 +3344,19 @@ d_cli_internal_next_reached(
  */
 static
 void
-d_cli_internal_repeated(
+d_internal_cli_repeated(
     const struct dj_cli_program* _program
 )
 {
     const struct dj_cli_handler* const work =
-        d_cli_internal_handler(_program,
+        d_internal_cli_handler(_program,
                                d_cli_program_command(
                                    _program));
 
     // said only at -v or more, and where the run goes on to work; a run
     // that reached a command with none ends in its usage error
-    if ( (_program->verbosity < 1) ||
-         (!work)                   ||
+    if ( (_program->verbosity < 1)  ||
+         (!work)                    ||
          (!work->run) )
     {
         return;
@@ -3363,9 +3365,9 @@ d_cli_internal_repeated(
     // each command the parse took, from the root
     for (const struct dj_arg_command* at = &_program->parser->command;
          at != NULL;
-         at = d_cli_internal_next_reached(at))
+         at = d_internal_cli_next_reached(at))
     {
-        d_cli_internal_repeats_in(_program,
+        d_internal_cli_repeats_in(_program,
                                   at);
     }
 
@@ -3383,7 +3385,7 @@ d_cli_internal_repeated(
  */
 static
 bool
-d_cli_internal_asks_slash(
+d_internal_cli_asks_slash(
     int                _argc,
     const char* const* _argv
 )
@@ -3423,7 +3425,7 @@ d_cli_internal_asks_slash(
  */
 static
 const char* const*
-d_cli_internal_slash_as_help(
+d_internal_cli_slash_as_help(
     struct dj_cli_program* _program,
     int                    _argc,
     const char* const*     _argv
@@ -3447,8 +3449,8 @@ d_cli_internal_slash_as_help(
         ended       = ( (ended) ||
                         (strcmp(_argv[index],
                                 "--") == 0) );
-        copy[index] = ( (!ended)    &&
-                        (index > 0) &&
+        copy[index] = ( (!ended)     &&
+                        (index > 0)  &&
                         (strcmp(_argv[index],
                                 "/?") == 0) )
                       ? "--help"
@@ -3478,7 +3480,7 @@ d_cli_internal_slash_as_help(
  */
 static
 const char* const*
-d_cli_internal_utf8_arguments(
+d_internal_cli_utf8_arguments(
     struct dj_cli_program* _program,
     int                    _argc,
     const char* const*     _argv
@@ -3507,7 +3509,7 @@ d_cli_internal_utf8_arguments(
  */
 static
 const char* const*
-d_cli_internal_utf8_arguments(
+d_internal_cli_utf8_arguments(
     struct dj_cli_program* _program,
     int                    _argc,
     const char* const*     _argv
@@ -3538,20 +3540,20 @@ d_cli_internal_utf8_arguments(
  */
 static
 const char* const*
-d_cli_internal_arguments(
+d_internal_cli_arguments(
     struct dj_cli_program* _program,
     int                    _argc,
     const char* const*     _argv
 )
 {
-    const char* const* const argv = d_cli_internal_utf8_arguments(_program,
+    const char* const* const argv = d_internal_cli_utf8_arguments(_program,
                                                                    _argc,
                                                                    _argv);
 
 #if (D_ENV_CLI_HELP_SLASH == 1)
-    return (d_cli_internal_asks_slash(_argc,
+    return (d_internal_cli_asks_slash(_argc,
                                       argv))
-           ? d_cli_internal_slash_as_help(_program,
+           ? d_internal_cli_slash_as_help(_program,
                                           _argc,
                                           argv)
            : argv;
@@ -3572,7 +3574,7 @@ d_cli_internal_arguments(
  */
 static
 const struct dj_arg_command*
-d_cli_internal_command_after_end(
+d_internal_cli_command_after_end(
     const struct dj_cli_program* _program
 )
 {
@@ -3591,9 +3593,9 @@ d_cli_internal_command_after_end(
             root->subcommands.items[index];
 
         // used, unlisted, and not by its own wish
-        if ( (!d_arg_command_is_option_group(each))          &&
+        if ( (!d_arg_command_is_option_group(each))           &&
              (!d_arg_command_has_flag(each,
-                                      D_ARG_COMMAND_SILENT)) &&
+                                      D_ARG_COMMAND_SILENT))  &&
              (d_arg_command_count(each) > 0u) )
         {
             return each;
@@ -3616,7 +3618,7 @@ d_cli_internal_command_after_end(
  */
 static
 void
-d_cli_internal_one_value_each(
+d_internal_cli_one_value_each(
     struct dj_arg_command* _command
 )
 {
@@ -3636,7 +3638,7 @@ d_cli_internal_one_value_each(
     // and each subcommand's
     for (size_t i = 0u; i < _command->subcommands.count; ++i)
     {
-        d_cli_internal_one_value_each(_command->subcommands.items[i]);
+        d_internal_cli_one_value_each(_command->subcommands.items[i]);
     }
 
     return;
@@ -3653,14 +3655,14 @@ d_cli_internal_one_value_each(
  */
 static
 int
-d_cli_internal_ready(
+d_internal_cli_ready(
     struct dj_cli_program* _program
 )
 {
     // the standard commands, after the program's own, at the first parse
-    if ( ((_program->flags & D_CLI_PROGRAM_COMMANDS) != 0u) &&
-         (_program->help_command == NULL)                   &&
-         (d_cli_internal_standard_commands(_program) != D_ARG_OK) )
+    if ( ((_program->flags & D_CLI_PROGRAM_COMMANDS) != 0u)  &&
+         (_program->help_command == NULL)                    &&
+         (d_internal_cli_standard_commands(_program) != D_ARG_OK) )
     {
         d_cli_report(_program,
                      (int)D_CLI_SEVERITY_ERROR,
@@ -3669,7 +3671,7 @@ d_cli_internal_ready(
         return D_ARG_ERROR_OUT_OF_MEMORY;
     }
 
-    d_cli_internal_one_value_each(&_program->parser->command);
+    d_internal_cli_one_value_each(&_program->parser->command);
 
     return D_ARG_OK;
 }
@@ -3683,13 +3685,13 @@ d_cli_internal_ready(
  */
 static
 bool
-d_cli_internal_asked(
+d_internal_cli_asked(
     int _status
 )
 {
-    return ( (_status == (int)D_ARG_CALL_FOR_HELP)     ||
-             (_status == (int)D_ARG_CALL_FOR_ALL_HELP) ||
-             (_status == (int)D_ARG_CALL_FOR_VERSION)  ||
+    return ( (_status == (int)D_ARG_CALL_FOR_HELP)      ||
+             (_status == (int)D_ARG_CALL_FOR_ALL_HELP)  ||
+             (_status == (int)D_ARG_CALL_FOR_VERSION)   ||
              (_status == (int)D_ARG_CALL_FOR_COMPLETION) );
 }
 
@@ -3705,15 +3707,15 @@ d_cli_internal_asked(
  */
 static
 bool
-d_cli_internal_misplaced(
+d_internal_cli_misplaced(
     const struct dj_cli_program* _program,
     int                          _status
 )
 {
     const struct dj_arg_command* const command =
-        (d_cli_internal_asked(_status))
+        (d_internal_cli_asked(_status))
         ? NULL
-        : d_cli_internal_command_after_end(_program);
+        : d_internal_cli_command_after_end(_program);
 
     // a command after --: refused
     if (command != NULL)
@@ -3737,7 +3739,7 @@ d_cli_internal_misplaced(
  */
 static
 void
-d_cli_internal_compiler_said(
+d_internal_cli_compiler_said(
     const struct dj_cli_build* _build,
     struct dj_arg_buffer*      _out
 )
@@ -3770,7 +3772,7 @@ d_cli_internal_compiler_said(
  */
 static
 void
-d_cli_internal_build_said(
+d_internal_cli_build_said(
     const struct dj_cli_build* _build,
     struct dj_arg_buffer*      _out
 )
@@ -3780,7 +3782,7 @@ d_cli_internal_build_said(
     {
         (void)d_arg_buffer_append_cstr(_out,
                                        "compiler: ");
-        d_cli_internal_compiler_said(_build,
+        d_internal_cli_compiler_said(_build,
                                      _out);
         (void)d_arg_buffer_append_char(_out,
                                        '\n');
@@ -3831,7 +3833,7 @@ d_cli_internal_build_said(
  */
 static
 void
-d_cli_internal_kit_said(
+d_internal_cli_kit_said(
     struct dj_arg_buffer* _out
 )
 {
@@ -3848,7 +3850,7 @@ d_cli_internal_kit_said(
                                   kit->language);
     }
 
-    d_cli_internal_compiler_said(kit,
+    d_internal_cli_compiler_said(kit,
                                  _out);
 
     // the kit's build type, where it is known
@@ -3881,7 +3883,7 @@ d_cli_internal_kit_said(
  */
 static
 int
-d_cli_internal_files_said(
+d_internal_cli_files_said(
     const struct dj_cli_program* _program,
     char**                       _owned,
     struct dj_arg_buffer*        _out
@@ -3947,13 +3949,13 @@ d_cli_internal_files_said(
  */
 static
 int
-d_cli_internal_build_text(
+d_internal_cli_build_text(
     const struct dj_cli_program* _program,
     struct dj_arg_buffer*        _out
 )
 {
     char* owned  = NULL;
-    int   status = d_cli_internal_files_said(_program,
+    int   status = d_internal_cli_files_said(_program,
                                              &owned,
                                              _out);
 
@@ -3968,13 +3970,13 @@ d_cli_internal_build_text(
     // the build, then the program's own lines
     if (status == D_ARG_OK)
     {
-        d_cli_internal_build_said(&_program->build,
+        d_internal_cli_build_said(&_program->build,
                                   _out);
         (void)d_arg_buffer_append_cstr(_out,
                                        (_program->build_lines != NULL)
                                        ? _program->build_lines
                                        : "");
-        d_cli_internal_kit_said(_out);
+        d_internal_cli_kit_said(_out);
     }
 
     d_cli_free(owned);
@@ -3999,7 +4001,7 @@ d_cli_internal_build_text(
  */
 static
 int
-d_cli_internal_version(
+d_internal_cli_version(
     const struct dj_cli_program* _program,
     const char*                  _line,
     struct dj_pack_sink          _out
@@ -4011,7 +4013,7 @@ d_cli_internal_version(
     // the build, only when asked for
     if (_program->verbosity >= 1)
     {
-        status = d_cli_internal_build_text(_program,
+        status = d_internal_cli_build_text(_program,
                                            &build);
     }
 
@@ -4022,10 +4024,10 @@ d_cli_internal_version(
     {
         status = ( (_out.write(_out.context,
                                _line,
-                               length) == length) &&
+                               length) == length)  &&
                    (_out.write(_out.context,
                                "\n",
-                               1u) == 1u)         &&
+                               1u) == 1u)          &&
                    ( (build.length == 0u) ||
                      (_out.write(_out.context,
                                  build.data,
@@ -4046,7 +4048,7 @@ d_cli_internal_version(
  *        script - and says whether it was written whole.
  *
  * @param[in]  _program  the program, its parse ended by the request.
- * @param[in]  _status   the parse's status, one d_cli_internal_asked holds.
+ * @param[in]  _status   the parse's status, one d_internal_cli_asked holds.
  * @param[out] _watch    receives the output's reason, when it refused.
  * @return D_ARG_OK when written whole; D_ARG_ERROR_FILE when the output
  *         took less than all of it; D_ARG_ERROR_OUT_OF_MEMORY, or the
@@ -4055,7 +4057,7 @@ d_cli_internal_version(
  */
 static
 int
-d_cli_internal_answer(
+d_internal_cli_answer(
     const struct dj_cli_program* _program,
     int                          _status,
     struct dj_cli_watch*         _watch
@@ -4082,7 +4084,7 @@ d_cli_internal_answer(
     // a version ends its line, and may have the build after it
     if (_status == (int)D_ARG_CALL_FOR_VERSION)
     {
-        return d_cli_internal_version(_program,
+        return d_internal_cli_version(_program,
                                       text,
                                       out);
     }
@@ -4109,13 +4111,13 @@ d_cli_internal_answer(
  */
 static
 int
-d_cli_internal_ending(
+d_internal_cli_ending(
     const struct dj_cli_program* _program,
     int                          _status
 )
 {
     // a failure, or a callback's success: as the parser ends it
-    if (!d_cli_internal_asked(_status))
+    if (!d_internal_cli_asked(_status))
     {
         (void)d_arg_parser_exit(_program->parser,
                                 _status);
@@ -4125,13 +4127,13 @@ d_cli_internal_ending(
     }
 
     struct dj_cli_watch watch   = {0};
-    const int           written = d_cli_internal_answer(_program,
+    const int           written = d_internal_cli_answer(_program,
                                                         _status,
                                                         &watch);
 
     return (written == D_ARG_OK)
            ? D_CLI_EXIT_OK
-           : d_cli_internal_unwritten(_program,
+           : d_internal_cli_unwritten(_program,
                                       written,
                                       &watch);
 }
@@ -4149,7 +4151,7 @@ d_cli_internal_ending(
  */
 static
 const char*
-d_cli_internal_unmade_name(
+d_internal_cli_unmade_name(
     const struct dj_cli_program* _program,
     int                          _argc,
     const char* const*           _argv,
@@ -4160,9 +4162,9 @@ d_cli_internal_unmade_name(
 
     // the file's, where the parser has no name
     if ( ( (!name) ||
-           (name[0] == '\0') ) &&
-         (_argc > 0)           &&
-         (_argv != NULL)       &&
+           (name[0] == '\0') )  &&
+         (_argc > 0)            &&
+         (_argv != NULL)        &&
          (_argv[0] != NULL) )
     {
         const char* const last = d_cli_internal_directory_end(_argv[0]);
@@ -4189,7 +4191,7 @@ d_cli_internal_unmade_name(
  */
 static
 void
-d_cli_internal_unmade(
+d_internal_cli_unmade(
     const struct dj_cli_program* _program,
     int                          _argc,
     const char* const*           _argv
@@ -4197,11 +4199,10 @@ d_cli_internal_unmade(
 {
     char                             room[D_INTERNAL_CLI_SPARE] = {0};
     size_t                           length = 0u;
-    const char* const                name =
-        d_cli_internal_unmade_name(_program,
-                                   _argc,
-                                   _argv,
-                                   &length);
+    const char* const                name = d_internal_cli_unmade_name(_program,
+                                                                       _argc,
+                                                                       _argv,
+                                                                       &length);
     const struct dj_arg_error* const defined =
         d_arg_parser_definition_error(_program->parser);
     const char* const                message = (defined != NULL)
@@ -4220,7 +4221,7 @@ d_cli_internal_unmade(
     room[0] = '\0';
     size_t used = 0u;
 
-    d_cli_internal_room_add(room,
+    d_internal_cli_room_add(room,
                             sizeof(room),
                             &used,
                             "%.*s%s%s",
@@ -4235,7 +4236,7 @@ d_cli_internal_unmade(
     // the reason, its first letter lowered as the parser's are
     const size_t start = used;
 
-    d_cli_internal_room_add(room,
+    d_internal_cli_room_add(room,
                             sizeof(room),
                             &used,
                             "%s\n",
@@ -4273,7 +4274,7 @@ d_cli_internal_unmade(
  */
 static
 bool
-d_cli_internal_unrunnable(
+d_internal_cli_unrunnable(
     const struct dj_cli_program* _program,
     int                          _argc,
     const char* const*           _argv,
@@ -4281,9 +4282,9 @@ d_cli_internal_unrunnable(
 )
 {
     // a program made whole, and somewhere to say how its run ends
-    if ( (_program != NULL)       &&
-         (_exit != NULL)          &&
-         (_program->name != NULL) &&
+    if ( (_program != NULL)        &&
+         (_exit != NULL)           &&
+         (_program->name != NULL)  &&
          (_program->status == (int)D_ARG_OK) )
     {
         return false;
@@ -4296,11 +4297,11 @@ d_cli_internal_unrunnable(
     }
 
     // a program whose making failed, said
-    if ( (_program != NULL)         &&
-         (_program->parser != NULL) &&
+    if ( (_program != NULL)          &&
+         (_program->parser != NULL)  &&
          (_program->status != (int)D_ARG_OK) )
     {
-        d_cli_internal_unmade(_program,
+        d_internal_cli_unmade(_program,
                               _argc,
                               _argv);
     }
@@ -4321,19 +4322,19 @@ d_cli_internal_unrunnable(
  */
 static
 const char* const*
-d_cli_internal_prepare(
+d_internal_cli_prepare(
     struct dj_cli_program* _program,
     int                    _argc,
     const char* const*     _argv
 )
 {
     // the standard commands, said when they could not be added
-    if (d_cli_internal_ready(_program) != D_ARG_OK)
+    if (d_internal_cli_ready(_program) != D_ARG_OK)
     {
         return NULL;
     }
 
-    const char* const* const argv = d_cli_internal_arguments(_program,
+    const char* const* const argv = d_internal_cli_arguments(_program,
                                                              _argc,
                                                              _argv);
 
@@ -4361,7 +4362,7 @@ d_cli_internal_prepare(
  */
 static
 int
-d_cli_internal_settings(
+d_internal_cli_settings(
     struct dj_cli_program* _program
 )
 {
@@ -4399,7 +4400,7 @@ d_cli_program_parse(
 )
 {
     // nothing to run, or a program whose making failed, said
-    if (d_cli_internal_unrunnable(_program,
+    if (d_internal_cli_unrunnable(_program,
                                   _argc,
                                   _argv,
                                   _exit))
@@ -4407,13 +4408,13 @@ d_cli_program_parse(
         return true;
     }
 
-    const char* const* const argv = d_cli_internal_prepare(_program,
+    const char* const* const argv = d_internal_cli_prepare(_program,
                                                            _argc,
                                                            _argv);
 
     // no memory to parse with, or to read the settings with, said
     if ( (!argv) ||
-         (d_cli_internal_settings(_program) != D_CLI_EXIT_OK) )
+         (d_internal_cli_settings(_program) != D_CLI_EXIT_OK) )
     {
         *_exit = D_CLI_EXIT_TROUBLE;
 
@@ -4424,7 +4425,7 @@ d_cli_program_parse(
                                           _argc,
                                           (char* const*)argv);
 
-    d_cli_internal_read_standard(_program);
+    d_internal_cli_read_standard(_program);
 
     // a setting the command line named badly, said as the kit says it
     if ( (status == (int)D_ARG_ERROR_SETTING) &&
@@ -4437,8 +4438,8 @@ d_cli_program_parse(
 
     // what the settings' start held, said now that -q, -v and the command
     // line's settings are known; one a setting made an error ends the run
-    if ( (_program->host == NULL)                           &&
-         (d_cli_settings_report(_program) != D_CLI_EXIT_OK) &&
+    if ( (_program->host == NULL)                            &&
+         (d_cli_settings_report(_program) != D_CLI_EXIT_OK)  &&
          (status == (int)D_ARG_OK) )
     {
         *_exit = D_CLI_EXIT_TROUBLE;
@@ -4448,10 +4449,10 @@ d_cli_program_parse(
 
     // a command after `--`; or a parse that went well, the program going
     // on unless --color was given a word it does not know
-    if ( (d_cli_internal_misplaced(_program,
+    if ( (d_internal_cli_misplaced(_program,
                                    status)) ||
          ( (status == (int)D_ARG_OK) &&
-           (!d_cli_internal_colour_valid(_program)) ) )
+           (!d_internal_cli_colour_valid(_program)) ) )
     {
         *_exit = D_CLI_EXIT_TROUBLE;
 
@@ -4462,12 +4463,12 @@ d_cli_program_parse(
     // differently from its first was said
     if (status == (int)D_ARG_OK)
     {
-        d_cli_internal_repeated(_program);
+        d_internal_cli_repeated(_program);
 
         return false;
     }
 
-    *_exit = d_cli_internal_ending(_program,
+    *_exit = d_internal_cli_ending(_program,
                                    status);
 
     return true;
@@ -4526,7 +4527,7 @@ d_cli_program_command(
  */
 static
 int
-d_cli_internal_list_commands(
+d_internal_cli_list_commands(
     const struct dj_arg_command* _command,
     struct dj_arg_buffer*        _out
 )
@@ -4581,7 +4582,7 @@ d_cli_internal_list_commands(
  */
 static
 int
-d_cli_internal_usage_line(
+d_internal_cli_usage_line(
     const struct dj_arg_command* _command,
     struct dj_pack_text          _name,
     struct dj_arg_buffer*        _out
@@ -4614,8 +4615,8 @@ d_cli_internal_usage_line(
     }
 
     // the label, where the formatter gave none; the line; its end
-    status = ( (status == D_ARG_OK) &&
-               (length > 0u)        &&
+    status = ( (status == D_ARG_OK)  &&
+               (length > 0u)         &&
                (strncmp(text,
                         "Usage:",
                         6u) != 0) )
@@ -4651,7 +4652,7 @@ d_cli_internal_usage_line(
  */
 static
 int
-d_cli_internal_no_work_text(
+d_internal_cli_no_work_text(
     const struct dj_cli_program* _program,
     const struct dj_arg_command* _command,
     struct dj_arg_buffer*        _out
@@ -4662,7 +4663,7 @@ d_cli_internal_no_work_text(
                                                      &name);
 
     status = (status == D_ARG_OK)
-             ? d_cli_internal_locus(_program,
+             ? d_internal_cli_locus(_program,
                                     (int)D_CLI_SEVERITY_ERROR,
                                     NULL,
                                     0L,
@@ -4670,7 +4671,7 @@ d_cli_internal_no_work_text(
                                     _out)
              : status;
     status = (status == D_ARG_OK)
-             ? d_cli_internal_place(_program,
+             ? d_internal_cli_place(_program,
                                     _command,
                                     _out)
              : status;
@@ -4679,18 +4680,18 @@ d_cli_internal_no_work_text(
                                         "a command is required\n")
              : status;
     status = (status == D_ARG_OK)
-             ? d_cli_internal_usage_line(_command,
+             ? d_internal_cli_usage_line(_command,
                                          d_arg_buffer_text(&name),
                                          _out)
              : status;
 
     // the commands, by name, and the pointer to help
     status = (status == D_ARG_OK)
-             ? d_cli_internal_list_commands(_command,
+             ? d_internal_cli_list_commands(_command,
                                             _out)
              : status;
     status = (status == D_ARG_OK)
-             ? d_cli_internal_try(_command,
+             ? d_internal_cli_try(_command,
                                   _out)
              : status;
 
@@ -4711,7 +4712,7 @@ d_cli_internal_no_work_text(
  */
 static
 int
-d_cli_internal_no_work(
+d_internal_cli_no_work(
     const struct dj_cli_program* _program,
     const struct dj_arg_command* _command
 )
@@ -4726,16 +4727,16 @@ d_cli_internal_no_work(
     struct dj_arg_buffer               out   = D_ARG_BUFFER_INIT;
 
     // written whole, or in a room of its own
-    if (d_cli_internal_no_work_text(_program,
+    if (d_internal_cli_no_work_text(_program,
                                     _command,
                                     &out) == D_ARG_OK)
     {
-        d_cli_internal_emit(_program,
+        d_internal_cli_emit(_program,
                             &out);
     }
     else
     {
-        (void)d_cli_internal_spare_say(_program,
+        (void)d_internal_cli_spare_say(_program,
                                        &shape,
                                        _program->err,
                                        "%s",
@@ -4763,10 +4764,10 @@ d_cli_program_dispatch(
         return D_CLI_EXIT_TROUBLE;
     }
 
-    struct dj_arg_command* const       command = d_cli_program_command(
-                                                    _program);
+    struct dj_arg_command* const       command =
+        d_cli_program_command(_program);
     const struct dj_cli_handler* const work    =
-        d_cli_internal_handler(_program,
+        d_internal_cli_handler(_program,
                                command);
 
     // the command's work, which says how it went
@@ -4778,7 +4779,7 @@ d_cli_program_dispatch(
                          work->context);
     }
 
-    return d_cli_internal_no_work(_program,
+    return d_internal_cli_no_work(_program,
                                   command);
 }
 
@@ -4911,13 +4912,13 @@ d_cli_program_add_build(
 )
 {
     // parameter validation
-    if ( (!_program)                ||
-         (!_key)                    ||
-         (!_value)                  ||
-         (_key[0] == '\0')          ||
-         (_value[0] == '\0')        ||
+    if ( (!_program)                 ||
+         (!_key)                     ||
+         (!_value)                   ||
+         (_key[0] == '\0')           ||
+         (_value[0] == '\0')         ||
          (strpbrk(_key,
-                  ":\r\n") != NULL) ||
+                  ":\r\n") != NULL)  ||
          (strpbrk(_value,
                   "\r\n") != NULL) )
     {
@@ -4955,9 +4956,9 @@ d_cli_program_add_build(
     return D_ARG_OK;
 }
 
-// D_INTERNAL_CLI_KIT_BUILD
+// dj_internal_cli_kit_build
 //   constant: how the kit was built, described where its C is compiled.
-static const struct dj_cli_build D_INTERNAL_CLI_KIT_BUILD = D_CLI_BUILD_INIT;
+static const struct dj_cli_build dj_internal_cli_kit_build = D_CLI_BUILD_INIT;
 
 /*
 d_cli_kit_build
@@ -4966,5 +4967,5 @@ d_cli_kit_build
 const struct dj_cli_build*
 d_cli_kit_build(void)
 {
-    return &D_INTERNAL_CLI_KIT_BUILD;
+    return &dj_internal_cli_kit_build;
 }

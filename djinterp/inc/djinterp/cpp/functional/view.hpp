@@ -47,14 +47,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it; below C++11 it is empty. Its concepts need
-* C++20.
+*   None: no knob of its own changes it. Below C++11 it is empty. Its concepts
+* need C++20.
 *
 *
 * path:      /inc/djinterp/cpp/functional/view.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -2973,8 +2973,8 @@ operator|(
 template<typename Container,
          typename Adapter,
          typename std::enable_if<
-             ( has_begin_end<Container>::value &&
-               !is_view<Container>::value     &&
+             ( has_begin_end<Container>::value  &&
+               !is_view<Container>::value       &&
                is_adapter<Adapter>::value ),
              int>::type = 0>
 D_CONSTEXPR
@@ -3293,8 +3293,8 @@ operator|(
 template<typename Container,
          typename Terminal,
          typename std::enable_if<
-             ( has_begin_end<Container>::value &&
-               !is_view<Container>::value      &&
+             ( has_begin_end<Container>::value  &&
+               !is_view<Container>::value       &&
                is_terminal<Terminal>::value ),
              int>::type = 0>
 D_CONSTEXPR
@@ -3555,8 +3555,7 @@ struct functor_traits<
     // view is iterated or forced by a terminal.
     template<typename ViewArg,
              typename Function>
-    static
-    D_CONSTEXPR
+    static D_CONSTEXPR
     DTransformView<typename std::decay<ViewArg>::type,
                    typename std::decay<Function>::type> map(
         ViewArg&&  _view,

@@ -50,11 +50,11 @@ d_tests_text_edit_gives(
                                            _between,
                                            _user,
                                            &length);
-    const bool  same   = ( (out != NULL)                 &&
-                           (length == strlen(_expected)) &&
+    const bool  same   = ( (out != NULL)                  &&
+                           (length == strlen(_expected))  &&
                            (memcmp(out,
                                    _expected,
-                                   length) == 0)         &&
+                                   length) == 0)          &&
                            (out[length] == '\0') );
 
     free(out);
@@ -347,9 +347,9 @@ d_tests_text_edit_bad_arguments(void)
                                   0u) ==
                   D_TEXT_EDIT_INVALID);
     D_TEST_EXPECT(d_text_edit_count(edit) == 0u);
-    D_TEST_EXPECT( (D_TEXT_EDIT_ADDED == 0)     &&
-                   (D_TEXT_EDIT_OVERLAPS == 1)  &&
-                   (D_TEXT_EDIT_NO_MEMORY == 2) &&
+    D_TEST_EXPECT( (D_TEXT_EDIT_ADDED == 0)      &&
+                   (D_TEXT_EDIT_OVERLAPS == 1)   &&
+                   (D_TEXT_EDIT_NO_MEMORY == 2)  &&
                    (D_TEXT_EDIT_INVALID == 3) );
     D_TEST_EXPECT(d_text_edit_add(edit,
                                   0u,

@@ -18,7 +18,7 @@
 *                 D_CFG_OPTION_ENV_REGISTRY_TEXT,
 *                 D_CFG_OPTION_ENV_REGISTRY_DJINS
 *             c/option/option_env.h -> D_CFG_OPTION_ENV_IMPORT_REPORT,
-*                 D_CFG_OPTION_ENV_DJIN_TEXT
+*                 D_CFG_OPTION_ENV_DJIN_TEXT, D_CFG_OPTION_THREADSAFE
 *   requires: cfg_common.h
 *
 * HOW TO USE
@@ -35,14 +35,14 @@
 * -------------
 *   D_CFG_OPTION_ENV_VALUE_MAX, D_CFG_OPTION_ENV_GETENV,
 * D_CFG_OPTION_ENV_IMPORT_REPORT, D_CFG_OPTION_ENV_SCOPED_IMPORT,
-* D_CFG_OPTION_ENV_DJIN_TEXT and the registry's D_CFG_OPTION_ENV_REGISTRY_*
-* room, each described where it is defined.
+* D_CFG_OPTION_ENV_DJIN_TEXT, D_CFG_OPTION_THREADSAFE and the registry's
+* D_CFG_OPTION_ENV_REGISTRY_* room, each described where it is defined.
 *
 *
 * path:      /inc/djinterp/config/c/option/cfg_option_env.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.14
 *******************************************************************************/
 
 /*
@@ -62,6 +62,8 @@ TABLE OF CONTENTS
          4.  D_CFG_OPTION_ENV_VALUE_MAX
     3.  A djin made from a table
          1.  D_CFG_OPTION_ENV_DJIN_TEXT
+    4.  Threads
+         1.  D_CFG_OPTION_THREADSAFE
 2.  VALIDATION
     ----------
     1.  Ranges
@@ -174,6 +176,25 @@ TABLE OF CONTENTS
     #define D_CFG_OPTION_ENV_DJIN_TEXT 256
 #endif  // D_CFG_OPTION_ENV_DJIN_TEXT
 
+// 1.4    Threads
+//------------------------------------------------------------------------------
+// 1.4.1
+// D_CFG_OPTION_THREADSAFE
+//   configuration: how option_env's frames are read while a thread may
+// change them. 0, the default: configure, then run; a setting written while
+// another thread reads one is a data race, and nothing is spent on threads.
+// 1: a sequence lock: a change waits for any other change, and a read takes
+// no lock, reading again when a change ran across it. 2: a mutex around
+// every read and every change. Where the platform has no atomics, 1 builds
+// as 2, and the build says so. With 1 or 2, a frame's text is never moved
+// or written over while the frame lives: its arena is not compacted, and a
+// clear does not rewind it, so text a reader holds stays as it was; text
+// that no longer fits is refused, and d_option_env_init starts the arena
+// again.
+#ifndef D_CFG_OPTION_THREADSAFE
+    #define D_CFG_OPTION_THREADSAFE 0
+#endif  // D_CFG_OPTION_THREADSAFE
+
 
 //==============================================================================
 // 2.  VALIDATION
@@ -181,9 +202,9 @@ TABLE OF CONTENTS
 
 // 2.1    Ranges
 //------------------------------------------------------------------------------
-#if ( (D_CFG_NORM(D_CFG_OPTION_ENV_REGISTRY_BINDINGS) < 1)  ||                 \
-      (D_CFG_NORM(D_CFG_OPTION_ENV_REGISTRY_VARIABLES) < 1) ||                 \
-      (D_CFG_NORM(D_CFG_OPTION_ENV_REGISTRY_TEXT) < 1)      ||                 \
+#if ( (D_CFG_NORM(D_CFG_OPTION_ENV_REGISTRY_BINDINGS) < 1)   ||                \
+      (D_CFG_NORM(D_CFG_OPTION_ENV_REGISTRY_VARIABLES) < 1)  ||                \
+      (D_CFG_NORM(D_CFG_OPTION_ENV_REGISTRY_TEXT) < 1)       ||                \
       (D_CFG_NORM(D_CFG_OPTION_ENV_REGISTRY_DJINS) < 1) )
     #error "D_CFG_OPTION_ENV_REGISTRY_* sizes must be positive"
 #endif
@@ -204,6 +225,11 @@ TABLE OF CONTENTS
 
 #if (D_CFG_NORM(D_CFG_OPTION_ENV_DJIN_TEXT) < 0)
     #error "D_CFG_OPTION_ENV_DJIN_TEXT must not be negative"
+#endif
+
+#if ( (D_CFG_OPTION_THREADSAFE < 0) ||                                        \
+      (D_CFG_OPTION_THREADSAFE > 2) )
+    #error "D_CFG_OPTION_THREADSAFE must be 0 (none), 1 (seqlock) or 2 (mutex)"
 #endif
 
 #endif  // DJINTERP_CONFIG_C_OPTION_CFG_OPTION_ENV_H

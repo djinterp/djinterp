@@ -133,8 +133,8 @@ bool tests_to_vector_class_elements()
 
     out = ::djinterp::fold_to_vector(xs);
 
-    return ( (out.size() == 2) &&
-             (out[0] == "a")   &&
+    return ( (out.size() == 2)  &&
+             (out[0] == "a")    &&
              (out[1] == "b") );
 }
 
@@ -185,8 +185,8 @@ bool tests_length_counts()
     three.push_back(2);
     three.push_back(3);
 
-    return ( (::djinterp::fold_length(empty) == static_cast<std::size_t>(0)) &&
-             (::djinterp::fold_length(one)   == static_cast<std::size_t>(1)) &&
+    return ( (::djinterp::fold_length(empty) == static_cast<std::size_t>(0))  &&
+             (::djinterp::fold_length(one)   == static_cast<std::size_t>(1))  &&
              (::djinterp::fold_length(three) == static_cast<std::size_t>(3)) );
 }
 
@@ -315,20 +315,20 @@ bool tests_collect_invariants()
 
     ok = true;
 
-    ok = ok &&
+    ok = ok  &&
          (::djinterp::fold_length(empty) == ::djinterp::fold_to_vector(empty).size());
-    ok = ok &&
+    ok = ok  &&
          (::djinterp::fold_length(one)   == ::djinterp::fold_to_vector(one).size());
-    ok = ok &&
+    ok = ok  &&
          (::djinterp::fold_length(many)  == ::djinterp::fold_to_vector(many).size());
 
-    ok = ok &&
+    ok = ok  &&
          (::djinterp::fold_is_empty(empty) ==
           (::djinterp::fold_length(empty) == static_cast<std::size_t>(0)));
-    ok = ok &&
+    ok = ok  &&
          (::djinterp::fold_is_empty(one) ==
           (::djinterp::fold_length(one) == static_cast<std::size_t>(0)));
-    ok = ok &&
+    ok = ok  &&
          (::djinterp::fold_is_empty(many) ==
           (::djinterp::fold_length(many) == static_cast<std::size_t>(0)));
 

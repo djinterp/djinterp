@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/c/filesys/file_tests_temp.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.12.01
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 // std
@@ -30,7 +30,7 @@
  *****************************************************************************/
 
 static
-void d_fs_tests_temp_tmpfile(
+void d_internal_tests_fs_temp_tmpfile(
     struct dj_test_suite* _suite
 )
 {
@@ -66,7 +66,7 @@ void d_fs_tests_temp_tmpfile(
  *****************************************************************************/
 
 static
-void d_fs_tests_temp_tmpfile_s(
+void d_internal_tests_fs_temp_tmpfile_s(
     struct dj_test_suite* _suite
 )
 {
@@ -98,7 +98,7 @@ void d_fs_tests_temp_tmpfile_s(
  *****************************************************************************/
 
 static
-void d_fs_tests_temp_mkstemp(
+void d_internal_tests_fs_temp_mkstemp(
     struct dj_test_suite* _suite
 )
 {
@@ -119,8 +119,8 @@ void d_fs_tests_temp_mkstemp(
     if (fd >= 0)
     {
         // the six X's have been replaced, and the named file now exists
-        made = made &&
-               (strstr(tmpl, "XXXXXX") == NULL) &&
+        made = made                              &&
+               (strstr(tmpl, "XXXXXX") == NULL)  &&
                d_file_exists(tmpl);
         d_file_close_fd(fd);
         d_file_remove(tmpl);
@@ -166,7 +166,7 @@ void d_fs_tests_temp_mkstemp(
  *****************************************************************************/
 
 static
-void d_fs_tests_temp_tmpnam_s(
+void d_internal_tests_fs_temp_tmpnam_s(
     struct dj_test_suite* _suite
 )
 {
@@ -205,7 +205,7 @@ void d_fs_tests_temp_tmpnam_s(
  *****************************************************************************/
 
 static
-void d_fs_tests_temp_tempdir(
+void d_internal_tests_fs_temp_tempdir(
     struct dj_test_suite* _suite
 )
 {
@@ -243,11 +243,11 @@ void d_fs_tests_temp(
 {
     d_test_suite_module(_suite, "XII. file_temp");
 
-    d_fs_tests_temp_tmpfile(_suite);
-    d_fs_tests_temp_tmpfile_s(_suite);
-    d_fs_tests_temp_mkstemp(_suite);
-    d_fs_tests_temp_tmpnam_s(_suite);
-    d_fs_tests_temp_tempdir(_suite);
+    d_internal_tests_fs_temp_tmpfile(_suite);
+    d_internal_tests_fs_temp_tmpfile_s(_suite);
+    d_internal_tests_fs_temp_mkstemp(_suite);
+    d_internal_tests_fs_temp_tmpnam_s(_suite);
+    d_internal_tests_fs_temp_tempdir(_suite);
 
     return;
 }
@@ -261,11 +261,11 @@ void d_fs_tests_temp(
  *****************************************************************************/
 
 /*
-d_tests_file_tmpfile
+d_internal_tests_file_tmpfile
   Tests d_file_temp_stream / d_file_temp_stream_s.
 */
 static
-bool d_tests_file_tmpfile(struct dj_test_suite* _suite)
+bool d_internal_tests_file_tmpfile(struct dj_test_suite* _suite)
 {
     FILE*                 tmp;
     FILE*                 stream;
@@ -313,11 +313,11 @@ bool d_tests_file_tmpfile(struct dj_test_suite* _suite)
 }
 
 /*
-d_tests_file_mkstemp
+d_internal_tests_file_mkstemp
   Tests d_file_temp_create - the only SAFE named form.
 */
 static
-bool d_tests_file_mkstemp(struct dj_test_suite* _suite)
+bool d_internal_tests_file_mkstemp(struct dj_test_suite* _suite)
 {
     struct dj_stat_t       st;
     char                  tpl[D_TEST_FILE_PATH_BUF];
@@ -375,11 +375,11 @@ bool d_tests_file_mkstemp(struct dj_test_suite* _suite)
 }
 
 /*
-d_tests_file_tempdir
+d_internal_tests_file_tempdir
   Tests d_dir_temp, and d_file_temp_name where the build still has it.
 */
 static
-bool d_tests_file_tempdir(struct dj_test_suite* _suite)
+bool d_internal_tests_file_tempdir(struct dj_test_suite* _suite)
 {
     char                  buf[D_FILE_PATH_MAX];
     size_t                length;
@@ -442,9 +442,9 @@ bool d_tests_file_temp_all(struct dj_test_suite* _suite)
 {
     d_test_suite_block(_suite, "XII. file_temp");
 
-    d_tests_file_tmpfile(_suite);
-    d_tests_file_mkstemp(_suite);
-    d_tests_file_tempdir(_suite);
+    d_internal_tests_file_tmpfile(_suite);
+    d_internal_tests_file_mkstemp(_suite);
+    d_internal_tests_file_tempdir(_suite);
 
     return true;
 }

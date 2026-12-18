@@ -48,13 +48,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it; below C++17 it is empty.
+*   None: no knob of its own changes it. Below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/node/node_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.30
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -924,8 +924,8 @@ template<typename H>
 struct node_is_smart_pointer
 {
     static constexpr bool value =
-        ( internal::is_unique_ptr<H>::value ||
-          internal::is_shared_ptr<H>::value ||
+        ( internal::is_unique_ptr<H>::value  ||
+          internal::is_shared_ptr<H>::value  ||
           internal::is_weak_ptr<H>::value );
 };
 
@@ -1156,10 +1156,10 @@ struct is_leaf_capable
 {
     static constexpr bool value =
         ( ( has_data_access<N>::value ||
-            has_value_type<N>::value )          &&
-          !has_left_access<N>::value            &&
-          !has_right_access<N>::value           &&
-          !has_children_type<N>::value          &&
+            has_value_type<N>::value )  &&
+          !has_left_access<N>::value    &&
+          !has_right_access<N>::value   &&
+          !has_children_type<N>::value  &&
           !has_adjacency_type<N>::value );
 };
 
@@ -1556,7 +1556,7 @@ NS_INTERNAL
     {
         static constexpr bool value =
             ( ( is_dynamic_node<N>::value &&
-                node_link_count<N>::value == dynamic_link_extent ) ||
+                node_link_count<N>::value == dynamic_link_extent )  ||
               is_nary_node<N>::value                                ||
               is_graph_node<N>::value );
     };
@@ -1581,9 +1581,9 @@ NS_INTERNAL
                 ? DVertexArity::n_ary
 
             // a compile-time k>=1, or a small fixed pointer topology -> fixed
-            : ( fixed_block                    ||
-                is_binary_node<N>::value      ||
-                is_singly_linked<N>::value    ||
+            : ( fixed_block                 ||
+                is_binary_node<N>::value    ||
+                is_singly_linked<N>::value  ||
                 is_doubly_linked<N>::value )
                 ? DVertexArity::fixed
 
@@ -1687,8 +1687,8 @@ template<typename N>
 struct is_interior_vertex
 {
     static constexpr bool value =
-        ( is_fixed_arity_node<N>::value ||
-          is_nary_arity_node<N>::value  ||
+        ( is_fixed_arity_node<N>::value  ||
+          is_nary_arity_node<N>::value   ||
           is_hybrid_arity_node<N>::value );
 };
 

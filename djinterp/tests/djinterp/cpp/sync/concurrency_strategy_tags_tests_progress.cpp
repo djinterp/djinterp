@@ -60,9 +60,9 @@ tests_progress_enumerator_values
 bool tests_progress_enumerator_values()
 {
     D_CONSTEXPR bool values =
-        ( (underlying(progress::sequential) == 0) &&
-          (underlying(progress::blocking)   == 1) &&
-          (underlying(progress::lock_free)  == 2) &&
+        ( (underlying(progress::sequential) == 0)  &&
+          (underlying(progress::blocking)   == 1)  &&
+          (underlying(progress::lock_free)  == 2)  &&
           (underlying(progress::wait_free)  == 3) );
 
     static_assert(values, "the progress grades must be 0, 1, 2, 3");
@@ -81,9 +81,9 @@ tests_progress_is_an_enum_not_an_integer
 bool tests_progress_is_an_enum_not_an_integer()
 {
     D_CONSTEXPR bool classified =
-        ( std::is_enum<DConcurrencyProgress::value>::value        &&
-          !std::is_integral<DConcurrencyProgress::value>::value   &&
-          !std::is_arithmetic<DConcurrencyProgress::value>::value &&
+        ( std::is_enum<DConcurrencyProgress::value>::value         &&
+          !std::is_integral<DConcurrencyProgress::value>::value    &&
+          !std::is_arithmetic<DConcurrencyProgress::value>::value  &&
           !std::is_class<DConcurrencyProgress::value>::value );
 
     static_assert(classified, "DConcurrencyProgress::value must be an enum type");
@@ -174,42 +174,42 @@ tests_progress_is_a_total_order
 bool tests_progress_is_a_total_order()
 {
     D_CONSTEXPR bool chain =
-        ( (progress::sequential < progress::blocking)  &&
-          (progress::blocking   < progress::lock_free) &&
+        ( (progress::sequential < progress::blocking)   &&
+          (progress::blocking   < progress::lock_free)  &&
           (progress::lock_free  < progress::wait_free) );
 
     D_CONSTEXPR bool transitive =
-        ( (progress::sequential < progress::lock_free) &&
-          (progress::sequential < progress::wait_free) &&
+        ( (progress::sequential < progress::lock_free)  &&
+          (progress::sequential < progress::wait_free)  &&
           (progress::blocking   < progress::wait_free) );
 
     D_CONSTEXPR bool antisymmetric =
-        ( !(progress::blocking  < progress::sequential) &&
-          !(progress::lock_free < progress::blocking)   &&
-          !(progress::wait_free < progress::lock_free)  &&
+        ( !(progress::blocking  < progress::sequential)  &&
+          !(progress::lock_free < progress::blocking)    &&
+          !(progress::wait_free < progress::lock_free)   &&
           !(progress::wait_free < progress::sequential) );
 
     D_CONSTEXPR bool irreflexive =
-        ( !(progress::sequential < progress::sequential) &&
-          !(progress::wait_free  < progress::wait_free)  &&
+        ( !(progress::sequential < progress::sequential)  &&
+          !(progress::wait_free  < progress::wait_free)   &&
           (progress::lock_free  <= progress::lock_free) );
 
     D_CONSTEXPR bool bounded =
-        ( (progress::sequential <= progress::sequential) &&
-          (progress::sequential <= progress::blocking)   &&
-          (progress::sequential <= progress::lock_free)  &&
-          (progress::sequential <= progress::wait_free)  &&
-          (progress::wait_free  >= progress::sequential) &&
-          (progress::wait_free  >= progress::blocking)   &&
-          (progress::wait_free  >= progress::lock_free)  &&
+        ( (progress::sequential <= progress::sequential)  &&
+          (progress::sequential <= progress::blocking)    &&
+          (progress::sequential <= progress::lock_free)   &&
+          (progress::sequential <= progress::wait_free)   &&
+          (progress::wait_free  >= progress::sequential)  &&
+          (progress::wait_free  >= progress::blocking)    &&
+          (progress::wait_free  >= progress::lock_free)   &&
           (progress::wait_free  >= progress::wait_free) );
 
     static_assert(chain, "sequential < blocking < lock_free < wait_free");
 
-    return ( chain         &&
-             transitive    &&
-             antisymmetric &&
-             irreflexive   &&
+    return ( chain          &&
+             transitive     &&
+             antisymmetric  &&
+             irreflexive    &&
              bounded );
 }
 
@@ -223,17 +223,17 @@ tests_progress_equality
 bool tests_progress_equality()
 {
     D_CONSTEXPR bool reflexive =
-        ( (progress::sequential == progress::sequential) &&
-          (progress::blocking   == progress::blocking)   &&
-          (progress::lock_free  == progress::lock_free)  &&
+        ( (progress::sequential == progress::sequential)  &&
+          (progress::blocking   == progress::blocking)    &&
+          (progress::lock_free  == progress::lock_free)   &&
           (progress::wait_free  == progress::wait_free) );
 
     D_CONSTEXPR bool distinct =
-        ( (progress::sequential != progress::blocking)  &&
-          (progress::sequential != progress::lock_free) &&
-          (progress::sequential != progress::wait_free) &&
-          (progress::blocking   != progress::lock_free) &&
-          (progress::blocking   != progress::wait_free) &&
+        ( (progress::sequential != progress::blocking)   &&
+          (progress::sequential != progress::lock_free)  &&
+          (progress::sequential != progress::wait_free)  &&
+          (progress::blocking   != progress::lock_free)  &&
+          (progress::blocking   != progress::wait_free)  &&
           (progress::lock_free  != progress::wait_free) );
 
     static_assert(reflexive && distinct, "the four grades must be four values");
@@ -254,11 +254,11 @@ bool tests_progress_round_trips_through_the_underlying_type()
 {
     D_CONSTEXPR bool round_trips =
         ( (static_cast<progress>(underlying(progress::sequential)) ==
-           progress::sequential) &&
+           progress::sequential)  &&
           (static_cast<progress>(underlying(progress::blocking)) ==
-           progress::blocking) &&
+           progress::blocking)    &&
           (static_cast<progress>(underlying(progress::lock_free)) ==
-           progress::lock_free) &&
+           progress::lock_free)   &&
           (static_cast<progress>(underlying(progress::wait_free)) ==
            progress::wait_free) );
 
@@ -285,9 +285,9 @@ bool tests_progress_in_constant_expressions()
                   "a grade must be comparable at compile time");
 
     D_CONSTEXPR bool keyed_a_policy =
-        ( !demands_no_global_stall<progress::sequential>::value &&
-          !demands_no_global_stall<progress::blocking>::value   &&
-          demands_no_global_stall<progress::lock_free>::value   &&
+        ( !demands_no_global_stall<progress::sequential>::value  &&
+          !demands_no_global_stall<progress::blocking>::value    &&
+          demands_no_global_stall<progress::lock_free>::value    &&
           demands_no_global_stall<progress::wait_free>::value );
 
     static_assert(keyed_a_policy,
@@ -312,19 +312,15 @@ tests_progress_switch_covers_every_grade
 */
 bool tests_progress_switch_covers_every_grade()
 {
-    const char* const sequential =
-        progress_name(progress::sequential);
-    const char* const blocking =
-        progress_name(progress::blocking);
-    const char* const lock_free =
-        progress_name(progress::lock_free);
-    const char* const wait_free =
-        progress_name(progress::wait_free);
+    const char* const sequential = progress_name(progress::sequential);
+    const char* const blocking = progress_name(progress::blocking);
+    const char* const lock_free = progress_name(progress::lock_free);
+    const char* const wait_free = progress_name(progress::wait_free);
 
     const bool all_named =
-        ( (sequential != nullptr) &&
-          (blocking   != nullptr) &&
-          (lock_free  != nullptr) &&
+        ( (sequential != nullptr)  &&
+          (blocking   != nullptr)  &&
+          (lock_free  != nullptr)  &&
           (wait_free  != nullptr) );
 
     // check if every grade landed on its own arm
@@ -334,9 +330,9 @@ bool tests_progress_switch_covers_every_grade()
     }
 
     const bool correct_arms =
-        ( (std::strcmp(sequential, "sequential") == 0) &&
-          (std::strcmp(blocking,   "blocking")   == 0) &&
-          (std::strcmp(lock_free,  "lock_free")  == 0) &&
+        ( (std::strcmp(sequential, "sequential") == 0)  &&
+          (std::strcmp(blocking,   "blocking")   == 0)  &&
+          (std::strcmp(lock_free,  "lock_free")  == 0)  &&
           (std::strcmp(wait_free,  "wait_free")  == 0) );
 
     return correct_arms;
@@ -354,9 +350,9 @@ tests_progress_has_exactly_four_grades
 bool tests_progress_has_exactly_four_grades()
 {
     const bool four_named =
-        ( (progress_name(static_cast<progress>(0)) != nullptr) &&
-          (progress_name(static_cast<progress>(1)) != nullptr) &&
-          (progress_name(static_cast<progress>(2)) != nullptr) &&
+        ( (progress_name(static_cast<progress>(0)) != nullptr)  &&
+          (progress_name(static_cast<progress>(1)) != nullptr)  &&
+          (progress_name(static_cast<progress>(2)) != nullptr)  &&
           (progress_name(static_cast<progress>(3)) != nullptr) );
 
     const bool no_fifth =
@@ -366,8 +362,8 @@ bool tests_progress_has_exactly_four_grades()
         ( (underlying(progress::sequential) == 0) &&
           (underlying(progress::wait_free)  == 3) );
 
-    return ( four_named           &&
-             no_fifth             &&
+    return ( four_named  &&
+             no_fifth    &&
              contiguous_from_zero );
 }
 
@@ -384,9 +380,9 @@ tests_progress_every_value_in_range_is_named
 bool tests_progress_every_value_in_range_is_named()
 {
     const bool all_named =
-        ( (progress_name(static_cast<progress>(0)) != nullptr) &&
-          (progress_name(static_cast<progress>(1)) != nullptr) &&
-          (progress_name(static_cast<progress>(2)) != nullptr) &&
+        ( (progress_name(static_cast<progress>(0)) != nullptr)  &&
+          (progress_name(static_cast<progress>(1)) != nullptr)  &&
+          (progress_name(static_cast<progress>(2)) != nullptr)  &&
           (progress_name(static_cast<progress>(3)) != nullptr) );
 
     return all_named;

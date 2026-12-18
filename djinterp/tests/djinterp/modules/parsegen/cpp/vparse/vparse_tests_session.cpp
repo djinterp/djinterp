@@ -89,9 +89,9 @@ bool refuses(
     vp::DSession              scratch;
     const vp::DCompileResult outcome = scratch.load(_text, _frontend);
 
-    return ( (!outcome.m_ok)                                        &&
-             (outcome.m_instructions == 0u)                         &&
-             (outcome.m_error.find(_naming) != std::string::npos)   &&
+    return ( (!outcome.m_ok)                                       &&
+             (outcome.m_instructions == 0u)                        &&
+             (outcome.m_error.find(_naming) != std::string::npos)  &&
              (!scratch.ready())                                   );
 }
 
@@ -139,7 +139,7 @@ bool tests_session_ebnf()
          (outcome.m_instructions == 0u)              ||
          (outcome.m_instructions != subject.size())  ||
          (!outcome.m_error.empty())                  ||
-         (!subject.ready())                        ||
+         (!subject.ready())                          ||
          (subject.source() != DIGITS)              )
     {
         return false;
@@ -147,7 +147,7 @@ bool tests_session_ebnf()
 
     return ( (matches(subject,
                       { "1", "12345", "007" },
-                      { "", "12a", "a" }))            &&
+                      { "", "12a", "a" }))              &&
              (subject.match("12345").m_consumed == 5u)  &&
              (subject.match("12a").m_consumed == 0u)    );
 }
@@ -198,8 +198,7 @@ bool tests_session_errors()
     // none of these is a grammar in the notation it is offered in
     for (const char* text : { "Digits = [0-9", "= ;", "Digits = ( ;" })
     {
-        const vp::DCompileResult outcome =
-            subject.load(text, DFrontend::ebnf);
+        const vp::DCompileResult outcome = subject.load(text, DFrontend::ebnf);
 
         if ( (outcome.m_ok)             ||
              (outcome.m_error.empty())  )
@@ -240,16 +239,16 @@ notation it arrives in.
 */
 bool tests_session_defects()
 {
-    return ( (refuses("", DFrontend::ebnf, "no rule"))                       &&
-             (refuses("", DFrontend::metacircular, "no rule"))               &&
-             (refuses("# nothing here\n", DFrontend::ebnf, "no rule"))       &&
-             (refuses("S = T ;", DFrontend::ebnf, "not defined: T"))         &&
+    return ( (refuses("", DFrontend::ebnf, "no rule"))                  &&
+             (refuses("", DFrontend::metacircular, "no rule"))          &&
+             (refuses("# nothing here\n", DFrontend::ebnf, "no rule"))  &&
+             (refuses("S = T ;", DFrontend::ebnf, "not defined: T"))    &&
              (refuses("S = T ;", DFrontend::metacircular,
-                      "not defined: T"))                                    &&
+                      "not defined: T"))                                &&
              (refuses("S = [a-z] T ; T = 'x' U ;", DFrontend::metacircular,
-                      "not defined: U"))                                    &&
+                      "not defined: U"))                                &&
              (refuses("S = \"a\" ; S = \"b\" ;", DFrontend::ebnf,
-                      "defined twice: S"))                                  &&
+                      "defined twice: S"))                              &&
              (refuses("S = 'a' ; S = 'b' ;", DFrontend::metacircular,
                       "defined twice: S"))                                  );
 }
@@ -274,13 +273,13 @@ bool tests_session_defects_order()
 
     return ( (refuses("S = 'a' U ; T = 'b' ; T = 'c' ;",
                       DFrontend::metacircular,
-                      "not defined: U"))                    &&
+                      "not defined: U"))     &&
              (refuses("S = 'a' V ; S = 'b' ;",
                       DFrontend::metacircular,
-                      "defined twice: S"))                  &&
+                      "defined twice: S"))   &&
              (refuses(again.c_str(),
                       DFrontend::metacircular,
-                      "defined twice: R0"))                 &&
+                      "defined twice: R0"))  &&
              (refuses(dangles.c_str(),
                       DFrontend::metacircular,
                       "not defined: R20000")) );
@@ -344,9 +343,9 @@ bool tests_session_disassembly()
         }
     }
 
-    return ( (lines == subject.size())                    &&
-             (lines > 0u)                                 &&
-             (listing.compare(0u, 6u, "   0  ") == 0)     );
+    return ( (lines == subject.size())                 &&
+             (lines > 0u)                              &&
+             (listing.compare(0u, 6u, "   0  ") == 0)  );
 }
 
 }  // namespace testing

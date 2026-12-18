@@ -63,13 +63,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it; below C++11 it is empty.
+*   None: no knob of its own changes it. Below C++11 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/traits/iterable_container_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.25
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -388,8 +388,7 @@ public:
         provides_mutable_iteration<clean_type>::value;
     static constexpr DIterationMode mode =
         iteration_mode_of<clean_type>::value;
-    static constexpr const char*    mode_name =
-        iteration_mode_name(mode);
+    static constexpr const char*    mode_name = iteration_mode_name(mode);
 };
 
 NS_END  // djinterp

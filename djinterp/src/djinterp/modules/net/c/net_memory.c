@@ -415,10 +415,10 @@ d_net_pipe_init(
 )
 {
     // parameter validation
-    if ( (!_pipe)              ||
-         (!_buffer_a)          ||
-         (_capacity_a == 0u)   ||
-         (!_buffer_b)          ||
+    if ( (!_pipe)             ||
+         (!_buffer_a)         ||
+         (_capacity_a == 0u)  ||
+         (!_buffer_b)         ||
          (_capacity_b == 0u) )
     {
         return D_NET_ERROR_INVALID_ARGUMENT;

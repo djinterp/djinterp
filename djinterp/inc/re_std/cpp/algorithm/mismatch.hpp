@@ -26,14 +26,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+*   None: no knob of its own changes it. The language level config.hpp finds
 * chooses what it declares.
 *
 *
 * path:      /inc/re_std/cpp/algorithm/mismatch.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -143,8 +143,8 @@ mismatch(
     InputIt2 _last2
 )
 {
-    while ( (_first1 != _last1) &&
-            (_first2 != _last2) &&
+    while ( (_first1 != _last1)  &&
+            (_first2 != _last2)  &&
             (*_first1 == *_first2) )
     {
         ++_first1;
@@ -174,8 +174,8 @@ mismatch(
     BinaryPred _pred
 )
 {
-    while ( (_first1 != _last1) &&
-            (_first2 != _last2) &&
+    while ( (_first1 != _last1)  &&
+            (_first2 != _last2)  &&
             _pred(*_first1, *_first2) )
     {
         ++_first1;

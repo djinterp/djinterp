@@ -69,9 +69,9 @@ d_tests_array_common_insert_element(
 
         test_result &= D_TEST_CHECK_MSG(_suite,
                                         "inserts at beginning correctly",
-                                        ( (result == true) &&
-                                          (count == 6) &&
-                                          (elements[0] == 99) &&
+                                        ( (result == true)     &&
+                                          (count == 6)         &&
+                                          (elements[0] == 99)  &&
                                           (elements[1] == 1) ),
                                         "failed to insert at beginning");
         free(elements);
@@ -95,9 +95,9 @@ d_tests_array_common_insert_element(
 
         test_result &= D_TEST_CHECK_MSG(_suite,
                                         "inserts in middle correctly",
-                                        ( (result == true) &&
-                                          (count == 6) &&
-                                          (elements[2] == 99) &&
+                                        ( (result == true)     &&
+                                          (count == 6)         &&
+                                          (elements[2] == 99)  &&
                                           (elements[3] == 3) ),
                                         "failed to insert in middle");
         free(elements);
@@ -135,8 +135,8 @@ d_tests_array_common_insert_element(
 
         test_result &= D_TEST_CHECK_MSG(_suite,
                                         "handles negative index (-1) correctly",
-                                        ( (result == true) &&
-                                          (count == 6) &&
+                                        ( (result == true)  &&
+                                          (count == 6)      &&
                                           (elements[4] == 99) ),
                                         "failed with negative index");
         free(elements);
@@ -193,9 +193,9 @@ d_tests_array_common_insert_elements(
         test_result &= D_TEST_CHECK_MSG(
                            _suite,
                            "inserts multiple at beginning correctly",
-                           ( (result == true) &&
-                             (count == 7) &&
-                             (elements[0] == 88) &&
+                           ( (result == true)     &&
+                             (count == 7)         &&
+                             (elements[0] == 88)  &&
                              (elements[1] == 99) ),
                            "failed to insert multiple at beginning");
         free(elements);
@@ -272,9 +272,9 @@ d_tests_array_common_prepend_element(
 
         test_result &= D_TEST_CHECK_MSG(_suite,
                                         "prepends element correctly",
-                                        ( (result == true) &&
-                                          (count == 6) &&
-                                          (elements[0] == 99) &&
+                                        ( (result == true)     &&
+                                          (count == 6)         &&
+                                          (elements[0] == 99)  &&
                                           (elements[1] == 1) ),
                                         "failed to prepend element");
         free(elements);
@@ -340,9 +340,9 @@ d_tests_array_common_prepend_elements(
 
         test_result &= D_TEST_CHECK_MSG(_suite,
                                         "prepends multiple elements correctly",
-                                        ( (result == true) &&
-                                          (count == 5) &&
-                                          (elements[0] == 88) &&
+                                        ( (result == true)     &&
+                                          (count == 5)         &&
+                                          (elements[0] == 88)  &&
                                           (elements[2] == 1) ),
                                         "failed to prepend multiple elements");
         free(elements);
@@ -724,9 +724,9 @@ d_tests_array_common_reverse(
                                                         sizeof(int)));
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "reverses odd-length array correctly",
-                                    ( (result == true) &&
-                                      (arr[0] == 5) &&
-                                      (arr[2] == 3) &&
+                                    ( (result == true)  &&
+                                      (arr[0] == 5)     &&
+                                      (arr[2] == 3)     &&
                                       (arr[4] == 1) ),
                                     "failed to reverse odd-length array");
 
@@ -739,8 +739,8 @@ d_tests_array_common_reverse(
                                                    sizeof(int)));
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "reverses even-length array correctly",
-                                    ( (result == true) &&
-                                      (arr[0] == 6) &&
+                                    ( (result == true)  &&
+                                      (arr[0] == 6)     &&
                                       (arr[5] == 1) ),
                                     "failed to reverse even-length array");
 
@@ -802,9 +802,9 @@ d_tests_array_common_shift_left(
                                                            2));
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "shifts left by 2 correctly",
-                                    ( (result == true) &&
-                                      (arr[0] == 3) &&
-                                      (arr[1] == 4) &&
+                                    ( (result == true)  &&
+                                      (arr[0] == 3)     &&
+                                      (arr[1] == 4)     &&
                                       (arr[2] == 5) ),
                                     "failed shifting left by 2");
 
@@ -870,9 +870,9 @@ d_tests_array_common_shift_left_circular(
                                                                     2));
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "circular shifts left correctly",
-                                    ( (result == true) &&
-                                      (arr[0] == 3) &&
-                                      (arr[3] == 1) &&
+                                    ( (result == true)  &&
+                                      (arr[0] == 3)     &&
+                                      (arr[3] == 1)     &&
                                       (arr[4] == 2) ),
                                     "failed circular shift");
 
@@ -887,8 +887,8 @@ d_tests_array_common_shift_left_circular(
     test_result &= D_TEST_CHECK_MSG(
                        _suite,
                        "handles shift by count (returns to original)",
-                       ( (result == true) &&
-                         (arr[0] == 10) &&
+                       ( (result == true)  &&
+                         (arr[0] == 10)    &&
                          (arr[2] == 30) ),
                        "failed with shift by count");
 
@@ -926,9 +926,9 @@ d_tests_array_common_shift_right(
                                                             2));
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "shifts right by 2 correctly",
-                                    ( (result == true) &&
-                                      (arr[2] == 1) &&
-                                      (arr[3] == 2) &&
+                                    ( (result == true)  &&
+                                      (arr[2] == 1)     &&
+                                      (arr[3] == 2)     &&
                                       (arr[4] == 3) ),
                                     "failed shifting right by 2");
 
@@ -981,9 +981,9 @@ d_tests_array_common_shift_right_circular(
                                      2));
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "circular shifts right correctly",
-                                    ( (result == true) &&
-                                      (arr[0] == 4) &&
-                                      (arr[1] == 5) &&
+                                    ( (result == true)  &&
+                                      (arr[0] == 4)     &&
+                                      (arr[1] == 5)     &&
                                       (arr[2] == 1) ),
                                     "failed circular shift");
 
@@ -998,8 +998,8 @@ d_tests_array_common_shift_right_circular(
     test_result &= D_TEST_CHECK_MSG(
                        _suite,
                        "handles shift by count (returns to original)",
-                       ( (result == true) &&
-                         (arr[0] == 10) &&
+                       ( (result == true)  &&
+                         (arr[0] == 10)    &&
                          (arr[2] == 30) ),
                        "failed with shift by count");
 
@@ -1038,8 +1038,8 @@ d_tests_array_common_sort(
                         d_test_int_comparator);
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "sorts unsorted array correctly",
-                                    ( (arr[0] == 1) &&
-                                      (arr[1] == 1) &&
+                                    ( (arr[0] == 1)  &&
+                                      (arr[1] == 1)  &&
                                       (arr[7] == 9) ),
                                     "failed to sort unsorted array");
 

@@ -333,12 +333,12 @@ DStatus split_line(
 {
     internal::DOwnedStrings words;
     internal::DScratch       described;
-    const int               result = d_arg_split_line(
-                                         _line,
-                                         static_cast<int>(_quoting),
-                                         _flags,
-                                         words.get(),
-                                         described.get());
+    const int               result =
+        d_arg_split_line(_line,
+                         static_cast<int>(_quoting),
+                         _flags,
+                         words.get(),
+                         described.get());
 
     return internal::append_strings(result,
                                     words,
@@ -359,11 +359,11 @@ DStatus read_response_file(
 {
     internal::DOwnedStrings words;
     internal::DScratch       described;
-    const int               result = d_arg_read_response_file(
-                                         _path.get(),
-                                         static_cast<int>(_quoting),
-                                         words.get(),
-                                         described.get());
+    const int               result =
+        d_arg_read_response_file(_path.get(),
+                                 static_cast<int>(_quoting),
+                                 words.get(),
+                                 described.get());
 
     return internal::append_strings(result,
                                     words,

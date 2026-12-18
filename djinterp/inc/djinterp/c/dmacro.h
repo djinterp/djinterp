@@ -4,8 +4,9 @@
 * Comprehensive macro utilities for the djinterp framework.
 *   Most of them are variadic. Without variadic macros - ISO strict C++98,
 * D_ENV_PP_HAS_VARIADIC_MACROS 0 - the header keeps only what is not: the
-* configuration constants, the token macros (dmacro_token.h), D_ARRAY_COUNT,
-* and sections 11 and 12; the rest is absent, never an error (decision 4.5).
+* configuration constants, the token macros (dmacro_token.h), and sections
+* 11 and 12; the rest is absent, never an error (decision 4.5). An array's
+* length, D_ARRAY_COUNT, is the framework root's.
 *   The module also selects generated macro-family variants according to the
 * detected preprocessor environment and user configuration.
 * It provides token manipulation, variadic argument processing, iteration,
@@ -33,7 +34,7 @@
 * path:      /inc/djinterp/c/dmacro.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2023.03.23
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -56,9 +57,8 @@ TABLE OF CONTENTS
 2.  ARRAY UTILITIES
     ---------------
     1.  Array sizing
-         1.  D_ARRAY_COUNT
-         2.  D_ARRAY_COUNT_SAFE
-         3.  D_ARRAY_COUNT_T
+         1.  D_ARRAY_COUNT_SAFE
+         2.  D_ARRAY_COUNT_T
     2.  Array generation
          1.  D_MAKE_ARRAY
          2.  D_MAKE_STRING_ARRAY
@@ -68,10 +68,8 @@ TABLE OF CONTENTS
          1.  D_INTERNAL_VARG_GET_N
          2.  D_VARG_GET_<FIRST-TENTH>
     2.  List operations
-         1.  D_HEAD
-         2.  D_REST
-         3.  D_TAIL
-         4.  D_VARG_LAST
+         1.  D_TAIL
+         2.  D_VARG_LAST
     3.  Parentheses
          1.  D_INTERNAL_VARGS_REMOVE_PARENTHESES_HELPER
          2.  D_VARGS_REMOVE_PARENTHESES
@@ -215,6 +213,7 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t
 // djinterp
+#include "./djinterp.h"  // framework root
 #include "../env/env.h"  // D_ENV_PP_HAS_VARIADIC_MACROS, D_ENV_PP_VARIADIC_*
 
 
@@ -1057,20 +1056,16 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
 //==============================================================================
 // 2.  ARRAY UTILITIES
 //==============================================================================
-
-// 2.1    Array sizing
-//------------------------------------------------------------------------------
-// 2.1.1
-// D_ARRAY_COUNT
-//   macro: the number of elements in a statically allocated array.
-#define D_ARRAY_COUNT(arr)  \
-    ( (sizeof(arr)) / (sizeof((arr)[0])) )
+//   An array's length, D_ARRAY_COUNT, is the framework root's, included
+// above.
 
 // everything from here to the end of section 10 is variadic, or built on
 // what is: absent without variadic macros (ISO strict C++98)
 #if D_ENV_PP_HAS_VARIADIC_MACROS
 
-// 2.1.2
+// 2.1    Array sizing
+//------------------------------------------------------------------------------
+// 2.1.1
 // D_ARRAY_COUNT_SAFE
 //   macro: the number of variadic elements of a type; 0 when there are
 // none.
@@ -1079,7 +1074,7 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
         0 :                                                     \
         (sizeof((type[]){ __VA_ARGS__ }) / sizeof(type)) )
 
-// 2.1.3
+// 2.1.2
 // D_ARRAY_COUNT_T
 //   macro: the number of variadic elements of a type, from the size of the
 // array they make.
@@ -1168,21 +1163,11 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
 // 3.2    List operations
 //------------------------------------------------------------------------------
 // 3.2.1
-// D_HEAD
-//   macro: the first argument, as D_VARG_GET_FIRST.
-#define D_HEAD(...) D_VARG_GET_FIRST(__VA_ARGS__)
-
-// 3.2.2
-// D_REST
-//   macro: every argument but the first.
-#define D_REST(first, ...) __VA_ARGS__
-
-// 3.2.3
 // D_TAIL
-//   macro: every argument but the first, as D_REST.
+//   macro: every argument but the first; D_VARG_GET_FIRST is the first.
 #define D_TAIL(first, ...) __VA_ARGS__
 
-// 3.2.4
+// 3.2.2
 // D_VARG_LAST
 //   macro: the last argument.
 #define D_VARG_LAST(...) \

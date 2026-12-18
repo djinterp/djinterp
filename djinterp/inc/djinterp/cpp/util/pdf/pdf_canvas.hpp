@@ -487,10 +487,9 @@ public:
             avail = content_width();
         }
 
-        std::vector<std::string> lines =
-            wrap_to_width(_style.font,
-                          _text,
-                          avail);
+        std::vector<std::string> lines = wrap_to_width(_style.font,
+                                                       _text,
+                                                       avail);
 
         for (size_type i = 0; i < lines.size(); ++i)
         {
@@ -652,9 +651,8 @@ public:
         ensure_started();
 
         // bullet hang width: the bullet plus a space, in the body font
-        DPdfUnit hang =
-            text_width(_style.font,
-                       _bullet + " ");
+        DPdfUnit hang = text_width(_style.font,
+                                   _bullet + " ");
 
         for (size_type i = 0; i < _items.size(); ++i)
         {
@@ -669,10 +667,9 @@ public:
                 avail = content_width();
             }
 
-            std::vector<std::string> lines =
-                wrap_to_width(item.font,
-                              _items[i],
-                              avail);
+            std::vector<std::string> lines = wrap_to_width(item.font,
+                                                           _items[i],
+                                                           avail);
 
             for (size_type k = 0; k < lines.size(); ++k)
             {
@@ -761,10 +758,9 @@ public:
         DPdfUnit top     = _rect.y + _rect.height - _padding;
         DPdfUnit bottom  = _rect.y + _padding;
 
-        std::vector<std::string> lines =
-            wrap_to_width(_style.font,
-                          _text,
-                          inner_w);
+        std::vector<std::string> lines = wrap_to_width(_style.font,
+                                                       _text,
+                                                       inner_w);
 
         DPdfUnit y = top;
 
@@ -778,12 +774,11 @@ public:
                 break;
             }
 
-            DPdfUnit x =
-                aligned_x(lines[i],
-                          _style,
-                          _rect.x + _padding,
-                          inner_w,
-                          false);
+            DPdfUnit x = aligned_x(lines[i],
+                                   _style,
+                                   _rect.x + _padding,
+                                   inner_w,
+                                   false);
 
             m_doc->text(DPdfPoint(x,
                                   baseline),
@@ -890,10 +885,9 @@ public:
             return;
         }
 
-        const std::vector<std::string> lines =
-            wrap_to_width(_style.font,
-                          _text,
-                          inner);
+        const std::vector<std::string> lines = wrap_to_width(_style.font,
+                                                             _text,
+                                                             inner);
 
         const size_type line_count =
             (lines.empty() ? size_type(1) : lines.size());

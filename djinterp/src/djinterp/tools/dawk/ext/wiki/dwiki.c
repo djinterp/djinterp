@@ -304,13 +304,13 @@ d_wiki_utf8(
 
     // overlong forms, surrogates and values past Unicode are not characters
     if ( ( (bytes == 2u)   &&
-           (value < 0x80u) )    ||
+           (value < 0x80u) )     ||
          ( (bytes == 3u)    &&
-           (value < 0x800u) )   ||
+           (value < 0x800u) )    ||
          ( (bytes == 4u)      &&
-           (value < 0x10000u) ) ||
+           (value < 0x10000u) )  ||
          ( (value >= 0xD800u) &&
-           (value <= 0xDFFFu) ) ||
+           (value <= 0xDFFFu) )  ||
          (value > 0x10FFFFu) )
     {
         return 0xFFFDu;
@@ -426,11 +426,11 @@ d_internal_is_ascii_punctuation(
 )
 {
     return ( ( (_character >= 0x21u) &&
-               (_character <= 0x2Fu) ) ||
+               (_character <= 0x2Fu) )  ||
              ( (_character >= 0x3Au) &&
-               (_character <= 0x40u) ) ||
+               (_character <= 0x40u) )  ||
              ( (_character >= 0x5Bu) &&
-               (_character <= 0x60u) ) ||
+               (_character <= 0x60u) )  ||
              ( (_character >= 0x7Bu) &&
                (_character <= 0x7Eu) ) );
 }
@@ -467,10 +467,10 @@ d_wiki_is_space(
     // ASCII's, then the space separators
     if (_character < 0x80u)
     {
-        return ( (_character == ' ')  ||
-                 (_character == '\t') ||
-                 (_character == '\n') ||
-                 (_character == '\f') ||
+        return ( (_character == ' ')   ||
+                 (_character == '\t')  ||
+                 (_character == '\n')  ||
+                 (_character == '\f')  ||
                  (_character == '\r') );
     }
 
@@ -492,11 +492,11 @@ d_wiki_is_word(
     if (_character < 0x80u)
     {
         return ( ( (_character >= 'a') &&
-                   (_character <= 'z') ) ||
+                   (_character <= 'z') )  ||
                  ( (_character >= 'A') &&
-                   (_character <= 'Z') ) ||
+                   (_character <= 'Z') )  ||
                  ( (_character >= '0') &&
-                   (_character <= '9') ) ||
+                   (_character <= '9') )  ||
                  (_character == '_') );
     }
 
@@ -622,14 +622,14 @@ d_wiki_entity(
             {
                 digit = (uint32_t)(c - '0');
             }
-            else if ( (hex)      &&
-                      (c >= 'a') &&
+            else if ( (hex)       &&
+                      (c >= 'a')  &&
                       (c <= 'f') )
             {
                 digit = (uint32_t)(c - 'a' + 10);
             }
-            else if ( (hex)      &&
-                      (c >= 'A') &&
+            else if ( (hex)       &&
+                      (c >= 'A')  &&
                       (c <= 'F') )
             {
                 digit = (uint32_t)(c - 'A' + 10);
@@ -645,8 +645,8 @@ d_wiki_entity(
         }
 
         // a number needs a digit, and a `;`
-        if ( (digits == 0u) ||
-             (at >= _length) ||
+        if ( (digits == 0u)   ||
+             (at >= _length)  ||
              (_text[at] != ';') )
         {
             return 0u;
@@ -660,12 +660,12 @@ d_wiki_entity(
     }
 
     // a name: letters and digits, then `;`
-    while ( (at < _length)             &&
-            (at < 40u)                 &&
+    while ( (at < _length)  &&
+            (at < 40u)      &&
             ( ( (_text[at] >= 'a') &&
-                (_text[at] <= 'z') ) ||
+                (_text[at] <= 'z') )  ||
               ( (_text[at] >= 'A') &&
-                (_text[at] <= 'Z') ) ||
+                (_text[at] <= 'Z') )  ||
               ( (_text[at] >= '0') &&
                 (_text[at] <= '9') ) ) )
     {
@@ -673,8 +673,8 @@ d_wiki_entity(
     }
 
     // a reference with no digits or no `;` is not one
-    if ( (at == 1u) ||
-         (at >= _length) ||
+    if ( (at == 1u)       ||
+         (at >= _length)  ||
          (_text[at] != ';') )
     {
         return 0u;
@@ -779,16 +779,16 @@ d_wiki_has_scheme(
     }
 
     // the scheme's other bytes, up to 32
-    while ( (_target[at] != '\0')    &&
-            (at < 32u)               &&
+    while ( (_target[at] != '\0')  &&
+            (at < 32u)             &&
             ( ( (_target[at] >= 'a') &&
-                (_target[at] <= 'z') ) ||
+                (_target[at] <= 'z') )  ||
               ( (_target[at] >= 'A') &&
-                (_target[at] <= 'Z') ) ||
+                (_target[at] <= 'Z') )  ||
               ( (_target[at] >= '0') &&
-                (_target[at] <= '9') ) ||
-              (_target[at] == '+')     ||
-              (_target[at] == '.')     ||
+                (_target[at] <= '9') )  ||
+              (_target[at] == '+')      ||
+              (_target[at] == '.')      ||
               (_target[at] == '-') ) )
     {
         at++;
@@ -818,8 +818,8 @@ d_wiki_is_image(
     size_t dot = _length;
 
     // the extension is after the last `.` of the last part
-    while ( (dot > 0u) &&
-            (_path[dot - 1u] != '.') &&
+    while ( (dot > 0u)                &&
+            (_path[dot - 1u] != '.')  &&
             (_path[dot - 1u] != '/') )
     {
         dot--;
@@ -1364,10 +1364,9 @@ d_wiki_add_problem(
         return false;
     }
 
-    _wiki->problems[_wiki->problem_count].line =
-        d_wiki_line_of(_wiki,
-                       _offset,
-                       NULL);
+    _wiki->problems[_wiki->problem_count].line = d_wiki_line_of(_wiki,
+                                                                _offset,
+                                                                NULL);
     _wiki->problems[_wiki->problem_count].what = what;
     _wiki->problem_count++;
 
@@ -1463,8 +1462,8 @@ d_internal_find_lines(
             // the first line ending says how the text ends its lines
             if (_wiki->line_count == 1u)
             {
-                _wiki->crlf = ( (_wiki->text[at] == '\n')      &&
-                                (at > 0u)                      &&
+                _wiki->crlf = ( (_wiki->text[at] == '\n')  &&
+                                (at > 0u)                  &&
                                 (_wiki->text[at - 1u] == '\r') );
             }
 
@@ -1592,8 +1591,8 @@ d_internal_order_links(
                                                     sizeof(*sorted));
 
     // everything at once, or nothing
-    if ( (!order) ||
-         (!placed) ||
+    if ( (!order)   ||
+         (!placed)  ||
          (!sorted) )
     {
         free(order);
@@ -1671,8 +1670,8 @@ d_internal_order_templates(
     size_t                          depth  = 0;
 
     // everything at once, or nothing
-    if ( (!order) ||
-         (!sorted) ||
+    if ( (!order)   ||
+         (!sorted)  ||
          (!stack) )
     {
         free(order);
@@ -1783,8 +1782,8 @@ d_internal_place_links(
         }
 
         // the leaf found holds it, if it reaches it
-        if ( (leaf < _wiki->block_count) &&
-             (_wiki->blocks[leaf].start <= link->start) &&
+        if ( (leaf < _wiki->block_count)                 &&
+             (_wiki->blocks[leaf].start <= link->start)  &&
              (_wiki->blocks[leaf].end > link->start) )
         {
             link->block = leaf;
@@ -2124,9 +2123,9 @@ d_internal_marker(
 
     // its close, the last `-->` before the end of its lines
     while ( (end > at)                   &&
-            ( (text[end - 1u] == '\n') ||
-              (text[end - 1u] == '\r') ||
-              (text[end - 1u] == ' ')  ||
+            ( (text[end - 1u] == '\n')  ||
+              (text[end - 1u] == '\r')  ||
+              (text[end - 1u] == ' ')   ||
               (text[end - 1u] == '\t') ) )
     {
         end--;
@@ -2191,10 +2190,10 @@ d_internal_marker(
     *_out_name = at;
 
     // the name runs to the next space
-    while ( (at < end) &&
-            (text[at] != ' ') &&
-            (text[at] != '\t') &&
-            (text[at] != '\n') &&
+    while ( (at < end)          &&
+            (text[at] != ' ')   &&
+            (text[at] != '\t')  &&
+            (text[at] != '\n')  &&
             (text[at] != '\r') )
     {
         at++;
@@ -2342,8 +2341,8 @@ d_internal_find_regions(
         if (kind == 2)
         {
             // an end with no begin, or of another name
-            if ( (!open) ||
-                 (span != open_length) ||
+            if ( (!open)                ||
+                 (span != open_length)  ||
                  (strncmp(&_wiki->text[name],
                           &_wiki->text[open_name],
                           span) != 0) )
@@ -2501,15 +2500,15 @@ d_wiki_read(
         return false;
     }
 
-    _out->bom = ( (_out->length >= 3u)                    &&
-                  ((unsigned char)_out->text[0] == 0xEFu) &&
-                  ((unsigned char)_out->text[1] == 0xBBu) &&
+    _out->bom = ( (_out->length >= 3u)                     &&
+                  ((unsigned char)_out->text[0] == 0xEFu)  &&
+                  ((unsigned char)_out->text[1] == 0xBBu)  &&
                   ((unsigned char)_out->text[2] == 0xBFu) );
 
     // the lines, the driver's records, then the reader's
-    if ( (!d_internal_find_lines(_out)) ||
-         (!driver->read(_out)) ||
-         (!d_internal_order_links(_out)) ||
+    if ( (!d_internal_find_lines(_out))   ||
+         (!driver->read(_out))            ||
+         (!d_internal_order_links(_out))  ||
          (!d_internal_order_templates(_out)) )
     {
         (void)snprintf(_problem,
@@ -2525,8 +2524,8 @@ d_wiki_read(
 
     // the records made from the blocks and the headings
     if ( (!d_internal_name_anchors(_out,
-                                   driver)) ||
-         (!d_internal_make_sections(_out)) ||
+                                   driver))  ||
+         (!d_internal_make_sections(_out))   ||
          (!d_internal_find_regions(_out)) )
     {
         (void)snprintf(_problem,
@@ -2738,8 +2737,8 @@ d_wiki_find_definition(
         // the label, as labels compare
         if ( (d_wiki_normalize_label(&have,
                                      &_wiki->text[link->label_start],
-                                     link->label_end - link->label_start)) &&
-             (have.length == wanted.length) &&
+                                     link->label_end - link->label_start))  &&
+             (have.length == wanted.length)                                 &&
              ( (have.length == 0u) ||
                (memcmp(have.text,
                        wanted.text,
@@ -2896,8 +2895,8 @@ d_wiki_page_key(
         const uint32_t character = d_wiki_utf8(at,
                                                strlen(at),
                                                &bytes);
-        const bool     between   = ( (d_wiki_is_space(character)) ||
-                                     (character == '_')           ||
+        const bool     between   = ( (d_wiki_is_space(character))  ||
+                                     (character == '_')            ||
                                      (character == '-') );
 
         at += bytes;
@@ -3097,8 +3096,8 @@ d_wiki_write_heading(
     const struct dj_wiki_driver* const driver = d_wiki_driver_of(_dialect);
 
     // a level from 1 to the deepest
-    if ( (!driver) ||
-         (_level < 1u) ||
+    if ( (!driver)      ||
+         (_level < 1u)  ||
          (_level > D_WIKI_MOST_LEVEL) )
     {
         return false;
@@ -3232,8 +3231,8 @@ d_wiki_write_item(
 {
     const struct dj_wiki_driver* const driver = d_wiki_driver_of(_dialect);
 
-    return ( (driver)                 &&
-             (_depth >= 1u)           &&
+    return ( (driver)        &&
+             (_depth >= 1u)  &&
              (driver->item(_out,
                            (_text) ? _text : "",
                            _depth,
@@ -3339,8 +3338,8 @@ d_wiki_write_region(
     char*             region = NULL;
 
     // a dialect, and a name: c/text's rule, which the reader keeps too
-    if ( (!d_wiki_driver_of(_dialect)) ||
-         (!_name) ||
+    if ( (!d_wiki_driver_of(_dialect))  ||
+         (!_name)                       ||
          (!d_text_region_name_ok(_name,
                                  strlen(_name))) )
     {
@@ -3401,8 +3400,8 @@ d_wiki_write_toc(
         struct dj_wiki_buffer               link    = { NULL, 0u, 0u, false };
 
         // a heading at the top, of a level asked for
-        if ( (!heading->top) ||
-             (heading->level < _least) ||
+        if ( (!heading->top)            ||
+             (heading->level < _least)  ||
              (heading->level > _most) )
         {
             continue;
@@ -3420,11 +3419,11 @@ d_wiki_write_toc(
         last = depth;
 
         const bool ok = ( (driver->escape(&title,
-                                          heading->title)) &&
+                                          heading->title))  &&
                           (driver->page_link(&link,
                                              "",
                                              heading->anchor,
-                                             title.text))  &&
+                                             title.text))   &&
                           (driver->item(_out,
                                         link.text,
                                         depth,

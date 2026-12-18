@@ -242,9 +242,9 @@ d_tests_cbrt_correct_f(float _x, float _r)
         return d_tests_same_f(_x, _r);
     }
 
-    if ( ((_r < 0.0f) != (_x < 0.0f)) ||
-         (_r == 0.0f) ||
-         isinf(_r) ||
+    if ( ((_r < 0.0f) != (_x < 0.0f))  ||
+         (_r == 0.0f)                  ||
+         isinf(_r)                     ||
          isnan(_r) )
     {
         return false;
@@ -536,13 +536,13 @@ d_tests_cube_sign_exact(void)
         const long double above = d_math_next_up_ldbl(cube);
         const long double below = d_math_next_down_ldbl(cube);
 
-        D_TESTS_EXPECT( (d_internal_math_cube_sign_ldbl(cube, t, h) == 0) &&
-                        (d_internal_math_cube_sign_ldbl(above, t, h) < 0) &&
-                        (d_internal_math_cube_sign_ldbl(below, t, h) > 0) &&
+        D_TESTS_EXPECT( (d_internal_math_cube_sign_ldbl(cube, t, h) == 0)  &&
+                        (d_internal_math_cube_sign_ldbl(above, t, h) < 0)  &&
+                        (d_internal_math_cube_sign_ldbl(below, t, h) > 0)  &&
                         (d_internal_math_cube_sign_exact_ldbl(cube, t, h) ==
-                         0) &&
+                         0)                                                &&
                         (d_internal_math_cube_sign_exact_ldbl(above, t, h) <
-                         0) &&
+                         0)                                                &&
                         (d_internal_math_cube_sign_exact_ldbl(below, t, h) >
                          0),
                         "the cube's sign, exactly, about a cube", t);
@@ -560,8 +560,8 @@ d_tests_specials(void)
     volatile double ten   = 10.0;
     volatile float  three = 3.0f;
 
-    D_TESTS_EXPECT( (isnan(d_internal_math_cbrt_pure_f(nanf("")))) &&
-                    (isnan(d_internal_math_cbrt_pure_dbl(nan("")))) &&
+    D_TESTS_EXPECT( (isnan(d_internal_math_cbrt_pure_f(nanf(""))))   &&
+                    (isnan(d_internal_math_cbrt_pure_dbl(nan(""))))  &&
                     (isnan(d_internal_math_cbrt_pure_ldbl(nanl("")))),
                     "cbrt_pure(NaN) is NaN", 0);
     D_TESTS_EXPECT( (d_tests_same_f(d_internal_math_cbrt_pure_f(0.0f), 0.0f)) &&
@@ -577,26 +577,26 @@ d_tests_specials(void)
                                        -0.0L)),
                     "cbrt_pure of the zeros keeps their sign", 0);
     D_TESTS_EXPECT( (d_tests_same_f(d_internal_math_cbrt_pure_f((float)inf),
-                                    (float)inf)) &&
+                                    (float)inf))   &&
                     (d_tests_same_f(d_internal_math_cbrt_pure_f(-(float)inf),
-                                    -(float)inf)) &&
+                                    -(float)inf))  &&
                     (d_tests_same_dbl(d_internal_math_cbrt_pure_dbl(inf),
-                                      inf)) &&
+                                      inf))        &&
                     (d_tests_same_dbl(d_internal_math_cbrt_pure_dbl(-inf),
-                                      -inf)) &&
+                                      -inf))       &&
                     (d_tests_same_ldbl(
                          d_internal_math_cbrt_pure_ldbl((long double)inf),
-                         (long double)inf)) &&
+                         (long double)inf))        &&
                     (d_tests_same_ldbl(
                          d_internal_math_cbrt_pure_ldbl(-(long double)inf),
                          -(long double)inf)),
                     "cbrt_pure of the infinities", 0);
     D_TESTS_EXPECT( (d_tests_same_f(d_internal_math_cbrt_pure_f(-27.0f),
-                                    -3.0f)) &&
+                                    -3.0f))   &&
                     (d_tests_same_f(d_internal_math_cbrt_pure_f(0.125f),
-                                    0.5f)) &&
+                                    0.5f))    &&
                     (d_tests_same_dbl(d_internal_math_cbrt_pure_dbl(-8.0),
-                                      -2.0)) &&
+                                      -2.0))  &&
                     (d_tests_same_ldbl(d_internal_math_cbrt_pure_ldbl(64.0L),
                                        4.0L)),
                     "cbrt_pure of small cubes", 0);
@@ -1117,8 +1117,8 @@ d_tests_pow_exact(void)
 
         // r from DBL_MIN to 2^1022: 1/r normal, so that Dekker's product
         // is exact in any long double
-        if ( !isnan(r) &&
-             (r >= DBL_MIN) &&
+        if ( !isnan(r)       &&
+             (r >= DBL_MIN)  &&
              (r <= (1.0 / DBL_MIN)) )
         {
             D_TESTS_EXPECT(
@@ -1309,12 +1309,12 @@ d_tests_pow_long_double(void)
                          d_internal_math_pow_pure_ldbl(
                              2.0L, (long double)(LDBL_MIN_EXP -
                                                  LDBL_MANT_DIG)),
-                         LDBL_MIN * LDBL_EPSILON)) &&
+                         LDBL_MIN * LDBL_EPSILON))  &&
                     (d_tests_same_ldbl(
                          d_internal_math_pow_pure_ldbl(
                              0.5L, (long double)(LDBL_MANT_DIG -
                                                  LDBL_MIN_EXP)),
-                         LDBL_MIN * LDBL_EPSILON)) &&
+                         LDBL_MIN * LDBL_EPSILON))  &&
                     (d_tests_same_ldbl(
                          d_internal_math_pow_pure_ldbl(
                              2.0L, (long double)(LDBL_MIN_EXP -
@@ -1347,35 +1347,35 @@ d_tests_pow_long_double(void)
                         SAME(d_internal_math_pow_pure_##S(inf, (T)0), (T)1) && \
                         SAME(d_internal_math_pow_pure_##S(-inf, -(T)0), (T)1), \
                         #S " pow_pure: x^0 and 1^y are 1", 0);                 \
-        D_TESTS_EXPECT( isnan(d_internal_math_pow_pure_##S(qnan, (T)2)) &&     \
-                        isnan(d_internal_math_pow_pure_##S((T)2, qnan)) &&     \
-                        isnan(d_internal_math_pow_pure_##S(-(T)1, qnan)) &&    \
-                        isnan(d_internal_math_pow_pure_##S(-(T)2, (T)0.5)) &&  \
+        D_TESTS_EXPECT( isnan(d_internal_math_pow_pure_##S(qnan, (T)2))     && \
+                        isnan(d_internal_math_pow_pure_##S((T)2, qnan))     && \
+                        isnan(d_internal_math_pow_pure_##S(-(T)1, qnan))    && \
+                        isnan(d_internal_math_pow_pure_##S(-(T)2, (T)0.5))  && \
                         isnan(d_internal_math_pow_pure_##S(-(T)3, (T)2.25)),   \
                         #S " pow_pure: NaN, and a negative x to a fraction",   \
                         0);                                                    \
         D_TESTS_EXPECT( SAME(d_internal_math_pow_pure_##S((T)0, -(T)3),        \
-                             inf) &&                                           \
+                             inf)    &&                                        \
                         SAME(d_internal_math_pow_pure_##S(-(T)0, -(T)3),       \
-                             -inf) &&                                          \
+                             -inf)   &&                                        \
                         SAME(d_internal_math_pow_pure_##S((T)0, -(T)2),        \
-                             inf) &&                                           \
+                             inf)    &&                                        \
                         SAME(d_internal_math_pow_pure_##S(-(T)0, -(T)2),       \
-                             inf) &&                                           \
+                             inf)    &&                                        \
                         SAME(d_internal_math_pow_pure_##S(-(T)0, -(T)0.5),     \
-                             inf) &&                                           \
+                             inf)    &&                                        \
                         SAME(d_internal_math_pow_pure_##S(-(T)0, -inf),        \
-                             inf) &&                                           \
+                             inf)    &&                                        \
                         SAME(d_internal_math_pow_pure_##S((T)0, (T)3),         \
-                             (T)0) &&                                          \
+                             (T)0)   &&                                        \
                         SAME(d_internal_math_pow_pure_##S(-(T)0, (T)3),        \
-                             -(T)0) &&                                         \
+                             -(T)0)  &&                                        \
                         SAME(d_internal_math_pow_pure_##S(-(T)0, (T)2),        \
-                             (T)0) &&                                          \
+                             (T)0)   &&                                        \
                         SAME(d_internal_math_pow_pure_##S(-(T)0, (T)0.5),      \
-                             (T)0) &&                                          \
+                             (T)0)   &&                                        \
                         SAME(d_internal_math_pow_pure_##S(-(T)0, inf),         \
-                             (T)0) &&                                          \
+                             (T)0)   &&                                        \
                         SAME(d_internal_math_pow_pure_##S(-(T)0, MAXV), (T)0), \
                         #S " pow_pure: the zeros", 0);                         \
         D_TESTS_EXPECT( SAME(d_internal_math_pow_pure_##S(-(T)1, inf),         \
@@ -1775,11 +1775,11 @@ d_tests_hypot_double(void)
                          : (T)LDEXP(ROWS[k][4], (int)ROWS[k][5]);             \
                                                                               \
             D_TESTS_EXPECT( SAME(d_internal_math_hypot_pure_##S(x, y),        \
-                                 want) &&                                     \
+                                 want)  &&                                    \
                             SAME(d_internal_math_hypot_pure_##S(y, x),        \
-                                 want) &&                                     \
+                                 want)  &&                                    \
                             SAME(d_internal_math_hypot_pure_##S(-x, y),       \
-                                 want) &&                                     \
+                                 want)  &&                                    \
                             SAME(d_internal_math_hypot_pure_##S(y, -x),       \
                                  want),                                       \
                             WHAT, (long double)k);                            \
@@ -2148,8 +2148,8 @@ d_tests_hypot_edges(void)
                         "f hypot_pure at an edge value")
     D_TESTS_HYPOT_TABLE(double, dbl, d_tests_same_dbl, ldexp, doubles,
                         "d hypot_pure at an edge value")
-#if ( (LDBL_MANT_DIG == 53) ||                                                \
-      (LDBL_MANT_DIG == 64) ||                                                \
+#if ( (LDBL_MANT_DIG == 53)  ||                                               \
+      (LDBL_MANT_DIG == 64)  ||                                               \
       (LDBL_MANT_DIG == 113) )
     D_TESTS_HYPOT_TABLE(long double, ldbl, d_tests_same_ldbl, ldexpl, longs,
                         "ld hypot_pure at an edge value")
@@ -2190,10 +2190,8 @@ d_tests_hypot_long_double(void)
 
     for (i = 0; i < 100000; ++i)
     {
-        const long double a =
-            floorl(ldexpl((long double)d_tests_unit(), half));
-        const long double b =
-            floorl(ldexpl((long double)d_tests_unit(), half));
+        const long double a = floorl(ldexpl((long double)d_tests_unit(), half));
+        const long double b = floorl(ldexpl((long double)d_tests_unit(), half));
         const int         e = (int)d_tests_below(2000u) - 1000;
 
         D_TESTS_EXPECT(d_tests_same_ldbl(
@@ -2253,15 +2251,15 @@ d_tests_hypot_sign(void)
             const long double t = m - h;
 
             D_TESTS_EXPECT( (d_internal_math_hypot_sign_ldbl(a2, b2, t, h) ==
-                             0) &&
+                             0)                                              &&
                             (d_internal_math_hypot_sign_ldbl(a2, up, t, h) <
-                             0) &&
+                             0)                                              &&
                             (d_internal_math_hypot_sign_ldbl(a2, down, t, h) >
-                             0) &&
+                             0)                                              &&
                             (d_internal_math_hypot_sign_exact_ldbl(a2, b2, t,
-                                                                   h) == 0) &&
+                                                                   h) == 0)  &&
                             (d_internal_math_hypot_sign_exact_ldbl(a2, up, t,
-                                                                   h) < 0) &&
+                                                                   h) < 0)   &&
                             (d_internal_math_hypot_sign_exact_ldbl(a2, down, t,
                                                                    h) > 0),
                             "the square's sign, exactly, about a square", m);
@@ -2281,44 +2279,44 @@ d_tests_hypot_sign(void)
         const T qnan = (T)nan("");                                             \
                                                                                \
         D_TESTS_EXPECT( SAME(d_internal_math_hypot_pure_##S(inf, qnan),        \
-                             inf) &&                                           \
+                             inf)  &&                                          \
                         SAME(d_internal_math_hypot_pure_##S(qnan, -inf),       \
-                             inf) &&                                           \
+                             inf)  &&                                          \
                         SAME(d_internal_math_hypot_pure_##S(-inf, (T)1),       \
-                             inf) &&                                           \
+                             inf)  &&                                          \
                         SAME(d_internal_math_hypot_pure_##S((T)0, -inf),       \
-                             inf) &&                                           \
+                             inf)  &&                                          \
                         SAME(d_internal_math_hypot_pure_##S(inf, inf), inf),   \
                         #S " hypot_pure: an infinity gives +inf", 0);          \
-        D_TESTS_EXPECT( isnan(d_internal_math_hypot_pure_##S(qnan, (T)1)) &&   \
-                        isnan(d_internal_math_hypot_pure_##S((T)0, qnan)) &&   \
+        D_TESTS_EXPECT( isnan(d_internal_math_hypot_pure_##S(qnan, (T)1))  &&  \
+                        isnan(d_internal_math_hypot_pure_##S((T)0, qnan))  &&  \
                         isnan(d_internal_math_hypot_pure_##S(qnan, qnan)),     \
                         #S " hypot_pure: NaN gives NaN", 0);                   \
         D_TESTS_EXPECT( SAME(d_internal_math_hypot_pure_##S(-(T)3, (T)0),      \
-                             (T)3) &&                                          \
+                             (T)3)   &&                                        \
                         SAME(d_internal_math_hypot_pure_##S((T)0, -(T)3),      \
-                             (T)3) &&                                          \
+                             (T)3)   &&                                        \
                         SAME(d_internal_math_hypot_pure_##S(-(T)0, -(T)0),     \
-                             (T)0) &&                                          \
+                             (T)0)   &&                                        \
                         SAME(d_internal_math_hypot_pure_##S((T)0, -(T)0),      \
-                             (T)0) &&                                          \
+                             (T)0)   &&                                        \
                         SAME(d_internal_math_hypot_pure_##S(-LEAST, -(T)0),    \
-                             LEAST) &&                                         \
+                             LEAST)  &&                                        \
                         SAME(d_internal_math_hypot_pure_##S(-MAXV, (T)0),      \
                              MAXV),                                            \
                         #S " hypot_pure: x and a zero is |x|", 0);             \
         D_TESTS_EXPECT( SAME(d_internal_math_hypot_pure_##S((T)3, (T)4),       \
-                             (T)5) &&                                          \
+                             (T)5)   &&                                        \
                         SAME(d_internal_math_hypot_pure_##S(-(T)4, -(T)3),     \
-                             (T)5) &&                                          \
+                             (T)5)   &&                                        \
                         SAME(d_internal_math_hypot_pure_##S((T)5, -(T)12),     \
-                             (T)13) &&                                         \
+                             (T)13)  &&                                        \
                         SAME(d_internal_math_hypot_pure_##S(MAXV, MAXV),       \
-                             inf) &&                                           \
+                             inf)    &&                                        \
                         SAME(d_internal_math_hypot_pure_##S(MAXV, (T)1),       \
-                             MAXV) &&                                          \
+                             MAXV)   &&                                        \
                         SAME(d_internal_math_hypot_pure_##S(-LEAST, LEAST),    \
-                             LEAST) &&                                         \
+                             LEAST)  &&                                        \
                         SAME(d_internal_math_hypot_pure_##S((T)1, LEAST),      \
                              (T)1),                                            \
                         #S " hypot_pure: small and large", 0);                 \
@@ -2378,28 +2376,28 @@ d_tests_overloads(void)
                                        d_math_cbrt_ldbl(3.0L))),
                     "the C++ overloads are the families' functions", 0);
     D_TESTS_EXPECT( (d_tests_same_f(d_internal_math_pow_pure(3.0f, 2.5f),
-                                    d_internal_math_pow_pure_f(3.0f, 2.5f))) &&
+                                    d_internal_math_pow_pure_f(3.0f, 2.5f)))  &&
                     (d_tests_same_dbl(d_internal_math_pow_pure(3.0, 2.5),
-                                    d_internal_math_pow_pure_dbl(3.0, 2.5))) &&
+                                    d_internal_math_pow_pure_dbl(3.0, 2.5)))  &&
                     (d_tests_same_ldbl(
                          d_internal_math_pow_pure(3.0L, 2.5L),
-                         d_internal_math_pow_pure_ldbl(3.0L, 2.5L))) &&
+                         d_internal_math_pow_pure_ldbl(3.0L, 2.5L)))          &&
                     (d_tests_same_dbl(d_math_pow(3.0, 2.5),
-                                      d_math_pow_dbl(3.0, 2.5))) &&
+                                      d_math_pow_dbl(3.0, 2.5)))              &&
                     (d_tests_same_ldbl(d_math_pow(3.0L, 2.5L),
                                        d_math_pow_ldbl(3.0L, 2.5L))),
                     "the C++ overloads of pow are the families' functions", 0);
     D_TESTS_EXPECT( (d_tests_same_f(d_internal_math_hypot_pure(3.0f, 2.5f),
                                     d_internal_math_hypot_pure_f(3.0f,
-                                                                 2.5f))) &&
+                                                                 2.5f)))  &&
                     (d_tests_same_dbl(
                          d_internal_math_hypot_pure(3.0, 2.5),
-                         d_internal_math_hypot_pure_dbl(3.0, 2.5))) &&
+                         d_internal_math_hypot_pure_dbl(3.0, 2.5)))       &&
                     (d_tests_same_ldbl(
                          d_internal_math_hypot_pure(3.0L, 2.5L),
-                         d_internal_math_hypot_pure_ldbl(3.0L, 2.5L))) &&
+                         d_internal_math_hypot_pure_ldbl(3.0L, 2.5L)))    &&
                     (d_tests_same_dbl(d_math_hypot(3.0, 2.5),
-                                      d_math_hypot_dbl(3.0, 2.5))) &&
+                                      d_math_hypot_dbl(3.0, 2.5)))        &&
                     (d_tests_same_ldbl(d_math_hypot(3.0L, 2.5L),
                                        d_math_hypot_ldbl(3.0L, 2.5L))),
                     "the C++ overloads of hypot are the families' functions",

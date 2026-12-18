@@ -255,11 +255,11 @@ d_tests_graph_algo_cycle(void)
                                     D_CONTAINER_STATUS_OK));
     D_TEST_REQUIRE(count == 4u);
     D_TEST_REQUIRE( (d_graph_edge_equal(cycle[0],
-                                        e[3])) &&
+                                        e[3]))  &&
                     (d_graph_edge_equal(cycle[1],
-                                        e[5])) &&
+                                        e[5]))  &&
                     (d_graph_edge_equal(cycle[2],
-                                        back)) &&
+                                        back))  &&
                     (d_graph_edge_equal(cycle[3],
                                         e[2])) );
     D_TEST_REQUIRE(d_tests_graph_is(d_graph_find_cycle(graph,
@@ -427,9 +427,9 @@ d_tests_graph_algo_strong(void)
 
     D_TEST_REQUIRE( (number[5] == 0u) &&
                     (number[0] == 1u) );
-    D_TEST_REQUIRE( (number[1] == 2u) &&
-                    (number[2] == 2u) &&
-                    (number[3] == 2u) &&
+    D_TEST_REQUIRE( (number[1] == 2u)  &&
+                    (number[2] == 2u)  &&
+                    (number[3] == 2u)  &&
                     (number[4] == 2u) );
     d_graph_partition_free(partition);
     d_graph_free(graph);

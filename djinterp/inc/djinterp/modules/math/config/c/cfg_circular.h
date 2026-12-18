@@ -155,8 +155,8 @@ TABLE OF CONTENTS
 #endif  // D_CFG_MATH_REDUCE_PATH
 
 #if ( (!D_CFG_IS_INT_LITERAL(D_CFG_MATH_REDUCE_PATH)) ||                      \
-      ( (D_CFG_MATH_REDUCE_PATH != D_CFG_MATH_REDUCE_PATH_AUTOMATIC) &&       \
-        (D_CFG_MATH_REDUCE_PATH != D_CFG_MATH_REDUCE_PATH_PAYNE_HANEK) &&     \
+      ( (D_CFG_MATH_REDUCE_PATH != D_CFG_MATH_REDUCE_PATH_AUTOMATIC)    &&    \
+        (D_CFG_MATH_REDUCE_PATH != D_CFG_MATH_REDUCE_PATH_PAYNE_HANEK)  &&    \
         (D_CFG_MATH_REDUCE_PATH != D_CFG_MATH_REDUCE_PATH_FIXED) ) )
     #error "cfg_circular.h: D_CFG_MATH_REDUCE_PATH must name one of its values"
 #endif

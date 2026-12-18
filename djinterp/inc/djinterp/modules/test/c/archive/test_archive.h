@@ -46,13 +46,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/modules/test/c/archive/test_archive.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -227,8 +227,8 @@ d_test_archive_name_length(
 )
 {
     // one trailing separator, dropped
-    if ( (_name != NULL)   &&
-         (_length > 0u)    &&
+    if ( (_name != NULL)  &&
+         (_length > 0u)   &&
          (_name[_length - 1u] == '/') )
     {
         return (_length - 1u);
@@ -498,9 +498,9 @@ d_test_archive_files_preserved(
         }
 
         // missing, a directory now, or other bytes
-        if ( (got == NULL)                          ||
-             (got->is_directory != 0)               ||
-             (got->data.size != src->data.size)     ||
+        if ( (got == NULL)                       ||
+             (got->is_directory != 0)            ||
+             (got->data.size != src->data.size)  ||
              ( (src->data.size > 0u) &&
                (memcmp(got->data.data,
                        src->data.data,

@@ -45,13 +45,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/cpp/util/pdf/pdf_metrics.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -722,8 +722,7 @@ wrap_to_width(
         else
         {
             // candidate line is the queued text plus this word
-            std::string candidate =
-                line.empty() ? word : (line + " " + word);
+            std::string candidate = line.empty() ? word : (line + " " + word);
 
             if (text_width(_font,
                            _size,

@@ -270,9 +270,9 @@ bool tests_read_only_detection_battery_is_sound()
     const ro_caps vec = ro_probe<std::vector<int> >();
 
     D_RO_CHECK(ro_any_mutator(vec) ==
-               (vec.m_push_back || vec.m_push_front || vec.m_emplace_back ||
-                vec.m_pop_back  || vec.m_pop_front  || vec.m_clear        ||
-                vec.m_resize    || vec.m_reserve    || vec.m_insert       ||
+               (vec.m_push_back || vec.m_push_front || vec.m_emplace_back  ||
+                vec.m_pop_back  || vec.m_pop_front  || vec.m_clear         ||
+                vec.m_resize    || vec.m_reserve    || vec.m_insert        ||
                 vec.m_erase));
     D_RO_CHECK(ro_observers_match(vec, vec));
     D_RO_CHECK(!ro_observers_match(vec, ro_probe<std::list<int> >()));

@@ -349,8 +349,8 @@ d_tests_curl_serve_h2(
                 return D_NET_ERROR_UNKNOWN;
             }
         }
-        else if ( (type == D_TESTS_H2_PING) &&
-                  ((flags & D_TESTS_H2_ACK) == 0u) &&
+        else if ( (type == D_TESTS_H2_PING)         &&
+                  ((flags & D_TESTS_H2_ACK) == 0u)  &&
                   (size == 8u) )
         {
             if (!d_tests_curl_frame(_conn,
@@ -364,9 +364,9 @@ d_tests_curl_serve_h2(
             }
         }
         else if ( ( (type == D_TESTS_H2_HEADERS) ||
-                    (type == D_TESTS_H2_CONTINUATION) ) &&
-                  ((flags & D_TESTS_H2_END_HEADERS) != 0u) &&
-                  (stream != 0u) &&
+                    (type == D_TESTS_H2_CONTINUATION) )     &&
+                  ((flags & D_TESTS_H2_END_HEADERS) != 0u)  &&
+                  (stream != 0u)                            &&
                   (!answered) )
         {
             if (!d_tests_curl_answer_h2(_conn,
@@ -496,9 +496,9 @@ d_tests_curl_serve_h1(
     char answer[160] = {0};
 
     // the request line's version: its last eight bytes
-    if ( (space != NULL) &&
-         (line != NULL)  &&
-         ((size_t)(line - at) >= 8u) &&
+    if ( (space != NULL)              &&
+         (line != NULL)               &&
+         ((size_t)(line - at) >= 8u)  &&
          (memcmp(line - 8,
                  "HTTP/1.",
                  7u) == 0) )
@@ -529,9 +529,9 @@ d_tests_curl_serve_h1(
     {
         if ( (!d_tests_curl_send(_conn,
                                  switching,
-                                 sizeof(switching) - 1u)) ||
+                                 sizeof(switching) - 1u))   ||
              (!d_tests_curl_fill(_conn,
-                                 D_TESTS_H2_PREFACE_SIZE)) ||
+                                 D_TESTS_H2_PREFACE_SIZE))  ||
              (memcmp(_conn->data + _conn->start,
                      dj_internal_tests_h2_preface,
                      D_TESTS_H2_PREFACE_SIZE) != 0) )
@@ -663,10 +663,9 @@ d_tests_curl_peer_main(
     // whatever the client sends until it goes
     while (d_tcp_connection_is_open(&conn.tcp))
     {
-        const struct dj_net_io_result got =
-            d_tcp_connection_read(&conn.tcp,
-                                  rest,
-                                  sizeof(rest));
+        const struct dj_net_io_result got = d_tcp_connection_read(&conn.tcp,
+                                                                  rest,
+                                                                  sizeof(rest));
 
         if ( (got.error != D_NET_OK) ||
              (got.count == 0u) )
@@ -711,10 +710,10 @@ d_tests_curl_peer_start(
     if ( (d_net_endpoint_set(&where,
                              host,
                              0u,
-                             D_NET_PROTOCOL_TCP) != D_NET_OK)       ||
+                             D_NET_PROTOCOL_TCP) != D_NET_OK)  ||
          (d_tcp_listen(&_peer->listener,
                        &where,
-                       &options) != D_NET_OK)                       ||
+                       &options) != D_NET_OK)                  ||
          (!d_tcp_listener_local_endpoint(&_peer->listener,
                                          &bound)) )
     {

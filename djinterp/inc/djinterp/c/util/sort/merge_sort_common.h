@@ -61,13 +61,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None: the sort subsystem has no knobs, and nothing in it allocates.
+*   None: no knob of its own changes it. The sort subsystem has no knobs, and
+* nothing in it allocates.
 *
 *
 * path:      /inc/djinterp/c/util/sort/merge_sort_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.10
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

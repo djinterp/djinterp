@@ -42,7 +42,7 @@
 * path:      /inc/djinterp/modules/net/cpp/tcp/tcp.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.17
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -130,8 +130,7 @@ NS_INTERNAL
      * @param[in] _options  the options.
      * @return the C options, field for field.
      */
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     ::dj_tcp_options
     to_c_options(
         const DSocketOptions& _options
@@ -497,10 +496,9 @@ public:
         }
 
         const ::dj_tcp_options tuned  = internal::to_c_options(m_options);
-        const DIoError::value result =
-            from_c(::d_tcp_connect(&opened->c_view(),
-                                   &target,
-                                   &tuned));
+        const DIoError::value result = from_c(::d_tcp_connect(&opened->c_view(),
+                                                              &target,
+                                                              &tuned));
 
         // a failed connect hands back only its error
         if (result != DIoError::none)
@@ -800,8 +798,7 @@ NS_INTERNAL
      *                     WSAGetLastError one under Winsock.
      * @return the DIoError it maps to.
      */
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     DIoError::value
     from_errno(
         int _errnum

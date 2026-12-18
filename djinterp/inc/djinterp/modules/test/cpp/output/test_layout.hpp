@@ -58,13 +58,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/modules/test/cpp/output/test_layout.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.23
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -127,8 +127,7 @@ NS_TEST
  *         was built here rather than by the cursor, the aggregate spec or the
  *         block-form parser.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 ::djinterp::DLayoutDoc< ::djinterp::DReportOp>
 report_to_layout(
     const DTestReport& _report
@@ -201,8 +200,7 @@ report_to_layout(
  * @return the bag; a field of the report with nothing in it is not bound, so
  *         a cover renders what is there rather than a row of empty labels.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 ::djinterp::DDocAttributes
 report_metadata_bag(
     const DTestReport& _report
@@ -252,8 +250,7 @@ report_metadata_bag(
  * build and render within one call, so it holds for them; a caller that keeps
  * the resolver takes the duty on.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 ::djinterp::DContentResolver
 make_report_resolver(
     const DTestReport& _report

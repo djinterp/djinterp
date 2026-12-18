@@ -13,13 +13,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it, and it compiles at every level.
+*   None: no knob of its own changes it. It compiles at every level.
 *
 *
 * path:      /inc/djinterp/cpp/container/tree/avl/AVLtree.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2023.03.12
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 #ifndef DJINTERP_CONTAINER_TREE_AVL_AVLTREE_HPP

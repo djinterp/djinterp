@@ -13,7 +13,7 @@
 * path:      /src/djinterp/modules/net/c/ftp/ftp_client_data.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_client.h"  // corresponding header
 // std
@@ -72,7 +72,7 @@ struct dj_ftp_internal_transfer
  */
 D_STATIC
 enum dj_ftp_error
-d_ftp_internal_client_type(
+d_internal_client_type(
     struct dj_ftp_client* _client
 )
 {
@@ -126,7 +126,7 @@ d_ftp_internal_client_type(
  */
 D_STATIC
 enum dj_ftp_error
-d_ftp_internal_client_epsv(
+d_internal_client_epsv(
     struct dj_ftp_client* _client,
     uint16_t*             _out_port
 )
@@ -184,7 +184,7 @@ d_ftp_internal_client_epsv(
  */
 D_STATIC
 enum dj_ftp_error
-d_ftp_internal_client_pasv(
+d_internal_client_pasv(
     struct dj_ftp_client*   _client,
     struct dj_ftp_endpoint* _target
 )
@@ -240,7 +240,7 @@ d_ftp_internal_client_pasv(
  */
 D_STATIC
 enum dj_ftp_error
-d_ftp_internal_client_passive(
+d_internal_client_passive(
     struct dj_ftp_client* _client
 )
 {
@@ -263,16 +263,16 @@ d_ftp_internal_client_passive(
          ( (mode == D_FTP_DATA_PASSIVE_AUTO) &&
            (!_client->extended_refused) ) )
     {
-        error = d_ftp_internal_client_epsv(_client,
-                                           &target.port);
+        error = d_internal_client_epsv(_client,
+                                       &target.port);
     }
 
     // PASV where EPSV was not used, or was refused
     if ( (error == D_FTP_OK) &&
          (target.port == 0u) )
     {
-        error = d_ftp_internal_client_pasv(_client,
-                                           &target);
+        error = d_internal_client_pasv(_client,
+                                       &target);
     }
 
     // connect only once a port is known
@@ -291,7 +291,7 @@ d_ftp_internal_client_passive(
 }
 
 /*
-d_ftp_internal_client_endpoint
+d_internal_client_endpoint
   File-local: converts a transport endpoint into the FTP foundation's, for
 EPRT and PORT: an IPv6 literal, holding a colon, or IPv4. An IPv4-mapped
 IPv6 address (::ffff:a.b.c.d) reads as the IPv4 address it carries, which
@@ -299,7 +299,7 @@ PORT needs; a scope suffix (%eth0) is dropped, since EPRT cannot carry one.
 */
 D_STATIC
 bool
-d_ftp_internal_client_endpoint(
+d_internal_client_endpoint(
     const struct dj_net_endpoint* _from,
     struct dj_ftp_endpoint*       _out
 )
@@ -355,7 +355,7 @@ d_ftp_internal_client_endpoint(
  */
 D_STATIC
 enum dj_ftp_error
-d_ftp_internal_client_listen(
+d_internal_client_listen(
     struct dj_ftp_client*   _client,
     struct dj_tcp_listener* _listener,
     struct dj_ftp_endpoint* _out_local
@@ -393,11 +393,11 @@ d_ftp_internal_client_listen(
     _client->net_error = error;
 
     // the port it picked, as the commands name it
-    if ( (error != D_NET_OK)                                        ||
+    if ( (error != D_NET_OK)                       ||
          (!d_tcp_listener_local_endpoint(_listener,
-                                         &bound))                   ||
-         (!d_ftp_internal_client_endpoint(&bound,
-                                          _out_local)) )
+                                         &bound))  ||
+         (!d_internal_client_endpoint(&bound,
+                                      _out_local)) )
     {
         return D_FTP_ERROR_DATA_CONNECTION;
     }
@@ -420,7 +420,7 @@ d_ftp_internal_client_listen(
  */
 D_STATIC
 enum dj_ftp_error
-d_ftp_internal_client_announce(
+d_internal_client_announce(
     struct dj_ftp_client*         _client,
     enum dj_ftp_command           _command,
     const struct dj_ftp_endpoint* _local
@@ -466,27 +466,27 @@ d_ftp_internal_client_announce(
  */
 D_STATIC
 enum dj_ftp_error
-d_ftp_internal_client_active(
+d_internal_client_active(
     struct dj_ftp_client*   _client,
     struct dj_tcp_listener* _listener
 )
 {
     const enum dj_ftp_data_mode mode  = _client->options.data_mode;
     struct dj_ftp_endpoint      local = { .family = D_FTP_FAMILY_NONE };
-    enum dj_ftp_error           error = d_ftp_internal_client_listen(_client,
-                                                                     _listener,
-                                                                     &local);
+    enum dj_ftp_error           error = d_internal_client_listen(_client,
+                                                                 _listener,
+                                                                 &local);
 
     // EPRT where wanted, where not yet refused, or where PORT cannot serve
     if ( (error == D_FTP_OK)                           &&
-         ( (local.family == D_FTP_FAMILY_IPV6)    ||
-           (mode == D_FTP_DATA_EXTENDED_ACTIVE)   ||
+         ( (local.family == D_FTP_FAMILY_IPV6)   ||
+           (mode == D_FTP_DATA_EXTENDED_ACTIVE)  ||
            ( (mode == D_FTP_DATA_ACTIVE_AUTO) &&
              (!_client->extended_refused) ) ) )
     {
-        error = d_ftp_internal_client_announce(_client,
-                                               D_FTP_COMMAND_EPRT,
-                                               &local);
+        error = d_internal_client_announce(_client,
+                                           D_FTP_COMMAND_EPRT,
+                                           &local);
 
         // a failure, or agreement
         if ( (error != D_FTP_OK) ||
@@ -508,9 +508,9 @@ d_ftp_internal_client_active(
     // PORT, when EPRT was not the answer
     if (error == D_FTP_OK)
     {
-        error = d_ftp_internal_client_announce(_client,
-                                               D_FTP_COMMAND_PORT,
-                                               &local);
+        error = d_internal_client_announce(_client,
+                                           D_FTP_COMMAND_PORT,
+                                           &local);
     }
 
     return ( (error != D_FTP_OK) ||
@@ -536,7 +536,7 @@ d_ftp_internal_client_active(
  */
 D_STATIC
 enum dj_ftp_error
-d_ftp_internal_client_accept(
+d_internal_client_accept(
     struct dj_ftp_client*   _client,
     struct dj_tcp_listener* _listener
 )
@@ -552,9 +552,9 @@ d_ftp_internal_client_accept(
     // the connection must come from the server
     if ( (error == D_NET_OK)                                  &&
          ( (!d_tcp_connection_remote_endpoint(&_client->control.tcp,
-                                              &expected))           ||
+                                              &expected))  ||
            (!d_tcp_connection_remote_endpoint(&_client->data.tcp,
-                                              &actual))             ||
+                                              &actual))    ||
            (strcmp(expected.host,
                    actual.host) != 0) ) )
     {
@@ -596,7 +596,7 @@ d_ftp_internal_client_accept(
  */
 D_STATIC
 enum dj_ftp_error
-d_ftp_internal_client_request(
+d_internal_client_request(
     struct dj_ftp_client*                  _client,
     const struct dj_ftp_internal_transfer* _transfer
 )
@@ -642,7 +642,7 @@ d_ftp_internal_client_request(
  */
 D_STATIC
 enum dj_ftp_error
-d_ftp_internal_client_begin(
+d_internal_client_begin(
     struct dj_ftp_client*                  _client,
     const struct dj_ftp_internal_transfer* _transfer,
     bool*                                  _out_started
@@ -650,28 +650,28 @@ d_ftp_internal_client_begin(
 {
     const enum dj_ftp_data_mode mode     = _client->options.data_mode;
     const bool                  active   =
-        ( (mode == D_FTP_DATA_ACTIVE_AUTO) ||
-          (mode == D_FTP_DATA_ACTIVE)      ||
+        ( (mode == D_FTP_DATA_ACTIVE_AUTO)  ||
+          (mode == D_FTP_DATA_ACTIVE)       ||
           (mode == D_FTP_DATA_EXTENDED_ACTIVE) );
     struct dj_tcp_listener      listener = { 0 };
 
     d_tcp_listener_init(&listener);
 
-    enum dj_ftp_error error = d_ftp_internal_client_type(_client);
+    enum dj_ftp_error error = d_internal_client_type(_client);
 
     // the data connection, or the port it will come to
     if (error == D_FTP_OK)
     {
-        error = (active) ? d_ftp_internal_client_active(_client,
-                                                        &listener)
-                         : d_ftp_internal_client_passive(_client);
+        error = (active) ? d_internal_client_active(_client,
+                                                    &listener)
+                         : d_internal_client_passive(_client);
     }
 
     // the command, answered first with a preliminary reply
     if (error == D_FTP_OK)
     {
-        error = d_ftp_internal_client_request(_client,
-                                              _transfer);
+        error = d_internal_client_request(_client,
+                                          _transfer);
     }
 
     *_out_started = (error == D_FTP_OK);
@@ -680,8 +680,8 @@ d_ftp_internal_client_begin(
     if ( (error == D_FTP_OK) &&
          (active) )
     {
-        error = d_ftp_internal_client_accept(_client,
-                                             &listener);
+        error = d_internal_client_accept(_client,
+                                         &listener);
     }
 
     d_tcp_listener_close(&listener);
@@ -716,7 +716,7 @@ d_ftp_internal_client_begin(
  */
 D_STATIC
 enum dj_ftp_error
-d_ftp_internal_client_settle(
+d_internal_client_settle(
     struct dj_ftp_client* _client
 )
 {
@@ -752,7 +752,7 @@ d_ftp_internal_client_settle(
  */
 D_STATIC
 enum dj_ftp_error
-d_ftp_internal_client_deliver(
+d_internal_client_deliver(
     const struct dj_ftp_internal_transfer* _transfer,
     struct dj_ftp_ascii_state*             _ascii,
     const char*                            _data,
@@ -818,7 +818,7 @@ d_ftp_internal_client_deliver(
  */
 D_STATIC
 enum dj_ftp_error
-d_ftp_internal_client_flush(
+d_internal_client_flush(
     const struct dj_ftp_internal_transfer* _transfer,
     struct dj_ftp_ascii_state*             _ascii
 )
@@ -861,7 +861,7 @@ d_ftp_internal_client_flush(
  */
 D_STATIC
 enum dj_ftp_error
-d_ftp_internal_client_receive(
+d_internal_client_receive(
     struct dj_ftp_client*                  _client,
     const struct dj_ftp_internal_transfer* _transfer
 )
@@ -899,11 +899,10 @@ d_ftp_internal_client_receive(
                                                  D_FTP_ERROR_DATA_CONNECTION);
         }
 
-        const enum dj_ftp_error error =
-            d_ftp_internal_client_deliver(_transfer,
-                                          state,
-                                          chunk,
-                                          received);
+        const enum dj_ftp_error error = d_internal_client_deliver(_transfer,
+                                                                  state,
+                                                                  chunk,
+                                                                  received);
 
         // the sink abandons the transfer
         if (error != D_FTP_OK)
@@ -912,8 +911,8 @@ d_ftp_internal_client_receive(
         }
     }
 
-    return (state) ? d_ftp_internal_client_flush(_transfer,
-                                                 state)
+    return (state) ? d_internal_client_flush(_transfer,
+                                             state)
                    : D_FTP_OK;
 }
 
@@ -929,7 +928,7 @@ d_ftp_internal_client_receive(
  */
 D_STATIC
 enum dj_ftp_error
-d_ftp_internal_client_write_data(
+d_internal_client_write_data(
     struct dj_ftp_client* _client,
     const char*           _data,
     size_t                _size
@@ -941,11 +940,10 @@ d_ftp_internal_client_write_data(
         return D_FTP_OK;
     }
 
-    const enum dj_ftp_io io =
-        d_ftp_internal_client_write(_client,
-                                    &_client->data,
-                                    _data,
-                                    _size);
+    const enum dj_ftp_io io = d_ftp_internal_client_write(_client,
+                                                          &_client->data,
+                                                          _data,
+                                                          _size);
 
     return (io == D_FTP_IO_OK)
            ? D_FTP_OK
@@ -970,7 +968,7 @@ d_ftp_internal_client_write_data(
  */
 D_STATIC
 enum dj_ftp_error
-d_ftp_internal_client_transmit(
+d_internal_client_transmit(
     struct dj_ftp_client*      _client,
     struct dj_ftp_ascii_state* _ascii,
     const char*                _data,
@@ -980,9 +978,9 @@ d_ftp_internal_client_transmit(
     // binary data goes as it is
     if (!_ascii)
     {
-        return d_ftp_internal_client_write_data(_client,
-                                                _data,
-                                                _size);
+        return d_internal_client_write_data(_client,
+                                            _data,
+                                            _size);
     }
 
     char   text[D_FTP_CLIENT_CHUNK_SIZE] = { 0 };
@@ -1009,9 +1007,9 @@ d_ftp_internal_client_transmit(
         // the converted round goes out before the next
         if (error == D_FTP_OK)
         {
-            error = d_ftp_internal_client_write_data(_client,
-                                                     text,
-                                                     out.length);
+            error = d_internal_client_write_data(_client,
+                                                 text,
+                                                 out.length);
         }
 
         if (error != D_FTP_OK)
@@ -1038,7 +1036,7 @@ d_ftp_internal_client_transmit(
  */
 D_STATIC
 enum dj_ftp_error
-d_ftp_internal_client_pump(
+d_internal_client_pump(
     struct dj_ftp_client*                  _client,
     const struct dj_ftp_internal_transfer* _transfer
 )
@@ -1071,10 +1069,10 @@ d_ftp_internal_client_pump(
             return D_FTP_ERROR_INVALID_ARGUMENT;
         }
 
-        error = d_ftp_internal_client_transmit(_client,
-                                               state,
-                                               chunk,
-                                               size);
+        error = d_internal_client_transmit(_client,
+                                           state,
+                                           chunk,
+                                           size);
 
         if (error != D_FTP_OK)
         {
@@ -1098,21 +1096,21 @@ d_ftp_internal_client_pump(
  */
 D_STATIC
 enum dj_ftp_error
-d_ftp_internal_client_download(
+d_internal_client_download(
     struct dj_ftp_client*                  _client,
     const struct dj_ftp_internal_transfer* _transfer
 )
 {
     bool              started = false;
-    enum dj_ftp_error error   = d_ftp_internal_client_begin(_client,
-                                                            _transfer,
-                                                            &started);
+    enum dj_ftp_error error   = d_internal_client_begin(_client,
+                                                        _transfer,
+                                                        &started);
 
     // the data, to its end
     if (error == D_FTP_OK)
     {
-        error = d_ftp_internal_client_receive(_client,
-                                              _transfer);
+        error = d_internal_client_receive(_client,
+                                          _transfer);
     }
 
     d_ftp_internal_client_drop(_client,
@@ -1122,7 +1120,7 @@ d_ftp_internal_client_download(
     // once started, the final reply is owed whatever happened
     if (started)
     {
-        const enum dj_ftp_error final = d_ftp_internal_client_settle(_client);
+        const enum dj_ftp_error final = d_internal_client_settle(_client);
 
         error = (error != D_FTP_OK) ? error : final;
     }
@@ -1149,7 +1147,7 @@ d_ftp_internal_client_download(
  */
 D_STATIC
 enum dj_ftp_error
-d_ftp_internal_client_close_upload(
+d_internal_client_close_upload(
     struct dj_ftp_client* _client
 )
 {
@@ -1199,28 +1197,28 @@ d_ftp_internal_client_close_upload(
  */
 D_STATIC
 enum dj_ftp_error
-d_ftp_internal_client_upload(
+d_internal_client_upload(
     struct dj_ftp_client*                  _client,
     const struct dj_ftp_internal_transfer* _transfer
 )
 {
     bool              started = false;
-    enum dj_ftp_error error   = d_ftp_internal_client_begin(_client,
-                                                            _transfer,
-                                                            &started);
+    enum dj_ftp_error error   = d_internal_client_begin(_client,
+                                                        _transfer,
+                                                        &started);
 
     // the data, to the source's end
     if (error == D_FTP_OK)
     {
-        error = d_ftp_internal_client_pump(_client,
-                                           _transfer);
+        error = d_internal_client_pump(_client,
+                                       _transfer);
     }
 
     // close_notify marks the end of a complete upload
     if ( (error == D_FTP_OK) &&
          (_client->data.secured) )
     {
-        error = d_ftp_internal_client_close_upload(_client);
+        error = d_internal_client_close_upload(_client);
     }
 
     d_ftp_internal_client_drop(_client,
@@ -1230,7 +1228,7 @@ d_ftp_internal_client_upload(
     // once started, the final reply is owed whatever happened
     if (started)
     {
-        const enum dj_ftp_error final = d_ftp_internal_client_settle(_client);
+        const enum dj_ftp_error final = d_internal_client_settle(_client);
 
         error = (error != D_FTP_OK) ? error : final;
     }
@@ -1251,9 +1249,9 @@ d_ftp_client_retrieve(
 )
 {
     // parameter validation
-    if ( (!_client)         ||
-         (!_path)           ||
-         (_path[0] == '\0') ||
+    if ( (!_client)          ||
+         (!_path)            ||
+         (_path[0] == '\0')  ||
          (!_sink) )
     {
         return D_FTP_ERROR_INVALID_ARGUMENT;
@@ -1275,8 +1273,8 @@ d_ftp_client_retrieve(
         (_client->options.type.data_type == D_FTP_TYPE_ASCII)
     };
 
-    return d_ftp_internal_client_download(_client,
-                                          &transfer);
+    return d_internal_client_download(_client,
+                                      &transfer);
 }
 
 /*
@@ -1292,9 +1290,9 @@ d_ftp_client_store(
 )
 {
     // parameter validation
-    if ( (!_client)         ||
-         (!_path)           ||
-         (_path[0] == '\0') ||
+    if ( (!_client)          ||
+         (!_path)            ||
+         (_path[0] == '\0')  ||
          (!_source) )
     {
         return D_FTP_ERROR_INVALID_ARGUMENT;
@@ -1316,8 +1314,8 @@ d_ftp_client_store(
         (_client->options.type.data_type == D_FTP_TYPE_ASCII)
     };
 
-    return d_ftp_internal_client_upload(_client,
-                                        &transfer);
+    return d_internal_client_upload(_client,
+                                    &transfer);
 }
 
 /*
@@ -1366,6 +1364,6 @@ d_ftp_client_list(
         *_out_format = (machine) ? D_FTP_LISTING_MLSX : D_FTP_LISTING_AUTO;
     }
 
-    return d_ftp_internal_client_download(_client,
-                                          &transfer);
+    return d_internal_client_download(_client,
+                                      &transfer);
 }

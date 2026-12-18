@@ -338,12 +338,12 @@ d_internal_is_simple_byte(
 )
 {
     return ( ( (_c >= 'a') &&
-               (_c <= 'z') ) ||
+               (_c <= 'z') )  ||
              ( (_c >= 'A') &&
-               (_c <= 'Z') ) ||
+               (_c <= 'Z') )  ||
              ( (_c >= '0') &&
-               (_c <= '9') ) ||
-             (_c == '_')     ||
+               (_c <= '9') )  ||
+             (_c == '_')      ||
              (_c == '-') );
 }
 
@@ -438,9 +438,9 @@ d_internal_eat_whitespace(
         {
             _reader->at += 2u;
         }
-        else if ( (c == '$') &&
+        else if ( (c == '$')                                   &&
                   (d_internal_byte(_reader,
-                                   _reader->at + 1u) == '\r') &&
+                                   _reader->at + 1u) == '\r')  &&
                   (d_internal_byte(_reader,
                                    _reader->at + 2u) == '\n') )
         {
@@ -874,9 +874,9 @@ d_internal_add_piece(
     struct dj_ninja* const ninja = _reader->ninja;
 
     // text after text is the same piece, longer
-    if ( (_kind == D_NINJA_TEXT) &&
-         (_value->piece_count > 0u) &&
-         (ninja->pieces[ninja->piece_count - 1u].kind == D_NINJA_TEXT) &&
+    if ( (_kind == D_NINJA_TEXT)                                        &&
+         (_value->piece_count > 0u)                                     &&
+         (ninja->pieces[ninja->piece_count - 1u].kind == D_NINJA_TEXT)  &&
          (ninja->pieces[ninja->piece_count - 1u].end == _start) )
     {
         ninja->pieces[ninja->piece_count - 1u].end = _end;
@@ -937,8 +937,8 @@ d_internal_dollar(
 
     // a table of the escapes: `$$`, `$ `, `$:`, `$^`, the continuations,
     // `${name}` and `$name`
-    if ( (c == '$') ||
-         (c == ' ') ||
+    if ( (c == '$')  ||
+         (c == ' ')  ||
          (c == ':') )
     {
         return 2u;
@@ -1029,12 +1029,12 @@ d_internal_plain(
     char _c
 )
 {
-    return ( (_c != '$')  &&
-             (_c != ' ')  &&
-             (_c != ':')  &&
-             (_c != '\r') &&
-             (_c != '\n') &&
-             (_c != '|')  &&
+    return ( (_c != '$')   &&
+             (_c != ' ')   &&
+             (_c != ':')   &&
+             (_c != '\r')  &&
+             (_c != '\n')  &&
+             (_c != '|')   &&
              (_c != '\0') );
 }
 
@@ -1096,9 +1096,9 @@ d_internal_value_step(
 
         return 0;
     }
-    else if ( (c == ' ') ||
-              (c == ':') ||
-              (c == '|') ||
+    else if ( (c == ' ')  ||
+              (c == ':')  ||
+              (c == '|')  ||
               (c == '\n') )
     {
         // a path ends at each; a value only at its line ending
@@ -1899,10 +1899,10 @@ d_internal_file(
     size_t                           value     = 0;
 
     // room for it, and its file, which may come to nothing
-    if ( (!statement) ||
+    if ( (!statement)                      ||
          (!d_internal_read_value(_reader,
                                  true,
-                                 &value)) ||
+                                 &value))  ||
          (!d_internal_add_path(_reader,
                                value,
                                D_NINJA_FILE)) )
@@ -2223,8 +2223,8 @@ d_ninja_read(
                                     '\n',
                                     _out->length);
 
-    _out->crlf = ( (feed) &&
-                   (feed > _out->text) &&
+    _out->crlf = ( (feed)               &&
+                   (feed > _out->text)  &&
                    (feed[-1] == '\r') );
 
     // a NUL is ninja's end of input, and no byte past it would be read
@@ -2419,8 +2419,8 @@ d_ninja_text_of(
             _out[used++] = c;
             at++;
         }
-        else if ( (next == '$') ||
-                  (next == ' ') ||
+        else if ( (next == '$')  ||
+                  (next == ' ')  ||
                   (next == ':') )
         {
             _out[used++] = next;
@@ -2524,12 +2524,12 @@ d_internal_escape_byte(
 {
     // a table of the bytes: those with an escape, those with none, and the
     // rest, as they are
-    if ( (_c == '$')         ||
+    if ( (_c == '$')          ||
          ( (_path)         &&
            ( (_c == ' ') ||
-             (_c == ':') ) ) ||
-         ( (!_path)    &&
-           (_c == ' ') &&
+             (_c == ':') ) )  ||
+         ( (!_path)     &&
+           (_c == ' ')  &&
            (_first) ) )
     {
         _out[0] = '$';
@@ -2537,8 +2537,8 @@ d_internal_escape_byte(
 
         return 2u;
     }
-    else if ( (_c == '\n') &&
-              (!_path) &&
+    else if ( (_c == '\n')  &&
+              (!_path)      &&
               (_newline) )
     {
         _out[0] = '$';
@@ -2546,9 +2546,9 @@ d_internal_escape_byte(
 
         return 2u;
     }
-    else if ( (_c == '\n')    ||
-              (_c == '\r')    ||
-              (_c == '\0')    ||
+    else if ( (_c == '\n')  ||
+              (_c == '\r')  ||
+              (_c == '\0')  ||
               ( (_path)     &&
                 (_c == '|') ) )
     {
@@ -2712,8 +2712,8 @@ d_internal_component(
     {
         return _dst;
     }
-    else if ( (length == 2u) &&
-              (_path[_src] == '.') &&
+    else if ( (length == 2u)        &&
+              (_path[_src] == '.')  &&
               (_path[_src + 1u] == '.') )
     {
         // back over the one before, or keep it when there is none
@@ -2781,8 +2781,8 @@ d_ninja_canonical(
     if (d_internal_separator(_path[0],
                              _win32))
     {
-        const size_t lead = ( (_win32) &&
-                              (_length >= 2u) &&
+        const size_t lead = ( (_win32)         &&
+                              (_length >= 2u)  &&
                               (d_internal_separator(_path[1],
                                                     true)) )
                                 ? 2u : 1u;
@@ -2797,9 +2797,9 @@ d_ninja_canonical(
     else
     {
         // each `../` at the start
-        while ( ((src + 3u) <= _length) &&
-                (_path[src] == '.') &&
-                (_path[src + 1u] == '.') &&
+        while ( ((src + 3u) <= _length)   &&
+                (_path[src] == '.')       &&
+                (_path[src + 1u] == '.')  &&
                 (d_internal_separator(_path[src + 2u],
                                       _win32)) )
         {
@@ -2896,15 +2896,15 @@ d_internal_shell_safe(
 )
 {
     return ( ( (_c >= 'A') &&
-               (_c <= 'Z') ) ||
+               (_c <= 'Z') )  ||
              ( (_c >= 'a') &&
-               (_c <= 'z') ) ||
+               (_c <= 'z') )  ||
              ( (_c >= '0') &&
-               (_c <= '9') ) ||
-             (_c == '_')     ||
-             (_c == '+')     ||
-             (_c == '-')     ||
-             (_c == '.')     ||
+               (_c <= '9') )  ||
+             (_c == '_')      ||
+             (_c == '+')      ||
+             (_c == '-')      ||
+             (_c == '.')      ||
              (_c == '/') );
 }
 
@@ -2983,8 +2983,8 @@ d_ninja_shell_escape(
 
         // a table of the escapes: POSIX's `'`, and Windows' `"` after its
         // backslashes, each doubled
-        if ( (quote)     &&
-             (!_win32)   &&
+        if ( (quote)    &&
+             (!_win32)  &&
              (c == '\'') )
         {
             memcpy(&out[used],
@@ -2992,8 +2992,8 @@ d_ninja_shell_escape(
                    3u);
             used += 3u;
         }
-        else if ( (quote)    &&
-                  (_win32)   &&
+        else if ( (quote)   &&
+                  (_win32)  &&
                   (c == '"') )
         {
             memset(&out[used],

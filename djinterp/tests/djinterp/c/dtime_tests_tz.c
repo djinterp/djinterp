@@ -97,11 +97,11 @@ bool d_tests_dtime_timegm(struct dj_test_suite* _suite)
     result = d_timegm(&tm_midyear);
     // verify by converting back
     d_gmtime(&result, &tm_roundtrip);
-    test_midyear = (tm_roundtrip.tm_year == 123) &&
-                   (tm_roundtrip.tm_mon == 5) &&
-                   (tm_roundtrip.tm_mday == 15) &&
-                   (tm_roundtrip.tm_hour == 12) &&
-                   (tm_roundtrip.tm_min == 30) &&
+    test_midyear = (tm_roundtrip.tm_year == 123)   &&
+                   (tm_roundtrip.tm_mon == 5)      &&
+                   (tm_roundtrip.tm_mday == 15)    &&
+                   (tm_roundtrip.tm_hour == 12)    &&
+                   (tm_roundtrip.tm_min == 30)     &&
                    (tm_roundtrip.tm_sec == 45);
 
     // test 5: end-of-year date (2023-12-31 23:59:59 UTC)
@@ -116,11 +116,11 @@ bool d_tests_dtime_timegm(struct dj_test_suite* _suite)
 
     result = d_timegm(&tm_endyear);
     d_gmtime(&result, &tm_roundtrip);
-    test_endyear = (tm_roundtrip.tm_year == 123) &&
-                   (tm_roundtrip.tm_mon == 11) &&
-                   (tm_roundtrip.tm_mday == 31) &&
-                   (tm_roundtrip.tm_hour == 23) &&
-                   (tm_roundtrip.tm_min == 59) &&
+    test_endyear = (tm_roundtrip.tm_year == 123)   &&
+                   (tm_roundtrip.tm_mon == 11)     &&
+                   (tm_roundtrip.tm_mday == 31)    &&
+                   (tm_roundtrip.tm_hour == 23)    &&
+                   (tm_roundtrip.tm_min == 59)     &&
                    (tm_roundtrip.tm_sec == 59);
 
     // test 6: leap year date (2024-02-29 00:00:00 UTC)
@@ -135,8 +135,8 @@ bool d_tests_dtime_timegm(struct dj_test_suite* _suite)
 
     result = d_timegm(&tm_leapyear);
     d_gmtime(&result, &tm_roundtrip);
-    test_leapyear = (tm_roundtrip.tm_year == 124) &&
-                    (tm_roundtrip.tm_mon == 1) &&
+    test_leapyear = (tm_roundtrip.tm_year == 124)  &&
+                    (tm_roundtrip.tm_mon == 1)     &&
                     (tm_roundtrip.tm_mday == 29);
 
     // test 7: NULL parameter
@@ -281,11 +281,11 @@ bool d_tests_dtime_tzset(struct dj_test_suite* _suite)
         d_tzset();
         d_localtime(&now, &tm2);
 
-        test_idempotent = (tm1.tm_year == tm2.tm_year) &&
-                          (tm1.tm_mon == tm2.tm_mon) &&
-                          (tm1.tm_mday == tm2.tm_mday) &&
-                          (tm1.tm_hour == tm2.tm_hour) &&
-                          (tm1.tm_min == tm2.tm_min) &&
+        test_idempotent = (tm1.tm_year == tm2.tm_year)  &&
+                          (tm1.tm_mon == tm2.tm_mon)    &&
+                          (tm1.tm_mday == tm2.tm_mday)  &&
+                          (tm1.tm_hour == tm2.tm_hour)  &&
+                          (tm1.tm_min == tm2.tm_min)    &&
                           (tm1.tm_sec == tm2.tm_sec);
     }
 
@@ -294,8 +294,8 @@ bool d_tests_dtime_tzset(struct dj_test_suite* _suite)
     memset(&tm_local, 0xFF, sizeof(tm_local));
     d_localtime(&epoch, &tm_local);
     // epoch in local time should produce valid fields
-    test_localtime_works = (tm_local.tm_sec >= 0) && (tm_local.tm_sec <= 60) &&
-                           (tm_local.tm_min >= 0) && (tm_local.tm_min <= 59) &&
+    test_localtime_works = (tm_local.tm_sec >= 0) && (tm_local.tm_sec <= 60)  &&
+                           (tm_local.tm_min >= 0) && (tm_local.tm_min <= 59)  &&
                            (tm_local.tm_hour >= 0) && (tm_local.tm_hour <= 23);
 
     // test 8: timezone offset is reasonable (within +/- 14 hours of UTC)

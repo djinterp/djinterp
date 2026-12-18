@@ -38,9 +38,9 @@ bool tests_exclusive_aliases()
 {
     D_CONSTEXPR bool aliases_ok =
         ( std::is_same<DExclusiveLockPolicy::mutex_type,
-                       std::mutex>::value                              &&
+                       std::mutex>::value                     &&
           std::is_same<DExclusiveLockPolicy::read_lock_type,
-                       std::unique_lock<std::mutex> >::value           &&
+                       std::unique_lock<std::mutex> >::value  &&
           std::is_same<DExclusiveLockPolicy::write_lock_type,
                        std::unique_lock<std::mutex> >::value );
 
@@ -90,8 +90,8 @@ bool tests_exclusive_descriptors()
     static_assert(!DExclusiveLockPolicy::is_timed,
                   "exclusive policy is not timed");
 
-    return ( DExclusiveLockPolicy::is_threadsafe    &&
-             (!DExclusiveLockPolicy::is_shared)     &&
+    return ( DExclusiveLockPolicy::is_threadsafe  &&
+             (!DExclusiveLockPolicy::is_shared)   &&
              (!DExclusiveLockPolicy::is_timed) );
 }
 

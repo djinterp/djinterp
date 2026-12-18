@@ -706,8 +706,8 @@ tally count_within(
     {
         const DResolvedRow& each = _res.rows[i];
 
-        if ( (each.kind != DRowKind::symbol) ||
-             (!each.has_value)               ||
+        if ( (each.kind != DRowKind::symbol)  ||
+             (!each.has_value)                ||
              ( (each.def != DDefKind::bit) &&
                (each.def != DDefKind::range) ) )
         {
@@ -893,9 +893,9 @@ std::string fit(
 
     const std::string first = initials(_name);
 
-    if ( (first.size() > 1) &&
-         (first.size() < _name.size()) &&
-         (ImGui::CalcTextSize(first.c_str()).x <= _width) &&
+    if ( (first.size() > 1)                                &&
+         (first.size() < _name.size())                     &&
+         (ImGui::CalcTextSize(first.c_str()).x <= _width)  &&
          (_width < ImGui::CalcTextSize("MMMMMM").x) )
     {
         return first;
@@ -1425,8 +1425,8 @@ layout lay_out(
         made.scope   = _scope;
         out.rows.push_back(made);
 
-        if ( (_scope != 0) &&
-             (_each->kind == DSpecialKind::usage) &&
+        if ( (_scope != 0)                         &&
+             (_each->kind == DSpecialKind::usage)  &&
              (out.subtotals.find(_scope) == out.subtotals.end()) )
         {
             out.subtotals[_scope] = count_within(_model.res, _scope,
@@ -1612,11 +1612,11 @@ layout lay_out(
     {
         const column& first = raw[i];
         const bool    open  =
-            ( (grid.abbreviate_unused) &&
-              (!first.collapsed)       &&
+            ( (grid.abbreviate_unused)  &&
+              (!first.collapsed)        &&
               ( (first.segment < 0) ||
                 (out.bands[static_cast<std::size_t>(first.segment)].user <
-                 0) ) &&
+                 0) )                   &&
               (!used.test(first.lsb)) );
 
         if (!open)
@@ -1629,9 +1629,9 @@ layout lay_out(
 
         std::size_t end = i;
 
-        while ( (end < raw.size())                                  &&
-                (!raw[end].collapsed)                               &&
-                (raw[end].segment == first.segment)                 &&
+        while ( (end < raw.size())                   &&
+                (!raw[end].collapsed)                &&
+                (raw[end].segment == first.segment)  &&
                 (!used.test(raw[end].lsb)) )
         {
             ++end;
@@ -1858,8 +1858,8 @@ bool preview_after(
 )
 {
     // the preview shows while the operations window is in view
-    if ( (!_model.ui.op_preview)    ||
-         (!_model.preview_valid)    ||
+    if ( (!_model.ui.op_preview)  ||
+         (!_model.preview_valid)  ||
          (!_model.ui.preview_shown) )
     {
         return false;
@@ -2239,13 +2239,13 @@ spot painter::at(
     out.header = (_point.y < top + l.header_h);
     out.band   = ( (out.header) &&
                    (_point.y < top + l.band_h) );
-    out.ruler  = ( (out.header)                         &&
-                   (l.ruler_h > 0.0f)                   &&
-                   (_point.y >= top + l.band_h)         &&
+    out.ruler  = ( (out.header)                  &&
+                   (l.ruler_h > 0.0f)            &&
+                   (_point.y >= top + l.band_h)  &&
                    (_point.y < top + l.band_h + l.ruler_h) );
     out.names  = (_point.x < cells_left);
-    out.name = (l.name_w > 0.0f) &&
-               (_point.x >= name_x()) &&
+    out.name = (l.name_w > 0.0f)       &&
+               (_point.x >= name_x())  &&
                (_point.x < name_x() + l.name_w);
 
     if (!out.header)
@@ -2273,8 +2273,8 @@ spot painter::at(
     const float to_name    = std::fabs(_point.x - name_edge);
     const float to_value   = std::fabs(_point.x - value_edge);
 
-    if ( (l.value_w > 0.0f)    &&
-         (to_value < reach)    &&
+    if ( (l.value_w > 0.0f)  &&
+         (to_value < reach)  &&
          (to_value <= to_name) )
     {
         out.edge = 2;
@@ -2292,8 +2292,8 @@ spot painter::at(
         {
             const float x = cells_x(l.columns[i].x + l.columns[i].w);
 
-            if ( (x >= cells_left) &&
-                 (std::fabs(_point.x - x) < reach) &&
+            if ( (x >= cells_left)                  &&
+                 (std::fabs(_point.x - x) < reach)  &&
                  (i >= first_plain) )
             {
                 out.boundary = static_cast<int>(i);
@@ -2311,9 +2311,9 @@ spot painter::at(
         {
             const name_button& each = buttons[i];
 
-            if ( (_point.x >= each.min.x) &&
-                 (_point.x <  each.max.x) &&
-                 (_point.y >= each.min.y) &&
+            if ( (_point.x >= each.min.x)  &&
+                 (_point.x <  each.max.x)  &&
+                 (_point.y >= each.min.y)  &&
                  (_point.y <  each.max.y) )
             {
                 out.by = static_cast<int>(i);
@@ -2387,16 +2387,16 @@ std::string painter::value_text(
         return "= " + format_signed(_row.number);
     }
 
-    if ( (_row.def == DDefKind::literal) &&
-         (_row.negative) &&
+    if ( (_row.def == DDefKind::literal)  &&
+         (_row.negative)                  &&
          (!is_wide(doc.width)) )
     {
         return format_signed(sign_extend(_row.value, doc.width));
     }
 
     // a wide sheet's macro is C's integer
-    if ( (_row.def == DDefKind::macro) &&
-         (_row.kind == DRowKind::symbol) &&
+    if ( (_row.def == DDefKind::macro)    &&
+         (_row.kind == DRowKind::symbol)  &&
          (is_wide(doc.width)) )
     {
         return "0x" + group_digits(format_hex(_row.value, 0, true), 2);
@@ -2426,8 +2426,8 @@ bool painter::by_value(
     const DResolvedRow& _row
 ) const
 {
-    return ( (grid.names_by_value)              &&
-             (_row.kind != DRowKind::group)     &&
+    return ( (grid.names_by_value)           &&
+             (_row.kind != DRowKind::group)  &&
              (_row.has_value) );
 }
 
@@ -2769,8 +2769,8 @@ bool painter::text_row(
 
     const DResolvedRow& r = *_row.resolved;
 
-    if ( (r.kind == DRowKind::symbol) &&
-         (r.def == DDefKind::macro)   &&
+    if ( (r.kind == DRowKind::symbol)  &&
+         (r.def == DDefKind::macro)    &&
          ( (function_like(*_row.source)) ||
            (!r.has_value) ) )
     {
@@ -2960,9 +2960,9 @@ void painter::row_cells(
             colour = colours.probe;
             has    = true;
 
-            if ( (m.ui.op_preview)      &&
-                 (m.preview_valid)      &&
-                 (m.ui.preview_shown)   &&
+            if ( (m.ui.op_preview)     &&
+                 (m.preview_valid)     &&
+                 (m.ui.preview_shown)  &&
                  (m.preview.probe) )
             {
                 after = m.preview.probe_after;
@@ -3013,8 +3013,8 @@ void painter::row_cells(
                                                        : colours.set_alpha));
     const ImU32 plain_set = faint(text_colour(),
                                   union_of ? PLAIN_SET * 0.6f : PLAIN_SET);
-    const bool  a_range   = ( (_row.kind == shown::sheet) &&
-                              (_row.resolved->kind == DRowKind::symbol) &&
+    const bool  a_range   = ( (_row.kind == shown::sheet)                &&
+                              (_row.resolved->kind == DRowKind::symbol)  &&
                               (_row.resolved->def == DDefKind::range) );
 
     // a row with no bits writes no digits in its cells: it has no zeros
@@ -3028,9 +3028,9 @@ void painter::row_cells(
     bool labelled   = false;
     bool plain_chip = transparent;
 
-    if ( (!blank)                                    &&
-         (_row.kind == shown::sheet)                 &&
-         (_row.resolved->span_width > 1)             &&
+    if ( (!blank)                         &&
+         (_row.kind == shown::sheet)      &&
+         (_row.resolved->span_width > 1)  &&
          ( (_row.resolved->def == DDefKind::range) ||
            (_row.resolved->def == DDefKind::field_value) ) )
     {
@@ -3121,8 +3121,8 @@ void painter::row_cells(
             list->AddRectFilled(min, max, empty, round);
         }
 
-        if ( (tinted) &&
-             (each.lsb <= tint_high) &&
+        if ( (tinted)                 &&
+             (each.lsb <= tint_high)  &&
              (each.msb >= tint_low) )
         {
             list->AddRectFilled(min, max, under, round);
@@ -3150,16 +3150,16 @@ void painter::row_cells(
         // when its cells are empty or the row has no fill - but for the
         // cursor's cell, left plain inside it, as Excel leaves its active
         // cell
-        const bool cursor_here = ( (_row.kind == shown::sheet)              &&
-                                   (m.ui.cursor_row == _row.resolved->id)   &&
-                                   (active_row(m) == m.ui.cursor_row)       &&
-                                   (m.ui.cursor_column >= each.lsb)         &&
+        const bool cursor_here = ( (_row.kind == shown::sheet)             &&
+                                   (m.ui.cursor_row == _row.resolved->id)  &&
+                                   (active_row(m) == m.ui.cursor_row)      &&
+                                   (m.ui.cursor_column >= each.lsb)        &&
                                    (m.ui.cursor_column <= each.msb) );
 
-        if ((each.lsb <= m.ui.grid_rect_high) &&
-            (each.msb >= m.ui.grid_rect_low) &&
-            (_row.kind == shown::sheet) &&
-            (!cursor_here) &&
+        if ((each.lsb <= m.ui.grid_rect_high)  &&
+            (each.msb >= m.ui.grid_rect_low)   &&
+            (_row.kind == shown::sheet)        &&
+            (!cursor_here)                     &&
             (std::find(m.ui.grid_rect_rows.begin(),
                        m.ui.grid_rect_rows.end(),
                        _row.resolved->id) != m.ui.grid_rect_rows.end()))
@@ -3173,8 +3173,8 @@ void painter::row_cells(
         // a cell its digit, in the ink that reads on the cell: a set bit's
         // full, a clear one's faded
         if ( (!blank) &&
-             ( (each.collapsed) ||
-               (each.unused)   ||
+             ( (each.collapsed)  ||
+               (each.unused)     ||
                (here.digits) ) )
         {
             if ( (!inked_any) ||
@@ -3498,8 +3498,8 @@ void painter::row_label(
         const bool  valued = by_value(r);
         const bool  lined  = ( (valued) &&
                                (shown_form() != DValueForm::written) );
-        const bool  faded  = ( (!valued)                     &&
-                               (grid.names_by_value)         &&
+        const bool  faded  = ( (!valued)              &&
+                               (grid.names_by_value)  &&
                                (r.kind != DRowKind::group) );
 
         written[_index] = listed(r);
@@ -3857,9 +3857,9 @@ void painter::header()
     // the first one in view
     std::size_t start = first_column;
 
-    while ( (start > 0)                                  &&
-            (start < l.columns.size())                   &&
-            (l.columns[start].segment >= 0)              &&
+    while ( (start > 0)                      &&
+            (start < l.columns.size())       &&
+            (l.columns[start].segment >= 0)  &&
             (l.columns[start - 1].segment ==
              l.columns[start].segment) )
     {
@@ -3895,8 +3895,8 @@ void painter::header()
 
             // its name, unless a rename is being typed over it, in the ink
             // that reads on the band: a segment's colour is the sheet's
-            if ( (!renaming_here()) ||
-                 (each.user < 0)    ||
+            if ( (!renaming_here())  ||
+                 (each.user < 0)     ||
                  (each.user != m.ui.renaming_segment) )
             {
                 const std::string label =
@@ -3933,8 +3933,8 @@ void painter::header()
 
         ImGui::PopFont();
 
-        while ( (l.cell_w > 0.0f) &&
-                (widest > l.cell_w * static_cast<float>(every)) &&
+        while ( (l.cell_w > 0.0f)                                &&
+                (widest > l.cell_w * static_cast<float>(every))  &&
                 (every < 4096) )
         {
             every *= 2;
@@ -4079,8 +4079,8 @@ void painter::header()
                                (sizing.column == ((_which == 2) ? "value"
                                                                 : "name")) );
         const bool lit     = ( (dragged) ||
-                               ( (edge_hot == _which) &&
-                                 (!sizing.active)     &&
+                               ( (edge_hot == _which)  &&
+                                 (!sizing.active)      &&
                                  (!widen.active) ) );
 
         list->AddLine(ImVec2(_x, view_min.y),
@@ -4129,10 +4129,10 @@ void painter::tooltip(
 
         for (const DResolvedRow& each : m.res.rows)
         {
-            if ( (each.kind == DRowKind::symbol)          &&
-                 (each.has_value)                         &&
+            if ( (each.kind == DRowKind::symbol)    &&
+                 (each.has_value)                   &&
                  ( (each.def == DDefKind::bit) ||
-                   (each.def == DDefKind::range) )        &&
+                   (each.def == DDefKind::range) )  &&
                  (each.bits.test(bit)) )
             {
                 claims += (claims.empty() ? "" : ", ") + each.full;
@@ -4678,8 +4678,8 @@ void painter::row_drag()
     const ImRect names(ImVec2(view_min.x, rows_top),
                        ImVec2(cells_left, view_max.y));
 
-    if ( (!m.ui.in_front) ||
-         (names.GetWidth() <= 0.0f) ||
+    if ( (!m.ui.in_front)            ||
+         (names.GetWidth() <= 0.0f)  ||
          (!ImGui::BeginDragDropTargetCustom(names,
                                             ImGui::GetID("##rows.drop"))) )
     {
@@ -4707,10 +4707,10 @@ void painter::row_drag()
                      moving->IsDelivery());
     }
 
-    if ( (payload != nullptr)                     &&
-         (payload->DataSize == sizeof(long))      &&
-         (under.row >= 0)                         &&
-         (under.names)                            &&
+    if ( (payload != nullptr)                 &&
+         (payload->DataSize == sizeof(long))  &&
+         (under.row >= 0)                     &&
+         (under.names)                        &&
          (!under.header) )
     {
         const grid_row& each = l.rows[static_cast<std::size_t>(under.row)];
@@ -4815,8 +4815,8 @@ void painter::drop_special(
             case shown::sheet:
             {
                 // into a group or range - but its top quarter is before it
-                const bool into = ( (each.source != nullptr)          &&
-                                    (can_contain(*each.source))       &&
+                const bool into = ( (each.source != nullptr)     &&
+                                    (can_contain(*each.source))  &&
                                     (ImGui::GetMousePos().y >=
                                      top + l.row_h * 0.25f) );
 
@@ -4935,8 +4935,8 @@ void painter::child_field()
         attrs.set("fill", m.ui.child_fill);
 
         // the keyboard back, after a name added or refused here
-        if ( (m.ui.adding_focus)              &&
-             (m.ui.adding_to == holder.id)    &&
+        if ( (m.ui.adding_focus)            &&
+             (m.ui.adding_to == holder.id)  &&
              (m.ui.adding_where == "grid") )
         {
             attrs.set("focus", true);
@@ -5036,8 +5036,8 @@ void painter::respond()
     }
     if (headings.active && !held)
     {
-        if (under.header && under.names && under.edge == 0 &&
-            (headings.names != under.name) &&
+        if (under.header && under.names && under.edge == 0  &&
+            (headings.names != under.name)                  &&
             std::fabs(mouse.x - headings.start_x) > 5.0f)
             f.post("grid.swap_text", option_set{});
         headings.active = false;
@@ -5056,8 +5056,8 @@ void painter::respond()
     }
 
     // the cursor says when a press would resize
-    if ( (sizing.active) ||
-         (widen.active)  ||
+    if ( (sizing.active)  ||
+         (widen.active)   ||
          ( (over) &&
            ( (under.edge != 0) || (under.boundary >= 0) ) ) )
     {
@@ -5171,10 +5171,10 @@ void painter::respond()
             m.ui.hover_row = each.resolved->id;
         }
 
-        if ( (!under.names)              &&
-             (under.column >= 0)         &&
-             (under.edge == 0)           &&
-             (each.kind != shown::add)   &&
+        if ( (!under.names)             &&
+             (under.column >= 0)        &&
+             (under.edge == 0)          &&
+             (each.kind != shown::add)  &&
              (each.kind != shown::child) )
         {
             const column& below = l.columns[static_cast<std::size_t>(
@@ -5189,8 +5189,8 @@ void painter::respond()
             pinned_tooltip(each, under);
         }
     }
-    else if ( (over)         &&
-              (under.header) &&
+    else if ( (over)          &&
+              (under.header)  &&
               (under.edge == 0) )
     {
         heading_tooltip(under, mouse);
@@ -5227,9 +5227,9 @@ void painter::respond()
     }
 
     // a press on a band collapses or expands it
-    if ( (pressed)            &&
-         (under.band)         &&
-         (!under.names)       &&
+    if ( (pressed)       &&
+         (under.band)    &&
+         (!under.names)  &&
          (under.column >= 0) )
     {
         const column& below = l.columns[static_cast<std::size_t>(
@@ -5315,8 +5315,8 @@ void painter::respond()
 
             payload.set("value", static_cast<long>(r.id));
 
-            if ( (under.name) &&
-                 (can_contain(*each.source)) &&
+            if ( (under.name)                 &&
+                 (can_contain(*each.source))  &&
                  (mouse.x < arrow + 4.0f) )
             {
                 payload.set("open", each.source->collapsed);
@@ -5401,16 +5401,16 @@ void painter::respond()
     }
 
     // A rectangle follows the cursor's row as well as its column.
-    if ((drag.rectangle) &&
-        (under.row >= 0) &&
+    if ((drag.rectangle)  &&
+        (under.row >= 0)  &&
         (l.rows[static_cast<std::size_t>(under.row)].kind == shown::sheet))
     {
         drag.row_to = l.rows[static_cast<std::size_t>(under.row)].resolved->id;
     }
 
     // a stroke follows the mouse along its row, and ends on release
-    if ( (under.column >= 0) &&
-         (!l.columns[static_cast<std::size_t>(under.column)].collapsed) &&
+    if ( (under.column >= 0)                                             &&
+         (!l.columns[static_cast<std::size_t>(under.column)].collapsed)  &&
          (!l.columns[static_cast<std::size_t>(under.column)].unused) )
     {
         drag.to = l.columns[static_cast<std::size_t>(under.column)].lsb;
@@ -5435,8 +5435,8 @@ void painter::respond()
                 if (l.rows[k].resolved->id == drag.row_to)
                     to_index = static_cast<int>(k);
             }
-            if ((from_index < 0) || (to_index < 0) ||
-                (static_cast<int>(i) < std::min(from_index, to_index)) ||
+            if ((from_index < 0) || (to_index < 0)                      ||
+                (static_cast<int>(i) < std::min(from_index, to_index))  ||
                 (static_cast<int>(i) > std::max(from_index, to_index)))
                 continue;
         }
@@ -5450,9 +5450,9 @@ void painter::respond()
 
         for (const column& each : l.columns)
         {
-            if ( (each.lsb >= low) &&
-                 (each.lsb <= high) &&
-                 (!each.collapsed) &&
+            if ( (each.lsb >= low)   &&
+                 (each.lsb <= high)  &&
+                 (!each.collapsed)   &&
                  (!each.unused) )
             {
                 list->AddRect(ImVec2(cells_x(each.x) + 1.0f, row_y(i) + 1.0f),
@@ -5536,9 +5536,9 @@ void painter::open_menu(
         return;
     }
 
-    if ( (_under.band)        &&
-         (!_under.names)      &&
-         (_under.column >= 0) &&
+    if ( (_under.band)         &&
+         (!_under.names)       &&
+         (_under.column >= 0)  &&
          (l.columns[static_cast<std::size_t>(_under.column)].segment >= 0) )
     {
         const band& each = l.bands[static_cast<std::size_t>(
@@ -5728,8 +5728,8 @@ void painter::rename_field()
     }
 
     // a rename begun, or begun again, starts from the name
-    if ( (m.ui.rename_focus)                   ||
-         (typed.row != m.ui.renaming)          ||
+    if ( (m.ui.rename_focus)           ||
+         (typed.row != m.ui.renaming)  ||
          (typed.segment != m.ui.renaming_segment) )
     {
         typed         = draft{};
@@ -5787,10 +5787,10 @@ void painter::rename_field()
                            ( (deactivated) && (edited) && (!escaped) ) );
     const bool given_up =
         ( (!done) &&
-          ( (deactivated) ||
-            ( (escaped) && (!typed.live) ) ||
-            ( (!typed.live) &&
-              (ImGui::IsMouseClicked(ImGuiMouseButton_Left)) &&
+          ( (deactivated)                   ||
+            ( (escaped) && (!typed.live) )  ||
+            ( (!typed.live)                                   &&
+              (ImGui::IsMouseClicked(ImGuiMouseButton_Left))  &&
               (!here) ) ) );
 
     if (done)
@@ -5837,8 +5837,8 @@ std::vector<std::size_t> painter::nav_rows() const
     {
         const shown kind = l.rows[i].kind;
 
-        if ( (kind == shown::sheet) ||
-             (kind == shown::probe) ||
+        if ( (kind == shown::sheet)  ||
+             (kind == shown::probe)  ||
              (kind == shown::usage) )
         {
             out.push_back(i);
@@ -5978,8 +5978,8 @@ bool painter::filled(
 
             for (int b = each.lsb; b <= each.msb; ++b)
             {
-                if ( (b >= 0) &&
-                     (static_cast<std::size_t>(b) < counts.size()) &&
+                if ( (b >= 0)                                       &&
+                     (static_cast<std::size_t>(b) < counts.size())  &&
                      (counts[static_cast<std::size_t>(b)] > 0) )
                 {
                     return true;
@@ -6004,9 +6004,9 @@ bool painter::has_keyboard() const
 {
     const ImGuiIO& io = ImGui::GetIO();
 
-    return ( (ImGui::IsWindowFocused(ImGuiFocusedFlags_RootAndChildWindows)) &&
-             (!io.WantTextInput)                                             &&
-             (!renaming_here())                                              &&
+    return ( (ImGui::IsWindowFocused(ImGuiFocusedFlags_RootAndChildWindows))  &&
+             (!io.WantTextInput)                                              &&
+             (!renaming_here())                                               &&
              (!ImGui::IsPopupOpen("",
                                   ImGuiPopupFlags_AnyPopupId |
                                       ImGuiPopupFlags_AnyPopupLevel)) );
@@ -6038,8 +6038,8 @@ row has; Space flips the cursor's bit, as a click does.
 */
 void painter::keys()
 {
-    if ( (!keyboard) ||
-         (held)      ||
+    if ( (!keyboard)  ||
+         (held)       ||
          (the_stroke().active) )
     {
         return;
@@ -6170,10 +6170,10 @@ void painter::keys()
             const bool        bits = (each.index >= 0);
 
             if ( ( (!bits) && (each.id == _id) ) ||
-                 ( (bits)  &&
-                   (_id >= 0) &&
+                 ( (bits)      &&
+                   (_id >= 0)  &&
                    (l.columns[static_cast<std::size_t>(each.index)].lsb <=
-                    _id) &&
+                    _id)       &&
                    (_id <=
                     l.columns[static_cast<std::size_t>(each.index)].msb) ) )
             {
@@ -6437,9 +6437,9 @@ void painter::keys()
         const int high   = bottom - top + 1;
         const int across = rightmost - left + 1;
         const int count  = high * across;
-        const bool inside = ( (cursor.row >= top)     &&
-                              (cursor.row <= bottom)  &&
-                              (cursor.column >= left) &&
+        const bool inside = ( (cursor.row >= top)      &&
+                              (cursor.row <= bottom)   &&
+                              (cursor.column >= left)  &&
                               (cursor.column <= rightmost) );
         int at = 0;
 
@@ -6465,8 +6465,8 @@ void painter::keys()
 
     // Enter: down, or Shift+Enter up; in End mode, the row's last cell
     // with something in it
-    if ( (!ctrl) &&
-         (!alt)  &&
+    if ( (!ctrl)  &&
+         (!alt)   &&
          ( (ImGui::IsKeyPressed(ImGuiKey_Enter)) ||
            (ImGui::IsKeyPressed(ImGuiKey_KeypadEnter)) ) )
     {
@@ -6517,8 +6517,8 @@ void painter::keys()
 
     // Tab: right, or Shift+Tab left; a run of them remembers the column it
     // began in
-    if ( (!ctrl) &&
-         (!alt)  &&
+    if ( (!ctrl)  &&
+         (!alt)   &&
          (ImGui::IsKeyPressed(ImGuiKey_Tab)) )
     {
         if (from != to)
@@ -6548,8 +6548,8 @@ void painter::keys()
 
     // Shift+Space: the range's rows, whole; Ctrl+Space, its columns;
     // Ctrl+Shift+Space and Ctrl+A, everything
-    const bool space = ( (!alt) &&
-                         (ImGui::IsKeyPressed(ImGuiKey_Space, false)) &&
+    const bool space = ( (!alt)                                        &&
+                         (ImGui::IsKeyPressed(ImGuiKey_Space, false))  &&
                          ( (ctrl) || (shift) ) );
     const bool all   = ( ( (space) && (ctrl) && (shift) ) ||
                          ( (ctrl) && (!shift) && (!alt) &&
@@ -6600,8 +6600,8 @@ void painter::keys()
 
     // Ctrl+.: the cursor to the range's next corner, clockwise - the
     // range kept, from the corner across from it
-    if ( (ctrl) &&
-         (!alt) &&
+    if ( (ctrl)  &&
+         (!alt)  &&
          (ImGui::IsKeyPressed(ImGuiKey_Period, false)) )
     {
         const int      top    = std::min(from.row, to.row);
@@ -6716,8 +6716,8 @@ void painter::next_sheet(
         const std::string name(_window->Name);
         const std::size_t key = name.rfind("###doc");
 
-        if ( (key == std::string::npos) ||
-             (key + 6 >= name.size()) ||
+        if ( (key == std::string::npos)  ||
+             (key + 6 >= name.size())    ||
              (name.find_first_not_of("0123456789", key + 6) !=
               std::string::npos) )
         {
@@ -6727,8 +6727,8 @@ void painter::next_sheet(
         return std::atoi(name.c_str() + key + 6);
     };
 
-    if ( (host != nullptr)                 &&
-         (host->DockNode != nullptr)       &&
+    if ( (host != nullptr)            &&
+         (host->DockNode != nullptr)  &&
          (host->DockNode->TabBar != nullptr) )
     {
         const ImGuiTabBar* bar    = host->DockNode->TabBar;
@@ -7199,11 +7199,11 @@ void painter::run()
 
         edge_hot     = under.edge;
         boundary_hot = under.boundary;
-        add_hot      = ( (under.row >= 0)                                 &&
+        add_hot      = ( (under.row >= 0)   &&
                          (l.rows[static_cast<std::size_t>(under.row)].kind ==
-                          shown::add)                                     &&
-                         (under.name)                                     &&
-                         (under.edge == 0)                                &&
+                          shown::add)       &&
+                         (under.name)       &&
+                         (under.edge == 0)  &&
                          (mouse.x < add_end()) );
         button_hot   = under.by;
     }
@@ -7284,8 +7284,8 @@ void painter::run()
     {
         const float top = row_y(i);
 
-        if ( (text_row(l.rows[i]))      &&
-             (top + l.row_h >= rows_top) &&
+        if ( (text_row(l.rows[i]))        &&
+             (top + l.row_h >= rows_top)  &&
              (top <= view_max.y) )
         {
             row_note(i, l.rows[i]);
@@ -7481,22 +7481,22 @@ grid_point grid_spot(
                           (from + to) * 0.5f };
     }
     else if ( ( (_part == "cell") ||
-                (_part == "special.cell") ) &&
-              (index >= 0)      &&
+                (_part == "special.cell") )  &&
+              (index >= 0)                   &&
               (holding != nullptr) )
     {
         out = grid_point{ true, cells + holding->x + holding->w * 0.5f,
                           middle };
     }
-    else if ( (_part == "band")       &&
-              (holding != nullptr)    &&
+    else if ( (_part == "band")     &&
+              (holding != nullptr)  &&
               (seen.band_h > 0.0f) )
     {
         out = grid_point{ true, cells + holding->x + holding->w * 0.5f,
                           seen.view_min.y + seen.band_h * 0.5f };
     }
-    else if ( (_part == "boundary")   &&
-              (holding != nullptr)    &&
+    else if ( (_part == "boundary")  &&
+              (holding != nullptr)   &&
               (seen.ruler_h > 0.0f) )
     {
         out = grid_point{ true, cells + holding->x + holding->w,
@@ -7534,8 +7534,8 @@ grid_point grid_spot(
     {
         out = grid_point{ true, seen.view_min.x + seen.room, first };
     }
-    else if ( (_part == "child") &&
-              (seen.child >= 0) &&
+    else if ( (_part == "child")  &&
+              (seen.child >= 0)   &&
               (seen.name_w > 0.0f) )
     {
         out = grid_point{ true,
@@ -7544,8 +7544,8 @@ grid_point grid_spot(
                               (static_cast<float>(seen.child) + 0.5f) *
                                   seen.row_h };
     }
-    else if ( (_part == "add") &&
-              (seen.add >= 0) &&
+    else if ( (_part == "add")  &&
+              (seen.add >= 0)   &&
               (seen.name_w > 0.0f) )
     {
         out = grid_point{ true,
@@ -7630,8 +7630,8 @@ grid_text grid_special(
 
     for (std::size_t i = 0; i < seen.specials.size(); ++i)
     {
-        if ( (_special != 0)              &&
-             (seen.specials[i] == _special) &&
+        if ( (_special != 0)                 &&
+             (seen.specials[i] == _special)  &&
              (i < seen.labels.size()) )
         {
             out.found = true;
@@ -7656,9 +7656,9 @@ grid_text grid_written(
 
     for (std::size_t i = 0; i < seen.ids.size(); ++i)
     {
-        if ( (_row != 0)                 &&
-             (seen.ids[i] == _row)       &&
-             (i < seen.labels.size())    &&
+        if ( (_row != 0)               &&
+             (seen.ids[i] == _row)     &&
+             (i < seen.labels.size())  &&
              (!seen.labels[i].empty()) )
         {
             out.found = true;

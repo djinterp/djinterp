@@ -160,8 +160,8 @@ d_tests_options_key_from_string_invalid(
     bool result = true;
 
     // test 1: non-existent key
-    enum dj_test_config_key key = d_test_options_key_from_string(
-        "this-key-does-not-exist");
+    enum dj_test_config_key key =
+        d_test_options_key_from_string("this-key-does-not-exist");
 
     result = D_TEST_CHECK_MSG(_suite,
                               "key_from_string_nonexistent",

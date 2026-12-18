@@ -788,9 +788,9 @@ d_pdf_table_options_init(void)
     options.column_count  = 0u;
     options.padding       = 4.0;
     options.row_height    = 18.0;
-    options.body_style    = d_pdf_canvas_style_for(
-        d_pdf_make_font((int32_t)D_PDF_FONT_HELVETICA,
-                        10.0));
+    options.body_style    =
+        d_pdf_canvas_style_for(d_pdf_make_font((int32_t)D_PDF_FONT_HELVETICA,
+                                               10.0));
     options.header_style  = d_pdf_canvas_style_for(
         d_pdf_make_font((int32_t)D_PDF_FONT_HELVETICA_BOLD,
                         10.0));
@@ -1686,8 +1686,8 @@ d_pdf_canvas_band(
 
     if (!d_internal_pdf_canvas_begin(_canvas,
                                      ( (_text != NULL) ||
-                                       (_length == 0u) ) &&
-                                     (_fill != NULL) &&
+                                       (_length == 0u) )  &&
+                                     (_fill != NULL)      &&
                                      (_style != NULL)))
     {
         return 0;
@@ -1724,13 +1724,12 @@ d_pdf_canvas_band(
     {
         top   = _canvas->cursor_y;
         paint = d_internal_pdf_canvas_filled(*_fill);
-        ok    = d_internal_pdf_canvas_rect(
-            _canvas,
-            d_pdf_make_rect(_canvas->margin_left,
-                            top - height,
-                            content,
-                            height),
-            &paint);
+        ok    = d_internal_pdf_canvas_rect(_canvas,
+                                           d_pdf_make_rect(_canvas->margin_left,
+                                                           top - height,
+                                                           content,
+                                                           height),
+                                           &paint);
     }
 
     if (ok)
@@ -2050,11 +2049,10 @@ d_internal_pdf_canvas_cell(
     const struct dj_pdf_table_options* _options
 )
 {
-    const struct dj_pdf_rect box =
-        d_pdf_make_rect(_x,
-                        _bottom,
-                        _width,
-                        _options->row_height);
+    const struct dj_pdf_rect box = d_pdf_make_rect(_x,
+                                                   _bottom,
+                                                   _width,
+                                                   _options->row_height);
     struct dj_pdf_canvas_style cell_style = *_style;
     struct dj_pdf_paint        paint;  // filled for each shape
 
@@ -2227,8 +2225,8 @@ d_pdf_canvas_table(
 
     if (!d_internal_pdf_canvas_begin(_canvas,
                                      ( (_rows != NULL) ||
-                                       (_row_count == 0u) ) &&
-                                     (_options != NULL) &&
+                                       (_row_count == 0u) )  &&
+                                     (_options != NULL)      &&
                                      ( (_options->column_widths != NULL) ||
                                        (_options->column_count == 0u) )))
     {

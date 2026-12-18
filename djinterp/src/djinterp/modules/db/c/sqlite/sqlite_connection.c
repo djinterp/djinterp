@@ -197,14 +197,14 @@ int d_sqlite_open_with(
     }
 
     // parameter validation: the arguments, then the flags
-    if ( (!_path)                                          ||
-         (!_db)                                            ||
-         ((_flags & ~known) != 0u)                         ||
-         ( (access != D_SQLITE_OPEN_READONLY)  &&
-           (access != D_SQLITE_OPEN_READWRITE) &&
+    if ( (!_path)                                ||
+         (!_db)                                  ||
+         ((_flags & ~known) != 0u)               ||
+         ( (access != D_SQLITE_OPEN_READONLY)   &&
+           (access != D_SQLITE_OPEN_READWRITE)  &&
            (access != (D_SQLITE_OPEN_READWRITE |
-                       D_SQLITE_OPEN_CREATE)) )            ||
-         ((_flags & mutex) == mutex)                       ||
+                       D_SQLITE_OPEN_CREATE)) )  ||
+         ((_flags & mutex) == mutex)             ||
          ((_flags & cache) == cache) )
     {
         return SQLITE_MISUSE;
@@ -459,8 +459,8 @@ int d_sqlite_load_extension(
 #endif  // SQLITE_DBCONFIG_ENABLE_LOAD_EXTENSION
 
     // SQLite's words, in memory d_db_free releases
-    if ( (result != SQLITE_OK) &&
-         (error)               &&
+    if ( (result != SQLITE_OK)  &&
+         (error)                &&
          (_message) )
     {
         const size_t length = strlen(error);

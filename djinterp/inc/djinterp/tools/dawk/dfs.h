@@ -28,7 +28,7 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header. The system's environment header,
+*   None: no knob of its own changes it. The system's environment header,
 * through D_ENV_IS_OS_WINDOWS, chooses the Windows answers over the POSIX ones
 * when it is built.
 *
@@ -36,7 +36,7 @@
 * path:      /inc/djinterp/tools/dawk/dfs.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

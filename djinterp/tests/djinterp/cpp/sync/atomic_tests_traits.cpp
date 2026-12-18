@@ -126,9 +126,9 @@ bool tests_atomic_size_noncopyable()
                   "DAtomicSize must not be move-assignable");
 
     const bool ok =
-        !std::is_copy_constructible<DAtomicSize>::value &&
-        !std::is_copy_assignable<DAtomicSize>::value    &&
-        !std::is_move_constructible<DAtomicSize>::value &&
+        !std::is_copy_constructible<DAtomicSize>::value  &&
+        !std::is_copy_assignable<DAtomicSize>::value     &&
+        !std::is_move_constructible<DAtomicSize>::value  &&
         !std::is_move_assignable<DAtomicSize>::value;
     D_AT_CHECK(ok);
 
@@ -143,9 +143,9 @@ bool tests_atomic_version_noncopyable()
     static_assert(!std::is_move_assignable<DAtomicVersion>::value,    "");
 
     const bool ok =
-        !std::is_copy_constructible<DAtomicVersion>::value &&
-        !std::is_copy_assignable<DAtomicVersion>::value    &&
-        !std::is_move_constructible<DAtomicVersion>::value &&
+        !std::is_copy_constructible<DAtomicVersion>::value  &&
+        !std::is_copy_assignable<DAtomicVersion>::value     &&
+        !std::is_move_constructible<DAtomicVersion>::value  &&
         !std::is_move_assignable<DAtomicVersion>::value;
     D_AT_CHECK(ok);
 
@@ -160,9 +160,9 @@ bool tests_flag_guard_noncopyable()
     static_assert(!std::is_move_assignable<DAtomicFlagGuard>::value,    "");
 
     const bool ok =
-        !std::is_copy_constructible<DAtomicFlagGuard>::value &&
-        !std::is_copy_assignable<DAtomicFlagGuard>::value    &&
-        !std::is_move_constructible<DAtomicFlagGuard>::value &&
+        !std::is_copy_constructible<DAtomicFlagGuard>::value  &&
+        !std::is_copy_assignable<DAtomicFlagGuard>::value     &&
+        !std::is_move_constructible<DAtomicFlagGuard>::value  &&
         !std::is_move_assignable<DAtomicFlagGuard>::value;
     D_AT_CHECK(ok);
 
@@ -179,9 +179,9 @@ bool tests_stamped_ptr_noncopyable()
     static_assert(!std::is_move_assignable<sp_t>::value,    "");
 
     const bool ok =
-        !std::is_copy_constructible<sp_t>::value &&
-        !std::is_copy_assignable<sp_t>::value    &&
-        !std::is_move_constructible<sp_t>::value &&
+        !std::is_copy_constructible<sp_t>::value  &&
+        !std::is_copy_assignable<sp_t>::value     &&
+        !std::is_move_constructible<sp_t>::value  &&
         !std::is_move_assignable<sp_t>::value;
     D_AT_CHECK(ok);
 
@@ -228,16 +228,15 @@ bool tests_atomic_size_noexcept()
     static_assert(noexcept(s.compare_exchange_strong(e, 1)),   "");
     static_assert(noexcept(static_cast<std::size_t>(s)),       "");
 
-    const bool ok =
-        noexcept(s.load())                        &&
-        noexcept(s.store(1))                      &&
-        noexcept(s.fetch_add(1))                  &&
-        noexcept(s.fetch_sub(1))                  &&
-        noexcept(s.increment())                   &&
-        noexcept(s.decrement())                   &&
-        noexcept(s.compare_exchange_weak(e, 1))   &&
-        noexcept(s.compare_exchange_strong(e, 1)) &&
-        noexcept(static_cast<std::size_t>(s));
+    const bool ok = noexcept(s.load())                         &&
+                    noexcept(s.store(1))                       &&
+                    noexcept(s.fetch_add(1))                   &&
+                    noexcept(s.fetch_sub(1))                   &&
+                    noexcept(s.increment())                    &&
+                    noexcept(s.decrement())                    &&
+                    noexcept(s.compare_exchange_weak(e, 1))    &&
+                    noexcept(s.compare_exchange_strong(e, 1))  &&
+                    noexcept(static_cast<std::size_t>(s));
     D_AT_CHECK(ok);
 
     return true;
@@ -258,14 +257,13 @@ bool tests_atomic_version_noexcept()
     static_assert(noexcept(v.compare_exchange_strong(e, 1)),    "");
     static_assert(noexcept(static_cast<std::uint64_t>(v)),      "");
 
-    const bool ok =
-        noexcept(v.load())                        &&
-        noexcept(v.store(1))                      &&
-        noexcept(v.fetch_add(1))                  &&
-        noexcept(v.bump())                        &&
-        noexcept(v.compare_exchange_weak(e, 1))   &&
-        noexcept(v.compare_exchange_strong(e, 1)) &&
-        noexcept(static_cast<std::uint64_t>(v));
+    const bool ok = noexcept(v.load())                         &&
+                    noexcept(v.store(1))                       &&
+                    noexcept(v.fetch_add(1))                   &&
+                    noexcept(v.bump())                         &&
+                    noexcept(v.compare_exchange_weak(e, 1))    &&
+                    noexcept(v.compare_exchange_strong(e, 1))  &&
+                    noexcept(static_cast<std::uint64_t>(v));
     D_AT_CHECK(ok);
 
     return true;

@@ -28,9 +28,9 @@ bool tests_tree_default_construct_is_empty()
 {
     DTestTree<DBasicTest> t;
 
-    return ( (t.size()         == 0)       &&
-             (t.empty()        == true)    &&
-             (t.root()         == nullptr) &&
+    return ( (t.size()         == 0)        &&
+             (t.empty()        == true)     &&
+             (t.root()         == nullptr)  &&
              (t.kinds().size() == 0) );
 }
 
@@ -58,8 +58,7 @@ bool tests_tree_construct_from_kinds()
 
     // the kinds must be in force: interior parent (id 10, rank 5) admits a
     // rank-1 child (id 20)
-    DTestTree<DBasicTest>::node_type* p =
-        t.add_root(make_test(10, true));
+    DTestTree<DBasicTest>::node_type* p = t.add_root(make_test(10, true));
     DTestTree<DBasicTest>::node_type* c =
         t.append_child(p, make_test(20, true));
 
@@ -93,9 +92,9 @@ bool tests_tree_construct_from_kinds_and_forest()
 
     DTestTree<DBasicTest> t(std::move(ks), std::move(f));
 
-    return ( (t.kinds().size() == 1)       &&
-             (t.size()         == 2)       &&
-             (t.root()         != nullptr) &&
+    return ( (t.kinds().size() == 1)        &&
+             (t.size()         == 2)        &&
+             (t.root()         != nullptr)  &&
              (t.count_passed() == 2) );
 }
 

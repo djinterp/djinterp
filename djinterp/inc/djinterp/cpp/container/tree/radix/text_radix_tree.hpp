@@ -52,13 +52,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it; below C++14 it is empty.
+*   None: no knob of its own changes it. Below C++14 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/tree/radix/text_radix_tree.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.29
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -1814,8 +1814,7 @@ private:
         // before the tree changes: a fixed tree that is full throws bad_alloc
         // from the second allocation, and the tree must still be the tree it
         // was, every node compressed and none of the slab lost.
-        node_type* lower  =
-            m_allocate_node(lower_edge, _node->m_is_terminal);
+        node_type* lower  = m_allocate_node(lower_edge, _node->m_is_terminal);
         node_type* branch = nullptr;
 
 #if (D_ENV_CPP98_HAS_EXCEPTION == 1)
@@ -1990,8 +1989,7 @@ private:
                 rest.data() + r.m_common_len,
                 rest.size() - r.m_common_len);
 
-            node_type* target =
-                m_split_edge(child, r.m_common_len, tail);
+            node_type* target = m_split_edge(child, r.m_common_len, tail);
 
             if (target->m_terminal.m_present)
             {
@@ -2158,8 +2156,8 @@ private:
         bool             _is_root
     ) const D_NOEXCEPT
     {
-        if (!_is_root &&
-            !_node->m_terminal.m_present &&
+        if (!_is_root                     &&
+            !_node->m_terminal.m_present  &&
             _node->child_count() < 2u)
         {
             return false;   // a chain that should have been collapsed

@@ -29,13 +29,13 @@
 *
 * OPTIONS
 * -------
-*   None: nothing in this header is chosen at run time; every operation is one
+*   None: nothing in this header is chosen at run time. Every operation is one
 * way, on integers.
 *
 * CONFIGURATION
 * -------------
-*   None of its own. It compiles as C, and as C++ from ISO strict C++98; its
-* functions are constant expressions from C++14 (the root's
+*   None: no knob of its own changes it. It compiles as C, and as C++ from ISO
+* strict C++98; its functions are constant expressions from C++14 (the root's
 * D_CONSTEXPR_CPP14_INLINE), and give the same bits wherever they compile, the
 * 32-bit x87 among them.
 *

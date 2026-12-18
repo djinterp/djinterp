@@ -182,8 +182,8 @@ d_internal_db_rows_bytes(
     };
 
     // the bytes, their terminator, and the record that finds them
-    if ( (!d_internal_db_buffer_append(&_rows->text, _bytes, _size))   ||
-         (!d_internal_db_buffer_append(&_rows->text, &terminator, 1u)) ||
+    if ( (!d_internal_db_buffer_append(&_rows->text, _bytes, _size))    ||
+         (!d_internal_db_buffer_append(&_rows->text, &terminator, 1u))  ||
          (!d_internal_db_rows_add(_rows, &record)) )
     {
         _rows->text.length = length_before;
@@ -364,9 +364,9 @@ size_t d_internal_db_locale_point(
     const int written = snprintf(probe, sizeof(probe), "%.1f", 0.5);
 
     // "0", the point, "5": any other shape keeps SQL's point
-    if ( (written < 3)                                       ||
-         ((size_t)written > (D_INTERNAL_DB_POINT_ROOM + 1u)) ||
-         (probe[0] != '0')                                   ||
+    if ( (written < 3)                                        ||
+         ((size_t)written > (D_INTERNAL_DB_POINT_ROOM + 1u))  ||
+         (probe[0] != '0')                                    ||
          (probe[written - 1] != '5') )
     {
         memcpy(_point, ".", 2u);
@@ -412,8 +412,8 @@ bool d_internal_db_append_number(
     const size_t before = (size_t)(found - _text);
 
     // the digits before the point, SQL's point, and the rest
-    return ( (d_internal_db_buffer_append(_out, _text, before)) &&
-             (d_internal_db_buffer_append(_out, ".", 1u))      &&
+    return ( (d_internal_db_buffer_append(_out, _text, before))  &&
+             (d_internal_db_buffer_append(_out, ".", 1u))        &&
              (d_internal_db_buffer_append(_out,
                                           found + point_length,
                                           _length - before - point_length)) );
@@ -717,9 +717,9 @@ d_internal_db_format_conversion(
     }
 
     // a modifier only the integers take
-    if ( (length != D_INTERNAL_DB_LENGTH_NONE) &&
-         (conversion != 'd')                   &&
-         (conversion != 'i')                   &&
+    if ( (length != D_INTERNAL_DB_LENGTH_NONE)  &&
+         (conversion != 'd')                    &&
+         (conversion != 'i')                    &&
          (conversion != 'u') )
     {
         return D_INTERNAL_DB_FORMAT_BAD;
@@ -892,8 +892,8 @@ bool d_internal_db_is_number(
     }
 
     // an exponent, for a real number with digits: a sign, then digits
-    if ( (_real)        &&
-         (digits != 0u) &&
+    if ( (_real)         &&
+         (digits != 0u)  &&
          ( (*at == 'e') ||
            (*at == 'E') ) )
     {
@@ -1281,14 +1281,14 @@ bool d_internal_db_columns_add(
     // store the three strings, then the record that finds them
     if ( (!d_internal_db_buffer_add_text(&_columns->text,
                                          _column->name,
-                                         &record.name))                 ||
+                                         &record.name))         ||
          (!d_internal_db_buffer_add_text(&_columns->text,
                                          (_column->type) ? _column->type
                                                          : "",
-                                         &record.type))                 ||
+                                         &record.type))         ||
          (!d_internal_db_buffer_add_text(&_columns->text,
                                          _column->default_sql,
-                                         &record.default_sql))          ||
+                                         &record.default_sql))  ||
          (!d_internal_db_buffer_append(&_columns->records,
                                        &record,
                                        sizeof(record))) )
@@ -1410,10 +1410,10 @@ d_internal_db_rows_column(
     // store the two strings, then the record that finds them
     if ( (!d_internal_db_buffer_add_text(&_rows->text,
                                          (_name) ? _name : "",
-                                         &record.name))               ||
+                                         &record.name))       ||
          (!d_internal_db_buffer_add_text(&_rows->text,
                                          (_type_name) ? _type_name : "",
-                                         &record.type_name))          ||
+                                         &record.type_name))  ||
          (!d_internal_db_buffer_append(&_rows->columns,
                                        &record,
                                        sizeof(record))) )
@@ -1904,8 +1904,8 @@ size_t d_internal_db_key_column(
             return i;
         }
 
-        if ( (!placed) &&
-             ((_columns[i].flags & D_DB_COLUMN_PRIMARY_KEY) != 0u) &&
+        if ( (!placed)                                              &&
+             ((_columns[i].flags & D_DB_COLUMN_PRIMARY_KEY) != 0u)  &&
              (++seen == _place) )
         {
             return i;
@@ -1931,13 +1931,13 @@ struct dj_internal_db_sqlstate_kind
     enum dj_db_vendor_kind kind;      // the kind
 };
 
-// d_internal_db_sqlstate_conditions
+// dj_internal_db_sqlstate_conditions
 //   table: the conditions that sort apart from their class - class 42 is
 // both syntax and access rules, and holds every undefined and duplicate
 // object; MariaDB's own subclass of 42, 42S, names tables, columns and
 // indexes not found or already there.
 static const struct dj_internal_db_sqlstate_kind
-d_internal_db_sqlstate_conditions[] =
+dj_internal_db_sqlstate_conditions[] =
 {
     { "42501", D_DB_VENDOR_KIND_DENIED },       // insufficient privilege
     { "42P01", D_DB_VENDOR_KIND_NOT_FOUND },    // undefined table
@@ -1966,10 +1966,10 @@ d_internal_db_sqlstate_conditions[] =
     { "57014", D_DB_VENDOR_KIND_BUSY }          // query canceled
 };
 
-// d_internal_db_sqlstate_classes
+// dj_internal_db_sqlstate_classes
 //   table: each class, by its first two characters, and its kind.
 static const struct dj_internal_db_sqlstate_kind
-d_internal_db_sqlstate_classes[] =
+dj_internal_db_sqlstate_classes[] =
 {
     { "00", D_DB_VENDOR_KIND_NONE },         // success
     { "01", D_DB_VENDOR_KIND_NONE },         // warning
@@ -2015,8 +2015,8 @@ d_internal_db_sqlstate_classes[] =
 /*
 d_internal_db_kind_of_sqlstate
   The conditions first, where one sorts apart from its class
-(d_internal_db_sqlstate_conditions), then the class
-(d_internal_db_sqlstate_classes). Each table is searched in order; they are
+(dj_internal_db_sqlstate_conditions), then the class
+(dj_internal_db_sqlstate_classes). Each table is searched in order; they are
 short.
 */
 enum dj_db_vendor_kind
@@ -2024,10 +2024,10 @@ d_internal_db_kind_of_sqlstate(
     const char* _sqlstate
 )
 {
-    const size_t conditions = sizeof(d_internal_db_sqlstate_conditions) /
-                              sizeof(d_internal_db_sqlstate_conditions[0]);
-    const size_t classes    = sizeof(d_internal_db_sqlstate_classes) /
-                              sizeof(d_internal_db_sqlstate_classes[0]);
+    const size_t conditions = sizeof(dj_internal_db_sqlstate_conditions) /
+                              sizeof(dj_internal_db_sqlstate_conditions[0]);
+    const size_t classes    = sizeof(dj_internal_db_sqlstate_classes) /
+                              sizeof(dj_internal_db_sqlstate_classes[0]);
 
     // five characters, or none to sort
     if ( (!_sqlstate) ||
@@ -2039,20 +2039,20 @@ d_internal_db_kind_of_sqlstate(
     for (size_t i = 0u; i < conditions; ++i)
     {
         if (memcmp(_sqlstate,
-                   d_internal_db_sqlstate_conditions[i].state,
+                   dj_internal_db_sqlstate_conditions[i].state,
                    5u) == 0)
         {
-            return d_internal_db_sqlstate_conditions[i].kind;
+            return dj_internal_db_sqlstate_conditions[i].kind;
         }
     }
 
     for (size_t i = 0u; i < classes; ++i)
     {
         if (memcmp(_sqlstate,
-                   d_internal_db_sqlstate_classes[i].state,
+                   dj_internal_db_sqlstate_classes[i].state,
                    2u) == 0)
         {
-            return d_internal_db_sqlstate_classes[i].kind;
+            return dj_internal_db_sqlstate_classes[i].kind;
         }
     }
 

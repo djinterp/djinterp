@@ -18,12 +18,13 @@
 *
 * OPTIONS
 * -------
-*   None of its own: a lens reads the config it is given.
+*   None: nothing in this header is chosen at run time. A lens reads the config
+* it is given.
 *
 * CONFIGURATION
 * -------------
-*   None of its own: no knob or macro changes it. Below C++17 the file is empty
-* rather than an error (D_ENV_LANG_IS_CPP17_OR_HIGHER), as every header of
+*   None: no knob of its own changes it. Below C++17 the file is empty rather
+* than an error (D_ENV_LANG_IS_CPP17_OR_HIGHER), as every header of
 * djinterp::ui's is, though the module's own floor is C++11: the FLOOR note
 * below says why.
 *
@@ -31,7 +32,7 @@
 * path:      /inc/djinterp/tools/ui/lens.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.18
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 #ifndef DJINTERP_TOOLS_UI_LENS_HPP
@@ -85,8 +86,7 @@ public:
      *
      * @return the mode.
      */
-    D_NODISCARD
-    virtual
+    D_NODISCARD virtual
     DLensMode mode() const = 0;
 
     /**
@@ -97,8 +97,7 @@ public:
      * @param[in] _frame   the frame, from 0.
      * @return the scene, or the reason it could not be built.
      */
-    D_NODISCARD
-    virtual
+    D_NODISCARD virtual
     result<DScene, DLensError> build(
         const DStateSource& _state,
         const DConfig&      _config,

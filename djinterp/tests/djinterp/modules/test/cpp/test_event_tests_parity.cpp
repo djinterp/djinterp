@@ -45,9 +45,9 @@ bool test_event_parity_same_(
     const char* c_name   = d_test_event_kind_name(_kind);
     const char* cpp_name = _Tag::name();
 
-    return ( (c_name != nullptr) &&
-             (cpp_name != nullptr) &&
-             (std::strcmp(c_name, cpp_name) == 0) &&
+    return ( (c_name != nullptr)                   &&
+             (cpp_name != nullptr)                 &&
+             (std::strcmp(c_name, cpp_name) == 0)  &&
              (d_event_key_of_name(c_name) == d_event_key_of_name(cpp_name)) );
 }
 
@@ -60,8 +60,8 @@ bool test_event_parity_is_test_name_(
 {
     std::size_t i = 0;
 
-    if ( (_name == nullptr) ||
-         (std::strncmp(_name, "test.", 5) != 0) ||
+    if ( (_name == nullptr)                      ||
+         (std::strncmp(_name, "test.", 5) != 0)  ||
          (_name[5] == '\0') )
     {
         return false;
@@ -71,8 +71,8 @@ bool test_event_parity_is_test_name_(
     {
         const char c = _name[i];
 
-        if (!( ((c >= 'a') && (c <= 'z')) ||
-               ((c >= '0') && (c <= '9')) ||
+        if (!( ((c >= 'a') && (c <= 'z'))  ||
+               ((c >= '0') && (c <= '9'))  ||
                (c == '_') ))
         {
             return false;

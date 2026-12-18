@@ -26,14 +26,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header. The PDF writer's own knobs
-* (cfg_pdf.h) choose its compression, as they do for the C++.
+*   None: no knob of its own changes it. The PDF writer's own knobs (cfg_pdf.h)
+* choose its compression, as they do for the C++.
 *
 *
 * path:      /inc/djinterp/modules/test/c/output/test_report_pdf.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.13
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

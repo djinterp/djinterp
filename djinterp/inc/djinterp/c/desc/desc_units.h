@@ -203,9 +203,9 @@ D_EXTERN_C_BEGIN
 //   macro: D_DESC_BUILT's test, on a ring's and a layer's numbers.
 // A macro, so that #if can read it.
 #define D_INTERNAL_DESC_BUILT(ring, layer)                                     \
-    ( (D_CFG_DESC_ENABLED != 0) &&                                             \
-      (D_CFG_DESC_UNITS != 0) &&                                               \
-      ((ring) <= D_CFG_DESC_RING_MAX) &&                                       \
+    ( (D_CFG_DESC_ENABLED != 0)        &&                                      \
+      (D_CFG_DESC_UNITS != 0)          &&                                      \
+      ((ring) <= D_CFG_DESC_RING_MAX)  &&                                      \
       ((((D_CFG_DESC_LAYERS_BUILT) >> (layer)) & 1) != 0) )
 
 // D_INTERNAL_DESC_RING_NAME

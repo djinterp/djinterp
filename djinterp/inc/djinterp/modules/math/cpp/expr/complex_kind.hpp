@@ -95,14 +95,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own: it compiles from C++11, as the run-time language does, and
-* is empty below it.
+*   None: no knob of its own changes it. It compiles from C++11, as the run-time
+* language does, and is empty below it.
 *
 *
 * path:      /inc/djinterp/modules/math/cpp/expr/complex_kind.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.31
-*                                                            revised: 2026.11.29
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -244,8 +244,8 @@ NS_INTERNAL
         const dj_math_value& _x
     )
     {
-        return ( (_x.kind == D_MATH_VALUE_BOXED) &&
-                 (_x.type != D_NULLPTR) &&
+        return ( (_x.kind == D_MATH_VALUE_BOXED)  &&
+                 (_x.type != D_NULLPTR)           &&
                  (_x.type->rank == expr_complex_rank) );
     }
 
@@ -342,8 +342,8 @@ NS_INTERNAL
                     break;
             }
         }
-        else if ( (_x.kind == D_MATH_VALUE_FLOAT)  ||
-                  (_x.kind == D_MATH_VALUE_DOUBLE) ||
+        else if ( (_x.kind == D_MATH_VALUE_FLOAT)   ||
+                  (_x.kind == D_MATH_VALUE_DOUBLE)  ||
                   (_x.kind == D_MATH_VALUE_LONG_DOUBLE) )
         {
             return _x.kind;
@@ -841,9 +841,9 @@ NS_INTERNAL
         // exact 0 a pole, as the dividend is no 0
         if (!_b.complex)
         {
-            if ( (_a.re.is_exact()) &&
-                 (_a.im.is_exact()) &&
-                 (c.is_exact()) &&
+            if ( (_a.re.is_exact())  &&
+                 (_a.im.is_exact())  &&
+                 (c.is_exact())      &&
                  (d_math_value_cmp(c.c_value(),
                                    d_math_value_from_int(0)) ==
                       D_MATH_VALUE_EQUAL) )
@@ -1187,8 +1187,8 @@ NS_INTERNAL
     {
         const expr_complex_box& box = expr_complex_box_of(_x);
 
-        return ( (box.storage == expr_complex_storage::values) &&
-                 (box.re.is_exact()) &&
+        return ( (box.storage == expr_complex_storage::values)  &&
+                 (box.re.is_exact())                            &&
                  (box.im.is_exact()) );
     }
 
@@ -1268,8 +1268,8 @@ NS_INTERNAL
         const value& _x
     )
     {
-        return ( (_x.is_number()) &&
-                 (!expr_is_complex(_x)) &&
+        return ( (_x.is_number())        &&
+                 (!expr_is_complex(_x))  &&
                  (!expr_complex_beyond(_x)) );
     }
 

@@ -38,12 +38,12 @@
 *
 * OPTIONS
 * -------
-*   None.
+*   None: nothing in this header is chosen at run time.
 *
 * CONFIGURATION
 * -------------
-*   None. The header needs a 64-bit integer: where re_std has none
-* (RE_STD_HAS_INT64 is 0), it declares nothing.
+*   None: no knob of its own changes it. The header needs a 64-bit integer:
+* where re_std has none (RE_STD_HAS_INT64 is 0), it declares nothing.
 *
 *
 * path:      /inc/djinterp/c/util/dvalue.h

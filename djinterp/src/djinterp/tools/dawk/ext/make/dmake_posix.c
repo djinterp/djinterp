@@ -292,10 +292,10 @@ d_internal_command(
 
     // the flags after the tab
     while ( (flags < _comment) &&
-            ( (text[flags] == '@') ||
-              (text[flags] == '-') ||
-              (text[flags] == '+') ||
-              (text[flags] == ' ') ||
+            ( (text[flags] == '@')  ||
+              (text[flags] == '-')  ||
+              (text[flags] == '+')  ||
+              (text[flags] == ' ')  ||
               (text[flags] == '\t') ) )
     {
         flags++;
@@ -407,8 +407,8 @@ d_internal_operator(
     const char before = _text[_equal - 1u];
 
     // a table of the operators: `::=` and `:::=`, then `+=`, `?=`, `!=`
-    if ( (before == ':') &&
-         (_equal >= _start + 3u) &&
+    if ( (before == ':')          &&
+         (_equal >= _start + 3u)  &&
          (_text[_equal - 2u] == ':') )
     {
         const bool three = ( (_equal >= _start + 4u) &&
@@ -416,8 +416,8 @@ d_internal_operator(
 
         _out->start = _equal - (three ? 3u : 2u);
     }
-    else if ( (before == '+') ||
-              (before == '?') ||
+    else if ( (before == '+')  ||
+              (before == '?')  ||
               (before == '!') )
     {
         _out->start = _equal - 1u;
@@ -691,10 +691,10 @@ d_internal_line(
     bool         rule  = false;
 
     // an include: its word, then a blank
-    if ( (word < comment) &&
+    if ( (word < comment)   &&
          (memcmp(text + _line->start + minus,
                  "include",
-                 7u) == 0) &&
+                 7u) == 0)  &&
          (d_make_skip_blanks(text,
                              word,
                              comment) > word) )

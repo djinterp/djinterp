@@ -10,7 +10,7 @@
 * path:      /src/djinterp/c/memory/mem_source.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 #include "../../../../inc/djinterp/c/memory/mem_source.h"  // corresponding header
@@ -327,10 +327,10 @@ d_internal_mem_system_max_size(
 
 #endif  // D_INTERNAL_MEM_SOURCE_MAX_SIZE
 
-// d_internal_mem_system_vtable
+// dj_internal_mem_system_vtable
 //   constant: the system source's operation table. One instance for the
 // process, since the source is stateless.
-static const struct dj_mem_source_vtable d_internal_mem_system_vtable =
+static const struct dj_mem_source_vtable dj_internal_mem_system_vtable =
 {
     d_internal_mem_system_allocate,
     d_internal_mem_system_release
@@ -355,7 +355,7 @@ d_mem_source_system(void)
 {
     struct dj_mem_source source;
 
-    source.vtable  = &d_internal_mem_system_vtable;
+    source.vtable  = &dj_internal_mem_system_vtable;
     source.context = NULL;
 
     return source;
@@ -580,8 +580,8 @@ d_internal_mem_buffer_release(
     struct dj_mem_buffer_source* state = (struct dj_mem_buffer_source*)_context;
 
     // pop only when this is exactly the block the bump pointer last vended
-    if ( (state->last_size == _bytes) &&
-         (state->last_size != 0) &&
+    if ( (state->last_size == _bytes)  &&
+         (state->last_size != 0)       &&
          ((char*)_ptr == (state->base + state->last_offset)) )
     {
         state->used      = state->last_offset;

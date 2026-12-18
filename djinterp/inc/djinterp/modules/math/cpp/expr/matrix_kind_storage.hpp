@@ -13,17 +13,18 @@
 *
 * OPTIONS
 * -------
-*   None: nothing here is chosen at run time.
+*   None: nothing in this header is chosen at run time.
 *
 * CONFIGURATION
 * -------------
-*   None of its own: from C++11, as the language is (S237).
+*   None: no knob of its own changes it. It compiles from C++11, as the language
+* is (S237).
 *
 *
 * path:      /inc/djinterp/modules/math/cpp/expr/matrix_kind_storage.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -235,8 +236,8 @@ NS_INTERNAL
         expr_matrix_storage _storage
     ) D_NOEXCEPT
     {
-        return ( ( (_storage == expr_matrix_storage::values) ||
-                   (expr_storage_is_complex(_storage)) ||
+        return ( ( (_storage == expr_matrix_storage::values)  ||
+                   (expr_storage_is_complex(_storage))        ||
                    (expr_storage_is_quaternion(_storage)) )
                      ? _storage
                      : static_cast<expr_matrix_storage>(
@@ -308,8 +309,8 @@ NS_INTERNAL
         const dj_math_value& _x
     )
     {
-        return ( (_x.kind == D_MATH_VALUE_BOXED) &&
-                 (_x.type != D_NULLPTR) &&
+        return ( (_x.kind == D_MATH_VALUE_BOXED)  &&
+                 (_x.type != D_NULLPTR)           &&
                  (_x.type->rank == expr_matrix_rank) );
     }
 
@@ -527,8 +528,8 @@ NS_INTERNAL
     )
     {
         // not two matrices, or two of two shapes
-        if ( (!expr_matrix_held(_a)) ||
-             (!expr_matrix_held(_b)) ||
+        if ( (!expr_matrix_held(_a))  ||
+             (!expr_matrix_held(_b))  ||
              (expr_matrix_box_of(_a).shape != expr_matrix_box_of(_b).shape) )
         {
             return D_MATH_VALUE_UNORDERED;
@@ -920,8 +921,8 @@ NS_INTERNAL
         // a complex number: its parts' type, complex, where they are dense
         if (expr_is_complex(_x))
         {
-            const expr_matrix_storage parts = expr_matrix_kind_storage(
-                expr_complex_type_of(_x.c_value()));
+            const expr_matrix_storage parts =
+                expr_matrix_kind_storage(expr_complex_type_of(_x.c_value()));
 
             return expr_storage_complex_of(parts);
         }
@@ -929,8 +930,8 @@ NS_INTERNAL
         // a quaternion: its parts' type, quaternion, where they are dense
         if (expr_is_quaternion(_x))
         {
-            const expr_matrix_storage parts = expr_matrix_kind_storage(
-                expr_quaternion_type_of(_x.c_value()));
+            const expr_matrix_storage parts =
+                expr_matrix_kind_storage(expr_quaternion_type_of(_x.c_value()));
 
             return expr_storage_quaternion_of(parts);
         }

@@ -321,8 +321,8 @@ d_internal_set_span(
                                               &length);
 
     // a span not there is nothing
-    if ( (_start == D_GIT_TEXT_NONE) ||
-         (_end < _start) ||
+    if ( (_start == D_GIT_TEXT_NONE)  ||
+         (_end < _start)              ||
          (_end > length) )
     {
         return d_awk_value_set_string(_out,
@@ -479,9 +479,9 @@ d_internal_add_path(
     {
         const unsigned char byte = (unsigned char)_path[at];
 
-        plain = ( (byte >= 0x20u) &&
-                  (byte != 0x7fu) &&
-                  (byte != '"') &&
+        plain = ( (byte >= 0x20u)  &&
+                  (byte != 0x7fu)  &&
+                  (byte != '"')    &&
                   (byte != '\\') );
     }
 
@@ -579,8 +579,8 @@ d_internal_slot_of(
     const size_t handle = d_internal_index(_handle);
 
     // a handle in the list, to something not closed
-    if ( (handle == 0u) ||
-         (handle > _host->slot_count) ||
+    if ( (handle == 0u)                ||
+         (handle > _host->slot_count)  ||
          ( (!_host->slots[handle - 1u].doc) &&
            (!_host->slots[handle - 1u].repo) ) )
     {
@@ -765,8 +765,8 @@ d_internal_record(
     const size_t             index = d_internal_index(_index);
 
     // a file, and a record of it
-    if ( (!doc) ||
-         (index == 0u) ||
+    if ( (!doc)         ||
+         (index == 0u)  ||
          (index > _count(d_git_doc_records(doc))) )
     {
         // a file there, and no such record
@@ -1824,8 +1824,8 @@ d_internal_change_line(
                                      : lines;
 
     // a file, and a line of it - or, to insert, the place past its last
-    if ( (!doc) ||
-         (index == 0u) ||
+    if ( (!doc)         ||
+         (index == 0u)  ||
          (index > most) )
     {
         return d_internal_fail(_host,
@@ -2229,8 +2229,8 @@ d_internal_git_state(
                                                 : NULL;
 
     // a file, a pattern of it, and a state of the pattern
-    if ( (!text) ||
-         (nth == 0u) ||
+    if ( (!text)      ||
+         (nth == 0u)  ||
          (nth > text->patterns[index].attribute_count) )
     {
         return d_internal_fail(host,
@@ -3345,8 +3345,8 @@ d_internal_change_entry(
                                                        _args[1],
                                                        d_internal_entries_of,
                                                        &index);
-    char* const              value = ( (doc)         &&
-                                       (!_remove)    &&
+    char* const              value = ( (doc)       &&
+                                       (!_remove)  &&
                                        (_count > 2u) )
                                      ? d_internal_copy(_args[2],
                                                        NULL)
@@ -3354,8 +3354,8 @@ d_internal_change_entry(
 
     // a file, an entry of it, and a value copied when one is given
     if ( (!doc)       ||
-         ( (!_remove)    &&
-           (_count > 2u) &&
+         ( (!_remove)     &&
+           (_count > 2u)  &&
            (!value) ) )
     {
         return d_internal_fail(_host,
@@ -4115,11 +4115,11 @@ d_internal_quote(
                                        length);
             break;
         default:
-            ok = ( (text) &&
+            ok = ( (text)                       &&
                    (d_git_text_unquote(&quoted,
                                        text,
                                        length,
-                                       &used)) &&
+                                       &used))  &&
                    (used == length) );
             break;
     }
@@ -4682,10 +4682,10 @@ d_internal_config_path(
         return d_internal_dup((system) ? system : "/etc/gitconfig");
     }
     else if ( (strcmp(_scope,
-                      "worktree") == 0) &&
-              (set) &&
+                      "worktree") == 0)     &&
+              (set)                         &&
               (d_git_text_bool(value,
-                               &worktree)) &&
+                               &worktree))  &&
               (worktree) )
     {
         return d_internal_join(d_git_repo_git_dir(_repo),
@@ -4980,10 +4980,10 @@ d_internal_peel(
                    d_git_object_type_name(_type));
 
     // peeled, and read
-    if ( (read) &&
+    if ( (read)                  &&
          (d_git_repo_rev(_repo,
                          name,
-                         _oid)) &&
+                         _oid))  &&
          (d_git_repo_read(_repo,
                           _oid,
                           _out)) )
@@ -5412,8 +5412,8 @@ d_internal_paragraphs(
 
         // its blanks, to see whether it is a blank line
         while ( (first < stop)                &&
-                ( (_message[first] == ' ')  ||
-                  (_message[first] == '\t') ||
+                ( (_message[first] == ' ')   ||
+                  (_message[first] == '\t')  ||
                   (_message[first] == '\r') ) )
         {
             ++first;
@@ -5450,9 +5450,9 @@ d_internal_paragraphs(
 
     // the blank lines between
     while ( (at < _length)             &&
-            ( (_message[at] == '\n') ||
-              (_message[at] == '\r') ||
-              (_message[at] == ' ')  ||
+            ( (_message[at] == '\n')  ||
+              (_message[at] == '\r')  ||
+              (_message[at] == ' ')   ||
               (_message[at] == '\t') ) )
     {
         ++at;
@@ -5656,16 +5656,16 @@ d_internal_git_commit(
            sizeof(commit));
 
     // a repository, a commit the revision names, a field of it
-    if ( (!repo) ||
+    if ( (!repo)                      ||
          (!d_internal_rev(host,
                           repo,
                           _args[1],
-                          &oid)) ||
+                          &oid))      ||
          (!d_internal_peel(host,
                            repo,
                            &oid,
                            D_GIT_OBJECT_COMMIT,
-                           &object)) ||
+                           &object))  ||
          (!d_git_repo_parse_commit(repo,
                                    &object,
                                    &commit)) )
@@ -5750,16 +5750,16 @@ d_internal_git_tag(
            sizeof(object));
 
     // a repository, a tag the revision names
-    if ( (!repo) ||
+    if ( (!repo)                      ||
          (!d_internal_rev(host,
                           repo,
                           _args[1],
-                          &oid)) ||
+                          &oid))      ||
          (!d_internal_peel(host,
                            repo,
                            &oid,
                            D_GIT_OBJECT_TAG,
-                           &object)) ||
+                           &object))  ||
          (!d_git_repo_parse_tag(repo,
                                 &object,
                                 &tag)) )
@@ -5953,11 +5953,11 @@ d_internal_git_tree(
            sizeof(list));
 
     // a repository, and a tree the revision names
-    if ( (!repo) ||
+    if ( (!repo)                  ||
          (!d_internal_rev(host,
                           repo,
                           _args[1],
-                          &oid)) ||
+                          &oid))  ||
          (!d_internal_peel(host,
                            repo,
                            &oid,
@@ -6117,9 +6117,9 @@ d_internal_git_refs(
            sizeof(list));
 
     // a repository, and its refs
-    if ( (!repo)                   ||
+    if ( (!repo)        ||
          ( (_count > 1u) &&
-           (!prefix) )             ||
+           (!prefix) )  ||
          (!d_git_repo_refs(repo,
                            (prefix) ? prefix : "",
                            &refs)) )
@@ -6295,8 +6295,8 @@ d_internal_symbolic(
     char* const       target = d_git_repo_symbolic(repo,
                                                    (name) ? name
                                                           : "HEAD");
-    const bool        branch = ( (!_ref) &&
-                                 (target) &&
+    const bool        branch = ( (!_ref)   &&
+                                 (target)  &&
                                  (strncmp(target,
                                           "refs/heads/",
                                           11u) == 0) );
@@ -6458,8 +6458,8 @@ d_internal_words(
            (*at != '\0') );)
     {
         // blanks between
-        while ( (*at == ' ')  ||
-                (*at == '\t') ||
+        while ( (*at == ' ')   ||
+                (*at == '\t')  ||
                 (*at == '\n') )
         {
             *at++ = '\0';
@@ -6471,9 +6471,9 @@ d_internal_words(
             (*_out)[count++] = at;
 
             // its bytes
-            while ( (*at != '\0') &&
-                    (*at != ' ')  &&
-                    (*at != '\t') &&
+            while ( (*at != '\0')  &&
+                    (*at != ' ')   &&
+                    (*at != '\t')  &&
                     (*at != '\n') )
             {
                 ++at;
@@ -6540,9 +6540,9 @@ d_internal_git_log(
            sizeof(oids));
 
     // a repository, and the revisions copied and split
-    if ( (!text)                                      ||
+    if ( (!text)      ||
          ( (_count > 3u) &&
-           (!path) )                                  ||
+           (!path) )  ||
          (!d_internal_words(text,
                             &words,
                             &options.revision_count)) )
@@ -6631,11 +6631,11 @@ d_internal_git_merge_base(
            sizeof(oids));
 
     // a repository, and what each revision names
-    if ( (!repo) ||
+    if ( (!repo)                   ||
          (!d_internal_rev(host,
                           repo,
                           _args[1],
-                          &left)) ||
+                          &left))  ||
          (!d_internal_rev(host,
                           repo,
                           _args[2],
@@ -6767,8 +6767,8 @@ d_internal_git_index_entry(
     (void)_capacity;
 
     // a repository, its index, and an entry of it
-    if ( (count == D_GIT_REPO_NONE) ||
-         (index == 0u) ||
+    if ( (count == D_GIT_REPO_NONE)  ||
+         (index == 0u)               ||
          (index > count) )
     {
         return d_internal_fail(host,
@@ -6916,8 +6916,8 @@ d_internal_ignore_of(
     *_out_ignored = false;
 
     // a file that is no ignore file
-    if ( (slot) &&
-         (slot->doc) &&
+    if ( (slot)       &&
+         (slot->doc)  &&
          (d_git_doc_kind(slot->doc) != D_GIT_TEXT_IGNORE) )
     {
         (void)snprintf(_host->error,
@@ -6929,8 +6929,8 @@ d_internal_ignore_of(
     }
 
     // a repository's rules
-    if ( (slot) &&
-         (slot->repo) &&
+    if ( (slot)        &&
+         (slot->repo)  &&
          (d_git_repo_ignored(slot->repo,
                              _path,
                              &match)) )
@@ -7270,9 +7270,9 @@ d_internal_git_attr(
            sizeof(text));
 
     // the arguments copied, and the path's attributes
-    if ( (!path)                              ||
+    if ( (!path)      ||
          ( (_count > 2u) &&
-           (!name) )                          ||
+           (!name) )  ||
          (!d_internal_attributes_of(host,
                                     _args[0],
                                     path,
@@ -7441,8 +7441,8 @@ d_internal_git_status(
            sizeof(list));
 
     // a repository, and options status takes
-    if ( (!repo) ||
-         (!text) ||
+    if ( (!repo)  ||
+         (!text)  ||
          (!d_internal_status_options(text,
                                      &options)) )
     {

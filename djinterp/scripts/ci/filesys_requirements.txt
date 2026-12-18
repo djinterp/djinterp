@@ -1,0 +1,10 @@
+# djinterp: what c/filesys's checks install from pip, at the versions CI
+# installs (the repository's .github/workflows/ci.yml, its filesys job):
+# zig, whose C compiler and C library headers
+# scripts/ci/check_filesys_platforms.sh builds with, and wasmtime, which
+# scripts/ci/wasi_run.py runs WASI programs under. That script's rows record
+# the gates zig's headers give, so a new zig comes in here once every row
+# passes with it (PRINT_GATES=1 prints a row's gates, to record a change).
+#   python3 -m pip install -r scripts/ci/filesys_requirements.txt
+ziglang==0.17.1
+wasmtime==51.0.0

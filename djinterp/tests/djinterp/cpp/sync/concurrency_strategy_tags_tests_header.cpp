@@ -137,10 +137,10 @@ tests_header_has_no_trait_layer_cycle
 */
 bool tests_header_has_no_trait_layer_cycle()
 {
-#if ( defined(DJINTERP_CONCURRENCY_STRATEGY_TRAITS_)           || \
-      defined(DJINTERP_SYNC_CONCURRENCY_STRATEGY_TRAITS_)      || \
-      defined(DJINTERP_CONTAINER_TRAITS_CONCURRENCY_STRATEGY_TRAITS_HPP) || \
-      defined(DJINTERP_CONTAINER_TRAITS_THREADSAFE_CONTAINER_TRAITS_HPP) ||    \
+#if ( defined(DJINTERP_CONCURRENCY_STRATEGY_TRAITS_)                      || \
+      defined(DJINTERP_SYNC_CONCURRENCY_STRATEGY_TRAITS_)                 || \
+      defined(DJINTERP_CONTAINER_TRAITS_CONCURRENCY_STRATEGY_TRAITS_HPP)  || \
+      defined(DJINTERP_CONTAINER_TRAITS_THREADSAFE_CONTAINER_TRAITS_HPP)  ||   \
       defined(DJINTERP_CONTAINER_THREADSAFE_CONTAINER_TRAITS_) )
     const bool acyclic = false;
 #else
@@ -161,12 +161,12 @@ tests_header_defines_no_stray_macros
 */
 bool tests_header_defines_no_stray_macros()
 {
-#if ( defined(DNoneStrategyTag)   || \
-      defined(DLockedStrategyTag) || \
-      defined(DCowStrategyTag)    || \
-      defined(DRcuStrategyTag)    || \
-      defined(DAtomicStrategyTag) || \
-      defined(DHazardStrategyTag) || \
+#if ( defined(DNoneStrategyTag)    || \
+      defined(DLockedStrategyTag)  || \
+      defined(DCowStrategyTag)     || \
+      defined(DRcuStrategyTag)     || \
+      defined(DAtomicStrategyTag)  || \
+      defined(DHazardStrategyTag)  || \
       defined(DHybridStrategyTag) )
     const bool tags_are_types = false;
 #else
@@ -199,17 +199,17 @@ bool tests_entities_live_in_the_djinterp_namespace()
 {
     D_CONSTEXPR bool tags_are_flat =
         ( std::is_same<DNoneStrategyTag,
-                       ::djinterp::DNoneStrategyTag>::value   &&
+                       ::djinterp::DNoneStrategyTag>::value    &&
           std::is_same<DLockedStrategyTag,
-                       ::djinterp::DLockedStrategyTag>::value &&
+                       ::djinterp::DLockedStrategyTag>::value  &&
           std::is_same<DCowStrategyTag,
-                       ::djinterp::DCowStrategyTag>::value    &&
+                       ::djinterp::DCowStrategyTag>::value     &&
           std::is_same<DRcuStrategyTag,
-                       ::djinterp::DRcuStrategyTag>::value    &&
+                       ::djinterp::DRcuStrategyTag>::value     &&
           std::is_same<DAtomicStrategyTag,
-                       ::djinterp::DAtomicStrategyTag>::value &&
+                       ::djinterp::DAtomicStrategyTag>::value  &&
           std::is_same<DHazardStrategyTag,
-                       ::djinterp::DHazardStrategyTag>::value &&
+                       ::djinterp::DHazardStrategyTag>::value  &&
           std::is_same<DHybridStrategyTag,
                        ::djinterp::DHybridStrategyTag>::value );
 
@@ -252,9 +252,9 @@ bool tests_vocabulary_is_gated_to_cpp11()
     // beneath C++11 at all (see the test header's floor); what section I still
     // owes below the gate is checked by tests_tag_types_are_cpp98_pods.
     const bool vocabulary_present =
-        ( (sizeof(DConcurrencyProgress::value)   > 0) &&
-          (sizeof(DConcurrencyArity::value)      > 0) &&
-          (sizeof(DIterationConsistency::value)  > 0) &&
+        ( (sizeof(DConcurrencyProgress::value)   > 0)  &&
+          (sizeof(DConcurrencyArity::value)      > 0)  &&
+          (sizeof(DIterationConsistency::value)  > 0)  &&
           (sizeof(DReclamationObligation::value) > 0) );
 
     return (gate_is_on && vocabulary_present);

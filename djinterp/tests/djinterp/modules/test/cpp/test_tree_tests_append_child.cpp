@@ -45,8 +45,7 @@ bool tests_tree_append_child_no_kinds_lower_rank_accepted()
 {
     DTestTree<DBasicTest> t;
 
-    DTestTree<DBasicTest>::node_type* p =
-        t.add_root(make_test(5, true));
+    DTestTree<DBasicTest>::node_type* p = t.add_root(make_test(5, true));
     DTestTree<DBasicTest>::node_type* c =
         t.append_child(p, make_test(3, true));   // 3 <= 5 -> accept
 
@@ -64,8 +63,7 @@ bool tests_tree_append_child_no_kinds_equal_rank_accepted()
 {
     DTestTree<DBasicTest> t;
 
-    DTestTree<DBasicTest>::node_type* p =
-        t.add_root(make_test(5, true));
+    DTestTree<DBasicTest>::node_type* p = t.add_root(make_test(5, true));
     DTestTree<DBasicTest>::node_type* c =
         t.append_child(p, make_test(5, true));   // 5 <= 5 -> accept
 
@@ -83,8 +81,7 @@ bool tests_tree_append_child_no_kinds_higher_rank_rejected()
 {
     DTestTree<DBasicTest> t;
 
-    DTestTree<DBasicTest>::node_type* p =
-        t.add_root(make_test(3, true));
+    DTestTree<DBasicTest>::node_type* p = t.add_root(make_test(3, true));
     DTestTree<DBasicTest>::node_type* c =
         t.append_child(p, make_test(5, true));   // 5 <= 3 is false -> reject
 
@@ -107,8 +104,7 @@ bool tests_tree_append_child_registered_interior_accepts_within_rank()
 
     DTestTree<DBasicTest> t(std::move(ks));
 
-    DTestTree<DBasicTest>::node_type* p =
-        t.add_root(make_test(10, true));
+    DTestTree<DBasicTest>::node_type* p = t.add_root(make_test(10, true));
     DTestTree<DBasicTest>::node_type* c =
         t.append_child(p, make_test(20, true));   // 3 <= 5 -> accept
 
@@ -130,8 +126,7 @@ bool tests_tree_append_child_registered_higher_rank_rejected()
 
     DTestTree<DBasicTest> t(std::move(ks));
 
-    DTestTree<DBasicTest>::node_type* p =
-        t.add_root(make_test(10, true));
+    DTestTree<DBasicTest>::node_type* p = t.add_root(make_test(10, true));
     DTestTree<DBasicTest>::node_type* c =
         t.append_child(p, make_test(30, true));   // 7 <= 5 is false -> reject
 
@@ -198,8 +193,7 @@ bool tests_tree_append_child_mixed_resolution()
 
     DTestTree<DBasicTest> t1(std::move(ks1));
 
-    DTestTree<DBasicTest>::node_type* p1 =
-        t1.add_root(make_test(100, true));
+    DTestTree<DBasicTest>::node_type* p1 = t1.add_root(make_test(100, true));
     DTestTree<DBasicTest>::node_type* c1_ok =
         t1.append_child(p1, make_test(1, true));   // rank 1 <= 2 -> accept
     DTestTree<DBasicTest>::node_type* c1_no =
@@ -211,13 +205,12 @@ bool tests_tree_append_child_mixed_resolution()
 
     DTestTree<DBasicTest> t2(std::move(ks2));
 
-    DTestTree<DBasicTest>::node_type* p2 =
-        t2.add_root(make_test(10, true));
+    DTestTree<DBasicTest>::node_type* p2 = t2.add_root(make_test(10, true));
     DTestTree<DBasicTest>::node_type* c2_ok =
         t2.append_child(p2, make_test(3, true));   // rank 4 <= 10 -> accept
 
-    return ( (c1_ok != nullptr) &&
-             (c1_no == nullptr) &&
+    return ( (c1_ok != nullptr)  &&
+             (c1_no == nullptr)  &&
              (c2_ok != nullptr) );
 }
 
@@ -233,13 +226,12 @@ bool tests_tree_append_child_returns_node_and_stores_value()
 {
     DTestTree<DBasicTest> t;
 
-    DTestTree<DBasicTest>::node_type* p =
-        t.add_root(make_test(9, true));
+    DTestTree<DBasicTest>::node_type* p = t.add_root(make_test(9, true));
     DTestTree<DBasicTest>::node_type* c =
         t.append_child(p, make_test(4, false));   // 4 <= 9 -> accept; failed
 
-    return ( (c != nullptr)                       &&
-             (c->data().type_id() == 4)           &&
+    return ( (c != nullptr)              &&
+             (c->data().type_id() == 4)  &&
              status_is(c->data(), DTestStatus::failed) );
 }
 
@@ -255,8 +247,7 @@ bool tests_tree_append_child_success_increments_size()
 {
     DTestTree<DBasicTest> t;
 
-    DTestTree<DBasicTest>::node_type* p =
-        t.add_root(make_test(9, true));
+    DTestTree<DBasicTest>::node_type* p = t.add_root(make_test(9, true));
 
     const std::size_t before = t.size();
 

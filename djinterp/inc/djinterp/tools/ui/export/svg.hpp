@@ -27,8 +27,8 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own: no knob or macro changes it. Below C++17 the file is empty
-* rather than an error (D_ENV_LANG_IS_CPP17_OR_HIGHER), as every header of
+*   None: no knob of its own changes it. Below C++17 the file is empty rather
+* than an error (D_ENV_LANG_IS_CPP17_OR_HIGHER), as every header of
 * djinterp::ui's is, though the module's own floor is C++11: the FLOOR note
 * below says why.
 *
@@ -36,7 +36,7 @@
 * path:      /inc/djinterp/tools/ui/export/svg.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.23
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 #ifndef DJINTERP_TOOLS_UI_EXPORT_SVG_HPP
@@ -82,8 +82,7 @@ NS_INTERNAL
      * @param[in] _v  the coordinate.
      * @return the text.
      */
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     std::string
     svg_number(
         DScalar _v
@@ -121,8 +120,7 @@ NS_INTERNAL
      * @param[in] _c  the channel.
      * @return the channel, as 0 to 255.
      */
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     int
     svg_channel(
         channel_t _c
@@ -141,8 +139,7 @@ NS_INTERNAL
      * @param[in] _c          the colour.
      * @return the text.
      */
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     std::string
     svg_paint(
         const char*  _attribute,
@@ -176,8 +173,7 @@ NS_INTERNAL
      * @param[in] _text  the text.
      * @return the text, escaped.
      */
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     std::string
     svg_escape(
         const std::string& _text
@@ -214,8 +210,7 @@ NS_END  // internal
  * @param[in] _options  the background, the font and the title.
  * @return the document.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 std::string
 to_svg(
     const DDrawList&        _list,
@@ -323,8 +318,7 @@ to_svg(
  * @param[in] _options  the options, which give the font size.
  * @return the metrics.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DTextMetrics
 svg_text_metrics(
     const DSvgOptions& _options
@@ -354,8 +348,7 @@ svg_text_metrics(
  * @param[in] _options  the background, the font and the title.
  * @return the document.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 std::string
 field_svg(
     const DScene&           _scene,

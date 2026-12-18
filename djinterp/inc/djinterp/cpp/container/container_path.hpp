@@ -92,13 +92,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it; below C++20 it is empty.
+*   None: no knob of its own changes it. Below C++20 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/container_path.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.02
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -1092,10 +1092,9 @@ container_path_build_is_faithful(
     char             _sep = djinterp::path_separator
 )
 {
-    std::vector<DComponentView> word = container_path_collect(
-        _policy,
-        _container,
-        _id);
+    std::vector<DComponentView> word = container_path_collect(_policy,
+                                                              _container,
+                                                              _id);
 
     for (std::size_t i = 0; i < word.size(); ++i)
     {
@@ -1137,11 +1136,10 @@ container_path_relative_string(
     char             _sep = djinterp::path_separator
 )
 {
-    DPathAddress<DComponentView> addr = container_path_relative(
-        _policy,
-        _container,
-        _from,
-        _to);
+    DPathAddress<DComponentView> addr = container_path_relative(_policy,
+                                                                _container,
+                                                                _from,
+                                                                _to);
 
     // no meet: there is no relative address to render
     if (!addr.m_valid)

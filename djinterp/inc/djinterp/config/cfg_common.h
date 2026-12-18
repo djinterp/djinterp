@@ -329,8 +329,8 @@ TABLE OF CONTENTS
 //   internal: 1 when the number v has a landing pad above, so the probe runs
 // only for those. A family that adds a pad adds its value here too.
 #define D_INTERNAL_CFG_INT_PADDED(v)                                          \
-    ( ( ((v) >= 0) && ((v) <= 16) ) ||                                        \
-      ((v) == 32)                   ||                                        \
+    ( ( ((v) >= 0) && ((v) <= 16) )  ||                                       \
+      ((v) == 32)                    ||                                       \
       ((v) == 64) )
 
 // D_CFG_IS_INT_LITERAL

@@ -201,9 +201,8 @@ std::vector<std::string> values_of(
     std::vector<std::string> out;
     std::size_t              count = 0u;
 
-    const struct dj_pack_text* const values =
-        d_arg_option_values(_option,
-                            &count);
+    const struct dj_pack_text* const values = d_arg_option_values(_option,
+                                                                  &count);
 
     // the values given, in order
     for (std::size_t index = 0u; index < count; index++)
@@ -311,9 +310,9 @@ std::string memo_of(
     // each value, in order
     for (const std::string& value : values_of(_memoize))
     {
-        const bool word = ( (value == "none") ||
-                            (value == "all")  ||
-                            (value == "auto") ||
+        const bool word = ( (value == "none")  ||
+                            (value == "all")   ||
+                            (value == "auto")  ||
                             (value.empty()) );
 
         setting = ( (named) &&

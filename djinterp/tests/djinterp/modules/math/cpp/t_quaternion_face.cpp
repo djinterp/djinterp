@@ -145,9 +145,9 @@ namespace
     bool
     d_tests_quaternion_near(const Q& _a, const Q& _b, double _tol)
     {
-        return ( (d_tests_near<double>(_a.m_x, _b.m_x, _tol)) &&
-                 (d_tests_near<double>(_a.m_y, _b.m_y, _tol)) &&
-                 (d_tests_near<double>(_a.m_z, _b.m_z, _tol)) &&
+        return ( (d_tests_near<double>(_a.m_x, _b.m_x, _tol))  &&
+                 (d_tests_near<double>(_a.m_y, _b.m_y, _tol))  &&
+                 (d_tests_near<double>(_a.m_z, _b.m_z, _tol))  &&
                  (d_tests_near<double>(_a.m_w, _b.m_w, _tol)) );
     }
 
@@ -155,9 +155,9 @@ namespace
     bool
     d_tests_quaternion_same(const Q& _a, const Q& _b)
     {
-        return ( (d_tests_same(_a.m_x, _b.m_x)) &&
-                 (d_tests_same(_a.m_y, _b.m_y)) &&
-                 (d_tests_same(_a.m_z, _b.m_z)) &&
+        return ( (d_tests_same(_a.m_x, _b.m_x))  &&
+                 (d_tests_same(_a.m_y, _b.m_y))  &&
+                 (d_tests_same(_a.m_z, _b.m_z))  &&
                  (d_tests_same(_a.m_w, _b.m_w)) );
     }
 
@@ -205,8 +205,8 @@ namespace
         volatile Type length = axis.length();
         const Type    s      = sine / static_cast<Type>(length);
 
-        D_TESTS_EXPECT( (d_tests_same(a.m_x, axis[0] * s)) &&
-                        (d_tests_same(a.m_z, axis[2] * s)) &&
+        D_TESTS_EXPECT( (d_tests_same(a.m_x, axis[0] * s))  &&
+                        (d_tests_same(a.m_z, axis[2] * s))  &&
                         (d_tests_same(a.m_w, cosine)),
                         "linalg::from_axis_angle");
 
@@ -214,10 +214,10 @@ namespace
         lq*      as_l = static_cast<lq*>(0);
         const q* as_m = as_l;
 
-        D_TESTS_EXPECT( (as_m == static_cast<const q*>(0)) &&
-                        (d_tests_same(b.m_x, a.m_x)) &&
-                        (d_tests_same(b.m_y, a.m_y)) &&
-                        (d_tests_same(b.m_z, a.m_z)) &&
+        D_TESTS_EXPECT( (as_m == static_cast<const q*>(0))  &&
+                        (d_tests_same(b.m_x, a.m_x))        &&
+                        (d_tests_same(b.m_y, a.m_y))        &&
+                        (d_tests_same(b.m_z, a.m_z))        &&
                         (d_tests_same(b.m_w, a.m_w)),
                         "math::from_axis_angle, linalg's: one class, "
                         "one function, the same bits");
@@ -316,9 +316,9 @@ namespace
                                       static_cast<Type>(1), _tol)),
                         "math::rotate is its matrix's; q q^-1");
         D_TESTS_EXPECT( (ma::to_matrix4(b)(3, 3) ==
-                         static_cast<Type>(1)) &&
+                         static_cast<Type>(1))     &&
                         (ma::to_matrix4(b)(0, 1) ==
-                         ma::to_matrix3(b)(0, 1)) &&
+                         ma::to_matrix3(b)(0, 1))  &&
                         (d_tests_near(ma::dot(b, b),
                                       static_cast<Type>(1), _tol)),
                         "math::to_matrix4, dot and norm");
@@ -332,13 +332,13 @@ namespace
             d_quaternion_to_matrix3_fast(mf, ea);
             d_quaternion_normalize_fast(nf, ec);
             D_TESTS_EXPECT( (d_tests_same(la::rotate_fast(a, v)[0],
-                                          vf[0])) &&
+                                          vf[0]))                     &&
                             (d_tests_same(ma::rotate_fast(b, v)[2],
-                                          ma::rotate_fast(b, v)[2])) &&
+                                          ma::rotate_fast(b, v)[2]))  &&
                             (d_tests_same(la::to_matrix3_fast(a)(1, 2),
-                                          mf[5])) &&
+                                          mf[5]))                     &&
                             (d_tests_same(la::to_matrix4_fast(a)(2, 0),
-                                          mf[6])) &&
+                                          mf[6]))                     &&
                             (d_tests_same(la::normalize_fast(c).m_y,
                                           nf[1])),
                             "the _fast forms are the C core's");
@@ -427,13 +427,13 @@ namespace
                                            static_cast<double>(_tol * 32))),
                         "sqrt(q)^2 = q, q^2 = q q");
         D_TESTS_EXPECT( (d_tests_near(ma::exp(ma::log(b)).m_y, b.m_y,
-                                      static_cast<Type>(_tol * 8))) &&
+                                      static_cast<Type>(_tol * 8)))  &&
                         (d_tests_near(ma::sqrt(b).m_w * ma::sqrt(b).m_w -
                                         ma::sqrt(b).m_x * ma::sqrt(b).m_x -
                                         ma::sqrt(b).m_y * ma::sqrt(b).m_y -
                                         ma::sqrt(b).m_z * ma::sqrt(b).m_z,
                                       b.m_w, static_cast<Type>(_tol * 8)))
-                        &&
+                                                                     &&
                         (d_tests_near(ma::pow(b, static_cast<Type>(3)).m_w,
                                       (b * b * b).m_w,
                                       static_cast<Type>(_tol * 8))),
@@ -445,12 +445,12 @@ namespace
 
         D_TESTS_EXPECT( (d_tests_quaternion_same(
                              la::slerp(ua, uc, static_cast<Type>(0)),
-                             ua)) &&
+                             ua))                             &&
                         (d_tests_quaternion_near(
                              la::slerp_fast(ua, uc,
                                             static_cast<Type>(0.375)),
                              la::slerp(ua, uc, static_cast<Type>(0.375)),
-                             static_cast<double>(_tol * 8))) &&
+                             static_cast<double>(_tol * 8)))  &&
                         (d_tests_quaternion_same(
                              la::nlerp(ua, uc, static_cast<Type>(0)),
                              la::normalize(ua))),
@@ -550,9 +550,9 @@ namespace
     d_tests_lq_is(const djinterp::math::linalg::quaternion<Type>& _q,
                   const Type*                                      _p)
     {
-        return ( (d_tests_same(_q.m_x, _p[0])) &&
-                 (d_tests_same(_q.m_y, _p[1])) &&
-                 (d_tests_same(_q.m_z, _p[2])) &&
+        return ( (d_tests_same(_q.m_x, _p[0]))  &&
+                 (d_tests_same(_q.m_y, _p[1]))  &&
+                 (d_tests_same(_q.m_z, _p[2]))  &&
                  (d_tests_same(_q.m_w, _p[3])) );
     }
 
@@ -561,9 +561,9 @@ namespace
     d_tests_mq_is(const djinterp::math::quaternion<Type>& _q,
                   const Type*                             _p)
     {
-        return ( (d_tests_same(_q.m_x, _p[0])) &&
-                 (d_tests_same(_q.m_y, _p[1])) &&
-                 (d_tests_same(_q.m_z, _p[2])) &&
+        return ( (d_tests_same(_q.m_x, _p[0]))  &&
+                 (d_tests_same(_q.m_y, _p[1]))  &&
+                 (d_tests_same(_q.m_z, _p[2]))  &&
                  (d_tests_same(_q.m_w, _p[3])) );
     }
 
@@ -675,11 +675,11 @@ namespace
                 const vector<Type, 3> x = la::rotate(a, v);
                 const vector<Type, 3> y = ma::rotate(am, v);
 
-                D_TESTS_EXPECT( (d_tests_same(x[0], r[0])) &&
-                                (d_tests_same(x[1], r[1])) &&
-                                (d_tests_same(x[2], r[2])) &&
-                                (d_tests_same(y[0], r[0])) &&
-                                (d_tests_same(y[1], r[1])) &&
+                D_TESTS_EXPECT( (d_tests_same(x[0], r[0]))  &&
+                                (d_tests_same(x[1], r[1]))  &&
+                                (d_tests_same(x[2], r[2]))  &&
+                                (d_tests_same(y[0], r[0]))  &&
+                                (d_tests_same(y[1], r[1]))  &&
                                 (d_tests_same(y[2], r[2])),
                                 "rotate forwards");
             }
@@ -688,9 +688,9 @@ namespace
                 const vector<Type, 3> x = la::rotate_fast(a, v);
                 const vector<Type, 3> y = ma::rotate_fast(am, v);
 
-                D_TESTS_EXPECT( (d_tests_same(x[0], r[0])) &&
-                                (d_tests_same(x[2], r[2])) &&
-                                (d_tests_same(y[1], r[1])) &&
+                D_TESTS_EXPECT( (d_tests_same(x[0], r[0]))  &&
+                                (d_tests_same(x[2], r[2]))  &&
+                                (d_tests_same(y[1], r[1]))  &&
                                 (d_tests_same(y[2], r[2])),
                                 "rotate_fast forwards");
             }
@@ -804,9 +804,9 @@ namespace
             const lq pa = a * b;
 
             // the former formulas, bit for bit
-            D_TESTS_EXPECT( (d_tests_same(p.m_x, pr.m_x.v)) &&
-                            (d_tests_same(p.m_y, pr.m_y.v)) &&
-                            (d_tests_same(p.m_z, pr.m_z.v)) &&
+            D_TESTS_EXPECT( (d_tests_same(p.m_x, pr.m_x.v))  &&
+                            (d_tests_same(p.m_y, pr.m_y.v))  &&
+                            (d_tests_same(p.m_z, pr.m_z.v))  &&
                             (d_tests_same(p.m_w, pr.m_w.v)),
                             "the product, generic and the C core's fast");
             D_TESTS_EXPECT( (d_tests_near(pa.m_x, pr.m_x.v, 1e-14)) &&
@@ -835,28 +835,28 @@ namespace
             const lr xr = la::exp(ar);
 
             D_TESTS_EXPECT( (d_tests_near(na.m_w, la::normalize(ar).m_w.v,
-                                          1e-15)) &&
-                            (d_tests_same(r[0], rr[0].v)) &&
-                            (d_tests_same(r[2], rr[2].v)) &&
-                            (d_tests_same(m(0, 1), mr(0, 1).v)) &&
-                            (d_tests_same(m(2, 2), mr(2, 2).v)) &&
-                            (d_tests_same(s.m_x, sr.m_x.v)) &&
-                            (d_tests_same(s.m_w, sr.m_w.v)) &&
-                            (d_tests_same(x.m_y, xr.m_y.v)) &&
+                                          1e-15))                &&
+                            (d_tests_same(r[0], rr[0].v))        &&
+                            (d_tests_same(r[2], rr[2].v))        &&
+                            (d_tests_same(m(0, 1), mr(0, 1).v))  &&
+                            (d_tests_same(m(2, 2), mr(2, 2).v))  &&
+                            (d_tests_same(s.m_x, sr.m_x.v))      &&
+                            (d_tests_same(s.m_w, sr.m_w.v))      &&
+                            (d_tests_same(x.m_y, xr.m_y.v))      &&
                             (d_tests_same(x.m_w, xr.m_w.v)),
                             "the fast forms, slerp and exp: generic and C");
             D_TESTS_EXPECT( (d_tests_near(ra[0], rra[0].v,
                                           1e-13 * (1.0 + std::fabs(ra[0]))))
-                            &&
+                                                                          &&
                             (d_tests_near(la::inverse(a).m_z,
-                                          la::inverse(ar).m_z.v, 1e-14)) &&
+                                          la::inverse(ar).m_z.v, 1e-14))  &&
                             (d_tests_near((a / b).m_y, (ar / br).m_y.v,
-                                          1e-12)) &&
+                                          1e-12))                         &&
                             (d_tests_near(la::from_matrix(la::to_matrix3(na))
                                               .m_w,
                                           la::from_matrix(la::to_matrix3(nr))
                                               .m_w.v,
-                                          1e-14)) &&
+                                          1e-14))                         &&
                             (d_tests_near(la::nlerp(na, nb, 0.5).m_x,
                                           la::nlerp(nr, nbr,
                                                     t_real(0.5)).m_x.v,
@@ -900,28 +900,28 @@ namespace
                 }
             }
 
-            D_TESTS_EXPECT( (d_tests_near(ld.m_x, ldr.m_x.v, 1e-12)) &&
-                            (d_tests_near(ld.m_w, ldr.m_w.v, 1e-12)) &&
-                            (matrix_near) &&
-                            (d_tests_near(tv.m_y, tvr.m_y.v, 1e-12)) &&
-                            (d_tests_near(tv.m_w, tvr.m_w.v, 1e-12)) &&
-                            (d_tests_near(to.m_x, tor.m_x.v, 1e-15)) &&
-                            (d_tests_near(to.m_y, tor.m_y.v, 1e-15)) &&
-                            (d_tests_near(to.m_z, tor.m_z.v, 1e-15)) &&
+            D_TESTS_EXPECT( (d_tests_near(ld.m_x, ldr.m_x.v, 1e-12))  &&
+                            (d_tests_near(ld.m_w, ldr.m_w.v, 1e-12))  &&
+                            (matrix_near)                             &&
+                            (d_tests_near(tv.m_y, tvr.m_y.v, 1e-12))  &&
+                            (d_tests_near(tv.m_w, tvr.m_w.v, 1e-12))  &&
+                            (d_tests_near(to.m_x, tor.m_x.v, 1e-15))  &&
+                            (d_tests_near(to.m_y, tor.m_y.v, 1e-15))  &&
+                            (d_tests_near(to.m_z, tor.m_z.v, 1e-15))  &&
                             (d_tests_near(to.m_w, tor.m_w.v, 1e-15)),
                             "the left quotient, the matrix and two vectors: "
                             "generic and C");
-            D_TESTS_EXPECT( (d_tests_near(fm.m_x, fmr.m_x.v, 1e-14)) &&
-                            (d_tests_near(fm.m_y, fmr.m_y.v, 1e-14)) &&
-                            (d_tests_near(fm.m_z, fmr.m_z.v, 1e-14)) &&
+            D_TESTS_EXPECT( (d_tests_near(fm.m_x, fmr.m_x.v, 1e-14))  &&
+                            (d_tests_near(fm.m_y, fmr.m_y.v, 1e-14))  &&
+                            (d_tests_near(fm.m_z, fmr.m_z.v, 1e-14))  &&
                             (d_tests_near(fm.m_w, fmr.m_w.v, 1e-14)),
                             "Shepperd's method of a q off unit length's "
                             "matrix: generic and C");
-            D_TESTS_EXPECT( (d_tests_same(lg.m_x, lgr.m_x.v)) &&
-                            (d_tests_same(lg.m_w, lgr.m_w.v)) &&
-                            (d_tests_same(sq.m_y, sqr.m_y.v)) &&
-                            (d_tests_same(sq.m_w, sqr.m_w.v)) &&
-                            (d_tests_same(pw.m_z, pwr.m_z.v)) &&
+            D_TESTS_EXPECT( (d_tests_same(lg.m_x, lgr.m_x.v))  &&
+                            (d_tests_same(lg.m_w, lgr.m_w.v))  &&
+                            (d_tests_same(sq.m_y, sqr.m_y.v))  &&
+                            (d_tests_same(sq.m_w, sqr.m_w.v))  &&
+                            (d_tests_same(pw.m_z, pwr.m_z.v))  &&
                             (d_tests_same(pw.m_w, pwr.m_w.v)),
                             "log, sqrt and pow: generic and C");
         }

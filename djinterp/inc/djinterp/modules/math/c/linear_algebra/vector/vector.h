@@ -32,21 +32,23 @@
 *
 * OPTIONS
 * -------
-*   None: dot, cross and sum are compensated, and their _fast forms are the
-* formulas as written, chosen by name (S404); a root is the pure one or the
-* library one as the program's configuration picks.
+*   None: nothing in this header is chosen at run time. Dot, cross and sum are
+* compensated, and their _fast forms are the formulas as written, chosen by
+* name (S404); a root is the pure one or the library one as the program's
+* configuration picks.
 *
 * CONFIGURATION
 * -------------
-*   None of its own but math_common.h's D_CFG_MATH_LIBRARY, which picks for the
-* whole program the body each function's name calls: undefined, each as ruling
-* 12 left it; 0, the pure ones, the same bits on every platform; 1, the C
-* library's wherever it has the function; in C++ the pure one in a constant
-* evaluation wherever the compiler can tell one. It compiles as C, and as C++
-* from ISO strict C++98; its pure bodies and kernels are constant expressions
-* from C++14 (the root's D_CONSTEXPR_CPP14_INLINE). Where double is evaluated
-* wider than double, a 32-bit x87, the double family's correctly rounded forms
-* need -msse2 -mfpmath=sse (math_common.h's D_MATH_DBL_EVAL_WIDE).
+*   None: no knob of its own changes it. The knob that reaches it is
+* math_common.h's D_CFG_MATH_LIBRARY, which picks for the whole program the
+* body each function's name calls: undefined, each as ruling 12 left it; 0, the
+* pure ones, the same bits on every platform; 1, the C library's wherever it
+* has the function; in C++ the pure one in a constant evaluation wherever the
+* compiler can tell one. It compiles as C, and as C++ from ISO strict C++98;
+* its pure bodies and kernels are constant expressions from C++14 (the root's
+* D_CONSTEXPR_CPP14_INLINE). Where double is evaluated wider than double, a
+* 32-bit x87, the double family's correctly rounded forms need -msse2
+* -mfpmath=sse (math_common.h's D_MATH_DBL_EVAL_WIDE).
 *
 *
 * path:      /inc/djinterp/modules/math/c/linear_algebra/vector/vector.h

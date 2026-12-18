@@ -262,9 +262,9 @@ const struct dj_db_value* d_db_rows_value(
 )
 {
     // no rows, or a place outside them
-    if ( (!_rows)                         ||
-         (!_rows->values)                 ||
-         (_row >= _rows->row_count)       ||
+    if ( (!_rows)                    ||
+         (!_rows->values)            ||
+         (_row >= _rows->row_count)  ||
          (_column >= _rows->column_count) )
     {
         return NULL;
@@ -285,8 +285,8 @@ int d_db_rows_column_index(
 )
 {
     // parameter validation
-    if ( (!_rows) ||
-         (!_name) ||
+    if ( (!_rows)  ||
+         (!_name)  ||
          (!_index) )
     {
         return D_DB_INVALID_ARGUMENT;

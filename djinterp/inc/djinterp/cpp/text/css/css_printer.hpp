@@ -32,13 +32,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/cpp/text/css/css_printer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.24
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -246,8 +246,7 @@ make_css_printer(
  * @return the CSS.
  */
 template<typename Sheet>
-D_NODISCARD
-inline
+D_NODISCARD inline
 DCssString
 css_to_string(
     const Sheet&   _sheet,

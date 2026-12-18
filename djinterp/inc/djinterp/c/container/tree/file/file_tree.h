@@ -22,14 +22,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it. The header needs a 64-bit integer type and
-* compiles to nothing where the build has none (RE_STD_HAS_INT64).
+*   None: no knob of its own changes it. The header needs a 64-bit integer type
+* and compiles to nothing where the build has none (RE_STD_HAS_INT64).
 *
 *
 * path:      /inc/djinterp/c/container/tree/file/file_tree.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.09.22
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

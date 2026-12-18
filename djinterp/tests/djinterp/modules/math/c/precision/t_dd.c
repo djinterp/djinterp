@@ -572,15 +572,15 @@ d_tests_specials(void)
 
     pair.high = 1.0;
     pair.low  = 1.0 / 9007199254740992.0;
-    D_TESTS_EXPECT( (one.high == 1.0) && (one.low == 0.0) &&
-                    (d_math_dd_value(pair) == 1.0) &&
-                    (d_math_dd_neg(pair).high == -1.0) &&
+    D_TESTS_EXPECT( (one.high == 1.0) && (one.low == 0.0)  &&
+                    (d_math_dd_value(pair) == 1.0)         &&
+                    (d_math_dd_neg(pair).high == -1.0)     &&
                     (d_math_dd_neg(pair).low == -pair.low),
                     "of, value and neg", 0);
-    D_TESTS_EXPECT( (d_math_dd_sqrt(zero).high == 0.0) &&
-                    (!signbit(d_math_dd_sqrt(zero).high)) &&
-                    (d_math_dd_sqrt(mzero).high == 0.0) &&
-                    (signbit(d_math_dd_sqrt(mzero).high)) &&
+    D_TESTS_EXPECT( (d_math_dd_sqrt(zero).high == 0.0)     &&
+                    (!signbit(d_math_dd_sqrt(zero).high))  &&
+                    (d_math_dd_sqrt(mzero).high == 0.0)    &&
+                    (signbit(d_math_dd_sqrt(mzero).high))  &&
                     (d_math_dd_sqrt(zero).low == 0.0),
                     "sqrt of the zeros is the zero", 0);
     D_TESTS_EXPECT(d_math_dd_sqrt(neg).high != d_math_dd_sqrt(neg).high,
@@ -591,15 +591,14 @@ d_tests_specials(void)
 
 #endif  // !D_MATH_DBL_EVAL_WIDE
 
-#if ( defined(__cplusplus) &&                                                 \
-      (__cplusplus >= 201402L) &&                                             \
+#if ( defined(__cplusplus)      &&                                            \
+      (__cplusplus >= 201402L)  &&                                            \
       !D_MATH_DBL_EVAL_WIDE )
 
 // from C++14, every function is a constant expression
 static constexpr double g_ca = 1.000000000931322574615478515625;
 static constexpr double g_cb = 0.999999999068677425384521484375;
-static constexpr struct dj_math_dd g_c_prod =
-    d_math_dd_two_product(g_ca, g_cb);
+static constexpr struct dj_math_dd g_c_prod = d_math_dd_two_product(g_ca, g_cb);
 static constexpr struct dj_math_dd g_c_sum  = d_math_dd_two_sum(1.0e16, 1.0);
 static constexpr struct dj_math_dd g_c_fast = d_math_dd_fast_two_sum(1.0e16,
                                                                      1.0);
@@ -649,12 +648,12 @@ d_tests_constant_evaluation(void)
                     "constant evaluation agrees with the run time: the exact "
                     "sums and product", 0);
     D_TESTS_EXPECT( d_math_formulas_fuse() ||
-                    ( (d_math_dd_add(x, y).low == g_c_add.low) &&
-                      (d_math_dd_mul(x, y).low == g_c_mul.low) &&
-                      (d_math_dd_mul_d(x, yh).low == g_c_muld.low) &&
-                      (d_math_dd_div(x, y).low == g_c_div.low) &&
-                      (d_math_dd_div_d(x, yh).low == g_c_divd.low) &&
-                      (d_math_dd_sqrt(x).high == g_c_sqrt.high) &&
+                    ( (d_math_dd_add(x, y).low == g_c_add.low)      &&
+                      (d_math_dd_mul(x, y).low == g_c_mul.low)      &&
+                      (d_math_dd_mul_d(x, yh).low == g_c_muld.low)  &&
+                      (d_math_dd_div(x, y).low == g_c_div.low)      &&
+                      (d_math_dd_div_d(x, yh).low == g_c_divd.low)  &&
+                      (d_math_dd_sqrt(x).high == g_c_sqrt.high)     &&
                       (d_math_dd_sqrt(x).low == g_c_sqrt.low) ),
                     "constant evaluation agrees with the run time: add, mul, "
                     "mul_d, div, div_d, sqrt", 0);

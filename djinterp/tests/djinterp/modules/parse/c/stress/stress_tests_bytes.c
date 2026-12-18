@@ -19,6 +19,7 @@
 #if ( (D_INTERNAL_PARSE_EXPR_SCAN == 1) && \
       (D_INTERNAL_PARSE_EXPR_HEAP == 1) )
 
+
 // the longest random text, in bytes
 // D_INTERNAL_STRESS_TEXT_MAX
 //   constant: the longest random text, in bytes.
@@ -206,8 +207,8 @@ d_tests_stress_scan_one(
         }
 
         // a token must be non-empty, after the last, and inside the text
-        if ( (token.length == 0u)                              ||
-             (token.offset < end)                              ||
+        if ( (token.length == 0u)  ||
+             (token.offset < end)  ||
              ((size_t)token.offset + token.length > _length) )
         {
             return false;
@@ -291,15 +292,15 @@ d_tests_stress_parse_one(
                                              &sink,
                                              &result);
     bool held =
-        ( ( (*_status == D_PARSE_EXPR_OK)    ||
-                           (*_status == D_PARSE_EXPR_ERROR) ||
-                           (*_status == D_PARSE_EXPR_FATAL) )          &&
-                         (counted.reads <= (uint32_t)_length + 2u)     &&
+        ( ( (*_status == D_PARSE_EXPR_OK)                    ||
+                           (*_status == D_PARSE_EXPR_ERROR)  ||
+                           (*_status == D_PARSE_EXPR_FATAL) )       &&
+                         (counted.reads <= (uint32_t)_length + 2u)  &&
                          (d_parse_expr_term_verify(&term)) );
 
     // every stored diagnostic's span must lie inside the text
-    for (uint32_t i = 0u; ( (held)           &&
-                            (i < sink.count) &&
+    for (uint32_t i = 0u; ( (held)            &&
+                            (i < sink.count)  &&
                             (i < 32u) ); ++i)
     {
         held = ( (size_t)items[i].span.offset + items[i].span.length <=

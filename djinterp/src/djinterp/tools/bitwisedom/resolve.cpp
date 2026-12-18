@@ -668,8 +668,8 @@ private:
     )
     {
         // no width, a negative lowest bit, or past the width
-        if ( (_lsb < 0)   ||
-             (_width < 1) ||
+        if ( (_lsb < 0)    ||
+             (_width < 1)  ||
              (_lsb + _width > m_sheet.width) )
         {
             m_report(DSeverity::error,
@@ -743,8 +743,8 @@ private:
             const auto found = m_out.index.find(source.field);
 
             // no such row, or not a range
-            if ( (found == m_out.index.end())                         ||
-                 (m_out.rows[found->second].kind != DRowKind::symbol) ||
+            if ( (found == m_out.index.end())                          ||
+                 (m_out.rows[found->second].kind != DRowKind::symbol)  ||
                  (m_source[found->second]->def != DDefKind::range) )
             {
                 m_report(DSeverity::error,
@@ -1226,8 +1226,8 @@ private:
             const DRow&         source = *m_source[i];
 
             // not a macro, or in error
-            if ( (each.kind != DRowKind::symbol) ||
-                 (source.def != DDefKind::macro) ||
+            if ( (each.kind != DRowKind::symbol)  ||
+                 (source.def != DDefKind::macro)  ||
                  (!each.error.empty()) )
             {
                 continue;
@@ -1347,8 +1347,8 @@ private:
                 return true;
             }
 
-            const bool negative = ( (source.def == DDefKind::literal) &&
-                                    (source.negative)                 &&
+            const bool negative = ( (source.def == DDefKind::literal)  &&
+                                    (source.negative)                  &&
                                     (target.negative) );
             const DU64 bits     = negative
                                      ? static_cast<DU64>(
@@ -1392,8 +1392,8 @@ private:
         for (const DCToken& each : _tokens)
         {
             // a statement's or a block's
-            if ( (each.is(";")) ||
-                 (each.is("{")) ||
+            if ( (each.is(";"))  ||
+                 (each.is("{"))  ||
                  (each.is("}")) )
             {
                 return false;
@@ -1494,16 +1494,16 @@ private:
         // a local name where its macro name belongs
         if (shown.problem == DCProblem::undefined_name)
         {
-            const std::string name = shown.message.substr(
-                                                       0,
-                                                       shown.message.find(' '));
+            const std::string name =
+                shown.message.substr(0,
+                                     shown.message.find(' '));
 
             // each row
             for (const DResolvedRow& each : m_out.rows)
             {
                 // a symbol whose own name it is
-                if ( (each.kind == DRowKind::symbol) &&
-                     (each.local == name)            &&
+                if ( (each.kind == DRowKind::symbol)  &&
+                     (each.local == name)             &&
                      (each.full != name) )
                 {
                     text += " (" + name + " is " + each.full + "'s own name; "
@@ -1579,8 +1579,8 @@ private:
         }
 
         // function-like, empty, or no expression
-        if ( (made->function_like)  ||
-             (made->tokens.empty()) ||
+        if ( (made->function_like)   ||
+             (made->tokens.empty())  ||
              (!m_speaks_c(made->tokens)) )
         {
             return;
@@ -1655,11 +1655,11 @@ private:
             {
                 // not a twin: another kind, another group, another value, or an
                 // alias
-                if ( (!m_is_constant(j))                            ||
-                     (m_out.rows[j].parent != m_out.rows[i].parent) ||
-                     (m_out.rows[j].bits != m_out.rows[i].bits)     ||
+                if ( (!m_is_constant(j))                             ||
+                     (m_out.rows[j].parent != m_out.rows[i].parent)  ||
+                     (m_out.rows[j].bits != m_out.rows[i].bits)      ||
                      (m_is_alias(i,
-                                 j))                                ||
+                                 j))                                 ||
                      (m_is_alias(j,
                                  i)) )
                 {
@@ -1692,8 +1692,8 @@ private:
     {
         const DResolvedRow& each = m_out.rows[_index];
 
-        return ( (each.kind == DRowKind::symbol) &&
-                 (each.has_value)                &&
+        return ( (each.kind == DRowKind::symbol)  &&
+                 (each.has_value)                 &&
                  ( (each.def == DDefKind::literal) ||
                    (each.def == DDefKind::macro) ) );
     }
@@ -1803,9 +1803,9 @@ private:
             while (parent != nullptr)
             {
                 // a range around it that does not hold it
-                if ( (parent->kind == DRowKind::symbol) &&
-                     (parent->def == DDefKind::range)   &&
-                     (parent->has_value)                &&
+                if ( (parent->kind == DRowKind::symbol)  &&
+                     (parent->def == DDefKind::range)    &&
+                     (parent->has_value)                 &&
                      ((child.bits & parent->bits) != child.bits) )
                 {
                     m_report(DSeverity::error,
@@ -1897,8 +1897,8 @@ private:
     {
         const DResolvedRow& each = m_out.rows[_index];
 
-        return ( (each.kind == DRowKind::symbol) &&
-                 (each.has_value)                &&
+        return ( (each.kind == DRowKind::symbol)  &&
+                 (each.has_value)                 &&
                  ( (each.def == DDefKind::bit) ||
                    (each.def == DDefKind::range) ) );
     }
@@ -2228,8 +2228,8 @@ macro_body(
         }
 
         // a name that is no symbol, when they are wanted
-        if ( (_unknown != nullptr) &&
-             (!param)              &&
+        if ( (_unknown != nullptr)  &&
+             (!param)               &&
              (is_identifier(inside)) )
         {
             _unknown->push_back(inside);
@@ -2286,8 +2286,8 @@ is_reserved(
 )
 {
     const bool capital =
-        ( (_name.size() >= 2) &&
-          (_name[0] == '_')   &&
+        ( (_name.size() >= 2)  &&
+          (_name[0] == '_')    &&
           (std::isupper(static_cast<unsigned char>(_name[1]))) );
 
     return ( (capital) ||

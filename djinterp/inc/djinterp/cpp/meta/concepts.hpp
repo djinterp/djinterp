@@ -45,14 +45,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it. Below C++20, or where the compiler lacks
-* concepts, it defines D_CONCEPT_FROM_TRAIT alone, as nothing.
+*   None: no knob of its own changes it. Below C++20, or where the compiler
+* lacks concepts, it defines D_CONCEPT_FROM_TRAIT alone, as nothing.
 *
 *
 * path:      /inc/djinterp/cpp/meta/concepts.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2024.03.21
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -618,10 +618,10 @@ concept single_element_tuple =
 // special members are trivially implemented).
 template<typename Type>
 concept follows_rule_of_zero_c =
-    ( std::is_trivially_copy_constructible_v<Type> &&
-      std::is_trivially_move_constructible_v<Type> &&
-      std::is_trivially_copy_assignable_v<Type>    &&
-      std::is_trivially_move_assignable_v<Type>    &&
+    ( std::is_trivially_copy_constructible_v<Type>  &&
+      std::is_trivially_move_constructible_v<Type>  &&
+      std::is_trivially_copy_assignable_v<Type>     &&
+      std::is_trivially_move_assignable_v<Type>     &&
       std::is_trivially_destructible_v<Type> );
 
 // follows_rule_of_three_c
@@ -629,8 +629,8 @@ concept follows_rule_of_zero_c =
 // constructor, copy assignment, destructor all defined).
 template<typename Type>
 concept follows_rule_of_three_c =
-    ( std::is_copy_constructible_v<Type> &&
-      std::is_copy_assignable_v<Type>    &&
+    ( std::is_copy_constructible_v<Type>  &&
+      std::is_copy_assignable_v<Type>     &&
       std::is_destructible_v<Type> );
 
 // follows_rule_of_five_c
@@ -638,10 +638,10 @@ concept follows_rule_of_three_c =
 // constructors, copy/move assignment, destructor all defined).
 template<typename Type>
 concept follows_rule_of_five_c =
-    ( std::is_copy_constructible_v<Type> &&
-      std::is_move_constructible_v<Type> &&
-      std::is_copy_assignable_v<Type>    &&
-      std::is_move_assignable_v<Type>    &&
+    ( std::is_copy_constructible_v<Type>  &&
+      std::is_move_constructible_v<Type>  &&
+      std::is_copy_assignable_v<Type>     &&
+      std::is_move_assignable_v<Type>     &&
       std::is_destructible_v<Type> );
 
 // 3.6    Container and allocator concepts

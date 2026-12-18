@@ -3,17 +3,18 @@
 *
 *   The text's tests: the list, a djin's description and a frame's, each to
 * the byte by DTest's text check, with no CR; a full name and a default too
-* long to show, cut short; and every writer's refusal of a sink that takes
-* less than it is given.
+* long to show, cut short; a text default with a settings file's escapes;
+* and every writer's refusal of a sink that takes less than it is given.
 *
 *
 * path:      /tests/djinterp/modules/interp/c/djin_tests_text.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.11
-*                                                            revised: 2026.11.17
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 // std
-#include <string.h>  // memchr, memcpy, memset, strlen
+#include <stdbool.h>  // bool
+#include <string.h>   // memchr, memcpy, memset, strlen
 // djinterp
 #include "./djin_tests.h"           // the suite's tests
 #include "./djin_tests_fixtures.h"  // the fixtures
@@ -23,14 +24,14 @@
 //   constant: the room a test's text is written into.
 #define D_TESTS_DJIN_TEXT_ROOM 2048u
 
-// d_tests_djin_world
+// dj_tests_djin_world
 //   struct: what the text tests write about: a registry with the djins
 // "awk" (commands and settings) and "bare" (neither), and the frame
 // "printer", which no djin names.
-struct d_tests_djin_world
+struct dj_tests_djin_world
 {
     struct dj_option_env_registry registry;
-    struct d_tests_djin_room      rooms[2];
+    struct dj_tests_djin_room     rooms[2];
     struct dj_option_env          awk_frame;
     struct dj_option_env          printer_frame;
     struct dj_djin                awk;
@@ -47,18 +48,18 @@ struct d_tests_djin_world
  */
 static
 bool
-d_tests_djin_world_make(
-    struct d_tests_djin_world* _world
+d_internal_djin_world_make(
+    struct dj_tests_djin_world* _world
 )
 {
-    const struct dj_djin AWK = D_DJIN("awk",
+    const struct dj_djin awk = D_DJIN("awk",
                                       "0.9.0",
                                       "the awk machine",
-                                      d_tests_djin_awk_commands,
+                                      dj_tests_djin_awk_commands,
                                       2,
                                       NULL);
 
-    _world->awk = AWK;
+    _world->awk = awk;
 
     const struct dj_djin bare = D_DJIN("bare",
                                        "1",
@@ -71,28 +72,28 @@ d_tests_djin_world_make(
     _world->awk.settings = &_world->awk_frame;
 
     return ( (d_option_env_registry_init(&_world->registry,
-                                         "djinterp").is_ok)               &&
+                                         "djinterp").is_ok)                 &&
              (d_tests_djin_frame_make(&_world->awk_frame,
                                       &_world->rooms[0],
                                       "awk",
-                                      d_tests_djin_awk_rows,
-                                      4))                                 &&
+                                      dj_tests_djin_awk_rows,
+                                      4))                                   &&
              (d_tests_djin_frame_make(&_world->printer_frame,
                                       &_world->rooms[1],
                                       "printer",
-                                      d_tests_djin_printer_rows,
-                                      1))                                 &&
+                                      dj_tests_djin_printer_rows,
+                                      1))                                   &&
              (d_djin_set_init(&_world->set,
                               _world->slots,
                               4,
                               &_world->registry,
-                              d_tests_djin_reserved) == D_DJIN_STATUS_OK) &&
+                              dj_tests_djin_reserved) == D_DJIN_STATUS_OK)  &&
              (d_djin_register(&_world->set,
                               &_world->awk) ==
-                  D_DJIN_STATUS_OK)                                       &&
+                  D_DJIN_STATUS_OK)                                         &&
              (d_djin_register(&_world->set,
                               &_world->bare) ==
-                  D_DJIN_STATUS_OK)                                       &&
+                  D_DJIN_STATUS_OK)                                         &&
              (d_option_env_registry_add(&_world->registry,
                                         &_world->printer_frame).is_ok) );
 }
@@ -111,7 +112,7 @@ d_tests_djin_world_make(
  */
 static
 bool
-d_tests_djin_text(
+d_internal_djin_text(
     struct dj_test_suite*             _suite,
     const char*                       _name,
     bool                              _wrote,
@@ -157,7 +158,7 @@ d_tests_djin_text(
  */
 static
 size_t
-d_tests_djin_budget_write(
+d_internal_djin_budget_write(
     void*       _context,
     const void* _data,
     size_t      _size
@@ -174,6 +175,7 @@ d_tests_djin_budget_write(
 
 /*
 d_tests_djin_write_list
+  The list, to the byte.
   Tests the following:
   - the djins, a line each in the order registered, then the frame no djin
     names, as "settings only"
@@ -195,8 +197,8 @@ d_tests_djin_write_list(
     d_test_suite_describe(_suite,
                           "the list, to the byte");
 
-    struct d_tests_djin_world  world = {0};
-    const bool                 made = d_tests_djin_world_make(&world);
+    struct dj_tests_djin_world world = {0};
+    const bool                 made = d_internal_djin_world_make(&world);
     struct dj_pack_buffer_sink buffer = {0};
     unsigned char              text[D_TESTS_DJIN_TEXT_ROOM] = {0};
 
@@ -204,18 +206,19 @@ d_tests_djin_write_list(
                             text,
                             sizeof(text));
 
-    return d_tests_djin_text(_suite,
-                             "write_list",
-                             ( (made) &&
+    return d_internal_djin_text(_suite,
+                                "write_list",
+                                ( (made) &&
                                (d_djin_write_list(
                                     &world.set,
                                     d_pack_sink_from_buffer(&buffer)) == 0) ),
-                             &buffer,
-                             EXPECTED);
+                                &buffer,
+                                EXPECTED);
 }
 
 /*
 d_tests_djin_write_description
+  A djin's description and a frame's.
   Tests the following:
   - a djin's heading, summary, commands and settings, to the byte: each
     setting's full name, kind, default, knob and help
@@ -255,8 +258,8 @@ d_tests_djin_write_description(
     d_test_suite_describe(_suite,
                           "a djin's description and a frame's");
 
-    struct d_tests_djin_world  world = {0};
-    const bool                 made = d_tests_djin_world_make(&world);
+    struct dj_tests_djin_world world = {0};
+    const bool                 made = d_internal_djin_world_make(&world);
     struct dj_pack_buffer_sink buffer = {0};
     unsigned char              text[D_TESTS_DJIN_TEXT_ROOM] = {0};
 
@@ -265,7 +268,7 @@ d_tests_djin_write_description(
                             sizeof(text));
 
     bool result = true;
-    result = ( (d_tests_djin_text(
+    result = ( (d_internal_djin_text(
                     _suite,
                     "write_description",
                     ( (made) &&
@@ -279,7 +282,7 @@ d_tests_djin_write_description(
     d_pack_buffer_sink_init(&buffer,
                             text,
                             sizeof(text));
-    result = ( (d_tests_djin_text(
+    result = ( (d_internal_djin_text(
                     _suite,
                     "write_frame",
                     ( (made) &&
@@ -293,10 +296,10 @@ d_tests_djin_write_description(
     return result;
 }
 
-// d_tests_djin_flaky
+// dj_tests_djin_flaky
 //   struct: a sink's context that refuses one write, the one at `refuse`
 // counting from 0, and takes every other whole; `calls` counts them.
-struct d_tests_djin_flaky
+struct dj_tests_djin_flaky
 {
     size_t calls;
     size_t refuse;
@@ -305,7 +308,7 @@ struct d_tests_djin_flaky
 /**
  * @brief Takes every write but the one its context names.
  *
- * @param[in,out] _context  the d_tests_djin_flaky: the writes counted, and the
+ * @param[in,out] _context  the dj_tests_djin_flaky: the writes counted, and the
  *                          one refused.
  * @param[in]     _data     unused.
  * @param[in]     _size     how many bytes it is given.
@@ -313,14 +316,14 @@ struct d_tests_djin_flaky
  */
 static
 size_t
-d_tests_djin_flaky_write(
+d_internal_djin_flaky_write(
     void*       _context,
     const void* _data,
     size_t      _size
 )
 {
-    struct d_tests_djin_flaky* const flaky =
-        (struct d_tests_djin_flaky*)_context;
+    struct dj_tests_djin_flaky* const flaky =
+        (struct dj_tests_djin_flaky*)_context;
     const size_t                     call  = flaky->calls++;
 
     (void)_data;
@@ -338,10 +341,10 @@ d_tests_djin_flaky_write(
  */
 static
 int
-d_tests_djin_write_which(
-    struct d_tests_djin_world* _world,
-    int                        _which,
-    struct dj_pack_sink        _sink
+d_internal_djin_write_which(
+    struct dj_tests_djin_world* _world,
+    int                         _which,
+    struct dj_pack_sink         _sink
 )
 {
     switch (_which)
@@ -362,31 +365,31 @@ d_tests_djin_write_which(
  * @brief Refuses each of a writer's writes in turn.
  *
  * @param[in] _world  the world.
- * @param[in] _which  the writer, as d_tests_djin_write_which numbers it.
+ * @param[in] _which  the writer, as d_internal_djin_write_which numbers it.
  * @return whether it answers 0 when none of its writes is refused, and -1 when
  *         any one is.
  */
 static
 bool
-d_tests_djin_one_refused(
-    struct d_tests_djin_world* _world,
-    int                        _which
+d_internal_djin_one_refused(
+    struct dj_tests_djin_world* _world,
+    int                         _which
 )
 {
     struct dj_pack_sink sink = {0};
 
-    sink.write = d_tests_djin_flaky_write;
+    sink.write = d_internal_djin_flaky_write;
 
-    struct d_tests_djin_flaky flaky = {0};
+    struct dj_tests_djin_flaky flaky = {0};
 
     sink.context = &flaky;
 
     // a run that refuses nothing answers 0, and counts the writes
     flaky.calls  = 0;
     flaky.refuse = (size_t)-1;
-    bool         held   = (d_tests_djin_write_which(_world,
-                                                    _which,
-                                                    sink) == 0);
+    bool         held   = (d_internal_djin_write_which(_world,
+                                                       _which,
+                                                       sink) == 0);
     const size_t writes = flaky.calls;
 
     // each write, while the sink takes them
@@ -397,9 +400,9 @@ d_tests_djin_one_refused(
     {
         flaky.calls  = 0;
         flaky.refuse = i;
-        held         = (d_tests_djin_write_which(_world,
-                                                 _which,
-                                                 sink) ==
+        held         = (d_internal_djin_write_which(_world,
+                                                    _which,
+                                                    sink) ==
                             -1);
     }
 
@@ -419,7 +422,7 @@ d_tests_djin_one_refused(
  */
 static
 void
-d_tests_djin_append(
+d_internal_djin_append(
     char*       _to,
     size_t*     _at,
     const char* _text,
@@ -450,6 +453,7 @@ d_tests_djin_append(
 
 /*
 d_tests_djin_write_long
+  A name and a default too long, cut short.
   Tests the following:
   - a full name longer than the room shows as the room's 127 characters,
     ending in "..."
@@ -481,10 +485,9 @@ d_tests_djin_write_long(
     struct dj_option_env_var rows[1] = {0};
 
     {
-        const struct dj_option_env_var row =
-            D_OPTION_ENV_TEXT(row_name,
-                              row_text,
-                              "h");
+        const struct dj_option_env_var row = D_OPTION_ENV_TEXT(row_name,
+                                                               row_text,
+                                                               "h");
 
         rows[0] = row;
     }
@@ -495,33 +498,33 @@ d_tests_djin_write_long(
     size_t at                               = 0;
     char   expected[D_TESTS_DJIN_TEXT_ROOM] = {0};
 
-    d_tests_djin_append(expected,
-                        &at,
-                        "printer\n  settings only\n\n",
-                        0);
-    d_tests_djin_append(expected,
-                        &at,
-                        "settings\n  printer.",
-                        0);
-    d_tests_djin_append(expected,
-                        &at,
-                        "n",
-                        116);
-    d_tests_djin_append(expected,
-                        &at,
-                        "...  text  \"",
-                        0);
-    d_tests_djin_append(expected,
-                        &at,
-                        "v",
-                        91);
-    d_tests_djin_append(expected,
-                        &at,
-                        "...  -  h\n",
-                        0);
+    d_internal_djin_append(expected,
+                           &at,
+                           "printer\n  settings only\n\n",
+                           0);
+    d_internal_djin_append(expected,
+                           &at,
+                           "settings\n  printer.",
+                           0);
+    d_internal_djin_append(expected,
+                           &at,
+                           "n",
+                           116);
+    d_internal_djin_append(expected,
+                           &at,
+                           "...  text  \"",
+                           0);
+    d_internal_djin_append(expected,
+                           &at,
+                           "v",
+                           91);
+    d_internal_djin_append(expected,
+                           &at,
+                           "...  -  h\n",
+                           0);
 
     struct dj_option_env       frame = {0};
-    struct d_tests_djin_room   room = {0};
+    struct dj_tests_djin_room  room = {0};
     const bool                 made = d_tests_djin_frame_make(&frame,
                                                               &room,
                                                               "printer",
@@ -534,18 +537,76 @@ d_tests_djin_write_long(
                             text,
                             sizeof(text));
 
-    return d_tests_djin_text(_suite,
-                             "write_long",
-                             ( (made) &&
+    return d_internal_djin_text(_suite,
+                                "write_long",
+                                ( (made) &&
                                (d_djin_write_frame(
                                     &frame,
                                     d_pack_sink_from_buffer(&buffer)) == 0) ),
-                             &buffer,
-                             expected);
+                                &buffer,
+                                expected);
+}
+
+/*
+d_tests_djin_write_escaped
+  A text default holding what a settings file escapes, written as the file's
+  quoted value writes it.
+  Tests the following:
+  - a text default's line feed, return and tab show as \n, \r and \t
+  - its quote and backslash show after a backslash
+  - any other control character shows as \xHH, upper case
+  - so the row stays on one line
+*/
+bool
+d_tests_djin_write_escaped(
+    struct dj_test_suite* _suite
+)
+{
+    d_test_suite_test(_suite,
+                      "write_escaped");
+    d_test_suite_describe(_suite,
+                          "a text default with a settings file's escapes");
+
+    static const struct dj_option_env_var rows[1] =
+    {
+        D_OPTION_ENV_TEXT("sep",
+                          "a\n\r\t\"\\\x01\x7F",
+                          "h")
+    };
+    const char* const expected =
+        "printer\n"
+        "  settings only\n"
+        "\n"
+        "settings\n"
+        "  printer.sep  text  \"a\\n\\r\\t\\\"\\\\\\x01\\x7F\"  -  h\n";
+
+    struct dj_option_env       frame = {0};
+    struct dj_tests_djin_room  room = {0};
+    const bool                 made = d_tests_djin_frame_make(&frame,
+                                                              &room,
+                                                              "printer",
+                                                              rows,
+                                                              1);
+    struct dj_pack_buffer_sink buffer = {0};
+    unsigned char              text[D_TESTS_DJIN_TEXT_ROOM] = {0};
+
+    d_pack_buffer_sink_init(&buffer,
+                            text,
+                            sizeof(text));
+
+    return d_internal_djin_text(_suite,
+                                "write_escaped",
+                                ( (made) &&
+                               (d_djin_write_frame(
+                                    &frame,
+                                    d_pack_sink_from_buffer(&buffer)) == 0) ),
+                                &buffer,
+                                expected);
 }
 
 /*
 d_tests_djin_write_refused
+  A short sink, a refused write, nothing to write.
   Tests the following:
   - each writer answers -1 to a sink that takes less than it is given, at
     every length short of the whole text
@@ -564,8 +625,8 @@ d_tests_djin_write_refused(
     d_test_suite_describe(_suite,
                           "a short sink, a refused write, nothing to write");
 
-    struct d_tests_djin_world  world = {0};
-    const bool                 made = d_tests_djin_world_make(&world);
+    struct dj_tests_djin_world world = {0};
+    const bool                 made = d_internal_djin_world_make(&world);
     struct dj_pack_buffer_sink buffer = {0};
     unsigned char              text[D_TESTS_DJIN_TEXT_ROOM] = {0};
 
@@ -584,7 +645,7 @@ d_tests_djin_write_refused(
     {
         struct dj_pack_sink budget = {0};
 
-        budget.write = d_tests_djin_budget_write;
+        budget.write = d_internal_djin_budget_write;
 
         size_t left = 0u;
 
@@ -610,17 +671,17 @@ d_tests_djin_write_refused(
 
     result = ( (D_TEST_CHECK_MSG(_suite,
                                  "write_one_refused",
-                                 ( (made)                        &&
-                                   (d_tests_djin_one_refused(&world,
-                                                             0)) &&
-                                   (d_tests_djin_one_refused(&world,
-                                                             1)) &&
-                                   (d_tests_djin_one_refused(&world,
-                                                             2)) ),
+                                 ( (made)                            &&
+                                   (d_internal_djin_one_refused(&world,
+                                                                0))  &&
+                                   (d_internal_djin_one_refused(&world,
+                                                                1))  &&
+                                   (d_internal_djin_one_refused(&world,
+                                                                2)) ),
                                  "any one write refused is answered -1")) &&
                (result) );
 
-    struct d_tests_djin_room room = {0};
+    struct dj_tests_djin_room room = {0};
 
     memset(&room,
            0,
@@ -638,10 +699,10 @@ d_tests_djin_write_refused(
                     "write_nothing",
                     ( (d_djin_write_list(
                           NULL,
-                          d_pack_sink_from_buffer(&buffer)) == -1)  &&
+                          d_pack_sink_from_buffer(&buffer)) == -1)   &&
                       (d_djin_write_description(
                            NULL,
-                           d_pack_sink_from_buffer(&buffer)) == -1) &&
+                           d_pack_sink_from_buffer(&buffer)) == -1)  &&
                       (d_djin_write_frame(
                            &nameless,
                            d_pack_sink_from_buffer(&buffer)) == -1) ),
@@ -658,6 +719,7 @@ d_tests_djin_text_all
   - d_tests_djin_write_list
   - d_tests_djin_write_description
   - d_tests_djin_write_long
+  - d_tests_djin_write_escaped
   - d_tests_djin_write_refused
 */
 bool
@@ -675,6 +737,8 @@ d_tests_djin_text_all(
     result = ( (d_tests_djin_write_description(_suite)) &&
                (result) );
     result = ( (d_tests_djin_write_long(_suite)) &&
+               (result) );
+    result = ( (d_tests_djin_write_escaped(_suite)) &&
                (result) );
     result = ( (d_tests_djin_write_refused(_suite)) &&
                (result) );

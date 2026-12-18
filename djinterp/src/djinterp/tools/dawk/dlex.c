@@ -501,11 +501,11 @@ d_internal_scan_word(
         const int byte = d_internal_peek(_lexer,
                                          0);
 
-        if ( (byte == '_')     ||
+        if ( (byte == '_')      ||
              ( (byte >= 'a') &&
-               (byte <= 'z') ) ||
+               (byte <= 'z') )  ||
              ( (byte >= 'A') &&
-               (byte <= 'Z') ) ||
+               (byte <= 'Z') )  ||
              ( (byte >= '0') &&
                (byte <= '9') ) )
         {
@@ -765,8 +765,8 @@ d_awk_lexer_next(
 )
 {
     // parameter validation first
-    if ( (!_lexer)                  ||
-         (!_out_token)              ||
+    if ( (!_lexer)      ||
+         (!_out_token)  ||
          (_lexer->error[0] != '\0') )
     {
         return false;
@@ -779,8 +779,8 @@ d_awk_lexer_next(
                                          0);
 
         // blanks never carry meaning between tokens
-        if ( (byte == ' ')  ||
-             (byte == '\t') ||
+        if ( (byte == ' ')   ||
+             (byte == '\t')  ||
              (byte == '\r') )
         {
             (void)d_internal_advance(_lexer);
@@ -857,9 +857,9 @@ d_awk_lexer_next(
         ok = d_internal_scan_string(_lexer,
                                     _out_token);
     }
-    else if ( (byte == '_')     ||
+    else if ( (byte == '_')      ||
               ( (byte >= 'a') &&
-                (byte <= 'z') ) ||
+                (byte <= 'z') )  ||
               ( (byte >= 'A') &&
                 (byte <= 'Z') ) )
     {
@@ -868,9 +868,9 @@ d_awk_lexer_next(
     }
     else if ( ( (byte >= '0') &&
                 (byte <= '9') )               ||
-              ( (byte == '.')               &&
+              ( (byte == '.')                &&
                 (d_internal_peek(_lexer,
-                                 1) >= '0') &&
+                                 1) >= '0')  &&
                 (d_internal_peek(_lexer,
                                  1) <= '9') ) )
     {
@@ -1263,8 +1263,8 @@ d_awk_unescape(
         }
 
         // so does an escaped CR LF, the newline taken with it
-        if ( (next == '\r')            &&
-             ((at + 1u) < _length)     &&
+        if ( (next == '\r')         &&
+             ((at + 1u) < _length)  &&
              (_text[at + 1u] == '\n') )
         {
             ++at;

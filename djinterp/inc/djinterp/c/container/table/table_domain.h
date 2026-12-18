@@ -30,13 +30,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/c/container/table/table_domain.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.02
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -116,14 +116,13 @@ struct dj_table_index
  * @param[in] _rank  the number of coordinates.
  * @return the origin.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 struct dj_table_index
 d_table_index_zero(
     uint32_t _rank
 )
 {
-    struct dj_table_index result = {0};
+    struct dj_table_index result = { {0}, 0u };
 
     result.rank = _rank;
 
@@ -147,8 +146,7 @@ d_table_index_zero(
  * @param[in] _column  the column.
  * @return the multi-index.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 struct dj_table_index
 d_table_index_make2(
     size_t _row,
@@ -186,8 +184,7 @@ d_table_index_of(
  * @param[in] _r      the coordinate.
  * @return the coordinate, widened.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 size_t
 d_table_index_at(
     struct dj_table_index _index,
@@ -227,8 +224,7 @@ d_table_index_storable(
  * @param[in] _b  the second multi-index.
  * @return nonzero if two multi-indices denote the same position.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 int
 d_table_index_equal(
     struct dj_table_index _a,
@@ -265,8 +261,7 @@ d_table_index_equal(
  * @return a negative value, zero or a positive value as _a precedes, equals or
  *         follows _b.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 int
 d_table_index_lex_compare(
     struct dj_table_index _a,
@@ -345,8 +340,7 @@ d_table_domain_make2(
  * @param[in] _domain  the domain.
  * @return the domain's rank, k.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 uint32_t
 d_table_domain_rank(
     struct dj_table_domain _domain
@@ -363,8 +357,7 @@ d_table_domain_rank(
  * @param[in] _r       the coordinate.
  * @return the bound on coordinate _r, widened to the addressing width.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 size_t
 d_table_domain_extent(
     struct dj_table_domain _domain,
@@ -381,8 +374,7 @@ d_table_domain_extent(
  * @param[in] _domain  the domain.
  * @return the first extent - the row count of a rank-2 table.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 size_t
 d_table_domain_rows(
     struct dj_table_domain _domain
@@ -398,8 +390,7 @@ d_table_domain_rows(
  * @param[in] _domain  the domain.
  * @return the second extent - the column count of a rank-2 table.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 size_t
 d_table_domain_cols(
     struct dj_table_domain _domain
@@ -418,8 +409,7 @@ d_table_domain_cols(
  * @param[in] _domain  the domain.
  * @return the product of the extents; 1 for a rank-0 domain.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 size_t
 d_table_domain_size(
     struct dj_table_domain _domain
@@ -445,8 +435,7 @@ d_table_domain_size(
  * @param[in] _domain  the domain.
  * @return nonzero if the domain holds no atomic position.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 int
 d_table_domain_empty(
     struct dj_table_domain _domain
@@ -476,8 +465,7 @@ d_table_domain_empty(
  * @return the atomic step between consecutive positions along coordinate _r -
  *         the product of the extents BELOW it.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 size_t
 d_table_domain_stride(
     struct dj_table_domain _domain,
@@ -507,8 +495,7 @@ d_table_domain_stride(
  * @param[in] _index   the multi-index.
  * @return nonzero if _index is a valid index of I_T.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 int
 d_table_domain_contains(
     struct dj_table_domain _domain,
@@ -541,8 +528,7 @@ d_table_domain_contains(
  * @param[in] _column  the column.
  * @return as d_table_domain_contains.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 int
 d_table_domain_contains2(
     struct dj_table_domain _domain,
@@ -550,8 +536,8 @@ d_table_domain_contains2(
     size_t                 _column
 )
 {
-    return ( (_domain.rank == D_TABLE_RANK_TABLE)          &&
-             (_row    < (size_t)_domain.extent[0])         &&
+    return ( (_domain.rank == D_TABLE_RANK_TABLE)   &&
+             (_row    < (size_t)_domain.extent[0])  &&
              (_column < (size_t)_domain.extent[1]) );
 }
 
@@ -571,8 +557,7 @@ d_table_domain_contains2(
  * @return the position of _index in the atomic order - the generalised
  *         row-major offset sum_r i_r * stride_r.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 size_t
 d_table_domain_linear(
     struct dj_table_domain _domain,
@@ -607,8 +592,7 @@ d_table_domain_linear(
  * @param[in] _column  the column.
  * @return as d_table_domain_linear.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 size_t
 d_table_domain_linear2(
     struct dj_table_domain _domain,
@@ -631,8 +615,7 @@ d_table_domain_linear2(
  * @return the inverse of d_table_domain_linear - the multi-index at atomic
  *         position _linear.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 struct dj_table_index
 d_table_domain_index_of(
     struct dj_table_domain _domain,
@@ -667,8 +650,7 @@ d_table_domain_index_of(
  *         leading coordinate - bracketing a prefix leaves the suffix set, whose
  *         size is the product of the remaining extents.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 size_t
 d_table_domain_slice_extent(
     struct dj_table_domain _domain
@@ -722,8 +704,7 @@ d_table_domain_projection_extent(
  * @param[in] _b  the second domain.
  * @return nonzero if two domains admit exactly the same indices.
  */
-D_NODISCARD
-D_INLINE
+D_NODISCARD D_INLINE
 int
 d_table_domain_equal(
     struct dj_table_domain _a,

@@ -200,13 +200,13 @@ run_drivers_tests
 */
 bool run_drivers_tests()
 {
-    return ( test_drivers_extract_all()             &&
-             test_drivers_extract_all_empty()        &&
-             test_drivers_extract_first()            &&
-             test_drivers_extract_first_empty()      &&
-             test_drivers_extract_unique()           &&
-             test_drivers_extract_into_map()         &&
-             test_drivers_extract_into_map_overwrite() &&
+    return ( test_drivers_extract_all()                 &&
+             test_drivers_extract_all_empty()           &&
+             test_drivers_extract_first()               &&
+             test_drivers_extract_first_empty()         &&
+             test_drivers_extract_unique()              &&
+             test_drivers_extract_into_map()            &&
+             test_drivers_extract_into_map_overwrite()  &&
              test_drivers_group_by_extractor() );
 }
 

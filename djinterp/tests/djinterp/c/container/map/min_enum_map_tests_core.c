@@ -310,8 +310,8 @@ d_tests_min_enum_map_put(
     // test 7: maintains sorted order (keys should be ascending)
     bool test_sorted_order = false;
 
-    if ( (map)          &&
-         (map->entries) &&
+    if ( (map)           &&
+         (map->entries)  &&
          (map->count >= 3) )
     {
         test_sorted_order = ( (map->entries[0].key < map->entries[1].key) &&
@@ -935,10 +935,10 @@ d_tests_min_enum_map_remove(
         result = d_container_ok(d_min_enum_map_remove(
                                     map,
                                     D_TEST_COLOR_MIN_ENUM_MAP_RED));
-        bool still_contains = d_container_yes(
-                                  d_min_enum_map_contains(
-                                      map,
-                                      D_TEST_COLOR_MIN_ENUM_MAP_RED));
+        bool still_contains =
+            d_container_yes(d_min_enum_map_contains(
+                                map,
+                                D_TEST_COLOR_MIN_ENUM_MAP_RED));
         test_existing_entry = ( (result) &&
                                 (!still_contains) );
     }
@@ -976,12 +976,12 @@ d_tests_min_enum_map_remove(
 
     bool test_sorted_after_removal = false;
 
-    if ( (map)          &&
-         (map->entries) &&
+    if ( (map)           &&
+         (map->entries)  &&
          (map->count >= 3) )
     {
-        test_sorted_after_removal = (map->entries[0].key == 10) &&
-                                    (map->entries[1].key == 30) &&
+        test_sorted_after_removal = (map->entries[0].key == 10)  &&
+                                    (map->entries[1].key == 30)  &&
                                     (map->entries[2].key == 40);
     }
 
@@ -1001,11 +1001,11 @@ d_tests_min_enum_map_remove(
 
     bool count_ok   = ( (map) &&
                         (map->count == 2) );
-    bool last_ok    = ( (map)          &&
-                        (map->entries) &&
+    bool last_ok    = ( (map)           &&
+                        (map->entries)  &&
                         (map->entries[map->count - 1].key == 30) );
-    bool test_remove_end = ( (result)       &&
-                             (count_ok)     &&
+    bool test_remove_end = ( (result)    &&
+                             (count_ok)  &&
                              (last_ok) );
 
     // test 8: remove from beginning
@@ -1021,11 +1021,11 @@ d_tests_min_enum_map_remove(
 
     count_ok = ( (map) &&
                  (map->count == 1) );
-    bool first_ok = ( (map)          &&
-                      (map->entries) &&
+    bool first_ok = ( (map)           &&
+                      (map->entries)  &&
                       (map->entries[0].key == 30) );
-    bool test_remove_beginning = ( (result)   &&
-                                   (count_ok) &&
+    bool test_remove_beginning = ( (result)    &&
+                                   (count_ok)  &&
                                    (first_ok) );
 
     // cleanup
@@ -1152,14 +1152,14 @@ d_tests_min_enum_map_new_copy(
                                   &copy);
 
     // test 3: count matches
-    bool test_count_matches = ( (original)   &&
-                                (copy)       &&
+    bool test_count_matches = ( (original)  &&
+                                (copy)      &&
                                 (copy->count == original->count) );
 
     //   test 4: the copy holds exactly its entries: it allocates the
     // source's count, so its capacity is that count, not the source's
-    bool test_capacity_matches = ( (original)   &&
-                                   (copy)       &&
+    bool test_capacity_matches = ( (original)  &&
+                                   (copy)      &&
                                    (copy->capacity == copy->count) );
 
     // test 5: all values retrievable and correct
@@ -1185,21 +1185,21 @@ d_tests_min_enum_map_new_copy(
                                  D_TEST_COLOR_MIN_ENUM_MAP_RED,
                                  &v4);
 
-        test_values_match = ( (v1 == value1) &&
-                              (v2 == value2) &&
-                              (v3 == value3) &&
+        test_values_match = ( (v1 == value1)  &&
+                              (v2 == value2)  &&
+                              (v3 == value3)  &&
                               (v4 == value4) );
     }
 
     // test 6: copy maintains sorted order
     bool test_sorted_order = false;
 
-    if ( (copy)          &&
-         (copy->entries) &&
+    if ( (copy)           &&
+         (copy->entries)  &&
          (copy->count >= 4) )
     {
-        test_sorted_order = ( (copy->entries[0].key < copy->entries[1].key) &&
-                              (copy->entries[1].key < copy->entries[2].key) &&
+        test_sorted_order = ( (copy->entries[0].key < copy->entries[1].key)  &&
+                              (copy->entries[1].key < copy->entries[2].key)  &&
                               (copy->entries[2].key < copy->entries[3].key) );
     }
 
@@ -1216,10 +1216,10 @@ d_tests_min_enum_map_new_copy(
                               D_TEST_COLOR_MIN_ENUM_MAP_RED);
 
         test_copy_independent =
-            ( (d_min_enum_map_count(original) == 4) &&
+            ( (d_min_enum_map_count(original) == 4)                      &&
               (!d_container_yes(d_min_enum_map_contains(
                                     original,
-                                    D_TEST_COLOR_MIN_ENUM_MAP_PURPLE))) &&
+                                    D_TEST_COLOR_MIN_ENUM_MAP_PURPLE)))  &&
               (d_container_yes(d_min_enum_map_contains(
                                    original,
                                    D_TEST_COLOR_MIN_ENUM_MAP_RED))) );

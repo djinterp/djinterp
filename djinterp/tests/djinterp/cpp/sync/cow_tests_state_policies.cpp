@@ -58,8 +58,8 @@ namespace
 
         DImmutableSnapshot<tracked> snapshot = state.snapshot();
 
-        if ( (probe_copies().load() != copies_before) ||
-             (snapshot.use_count() != 2)              ||
+        if ( (probe_copies().load() != copies_before)  ||
+             (snapshot.use_count() != 2)               ||
              (snapshot.version() != 0) )
         {
             return false;
@@ -68,9 +68,9 @@ namespace
         // write: the snapshot is sharing, so this must clone exactly once
         state.write().first = 2;
 
-        if ( (probe_copies().load() != (copies_before + 1)) ||
-             (state.read().first != 2)                      ||
-             (snapshot.get().first != 1)                    ||
+        if ( (probe_copies().load() != (copies_before + 1))  ||
+             (state.read().first != 2)                       ||
+             (snapshot.get().first != 1)                     ||
              (state.version() != 1) )
         {
             return false;
@@ -218,8 +218,8 @@ bool tests_state_under_the_shared_policy()
     static_assert(is_a_shared_mutex && reads_share,
                   "the shared policy must read under a shared_lock");
 
-    return ( is_a_shared_mutex &&
-             reads_share       &&
+    return ( is_a_shared_mutex  &&
+             reads_share        &&
              exercise_the_protocol<DSharedLockPolicy>() );
 #else
     // std::shared_mutex is C++17; there is no DSharedLockPolicy to exercise
@@ -338,13 +338,13 @@ bool tests_every_policy_yields_a_usable_state()
 {
     D_CONSTEXPR bool core_policies =
         ( std::is_constructible<DCowState<int, DNullLockPolicy>,
-                                const int&>::value                &&
+                                const int&>::value      &&
           std::is_constructible<DCowState<int, DExclusiveLockPolicy>,
-                                const int&>::value                &&
+                                const int&>::value      &&
           std::is_constructible<DCowState<int, DTimedLockPolicy>,
-                                const int&>::value                &&
+                                const int&>::value      &&
           !std::is_copy_constructible<
-              DCowState<int, DNullLockPolicy> >::value           &&
+              DCowState<int, DNullLockPolicy> >::value  &&
           !std::is_move_constructible<
               DCowState<int, DExclusiveLockPolicy> >::value );
 
@@ -370,8 +370,8 @@ bool tests_every_policy_yields_a_usable_state()
     static_assert(core_policies && all_are_tagged_cow,
                   "every policy must yield a usable, cow-tagged state");
 
-    return ( core_policies        &&
-             all_are_tagged_cow   &&
+    return ( core_policies       &&
+             all_are_tagged_cow  &&
              the_shared_policy_too );
 }
 

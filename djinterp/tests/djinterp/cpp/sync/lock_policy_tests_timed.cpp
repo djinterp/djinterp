@@ -39,9 +39,9 @@ bool tests_timed_aliases()
 {
     D_CONSTEXPR bool aliases_ok =
         ( std::is_same<DTimedLockPolicy::mutex_type,
-                       std::timed_mutex>::value                        &&
+                       std::timed_mutex>::value                     &&
           std::is_same<DTimedLockPolicy::read_lock_type,
-                       std::unique_lock<std::timed_mutex> >::value     &&
+                       std::unique_lock<std::timed_mutex> >::value  &&
           std::is_same<DTimedLockPolicy::write_lock_type,
                        std::unique_lock<std::timed_mutex> >::value );
 
@@ -89,8 +89,8 @@ bool tests_timed_descriptors()
     static_assert(DTimedLockPolicy::is_timed,
                   "timed policy IS timed");
 
-    return ( DTimedLockPolicy::is_threadsafe    &&
-             (!DTimedLockPolicy::is_shared)     &&
+    return ( DTimedLockPolicy::is_threadsafe  &&
+             (!DTimedLockPolicy::is_shared)   &&
              DTimedLockPolicy::is_timed );
 }
 

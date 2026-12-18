@@ -222,9 +222,9 @@ d_event_registry_dispatch(
     struct dj_dispatch_result result = d_dispatch_result_empty();
 
     // no registry, or an empty one: the empty word
-    if ( (!_registry)                                 ||
-         (!_registry->table.entries)                  ||
-         (!_registry->table.bucket_head)              ||
+    if ( (!_registry)                     ||
+         (!_registry->table.entries)      ||
+         (!_registry->table.bucket_head)  ||
          (_registry->table.bucket_count == 0u) )
     {
         return result;
@@ -252,21 +252,20 @@ d_event_registry_dispatch(
             ((entry->enabled & D_INTERNAL_EVENT_ENTRY_ZOMBIE) != 0u);
 
         // a letter of this word, bound before the occurrence, mask on
-        if ( (entry->key == _key)                                      &&
-             (entry->id != D_HANDLER_ID_NULL)                          &&
-             (entry->id <= bound)                                      &&
-             ((entry->enabled & D_INTERNAL_EVENT_ENTRY_ON) != 0u)      &&
+        if ( (entry->key == _key)                                  &&
+             (entry->id != D_HANDLER_ID_NULL)                      &&
+             (entry->id <= bound)                                  &&
+             ((entry->enabled & D_INTERNAL_EVENT_ENTRY_ON) != 0u)  &&
              ( (!zombie) ||
                (outermost) ) )
         {
             // copy the step: the arena may move while it runs
             const struct dj_event_step step    = entry->step;
             size_t                     invoked = 0u;
-            const int32_t             verdict =
-                d_event_step_fold(&step,
-                                  1u,
-                                  _payload,
-                                  &invoked);
+            const int32_t             verdict = d_event_step_fold(&step,
+                                                                  1u,
+                                                                  _payload,
+                                                                  &invoked);
 
             result.invoked += invoked;
 
@@ -368,12 +367,12 @@ d_event_registry_run(
     // dispatch each block in place, in trace order
     for (size_t i = 0u; i < _count; ++i)
     {
-        const struct dj_dispatch_result result = d_event_registry_dispatch(
-            _registry,
-            _key,
-            d_internal_event_block(_first,
-                                   _stride,
-                                   i));
+        const struct dj_dispatch_result result =
+            d_event_registry_dispatch(_registry,
+                                      _key,
+                                      d_internal_event_block(_first,
+                                                             _stride,
+                                                             i));
 
         ++run.occurrences;
         run.handlers_invoked += result.invoked;
@@ -406,8 +405,8 @@ d_event_registry_compile_into(
 )
 {
     // the registry and the word are required, and storage if any fits
-    if ( (!_registry) ||
-         (!_word_out) ||
+    if ( (!_registry)  ||
+         (!_word_out)  ||
          ( (!_steps) &&
            (_capacity > 0u) ) )
     {

@@ -130,10 +130,9 @@ namespace
 
         _channel->waiting.store(true);
 
-        const bool satisfied =
-            _channel->cv.wait(lock,
-                              _source->get_token(),
-                              _channel->predicate());
+        const bool satisfied = _channel->cv.wait(lock,
+                                                 _source->get_token(),
+                                                 _channel->predicate());
 
         _result->store(satisfied);
         _channel->woke.store(true);
@@ -170,9 +169,9 @@ bool tests_the_null_policy_never_blocks()
 
     const long long elapsed = elapsed_ms(start);
 
-    return ( ch.woke.load()                                            &&
-             (ch.wakes.load() == 1)                                    &&
-             (ch.pred_calls.load() == 0)                               &&
+    return ( ch.woke.load()               &&
+             (ch.wakes.load() == 1)       &&
+             (ch.pred_calls.load() == 0)  &&
              (elapsed < static_cast<long long>(k_immediate_ceiling_ms)) );
 }
 
@@ -202,8 +201,8 @@ bool tests_the_exclusive_policy_handshake()
     ch.rescue();
     waiter.join();
 
-    return ( the_real_condvar &&
-             reached_the_wait &&
+    return ( the_real_condvar  &&
+             reached_the_wait  &&
              woke );
 }
 
@@ -234,8 +233,8 @@ bool tests_the_timed_policy_handshake()
     ch.rescue();
     waiter.join();
 
-    return ( the_any_condvar  &&
-             reached_the_wait &&
+    return ( the_any_condvar   &&
+             reached_the_wait  &&
              woke );
 }
 
@@ -283,9 +282,9 @@ bool tests_the_shared_policy_wakes_a_reader()
     ch.rescue();
     reader.join();
 
-    return ( the_reader_holds_a_shared_lock &&
-             the_any_condvar                &&
-             reached_the_wait               &&
+    return ( the_reader_holds_a_shared_lock  &&
+             the_any_condvar                 &&
+             reached_the_wait                &&
              woke );
 #else
     // std::shared_mutex is C++17; there is no DSharedLockPolicy to exercise
@@ -323,9 +322,9 @@ bool tests_the_shared_timed_policy_handshake()
     ch.rescue();
     reader.join();
 
-    return ( the_any_condvar  &&
-             reached_the_wait &&
-             woke             &&
+    return ( the_any_condvar   &&
+             reached_the_wait  &&
+             woke              &&
              satisfied.load() );
 #else
     // std::shared_timed_mutex is C++14; there is no policy to exercise
@@ -373,23 +372,23 @@ bool tests_every_policy_yields_a_usable_condvar()
 {
     D_CONSTEXPR bool core_policies =
         ( std::is_default_constructible<
-              DPortableCondvar<DNullLockPolicy>>::value          &&
+              DPortableCondvar<DNullLockPolicy>>::value       &&
           std::is_default_constructible<
-              DPortableCondvar<DExclusiveLockPolicy>>::value     &&
+              DPortableCondvar<DExclusiveLockPolicy>>::value  &&
           std::is_default_constructible<
-              DPortableCondvar<DTimedLockPolicy>>::value         &&
+              DPortableCondvar<DTimedLockPolicy>>::value      &&
           std::is_default_constructible<
-              DPortableCondvar<DDefaultLockPolicy>>::value       &&
+              DPortableCondvar<DDefaultLockPolicy>>::value    &&
           !std::is_copy_constructible<
-              DPortableCondvar<DNullLockPolicy>>::value          &&
+              DPortableCondvar<DNullLockPolicy>>::value       &&
           !std::is_copy_constructible<
-              DPortableCondvar<DExclusiveLockPolicy>>::value     &&
+              DPortableCondvar<DExclusiveLockPolicy>>::value  &&
           !std::is_move_constructible<
               DPortableCondvar<DTimedLockPolicy>>::value );
 
     const bool condvars_are_complete =
-        ( (sizeof(DPortableCondvar<DNullLockPolicy>::condvar_type) > 0)      &&
-          (sizeof(DPortableCondvar<DExclusiveLockPolicy>::condvar_type) > 0) &&
+        ( (sizeof(DPortableCondvar<DNullLockPolicy>::condvar_type) > 0)       &&
+          (sizeof(DPortableCondvar<DExclusiveLockPolicy>::condvar_type) > 0)  &&
           (sizeof(DPortableCondvar<DTimedLockPolicy>::condvar_type) > 0) );
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
@@ -412,8 +411,8 @@ bool tests_every_policy_yields_a_usable_condvar()
                   "every policy must yield a default-constructible, "
                   "non-copyable condvar");
 
-    return ( core_policies         &&
-             condvars_are_complete &&
+    return ( core_policies          &&
+             condvars_are_complete  &&
              shared_policies_too );
 }
 
@@ -450,8 +449,8 @@ bool tests_the_stop_token_wait_returns_the_predicate()
     ch.rescue();
     waiter.join();
 
-    return ( reached_the_wait &&
-             woke             &&
+    return ( reached_the_wait  &&
+             woke              &&
              (!result.load()) );
 #else
     // std::stop_token is C++20; DPortableCondvar's overload is gated with it
@@ -489,9 +488,9 @@ bool tests_the_stop_token_wait_returns_true_when_satisfied()
 
     const bool never_stopped = (!source.stop_requested());
 
-    return ( reached_the_wait &&
-             woke             &&
-             never_stopped    &&
+    return ( reached_the_wait  &&
+             woke              &&
+             never_stopped     &&
              result.load() );
 #else
     return true;
@@ -533,8 +532,8 @@ bool tests_the_stop_token_wait_returns_at_once_if_already_stopped()
     ch.rescue();
     waiter.join();
 
-    return ( woke                                            &&
-             (!result.load())                                &&
+    return ( woke              &&
+             (!result.load())  &&
              (elapsed < static_cast<long long>(k_deadline_ms)) );
 #else
     return true;

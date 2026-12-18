@@ -319,10 +319,10 @@ bool test_parity_c_kernel();
 inline
 bool run_all_extractor_tests()
 {
-    return ( run_primitive_tests()   &&
-             run_combinators_tests() &&
-             run_pipeline_tests()    &&
-             run_drivers_tests()     &&
+    return ( run_primitive_tests()    &&
+             run_combinators_tests()  &&
+             run_pipeline_tests()     &&
+             run_drivers_tests()      &&
              run_traits_tests() );
 }
 

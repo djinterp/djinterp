@@ -257,6 +257,7 @@ int d_mongodb_connect(
     const struct dj_mongodb_options* _options,
     struct dj_mongodb**              _db
 ) D_NOTHROW;
+
 /**
  * @brief Connects to the deployment a connection string names, as
  *        d_mongodb_connect does.
@@ -271,6 +272,7 @@ int d_mongodb_connect_uri(
     const char*         _uri,
     struct dj_mongodb** _db
 ) D_NOTHROW;
+
 /**
  * @brief Connects as d_mongodb_connect does, with the settings given
  *        applied first.
@@ -308,6 +310,7 @@ int d_mongodb_connect_with(
     struct dj_mongodb**              _db,
     char**                           _message
 ) D_NOTHROW;
+
 /**
  * @brief Wraps a client a program made with the driver's own calls.
  *
@@ -333,6 +336,7 @@ int d_mongodb_adopt(
     bool                _owned,
     struct dj_mongodb** _db
 ) D_NOTHROW;
+
 // closes a handle - ending its session, a transaction in it aborted - and
 // the driver's client with it when the layer owns that; NULL is accepted.
 // Returns 0.
@@ -358,6 +362,7 @@ int d_mongodb_ping(
 int64_t d_mongodb_changes(
     const struct dj_mongodb* _db
 ) D_NOTHROW;
+
 /**
  * @brief Hands back the `_id` of the document the latest insert_one gave
  *        the server, or the latest upsert inserted - an update's, a

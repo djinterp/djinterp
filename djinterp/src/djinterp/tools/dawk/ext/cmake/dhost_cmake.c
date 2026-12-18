@@ -245,8 +245,8 @@ d_internal_file(
     const size_t handle = d_internal_index(_handle);
 
     // a handle in the list, to a file not closed
-    if ( (handle == 0u) ||
-         (handle > _host->file_count) ||
+    if ( (handle == 0u)                ||
+         (handle > _host->file_count)  ||
          (!_host->files[handle - 1u]) )
     {
         (void)snprintf(_host->error,
@@ -685,8 +685,8 @@ d_internal_cmake_close(
     (void)_capacity;
 
     // a file open, freed, its place kept
-    if ( (handle == 0u) ||
-         (handle > host->file_count) ||
+    if ( (handle == 0u)               ||
+         (handle > host->file_count)  ||
          (!host->files[handle - 1u]) )
     {
         return d_internal_set_number(_out,
@@ -1921,8 +1921,8 @@ d_internal_cmake_find_arg(
 
     // each argument after the place, the first of that value
     for (size_t k = after;
-         ( (found == 0u)                 &&
-           (!failed)                     &&
+         ( (found == 0u)  &&
+           (!failed)      &&
            (k < command->argument_count) );
          ++k)
     {
@@ -2009,8 +2009,8 @@ d_internal_body(
     {
         from++;
     }
-    else if ( ((from + 1u) < to) &&
-              (text[from] == '\r') &&
+    else if ( ((from + 1u) < to)    &&
+              (text[from] == '\r')  &&
               (text[from + 1u] == '\n') )
     {
         from += 2u;
@@ -3011,8 +3011,8 @@ d_internal_cmake_call(
 
     // each value after the name, written
     for (size_t at = 1u;
-         ( (!why)                          &&
-           (at < _count)                   &&
+         ( (!why)         &&
+           (at < _count)  &&
            (made < D_INTERNAL_CALL_VALUES) );
          ++at)
     {
@@ -3131,11 +3131,11 @@ d_internal_cmake_unquote(
                                      length + 3u,
                                      NULL,
                                      0u);
-    const bool  one   = ( (read)                                    &&
-                          (length > 0u)                             &&
-                          (cmake.argument_count == 1u)              &&
-                          (cmake.comment_count == 0u)               &&
-                          (cmake.arguments[0].start == 2u)          &&
+    const bool  one   = ( (read)                            &&
+                          (length > 0u)                     &&
+                          (cmake.argument_count == 1u)      &&
+                          (cmake.comment_count == 0u)       &&
+                          (cmake.arguments[0].start == 2u)  &&
                           (cmake.arguments[0].end == (length + 2u)) );
     size_t      span  = 0;
     char* const value = (one) ? d_internal_value_of(&cmake,

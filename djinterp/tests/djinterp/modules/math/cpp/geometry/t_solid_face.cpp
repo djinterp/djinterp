@@ -126,8 +126,8 @@ namespace
         D_TESTS_EXPECT(cube.closed_form_centroid().equals(
                            p3(0.5, 0.5, 0.5), _tol),
                        "the unit cube's centroid");
-        D_TESTS_EXPECT( (cube.contains(p3(0.25, 0.5, 0.75))) &&
-                        (!cube.contains(p3(1.5, 0.5, 0.5))) &&
+        D_TESTS_EXPECT( (cube.contains(p3(0.25, 0.5, 0.75)))  &&
+                        (!cube.contains(p3(1.5, 0.5, 0.5)))   &&
                         (!cube.contains(p3(-0.5, 0.5, 0.5))),
                         "containment inside and out");
 
@@ -164,8 +164,8 @@ main()
                                            p3(0, -1, 1), p3(0, 1, 1));
     const dm::parametric_volume<dm::bilinear_patch<car> > vol(patch);
 
-    D_TESTS_EXPECT( (vol.contains(p3(-1, 0.3, 0.2))) &&
-                    (!vol.contains(p3(1, 0.3, 0.2))) &&
+    D_TESTS_EXPECT( (vol.contains(p3(-1, 0.3, 0.2)))  &&
+                    (!vol.contains(p3(1, 0.3, 0.2)))  &&
                     (vol.contains<8>(p3(-1, 0.3, 0.2))),
                     "a parametric volume's crossing count");
 
@@ -195,8 +195,8 @@ main()
 
     const dm::implicit_volume<t_ball> ball;
 
-    D_TESTS_EXPECT( (ball.contains(p3(0.5, 0.5, 0.5))) &&
-                    (!ball.contains(p3(1.0, 1.0, 0.0))) &&
+    D_TESTS_EXPECT( (ball.contains(p3(0.5, 0.5, 0.5)))   &&
+                    (!ball.contains(p3(1.0, 1.0, 0.0)))  &&
                     (ball.on_boundary(p3(1.0, 0.0, 0.0))),
                     "an implicit ball");
 
@@ -205,8 +205,8 @@ main()
         two(patch, dm::bilinear_patch<car>(p3(2, -1, -1), p3(2, 1, -1),
                                            p3(2, -1, 1), p3(2, 1, 1)));
 
-    D_TESTS_EXPECT( (two.contains(p3(1, 0.3, 0.2))) &&
-                    (!two.contains(p3(-1, 0.3, 0.2))) &&
+    D_TESTS_EXPECT( (two.contains(p3(1, 0.3, 0.2)))    &&
+                    (!two.contains(p3(-1, 0.3, 0.2)))  &&
                     (two.contains<4>(p3(1, 0.3, 0.2))),
                     "a solid between two surfaces");
 #endif

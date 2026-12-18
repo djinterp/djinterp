@@ -332,9 +332,9 @@ d_tests_desc_fact(
                  ( (fact->value.kind == D_OSTREAM_VALUE_INTEGER) &&
                    (fact->value.low == 42u) ));
     D_TEST_CHECK(_suite,
-                 ( (fact->layer == D_DESC_LAYER_STATE) &&
-                   (fact->importance == 1u) &&
-                   (fact->truth == D_DESC_TRUTH_OBSERVED) &&
+                 ( (fact->layer == D_DESC_LAYER_STATE)     &&
+                   (fact->importance == 1u)                &&
+                   (fact->truth == D_DESC_TRUTH_OBSERVED)  &&
                    (fact->depth == 0u) ));
 
     (void)d_desc_emit(&sink,
@@ -619,10 +619,10 @@ d_tests_desc_nesting(
     D_TEST_CHECK(_suite,
                  ( (d_desc_enter(&sink,
                                  "a",
-                                 NULL) == 1) &&
+                                 NULL) == 1)  &&
                    (d_desc_enter(&sink,
                                  "b",
-                                 NULL) == 1) &&
+                                 NULL) == 1)  &&
                    (d_desc_enter(&sink,
                                  "c",
                                  NULL) == 0) ));
@@ -662,13 +662,13 @@ d_tests_desc_nesting(
     D_TEST_CHECK(_suite,
                  collector.count == 3u);
     D_TEST_CHECK(_suite,
-                 ( (collector.facts[0].depth == 0u) &&
-                   (collector.facts[2].depth == 2u) &&
+                 ( (collector.facts[0].depth == 0u)  &&
+                   (collector.facts[2].depth == 2u)  &&
                    (strcmp(collector.facts[2].value.text,
                            "loop") == 0) ));
     D_TEST_CHECK(_suite,
-                 ( (sink.depth == 0u) &&
-                   (collector.enters == 2u) &&
+                 ( (sink.depth == 0u)        &&
+                   (collector.enters == 2u)  &&
                    (collector.leaves == 2u) ));
 
     return;
@@ -784,8 +784,8 @@ d_tests_desc_text(
                  ( (fact->layer == D_DESC_LAYER_INTENT) &&
                    (fact->importance == 0u) ));
     D_TEST_CHECK(_suite,
-                 ( (fact->value.kind == D_OSTREAM_VALUE_TEXT) &&
-                   (fact->value.size == 6u) &&
+                 ( (fact->value.kind == D_OSTREAM_VALUE_TEXT)  &&
+                   (fact->value.size == 6u)                    &&
                    (memcmp(fact->value.text,
                            "a tree",
                            6u) == 0) ));
@@ -845,8 +845,8 @@ d_tests_desc_run(
                             d_tests_desc_node_describe,
                             &leaf) == 0);
     D_TEST_CHECK(_suite,
-                 ( (collector.begins == 1u) &&
-                   (collector.count == 1u) &&
+                 ( (collector.begins == 1u)  &&
+                   (collector.count == 1u)   &&
                    (collector.ends == 1u) ));
 
     memset(&collector,
@@ -886,8 +886,8 @@ d_tests_desc_run(
                                  &leaf) == 0);
     D_TEST_CHECK(_suite,
                  ( (strcmp(collector.text,
-                           "node leaf") == 0) &&
-                   (collector.begins == 1u) &&
+                           "node leaf") == 0)  &&
+                   (collector.begins == 1u)    &&
                    (collector.ends == 1u) ));
 
     memset(&collector,

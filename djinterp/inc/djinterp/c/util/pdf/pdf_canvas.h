@@ -47,13 +47,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own; the built-in backend's are pdf_builtin_writer.h's.
+*   None: no knob of its own changes it. The built-in backend's are
+* pdf_builtin_writer.h's.
 *
 *
 * path:      /inc/djinterp/c/util/pdf/pdf_canvas.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 /*
@@ -105,6 +106,7 @@ TABLE OF CONTENTS
 
 D_EXTERN_C_BEGIN
 
+// forward declarations
 struct dj_ostream;
 struct dj_string;
 

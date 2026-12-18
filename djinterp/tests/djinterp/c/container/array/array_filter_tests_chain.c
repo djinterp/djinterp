@@ -46,11 +46,11 @@ d_tests_array_filter_apply_chain(
     d_filter_chain_add_take_first(chain,
                                   5);
 
-    struct dj_contiguous_filter_result res = d_contiguous_filter_apply_chain(
-                                                 data,
-                                                 D_TEST_ARRAY_FILTER_DATA_SIZE,
-                                                 sizeof(int),
-                                                 chain);
+    struct dj_contiguous_filter_result res =
+        d_contiguous_filter_apply_chain(data,
+                                        D_TEST_ARRAY_FILTER_DATA_SIZE,
+                                        sizeof(int),
+                                        chain);
 
     result &= D_TEST_CHECK_MSG(
                   _suite,
@@ -87,8 +87,8 @@ d_tests_array_filter_apply_chain(
         result &= D_TEST_CHECK_MSG(
                       _suite,
                       "chain_multi_op_values",
-                      ( (out[0] == 2) &&
-                        (out[1] == 3) &&
+                      ( (out[0] == 2)  &&
+                        (out[1] == 3)  &&
                         (out[2] == 4) ),
                       "Chain skip(2)->take(3) should yield {2, 3, 4}");
     }
@@ -169,8 +169,8 @@ d_tests_array_filter_apply_chain(
         result &= D_TEST_CHECK_MSG(
                       _suite,
                       "chain_where_take_values",
-                      ( (out[0] == 0) &&
-                        (out[1] == 2) &&
+                      ( (out[0] == 0)  &&
+                        (out[1] == 2)  &&
                         (out[2] == 4) ),
                       "Chain where(even)->take(3) should yield {0, 2, 4}");
     }
@@ -222,12 +222,12 @@ d_tests_array_filter_apply_union(
     d_filter_union_add(combo,
                        chain_gt7);
 
-    struct dj_contiguous_filter_result res = d_contiguous_filter_apply_union(
-                                                 data,
-                                                 D_TEST_ARRAY_FILTER_DATA_SIZE,
-                                                 sizeof(int),
-                                                 combo,
-                                                 d_test_af_compare_int);
+    struct dj_contiguous_filter_result res =
+        d_contiguous_filter_apply_union(data,
+                                        D_TEST_ARRAY_FILTER_DATA_SIZE,
+                                        sizeof(int),
+                                        combo,
+                                        d_test_af_compare_int);
 
     result &= D_TEST_CHECK_MSG(_suite,
                                "union_count",

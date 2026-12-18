@@ -57,13 +57,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it; below C++11 it is empty.
+*   None: no knob of its own changes it. Below C++11 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/traits/container_copy_merge_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.03
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -594,8 +594,7 @@ public:
         merge_discipline_of<right_type>::value;
     static constexpr DMergeKind kind =
         merge_kind_of<left_type, right_type>::value;
-    static constexpr const char* kind_name =
-        merge_kind_name(kind);
+    static constexpr const char* kind_name = merge_kind_name(kind);
     static constexpr bool elements_ok =
         merge_elements_compatible<left_type, right_type>::value;
     static constexpr bool mergeable =

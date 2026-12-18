@@ -100,13 +100,13 @@ bool tests_attr_set_and_read()
            std::string("#2E7D32"));
 
     return ( (attr_has(_a,
-                       doc_attr_color))                       &&
+                       doc_attr_color))                        &&
              (attr_or(_a,
                       doc_attr_color,
-                      std::string("x")) == "#2E7D32")         &&
+                      std::string("x")) == "#2E7D32")          &&
              (attr_or(_a,
                       doc_attr_width,
-                      std::string("fallback")) == "fallback") &&
+                      std::string("fallback")) == "fallback")  &&
              (!attr_has(_a,
                         doc_attr_width)) );
 }
@@ -123,10 +123,10 @@ bool tests_attr_flag_parsing()
 
     return ( (attr_flag(_a,
                         doc_attr_bold,
-                        false) == true)  &&
+                        false) == true)   &&
              (attr_flag(_a,
                         doc_attr_italic,
-                        true)  == false) &&
+                        true)  == false)  &&
              // unset: fallback
              (attr_flag(_a,
                         doc_attr_wrap,
@@ -138,13 +138,13 @@ inline
 bool tests_align_token_roundtrip()
 {
     return ( (std::string(align_to_string(DTextAlignment::center)) ==
-              "center") &&
+              "center")                                                 &&
              (align_from_string("right",
                                 DTextAlignment::left) ==
-                                DTextAlignment::right) &&
+                                DTextAlignment::right)                  &&
              (align_from_string(
                   "",
-                  DTextAlignment::justify) == DTextAlignment::justify) &&
+                  DTextAlignment::justify) == DTextAlignment::justify)  &&
              (align_from_string("C") == DTextAlignment::center) );
 }
 
@@ -184,10 +184,10 @@ bool tests_plain_heading_and_paragraph()
     const std::string _s = _r.str();
 
     return ( (contains(_s,
-                       "Overview")) &&
+                       "Overview"))  &&
              // 8-wide '=' underline for "Overview"
              (contains(_s,
-                       "========")) &&
+                       "========"))  &&
              (contains(_s,
                        "a paragraph line")) );
 }
@@ -245,9 +245,9 @@ bool tests_plain_page_break()
     const std::string _s = _r.str();
 
     return ( (contains(_s,
-                       "\f"))     &&
+                       "\f"))      &&
              (contains(_s,
-                       "before")) &&
+                       "before"))  &&
              (contains(_s,
                        "after")) );
 }
@@ -267,9 +267,9 @@ bool tests_table_build_queries()
     _t.add_row({ "color", "100.00%" });
     _t.add_row({ "table", "97.50%"  });
 
-    return ( (_t.column_count() == 2)   &&
-             (_t.row_count()    == 2)   &&
-             (_t.columns().size() == 2) &&
+    return ( (_t.column_count() == 2)    &&
+             (_t.row_count()    == 2)    &&
+             (_t.columns().size() == 2)  &&
              (_t.rows().size()    == 2) );
 }
 
@@ -288,12 +288,12 @@ bool tests_table_render_monospace()
     const std::string _s = _t.to_string();
 
     return ( (contains(_s,
-                       "Summary")) &&
+                       "Summary"))  &&
              // level-2 caption underline
              (contains(_s,
-                       "-------")) &&
+                       "-------"))  &&
              (contains(_s,
-                       "alpha"))   &&
+                       "alpha"))    &&
              // column separator
              (contains(_s,
                        " | ")) );
@@ -342,15 +342,15 @@ bool tests_title_page_composition()
     const std::string _s = _p.to_string();
 
     return ( (contains(_s,
-                       "Report"))           &&
+                       "Report"))            &&
              (contains(_s,
-                       "subtitle"))         &&
+                       "subtitle"))          &&
              (contains(_s,
-                       "PASS"))             &&
+                       "PASS"))              &&
              (contains(_s,
-                       "Author: teer"))     &&
+                       "Author: teer"))      &&
              (contains(_s,
-                       "Date: 2026-07-11")) &&
+                       "Date: 2026-07-11"))  &&
              (contains(_s,
                        "Rate: 100.00%")) );
 }
@@ -377,9 +377,9 @@ bool tests_title_page_page_break_toggle()
 inline
 bool tests_title_page_style_name_constants()
 {
-    return ( (std::string(title_page_style_title)    == "title_page.title") &&
+    return ( (std::string(title_page_style_title)    == "title_page.title")  &&
              (std::string(title_page_style_subtitle) ==
-              "title_page.subtitle") &&
+              "title_page.subtitle")                                         &&
              (std::string(title_page_style_field)    == "title_page.field") );
 }
 

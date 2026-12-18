@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/c/djinterp_tests_ssize64.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.11.11
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTING_CORE_
@@ -24,7 +24,6 @@
 // djinterp
 #include "../../../inc/djinterp/c/djinterp.h"
 #include "../../../inc/djinterp/c/memory/dmemory.h"
-#include "../../../inc/djinterp/c/dmacro.h"  // D_ARRAY_COUNT
 #include "../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 
 
@@ -729,8 +728,7 @@ bool d_tests_djinterp_macro_array_utilities(
 d_tests_djinterp_macro_index_validation
   comprehensive testing of index validation macros
   Tests the following:
-  - D_IS_VALID_INDEX_N macro validation logic
-  - D_INDEX_IN_BOUNDS alias functionality
+  - D_IS_VALID_INDEX macro validation logic
   - positive and negative index validation
   - edge cases with various array sizes
 */
@@ -743,141 +741,113 @@ bool d_tests_djinterp_macro_index_validation(
     bool   all_assertions_passed = true;
     bool   result;
 
-    // test D_IS_VALID_INDEX_N with valid positive indices
-    result = D_IS_VALID_INDEX_N(0, 5);
+    // test D_IS_VALID_INDEX with valid positive indices
+    result = D_IS_VALID_INDEX(0, 5);
     if (!D_TEST_CHECK_MSG(_suite,
-                          "D_IS_VALID_INDEX_N accepts valid positive index 0",
+                          "D_IS_VALID_INDEX accepts valid positive index 0",
                           result == true,
                           "Index 0 should be valid for size 5"))
     {
         all_assertions_passed = false;
     }
 
-    result = D_IS_VALID_INDEX_N(4, 5);
+    result = D_IS_VALID_INDEX(4, 5);
     if (!D_TEST_CHECK_MSG(_suite,
-                          "D_IS_VALID_INDEX_N accepts valid positive index 4",
+                          "D_IS_VALID_INDEX accepts valid positive index 4",
                           result == true,
                           "Index 4 should be valid for size 5"))
     {
         all_assertions_passed = false;
     }
 
-    result = D_IS_VALID_INDEX_N(2, 5);
+    result = D_IS_VALID_INDEX(2, 5);
     if (!D_TEST_CHECK_MSG(_suite,
-                          "D_IS_VALID_INDEX_N accepts valid positive index 2",
+                          "D_IS_VALID_INDEX accepts valid positive index 2",
                           result == true,
                           "Index 2 should be valid for size 5"))
     {
         all_assertions_passed = false;
     }
 
-    // test D_IS_VALID_INDEX_N with invalid positive indices
-    result = D_IS_VALID_INDEX_N(5, 5);
+    // test D_IS_VALID_INDEX with invalid positive indices
+    result = D_IS_VALID_INDEX(5, 5);
     if (!D_TEST_CHECK_MSG(_suite,
-                          "D_IS_VALID_INDEX_N rejects invalid positive index 5",
+                          "D_IS_VALID_INDEX rejects invalid positive index 5",
                           result == false,
                           "Index 5 should be invalid for size 5"))
     {
         all_assertions_passed = false;
     }
 
-    result = D_IS_VALID_INDEX_N(10, 5);
+    result = D_IS_VALID_INDEX(10, 5);
     if (!D_TEST_CHECK_MSG(_suite,
-                          "D_IS_VALID_INDEX_N rejects out-of-bounds positive index",
+                          "D_IS_VALID_INDEX rejects out-of-bounds positive index",
                           result == false,
                           "Index 10 should be invalid for size 5"))
     {
         all_assertions_passed = false;
     }
 
-    // test D_IS_VALID_INDEX_N with valid negative indices
-    result = D_IS_VALID_INDEX_N(-1, 5);
+    // test D_IS_VALID_INDEX with valid negative indices
+    result = D_IS_VALID_INDEX(-1, 5);
     if (!D_TEST_CHECK_MSG(_suite,
-                          "D_IS_VALID_INDEX_N accepts valid negative index -1",
+                          "D_IS_VALID_INDEX accepts valid negative index -1",
                           result == true,
                           "Index -1 should be valid for size 5"))
     {
         all_assertions_passed = false;
     }
 
-    result = D_IS_VALID_INDEX_N(-5, 5);
+    result = D_IS_VALID_INDEX(-5, 5);
     if (!D_TEST_CHECK_MSG(_suite,
-                          "D_IS_VALID_INDEX_N accepts valid negative index -5",
+                          "D_IS_VALID_INDEX accepts valid negative index -5",
                           result == true,
                           "Index -5 should be valid for size 5"))
     {
         all_assertions_passed = false;
     }
 
-    result = D_IS_VALID_INDEX_N(-3, 5);
+    result = D_IS_VALID_INDEX(-3, 5);
     if (!D_TEST_CHECK_MSG(_suite,
-                          "D_IS_VALID_INDEX_N accepts valid negative index -3",
+                          "D_IS_VALID_INDEX accepts valid negative index -3",
                           result == true,
                           "Index -3 should be valid for size 5"))
     {
         all_assertions_passed = false;
     }
 
-    // test D_IS_VALID_INDEX_N with invalid negative indices
-    result = D_IS_VALID_INDEX_N(-6, 5);
+    // test D_IS_VALID_INDEX with invalid negative indices
+    result = D_IS_VALID_INDEX(-6, 5);
     if (!D_TEST_CHECK_MSG(_suite,
-                          "D_IS_VALID_INDEX_N rejects invalid negative index -6",
+                          "D_IS_VALID_INDEX rejects invalid negative index -6",
                           result == false,
                           "Index -6 should be invalid for size 5"))
     {
         all_assertions_passed = false;
     }
 
-    result = D_IS_VALID_INDEX_N(-10, 5);
+    result = D_IS_VALID_INDEX(-10, 5);
     if (!D_TEST_CHECK_MSG(_suite,
-                          "D_IS_VALID_INDEX_N rejects out-of-bounds negative index",
+                          "D_IS_VALID_INDEX rejects out-of-bounds negative index",
                           result == false,
                           "Index -10 should be invalid for size 5"))
     {
         all_assertions_passed = false;
     }
 
-    // test D_INDEX_IN_BOUNDS alias (should behave identically)
-    result = D_INDEX_IN_BOUNDS(2, 5);
-    if (!D_TEST_CHECK_MSG(_suite,
-                          "D_INDEX_IN_BOUNDS alias works for valid index",
-                          result == true,
-                          "Alias should work identically to original macro"))
-    {
-        all_assertions_passed = false;
-    }
-
-    result = D_INDEX_IN_BOUNDS(-2, 5);
-    if (!D_TEST_CHECK_MSG(_suite,
-                          "D_INDEX_IN_BOUNDS alias works for valid negative index",
-                          result == true,
-                          "Alias should work for negative indices"))
-    {
-        all_assertions_passed = false;
-    }
-
-    result = D_INDEX_IN_BOUNDS(10, 5);
-    if (!D_TEST_CHECK_MSG(_suite,
-                          "D_INDEX_IN_BOUNDS alias rejects invalid index",
-                          result == false,
-                          "Alias should reject invalid indices"))
-    {
-        all_assertions_passed = false;
-    }
-
     // test edge cases with empty array
-    result = D_IS_VALID_INDEX_N(0, 0);
+    result = D_IS_VALID_INDEX(0, 0);
     if (!D_TEST_CHECK_MSG(_suite,
-                          "D_IS_VALID_INDEX_N rejects any index for empty array",
+                          "D_IS_VALID_INDEX rejects any index for empty array",
                           result == false,
                           "No index should be valid for size 0"))
     {
         all_assertions_passed = false;
     }
 
-    result = D_IS_VALID_INDEX_N(-1, 0);
+    result = D_IS_VALID_INDEX(-1, 0);
     if (!D_TEST_CHECK_MSG(_suite,
-                          "D_IS_VALID_INDEX_N rejects negative index for empty array",
+                          "D_IS_VALID_INDEX rejects negative index for empty array",
                           result == false,
                           "Negative index should be invalid for size 0"))
     {
@@ -885,36 +855,36 @@ bool d_tests_djinterp_macro_index_validation(
     }
 
     // test edge cases with size 1 array
-    result = D_IS_VALID_INDEX_N(0, 1);
+    result = D_IS_VALID_INDEX(0, 1);
     if (!D_TEST_CHECK_MSG(_suite,
-                          "D_IS_VALID_INDEX_N accepts index 0 for size 1",
+                          "D_IS_VALID_INDEX accepts index 0 for size 1",
                           result == true,
                           "Index 0 should be valid for size 1"))
     {
         all_assertions_passed = false;
     }
 
-    result = D_IS_VALID_INDEX_N(-1, 1);
+    result = D_IS_VALID_INDEX(-1, 1);
     if (!D_TEST_CHECK_MSG(_suite,
-                          "D_IS_VALID_INDEX_N accepts index -1 for size 1",
+                          "D_IS_VALID_INDEX accepts index -1 for size 1",
                           result == true,
                           "Index -1 should be valid for size 1"))
     {
         all_assertions_passed = false;
     }
 
-    result = D_IS_VALID_INDEX_N(1, 1);
+    result = D_IS_VALID_INDEX(1, 1);
     if (!D_TEST_CHECK_MSG(_suite,
-                          "D_IS_VALID_INDEX_N rejects index 1 for size 1",
+                          "D_IS_VALID_INDEX rejects index 1 for size 1",
                           result == false,
                           "Index 1 should be invalid for size 1"))
     {
         all_assertions_passed = false;
     }
 
-    result = D_IS_VALID_INDEX_N(-2, 1);
+    result = D_IS_VALID_INDEX(-2, 1);
     if (!D_TEST_CHECK_MSG(_suite,
-                          "D_IS_VALID_INDEX_N rejects index -2 for size 1",
+                          "D_IS_VALID_INDEX rejects index -2 for size 1",
                           result == false,
                           "Index -2 should be invalid for size 1"))
     {
@@ -1154,20 +1124,20 @@ bool d_tests_djinterp_function_macro_consistency(
 
     bool   all_assertions_passed = true;
 
-    // test consistency between d_index_is_valid and D_IS_VALID_INDEX_N
+    // test consistency between d_index_is_valid and D_IS_VALID_INDEX
     for (dj_index idx = -10; idx <= 10; idx++)
     {
         for (size_t size = 0; size <= 10; size++)
         {
             bool func_result = d_index_is_valid(idx, size);
-            bool macro_result = D_IS_VALID_INDEX_N(idx, size);
+            bool macro_result = D_IS_VALID_INDEX(idx, size);
 
             if (func_result != macro_result)
             {
                 if (!D_TEST_CHECK_MSG(_suite,
                                       "Function and macro validation should agree",
                                       false,
-                                      "d_index_is_valid and D_IS_VALID_INDEX_N disagree"))
+                                      "d_index_is_valid and D_IS_VALID_INDEX disagree"))
                 {
                     all_assertions_passed = false;
                     (void)d_test_suite_note(_suite, "idx=%d size=%zu: "
@@ -1296,11 +1266,11 @@ bool d_tests_djinterp_extreme_edge_cases(
     }
 
     // test macro behavior with large indices
-    bool macro_result = D_IS_VALID_INDEX_N(-1, large_size);
+    bool macro_result = D_IS_VALID_INDEX(-1, large_size);
     if (!D_TEST_CHECK_MSG(_suite,
                           "Macro should handle large arrays correctly",
                           macro_result == true,
-                          "D_IS_VALID_INDEX_N should work with large arrays"))
+                          "D_IS_VALID_INDEX should work with large arrays"))
     {
         all_assertions_passed = false;
     }
@@ -1325,7 +1295,7 @@ bool d_tests_djinterp_extreme_edge_cases(
         all_assertions_passed = false;
     }
 
-    macro_result = D_IS_VALID_INDEX_N(-1, 0);
+    macro_result = D_IS_VALID_INDEX(-1, 0);
     if (!D_TEST_CHECK_MSG(_suite,
                           "Macro should reject indices for zero-sized array",
                           macro_result == false,

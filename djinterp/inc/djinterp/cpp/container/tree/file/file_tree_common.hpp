@@ -107,13 +107,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it; below C++17 it is empty.
+*   None: no knob of its own changes it. Below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/tree/file/file_tree_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.22
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -588,8 +588,7 @@ public:
 
         m_root_path = std::string(_path);
 
-        DFileEntry root_entry = m_make_entry(
-            _path, file_type_directory, 0);
+        DFileEntry root_entry = m_make_entry(_path, file_type_directory, 0);
 
         m_root = m_new_node(root_entry);
 
@@ -965,8 +964,8 @@ public:
         DFileNodeId _descendant
     ) const
     {
-        if (_ancestor   == null_file_node ||
-            _descendant == null_file_node ||
+        if (_ancestor   == null_file_node  ||
+            _descendant == null_file_node  ||
             _ancestor   == _descendant)
         {
             return false;
@@ -1267,9 +1266,9 @@ public:
 
         const DFileEntry& re = r->data;
 
-        DFileEntry root_entry = out.m_pool_entry(
-            m_names.data() + re.name_offset,
-            re.name_length, re.type, re.size);
+        DFileEntry root_entry =
+            out.m_pool_entry(m_names.data() + re.name_offset,
+                             re.name_length, re.type, re.size);
 
         out.m_root = out.m_new_node(root_entry);
 
@@ -1491,9 +1490,9 @@ public:
 
         DFileEntry mapped = _fn(re);
 
-        DFileEntry root_entry = out.pool_entry(
-            m_names.data() + re.name_offset, re.name_length,
-            mapped.type, mapped.size);
+        DFileEntry root_entry =
+            out.pool_entry(m_names.data() + re.name_offset, re.name_length,
+                           mapped.type, mapped.size);
 
         out.m_root = out.new_node(root_entry);
 
@@ -1798,12 +1797,11 @@ private:
 
             const DFileEntry& e = c->data;
 
-            DFileNodeId d = _out.m_intern_child(
-                _dst,
-                m_names.data() + e.name_offset,
-                e.name_length,
-                e.type,
-                e.size);
+            DFileNodeId d = _out.m_intern_child(_dst,
+                                                m_names.data() + e.name_offset,
+                                                e.name_length,
+                                                e.type,
+                                                e.size);
 
             m_copy_kept(c, d, _out, _keep);
         }
@@ -1861,12 +1859,11 @@ private:
 
             DFileEntry mapped = _fn(e);
 
-            DFileNodeId d = _out.intern_child(
-                _dst,
-                m_names.data() + e.name_offset,
-                e.name_length,
-                mapped.type,
-                mapped.size);
+            DFileNodeId d = _out.intern_child(_dst,
+                                              m_names.data() + e.name_offset,
+                                              e.name_length,
+                                              mapped.type,
+                                              mapped.size);
 
             m_copy_transformed(c, d, _out, _fn);
         }

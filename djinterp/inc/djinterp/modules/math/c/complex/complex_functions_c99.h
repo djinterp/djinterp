@@ -79,9 +79,9 @@ TABLE OF CONTENTS
 // struct by a copy. <complex.h> is not included: its I and complex are
 // the user's to take, and _Complex is a keyword.
 
-#if ( (!defined(__cplusplus))          &&                                     \
-      (!defined(__STDC_NO_COMPLEX__)) &&                                     \
-      (!defined(D_ENV_COMPILER_MSVC)) )
+#if ( !defined(__cplusplus)          &&                                       \
+      !defined(__STDC_NO_COMPLEX__)  &&                                      \
+      !defined(D_ENV_COMPILER_MSVC) )
 
 // 5.1    The float family (_f)
 //------------------------------------------------------------------------------

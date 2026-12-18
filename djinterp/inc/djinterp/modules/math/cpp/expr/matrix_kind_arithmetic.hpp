@@ -13,17 +13,18 @@
 *
 * OPTIONS
 * -------
-*   None: nothing here is chosen at run time.
+*   None: nothing in this header is chosen at run time.
 *
 * CONFIGURATION
 * -------------
-*   None of its own: from C++11, as the language is (S237).
+*   None: no knob of its own changes it. It compiles from C++11, as the language
+* is (S237).
 *
 *
 * path:      /inc/djinterp/modules/math/cpp/expr/matrix_kind_arithmetic.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -1463,8 +1464,8 @@ NS_INTERNAL
         std::vector<value>       out(x.size());
 
         // the number on the left, where the order counts
-        if ( (_left) &&
-             (!_divide) &&
+        if ( (_left)     &&
+             (!_divide)  &&
              (expr_matrix_noncommuting(_a, _number)) )
         {
             for (std::size_t i = 0; i < x.size(); ++i)
@@ -3010,8 +3011,8 @@ NS_INTERNAL
         // square, to an exact whole power whose magnitude is a whole number
         if (_exponent.is_exact())
         {
-            if ( (shape.rows != shape.columns) ||
-                 (!_exponent.to(exponent)) ||
+            if ( (shape.rows != shape.columns)  ||
+                 (!_exponent.to(exponent))      ||
                  (exponent < -most) )
             {
                 return value(D_MATH_VALUE_ERROR_DOMAIN);
@@ -3021,11 +3022,11 @@ NS_INTERNAL
         // n - n + 1, the 1 of n's kind
         else
         {
-            if ( (shape.rows != shape.columns) ||
-                 (!_exponent.is_number()) ||
-                 (!_exponent.to(real)) ||
-                 (!(real > -9.0e18L)) ||
-                 (!(real < 9.0e18L)) ||
+            if ( (shape.rows != shape.columns)  ||
+                 (!_exponent.is_number())       ||
+                 (!_exponent.to(real))          ||
+                 (!(real > -9.0e18L))           ||
+                 (!(real < 9.0e18L))            ||
                  (real != static_cast<long double>(
                               static_cast<dj_math_imax>(real))) )
             {
@@ -3122,8 +3123,8 @@ NS_INTERNAL
         // an exact whole number
         if (_index.is_exact())
         {
-            if ( (!_index.to(whole)) ||
-                 (whole < 1) ||
+            if ( (!_index.to(whole))  ||
+                 (whole < 1)          ||
                  (static_cast<unsigned long long>(whole) > _count) )
             {
                 return false;
@@ -3135,10 +3136,10 @@ NS_INTERNAL
         }
 
         // a floating-point whole number
-        if ( (!_index.is_number()) ||
-             (!_index.to(real)) ||
-             (!(real >= 1.0L)) ||
-             (!(real <= static_cast<long double>(_count))) ||
+        if ( (!_index.is_number())                          ||
+             (!_index.to(real))                             ||
+             (!(real >= 1.0L))                              ||
+             (!(real <= static_cast<long double>(_count)))  ||
              (real != static_cast<long double>(
                           static_cast<unsigned long long>(real))) )
         {
@@ -3191,8 +3192,8 @@ NS_INTERNAL
         }
 
         // a matrix, and one index or two
-        if ( (_operands.size() < 2) ||
-             (_operands.size() > 3) ||
+        if ( (_operands.size() < 2)  ||
+             (_operands.size() > 3)  ||
              (!expr_matrix_held(_operands[0].c_value())) )
         {
             return value(D_MATH_VALUE_ERROR_DOMAIN);

@@ -122,8 +122,8 @@ d_buffer_common_init_sized(
 {
 
     // validate parameters
-    if ( (!_destination) ||
-         (!_count) ||
+    if ( (!_destination)  ||
+         (!_count)        ||
          (!_capacity) )
     {
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
@@ -176,8 +176,8 @@ d_buffer_common_init_from_data(
 {
 
     // validate parameters
-    if ( (!_destination) ||
-         (!_count) ||
+    if ( (!_destination)  ||
+         (!_count)        ||
          (!_capacity) )
     {
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
@@ -243,8 +243,8 @@ d_buffer_common_init_from_args(
 )
 {
     // validate parameters
-    if ( (!_destination) ||
-         (!_count) ||
+    if ( (!_destination)  ||
+         (!_count)        ||
          (!_capacity) )
     {
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
@@ -328,8 +328,8 @@ d_buffer_common_init_fill(
 )
 {
     // validate parameters
-    if ( (!_destination) ||
-         (!_count) ||
+    if ( (!_destination)  ||
+         (!_count)        ||
          (!_capacity) )
     {
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
@@ -790,8 +790,8 @@ d_buffer_common_append_element(
 )
 {
     // validate parameters
-    if ( (!_elements) ||
-         (!_count) ||
+    if ( (!_elements)  ||
+         (!_count)     ||
          (!_value) )
     {
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
@@ -891,8 +891,8 @@ d_buffer_common_prepend_element(
 )
 {
     // validate parameters
-    if ( (!_elements) ||
-         (!_count) ||
+    if ( (!_elements)  ||
+         (!_count)     ||
          (!_value) )
     {
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
@@ -1004,8 +1004,8 @@ d_buffer_common_insert_element(
 {
 
     // validate parameters
-    if ( (!_elements) ||
-         (!_count) ||
+    if ( (!_elements)  ||
+         (!_count)     ||
          (!_value) )
     {
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
@@ -1459,9 +1459,9 @@ d_buffer_common_consolidate(
 )
 {
     // validate parameters
-    if ( (!_elements) ||
-         (!_count) ||
-         (!_capacity) ||
+    if ( (!_elements)  ||
+         (!_count)     ||
+         (!_capacity)  ||
          (!_list) )
     {
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
@@ -2368,9 +2368,9 @@ d_buffer_common_count_matching(
 )
 {
     // validate parameters
-    if ( (!_elements)  ||
-         (_count == 0) ||
-         (!_chain)     ||
+    if ( (!_elements)   ||
+         (_count == 0)  ||
+         (!_chain)      ||
          (!_element_size) )
     {
         return 0;
@@ -2789,9 +2789,9 @@ d_buffer_common_sort(
 )
 {
     // validate parameters
-    if ( (!_elements)   ||
-         (_count < 2)   ||
-         (_element_size == 0) ||
+    if ( (!_elements)          ||
+         (_count < 2)          ||
+         (_element_size == 0)  ||
          (!_comparator) )
     {
         return;

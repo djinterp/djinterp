@@ -114,9 +114,9 @@ bool tests_is_bifunctor_cvref_decays()
     const bool kv_volatile    = ::djinterp::is_bifunctor< volatile ::djinterp::DKvPair<int, int> >::value;
     const bool two_const_ref  = ::djinterp::is_bifunctor< const two<int, int>& >::value;
 
-    return ( pair_const_ref &&
-             pair_rvalue    &&
-             kv_volatile    &&
+    return ( pair_const_ref  &&
+             pair_rvalue     &&
+             kv_volatile     &&
              two_const_ref );
 }
 
@@ -234,8 +234,8 @@ tests_is_bifunctor_v
 static
 bool tests_is_bifunctor_v()
 {
-    return ( ::djinterp::is_bifunctor_v< std::pair<int, int> > &&
-             ::djinterp::is_bifunctor_v< two<int, int> >       &&
+    return ( ::djinterp::is_bifunctor_v< std::pair<int, int> >  &&
+             ::djinterp::is_bifunctor_v< two<int, int> >        &&
              (!::djinterp::is_bifunctor_v<int>) );
 }
 

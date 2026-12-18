@@ -144,9 +144,9 @@ void add_frontier(
     const DParsePass& rec = _run.m_recognition;
 
     // only a run that failed has a frontier worth marking
-    if ( (!rec.m_ran) ||
-         (rec.m_matched) ||
-         (rec.m_far.m_offset < 0) ||
+    if ( (!rec.m_ran)              ||
+         (rec.m_matched)           ||
+         (rec.m_far.m_offset < 0)  ||
          (rec.m_far.m_stack.empty()) )
     {
         return;
@@ -287,8 +287,8 @@ DHeatSpace build_heat(
             _run.m_program[static_cast<std::size_t>(t.m_ip)];
         const bool            opens =
             ( (ins.m_op == vp::peg::CALL) ||
-              ( (ins.m_op == vp::peg::MEMO) &&
-                ((k + 1) < n) &&
+              ( (ins.m_op == vp::peg::MEMO)  &&
+                ((k + 1) < n)                &&
                 (rec.m_trace[k + 1].m_calls > t.m_calls) ) );
 
         // a call opens a frame; a return closes one

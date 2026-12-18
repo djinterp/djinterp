@@ -37,13 +37,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it; below C++17 it is empty.
+*   None: no knob of its own changes it. Below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/list/linked/linked_list_iterator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.28
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -268,8 +268,8 @@ class DLinkedListIterator
     // ++ silently no-op via the catch-all step helper. Failing fast at
     // instantiation is preferable.
     static_assert(
-        ( !IsReverse                                    ||
-           is_doubly_linked_node<Node>::value          ||
+        ( !IsReverse                           ||
+           is_doubly_linked_node<Node>::value  ||
            is_xor_linked_node<Node>::value ),
         "reverse_linked_list_iterator requires a "
         "bidirectional node shape (doubly- or xor-linked).");

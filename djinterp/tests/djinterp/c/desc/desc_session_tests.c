@@ -81,7 +81,7 @@ d_tests_desc_numbers
   Numbers: exact, in words and in digits.
   Tests the following:
   - an exact number, read and written back
-  - numbers in words agree with nts_cardinal_i64, -1,000 to 100,000, all flags
+  - numbers in words agree with d_nts_cardinal_i64, -1,000 to 100,000, all flags
   - numbers in words and digits as written
 */
 static void
@@ -126,7 +126,7 @@ d_tests_desc_numbers(
 
     (void)d_test_suite_test(_suite,
                             "numbers in words agree with "
-                            "nts_cardinal_i64, -1,000 to 100,000, all flags");
+                            "d_nts_cardinal_i64, -1,000 to 100,000, all flags");
 
     // each set of flags
     for (unsigned flags = 0; flags < 8u; ++flags)
@@ -141,10 +141,10 @@ d_tests_desc_numbers(
                                      flags,
                                      text,
                                      sizeof(text));
-            (void)nts_cardinal_i64(nts,
-                                   sizeof(nts),
-                                   i,
-                                   flags);
+            (void)d_nts_cardinal_i64(nts,
+                                     sizeof(nts),
+                                     i,
+                                     flags);
             same = (strcmp(text,
                            nts) == 0);
         }

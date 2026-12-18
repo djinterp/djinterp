@@ -145,9 +145,9 @@ ck_same(
     channel_t   _k
 )
 {
-    return ( (_v.c == _c) &&
-             (_v.m == _m) &&
-             (_v.y == _y) &&
+    return ( (_v.c == _c)  &&
+             (_v.m == _m)  &&
+             (_v.y == _y)  &&
              (_v.k == _k) );
 }
 

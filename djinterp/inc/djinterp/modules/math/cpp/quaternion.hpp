@@ -55,18 +55,19 @@
 *
 * OPTIONS
 * -------
-*   None: each accurate operation has a _fast twin chosen by name in the code
-* (S405), not at run time.
+*   None: nothing in this header is chosen at run time. Each accurate operation
+* has a _fast twin chosen by name in the code (S405), not at run time.
 *
 * CONFIGURATION
 * -------------
-*   None of its own: it compiles at every level from ISO strict C++98.
+*   None: no knob of its own changes it. It compiles at every level from ISO
+* strict C++98.
 *
 *
 * path:      /inc/djinterp/modules/math/cpp/quaternion.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.18
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

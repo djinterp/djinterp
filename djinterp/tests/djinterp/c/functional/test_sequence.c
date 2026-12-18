@@ -237,9 +237,9 @@ main(void)
     d_reverse(a,
               4,
               sizeof(intmax_t));
-    ck(( (a[0] == 4) &&
-         (a[1] == 3) &&
-         (a[2] == 2) &&
+    ck(( (a[0] == 4)  &&
+         (a[1] == 3)  &&
+         (a[2] == 2)  &&
          (a[3] == 1) ),
        "reverse of an even-length array");
     for (size_t i = 0; i < 2; i++)
@@ -278,8 +278,8 @@ main(void)
                    lt,
                    NULL),
        "heapsort orders the array");
-    ck(( (a[0] == 1) &&
-         (a[1] == 1) &&
+    ck(( (a[0] == 1)  &&
+         (a[1] == 1)  &&
          (a[7] == 9) ),
        "heapsort keeps every element");
     ck(d_is_sorted(a,
@@ -324,10 +324,10 @@ main(void)
                      4,
                      o,
                      32);
-    ck(( (n == 4) &&
-         (o[0] == 0) &&
-         (o[1] == 0) &&
-         (o[2] == 1) &&
+    ck(( (n == 4)     &&
+         (o[0] == 0)  &&
+         (o[1] == 0)  &&
+         (o[2] == 1)  &&
          (o[3] == 10) ),
        "zip concatenates the arms");
     n = d_zip(a,
@@ -349,8 +349,8 @@ main(void)
                    32,
                    add,
                    NULL);
-    ck(( (n == 4) &&
-         (o[0] == 0) &&
+    ck(( (n == 4)     &&
+         (o[0] == 0)  &&
          (o[3] == 33) ),
        "zip_with combines without materialising pairs");
     // flat_map
@@ -366,9 +366,9 @@ main(void)
                    o,
                    sizeof(intmax_t),
                    32);
-    ck(( (n == 6) &&
-         (o[0] == 1) &&
-         (o[1] == 1) &&
+    ck(( (n == 6)     &&
+         (o[0] == 1)  &&
+         (o[1] == 1)  &&
          (o[5] == 3) ),
        "flat_map expands n to m");
     n = d_flat_map(a,
@@ -393,8 +393,8 @@ main(void)
                 5,
                 o,
                 32);
-    ck(( (n == 3) &&
-         (o[0] == 2) &&
+    ck(( (n == 3)     &&
+         (o[0] == 2)  &&
          (o[2] == 4) ),
        "slice copies the half-open range");
     ck(d_slice(a,
@@ -433,9 +433,9 @@ main(void)
                        &st,
                        o,
                        32);
-        ck(( (n == 3) &&
-             (o[0] == 1) &&
-             (o[1] == 2) &&
+        ck(( (n == 3)     &&
+             (o[0] == 1)  &&
+             (o[1] == 2)  &&
              (o[2] == 3) ),
            "distinct keeps first occurrences");
         ck(n <= 6,

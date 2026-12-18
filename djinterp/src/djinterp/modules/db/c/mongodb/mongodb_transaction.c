@@ -137,8 +137,8 @@ int d_internal_mongodb_transaction_option(
 
     // the concerns and the preference: documents
     if ( (!is_document) ||
-         ( (strcmp(key, "readConcern") != 0)  &&
-           (strcmp(key, "writeConcern") != 0) &&
+         ( (strcmp(key, "readConcern") != 0)   &&
+           (strcmp(key, "writeConcern") != 0)  &&
            (strcmp(key, "readPreference") != 0) ) )
     {
         return d_internal_mongodb_answer(_db,
@@ -364,8 +364,8 @@ bool d_mongodb_in_transaction(
     const struct dj_mongodb* _db
 )
 {
-    return ( (_db)          &&
-             (_db->session) &&
+    return ( (_db)           &&
+             (_db->session)  &&
              (mongoc_client_session_in_transaction(_db->session)) );
 }
 

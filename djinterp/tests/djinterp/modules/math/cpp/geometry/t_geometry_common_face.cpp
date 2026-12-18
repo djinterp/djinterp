@@ -102,21 +102,21 @@ namespace
     void
     d_tests_traits()
     {
-        D_TESTS_EXPECT( (dm::is_edge<t_edge>::value) &&
-                        (!dm::is_edge<t_shape>::value) &&
+        D_TESTS_EXPECT( (dm::is_edge<t_edge>::value)    &&
+                        (!dm::is_edge<t_shape>::value)  &&
                         (!dm::is_edge<int>::value),
                         "is_edge");
-        D_TESTS_EXPECT( (dm::is_shape<t_shape>::value) &&
-                        (!dm::is_shape<t_not_a_shape>::value) &&
+        D_TESTS_EXPECT( (dm::is_shape<t_shape>::value)         &&
+                        (!dm::is_shape<t_not_a_shape>::value)  &&
                         (!dm::is_shape<t_plain>::value),
                         "is_shape: present and true, present and false, "
                         "absent");
-        D_TESTS_EXPECT( (dm::has_closed_form_length<t_edge>::value) &&
-                        (!dm::has_closed_form_length<t_shape>::value) &&
-                        (dm::has_closed_form_area<t_shape>::value) &&
-                        (dm::has_closed_form_centroid<t_shape>::value) &&
-                        (!dm::has_closed_form_volume<t_shape>::value) &&
-                        (!dm::has_closed_form_perimeter<t_plain>::value) &&
+        D_TESTS_EXPECT( (dm::has_closed_form_length<t_edge>::value)       &&
+                        (!dm::has_closed_form_length<t_shape>::value)     &&
+                        (dm::has_closed_form_area<t_shape>::value)        &&
+                        (dm::has_closed_form_centroid<t_shape>::value)    &&
+                        (!dm::has_closed_form_volume<t_shape>::value)     &&
+                        (!dm::has_closed_form_perimeter<t_plain>::value)  &&
                         (!dm::has_closed_form_surface_area<int>::value),
                         "the closed forms, a void one included");
 
@@ -149,8 +149,8 @@ namespace
         const p3     x(xa);
         const p3     y(ya);
 
-        D_TESTS_EXPECT( (dm::cartesian_cross_3(x, y)[2] == 1.0) &&
-                        (dm::cartesian_dot(x, y) == 0.0) &&
+        D_TESTS_EXPECT( (dm::cartesian_cross_3(x, y)[2] == 1.0)  &&
+                        (dm::cartesian_dot(x, y) == 0.0)         &&
                         (dm::cartesian_sub_3(x, y)[1] == -1.0),
                         "the Cartesian products");
 
@@ -162,11 +162,11 @@ namespace
         box.include(x);
         box.include(y);
 
-        D_TESTS_EXPECT( (!box.is_empty()) &&
-                        (box.extent(0) == 1.0) &&
-                        (box.extent(2) == 0.0) &&
-                        (box.center()[1] == 0.5) &&
-                        (box.contains(box.center())) &&
+        D_TESTS_EXPECT( (!box.is_empty())             &&
+                        (box.extent(0) == 1.0)        &&
+                        (box.extent(2) == 0.0)        &&
+                        (box.center()[1] == 0.5)      &&
+                        (box.contains(box.center()))  &&
                         (!box.contains(x.scaled(2.0))),
                         "a box grown from empty");
 

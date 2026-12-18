@@ -359,8 +359,8 @@ d_internal_complex_matrix_dot2_f(
     {
         const float c    = _c.part[p];
         const bool far =
-            ( (reach == 1) &&
-              (c != (float)0) &&
+            ( (reach == 1)     &&
+              (c != (float)0)  &&
               (d_internal_vector_exponent_of_f(c) >
                (ka + kx + bits + FLT_MANT_DIG + 3)) );
         struct dj_internal_vector_acc_f acc = d_internal_vector_acc_of_f(
@@ -1004,8 +1004,8 @@ d_internal_complex_matrix_refine_f(
                                                _perm, _n);
 
         // no progress: neither the correction nor its relative size halved
-        if ( (step > 0u) &&
-             (largest > (last_largest / (float)2)) &&
+        if ( (step > 0u)                            &&
+             (largest > (last_largest / (float)2))  &&
              (relative > (last_relative / (float)2)) )
         {
             break;

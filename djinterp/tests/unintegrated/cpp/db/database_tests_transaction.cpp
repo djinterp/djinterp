@@ -41,7 +41,7 @@ namespace testing
             D_DB_CHECK(txn.is_active() == true);
             D_DB_CHECK(txn.get_isolation_level() == isolation_level::default_level);
 
-            txn.commit();
+            D_DB_OK(txn.commit());
 
             D_DB_CHECK(probe.commit_calls == 1);
             D_DB_CHECK(txn.is_active() == false);
@@ -74,7 +74,7 @@ namespace testing
             D_DB_CHECK(txn.get_isolation_level() == isolation_level::serializable);
             D_DB_CHECK(txn.is_active() == true);
 
-            txn.commit();
+            D_DB_OK(txn.commit());
         }
 
         D_DB_CHECK(probe.rollback_calls == 0);
@@ -97,7 +97,7 @@ namespace testing
 
         {
             transaction<mock_txn_conn> txn(conn);
-            txn.rollback();
+            D_DB_OK(txn.rollback());
 
             D_DB_CHECK(probe.rollback_calls == 1);
             D_DB_CHECK(txn.is_active() == false);
@@ -112,11 +112,12 @@ namespace testing
     /*
     tests_transaction_dtor_rollback
       Verifies destructor behavior across the active/committed matrix,
-      including suppression of a throwing rollback.
+      including a rollback that fails.
       Tests the following:
       - an active, uncommitted txn rolls back at destruction
       - a committed txn does not roll back at destruction
-      - a rollback that throws during destruction is suppressed
+      - a rollback that fails during destruction is asked for once, its
+        failure the connection's to record
     */
     bool tests_transaction_dtor_rollback()
     {
@@ -137,21 +138,21 @@ namespace testing
             mock_txn_conn conn(&probe);
             {
                 transaction<mock_txn_conn> txn(conn);
-                txn.commit();
+                D_DB_OK(txn.commit());
             }
             D_DB_CHECK(probe.commit_calls == 1);
             D_DB_CHECK(probe.rollback_calls == 0);
         }
 
-        // rollback throws during destruction -> suppressed (no escape)
+        // rollback fails during destruction -> asked for once
         {
             txn_probe probe;
-            probe.rollback_throws = true;
+            probe.rollback_fails = true;
             mock_txn_conn conn(&probe);
-
-            D_DB_CHECK_NOTHROW(
-                ([&]() { transaction<mock_txn_conn> txn(conn); (void)txn; }()));
-
+            {
+                transaction<mock_txn_conn> txn(conn);
+                (void)txn;
+            }
             D_DB_CHECK(probe.rollback_calls == 1);
         }
 
@@ -159,27 +160,33 @@ namespace testing
     }
 
     /*
-    tests_transaction_inactive_throws
-      Verifies operations on an inactive transaction throw
-      transaction_exception.
+    tests_transaction_inactive_fails
+      Verifies operations on an inactive transaction fail with a transaction
+      failure, D_DB_INVALID_ARGUMENT.
       Tests the following:
-      - a second commit and a rollback after commit both throw
-      - a savepoint operation on an inactive txn throws
+      - a second commit and a rollback after commit both fail
+      - a savepoint operation on an inactive txn fails
     */
-    bool tests_transaction_inactive_throws()
+    bool tests_transaction_inactive_fails()
     {
         txn_probe probe;
         mock_txn_conn conn(&probe);
 
         transaction<mock_txn_conn> txn(conn);
-        txn.commit();
+        D_DB_OK(txn.commit());
         D_DB_CHECK(txn.is_active() == false);
 
-        D_DB_CHECK_THROWS(txn.commit(), transaction_exception);
-        D_DB_CHECK_THROWS(txn.rollback(), transaction_exception);
-        D_DB_CHECK_THROWS(txn.create_savepoint("sp"), transaction_exception);
-        D_DB_CHECK_THROWS(txn.rollback_to_savepoint("sp"), transaction_exception);
-        D_DB_CHECK_THROWS(txn.release_savepoint("sp"), transaction_exception);
+        D_DB_FAILS(txn.commit(), transaction, D_DB_INVALID_ARGUMENT);
+        D_DB_FAILS(txn.rollback(), transaction, D_DB_INVALID_ARGUMENT);
+        D_DB_FAILS(txn.create_savepoint("sp"),
+                   transaction,
+                   D_DB_INVALID_ARGUMENT);
+        D_DB_FAILS(txn.rollback_to_savepoint("sp"),
+                   transaction,
+                   D_DB_INVALID_ARGUMENT);
+        D_DB_FAILS(txn.release_savepoint("sp"),
+                   transaction,
+                   D_DB_INVALID_ARGUMENT);
 
         // the failed operations must not have reached the connection
         D_DB_CHECK(probe.commit_calls == 1);
@@ -212,7 +219,7 @@ namespace testing
             D_DB_CHECK(a.is_active() == false);
             D_DB_CHECK(probe.begin_calls == 1);
 
-            b.commit();
+            D_DB_OK(b.commit());
             D_DB_CHECK(probe.commit_calls == 1);
         }
 
@@ -258,7 +265,7 @@ namespace testing
                 D_DB_CHECK(a.is_active() == false);
                 D_DB_CHECK(b.is_active() == true);
 
-                b.commit();         // commits the adopted (c1) txn
+                D_DB_OK(b.commit());   // commits the adopted (c1) txn
                 D_DB_CHECK(p1.commit_calls == 1);
             }
 
@@ -277,13 +284,14 @@ namespace testing
             D_DB_CHECK(a.is_active() == true);
             D_DB_CHECK(probe.rollback_calls == 0);
 
-            a.commit();
+            D_DB_OK(a.commit());
         }
 
-        // the destination's rollback throws during reassignment -> suppressed
+        // the destination's rollback fails during reassignment -> asked for
+        // once, the source adopted
         {
             txn_probe p_throw;
-            p_throw.rollback_throws = true;
+            p_throw.rollback_fails = true;
             mock_txn_conn c_throw(&p_throw);
 
             txn_probe p_src;
@@ -293,15 +301,15 @@ namespace testing
                 transaction<mock_txn_conn> src(c_src);
                 transaction<mock_txn_conn> dst(c_throw);
 
-                // dst is active+uncommitted; its rollback throws but must be
-                // swallowed by the move-assignment's catch(...)
-                D_DB_CHECK_NOTHROW((dst = std::move(src)));
+                // dst is active+uncommitted; its rollback fails, and the
+                // assignment goes on
+                dst = std::move(src);
 
                 D_DB_CHECK(p_throw.rollback_calls == 1);
                 D_DB_CHECK(dst.is_active() == true);
                 D_DB_CHECK(src.is_active() == false);
 
-                dst.commit();                       // commits the adopted (c_src) txn
+                D_DB_OK(dst.commit());   // commits the adopted (c_src) txn
                 D_DB_CHECK(p_src.commit_calls == 1);
             }
         }
@@ -323,19 +331,19 @@ namespace testing
 
         transaction<mock_txn_conn> txn(conn);
 
-        txn.create_savepoint("sp1");
+        D_DB_OK(txn.create_savepoint("sp1"));
         D_DB_CHECK(probe.savepoint_calls == 1);
         D_DB_CHECK(probe.last_savepoint == "sp1");
 
-        txn.rollback_to_savepoint("sp2");
+        D_DB_OK(txn.rollback_to_savepoint("sp2"));
         D_DB_CHECK(probe.rollback_sp_calls == 1);
         D_DB_CHECK(probe.last_savepoint == "sp2");
 
-        txn.release_savepoint("sp3");
+        D_DB_OK(txn.release_savepoint("sp3"));
         D_DB_CHECK(probe.release_sp_calls == 1);
         D_DB_CHECK(probe.last_savepoint == "sp3");
 
-        txn.commit();
+        D_DB_OK(txn.commit());
 
         return true;
     }
@@ -360,11 +368,11 @@ namespace testing
         {
             transaction<mock_txn_conn_nosp> txn(conn);
             D_DB_CHECK(probe.begin_calls == 1);
-            txn.commit();
+            D_DB_OK(txn.commit());
             D_DB_CHECK(probe.commit_calls == 1);
 
-            // a second commit on the now-inactive txn throws
-            D_DB_CHECK_THROWS(txn.commit(), transaction_exception);
+            // a second commit on the now-inactive txn fails
+            D_DB_FAILS(txn.commit(), transaction, D_DB_INVALID_ARGUMENT);
             D_DB_CHECK(probe.commit_calls == 1);
         }
 
@@ -394,14 +402,14 @@ namespace testing
             transaction<mock_txn_conn> txn(conn);
             D_DB_CHECK(txn.is_active() == true);
             D_DB_CHECK(txn.get_isolation_level() == isolation_level::default_level);
-            txn.commit();
+            D_DB_OK(txn.commit());
             D_DB_CHECK(txn.is_active() == false);
         }
 
         {
             transaction<mock_txn_conn> txn(conn, isolation_level::repeatable_read);
             D_DB_CHECK(txn.get_isolation_level() == isolation_level::repeatable_read);
-            txn.commit();
+            D_DB_OK(txn.commit());
         }
 
         return true;

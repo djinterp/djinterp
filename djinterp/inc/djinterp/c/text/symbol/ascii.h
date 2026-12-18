@@ -21,17 +21,17 @@
 *
 * OPTIONS
 * -------
-*   None.
+*   None: nothing in this header is chosen at run time.
 *
 * CONFIGURATION
 * -------------
-*   None.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/c/text/symbol/ascii.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.10.08
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -97,11 +97,11 @@ TABLE OF CONTENTS
 //   macro: evaluates to true if character is a whitespace character (space,
 // tab, newline, carriage return, vertical tab, or form feed).
 #define D_ASCII_IS_WHITESPACE(c)     \
-    ( ( (c) == ' ' ) ||              \
-      ( (c) == '\t') ||              \
-      ( (c) == '\n') ||              \
-      ( (c) == '\r') ||              \
-      ( (c) == '\v') ||              \
+    ( ( (c) == ' ' )  ||             \
+      ( (c) == '\t')  ||             \
+      ( (c) == '\n')  ||             \
+      ( (c) == '\r')  ||             \
+      ( (c) == '\v')  ||             \
       ( (c) == '\f') )
 
 // D_ASCII_IS_NULL
@@ -127,17 +127,17 @@ TABLE OF CONTENTS
 //   macro: evaluates to true if character is a punctuation or symbol character
 // (printable but not alphanumeric or whitespace).
 #define D_ASCII_IS_PUNCTUATION(c)        \
-    ( (D_ASCII_IS_PRINTABLE(c))     &&   \
-      (!D_ASCII_IS_ALPHANUMERIC(c)) &&   \
+    ( (D_ASCII_IS_PRINTABLE(c))      &&  \
+      (!D_ASCII_IS_ALPHANUMERIC(c))  &&  \
       (!D_ASCII_IS_WHITESPACE(c)) )
 
 // D_ASCII_IS_HEX_DIGIT
 //   macro: evaluates to true if character is a hexadecimal digit (0-9, A-F, or
 // a-f).
 #define D_ASCII_IS_HEX_DIGIT(c)            \
-    ( (D_ASCII_IS_NUMERIC(c)) ||           \
+    ( (D_ASCII_IS_NUMERIC(c))  ||          \
       ( ( (c) >= 'A') &&                   \
-        ( (c) <= 'F') )       ||           \
+        ( (c) <= 'F') )        ||          \
       ( ( (c) >= 'a') &&                   \
         ( (c) <= 'f') ) )
 

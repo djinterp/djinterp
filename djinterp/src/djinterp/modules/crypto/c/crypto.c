@@ -423,8 +423,8 @@ d_crypto_init(
     const uint32_t backend = d_internal_crypto_backend_resolve(_backend);
     uint32_t       alg;
 
-    if ( (backend != D_CRYPTO_BACKEND_BUILTIN) &&
-         (backend != D_CRYPTO_BACKEND_SYSTEM) &&
+    if ( (backend != D_CRYPTO_BACKEND_BUILTIN)  &&
+         (backend != D_CRYPTO_BACKEND_SYSTEM)   &&
          (backend != D_CRYPTO_BACKEND_AUTO) )
     {
         return D_CRYPTO_STATUS_INVALID;
@@ -467,9 +467,9 @@ d_crypto_add_provider(
     uint32_t*                        _passed
 )
 {
-    if ( (!_crypto) ||
-         (!_crypto->live) ||
-         (!_provider) ||
+    if ( (!_crypto)        ||
+         (!_crypto->live)  ||
+         (!_provider)      ||
          (!d_crypto_internal_provider_valid(_provider)) )
     {
         return D_CRYPTO_STATUS_INVALID;
@@ -538,8 +538,8 @@ d_crypto_fini(
     {
         const uint32_t origin = _crypto->origin[i];
 
-        if ( (origin != D_INTERNAL_CRYPTO_ORIGIN_BUILTIN) &&
-             (origin != D_INTERNAL_CRYPTO_ORIGIN_CUSTOM) &&
+        if ( (origin != D_INTERNAL_CRYPTO_ORIGIN_BUILTIN)  &&
+             (origin != D_INTERNAL_CRYPTO_ORIGIN_CUSTOM)   &&
              (origin <= count) )
         {
             tools[origin - 1u].close(&_crypto->providers[i]);
@@ -825,8 +825,8 @@ d_crypto_mac_begin(
     size_t                  _key_size
 )
 {
-    if ( (!_mac) ||
-         (d_crypto_block_size(_alg) == 0) ||
+    if ( (!_mac)                           ||
+         (d_crypto_block_size(_alg) == 0)  ||
          ( (!_key) &&
            (_key_size > 0) ) )
     {
@@ -1136,9 +1136,9 @@ d_crypto_hkdf_expand(
 {
     const size_t digest_size = d_crypto_digest_size(_alg);
 
-    if ( (digest_size == 0) ||
-         (!_prk) ||
-         (!_out) ||
+    if ( (digest_size == 0)  ||
+         (!_prk)             ||
+         (!_out)             ||
          ( (!_info) &&
            (_info_size > 0) ) )
     {
@@ -1267,8 +1267,8 @@ d_crypto_sign_public(
     size_t                  _capacity
 )
 {
-    if ( (_alg != D_CRYPTO_ALG_ED25519) ||
-         (!_seed) ||
+    if ( (_alg != D_CRYPTO_ALG_ED25519)  ||
+         (!_seed)                        ||
          (!_public_key) )
     {
         return D_CRYPTO_STATUS_INVALID;
@@ -1306,8 +1306,8 @@ d_crypto_keypair(
     size_t                  _public_capacity
 )
 {
-    if ( (_alg != D_CRYPTO_ALG_ED25519) ||
-         (!_seed) ||
+    if ( (_alg != D_CRYPTO_ALG_ED25519)  ||
+         (!_seed)                        ||
          (!_public_key) )
     {
         return D_CRYPTO_STATUS_INVALID;
@@ -1357,9 +1357,9 @@ d_crypto_sign(
     size_t*                 _written
 )
 {
-    if ( (_alg != D_CRYPTO_ALG_ED25519) ||
-         (!_seed) ||
-         (!_signature) ||
+    if ( (_alg != D_CRYPTO_ALG_ED25519)  ||
+         (!_seed)                        ||
+         (!_signature)                   ||
          ( (!_message) &&
            (_size > 0) ) )
     {
@@ -1422,9 +1422,9 @@ d_crypto_verify(
     size_t                  _signature_size
 )
 {
-    if ( (_alg != D_CRYPTO_ALG_ED25519) ||
-         (!_public_key) ||
-         (!_signature) ||
+    if ( (_alg != D_CRYPTO_ALG_ED25519)  ||
+         (!_public_key)                  ||
+         (!_signature)                   ||
          ( (!_message) &&
            (_size > 0) ) )
     {
@@ -1497,9 +1497,9 @@ d_crypto_random(
         return D_CRYPTO_STATUS_OK;
     }
 
-    const struct dj_crypto_provider* provider = d_internal_crypto_pick(
-                                                    _crypto,
-                                                    D_CRYPTO_ALG_RANDOM);
+    const struct dj_crypto_provider* provider =
+        d_internal_crypto_pick(_crypto,
+                               D_CRYPTO_ALG_RANDOM);
 
     if (!provider)
     {

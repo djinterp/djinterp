@@ -102,7 +102,7 @@ TABLE OF CONTENTS
 #ifndef D_ENV_DYNLOAD_LOADER
     #if D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)
         #define D_ENV_DYNLOAD_LOADER D_ENV_DYNLOAD_LOADER_WINDOWS
-    #elif ( (defined(D_ENV_MOBILE_NO_DLOPEN)) &&                              \
+    #elif ( defined(D_ENV_MOBILE_NO_DLOPEN) &&                                \
             (D_ENV_MOBILE_NO_DLOPEN) )
         #define D_ENV_DYNLOAD_LOADER D_ENV_DYNLOAD_LOADER_NONE
     #elif D_ENV_IS_OS_POSIX_COMPLIANT(D_ENV_OS_ID)

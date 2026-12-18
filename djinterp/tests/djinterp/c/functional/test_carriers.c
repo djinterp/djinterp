@@ -672,8 +672,8 @@ d_tests_result(
     // to_maybe forgets the error, one way only
     D_CARRIER_CHECK(_tally,
                     ( (d_result_to_maybe(&a,
-                                         &m)) &&
-                      (d_maybe_is_just(&m)) &&
+                                         &m))  &&
+                      (d_maybe_is_just(&m))    &&
                       (forgotten.value == 12) ),
                     "to_maybe carries a success across");
 

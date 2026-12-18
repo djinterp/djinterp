@@ -132,7 +132,7 @@ run_pipeline_tests
 */
 bool run_pipeline_tests()
 {
-    return ( test_pipeline_then_extract_adapter() &&
+    return ( test_pipeline_then_extract_adapter()  &&
              test_pipeline_mapped_adapter()        &&
              test_pipeline_filtered_adapter()      &&
              test_pipeline_chained()               &&

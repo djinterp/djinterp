@@ -47,13 +47,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it; below C++11 it is empty.
+*   None: no knob of its own changes it. Below C++11 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/paradigm/match/match.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -215,10 +215,9 @@ NS_INTERNAL
              bool InputOnly>
     struct handler_result_picker<Handler, In, Caps, true, InputOnly>
     {
-        using type = decltype(
-            std::declval<const Handler&>()(
-                std::declval<const In&>(),
-                std::declval<const Caps&>()));
+        using type = decltype(std::declval<const Handler&>()(
+                                  std::declval<const In&>(),
+                                  std::declval<const Caps&>()));
     };
 
     template<typename Handler,
@@ -226,9 +225,8 @@ NS_INTERNAL
              typename Caps>
     struct handler_result_picker<Handler, In, Caps, false, true>
     {
-        using type = decltype(
-            std::declval<const Handler&>()(
-                std::declval<const In&>()));
+        using type = decltype(std::declval<const Handler&>()(
+                                  std::declval<const In&>()));
     };
 
     // invoke_handler (capture-aware, rank 0)
@@ -618,12 +616,12 @@ public:
         erased_clause clause;
 
         clause.m_test = m_make_test(_pattern);
-        clause.m_run  = m_make_run(
-            std::integral_constant<bool,
-                internal::handler_takes_input_captures<
-                    Handler, input_type, caps_type>::value>(),
-            _pattern,
-            _handler);
+        clause.m_run  =
+            m_make_run(std::integral_constant<bool,
+                           internal::handler_takes_input_captures<
+                               Handler, input_type, caps_type>::value>(),
+                       _pattern,
+                       _handler);
 
         m_clauses.push_back(std::move(clause));
 
@@ -677,12 +675,12 @@ public:
 
         clause.m_test = m_make_guarded_test(_pattern,
                                             _guard);
-        clause.m_run  = m_make_run(
-            std::integral_constant<bool,
-                internal::handler_takes_input_captures<
-                    Handler, input_type, caps_type>::value>(),
-            _pattern,
-            _handler);
+        clause.m_run  =
+            m_make_run(std::integral_constant<bool,
+                           internal::handler_takes_input_captures<
+                               Handler, input_type, caps_type>::value>(),
+                       _pattern,
+                       _handler);
 
         m_clauses.push_back(std::move(clause));
 

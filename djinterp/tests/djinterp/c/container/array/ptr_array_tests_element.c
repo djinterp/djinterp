@@ -148,10 +148,10 @@ d_tests_ptr_array_append_element(
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "append_element_order",
-                                   ( (arr->count == 4) &&
-                                     (arr->elements[0] == &values[0]) &&
-                                     (arr->elements[1] == &values[1]) &&
-                                     (arr->elements[2] == &values[2]) &&
+                                   ( (arr->count == 4)                 &&
+                                     (arr->elements[0] == &values[0])  &&
+                                     (arr->elements[1] == &values[1])  &&
+                                     (arr->elements[2] == &values[2])  &&
                                      (arr->elements[3] == &values[3]) ),
                                    "Multiple appends should maintain order");
 
@@ -243,8 +243,8 @@ d_tests_ptr_array_append_elements(
         result &= D_TEST_CHECK_MSG(
                       _suite,
                       "append_elements_order",
-                      ( (arr->elements[2] == &values[2]) &&
-                        (arr->elements[3] == &values[3]) &&
+                      ( (arr->elements[2] == &values[2])  &&
+                        (arr->elements[3] == &values[3])  &&
                         (arr->elements[4] == &values[4]) ),
                       "Appended elements should be in correct order");
 
@@ -374,10 +374,10 @@ d_tests_ptr_array_append_array(
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "append_array_order",
-                                   ( (dest->elements[0] == &values[0]) &&
-                                     (dest->elements[1] == &values[1]) &&
-                                     (dest->elements[2] == &values[2]) &&
-                                     (dest->elements[3] == &values[3]) &&
+                                   ( (dest->elements[0] == &values[0])  &&
+                                     (dest->elements[1] == &values[1])  &&
+                                     (dest->elements[2] == &values[2])  &&
+                                     (dest->elements[3] == &values[3])  &&
                                      (dest->elements[4] == &values[4]) ),
                                    "All elements should be in correct order");
     }
@@ -590,8 +590,8 @@ d_tests_ptr_array_fill(
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "fill_verify",
-                                   ( (arr->elements[0] == &fill_value) &&
-                                     (arr->elements[1] == &fill_value) &&
+                                   ( (arr->elements[0] == &fill_value)  &&
+                                     (arr->elements[1] == &fill_value)  &&
                                      (arr->elements[2] == &fill_value) ),
                                    "All elements should point to fill value");
 
@@ -793,10 +793,10 @@ d_tests_ptr_array_insert_element(
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "insert_element_middle_verify",
-                                   ( (arr->count == 4) &&
-                                     (arr->elements[0] == &values[0]) &&
-                                     (arr->elements[1] == &values[4]) &&
-                                     (arr->elements[2] == &values[1]) &&
+                                   ( (arr->count == 4)                 &&
+                                     (arr->elements[0] == &values[0])  &&
+                                     (arr->elements[1] == &values[4])  &&
+                                     (arr->elements[2] == &values[1])  &&
                                      (arr->elements[3] == &values[2]) ),
                                    "Element should be inserted at index 1");
 
@@ -923,11 +923,11 @@ d_tests_ptr_array_insert_elements(
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "insert_elements_order",
-                                   ( (arr->elements[0] == &values[0]) &&
-                                     (arr->elements[1] == &values[4]) &&
-                                     (arr->elements[2] == &values[5]) &&
-                                     (arr->elements[3] == &values[1]) &&
-                                     (arr->elements[4] == &values[2]) &&
+                                   ( (arr->elements[0] == &values[0])  &&
+                                     (arr->elements[1] == &values[4])  &&
+                                     (arr->elements[2] == &values[5])  &&
+                                     (arr->elements[3] == &values[1])  &&
+                                     (arr->elements[4] == &values[2])  &&
                                      (arr->elements[5] == &values[3]) ),
                                    "Elements should be in correct order");
 
@@ -1059,10 +1059,10 @@ d_tests_ptr_array_insert_array(
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "insert_array_order",
-                                   ( (dest->elements[0] == &values[0]) &&
-                                     (dest->elements[1] == &values[3]) &&
-                                     (dest->elements[2] == &values[4]) &&
-                                     (dest->elements[3] == &values[1]) &&
+                                   ( (dest->elements[0] == &values[0])  &&
+                                     (dest->elements[1] == &values[3])  &&
+                                     (dest->elements[2] == &values[4])  &&
+                                     (dest->elements[3] == &values[1])  &&
                                      (dest->elements[4] == &values[2]) ),
                                    "Elements should be in correct order");
     }
@@ -1217,9 +1217,9 @@ d_tests_ptr_array_prepend_element(
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "prepend_element_order",
-                                   ( (arr->count == 3) &&
-                                     (arr->elements[0] == &values[0]) &&
-                                     (arr->elements[1] == &values[1]) &&
+                                   ( (arr->count == 3)                 &&
+                                     (arr->elements[0] == &values[0])  &&
+                                     (arr->elements[1] == &values[1])  &&
                                      (arr->elements[2] == &values[2]) ),
                                    "Prepended element should be first");
 
@@ -1294,10 +1294,10 @@ d_tests_ptr_array_prepend_elements(
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "prepend_elements_order",
-                                   ( (arr->elements[0] == &values[3]) &&
-                                     (arr->elements[1] == &values[4]) &&
-                                     (arr->elements[2] == &values[0]) &&
-                                     (arr->elements[3] == &values[1]) &&
+                                   ( (arr->elements[0] == &values[3])  &&
+                                     (arr->elements[1] == &values[4])  &&
+                                     (arr->elements[2] == &values[0])  &&
+                                     (arr->elements[3] == &values[1])  &&
                                      (arr->elements[4] == &values[2]) ),
                                    "Prepended elements should be first");
 
@@ -1402,10 +1402,10 @@ d_tests_ptr_array_prepend_array(
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "prepend_array_order",
-                                   ( (dest->elements[0] == &values[3]) &&
-                                     (dest->elements[1] == &values[4]) &&
-                                     (dest->elements[2] == &values[0]) &&
-                                     (dest->elements[3] == &values[1]) &&
+                                   ( (dest->elements[0] == &values[3])  &&
+                                     (dest->elements[1] == &values[4])  &&
+                                     (dest->elements[2] == &values[0])  &&
+                                     (dest->elements[3] == &values[1])  &&
                                      (dest->elements[4] == &values[2]) ),
                                    "Prepended elements should be first");
     }
@@ -1512,9 +1512,9 @@ d_tests_ptr_array_reverse(
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "reverse_even_verify",
-                                   ( (arr->elements[0] == &values[3]) &&
-                                     (arr->elements[1] == &values[2]) &&
-                                     (arr->elements[2] == &values[1]) &&
+                                   ( (arr->elements[0] == &values[3])  &&
+                                     (arr->elements[1] == &values[2])  &&
+                                     (arr->elements[2] == &values[1])  &&
                                      (arr->elements[3] == &values[0]) ),
                                    "Elements should be reversed");
 
@@ -1539,10 +1539,10 @@ d_tests_ptr_array_reverse(
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "reverse_odd_verify",
-                                   ( (arr->elements[0] == &values[4]) &&
-                                     (arr->elements[1] == &values[3]) &&
-                                     (arr->elements[2] == &values[2]) &&
-                                     (arr->elements[3] == &values[1]) &&
+                                   ( (arr->elements[0] == &values[4])  &&
+                                     (arr->elements[1] == &values[3])  &&
+                                     (arr->elements[2] == &values[2])  &&
+                                     (arr->elements[3] == &values[1])  &&
                                      (arr->elements[4] == &values[0]) ),
                                    "Elements should be reversed (odd)");
 
@@ -1859,10 +1859,10 @@ d_tests_ptr_array_sort(
         result &= D_TEST_CHECK_MSG(
                       _suite,
                       "sort_unsorted",
-                      ( (*(int*)arr->elements[0] == 10) &&
-                        (*(int*)arr->elements[1] == 20) &&
-                        (*(int*)arr->elements[2] == 30) &&
-                        (*(int*)arr->elements[3] == 40) &&
+                      ( (*(int*)arr->elements[0] == 10)  &&
+                        (*(int*)arr->elements[1] == 20)  &&
+                        (*(int*)arr->elements[2] == 30)  &&
+                        (*(int*)arr->elements[3] == 40)  &&
                         (*(int*)arr->elements[4] == 50) ),
                       "Array should be sorted by pointed-to values");
 

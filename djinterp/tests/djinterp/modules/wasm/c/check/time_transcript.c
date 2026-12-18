@@ -261,10 +261,10 @@ d_check_time_cases(void)
     localtime_r(&t,
                 &l);
     printf("gmtime and localtime agree %d\n",
-           (g.tm_year == l.tm_year) && (g.tm_mon == l.tm_mon) &&
-           (g.tm_mday == l.tm_mday) && (g.tm_hour == l.tm_hour) &&
-           (g.tm_min == l.tm_min) && (g.tm_sec == l.tm_sec) &&
-           (g.tm_wday == l.tm_wday) && (g.tm_yday == l.tm_yday) &&
+           (g.tm_year == l.tm_year) && (g.tm_mon == l.tm_mon)    &&
+           (g.tm_mday == l.tm_mday) && (g.tm_hour == l.tm_hour)  &&
+           (g.tm_min == l.tm_min) && (g.tm_sec == l.tm_sec)      &&
+           (g.tm_wday == l.tm_wday) && (g.tm_yday == l.tm_yday)  &&
            (g.tm_isdst == l.tm_isdst));
     printf("ctime %s",
            ctime(&t));

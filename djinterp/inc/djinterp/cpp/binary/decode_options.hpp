@@ -33,18 +33,18 @@
 *
 * OPTIONS
 * -------
-*   None: the byte order and the length width are chosen at compile time, as
-* template arguments.
+*   None: nothing in this header is chosen at run time. The byte order and the
+* length width are chosen at compile time, as template arguments.
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it; below C++11 it is empty.
+*   None: no knob of its own changes it. Below C++11 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/binary/decode_options.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -423,9 +423,9 @@ decode_leaf(
 template<DSerialEndian E,
          typename      Type,
          typename std::enable_if<
-             ( std::is_integral<clean_t<Type>>::value    &&
-               !std::is_same<clean_t<Type>, bool>::value &&
-               ( sizeof(clean_t<Type>) <= 8 )            &&
+             ( std::is_integral<clean_t<Type>>::value     &&
+               !std::is_same<clean_t<Type>, bool>::value  &&
+               ( sizeof(clean_t<Type>) <= 8 )             &&
                !has_member_decode<clean_t<Type>>::value ),
              int>::type = 0>
 DDecodeResult<clean_t<Type>>
@@ -483,9 +483,9 @@ decode_leaf(
 template<DSerialEndian E,
          typename      Type,
          typename std::enable_if<
-             ( std::is_floating_point<clean_t<Type>>::value          &&
+             ( std::is_floating_point<clean_t<Type>>::value  &&
                ( ( sizeof(clean_t<Type>) == 4 ) ||
-                 ( sizeof(clean_t<Type>) == 8 ) )                    &&
+                 ( sizeof(clean_t<Type>) == 8 ) )            &&
                !has_member_decode<clean_t<Type>>::value ),
              int>::type = 0>
 DDecodeResult<clean_t<Type>>

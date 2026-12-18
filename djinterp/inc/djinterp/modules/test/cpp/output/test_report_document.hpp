@@ -44,13 +44,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/modules/test/cpp/output/test_report_document.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.24
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -177,8 +177,7 @@ NS_INTERNAL
      * @param[in] _banded  whether the heading is banded.
      * @return the hints; none for a heading not banded, or with no ground.
      */
-    D_NODISCARD
-    inline
+    D_NODISCARD inline
     DDocAttributes
     band_attrs_helper(
         const std::string& _fill,

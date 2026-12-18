@@ -233,8 +233,8 @@ bool tests_a_protected_node_survives_a_concurrent_scan()
     const std::size_t reclaimed_while_protected = list.scan(domain);
 
     const bool spared =
-        ( (reclaimed_while_protected == 0) &&
-          (probe_live().load() == 1)       &&
+        ( (reclaimed_while_protected == 0)  &&
+          (probe_live().load() == 1)        &&
           (list.pending() == 1) );
 
     // release the reader, let it clear, then reclaim
@@ -245,10 +245,10 @@ bool tests_a_protected_node_survives_a_concurrent_scan()
 
     domain.release(record);
 
-    return ( reader_is_protecting          &&
-             spared                        &&
-             (reclaimed_after == 1)        &&
-             (probe_live().load() == 0)    &&
+    return ( reader_is_protecting        &&
+             spared                      &&
+             (reclaimed_after == 1)      &&
+             (probe_live().load() == 0)  &&
              (probe_deletions().load() == 1) );
 #else
     return true;
@@ -313,7 +313,7 @@ bool tests_validation_under_a_churning_source_is_sound()
         int* got = hazard.protect_and_validate(source, 8);
 
         // a returned pointer must be one of the two live nodes
-        if ( (got != nullptr) &&
+        if ( (got != nullptr)  &&
              (got != &node_a)  &&
              (got != &node_b) )
         {
@@ -431,8 +431,8 @@ bool tests_concurrent_protect_and_scan_leak_nothing()
     (void)list.scan(domain);
 
     const bool nothing_leaked =
-        ( list.empty()                                   &&
-          (probe_live().load() == 0)                     &&
+        ( list.empty()                &&
+          (probe_live().load() == 0)  &&
           (probe_deletions().load() == node_count) );
 
     return (all_ready && nothing_leaked);

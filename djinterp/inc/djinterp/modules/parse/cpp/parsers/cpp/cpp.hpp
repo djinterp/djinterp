@@ -127,8 +127,8 @@ bool is_method_kind(
     re_std::uint16_t _kind
 )
 {
-    return ( (_kind == symbol_kind::method_decl)      ||
-             (_kind == symbol_kind::constructor_decl) ||
+    return ( (_kind == symbol_kind::method_decl)       ||
+             (_kind == symbol_kind::constructor_decl)  ||
              (_kind == symbol_kind::destructor_decl) );
 }
 
@@ -140,9 +140,9 @@ bool is_callable_kind(
     re_std::uint16_t _kind
 )
 {
-    return ( (_kind == symbol_kind::function_decl)    ||
-             (_kind == symbol_kind::method_decl)      ||
-             (_kind == symbol_kind::constructor_decl) ||
+    return ( (_kind == symbol_kind::function_decl)     ||
+             (_kind == symbol_kind::method_decl)       ||
+             (_kind == symbol_kind::constructor_decl)  ||
              (_kind == symbol_kind::destructor_decl) );
 }
 

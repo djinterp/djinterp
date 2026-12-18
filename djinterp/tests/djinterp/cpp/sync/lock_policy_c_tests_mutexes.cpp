@@ -272,7 +272,7 @@ bool tests_the_concrete_classes_back_the_policies()
     D_CONSTEXPR bool mapped =
         ( std::is_same<DCExclusive::mutex_type, DCMutexPosix>::value  &&
           std::is_same<DCRecursive::mutex_type,
-                       DCRecursiveMutexPosix>::value                 &&
+                       DCRecursiveMutexPosix>::value                  &&
           std::is_same<DCShared::mutex_type, DCRwlockPosix>::value );
 
     static_assert(mapped,

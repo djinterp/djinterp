@@ -35,13 +35,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/c/meta/type_info_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.06
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -1324,8 +1324,8 @@ D_LONG_LONG_DIAG_POP
 //   macro: whether info is an integer type, signed char through unsigned long
 // long; plain char and bool are not.
 #define D_TYPE_IS_INTEGER(info)                                                \
-    (D_TYPE_IS_PRIMITIVE(info) &&                                              \
-     D_TYPE_GET_PRIM(info) >= D_TYPE_PRIM_SCHAR &&                             \
+    (D_TYPE_IS_PRIMITIVE(info)                   &&                            \
+     D_TYPE_GET_PRIM(info) >= D_TYPE_PRIM_SCHAR  &&                            \
      D_TYPE_GET_PRIM(info) <= D_TYPE_PRIM_ULLONG)
 
 // 11.7.2
@@ -1800,8 +1800,8 @@ D_LONG_LONG_DIAG_POP
 // is asked first, and the 64-bit one as "wider than 32 bits", so no branch a
 // target takes reads a literal wider than its size_t: on a 32-bit target
 // UINT64_MAX is a `long long` literal, which C++98 rejects even in an #if.
-#if ( (defined(SIZE_MAX))   &&                                                \
-      (defined(UINT32_MAX)) &&                                                \
+#if ( defined(SIZE_MAX)    &&                                                 \
+      defined(UINT32_MAX)  &&                                                 \
       (SIZE_MAX == UINT32_MAX) )
 
     // D_TYPE_INFO_SIZE_T
@@ -1820,9 +1820,9 @@ D_LONG_LONG_DIAG_POP
     // D_TYPE_INFO_SIZE_T_PTR_ARRAY
     //   constant: the type info of an array of size_t*.
     #define D_TYPE_INFO_SIZE_T_PTR_ARRAY D_TYPE_INFO_UINT32_PTR_ARRAY
-#elif ( (defined(SIZE_MAX))   &&                                              \
-        (defined(UINT32_MAX)) &&                                              \
-        (defined(UINT64_MAX)) &&                                              \
+#elif ( defined(SIZE_MAX)    &&                                               \
+        defined(UINT32_MAX)  &&                                               \
+        defined(UINT64_MAX)  &&                                               \
         (SIZE_MAX > UINT32_MAX) )
 
     // D_TYPE_INFO_SIZE_T

@@ -143,8 +143,8 @@ d_internal_link_name(
     }
 
     // a name outside the data, or not of whole units, is damage
-    if ( ((offset % sizeof(WCHAR)) != 0) ||
-         ((length % sizeof(WCHAR)) != 0) ||
+    if ( ((offset % sizeof(WCHAR)) != 0)  ||
+         ((length % sizeof(WCHAR)) != 0)  ||
          (names + offset + length > _got) )
     {
         D_INTERNAL_FILE_SET_ERR(EINVAL);
@@ -155,10 +155,10 @@ d_internal_link_name(
     WCHAR* const name = (WCHAR*)(void*)(_data + names + offset);
 
     // the kernel's \??\ reads as \\?\ to Win32, which the caller speaks
-    if ( (length >= 4 * sizeof(WCHAR)) &&
-         (name[0] == L'\\')            &&
-         (name[1] == L'?')             &&
-         (name[2] == L'?')             &&
+    if ( (length >= 4 * sizeof(WCHAR))  &&
+         (name[0] == L'\\')             &&
+         (name[1] == L'?')              &&
+         (name[2] == L'?')              &&
          (name[3] == L'\\') )
     {
         name[1] = L'\\';

@@ -131,8 +131,8 @@ cr_rgb_same(
     channel_t  _b
 )
 {
-    return ( (_col.r == _r) &&
-             (_col.g == _g) &&
+    return ( (_col.r == _r)  &&
+             (_col.g == _g)  &&
              (_col.b == _b) );
 }
 
@@ -148,9 +148,9 @@ cr_rgba_same(
     channel_t   _a
 )
 {
-    return ( (_col.r == _r) &&
-             (_col.g == _g) &&
-             (_col.b == _b) &&
+    return ( (_col.r == _r)  &&
+             (_col.g == _g)  &&
+             (_col.b == _b)  &&
              (_col.a == _a) );
 }
 

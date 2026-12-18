@@ -423,8 +423,7 @@ bool tests_report_runner_archive_deflate_compresses()
 
     // it reads back whole, and is the same document the stored twin holds
     const ::djinterp::entry_list entries = rr_zip_entries(bytes);
-    const ::djinterp::entry_list twin    =
-        rr_zip_entries(rr_read_file(stored));
+    const ::djinterp::entry_list twin    = rr_zip_entries(rr_read_file(stored));
 
     D_RR_CHECK(entries.size() == 1u);
     D_RR_CHECK(twin.size() == 1u);

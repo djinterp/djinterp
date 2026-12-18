@@ -105,8 +105,7 @@ bool tests_tree_rank_disabled_null_parent_still_null()
 {
     tree_no_rank t;
 
-    tree_no_rank::node_type* c =
-        t.append_child(nullptr, make_test(1, true));
+    tree_no_rank::node_type* c = t.append_child(nullptr, make_test(1, true));
 
     return ( (c == nullptr) &&
              (t.size() == 0) );

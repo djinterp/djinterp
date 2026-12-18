@@ -94,14 +94,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own: the options' defaults are the C face's knobs
-* (cfg_test_suite.h), read where test_options.hpp builds them.
+*   None: no knob of its own changes it. The options' defaults are the C face's
+* knobs (cfg_test_suite.h), read where test_options.hpp builds them.
 *
 *
 * path:      /inc/djinterp/modules/test/cpp/test_defaults.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.26
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -1177,9 +1177,9 @@ public:
         {
             const DEntry& one = m_entries[i];
 
-            if ( (one.kind == _kind) &&
+            if ( (one.kind == _kind)  &&
                  ( (one.own) ||
-                   (!_quiet) ) &&
+                   (!_quiet) )        &&
                  (D_TEST_VERDICT_CONSUMED(one.fn(payload))) )
             {
                 break;
@@ -1231,8 +1231,8 @@ private:
 #endif  // !D_INTERNAL_TEST_SUITE_LISTENERS
 
         // a kind outside the alphabet, or nothing to call
-        if ( (_kind < 0) ||
-             (_kind >= static_cast<int>(D_TEST_EVENT_KIND_COUNT)) ||
+        if ( (_kind < 0)                                           ||
+             (_kind >= static_cast<int>(D_TEST_EVENT_KIND_COUNT))  ||
              (!_fn) )
         {
             return 0;
@@ -1458,8 +1458,8 @@ NS_INTERNAL
         }
 
         // the run's listeners, told of it with the test's node
-        if ( (_tally.control != nullptr)            &&
-             (_tally.control->listeners != nullptr) &&
+        if ( (_tally.control != nullptr)             &&
+             (_tally.control->listeners != nullptr)  &&
              (_tally.view != nullptr) )
         {
             dj_test_suite_event_check check{};
@@ -1774,8 +1774,8 @@ NS_INTERNAL
                           0);
         }
         // true with no check at all: the return is the one check
-        else if ( (_returned) &&
-                  (_tally.checks.load(std::memory_order_relaxed) == 0) &&
+        else if ( (_returned)                                           &&
+                  (_tally.checks.load(std::memory_order_relaxed) == 0)  &&
                   (!_tally.skipped) )
         {
             _tally.checks.store(1,
@@ -1964,8 +1964,7 @@ NS_INTERNAL
      *
      * It never returns: it leaves by _exit, without the parent's destructors.
      */
-    [[noreturn]]
-    inline
+    [[noreturn]] inline
     void
     test_child_run(
         DTestFnPtr _fn,
@@ -2093,23 +2092,23 @@ NS_INTERNAL
 
         return ( (test_child_get(_in,
                                  _at,
-                                 magic))                  &&
-                 (magic == D_INTERNAL_TEST_CHILD_MAGIC) &&
+                                 magic))                 &&
+                 (magic == D_INTERNAL_TEST_CHILD_MAGIC)  &&
                  (test_child_get(_in,
                                  _at,
-                                 _head.ret))              &&
+                                 _head.ret))             &&
                  (test_child_get(_in,
                                  _at,
-                                 _head.checks))           &&
+                                 _head.checks))          &&
                  (test_child_get(_in,
                                  _at,
-                                 _head.updated))          &&
+                                 _head.updated))         &&
                  (test_child_get(_in,
                                  _at,
-                                 _head.stop))             &&
+                                 _head.stop))            &&
                  (test_child_get(_in,
                                  _at,
-                                 _head.pause))            &&
+                                 _head.pause))           &&
                  (test_child_get(_in,
                                  _at,
                                  _head.count)) );
@@ -2148,10 +2147,10 @@ NS_INTERNAL
             // its kind, its text, and whether it has a message
             if ( (!test_child_get(_in,
                                   _at,
-                                  kind))          ||
+                                  kind))           ||
                  (!test_child_get_text(_in,
                                        _at,
-                                       one.text)) ||
+                                       one.text))  ||
                  (!test_child_get(_in,
                                   _at,
                                   has)) )
@@ -2644,8 +2643,8 @@ run_test(
                               returned);
 
     // returned past its own limit
-    if ( (_test.timeout_ms != 0) &&
-         (!tally.skipped) &&
+    if ( (_test.timeout_ms != 0)  &&
+         (!tally.skipped)         &&
          (elapsed > static_cast<uint64_t>(_test.timeout_ms) * 1000000u) )
     {
         char text[96] = {0};
@@ -3251,13 +3250,12 @@ NS_INTERNAL
     {
         DTestRun                 run{};
         DTestRunTally            tally{};
-        dj_test_suite_event_node view =
-            test_node_view(D_TEST_SUITE_NODE_TEST,
-                           _id,
-                           _test.name,
-                           _test.descriptor,
-                           _scope.module->name,
-                           _scope.block->name);
+        dj_test_suite_event_node view = test_node_view(D_TEST_SUITE_NODE_TEST,
+                                                       _id,
+                                                       _test.name,
+                                                       _test.descriptor,
+                                                       _scope.module->name,
+                                                       _scope.block->name);
         uint64_t                 elapsed = 0;
         const unsigned long      limit   = (_test.timeout_ms != 0)
                                                ? _test.timeout_ms
@@ -3302,10 +3300,10 @@ NS_INTERNAL
         }
 
         // a test that returned past its limit fails; isolation holds its own
-        if ( (ran) &&
-             (!tally.skipped) &&
-             (limit != 0) &&
-             (mode != DTestTimeoutMode::isolate) &&
+        if ( (ran)                                &&
+             (!tally.skipped)                     &&
+             (limit != 0)                         &&
+             (mode != DTestTimeoutMode::isolate)  &&
              (elapsed > static_cast<uint64_t>(limit) * 1000000u) )
         {
             char text[96] = {0};
@@ -3492,11 +3490,10 @@ NS_INTERNAL
             // each test, by its path
             for (ti = 0; ti < b.tests.size(); ++ti)
             {
-                _run.blocks[bi][ti].selected =
-                    test_selected(run_filter(_opts),
-                                  _module.name,
-                                  b.name,
-                                  b.tests[ti].name);
+                _run.blocks[bi][ti].selected = test_selected(run_filter(_opts),
+                                                             _module.name,
+                                                             b.name,
+                                                             b.tests[ti].name);
                 any = ( (any) ||
                         (_run.blocks[bi][ti].selected) );
             }
@@ -3650,8 +3647,8 @@ NS_INTERNAL
                              _module_last);
 
         // its teardown, when its setup ran and held and a test of it ended
-        if ( (block_owed) &&
-             (block_last.any) &&
+        if ( (block_owed)      &&
+             (block_last.any)  &&
              (!test_hook_held(b.teardown)) )
         {
             test_fail_after(_run.blocks[block_last.block][block_last.test],
@@ -3705,10 +3702,10 @@ run_module_tests(
     run.module = &_module;
     run.blocks.resize(_module.blocks.size());
 
-    const bool        update_was = d_test_suite_set_update_default(
-                                       run_update(_opts));
-    const std::size_t diffs_was  = d_test_suite_set_array_diffs_default(
-                                       run_array_diffs(_opts));
+    const bool        update_was =
+        d_test_suite_set_update_default(run_update(_opts));
+    const std::size_t diffs_was  =
+        d_test_suite_set_array_diffs_default(run_array_diffs(_opts));
     std::size_t       bi         = 0;
 
     // a stop left from before is not this run's
@@ -3767,8 +3764,8 @@ run_module_tests(
     }
 
     // the module's teardown, likewise
-    if ( (module_owed) &&
-         (module_last.any) &&
+    if ( (module_owed)      &&
+         (module_last.any)  &&
          (!internal::test_hook_held(_module.teardown)) )
     {
         internal::test_fail_after(
@@ -5922,8 +5919,8 @@ NS_INTERNAL
                     const DTestRun& r = _runs[m].blocks[bi][ti];
 
                     // neither passed nor failed
-                    if ( (!r.selected) ||
-                         (r.not_run) ||
+                    if ( (!r.selected)  ||
+                         (r.not_run)    ||
                          (r.status == DTestStatus::skipped) )
                     {
                         continue;
@@ -5994,10 +5991,10 @@ NS_INTERNAL
         // all three, or the build has no listeners to bind it by
         else if ( (_told.own(D_TEST_EVENT_TEST_END,
                              &d_test_junit_listen,
-                             junit) == 0) ||
+                             junit) == 0)  ||
                   (_told.own(D_TEST_EVENT_CHECK_FAILED,
                              &d_test_junit_listen,
-                             junit) == 0) ||
+                             junit) == 0)  ||
                   (_told.own(D_TEST_EVENT_SESSION_END,
                              &d_test_junit_listen,
                              junit) == 0) )

@@ -34,13 +34,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it; below C++17 it is empty.
+*   None: no knob of its own changes it. Below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/meta/stl/cpp_named17.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.27
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -185,8 +185,8 @@ template<typename T>
 struct is_fully_constructible
 {
     static constexpr bool value =
-        ( std::is_default_constructible<T>::value &&
-          std::is_copy_constructible<T>::value    &&
+        ( std::is_default_constructible<T>::value  &&
+          std::is_copy_constructible<T>::value     &&
           std::is_move_constructible<T>::value );
 };
 
@@ -209,9 +209,9 @@ template<typename T>
 struct is_value_type
 {
     static constexpr bool value =
-        ( std::is_default_constructible<T>::value &&
-          std::is_copy_constructible<T>::value    &&
-          std::is_move_constructible<T>::value    &&
+        ( std::is_default_constructible<T>::value  &&
+          std::is_copy_constructible<T>::value     &&
+          std::is_move_constructible<T>::value     &&
           std::is_copy_assignable<T>::value        &&
           std::is_move_assignable<T>::value        &&
           std::is_destructible<T>::value );

@@ -43,8 +43,8 @@ bool tests_memento_source_concept()
     static_assert( memento_source<plain_state>,    "copyable source");
     static_assert(!memento_source<noncopy_noproto>,"neither");
 
-    return ( memento_source<sr_state> &&
-             memento_source<plain_state> &&
+    return ( memento_source<sr_state>     &&
+             memento_source<plain_state>  &&
             !memento_source<noncopy_noproto> );
 #else
     return true;

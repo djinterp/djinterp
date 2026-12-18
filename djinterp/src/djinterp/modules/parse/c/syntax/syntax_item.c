@@ -458,9 +458,9 @@ d_internal_is_tag_keyword(
     int _kind
 )
 {
-    return ( (_kind == D_TOKEN_KW_STRUCT) ||
-             (_kind == D_TOKEN_KW_UNION)  ||
-             (_kind == D_TOKEN_KW_ENUM)   ||
+    return ( (_kind == D_TOKEN_KW_STRUCT)  ||
+             (_kind == D_TOKEN_KW_UNION)   ||
+             (_kind == D_TOKEN_KW_ENUM)    ||
              (_kind == D_TOKEN_KW_CLASS) );
 }
 
@@ -719,9 +719,9 @@ d_internal_ends_declarator(
     int _kind
 )
 {
-    return ( (_kind == D_TOKEN_ASSIGN) ||
-             (_kind == D_TOKEN_COMMA)  ||
-             (_kind == D_TOKEN_COLON)  ||
+    return ( (_kind == D_TOKEN_ASSIGN)  ||
+             (_kind == D_TOKEN_COMMA)   ||
+             (_kind == D_TOKEN_COLON)   ||
              (_kind == D_TOKEN_SEMICOLON) );
 }
 
@@ -751,10 +751,10 @@ d_internal_declares_fn_pointer(
                                                  _scope,
                                                  _end);
 
-    return ( (inner != D_SYNTAX_NONE)                      &&
+    return ( (inner != D_SYNTAX_NONE)                       &&
              ( (_b->tokens[inner].kind == D_TOKEN_STAR) ||
-               (_b->tokens[inner].kind == D_TOKEN_CARET) ) &&
-             (after < _end)                                &&
+               (_b->tokens[inner].kind == D_TOKEN_CARET) )  &&
+             (after < _end)                                 &&
              (_b->tokens[after].kind == D_TOKEN_PAREN_OPEN) );
 }
 
@@ -1020,9 +1020,9 @@ d_internal_classify_param(
     }
 
     // a named parameter: an identifier, not a tag, with a type before it
-    if ( (candidate != D_SYNTAX_NONE)                       &&
-         (_b->tokens[candidate].kind == D_TOKEN_IDENTIFIER) &&
-         (!d_internal_is_tag_keyword(cand_prev))            &&
+    if ( (candidate != D_SYNTAX_NONE)                        &&
+         (_b->tokens[candidate].kind == D_TOKEN_IDENTIFIER)  &&
+         (!d_internal_is_tag_keyword(cand_prev))             &&
          (cand_specs >= 1u) )
     {
         item->name = candidate;
@@ -1244,8 +1244,8 @@ d_internal_classify(
     }
 
     // a parameter group after a name, with no `=` before it, is a function
-    if ( (scratch->fn_params != D_SYNTAX_NONE) &&
-         (!scratch->macro_head)                &&
+    if ( (scratch->fn_params != D_SYNTAX_NONE)  &&
+         (!scratch->macro_head)                 &&
          ( (scratch->assign_at == D_SYNTAX_NONE) ||
            (scratch->assign_at > scratch->fn_params) ) )
     {
@@ -1589,8 +1589,8 @@ d_internal_open(
                                                     _s,
                                                     k,
                                                     kind);
-    const bool     indented = ( (_s->under_label) &&
-                                (!label)          &&
+    const bool     indented = ( (_s->under_label)  &&
+                                (!label)           &&
                                 (!own_body) );
     const unsigned level    =
         (_parent != D_SYNTAX_NONE)
@@ -1698,8 +1698,8 @@ d_internal_note_head(
 {
     const bool params = (_s->mode == D_INTERNAL_MODE_PARAMS);
 
-    if ( (_s->mode != D_INTERNAL_MODE_FILE)    &&
-         (_s->mode != D_INTERNAL_MODE_MEMBERS) &&
+    if ( (_s->mode != D_INTERNAL_MODE_FILE)     &&
+         (_s->mode != D_INTERNAL_MODE_MEMBERS)  &&
          (!params) )
     {
         return false;
@@ -1710,8 +1710,8 @@ d_internal_note_head(
 
     // a list opens before the item's `=`, and anywhere in a parameter's
     // default; once open it is counted to its end
-    const bool may_open  = ( (params)                              ||
-                             (scratch->assign_at == D_SYNTAX_NONE) ||
+    const bool may_open  = ( (params)                               ||
+                             (scratch->assign_at == D_SYNTAX_NONE)  ||
                              (scratch->angle > 0u) );
     const int  prev_kind = ( (may_open) &&
                              (scratch->prev != D_SYNTAX_NONE) )
@@ -1724,8 +1724,8 @@ d_internal_note_head(
                               &scratch->angle))
     {
         // the `>` that closes a `template` head, counted as it will be
-        if ( (scratch->angle == 0u)     &&
-             (scratch->head_seen == 0u) &&
+        if ( (scratch->angle == 0u)      &&
+             (scratch->head_seen == 0u)  &&
              (_b->tokens[_b->out->items[_k].first].kind ==
               D_TOKEN_KW_TEMPLATE) )
         {
@@ -1736,18 +1736,18 @@ d_internal_note_head(
     }
 
     // a colon outside parameters and before any `=`
-    if ( (kind == D_TOKEN_COLON) &&
-         (!params)               &&
+    if ( (kind == D_TOKEN_COLON)  &&
+         (!params)                &&
          (scratch->assign_at == D_SYNTAX_NONE) )
     {
-        if ( (scratch->struct_at != D_SYNTAX_NONE) &&
-             (scratch->fn_params == D_SYNTAX_NONE) &&
+        if ( (scratch->struct_at != D_SYNTAX_NONE)  &&
+             (scratch->fn_params == D_SYNTAX_NONE)  &&
              (!scratch->struct_body) )
         {
             scratch->base_list = 1u;
         }
-        else if ( (scratch->fn_params != D_SYNTAX_NONE) &&
-                  (!scratch->macro_head)                &&
+        else if ( (scratch->fn_params != D_SYNTAX_NONE)  &&
+                  (!scratch->macro_head)                 &&
                   (scratch->ctor_init == 0u) )
         {
             scratch->ctor_init = 1u;
@@ -1793,8 +1793,8 @@ d_internal_head_call(
 {
     struct dj_internal_scratch* const scratch = &_b->scratch[_k];
 
-    if ( (!scratch->head_call)                 ||
-         (scratch->fn_params == D_SYNTAX_NONE) ||
+    if ( (!scratch->head_call)                  ||
+         (scratch->fn_params == D_SYNTAX_NONE)  ||
          (scratch->prev == D_SYNTAX_NONE) )
     {
         return;
@@ -1806,11 +1806,11 @@ d_internal_head_call(
         ( (d_internal_is_tag_keyword(kind)) &&
           (scratch->prev == scratch->fn_params) );
     const bool next_call =
-        ( (kind == D_TOKEN_PAREN_OPEN)                                &&
+        ( (kind == D_TOKEN_PAREN_OPEN)                                 &&
           ( (_b->tokens[scratch->prev].kind == D_TOKEN_IDENTIFIER) ||
-            (scratch->operator_at != D_SYNTAX_NONE) )                 &&
-          ((uint32_t)scratch->seen > (uint32_t)scratch->fn_seen + 1u) &&
-          (scratch->assign_at == D_SYNTAX_NONE)                       &&
+            (scratch->operator_at != D_SYNTAX_NONE) )                  &&
+          ((uint32_t)scratch->seen > (uint32_t)scratch->fn_seen + 1u)  &&
+          (scratch->assign_at == D_SYNTAX_NONE)                        &&
           (scratch->ctor_init == 0u) );
 
     if ( (class_key) ||
@@ -1921,8 +1921,8 @@ d_internal_note(
                          _at);
 
     // the `=` of `operator=` is the operator's name, not an initializer
-    if ( (kind == D_TOKEN_ASSIGN) &&
-         (!in_operator)           &&
+    if ( (kind == D_TOKEN_ASSIGN)  &&
+         (!in_operator)            &&
          (scratch->assign_at == D_SYNTAX_NONE) )
     {
         scratch->assign_at = _at;
@@ -1935,8 +1935,8 @@ d_internal_note(
     }
 
     // the first tag before any parameter list
-    if ( (d_internal_is_tag_keyword(kind))     &&
-         (scratch->struct_at == D_SYNTAX_NONE) &&
+    if ( (d_internal_is_tag_keyword(kind))      &&
+         (scratch->struct_at == D_SYNTAX_NONE)  &&
          (scratch->fn_params == D_SYNTAX_NONE) )
     {
         scratch->struct_at = _at;
@@ -1950,8 +1950,8 @@ d_internal_note(
     }
 
     // `extern "C"`: the string is the second child
-    if ( (kind == D_TOKEN_STRING) &&
-         (scratch->seen == 1u)    &&
+    if ( (kind == D_TOKEN_STRING)  &&
+         (scratch->seen == 1u)     &&
          (_b->tokens[_b->out->items[_k].first].kind == D_TOKEN_KW_EXTERN) )
     {
         scratch->linkage = 1u;
@@ -1965,10 +1965,10 @@ d_internal_note(
 
     // the first parenthesis after a name, before any `=` and outside a base
     // list, is a candidate parameter list
-    if ( (kind == D_TOKEN_PAREN_OPEN)          &&
-         (scratch->fn_params == D_SYNTAX_NONE) &&
-         (scratch->assign_at == D_SYNTAX_NONE) &&
-         (!scratch->base_list)                 &&
+    if ( (kind == D_TOKEN_PAREN_OPEN)           &&
+         (scratch->fn_params == D_SYNTAX_NONE)  &&
+         (scratch->assign_at == D_SYNTAX_NONE)  &&
+         (!scratch->base_list)                  &&
          (scratch->prev != D_SYNTAX_NONE) )
     {
         d_internal_note_params(_b,
@@ -2093,8 +2093,8 @@ d_internal_brace(
     }
 
     // after `struct` and its tag, a member list
-    if ( (scratch->struct_at != D_SYNTAX_NONE) &&
-         (!scratch->struct_body)               &&
+    if ( (scratch->struct_at != D_SYNTAX_NONE)  &&
+         (!scratch->struct_body)                &&
          (scratch->fn_params == D_SYNTAX_NONE) )
     {
         scratch->struct_body = 1u;
@@ -2113,8 +2113,8 @@ d_internal_brace(
     }
 
     // `D_FOREACH(x) { }`: a macro invocation with a braced body
-    if ( (block)               &&
-         (scratch->macro_head) &&
+    if ( (block)                &&
+         (scratch->macro_head)  &&
          (scratch->prev == scratch->fn_params) )
     {
         item->statement = D_SYNTAX_STMT_MACRO;
@@ -2222,8 +2222,8 @@ d_internal_scope_macro(
     }
 
     // `D_NAMESPACE(name)`: its arguments are on its line
-    if ( (next < _s->end)                              &&
-         (_b->tokens[next].kind == D_TOKEN_PAREN_OPEN) &&
+    if ( (next < _s->end)                               &&
+         (_b->tokens[next].kind == D_TOKEN_PAREN_OPEN)  &&
          ((_b->tokens[next].flags & D_TOKEN_FLAG_LINE_START) == 0u) )
     {
         scratch->scope_macro = 1u;
@@ -2259,10 +2259,10 @@ d_internal_simple(
     const int kind = _b->tokens[_at].kind;
 
     // a namespace macro the caller named
-    if ( (_s->mode == D_INTERNAL_MODE_FILE) &&
-         (_b->options)                      &&
+    if ( (_s->mode == D_INTERNAL_MODE_FILE)  &&
+         (_b->options)                       &&
          ( (kind == D_TOKEN_IDENTIFIER) ||
-           (_b->scratch[_k].scope_macro) )  &&
+           (_b->scratch[_k].scope_macro) )   &&
          (d_internal_scope_macro(_b,
                                  _s,
                                  _k,
@@ -2329,14 +2329,14 @@ d_internal_simple(
     }
 
     // `public:` in a class
-    if ( (kind == D_TOKEN_COLON)               &&
-         (_s->mode == D_INTERNAL_MODE_MEMBERS) &&
+    if ( (kind == D_TOKEN_COLON)                &&
+         (_s->mode == D_INTERNAL_MODE_MEMBERS)  &&
          (_b->scratch[_k].seen == 1u) )
     {
         const int first = _b->tokens[_b->out->items[_k].first].kind;
 
-        if ( (first == D_TOKEN_KW_PUBLIC)  ||
-             (first == D_TOKEN_KW_PRIVATE) ||
+        if ( (first == D_TOKEN_KW_PUBLIC)   ||
+             (first == D_TOKEN_KW_PRIVATE)  ||
              (first == D_TOKEN_KW_PROTECTED) )
         {
             _b->out->items[_k].kind      = D_SYNTAX_ITEM_LABEL;
@@ -2746,13 +2746,13 @@ d_internal_macro_line_ended(
     const struct dj_internal_scratch* const scratch = &_b->scratch[_k];
     const int                               kind    = _b->tokens[_at].kind;
 
-    return ( (scratch->macro_head)                                     &&
-             (scratch->prev == scratch->fn_params)                     &&
-             ((_b->tokens[_at].flags & D_TOKEN_FLAG_LINE_START) != 0u) &&
-             (kind != D_TOKEN_BRACE_OPEN)                              &&
-             (kind != D_TOKEN_SEMICOLON)                               &&
-             (kind != D_TOKEN_ASSIGN)                                  &&
-             (_s->mode != D_INTERNAL_MODE_PARAMS)                      &&
+    return ( (scratch->macro_head)                                      &&
+             (scratch->prev == scratch->fn_params)                      &&
+             ((_b->tokens[_at].flags & D_TOKEN_FLAG_LINE_START) != 0u)  &&
+             (kind != D_TOKEN_BRACE_OPEN)                               &&
+             (kind != D_TOKEN_SEMICOLON)                                &&
+             (kind != D_TOKEN_ASSIGN)                                   &&
+             (_s->mode != D_INTERNAL_MODE_PARAMS)                       &&
              (_s->mode != D_INTERNAL_MODE_ENUM) );
 }
 
@@ -2879,8 +2879,8 @@ d_internal_feed(
                 }
 
                 // `if constexpr (` and `if !consteval {`
-                if ( (kind == D_TOKEN_KW_CONSTEXPR) ||
-                     (kind == D_TOKEN_KW_CONSTEVAL) ||
+                if ( (kind == D_TOKEN_KW_CONSTEXPR)  ||
+                     (kind == D_TOKEN_KW_CONSTEVAL)  ||
                      (kind == D_TOKEN_NOT) )
                 {
                     return true;
@@ -2937,15 +2937,15 @@ d_internal_close_scope(
         const uint32_t                    k       = _s->cur;
         struct dj_internal_scratch* const scratch = &_b->scratch[k];
         const bool                        waiting =
-            ( (scratch->state == D_INTERNAL_ST_ELSE)     ||
-              (scratch->state == D_INTERNAL_ST_DO_WHILE) ||
-              (scratch->state == D_INTERNAL_ST_DO_COND)  ||
-              (scratch->state == D_INTERNAL_ST_DO_SEMI)  ||
+            ( (scratch->state == D_INTERNAL_ST_ELSE)      ||
+              (scratch->state == D_INTERNAL_ST_DO_WHILE)  ||
+              (scratch->state == D_INTERNAL_ST_DO_COND)   ||
+              (scratch->state == D_INTERNAL_ST_DO_SEMI)   ||
               (scratch->state == D_INTERNAL_ST_CATCH) );
 
         // a last parameter or enumerator needs no separator
-        if ( (!waiting)                        &&
-             (_mode != D_INTERNAL_MODE_PARAMS) &&
+        if ( (!waiting)                         &&
+             (_mode != D_INTERNAL_MODE_PARAMS)  &&
              (_mode != D_INTERNAL_MODE_ENUM) )
         {
             _b->out->items[k].flags |= D_SYNTAX_ITEM_FLAG_UNTERMINATED;
@@ -2993,8 +2993,8 @@ d_internal_param_layout(
 
     // a declaration whose first parameter begins a line has left the
     // guide's declaration layout; a definition's parameters do so by rule
-    if ( ((lead->flags & D_TOKEN_FLAG_LINE_START) != 0u) &&
-         (_owner != D_SYNTAX_NONE)                       &&
+    if ( ((lead->flags & D_TOKEN_FLAG_LINE_START) != 0u)  &&
+         (_owner != D_SYNTAX_NONE)                        &&
          (_b->out->items[_owner].kind == D_SYNTAX_ITEM_FN_DECL) )
     {
         for (uint32_t k = _first_item; k < (uint32_t)_b->out->count; ++k)
@@ -3148,8 +3148,8 @@ d_internal_directive_is(
 )
 {
     // no directive here, or none named
-    if ( ((_at + 1u) >= _b->count)                        ||
-         (!d_syntax_is_directive_start(&_b->tokens[_at])) ||
+    if ( ((_at + 1u) >= _b->count)                         ||
+         (!d_syntax_is_directive_start(&_b->tokens[_at]))  ||
          ((_b->tokens[_at + 1u].flags & D_TOKEN_FLAG_DIRECTIVE_NAME) == 0u) )
     {
         return false;
@@ -3226,10 +3226,10 @@ d_internal_pp_guarded(
     // the `#define` names what the `#ifndef` tests
     if ( (!d_internal_directive_is(_b,
                                    named,
-                                   define))                         ||
+                                   define))                          ||
          ((named + 2u) > d_internal_extent(_b,
-                                           named))                  ||
-         (_b->tokens[named + 2u].span.length != guard->span.length) ||
+                                           named))                   ||
+         (_b->tokens[named + 2u].span.length != guard->span.length)  ||
          (memcmp(_b->text + _b->tokens[named + 2u].span.offset,
                  _b->text + guard->span.offset,
                  guard->span.length) != 0) )
@@ -3445,8 +3445,8 @@ d_internal_walk_all(
          ++at)
     {
         // a matched opener that opens a scope
-        if ( (_b->mode[at] != D_INTERNAL_MODE_NONE)    &&
-             (d_syntax_is_opener(_b->tokens[at].kind)) &&
+        if ( (_b->mode[at] != D_INTERNAL_MODE_NONE)     &&
+             (d_syntax_is_opener(_b->tokens[at].kind))  &&
              (_b->groups->match[at] != D_SYNTAX_NONE) )
         {
             ok = d_internal_walk(_b,
@@ -3508,9 +3508,9 @@ d_syntax_items_build_with(
 )
 {
     // parameter validation first
-    if ( (!_out_items) ||
-         (!_groups)    ||
-         (!_text)      ||
+    if ( (!_out_items)  ||
+         (!_groups)     ||
+         (!_text)       ||
          ( (!_tokens) &&
            (_count > 0u) ) )
     {
@@ -3560,11 +3560,11 @@ d_syntax_items_build_with(
     _out_items->pp_of    = malloc(_count);
     build.pp             = _out_items->pp_of;
 
-    bool ok = ( (_out_items->item_of)  &&
-                (_out_items->level_of) &&
-                (build.mode)           &&
-                (build.owner)          &&
-                (build.last_item)      &&
+    bool ok = ( (_out_items->item_of)   &&
+                (_out_items->level_of)  &&
+                (build.mode)            &&
+                (build.owner)           &&
+                (build.last_item)       &&
                 (build.pp) );
 
     if (ok)

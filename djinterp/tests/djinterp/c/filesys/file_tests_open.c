@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/c/filesys/file_tests_open.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.11.06
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 // std
@@ -27,7 +27,7 @@
  *****************************************************************************/
 
 static
-void d_fs_tests_open_fopen(
+void d_internal_tests_fs_open_fopen(
     struct dj_test_suite* _suite
 )
 {
@@ -95,7 +95,7 @@ void d_fs_tests_open_fopen(
  *****************************************************************************/
 
 static
-void d_fs_tests_open_fopen_s(
+void d_internal_tests_fs_open_fopen_s(
     struct dj_test_suite* _suite
 )
 {
@@ -153,7 +153,7 @@ void d_fs_tests_open_fopen_s(
  *****************************************************************************/
 
 static
-void d_fs_tests_open_freopen(
+void d_internal_tests_fs_open_freopen(
     struct dj_test_suite* _suite
 )
 {
@@ -231,7 +231,7 @@ void d_fs_tests_open_freopen(
  *****************************************************************************/
 
 static
-void d_fs_tests_open_freopen_s(
+void d_internal_tests_fs_open_freopen_s(
     struct dj_test_suite* _suite
 )
 {
@@ -304,7 +304,7 @@ void d_fs_tests_open_freopen_s(
  *****************************************************************************/
 
 static
-void d_fs_tests_open_fdopen(
+void d_internal_tests_fs_open_fdopen(
     struct dj_test_suite* _suite
 )
 {
@@ -368,7 +368,7 @@ void d_fs_tests_open_fdopen(
  *****************************************************************************/
 
 static
-void d_fs_tests_open_fclose(
+void d_internal_tests_fs_open_fclose(
     struct dj_test_suite* _suite
 )
 {
@@ -403,12 +403,12 @@ void d_fs_tests_open(
 {
     d_test_suite_module(_suite, "II. file_open");
 
-    d_fs_tests_open_fopen(_suite);
-    d_fs_tests_open_fopen_s(_suite);
-    d_fs_tests_open_freopen(_suite);
-    d_fs_tests_open_freopen_s(_suite);
-    d_fs_tests_open_fdopen(_suite);
-    d_fs_tests_open_fclose(_suite);
+    d_internal_tests_fs_open_fopen(_suite);
+    d_internal_tests_fs_open_fopen_s(_suite);
+    d_internal_tests_fs_open_freopen(_suite);
+    d_internal_tests_fs_open_freopen_s(_suite);
+    d_internal_tests_fs_open_fdopen(_suite);
+    d_internal_tests_fs_open_fclose(_suite);
 
     return;
 }
@@ -422,7 +422,7 @@ void d_fs_tests_open(
  *****************************************************************************/
 
 /*
-d_tests_file_fopen
+d_internal_tests_file_fopen
   Tests d_file_open_stream / d_file_close_stream.
   Tests the following:
   - opens an existing file for reading
@@ -431,7 +431,7 @@ d_tests_file_fopen
   - rejects NULL arguments
 */
 static
-bool d_tests_file_fopen(struct dj_test_suite* _suite)
+bool d_internal_tests_file_fopen(struct dj_test_suite* _suite)
 {
     char                  path[D_TEST_FILE_PATH_BUF];
     char                  fresh[D_TEST_FILE_PATH_BUF];
@@ -496,7 +496,7 @@ bool d_tests_file_fopen(struct dj_test_suite* _suite)
 }
 
 /*
-d_tests_file_fopen_s
+d_internal_tests_file_fopen_s
   Tests d_file_open_stream_s.
   Tests the following:
   - reports success through the return value
@@ -504,7 +504,7 @@ d_tests_file_fopen_s
   - rejects a NULL out-parameter
 */
 static
-bool d_tests_file_fopen_s(struct dj_test_suite* _suite)
+bool d_internal_tests_file_fopen_s(struct dj_test_suite* _suite)
 {
     char                  path[D_TEST_FILE_PATH_BUF];
     FILE*                 stream;
@@ -555,8 +555,8 @@ bool d_tests_file_open_all(struct dj_test_suite* _suite)
 {
     d_test_suite_block(_suite, "II. file_open");
 
-    d_tests_file_fopen(_suite);
-    d_tests_file_fopen_s(_suite);
+    d_internal_tests_file_fopen(_suite);
+    d_internal_tests_file_fopen_s(_suite);
 
     return true;
 }

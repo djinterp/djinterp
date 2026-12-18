@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/modules/test/c/test_env_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.12
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 /*
@@ -90,9 +90,9 @@ bool d_tests_test_env_override_rollup(void);
 //------------------------------------------------------------------------------
 #ifdef DTEST_SPEC_MODE
 
-// d_tests_test_env_base_rows
+// dj_internal_tests_test_env_base_rows
 //   constant: the base block's rows.
-static const struct dj_test_case_spec d_tests_test_env_base_rows[] =
+static const struct dj_test_case_spec dj_internal_tests_test_env_base_rows[] =
 {
     { "d_tests_test_env_probe",
       "the __has_include probe finds a standard header and no invented one",
@@ -105,9 +105,10 @@ static const struct dj_test_case_spec d_tests_test_env_base_rows[] =
       d_tests_test_env_version_encoding }
 };
 
-// d_tests_test_env_framework_rows
+// dj_internal_tests_test_env_framework_rows
 //   constant: the frameworks block's rows.
-static const struct dj_test_case_spec d_tests_test_env_framework_rows[] =
+static const struct dj_test_case_spec
+dj_internal_tests_test_env_framework_rows[] =
 {
     { "d_tests_test_env_cpp_frameworks",
       "the C++ frameworks: available is present and the language takes it",
@@ -123,9 +124,9 @@ static const struct dj_test_case_spec d_tests_test_env_framework_rows[] =
       d_tests_test_env_lines }
 };
 
-// d_tests_test_env_rollup_rows
+// dj_internal_tests_test_env_rollup_rows
 //   constant: the roll-up block's rows.
-static const struct dj_test_case_spec d_tests_test_env_rollup_rows[] =
+static const struct dj_test_case_spec dj_internal_tests_test_env_rollup_rows[] =
 {
     { "d_tests_test_env_identifiers",
       "each framework has its own bit, and the groups split them",
@@ -138,9 +139,10 @@ static const struct dj_test_case_spec d_tests_test_env_rollup_rows[] =
       d_tests_test_env_count }
 };
 
-// d_tests_test_env_override_rows
+// dj_internal_tests_test_env_override_rows
 //   constant: the overrides block's rows.
-static const struct dj_test_case_spec d_tests_test_env_override_rows[] =
+static const struct dj_test_case_spec
+dj_internal_tests_test_env_override_rows[] =
 {
     { "d_tests_test_env_override_taken",
       "a flag pre-defined before the headers is taken as given",
@@ -153,40 +155,41 @@ static const struct dj_test_case_spec d_tests_test_env_override_rows[] =
       d_tests_test_env_override_rollup }
 };
 
-// d_tests_test_env_blocks
+// dj_internal_tests_test_env_blocks
 //   constant: the module's blocks.
-static const struct dj_test_block_spec d_tests_test_env_blocks[] =
+static const struct dj_test_block_spec dj_internal_tests_test_env_blocks[] =
 {
     { "base",
       "env_test.h: the probe, the language level and the version encoding",
-      d_tests_test_env_base_rows,
-      sizeof(d_tests_test_env_base_rows) /
-          sizeof(d_tests_test_env_base_rows[0]) },
+      dj_internal_tests_test_env_base_rows,
+      sizeof(dj_internal_tests_test_env_base_rows) /
+          sizeof(dj_internal_tests_test_env_base_rows[0]) },
     { "frameworks",
       "the framework headers, as detected where the suite runs",
-      d_tests_test_env_framework_rows,
-      sizeof(d_tests_test_env_framework_rows) /
-          sizeof(d_tests_test_env_framework_rows[0]) },
+      dj_internal_tests_test_env_framework_rows,
+      sizeof(dj_internal_tests_test_env_framework_rows) /
+          sizeof(dj_internal_tests_test_env_framework_rows[0]) },
     { "rollup",
       "env_test_frameworks.h: identifiers, sets and count",
-      d_tests_test_env_rollup_rows,
-      sizeof(d_tests_test_env_rollup_rows) /
-          sizeof(d_tests_test_env_rollup_rows[0]) },
+      dj_internal_tests_test_env_rollup_rows,
+      sizeof(dj_internal_tests_test_env_rollup_rows) /
+          sizeof(dj_internal_tests_test_env_rollup_rows[0]) },
     { "overrides",
       "flags pre-defined before the headers are read",
-      d_tests_test_env_override_rows,
-      sizeof(d_tests_test_env_override_rows) /
-          sizeof(d_tests_test_env_override_rows[0]) }
+      dj_internal_tests_test_env_override_rows,
+      sizeof(dj_internal_tests_test_env_override_rows) /
+          sizeof(dj_internal_tests_test_env_override_rows[0]) }
 };
 
-// d_tests_test_env_module
+// dj_internal_tests_test_env_module
 //   constant: the module spec.
-static const struct dj_test_module_spec d_tests_test_env_module =
+static const struct dj_test_module_spec dj_internal_tests_test_env_module =
 {
     "test_env",
     "modules/test/env/: the test-framework environment headers",
-    d_tests_test_env_blocks,
-    sizeof(d_tests_test_env_blocks) / sizeof(d_tests_test_env_blocks[0])
+    dj_internal_tests_test_env_blocks,
+    sizeof(dj_internal_tests_test_env_blocks) /
+    sizeof(dj_internal_tests_test_env_blocks[0])
 };
 
 // d_tests_test_env_spec
@@ -195,7 +198,7 @@ D_STATIC_INLINE
 const struct dj_test_module_spec*
 d_tests_test_env_spec(void)
 {
-    return &d_tests_test_env_module;
+    return &dj_internal_tests_test_env_module;
 }
 
 #endif  // DTEST_SPEC_MODE

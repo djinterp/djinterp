@@ -78,9 +78,9 @@ int d_internal_sqlite_has_object(
 )
 {
     // parameter validation
-    if ( (!_exists)                            ||
-         (!_db)                                ||
-         (!d_internal_sqlite_schema_ok(_schema)) ||
+    if ( (!_exists)                               ||
+         (!_db)                                   ||
+         (!d_internal_sqlite_schema_ok(_schema))  ||
          (!d_internal_sqlite_name_ok(_name)) )
     {
         if (_exists)
@@ -151,10 +151,10 @@ int d_internal_sqlite_list_objects(
 )
 {
     // parameter validation
-    if ( (!_db)                                  ||
-         (!d_internal_sqlite_schema_ok(_schema)) ||
+    if ( (!_db)                                    ||
+         (!d_internal_sqlite_schema_ok(_schema))   ||
          ( (_table) &&
-           (!d_internal_sqlite_name_ok(_table)) ) ||
+           (!d_internal_sqlite_name_ok(_table)) )  ||
          (!_names) )
     {
         return SQLITE_MISUSE;
@@ -214,9 +214,9 @@ int d_internal_sqlite_drop_object(
 )
 {
     // parameter validation
-    if ( (!_db)                                  ||
-         (!d_internal_sqlite_schema_ok(_schema)) ||
-         (!d_internal_sqlite_name_ok(_name))     ||
+    if ( (!_db)                                   ||
+         (!d_internal_sqlite_schema_ok(_schema))  ||
+         (!d_internal_sqlite_name_ok(_name))      ||
          ((_flags & ~D_DB_IF_EXISTS) != 0u) )
     {
         return SQLITE_MISUSE;
@@ -367,8 +367,8 @@ int d_internal_sqlite_append_column(
     const char* const type = d_internal_sqlite_type_sql(_column, _strict);
 
     // a column needs a name, a known type and known flags
-    if ( (!type)                                                       ||
-         (!d_internal_sqlite_name_ok(_column->name))                   ||
+    if ( (!type)                                      ||
+         (!d_internal_sqlite_name_ok(_column->name))  ||
          ((_column->flags & ~D_INTERNAL_SQLITE_COLUMN_FLAGS) != 0u) )
     {
         return SQLITE_MISUSE;
@@ -837,11 +837,11 @@ int d_sqlite_create_table(
 )
 {
     // parameter validation
-    if ( (!_db)                                                 ||
-         (!d_internal_sqlite_schema_ok(_schema))                ||
-         (!d_internal_sqlite_name_ok(_table))                   ||
-         (!_columns)                                            ||
-         (_count == 0u)                                         ||
+    if ( (!_db)                                   ||
+         (!d_internal_sqlite_schema_ok(_schema))  ||
+         (!d_internal_sqlite_name_ok(_table))     ||
+         (!_columns)                              ||
+         (_count == 0u)                           ||
          ((_flags & ~D_INTERNAL_SQLITE_TABLE_FLAGS) != 0u) )
     {
         return SQLITE_MISUSE;
@@ -883,10 +883,10 @@ int d_sqlite_create_table_sql(
 )
 {
     // parameter validation
-    if ( (!_db)                                                 ||
-         (!d_internal_sqlite_schema_ok(_schema))                ||
-         (!d_internal_sqlite_name_ok(_table))                   ||
-         (!d_internal_sqlite_name_ok(_definition))              ||
+    if ( (!_db)                                     ||
+         (!d_internal_sqlite_schema_ok(_schema))    ||
+         (!d_internal_sqlite_name_ok(_table))       ||
+         (!d_internal_sqlite_name_ok(_definition))  ||
          ((_flags & ~D_INTERNAL_SQLITE_TABLE_FLAGS) != 0u) )
     {
         return SQLITE_MISUSE;
@@ -927,9 +927,9 @@ int d_sqlite_rename_table(
 )
 {
     // parameter validation
-    if ( (!_db)                                  ||
-         (!d_internal_sqlite_schema_ok(_schema)) ||
-         (!d_internal_sqlite_name_ok(_table))    ||
+    if ( (!_db)                                   ||
+         (!d_internal_sqlite_schema_ok(_schema))  ||
+         (!d_internal_sqlite_name_ok(_table))     ||
          (!d_internal_sqlite_name_ok(_new_name)) )
     {
         return SQLITE_MISUSE;
@@ -956,8 +956,8 @@ int d_sqlite_truncate_table(
 )
 {
     // parameter validation
-    if ( (!_db)                                  ||
-         (!d_internal_sqlite_schema_ok(_schema)) ||
+    if ( (!_db)                                   ||
+         (!d_internal_sqlite_schema_ok(_schema))  ||
          (!d_internal_sqlite_name_ok(_table)) )
     {
         return SQLITE_MISUSE;
@@ -965,12 +965,11 @@ int d_sqlite_truncate_table(
 
     const char* const schema   = d_internal_sqlite_schema(_schema);
     bool              sequence = false;
-    const int         result   = d_internal_sqlite_has_object(
-        _db,
-        _schema,
-        "table",
-        "sqlite_sequence",
-        &sequence);
+    const int         result   = d_internal_sqlite_has_object(_db,
+                                                              _schema,
+                                                              "table",
+                                                              "sqlite_sequence",
+                                                              &sequence);
 
     // a schema that could not be asked
     if (result != SQLITE_OK)
@@ -1005,21 +1004,21 @@ int d_sqlite_count_rows(
 )
 {
     // parameter validation
-    if ( (!_db)                                  ||
-         (!d_internal_sqlite_schema_ok(_schema)) ||
-         (!d_internal_sqlite_name_ok(_table))    ||
+    if ( (!_db)                                   ||
+         (!d_internal_sqlite_schema_ok(_schema))  ||
+         (!d_internal_sqlite_name_ok(_table))     ||
          (!_count) )
     {
         return SQLITE_MISUSE;
     }
 
     sqlite3_stmt* statement = NULL;
-    const int     result    = d_internal_sqlite_prepare(
-        _db,
-        &statement,
-        "SELECT count(*) FROM \"%w\".\"%w\"",
-        d_internal_sqlite_schema(_schema),
-        _table);
+    const int     result    =
+        d_internal_sqlite_prepare(_db,
+                                  &statement,
+                                  "SELECT count(*) FROM \"%w\".\"%w\"",
+                                  d_internal_sqlite_schema(_schema),
+                                  _table);
 
     // a statement that did not compile has nothing to step
     if (result != SQLITE_OK)
@@ -1088,10 +1087,10 @@ int d_sqlite_has_column_s(
 )
 {
     // parameter validation
-    if ( (!_exists)                              ||
-         (!_db)                                  ||
-         (!d_internal_sqlite_schema_ok(_schema)) ||
-         (!d_internal_sqlite_name_ok(_table))    ||
+    if ( (!_exists)                               ||
+         (!_db)                                   ||
+         (!d_internal_sqlite_schema_ok(_schema))  ||
+         (!d_internal_sqlite_name_ok(_table))     ||
          (!d_internal_sqlite_name_ok(_column)) )
     {
         if (_exists)
@@ -1126,7 +1125,7 @@ int d_sqlite_has_column_s(
 
         // stop at a visible column of that name
         if ( ( (!hidden) ||
-               (sqlite3_column_int(statement, 6) != 1) ) &&
+               (sqlite3_column_int(statement, 6) != 1) )  &&
              (name)                                       &&
              (sqlite3_stricmp(name, _column) == 0) )
         {
@@ -1153,9 +1152,9 @@ int d_sqlite_add_column(
 )
 {
     // parameter validation
-    if ( (!_db)                                  ||
-         (!d_internal_sqlite_schema_ok(_schema)) ||
-         (!d_internal_sqlite_name_ok(_table))    ||
+    if ( (!_db)                                   ||
+         (!d_internal_sqlite_schema_ok(_schema))  ||
+         (!d_internal_sqlite_name_ok(_table))     ||
          (!_column) )
     {
         return SQLITE_MISUSE;
@@ -1205,9 +1204,9 @@ int d_sqlite_add_column_sql(
 )
 {
     // parameter validation
-    if ( (!_db)                                    ||
-         (!d_internal_sqlite_schema_ok(_schema))   ||
-         (!d_internal_sqlite_name_ok(_table))      ||
+    if ( (!_db)                                   ||
+         (!d_internal_sqlite_schema_ok(_schema))  ||
+         (!d_internal_sqlite_name_ok(_table))     ||
          (!d_internal_sqlite_name_ok(_definition)) )
     {
         return SQLITE_MISUSE;
@@ -1234,10 +1233,10 @@ int d_sqlite_rename_column(
 )
 {
     // parameter validation
-    if ( (!_db)                                  ||
-         (!d_internal_sqlite_schema_ok(_schema)) ||
-         (!d_internal_sqlite_name_ok(_table))    ||
-         (!d_internal_sqlite_name_ok(_column))   ||
+    if ( (!_db)                                   ||
+         (!d_internal_sqlite_schema_ok(_schema))  ||
+         (!d_internal_sqlite_name_ok(_table))     ||
+         (!d_internal_sqlite_name_ok(_column))    ||
          (!d_internal_sqlite_name_ok(_new_name)) )
     {
         return SQLITE_MISUSE;
@@ -1271,9 +1270,9 @@ int d_sqlite_drop_column(
 )
 {
     // parameter validation
-    if ( (!_db)                                  ||
-         (!d_internal_sqlite_schema_ok(_schema)) ||
-         (!d_internal_sqlite_name_ok(_table))    ||
+    if ( (!_db)                                   ||
+         (!d_internal_sqlite_schema_ok(_schema))  ||
+         (!d_internal_sqlite_name_ok(_table))     ||
          (!d_internal_sqlite_name_ok(_column)) )
     {
         return SQLITE_MISUSE;
@@ -1309,9 +1308,9 @@ int d_sqlite_list_columns(
 )
 {
     // parameter validation
-    if ( (!_db)                                  ||
-         (!d_internal_sqlite_schema_ok(_schema)) ||
-         (!d_internal_sqlite_name_ok(_table))    ||
+    if ( (!_db)                                   ||
+         (!d_internal_sqlite_schema_ok(_schema))  ||
+         (!d_internal_sqlite_name_ok(_table))     ||
          (!_columns) )
     {
         return SQLITE_MISUSE;
@@ -1415,11 +1414,11 @@ int d_sqlite_create_index(
 )
 {
     // parameter validation
-    if ( (!_db)                                                ||
-         (!d_internal_sqlite_schema_ok(_schema))               ||
-         (!d_internal_sqlite_name_ok(_index))                  ||
-         (!d_internal_sqlite_name_ok(_table))                  ||
-         (!d_internal_sqlite_name_ok(_columns))                ||
+    if ( (!_db)                                   ||
+         (!d_internal_sqlite_schema_ok(_schema))  ||
+         (!d_internal_sqlite_name_ok(_index))     ||
+         (!d_internal_sqlite_name_ok(_table))     ||
+         (!d_internal_sqlite_name_ok(_columns))   ||
          ((_flags & ~(D_DB_IF_NOT_EXISTS | D_DB_UNIQUE)) != 0u) )
     {
         return SQLITE_MISUSE;
@@ -1524,10 +1523,10 @@ int d_sqlite_create_view(
 )
 {
     // parameter validation
-    if ( (!_db)                                  ||
-         (!d_internal_sqlite_schema_ok(_schema)) ||
-         (!d_internal_sqlite_name_ok(_view))     ||
-         (!d_internal_sqlite_name_ok(_select))   ||
+    if ( (!_db)                                   ||
+         (!d_internal_sqlite_schema_ok(_schema))  ||
+         (!d_internal_sqlite_name_ok(_view))      ||
+         (!d_internal_sqlite_name_ok(_select))    ||
          ((_flags & ~D_DB_IF_NOT_EXISTS) != 0u) )
     {
         return SQLITE_MISUSE;
@@ -1628,10 +1627,10 @@ int d_sqlite_create_trigger(
 )
 {
     // parameter validation
-    if ( (!_db)                                    ||
-         (!d_internal_sqlite_schema_ok(_schema))   ||
-         (!d_internal_sqlite_name_ok(_trigger))    ||
-         (!d_internal_sqlite_name_ok(_definition)) ||
+    if ( (!_db)                                     ||
+         (!d_internal_sqlite_schema_ok(_schema))    ||
+         (!d_internal_sqlite_name_ok(_trigger))     ||
+         (!d_internal_sqlite_name_ok(_definition))  ||
          ((_flags & ~D_DB_IF_NOT_EXISTS) != 0u) )
     {
         return SQLITE_MISUSE;

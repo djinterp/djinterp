@@ -49,14 +49,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own. Section 5, the rows, needs a 64-bit integer type, and
-* compiles to nothing without one, as the vendor layers do.
+*   None: no knob of its own changes it. Section 5, the rows, needs a 64-bit
+* integer type, and compiles to nothing without one, as the vendor layers do.
 *
 *
 * path:      /inc/djinterp/modules/db/c/db_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -506,6 +506,7 @@ struct dj_db_column_list
 void d_db_name_list_free(
     struct dj_db_name_list* _list
 ) D_NOTHROW;
+
 /**
  * @brief Releases a column list a database layer filled in.
  *
@@ -515,6 +516,7 @@ void d_db_name_list_free(
 void d_db_column_list_free(
     struct dj_db_column_list* _list
 ) D_NOTHROW;
+
 /**
  * @brief Releases a string or block a database layer returned on its own,
  *        such as a quoted identifier or a query's text result.
@@ -621,6 +623,7 @@ const struct dj_db_value* d_db_rows_value(
     size_t                   _row,
     size_t                   _column
 ) D_NOTHROW;
+
 /**
  * @brief Finds a column by its name: the first named exactly so, or failing
  *        that the first whose name matches ignoring ASCII case, as SQL
@@ -658,10 +661,12 @@ int d_db_value_int64(
     const struct dj_db_value* _value,
     int64_t*                  _out
 ) D_NOTHROW;
+
 int d_db_value_double(
     const struct dj_db_value* _value,
     double*                   _out
 ) D_NOTHROW;
+
 int d_db_value_bool(
     const struct dj_db_value* _value,
     bool*                     _out

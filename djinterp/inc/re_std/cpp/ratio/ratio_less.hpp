@@ -50,14 +50,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+*   None: no knob of its own changes it. The language level config.hpp finds
 * chooses what it declares.
 *
 *
 * path:      /inc/re_std/cpp/ratio/ratio_less.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -140,8 +140,8 @@ namespace internal
     {
         static const bool value = ratio_less_step<
             N1, D1, N2, D2,
-            ( ( N1 / D1 == N2 / D2 ) &&
-              ( N1 % D1 != 0 )         &&
+            ( ( N1 / D1 == N2 / D2 )  &&
+              ( N1 % D1 != 0 )        &&
               ( N2 % D2 != 0 ) )>::value;
     };
 

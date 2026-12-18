@@ -59,32 +59,34 @@ struct DWords
     int                      first = 0;
 };
 
-const DWords ROW_KINDS  = { { "group", "symbol" }, 0 };
-const DWords DEF_KINDS  = { { "bit", "range", "field_value", "literal",
-                              "expression", "macro" }, 0 };
-const DWords ENCODINGS  = { { "unsigned", "twos_complement", "ones_complement",
-                              "sign_magnitude", "offset_binary" }, 0 };
-const DWords RADIXES    = { { "inherit", "hex", "dec", "oct", "bin",
-                              "shift" }, -1 };
-const DWords SUFFIXES   = { { "inherit", "none", "u", "ul", "ull" }, -1 };
-const DWords NUMBERINGS = { { "lsb0", "msb0" }, 0 };
-const DWords ORDERS     = { { "little", "big" }, 0 };
-const DWords STYLES     = { { "solid", "dashed", "dotted" }, 0 };
-const DWords COLLAPSES  = { { "hex", "dots", "count", "blank" }, 0 };
-const DWords MODES      = { { "row", "group", "kind", "accent" }, 0 };
-const DWords FILLS      = { { "cells", "names", "none" }, 0 };
-const DWords VALUE_FORMS = { { "written", "hex", "dec", "bin", "shift",
-                               "bits" }, 0 };
-const DWords SORT_KEYS  = { { "sheet", "symbol", "name", "short_name", "value",
-                              "lowest", "width", "kind", "note" }, 0 };
-const DWords LANGUAGES  = { { "c", "cpp" }, 0 };
-const DWords FORMS      = { { "macros", "constants" }, 0 };
-const DWords GEN_STYLES = { { "djinterp", "plain" }, 0 };
-const DWords STANDARDS  = { { "c99", "c11", "c17", "c23", "cpp98", "cpp11",
-                              "cpp14", "cpp17", "cpp20", "cpp23" }, 0 };
-const DWords MODELS     = { { "lp64", "llp64", "ilp32" }, 0 };
-const DWords SPECIALS   = { { "probe", "usage" }, 0 };
-const DWords PLACES     = { { "bottom", "top", "tree" }, 0 };
+const DWords row_kinds     = { { "group", "symbol" }, 0 };
+const DWords def_kinds     = { { "bit", "range", "field_value", "literal",
+                                 "expression", "macro" }, 0 };
+const DWords encodings     = { { "unsigned", "twos_complement",
+                                 "ones_complement", "sign_magnitude",
+                                 "offset_binary" }, 0 };
+const DWords radixes       = { { "inherit", "hex", "dec", "oct", "bin",
+                                 "shift" }, -1 };
+const DWords suffixes      = { { "inherit", "none", "u", "ul", "ull" }, -1 };
+const DWords numberings    = { { "lsb0", "msb0" }, 0 };
+const DWords orders        = { { "little", "big" }, 0 };
+const DWords styles        = { { "solid", "dashed", "dotted" }, 0 };
+const DWords collapses     = { { "hex", "dots", "count", "blank" }, 0 };
+const DWords modes         = { { "row", "group", "kind", "accent" }, 0 };
+const DWords fills         = { { "cells", "names", "none" }, 0 };
+const DWords value_forms   = { { "written", "hex", "dec", "bin", "shift",
+                                 "bits" }, 0 };
+const DWords sort_keys     = { { "sheet", "symbol", "name", "short_name",
+                                 "value", "lowest", "width", "kind",
+                                 "note" }, 0 };
+const DWords languages     = { { "c", "cpp" }, 0 };
+const DWords forms         = { { "macros", "constants" }, 0 };
+const DWords gen_styles    = { { "djinterp", "plain" }, 0 };
+const DWords standards     = { { "c99", "c11", "c17", "c23", "cpp98", "cpp11",
+                                 "cpp14", "cpp17", "cpp20", "cpp23" }, 0 };
+const DWords models        = { { "lp64", "llp64", "ilp32" }, 0 };
+const DWords special_words = { { "probe", "usage" }, 0 };
+const DWords places        = { { "bottom", "top", "tree" }, 0 };
 
 /**
  * @brief Writes an enumeration's value as its word.
@@ -391,7 +393,7 @@ save_row(
     out.set("id",
             DJsonValue::number(_row.id));
     out.set("kind",
-            word(ROW_KINDS,
+            word(row_kinds,
                  _row.kind));
     out.set("name",
             DJsonValue::string(_row.name));
@@ -410,10 +412,10 @@ save_row(
     out.set("suffix",
             DJsonValue::string(_row.suffix));
     out.set("radix",
-            word(RADIXES,
+            word(radixes,
                  _row.fmt));
     out.set("int_suffix",
-            word(SUFFIXES,
+            word(suffixes,
                  _row.suf));
 
     // a row that holds others: its switches and its rows
@@ -448,7 +450,7 @@ save_row(
 
     // every definition field is kept, so switching kinds loses nothing
     out.set("def",
-            word(DEF_KINDS,
+            word(def_kinds,
                  _row.def));
     out.set("bit",
             DJsonValue::number(_row.bit));
@@ -459,7 +461,7 @@ save_row(
     out.set("field",
             DJsonValue::number(_row.field));
     out.set("encoding",
-            word(ENCODINGS,
+            word(encodings,
                  _row.enc));
     out.set("bias",
             DJsonValue::number(_row.bias));
@@ -510,7 +512,7 @@ load_row(
                                    "id",
                                    0);
     made.kind          = read_word(_value.find("kind"),
-                                   ROW_KINDS,
+                                   row_kinds,
                                    DRowKind::symbol);
     made.name          = get_text(_value,
                                   "name",
@@ -536,10 +538,10 @@ load_row(
                                   "suffix",
                                   "");
     made.fmt           = read_word(_value.find("radix"),
-                                   RADIXES,
+                                   radixes,
                                    DRadix::inherit);
     made.suf           = read_word(_value.find("int_suffix"),
-                                   SUFFIXES,
+                                   suffixes,
                                    DIntSuffix::inherit);
     made.collapsed     = get_bool(_value,
                                   "collapsed",
@@ -554,7 +556,7 @@ load_row(
                                   "exclusive",
                                   true);
     made.def           = read_word(_value.find("def"),
-                                   DEF_KINDS,
+                                   def_kinds,
                                    DDefKind::bit);
     made.bit           = get_small(_value,
                                    "bit",
@@ -569,7 +571,7 @@ load_row(
                                    "field",
                                    0);
     made.enc           = read_word(_value.find("encoding"),
-                                   ENCODINGS,
+                                   encodings,
                                    DEncoding::unsigned_binary);
     made.bias          = get_int(_value,
                                  "bias",
@@ -649,7 +651,7 @@ save_line(
     }
 
     out.set("style",
-            word(STYLES,
+            word(styles,
                  _line.style));
 
     return out;
@@ -684,7 +686,7 @@ load_line(
     made.colour    = read_colour(_value->find("colour"),
                                  _fallback.colour);
     made.style     = read_word(_value->find("style"),
-                               STYLES,
+                               styles,
                                _fallback.style);
 
     return made;
@@ -775,20 +777,20 @@ save_grid(
     out.set("names_by_value",
             DJsonValue::boolean(_grid.names_by_value));
     out.set("names_value_form",
-            word(VALUE_FORMS,
+            word(value_forms,
                  _grid.names_value_form));
     out.set("abbreviate_unused",
             DJsonValue::boolean(_grid.abbreviate_unused));
     out.set("unused_run",
             DJsonValue::number(_grid.unused_run));
     out.set("collapsed",
-            word(COLLAPSES,
+            word(collapses,
                  _grid.collapsed));
     out.set("fill",
-            word(FILLS,
+            word(fills,
                  _grid.fill));
     out.set("sort_by",
-            word(SORT_KEYS,
+            word(sort_keys,
                  _grid.sort_by));
     out.set("sort_descending",
             DJsonValue::boolean(_grid.sort_descending));
@@ -851,10 +853,10 @@ save_grid(
         DJsonValue one = DJsonValue::object();
 
         one.set("kind",
-                word(SPECIALS,
+                word(special_words,
                      each.kind));
         one.set("place",
-                word(PLACES,
+                word(places,
                      each.place));
 
         // in the tree: under its parent
@@ -942,10 +944,9 @@ load_grid(
     _grid.index_every       = get_small(in,
                                         "index_every",
                                         _grid.index_every);
-    _grid.auto_segments     =
-        get_small(in,
-                  "auto_segments",
-                  _grid.auto_segments);
+    _grid.auto_segments     = get_small(in,
+                                        "auto_segments",
+                                        _grid.auto_segments);
     _grid.show_indices      = get_bool(in,
                                        "show_indices",
                                        _grid.show_indices);
@@ -958,10 +959,9 @@ load_grid(
     _grid.show_usage        = get_bool(in,
                                        "show_usage",
                                        _grid.show_usage);
-    _grid.lines_past_rows   =
-        get_bool(in,
-                 "lines_past_rows",
-                 _grid.lines_past_rows);
+    _grid.lines_past_rows   = get_bool(in,
+                                       "lines_past_rows",
+                                       _grid.lines_past_rows);
     _grid.show_labels       = get_bool(in,
                                        "show_labels",
                                        _grid.show_labels);
@@ -980,12 +980,11 @@ load_grid(
     _grid.values_first      = get_bool(in,
                                        "values_first",
                                        _grid.values_first);
-    _grid.show_cell_boxes   =
-        get_bool(in,
-                 "show_cell_boxes",
-                 get_bool(in,
-                          "show_range_boxes",
-                          _grid.show_cell_boxes));
+    _grid.show_cell_boxes   = get_bool(in,
+                                       "show_cell_boxes",
+                                       get_bool(in,
+                                                "show_range_boxes",
+                                                _grid.show_cell_boxes));
     _grid.square_cells      = get_bool(in,
                                        "square_cells",
                                        _grid.square_cells);
@@ -995,33 +994,30 @@ load_grid(
     _grid.full_names        = get_bool(in,
                                        "full_names",
                                        _grid.full_names);
-    _grid.names_by_value    =
-        get_bool(in,
-                 "names_by_value",
-                 _grid.names_by_value);
+    _grid.names_by_value    = get_bool(in,
+                                       "names_by_value",
+                                       _grid.names_by_value);
     _grid.names_value_form  = read_word(in.find("names_value_form"),
-                                        VALUE_FORMS,
+                                        value_forms,
                                         _grid.names_value_form);
-    _grid.abbreviate_unused =
-        get_bool(in,
-                 "abbreviate_unused",
-                 _grid.abbreviate_unused);
+    _grid.abbreviate_unused = get_bool(in,
+                                       "abbreviate_unused",
+                                       _grid.abbreviate_unused);
     _grid.unused_run        = get_small(in,
                                         "unused_run",
                                         _grid.unused_run);
     _grid.collapsed         = read_word(in.find("collapsed"),
-                                        COLLAPSES,
+                                        collapses,
                                         _grid.collapsed);
     _grid.fill              = read_word(in.find("fill"),
-                                        FILLS,
+                                        fills,
                                         _grid.fill);
     _grid.sort_by           = read_word(in.find("sort_by"),
-                                        SORT_KEYS,
+                                        sort_keys,
                                         _grid.sort_by);
-    _grid.sort_descending   =
-        get_bool(in,
-                 "sort_descending",
-                 _grid.sort_descending);
+    _grid.sort_descending   = get_bool(in,
+                                       "sort_descending",
+                                       _grid.sort_descending);
 
     const DJsonValue* rules = in.find("rules");
 
@@ -1088,10 +1084,10 @@ load_grid(
 
             made.id     = static_cast<int>(_grid.specials.size()) + 1;
             made.kind   = read_word(each.find("kind"),
-                                    SPECIALS,
+                                    special_words,
                                     made.kind);
             made.place  = read_word(each.find("place"),
-                                    PLACES,
+                                    places,
                                     made.place);
             made.parent = static_cast<int>(get_int(each,
                                                    "parent",
@@ -1159,7 +1155,7 @@ save_colours(
     }
 
     out.set("mode",
-            word(MODES,
+            word(modes,
                  _colours.mode));
     out.set("set_alpha",
             DJsonValue::real(_colours.set_alpha));
@@ -1308,7 +1304,7 @@ load_colours(
                                      "value",
                                      _colours.value);
     _colours.mode        = read_word(in.find("mode"),
-                                     MODES,
+                                     modes,
                                      _colours.mode);
     _colours.set_alpha   = get_float(in,
                                      "set_alpha",
@@ -1349,22 +1345,22 @@ save_gen(
     DJsonValue out = DJsonValue::object();
 
     out.set("language",
-            word(LANGUAGES,
+            word(languages,
                  _gen.lang));
     out.set("form",
-            word(FORMS,
+            word(forms,
                  _gen.form));
     out.set("style",
-            word(GEN_STYLES,
+            word(gen_styles,
                  _gen.style));
     out.set("level",
-            word(STANDARDS,
+            word(standards,
                  _gen.level));
     out.set("radix",
-            word(RADIXES,
+            word(radixes,
                  _gen.base));
     out.set("int_suffix",
-            word(SUFFIXES,
+            word(suffixes,
                  _gen.suffix));
     out.set("upper_hex",
             DJsonValue::boolean(_gen.upper_hex));
@@ -1393,7 +1389,7 @@ save_gen(
     out.set("author",
             DJsonValue::string(_gen.author));
     out.set("data_model",
-            word(MODELS,
+            word(models,
                  _gen.model));
     out.set("word",
             DJsonValue::number(_gen.word));
@@ -1461,22 +1457,22 @@ load_gen(
     const DJsonValue& in = *_value;
 
     _gen.lang         = read_word(in.find("language"),
-                                  LANGUAGES,
+                                  languages,
                                   _gen.lang);
     _gen.form         = read_word(in.find("form"),
-                                  FORMS,
+                                  forms,
                                   _gen.form);
     _gen.style        = read_word(in.find("style"),
-                                  GEN_STYLES,
+                                  gen_styles,
                                   _gen.style);
     _gen.level        = read_word(in.find("level"),
-                                  STANDARDS,
+                                  standards,
                                   _gen.level);
     _gen.base         = read_word(in.find("radix"),
-                                  RADIXES,
+                                  radixes,
                                   _gen.base);
     _gen.suffix       = read_word(in.find("int_suffix"),
-                                  SUFFIXES,
+                                  suffixes,
                                   _gen.suffix);
     _gen.upper_hex    = get_bool(in,
                                  "upper_hex",
@@ -1518,7 +1514,7 @@ load_gen(
                                  "author",
                                  _gen.author);
     _gen.model        = read_word(in.find("data_model"),
-                                  MODELS,
+                                  models,
                                   _gen.model);
     _gen.word         = get_small(in,
                                   "word",
@@ -1807,12 +1803,12 @@ sheet_object(
     out.set("width",
             DJsonValue::number(_sheet.width));
     out.set("numbering",
-            word(NUMBERINGS,
+            word(numberings,
                  _sheet.bits));
     out.set("msb_left",
             DJsonValue::boolean(_sheet.msb_left));
     out.set("byte_order",
-            word(ORDERS,
+            word(orders,
                  _sheet.bytes));
     out.set("prefix",
             DJsonValue::string(_sheet.prefix));
@@ -1955,13 +1951,13 @@ sheet_from_object(
                                        32));
 
     made.bits        = read_word(in.find("numbering"),
-                                 NUMBERINGS,
+                                 numberings,
                                  made.bits);
     made.msb_left    = get_bool(in,
                                 "msb_left",
                                 made.msb_left);
     made.bytes       = read_word(in.find("byte_order"),
-                                 ORDERS,
+                                 orders,
                                  made.bytes);
     made.prefix      = get_text(in,
                                 "prefix",
@@ -2071,7 +2067,7 @@ enum_word(
     DEncoding _value
 )
 {
-    return word(ENCODINGS,
+    return word(encodings,
                 _value).text;
 }
 
@@ -2084,7 +2080,7 @@ enum_word(
     DRadix _value
 )
 {
-    return word(RADIXES,
+    return word(radixes,
                 _value).text;
 }
 
@@ -2097,7 +2093,7 @@ enum_word(
     DIntSuffix _value
 )
 {
-    return word(SUFFIXES,
+    return word(suffixes,
                 _value).text;
 }
 
@@ -2110,7 +2106,7 @@ enum_word(
     DNumbering _value
 )
 {
-    return word(NUMBERINGS,
+    return word(numberings,
                 _value).text;
 }
 
@@ -2123,7 +2119,7 @@ enum_word(
     DByteOrder _value
 )
 {
-    return word(ORDERS,
+    return word(orders,
                 _value).text;
 }
 
@@ -2136,7 +2132,7 @@ enum_word(
     DDefKind _value
 )
 {
-    return word(DEF_KINDS,
+    return word(def_kinds,
                 _value).text;
 }
 
@@ -2188,7 +2184,7 @@ read_enum(
 )
 {
     return read_any(_word,
-                    ENCODINGS,
+                    encodings,
                     _value);
 }
 
@@ -2203,7 +2199,7 @@ read_enum(
 )
 {
     return read_any(_word,
-                    RADIXES,
+                    radixes,
                     _value);
 }
 
@@ -2218,7 +2214,7 @@ read_enum(
 )
 {
     return read_any(_word,
-                    SUFFIXES,
+                    suffixes,
                     _value);
 }
 
@@ -2233,7 +2229,7 @@ read_enum(
 )
 {
     return read_any(_word,
-                    NUMBERINGS,
+                    numberings,
                     _value);
 }
 
@@ -2248,7 +2244,7 @@ read_enum(
 )
 {
     return read_any(_word,
-                    ORDERS,
+                    orders,
                     _value);
 }
 
@@ -2263,7 +2259,7 @@ read_enum(
 )
 {
     return read_any(_word,
-                    DEF_KINDS,
+                    def_kinds,
                     _value);
 }
 

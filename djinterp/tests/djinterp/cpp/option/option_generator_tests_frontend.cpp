@@ -128,9 +128,9 @@ using DFullSet = ::djinterp::DOptionSet<
         {
             constexpr bool ok =
                 ::djinterp::option_set_contains_v<DGenFull::type,
-                                                  setting::visible> &&
+                                                  setting::visible>  &&
                 ::djinterp::option_set_contains_v<DGenFull::type,
-                                                  setting::width> &&
+                                                  setting::width>    &&
                 !::djinterp::option_set_contains_v<DGenFull::type,
                                                    setting::depth>;
             static_assert(ok, "contains visible/width, not depth");
@@ -180,8 +180,8 @@ using DFullSet = ::djinterp::DOptionSet<
                 setting::visible,
                 setting::name,   ::djinterp::DFixedString("box") >();
             constexpr bool ok =
-                ( cfg.get<setting::width>()  == 1024 ) &&
-                ( cfg.get<setting::height>() == 768 )  &&
+                ( cfg.get<setting::width>()  == 1024 )  &&
+                ( cfg.get<setting::height>() == 768 )   &&
                 same_v<
                     std::remove_cvref_t<decltype(cfg.get<setting::width>())>,
                     int >;
@@ -210,8 +210,8 @@ using DFullSet = ::djinterp::DOptionSet<
             constexpr auto cfg = ::djinterp::make_option_set<
                 setting::width, 1024, setting::visible >();
             constexpr bool ok =
-                cfg.contains<setting::visible>() &&
-                cfg.contains<setting::width>()   &&
+                cfg.contains<setting::visible>()  &&
+                cfg.contains<setting::width>()    &&
                 !cfg.contains<setting::depth>();
             static_assert(ok, "make: contains visible/width, not depth");
             return ok;
@@ -239,8 +239,8 @@ using DFullSet = ::djinterp::DOptionSet<
             constexpr auto cfg = ::djinterp::make_option_set<
                 setting::width, 1024, setting::visible >();
             constexpr bool ok =
-                ( cfg.get<setting::width>() == 1024 ) &&
-                cfg.contains<setting::visible>()      &&
+                ( cfg.get<setting::width>() == 1024 )  &&
+                cfg.contains<setting::visible>()       &&
                 ( decltype(cfg)::size == 2u );
             static_assert(ok, "trailing unary shape");
             return ok;
@@ -268,8 +268,8 @@ using DFullSet = ::djinterp::DOptionSet<
             constexpr auto cfg =
                 ::djinterp::make_option_set<setting::visible>();
             constexpr bool ok =
-                cfg.contains<setting::visible>() &&
-                !cfg.contains<setting::width>()  &&
+                cfg.contains<setting::visible>()  &&
+                !cfg.contains<setting::width>()   &&
                 ( decltype(cfg)::size == 1u );
             static_assert(ok, "single unary shape");
             return ok;

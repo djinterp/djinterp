@@ -41,8 +41,8 @@ namespace
         const m::expr_result<m::expr_term> term = m::expr_parse(_text);
         const m::expr_result<m::expr_term> by   = m::expr_parse(_by);
 
-        return ( (term.is_ok()) &&
-                 (by.is_ok()) &&
+        return ( (term.is_ok())  &&
+                 (by.is_ok())    &&
                  (m::expr_render(m::expr_substitute(term.value(),
                                                     _variable,
                                                     by.value())) == _want) );
@@ -79,8 +79,8 @@ namespace
         }
 
         return ( (_answer.value().to(truth)) ||
-                 ( (_answer.value().is_number()) &&
-                   (_answer.value().to(real)) &&
+                 ( (_answer.value().is_number())  &&
+                   (_answer.value().to(real))     &&
                    (std::isfinite(real)) ) );
     }
 
@@ -146,9 +146,9 @@ namespace
             return m::internal::expr_same_number(_was, _now.value());
         }
 
-        return ( (_was.to(was)) &&
-                 (_now.value().is_number()) &&
-                 (_now.value().to(now)) &&
+        return ( (_was.to(was))              &&
+                 (_now.value().is_number())  &&
+                 (_now.value().to(now))      &&
                  (std::fabs(now - was) <=
                       1e-9L * std::fmax(1.0L, std::fabs(was))) );
     }
@@ -243,11 +243,11 @@ namespace
         D_TESTS_EXPECT( (d_tests_substitutes("pi * f(x) + true",
                                              "pi",
                                              "3",
-                                             "pi * f(x) + true")) &&
+                                             "pi * f(x) + true"))  &&
                         (d_tests_substitutes("pi * f(x) + true",
                                              "f",
                                              "3",
-                                             "pi * f(x) + true")) &&
+                                             "pi * f(x) + true"))  &&
                         (d_tests_substitutes("pi * f(x) + true",
                                              "true",
                                              "3",
@@ -261,10 +261,10 @@ namespace
                              "otherwise(y - 1))")),
                         "in a call's arguments, and in piecewise's "
                         "branches");
-        D_TESTS_EXPECT( (m::expr_substitute(none, "x", two).empty()) &&
-                        (m::expr_substitute(sum, "x", none).empty()) &&
+        D_TESTS_EXPECT( (m::expr_substitute(none, "x", two).empty())  &&
+                        (m::expr_substitute(sum, "x", none).empty())  &&
                         (d_tests_same(m::expr_substitute(sum, "y", none),
-                                      sum)) &&
+                                      sum))                           &&
                         (m::expr_render(m::expr_substitute(
                              d_tests_parsed("pi + 1"),
                              "pi",
@@ -319,11 +319,11 @@ namespace
             const m::expr_result<m::value> bound =
                 m::expr_evaluate(term, at, m::expr_context());
 
-            same += ( ( ( (replaced.is_err()) &&
-                          (bound.is_err()) &&
+            same += ( ( ( (replaced.is_err())  &&
+                          (bound.is_err())     &&
                           (replaced.error() == bound.error()) ) ||
-                        ( (replaced.is_ok()) &&
-                          (bound.is_ok()) &&
+                        ( (replaced.is_ok())  &&
+                          (bound.is_ok())     &&
                           (m::internal::expr_same_number(
                                replaced.value(),
                                bound.value())) ) ) ? 1 : 0 );
@@ -353,30 +353,30 @@ namespace
                                           m::value::ratio(1, 2)))),
                         "1/3 + 1/6: the number 1/2, exact, with no "
                         "literal");
-        D_TESTS_EXPECT( (d_tests_simplifies("sqrt(4)", "2")) &&
-                        (d_tests_simplifies("sin(0)", "0")) &&
-                        (d_tests_simplifies("4 ^ 0.5", "2")) &&
-                        (d_tests_simplifies("7.5 mod 2", "(3/2)")) &&
-                        (d_tests_simplifies("10!", "3628800")) &&
+        D_TESTS_EXPECT( (d_tests_simplifies("sqrt(4)", "2"))        &&
+                        (d_tests_simplifies("sin(0)", "0"))         &&
+                        (d_tests_simplifies("4 ^ 0.5", "2"))        &&
+                        (d_tests_simplifies("7.5 mod 2", "(3/2)"))  &&
+                        (d_tests_simplifies("10!", "3628800"))      &&
                         (d_tests_simplifies("-(3)", "(-3)")),
                         "calls, ^, mod, the factorial and -, folded where "
                         "exact");
         D_TESTS_EXPECT( (d_tests_same(m::expr_simplify(
                                           d_tests_parsed("1 < 2")),
-                                      m::expr_constant("true"))) &&
-                        (d_tests_simplifies("not true", "false")) &&
-                        (d_tests_simplifies("true and false", "false")) &&
-                        (d_tests_simplifies("1 = 1.0", "true")) &&
+                                      m::expr_constant("true")))         &&
+                        (d_tests_simplifies("not true", "false"))        &&
+                        (d_tests_simplifies("true and false", "false"))  &&
+                        (d_tests_simplifies("1 = 1.0", "true"))          &&
                         (d_tests_simplifies("all_of(true, 1 < 2)",
-                                            "true")) &&
+                                            "true"))                     &&
                         (d_tests_simplifies("piecewise(when(false, 1), "
                                             "otherwise(2))",
                                             "2")),
                         "relations, logic and piecewise, folded to true, "
                         "false or a number");
-        D_TESTS_EXPECT( (d_tests_simplifies("sqrt(2)", "sqrt(2)")) &&
-                        (d_tests_simplifies("25!", "25!")) &&
-                        (d_tests_simplifies("2 ^ 100", "2 ^ 100")) &&
+        D_TESTS_EXPECT( (d_tests_simplifies("sqrt(2)", "sqrt(2)"))  &&
+                        (d_tests_simplifies("25!", "25!"))          &&
+                        (d_tests_simplifies("2 ^ 100", "2 ^ 100"))  &&
                         (d_tests_simplifies("2 * pi", "2 * pi")),
                         "an inexact value not folded: sqrt(2), 25!, 2 ^ 100, "
                         "2 * pi");
@@ -385,20 +385,20 @@ namespace
                                             "1e400 = 1e400")),
                         "no operand of a fold but an exact number, true or "
                         "false: pi < 4, and 1e400 = 1e400, as they are");
-        D_TESTS_EXPECT( (d_tests_simplifies("1 / 0", "1 / 0")) &&
-                        (d_tests_simplifies("log(0)", "log(0)")) &&
-                        (d_tests_simplifies("true + 1", "true + 1")) &&
-                        (d_tests_simplifies("f(1)", "f(1)")) &&
+        D_TESTS_EXPECT( (d_tests_simplifies("1 / 0", "1 / 0"))        &&
+                        (d_tests_simplifies("log(0)", "log(0)"))      &&
+                        (d_tests_simplifies("true + 1", "true + 1"))  &&
+                        (d_tests_simplifies("f(1)", "f(1)"))          &&
                         (d_tests_simplifies("atan2(1)", "atan2(1)")),
                         "an error's node, or a fold that fails, as it is");
         D_TESTS_EXPECT( (d_tests_simplifies("(1 + 2) * x", "3 * x")) &&
                         (d_tests_simplifies("abs(-3) + x", "3 + x")),
                         "a constant folded inside a term");
-        D_TESTS_EXPECT( (tenths.is_ok()) &&
+        D_TESTS_EXPECT( (tenths.is_ok())                                 &&
                         (d_tests_typed<double>("0.1 + 0.2",
-                                               0.30000000000000004)) &&
+                                               0.30000000000000004))     &&
                         (m::expr_evaluate<double>(
-                             m::expr_simplify(tenths.value())).is_ok()) &&
+                             m::expr_simplify(tenths.value())).is_ok())  &&
                         (d_tests_same_real(
                              m::expr_evaluate<double>(
                                  m::expr_simplify(tenths.value())).value(),
@@ -418,8 +418,8 @@ namespace
         D_TESTS_EXPECT( (d_tests_simplifies("x ^ 1", "x")) &&
                         (d_tests_simplifies("(x + y) ^ 1", "x + y")),
                         "x ^ 1 is x");
-        D_TESTS_EXPECT( (d_tests_simplifies("x ^ 0", "1")) &&
-                        (d_tests_simplifies("1 ^ x", "1")) &&
+        D_TESTS_EXPECT( (d_tests_simplifies("x ^ 0", "1"))  &&
+                        (d_tests_simplifies("1 ^ x", "1"))  &&
                         (d_tests_simplifies("sqrt(x) ^ 0", "1")),
                         "x ^ 0 and 1 ^ x are 1");
         D_TESTS_EXPECT( (d_tests_simplifies("f(x) ^ 0", "f(x) ^ 0")) &&
@@ -440,32 +440,32 @@ namespace
     void
     d_tests_simplify_sums()
     {
-        D_TESTS_EXPECT( (d_tests_simplifies("x + 0", "x")) &&
-                        (d_tests_simplifies("0 + x", "x")) &&
-                        (d_tests_simplifies("x - 0", "x")) &&
-                        (d_tests_simplifies("0 - x", "-x")) &&
-                        (d_tests_simplifies("-(-x)", "x")) &&
+        D_TESTS_EXPECT( (d_tests_simplifies("x + 0", "x"))   &&
+                        (d_tests_simplifies("0 + x", "x"))   &&
+                        (d_tests_simplifies("x - 0", "x"))   &&
+                        (d_tests_simplifies("0 - x", "-x"))  &&
+                        (d_tests_simplifies("-(-x)", "x"))   &&
                         (d_tests_simplifies("+x", "x")),
                         "x + 0, 0 + x and x - 0 are x, 0 - x is -x, -(-x) "
                         "and +x are x");
-        D_TESTS_EXPECT( (d_tests_simplifies("x + x", "2 * x")) &&
-                        (d_tests_simplifies("2 * x + 3 * x", "5 * x")) &&
-                        (d_tests_simplifies("x * 2 + x", "3 * x")) &&
-                        (d_tests_simplifies("3 * x - 2 * x", "x")) &&
+        D_TESTS_EXPECT( (d_tests_simplifies("x + x", "2 * x"))          &&
+                        (d_tests_simplifies("2 * x + 3 * x", "5 * x"))  &&
+                        (d_tests_simplifies("x * 2 + x", "3 * x"))      &&
+                        (d_tests_simplifies("3 * x - 2 * x", "x"))      &&
                         (d_tests_simplifies("x - 3 * x", "(-2) * x")),
                         "like terms collected, their coefficients summed");
         D_TESTS_EXPECT( (d_tests_simplifies("x * y + y * x",
-                                            "2 * x * y")) &&
+                                            "2 * x * y"))               &&
                         (d_tests_simplifies("(x + 1) * 2 + (x + 1) * 3",
-                                            "5 * (x + 1)")) &&
+                                            "5 * (x + 1)"))             &&
                         (d_tests_simplifies("x * 0.5 + x * 0.25",
-                                            "(3/4) * x")) &&
-                        (d_tests_simplifies("x / 2 + x / 2", "x")) &&
-                        (d_tests_simplifies("2 / y + 1 / y", "3 / y")) &&
+                                            "(3/4) * x"))               &&
+                        (d_tests_simplifies("x / 2 + x / 2", "x"))      &&
+                        (d_tests_simplifies("2 / y + 1 / y", "3 / y"))  &&
                         (d_tests_simplifies("x / y + x / y",
-                                            "2 * x / y")) &&
+                                            "2 * x / y"))               &&
                         (d_tests_simplifies("x / 0 + x / 0",
-                                            "2 * x / 0")) &&
+                                            "2 * x / 0"))               &&
                         (d_tests_simplifies("1 / y + 0", "1 / y")),
                         "factors in any order, sums for factors, rational "
                         "coefficients, and division");
@@ -474,18 +474,18 @@ namespace
                         (d_tests_simplifies("x + x * y", "x + x * y")),
                         "terms alike only in all their factors, each "
                         "dividing as it does");
-        D_TESTS_EXPECT( (d_tests_simplifies("x + 1 + x", "2 * x + 1")) &&
-                        (d_tests_simplifies("1 + x + 2", "3 + x")) &&
-                        (d_tests_simplifies("1 + 2 + 3", "6")) &&
-                        (d_tests_simplifies("x - (y - x)", "2 * x - y")) &&
-                        (d_tests_simplifies("-(x + y) + x", "-y")) &&
+        D_TESTS_EXPECT( (d_tests_simplifies("x + 1 + x", "2 * x + 1"))    &&
+                        (d_tests_simplifies("1 + x + 2", "3 + x"))        &&
+                        (d_tests_simplifies("1 + 2 + 3", "6"))            &&
+                        (d_tests_simplifies("x - (y - x)", "2 * x - y"))  &&
+                        (d_tests_simplifies("-(x + y) + x", "-y"))        &&
                         (d_tests_simplifies("x + -y", "x - y")),
                         "the exact numbers summed into one; in the order "
                         "each first stands; through -, brackets and the "
                         "unary -");
-        D_TESTS_EXPECT( (d_tests_simplifies("x - x", "0")) &&
-                        (d_tests_simplifies("x + y - x - y", "0")) &&
-                        (d_tests_simplifies("sin(x) - sin(x)", "0")) &&
+        D_TESTS_EXPECT( (d_tests_simplifies("x - x", "0"))            &&
+                        (d_tests_simplifies("x + y - x - y", "0"))    &&
+                        (d_tests_simplifies("sin(x) - sin(x)", "0"))  &&
                         (d_tests_simplifies("pi - pi", "0")),
                         "a term of coefficient 0 dropped");
         D_TESTS_EXPECT( (d_tests_simplifies("f(x) - f(x)", "0 * f(x)")) &&
@@ -493,8 +493,8 @@ namespace
                                             "0 * atan2(x) + 1")),
                         "a term of coefficient 0 kept where it is not well "
                         "formed");
-        D_TESTS_EXPECT( (d_tests_simplifies("1 + x", "1 + x")) &&
-                        (d_tests_simplifies("a - b + c", "a - b + c")) &&
+        D_TESTS_EXPECT( (d_tests_simplifies("1 + x", "1 + x"))          &&
+                        (d_tests_simplifies("a - b + c", "a - b + c"))  &&
                         (d_tests_simplifies("a - (b - c)", "a - (b - c)")),
                         "a sum with nothing to collect as it was");
         D_TESTS_EXPECT( (d_tests_simplifies(
@@ -517,27 +517,27 @@ namespace
     void
     d_tests_simplify_products()
     {
-        D_TESTS_EXPECT( (d_tests_simplifies("2 * x * 3", "6 * x")) &&
-                        (d_tests_simplifies("x / 2 * 4", "2 * x")) &&
-                        (d_tests_simplifies("2 * x / 4", "(1/2) * x")) &&
-                        (d_tests_simplifies("2 * -x", "(-2) * x")) &&
+        D_TESTS_EXPECT( (d_tests_simplifies("2 * x * 3", "6 * x"))      &&
+                        (d_tests_simplifies("x / 2 * 4", "2 * x"))      &&
+                        (d_tests_simplifies("2 * x / 4", "(1/2) * x"))  &&
+                        (d_tests_simplifies("2 * -x", "(-2) * x"))      &&
                         (d_tests_simplifies("-(2 * x)", "(-2) * x")),
                         "the exact numbers multiplied into one coefficient, "
                         "first, and the signs");
-        D_TESTS_EXPECT( (d_tests_simplifies("1 * x", "x")) &&
-                        (d_tests_simplifies("x * 1", "x")) &&
+        D_TESTS_EXPECT( (d_tests_simplifies("1 * x", "x"))  &&
+                        (d_tests_simplifies("x * 1", "x"))  &&
                         (d_tests_simplifies("x / 1", "x")),
                         "1 * x, x * 1 and x / 1 are x");
-        D_TESTS_EXPECT( (d_tests_simplifies("0 * x", "0")) &&
-                        (d_tests_simplifies("x * 0", "0")) &&
-                        (d_tests_simplifies("0 / x", "0")) &&
+        D_TESTS_EXPECT( (d_tests_simplifies("0 * x", "0"))  &&
+                        (d_tests_simplifies("x * 0", "0"))  &&
+                        (d_tests_simplifies("0 / x", "0"))  &&
                         (d_tests_simplifies("2 * x * 0 * sin(y)", "0")),
                         "a product of an exact 0 is 0");
         D_TESTS_EXPECT( (d_tests_simplifies("0 * f(x)", "0 * f(x)")) &&
                         (d_tests_simplifies("x / 0", "x / 0")),
                         "0 * f(x) kept, f not well formed; x / 0 as it is");
-        D_TESTS_EXPECT( (d_tests_simplifies("x * 2", "x * 2")) &&
-                        (d_tests_simplifies("x * (2 * y)", "x * (2 * y)")) &&
+        D_TESTS_EXPECT( (d_tests_simplifies("x * 2", "x * 2"))              &&
+                        (d_tests_simplifies("x * (2 * y)", "x * (2 * y)"))  &&
                         (d_tests_simplifies("2 ^ 62 * x * 4",
                                             "4611686018427387904 * x * 4")),
                         "a product as it was where the collected one is no "
@@ -565,18 +565,18 @@ namespace
     {
         long double infinity = 0.0L;
 
-        D_TESTS_EXPECT( (d_tests_simplifies("0 * (1 / x)", "0")) &&
+        D_TESTS_EXPECT( (d_tests_simplifies("0 * (1 / x)", "0"))  &&
                         (d_tests_valued("0 * (1 / x)",
                                         m::value(0),
-                                        m::at("x", 2))) &&
+                                        m::at("x", 2)))           &&
                         (d_tests_value_of("0 * (1 / x)",
                                           m::at("x", 0)).kind() ==
                              D_MATH_VALUE_ERROR),
                         "0 * (1 / x) is 0: its value where x is not 0, and "
                         "at x = 0, where it was a pole error, 0");
-        D_TESTS_EXPECT( (d_tests_simplifies("1 / (pi - pi)", "1 / 0")) &&
-                        (d_tests_value_of("1 / (pi - pi)").to(infinity)) &&
-                        (std::isinf(infinity)) &&
+        D_TESTS_EXPECT( (d_tests_simplifies("1 / (pi - pi)", "1 / 0"))    &&
+                        (d_tests_value_of("1 / (pi - pi)").to(infinity))  &&
+                        (std::isinf(infinity))                            &&
                         (d_tests_value_of("1 / 0").kind() ==
                              D_MATH_VALUE_ERROR),
                         "1 / (pi - pi) is 1 / 0, pi - pi the exact 0: a "
@@ -674,8 +674,8 @@ namespace
                         "at random exact bindings where each part of the "
                         "term is finite, each simplified term's value the "
                         "term's");
-        D_TESTS_EXPECT( (exact > 0) &&
-                        (inexact > 0) &&
+        D_TESTS_EXPECT( (exact > 0)    &&
+                        (inexact > 0)  &&
                         (truths > 0),
                         "among the values compared, exact ones, inexact "
                         "ones and booleans");

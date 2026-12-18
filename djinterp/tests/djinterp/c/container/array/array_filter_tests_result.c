@@ -90,8 +90,8 @@ d_tests_array_filter_result_struct(
         D_TEST_CHECK_MSG(
             _suite,
             "result_zero_init",
-            ( (res.data == NULL) &&
-              (res.count == 0) &&
+            ( (res.data == NULL)  &&
+              (res.count == 0)    &&
               (res.element_size == 0) ),
             "Zero-initialized result should have NULL data and zero counts");
 
@@ -151,8 +151,8 @@ d_tests_array_filter_result_status_enum(
     result &= D_TEST_CHECK_MSG(
                   _suite,
                   "enum_no_memory_distinct",
-                  ( (D_FILTER_RESULT_NO_MEMORY < 0) &&
-                    (D_FILTER_RESULT_NO_MEMORY != D_FILTER_RESULT_ERROR) &&
+                  ( (D_FILTER_RESULT_NO_MEMORY < 0)                       &&
+                    (D_FILTER_RESULT_NO_MEMORY != D_FILTER_RESULT_ERROR)  &&
                     (D_FILTER_RESULT_NO_MEMORY != D_FILTER_RESULT_INVALID) ),
                   "D_FILTER_RESULT_NO_MEMORY should be negative and unique");
 
@@ -160,15 +160,15 @@ d_tests_array_filter_result_status_enum(
     result &= D_TEST_CHECK_MSG(
                   _suite,
                   "enum_all_unique",
-                  ( (D_FILTER_RESULT_SUCCESS != D_FILTER_RESULT_EMPTY) &&
-                    (D_FILTER_RESULT_SUCCESS != D_FILTER_RESULT_ERROR) &&
-                    (D_FILTER_RESULT_SUCCESS != D_FILTER_RESULT_INVALID) &&
-                    (D_FILTER_RESULT_SUCCESS != D_FILTER_RESULT_NO_MEMORY) &&
-                    (D_FILTER_RESULT_EMPTY != D_FILTER_RESULT_ERROR) &&
-                    (D_FILTER_RESULT_EMPTY != D_FILTER_RESULT_INVALID) &&
-                    (D_FILTER_RESULT_EMPTY != D_FILTER_RESULT_NO_MEMORY) &&
-                    (D_FILTER_RESULT_ERROR != D_FILTER_RESULT_INVALID) &&
-                    (D_FILTER_RESULT_ERROR != D_FILTER_RESULT_NO_MEMORY) &&
+                  ( (D_FILTER_RESULT_SUCCESS != D_FILTER_RESULT_EMPTY)      &&
+                    (D_FILTER_RESULT_SUCCESS != D_FILTER_RESULT_ERROR)      &&
+                    (D_FILTER_RESULT_SUCCESS != D_FILTER_RESULT_INVALID)    &&
+                    (D_FILTER_RESULT_SUCCESS != D_FILTER_RESULT_NO_MEMORY)  &&
+                    (D_FILTER_RESULT_EMPTY != D_FILTER_RESULT_ERROR)        &&
+                    (D_FILTER_RESULT_EMPTY != D_FILTER_RESULT_INVALID)      &&
+                    (D_FILTER_RESULT_EMPTY != D_FILTER_RESULT_NO_MEMORY)    &&
+                    (D_FILTER_RESULT_ERROR != D_FILTER_RESULT_INVALID)      &&
+                    (D_FILTER_RESULT_ERROR != D_FILTER_RESULT_NO_MEMORY)    &&
                     (D_FILTER_RESULT_INVALID != D_FILTER_RESULT_NO_MEMORY) ),
                   "All dj_filter_result_type values should be unique");
 

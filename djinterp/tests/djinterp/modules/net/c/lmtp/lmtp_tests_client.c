@@ -114,8 +114,8 @@ d_tests_lmtp_client_pipelined(
     }
 
     result = D_TESTS_NET_ASSERT(
-                 ( (sent == D_SMTP_OK) &&
-                   (step == D_SMTP_OK) &&
+                 ( (sent == D_SMTP_OK)  &&
+                   (step == D_SMTP_OK)  &&
                    (d_tests_net_peer_sent(peer,
                                           "LHLO c.example\r\n"
                                           "MAIL FROM:<alice@example.org>\r\n"
@@ -133,9 +133,9 @@ d_tests_lmtp_client_pipelined(
                                  "MAIL, the RCPTs and DATA leave in one "
                                  "write",
                                  _suite) && result;
-    result = D_TESTS_NET_ASSERT( ( (rcpt[0].code == 250u) &&
-                                   (rcpt[1].code == 550u) &&
-                                   (rcpt[2].code == 250u) &&
+    result = D_TESTS_NET_ASSERT( ( (rcpt[0].code == 250u)  &&
+                                   (rcpt[1].code == 550u)  &&
+                                   (rcpt[2].code == 250u)  &&
                                    (report.accepted == 2u) ),
                                  TEST,
                                  "each RCPT's reply is kept",
@@ -143,7 +143,7 @@ d_tests_lmtp_client_pipelined(
     result = D_TESTS_NET_ASSERT(( (delivery[0].code == 250u)               &&
                                   (delivery[1].code == 0u)                 &&
                                   (delivery[2].code == 452u)               &&
-                                  (delivery[2].status.status_class == 4u)   &&
+                                  (delivery[2].status.status_class == 4u)  &&
                                   (delivery[2].status.subject == 2u)       &&
                                   (delivery[2].status.detail == 2u)        &&
                                   (report.delivered == 1u)                 &&
@@ -211,9 +211,9 @@ d_tests_lmtp_client_refused(
         quit = d_smtp_client_quit(&client.smtp);
     }
 
-    result = D_TESTS_NET_ASSERT( ( (sent == D_SMTP_ERROR_REJECTED) &&
-                                   (report.delivered == 0u)        &&
-                                   (pair[0].code == 452u)          &&
+    result = D_TESTS_NET_ASSERT( ( (sent == D_SMTP_ERROR_REJECTED)  &&
+                                   (report.delivered == 0u)         &&
+                                   (pair[0].code == 452u)           &&
                                    (pair[1].code == 550u) ),
                                  TEST,
                                  "no mailbox took it: refused",
@@ -348,8 +348,8 @@ d_tests_lmtp_client_no_helo(
                                    "c.example");
     }
 
-    result = D_TESTS_NET_ASSERT( ( (said == D_SMTP_ERROR_REJECTED)    &&
-                                   (client.smtp.reply.code == 500u)   &&
+    result = D_TESTS_NET_ASSERT( ( (said == D_SMTP_ERROR_REJECTED)   &&
+                                   (client.smtp.reply.code == 500u)  &&
                                    (d_tests_net_peer_sent(
                                         lmtp,
                                         "LHLO c.example\r\n")) ),
@@ -420,11 +420,11 @@ d_tests_lmtp_client_serial(
     }
 
     const bool held =
-        D_TESTS_NET_ASSERT(( (sent == D_SMTP_OK)          &&
-                             (delivery[0].code == 250u)   &&
-                             (delivery[1].code == 250u)   &&
-                             (report.delivered == 2u)     &&
-                             (peer->writes > 4)           &&
+        D_TESTS_NET_ASSERT(( (sent == D_SMTP_OK)         &&
+                             (delivery[0].code == 250u)  &&
+                             (delivery[1].code == 250u)  &&
+                             (report.delivered == 2u)    &&
+                             (peer->writes > 4)          &&
                              (d_tests_net_peer_sent(
                                   peer,
                                   "LHLO c.example\r\n"
@@ -556,9 +556,9 @@ d_tests_lmtp_client_guards(
 
     d_lmtp_client_options_init(&options);
     result = D_TESTS_NET_ASSERT(
-                 ( (options.dialect == D_SMTP_DIALECT_LMTP)                &&
-                   (options.port == 0u)                                    &&
-                   (options.security == D_SMTP_SECURITY_STARTTLS_OPTIONAL) &&
+                 ( (options.dialect == D_SMTP_DIALECT_LMTP)                 &&
+                   (options.port == 0u)                                     &&
+                   (options.security == D_SMTP_SECURITY_STARTTLS_OPTIONAL)  &&
                    (!options.local) ),
                  TEST,
                  "LMTP's defaults",
@@ -608,13 +608,13 @@ d_tests_lmtp_client_guards(
                                        &envelope,
                                        "x",
                                        1u,
-                                       NULL) == D_SMTP_ERROR_STATE)   &&
+                                       NULL) == D_SMTP_ERROR_STATE)    &&
                    (d_lmtp_client_data(&client,
                                        "x",
                                        1u,
                                        NULL,
                                        0u,
-                                       &count) == D_SMTP_ERROR_STATE) &&
+                                       &count) == D_SMTP_ERROR_STATE)  &&
                    (count == 0u) ),
                  TEST,
                  "a client not speaking LMTP: refused",
@@ -624,10 +624,10 @@ d_tests_lmtp_client_guards(
                                                       "x",
                                                       1u,
                                                       NULL) ==
-                                   D_SMTP_ERROR_INVALID_ARGUMENT) &&
+                                   D_SMTP_ERROR_INVALID_ARGUMENT)  &&
                                   (d_lmtp_client_connect(NULL,
                                                          &options) ==
-                                   D_SMTP_ERROR_INVALID_ARGUMENT) &&
+                                   D_SMTP_ERROR_INVALID_ARGUMENT)  &&
                                   (d_lmtp_client_attach(NULL,
                                                         NULL,
                                                         NULL) ==
@@ -683,8 +683,8 @@ d_tests_lmtp_smtp_deliveries(
     if ( (d_smtp_client_attach(&client,
                                d_tests_net_peer_connection(peer,
                                                            true),
-                               false) == D_SMTP_OK) &&
-         (d_smtp_client_greeting(&client) == D_SMTP_OK) &&
+                               false) == D_SMTP_OK)      &&
+         (d_smtp_client_greeting(&client) == D_SMTP_OK)  &&
          (d_smtp_client_hello(&client,
                               "c.example") == D_SMTP_OK) )
     {
@@ -693,9 +693,9 @@ d_tests_lmtp_smtp_deliveries(
                                    "x",
                                    1u,
                                    &report);
-        once  = ( (delivery[0].code == 250u) &&
-                  (delivery[1].code == 0u)   &&
-                  (delivery[2].code == 250u) &&
+        once  = ( (delivery[0].code == 250u)  &&
+                  (delivery[1].code == 0u)    &&
+                  (delivery[2].code == 250u)  &&
                   (report.delivered == 2u) );
         second = d_smtp_client_send(&client,
                                     &envelope,
@@ -709,11 +709,11 @@ d_tests_lmtp_smtp_deliveries(
                                  TEST,
                                  "one reply for every recipient accepted",
                                  _suite) && result;
-    result = D_TESTS_NET_ASSERT( ( (second == D_SMTP_ERROR_REJECTED) &&
-                                   (delivery[0].code == 554u)        &&
-                                   (delivery[1].code == 0u)          &&
-                                   (delivery[2].code == 554u)        &&
-                                   (report.delivered == 0u)          &&
+    result = D_TESTS_NET_ASSERT( ( (second == D_SMTP_ERROR_REJECTED)  &&
+                                   (delivery[0].code == 554u)         &&
+                                   (delivery[1].code == 0u)           &&
+                                   (delivery[2].code == 554u)         &&
+                                   (report.delivered == 0u)           &&
                                    (report.data_code == 554u) ),
                                  TEST,
                                  "a refusal for every recipient accepted",

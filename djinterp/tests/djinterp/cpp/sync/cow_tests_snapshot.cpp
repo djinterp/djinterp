@@ -52,9 +52,9 @@ bool tests_snapshot_from_a_value_copies_it()
 
     DImmutableSnapshot<tracked> snapshot(source);
 
-    return ( (probe_copies().load() == 1)   &&
-             (snapshot.use_count() == 1)    &&
-             (snapshot.get().first == 1)    &&
+    return ( (probe_copies().load() == 1)  &&
+             (snapshot.use_count() == 1)   &&
+             (snapshot.get().first == 1)   &&
              (&snapshot.get() != &source) );
 }
 
@@ -78,11 +78,11 @@ bool tests_snapshot_from_a_cow_ptr_is_zero_copy()
 
     DImmutableSnapshot<tracked> snapshot(source);
 
-    return ( (probe_copies().load() == copies_before) &&
-             (probe_moves().load() == 0)              &&
-             (source.use_count() == 2)                &&
-             (snapshot.use_count() == 2)              &&
-             (&snapshot.get() == &source.read())      &&
+    return ( (probe_copies().load() == copies_before)  &&
+             (probe_moves().load() == 0)               &&
+             (source.use_count() == 2)                 &&
+             (snapshot.use_count() == 2)               &&
+             (&snapshot.get() == &source.read())       &&
              (snapshot.get().first == 3) );
 }
 
@@ -154,19 +154,19 @@ bool tests_snapshot_get_arrow_and_star()
     DImmutableSnapshot<tracked> snapshot(tracked(5, 6));
 
     D_CONSTEXPR bool all_noexcept =
-        ( noexcept(std::declval<const DImmutableSnapshot<tracked>&>().get()) &&
+        ( noexcept(std::declval<const DImmutableSnapshot<tracked>&>().get())  &&
           noexcept(std::declval<
-                       const DImmutableSnapshot<tracked>&>().operator->()) &&
+                       const DImmutableSnapshot<tracked>&>().operator->())    &&
           noexcept(*std::declval<const DImmutableSnapshot<tracked>&>()) );
 
     static_assert(all_noexcept,
                   "the snapshot accessors must be noexcept");
 
-    return ( all_noexcept                          &&
-             (snapshot.get().first == 5)           &&
-             (snapshot->second == 6)               &&
-             ((*snapshot).first == 5)              &&
-             (&snapshot.get() == snapshot.operator->()) &&
+    return ( all_noexcept                                &&
+             (snapshot.get().first == 5)                 &&
+             (snapshot->second == 6)                     &&
+             ((*snapshot).first == 5)                    &&
+             (&snapshot.get() == snapshot.operator->())  &&
              (&snapshot.get() == &(*snapshot)) );
 }
 
@@ -188,9 +188,9 @@ bool tests_snapshot_exposes_only_const_access()
 
     D_CONSTEXPR bool const_even_when_mutable =
         ( std::is_same<decltype(std::declval<snapshot_type&>().get()),
-                       const tracked&>::value &&
+                       const tracked&>::value  &&
           std::is_same<decltype(std::declval<snapshot_type&>().operator->()),
-                       const tracked*>::value &&
+                       const tracked*>::value  &&
           std::is_same<decltype(*std::declval<snapshot_type&>()),
                        const tracked&>::value );
 
@@ -225,10 +225,10 @@ bool tests_snapshot_copy_shares_the_block()
 
     DImmutableSnapshot<tracked> second(first);
 
-    return ( (probe_copies().load() == copies_before) &&
-             (first.use_count() == 3)                 &&
-             (second.use_count() == 3)                &&
-             (source.use_count() == 3)                &&
+    return ( (probe_copies().load() == copies_before)  &&
+             (first.use_count() == 3)                  &&
+             (second.use_count() == 3)                 &&
+             (source.use_count() == 3)                 &&
              (&first.get() == &second.get()) );
 }
 
@@ -256,11 +256,11 @@ bool tests_snapshot_move_steals_the_block()
 
     DImmutableSnapshot<tracked> second(std::move(first));
 
-    return ( (probe_copies().load() == copies_before) &&
-             (second.use_count() == count_before)     &&
-             (second.version() == 9)                  &&
-             (second.get().first == 1)                &&
-             (!static_cast<bool>(first))              &&
+    return ( (probe_copies().load() == copies_before)  &&
+             (second.use_count() == count_before)      &&
+             (second.version() == 9)                   &&
+             (second.get().first == 1)                 &&
+             (!static_cast<bool>(first))               &&
              (first.use_count() == 0) );
 }
 
@@ -317,16 +317,16 @@ bool tests_snapshot_outlives_its_source()
 
     // the source is gone; the payload must not be
     const bool survived =
-        ( (probe_destructions().load() == 0) &&
-          (probe_live().load() == 1)         &&
-          (snapshot->use_count() == 1)       &&
-          (snapshot->get().first == 8)       &&
+        ( (probe_destructions().load() == 0)  &&
+          (probe_live().load() == 1)          &&
+          (snapshot->use_count() == 1)        &&
+          (snapshot->get().first == 8)        &&
           (snapshot->version() == 3) );
 
     delete snapshot;
 
-    return ( survived                           &&
-             (probe_destructions().load() == 1) &&
+    return ( survived                            &&
+             (probe_destructions().load() == 1)  &&
              (probe_live().load() == 0) );
 }
 
@@ -346,8 +346,8 @@ bool tests_snapshot_from_an_empty_cow_ptr_is_falsy()
 
     DImmutableSnapshot<tracked> snapshot(empty);
 
-    return ( (!static_cast<bool>(snapshot)) &&
-             (snapshot.use_count() == 0)    &&
+    return ( (!static_cast<bool>(snapshot))  &&
+             (snapshot.use_count() == 0)     &&
              (snapshot.version() == 0) );
 }
 
@@ -383,9 +383,9 @@ bool tests_snapshot_use_count()
 
     delete second;
 
-    return ( three_owners            &&
-             two_owners              &&
-             (first.use_count() == 1) &&
+    return ( three_owners              &&
+             two_owners                &&
+             (first.use_count() == 1)  &&
              is_noexcept );
 }
 

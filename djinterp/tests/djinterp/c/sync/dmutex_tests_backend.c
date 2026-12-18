@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/c/sync/dmutex_tests_backend.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.14
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 #include "./dmutex_tests.h"  // corresponding header
 
@@ -72,14 +72,14 @@ struct dj_test_backend_key
 };
 
 // the key test's record, for its destructor, which takes only the value
-static struct dj_test_backend_key* d_test_backend_key_record = NULL;
+static struct dj_test_backend_key* dj_internal_tests_backend_key_record = NULL;
 
 /*
-d_test_backend_now_ms
+d_internal_tests_backend_now_ms
   Gives the realtime clock in milliseconds.
 */
 static
-long long d_test_backend_now_ms(void)
+long long d_internal_tests_backend_now_ms(void)
 {
     struct timespec now;
 
@@ -89,11 +89,11 @@ long long d_test_backend_now_ms(void)
 }
 
 /*
-d_test_backend_deadline
+d_internal_tests_backend_deadline
   Gives the realtime clock `_ms` milliseconds from now.
 */
 static
-struct timespec d_test_backend_deadline(
+struct timespec d_internal_tests_backend_deadline(
     long _ms
 )
 {
@@ -109,7 +109,7 @@ struct timespec d_test_backend_deadline(
 
 // helper: a timed lock on a mutex another thread holds
 static
-dj_thread_result_t d_test_backend_timed_locker(
+dj_thread_result_t d_internal_tests_backend_timed_locker(
     void* _arg
 )
 {
@@ -117,10 +117,10 @@ dj_thread_result_t d_test_backend_timed_locker(
     struct timespec               deadline;
     long long                     began;
 
-    deadline      = d_test_backend_deadline(50);
-    began         = d_test_backend_now_ms();
+    deadline      = d_internal_tests_backend_deadline(50);
+    began         = d_internal_tests_backend_now_ms();
     t->rc         = d_mutex_timedlock(t->mtx, &deadline);
-    t->elapsed_ms = d_test_backend_now_ms() - began;
+    t->elapsed_ms = d_internal_tests_backend_now_ms() - began;
 
     // taken after all: give it back
     if (t->rc == D_MUTEX_SUCCESS)
@@ -133,7 +133,7 @@ dj_thread_result_t d_test_backend_timed_locker(
 
 // helper: a trylock from another thread
 static
-dj_thread_result_t d_test_backend_trylocker(
+dj_thread_result_t d_internal_tests_backend_trylocker(
     void* _arg
 )
 {
@@ -152,7 +152,7 @@ dj_thread_result_t d_test_backend_trylocker(
 
 // helper: takes turn 1 of each round, until the rounds are done
 static
-dj_thread_result_t d_test_backend_pong(
+dj_thread_result_t d_internal_tests_backend_pong(
     void* _arg
 )
 {
@@ -179,7 +179,7 @@ dj_thread_result_t d_test_backend_pong(
 
 // helper: says it is about to wait, then waits for the go
 static
-dj_thread_result_t d_test_backend_crowd_waiter(
+dj_thread_result_t d_internal_tests_backend_crowd_waiter(
     void* _arg
 )
 {
@@ -201,19 +201,19 @@ dj_thread_result_t d_test_backend_crowd_waiter(
 
 // helper: the key's destructor
 static
-void d_test_backend_key_dtor(
+void d_internal_tests_backend_key_dtor(
     void* _value
 )
 {
-    d_test_backend_key_record->seen = _value;
-    d_test_backend_key_record->called++;
+    dj_internal_tests_backend_key_record->seen = _value;
+    dj_internal_tests_backend_key_record->called++;
 
     return;
 }
 
 // helper: sets its own value for the key, and ends
 static
-dj_thread_result_t d_test_backend_key_setter(
+dj_thread_result_t d_internal_tests_backend_key_setter(
     void* _arg
 )
 {
@@ -265,7 +265,7 @@ bool d_tests_backend_timedlock_absolute(
     // held here, timed out there
     d_mutex_lock(&mtx);
 
-    if (d_thread_create(&thd, d_test_backend_timed_locker, &t) ==
+    if (d_thread_create(&thd, d_internal_tests_backend_timed_locker, &t) ==
         D_MUTEX_SUCCESS)
     {
         d_thread_join(thd, NULL);
@@ -344,17 +344,17 @@ bool d_tests_backend_cond_timedwait_absolute(
     d_cond_broadcast(&cond);
 
     d_mutex_lock(&mtx);
-    deadline = d_test_backend_deadline(50);
-    began    = d_test_backend_now_ms();
+    deadline = d_internal_tests_backend_deadline(50);
+    began    = d_internal_tests_backend_now_ms();
 
     // a wake with time left is no signal: wait out the rest
     do
     {
         rc = d_cond_timedwait(&cond, &mtx, &deadline);
     } while ( (rc == D_MUTEX_SUCCESS) &&
-              (d_test_backend_now_ms() - began < 45) );
+              (d_internal_tests_backend_now_ms() - began < 45) );
 
-    elapsed = d_test_backend_now_ms() - began;
+    elapsed = d_internal_tests_backend_now_ms() - began;
 
     result = D_TEST_CHECK_MSG(_suite,
                               "backend_cond_signal_not_kept",
@@ -369,7 +369,8 @@ bool d_tests_backend_cond_timedwait_absolute(
     t.mtx = &mtx;
     t.rc  = D_MUTEX_ERROR;
 
-    if (d_thread_create(&thd, d_test_backend_trylocker, &t) == D_MUTEX_SUCCESS)
+    if (d_thread_create(
+            &thd, d_internal_tests_backend_trylocker, &t) == D_MUTEX_SUCCESS)
     {
         d_thread_join(thd, NULL);
     }
@@ -418,7 +419,8 @@ bool d_tests_backend_cond_handover(
                                 "d_mutex_init and d_cond_init should succeed");
     }
 
-    if (d_thread_create(&thd, d_test_backend_pong, &p) != D_MUTEX_SUCCESS)
+    if (d_thread_create(
+            &thd, d_internal_tests_backend_pong, &p) != D_MUTEX_SUCCESS)
     {
         d_cond_destroy(&p.cond);
         d_mutex_destroy(&p.mtx);
@@ -494,7 +496,7 @@ bool d_tests_backend_broadcast_all(
     for (i = 0; i < D_TESTS_BACKEND_WAITERS; ++i)
     {
         made[i] = (d_thread_create(&thd[i],
-                                   d_test_backend_crowd_waiter,
+                                   d_internal_tests_backend_crowd_waiter,
                                    &c) == D_MUTEX_SUCCESS);
     }
 
@@ -637,9 +639,10 @@ bool d_tests_backend_tss_destructor(
     expected = 1;
 #endif
 
-    d_test_backend_key_record = &k;
+    dj_internal_tests_backend_key_record = &k;
 
-    if (d_tss_create(&k.key, d_test_backend_key_dtor) != D_MUTEX_SUCCESS)
+    if (d_tss_create(
+            &k.key, d_internal_tests_backend_key_dtor) != D_MUTEX_SUCCESS)
     {
         return D_TEST_CHECK_MSG(_suite,
                                 "backend_tss_create",
@@ -647,7 +650,7 @@ bool d_tests_backend_tss_destructor(
                                 "d_tss_create should succeed");
     }
 
-    if (d_thread_create(&thd, d_test_backend_key_setter, &k) ==
+    if (d_thread_create(&thd, d_internal_tests_backend_key_setter, &k) ==
         D_MUTEX_SUCCESS)
     {
         d_thread_join(thd, NULL);
@@ -671,7 +674,7 @@ bool d_tests_backend_tss_destructor(
                               k.called == expected,
                               "deleting the key should run no destructor") && result;
 
-    d_test_backend_key_record = NULL;
+    dj_internal_tests_backend_key_record = NULL;
 
     return result;
 }

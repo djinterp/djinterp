@@ -38,17 +38,18 @@
 *
 * OPTIONS
 * -------
-*   None.
+*   None: nothing in this header is chosen at run time.
 *
 * CONFIGURATION
 * -------------
-*   None. It needs parse's diagnostic.h, with the domain and the flag above.
+*   None: no knob of its own changes it. It needs parse's diagnostic.h, with the
+* domain and the flag above.
 *
 *
 * path:      /inc/djinterp/tools/dawk/dscan.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*

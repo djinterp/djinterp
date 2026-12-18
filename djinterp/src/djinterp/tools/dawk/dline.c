@@ -192,9 +192,8 @@ d_internal_classify(
 {
     const size_t wide_count =
         sizeof(dj_internal_dline_wide) / sizeof(dj_internal_dline_wide[0]);
-    const size_t zero_count =
-        sizeof(dj_internal_dline_zero_width) /
-        sizeof(dj_internal_dline_zero_width[0]);
+    const size_t zero_count = sizeof(dj_internal_dline_zero_width) /
+                              sizeof(dj_internal_dline_zero_width[0]);
 
     // a space or a tab leaves a line blank; anything else does not
     if ( (_cp != ' ')  &&
@@ -589,9 +588,9 @@ d_internal_emit_include(
     }
 
     // a `//` comment, and nothing else, after the directive
-    if ( ((last - first) >= 2u)                            &&
-         ((last - first) < D_INTERNAL_DLINE_SUMMARY_MAX)   &&
-         (_bytes[first] == '/')                            &&
+    if ( ((last - first) >= 2u)                           &&
+         ((last - first) < D_INTERNAL_DLINE_SUMMARY_MAX)  &&
+         (_bytes[first] == '/')                           &&
          (_bytes[first + 1u] == '/') )
     {
         char summary[D_INTERNAL_DLINE_SUMMARY_MAX] = "";
@@ -706,8 +705,8 @@ d_line_build_text(
 )
 {
     // parameter validation first
-    if ( (!_tree)                  ||
-         (_file == D_DSS_NO_INDEX) ||
+    if ( (!_tree)                   ||
+         (_file == D_DSS_NO_INDEX)  ||
          ( (!_text)       &&
            (_length > 0u) ) )
     {
@@ -722,9 +721,8 @@ d_line_build_text(
 
     // line 1 starts after the mark, as the lexer reads it
     const char* const            body   = (_text) ? (_text + skip) : "";
-    struct dj_text_source* const source =
-        d_text_source_borrow(body,
-                             _length - skip);
+    struct dj_text_source* const source = d_text_source_borrow(body,
+                                                               _length - skip);
 
     // the line index is the one allocation; it comes before any node, so a
     // failure leaves the tree as it was
@@ -766,8 +764,8 @@ d_line_build_text(
         size_t content = end;
 
         // a CR that precedes a terminator is the terminator's, not the line's
-        if ( (end < (_length - skip))     &&
-             (content > start)            &&
+        if ( (end < (_length - skip))  &&
+             (content > start)         &&
              (body[content - 1u] == '\r') )
         {
             facts.cr = true;
@@ -809,8 +807,8 @@ d_line_build(
 )
 {
     // parameter validation first
-    if ( (!_tree)                  ||
-         (!_path)                  ||
+    if ( (!_tree)  ||
+         (!_path)  ||
          (_file == D_DSS_NO_INDEX) )
     {
         return D_DSS_NO_INDEX;

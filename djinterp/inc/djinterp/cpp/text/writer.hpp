@@ -68,13 +68,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/cpp/text/writer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.18
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -497,8 +497,7 @@ make_printer(
  *
  * @return the printer.
  */
-D_NODISCARD
-inline
+D_NODISCARD inline
 DPrinter<internal::DIdentityFn>
 id_printer()
 {

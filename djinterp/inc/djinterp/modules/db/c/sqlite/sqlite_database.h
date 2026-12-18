@@ -88,6 +88,7 @@ bool d_sqlite_has_database(
     struct sqlite3* _db,
     const char*     _name
 ) D_NOTHROW;
+
 int d_sqlite_has_database_s(
     struct sqlite3* _db,
     const char*     _name,
@@ -116,6 +117,7 @@ int d_sqlite_attach_database(
     const char*     _path,
     const char*     _name
 ) D_NOTHROW;
+
 /**
  * @brief Detaches a database the connection attached.
  *
@@ -175,6 +177,7 @@ int d_sqlite_create_database_file(
     const char* _path,
     unsigned    _flags
 ) D_NOTHROW;
+
 /**
  * @brief Deletes a database file, and the -journal, -wal and -shm files
  *        SQLite may have left beside it.

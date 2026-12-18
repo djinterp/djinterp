@@ -192,8 +192,8 @@ bool read_field(
 
     value = std::strtol(_at + length + 1, &end, 10);
 
-    if ( (end == _at + length + 1) ||
-         (value < INT_MIN)         ||
+    if ( (end == _at + length + 1)  ||
+         (value < INT_MIN)          ||
          (value > INT_MAX) )
     {
         return false;
@@ -219,11 +219,11 @@ line read_line(
     const char* at = _text.c_str();
 
     // the six fields before the instruction, or none of them
-    if (!( (read_field(at, "ip", out.ip))       &&
-           (read_field(at, "off", out.off))     &&
-           (read_field(at, "calls", out.calls)) &&
-           (read_field(at, "back", out.back))   &&
-           (read_field(at, "marks", out.marks)) &&
+    if (!( (read_field(at, "ip", out.ip))        &&
+           (read_field(at, "off", out.off))      &&
+           (read_field(at, "calls", out.calls))  &&
+           (read_field(at, "back", out.back))    &&
+           (read_field(at, "marks", out.marks))  &&
            (read_field(at, "caps", out.caps)) ))
     {
         out.ip = -1;
@@ -426,21 +426,21 @@ bool agrees_with_trace(
 
         // a count the trace does not give
         if ( (each.m_start != where.m_starts[index])  ||
-             (each.m_steps != steps[index])         ||
-             (each.m_arrivals != arrivals[index])   ||
-             (each.m_revisits != revisits[index])   ||
-             (each.m_calls != calls[index])         ||
+             (each.m_steps != steps[index])           ||
+             (each.m_arrivals != arrivals[index])     ||
+             (each.m_revisits != revisits[index])     ||
+             (each.m_calls != calls[index])           ||
              (each.m_repeats != repeats[index]) )
         {
             return false;
         }
     }
 
-    return ( (by_position == p.m_revisits_at)                               &&
-             (p.m_touched == cells.size())                                  &&
-             (p.m_peak_calls == static_cast<std::size_t>(peak.calls))       &&
-             (p.m_peak_back == static_cast<std::size_t>(peak.back))         &&
-             (p.m_peak_marks == static_cast<std::size_t>(peak.marks))       &&
+    return ( (by_position == p.m_revisits_at)                          &&
+             (p.m_touched == cells.size())                             &&
+             (p.m_peak_calls == static_cast<std::size_t>(peak.calls))  &&
+             (p.m_peak_back == static_cast<std::size_t>(peak.back))    &&
+             (p.m_peak_marks == static_cast<std::size_t>(peak.marks))  &&
              (p.m_peak_caps == static_cast<std::size_t>(peak.caps)) );
 }
 
@@ -465,9 +465,9 @@ bool tests_memo_layout()
     const DLayout  where  = layout_of(nested);
 
     // five rules after the gate, each address its rule's
-    if ( (!where.m_regular)                  ||
-         (where.m_starts.size() != 5u)       ||
-         (where.m_starts[0] != GATE)         ||
+    if ( (!where.m_regular)             ||
+         (where.m_starts.size() != 5u)  ||
+         (where.m_starts[0] != GATE)    ||
          (where.m_owner.size() != nested.size()) )
     {
         return false;
@@ -498,10 +498,10 @@ bool tests_memo_layout()
     const DLayout  split  = layout_of(inside);
 
     // read by its RETURNs, and by where its calls land
-    if ( (!layout_of(fits).m_regular)                ||
-         (split.m_regular)                           ||
-         (split.m_starts != std::vector<int>{ 2, 3 }) ||
-         (split.m_owner[2] != 0)                     ||
+    if ( (!layout_of(fits).m_regular)                  ||
+         (split.m_regular)                             ||
+         (split.m_starts != std::vector<int>{ 2, 3 })  ||
+         (split.m_owner[2] != 0)                       ||
          (split.m_owner[4] != 1) )
     {
         return false;
@@ -676,25 +676,25 @@ bool tests_memo_replay()
                                    "aab");
 
     return ( (alike(third,
-                    thrice))                                &&
-             (thrice.ok)                                    &&
-             (thrice.caps.size() == 1u)                     &&
-             (thrice.caps[0].m_tag == 3)                      &&
-             (thrice.caps[0].m_start == 0)                    &&
-             (thrice.caps[0].m_end == 1)                      &&
-             (thrice.counts.m_memo_misses == 1u)              &&
-             (thrice.counts.m_memo_hits == 2u)                &&
-             (thrice.counts.m_memo_entries == 1u)             &&
-             (thrice.counts.m_rules[1].m_hits == 2u)            &&
-             (thrice.counts.m_peak_caps == 1u)                &&
-             (thrice.steps < third.steps)                   &&
+                    thrice))                          &&
+             (thrice.ok)                              &&
+             (thrice.caps.size() == 1u)               &&
+             (thrice.caps[0].m_tag == 3)              &&
+             (thrice.caps[0].m_start == 0)            &&
+             (thrice.caps[0].m_end == 1)              &&
+             (thrice.counts.m_memo_misses == 1u)      &&
+             (thrice.counts.m_memo_hits == 2u)        &&
+             (thrice.counts.m_memo_entries == 1u)     &&
+             (thrice.counts.m_rules[1].m_hits == 2u)  &&
+             (thrice.counts.m_peak_caps == 1u)        &&
+             (thrice.steps < third.steps)             &&
              (alike(none,
-                    failed))                                &&
-             (!failed.ok)                                   &&
-             (failed.counts.m_memo_hits == 2u)                &&
-             (failed.counts.m_memo_entries == 1u)             &&
-             (first.ok)                                     &&
-             (first.counts.m_memo_hits == 0u)                 &&
+                    failed))                          &&
+             (!failed.ok)                             &&
+             (failed.counts.m_memo_hits == 2u)        &&
+             (failed.counts.m_memo_entries == 1u)     &&
+             (first.ok)                               &&
+             (first.counts.m_memo_hits == 0u)         &&
              (first.counts.m_memo_misses == 1u) );
 }
 
@@ -821,17 +821,17 @@ bool tests_memo_nesting()
                               static_cast<long>(inner.counts.m_memo_entries);
 
         // a level that cost otherwise, or that did not match
-        if ( (!outer.ok)                          ||
-             ((outer.steps - inner.steps) != step) ||
+        if ( (!outer.ok)                            ||
+             ((outer.steps - inner.steps) != step)  ||
              (more != kept) )
         {
             return false;
         }
     }
 
-    return ( (step > 0)                                  &&
-             (step < 100)                                &&
-             (kept > 0)                                  &&
+    return ( (step > 0)    &&
+             (step < 100)  &&
+             (kept > 0)    &&
              (alike(counted(nested,
                             nest(4u)),
                     counted(memo,
@@ -908,10 +908,10 @@ bool tests_memo_choice()
         const vp::peg::DProfile::DRuleCounts& b   = two.counts.m_rules[index];
 
         // a count that is not the sum
-        if ( (sum.m_start != a.m_start)                       ||
-             (sum.m_steps != (a.m_steps + b.m_steps))           ||
-             (sum.m_calls != (a.m_calls + b.m_calls))           ||
-             (sum.m_repeats != (a.m_repeats + b.m_repeats))     ||
+        if ( (sum.m_start != a.m_start)                      ||
+             (sum.m_steps != (a.m_steps + b.m_steps))        ||
+             (sum.m_calls != (a.m_calls + b.m_calls))        ||
+             (sum.m_repeats != (a.m_repeats + b.m_repeats))  ||
              (sum.m_revisits != (a.m_revisits + b.m_revisits)) )
         {
             return false;
@@ -919,14 +919,14 @@ bool tests_memo_choice()
     }
 
     return ( (total.m_rules.size() == where.m_starts.size())               &&
-             (total.m_steps == (one.counts.m_steps + two.counts.m_steps))    &&
+             (total.m_steps == (one.counts.m_steps + two.counts.m_steps))  &&
              (total.m_revisits == (one.counts.m_revisits +
-                                 two.counts.m_revisits))                 &&
+                                 two.counts.m_revisits))                   &&
              (total.m_peak_calls == std::max(one.counts.m_peak_calls,
-                                           two.counts.m_peak_calls))     &&
-             (total.m_revisits_at.size() == 6u)                          &&
+                                           two.counts.m_peak_calls))       &&
+             (total.m_revisits_at.size() == 6u)                            &&
              (total.m_revisits_at[0] == (one.counts.m_revisits_at[0] +
-                                       two.counts.m_revisits_at[0]))     &&
+                                       two.counts.m_revisits_at[0]))       &&
              (total.m_revisits_at[5] == two.counts.m_revisits_at[5]) );
 }
 

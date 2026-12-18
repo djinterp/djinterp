@@ -38,6 +38,16 @@
 *                                 D_CFG_PARSE_JSON_DEPTH_MAX /
 *                                 D_PARSE_JSON_TREE_DEFAULT_NODES /
 *                                 D_PARSE_JSON_TREE_DEFAULT_TEXT
+*           parse/c/commonmark/... -> D_INTERNAL_PARSE_COMMONMARK_HEAP /
+*                                 D_CFG_PARSE_COMMONMARK_DEPTH_MAX /
+*                                 D_PARSE_COMMONMARK_CHUNK_BYTES /
+*                                 D_PARSE_COMMONMARK_TREE_DEFAULT_NODES /
+*                                 D_PARSE_COMMONMARK_TREE_DEFAULT_TEXT
+*           parse/c/mdoc/...   -> D_INTERNAL_PARSE_MDOC_HEAP /
+*                                 D_CFG_PARSE_MDOC_DEPTH_MAX /
+*                                 D_PARSE_MDOC_CHUNK_BYTES /
+*                                 D_PARSE_MDOC_TREE_DEFAULT_NODES /
+*                                 D_PARSE_MDOC_TREE_DEFAULT_TEXT
 *           the parse sources  -> D_INTERNAL_PARSE_HEAP
 *           parse/cpp/parsers/ -> D_INTERNAL_PARSE_LIBCLANG
 * requires: cfg_common.h (helpers, and the testing preset it applies);
@@ -51,8 +61,8 @@
 *
 * OPTIONS
 * -------
-*   None at run time: these are compile-time knobs. A run's choices are the rows
-* of the djin `parse` (settings.h).
+*   None: nothing in this header is chosen at run time. These are compile-time
+* knobs. A run's choices are the rows of the djin `parse` (settings.h).
 *
 * CONFIGURATION
 * -------------
@@ -64,7 +74,7 @@
 * path:      /inc/djinterp/modules/parse/config/c/cfg_parse.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -81,6 +91,8 @@ TABLE OF CONTENTS
          4.  D_CFG_PARSE_PROGRAM_HEAP
          5.  D_CFG_PARSE_EXPR_HEAP
          6.  D_CFG_PARSE_JSON_HEAP
+         7.  D_CFG_PARSE_COMMONMARK_HEAP
+         8.  D_CFG_PARSE_MDOC_HEAP
     3.  Optional facilities
          1.  D_CFG_PARSE_DIAG_FORMAT
          2.  D_CFG_PARSE_MACHINE_TRACE
@@ -115,6 +127,16 @@ TABLE OF CONTENTS
          1.  D_CFG_PARSE_JSON_DEPTH_MAX
          2.  D_PARSE_JSON_TREE_DEFAULT_NODES
          3.  D_PARSE_JSON_TREE_DEFAULT_TEXT
+    6.  The CommonMark reader
+         1.  D_CFG_PARSE_COMMONMARK_DEPTH_MAX
+         2.  D_PARSE_COMMONMARK_CHUNK_BYTES
+         3.  D_PARSE_COMMONMARK_TREE_DEFAULT_NODES
+         4.  D_PARSE_COMMONMARK_TREE_DEFAULT_TEXT
+    7.  The mdoc reader
+         1.  D_CFG_PARSE_MDOC_DEPTH_MAX
+         2.  D_PARSE_MDOC_CHUNK_BYTES
+         3.  D_PARSE_MDOC_TREE_DEFAULT_NODES
+         4.  D_PARSE_MDOC_TREE_DEFAULT_TEXT
 3.  DERIVED VALUES
     --------------
     1.  Effective gates
@@ -134,6 +156,8 @@ TABLE OF CONTENTS
          14. D_INTERNAL_PARSE_DIAG_FACTS
          15. D_INTERNAL_PARSE_LOG
          16. D_INTERNAL_PARSE_JSON_HEAP
+         17. D_INTERNAL_PARSE_COMMONMARK_HEAP
+         18. D_INTERNAL_PARSE_MDOC_HEAP
     2.  Aggregate consequences
          1.  D_INTERNAL_PARSE_HEAP
 */
@@ -241,6 +265,32 @@ TABLE OF CONTENTS
 #       define D_CFG_PARSE_JSON_HEAP        1
 #   endif
 #endif  // D_CFG_PARSE_JSON_HEAP
+
+// 1.2.7
+// D_CFG_PARSE_COMMONMARK_HEAP
+//   brief: 1 lets the CommonMark reader take its storage from the heap, in
+// chunks as a text needs them; 0 leaves only the storage a caller gives it
+// (d_parse_commonmark_reader_storage). Default 1.
+#ifndef D_CFG_PARSE_COMMONMARK_HEAP
+#   if defined(D_CFG_PARSE_ALL)
+#       define D_CFG_PARSE_COMMONMARK_HEAP  D_CFG_PARSE_ALL
+#   else
+#       define D_CFG_PARSE_COMMONMARK_HEAP  1
+#   endif
+#endif  // D_CFG_PARSE_COMMONMARK_HEAP
+
+// 1.2.8
+// D_CFG_PARSE_MDOC_HEAP
+//   brief: 1 lets the mdoc reader take its storage from the heap, in chunks
+// as a page needs them; 0 leaves only the storage a caller gives it
+// (d_parse_mdoc_reader_storage). Default 1.
+#ifndef D_CFG_PARSE_MDOC_HEAP
+#   if defined(D_CFG_PARSE_ALL)
+#       define D_CFG_PARSE_MDOC_HEAP  D_CFG_PARSE_ALL
+#   else
+#       define D_CFG_PARSE_MDOC_HEAP  1
+#   endif
+#endif  // D_CFG_PARSE_MDOC_HEAP
 
 // 1.3    Optional facilities
 //------------------------------------------------------------------------------
@@ -422,6 +472,12 @@ TABLE OF CONTENTS
 #endif
 #if !D_CFG_IS_BOOL(D_CFG_PARSE_JSON_HEAP)
 #   error "D_CFG_PARSE_JSON_HEAP must be 0 or 1"
+#endif
+#if !D_CFG_IS_BOOL(D_CFG_PARSE_COMMONMARK_HEAP)
+#   error "D_CFG_PARSE_COMMONMARK_HEAP must be 0 or 1"
+#endif
+#if !D_CFG_IS_BOOL(D_CFG_PARSE_MDOC_HEAP)
+#   error "D_CFG_PARSE_MDOC_HEAP must be 0 or 1"
 #endif
 #if !D_CFG_IS_BOOL(D_CFG_PARSE_EXPR_RENDER)
 #   error "D_CFG_PARSE_EXPR_RENDER must be 0 or 1"
@@ -611,6 +667,84 @@ TABLE OF CONTENTS
 #   define D_PARSE_JSON_TREE_DEFAULT_TEXT   1024
 #endif  // D_PARSE_JSON_TREE_DEFAULT_TEXT
 
+// 2.6    The CommonMark reader
+//------------------------------------------------------------------------------
+// 2.6.1
+// D_CFG_PARSE_COMMONMARK_DEPTH_MAX
+//   brief: the most nodes a CommonMark document may have open at once,
+// blocks and inlines together, the document among them; a reader's own
+// limit, d_parse_commonmark_reader_depth, may be lower. The specification
+// sets none; a document past it is reported and not read. 2 to 65535;
+// default 256.
+#ifndef D_CFG_PARSE_COMMONMARK_DEPTH_MAX
+#   define D_CFG_PARSE_COMMONMARK_DEPTH_MAX 256
+#endif  // D_CFG_PARSE_COMMONMARK_DEPTH_MAX
+#if ( (D_CFG_PARSE_COMMONMARK_DEPTH_MAX < 2) ||                                \
+      (D_CFG_PARSE_COMMONMARK_DEPTH_MAX > 65535) )
+#   error "D_CFG_PARSE_COMMONMARK_DEPTH_MAX must be 2 to 65535"
+#endif
+
+// 2.6.2
+// D_PARSE_COMMONMARK_CHUNK_BYTES
+//   brief: the bytes of the first chunk a CommonMark reader takes from the
+// heap; each later chunk is twice the one before, or as large as one need.
+#ifndef D_PARSE_COMMONMARK_CHUNK_BYTES
+#   define D_PARSE_COMMONMARK_CHUNK_BYTES   16384
+#endif  // D_PARSE_COMMONMARK_CHUNK_BYTES
+
+// 2.6.3
+// D_PARSE_COMMONMARK_TREE_DEFAULT_NODES
+//   brief: the nodes a heap CommonMark tree first holds, before it grows.
+#ifndef D_PARSE_COMMONMARK_TREE_DEFAULT_NODES
+#   define D_PARSE_COMMONMARK_TREE_DEFAULT_NODES  64
+#endif  // D_PARSE_COMMONMARK_TREE_DEFAULT_NODES
+
+// 2.6.4
+// D_PARSE_COMMONMARK_TREE_DEFAULT_TEXT
+//   brief: the bytes of text a heap CommonMark tree first holds, before it
+// grows.
+#ifndef D_PARSE_COMMONMARK_TREE_DEFAULT_TEXT
+#   define D_PARSE_COMMONMARK_TREE_DEFAULT_TEXT   1024
+#endif  // D_PARSE_COMMONMARK_TREE_DEFAULT_TEXT
+
+// 2.7    The mdoc reader
+//------------------------------------------------------------------------------
+// 2.7.1
+// D_CFG_PARSE_MDOC_DEPTH_MAX
+//   brief: the most nodes an mdoc page may have open at once, the document
+// among them; a reader's own limit, d_parse_mdoc_reader_depth, may be lower.
+// mdoc(7) sets none; a page past it is reported and not read. 2 to 65535;
+// default 256.
+#ifndef D_CFG_PARSE_MDOC_DEPTH_MAX
+#   define D_CFG_PARSE_MDOC_DEPTH_MAX 256
+#endif  // D_CFG_PARSE_MDOC_DEPTH_MAX
+#if ( (D_CFG_PARSE_MDOC_DEPTH_MAX < 2) ||                                      \
+      (D_CFG_PARSE_MDOC_DEPTH_MAX > 65535) )
+#   error "D_CFG_PARSE_MDOC_DEPTH_MAX must be 2 to 65535"
+#endif
+
+// 2.7.2
+// D_PARSE_MDOC_CHUNK_BYTES
+//   brief: the bytes of the first chunk an mdoc reader takes from the heap;
+// each later chunk is twice the one before, or as large as one need.
+#ifndef D_PARSE_MDOC_CHUNK_BYTES
+#   define D_PARSE_MDOC_CHUNK_BYTES   16384
+#endif  // D_PARSE_MDOC_CHUNK_BYTES
+
+// 2.7.3
+// D_PARSE_MDOC_TREE_DEFAULT_NODES
+//   brief: the nodes a heap mdoc tree first holds, before it grows.
+#ifndef D_PARSE_MDOC_TREE_DEFAULT_NODES
+#   define D_PARSE_MDOC_TREE_DEFAULT_NODES  64
+#endif  // D_PARSE_MDOC_TREE_DEFAULT_NODES
+
+// 2.7.4
+// D_PARSE_MDOC_TREE_DEFAULT_TEXT
+//   brief: the bytes of text a heap mdoc tree first holds, before it grows.
+#ifndef D_PARSE_MDOC_TREE_DEFAULT_TEXT
+#   define D_PARSE_MDOC_TREE_DEFAULT_TEXT   1024
+#endif  // D_PARSE_MDOC_TREE_DEFAULT_TEXT
+
 
 //==============================================================================
 // 3.  DERIVED VALUES
@@ -792,6 +926,26 @@ TABLE OF CONTENTS
 #   define D_INTERNAL_PARSE_JSON_HEAP       0
 #endif
 
+// 3.1.17
+// D_INTERNAL_PARSE_COMMONMARK_HEAP
+//   brief: 1 when the CommonMark reader may allocate. Computed from
+// D_CFG_PARSE_COMMONMARK_HEAP; read by the commonmark/ sources.
+#if D_CFG_IS_ON(D_CFG_PARSE_COMMONMARK_HEAP)
+#   define D_INTERNAL_PARSE_COMMONMARK_HEAP 1
+#else
+#   define D_INTERNAL_PARSE_COMMONMARK_HEAP 0
+#endif
+
+// 3.1.18
+// D_INTERNAL_PARSE_MDOC_HEAP
+//   brief: 1 when the mdoc reader may allocate. Computed from
+// D_CFG_PARSE_MDOC_HEAP; read by the mdoc/ sources.
+#if D_CFG_IS_ON(D_CFG_PARSE_MDOC_HEAP)
+#   define D_INTERNAL_PARSE_MDOC_HEAP       1
+#else
+#   define D_INTERNAL_PARSE_MDOC_HEAP       0
+#endif
+
 // 3.2    Aggregate consequences
 //------------------------------------------------------------------------------
 // 3.2.1
@@ -800,12 +954,14 @@ TABLE OF CONTENTS
 // the source files need <stdlib.h> and storage.h's d_parse_grow is compiled.
 // Computed from the heap gates; read by diagnostic.c, machine.c, storage.h and
 // the expr/ sources so none has to re-derive the disjunction.
-#if ( (D_INTERNAL_PARSE_DIAG_HEAP == 1)    ||                                 \
-      (D_INTERNAL_PARSE_OP_SET_HEAP == 1)  ||                                 \
-      (D_INTERNAL_PARSE_POOL_HEAP == 1)    ||                                 \
-      (D_INTERNAL_PARSE_PROGRAM_HEAP == 1) ||                                 \
-      (D_INTERNAL_PARSE_EXPR_HEAP == 1)    ||                                 \
-      (D_INTERNAL_PARSE_JSON_HEAP == 1) )
+#if ( (D_INTERNAL_PARSE_DIAG_HEAP == 1)        ||                             \
+      (D_INTERNAL_PARSE_OP_SET_HEAP == 1)      ||                             \
+      (D_INTERNAL_PARSE_POOL_HEAP == 1)        ||                             \
+      (D_INTERNAL_PARSE_PROGRAM_HEAP == 1)     ||                             \
+      (D_INTERNAL_PARSE_EXPR_HEAP == 1)        ||                             \
+      (D_INTERNAL_PARSE_JSON_HEAP == 1)        ||                             \
+      (D_INTERNAL_PARSE_COMMONMARK_HEAP == 1)  ||                             \
+      (D_INTERNAL_PARSE_MDOC_HEAP == 1) )
 #   define D_INTERNAL_PARSE_HEAP            1
 #else
 #   define D_INTERNAL_PARSE_HEAP            0

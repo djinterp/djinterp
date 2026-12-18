@@ -90,9 +90,9 @@ d_internal_raw_at(
     const unsigned char byte = (unsigned char)_source->text[_offset];
 
     // a trigraph stands for one character and is three bytes wide
-    if ( (byte == '?')                              &&
-         ((_options & D_READER_OPT_TRIGRAPH) != 0u) &&
-         ((_offset + 2u) < _source->length)         &&
+    if ( (byte == '?')                               &&
+         ((_options & D_READER_OPT_TRIGRAPH) != 0u)  &&
+         ((_offset + 2u) < _source->length)          &&
          (_source->text[_offset + 1u] == '?') )
     {
         const int denoted =
@@ -270,8 +270,8 @@ d_source_utf8_decode(
 )
 {
     // parameter validation first
-    if ( (!_text)           ||
-         (_length == 0u)    ||
+    if ( (!_text)         ||
+         (_length == 0u)  ||
          (!_out_code_point) )
     {
         return 0u;
@@ -296,9 +296,9 @@ d_source_utf8_decode(
                                              &high);
 
     // an impossible lead, or a truncated or out-of-range second byte
-    if ( (need == 0u)       ||
-         (_length < need)   ||
-         (bytes[1] < low)   ||
+    if ( (need == 0u)      ||
+         (_length < need)  ||
+         (bytes[1] < low)  ||
          (bytes[1] > high) )
     {
         return 0u;
@@ -418,8 +418,8 @@ d_internal_plain_at(
 
     const char byte = _source->text[_offset];
 
-    return ( (byte != '\\') &&
-             (byte != '?')  &&
+    return ( (byte != '\\')  &&
+             (byte != '?')   &&
              (byte != '\r') );
 }
 
@@ -465,8 +465,8 @@ d_source_skip_bom(
 )
 {
     // parameter validation first
-    if ( (!_source)       ||
-         (!_source->text) ||
+    if ( (!_source)        ||
+         (!_source->text)  ||
          (_source->length < 3u) )
     {
         return false;
@@ -497,8 +497,8 @@ d_source_line_count(
 )
 {
     // parameter validation first
-    if ( (!_source)       ||
-         (!_source->text) ||
+    if ( (!_source)        ||
+         (!_source->text)  ||
          (_source->length == 0u) )
     {
         return 0u;
@@ -601,8 +601,8 @@ d_source_line_of(
 )
 {
     // parameter validation first
-    if ( (!_source)       ||
-         (!_source->text) ||
+    if ( (!_source)        ||
+         (!_source->text)  ||
          (_offset > _source->length) )
     {
         return 0u;
@@ -741,8 +741,8 @@ d_reader_peek_physical(
 )
 {
     // parameter validation first
-    if ( (!_reader)         ||
-         (!_reader->source) ||
+    if ( (!_reader)          ||
+         (!_reader->source)  ||
          (!_reader->source->text) )
     {
         return D_SOURCE_END;
@@ -774,8 +774,8 @@ d_reader_next_physical(
 )
 {
     // parameter validation first
-    if ( (!_reader)         ||
-         (!_reader->source) ||
+    if ( (!_reader)          ||
+         (!_reader->source)  ||
          (!_reader->source->text) )
     {
         return D_SOURCE_END;
@@ -886,8 +886,8 @@ d_reader_match(
 )
 {
     // parameter validation first
-    if ( (!_reader) ||
-         (!_text)   ||
+    if ( (!_reader)  ||
+         (!_text)    ||
          (!*_text) )
     {
         return false;

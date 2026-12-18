@@ -51,13 +51,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it; below C++23 it is empty.
+*   None: no knob of its own changes it. Below C++23 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/meta/stl/cpp_named23.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.27
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -230,11 +230,11 @@ D_NAMESPACE(concepts)
     // requirements with nothrow guarantees.
     template<typename T>
     concept nothrow_value_type =
-        ( nothrow_default_constructible<T> &&
-          nothrow_copy_constructible<T>    &&
-          nothrow_move_constructible<T>    &&
-          nothrow_copy_assignable<T>       &&
-          nothrow_move_assignable<T>       &&
+        ( nothrow_default_constructible<T>  &&
+          nothrow_copy_constructible<T>     &&
+          nothrow_move_constructible<T>     &&
+          nothrow_copy_assignable<T>        &&
+          nothrow_move_assignable<T>        &&
           nothrow_destructible<T> );
 
     //==========================================================================
@@ -379,8 +379,8 @@ template<typename T>
 struct is_implicit_lifetime
 {
     static constexpr bool value =
-        ( std::is_scalar_v<T>            ||
-          std::is_array_v<T>             ||
+        ( std::is_scalar_v<T>  ||
+          std::is_array_v<T>   ||
           std::is_trivially_copyable_v<T> );
 };
 #endif
@@ -725,8 +725,8 @@ D_NAMESPACE(concepts)
     // at compile time without attempting actual constant evaluation.
     template<typename I>
     concept constexpr_iterator =
-        ( legacy_iterator<I>          &&
-          std::semiregular<I>         &&
+        ( legacy_iterator<I>   &&
+          std::semiregular<I>  &&
           std::is_trivially_destructible_v<I> );
 
     // explicit_legacy_input_iterator
@@ -749,8 +749,8 @@ D_NAMESPACE(concepts)
     // test LegacyForwardIterator operations.
     template<typename I>
     concept explicit_legacy_forward_iterator =
-        ( explicit_legacy_input_iterator<I> &&
-          std::default_initializable<I>     &&
+        ( explicit_legacy_input_iterator<I>  &&
+          std::default_initializable<I>      &&
           requires(I _it)
           {
               { _it++ } -> std::convertible_to<const I&>;
@@ -777,8 +777,8 @@ D_NAMESPACE(concepts)
     // test LegacyRandomAccessIterator operations.
     template<typename I>
     concept explicit_legacy_random_access_iterator =
-        ( explicit_legacy_bidirectional_iterator<I> &&
-          std::totally_ordered<I>                   &&
+        ( explicit_legacy_bidirectional_iterator<I>  &&
+          std::totally_ordered<I>                    &&
           requires(I       _it,
                    const I _cit,
                    typename std::iterator_traits<I>::difference_type _n)
@@ -1268,10 +1268,10 @@ template<typename A>
 struct is_accessor_policy
 {
     static constexpr bool value =
-        ( internal::has_accessor_policy_ops<A>::value &&
-          std::is_copy_constructible_v<A>            &&
-          std::is_move_constructible_v<A>            &&
-          std::is_copy_assignable_v<A>               &&
+        ( internal::has_accessor_policy_ops<A>::value  &&
+          std::is_copy_constructible_v<A>              &&
+          std::is_move_constructible_v<A>              &&
+          std::is_copy_assignable_v<A>                 &&
           std::is_move_assignable_v<A> );
 };
 

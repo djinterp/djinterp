@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/modules/test/c/test_suite_limits_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.03
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 /*
@@ -70,10 +70,10 @@ d_tests_test_suite_limits_isolate_results(void);
 //------------------------------------------------------------------------------
 #ifdef DTEST_SPEC_MODE
 
-// d_tests_test_suite_limits_watchdog_rows
+// dj_internal_tests_test_suite_limits_watchdog_rows
 //   constant: the watchdog block's rows.
 static const struct dj_test_case_spec
-d_tests_test_suite_limits_watchdog_rows[] =
+dj_internal_tests_test_suite_limits_watchdog_rows[] =
 {
     D_TEST_CASE(d_tests_test_suite_limits_watchdog_ends,
                 "a test past its limit ends the run, named, with 3"),
@@ -81,10 +81,10 @@ d_tests_test_suite_limits_watchdog_rows[] =
                 "a test within its limit passes, and the watchdog is freed")
 };
 
-// d_tests_test_suite_limits_isolate_rows
+// dj_internal_tests_test_suite_limits_isolate_rows
 //   constant: the isolation block's rows.
 static const struct dj_test_case_spec
-d_tests_test_suite_limits_isolate_rows[] =
+dj_internal_tests_test_suite_limits_isolate_rows[] =
 {
     D_TEST_CASE(d_tests_test_suite_limits_isolate_kills,
                 "a child past its limit is killed, its test failed; on"),
@@ -94,33 +94,35 @@ d_tests_test_suite_limits_isolate_rows[] =
                 "a child's checks, notes and skips come back, and are told")
 };
 
-// d_tests_test_suite_limits_blocks
+// dj_internal_tests_test_suite_limits_blocks
 //   constant: the module's blocks.
-static const struct dj_test_block_spec d_tests_test_suite_limits_blocks[] =
+static const struct dj_test_block_spec
+dj_internal_tests_test_suite_limits_blocks[] =
 {
     { "watchdog",
       "ending a hung run",
-      d_tests_test_suite_limits_watchdog_rows,
-      sizeof(d_tests_test_suite_limits_watchdog_rows) /
-          sizeof(d_tests_test_suite_limits_watchdog_rows[0]),
+      dj_internal_tests_test_suite_limits_watchdog_rows,
+      sizeof(dj_internal_tests_test_suite_limits_watchdog_rows) /
+          sizeof(dj_internal_tests_test_suite_limits_watchdog_rows[0]),
       NULL, NULL, NULL, NULL },
     { "isolate",
       "a child process a test",
-      d_tests_test_suite_limits_isolate_rows,
-      sizeof(d_tests_test_suite_limits_isolate_rows) /
-          sizeof(d_tests_test_suite_limits_isolate_rows[0]),
+      dj_internal_tests_test_suite_limits_isolate_rows,
+      sizeof(dj_internal_tests_test_suite_limits_isolate_rows) /
+          sizeof(dj_internal_tests_test_suite_limits_isolate_rows[0]),
       NULL, NULL, NULL, NULL }
 };
 
-// d_tests_test_suite_limits_module
+// dj_internal_tests_test_suite_limits_module
 //   constant: the module spec.
-static const struct dj_test_module_spec d_tests_test_suite_limits_module =
+static const struct dj_test_module_spec
+dj_internal_tests_test_suite_limits_module =
 {
     "test_suite_limits",
     "modules/test/c: the watchdog and isolation",
-    d_tests_test_suite_limits_blocks,
-    sizeof(d_tests_test_suite_limits_blocks) /
-        sizeof(d_tests_test_suite_limits_blocks[0]),
+    dj_internal_tests_test_suite_limits_blocks,
+    sizeof(dj_internal_tests_test_suite_limits_blocks) /
+        sizeof(dj_internal_tests_test_suite_limits_blocks[0]),
     NULL,
     NULL
 };
@@ -131,7 +133,7 @@ D_STATIC_INLINE
 const struct dj_test_module_spec*
 d_tests_test_suite_limits_spec(void)
 {
-    return &d_tests_test_suite_limits_module;
+    return &dj_internal_tests_test_suite_limits_module;
 }
 
 #endif  // DTEST_SPEC_MODE

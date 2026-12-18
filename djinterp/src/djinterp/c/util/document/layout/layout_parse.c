@@ -11,7 +11,7 @@
 * path:      /src/djinterp/c/util/document/layout/layout_parse.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.11
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 #include "../../../../../../inc/djinterp/c/util/document/layout/layout_parse.h"  // corresponding header
@@ -386,6 +386,16 @@ d_internal_layout_closed(
 // 4.  INTERNAL: THE RULES
 //==============================================================================
 
+// forward declarations
+/**
+ * @brief parse_block: a keyword, an optional argument, attributes, and for a
+ *        construct an optional block.
+ *
+ * @param[in,out] _parser  the parse.
+ * @param[in,out] _parent  the branch it is appended to.
+ *
+ * @return 1, or 0 when the text does not parse or memory could not be had.
+ */
 static int32_t
 d_internal_layout_parse_block(
     struct dj_internal_layout_parser* _parser,
@@ -758,15 +768,6 @@ d_internal_layout_resolve(
                                   "'");
 }
 
-/**
- * @brief parse_block: a keyword, an optional argument, attributes, and for a
- *        construct an optional block.
- *
- * @param[in,out] _parser  the parse.
- * @param[in,out] _parent  the branch it is appended to.
- *
- * @return 1, or 0 when the text does not parse or memory could not be had.
- */
 static int32_t
 d_internal_layout_parse_block(
     struct dj_internal_layout_parser* _parser,
@@ -923,8 +924,8 @@ d_layout_grammar_op_for(
 {
     size_t i = 0u;
 
-    if ( (_grammar == NULL) ||
-         (_keyword == NULL) ||
+    if ( (_grammar == NULL)  ||
+         (_keyword == NULL)  ||
          (_op == NULL) )
     {
         return 0;
@@ -959,8 +960,8 @@ d_layout_grammar_leaf_kind_for(
 {
     size_t i = 0u;
 
-    if ( (_grammar == NULL) ||
-         (_keyword == NULL) ||
+    if ( (_grammar == NULL)  ||
+         (_keyword == NULL)  ||
          (_kind == NULL) )
     {
         return 0;

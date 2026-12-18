@@ -51,7 +51,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/selective.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -119,8 +119,7 @@ public:
           m_right  ()
     {}
 
-    D_NODISCARD
-    static
+    D_NODISCARD static
     DEither left(
         const L& _l
     )
@@ -131,8 +130,7 @@ public:
         return e;
     }
 
-    D_NODISCARD
-    static
+    D_NODISCARD static
     DEither right(
         const R& _r
     )

@@ -100,26 +100,26 @@ d_tests_ak_pax_names(void)
                                      &got,
                                      &layout,
                                      &status));
-    D_TESTS_AK_CHECK( (got != NULL)              &&
-                      (layout.entry_count == 3u) &&
+    D_TESTS_AK_CHECK( (got != NULL)               &&
+                      (layout.entry_count == 3u)  &&
                       (d_tests_ak_has(got,
                                       3u,
                                       path300,
                                       300u,
                                       "one",
-                                      3u))       &&
+                                      3u))        &&
                       (d_tests_ak_has(got,
                                       3u,
                                       comp120,
                                       120u,
                                       "two",
-                                      3u))       &&
+                                      3u))        &&
                       (d_tests_ak_has(got,
                                       3u,
                                       dir150,
                                       150u,
                                       NULL,
-                                      0u))       &&
+                                      0u))        &&
                       (got[2].is_directory) );
     D_TESTS_AK_CHECK( (d_archive_extract_entry(D_FORMAT_ID_TAR,
                                                tar,
@@ -128,8 +128,8 @@ d_tests_ak_pax_names(void)
                                                NULL,
                                                one,
                                                sizeof(one),
-                                               &n) == D_PACK_STATUS_OK) &&
-                      (n == 3u)                                         &&
+                                               &n) == D_PACK_STATUS_OK)  &&
+                      (n == 3u)                                          &&
                       (memcmp(one,
                               "two",
                               3) == 0) );
@@ -148,13 +148,13 @@ d_tests_ak_pax_names(void)
                             NULL,
                             &size,
                             &status);
-    D_TESTS_AK_CHECK( (tar != NULL)              &&
+    D_TESTS_AK_CHECK( (tar != NULL)               &&
                       (d_tests_ak_read(D_FORMAT_ID_TAR_GZ,
                                        tar,
                                        size,
                                        &got,
                                        &layout,
-                                       &status)) &&
+                                       &status))  &&
                       (d_tests_ak_has(got,
                                       3u,
                                       path300,
@@ -203,13 +203,13 @@ d_tests_ak_pax_times(void)
                             NULL,
                             &size,
                             &status);
-    D_TESTS_AK_CHECK( (tar != NULL)              &&
+    D_TESTS_AK_CHECK( (tar != NULL)               &&
                       (d_tests_ak_read(D_FORMAT_ID_TAR,
                                        tar,
                                        size,
                                        &got,
                                        &layout,
-                                       &status)) &&
+                                       &status))  &&
                       (layout.entry_count == 2u) );
 
     if (got != NULL)
@@ -269,9 +269,9 @@ d_tests_ak_pax_formats(void)
                               &opt,
                               &ustar_size,
                               &status);
-    D_TESTS_AK_CHECK( (pax != NULL)            &&
-                      (ustar != NULL)          &&
-                      (pax_size == ustar_size) &&
+    D_TESTS_AK_CHECK( (pax != NULL)             &&
+                      (ustar != NULL)           &&
+                      (pax_size == ustar_size)  &&
                       (memcmp(pax,
                               ustar,
                               pax_size) == 0) );

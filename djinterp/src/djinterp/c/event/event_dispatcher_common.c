@@ -198,9 +198,9 @@ d_event_queue_init_fixed(
 )
 {
     // the queue, and any storage it is given room in, are required
-    if ( (!_queue) ||
+    if ( (!_queue)             ||
          ( (!_slots) &&
-           (_capacity > 0u) ) ||
+           (_capacity > 0u) )  ||
          ( (!_bytes) &&
            (_bytes_size > 0u) ) )
     {
@@ -423,8 +423,8 @@ d_event_queue_enqueue(
         // where the overflow policy drops the oldest, drop it to make room,
         // unless it is in flight
         if ( (D_INTERNAL_EVENT_QUEUE_OVERFLOW ==
-              D_EVENT_QUEUE_OVERFLOW_DROP_OLDEST) &&
-             (_queue->count > 0u) &&
+              D_EVENT_QUEUE_OVERFLOW_DROP_OLDEST)  &&
+             (_queue->count > 0u)                  &&
              ((_queue->flags & D_INTERNAL_EVENT_QUEUE_FLAG_PROCESSING) == 0u) )
         {
             d_internal_event_queue_release_head(_queue);
@@ -486,8 +486,8 @@ d_event_queue_process(
     }
 
     // both are required, and a handler of this queue may not re-enter it
-    if ( (!_queue)    ||
-         (!_registry) ||
+    if ( (!_queue)     ||
+         (!_registry)  ||
          ((_queue->flags & D_INTERNAL_EVENT_QUEUE_FLAG_PROCESSING) != 0u) )
     {
         return 0u;
@@ -588,8 +588,8 @@ d_event_queue_payload(
 )
 {
     // no slot, or an empty payload: the empty view
-    if ( (!_queue) ||
-         (!_slot)  ||
+    if ( (!_queue)  ||
+         (!_slot)   ||
          (_slot->size == 0u) )
     {
         return d_event_payload_make(NULL,

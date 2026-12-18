@@ -78,29 +78,26 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/modules/test/cpp/test_handler.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.17
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.17
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  DECLARED HERE, DEFINED ELSEWHERE
-    --------------------------------
-    1.  DTestPrinter
-2.  A SESSION'S RESULT
+1.  A SESSION'S RESULT
     ------------------
     1.  DSessionVerdict
     2.  DSessionResult
-3.  THE HANDLER
+2.  THE HANDLER
     -----------
     1.  DTestHandler
-4.  SHORTHAND MACROS
+3.  SHORTHAND MACROS
     ----------------
     1.  D_TEST_ON
     2.  D_TEST_FIRE
@@ -132,25 +129,18 @@ TABLE OF CONTENTS
 NS_DJINTERP
 NS_TEST
 
-
-//==============================================================================
-// 1.  DECLARED HERE, DEFINED ELSEWHERE
-//==============================================================================
-
-// 1.1    DTestPrinter
-//------------------------------------------------------------------------------
-// DTestPrinter
-//   class: the printer, declared here and defined in test_printer.hpp. The
-// handler holds only a pointer to one, which it does not own, so declaring it
-// keeps the printer's includes out of every unit that uses DTestHandler.
+// forward declarations
+// DTestPrinter: the printer, defined in test_printer.hpp. The handler holds
+// only a pointer to one, which it does not own, so declaring it keeps the
+// printer's includes out of every unit that uses DTestHandler.
 class DTestPrinter;
 
 
 //==============================================================================
-// 2.  A SESSION'S RESULT
+// 1.  A SESSION'S RESULT
 //==============================================================================
 
-// 2.1    DSessionVerdict
+// 1.1    DSessionVerdict
 //------------------------------------------------------------------------------
 // DSessionVerdict
 //   enum: how a session came out, as DSessionResult::verdict() says. It tells
@@ -174,7 +164,7 @@ enum class DSessionVerdict
     failed
 };
 
-// 2.2    DSessionResult
+// 1.2    DSessionResult
 //------------------------------------------------------------------------------
 // DSessionResult
 //   struct: the session's counts as DTestHandler keeps them. result() gives
@@ -258,10 +248,10 @@ struct DSessionResult
 
 
 //==============================================================================
-// 3.  THE HANDLER
+// 2.  THE HANDLER
 //==============================================================================
 
-// 3.1    DTestHandler
+// 2.1    DTestHandler
 //------------------------------------------------------------------------------
 // DTestHandler
 //   class: the root of a DTest session. It owns one DEventDispatcher and the
@@ -1005,10 +995,10 @@ private:
 
 
 //==============================================================================
-// 4.  SHORTHAND MACROS
+// 3.  SHORTHAND MACROS
 //==============================================================================
 
-// 4.1    D_TEST_ON
+// 3.1    D_TEST_ON
 //------------------------------------------------------------------------------
 // D_TEST_ON
 //   macro: binds a listener: `_handler.on<Event>(_lambda)`, shorter at the
@@ -1016,7 +1006,7 @@ private:
 #define D_TEST_ON(_handler, Event, _lambda)                                  \
     (_handler).template on<Event>(_lambda)
 
-// 4.2    D_TEST_FIRE
+// 3.2    D_TEST_FIRE
 //------------------------------------------------------------------------------
 // D_TEST_FIRE
 //   macro: dispatches at once: `_handler.fire<Event>(...)`.
@@ -1024,7 +1014,7 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
 #define D_TEST_FIRE(_handler, Event, ...)                                    \
     (_handler).template fire<Event>(__VA_ARGS__)
 
-// 4.3    D_TEST_QUEUE
+// 3.3    D_TEST_QUEUE
 //------------------------------------------------------------------------------
 // D_TEST_QUEUE
 //   macro: queues for later: `_handler.queue<Event>(...)`.

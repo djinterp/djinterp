@@ -93,7 +93,7 @@ run_state_tests
 */
 bool run_state_tests()
 {
-    return ( test_state_reducing_basic()  &&
+    return ( test_state_reducing_basic()   &&
              test_state_mark_done()        &&
              test_state_reduced_wrapper()  &&
              test_state_reduced_move() );

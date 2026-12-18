@@ -336,8 +336,8 @@ d_tests_min_enum_map_merge(
                                                                 1)) &&
                        d_container_yes(d_min_enum_map_contains(dest,
                                                                2));
-        test_no_overlap = ( (result) &&
-                            (count_ok) &&
+        test_no_overlap = ( (result)    &&
+                            (count_ok)  &&
                             (has_both) );
     }
     else
@@ -430,13 +430,13 @@ d_tests_min_enum_map_merge(
                                                      false));
 
         test_sorted_after_merge = false;
-        if ( (result) &&
-             (dest->entries) &&
+        if ( (result)         &&
+             (dest->entries)  &&
              (dest->count == 4) )
         {
-            test_sorted_after_merge = (dest->entries[0].key == 10) &&
-                                      (dest->entries[1].key == 20) &&
-                                      (dest->entries[2].key == 30) &&
+            test_sorted_after_merge = (dest->entries[0].key == 10)  &&
+                                      (dest->entries[1].key == 20)  &&
+                                      (dest->entries[2].key == 30)  &&
                                       (dest->entries[3].key == 40);
         }
     }
@@ -529,29 +529,29 @@ d_tests_min_enum_map_entry_macros(
                         (e1.value == (void*)0x1234) );
 
     // test D_ENUM_ENTRY_STR
-    struct dj_enum_map_entry e2 = D_ENUM_ENTRY_STR(
-                                      D_TEST_COLOR_MIN_ENUM_MAP_GREEN,
-                                      "green");
+    struct dj_enum_map_entry e2 =
+        D_ENUM_ENTRY_STR(D_TEST_COLOR_MIN_ENUM_MAP_GREEN,
+                         "green");
     bool test_entry_str = ( (e2.key == D_TEST_COLOR_MIN_ENUM_MAP_GREEN) &&
                             (strcmp((char*)e2.value,
                                     "green") == 0) );
 
     // test D_ENUM_ENTRY_INT
-    struct dj_enum_map_entry e3 = D_ENUM_ENTRY_INT(
-                                      D_TEST_COLOR_MIN_ENUM_MAP_BLUE,
-                                      42);
+    struct dj_enum_map_entry e3 =
+        D_ENUM_ENTRY_INT(D_TEST_COLOR_MIN_ENUM_MAP_BLUE,
+                         42);
     bool test_entry_int = ( (e3.key == D_TEST_COLOR_MIN_ENUM_MAP_BLUE) &&
                             ((intptr_t)e3.value == 42) );
 
     // test D_ENUM_ENTRY_NULL
-    struct dj_enum_map_entry e4 = D_ENUM_ENTRY_NULL(
-                                      D_TEST_COLOR_MIN_ENUM_MAP_YELLOW);
+    struct dj_enum_map_entry e4 =
+        D_ENUM_ENTRY_NULL(D_TEST_COLOR_MIN_ENUM_MAP_YELLOW);
     bool test_entry_null = ( (e4.key == D_TEST_COLOR_MIN_ENUM_MAP_YELLOW) &&
                              (e4.value == NULL) );
 
     // test D_ENUM_ENTRY_SELF
-    struct dj_enum_map_entry e5 = D_ENUM_ENTRY_SELF(
-                                      D_TEST_COLOR_MIN_ENUM_MAP_PURPLE);
+    struct dj_enum_map_entry e5 =
+        D_ENUM_ENTRY_SELF(D_TEST_COLOR_MIN_ENUM_MAP_PURPLE);
     bool test_entry_self = ( (e5.key == D_TEST_COLOR_MIN_ENUM_MAP_PURPLE) &&
                              ((intptr_t)e5.value ==
                               D_TEST_COLOR_MIN_ENUM_MAP_PURPLE) );
@@ -626,8 +626,8 @@ d_tests_min_enum_map_ordering(
                            10,
                            val);
 
-        test_insert_order = ( (map->entries[0].key == 10) &&
-                              (map->entries[1].key == 20) &&
+        test_insert_order = ( (map->entries[0].key == 10)  &&
+                              (map->entries[1].key == 20)  &&
                               (map->entries[2].key == 30) );
     }
     else
@@ -668,8 +668,8 @@ d_tests_min_enum_map_ordering(
                            500,
                            val);
 
-        test_sparse_keys = ( (map->entries[0].key == 1)   &&
-                             (map->entries[1].key == 500) &&
+        test_sparse_keys = ( (map->entries[0].key == 1)    &&
+                             (map->entries[1].key == 500)  &&
                              (map->entries[2].key == 1000) );
     }
     else
@@ -693,8 +693,8 @@ d_tests_min_enum_map_ordering(
                            10,
                            val);
 
-        test_negative_keys = ( (map->entries[0].key == -10) &&
-                               (map->entries[1].key == 0)   &&
+        test_negative_keys = ( (map->entries[0].key == -10)  &&
+                               (map->entries[1].key == 0)    &&
                                (map->entries[2].key == 10) );
     }
     else
@@ -866,10 +866,10 @@ d_tests_min_enum_map_edge_cases(
                            0,
                            val);
 
-        test_extreme_keys = ( (d_min_enum_map_count(map) == 3) &&
+        test_extreme_keys = ( (d_min_enum_map_count(map) == 3)               &&
                               (d_container_yes(d_min_enum_map_contains(map,
                                                                        INT_MIN +
-                                                                       1))) &&
+                                                                       1)))  &&
                               (d_container_yes(d_min_enum_map_contains(
                                                    map,
                                                    INT_MAX))) );

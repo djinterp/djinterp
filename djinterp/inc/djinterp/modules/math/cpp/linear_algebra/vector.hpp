@@ -56,13 +56,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None of its own: it compiles at every level from ISO strict C++98.
+*   None: no knob of its own changes it. It compiles at every level from ISO
+* strict C++98.
 *
 *
 * path:      /inc/djinterp/modules/math/cpp/linear_algebra/vector.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.22
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -231,8 +232,8 @@ public:
         A0 _x,
         A1 _y,
         typename re_std::enable_if<
-            ( (N == 2) &&
-              internal::linalg_component<A0, Type>::value &&
+            ( (N == 2)                                     &&
+              internal::linalg_component<A0, Type>::value  &&
               internal::linalg_component<A1, Type>::value ),
         int>::type = 0
     ) D_NOEXCEPT
@@ -251,9 +252,9 @@ public:
         A1 _y,
         A2 _z,
         typename re_std::enable_if<
-            ( (N == 3) &&
-              internal::linalg_component<A0, Type>::value &&
-              internal::linalg_component<A1, Type>::value &&
+            ( (N == 3)                                     &&
+              internal::linalg_component<A0, Type>::value  &&
+              internal::linalg_component<A1, Type>::value  &&
               internal::linalg_component<A2, Type>::value ),
         int>::type = 0
     ) D_NOEXCEPT
@@ -275,10 +276,10 @@ public:
         A2 _z,
         A3 _w,
         typename re_std::enable_if<
-            ( (N == 4) &&
-              internal::linalg_component<A0, Type>::value &&
-              internal::linalg_component<A1, Type>::value &&
-              internal::linalg_component<A2, Type>::value &&
+            ( (N == 4)                                     &&
+              internal::linalg_component<A0, Type>::value  &&
+              internal::linalg_component<A1, Type>::value  &&
+              internal::linalg_component<A2, Type>::value  &&
               internal::linalg_component<A3, Type>::value ),
         int>::type = 0
     ) D_NOEXCEPT
@@ -295,8 +296,8 @@ public:
     // Type itself (C++11).
     template<typename... Args,
              typename re_std::enable_if<
-                 ( (sizeof...(Args) == N) &&
-                   (N > 4) &&
+                 ( (sizeof...(Args) == N)  &&
+                   (N > 4)                 &&
                    internal::all_components<Type, Args...>::value ),
                  int>::type = 0>
     D_CONSTEXPR_CPP14

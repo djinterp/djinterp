@@ -188,10 +188,10 @@ namespace
     {
         m::complex<Type> got;
 
-        return ( (m::expr_is_complex(_value)) &&
+        return ( (m::expr_is_complex(_value))       &&
                  (m::internal::expr_complex_type_of(_value.c_value()) ==
-                      d_tests_kind_of<Type>()) &&
-                 (m::expr_complex_to(_value, got)) &&
+                      d_tests_kind_of<Type>())      &&
+                 (m::expr_complex_to(_value, got))  &&
                  (d_tests_same_complex(got, _z)) );
     }
 
@@ -266,8 +266,8 @@ namespace
     {
         const m::value got = d_tests_value_of(_text, _bindings);
 
-        return ( (got.is_number()) &&
-                 (got.is_exact() == _want.is_exact()) &&
+        return ( (got.is_number())                     &&
+                 (got.is_exact() == _want.is_exact())  &&
                  (got == _want) );
     }
 
@@ -465,9 +465,9 @@ namespace
         d_tests_dense_in<long double>(rng, "long double");
 
         D_TESTS_EXPECT( (d_tests_dense_is(d_tests_value_of("exp2(1/3 + im)"),
-                                          exp2(cl(1.0L / 3.0L, 1.0L)))) &&
+                                          exp2(cl(1.0L / 3.0L, 1.0L))))  &&
                         (d_tests_dense_is(d_tests_value_of("log10(3 - 4im)"),
-                                          log10(cl(3.0L, -4.0L)))) &&
+                                          log10(cl(3.0L, -4.0L))))       &&
                         (d_tests_dense_is(d_tests_value_of("expm1(x + im)",
                                                            m::at("x",
                                                                  0.25f)),
@@ -501,12 +501,12 @@ namespace
             const dj_math_umax               bound =
                 static_cast<dj_math_umax>(ref.bound);
             const bool                       ok =
-                ( (m::expr_is_complex(got)) &&
+                ( (m::expr_is_complex(got))       &&
                   (m::internal::expr_complex_type_of(got.c_value()) ==
-                       D_MATH_VALUE_LONG_DOUBLE) &&
-                  (m::expr_complex_to(got, z)) &&
+                       D_MATH_VALUE_LONG_DOUBLE)  &&
+                  (m::expr_complex_to(got, z))    &&
                   (d_tests_steps(z.real(), d_tests_read(ref.re)) <=
-                       bound) &&
+                       bound)                     &&
                   (d_tests_steps(z.imag(), d_tests_read(ref.im)) <=
                        bound) );
 
@@ -548,9 +548,9 @@ namespace
         const m::expr_bindings     x    = m::at("x", m::value(_x));
         const m::expr_result<Type> real = d_tests_in<Type>(_text, x);
 
-        return ( (d_tests_dense_is(d_tests_value_of(_text, x), _want)) &&
-                 (d_tests_in_is(_text, _want, x)) &&
-                 (real.is_ok()) &&
+        return ( (d_tests_dense_is(d_tests_value_of(_text, x), _want))  &&
+                 (d_tests_in_is(_text, _want, x))                       &&
+                 (real.is_ok())                                         &&
                  (real.value() != real.value()) );
     }
 
@@ -571,8 +571,8 @@ namespace
             const double x = -std::fabs(rng.part<double>()) - 1.0e-300;
             const double w = -std::fabs(rng.part<double>()) - 1.0 - 1.0e-9;
 
-            good += ( ( (d_tests_beyond_in("log2(x)", x, log2(cd(x)))) &&
-                        (d_tests_beyond_in("log10(x)", x, log10(cd(x)))) &&
+            good += ( ( (d_tests_beyond_in("log2(x)", x, log2(cd(x))))    &&
+                        (d_tests_beyond_in("log10(x)", x, log10(cd(x))))  &&
                         (d_tests_beyond_in("log1p(x)", w, log1p(cd(w)))) )
                           ? 1 : 0 );
         }
@@ -591,12 +591,12 @@ namespace
         static_cast<void>(m::expr_real(l2).to(l2_re));
         static_cast<void>(m::expr_real(lt).to(lt_re));
 
-        D_TESTS_EXPECT( (d_tests_dense_is(l2, log2(cl(-8.0L)))) &&
-                        (l2_re == 3.0L) &&
-                        (d_tests_dense_is(lt, log10(cl(-1000.0L)))) &&
-                        (lt_re == 3.0L) &&
+        D_TESTS_EXPECT( (d_tests_dense_is(l2, log2(cl(-8.0L))))      &&
+                        (l2_re == 3.0L)                              &&
+                        (d_tests_dense_is(lt, log10(cl(-1000.0L))))  &&
+                        (lt_re == 3.0L)                              &&
                         (d_tests_dense_is(d_tests_value_of("log1p(-3)"),
-                                          log1p(cl(-3.0L)))) &&
+                                          log1p(cl(-3.0L))))         &&
                         (d_tests_dense_is(d_tests_value_of("log10(-1/3)"),
                                           log10(cl(-1.0L / 3.0L)))),
                         "of exact arguments, long double's: log2(-8) and "
@@ -609,15 +609,15 @@ namespace
         const m::value at1 = d_tests_value_of("log1p(x)", m::at("x", -1.0));
         const m::value atn = d_tests_value_of("log10(x)", m::at("x", nan));
 
-        D_TESTS_EXPECT( (at0.kind() == D_MATH_VALUE_DOUBLE) &&
-                        (at0 == m::value(-inf)) &&
-                        (at1.kind() == D_MATH_VALUE_DOUBLE) &&
-                        (at1 == m::value(-inf)) &&
-                        (atn.kind() == D_MATH_VALUE_DOUBLE) &&
+        D_TESTS_EXPECT( (at0.kind() == D_MATH_VALUE_DOUBLE)          &&
+                        (at0 == m::value(-inf))                      &&
+                        (at1.kind() == D_MATH_VALUE_DOUBLE)          &&
+                        (at1 == m::value(-inf))                      &&
+                        (atn.kind() == D_MATH_VALUE_DOUBLE)          &&
                         (d_tests_is_error(d_tests_value_of("log2(0)"),
-                                          D_MATH_VALUE_ERROR_POLE)) &&
+                                          D_MATH_VALUE_ERROR_POLE))  &&
                         (d_tests_is_error(d_tests_value_of("log10(0)"),
-                                          D_MATH_VALUE_ERROR_POLE)) &&
+                                          D_MATH_VALUE_ERROR_POLE))  &&
                         (d_tests_is_error(d_tests_value_of("log1p(-1)"),
                                           D_MATH_VALUE_ERROR_POLE)),
                         "the domain's edges real: log2(-0.0) -inf, log1p(-1.0) "
@@ -625,8 +625,8 @@ namespace
                         "log1p(-1) poles");
         D_TESTS_EXPECT( (d_tests_dense_is(d_tests_value_of("log2(x)",
                                                            m::at("x", -inf)),
-                                          log2(cd(-inf)))) &&
-                        (std::isinf(log2(cd(-inf)).real())) &&
+                                          log2(cd(-inf))))   &&
+                        (std::isinf(log2(cd(-inf)).real()))  &&
                         (d_tests_dense_is(d_tests_value_of("log1p(x)",
                                                            m::at("x", -inf)),
                                           log1p(cd(-inf)))),
@@ -669,11 +669,11 @@ namespace
                                       D_MATH_VALUE_ERROR_DOMAIN)) );
         }
 
-        D_TESTS_EXPECT( (all) &&
+        D_TESTS_EXPECT( (all)                                          &&
                         (d_tests_is_error(d_tests_value_of("log2(x)",
                                                            m::at("x", -0.5),
                                                            real),
-                                          D_MATH_VALUE_ERROR_DOMAIN)) &&
+                                          D_MATH_VALUE_ERROR_DOMAIN))  &&
                         (d_tests_is_error(d_tests_value_of("log1p(x)",
                                                            m::at("x", -3.0f),
                                                            real),
@@ -688,11 +688,11 @@ namespace
                                               m::expr_bindings(), real);
         const m::value its = d_tests_value_of("log1p(-1/2)");
 
-        D_TESTS_EXPECT( (two.is_exact()) &&
-                        (two == m::value(3)) &&
-                        (one.is_number()) &&
-                        (!m::expr_is_complex(one)) &&
-                        (one == its) &&
+        D_TESTS_EXPECT( (two.is_exact())            &&
+                        (two == m::value(3))        &&
+                        (one.is_number())           &&
+                        (!m::expr_is_complex(one))  &&
+                        (one == its)                &&
                         (m::expr_is_complex(d_tests_value_of("exp2(im)",
                                                              m::expr_bindings(),
                                                              real))),
@@ -716,25 +716,25 @@ namespace
         typedef m::complex<double>      cd;
         typedef m::complex<long double> cl;
 
-        D_TESTS_EXPECT( (d_tests_in_is("log2(8)", cd(3.0))) &&
+        D_TESTS_EXPECT( (d_tests_in_is("log2(8)", cd(3.0)))  &&
                         (d_tests_in_is("exp2(x)",
                                        cf(d_tests_stored(d_math_exp2(0.5f))),
-                                       m::at("x", 0.5))) &&
+                                       m::at("x", 0.5)))     &&
                         (d_tests_in_is("log1p(x)",
                                        cl(d_tests_stored(
                                            d_math_log1p(-0.25L))),
-                                       m::at("x", -0.25))) &&
+                                       m::at("x", -0.25)))   &&
                         (d_tests_in_is("expm1(-0.0)", cd(-0.0))),
                         "a real term's value its real type's bits, plus "
                         "+0i, -0 kept");
-        D_TESTS_EXPECT( (d_tests_in_is("log2(-8)", log2(cd(-8.0)))) &&
+        D_TESTS_EXPECT( (d_tests_in_is("log2(-8)", log2(cd(-8.0))))  &&
                         (d_tests_in_is("log10(x)", log10(cf(-0.5f)),
-                                       m::at("x", -0.5))) &&
+                                       m::at("x", -0.5)))            &&
                         (d_tests_in_is("log1p(-2)", log1p(cl(-2.0L)))),
                         "a real term beyond the domain: the face's at x + 0i, "
                         "its NaN of a real argument not taken");
-        D_TESTS_EXPECT( (d_tests_in_is("exp2(3 + 4im)", exp2(cd(3.0, 4.0)))) &&
-                        (d_tests_in_is("log2(2im)", log2(cf(0.0f, 2.0f)))) &&
+        D_TESTS_EXPECT( (d_tests_in_is("exp2(3 + 4im)", exp2(cd(3.0, 4.0))))  &&
+                        (d_tests_in_is("log2(2im)", log2(cf(0.0f, 2.0f))))    &&
                         (d_tests_in_is("expm1(im) - log1p(-im)",
                                        expm1(cl(0.0L, 1.0L)) -
                                            log1p(cl(0.0L, -1.0L)))),
@@ -762,16 +762,16 @@ namespace
         {
             const m::value got = d_tests_value_of(texts[k]);
 
-            dense = ( (dense) &&
-                      (m::expr_is_complex(got)) &&
+            dense = ( (dense)                    &&
+                      (m::expr_is_complex(got))  &&
                       (!got.is_exact()) );
         }
 
-        D_TESTS_EXPECT( (dense) &&
-                        (d_tests_valued("log2(8)", m::value(3))) &&
-                        (d_tests_valued("log10(100)", m::value(2))) &&
-                        (d_tests_valued("exp2(3)", m::value(8))) &&
-                        (d_tests_valued("log1p(0)", m::value(0))) &&
+        D_TESTS_EXPECT( (dense)                                      &&
+                        (d_tests_valued("log2(8)", m::value(3)))     &&
+                        (d_tests_valued("log10(100)", m::value(2)))  &&
+                        (d_tests_valued("exp2(3)", m::value(8)))     &&
+                        (d_tests_valued("log1p(0)", m::value(0)))    &&
                         (d_tests_valued("expm1(0)", m::value(0))),
                         "the five of a complex argument dense, none a "
                         "Gaussian rational (S337); their exact real values "
@@ -796,13 +796,12 @@ namespace
 
         for (std::size_t k = 0; k < 8; ++k)
         {
-            const m::expr_result<m::value> folded =
-                d_tests_folded(texts[k], x);
+            const m::expr_result<m::value> folded = d_tests_folded(texts[k], x);
             const m::expr_result<cd>       typed  =
                 d_tests_in<cd>(texts[k], x);
 
-            none = ( (none) &&
-                     (folded.is_ok()) &&
+            none = ( (none)            &&
+                     (folded.is_ok())  &&
                      (typed.is_ok()) );
         }
 

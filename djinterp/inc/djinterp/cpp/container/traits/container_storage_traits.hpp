@@ -77,13 +77,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_ knob changes it; below C++17 it is empty.
+*   None: no knob of its own changes it. Below C++17 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/container/traits/container_storage_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -144,8 +144,8 @@ NS_DJINTERP
 template<typename Type>
 struct has_static_storage_signal
     : std::integral_constant<bool,
-          ( (std::extent<clean_t<Type>>::value != 0)  ||
-            has_constexpr_extent<clean_t<Type>>::value ||
+          ( (std::extent<clean_t<Type>>::value != 0)    ||
+            has_constexpr_extent<clean_t<Type>>::value  ||
             has_tuple_size<clean_t<Type>>::value )>
 {};
 

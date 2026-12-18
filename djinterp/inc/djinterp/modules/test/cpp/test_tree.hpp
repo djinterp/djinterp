@@ -65,13 +65,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no D_CFG_* knob reaches this header.
+*   None: no knob of its own changes it.
 *
 *
 * path:      /inc/djinterp/modules/test/cpp/test_tree.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.17
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.15
 *******************************************************************************/
 
 /*
@@ -503,8 +503,8 @@ public:
      */
     bool all_passed() const
     {
-        return ( (count_by_status(DTestStatus::failed)  == 0) &&
-                 (count_by_status(DTestStatus::pending) == 0) &&
+        return ( (count_by_status(DTestStatus::failed)  == 0)  &&
+                 (count_by_status(DTestStatus::pending) == 0)  &&
                  (count_by_status(DTestStatus::error)   == 0) );
     }
 
