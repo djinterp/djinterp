@@ -8,16 +8,17 @@
 # upstream; a reflog a branch began again in; a work tree holding every kind
 # of change status reports - staged, changed, gone, a type changed, a
 # conflict, intent to add, skip-worktree, untracked and ignored files and
-# directories, names that need quotes, \r\n endings and attributes over
-# them; a linked work tree; a submodule; a bare clone; and a repository of
-# SHA-256 names. Of each, test_dgit --oracle answers as git's commands do,
-# and the answers must be git's own: rev-parse, rev-parse --short, rev-list
-# with its ranges, paths and --first-parent, merge-base --all, cat-file over
-# every object, ls-files -s, ls-tree, status --porcelain in each mode,
-# check-ignore -v, check-attr -a, config --list --show-scope, for-each-ref,
-# and config -f over random files. The repository this runs in is read too,
-# when it is one. Then dawk -x git and git_ignore.awk, git_survey.awk and
-# git_changelog.awk, over the same repositories.
+# directories, names that need quotes (on Windows, a space alone), \r\n
+# endings and attributes over them; a linked work tree; a submodule; a bare
+# clone; and a repository of SHA-256 names. Of each, test_dgit --oracle
+# answers as git's commands do, and the answers must be git's own:
+# rev-parse, rev-parse --short, rev-list with its ranges, paths and
+# --first-parent, merge-base --all, cat-file over every object, ls-files -s,
+# ls-tree, status --porcelain in each mode, check-ignore -v, check-attr -a,
+# config --list --show-scope, for-each-ref, and config -f over random files.
+# The repository this runs in is read too, when it is one. Then dawk -x git
+# and git_ignore.awk, git_survey.awk and git_changelog.awk, over the same
+# repositories.
 #   Without git, nothing is compared, and the suite passes saying so; with
 # no dawk - "none" in its place, as CMake's suite runs it - only dgit is.
 # dgit reads @{n} as git 2.45 and later do; before 2.45, git read it
@@ -325,9 +326,18 @@ printf 'gone\n' > gone.c
 printf 'staged\n' > staged.c
 printf 'type\n' > type.c
 printf 'x\n' > 'sp ace.c'
-printf 'x\n' > "$(printf 'tab\there.c')"
-printf 'x\n' > "$(printf '\303\244.c')"
-printf 'x\n' > 'q"uote.c'
+# a tab and a quote no Windows file name can hold, and a name's UTF-8 bytes
+# reach the file system there through a code page, so git and dgit would read
+# other names than these: on Windows, only the space is made
+case $(uname -s 2> /dev/null) in
+    MINGW*|MSYS*|CYGWIN*)
+        ;;
+    *)
+        printf 'x\n' > "$(printf 'tab\there.c')"
+        printf 'x\n' > "$(printf '\303\244.c')"
+        printf 'x\n' > 'q"uote.c'
+        ;;
+esac
 printf 'a\r\nb\r\n' > dos.crlf
 printf 'bin\0ary\n' > data.bin
 printf 'm\n' > x.m
