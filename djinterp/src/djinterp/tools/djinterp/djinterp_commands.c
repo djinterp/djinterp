@@ -40,7 +40,7 @@
 * path:      /src/djinterp/tools/djinterp/djinterp_commands.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.16
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 #include "./djinterp_commands.h"  // corresponding header
 // std
@@ -3025,8 +3025,8 @@ d_djinterp_program_make(
                                 d_internal_djinterp_help_json,
                                 NULL);
 
-    return ( (d_internal_djinterp_core()) &&
-             (d_internal_djinterp_djins()) &&
-             (d_internal_djinterp_commands(_program)) &&
+    return ( (d_internal_djinterp_core())              &&
+             (d_internal_djinterp_djins())             &&
+             (d_internal_djinterp_commands(_program))  &&
              (d_internal_djinterp_routes(_program)) );
 }
