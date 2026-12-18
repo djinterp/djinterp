@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/c/log/log_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 #include "./log_tests.h"  // corresponding header
 
@@ -2081,7 +2081,13 @@ d_tests_log_below(
     struct dj_test_suite* _suite
 )
 {
-    const struct dj_msg_code* bad = NULL;
+    const struct dj_msg_code* bad             = NULL;
+    // the grades, held as int32_t before they meet D_MSG_GRADE's: MSVC 19.44
+    // warns (C5287) on an operator between two enumerations' constants, even
+    // where one is cast to int
+    const int32_t             container_empty = d_log_grade_container_empty;
+    const int32_t             ostream_failed  = d_log_grade_ostream_failed;
+    const int32_t             ostream_closed  = d_log_grade_ostream_closed;
 
     (void)d_test_suite_test(_suite,
                             "the tables below the log");
@@ -2117,7 +2123,7 @@ d_tests_log_below(
                                  9u,
                                  (int32_t)D_CONTAINER_STATUS_OK) == NULL);
     D_TEST_CHECK(_suite,
-                 d_log_grade_container_empty == (int32_t)D_MSG_GRADE_SOFT);
+                 container_empty == D_MSG_GRADE_SOFT);
 
     // the stream: dj_ostream_status's numbers, OK without a row
     D_TEST_CHECK(_suite,
@@ -2141,10 +2147,8 @@ d_tests_log_below(
                                     7u,
                                     (int32_t)D_OSTREAM_OK) == NULL) ));
     D_TEST_CHECK(_suite,
-                 ( (d_log_grade_ostream_failed ==
-                    (int32_t)D_MSG_GRADE_FAILED) &&
-                   (d_log_grade_ostream_closed ==
-                    (int32_t)D_MSG_GRADE_REJECTED) ));
+                 ( (ostream_failed == D_MSG_GRADE_FAILED) &&
+                   (ostream_closed == D_MSG_GRADE_REJECTED) ));
 
     // compress and archive: dj_pack_status's numbers, both kinds
     D_TEST_CHECK(_suite,
