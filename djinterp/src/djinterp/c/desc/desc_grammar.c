@@ -111,8 +111,8 @@ d_internal_desc_refuse(
 )
 {
     // the first reason refused is the one kept
-    if ( !_c->failed &&
-         (_c->why != NULL) &&
+    if ( !_c->failed        &&
+         (_c->why != NULL)  &&
          (_c->why_capacity != 0u) )
     {
         snprintf(_c->why,
@@ -384,8 +384,8 @@ d_internal_desc_piece(
     }
 
     // else a word, up to a space
-    while ( (_at < _size) &&
-            (_text[_at] != ' ') &&
+    while ( (_at < _size)        &&
+            (_text[_at] != ' ')  &&
             (_text[_at] != '\t') )
     {
         ++_at;
@@ -414,8 +414,8 @@ d_internal_desc_lit(
     char                   lower[64] = { 0 };
 
     // a quoted word: its quotes left out
-    if ( (_size >= 2u) &&
-         (_text[0] == '"') &&
+    if ( (_size >= 2u)      &&
+         (_text[0] == '"')  &&
          (_text[_size - 1] == '"') )
     {
         ++_text;
@@ -447,8 +447,8 @@ d_internal_desc_lit(
     }
 
     // a bare "a" is the article, in a language whose pack chooses one
-    if ( (_size == 1u) &&
-         (lower[0] == 'a') &&
+    if ( (_size == 1u)      &&
+         (lower[0] == 'a')  &&
          (_c->session->language->article != NULL) )
     {
         e->type = D_DESC_ELEM_ART;
@@ -529,8 +529,8 @@ d_internal_desc_spec_head(
     }
 
     // a capital: a category by its name
-    if ( (_n != 0u) &&
-         (_text[0] >= 'A') &&
+    if ( (_n != 0u)         &&
+         (_text[0] >= 'A')  &&
          (_text[0] <= 'Z') )
     {
         const int id = d_desc_grammar_category(_c->session,
@@ -696,8 +696,8 @@ d_internal_desc_spec(
 
     // the head, up to a dot or @
     for (n = 0;
-         (n < _size) &&
-         (_text[n] != '.') &&
+         (n < _size)        &&
+         (_text[n] != '.')  &&
          (_text[n] != '@');
          ++n)
     {
@@ -728,8 +728,8 @@ d_internal_desc_spec(
 
         // a mode, up to the next dot or @
         for (n = i + 1u;
-             (n < _size) &&
-             (_text[n] != '.') &&
+             (n < _size)        &&
+             (_text[n] != '.')  &&
              (_text[n] != '@');
              ++n)
         {
@@ -790,8 +790,8 @@ d_internal_desc_agree_braces(
     struct dj_desc_elem* e = d_internal_desc_elem(_c);
 
     // an '@' before the '|' leaves no second form
-    if ( (e == NULL) ||
-         (_at < _bar) ||
+    if ( (e == NULL)   ||
+         (_at < _bar)  ||
          (memchr(_bar + 1,
                  '|',
                  (size_t)(_at - _bar - 1)) != NULL) )
@@ -1112,8 +1112,8 @@ d_internal_desc_slot_braces(
             e->slot = 0;
         }
     }
-    else if ( (n == 2u) &&
-              (s == 4u) &&
+    else if ( (n == 2u)  &&
+              (s == 4u)  &&
               (memcmp(_text + words[0][0],
                       "many",
                       4) == 0) )
@@ -1128,11 +1128,11 @@ d_internal_desc_slot_braces(
               ( ( (s == 4u) &&
                   (memcmp(_text + words[0][0],
                           "list",
-                          4) == 0) ) ||
+                          4) == 0) )  ||
                 ( (s == 5u) &&
                   (memcmp(_text + words[0][0],
                           "list1",
-                          5) == 0) ) ||
+                          5) == 0) )  ||
                 ( (s == 4u) &&
                   (memcmp(_text + words[0][0],
                           "join",
@@ -1424,9 +1424,9 @@ d_internal_desc_split(
     // the line's ":", with a space after it
     for (colon = 0; colon + 1u < _size; ++colon)
     {
-        if ( (_line[colon] == ':') &&
+        if ( (_line[colon] == ':')        &&
              ((colon == 0u) ||
-              (_line[colon - 1] == ' ')) &&
+              (_line[colon - 1] == ' '))  &&
              ((_line[colon + 1] == ' ') ||
               (_line[colon + 1] == '\t')) )
         {
@@ -1470,9 +1470,9 @@ d_internal_desc_spelled(
 )
 {
     // an empty name, or one whose first letter is not one of _first
-    if ( (_size == 0u) ||
+    if ( (_size == 0u)               ||
          (strchr(_first,
-                 _text[0]) == NULL) ||
+                 _text[0]) == NULL)  ||
          (_text[0] == '\0') )
     {
         return 0;
@@ -1823,9 +1823,9 @@ d_internal_desc_meaning(
     {
         _x->lead = (uint8_t)m->symbol;
     }
-    else if ( (m->kind == D_DESC_TERM_LIST) &&
-              (m->count >= 2u) &&
-              (m->items[1]->kind == D_DESC_TERM_SLOT) &&
+    else if ( (m->kind == D_DESC_TERM_LIST)            &&
+              (m->count >= 2u)                         &&
+              (m->items[1]->kind == D_DESC_TERM_SLOT)  &&
               !(m->items[1]->flags & D_DESC_TERM_FLAG_SPLICE) )
     {
         _x->lead = (uint8_t)m->items[1]->symbol;
@@ -1982,8 +1982,8 @@ d_internal_desc_category_bit(
 )
 {
     // a slot, list or run of a category: its bit
-    if ( ( (_e->type == D_DESC_ELEM_SLOT) ||
-           (_e->type == D_DESC_ELEM_LIST) ||
+    if ( ( (_e->type == D_DESC_ELEM_SLOT)  ||
+           (_e->type == D_DESC_ELEM_LIST)  ||
            (_e->type == D_DESC_ELEM_MANY) ) &&
          (_e->take & D_DESC_TAKE_CATEGORY) )
     {
@@ -2140,8 +2140,8 @@ d_internal_desc_empties(
             ones   = 0u;
 
             // one of a category not found yet that may read none
-            if ( (g->constructions[i].use != D_DESC_USE_SAY) &&
-                 !(*_empty & ((uint64_t)1 << g->constructions[i].category)) &&
+            if ( (g->constructions[i].use != D_DESC_USE_SAY)                 &&
+                 !(*_empty & ((uint64_t)1 << g->constructions[i].category))  &&
                  d_internal_desc_walk(g,
                                       &g->constructions[i],
                                       *_empty,
@@ -2346,8 +2346,8 @@ d_internal_desc_terminal_want(
     dj_desc_features want = _e->want;
 
     // only an agreeing verb slot wants more than it says
-    if ( (_e->type != D_DESC_ELEM_SLOT) ||
-         (_e->take != D_DESC_TAKE_VERB) ||
+    if ( (_e->type != D_DESC_ELEM_SLOT)  ||
+         (_e->take != D_DESC_TAKE_VERB)  ||
          (_e->agree == 0u) )
     {
         return want;
@@ -2434,8 +2434,8 @@ d_desc_terminal_name(
 
     // a word slot: what it takes, by name
     for (k = 0;
-         (_e->type == D_DESC_ELEM_SLOT) &&
-         (dj_internal_desc_takes[k].name != NULL) &&
+         (_e->type == D_DESC_ELEM_SLOT)            &&
+         (dj_internal_desc_takes[k].name != NULL)  &&
          (dj_internal_desc_takes[k].take != _e->take);
          ++k)
     {
@@ -3053,8 +3053,8 @@ d_internal_desc_expect_name(
                       (_text[i] <= 'z') ) ||
                     ( (i != 0u) &&
                       ( ( (_text[i] >= '0') &&
-                          (_text[i] <= '9') ) ||
-                        (_text[i] == '.') ||
+                          (_text[i] <= '9') )  ||
+                        (_text[i] == '.')      ||
                         (_text[i] == '-') ) ) ) )
             {
                 return 0;
@@ -3073,8 +3073,8 @@ d_internal_desc_expect_name(
     if ( (d_internal_desc_pattern(&piece,
                                   _text,
                                   _size,
-                                  0) == 0) &&
-         (g->elem_count > elems) &&
+                                  0) == 0)  &&
+         (g->elem_count > elems)            &&
          (d_desc_piece_end(g,
                            elems) == g->elem_count) )
     {
@@ -3128,16 +3128,16 @@ d_internal_desc_expect_word(
     e.type = D_DESC_ELEM_LIT;
 
     // a word slot or lemma in braces
-    if ( (_size >= 2u) &&
-         (_text[0] == '{') &&
+    if ( (_size >= 2u)      &&
+         (_text[0] == '{')  &&
          (_text[_size - 1] == '}') )
     {
         e.type = D_DESC_ELEM_SLOT;
 
         // no spec, a category, or a spec that is no terminal
-        if ( (_size == 2u) ||
+        if ( (_size == 2u)          ||
              ( (_text[1] >= 'A') &&
-               (_text[1] <= 'Z') ) ||
+               (_text[1] <= 'Z') )  ||
              (d_internal_desc_spec(_c,
                                    _text + 1,
                                    _size - 2u,
@@ -3155,8 +3155,8 @@ d_internal_desc_expect_word(
     else
     {
         // a quoted word: its quotes left out
-        if ( (_size >= 2u) &&
-             (_text[0] == '"') &&
+        if ( (_size >= 2u)      &&
+             (_text[0] == '"')  &&
              (_text[_size - 1] == '"') )
         {
             ++_text;
@@ -3164,9 +3164,9 @@ d_internal_desc_expect_word(
         }
 
         // an empty word, one too long, or a piece
-        if ( (_size == 0u) ||
-             (_size >= sizeof(name)) ||
-             (_text[0] == '[') ||
+        if ( (_size == 0u)            ||
+             (_size >= sizeof(name))  ||
+             (_text[0] == '[')        ||
              (_text[0] == '{') )
         {
             d_internal_desc_refuse(_c,
@@ -3307,19 +3307,19 @@ d_internal_desc_expect(
     }
 
     // not expect A B|shift on WORD...
-    if ( (x.first == 0u) ||
+    if ( (x.first == 0u)                       ||
          ( (x.second == 0u) &&
            ( (n != 5u) ||
              (memcmp(_line + start,
                      "shift",
-                     5) != 0) ) ) ||
+                     5) != 0) ) )              ||
          (d_internal_desc_item(_line,
                                _size,
                                &at,
-                               &start) != 2u) ||
+                               &start) != 2u)  ||
          (memcmp(_line + start,
                  "on",
-                 2) != 0) ||
+                 2) != 0)                      ||
          (at >= _size) )
     {
         d_internal_desc_refuse(_c,
@@ -3492,8 +3492,8 @@ d_internal_desc_adjunct_word(
 
         // a byte that is no small letter, hyphen or UTF-8
         if ( !( (c >= 'a') &&
-                (c <= 'z') ) &&
-             (c != '-') &&
+                (c <= 'z') )  &&
+             (c != '-')       &&
              (c < 0x80u) )
         {
             return 0;
@@ -3649,10 +3649,10 @@ d_internal_desc_adjunct(
                                       &start)) != 0u )
     {
         // passive, first: the line is a passive's (DS32 A)
-        if ( (items == 0u) &&
-             !passive &&
-             !costed &&
-             (n == 7u) &&
+        if ( (items == 0u)  &&
+             !passive       &&
+             !costed        &&
+             (n == 7u)      &&
              (memcmp(_line + start,
                      "passive",
                      7) == 0) )
@@ -3662,8 +3662,8 @@ d_internal_desc_adjunct(
             continue;
         }
 
-        if ( (items == 0u) &&
-             (n > 5u) &&
+        if ( (items == 0u)  &&
+             (n > 5u)       &&
              (memcmp(_line + start,
                      "cost=",
                      5) == 0) )
@@ -3673,8 +3673,8 @@ d_internal_desc_adjunct(
 
             for (size_t i = start + 5u; i < start + n; ++i)
             {
-                cost = ( (_line[i] >= '0') &&
-                         (_line[i] <= '9') &&
+                cost = ( (_line[i] >= '0')  &&
+                         (_line[i] <= '9')  &&
                          (cost <= 25u) ) ? cost * 10u +
                                            (unsigned)(_line[i] - '0')
                                          : 256u;
@@ -3818,8 +3818,8 @@ d_internal_desc_uncomment(
     {
         if (*_state & D_INTERNAL_DESC_IN_QUOTE)
         {
-            if ( (_text[i] == '\\') &&
-                 (i + 1u < _to) &&
+            if ( (_text[i] == '\\')  &&
+                 (i + 1u < _to)      &&
                  (*_state & D_INTERNAL_DESC_IN_MEANING) )
             {
                 ++i;
@@ -3833,14 +3833,14 @@ d_internal_desc_uncomment(
         {
             *_state |= D_INTERNAL_DESC_IN_QUOTE;
         }
-        else if ( (_text[i] == '=') &&
-                  (i + 1u < _to) &&
+        else if ( (_text[i] == '=')  &&
+                  (i + 1u < _to)     &&
                   (_text[i + 1] == '>') )
         {
             *_state |= D_INTERNAL_DESC_IN_MEANING;
         }
-        else if ( (_text[i] == '#') &&
-                  (i > _from) &&
+        else if ( (_text[i] == '#')  &&
+                  (i > _from)        &&
                   ((_text[i - 1] == ' ') ||
                    (_text[i - 1] == '\t')) )
         {
@@ -3904,8 +3904,8 @@ d_internal_desc_logical(
     // the spaces before its first word
     for (first = _at;
          (first < end) &&
-         ((_text[first] == ' ') ||
-          (_text[first] == '\t') ||
+         ((_text[first] == ' ')   ||
+          (_text[first] == '\t')  ||
           (_text[first] == '\r'));
          ++first)
     {
@@ -3929,8 +3929,8 @@ d_internal_desc_logical(
                                           _capacity) == 0);
 
     // a construction's line goes on into each indented line
-    while ( (*_kind == D_INTERNAL_DESC_LINE_SAYS) &&
-            (end + 1u < _size) &&
+    while ( (*_kind == D_INTERNAL_DESC_LINE_SAYS)  &&
+            (end + 1u < _size)                     &&
             ((_text[end + 1] == ' ') ||
              (_text[end + 1] == '\t')) )
     {
@@ -3945,16 +3945,16 @@ d_internal_desc_logical(
         // the spaces before its first word
         for (first = end + 1u;
              (first < next) &&
-             ((_text[first] == ' ') ||
-              (_text[first] == '\t') ||
+             ((_text[first] == ' ')   ||
+              (_text[first] == '\t')  ||
               (_text[first] == '\r'));
              ++first)
         {
         }
 
         // one with words: joined with a space, if it fits
-        if ( (first < next) &&
-             (_text[first] != '#') &&
+        if ( (first < next)         &&
+             (_text[first] != '#')  &&
              fits )
         {
             _line[(*_n)++] = ' ';
@@ -4001,12 +4001,12 @@ d_internal_desc_led(
 {
     size_t n = strlen(_word);
 
-    return (_size >= n) &&
+    return (_size >= n)      &&
            (memcmp(_line,
                    _word,
-                   n) == 0) &&
-           ( (_size == n) ||
-             (_line[n] == ' ') ||
+                   n) == 0)  &&
+           ( (_size == n)       ||
+             (_line[n] == ' ')  ||
              (_line[n] == '\t') );
 }
 

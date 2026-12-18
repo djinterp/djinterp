@@ -505,8 +505,8 @@ d_internal_desc_slot_elem(
     // the construction's elements, for the slot's
     for (size_t i = _x->lo; i < _x->hi; ++i)
     {
-        if ( ( (_g->elems[i].type == D_DESC_ELEM_SLOT) ||
-               (_g->elems[i].type == D_DESC_ELEM_LIST) ||
+        if ( ( (_g->elems[i].type == D_DESC_ELEM_SLOT)  ||
+               (_g->elems[i].type == D_DESC_ELEM_LIST)  ||
                (_g->elems[i].type == D_DESC_ELEM_MANY) ) &&
              (_g->elems[i].slot == _slot) )
         {
@@ -708,8 +708,8 @@ d_internal_desc_fit(
                                               _x,
                                               k);
 
-                while ( (j < _term->count) &&
-                        (e != NULL) &&
+                while ( (j < _term->count)  &&
+                        (e != NULL)         &&
                         d_internal_desc_could_say(_w,
                                                   e->take,
                                                   _term->items[j]) )
@@ -808,8 +808,8 @@ d_internal_desc_words(
     }
 
     // a count first in a sentence, where the style asks
-    if (_first &&
-        _count &&
+    if (_first  &&
+        _count  &&
         _style->start_words)
     {
         return 1;
@@ -982,9 +982,9 @@ d_internal_desc_one(
 
     return (d_desc_calc_value(_w->session,
                               _term,
-                              &value) == D_DESC_CALC_EXACT) &&
+                              &value) == D_DESC_CALC_EXACT)  &&
            (d_desc_number_integer(&value,
-                                  &integer) == 0) &&
+                                  &integer) == 0)            &&
            ( (integer == 1) ||
              (integer == -1) );
 }
@@ -1034,8 +1034,8 @@ d_internal_desc_term_features(
 
     // a number or a sum as a thing is one: "8 est sur la pile"; a count's
     // number is its value's, which a slot taking it says (slot_features)
-    if ( (_term->kind == D_DESC_TERM_NUMBER) ||
-         (_term->kind == D_DESC_TERM_TEXT) ||
+    if ( (_term->kind == D_DESC_TERM_NUMBER)  ||
+         (_term->kind == D_DESC_TERM_TEXT)    ||
          d_desc_calc_is(_w->session,
                         _term) )
     {
@@ -1142,8 +1142,8 @@ d_internal_desc_np_features(
                                                        "num");
 
     // a count: plural unless it is one
-    if ( (part != NULL) &&
-         (part->count >= 2u) &&
+    if ( (part != NULL)       &&
+         (part->count >= 2u)  &&
          ( (part->items[1]->kind == D_DESC_TERM_NUMBER) ||
            d_desc_calc_is(_w->session,
                           part->items[1]) ) )
@@ -1435,14 +1435,14 @@ d_internal_desc_word_form(
                                                      _bound);
 
     // a third-person pronoun with no gender takes its antecedent's
-    if ( (_category == D_DESC_CATEGORY_PRONOUN) &&
-         _found &&
+    if ( (_category == D_DESC_CATEGORY_PRONOUN)  &&
+         _found                                  &&
          ( ((_entry->features & D_DESC_DIM(language,
                                            PERSON)) == 0u) ||
            D_DESC_IS(language,
                      _entry->features,
                      PERSON,
-                     THIRD) ) &&
+                     THIRD) )                    &&
          ((_entry->features & D_DESC_DIM(language,
                                          GENDER)) == 0u) )
     {
@@ -1509,8 +1509,8 @@ d_internal_desc_word_text(
     }
 
     // else only nouns, verbs and adjectives are made
-    if ( (_made->category != D_DESC_CATEGORY_NOUN) &&
-         (_made->category != D_DESC_CATEGORY_VERB) &&
+    if ( (_made->category != D_DESC_CATEGORY_NOUN)  &&
+         (_made->category != D_DESC_CATEGORY_VERB)  &&
          (_made->category != D_DESC_CATEGORY_ADJ) )
     {
         return 0;
@@ -1572,8 +1572,8 @@ d_internal_desc_say_word(
     unsigned                        form = 0u;
 
     // only a word of a category is said as one
-    if ( (_term == NULL) ||
-         (_term->kind != D_DESC_TERM_SYMBOL) ||
+    if ( (_term == NULL)                      ||
+         (_term->kind != D_DESC_TERM_SYMBOL)  ||
          (category == 0u) )
     {
         return 0;
@@ -1659,8 +1659,8 @@ d_internal_desc_count_gender(
     // the construction's elements, for its counted noun
     for (size_t i = _x->lo; i < _x->hi; ++i)
     {
-        if ( (g->elems[i].type == D_DESC_ELEM_SLOT) &&
-             (g->elems[i].take == D_DESC_TAKE_NOUN) &&
+        if ( (g->elems[i].type == D_DESC_ELEM_SLOT)  &&
+             (g->elems[i].take == D_DESC_TAKE_NOUN)  &&
              (g->elems[i].agree == (unsigned)_e->slot + 1u) )
         {
             return ( d_internal_desc_term_features(_w,
@@ -1765,8 +1765,8 @@ d_internal_desc_counts(
     // the construction's elements, for a counted noun
     for (size_t i = _x->lo; i < _x->hi; ++i)
     {
-        if ( (g->elems[i].type == D_DESC_ELEM_SLOT) &&
-             (g->elems[i].take == D_DESC_TAKE_NOUN) &&
+        if ( (g->elems[i].type == D_DESC_ELEM_SLOT)  &&
+             (g->elems[i].take == D_DESC_TAKE_NOUN)  &&
              (g->elems[i].agree == (unsigned)_e->slot + 1u) )
         {
             return 1;
@@ -1873,10 +1873,10 @@ d_internal_desc_sum_power(
     const struct dj_desc_calc_op* op = d_internal_desc_sum_op(_w,
                                                               _t);
 
-    return ( (op != NULL) &&
-             (op->head[0] == '^') &&
-             (_t->count == 3u) &&
-             (_t->items[1]->kind == D_DESC_TERM_NUMBER) &&
+    return ( (op != NULL)                                &&
+             (op->head[0] == '^')                        &&
+             (_t->count == 3u)                           &&
+             (_t->items[1]->kind == D_DESC_TERM_NUMBER)  &&
              (_t->items[2]->kind == D_DESC_TERM_NUMBER) ) ? 1 : 0;
 }
 
@@ -1919,10 +1919,10 @@ d_internal_desc_sum_group(
 )
 {
     return d_internal_desc_sum_words(_w,
-                                     "quantity") &&
+                                     "quantity")              &&
            d_internal_desc_say_sum(_w,
                                    _t,
-                                   D_INTERNAL_DESC_SUM_ITEM) &&
+                                   D_INTERNAL_DESC_SUM_ITEM)  &&
            d_internal_desc_put(_w,
                                ",",
                                1u,
@@ -1984,10 +1984,10 @@ d_internal_desc_sum_open(
     form = (op != NULL) ? d_desc_calc_op(op->open) : NULL;
 
     // no explicit form, a left operand, or one of another arity
-    if ( (form == NULL) ||
-         (_at == D_INTERNAL_DESC_SUM_LEFT) ||
+    if ( (form == NULL)                       ||
+         (_at == D_INTERNAL_DESC_SUM_LEFT)    ||
          ( (form->arity != 0u) &&
-           (_t->count != form->arity + 1u) ) ||
+           (_t->count != form->arity + 1u) )  ||
          !d_internal_desc_sum_words(_w,
                                     op->open) )
     {
@@ -2004,14 +2004,14 @@ d_internal_desc_sum_open(
     {
         if ( !d_internal_desc_say_sum(_w,
                                       _t->items[i],
-                                      D_INTERNAL_DESC_SUM_ITEM) ||
+                                      D_INTERNAL_DESC_SUM_ITEM)  ||
              ( ( (i + 2u < _t->count) ||
                  serial ) &&
                !d_internal_desc_put(_w,
                                     ",",
                                     1u,
                                     D_INTERNAL_DESC_SAY_MARK,
-                                    0) ) ||
+                                    0) )                         ||
              ( (i + 2u == _t->count) &&
                !d_internal_desc_sum_words(_w,
                                           "and") ) )
@@ -2047,10 +2047,10 @@ d_internal_desc_sum_right(
     size_t                          mark  = _w->count;
 
     // as it is, where the reader groups it so
-    if ( (op == NULL) ||
-         (op->form == D_DESC_CALC_PREFIX) ||
+    if ( (op == NULL)                      ||
+         (op->form == D_DESC_CALC_PREFIX)  ||
          d_internal_desc_sum_power(_w,
-                                   _t) ||
+                                   _t)     ||
          ( (_w->style->sums == D_DESC_SUMS_WRITTEN) &&
            ( (binds > _floor) ||
              ( (binds == _floor) &&
@@ -2104,8 +2104,8 @@ d_internal_desc_sum_infix(
                                                                 _t);
 
     // no operation of two between its operands
-    if ( (op == NULL) ||
-         (op->form != D_DESC_CALC_INFIX) ||
+    if ( (op == NULL)                     ||
+         (op->form != D_DESC_CALC_INFIX)  ||
          (_t->count != 3u) )
     {
         return 0;
@@ -2113,9 +2113,9 @@ d_internal_desc_sum_infix(
 
     const int32_t binds = d_internal_desc_sum_binds(_w,
                                                     _t->items[1]);
-    const int as_is = (binds > op->precedence) ||
-                      ( (binds == op->precedence) &&
-                        !op->right &&
+    const int as_is = (binds > op->precedence)                  ||
+                      ( (binds == op->precedence)  &&
+                        !op->right                 &&
                         (_t->items[1]->count <= 3u) );
 
     // a left operand that needs a group, where none is allowed
@@ -2129,9 +2129,9 @@ d_internal_desc_sum_infix(
                                              _t->items[1],
                                              D_INTERNAL_DESC_SUM_LEFT)
                    : d_internal_desc_sum_group(_w,
-                                               _t->items[1]) ) &&
+                                               _t->items[1]) )  &&
            d_internal_desc_sum_words(_w,
-                                     op->sense) &&
+                                     op->sense)                 &&
            d_internal_desc_sum_right(_w,
                                      _t->items[2],
                                      _at,
@@ -2497,8 +2497,8 @@ d_internal_desc_say_list(
     int    join = (_e->symbol == _e->separator);
 
     // no list, or too few items
-    if ( (_term == NULL) ||
-         (_term->kind != D_DESC_TERM_LIST) ||
+    if ( (_term == NULL)                    ||
+         (_term->kind != D_DESC_TERM_LIST)  ||
          (_term->count < ((_e->mode & D_DESC_MODE_ONE) ? 1u : 2u)) )
     {
         return 0;
@@ -2521,10 +2521,10 @@ d_internal_desc_say_list(
             else
             {
                 // a serial comma, where the style has one
-                if ( (_term->count > 2u) &&
+                if ( (_term->count > 2u)                                  &&
                      ( (_w->style->serial == D_DESC_SERIAL_ON) ||
                        ( (_w->style->serial == D_DESC_SERIAL_PACK) &&
-                         _w->session->language->profile.serial_comma ) ) &&
+                         _w->session->language->profile.serial_comma ) )  &&
                      !d_internal_desc_put_literal(_w,
                                                   _e->separator) )
                 {
@@ -2898,8 +2898,8 @@ d_internal_desc_say_order(
         x = &g->constructions[i];
 
         // another category's, a reader's, or another head's
-        if ( (x->category != _category) ||
-             (x->use == D_DESC_USE_READ) ||
+        if ( (x->category != _category)   ||
+             (x->use == D_DESC_USE_READ)  ||
              ((x->head != 0u) &&
               (x->head != _head)) )
         {
@@ -3130,9 +3130,9 @@ d_internal_desc_wordlike(
     unsigned _kind
 )
 {
-    return (_kind == D_INTERNAL_DESC_SAY_WORD) ||
-           (_kind == D_INTERNAL_DESC_SAY_NAME) ||
-           (_kind == D_INTERNAL_DESC_SAY_WORDS) ||
+    return (_kind == D_INTERNAL_DESC_SAY_WORD)   ||
+           (_kind == D_INTERNAL_DESC_SAY_NAME)   ||
+           (_kind == D_INTERNAL_DESC_SAY_WORDS)  ||
            (_kind == D_INTERNAL_DESC_SAY_ART);
 }
 
@@ -3258,9 +3258,9 @@ d_internal_desc_meet_elide(
     for (size_t i = 0; i + 1u < _w->count; ++i)
     {
         // not two words, an aspirate, or no vowel first
-        if ( !d_internal_desc_wordlike(_w->said[i].kind) ||
-             !d_internal_desc_wordlike(_w->said[i + 1u].kind) ||
-             (_w->said[i + 1u].flags & D_DESC_FLAG_ASPIRATE) ||
+        if ( !d_internal_desc_wordlike(_w->said[i].kind)       ||
+             !d_internal_desc_wordlike(_w->said[i + 1u].kind)  ||
+             (_w->said[i + 1u].flags & D_DESC_FLAG_ASPIRATE)   ||
              !d_internal_desc_vowel_first(o,
                                           _page->text[i + 1u],
                                           _page->size[i + 1u]) )
@@ -3270,8 +3270,8 @@ d_internal_desc_meet_elide(
 
         // the elision of the first word
         for (pair = o->elisions;
-             (pair != NULL) &&
-             (pair[0] != NULL) &&
+             (pair != NULL)     &&
+             (pair[0] != NULL)  &&
              ( (strlen(pair[1]) != _page->size[i]) ||
                (memcmp(pair[1],
                        _page->text[i],
@@ -3324,10 +3324,10 @@ d_internal_desc_meet_contract(
     // each pair of words, for one that contracts
     for (size_t i = 0; i + 1u < _w->count; ++i)
     {
-        if ( !d_internal_desc_wordlike(_w->said[i].kind) ||
-             !d_internal_desc_wordlike(_w->said[i + 1u].kind) ||
-             _page->glued[i + 1u] ||
-             (_page->size[i] == 0u) ||
+        if ( !d_internal_desc_wordlike(_w->said[i].kind)       ||
+             !d_internal_desc_wordlike(_w->said[i + 1u].kind)  ||
+             _page->glued[i + 1u]                              ||
+             (_page->size[i] == 0u)                            ||
              (_page->size[i] + _page->size[i + 1u] + 2u > sizeof(both)) )
         {
             continue;
@@ -3345,8 +3345,8 @@ d_internal_desc_meet_contract(
 
         // the contraction of the two
         for (pair = o->contractions;
-             (pair != NULL) &&
-             (pair[0] != NULL) &&
+             (pair != NULL)     &&
+             (pair[0] != NULL)  &&
              (strcmp(pair[1],
                      both) != 0);
              pair += 2)
@@ -3496,13 +3496,13 @@ d_internal_desc_say_commas(
         }
 
         // a comma before the sentence's mark, or another mark, dropped
-        if ( (_w->said[i].kind == D_INTERNAL_DESC_SAY_MARK) &&
-             (_page->size[i] == 1u) &&
-             (_page->text[i][0] == ',') &&
+        if ( (_w->said[i].kind == D_INTERNAL_DESC_SAY_MARK)  &&
+             (_page->size[i] == 1u)                          &&
+             (_page->text[i][0] == ',')                      &&
              ( ( (next == _w->count) &&
                  marked ) ||
-               ( (next < _w->count) &&
-                 (_w->said[next].kind == D_INTERNAL_DESC_SAY_MARK) &&
+               ( (next < _w->count)                                 &&
+                 (_w->said[next].kind == D_INTERNAL_DESC_SAY_MARK)  &&
                  (strchr(";:.?!",
                          _page->text[next][0]) != NULL) ) ) )
         {
@@ -3557,8 +3557,8 @@ d_internal_desc_lay(
         }
 
         // a space between words
-        if ( (*_at != 0u) &&
-             !_page->glued[i] &&
+        if ( (*_at != 0u)      &&
+             !_page->glued[i]  &&
              (s->kind != D_INTERNAL_DESC_SAY_MARK) )
         {
             d_internal_desc_out(_out,
@@ -3567,8 +3567,8 @@ d_internal_desc_lay(
                                 " ",
                                 1);
         }
-        else if ( (*_at != 0u) &&
-                  !_page->glued[i] &&
+        else if ( (*_at != 0u)      &&
+                  !_page->glued[i]  &&
                   (strchr(space_before,
                           _page->text[i][0]) != NULL) )
         {
@@ -3580,10 +3580,10 @@ d_internal_desc_lay(
         }
 
         // the sentence's first word, capitalised where the style asks
-        if ( (*_at == 0u) &&
-             _w->style->capitals &&
-             ( (s->kind == D_INTERNAL_DESC_SAY_WORD) ||
-               (s->kind == D_INTERNAL_DESC_SAY_WORDS) ||
+        if ( (*_at == 0u)         &&
+             _w->style->capitals  &&
+             ( (s->kind == D_INTERNAL_DESC_SAY_WORD)   ||
+               (s->kind == D_INTERNAL_DESC_SAY_WORDS)  ||
                (s->kind == D_INTERNAL_DESC_SAY_ART) ) )
         {
             d_internal_desc_capital(_out,
@@ -3632,8 +3632,8 @@ d_internal_desc_say_mark(
         &_w->session->language->orthography;
 
     // no marks, nothing said, or not a sentence
-    if ( !_w->style->marks ||
-         (_w->count == 0u) ||
+    if ( !_w->style->marks  ||
+         (_w->count == 0u)  ||
          ( (_category != _w->session->grammar.sentence) &&
            (_category != _w->session->grammar.question) ) )
     {
@@ -3709,8 +3709,8 @@ d_desc_say_in(
     // nothing said, too much, or a page that cannot be laid
     if ( !d_internal_desc_say(w,
                               _term,
-                              _category) ||
-         w->full ||
+                              _category)  ||
+         w->full                          ||
          !d_internal_desc_meet(w,
                                &page) )
     {
@@ -3760,8 +3760,8 @@ d_desc_say(
     struct dj_desc_style   style = { 0 };
 
     // a session, a term, and a buffer where there is room
-    if ( (_session == NULL) ||
-         (_term == NULL) ||
+    if ( (_session == NULL)  ||
+         (_term == NULL)     ||
          ((_out == NULL) &&
           (_capacity != 0u)) )
     {

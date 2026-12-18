@@ -56,11 +56,11 @@ d_internal_probe_file(
     // the whole file, read
     if ( (fseek(f,
                 0,
-                SEEK_END) == 0) &&
-         ((n = ftell(f)) >= 0) &&
+                SEEK_END) == 0)  &&
+         ((n = ftell(f)) >= 0)   &&
          (fseek(f,
                 0,
-                SEEK_SET) == 0) &&
+                SEEK_SET) == 0)  &&
          ((text = (char*)malloc((size_t)n + 1u)) != NULL) )
     {
         *_size       = fread(text,
@@ -94,8 +94,8 @@ main(
     unsigned long           bad     = 0u;
 
     // no session, no lexicon named, or too many
-    if ( (session == NULL) ||
-         (_argc < 2) ||
+    if ( (session == NULL)  ||
+         (_argc < 2)        ||
          (_argc - 1 > D_INTERNAL_PROBE_LEXICONS) )
     {
         fprintf(stderr,
@@ -116,13 +116,13 @@ main(
                                       _argv[i]);
 
         // one that cannot be read or does not load
-        if ( (texts[n] == NULL) ||
-             (words[n] == NULL) ||
+        if ( (texts[n] == NULL)                       ||
+             (words[n] == NULL)                       ||
              (d_desc_lexicon_load(words[n],
                                   texts[n],
                                   size,
                                   why,
-                                  sizeof(why)) != 0) ||
+                                  sizeof(why)) != 0)  ||
              (d_desc_use(session,
                          words[n]) != D_DESC_OK) )
         {

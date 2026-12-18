@@ -48,8 +48,8 @@ d_example_named(
     const char*                _name
 )
 {
-    return (_term != NULL) &&
-           (_term->kind == D_DESC_TERM_SYMBOL) &&
+    return (_term != NULL)                      &&
+           (_term->kind == D_DESC_TERM_SYMBOL)  &&
            (_term->symbol == d_desc_symbol_find(_session,
                                                 _name,
                                                 strlen(_name)));
@@ -325,13 +325,13 @@ main(void)
                                                        "tally");
 
     // no session, no words, or words that do not load
-    if ( (session == NULL) ||
-         (words == NULL) ||
+    if ( (session == NULL)               ||
+         (words == NULL)                 ||
          (d_desc_lexicon_load(words,
                               d_example_words,
                               sizeof(d_example_words) - 1u,
                               NULL,
-                              0u) != 0) ||
+                              0u) != 0)  ||
          (d_desc_use(session,
                      words) != 0) )
     {

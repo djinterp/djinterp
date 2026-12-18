@@ -367,11 +367,11 @@ d_internal_desc_spec_make(
                                    size,
                                    spec->format,
                                    NULL,
-                                   &sink) == 0) &&
+                                   &sink) == 0)    &&
              (d_parsegen_abnf_finish(&grammar,
                                      NULL,
                                      NULL,
-                                     &sink) == 0) &&
+                                     &sink) == 0)  &&
              (d_parsegen_abnf_reader_build(&grammar,
                                            &lowered,
                                            &spec->start,
@@ -451,9 +451,9 @@ d_internal_desc_spec_reader(
                                                                dj_desc_specs));
 
         // no memory for them
-        if ( (_session->specs == NULL) ||
+        if ( (_session->specs == NULL)         ||
              (d_arena_init(&_session->specs->arena,
-                           NULL) != D_MEM_OK) ||
+                           NULL) != D_MEM_OK)  ||
              (d_arena_init(&_session->specs->reading,
                            NULL) != D_MEM_OK) )
         {
@@ -697,8 +697,8 @@ d_internal_desc_line_words(
     for (i = _from; i < _to; ++i)
     {
         // a backslash in quotes keeps the next byte
-        if (quoted &&
-            (_text[i] == '\\') &&
+        if (quoted              &&
+            (_text[i] == '\\')  &&
             (i + 1u < _to))
         {
             ++i;
@@ -707,10 +707,10 @@ d_internal_desc_line_words(
         {
             quoted = !quoted;
         }
-        else if ( !quoted &&
-                  (_text[i] == '#') &&
-                  ( (i == _from) ||
-                    (_text[i - 1] == ' ') ||
+        else if ( !quoted            &&
+                  (_text[i] == '#')  &&
+                  ( (i == _from)           ||
+                    (_text[i - 1] == ' ')  ||
                     (_text[i - 1] == '\t') ) )
         {
             break;
@@ -729,8 +729,8 @@ d_internal_desc_line_words(
 
     // the spaces and carriage return after
     while ( (_to > _from) &&
-            ( (_text[_to - 1] == ' ') ||
-              (_text[_to - 1] == '\t') ||
+            ( (_text[_to - 1] == ' ')   ||
+              (_text[_to - 1] == '\t')  ||
               (_text[_to - 1] == '\r') ) )
     {
         --_to;
@@ -960,8 +960,8 @@ d_internal_desc_field(
     size_t     k = 0u;
 
     // the key, up to a space
-    while ( (*value != '\0') &&
-            (*value != ' ') &&
+    while ( (*value != '\0')  &&
+            (*value != ' ')   &&
             (*value != '\t') )
     {
         ++value;
@@ -997,8 +997,8 @@ d_internal_desc_field(
     bit = (keys[k] != NULL) ? (1u << k) : 0u;
 
     // no such key, a key twice, or no value
-    if ( (bit == 0u) ||
-         (_pack->fields & bit) ||
+    if ( (bit == 0u)            ||
+         (_pack->fields & bit)  ||
          (*value == '\0') )
     {
         return d_internal_desc_pack_why(_why,
@@ -1064,8 +1064,8 @@ d_internal_desc_part_line(
 
     // the part's name
     for (n = 0;
-         (what[n] != '\0') &&
-         (what[n] != ' ') &&
+         (what[n] != '\0')  &&
+         (what[n] != ' ')   &&
          (what[n] != '\t');
          ++n)
     {
@@ -1248,8 +1248,8 @@ d_internal_desc_pack_read(
 
         // inside a part: its text, up to the next ==
         if ( (open != NULL) &&
-             !( (text[at] == '=') &&
-                (at + 1u < end) &&
+             !( (text[at] == '=')  &&
+                (at + 1u < end)    &&
                 (text[at + 1] == '=') ) )
         {
             open->size = end + ((end < _pack->size) ? 1u : 0u) - open->at;
@@ -1350,8 +1350,8 @@ d_internal_desc_say_text(
     const size_t   n = strlen(_text);
 
     // a quoted text: its escapes undone
-    if ( (n >= 2u) &&
-         (_text[0] == '"') &&
+    if ( (n >= 2u)          &&
+         (_text[0] == '"')  &&
          (_text[n - 1] == '"') )
     {
         for (size_t k = 1; k + 1u < n; ++k)
@@ -1519,9 +1519,9 @@ d_internal_desc_part_count(
         }
 
         // a line with words; in the grammar, only one that is not indented
-        if ( (first < end) &&
-             (text[first] != '#') &&
-             (text[first] != '\r') &&
+        if ( (first < end)          &&
+             (text[first] != '#')   &&
+             (text[first] != '\r')  &&
              ( !_grammar ||
                (first == at) ) )
         {
@@ -1615,10 +1615,10 @@ d_internal_desc_pack_words(
                                          at,
                                          end,
                                          words,
-                                         sizeof(words)) != (size_t)-1) &&
+                                         sizeof(words)) != (size_t)-1)  &&
              (strncmp(words,
                       "@domain",
-                      7) == 0) &&
+                      7) == 0)                                          &&
              (strcmp(words + 7 + strspn(words + 7,
                                         " \t"),
                      _pack->name) != 0) )
@@ -2179,9 +2179,9 @@ d_internal_desc_pack_agrees(
 
         // a word the core has, with other features or forms
         if ( (core != NULL) &&
-             ( (mine->features != core->features) ||
-               (mine->inflection != core->inflection) ||
-               (mine->flags != core->flags) ||
+             ( (mine->features != core->features)      ||
+               (mine->inflection != core->inflection)  ||
+               (mine->flags != core->flags)            ||
                !d_internal_desc_same_forms(_pack->words,
                                            mine,
                                            _session->core,
@@ -2396,8 +2396,8 @@ d_internal_desc_pack_held(
     {
         // the same name and the same text
         if ( (strcmp(_session->packs[i]->name,
-                     _pack->name) == 0) &&
-             (_session->packs[i]->size == _pack->size) &&
+                     _pack->name) == 0)                 &&
+             (_session->packs[i]->size == _pack->size)  &&
              (memcmp(_session->packs[i]->text,
                      _pack->text,
                      _pack->size) == 0) )
@@ -2682,8 +2682,8 @@ d_desc_pack_say(
 {
     // each message, for the key
     for (size_t i = 0;
-         (_pack != NULL) &&
-         (_key != NULL) &&
+         (_pack != NULL)  &&
+         (_key != NULL)   &&
          (i < _pack->say_count);
          ++i)
     {
@@ -2741,8 +2741,8 @@ d_desc_packs(
 
     // each pack, while there is room
     for (size_t i = 0;
-         (_packs != NULL) &&
-         (i < _capacity) &&
+         (_packs != NULL)  &&
+         (i < _capacity)   &&
          (i < _session->pack_count);
          ++i)
     {
@@ -2938,9 +2938,9 @@ d_internal_desc_conflicts(
     }
 
     // an undeclared conflict: why
-    if ( (i < n) &&
-         (f[i].kind == D_DESC_LR_UNDECLARED) &&
-         (_why != NULL) &&
+    if ( (i < n)                              &&
+         (f[i].kind == D_DESC_LR_UNDECLARED)  &&
+         (_why != NULL)                       &&
          (_why_capacity != 0u) )
     {
         snprintf(_why,
@@ -2952,8 +2952,8 @@ d_internal_desc_conflicts(
                  (f[i].second != NULL) ? f[i].second : "?",
                  (f[i].words != NULL) ? f[i].words : "?");
     }
-    else if ( (i < n) &&
-              (_why != NULL) &&
+    else if ( (i < n)         &&
+              (_why != NULL)  &&
               (_why_capacity != 0u) )
     {
         snprintf(_why,
@@ -3006,8 +3006,8 @@ d_internal_desc_bare(
 
     // the sentence's mark
     if ( (n != 0u) &&
-         ( (_out[n - 1] == '.') ||
-           (_out[n - 1] == '?') ||
+         ( (_out[n - 1] == '.')  ||
+           (_out[n - 1] == '?')  ||
            (_out[n - 1] == '!') ) )
     {
         _out[--n] = '\0';
@@ -3241,8 +3241,8 @@ d_internal_desc_corpus(
         }
 
         // a line with words that is not a comment
-        if ( (n != 0u) &&
-             (n < sizeof(t->text)) &&
+        if ( (n != 0u)              &&
+             (n < sizeof(t->text))  &&
              (text[at] != '#') )
         {
             memcpy(t->text,

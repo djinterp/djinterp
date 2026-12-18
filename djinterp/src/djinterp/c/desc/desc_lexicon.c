@@ -136,9 +136,9 @@ d_desc_form_named(
          spec->category != 0u;
          ++spec)
     {
-        if ( (spec->category == _category) &&
-             (spec->name != NULL) &&
-             (strlen(spec->name) == _size) &&
+        if ( (spec->category == _category)  &&
+             (spec->name != NULL)           &&
+             (strlen(spec->name) == _size)  &&
              (memcmp(spec->name,
                      _name,
                      _size) == 0) )
@@ -196,8 +196,8 @@ d_internal_desc_has_form(
 )
 {
     // its lemma, a form it lists, or one the language's hook makes
-    if ( (_form == D_DESC_WORD_FORM_BASE) ||
-         (_entry->forms[_form] != NULL) ||
+    if ( (_form == D_DESC_WORD_FORM_BASE)  ||
+         (_entry->forms[_form] != NULL)    ||
          (_language->inflect != NULL) )
     {
         return 1;
@@ -215,8 +215,8 @@ d_internal_desc_has_form(
          set->category != 0u;
          ++set)
     {
-        if ( (set->category == _entry->category) &&
-             (set->form == _form) &&
+        if ( (set->category == _entry->category)  &&
+             (set->form == _form)                 &&
              !set->reverse )
         {
             return 1;
@@ -246,9 +246,9 @@ d_desc_form_choose(
     int                               best_score = -1;
 
     // no entry, no language, no forms, or no layout
-    if ( (_entry == NULL) ||
-         (_language == NULL) ||
-         (_language->forms == NULL) ||
+    if ( (_entry == NULL)            ||
+         (_language == NULL)         ||
+         (_language->forms == NULL)  ||
          (_language->layout == NULL) )
     {
         return 0u;
@@ -814,9 +814,9 @@ d_internal_desc_index(
          i = _lexicon->items[i].next)
     {
         // the same entry, form and text
-        if ( (_lexicon->items[i].entry == _entry) &&
-             (_lexicon->items[i].form == _which) &&
-             (_lexicon->items[i].size == size) &&
+        if ( (_lexicon->items[i].entry == _entry)  &&
+             (_lexicon->items[i].form == _which)   &&
+             (_lexicon->items[i].size == size)     &&
              (memcmp(_lexicon->items[i].key,
                      key,
                      size) == 0) )
@@ -933,8 +933,8 @@ d_internal_desc_find_live(
          i = _lexicon->items[i].next)
     {
         // another hash, not a base form, a dead entry, or another key
-        if ( (_lexicon->items[i].hash != hash) ||
-             (_lexicon->items[i].form != D_DESC_WORD_FORM_BASE) ||
+        if ( (_lexicon->items[i].hash != hash)                   ||
+             (_lexicon->items[i].form != D_DESC_WORD_FORM_BASE)  ||
              (_lexicon->dead[_lexicon->items[i].entry] != 0u) )
         {
             continue;
@@ -1177,12 +1177,12 @@ d_desc_lexicon_add(
 
     // a lexicon, and an entry with a lemma and a category, its frames within
     // the lexicon's limit
-    if ( (_lexicon == NULL) ||
-         (_entry == NULL) ||
-         (_entry->lemma == NULL) ||
-         (_entry->lemma[0] == '\0') ||
-         (_entry->category == 0u) ||
-         (_entry->category >= D_DESC_CATEGORIES) ||
+    if ( (_lexicon == NULL)                       ||
+         (_entry == NULL)                         ||
+         (_entry->lemma == NULL)                  ||
+         (_entry->lemma[0] == '\0')               ||
+         (_entry->category == 0u)                 ||
+         (_entry->category >= D_DESC_CATEGORIES)  ||
          !d_internal_desc_frames_within(_lexicon,
                                         _entry->frames,
                                         _entry->refuses) )
@@ -1361,8 +1361,8 @@ d_desc_entry_form(
 )
 {
     // no language, no entry, or no such form
-    if ( (_language == NULL) ||
-         (_entry == NULL) ||
+    if ( (_language == NULL)  ||
+         (_entry == NULL)     ||
          (_form >= D_DESC_FORMS) )
     {
         if (_capacity != 0u)
@@ -1377,8 +1377,8 @@ d_desc_entry_form(
                                                          : _entry->forms[_form];
 
     // a form its category does not have, unless the entry lists it
-    if ( (given == NULL) &&
-         (_form != D_DESC_WORD_FORM_BASE) &&
+    if ( (given == NULL)                   &&
+         (_form != D_DESC_WORD_FORM_BASE)  &&
          (d_desc_form_spec(_language,
                            _entry->category,
                            _form) == NULL) )
@@ -1533,8 +1533,8 @@ d_internal_desc_unquote(
 )
 {
     // a quoted value: its escapes undone
-    if ( (_size >= 2u) &&
-         (_text[0] == '"') &&
+    if ( (_size >= 2u)      &&
+         (_text[0] == '"')  &&
          (_text[_size - 1] == '"') )
     {
         return d_desc_arena_text(&_lexicon->arena,
@@ -1653,8 +1653,8 @@ d_internal_desc_count(
     // each digit, while the value is within the most
     for (size_t i = 0; i < _size; ++i)
     {
-        if ( (_text[i] < '0') ||
-             (_text[i] > '9') ||
+        if ( (_text[i] < '0')  ||
+             (_text[i] > '9')  ||
              (value > (_most - (uint32_t)(_text[i] - '0')) / 10u) )
         {
             return -1;
@@ -1772,8 +1772,8 @@ d_internal_desc_frame_field(
 )
 {
     struct dj_desc_frame frame;  // filled before it is read
-    const int            quoted = (_size >= 2u) &&
-                                  (_text[0] == '"') &&
+    const int            quoted = (_size >= 2u)      &&
+                                  (_text[0] == '"')  &&
                                   (_text[_size - 1u] == '"');
     const char*          value  = quoted ? _text + 1 : _text;
     const size_t         size   = quoted ? _size - 2u : _size;
@@ -1823,10 +1823,10 @@ d_internal_desc_frame_field(
 
     // an empty, barred or unreadable frame
     if ( ( !quoted &&
-           (size == 0u) ) ||
+           (size == 0u) )        ||
          (memchr(value,
                  '|',
-                 size) != NULL) ||
+                 size) != NULL)  ||
          (d_desc_frame_read(value,
                             size,
                             &frame) != 0) )
@@ -1889,8 +1889,8 @@ d_internal_desc_refused_word(
 
         // a byte that is no lower-case letter, hyphen or UTF-8
         if ( !( ((c >= (unsigned char)'a') &&
-                 (c <= (unsigned char)'z')) ||
-                (c == (unsigned char)'-') ||
+                 (c <= (unsigned char)'z'))  ||
+                (c == (unsigned char)'-')    ||
                 (c >= 0x80u) ) )
         {
             return 0;
@@ -2042,8 +2042,8 @@ d_internal_desc_refuses_field(
     size_t                  _why_capacity
 )
 {
-    const int    quoted = (_size >= 2u) &&
-                          (_text[0] == '"') &&
+    const int    quoted = (_size >= 2u)      &&
+                          (_text[0] == '"')  &&
                           (_text[_size - 1u] == '"');
     const char*  value  = quoted ? _text + 1 : _text;
     const size_t size   = quoted ? _size - 2u : _size;
@@ -2678,8 +2678,8 @@ d_desc_lexicon_merge(
     int    kept = 0;
 
     // two lexicons of one language
-    if ( (_into == NULL) ||
-         (_from == NULL) ||
+    if ( (_into == NULL)  ||
+         (_from == NULL)  ||
          (_into->language != _from->language) )
     {
         return -1;
@@ -2763,8 +2763,8 @@ d_desc_lexicon_split(
     int    added = 0;
 
     // two lexicons of one language
-    if ( (_into == NULL) ||
-         (_from == NULL) ||
+    if ( (_into == NULL)  ||
+         (_from == NULL)  ||
          (_into->language != _from->language) )
     {
         return -1;
@@ -2865,8 +2865,8 @@ d_internal_desc_analyse_source(
                                     form);
 
             // a form its category has not, and it does not list
-            if ( (form != D_DESC_WORD_FORM_BASE) &&
-                 (spec == NULL) &&
+            if ( (form != D_DESC_WORD_FORM_BASE)  &&
+                 (spec == NULL)                   &&
                  (entry->forms[form] == NULL) )
             {
                 continue;
@@ -3026,8 +3026,8 @@ d_desc_lexicon_find(
          ++k)
     {
         if ( ((_category == 0u) ||
-              (entry->category == _category)) &&
-             (entry->lemma != NULL) &&
+              (entry->category == _category))  &&
+             (entry->lemma != NULL)            &&
              (strcmp(entry->lemma,
                      _lemma) == 0) )
         {
@@ -3115,11 +3115,11 @@ d_desc_lexicon_analyse(
          i = _lexicon->items[i].next)
     {
         // another hash, size or key, or a dead entry
-        if ( (_lexicon->items[i].hash != hash) ||
-             (_lexicon->items[i].size != size) ||
+        if ( (_lexicon->items[i].hash != hash)  ||
+             (_lexicon->items[i].size != size)  ||
              (memcmp(_lexicon->items[i].key,
                      key,
-                     size) != 0) ||
+                     size) != 0)                ||
              (_lexicon->dead[_lexicon->items[i].entry] != 0u) )
         {
             continue;
@@ -3484,8 +3484,8 @@ d_internal_desc_entry_write(
                                 _e->category,
                                 (unsigned)k);
 
-        if ( (_e->forms[k] != NULL) &&
-             (spec != NULL) &&
+        if ( (_e->forms[k] != NULL)  &&
+             (spec != NULL)          &&
              (spec->name != NULL) )
         {
             d_internal_desc_put_pair(_out,
@@ -3740,8 +3740,8 @@ d_internal_desc_place_entry(
     }
 
     // a quoted lemma's quotes taken off
-    if ( (length >= 2u) &&
-         (lemma[0] == '"') &&
+    if ( (length >= 2u)     &&
+         (lemma[0] == '"')  &&
          (lemma[length - 1u] == '"') )
     {
         ++lemma;
@@ -3796,8 +3796,8 @@ d_internal_desc_place_heading(
 
     // the run of = and spaces it ends with
     while ( (end > start) &&
-            ( (_line[end - 1u] == '=') ||
-              (_line[end - 1u] == ' ') ||
+            ( (_line[end - 1u] == '=')  ||
+              (_line[end - 1u] == ' ')  ||
               (_line[end - 1u] == '\t') ) )
     {
         --end;
@@ -3827,8 +3827,8 @@ d_internal_desc_place_filled(
     // each byte, for one not a space
     for (size_t i = 0u; i < _size; ++i)
     {
-        if ( (_line[i] != ' ') &&
-             (_line[i] != '\t') &&
+        if ( (_line[i] != ' ')   &&
+             (_line[i] != '\t')  &&
              (_line[i] != '\r') )
         {
             return 1;
@@ -3906,8 +3906,8 @@ d_internal_desc_place_scan(
                                              sizeof(key)) != 0)
         {
             // its word's line, anywhere
-            if ( (category == _category) &&
-                 (_place->same == D_INTERNAL_DESC_PLACE_NONE) &&
+            if ( (category == _category)                       &&
+                 (_place->same == D_INTERNAL_DESC_PLACE_NONE)  &&
                  (strcmp(key,
                          _key) == 0) )
             {
@@ -3999,12 +3999,12 @@ d_internal_desc_place_write(
                                                                  _size)
                                            : NULL;
     const char* const eol  = (_cut != 0u) ? ""
-                           : ( (brk != NULL) &&
-                               (brk > _text) &&
+                           : ( (brk != NULL)  &&
+                               (brk > _text)  &&
                                (brk[-1] == '\r') ) ? "\r\n"
                                                    : "\n";
-    const char* const lead = ( (_cut == 0u) &&
-                               (_at > 0u) &&
+    const char* const lead = ( (_cut == 0u)  &&
+                               (_at > 0u)    &&
                                (_text[_at - 1u] != '\n') )
         ? ( (eol[0] == '\r') ? "\r\n" : "\n" )
         : "";
@@ -4078,10 +4078,10 @@ d_desc_lexicon_place(
     long                          start                          = 0;
 
     // the arguments
-    if ( (_line == NULL) ||
-         (_out == NULL) ||
-         (_out_size == NULL) ||
-         (_at == NULL) ||
+    if ( (_line == NULL)      ||
+         (_out == NULL)       ||
+         (_out_size == NULL)  ||
+         (_at == NULL)        ||
          ( (_text == NULL) &&
            (_size != 0u) ) )
     {
@@ -4095,9 +4095,9 @@ d_desc_lexicon_place(
 
     // a line that is one entry
     if ( (strchr(_line,
-                 '\n') != NULL) ||
+                 '\n') != NULL)  ||
          (strchr(_line,
-                 '\r') != NULL) ||
+                 '\r') != NULL)  ||
          (d_internal_desc_place_entry(_line,
                                       length,
                                       &category,

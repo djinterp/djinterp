@@ -270,8 +270,8 @@ d_internal_desc_lr_needs(
 
         // a slot or list of a category no reading can use
         if ( ( (e->type == D_DESC_ELEM_SLOT) ||
-               (e->type == D_DESC_ELEM_LIST) ) &&
-             (e->take & D_DESC_TAKE_CATEGORY) &&
+               (e->type == D_DESC_ELEM_LIST) )  &&
+             (e->take & D_DESC_TAKE_CATEGORY)   &&
              !_usable[e->take & 0xFFu] )
         {
             return 0;
@@ -314,8 +314,8 @@ d_internal_desc_lr_live(
         for (size_t k = 0; k < g->count; ++k)
         {
             // live already, said only, or needing a category none can fill
-            if ( _lr->live[k] ||
-                 (g->constructions[k].use == D_DESC_USE_SAY) ||
+            if ( _lr->live[k]                                 ||
+                 (g->constructions[k].use == D_DESC_USE_SAY)  ||
                  !d_internal_desc_lr_needs(g,
                                            &g->constructions[k],
                                            usable) )
@@ -1531,10 +1531,10 @@ d_internal_desc_lr_commonest(
             const int regular = d_internal_desc_lr_regular(e);
 
             // the best so far: regular, then the commonest
-            if ( (best == NULL) ||
-                 (regular > best_regular) ||
-                 ( (regular == best_regular) &&
-                   (e->rank != 0u) &&
+            if ( (best == NULL)            ||
+                 (regular > best_regular)  ||
+                 ( (regular == best_regular)  &&
+                   (e->rank != 0u)            &&
                    ( (best->rank == 0u) ||
                      (e->rank < best->rank) ) ) )
             {
@@ -1566,15 +1566,15 @@ d_internal_desc_lr_form(
 {
     // each form of the category, for one with the features wanted
     for (const struct dj_desc_form_spec* f = _language->forms;
-         (_want != 0u) &&
-         (f != NULL) &&
+         (_want != 0u)  &&
+         (f != NULL)    &&
          (f->category != 0u);
          ++f)
     {
-        if ( (f->category == _category) &&
+        if ( (f->category == _category)    &&
              d_desc_features_agree(_language,
                                    f->features,
-                                   _want) &&
+                                   _want)  &&
              (d_desc_features_merge(_language,
                                     f->features,
                                     _want) ==
@@ -1618,8 +1618,8 @@ d_internal_desc_lr_example(
     (void)_name;
 
     // no terminal of the build
-    if ( (lr->by_table == NULL) ||
-         (_terminal >= lr->tables->terminal_count) ||
+    if ( (lr->by_table == NULL)                     ||
+         (_terminal >= lr->tables->terminal_count)  ||
          (lr->by_table[_terminal] == D_INTERNAL_DESC_LR_NONE) )
     {
         return NULL;
@@ -1678,8 +1678,8 @@ d_internal_desc_lr_example(
     }
 
     // no word, or no form of it
-    if ( (entry == NULL) ||
-         (lexicon == NULL) ||
+    if ( (entry == NULL)    ||
+         (lexicon == NULL)  ||
          (d_desc_lexicon_form(lexicon,
                               entry,
                               d_internal_desc_lr_form(lr->session->language,
@@ -1861,9 +1861,9 @@ d_internal_desc_lr_find(
                                  : NULL;
 
     return ( ( (_first != NULL) &&
-               (f->first == NULL) ) ||
+               (f->first == NULL) )   ||
              ( (_second != NULL) &&
-               (f->second == NULL) ) ||
+               (f->second == NULL) )  ||
              ( (_words != NULL) &&
                (f->words == NULL) ) ) ? -1 : 0;
 }
@@ -2103,10 +2103,10 @@ d_internal_desc_lr_groups(
     {
         // the group's rows, their terminals listed
         for (used = 0, words[0] = '\0', j = i;
-             (j < n) &&
-             (rows[j].declared == rows[i].declared) &&
+             (j < n)                                 &&
+             (rows[j].declared == rows[i].declared)  &&
              (strcmp(rows[j].first,
-                     rows[i].first) == 0) &&
+                     rows[i].first) == 0)            &&
              (strcmp(rows[j].second,
                      rows[i].second) == 0);
              ++j)
@@ -2269,8 +2269,8 @@ d_internal_desc_lr_findings(
     for (size_t k = 0; k < g->count; ++k)
     {
         // one not said only: found, unless no memory
-        if ( !_lr->live[k] &&
-             (g->constructions[k].use != D_DESC_USE_SAY) &&
+        if ( !_lr->live[k]                                &&
+             (g->constructions[k].use != D_DESC_USE_SAY)  &&
              (d_internal_desc_lr_find(_lr,
                                       D_DESC_LR_UNREAD,
                                       NULL,
@@ -2328,9 +2328,9 @@ d_internal_desc_lr_start(
     _lr->alts     = (int32_t*)malloc(sizeof(int32_t) * (g->count + 1u));
 
     // no memory for the build's arrays
-    if ( (_lr->live == NULL) ||
-         (_lr->answered == NULL) ||
-         (_lr->found == NULL) ||
+    if ( (_lr->live == NULL)      ||
+         (_lr->answered == NULL)  ||
+         (_lr->found == NULL)     ||
          (_lr->alts == NULL) )
     {
         return -1;
@@ -2507,8 +2507,8 @@ d_desc_lr_build(
     }
 
     // a session, a place for the build, and flags that are known
-    if ( (_session == NULL) ||
-         (_lr == NULL) ||
+    if ( (_session == NULL)  ||
+         (_lr == NULL)       ||
          (_flags & ~(D_DESC_LR_LALR | D_DESC_LR_EXAMPLES)) )
     {
         return D_DESC_BAD_ARGUMENT;
@@ -2709,8 +2709,8 @@ d_desc_lr_label(
 )
 {
     // no build, no tables, or no such production
-    if ( (_lr == NULL) ||
-         (_lr->tables == NULL) ||
+    if ( (_lr == NULL)          ||
+         (_lr->tables == NULL)  ||
          (_production >= _lr->tables->production_count) )
     {
         return "";
@@ -2756,9 +2756,9 @@ d_desc_lr_terminal_elem(
 )
 {
     // no build, or no such terminal
-    if ( (_lr == NULL) ||
-         (_lr->by_table == NULL) ||
-         (_terminal >= _lr->tables->terminal_count) ||
+    if ( (_lr == NULL)                               ||
+         (_lr->by_table == NULL)                     ||
+         (_terminal >= _lr->tables->terminal_count)  ||
          (_lr->by_table[_terminal] == D_INTERNAL_DESC_LR_NONE) )
     {
         return NULL;
@@ -2779,8 +2779,8 @@ d_desc_lr_piece_elem(
 )
 {
     // no build, or no such piece
-    if ( (_lr == NULL) ||
-         !(_handle & D_INTERNAL_DESC_LR_PIECE) ||
+    if ( (_lr == NULL)                          ||
+         !(_handle & D_INTERNAL_DESC_LR_PIECE)  ||
          ( (_handle & ~D_INTERNAL_DESC_LR_PIECE) >= _lr->piece_count ) )
     {
         return NULL;

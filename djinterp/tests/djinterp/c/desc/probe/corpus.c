@@ -584,9 +584,9 @@ main(
                            (arrow != NULL) ? (int)(arrow - line) : (int)len,
                            line);
             apart += oracle(s,
-                            ( (text[0] != '\0') &&
+                            ( (text[0] != '\0')          &&
                               (strchr("x~",
-                                      text[0]) != NULL) &&
+                                      text[0]) != NULL)  &&
                               (text[1] == ' ') ) ? text + 2 : text,
                             &alike) ? 0u : 1u;
         }

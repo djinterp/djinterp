@@ -1008,18 +1008,18 @@ d_internal_desc_glr_is(
     // a reading: the same rule, end, features and term
     if (_key->by_result)
     {
-        return (_kept->lhs == _key->lhs) &&
-               (r != NULL) &&
-               (r->end == _key->result->end) &&
-               (r->features == _key->result->features) &&
+        return (_kept->lhs == _key->lhs)                &&
+               (r != NULL)                              &&
+               (r->end == _key->result->end)            &&
+               (r->features == _key->result->features)  &&
                d_desc_term_equal(r->term,
                                  _key->result->term);
     }
 
     // parts: the same said, result, kids and handle
-    if ( (p->said != _key->said) ||
-         (r != _key->result) ||
-         (p->kid_count != _key->kid_count) ||
+    if ( (p->said != _key->said)            ||
+         (r != _key->result)                ||
+         (p->kid_count != _key->kid_count)  ||
          (p->handle != _key->handle) )
     {
         return 0;
@@ -1955,12 +1955,12 @@ d_internal_desc_glr_lattice(
                                         k);
 
             // a word or mark of another symbol, or an article that is not one
-            if ( (e == NULL) ||
+            if ( (e == NULL)                       ||
                  ( (e->type == D_DESC_ELEM_LIT) &&
-                   (token->symbol != e->symbol) ) ||
-                 ( (e->type == D_DESC_ELEM_ART) &&
+                   (token->symbol != e->symbol) )  ||
+                 ( (e->type == D_DESC_ELEM_ART)  &&
                    (strcmp(token->text,
-                           "a") != 0) &&
+                           "a") != 0)            &&
                    (strcmp(token->text,
                            "an") != 0) ) )
             {
@@ -2069,9 +2069,9 @@ d_internal_desc_glr_is_list(
     unsigned _shape
 )
 {
-    return (_shape == D_INTERNAL_DESC_GLR_LIST_ONE) ||
-           (_shape == D_INTERNAL_DESC_GLR_LIST_FULL) ||
-           (_shape == D_INTERNAL_DESC_GLR_JOIN_FIRST) ||
+    return (_shape == D_INTERNAL_DESC_GLR_LIST_ONE)    ||
+           (_shape == D_INTERNAL_DESC_GLR_LIST_FULL)   ||
+           (_shape == D_INTERNAL_DESC_GLR_JOIN_FIRST)  ||
            (_shape == D_INTERNAL_DESC_GLR_JOIN_MORE);
 }
 
@@ -2415,8 +2415,8 @@ d_internal_desc_glr_list_order(
                                               capacity);
 
         // no scratch, or no room
-        if ( (items[k] == NULL) ||
-             (steps[k] == NULL) ||
+        if ( (items[k] == NULL)  ||
+             (steps[k] == NULL)  ||
              (d_internal_desc_glr_flat(_order,
                                        (k == 0u) ? _a : _b,
                                        items[k],
@@ -2925,11 +2925,11 @@ d_internal_desc_glr_choose(
 
     // each derivation at the best cost, up to the tied
     for (uint32_t rank = 0;
-         (rank < D_INTERNAL_DESC_GLR_TIED) &&
+         (rank < D_INTERNAL_DESC_GLR_TIED)   &&
          (d_parsegen_kbest_get(_kbest,
                                _out->node,
                                rank,
-                               &cost) == 1) &&
+                               &cost) == 1)  &&
          (cost == best);
          ++rank)
     {
@@ -2942,8 +2942,8 @@ d_internal_desc_glr_choose(
                                     &skips);
 
         // the fewest fillers left out, then the chart reader's first
-        if ( (rank == 0u) ||
-             (skips.count < _out->skips.count) ||
+        if ( (rank == 0u)                       ||
+             (skips.count < _out->skips.count)  ||
              ( (skips.count == _out->skips.count) &&
                (d_internal_desc_glr_derivation_order(_order,
                                                      _kbest,
@@ -2990,9 +2990,9 @@ d_internal_desc_glr_words(
 
     // the words left out, while there is room
     for (unsigned i = 0;
-         (text != NULL) &&
-         (i < _skips->count) &&
-         (i < D_INTERNAL_DESC_GLR_SKIPPED) &&
+         (text != NULL)                     &&
+         (i < _skips->count)                &&
+         (i < D_INTERNAL_DESC_GLR_SKIPPED)  &&
          (at < 127u);
          ++i)
     {
@@ -3145,8 +3145,8 @@ d_internal_desc_glr_readings(
         sizeof(uint32_t) * (_forest->node_count + 1u));
 
     // no scratch for the readings
-    if ( (readings == NULL) ||
-         (order.first == NULL) ||
+    if ( (readings == NULL)     ||
+         (order.first == NULL)  ||
          (d_parsegen_kbest_init(&kbest,
                                 _forest,
                                 _parse->session->scratch) != 0) )
@@ -3258,8 +3258,8 @@ d_internal_desc_glr_open(
         _session->scratch,
         sizeof(*_parse->words) * (_count + 1u));
 
-    return ( (_chart->spots == NULL) ||
-             (_parse->buckets == NULL) ||
+    return ( (_chart->spots == NULL)    ||
+             (_parse->buckets == NULL)  ||
              (_parse->words == NULL) ) ? -1 : 0;
 }
 
@@ -3398,8 +3398,8 @@ d_internal_desc_glr_predicted(
                                       t->kernels[at].dot);
 
         // a rule after the dot, not seen yet
-        if ( (s != D_INTERNAL_DESC_GLR_NONE) &&
-             (s >= t->terminal_count) &&
+        if ( (s != D_INTERNAL_DESC_GLR_NONE)  &&
+             (s >= t->terminal_count)         &&
              !seen[s] )
         {
             seen[s]       = 1u;
@@ -3431,8 +3431,8 @@ d_internal_desc_glr_predicted(
             }
 
             // a rule first, not seen yet: queued
-            if ( (s != D_INTERNAL_DESC_GLR_NONE) &&
-                 (s >= t->terminal_count) &&
+            if ( (s != D_INTERNAL_DESC_GLR_NONE)  &&
+                 (s >= t->terminal_count)         &&
                  !seen[s] )
             {
                 seen[s]       = 1u;
@@ -3859,8 +3859,8 @@ d_internal_desc_glr_stopped(
         // a word that agrees: the form what was read before it asks for,
         // from the stacks (DS9 A); every form where they cannot say
         if ( (e == NULL) ||
-             ( (e->type == D_DESC_ELEM_LEMMA) &&
-               (e->agree != 0u) &&
+             ( (e->type == D_DESC_ELEM_LEMMA)  &&
+               (e->agree != 0u)                &&
                (d_internal_desc_glr_agreeing(_parse,
                                              _forest,
                                              k) == 0) ) )
@@ -3942,13 +3942,13 @@ d_desc_glr_read(
         sizeof(*edges.edges) * edges.capacity);
 
     // no scratch for the edges or the parse
-    if ( (edges.edges == NULL) ||
+    if ( (edges.edges == NULL)                    ||
          (d_internal_desc_glr_open(_session,
                                    glr,
                                    &chart,
                                    _tokens,
                                    _count,
-                                   &parse) != 0) ||
+                                   &parse) != 0)  ||
          (d_internal_desc_glr_lattice(&parse,
                                       &edges) != 0) )
     {
@@ -3971,9 +3971,9 @@ d_desc_glr_read(
                            &options,
                            _session->scratch,
                            &forest,
-                           NULL) != 0) ||
-         parse.spent ||
-         chart.spent ||
+                           NULL) != 0)  ||
+         parse.spent                    ||
+         chart.spent                    ||
          (forest.status == D_PARSEGEN_PARSE_LIMIT) )
     {
         return D_DESC_BUDGET;

@@ -234,10 +234,10 @@ d_tests_desc_pack_load(
     // what it is, and what it says
     D_TEST_CHECK(_suite,
                  (strcmp(d_desc_pack_name(pack),
-                         "test.lamp") == 0) &&
-                 (d_desc_pack_version(pack) == 2ul) &&
+                         "test.lamp") == 0)          &&
+                 (d_desc_pack_version(pack) == 2ul)  &&
                  (strcmp(d_desc_pack_receiver(pack),
-                         "test.lamp") == 0) &&
+                         "test.lamp") == 0)          &&
                  !d_desc_pack_trusted(pack));
     D_TEST_CHECK(_suite,
                  (strcmp(d_desc_pack_say(pack,
@@ -249,8 +249,8 @@ d_tests_desc_pack_load(
     D_TEST_CHECK(_suite,
                  (d_desc_packs(session,
                                held,
-                               2u) == 1u) &&
-                 (held[0] == pack) &&
+                               2u) == 1u)  &&
+                 (held[0] == pack)         &&
                  (d_desc_digest(session) != before));
 
     // its words, in its sense, and its construction, by its name
@@ -279,8 +279,8 @@ d_tests_desc_pack_load(
                                         &again,
                                         why,
                                         sizeof(why)) ==
-                  D_DESC_OK) &&
-                 (again == pack) &&
+                  D_DESC_OK)      &&
+                 (again == pack)  &&
                  (d_desc_packs(session,
                                NULL,
                                0u) == 1u));
@@ -314,7 +314,7 @@ d_tests_desc_pack_load(
     D_TEST_CHECK(_suite,
                  (d_desc_pack_unload(session,
                                      NULL) ==
-                  D_DESC_BAD_ARGUMENT) &&
+                  D_DESC_BAD_ARGUMENT)  &&
                  (d_desc_pack_load(NULL,
                                    dj_internal_tests_desc_lamp,
                                    1u,
@@ -323,7 +323,7 @@ d_tests_desc_pack_load(
                                    &pack,
                                    why,
                                    sizeof(why)) ==
-                  D_DESC_BAD_ARGUMENT) &&
+                  D_DESC_BAD_ARGUMENT)  &&
                  (pack == NULL));
 
     d_desc_free(session);
@@ -365,17 +365,17 @@ d_tests_desc_pack_order(
                                     dj_internal_tests_desc_lamp,
                                     &pack,
                                     why,
-                                    sizeof(why)) == D_DESC_OK) &&
+                                    sizeof(why)) == D_DESC_OK)  &&
              (d_tests_desc_pack_put(one,
                                     dj_internal_tests_desc_kettle,
                                     &pack,
                                     why,
-                                    sizeof(why)) == D_DESC_OK) &&
+                                    sizeof(why)) == D_DESC_OK)  &&
              (d_tests_desc_pack_put(two,
                                     dj_internal_tests_desc_kettle,
                                     &pack,
                                     why,
-                                    sizeof(why)) == D_DESC_OK) &&
+                                    sizeof(why)) == D_DESC_OK)  &&
              (d_tests_desc_pack_put(two,
                                     dj_internal_tests_desc_lamp,
                                     &pack,
@@ -507,11 +507,11 @@ d_tests_desc_pack_refused(
                                   sizeof(why));
 
         // refused otherwise than it must be
-        if ( (status != dj_internal_tests_desc_refusals[i].status) ||
-             (pack != NULL) ||
+        if ( (status != dj_internal_tests_desc_refusals[i].status)     ||
+             (pack != NULL)                                            ||
              (strstr(why,
-                     dj_internal_tests_desc_refusals[i].why) == NULL) ||
-             (d_desc_digest(session) != before) ||
+                     dj_internal_tests_desc_refusals[i].why) == NULL)  ||
+             (d_desc_digest(session) != before)                        ||
              (d_desc_packs(session,
                            NULL,
                            0u) != 0u) )
@@ -543,9 +543,9 @@ d_tests_desc_pack_refused(
                      "pack test.lamp\nversion 3\nlanguage en\nir 0\n",
                      &pack,
                      why,
-                     sizeof(why)) == D_DESC_REFUSED) &&
+                     sizeof(why)) == D_DESC_REFUSED)         &&
                  (strstr(why,
-                         "another pack test.lamp") != NULL) &&
+                         "another pack test.lamp") != NULL)  &&
                  (d_desc_packs(session,
                                NULL,
                                0u) == 1u));
@@ -611,8 +611,8 @@ d_tests_desc_pack_limits(
                                &limits,
                                &pack,
                                why,
-                               sizeof(why)) != D_DESC_TOO_LONG) ||
-             (pack != NULL) ||
+                               sizeof(why)) != D_DESC_TOO_LONG)  ||
+             (pack != NULL)                                      ||
              (d_desc_packs(session,
                            NULL,
                            0u) != 0u) )
@@ -697,10 +697,10 @@ d_tests_desc_pack_frame_phrases(
     }
 
     D_TEST_CHECK(_suite,
-                 (loads[0] == D_DESC_OK) &&
-                 (loads[1] == D_DESC_OK) &&
-                 (loads[2] == D_DESC_OK) &&
-                 (loads[3] == D_DESC_BAD_TEXT) &&
+                 (loads[0] == D_DESC_OK)        &&
+                 (loads[1] == D_DESC_OK)        &&
+                 (loads[2] == D_DESC_OK)        &&
+                 (loads[3] == D_DESC_BAD_TEXT)  &&
                  (strstr(why,
                          "a frame of 3 phrases, more than the 2 this "
                          "lexicon takes") != NULL));
@@ -763,8 +763,8 @@ d_tests_desc_pack_stamp(
                             "names, and checked in another");
 
     D_TEST_CHECK(_suite,
-                 (one != NULL) &&
-                 (two != NULL) &&
+                 (one != NULL)  &&
+                 (two != NULL)  &&
                  (three != NULL));
 
     // a session that takes the pack: its digest
@@ -788,32 +788,32 @@ d_tests_desc_pack_stamp(
     // the set it was checked in: trusted
     pack = NULL;
     D_TEST_CHECK(_suite,
-                 (two != NULL) &&
+                 (two != NULL)                                      &&
                  (d_tests_desc_pack_put(two,
                                         stamped,
                                         &pack,
                                         why,
-                                        sizeof(why)) == D_DESC_OK) &&
-                 (pack != NULL) &&
-                 d_desc_pack_trusted(pack) &&
+                                        sizeof(why)) == D_DESC_OK)  &&
+                 (pack != NULL)                                     &&
+                 d_desc_pack_trusted(pack)                          &&
                  (d_desc_digest(two) == digest));
 
     // another set, with the kettle: checked, and held
     pack = NULL;
     D_TEST_CHECK(_suite,
-                 (three != NULL) &&
+                 (three != NULL)                                    &&
                  (d_tests_desc_pack_put(three,
                                         dj_internal_tests_desc_kettle,
                                         &other,
                                         why,
                                         sizeof(why)) ==
-                  D_DESC_OK) &&
+                  D_DESC_OK)                                        &&
                  (d_tests_desc_pack_put(three,
                                         stamped,
                                         &pack,
                                         why,
-                                        sizeof(why)) == D_DESC_OK) &&
-                 (pack != NULL) &&
+                                        sizeof(why)) == D_DESC_OK)  &&
+                 (pack != NULL)                                     &&
                  !d_desc_pack_trusted(pack));
 
     d_desc_free(one);
@@ -849,14 +849,14 @@ d_tests_desc_pack_check(
                             "a pack's corpus, read by d_desc_check");
 
     D_TEST_CHECK(_suite,
-                 (session != NULL) &&
-                 (other != NULL) &&
+                 (session != NULL)  &&
+                 (other != NULL)    &&
                  (d_tests_desc_pack_put(session,
                                         dj_internal_tests_desc_lamp,
                                         &pack,
                                         why,
                                         sizeof(why)) ==
-                  D_DESC_OK) &&
+                  D_DESC_OK)        &&
                  (d_desc_check(session,
                                why,
                                sizeof(why)) ==
@@ -864,18 +864,18 @@ d_tests_desc_pack_check(
 
     // a load reads no corpus; a check does, and says which line
     D_TEST_CHECK(_suite,
-                 (other != NULL) &&
+                 (other != NULL)                                    &&
                  (d_tests_desc_pack_put(other,
                                         wrong,
                                         &pack,
                                         why,
-                                        sizeof(why)) == D_DESC_OK) &&
+                                        sizeof(why)) == D_DESC_OK)  &&
                  (d_desc_check(other,
                                why,
                                sizeof(why)) ==
-                  D_DESC_REFUSED) &&
+                  D_DESC_REFUSED)                                   &&
                  (strstr(why,
-                         "corpus, line") != NULL) &&
+                         "corpus, line") != NULL)                   &&
                  (strstr(why,
                          "dim the lamp") != NULL));
 
@@ -977,13 +977,13 @@ d_tests_desc_pack_senses(
                             "its own domain's (L21 A)");
 
     D_TEST_CHECK(_suite,
-                 (session != NULL) &&
+                 (session != NULL)  &&
                  (d_tests_desc_pack_put(session,
                                         dj_internal_tests_desc_sled,
                                         &sled,
                                         why,
                                         sizeof(why)) ==
-                  D_DESC_OK) &&
+                  D_DESC_OK)        &&
                  (d_tests_desc_pack_put(session,
                                         dj_internal_tests_desc_git,
                                         &git,
@@ -1019,13 +1019,13 @@ d_tests_desc_pack_senses(
                           dj_internal_tests_desc_senses[i].said,
                           strlen(dj_internal_tests_desc_senses[i].said),
                           &report) !=
-              D_DESC_OK) ||
+              D_DESC_OK)                          ||
              (d_desc_offer(session,
                            dj_internal_tests_desc_senses[i].said,
                            strlen(dj_internal_tests_desc_senses[i].said),
                            &receiver,
                            &report,
-                           &reply) != D_DESC_OK) ||
+                           &reply) != D_DESC_OK)  ||
              (strcmp(seen,
                      dj_internal_tests_desc_senses[i].meant) != 0) )
         {
@@ -1054,8 +1054,8 @@ d_tests_desc_pack_senses(
                             seen,
                             sizeof(seen));
     D_TEST_CHECK(_suite,
-                 (kept != NULL) &&
-                 (scoped != kept) &&
+                 (kept != NULL)    &&
+                 (scoped != kept)  &&
                  (strcmp(seen,
                          "(command (clause shove (obj 5)))") ==
                   0));
@@ -1086,13 +1086,13 @@ d_tests_desc_pack_senses(
                               "push 5",
                               6u,
                               &report) ==
-                  D_DESC_OK) &&
+                  D_DESC_OK)                          &&
                  (d_desc_offer(session,
                                "push 5",
                                6u,
                                &receiver,
                                &report,
-                               &reply) == D_DESC_OK) &&
+                               &reply) == D_DESC_OK)  &&
                  (strcmp(seen,
                          "(command (clause push (obj 5)))") ==
                   0));

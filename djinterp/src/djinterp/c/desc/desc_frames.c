@@ -62,8 +62,8 @@ d_internal_desc_frame_char(
 )
 {
     return ( (_c >= 'a') &&
-             (_c <= 'z') ) ||
-           (_c == '-') ||
+             (_c <= 'z') )  ||
+           (_c == '-')      ||
            (_c >= 0x80u);
 }
 
@@ -185,9 +185,9 @@ d_internal_desc_frame_item(
 
     // a marker>role item, "!" after it where the clause must have it: room
     // for it, and both its words well made
-    if ( (_frame->count >= D_DESC_FRAME_MARKS) ||
+    if ( (_frame->count >= D_DESC_FRAME_MARKS)  ||
          !d_internal_desc_frame_word(_text,
-                                     marker) ||
+                                     marker)    ||
          !d_internal_desc_frame_word(arrow + 1,
                                      role) )
     {
@@ -233,9 +233,9 @@ d_desc_frame_read(
     size_t at = 0u;
 
     // a frame, a text where it has a size, and a size a frame may hold
-    if ( (_frame == NULL) ||
+    if ( (_frame == NULL)  ||
          ((_text == NULL) &&
-          (_size != 0u)) ||
+          (_size != 0u))   ||
          (_size > D_DESC_FRAME_TEXT) )
     {
         return -1;
@@ -328,11 +328,11 @@ d_internal_desc_frames_headed(
     uint32_t                   _symbol
 )
 {
-    return (_term != NULL) &&
-           (_symbol != 0u) &&
-           (_term->kind == D_DESC_TERM_LIST) &&
-           (_term->count >= 1u) &&
-           (_term->items[0]->kind == D_DESC_TERM_SYMBOL) &&
+    return (_term != NULL)                                &&
+           (_symbol != 0u)                                &&
+           (_term->kind == D_DESC_TERM_LIST)              &&
+           (_term->count >= 1u)                           &&
+           (_term->items[0]->kind == D_DESC_TERM_SYMBOL)  &&
            (_term->items[0]->symbol == _symbol);
 }
 
@@ -421,11 +421,11 @@ d_internal_desc_frames_said(
     {
         const struct dj_desc_term* item = _clause->items[i];
 
-        if ( (item->kind == D_DESC_TERM_LIST) &&
-             (item->count == 2u) &&
-             (item->items[0]->kind == D_DESC_TERM_SYMBOL) &&
-             (item->items[0]->symbol == head) &&
-             (item->items[1]->kind == D_DESC_TERM_SYMBOL) &&
+        if ( (item->kind == D_DESC_TERM_LIST)              &&
+             (item->count == 2u)                           &&
+             (item->items[0]->kind == D_DESC_TERM_SYMBOL)  &&
+             (item->items[0]->symbol == head)              &&
+             (item->items[1]->kind == D_DESC_TERM_SYMBOL)  &&
              (item->items[1]->symbol == value) )
         {
             return 1;
@@ -503,11 +503,11 @@ d_desc_frames_plan(
         const unsigned             category = e->take & 0xFFu;
 
         if ( ( (e->type == D_DESC_ELEM_SLOT) ||
-               (e->type == D_DESC_ELEM_MANY) ) &&
-             (e->take & D_DESC_TAKE_CATEGORY) &&
-             (category < g->category_count) &&
+               (e->type == D_DESC_ELEM_MANY) )    &&
+             (e->take & D_DESC_TAKE_CATEGORY)     &&
+             (category < g->category_count)       &&
              ( (g->categories[category] == arg) ||
-               (g->categories[category] == pp) ) &&
+               (g->categories[category] == pp) )  &&
              (e->slot < 16u) )
         {
             _x->phrases |= (uint16_t)(1u << e->slot);
@@ -712,9 +712,9 @@ d_internal_desc_frames_phrase(
 )
 {
     // only a part headed by a symbol and holding a word is a phrase
-    if ( (_item == NULL) ||
-         (_item->kind != D_DESC_TERM_LIST) ||
-         (_item->count < 2u) ||
+    if ( (_item == NULL)                    ||
+         (_item->kind != D_DESC_TERM_LIST)  ||
+         (_item->count < 2u)                ||
          (_item->items[0]->kind != D_DESC_TERM_SYMBOL) )
     {
         return 0;
@@ -764,8 +764,8 @@ d_internal_desc_frames_complement(
 )
 {
     // only a part headed by a symbol and holding a word is a complement
-    if ( (_item->kind != D_DESC_TERM_LIST) ||
-         (_item->count < 2u) ||
+    if ( (_item->kind != D_DESC_TERM_LIST)  ||
+         (_item->count < 2u)                ||
          (_item->items[0]->kind != D_DESC_TERM_SYMBOL) )
     {
         return 0u;
@@ -837,8 +837,8 @@ d_internal_desc_frames_parts(
 
         // each part the slot was filled with, as a phrase
         for (size_t k = 0;
-             phrase &&
-             (k < n) &&
+             phrase   &&
+             (k < n)  &&
              (at + k < _made->count);
              ++k)
         {
@@ -917,8 +917,8 @@ d_internal_desc_frames_free(
                                          _c->passive);
 
     // no adjunct, a passive's, or a verb that refuses none: as found
-    if ( (a == NULL) ||
-         a->passive ||
+    if ( (a == NULL)  ||
+         a->passive   ||
          (_c->refuses == NULL) )
     {
         return a;
@@ -964,8 +964,8 @@ d_internal_desc_frames_taken(
     // each phrase before this one, for one that took the same role
     for (unsigned j = 0; j < _k; ++j)
     {
-        if ( (_c->phrases[j].cost == 0u) &&
-             (_c->phrases[j].role_size == _c->phrases[_k].role_size) &&
+        if ( (_c->phrases[j].cost == 0u)                              &&
+             (_c->phrases[j].role_size == _c->phrases[_k].role_size)  &&
              (memcmp(_c->phrases[j].role,
                      _c->phrases[_k].role,
                      _c->phrases[_k].role_size) == 0) )
@@ -1147,11 +1147,11 @@ d_internal_desc_frames_best(
 
         if ( (d_desc_frame_read(at,
                                 size,
-                                &frame) == 0) &&
+                                &frame) == 0)   &&
              d_internal_desc_frames_try(_session,
                                         &frame,
                                         _c,
-                                        &cost) &&
+                                        &cost)  &&
              ( !found ||
                (cost < *_cost) ) )
         {
@@ -1220,8 +1220,8 @@ d_internal_desc_frames_map(
                              sizeof(*items) * (was->count + 1u));
 
         // a spent arena: no clause
-        if ( (head == NULL) ||
-             (mapped == NULL) ||
+        if ( (head == NULL)    ||
+             (mapped == NULL)  ||
              (items == NULL) )
         {
             return -1;
@@ -1406,8 +1406,8 @@ d_internal_desc_frames_blame(
 
     // nothing else to blame: a phrase a frame needs, and the complements the
     // other frames lack
-    if ( (_why->extra == 0u) &&
-         (_why->needs == 0u) &&
+    if ( (_why->extra == 0u)  &&
+         (_why->needs == 0u)  &&
          (lacking != NULL) )
     {
         _why->lacking      = lacking;
@@ -1415,8 +1415,8 @@ d_internal_desc_frames_blame(
         _why->needs        = (uint8_t)(others & 0x0Fu);
     }
 
-    return (_why->extra != 0u) ||
-           (_why->needs != 0u) ||
+    return (_why->extra != 0u)  ||
+           (_why->needs != 0u)  ||
            (_why->lacking != NULL);
 }
 
@@ -1464,10 +1464,10 @@ d_desc_frames_fit(
     c.passive  = (_x->clause & D_DESC_CLAUSE_PASSIVE) != 0u;
 
     if ( ( !c.relative &&
-           (l == _session->layer_count) ) ||
-         (made == NULL) ||
-         (made->kind != D_DESC_TERM_LIST) ||
-         (made->count < 2u) ||
+           (l == _session->layer_count) )  ||
+         (made == NULL)                    ||
+         (made->kind != D_DESC_TERM_LIST)  ||
+         (made->count < 2u)                ||
          (made->items[1]->kind != D_DESC_TERM_SYMBOL) )
     {
         return 0;
@@ -1703,8 +1703,8 @@ d_internal_desc_frames_unmap_item(
     const struct dj_desc_term* item = _clause->items[_at];
 
     // a phrase: a role, and what it marks
-    if ( (item->kind != D_DESC_TERM_LIST) ||
-         (item->count < 2u) ||
+    if ( (item->kind != D_DESC_TERM_LIST)  ||
+         (item->count < 2u)                ||
          (item->items[0]->kind != D_DESC_TERM_SYMBOL) )
     {
         return _clause;
@@ -1764,9 +1764,9 @@ d_desc_frames_unmap(
                            D_DESC_CLAUSE_WHERE;
 
     // a term with no clause where its construction says, as it is
-    if ( (where == 0u) ||
-         (_term == NULL) ||
-         (_term->kind != D_DESC_TERM_LIST) ||
+    if ( (where == 0u)                      ||
+         (_term == NULL)                    ||
+         (_term->kind != D_DESC_TERM_LIST)  ||
          ( (where > 1u) &&
            (_term->count + 2u <= where) ) )
     {
@@ -1776,8 +1776,8 @@ d_desc_frames_unmap(
     const struct dj_desc_term* clause = (where == 1u)
         ? _term : _term->items[where - 2u];
 
-    if ( (clause->kind != D_DESC_TERM_LIST) ||
-         (clause->count < 2u) ||
+    if ( (clause->kind != D_DESC_TERM_LIST)  ||
+         (clause->count < 2u)                ||
          (clause->items[1]->kind != D_DESC_TERM_SYMBOL) )
     {
         return _term;

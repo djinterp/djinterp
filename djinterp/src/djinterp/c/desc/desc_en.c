@@ -329,8 +329,8 @@ d_desc_en_article(
     }
 
     // an entry flagged "a", or no word, takes "a"
-    if ( (_flags & D_DESC_FLAG_A) ||
-         (_word == NULL) ||
+    if ( (_flags & D_DESC_FLAG_A)  ||
+         (_word == NULL)           ||
          (_size == 0u) )
     {
         return "a";
@@ -346,8 +346,8 @@ d_desc_en_article(
 
     // said letter by letter: SQL, HTML, a letter alone, SQLite
     for (size_t i = 0;
-         (i < _size) &&
-         (_word[i] >= 'A') &&
+         (i < _size)        &&
+         (_word[i] >= 'A')  &&
          (_word[i] <= 'Z');
          ++i)
     {
@@ -357,9 +357,9 @@ d_desc_en_article(
     first[0] = _word[0];
     first[1] = '\0';
 
-    if ( (_flags & D_DESC_FLAG_SPELLED) ||
-         (capitals >= 2u) ||
-         (_size == 1u) ||
+    if ( (_flags & D_DESC_FLAG_SPELLED)  ||
+         (capitals >= 2u)                ||
+         (_size == 1u)                   ||
          ( (_size >= 2u) &&
            (_word[1] == '-') ) )
     {
@@ -616,8 +616,8 @@ d_internal_desc_en_scales(
         }
 
         // "and" before a last group under a hundred, when asked for
-        if ( wrote &&
-             (_flags & D_DESC_EN_AND) &&
+        if ( wrote                     &&
+             (_flags & D_DESC_EN_AND)  &&
              (left < 100u) )
         {
             d_internal_desc_en_and(_o,
@@ -632,8 +632,8 @@ d_internal_desc_en_scales(
         d_internal_desc_en_group(_o,
                                  groups[i],
                                  _flags,
-                                 _ordinal &&
-                                 (i == last) &&
+                                 _ordinal     &&
+                                 (i == last)  &&
                                  (i == 0));
 
         // every group but the last takes its scale: thousand, million
@@ -1073,14 +1073,14 @@ d_internal_desc_en_joiner(
 {
     return ( d_internal_desc_en_is(_word,
                                    _size,
-                                   "-") &&
-             (_before == D_INTERNAL_DESC_EN_TENS) &&
-             ((_group % 10u) == 0u) ) ||
+                                   "-")            &&
+             (_before == D_INTERNAL_DESC_EN_TENS)  &&
+             ((_group % 10u) == 0u) )                     ||
            ( d_internal_desc_en_is(_word,
                                    _size,
                                    D_INTERNAL_DESC_EN_AND_WORD) &&
              ( (_before == D_INTERNAL_DESC_EN_HUNDRED) ||
-               (_before == D_INTERNAL_DESC_EN_SCALE) ) ) ||
+               (_before == D_INTERNAL_DESC_EN_SCALE) ) )  ||
            ( d_internal_desc_en_is(_word,
                                    _size,
                                    ",") &&
@@ -1114,27 +1114,27 @@ d_internal_desc_en_follows(
     {
         case D_INTERNAL_DESC_EN_UNIT:
             return !( ( (_value == 0u) &&
-                        (_before != 0) ) ||
-                      (_before == D_INTERNAL_DESC_EN_UNIT) ||
-                      (_before == D_INTERNAL_DESC_EN_TEEN) ||
+                        (_before != 0) )                    ||
+                      (_before == D_INTERNAL_DESC_EN_UNIT)  ||
+                      (_before == D_INTERNAL_DESC_EN_TEEN)  ||
                       ( (_before == D_INTERNAL_DESC_EN_TENS) &&
                         ((_group % 10u) != 0u) ) );
 
         case D_INTERNAL_DESC_EN_TEEN:
         case D_INTERNAL_DESC_EN_TENS:
-            return (_before != D_INTERNAL_DESC_EN_UNIT) &&
-                   (_before != D_INTERNAL_DESC_EN_TEEN) &&
+            return (_before != D_INTERNAL_DESC_EN_UNIT)   &&
+                   (_before != D_INTERNAL_DESC_EN_TEEN)   &&
                    (_before != D_INTERNAL_DESC_EN_TENS);
 
         case D_INTERNAL_DESC_EN_HUNDRED:
-            return (_before == D_INTERNAL_DESC_EN_UNIT) &&
-                   (_group < 10u) &&
+            return (_before == D_INTERNAL_DESC_EN_UNIT)   &&
+                   (_group < 10u)                         &&
                    (_group != 0u);
 
         case D_INTERNAL_DESC_EN_SCALE:
-            return (_group != 0u) &&
-                   (_value < _scale_was) &&
-                   (_before != D_INTERNAL_DESC_EN_SCALE) &&
+            return (_group != 0u)                         &&
+                   (_value < _scale_was)                  &&
+                   (_before != D_INTERNAL_DESC_EN_SCALE)  &&
                    (_before != 0);
 
         default:
@@ -1193,8 +1193,8 @@ d_internal_desc_en_point(
                                        _sizes[i],
                                        &value,
                                        &ordinal) !=
-              D_INTERNAL_DESC_EN_UNIT) ||
-             ordinal ||
+              D_INTERNAL_DESC_EN_UNIT)  ||
+             ordinal                    ||
              (digits > INT64_MAX / 10) )
         {
             break;

@@ -72,8 +72,8 @@ d_internal_desc_put(
     char first = 0;
 
     // nothing to put: the run has stopped, or the text is empty
-    if ( (_run->stopped != 0u) ||
-         (_text == NULL) ||
+    if ( (_run->stopped != 0u)  ||
+         (_text == NULL)        ||
          (_size == 0u) )
     {
         return;
@@ -130,8 +130,8 @@ d_internal_desc_active(
 {
     // a unit with no slot it may stand in, or above the run's ring, says
     // nothing
-    if ( (_unit->slot == D_DESC_SLOT_NONE)  ||
-         (_unit->slot > D_DESC_SLOT_REMARK) ||
+    if ( (_unit->slot == D_DESC_SLOT_NONE)   ||
+         (_unit->slot > D_DESC_SLOT_REMARK)  ||
          ((uint32_t)_unit->ring > _run->ring) )
     {
         return 0;
@@ -723,8 +723,8 @@ d_desc_units_say(
     struct dj_internal_desc_run run = { 0 };
 
     // a type, an object and a put are all needed
-    if ( (_type == NULL) ||
-         (_object == NULL) ||
+    if ( (_type == NULL)    ||
+         (_object == NULL)  ||
          (_put == NULL) )
     {
         return -1;
@@ -809,8 +809,8 @@ d_desc_facts(
     const struct dj_desc_field* field = NULL;
 
     // a type, an object and a sink are all needed
-    if ( (_type == NULL) ||
-         (_object == NULL) ||
+    if ( (_type == NULL)    ||
+         (_object == NULL)  ||
          (_sink == NULL) )
     {
         return -1;

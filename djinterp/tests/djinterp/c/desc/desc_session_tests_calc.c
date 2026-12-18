@@ -213,14 +213,14 @@ d_tests_desc_calc_read(
                               11u,
                               &report) == D_DESC_NO_READING));
     D_TEST_CHECK(_suite,
-                 (session != NULL) &&
+                 (session != NULL)  &&
                  (d_tests_desc_calc_meanings(
                      session,
                      "push the quantity 2 plus 3 to the "
                      "power of 2",
                      parser,
                      sizeof(parser)) ==
-                  D_DESC_OK) &&
+                  D_DESC_OK)        &&
                  (strcmp(parser,
                          "(command (clause push (obj (calc "
                          "(+ 2 (^ 3 2))))))") == 0));
@@ -333,11 +333,11 @@ d_tests_desc_calc_value(
     }
 
     D_TEST_CHECK(_suite,
-                 (session != NULL) &&
+                 (session != NULL)                      &&
                  d_desc_calc_is(session,
                                 d_desc_term_read(session,
                                                  "(calc (+ 2 3))",
-                                                 14u)) &&
+                                                 14u))  &&
                  !d_desc_calc_is(session,
                                  d_desc_term_read(session,
                                                   "5",
@@ -678,18 +678,18 @@ d_tests_desc_calc_trip(
             ++total;
 
             // a sum that cannot be said, or does not read back
-            if ( (term == NULL) ||
+            if ( (term == NULL)  ||
                  (d_desc_say(session,
                              term,
                              &style,
                              said,
                              sizeof(said)) ==
-                  0u) ||
+                  0u)            ||
                  (d_desc_read(session,
                               said,
                               strlen(said),
                               &report) !=
-                  D_DESC_OK) ||
+                  D_DESC_OK)     ||
                  (report.count == 0u) )
             {
                 continue;

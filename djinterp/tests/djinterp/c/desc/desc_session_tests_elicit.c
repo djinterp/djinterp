@@ -207,8 +207,8 @@ d_tests_desc_elicit_settled(
     const struct dj_tests_desc_elicit_run* _run
 )
 {
-    return (_run->last == 0) &&
-           (_run->refused == 0u) &&
+    return (_run->last == 0)      &&
+           (_run->refused == 0u)  &&
            !_run->unscripted;
 }
 
@@ -306,9 +306,9 @@ d_tests_desc_elicit_questions(
     D_TEST_CHECK(_suite,
                  (d_desc_elicit_read(second,
                                      why,
-                                     sizeof(why)) != 0) &&
+                                     sizeof(why)) != 0)  &&
                  (strstr(why,
-                         "question line 2") != NULL) &&
+                         "question line 2") != NULL)     &&
                  (strstr(why,
                          "no kind") != NULL));
 
@@ -353,11 +353,11 @@ d_tests_desc_elicit_questions(
                                    sizeof(why)) == NULL);
     D_TEST_CHECK(_suite,
                  (d_desc_elicit_next(NULL,
-                                     NULL) == -1) &&
+                                     NULL) == -1)  &&
                  (d_desc_elicit_answer(NULL,
                                        "yes",
                                        NULL,
-                                       0u) == -1) &&
+                                       0u) == -1)  &&
                  (d_desc_elicit_line(NULL,
                                      why,
                                      sizeof(why)) == 0u));
@@ -418,9 +418,9 @@ d_tests_desc_elicit_verb(
 
     D_TEST_CHECK(_suite,
                  (strstr(line,
-                         "refuses=\"on near") != NULL) &&
+                         "refuses=\"on near") != NULL)  &&
                  (strstr(line,
-                         " at ") == NULL) &&
+                         " at ") == NULL)               &&
                  (strstr(line,
                          " during ") == NULL));
 
@@ -430,9 +430,9 @@ d_tests_desc_elicit_verb(
     D_TEST_CHECK(_suite,
                  (strncmp(line,
                           "verb push ",
-                          10u) == 0) &&
+                          10u) == 0)                  &&
                  (strstr(line,
-                         "domain=djinterp") != NULL) &&
+                         "domain=djinterp") != NULL)  &&
                  (strstr(line,
                          "gloss=\"move it\"") != NULL));
 
@@ -461,11 +461,11 @@ d_tests_desc_elicit_verb(
 
     D_TEST_CHECK(_suite,
                  (strstr(out,
-                         "verb.takes\tbare obj\n") != NULL) &&
+                         "verb.takes\tbare obj\n") != NULL)       &&
                  (strstr(out,
-                         "verb.passive\tyes\n") != NULL) &&
+                         "verb.passive\tyes\n") != NULL)          &&
                  (strstr(out,
-                         "verb.adjuncts.apart\tnone\n") != NULL) &&
+                         "verb.adjuncts.apart\tnone\n") != NULL)  &&
                  (strstr(out,
                          "line\tverb push") != NULL));
     d_desc_elicit_free(form);
@@ -553,9 +553,9 @@ d_tests_desc_elicit_frames(
                                         &run,
                                         line,
                                         sizeof(line));
-        each = each &&
-               (form != NULL) &&
-               d_tests_desc_elicit_settled(&run) &&
+        each = each                               &&
+               (form != NULL)                     &&
+               d_tests_desc_elicit_settled(&run)  &&
                (strstr(line,
                        cases[i].frame) != NULL);
         d_desc_elicit_free(form);
@@ -765,8 +765,8 @@ d_tests_desc_elicit_forms(
                                         line,
                                         sizeof(line));
         D_TEST_CHECK(_suite,
-                     (form != NULL) &&
-                     d_tests_desc_elicit_settled(&run) &&
+                     (form != NULL)                     &&
+                     d_tests_desc_elicit_settled(&run)  &&
                      (strncmp(line,
                               wanted[w],
                               strlen(wanted[w])) == 0));
@@ -786,10 +786,10 @@ d_tests_desc_elicit_forms(
 
     // the questions up to the one checked
     for (size_t step = 0;
-         (form != NULL) &&
-         (step < 40u) &&
+         (form != NULL)                 &&
+         (step < 40u)                   &&
          (d_desc_elicit_next(form,
-                             &q) == 1) &&
+                             &q) == 1)  &&
          (strcmp(q.name,
                  "verb.form.past") != 0);
          ++step)
@@ -809,17 +809,17 @@ d_tests_desc_elicit_forms(
     }
 
     D_TEST_CHECK(_suite,
-                 (form != NULL) &&
+                 (form != NULL)                   &&
                  (strcmp(q.name,
-                         "verb.form.past") == 0) &&
+                         "verb.form.past") == 0)  &&
                  (strstr(q.prompt,
                          "yesterday you ___ it") != NULL));
     D_TEST_CHECK(_suite,
-                 (form != NULL) &&
+                 (form != NULL)                            &&
                  (d_desc_elicit_answer(form,
                                        "black ened",
                                        why,
-                                       sizeof(why)) == 1) &&
+                                       sizeof(why)) == 1)  &&
                  (strstr(why,
                          "one word") != NULL));
     d_desc_elicit_free(form);
@@ -999,12 +999,12 @@ d_tests_desc_elicit_perfect(
                  d_tests_desc_elicit_until(form,
                                            dj_internal_tests_desc_elicit_push,
                                            "verb.adjuncts.when",
-                                           &q) &&
+                                           &q)                               &&
                  d_tests_desc_elicit_offers(&q,
                                             "you have pushed it since the "
-                                            "start") &&
+                                            "start")                         &&
                  d_tests_desc_elicit_offers(&q,
-                                            "you push it during the night") &&
+                                            "you push it during the night")  &&
                  !d_tests_desc_elicit_offers(&q,
                                              "you push it since the start"));
     d_desc_elicit_free(form);
@@ -1027,13 +1027,13 @@ d_tests_desc_elicit_perfect(
                             "a phrase in the perfect, and no pattern in the "
                             "perfect to ask it with, refused");
     D_TEST_CHECK(_suite,
-                 (n < 255u) &&
+                 (n < 255u)                                &&
                  (d_desc_elicit_new(session,
                                     plain,
                                     D_DESC_CATEGORY_VERB,
                                     "push",
                                     why,
-                                    sizeof(why)) == NULL) &&
+                                    sizeof(why)) == NULL)  &&
                  (strstr(why,
                          "no pattern in the perfect") != NULL));
     d_desc_free(session);
@@ -1144,9 +1144,9 @@ d_tests_desc_elicit_nouns(
         D_TEST_CHECK(_suite,
                      (strncmp(line,
                               nouns[i].wanted,
-                              strlen(nouns[i].wanted)) == 0) &&
+                              strlen(nouns[i].wanted)) == 0)  &&
                      (strstr(line,
-                             nouns[i].never) == NULL) &&
+                             nouns[i].never) == NULL)         &&
                      (strstr(run.asked,
                              nouns[i].never) == NULL));
         d_desc_elicit_free(form);
@@ -1324,8 +1324,8 @@ d_tests_desc_elicit_adj_adv(
                             out,
                             sizeof(out));
     D_TEST_CHECK(_suite,
-                 (form != NULL) &&
-                 d_tests_desc_elicit_settled(&run) &&
+                 (form != NULL)                     &&
+                 d_tests_desc_elicit_settled(&run)  &&
                  (strstr(out,
                          "found\t") == NULL));
     D_TEST_CHECK(_suite,
@@ -1367,10 +1367,10 @@ d_tests_desc_elicit_adj_adv(
 
     // the questions up to the one checked
     for (size_t step = 0;
-         (form != NULL) &&
-         (step < 40u) &&
+         (form != NULL)                 &&
+         (step < 40u)                   &&
          (d_desc_elicit_next(form,
-                             &q) == 1) &&
+                             &q) == 1)  &&
          (strcmp(q.name,
                  "adj.form.comparative") != 0);
          ++step)
@@ -1385,15 +1385,15 @@ d_tests_desc_elicit_adj_adv(
     }
 
     D_TEST_CHECK(_suite,
-                 (form != NULL) &&
+                 (form != NULL)                                    &&
                  (strstr(q.prompt,
-                         "the box is ___ than the file") != NULL) &&
+                         "the box is ___ than the file") != NULL)  &&
                  (d_desc_elicit_answer(form,
                                        "much bigger",
                                        why,
-                                       sizeof(why)) == 1) &&
+                                       sizeof(why)) == 1)          &&
                  (strstr(why,
-                         "\"more big\"") != NULL) &&
+                         "\"more big\"") != NULL)                  &&
                  (d_desc_elicit_answer(form,
                                        "more big",
                                        why,
@@ -1412,8 +1412,8 @@ d_tests_desc_elicit_adj_adv(
                                     line,
                                     sizeof(line));
     D_TEST_CHECK(_suite,
-                 (form != NULL) &&
-                 d_tests_desc_elicit_settled(&run) &&
+                 (form != NULL)                     &&
+                 d_tests_desc_elicit_settled(&run)  &&
                  (strstr(run.asked,
                          "adj.form") == NULL));
     D_TEST_CHECK(_suite,
@@ -1440,11 +1440,11 @@ d_tests_desc_elicit_adj_adv(
                  d_tests_desc_elicit_settled(&run));
     D_TEST_CHECK(_suite,
                  (strstr(line,
-                         "adv slowly") == line) &&
+                         "adv slowly") == line)                  &&
                  (strstr(line,
-                         "gloss=\"in a slow way\"") != NULL) &&
+                         "gloss=\"in a slow way\"") != NULL)     &&
                  (strstr(out,
-                         "adv.position\tmiddle end\n") != NULL) &&
+                         "adv.position\tmiddle end\n") != NULL)  &&
                  (strstr(out,
                          "adv.kind\tmanner\n") != NULL));
     d_desc_elicit_free(form);
@@ -1504,8 +1504,8 @@ d_tests_desc_elicit_answers(
     // every question, each refused once the way its kind can be, then taken;
     // on, taken among where, asks the role it marks: a one of two choices
     for (size_t step = 0;
-         (form != NULL) &&
-         (step < 60u) &&
+         (form != NULL)  &&
+         (step < 60u)    &&
          (d_desc_elicit_next(form,
                              &q) == 1);
          ++step)
@@ -1678,26 +1678,26 @@ d_tests_desc_elicit_names(
                             "a verb's, in elicit.def's order, each kind "
                             "of question spread out");
     D_TEST_CHECK(_suite,
-                 (count > 40u) &&
-                 (count <= 96u) &&
-                 (at[0] == 0u) &&
-                 (at[0] < at[1]) &&
-                 (at[1] < at[2]) &&
-                 (at[2] < at[3]) &&
-                 (at[3] < at[4]) &&
-                 (at[4] < at[5]) &&
+                 (count > 40u)    &&
+                 (count <= 96u)   &&
+                 (at[0] == 0u)    &&
+                 (at[0] < at[1])  &&
+                 (at[1] < at[2])  &&
+                 (at[2] < at[3])  &&
+                 (at[3] < at[4])  &&
+                 (at[4] < at[5])  &&
                  (at[5] == count - 1u));
 
     (void)d_test_suite_test(_suite,
                             "each once, and the count past the room");
     D_TEST_CHECK(_suite,
-                 (twice == 0u) &&
+                 (twice == 0u)                       &&
                  (d_desc_elicit_names(verb,
                                       NULL,
-                                      0u) == count) &&
+                                      0u) == count)  &&
                  (d_desc_elicit_names(verb,
                                       names,
-                                      2u) == count) &&
+                                      2u) == count)  &&
                  (strcmp(names[1],
                          "verb.form.s") == 0));
 
@@ -1706,10 +1706,10 @@ d_tests_desc_elicit_names(
     D_TEST_CHECK(_suite,
                  (d_desc_elicit_names(noun,
                                       names,
-                                      96u) > 4u) &&
+                                      96u) > 4u)  &&
                  (strncmp(names[0],
                           "noun.",
-                          5u) == 0) &&
+                          5u) == 0)               &&
                  (d_desc_elicit_names(NULL,
                                       names,
                                       96u) == 0u));

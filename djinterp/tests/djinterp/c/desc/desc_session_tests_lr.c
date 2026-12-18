@@ -295,19 +295,19 @@ d_tests_desc_lr_declared(
     d_desc_lr_counts(lr,
                      &counts);
     D_TEST_CHECK(_suite,
-                 (counts.constructions == 8u) &&
-                 (counts.pieces == 1u) &&
-                 (counts.undeclared == 0u) &&
+                 (counts.constructions == 8u)  &&
+                 (counts.pieces == 1u)         &&
+                 (counts.undeclared == 0u)     &&
                  (counts.conflicts >= 2u));
 
     (void)d_test_suite_test(_suite,
                             "a production says what made it");
 
     D_TEST_CHECK(_suite,
-                 (d_desc_lr_tables(lr) != NULL) &&
+                 (d_desc_lr_tables(lr) != NULL)  &&
                  (strcmp(d_desc_lr_label(lr,
                                          0u),
-                         "") == 0) &&
+                         "") == 0)               &&
                  (strcmp(d_desc_lr_label(lr,
                                          100000u),
                          "") == 0));
@@ -359,8 +359,8 @@ d_tests_desc_lr_lines(
                       d_test_text_cstr((f != NULL) ? f->words : ""),
                       d_test_text_cstr("push"));
     D_TEST_CHECK(_suite,
-                 (f != NULL) &&
-                 (f->text == 1u) &&
+                 (f != NULL)      &&
+                 (f->text == 1u)  &&
                  (f->line == 1u));
 
     (void)d_test_suite_test(_suite,
@@ -466,8 +466,8 @@ d_tests_desc_lr_core(
                                  &lr) ==
                  D_DESC_BAD_ARGUMENT);
     D_TEST_CHECK(_suite,
-                 (lr == NULL) &&
-                 (d_desc_lr_failing(NULL) == 0u) &&
+                 (lr == NULL)                     &&
+                 (d_desc_lr_failing(NULL) == 0u)  &&
                  (d_desc_lr_tables(NULL) == NULL));
     d_desc_free(session);
 

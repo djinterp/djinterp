@@ -76,11 +76,11 @@ d_internal_desc_tie_space(
     char _c
 )
 {
-    return (_c == ' ') ||
-           (_c == '\t') ||
-           (_c == '\n') ||
-           (_c == '\r') ||
-           (_c == '\v') ||
+    return (_c == ' ')   ||
+           (_c == '\t')  ||
+           (_c == '\n')  ||
+           (_c == '\r')  ||
+           (_c == '\v')  ||
            (_c == '\f');
 }
 
@@ -110,8 +110,8 @@ d_desc_tie_find(
 
         // the name's letters, case ignored, as far as they agree
         for (i = 0;
-             (i < _size) &&
-             (known[i] != '\0') &&
+             (i < _size)         &&
+             (known[i] != '\0')  &&
              (d_internal_desc_tie_lower(_name[i]) == known[i]);
              ++i)
         {
@@ -364,10 +364,10 @@ d_desc_set_ties(
 )
 {
     // a session, a chain, and settings and a length that are known
-    if ( (_session == NULL) ||
-         (_ties == NULL) ||
-         (_ties->accept > 1u) ||
-         (_ties->offer > 1u) ||
+    if ( (_session == NULL)    ||
+         (_ties == NULL)       ||
+         (_ties->accept > 1u)  ||
+         (_ties->offer > 1u)   ||
          (_ties->count > D_DESC_TIE_CHAIN) )
     {
         return D_DESC_BAD_ARGUMENT;
@@ -420,8 +420,8 @@ d_desc_set_ties_text(
 )
 {
     // a session, and settings that are known
-    if ( (_session == NULL) ||
-         (_accept > 1u) ||
+    if ( (_session == NULL)  ||
+         (_accept > 1u)      ||
          (_offer > 1u) )
     {
         return D_DESC_BAD_ARGUMENT;
@@ -549,8 +549,8 @@ d_internal_desc_flat_items(
 
     // each item's own parts, while there is room
     for (i = 0;
-         (i < n) &&
-         !_f->over &&
+         (i < n)    &&
+         !_f->over  &&
          !_f->spent;
          ++i)
     {
@@ -577,8 +577,8 @@ d_internal_desc_flat_node(
 )
 {
     // no node, or no room left: nothing more
-    if ( (_node == NULL) ||
-         _f->over ||
+    if ( (_node == NULL)  ||
+         _f->over         ||
          _f->spent )
     {
         return;
@@ -862,8 +862,8 @@ d_internal_desc_tie_parts(
         }
     }
 
-    return ( (_rule == D_DESC_TIE_FAR) ||
-             (_rule == D_DESC_TIE_MORE) ||
+    return ( (_rule == D_DESC_TIE_FAR)   ||
+             (_rule == D_DESC_TIE_MORE)  ||
              (_rule == D_DESC_TIE_HEARD) ) ? -sum : sum;
 }
 
@@ -1039,16 +1039,16 @@ d_internal_desc_tie_rule(
         return;
     }
 
-    int parts = (_rule != D_DESC_TIE_SHALLOW) &&
-                (_rule != D_DESC_TIE_DEEP) &&
-                (_rule != D_DESC_TIE_KNOWN) &&
+    int parts = (_rule != D_DESC_TIE_SHALLOW)  &&
+                (_rule != D_DESC_TIE_DEEP)     &&
+                (_rule != D_DESC_TIE_KNOWN)    &&
                 (_rule != D_DESC_TIE_FIRST);
 
     // a rule of parts parts nothing where a tied reading has none
     for (size_t i = 0; i < _count; ++i)
     {
-        if ( _keep[i] &&
-             parts &&
+        if ( _keep[i]  &&
+             parts     &&
              (_readings[i].part_count == 0u) )
         {
             return;
@@ -1076,8 +1076,8 @@ d_internal_desc_tie_rule(
                                                _rule);
 
         // the best so far: the lowest measure, or first in order
-        if ( (best == _count) ||
-             (measure[i] < measure[best]) ||
+        if ( (best == _count)              ||
+             (measure[i] < measure[best])  ||
              ( (_rule == D_DESC_TIE_ORDER) &&
                (d_internal_desc_tie_order(_session,
                                           &_readings[i],

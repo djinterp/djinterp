@@ -421,18 +421,18 @@ d_tests_desc_cut(
     session = d_desc_new(&dj_desc_en);
     stack   = d_min_stack_desc_new(session);
 
-    if ( (stack != NULL) &&
+    if ( (stack != NULL)                      &&
          (d_desc_read(session,
                       said,
                       strlen(said),
                       &report) ==
-          D_DESC_OK) &&
+          D_DESC_OK)                          &&
          (d_desc_offer(session,
                        said,
                        strlen(said),
                        d_min_stack_desc_receiver(stack),
                        &report,
-                       &reply) == D_DESC_OK) &&
+                       &reply) == D_DESC_OK)  &&
          (reply.count != 0u) )
     {
         // room for "I called the stack " and one byte of the two of its

@@ -215,7 +215,7 @@ d_internal_mem_desc_stats_plan(
     const struct dj_mem_stats* stats = (const struct dj_mem_stats*)_object;
 
     // at the line: a tally of nothing
-    if ( (_ring >= D_DESC_RING_LINE)    &&
+    if ( (_ring >= D_DESC_RING_LINE)   &&
          (stats->acquire_count == 0u)  &&
          (stats->bytes_reserved == 0u) )
     {

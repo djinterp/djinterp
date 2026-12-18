@@ -452,8 +452,8 @@ d_internal_desc_elicit_put(
 )
 {
     // what fits, where there is a buffer
-    if ( (_out != NULL) &&
-         (_capacity != 0u) &&
+    if ( (_out != NULL)     &&
+         (_capacity != 0u)  &&
          (*_at < _capacity - 1u) )
     {
         const size_t room = _capacity - 1u - *_at;
@@ -595,9 +595,9 @@ d_internal_desc_elicit_name_char(
 )
 {
     return ( (_c >= 'a') &&
-             (_c <= 'z') ) ||
+             (_c <= 'z') )  ||
            ( (_c >= '0') &&
-             (_c <= '9') ) ||
+             (_c <= '9') )  ||
            (_c == '_');
 }
 
@@ -737,10 +737,10 @@ d_internal_desc_elicit_text_ok(
 
             i = (size_t)(close - _s.at);
         }
-        else if ( (c < 0x20u) ||
-                  (c == 0x7Fu) ||
-                  (c == '"') ||
-                  (c == '\\') ||
+        else if ( (c < 0x20u)   ||
+                  (c == 0x7Fu)  ||
+                  (c == '"')    ||
+                  (c == '\\')   ||
                   (c == '}') )
         {
             return 0;
@@ -792,8 +792,8 @@ d_internal_desc_elicit_token(
 
         // no closing quote, or none followed by a space or the end
         if ( (end == NULL) ||
-             ( (end[1] != '\0') &&
-               (end[1] != ' ') &&
+             ( (end[1] != '\0')  &&
+               (end[1] != ' ')   &&
                (end[1] != '\t') ) )
         {
             return -1;
@@ -809,8 +809,8 @@ d_internal_desc_elicit_token(
     _out->at = p;
 
     // else up to a space
-    while ( (*p != '\0') &&
-            (*p != ' ') &&
+    while ( (*p != '\0')  &&
+            (*p != ' ')   &&
             (*p != '\t') )
     {
         ++p;
@@ -954,10 +954,10 @@ d_internal_desc_elicit_list(
     while (got != 0)
     {
         // a word that is no name, or no language word
-        if ( (got != 1) ||
+        if ( (got != 1)                                ||
              ( _names &&
                !d_internal_desc_elicit_named_so(w,
-                                                "") ) ||
+                                                "") )  ||
              ( !_names &&
                !d_internal_desc_elicit_lang_word(w) ) )
         {
@@ -1049,9 +1049,9 @@ d_internal_desc_elicit_fields(
 
         // no name, or one that is no word
         if ( (d_internal_desc_elicit_token(&_at,
-                                           &_p->name) != 1) ||
+                                           &_p->name) != 1)   ||
              ( lang &&
-               !d_internal_desc_elicit_lang_word(_p->name) ) ||
+               !d_internal_desc_elicit_lang_word(_p->name) )  ||
              ( !lang &&
                !d_internal_desc_elicit_named_so(_p->name,
                                                 joins) ) )
@@ -1516,8 +1516,8 @@ d_internal_desc_elicit_complete(
 
     // a verb's phrase in the perfect, and a question about prepositions with
     // no pattern in the perfect to say it with
-    if ( (_form->kind->category == D_DESC_CATEGORY_VERB) &&
-         d_internal_desc_elicit_any_perfect(_form) &&
+    if ( (_form->kind->category == D_DESC_CATEGORY_VERB)  &&
+         d_internal_desc_elicit_any_perfect(_form)        &&
          ( (d_internal_desc_elicit_own(_form,
                                        "preps")->perfect.n == 0u) ||
            (d_internal_desc_elicit_own(_form,
@@ -1667,11 +1667,11 @@ d_internal_desc_elicit_forget(
     {
         const char* n    = _form->answers[i].name;
         const int   gone = (strcmp(n,
-                                   _name) == 0) ||
+                                   _name) == 0)               ||
                            ( (asked == 1) &&
                              (strncmp(n,
                                       typed,
-                                      strlen(typed)) == 0) ) ||
+                                      strlen(typed)) == 0) )  ||
                            ( (asked == 2) &&
                              (strncmp(n,
                                       "verb.role.",
@@ -1870,8 +1870,8 @@ d_internal_desc_elicit_object(
 
     // each takes choice said, for one with an object
     for (size_t c = 0;
-         (ask != NULL) &&
-         (said != NULL) &&
+         (ask != NULL)   &&
+         (said != NULL)  &&
          (c < ask->count);
          ++c)
     {
@@ -1883,9 +1883,9 @@ d_internal_desc_elicit_object(
 
         if ( d_internal_desc_elicit_has(said,
                                         ch->name.at,
-                                        ch->name.n) &&
+                                        ch->name.n)      &&
              (d_internal_desc_elicit_combo(ch->name,
-                                           &bits) == 0) &&
+                                           &bits) == 0)  &&
              ( (bits & D_DESC_FRAME_OBJ) != 0u ) )
         {
             return 1;
@@ -1946,8 +1946,8 @@ d_internal_desc_elicit_noun_flags(
     }
 
     // one, with a plural the same as the lemma: invariant
-    if ( one &&
-         (plural != NULL) &&
+    if ( one               &&
+         (plural != NULL)  &&
          (strcmp(plural,
                  _form->lemma) == 0) )
     {
@@ -1955,8 +1955,8 @@ d_internal_desc_elicit_noun_flags(
     }
 
     // an article said, where the language has a rule
-    if ( (article != NULL) &&
-         (lang != NULL) &&
+    if ( (article != NULL)  &&
+         (lang != NULL)     &&
          (lang->article != NULL) )
     {
         const char* rule = NULL;
@@ -2143,11 +2143,11 @@ d_internal_desc_elicit_degree(
                        dj_internal_desc_elicit_forms[f].name);
         typed   = d_internal_desc_elicit_own_said(_form,
                                                   rest);
-        with[f] = (typed != NULL) &&
+        with[f] = (typed != NULL)                                 &&
                   d_internal_desc_elicit_said_with(_form,
                                                    f,
                                                    said,
-                                                   sizeof(said)) &&
+                                                   sizeof(said))  &&
                   (strcmp(typed,
                           said) == 0);
 
@@ -2170,9 +2170,9 @@ d_internal_desc_elicit_degree(
         const unsigned w = dj_internal_desc_elicit_forms[f].form;
 
         if ( (dj_internal_desc_elicit_forms[f].category ==
-              D_DESC_CATEGORY_ADJ) &&
-             !with[f] &&
-             (_e->forms[w] == NULL) &&
+              D_DESC_CATEGORY_ADJ)   &&
+             !with[f]                &&
+             (_e->forms[w] == NULL)  &&
              (_form->ruled[f][0] != '\0') )
         {
             _e->forms[w] = _form->ruled[f];
@@ -2310,14 +2310,14 @@ d_internal_desc_elicit_unlisted(
         char           made[D_INTERNAL_DESC_ELICIT_WORD] = { 0 };
 
         if ( (dj_internal_desc_elicit_forms[f].category ==
-              _form->kind->category) &&
-             (_e->forms[w] != _form->had.forms[w]) &&
-             (_e->forms[w] != NULL) &&
+              _form->kind->category)                    &&
+             (_e->forms[w] != _form->had.forms[w])      &&
+             (_e->forms[w] != NULL)                     &&
              (d_desc_lexicon_form(_form->scratch,
                                   x,
                                   w,
                                   made,
-                                  sizeof(made)) != 0u) &&
+                                  sizeof(made)) != 0u)  &&
              (strcmp(made,
                      _e->forms[w]) == 0) )
         {
@@ -2611,8 +2611,8 @@ d_internal_desc_elicit_slot_word(
 
     // {a}: the article the rules give it
     if ( d_internal_desc_elicit_is(_s,
-                                   "a") &&
-         (lang != NULL) &&
+                                   "a")  &&
+         (lang != NULL)                  &&
          (lang->article != NULL) )
     {
         (void)snprintf(_out,
@@ -2817,8 +2817,8 @@ d_internal_desc_elicit_fill(
     {
         // a space only between words
         if ( (*p != ' ') ||
-             ( (at != 0u) &&
-               (p[1] != ' ') &&
+             ( (at != 0u)     &&
+               (p[1] != ' ')  &&
                (p[1] != '\0') ) )
         {
             d_internal_desc_elicit_put(_out,
@@ -2901,8 +2901,8 @@ d_internal_desc_elicit_sentence(
     fill.phrase = phrase;
 
     return d_internal_desc_elicit_fill(_form,
-                                       ( (ph != NULL) &&
-                                         (ph->in_perfect != 0u) &&
+                                       ( (ph != NULL)            &&
+                                         (ph->in_perfect != 0u)  &&
                                          (_ask->perfect.n != 0u) )
                                            ? _ask->perfect
                                            : _ask->pattern,
@@ -4022,8 +4022,8 @@ d_internal_desc_elicit_frame_takes(
                                  f.marks[m].marker_size) == 0);
             }
 
-            takes |= (_prep == NULL) &&
-                     ((f.need & ~_bits) == 0u) &&
+            takes |= (_prep == NULL)            &&
+                     ((f.need & ~_bits) == 0u)  &&
                      ((_bits & ~(unsigned)(f.need | f.may)) == 0u);
         }
 
@@ -4074,8 +4074,8 @@ d_internal_desc_elicit_known(
     // a question no count is kept for
     if ( !(takes &&
            (d_internal_desc_elicit_combo(s,
-                                         &bits) == 0)) &&
-         !preps &&
+                                         &bits) == 0))  &&
+         !preps                                         &&
          !count )
     {
         return 0u;
@@ -4093,8 +4093,8 @@ d_internal_desc_elicit_known(
                                                                  i);
 
             // no entry, another category, or a verb with no frames
-            if ( (e == NULL) ||
-                 (e->category != _form->kind->category) ||
+            if ( (e == NULL)                             ||
+                 (e->category != _form->kind->category)  ||
                  ( !count &&
                    (e->frames == NULL) ) )
             {
@@ -4307,8 +4307,8 @@ d_internal_desc_elicit_choose(
              (j < _n);
              ++j)
         {
-            under = (j != i) &&
-                    ((_lets[i] & ~_lets[j]) == 0u) &&
+            under = (j != i)                        &&
+                    ((_lets[i] & ~_lets[j]) == 0u)  &&
                     ( (_lets[i] != _lets[j]) ||
                       (j < i) );
         }
@@ -4436,8 +4436,8 @@ d_internal_desc_elicit_gloss_words(
 
         // a number word
         for (size_t i = 0;
-             !known &&
-             (numbers != NULL) &&
+             !known             &&
+             (numbers != NULL)  &&
              (numbers[i] != NULL);
              ++i)
         {
@@ -4552,8 +4552,8 @@ d_internal_desc_elicit_chosen(
         size_t      c     = 0u;
 
         // up to a space or comma
-        while ( (*p != '\0') &&
-                (*p != ' ') &&
+        while ( (*p != '\0')  &&
+                (*p != ' ')   &&
                 (*p != ',') )
         {
             ++p;
@@ -4569,10 +4569,10 @@ d_internal_desc_elicit_chosen(
         }
 
         // none, where a pick may be empty
-        if ( (n == 4u) &&
+        if ( (n == 4u)           &&
              (strncmp(start,
                       "none",
-                      4u) == 0) &&
+                      4u) == 0)  &&
              (_q->kind == D_DESC_ELICIT_PICK) )
         {
             continue;
@@ -4709,10 +4709,10 @@ d_internal_desc_elicit_one_form(
                        dj_internal_desc_elicit_forms[f].name);
 
         if ( (dj_internal_desc_elicit_forms[f].category ==
-              _form->kind->category) &&
+              _form->kind->category)                &&
              d_internal_desc_elicit_asked_is(_form,
                                              _q,
-                                             rest) &&
+                                             rest)  &&
              d_internal_desc_elicit_said_with(_form,
                                               f,
                                               said,
@@ -5209,9 +5209,9 @@ d_internal_desc_elicit_frame(
         role = d_internal_desc_elicit_said(_form,
                                            name);
 
-        if ( (role != NULL) &&
+        if ( (role != NULL)    &&
              (strcmp(role,
-                     p) != 0) &&
+                     p) != 0)  &&
              d_internal_desc_elicit_adjunct_taken(_form,
                                                   p) )
         {
@@ -5534,12 +5534,12 @@ d_internal_desc_elicit_check_one(
     c->accepted = _accepted;
     r           = (struct dj_desc_report*)calloc(1u,
                                                  sizeof(*r));
-    c->reads    = (r != NULL) &&
+    c->reads    = (r != NULL)  &&
                   (d_desc_read(_form->session,
                                _text,
                                strlen(_text),
                                r) ==
-                   D_DESC_OK) &&
+                   D_DESC_OK)  &&
                   (r->readings[0].penalty == 0u);
     free(r);
 
@@ -5946,10 +5946,10 @@ d_internal_desc_elicit_prepositions(
             const struct dj_desc_entry* e    = d_desc_lexicon_entry(x,
                                                                     i);
             int                         seen =
-                (e == NULL) ||
-                (e->category != D_DESC_CATEGORY_PREP) ||
+                (e == NULL)                            ||
+                (e->category != D_DESC_CATEGORY_PREP)  ||
                 (strcmp(e->lemma,
-                        "as") == 0) ||
+                        "as") == 0)                    ||
                 (strchr(e->lemma,
                         ' ') != NULL);
 
@@ -6120,11 +6120,11 @@ d_desc_elicit_new(
                : kind;
     }
 
-    if ( (_session == NULL) ||
-         (_elicit == NULL) ||
-         (_lemma == NULL) ||
-         (_lemma[0] == '\0') ||
-         (strlen(_lemma) >= D_INTERNAL_DESC_ELICIT_WORD) ||
+    if ( (_session == NULL)                               ||
+         (_elicit == NULL)                                ||
+         (_lemma == NULL)                                 ||
+         (_lemma[0] == '\0')                              ||
+         (strlen(_lemma) >= D_INTERNAL_DESC_ELICIT_WORD)  ||
          (kind == NULL) )
     {
         (void)d_internal_desc_elicit_why(_why,
@@ -6341,8 +6341,8 @@ d_desc_elicit_answer(
     char kept[D_DESC_ELICIT_TEXT] = { 0 };
 
     // a form, an answer, and a question pending
-    if ( (_form == NULL) ||
-         (_answer == NULL) ||
+    if ( (_form == NULL)    ||
+         (_answer == NULL)  ||
          !_form->pending )
     {
         return -1;
@@ -6668,9 +6668,9 @@ d_desc_elicit_gloss(
     }
 
     // a session, a gloss and a buffer
-    if ( (_session == NULL) ||
-         (_gloss == NULL) ||
-         (_word == NULL) ||
+    if ( (_session == NULL)  ||
+         (_gloss == NULL)    ||
+         (_word == NULL)     ||
          (_capacity == 0u) )
     {
         return 0;
@@ -6920,10 +6920,10 @@ d_desc_elicit_names(
         const size_t length = strlen(_form->kind->prefix);
 
         // an ask of the form's category: "verb." and more
-        if ( (ask->name.n > length + 1u) &&
+        if ( (ask->name.n > length + 1u)  &&
              (memcmp(ask->name.at,
                      _form->kind->prefix,
-                     length) == 0) &&
+                     length) == 0)        &&
              (ask->name.at[length] == '.') )
         {
             d_internal_desc_elicit_ask_names(_form,

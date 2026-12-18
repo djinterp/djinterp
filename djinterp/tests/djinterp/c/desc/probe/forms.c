@@ -288,8 +288,8 @@ main(void)
 
     // the stack's words, from its pack
     if ( (status == 0) &&
-         ( (text == NULL) ||
-           (session == NULL) ||
+         ( (text == NULL)     ||
+           (session == NULL)  ||
            (d_desc_pack_load(session,
                              text,
                              size,

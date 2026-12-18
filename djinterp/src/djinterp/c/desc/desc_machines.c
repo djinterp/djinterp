@@ -298,10 +298,10 @@ d_internal_desc_text_bare(
         const unsigned char c = (unsigned char)_value->text[at];
 
         // a space, a control, =, a quote or a backslash needs quotes
-        if ( (c <= 0x20u) ||
-             (c == 0x7Fu) ||
-             (c == '=') ||
-             (c == '"') ||
+        if ( (c <= 0x20u)  ||
+             (c == 0x7Fu)  ||
+             (c == '=')    ||
+             (c == '"')    ||
              (c == '\\') )
         {
             return 0;
@@ -625,8 +625,8 @@ d_internal_desc_text_end(
     d_internal_desc_text_close(state);
 
     // the line ends with a newline, when asked for and something was written
-    if ( (state->preset == D_DESC_TEXT_LINE)                   &&
-         ((state->flags & D_DESC_TEXT_NEWLINE) != 0u)          &&
+    if ( (state->preset == D_DESC_TEXT_LINE)           &&
+         ((state->flags & D_DESC_TEXT_NEWLINE) != 0u)  &&
          (state->written != 0u) )
     {
         (void)d_ostream_write_char(state->os,
@@ -1613,8 +1613,8 @@ d_desc_write(
                                       (_type->contents != NULL) ) );
 
     // a stream, a type and an object are all needed
-    if ( (_os == NULL) ||
-         (_type == NULL) ||
+    if ( (_os == NULL)    ||
+         (_type == NULL)  ||
          (_object == NULL) )
     {
         return -1;

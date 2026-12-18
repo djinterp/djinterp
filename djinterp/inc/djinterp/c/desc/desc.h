@@ -464,8 +464,8 @@ d_desc_enter(
     }
 
     // a machine that says stop on entering
-    if ( (_sink->machine != NULL)        &&
-         (_sink->machine->enter != NULL) &&
+    if ( (_sink->machine != NULL)         &&
+         (_sink->machine->enter != NULL)  &&
          (_sink->machine->enter(_sink->context,
                                 _key,
                                 _label,
@@ -501,8 +501,8 @@ d_desc_leave(
     --_sink->depth;
 
     // a machine that says stop on leaving
-    if ( (_sink->machine != NULL)        &&
-         (_sink->machine->leave != NULL) &&
+    if ( (_sink->machine != NULL)         &&
+         (_sink->machine->leave != NULL)  &&
          (_sink->machine->leave(_sink->context,
                                 _sink->depth) != 0) )
     {

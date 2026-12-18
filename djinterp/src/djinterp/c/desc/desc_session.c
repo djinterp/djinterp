@@ -43,8 +43,8 @@ d_desc_message(
 )
 {
     // no session, no messages, or no such message
-    if ( (_session == NULL) ||
-         (_session->language->messages == NULL) ||
+    if ( (_session == NULL)                      ||
+         (_session->language->messages == NULL)  ||
          (_message >= D_DESC_MESSAGES) )
     {
         return "";
@@ -317,8 +317,8 @@ d_desc_new(
     session->reader    = (uint8_t)D_DESC_READER_GLR;
     session->read_with = session->reader;
 
-    if ( (session->names == NULL) ||
-         (session->own == NULL) ||
+    if ( (session->names == NULL)  ||
+         (session->own == NULL)    ||
          (session->core == NULL) )
     {
         d_desc_free(session);
@@ -620,9 +620,9 @@ d_desc_use(
 )
 {
     // a session, a lexicon of its language, and room for one more
-    if ( (_session == NULL) ||
-         (_lexicon == NULL) ||
-         (_lexicon->language != _session->language) ||
+    if ( (_session == NULL)                          ||
+         (_lexicon == NULL)                          ||
+         (_lexicon->language != _session->language)  ||
          (_session->layer_count >= D_CFG_DESC_LEXICONS) )
     {
         return D_DESC_BAD_ARGUMENT;
@@ -948,8 +948,8 @@ d_desc_find_word(
         {
             // of the category asked, with the sense asked
             if ( ((_category == 0u) ||
-                  (entry->category == _category)) &&
-                 (entry->sense != NULL) &&
+                  (entry->category == _category))  &&
+                 (entry->sense != NULL)            &&
                  (strcmp(entry->sense,
                          _word) == 0) )
             {
@@ -1250,8 +1250,8 @@ d_internal_desc_refused_first(
                                     " |");
 
         // an item that is that preposition's phrase
-        if ( (item > _size) &&
-             (at[_size] == '>') &&
+        if ( (item > _size)      &&
+             (at[_size] == '>')  &&
              (memcmp(at,
                      _marker,
                      _size) == 0) )
@@ -2110,9 +2110,9 @@ d_internal_desc_consider(
     if (d > _near->most)
     {
         // too far, and not a word the typed one begins
-        if ( (_size < 3u) ||
-             (size <= _size) ||
-             (size - _size > 3u) ||
+        if ( (_size < 3u)         ||
+             (size <= _size)      ||
+             (size - _size > 3u)  ||
              (memcmp(_candidate,
                      _word,
                      _size) != 0) )
@@ -2231,8 +2231,8 @@ d_internal_desc_nearest(
 
         // a source's words, as it stands: its lemmas of one word
         for (size_t i = 0;
-             (lexicon->source != NULL) &&
-             (lexicon->source->entry != NULL) &&
+             (lexicon->source != NULL)         &&
+             (lexicon->source->entry != NULL)  &&
              ( (entry = lexicon->source->entry(lexicon->source->context,
                                                i)) != NULL );
              ++i)
@@ -2538,10 +2538,10 @@ d_internal_desc_within(
 {
     size_t n = strlen(_domain);
 
-    return ( (n != 0u) &&
+    return ( (n != 0u)          &&
              (strncmp(_receiver,
                       _domain,
-                      n) == 0) &&
+                      n) == 0)  &&
              ( (_receiver[n] == '\0') ||
                (_receiver[n] == '.') ) ) ? n : 0u;
 }
@@ -2628,8 +2628,8 @@ d_internal_desc_scope_term(
                                           _spent);
 
         // the first item changed: the items copied
-        if ( (item != _term->items[i]) &&
-             (items == NULL) &&
+        if ( (item != _term->items[i])  &&
+             (items == NULL)            &&
              !*_spent )
         {
             items = (const struct dj_desc_term**)d_desc_arena_get(
@@ -3230,9 +3230,9 @@ d_internal_desc_read(
     }
 
     // the sentence's mark is not read, only remembered
-    if ( (count != 0u) &&
-         (tokens[count - 1u].kind == D_DESC_TOKEN_PUNCT) &&
-         (tokens[count - 1u].length == 1u) &&
+    if ( (count != 0u)                                    &&
+         (tokens[count - 1u].kind == D_DESC_TOKEN_PUNCT)  &&
+         (tokens[count - 1u].length == 1u)                &&
          (strchr(".?!",
                  tokens[count - 1u].text[0]) != NULL) )
     {
@@ -3312,8 +3312,8 @@ d_desc_read(
 )
 {
     // a session, a text and a report
-    if ( (_session == NULL) ||
-         (_text == NULL) ||
+    if ( (_session == NULL)  ||
+         (_text == NULL)     ||
          (_report == NULL) )
     {
         return D_DESC_BAD_ARGUMENT;
@@ -3390,10 +3390,10 @@ d_desc_read_as(
     _out[0] = '\0';
 
     // nothing to say back of a reading at no cost, nor inside a trial
-    if ( (_session == NULL) ||
-         (_report == NULL) ||
-         (_reading >= _report->count) ||
-         (_report->readings[_reading].penalty == 0u) ||
+    if ( (_session == NULL)                           ||
+         (_report == NULL)                            ||
+         (_reading >= _report->count)                 ||
+         (_report->readings[_reading].penalty == 0u)  ||
          (_session->scratch == &_session->trial) )
     {
         return 0;
@@ -3427,10 +3427,10 @@ d_desc_read_as(
                                               said,
                                               n,
                                               &again,
-                                              0) == D_DESC_OK) &&
-                        (again.count != 0u) &&
+                                              0) == D_DESC_OK)  &&
+                        (again.count != 0u)                     &&
                         d_desc_term_equal(again.readings[0].meaning,
-                                          r->meaning) &&
+                                          r->meaning)           &&
                         (again.readings[0].penalty < r->penalty);
     d_arena_trim(&_session->trial);
     _session->scratch = &_session->reading;
@@ -3478,9 +3478,9 @@ d_desc_set_reader(
 )
 {
     // the chart reader reads no grammar whose category begins with itself
-    if ( (_session == NULL) ||
+    if ( (_session == NULL)                  ||
          ( (_reader != D_DESC_READER_CHART) &&
-           (_reader != D_DESC_READER_GLR) ) ||
+           (_reader != D_DESC_READER_GLR) )  ||
          ( (_reader == D_DESC_READER_CHART) &&
            (_session->grammar.left != 0u) ) )
     {
@@ -3521,9 +3521,9 @@ d_desc_source(
     size_t size = 0u;
 
     // a session, a term and a buffer
-    if ( (_session == NULL) ||
-         (_term == NULL) ||
-         (_out == NULL) ||
+    if ( (_session == NULL)  ||
+         (_term == NULL)     ||
+         (_out == NULL)      ||
          (_capacity == 0u) )
     {
         return 0;
@@ -3532,8 +3532,8 @@ d_desc_source(
     _out[0] = '\0';
 
     // no text, or a term outside it
-    if ( (_session->text == NULL) ||
-         (_term->size == 0u) ||
+    if ( (_session->text == NULL)  ||
+         (_term->size == 0u)       ||
          ((size_t)_term->start + _term->size > _session->size) )
     {
         return 0;
@@ -3690,8 +3690,8 @@ d_internal_desc_suggest_near(
     unknown = d_internal_desc_first_new(_report->readings[_refused].meaning);
 
     // no new word, no text, or a word of no size
-    if ( (unknown == NULL) ||
-         (_text == NULL) ||
+    if ( (unknown == NULL)  ||
+         (_text == NULL)    ||
          (unknown->size == 0u) )
     {
         return;
@@ -3777,10 +3777,10 @@ d_desc_offer(
     size_t                 accepted = 0;
     long                   refused  = -1;
 
-    if ( (_session == NULL) ||
-         (_receiver == NULL) ||
-         (_report == NULL) ||
-         (_reply == NULL) ||
+    if ( (_session == NULL)   ||
+         (_receiver == NULL)  ||
+         (_report == NULL)    ||
+         (_reply == NULL)     ||
          (_receiver->accept == NULL) )
     {
         // the report says so too, where there is one to say it
@@ -3891,10 +3891,10 @@ d_internal_desc_put_line(
 
     // a sentence put inside another ends with the outer's mark alone, and
     // no space of its own before it: "Did you mean: is it empty?"
-    if ( (_c[0] != '\0') &&
-         (b != 0u) &&
-         ((_b[b - 1u] == '.') ||
-          (_b[b - 1u] == '?') ||
+    if ( (_c[0] != '\0')  &&
+         (b != 0u)        &&
+         ((_b[b - 1u] == '.')  ||
+          (_b[b - 1u] == '?')  ||
           (_b[b - 1u] == '!')) )
     {
         --b;
@@ -3962,11 +3962,11 @@ d_internal_desc_sentence_end(
         }
 
         // a sentence's mark outside quotes, then a space or the end
-        if ( !quoted &&
+        if ( !quoted                       &&
              (strchr(".?!",
-                     _text[_at]) != NULL) &&
-             ( (_at + 1u >= _end) ||
-               (_text[_at + 1] == ' ') ||
+                     _text[_at]) != NULL)  &&
+             ( (_at + 1u >= _end)       ||
+               (_text[_at + 1] == ' ')  ||
                (_text[_at + 1] == '\t') ) )
         {
             return _at + 1u;
@@ -4123,9 +4123,9 @@ d_desc_converse(
     int      failed = 0;
 
     // a session, a text, a receiver and a line writer
-    if ( (_session == NULL) ||
-         (_text == NULL) ||
-         (_receiver == NULL) ||
+    if ( (_session == NULL)   ||
+         (_text == NULL)      ||
+         (_receiver == NULL)  ||
          (_put == NULL) )
     {
         return -1;
@@ -4163,8 +4163,8 @@ d_desc_converse(
         {
             // the spaces before it
             while ( (at < end) &&
-                    ( (_text[at] == ' ') ||
-                      (_text[at] == '\t') ||
+                    ( (_text[at] == ' ')   ||
+                      (_text[at] == '\t')  ||
                       (_text[at] == '\r') ) )
             {
                 ++at;

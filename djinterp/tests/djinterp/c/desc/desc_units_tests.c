@@ -780,8 +780,8 @@ d_tests_desc_units_layers(
                             sizeof(text));
     D_TEST_CHECK(
         _suite,
-        ( (dj_internal_tests_shelf_reads[D_TESTS_SHELF_CAPACITY] == 1u) &&
-          (dj_internal_tests_shelf_reads[D_TESTS_SHELF_WEIGHT] == 1u) &&
+        ( (dj_internal_tests_shelf_reads[D_TESTS_SHELF_CAPACITY] == 1u)  &&
+          (dj_internal_tests_shelf_reads[D_TESTS_SHELF_WEIGHT] == 1u)    &&
           (dj_internal_tests_shelf_reads[D_TESTS_SHELF_BOOKS] == 1u) ));
 #else
     (void)_suite;
@@ -1075,8 +1075,8 @@ d_tests_desc_units_facts(
                               &sink) == 0);
     D_TEST_CHECK(
         _suite,
-        ( (keep.count == 1u) &&
-          (dj_internal_tests_shelf_reads[D_TESTS_SHELF_WEIGHT] == 0u) &&
+        ( (keep.count == 1u)                                           &&
+          (dj_internal_tests_shelf_reads[D_TESTS_SHELF_WEIGHT] == 0u)  &&
           (dj_internal_tests_shelf_reads[D_TESTS_SHELF_FIRST] == 0u) ));
 
     memset(&keep,
@@ -1199,30 +1199,30 @@ d_tests_desc_units_tie_options(
     (void)d_test_suite_test(_suite,
                             "desc's djin holds a session's ties");
     D_TEST_CHECK(_suite,
-                 (d_desc_option_ties() == (uint32_t)D_CFG_DESC_TIES) &&
+                 (d_desc_option_ties() == (uint32_t)D_CFG_DESC_TIES)  &&
                  (strcmp(d_desc_option_tie_rules(),
-                         D_CFG_DESC_TIE_RULES) == 0) &&
+                         D_CFG_DESC_TIE_RULES) == 0)                  &&
                  (d_desc_option_tie_offer() ==
                   (uint32_t)D_CFG_DESC_TIE_OFFER));
 #if D_DESC_OPTIONS_BUILT
     D_TEST_CHECK(_suite,
                  d_option_env_put(d_desc_djin(),
-                                  "ties=refuse").is_ok &&
+                                  "ties=refuse").is_ok           &&
                  d_option_env_put(d_desc_djin(),
-                                  "tie_rules=far, first").is_ok &&
+                                  "tie_rules=far, first").is_ok  &&
                  d_option_env_put(d_desc_djin(),
                                   "tie_offer=chosen").is_ok);
     D_TEST_CHECK(_suite,
-                 (d_desc_option_ties() == 0u) &&
+                 (d_desc_option_ties() == 0u)  &&
                  (strcmp(d_desc_option_tie_rules(),
-                         "far, first") == 0) &&
+                         "far, first") == 0)   &&
                  (d_desc_option_tie_offer() == 0u));
     D_TEST_CHECK(_suite,
                  !d_option_env_put(d_desc_djin(),
-                                   "ties=maybe").is_ok &&
+                                   "ties=maybe").is_ok      &&
                  !d_option_env_put(d_desc_djin(),
-                                   "tie_offer=some").is_ok &&
-                 (d_desc_option_ties() == 0u) &&
+                                   "tie_offer=some").is_ok  &&
+                 (d_desc_option_ties() == 0u)               &&
                  (d_desc_option_tie_offer() == 0u));
     d_option_env_clear(d_desc_djin());
     D_TEST_CHECK(_suite,
@@ -1305,9 +1305,9 @@ d_tests_desc_units_frame_option(
                  (d_desc_option_frame_phrases() == 1u));
     D_TEST_CHECK(_suite,
                  !d_option_env_put(d_desc_djin(),
-                                   "frame_phrases=0").is_ok &&
+                                   "frame_phrases=0").is_ok  &&
                  !d_option_env_put(d_desc_djin(),
-                                   past).is_ok &&
+                                   past).is_ok               &&
                  (d_desc_option_frame_phrases() == 1u));
     d_option_env_clear(d_desc_djin());
     D_TEST_CHECK(_suite,

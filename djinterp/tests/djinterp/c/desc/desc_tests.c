@@ -515,8 +515,8 @@ d_tests_desc_node_describe(
                     D_DESC_TRUTH_OBSERVED);
 
     // what it holds, where the sink wants contents
-    if ( (stopped == 0)                                &&
-         (node->holds != NULL)                         &&
+    if ( (stopped == 0)         &&
+         (node->holds != NULL)  &&
          (d_desc_enter(_sink,
                        "holds",
                        "holding") != 0) )

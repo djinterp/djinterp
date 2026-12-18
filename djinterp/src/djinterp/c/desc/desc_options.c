@@ -382,8 +382,8 @@ d_internal_desc_identifier(
 )
 {
     // no name, an empty one, or one that begins with a digit
-    if ( (_name == NULL) ||
-         (_name[0] == '\0') ||
+    if ( (_name == NULL)     ||
+         (_name[0] == '\0')  ||
          ( (_name[0] >= '0') &&
            (_name[0] <= '9') ) )
     {

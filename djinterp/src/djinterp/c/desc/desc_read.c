@@ -611,8 +611,8 @@ d_desc_plural(
         return 2u;
     }
 
-    if ( (_term->kind == D_DESC_TERM_NUMBER) ||
-         (_term->kind == D_DESC_TERM_TEXT) ||
+    if ( (_term->kind == D_DESC_TERM_NUMBER)  ||
+         (_term->kind == D_DESC_TERM_TEXT)    ||
          d_desc_calc_is(_session,
                         _term) )
     {
@@ -641,17 +641,17 @@ d_desc_plural(
                                                           _term,
                                                           "num");
 
-        if ( (num != NULL) &&
-             (num->count == 2u) &&
+        if ( (num != NULL)       &&
+             (num->count == 2u)  &&
              ( (num->items[1]->kind == D_DESC_TERM_NUMBER) ||
                d_desc_calc_is(_session,
                               num->items[1]) ) )
         {
             return ( (d_desc_calc_value(_session,
                                         num->items[1],
-                                        &count) == D_DESC_CALC_EXACT) &&
+                                        &count) == D_DESC_CALC_EXACT)  &&
                      (d_desc_number_integer(&count,
-                                            &value) == 0) &&
+                                            &value) == 0)              &&
                      (value == 1) ) ? 0u : 1u;
         }
 
@@ -681,11 +681,11 @@ d_desc_plural(
                                   _term->items[1]->symbol);
 
         if ( (strcmp(head,
-                     "they") == 0) ||
+                     "they") == 0)   ||
              (strcmp(head,
-                     "we") == 0) ||
+                     "we") == 0)     ||
              (strcmp(head,
-                     "these") == 0) ||
+                     "these") == 0)  ||
              (strcmp(head,
                      "those") == 0) )
         {
@@ -693,9 +693,9 @@ d_desc_plural(
         }
 
         return ( (strcmp(head,
-                         "what") == 0) ||
+                         "what") == 0)   ||
                  (strcmp(head,
-                         "which") == 0) ||
+                         "which") == 0)  ||
                  (strcmp(head,
                          "who") == 0) ) ? 2u : 0u;
     }
@@ -1043,8 +1043,8 @@ d_internal_desc_grouped(
     // each digit, for a group mark after it
     for (size_t i = 0; i < _size; ++i)
     {
-        if ( (_text[i] >= '0') &&
-             (_text[i] <= '9') &&
+        if ( (_text[i] >= '0')  &&
+             (_text[i] <= '9')  &&
              (d_desc_group_at(_text,
                               _size,
                               i + 1u,
@@ -1106,12 +1106,12 @@ d_internal_desc_same_lexeme(
     const struct dj_desc_entry*   a = _a->analysis.entry;
     const struct dj_desc_entry*   b = _b->analysis.entry;
 
-    return ( (a->category == b->category) &&
-             (_a->analysis.form == _b->analysis.form) &&
-             (_a->analysis.words == _b->analysis.words) &&
-             (a->features == b->features) &&
-             (a->inflection == b->inflection) &&
-             (a->flags == b->flags) &&
+    return ( (a->category == b->category)                &&
+             (_a->analysis.form == _b->analysis.form)    &&
+             (_a->analysis.words == _b->analysis.words)  &&
+             (a->features == b->features)                &&
+             (a->inflection == b->inflection)            &&
+             (a->flags == b->flags)                      &&
              d_desc_same_word(a->lemma,
                               b->lemma) ) ? 1 : 0;
 }
@@ -1367,8 +1367,8 @@ d_internal_desc_spot_find(
         const struct dj_desc_token* t = &_chart->tokens[_at + k - 1u];
 
         // a text, a slot, or a key too long
-        if ( (t->kind == D_DESC_TOKEN_TEXT) ||
-             (t->kind == D_DESC_TOKEN_SLOT) ||
+        if ( (t->kind == D_DESC_TOKEN_TEXT)  ||
+             (t->kind == D_DESC_TOKEN_SLOT)  ||
              (size + t->length + 2u >= sizeof(key)) )
         {
             break;
@@ -1397,8 +1397,8 @@ d_internal_desc_spot_find(
 
             // each analysis, while there is room
             for (size_t i = 0;
-                 (i < n) &&
-                 (i < 16u) &&
+                 (i < n)    &&
+                 (i < 16u)  &&
                  (count < D_INTERNAL_DESC_LEXEMES);
                  ++i)
             {
@@ -1475,10 +1475,10 @@ d_desc_spot(
              ++j)
         {
             const struct dj_desc_entry* b = found[j].analysis.entry;
-            hidden = (found[j].layer < found[i].layer) &&
+            hidden = (found[j].layer < found[i].layer)   &&
                      !d_internal_desc_scoped(_session,
-                                             &found[j]) &&
-                     (b->category == a->category) &&
+                                             &found[j])  &&
+                     (b->category == a->category)        &&
                      d_desc_same_word(b->lemma,
                                       a->lemma);
         }
@@ -1745,8 +1745,8 @@ d_internal_desc_number_term(
     else if (t->kind == D_DESC_TOKEN_WORD)
     {
         // else the number words, as many as read
-        while ( (n < 24u) &&
-                (_at + n < _r->chart->count) &&
+        while ( (n < 24u)                     &&
+                (_at + n < _r->chart->count)  &&
                 ( (_r->chart->tokens[_at + n].kind == D_DESC_TOKEN_WORD) ||
                   (_r->chart->tokens[_at + n].kind == D_DESC_TOKEN_PUNCT) ) )
         {
@@ -1986,9 +1986,9 @@ d_internal_desc_sum_at(
     {
         plural = ( (d_desc_calc_value(_r->session,
                                       sum,
-                                      &value) == D_DESC_CALC_EXACT) &&
+                                      &value) == D_DESC_CALC_EXACT)  &&
                    (d_desc_number_integer(&value,
-                                          &integer) == 0) &&
+                                          &integer) == 0)            &&
                    ( (integer == 1) ||
                      (integer == -1) ) ) ? 0u : 1u;
 
@@ -2321,9 +2321,9 @@ d_internal_desc_lexeme(
     // a verb wanting nothing and agreeing with nothing is its lemma; its
     // other forms, a participle or a gerund, only when wanted
     if ( (_category == D_DESC_CATEGORY_VERB) &&
-         ( ( (_e->want == 0u) &&
-             (_e->agree == 0u) &&
-             !(_e->mode & D_DESC_MODE_BASE) &&
+         ( ( (_e->want == 0u)                &&
+             (_e->agree == 0u)               &&
+             !(_e->mode & D_DESC_MODE_BASE)  &&
              (form != D_DESC_WORD_FORM_BASE) ) ||
            ((have & verbform) != (_e->want & verbform)) ) )
     {
@@ -2600,14 +2600,14 @@ d_internal_desc_lexical(
     }
 
     // a word no lexicon has in this category: a new noun, or a new name
-    if ( !(_e->mode & D_DESC_MODE_NEW) ||
+    if ( !(_e->mode & D_DESC_MODE_NEW)           ||
          ( (category != D_DESC_CATEGORY_NOUN) &&
-           (category != D_DESC_CATEGORY_NAME) ) ||
-         (t->kind != D_DESC_TOKEN_WORD) ||
+           (category != D_DESC_CATEGORY_NAME) )  ||
+         (t->kind != D_DESC_TOKEN_WORD)          ||
          d_internal_desc_has(spot,
                              category,
-                             1) ||
-         d_internal_desc_function_at(spot) ||
+                             1)                  ||
+         d_internal_desc_function_at(spot)       ||
          (d_desc_letter_at(t->text,
                            strlen(t->text),
                            0) == 0u) )
@@ -3135,19 +3135,19 @@ d_internal_desc_list_reads(
     switch (_step)
     {
         case 0u:
-            return !join &&
-                   (_t != NULL) &&
+            return !join                          &&
+                   (_t != NULL)                   &&
                    (_t->symbol == _e->symbol);
 
         case 1u:
-            return !join &&
-                   (_t != NULL) &&
-                   (_u != NULL) &&
-                   (_t->symbol == _e->separator) &&
+            return !join                          &&
+                   (_t != NULL)                   &&
+                   (_u != NULL)                   &&
+                   (_t->symbol == _e->separator)  &&
                    (_u->symbol == _e->symbol);
 
         default:
-            return (_t != NULL) &&
+            return (_t != NULL)                   &&
                    (_t->symbol == _e->separator);
     }
 }
@@ -4335,8 +4335,8 @@ d_internal_desc_disagrees(
                        written) != 0);
     }
 
-    return ( ( (want != 2u) &&
-               (_s->agree_seen[_k] != 2u) &&
+    return ( ( (want != 2u)                &&
+               (_s->agree_seen[_k] != 2u)  &&
                (want != _s->agree_seen[_k]) ) ||
              !d_desc_features_agree(language,
                                     _s->agree_features[_k],
@@ -4551,8 +4551,8 @@ d_internal_desc_complete(
 
         // what the frames refused, kept where it ends furthest, for the
         // message when nothing reads
-        if ( (fits > 0) &&
-             (why.verb != NULL) &&
+        if ( (fits > 0)          &&
+             (why.verb != NULL)  &&
              (_s->pos >= _r->chart->refused.end) )
         {
             why.end            = _s->pos;
@@ -4704,8 +4704,8 @@ d_internal_desc_keep(
          same = same->next)
     {
         // the same end, features and term
-        if ( (same->end == _s->pos) &&
-             (same->features == features) &&
+        if ( (same->end == _s->pos)        &&
+             (same->features == features)  &&
              d_desc_term_equal(same->term,
                                term) )
         {
@@ -5133,8 +5133,8 @@ d_internal_desc_agreements(
         }
 
         // a new one, while there is room
-        if ( (said != 0u) &&
-             (k == n) &&
+        if ( (said != 0u)  &&
+             (k == n)      &&
              (n < _capacity) )
         {
             _out[n++] = said;
@@ -5186,8 +5186,8 @@ d_internal_desc_every_form(
                                                 16u);
 
     // no entry, no agreements, or a function word: the lemma alone
-    if ( (entry == NULL) ||
-         (n == 0u) ||
+    if ( (entry == NULL)  ||
+         (n == 0u)        ||
          (d_internal_desc_class(_r,
                                 entry->category) != 0u) )
     {
@@ -5889,8 +5889,8 @@ d_desc_read_empty(
     unsigned cost = 0u;
 
     // no piece, not an empty one, or no such construction
-    if ( (_piece == NULL) ||
-         (_piece->kind != D_DESC_PIECE_EMPTY) ||
+    if ( (_piece == NULL)                      ||
+         (_piece->kind != D_DESC_PIECE_EMPTY)  ||
          (_piece->handle >= _session->grammar.count) )
     {
         return NULL;
@@ -5934,8 +5934,8 @@ d_desc_read_list(
                                                           _first);
 
     // list1: one item, as it stands
-    if ( (_tail == NULL) &&
-         (f != NULL) &&
+    if ( (_tail == NULL)  &&
+         (f != NULL)      &&
          !(_e->mode & D_DESC_MODE_ONE) )
     {
         return NULL;
@@ -5948,8 +5948,8 @@ d_desc_read_list(
          t = (t->said == 2u) ? t->kids[0] : NULL)
     {
         // not a tail, no item, or a step with no rest
-        if ( (t->kind != D_DESC_PIECE_TAIL) ||
-             (t->result == NULL) ||
+        if ( (t->kind != D_DESC_PIECE_TAIL)  ||
+             (t->result == NULL)             ||
              ( (t->said == 2u) &&
                (t->kid_count == 0u) ) )
         {

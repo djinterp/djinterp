@@ -51,8 +51,8 @@ d_tests_desc_agree_by_hand(
                              d);
 
         // both say it, and differently
-        if ( ((_a & m) != 0u) &&
-             ((_b & m) != 0u) &&
+        if ( ((_a & m) != 0u)  &&
+             ((_b & m) != 0u)  &&
              ((_a & m) != (_b & m)) )
         {
             return 0;
@@ -82,9 +82,9 @@ d_tests_desc_layout(
                             "from data");
 
     D_TEST_CHECK(_suite,
-                 (D_DESC_EN_FIELDS == 0xFFFu) &&
-                 (D_DESC_EN_HI == 0xAAAu) &&
-                 (D_DESC_EN_LO == 0x555u) &&
+                 (D_DESC_EN_FIELDS == 0xFFFu)  &&
+                 (D_DESC_EN_HI == 0xAAAu)      &&
+                 (D_DESC_EN_LO == 0x555u)      &&
                  (D_DESC_EN_OCTETS == 2u));
     D_TEST_CHECK(_suite,
                  sizeof(dj_desc_en_features) == 2u);
@@ -98,10 +98,10 @@ d_tests_desc_layout(
                  sizeof(dj_desc_features) * 8u ==
                  (size_t)D_CFG_DESC_FEATURE_BITS);
     D_TEST_CHECK(_suite,
-                 (D_DESC_FEATURE_NUMBER == 0x03u) &&
-                 (D_DESC_FEATURE_PERSON == 0x0Cu) &&
-                 (D_DESC_FEATURE_TENSE == 0x30u) &&
-                 (D_DESC_FEATURE_VERBFORM == 0xC0u) &&
+                 (D_DESC_FEATURE_NUMBER == 0x03u)    &&
+                 (D_DESC_FEATURE_PERSON == 0x0Cu)    &&
+                 (D_DESC_FEATURE_TENSE == 0x30u)     &&
+                 (D_DESC_FEATURE_VERBFORM == 0xC0u)  &&
                  (D_DESC_FEATURE_CASE == 0x300u));
 
     // the dimensions English's forms do not tell apart, it has not; case it
@@ -109,9 +109,9 @@ d_tests_desc_layout(
     D_TEST_CHECK(_suite,
                  (d_desc_dimension(&dj_desc_en,
                                    D_DESC_DIMENSION_MOOD) ==
-                  0u) &&
+                  0u)                                               &&
                  (d_desc_dimension(&dj_desc_en,
-                                   D_DESC_DIMENSION_GENDER) == 0u) &&
+                                   D_DESC_DIMENSION_GENDER) == 0u)  &&
                  (d_desc_dimension(&dj_desc_en,
                                    D_DESC_DIMENSION_CASE) ==
                   D_DESC_FEATURE_CASE));
@@ -199,16 +199,16 @@ d_tests_desc_feature_names(
                                        "acc",
                                        3,
                                        NULL) ==
-                  0) &&
+                  0)                                 &&
                  (d_desc_features_read(&dj_desc_en,
                                        "dat",
                                        3,
                                        NULL) ==
-                  -1) &&
+                  -1)                                &&
                  (d_desc_features_read(&dj_desc_en,
                                        "m",
                                        1,
-                                       NULL) == -1) &&
+                                       NULL) == -1)  &&
                  (d_desc_features_read(&dj_desc_en,
                                        "imp",
                                        3,
@@ -424,8 +424,8 @@ d_tests_desc_rules(
 
     // English's rules are its language's tables, and no hook of its
     D_TEST_CHECK(_suite,
-                 (dj_desc_en.inflect == NULL) &&
-                 (dj_desc_en.lemma == NULL) &&
+                 (dj_desc_en.inflect == NULL)  &&
+                 (dj_desc_en.lemma == NULL)    &&
                  (dj_desc_en.morphology != NULL));
 
     // the same engine, a toy's tables: a class of UTF-8 letters
@@ -656,9 +656,9 @@ d_tests_desc_pack(
 
     D_TEST_CHECK(_suite,
                  (strcmp(dj_desc_en.tag,
-                         "en") == 0) &&
-                 (dj_desc_en.layout != NULL) &&
-                 (dj_desc_en.layout->octets == D_DESC_EN_OCTETS) &&
+                         "en") == 0)                              &&
+                 (dj_desc_en.layout != NULL)                      &&
+                 (dj_desc_en.layout->octets == D_DESC_EN_OCTETS)  &&
                  (dj_desc_en.context == NULL));
 
     // each message the pack must give
@@ -685,8 +685,8 @@ d_tests_desc_pack(
         d_test_text_cstr(dj_desc_en.messages[D_DESC_MESSAGE_UNKNOWN_WORD]),
         d_test_text_cstr("I don't know the word '%s'."));
     D_TEST_CHECK(_suite,
-                 (dj_desc_en.number_read != NULL) &&
-                 (dj_desc_en.number_write != NULL) &&
+                 (dj_desc_en.number_read != NULL)   &&
+                 (dj_desc_en.number_write != NULL)  &&
                  (dj_desc_en.article != NULL));
 
     return;

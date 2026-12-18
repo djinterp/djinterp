@@ -152,8 +152,8 @@ d_internal_desc_djin_value(
                             &count);
 
     // one value, with room for its end
-    if ( (count != 1u) ||
-         (value == NULL) ||
+    if ( (count != 1u)    ||
+         (value == NULL)  ||
          (value->length >= _capacity) )
     {
         return 0;
@@ -381,8 +381,8 @@ d_internal_desc_djin_path(
 
     // each part, after a separator
     for (size_t i = 0u;
-         (held == 0) &&
-         (i < 4u) &&
+         (held == 0)  &&
+         (i < 4u)     &&
          (parts[i] != NULL);
          ++i)
     {
@@ -516,10 +516,10 @@ d_internal_desc_djin_files(
     {
         const size_t length = strlen(name);
 
-        if ( (type != DT_DIR) &&
-             (length > 4u) &&
+        if ( (type != DT_DIR)       &&
+             (length > 4u)          &&
              (strcmp(name + length - 4u,
-                     ".lex") == 0) &&
+                     ".lex") == 0)  &&
              (strcmp(name,
                      "core.lex") != 0) )
         {
@@ -599,10 +599,10 @@ d_internal_desc_djin_new_words(
         const struct dj_desc_entry* const entry = d_desc_lexicon_entry(_from,
                                                                        i);
 
-        if ( (entry != NULL) &&
+        if ( (entry != NULL)                                 &&
              (d_desc_lexicon_find(_tree->core,
                                   entry->lemma,
-                                  entry->category) == NULL) &&
+                                  entry->category) == NULL)  &&
              (d_desc_lexicon_find(_session->core,
                                   entry->lemma,
                                   entry->category) == NULL) )
@@ -644,10 +644,10 @@ d_internal_desc_djin_domains(
 
     _tree->domains = d_desc_lexicon_new(_session->language,
                                         "tree's domains");
-    held           = ( (_tree->domains != NULL) &&
+    held           = ( (_tree->domains != NULL)                   &&
                        (d_desc_lexicon_set_frame_phrases(
                             _tree->domains,
-                            d_desc_option_frame_phrases()) == 0) &&
+                            d_desc_option_frame_phrases()) == 0)  &&
                        (d_internal_desc_djin_path(folder,
                                                   sizeof(folder),
                                                   _tree->dir,
@@ -676,16 +676,16 @@ d_internal_desc_djin_domains(
                                              names[i])
                         : NULL;
 
-        held = ( (file != NULL) &&
+        held = ( (file != NULL)                              &&
                  (d_internal_desc_djin_path(path,
                                             sizeof(path),
                                             _tree->dir,
                                             _session->language->tag,
-                                            names[i]) == 0) &&
+                                            names[i]) == 0)  &&
                  (d_internal_desc_djin_load(file,
                                             path,
                                             _why,
-                                            _cap) == 0) &&
+                                            _cap) == 0)      &&
                  (d_internal_desc_djin_new_words(_tree->domains,
                                                  file,
                                                  _session,
@@ -753,22 +753,22 @@ d_internal_desc_djin_session(
     {
         _tree->core = d_desc_lexicon_new(session->language,
                                          "tree");
-        held        = ( (_tree->core != NULL) &&
+        held        = ( (_tree->core != NULL)                         &&
                         (d_internal_desc_djin_path(path,
                                                    sizeof(path),
                                                    _tree->dir,
                                                    session->language->tag,
-                                                   "core.lex") == 0) &&
+                                                   "core.lex") == 0)  &&
                         (d_internal_desc_djin_load(_tree->core,
                                                    path,
                                                    _why,
-                                                   _cap) == 0) &&
+                                                   _cap) == 0)        &&
                         (d_desc_use(session,
-                                    _tree->core) == D_DESC_OK) &&
+                                    _tree->core) == D_DESC_OK)        &&
                         (d_internal_desc_djin_domains(session,
                                                       _tree,
                                                       _why,
-                                                      _cap) == 0) &&
+                                                      _cap) == 0)     &&
                         (d_desc_use(session,
                                     _tree->domains) == D_DESC_OK) ) ? 0
                                                                     : -1;
@@ -992,11 +992,11 @@ d_internal_desc_djin_ask_all(
     return ( (d_internal_desc_djin_settled(_call,
                                            _form,
                                            "\n# lexicon\n",
-                                           d_desc_elicit_line) == 1) &&
+                                           d_desc_elicit_line) == 1)    &&
              (d_internal_desc_djin_settled(_call,
                                            _form,
                                            "# corpus\n",
-                                           d_desc_elicit_corpus) == 1) &&
+                                           d_desc_elicit_corpus) == 1)  &&
              (d_internal_desc_djin_settled(_call,
                                            _form,
                                            "# review\n",
@@ -1158,8 +1158,8 @@ d_internal_desc_djin_columns(
                               names,
                               (names != NULL) ? D_INTERNAL_DESC_DJIN_NAMES : 0u)
         : 0u;
-    int held = ( (names != NULL) &&
-                 (form != NULL) &&
+    int held = ( (names != NULL)  &&
+                 (form != NULL)   &&
                  (count <= D_INTERNAL_DESC_DJIN_NAMES) ) ? 0 : -1;
 
     _batch->verb = (held == 0)
@@ -1188,9 +1188,9 @@ d_internal_desc_djin_columns(
     d_desc_elicit_free(form);
     free(names);
 
-    return ( (held == 0) &&
-             (_batch->verb != D_INTERNAL_DESC_DJIN_NONE) &&
-             (_batch->next != D_INTERNAL_DESC_DJIN_NONE) &&
+    return ( (held == 0)                                  &&
+             (_batch->verb != D_INTERNAL_DESC_DJIN_NONE)  &&
+             (_batch->next != D_INTERNAL_DESC_DJIN_NONE)  &&
              (_batch->line != D_INTERNAL_DESC_DJIN_NONE) ) ? 0 : -1;
 }
 
@@ -1270,14 +1270,14 @@ d_internal_desc_djin_setup(
         if ( (strcmp(d_desc_tab_cell(_batch->words,
                                      r,
                                      _batch->category),
-                     "verb") == 0) &&
-             (word[0] != '\0') &&
+                     "verb") == 0)        &&
+             (word[0] != '\0')            &&
              (d_internal_desc_djin_find(_batch->verbs,
                                         _batch->verb,
                                         word,
                                         D_INTERNAL_DESC_DJIN_NONE,
                                         NULL) ==
-              D_INTERNAL_DESC_DJIN_NONE) &&
+              D_INTERNAL_DESC_DJIN_NONE)  &&
              (d_desc_tab_set(_batch->verbs,
                              (d_desc_tab_rows(_batch->verbs) > 0u)
                                  ? d_desc_tab_rows(_batch->verbs)
@@ -1373,15 +1373,15 @@ d_internal_desc_djin_tally(
     }
 
     // each phrase, to the closing quote; an unquoted field's one phrase
-    while ( (at != NULL) &&
-            (*at != '"') &&
+    while ( (at != NULL)  &&
+            (*at != '"')  &&
             (*at != '\0') )
     {
         size_t length = 0u;
         size_t t      = 0u;
 
-        while ( (at[length] != ' ') &&
-                (at[length] != '"') &&
+        while ( (at[length] != ' ')  &&
+                (at[length] != '"')  &&
                 (at[length] != '\0') )
         {
             ++length;
@@ -1396,8 +1396,8 @@ d_internal_desc_djin_tally(
             ++t;
         }
 
-        if ( (t == _batch->tally_count) &&
-             (t < D_INTERNAL_DESC_DJIN_TALLY) &&
+        if ( (t == _batch->tally_count)        &&
+             (t < D_INTERNAL_DESC_DJIN_TALLY)  &&
              (length < sizeof(_batch->tally_names[0])) )
         {
             memcpy(_batch->tally_names[t],
@@ -1536,11 +1536,11 @@ d_internal_desc_djin_wait(
     char*                               _next
 )
 {
-    const int held = ( (_next != NULL) &&
+    const int held = ( (_next != NULL)               &&
                        (d_desc_tab_set(_batch->verbs,
                                        _row,
                                        _batch->next,
-                                       _next) == 0) &&
+                                       _next) == 0)  &&
                        (d_desc_tab_set(_batch->verbs,
                                        _row,
                                        _batch->line,
@@ -1597,9 +1597,9 @@ d_internal_desc_djin_drive(
                             question.name) == 0) ? 1 : 0;
         }
 
-        if ( (column == D_INTERNAL_DESC_DJIN_NONE) ||
-             (answer[0] == '\0') ||
-             (again != 0) ||
+        if ( (column == D_INTERNAL_DESC_DJIN_NONE)  ||
+             (answer[0] == '\0')                    ||
+             (again != 0)                           ||
              (count == D_INTERNAL_DESC_DJIN_NAMES) )
         {
             return d_internal_desc_djin_wait(
@@ -1953,8 +1953,8 @@ d_internal_desc_djin_undomain(
                                        : 0u;
 
     // the field, where its value is the place's domain
-    if ( (at != NULL) &&
-         (length == strlen(_domain)) &&
+    if ( (at != NULL)                 &&
+         (length == strlen(_domain))  &&
          (strncmp(at + 8,
                   _domain,
                   length) == 0) )
@@ -2136,9 +2136,9 @@ d_internal_desc_djin_into_row(
                                _why,
                                _cap)
         : -1;
-    const int   elsewhere = ( (placed == 0) &&
-                              (_args->has_domain == 0) &&
-                              (_args->tree.domains != NULL) &&
+    const int   elsewhere = ( (placed == 0)                  &&
+                              (_args->has_domain == 0)       &&
+                              (_args->tree.domains != NULL)  &&
                               (d_desc_lexicon_find(_args->tree.domains,
                                                    _word,
                                                    D_DESC_CATEGORY_VERB) !=
@@ -2193,10 +2193,10 @@ d_internal_desc_djin_is_settled(
 {
     return ( (d_desc_tab_cell(_batch->verbs,
                               _row,
-                              _batch->verb)[0] != '\0') &&
+                              _batch->verb)[0] != '\0')  &&
              (d_desc_tab_cell(_batch->verbs,
                               _row,
-                              _batch->line)[0] != '\0') &&
+                              _batch->line)[0] != '\0')  &&
              (d_desc_tab_cell(_batch->verbs,
                               _row,
                               _batch->next)[0] == '\0') ) ? 1 : 0;
@@ -2255,10 +2255,10 @@ d_internal_desc_djin_into_rows(
         ? d_desc_lexicon_new(_batch->session->language,
                              "check")
         : NULL;
-    held  = ( (check != NULL) &&
+    held  = ( (check != NULL)                            &&
               (d_desc_lexicon_set_frame_phrases(
                    check,
-                   d_desc_option_frame_phrases()) == 0) &&
+                   d_desc_option_frame_phrases()) == 0)  &&
               (d_desc_lexicon_load(check,
                                    _into->text,
                                    _into->size,
@@ -2269,8 +2269,8 @@ d_internal_desc_djin_into_rows(
 
     // each settled row's word, read back from the new text
     for (size_t r = 1u;
-         ( (check != NULL) &&
-           (held == 0) &&
+         ( (check != NULL)  &&
+           (held == 0)      &&
            (r < d_desc_tab_rows(_batch->verbs)) );
          ++r)
     {
@@ -2287,8 +2287,8 @@ d_internal_desc_djin_into_rows(
     d_desc_lexicon_free(check);
 
     // a word placed that does not read back
-    if ( (check != NULL) &&
-         (held == 0) &&
+    if ( (check != NULL)  &&
+         (held == 0)      &&
          (found != _into->written + _into->replaced + _into->same) )
     {
         (void)snprintf(_why,
@@ -2425,12 +2425,12 @@ d_internal_desc_djin_sheet_tree(
         : d_cli_read_file(path,
                           &into.text,
                           &into.size);
-    held      = ( (error == 0) &&
+    held      = ( (error == 0)                                        &&
                   (d_internal_desc_djin_into_rows(_batch,
                                                   _args,
                                                   &into,
                                                   why,
-                                                  sizeof(why)) == 0) &&
+                                                  sizeof(why)) == 0)  &&
                   (into.kept == 0u) ) ? 0 : -1;
     error     = ( (held == 0) &&
                   (into.written + into.replaced > 0u) )
@@ -2511,11 +2511,11 @@ d_internal_desc_djin_sheet(
                                        sizeof(why))
         : NULL;
     d_cli_free(bytes);
-    held = ( (batch.session != NULL) &&
+    held = ( (batch.session != NULL)                         &&
              (d_internal_desc_djin_setup(&batch,
                                          why,
-                                         sizeof(why)) == 0) &&
-             (d_internal_desc_djin_rows(&batch) == 0) &&
+                                         sizeof(why)) == 0)  &&
+             (d_internal_desc_djin_rows(&batch) == 0)        &&
              (d_desc_book_save(batch.book,
                                &out,
                                &size,
@@ -2544,8 +2544,8 @@ d_internal_desc_djin_sheet(
                                           &batch) == 0) ) ? -1 : held;
 
     // with --tree, the settled lines into the tree (DS74 A)
-    held = ( (held == 0) &&
-             (_args->has_tree != 0) &&
+    held = ( (held == 0)             &&
+             (_args->has_tree != 0)  &&
              (d_internal_desc_djin_sheet_tree(_call,
                                               &batch,
                                               _args) != D_CLI_EXIT_OK) ) ? -1
@@ -2624,11 +2624,11 @@ d_internal_desc_djin_form_define(
     (void)_program;
 
     // each added
-    if ( (word == NULL) ||
-         (category == NULL) ||
-         (sheet == NULL) ||
-         (tree == NULL) ||
-         (domain == NULL) ||
+    if ( (word == NULL)      ||
+         (category == NULL)  ||
+         (sheet == NULL)     ||
+         (tree == NULL)      ||
+         (domain == NULL)    ||
          (replace == NULL) )
     {
         return D_ARG_ERROR_OUT_OF_MEMORY;
@@ -2677,9 +2677,9 @@ d_internal_desc_djin_domain_named(
 
         if ( ( (start != 0) &&
                (letter == 0) ) ||
-             ( (start == 0) &&
-               (letter == 0) &&
-               (other == 0) &&
+             ( (start == 0)   &&
+               (letter == 0)  &&
+               (other == 0)   &&
                (*at != '.') ) )
         {
             return 0;
@@ -2846,12 +2846,12 @@ d_internal_desc_djin_place(
     if ( (check != NULL) &&
          ( (d_desc_lexicon_set_frame_phrases(
                 check,
-                d_desc_option_frame_phrases()) != 0) ||
+                d_desc_option_frame_phrases()) != 0)  ||
            (d_desc_lexicon_load(check,
                                 *_out,
                                 *_out_size,
                                 _why,
-                                _cap) != 0) ||
+                                _cap) != 0)           ||
            (d_desc_lexicon_find(check,
                                 _args->word,
                                 _category) == NULL) ) )

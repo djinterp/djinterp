@@ -762,8 +762,8 @@ d_internal_test_desc_options_plan(
     uint32_t bits = 0u;
 
     // at the line: a filter, where there is one
-    if ( (_ring >= D_DESC_RING_LINE) &&
-         (options->filter != NULL) &&
+    if ( (_ring >= D_DESC_RING_LINE)  &&
+         (options->filter != NULL)    &&
          (options->filter[0] != '\0') )
     {
         bits |= D_TEST_DESC_OPT_IF_FILTER;
@@ -1189,16 +1189,16 @@ d_internal_test_desc_spec_bits(
     uint32_t bits = 0u;
 
     // at the line: a name, where there is one
-    if ( (_ring >= D_DESC_RING_LINE) &&
-         (_name != NULL) &&
+    if ( (_ring >= D_DESC_RING_LINE)  &&
+         (_name != NULL)              &&
          (_name[0] != '\0') )
     {
         bits |= D_TEST_DESC_SPEC_IF_NAMED;
     }
 
     // at the sentence: a descriptor, where there is one
-    if ( (_ring >= D_DESC_RING_SENTENCE) &&
-         (_descriptor != NULL) &&
+    if ( (_ring >= D_DESC_RING_SENTENCE)  &&
+         (_descriptor != NULL)            &&
          (_descriptor[0] != '\0') )
     {
         bits |= D_TEST_DESC_SPEC_IF_DESCRIBED;

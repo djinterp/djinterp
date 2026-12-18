@@ -437,24 +437,24 @@ d_internal_desc_rules_test(
 
         // a lemma's rules have no entry: its flags and forms are not known
         case D_DESC_TEST_FLAG:
-            holds = (_entry != NULL) &&
+            holds = (_entry != NULL)                &&
                     ((_entry->flags & _test->number) != 0u);
             break;
 
         case D_DESC_TEST_LISTED:
-            holds = (_entry != NULL) &&
-                    (_test->number < D_DESC_FORMS) &&
+            holds = (_entry != NULL)                &&
+                    (_test->number < D_DESC_FORMS)  &&
                     (_entry->forms[_test->number] != NULL);
             break;
 
         case D_DESC_TEST_CAPITAL:
-            holds = (_size != 0u) &&
-                    (_word[0] >= 'A') &&
+            holds = (_size != 0u)                   &&
+                    (_word[0] >= 'A')               &&
                     (_word[0] <= 'Z');
             break;
 
         case D_DESC_TEST_GROUPS:
-            holds = (_test->klass != 0u) &&
+            holds = (_test->klass != 0u)            &&
                     (d_internal_desc_rules_groups(
                         &_rules->classes[_test->klass - 1u],
                         _word,
@@ -492,8 +492,8 @@ d_internal_desc_rules_set(
          set->category != 0u;
          ++set)
     {
-        if ( (set->category == _category) &&
-             (set->form == _form) &&
+        if ( (set->category == _category)  &&
+             (set->form == _form)          &&
              (set->reverse == _reverse) )
         {
             return set;
@@ -773,8 +773,8 @@ d_internal_desc_rules_apply(
     size_t                       k = 0u;
 
     // no set, or an empty or overlong word: nothing to make
-    if ( (_set == NULL) ||
-         (_size == 0u) ||
+    if ( (_set == NULL)  ||
+         (_size == 0u)   ||
          (_size >= D_INTERNAL_DESC_RULES_WORD) )
     {
         return -1;

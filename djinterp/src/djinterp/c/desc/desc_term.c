@@ -324,9 +324,9 @@ d_desc_term_list(
     const struct dj_desc_term**   items = NULL;
 
     // a session, items where any are counted, and a count a list can hold
-    if ( (_session == NULL) ||
+    if ( (_session == NULL)  ||
          ((_items == NULL) &&
-          (_count != 0u)) ||
+          (_count != 0u))    ||
          (_count > 0xFFFFu) )
     {
         return NULL;
@@ -412,9 +412,9 @@ d_internal_desc_sexp_space(
 {
     // spaces, tabs and line ends are passed over
     while ( (_s->at < _s->size) &&
-            ( (_s->text[_s->at] == ' ') ||
-              (_s->text[_s->at] == '\t') ||
-              (_s->text[_s->at] == '\n') ||
+            ( (_s->text[_s->at] == ' ')   ||
+              (_s->text[_s->at] == '\t')  ||
+              (_s->text[_s->at] == '\n')  ||
               (_s->text[_s->at] == '\r') ) )
     {
         ++_s->at;
@@ -435,12 +435,12 @@ d_internal_desc_sexp_stop(
     char _c
 )
 {
-    return ( (_c == ' ') ||
-             (_c == '\t') ||
-             (_c == '\n') ||
-             (_c == '\r') ||
-             (_c == '(') ||
-             (_c == ')') ||
+    return ( (_c == ' ')   ||
+             (_c == '\t')  ||
+             (_c == '\n')  ||
+             (_c == '\r')  ||
+             (_c == '(')   ||
+             (_c == ')')   ||
              (_c == '"') ) ? 1 : 0;
 }
 
@@ -639,8 +639,8 @@ d_internal_desc_sexp_slot(
 
     // the slot's number, after its ?
     for (at = _start + 1u;
-         (at < _end) &&
-         (_s->text[at] >= '0') &&
+         (at < _end)            &&
+         (_s->text[at] >= '0')  &&
          (_s->text[at] <= '9');
          ++at)
     {
@@ -688,9 +688,9 @@ d_internal_desc_sexp_numeric(
 {
     return ( (_text[0] >= '0') &&
              (_text[0] <= '9') ) ||
-           ( (_text[0] == '-') &&
-             (_size > 1u) &&
-             (_text[1] >= '0') &&
+           ( (_text[0] == '-')  &&
+             (_size > 1u)       &&
+             (_text[1] >= '0')  &&
              (_text[1] <= '9') );
 }
 
@@ -1194,8 +1194,8 @@ d_internal_desc_normal(
     *_exponent = _in->exponent;
 
     // trailing zeros after the point dropped: 1.50 is 1.5
-    while ( (*_exponent < 0) &&
-            (*_digits % 10 == 0) &&
+    while ( (*_exponent < 0)      &&
+            (*_digits % 10 == 0)  &&
             (*_digits != 0) )
     {
         *_digits /= 10;
@@ -1235,9 +1235,9 @@ d_desc_term_equal(
     }
 
     // a term and none, or terms of two kinds or flags, differ
-    if ( (_a == NULL) ||
-         (_b == NULL) ||
-         (_a->kind != _b->kind) ||
+    if ( (_a == NULL)            ||
+         (_b == NULL)            ||
+         (_a->kind != _b->kind)  ||
          (_a->flags != _b->flags) )
     {
         return 0;
@@ -1254,8 +1254,8 @@ d_desc_term_equal(
                                    &db,
                                    &eb);
 
-            return ( (da == db) &&
-                     (ea == eb) &&
+            return ( (da == db)  &&
+                     (ea == eb)  &&
                      (_a->number.ordinal == _b->number.ordinal) ) ? 1 : 0;
 
         case D_DESC_TERM_LIST:
@@ -1293,8 +1293,8 @@ d_desc_term_integer_of(
 )
 {
     // only a number has an integer
-    if ( (_term == NULL) ||
-         (_out == NULL) ||
+    if ( (_term == NULL)  ||
+         (_out == NULL)   ||
          (_term->kind != D_DESC_TERM_NUMBER) )
     {
         return -1;
@@ -1314,9 +1314,9 @@ d_desc_term_head(
 )
 {
     // only a list headed by a symbol has a head
-    if ( (_term == NULL) ||
-         (_term->kind != D_DESC_TERM_LIST) ||
-         (_term->count == 0u) ||
+    if ( (_term == NULL)                    ||
+         (_term->kind != D_DESC_TERM_LIST)  ||
+         (_term->count == 0u)               ||
          (_term->items[0]->kind != D_DESC_TERM_SYMBOL) )
     {
         return 0;
@@ -1393,8 +1393,8 @@ d_desc_term_item(
 )
 {
     // only a list has items, and only as many as it holds
-    if ( (_term == NULL) ||
-         (_term->kind != D_DESC_TERM_LIST) ||
+    if ( (_term == NULL)                    ||
+         (_term->kind != D_DESC_TERM_LIST)  ||
          (_index >= _term->count) )
     {
         return NULL;

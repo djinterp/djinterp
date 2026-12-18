@@ -425,19 +425,19 @@ d_tests_desc_book_calc_set(
                                                     NULL,
                                                     0u);
 
-    return ( (tab != NULL) &&
+    return ( (tab != NULL)                               &&
              (d_desc_tab_set(tab,
                              1u,
                              1u,
-                             "make a drawing of") == 0) &&
+                             "make a drawing of") == 0)  &&
              (d_desc_tab_set(tab,
                              1u,
                              2u,
-                             "Change") == 0) &&
+                             "Change") == 0)             &&
              (d_desc_tab_set(tab,
                              2u,
                              2u,
-                             "Keep") == 0) &&
+                             "Keep") == 0)               &&
              (d_desc_tab_set(tab,
                              4u,
                              1u,
@@ -638,11 +638,11 @@ d_tests_desc_book_excel_set(
     return ( (d_desc_tab_set(verbs,
                              1u,
                              2u,
-                             "yes") == 0) &&
+                             "yes") == 0)    &&
              (d_desc_tab_set(words,
                              2u,
                              1u,
-                             "later") == 0) &&
+                             "later") == 0)  &&
              (d_desc_tab_set(words,
                              0u,
                              0u,
@@ -740,36 +740,36 @@ d_tests_desc_book_add_set(
                                                         NULL,
                                                         0u);
 
-    return ( (tab != NULL) &&
+    return ( (tab != NULL)                      &&
              (d_desc_book_add_tab(_book,
                                   "Nouns",
                                   NULL,
-                                  0u) == tab) &&
+                                  0u) == tab)   &&
              (d_desc_book_add_tab(_book,
                                   "nouns",
                                   NULL,
-                                  0u) == NULL) &&
+                                  0u) == NULL)  &&
              (d_desc_book_add_tab(_book,
                                   "a:b",
                                   NULL,
-                                  0u) == NULL) &&
+                                  0u) == NULL)  &&
              (d_desc_book_add_tab(_book,
                                   "History",
                                   NULL,
-                                  0u) == NULL) &&
+                                  0u) == NULL)  &&
              (d_desc_book_add_tab(_book,
                                   "",
                                   NULL,
-                                  0u) == NULL) &&
+                                  0u) == NULL)  &&
              (d_desc_book_add_tab(_book,
                                   "a name longer than thirty-one "
                                   "characters",
                                   NULL,
-                                  0u) == NULL) &&
+                                  0u) == NULL)  &&
              (d_desc_tab_set(tab,
                              0u,
                              0u,
-                             "Word") == 0) &&
+                             "Word") == 0)      &&
              (d_desc_tab_set(tab,
                              1u,
                              0u,
@@ -881,18 +881,18 @@ d_tests_desc_book_refusals(void)
 
     book = d_desc_book_open(zip, size, why, sizeof(why));
     tab  = d_desc_book_tab(book, "Nouns", why, sizeof(why));
-    held = D_TEST_EXPECT( (book != NULL) &&
-                          (tab == NULL) &&
+    held = D_TEST_EXPECT( (book != NULL)  &&
+                          (tab == NULL)   &&
                           (strstr(why, "'Nouns'") != NULL) ) && held;
 
     tab  = d_desc_book_tab(book, "Words", NULL, 0u);
-    held = D_TEST_EXPECT( (d_desc_tab_set(tab, 0u, 16384u, "x") == -1) &&
-                          (d_desc_tab_set(tab, 1048576u, 0u, "x") == -1) &&
-                          (d_desc_tab_set(tab, 0u, 0u, NULL) == -1) &&
+    held = D_TEST_EXPECT( (d_desc_tab_set(tab, 0u, 16384u, "x") == -1)    &&
+                          (d_desc_tab_set(tab, 1048576u, 0u, "x") == -1)  &&
+                          (d_desc_tab_set(tab, 0u, 0u, NULL) == -1)       &&
                           (d_desc_tab_set(NULL, 0u, 0u, "x") == -1) ) && held;
-    held = D_TEST_EXPECT( (d_desc_book_tab(NULL, "Words", NULL, 0u) == NULL) &&
-                          (d_desc_tab_rows(NULL) == 0u) &&
-                          (strcmp(d_desc_tab_cell(NULL, 0u, 0u), "") == 0) &&
+    held = D_TEST_EXPECT( (d_desc_book_tab(NULL, "Words", NULL, 0u) == NULL)  &&
+                          (d_desc_tab_rows(NULL) == 0u)                       &&
+                          (strcmp(d_desc_tab_cell(NULL, 0u, 0u), "") == 0)    &&
                           (d_desc_tab_column(tab, "nosuch") ==
                            (size_t)-1) ) && held;
 

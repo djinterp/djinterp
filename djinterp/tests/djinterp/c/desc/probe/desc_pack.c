@@ -208,19 +208,19 @@ carried(
                          &n);
 
         // a part that cannot be read, or no memory
-        if ( (part == NULL) ||
+        if ( (part == NULL)      ||
              (add(&out,
                   _size,
                   "== ",
-                  3u) != 0) ||
+                  3u) != 0)      ||
              (add(&out,
                   _size,
                   parts[i],
-                  k - 1u) != 0) ||
+                  k - 1u) != 0)  ||
              (add(&out,
                   _size,
                   "\n",
-                  1u) != 0) ||
+                  1u) != 0)      ||
              (add(&out,
                   _size,
                   part,

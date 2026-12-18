@@ -696,7 +696,7 @@ d_tests_desc_of_test_specs(
     D_TESTS_FACT(_suite,
                  ( (d_tests_of_facts(D_DESC_OF(dj_test_module_spec),
                                      &dj_internal_tests_of_module,
-                                     &keep) == 0) &&
+                                     &keep) == 0)  &&
                    (d_tests_of_text(&keep,
                                     "name",
                                     "dtime"))      &&

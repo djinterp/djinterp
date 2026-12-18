@@ -367,8 +367,8 @@ d_internal_fs_desc_status_plan(
     uint32_t bits = D_FS_DESC_KIND_BIT(kind);
 
     // at the line: an empty regular file
-    if ( (_ring >= D_DESC_RING_LINE)          &&
-         (kind == D_FS_DESC_KIND_REGULAR)     &&
+    if ( (_ring >= D_DESC_RING_LINE)       &&
+         (kind == D_FS_DESC_KIND_REGULAR)  &&
          (_status->size == 0u) )
     {
         bits |= D_FS_DESC_STAT_IF_EMPTY;
