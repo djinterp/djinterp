@@ -48,6 +48,8 @@ TABLE OF CONTENTS
 // 1.  SECTIONS
 //==============================================================================
 
+// 1.1    d_tests_desc_face
+//------------------------------------------------------------------------------
 /**
  * @brief Adds the C++ face's section of the suite: its sessions, ties, reader,
  *        terms and lexicons, its own block of tests.
@@ -59,6 +61,8 @@ d_tests_desc_face(
     struct dj_test_suite* _suite
 );
 
+// 1.2    d_tests_desc_receiver
+//------------------------------------------------------------------------------
 /**
  * @brief Adds the C++ receivers' section of the suite: the tally, lambdas and
  *        the pack, its own block of tests.
@@ -70,6 +74,8 @@ d_tests_desc_receiver(
     struct dj_test_suite* _suite
 );
 
+// 1.3    d_tests_desc_stack
+//------------------------------------------------------------------------------
 /**
  * @brief Adds the minimum stack's C++ section of the suite: its face and its
  *        parity with C, its own block of tests.
@@ -81,6 +87,8 @@ d_tests_desc_stack(
     struct dj_test_suite* _suite
 );
 
+// 1.4    d_tests_desc_object
+//------------------------------------------------------------------------------
 /**
  * @brief Adds the C++ hierarchy and typed views: DObject and DMeta, hooks
  *        overridden in C++, features<L>, constructions as handles, sources.
