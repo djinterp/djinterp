@@ -21,7 +21,7 @@
 *     - The Sass rule-kind enum is `re_std::uint8_t`-backed.
 *     - Category and classification predicates are `D_CONSTEXPR`.
 *     - Variable / mixin / function name constants live as
-*       `D_STATIC_CONSTEXPR const char*` literal pointers in
+*       `static D_CONSTEXPR_VAR const char*` literal pointers in
 *       `built_ins::` (no allocation, no dynamic init).
 *     - The Sass facades inherit from CSS facades and add no data
 *       members of their own.
@@ -49,7 +49,7 @@
 * path:      /inc/djinterp/cpp/text/css/sass/sass.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.10
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*
@@ -463,18 +463,18 @@ is_sass_grouping_kind(
 //==============================================================================
 
 // modules
-//   namespace: `D_STATIC_CONSTEXPR const char*` constants for
+//   namespace: `static D_CONSTEXPR_VAR const char*` constants for
 // the built-in dart-sass modules accessible via `@use`.
 namespace modules
 {
 
-    D_STATIC_CONSTEXPR const char* color    = "sass:color";
-    D_STATIC_CONSTEXPR const char* list     = "sass:list";
-    D_STATIC_CONSTEXPR const char* map      = "sass:map";
-    D_STATIC_CONSTEXPR const char* math     = "sass:math";
-    D_STATIC_CONSTEXPR const char* meta     = "sass:meta";
-    D_STATIC_CONSTEXPR const char* selector = "sass:selector";
-    D_STATIC_CONSTEXPR const char* string   = "sass:string";
+    static D_CONSTEXPR_VAR const char* color    = "sass:color";
+    static D_CONSTEXPR_VAR const char* list     = "sass:list";
+    static D_CONSTEXPR_VAR const char* map      = "sass:map";
+    static D_CONSTEXPR_VAR const char* math     = "sass:math";
+    static D_CONSTEXPR_VAR const char* meta     = "sass:meta";
+    static D_CONSTEXPR_VAR const char* selector = "sass:selector";
+    static D_CONSTEXPR_VAR const char* string   = "sass:string";
 
 }   // namespace modules
 
@@ -488,88 +488,88 @@ namespace fns
 {
 
     // color
-    D_STATIC_CONSTEXPR const char* rgb              = "rgb";
-    D_STATIC_CONSTEXPR const char* rgba             = "rgba";
-    D_STATIC_CONSTEXPR const char* hsl              = "hsl";
-    D_STATIC_CONSTEXPR const char* hsla             = "hsla";
-    D_STATIC_CONSTEXPR const char* mix              = "mix";
-    D_STATIC_CONSTEXPR const char* lighten          = "lighten";
-    D_STATIC_CONSTEXPR const char* darken           = "darken";
-    D_STATIC_CONSTEXPR const char* saturate         = "saturate";
-    D_STATIC_CONSTEXPR const char* desaturate       = "desaturate";
-    D_STATIC_CONSTEXPR const char* adjust_hue       = "adjust-hue";
-    D_STATIC_CONSTEXPR const char* invert           = "invert";
-    D_STATIC_CONSTEXPR const char* grayscale        = "grayscale";
-    D_STATIC_CONSTEXPR const char* alpha            = "alpha";
-    D_STATIC_CONSTEXPR const char* opacify          = "opacify";
-    D_STATIC_CONSTEXPR const char* transparentize   = "transparentize";
-    D_STATIC_CONSTEXPR const char* fade_in          = "fade-in";
-    D_STATIC_CONSTEXPR const char* fade_out         = "fade-out";
-    D_STATIC_CONSTEXPR const char* color_adjust     = "adjust-color";
-    D_STATIC_CONSTEXPR const char* color_change     = "change-color";
-    D_STATIC_CONSTEXPR const char* color_scale      = "scale-color";
+    static D_CONSTEXPR_VAR const char* rgb              = "rgb";
+    static D_CONSTEXPR_VAR const char* rgba             = "rgba";
+    static D_CONSTEXPR_VAR const char* hsl              = "hsl";
+    static D_CONSTEXPR_VAR const char* hsla             = "hsla";
+    static D_CONSTEXPR_VAR const char* mix              = "mix";
+    static D_CONSTEXPR_VAR const char* lighten          = "lighten";
+    static D_CONSTEXPR_VAR const char* darken           = "darken";
+    static D_CONSTEXPR_VAR const char* saturate         = "saturate";
+    static D_CONSTEXPR_VAR const char* desaturate       = "desaturate";
+    static D_CONSTEXPR_VAR const char* adjust_hue       = "adjust-hue";
+    static D_CONSTEXPR_VAR const char* invert           = "invert";
+    static D_CONSTEXPR_VAR const char* grayscale        = "grayscale";
+    static D_CONSTEXPR_VAR const char* alpha            = "alpha";
+    static D_CONSTEXPR_VAR const char* opacify          = "opacify";
+    static D_CONSTEXPR_VAR const char* transparentize   = "transparentize";
+    static D_CONSTEXPR_VAR const char* fade_in          = "fade-in";
+    static D_CONSTEXPR_VAR const char* fade_out         = "fade-out";
+    static D_CONSTEXPR_VAR const char* color_adjust     = "adjust-color";
+    static D_CONSTEXPR_VAR const char* color_change     = "change-color";
+    static D_CONSTEXPR_VAR const char* color_scale      = "scale-color";
 
     // string
-    D_STATIC_CONSTEXPR const char* unquote          = "unquote";
-    D_STATIC_CONSTEXPR const char* quote            = "quote";
-    D_STATIC_CONSTEXPR const char* str_length       = "str-length";
-    D_STATIC_CONSTEXPR const char* str_insert       = "str-insert";
-    D_STATIC_CONSTEXPR const char* str_index        = "str-index";
-    D_STATIC_CONSTEXPR const char* str_slice        = "str-slice";
-    D_STATIC_CONSTEXPR const char* to_upper_case    = "to-upper-case";
-    D_STATIC_CONSTEXPR const char* to_lower_case    = "to-lower-case";
+    static D_CONSTEXPR_VAR const char* unquote          = "unquote";
+    static D_CONSTEXPR_VAR const char* quote            = "quote";
+    static D_CONSTEXPR_VAR const char* str_length       = "str-length";
+    static D_CONSTEXPR_VAR const char* str_insert       = "str-insert";
+    static D_CONSTEXPR_VAR const char* str_index        = "str-index";
+    static D_CONSTEXPR_VAR const char* str_slice        = "str-slice";
+    static D_CONSTEXPR_VAR const char* to_upper_case    = "to-upper-case";
+    static D_CONSTEXPR_VAR const char* to_lower_case    = "to-lower-case";
 
     // math
-    D_STATIC_CONSTEXPR const char* percentage       = "percentage";
-    D_STATIC_CONSTEXPR const char* round            = "round";
-    D_STATIC_CONSTEXPR const char* ceil             = "ceil";
-    D_STATIC_CONSTEXPR const char* floor            = "floor";
-    D_STATIC_CONSTEXPR const char* abs              = "abs";
-    D_STATIC_CONSTEXPR const char* min              = "min";
-    D_STATIC_CONSTEXPR const char* max              = "max";
-    D_STATIC_CONSTEXPR const char* random           = "random";
+    static D_CONSTEXPR_VAR const char* percentage       = "percentage";
+    static D_CONSTEXPR_VAR const char* round            = "round";
+    static D_CONSTEXPR_VAR const char* ceil             = "ceil";
+    static D_CONSTEXPR_VAR const char* floor            = "floor";
+    static D_CONSTEXPR_VAR const char* abs              = "abs";
+    static D_CONSTEXPR_VAR const char* min              = "min";
+    static D_CONSTEXPR_VAR const char* max              = "max";
+    static D_CONSTEXPR_VAR const char* random           = "random";
 
     // list
-    D_STATIC_CONSTEXPR const char* length           = "length";
-    D_STATIC_CONSTEXPR const char* nth              = "nth";
-    D_STATIC_CONSTEXPR const char* set_nth          = "set-nth";
-    D_STATIC_CONSTEXPR const char* join             = "join";
-    D_STATIC_CONSTEXPR const char* append           = "append";
-    D_STATIC_CONSTEXPR const char* zip              = "zip";
-    D_STATIC_CONSTEXPR const char* index            = "index";
-    D_STATIC_CONSTEXPR const char* list_separator   = "list-separator";
+    static D_CONSTEXPR_VAR const char* length           = "length";
+    static D_CONSTEXPR_VAR const char* nth              = "nth";
+    static D_CONSTEXPR_VAR const char* set_nth          = "set-nth";
+    static D_CONSTEXPR_VAR const char* join             = "join";
+    static D_CONSTEXPR_VAR const char* append           = "append";
+    static D_CONSTEXPR_VAR const char* zip              = "zip";
+    static D_CONSTEXPR_VAR const char* index            = "index";
+    static D_CONSTEXPR_VAR const char* list_separator   = "list-separator";
 
     // map
-    D_STATIC_CONSTEXPR const char* map_get          = "map-get";
-    D_STATIC_CONSTEXPR const char* map_merge        = "map-merge";
-    D_STATIC_CONSTEXPR const char* map_remove       = "map-remove";
-    D_STATIC_CONSTEXPR const char* map_keys         = "map-keys";
-    D_STATIC_CONSTEXPR const char* map_values       = "map-values";
-    D_STATIC_CONSTEXPR const char* map_has_key      = "map-has-key";
+    static D_CONSTEXPR_VAR const char* map_get          = "map-get";
+    static D_CONSTEXPR_VAR const char* map_merge        = "map-merge";
+    static D_CONSTEXPR_VAR const char* map_remove       = "map-remove";
+    static D_CONSTEXPR_VAR const char* map_keys         = "map-keys";
+    static D_CONSTEXPR_VAR const char* map_values       = "map-values";
+    static D_CONSTEXPR_VAR const char* map_has_key      = "map-has-key";
 
     // selector
-    D_STATIC_CONSTEXPR const char* selector_nest    = "selector-nest";
-    D_STATIC_CONSTEXPR const char* selector_append  = "selector-append";
-    D_STATIC_CONSTEXPR const char* selector_extend  = "selector-extend";
-    D_STATIC_CONSTEXPR const char* selector_replace = "selector-replace";
-    D_STATIC_CONSTEXPR const char* selector_unify   = "selector-unify";
-    D_STATIC_CONSTEXPR const char* is_superselector = "is-superselector";
-    D_STATIC_CONSTEXPR const char* simple_selectors = "simple-selectors";
-    D_STATIC_CONSTEXPR const char* selector_parse   = "selector-parse";
+    static D_CONSTEXPR_VAR const char* selector_nest    = "selector-nest";
+    static D_CONSTEXPR_VAR const char* selector_append  = "selector-append";
+    static D_CONSTEXPR_VAR const char* selector_extend  = "selector-extend";
+    static D_CONSTEXPR_VAR const char* selector_replace = "selector-replace";
+    static D_CONSTEXPR_VAR const char* selector_unify   = "selector-unify";
+    static D_CONSTEXPR_VAR const char* is_superselector = "is-superselector";
+    static D_CONSTEXPR_VAR const char* simple_selectors = "simple-selectors";
+    static D_CONSTEXPR_VAR const char* selector_parse   = "selector-parse";
 
     // meta
-    D_STATIC_CONSTEXPR const char* type_of          = "type-of";
-    D_STATIC_CONSTEXPR const char* unit             = "unit";
-    D_STATIC_CONSTEXPR const char* unitless         = "unitless";
-    D_STATIC_CONSTEXPR const char* comparable       = "comparable";
-    D_STATIC_CONSTEXPR const char* feature_exists   = "feature-exists";
-    D_STATIC_CONSTEXPR const char* variable_exists  = "variable-exists";
-    D_STATIC_CONSTEXPR const char* function_exists  = "function-exists";
-    D_STATIC_CONSTEXPR const char* mixin_exists     = "mixin-exists";
-    D_STATIC_CONSTEXPR const char* inspect          = "inspect";
-    D_STATIC_CONSTEXPR const char* if_function      = "if";
-    D_STATIC_CONSTEXPR const char* call             = "call";
-    D_STATIC_CONSTEXPR const char* get_function     = "get-function";
+    static D_CONSTEXPR_VAR const char* type_of          = "type-of";
+    static D_CONSTEXPR_VAR const char* unit             = "unit";
+    static D_CONSTEXPR_VAR const char* unitless         = "unitless";
+    static D_CONSTEXPR_VAR const char* comparable       = "comparable";
+    static D_CONSTEXPR_VAR const char* feature_exists   = "feature-exists";
+    static D_CONSTEXPR_VAR const char* variable_exists  = "variable-exists";
+    static D_CONSTEXPR_VAR const char* function_exists  = "function-exists";
+    static D_CONSTEXPR_VAR const char* mixin_exists     = "mixin-exists";
+    static D_CONSTEXPR_VAR const char* inspect          = "inspect";
+    static D_CONSTEXPR_VAR const char* if_function      = "if";
+    static D_CONSTEXPR_VAR const char* call             = "call";
+    static D_CONSTEXPR_VAR const char* get_function     = "get-function";
 
 }   // namespace fns
 
@@ -579,23 +579,23 @@ namespace fns
 namespace at_keywords
 {
 
-    D_STATIC_CONSTEXPR const char* mixin            = "mixin";
-    D_STATIC_CONSTEXPR const char* include          = "include";
-    D_STATIC_CONSTEXPR const char* function         = "function";
-    D_STATIC_CONSTEXPR const char* return_          = "return";
-    D_STATIC_CONSTEXPR const char* extend           = "extend";
-    D_STATIC_CONSTEXPR const char* debug            = "debug";
-    D_STATIC_CONSTEXPR const char* warn             = "warn";
-    D_STATIC_CONSTEXPR const char* error            = "error";
-    D_STATIC_CONSTEXPR const char* if_              = "if";
-    D_STATIC_CONSTEXPR const char* else_            = "else";
-    D_STATIC_CONSTEXPR const char* each             = "each";
-    D_STATIC_CONSTEXPR const char* for_             = "for";
-    D_STATIC_CONSTEXPR const char* while_           = "while";
-    D_STATIC_CONSTEXPR const char* use              = "use";
-    D_STATIC_CONSTEXPR const char* forward          = "forward";
-    D_STATIC_CONSTEXPR const char* at_root          = "at-root";
-    D_STATIC_CONSTEXPR const char* import_          = "import";
+    static D_CONSTEXPR_VAR const char* mixin            = "mixin";
+    static D_CONSTEXPR_VAR const char* include          = "include";
+    static D_CONSTEXPR_VAR const char* function         = "function";
+    static D_CONSTEXPR_VAR const char* return_          = "return";
+    static D_CONSTEXPR_VAR const char* extend           = "extend";
+    static D_CONSTEXPR_VAR const char* debug            = "debug";
+    static D_CONSTEXPR_VAR const char* warn             = "warn";
+    static D_CONSTEXPR_VAR const char* error            = "error";
+    static D_CONSTEXPR_VAR const char* if_              = "if";
+    static D_CONSTEXPR_VAR const char* else_            = "else";
+    static D_CONSTEXPR_VAR const char* each             = "each";
+    static D_CONSTEXPR_VAR const char* for_             = "for";
+    static D_CONSTEXPR_VAR const char* while_           = "while";
+    static D_CONSTEXPR_VAR const char* use              = "use";
+    static D_CONSTEXPR_VAR const char* forward          = "forward";
+    static D_CONSTEXPR_VAR const char* at_root          = "at-root";
+    static D_CONSTEXPR_VAR const char* import_          = "import";
 
 }   // namespace at_keywords
 

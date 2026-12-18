@@ -23,7 +23,7 @@
 * path:      /tests/djinterp/cpp/util/color/color_convert_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.19
-*                                                            revised: 2026.11.17
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*
@@ -217,7 +217,7 @@ cx_primaries(
 
 // cx_primary_count
 //   constant: the number of probes cx_primaries offers.
-D_STATIC_CONSTEXPR std::size_t cx_primary_count = 9;
+static D_CONSTEXPR_VAR std::size_t cx_primary_count = 9;
 
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
