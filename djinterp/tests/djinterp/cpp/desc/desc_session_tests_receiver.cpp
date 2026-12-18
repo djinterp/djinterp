@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/desc/desc_session_tests_receiver.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 #include "./desc_session_tests.hpp"  // corresponding header
 // std
@@ -106,8 +106,8 @@ protected:
         }
 
         // a question about the total
-        if (_meaning.is("question") &&
-            clause.item(1).named("be") &&
+        if (_meaning.is("question")     &&
+            clause.item(1).named("be")  &&
             ( names_total(clause.part("subj").item(1)) ||
               names_total(clause.part("comp").item(1)) ))
         {
@@ -488,8 +488,8 @@ d_tests_desc_receiver_tally(
     reply  = session.offer(report,
                            tally);
     D_TEST_CHECK(_suite,
-                 report.ok() &&
-                 (reply.count() == 1u) &&
+                 report.ok()            &&
+                 (reply.count() == 1u)  &&
                  reply.why().empty());
     check_text(_suite,
                "add 10",
@@ -560,8 +560,8 @@ d_tests_desc_receiver_tally(
         const ::dj_desc_receiver& as_c = tally.core();
 
         D_TEST_CHECK(_suite,
-                     (std::string(as_c.name) == "tally") &&
-                     (as_c.context == &tally) &&
+                     (std::string(as_c.name) == "tally")  &&
+                     (as_c.context == &tally)             &&
                      (as_c.accept != D_NULLPTR));
         lines.clear();
         D_TEST_CHECK(_suite,
@@ -728,9 +728,9 @@ d_tests_desc_receiver_pack(
                   "pack test.sled\nversion 1\nlanguage fr\nir 0\n");
 
         D_TEST_CHECK(_suite,
-                     pack.is_loaded() &&
-                     again.is_loaded() &&
-                     (pack.core() == again.core()) &&
+                     pack.is_loaded()               &&
+                     again.is_loaded()              &&
+                     (pack.core() == again.core())  &&
                      (pack.status() == DStatus::ok));
         check_text(_suite,
                    "its name",
@@ -745,12 +745,12 @@ d_tests_desc_receiver_pack(
                    pack.say("whoa"),
                    "The sled is heavy.");
         D_TEST_CHECK(_suite,
-                     (pack.version() == 1ul) &&
-                     !pack.trusted() &&
+                     (pack.version() == 1ul)  &&
+                     !pack.trusted()          &&
                      pack.say("whoa!").empty());
         D_TEST_CHECK(_suite,
-                     !bad.is_loaded() &&
-                     (bad.status() == DStatus::refused) &&
+                     !bad.is_loaded()                    &&
+                     (bad.status() == DStatus::refused)  &&
                      (bad.why().find("a pack for fr") !=
                       std::string::npos));
         check_text(_suite,

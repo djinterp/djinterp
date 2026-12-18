@@ -29,7 +29,7 @@
 * path:      /inc/djinterp/cpp/desc/desc_term.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*
@@ -344,8 +344,8 @@ public:
         const char* _name
     ) const
     {
-        return is_symbol() &&
-               (_name != D_NULLPTR) &&
+        return is_symbol()           &&
+               (_name != D_NULLPTR)  &&
                (std::strcmp(::d_desc_symbol_text(m_session,
                                                  m_term->symbol),
                             _name) == 0);

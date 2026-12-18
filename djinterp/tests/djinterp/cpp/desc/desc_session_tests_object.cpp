@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/desc/desc_session_tests_object.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.25
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 #include "./desc_session_tests.hpp"  // corresponding header
 // std
@@ -234,12 +234,12 @@ d_tests_desc_object_root(
         DBritishEnglish::static_meta().inherits(DLanguage::static_meta()) &&
         !DLanguage::static_meta().inherits(DEnglish::static_meta()));
     D_TEST_CHECK(_suite,
-                 british.is<DEnglish>() &&
-                 british.is<DObject>() &&
+                 british.is<DEnglish>()  &&
+                 british.is<DObject>()   &&
                  !english.is<DBritishEnglish>());
     D_TEST_CHECK(_suite,
-                 (object_cast<DEnglish>(object) == &british) &&
-                 (object_cast<DSession>(object) == D_NULLPTR) &&
+                 (object_cast<DEnglish>(object) == &british)   &&
+                 (object_cast<DSession>(object) == D_NULLPTR)  &&
                  (object_cast<DSession>(as_session) == &session));
     D_TEST_CHECK(_suite,
                  std::string(object->class_name()) ==
@@ -256,18 +256,18 @@ d_tests_desc_object_root(
     // C++'s root derives from C's (DS50 C): DObject's class is based on C's
     // root's, and the C objects held carry C's root, their class C's
     D_TEST_CHECK(_suite,
-                 (DObject::static_meta().base == &::dj_desc_object_meta) &&
-                 DSession::static_meta().inherits(::dj_desc_object_meta) &&
-                 !DSession::static_meta().inherits(::dj_desc_session_meta) &&
+                 (DObject::static_meta().base == &::dj_desc_object_meta)    &&
+                 DSession::static_meta().inherits(::dj_desc_object_meta)    &&
+                 !DSession::static_meta().inherits(::dj_desc_session_meta)  &&
                  ::d_desc_object_is(D_DESC_ROOT(&english.core()),
-                                    &::dj_desc_en_meta) &&
+                                    &::dj_desc_en_meta)                     &&
                  ::d_desc_object_is(D_DESC_ROOT(words.core()),
                                     &::dj_desc_lexicon_meta));
 
     // a language object's pack is its own, the same data as its base's
     D_TEST_CHECK(_suite,
-                 (english.core().context == &english) &&
-                 (english.core().layout == ::dj_desc_en.layout) &&
+                 (english.core().context == &english)            &&
+                 (english.core().layout == ::dj_desc_en.layout)  &&
                  (&english.base() == &::dj_desc_en));
 
     return;
@@ -392,8 +392,8 @@ d_tests_desc_object_features(
                  third_sg.says<dimension::person>() &&
                  !third_sg.says<dimension::tense>());
     D_TEST_CHECK(_suite,
-                 !third_sg.agrees(plural) &&
-                 third_sg.agrees(present) &&
+                 !third_sg.agrees(plural)  &&
+                 third_sg.agrees(present)  &&
                  (third_sg.agrees(present) ==
                   (::d_desc_features_agree(&::dj_desc_en,
                                            third_sg.word(),
@@ -409,14 +409,14 @@ d_tests_desc_object_features(
 
     // what set cannot see, a value's use, asked at run time
     D_TEST_CHECK(_suite,
-                 english_features::uses(dimension::number::pl) &&
-                 !english_features::uses(dimension::number::dual) &&
+                 english_features::uses(dimension::number::pl)     &&
+                 !english_features::uses(dimension::number::dual)  &&
                  !english_features::uses(dimension::gender::fem));
     D_TEST_CHECK(_suite,
                  ( has_dimension<lang::english,
-                                 dimension::number>::value &&
+                                 dimension::number>::value  &&
                    has_dimension<lang::english,
-                                 dimension::case_>::value &&
+                                 dimension::case_>::value   &&
                    !has_dimension<lang::english,
                                   dimension::mood>::value ));
 
@@ -449,14 +449,14 @@ d_tests_desc_object_constructions(
                             "a style");
 
     D_TEST_CHECK(_suite,
-                 (std::string(en::cl_be.name) == "cl.be") &&
-                 (std::string(en::cl_be.category) == "CL") &&
+                 (std::string(en::cl_be.name) == "cl.be")   &&
+                 (std::string(en::cl_be.category) == "CL")  &&
                  (std::string(en::whnp_how_many.name) ==
                   "whnp.how-many"));
     D_TEST_CHECK(_suite,
-                 (named.count() == 1u) &&
+                 (named.count() == 1u)         &&
                  (std::string(named.names()[0]) ==
-                  "container.stack:cl.named") &&
+                  "container.stack:cl.named")  &&
                  (named.names()[1] == D_NULLPTR));
 
     D_TEST_CHECK(_suite,
@@ -525,10 +525,10 @@ d_tests_desc_object_source(
     D_TEST_CHECK(_suite,
                  !::d_desc_known(session.core(),
                                  "rex",
-                                 3) &&
+                                 3)  &&
                  ::d_desc_known(session.core(),
                                 "spot",
-                                4) &&
+                                4)   &&
                  (names.count() == 1u));
 
     names.no_source();

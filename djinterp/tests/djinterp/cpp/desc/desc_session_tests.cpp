@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/cpp/desc/desc_session_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 #include "./desc_session_tests.hpp"  // corresponding header
 // std
@@ -145,18 +145,18 @@ d_tests_desc_face_sessions(
         int64_t value = 7;
 
         D_TEST_CHECK(_suite,
-                     !none.valid() &&
-                     (none.kind() == DTermKind::none) &&
-                     (none.count() == 0u) &&
-                     !none.is("x") &&
-                     !none.item(0).valid() &&
+                     !none.valid()                     &&
+                     (none.kind() == DTermKind::none)  &&
+                     (none.count() == 0u)              &&
+                     !none.is("x")                     &&
+                     !none.item(0).valid()             &&
                      !none.part("x").valid());
         D_TEST_CHECK(_suite,
-                     none.name().empty() &&
-                     none.head().empty() &&
-                     !none.integer(value) &&
-                     (value == 7) &&
-                     !none.named("x") &&
+                     none.name().empty()   &&
+                     none.head().empty()   &&
+                     !none.integer(value)  &&
+                     (value == 7)          &&
+                     !none.named("x")      &&
                      none.source().empty());
     }
 
@@ -166,8 +166,8 @@ d_tests_desc_face_sessions(
 
     report = session.read(std::string("psh 5"));
     D_TEST_CHECK(_suite,
-                 (report.status() == DStatus::no_reading) &&
-                 (report.count() == 0u) &&
+                 (report.status() == DStatus::no_reading)  &&
+                 (report.count() == 0u)                    &&
                  !report.reading().valid());
     check_text(_suite,
                "psh 5: why",
@@ -238,18 +238,18 @@ d_tests_desc_face_ties(
 
     report = session.read(top);
     D_TEST_CHECK(_suite,
-                 report.ok() &&
-                 (report.tied() == 2u) &&
-                 (report.parted() == D_DESC_TIE_NEAR) &&
-                 (report.rank(0) == 0u) &&
+                 report.ok()                           &&
+                 (report.tied() == 2u)                 &&
+                 (report.parted() == D_DESC_TIE_NEAR)  &&
+                 (report.rank(0) == 0u)                &&
                  (report.rank(1) == 1u));
     D_TEST_CHECK(_suite,
-                 (report.part_count() > 2u) &&
-                 (report.parts() != D_NULLPTR) &&
+                 (report.part_count() > 2u)     &&
+                 (report.parts() != D_NULLPTR)  &&
                  (report.parts()[0].parent == 0u));
     D_TEST_CHECK(_suite,
-                 (report.part_count(99u) == 0u) &&
-                 (report.parts(99u) == D_NULLPTR) &&
+                 (report.part_count(99u) == 0u)    &&
+                 (report.parts(99u) == D_NULLPTR)  &&
                  (report.rank(99u) == 0u));
     D_TEST_CHECK(_suite,
                  session.set_ties(D_DESC_TIES_RESOLVE,
@@ -265,9 +265,9 @@ d_tests_desc_face_ties(
 
     report = session.read(top);
     D_TEST_CHECK(_suite,
-                 report.ok() &&
-                 (report.tied() == 2u) &&
-                 (report.parted() == 0u) &&
+                 report.ok()              &&
+                 (report.tied() == 2u)    &&
+                 (report.parted() == 0u)  &&
                  (report.rank(1) == 0u));
 
     return;
@@ -315,8 +315,8 @@ d_tests_desc_face_reader(
 
     report = session.read("please push 5");
     D_TEST_CHECK(_suite,
-                 report.ok() &&
-                 (report.left_out(0) == 0u) &&
+                 report.ok()                 &&
+                 (report.left_out(0) == 0u)  &&
                  (session.reader() == D_DESC_READER_CHART));
     check_text(_suite,
                "the chart reader's ignored",
@@ -430,8 +430,8 @@ d_tests_desc_face_terms(
                          sum.is_sum() &&
                          !sum.item(1).is_sum());
             D_TEST_CHECK(_suite,
-                         (sum.value(value) == D_DESC_CALC_EXACT) &&
-                         session.number(value).integer(whole) &&
+                         (sum.value(value) == D_DESC_CALC_EXACT)  &&
+                         session.number(value).integer(whole)     &&
                          (whole == 14));
             check_text(_suite,
                        "plain",
@@ -540,8 +540,8 @@ d_tests_desc_face_lexicons(
         call = verbs.find("call",
                           D_DESC_CATEGORY_VERB).frames();
         D_TEST_CHECK(_suite,
-                     (call.size() == 2u) &&
-                     (call[0] == "obj? as?") &&
+                     (call.size() == 2u)      &&
+                     (call[0] == "obj? as?")  &&
                      (call[1] == "obj"));
         D_TEST_CHECK(_suite,
                      (verbs.find("wait",
@@ -556,10 +556,10 @@ d_tests_desc_face_lexicons(
         D_TEST_CHECK(_suite,
                      (verbs.find("wait",
                                  D_DESC_CATEGORY_VERB).refuses().size() ==
-                      2u) &&
+                      2u)        &&
                      (verbs.find("wait",
                                  D_DESC_CATEGORY_VERB).refuses()[1] ==
-                      "during") &&
+                      "during")  &&
                      verbs.find("call",
                                 D_DESC_CATEGORY_VERB).refuses().empty());
     }
@@ -574,10 +574,10 @@ d_tests_desc_face_lexicons(
                    .values(DNumbers::words).group(1u);
 
         D_TEST_CHECK(_suite,
-                     (style.core().tone == D_DESC_TONE_TERSE) &&
-                     (style.core().serial == D_DESC_SERIAL_OFF) &&
-                     (style.core().echo == 1u) &&
-                     (style.core().values == D_DESC_NUMBERS_WORDS) &&
+                     (style.core().tone == D_DESC_TONE_TERSE)       &&
+                     (style.core().serial == D_DESC_SERIAL_OFF)     &&
+                     (style.core().echo == 1u)                      &&
+                     (style.core().values == D_DESC_NUMBERS_WORDS)  &&
                      (style.core().group == 1u));
     }
 
@@ -594,8 +594,8 @@ d_tests_desc_face_lexicons(
                                   0u) ==
                  "negative one million");
     D_TEST_CHECK(_suite,
-                 (english_article("hour") == "an") &&
-                 (english_article("unicorn") == "a") &&
+                 (english_article("hour") == "an")    &&
+                 (english_article("unicorn") == "a")  &&
                  (english_article("SQLite") == "an"));
 
     return;
