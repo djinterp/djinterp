@@ -158,7 +158,8 @@ d_internal_tests_box_words(
                 13u);
 }
 
-#if D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS
+#if ( (D_CFG_DESC_ENABLED) &&                                                  \
+      (D_CFG_DESC_UNITS) )
 static const struct dj_desc_op dj_internal_tests_box_noun[] =
     { D_DESC_T("box"), D_DESC_END };
 #if D_DESC_BUILT(LINE, STATE)
@@ -197,7 +198,8 @@ static const struct dj_desc_unit dj_internal_tests_box_units[] =
 };
 #endif  // D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS
 
-#if D_CFG_DESC_ENABLED && D_CFG_DESC_FACTS
+#if ( (D_CFG_DESC_ENABLED) &&                                                  \
+      (D_CFG_DESC_FACTS) )
 static const struct dj_desc_field dj_internal_tests_box_fields[] =
 {
     D_DESC_FIELD("count",
@@ -380,7 +382,8 @@ d_tests_desc_machines_text(
     struct dj_test_suite* _suite
 )
 {
-#if D_DESC_MACHINE_BUILT(D_DESC_FORMAT_TEXT) && D_TESTS_BOX_FACTS
+#if ( (D_DESC_MACHINE_BUILT(D_DESC_FORMAT_TEXT)) &&                            \
+      (D_TESTS_BOX_FACTS) )
     struct dj_tests_box       box = { 0 };
     struct dj_tests_out       out = { 0 };
     struct dj_desc_text_state state = { 0 };
@@ -496,7 +499,8 @@ d_tests_desc_machines_json(
     struct dj_test_suite* _suite
 )
 {
-#if D_DESC_MACHINE_BUILT(D_DESC_FORMAT_JSON) && D_TESTS_BOX_FACTS
+#if ( (D_DESC_MACHINE_BUILT(D_DESC_FORMAT_JSON)) &&                            \
+      (D_TESTS_BOX_FACTS) )
     struct dj_tests_box       box = { 0 };
     struct dj_tests_out       out = { 0 };
     struct dj_desc_json_state state = { 0 };
@@ -647,8 +651,9 @@ d_tests_desc_machines_json(
 }
 
 // the counting machine, for the collecting machine's test alone
-#if D_DESC_MACHINE_BUILT(D_DESC_FORMAT_COLLECT) &&                            \
-    D_DESC_MACHINE_BUILT(D_DESC_FORMAT_JSON) && D_TESTS_BOX_FACTS
+#if ( (D_DESC_MACHINE_BUILT(D_DESC_FORMAT_COLLECT))  &&                        \
+      (D_DESC_MACHINE_BUILT(D_DESC_FORMAT_JSON))     &&                        \
+      (D_TESTS_BOX_FACTS) )
 
 /**
  * @brief The counting machine's enter: one more level open.
@@ -712,8 +717,9 @@ d_tests_desc_machines_collect(
     struct dj_test_suite* _suite
 )
 {
-#if D_DESC_MACHINE_BUILT(D_DESC_FORMAT_COLLECT) &&                            \
-    D_DESC_MACHINE_BUILT(D_DESC_FORMAT_JSON) && D_TESTS_BOX_FACTS
+#if ( (D_DESC_MACHINE_BUILT(D_DESC_FORMAT_COLLECT))  &&                        \
+      (D_DESC_MACHINE_BUILT(D_DESC_FORMAT_JSON))     &&                        \
+      (D_TESTS_BOX_FACTS) )
     struct dj_tests_box          box = { 0 };
     struct dj_tests_out          out = { 0 };
     struct dj_desc_json_state    json = { 0 };
@@ -861,7 +867,9 @@ d_tests_desc_machines_options(
                                  &box,
                                  0u) == -1) ));
 
-#if D_TESTS_DESC_DEFAULTS && D_DESC_OPTIONS_BUILT && D_TESTS_BOX_FACTS
+#if ( (D_TESTS_DESC_DEFAULTS)  &&                                              \
+      (D_DESC_OPTIONS_BUILT)   &&                                              \
+      (D_TESTS_BOX_FACTS) )
     D_TEST_CHECK(_suite,
                  d_desc_write(d_internal_tests_out_init(&out),
                               &dj_desc_type_dj_tests_box,
@@ -998,7 +1006,8 @@ d_tests_desc_machines_shape(
     struct dj_test_suite* _suite
 )
 {
-#if D_DESC_MACHINE_BUILT(D_DESC_FORMAT_JSON) && D_TESTS_BOX_FACTS
+#if ( (D_DESC_MACHINE_BUILT(D_DESC_FORMAT_JSON)) &&                            \
+      (D_TESTS_BOX_FACTS) )
     struct dj_tests_box       box = { 0 };
     struct dj_tests_out       out = { 0 };
     struct dj_desc_json_state state = { 0 };
@@ -1049,7 +1058,8 @@ d_tests_desc_machines_shape(
                  d_internal_tests_out_is(&out,
                                          "\"a\":1"));
 
-#if D_TESTS_DESC_DEFAULTS && D_DESC_OPTIONS_BUILT
+#if ( (D_TESTS_DESC_DEFAULTS) &&                                               \
+      (D_DESC_OPTIONS_BUILT) )
     // text has no shape member
     D_TEST_CHECK(_suite,
                  d_desc_output_init(&output,
@@ -1242,7 +1252,8 @@ d_tests_desc_machines_utf8(
                    (d_ostream_last_errno(os) == EILSEQ) ));
 #endif
 
-#if D_TESTS_DESC_DEFAULTS && D_DESC_OPTIONS_BUILT
+#if ( (D_TESTS_DESC_DEFAULTS) &&                                               \
+      (D_DESC_OPTIONS_BUILT) )
     D_TEST_CHECK(_suite,
                  d_desc_option_json_utf8(NULL) ==
                  (uint32_t)D_CFG_DESC_JSON_UTF8);
@@ -1305,8 +1316,9 @@ d_tests_desc_machines_frame(
     struct dj_test_suite* _suite
 )
 {
-#if D_DESC_MACHINE_BUILT(D_DESC_FORMAT_JSON) && D_TESTS_BOX_FACTS &&      \
-    RE_STD_HAS_INT64
+#if ( (D_DESC_MACHINE_BUILT(D_DESC_FORMAT_JSON))  &&                           \
+      (D_TESTS_BOX_FACTS)                         &&                           \
+      (RE_STD_HAS_INT64) )
     static const struct dj_option_env_name modes[] =
     {
         { "fast", 1 }, { "safe", 2 }

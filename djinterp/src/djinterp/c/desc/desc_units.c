@@ -29,11 +29,14 @@
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t, uint32_t,
                                                        // uint64_t
 
-#if D_CFG_DESC_ENABLED && D_CFG_DESC_MACRO && D_CFG_DESC_AT_BUILD
+#if ( (D_CFG_DESC_ENABLED)  &&                                                 \
+      (D_CFG_DESC_MACRO)    &&                                                 \
+      (D_CFG_DESC_AT_BUILD) )
     #pragma message(D_DESC_MACRO_BUILD)
 #endif
 
-#if D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS
+#if ( (D_CFG_DESC_ENABLED) &&                                                  \
+      (D_CFG_DESC_UNITS) )
 
 // dj_internal_desc_run
 //   struct: one description's state, so each step is a short function.
@@ -795,7 +798,8 @@ d_desc_units_say(
 
 #endif  // D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS
 
-#if D_CFG_DESC_ENABLED && D_CFG_DESC_FACTS
+#if ( (D_CFG_DESC_ENABLED) &&                                                  \
+      (D_CFG_DESC_FACTS) )
 
 /*
 d_desc_facts

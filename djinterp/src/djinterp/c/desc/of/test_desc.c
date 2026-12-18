@@ -254,7 +254,8 @@ d_internal_test_desc_summary_read(
     }
 }
 
-#if D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS
+#if ( (D_CFG_DESC_ENABLED) &&                                                  \
+      (D_CFG_DESC_UNITS) )
 #if D_DESC_BUILT(LINE, STATE)
 static const struct dj_desc_op dj_internal_test_desc_ops_passing[] =
     { D_DESC_T("passing"), D_DESC_END };
@@ -379,7 +380,8 @@ static const struct dj_desc_unit dj_internal_test_desc_summary_units[] =
 };
 #endif  // D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS
 
-#if D_CFG_DESC_ENABLED && D_CFG_DESC_FACTS
+#if ( (D_CFG_DESC_ENABLED) &&                                                  \
+      (D_CFG_DESC_FACTS) )
 static const struct dj_desc_field dj_internal_test_desc_summary_fields[] =
 {
     D_DESC_FIELD("passed",
@@ -879,7 +881,8 @@ d_internal_test_desc_options_read(
     }
 }
 
-#if D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS
+#if ( (D_CFG_DESC_ENABLED) &&                                                  \
+      (D_CFG_DESC_UNITS) )
 #if D_DESC_BUILT(LINE, POLICY)
 static const struct dj_desc_op dj_internal_test_desc_ops_filter[] =
     { D_DESC_T("for the tests whose path holds "),
@@ -1050,7 +1053,8 @@ static const struct dj_desc_unit dj_internal_test_desc_options_units[] =
 };
 #endif  // D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS
 
-#if D_CFG_DESC_ENABLED && D_CFG_DESC_FACTS
+#if ( (D_CFG_DESC_ENABLED) &&                                                  \
+      (D_CFG_DESC_FACTS) )
 static const struct dj_desc_field dj_internal_test_desc_options_fields[] =
 {
     D_DESC_FIELD("show",
@@ -1518,7 +1522,8 @@ d_internal_test_desc_module_contents(
              (_sink->stopped != 0u) ) ? 1 : 0;
 }
 
-#if D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS
+#if ( (D_CFG_DESC_ENABLED) &&                                                  \
+      (D_CFG_DESC_UNITS) )
 static const struct dj_desc_op dj_internal_test_desc_ops_module[] =
     { D_DESC_T("test module"), D_DESC_END };
 static const struct dj_desc_op dj_internal_test_desc_ops_block[] =
@@ -1668,7 +1673,8 @@ static const struct dj_desc_unit dj_internal_test_desc_case_units[] =
 };
 #endif  // D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS
 
-#if D_CFG_DESC_ENABLED && D_CFG_DESC_FACTS
+#if ( (D_CFG_DESC_ENABLED) &&                                                  \
+      (D_CFG_DESC_FACTS) )
 // D_TEST_DESC_SPEC_FIELDS
 //   macro: the first two rows each spec's field list has.
 #define D_TEST_DESC_SPEC_FIELDS                                                \

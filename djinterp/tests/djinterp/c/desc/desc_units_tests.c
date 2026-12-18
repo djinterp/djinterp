@@ -213,7 +213,8 @@ d_internal_tests_shelf_contents(
     return stopped;
 }
 
-#if D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS
+#if ( (D_CFG_DESC_ENABLED) &&                                                  \
+      (D_CFG_DESC_UNITS) )
 // the op arrays, shared by pointer, each built where its unit is
 #if D_DESC_BUILT(LINE, STATE)
 static const struct dj_desc_op dj_internal_tests_ops_empty[] =
@@ -369,7 +370,8 @@ static const struct dj_desc_unit dj_internal_tests_shelf_units[] =
 };
 #endif  // D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS
 
-#if D_CFG_DESC_ENABLED && D_CFG_DESC_FACTS
+#if ( (D_CFG_DESC_ENABLED) &&                                                  \
+      (D_CFG_DESC_FACTS) )
 // the field list
 static const struct dj_desc_field dj_internal_tests_shelf_fields[] =
 {
@@ -592,7 +594,8 @@ d_tests_desc_units_rings(
                             6u) == 0) &&
                    (strstr(text,
                            "Never") == NULL) ));
-#elif D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS
+#elif ( (D_CFG_DESC_ENABLED) &&                                                \
+        (D_CFG_DESC_UNITS) )
     struct dj_tests_shelf shelf = { 0 };
     char                  text[256] = { 0 };
     char                  last[256] = { 0 };
@@ -793,7 +796,8 @@ d_tests_desc_units_layers(
     return;
 }
 
-#if D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS
+#if ( (D_CFG_DESC_ENABLED) &&                                                  \
+      (D_CFG_DESC_UNITS) )
 /**
  * @brief A put that counts its calls and asks to stop at once.
  *
@@ -841,7 +845,8 @@ d_tests_desc_units_stop(
                             "a put that stops, and null arguments");
     d_internal_tests_shelf_fill(&shelf,
                                 3u);
-#if D_TESTS_DESC_FULL_BUILD && D_CFG_DESC_ARTICLES
+#if ( (D_TESTS_DESC_FULL_BUILD) &&                                             \
+      (D_CFG_DESC_ARTICLES) )
     D_TEST_CHECK(_suite,
                  d_internal_tests_shelf_say(&shelf,
                                             D_DESC_RING_LINE,
@@ -853,7 +858,8 @@ d_tests_desc_units_stop(
                  strcmp(text,
                         "a shelf") == 0);
 #endif
-#if D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS
+#if ( (D_CFG_DESC_ENABLED) &&                                                  \
+      (D_CFG_DESC_UNITS) )
     {
         unsigned calls = 0u;
 
@@ -869,7 +875,8 @@ d_tests_desc_units_stop(
                      calls == 1u);
     }
 #endif
-#if D_TESTS_DESC_FULL_BUILD && D_CFG_DESC_ARTICLES
+#if ( (D_TESTS_DESC_FULL_BUILD) &&                                             \
+      (D_CFG_DESC_ARTICLES) )
 #elif !(D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS)
     D_TEST_CHECK(_suite,
                  d_internal_tests_shelf_say(&shelf,
@@ -924,7 +931,8 @@ d_tests_desc_units_stop(
     return;
 }
 
-#if D_CFG_DESC_ENABLED && D_CFG_DESC_FACTS
+#if ( (D_CFG_DESC_ENABLED) &&                                                  \
+      (D_CFG_DESC_FACTS) )
 
 // dj_tests_desc_keep
 //   struct: a machine's context that keeps the facts it is sent.
@@ -1023,7 +1031,8 @@ d_tests_desc_units_facts(
     struct dj_test_suite* _suite
 )
 {
-#if D_CFG_DESC_ENABLED && D_CFG_DESC_FACTS
+#if ( (D_CFG_DESC_ENABLED) &&                                                  \
+      (D_CFG_DESC_FACTS) )
     struct dj_tests_shelf     shelf = { 0 };
     struct dj_tests_desc_keep keep = { 0 };
     struct dj_desc_sink       sink = { 0 };
@@ -1332,7 +1341,8 @@ d_tests_desc_units_say_options(
     struct dj_test_suite* _suite
 )
 {
-#if D_TESTS_DESC_FULL_BUILD && D_DESC_OPTIONS_BUILT
+#if ( (D_TESTS_DESC_FULL_BUILD) &&                                             \
+      (D_DESC_OPTIONS_BUILT) )
     struct dj_tests_shelf shelf = { 0 };
     char                  text[256] = { 0 };
 
@@ -1382,8 +1392,11 @@ d_tests_desc_units_macro(
 {
     (void)d_test_suite_test(_suite,
                             "the macro layer");
-#if D_CFG_DESC_ENABLED && D_CFG_DESC_MACRO && D_TESTS_DESC_FULL_BUILD &&      \
-    D_CFG_DESC_FACTS && D_CFG_DESC_OPTIONS
+#if ( (D_CFG_DESC_ENABLED)       &&                                            \
+      (D_CFG_DESC_MACRO)         &&                                            \
+      (D_TESTS_DESC_FULL_BUILD)  &&                                            \
+      (D_CFG_DESC_FACTS)         &&                                            \
+      (D_CFG_DESC_OPTIONS) )
     D_TEST_CHECK(_suite,
                  strcmp(D_DESC_MACRO_BUILD,
                         D_CFG_DESC_ARTICLES

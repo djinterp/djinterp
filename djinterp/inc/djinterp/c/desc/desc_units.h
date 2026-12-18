@@ -554,7 +554,8 @@ struct dj_desc_type
 //   macro: a unit table's pointer and count for a dj_desc_type's initialiser;
 // null and 0 when units are not built, so the table may sit inside #if
 // D_CFG_DESC_UNITS.
-#if D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS
+#if ( (D_CFG_DESC_ENABLED) &&                                                  \
+      (D_CFG_DESC_UNITS) )
     #define D_DESC_UNITS_TABLE(table)                                          \
         (table), (sizeof(table) / sizeof((table)[0]))
 #else
@@ -566,7 +567,8 @@ struct dj_desc_type
 //   macro: a field list's pointer and count for a dj_desc_type's initialiser;
 // null and 0 when facts are not built, so the list may sit inside #if
 // D_CFG_DESC_FACTS.
-#if D_CFG_DESC_ENABLED && D_CFG_DESC_FACTS
+#if ( (D_CFG_DESC_ENABLED) &&                                                  \
+      (D_CFG_DESC_FACTS) )
     #define D_DESC_FIELDS_TABLE(table)                                         \
         (table), (sizeof(table) / sizeof((table)[0]))
 #else

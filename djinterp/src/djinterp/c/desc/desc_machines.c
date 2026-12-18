@@ -83,7 +83,8 @@ d_internal_desc_value(
 
 #endif  // D_INTERNAL_DESC_WRITERS
 
-#if D_CFG_DESC_TEXT && D_INTERNAL_DESC_WRITERS
+#if ( (D_CFG_DESC_TEXT) &&                                                     \
+      (D_INTERNAL_DESC_WRITERS) )
 /**
  * @brief Writes words escaped as a JSON string's inside, without its quotes.
  *

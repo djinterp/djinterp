@@ -614,105 +614,137 @@ TABLE OF CONTENTS
 
 // 2.1    Ranges
 //------------------------------------------------------------------------------
-#if (D_CFG_DESC_TOKENS < 8) || (D_CFG_DESC_TOKENS > 65535)
+#if ( (D_CFG_DESC_TOKENS < 8) ||                                               \
+      (D_CFG_DESC_TOKENS > 65535) )
     #error "D_CFG_DESC_TOKENS must be 8 to 65535"
 #endif
-#if (D_CFG_DESC_SLOTS < 1) || (D_CFG_DESC_SLOTS > 32)
+#if ( (D_CFG_DESC_SLOTS < 1) ||                                                \
+      (D_CFG_DESC_SLOTS > 32) )
     #error "D_CFG_DESC_SLOTS must be 1 to 32"
 #endif
-#if (D_CFG_DESC_READINGS < 1) || (D_CFG_DESC_READINGS > 255)
+#if ( (D_CFG_DESC_READINGS < 1) ||                                             \
+      (D_CFG_DESC_READINGS > 255) )
     #error "D_CFG_DESC_READINGS must be 1 to 255"
 #endif
-#if (D_CFG_DESC_NAME_WORDS < 1) || (D_CFG_DESC_NAME_WORDS > 16)
+#if ( (D_CFG_DESC_NAME_WORDS < 1) ||                                           \
+      (D_CFG_DESC_NAME_WORDS > 16) )
     #error "D_CFG_DESC_NAME_WORDS must be 1 to 16"
 #endif
-#if (D_CFG_DESC_LEXICONS < 2) || (D_CFG_DESC_LEXICONS > 64)
+#if ( (D_CFG_DESC_LEXICONS < 2) ||                                             \
+      (D_CFG_DESC_LEXICONS > 64) )
     #error "D_CFG_DESC_LEXICONS must be 2 to 64"
 #endif
-#if (D_CFG_DESC_SUGGEST_DISTANCE < 1) || (D_CFG_DESC_SUGGEST_DISTANCE > 4)
+#if ( (D_CFG_DESC_SUGGEST_DISTANCE < 1) ||                                     \
+      (D_CFG_DESC_SUGGEST_DISTANCE > 4) )
     #error "D_CFG_DESC_SUGGEST_DISTANCE must be 1 to 4"
 #endif
-#if (D_CFG_DESC_CATEGORIES < 8) || (D_CFG_DESC_CATEGORIES > 64)
+#if ( (D_CFG_DESC_CATEGORIES < 8) ||                                           \
+      (D_CFG_DESC_CATEGORIES > 64) )
     #error "D_CFG_DESC_CATEGORIES must be 8 to 64"
 #endif
-#if (D_CFG_DESC_LEMMA_WORDS < 1) || (D_CFG_DESC_LEMMA_WORDS > 16)
+#if ( (D_CFG_DESC_LEMMA_WORDS < 1) ||                                          \
+      (D_CFG_DESC_LEMMA_WORDS > 16) )
     #error "D_CFG_DESC_LEMMA_WORDS must be 1 to 16"
 #endif
-#if (D_CFG_DESC_LINE < 128) || (D_CFG_DESC_LINE > 65536)
+#if ( (D_CFG_DESC_LINE < 128) ||                                               \
+      (D_CFG_DESC_LINE > 65536) )
     #error "D_CFG_DESC_LINE must be 128 to 65536"
 #endif
-#if (D_CFG_DESC_EXPECTED < 1) || (D_CFG_DESC_EXPECTED > 32)
+#if ( (D_CFG_DESC_EXPECTED < 1) ||                                             \
+      (D_CFG_DESC_EXPECTED > 32) )
     #error "D_CFG_DESC_EXPECTED must be 1 to 32"
 #endif
-#if (D_CFG_DESC_EVIDENCE < 1) || (D_CFG_DESC_EVIDENCE > 255)
+#if ( (D_CFG_DESC_EVIDENCE < 1) ||                                             \
+      (D_CFG_DESC_EVIDENCE > 255) )
     #error "D_CFG_DESC_EVIDENCE must be 1 to 255"
 #endif
-#if (D_CFG_DESC_REPLY_TERMS < 1) || (D_CFG_DESC_REPLY_TERMS > 255)
+#if ( (D_CFG_DESC_REPLY_TERMS < 1) ||                                          \
+      (D_CFG_DESC_REPLY_TERMS > 255) )
     #error "D_CFG_DESC_REPLY_TERMS must be 1 to 255"
 #endif
-#if (D_CFG_DESC_REPORT_TEXT < 64) || (D_CFG_DESC_REPORT_TEXT > 65535)
+#if ( (D_CFG_DESC_REPORT_TEXT < 64) ||                                         \
+      (D_CFG_DESC_REPORT_TEXT > 65535) )
     #error "D_CFG_DESC_REPORT_TEXT must be 64 to 65535"
 #endif
-#if (D_CFG_DESC_CONTRACTIONS < 0) || (D_CFG_DESC_CONTRACTIONS > 8)
+#if ( (D_CFG_DESC_CONTRACTIONS < 0) ||                                         \
+      (D_CFG_DESC_CONTRACTIONS > 8) )
     #error "D_CFG_DESC_CONTRACTIONS must be 0 to 8"
 #endif
-#if (D_CFG_DESC_TIE_CHAIN < 1) || (D_CFG_DESC_TIE_CHAIN > 32)
+#if ( (D_CFG_DESC_TIE_CHAIN < 1) ||                                            \
+      (D_CFG_DESC_TIE_CHAIN > 32) )
     #error "D_CFG_DESC_TIE_CHAIN must be 1 to 32"
 #endif
-#if (D_CFG_DESC_PARTS < 16) || (D_CFG_DESC_PARTS > 65535)
+#if ( (D_CFG_DESC_PARTS < 16) ||                                               \
+      (D_CFG_DESC_PARTS > 65535) )
     #error "D_CFG_DESC_PARTS must be 16 to 65535"
 #endif
-#if (D_CFG_DESC_PACKS < 1) || (D_CFG_DESC_PACKS > D_CFG_DESC_LEXICONS - 2)
+#if ( (D_CFG_DESC_PACKS < 1) ||                                                \
+      (D_CFG_DESC_PACKS > D_CFG_DESC_LEXICONS - 2) )
     #error "D_CFG_DESC_PACKS must be 1 to D_CFG_DESC_LEXICONS - 2"
 #endif
-#if (D_CFG_DESC_PARSERS < 1) || (D_CFG_DESC_PARSERS > 16)
+#if ( (D_CFG_DESC_PARSERS < 1) ||                                              \
+      (D_CFG_DESC_PARSERS > 16) )
     #error "D_CFG_DESC_PARSERS must be 1 to 16"
 #endif
-#if (D_CFG_DESC_FRAME_PHRASES < 1) || (D_CFG_DESC_FRAME_PHRASES > 255)
+#if ( (D_CFG_DESC_FRAME_PHRASES < 1) ||                                        \
+      (D_CFG_DESC_FRAME_PHRASES > 255) )
     #error "D_CFG_DESC_FRAME_PHRASES must be 1 to 255"
 #endif
-#if (D_CFG_DESC_FRAME_TEXT < 4 * D_CFG_DESC_FRAME_PHRASES) ||               \
-    (D_CFG_DESC_FRAME_TEXT > 4095)
+#if ( (D_CFG_DESC_FRAME_TEXT < 4 * D_CFG_DESC_FRAME_PHRASES) ||                \
+      (D_CFG_DESC_FRAME_TEXT > 4095) )
     #error "D_CFG_DESC_FRAME_TEXT must be 4 * D_CFG_DESC_FRAME_PHRASES to 4095"
 #endif
-#if (D_CFG_DESC_CLAUSE_PHRASES < 1) || (D_CFG_DESC_CLAUSE_PHRASES > 255)
+#if ( (D_CFG_DESC_CLAUSE_PHRASES < 1) ||                                       \
+      (D_CFG_DESC_CLAUSE_PHRASES > 255) )
     #error "D_CFG_DESC_CLAUSE_PHRASES must be 1 to 255"
 #endif
-#if (D_CFG_DESC_PACK_BYTES < 1024) || (D_CFG_DESC_PACK_LINES < 16)       \
-    || (D_CFG_DESC_PACK_ENTRIES < 1) || (D_CFG_DESC_PACK_CONSTRUCTIONS < 1) \
-    || (D_CFG_DESC_PACK_MESSAGES < 1) || (D_CFG_DESC_PACK_SENTENCES < 1)
+#if ( (D_CFG_DESC_PACK_BYTES < 1024)       ||                                  \
+      (D_CFG_DESC_PACK_LINES < 16)         ||                                  \
+      (D_CFG_DESC_PACK_ENTRIES < 1)        ||                                  \
+      (D_CFG_DESC_PACK_CONSTRUCTIONS < 1)  ||                                  \
+      (D_CFG_DESC_PACK_MESSAGES < 1)       ||                                  \
+      (D_CFG_DESC_PACK_SENTENCES < 1) )
     #error "D_CFG_DESC_PACK_* must be at least 1 (bytes 1024, lines 16)"
 #endif
 #if defined(D_CFG_DESC_FEATURE_BITS)
-    #if (D_CFG_DESC_FEATURE_BITS != 32) && (D_CFG_DESC_FEATURE_BITS != 64)
+    #if ( (D_CFG_DESC_FEATURE_BITS != 32) &&                                   \
+          (D_CFG_DESC_FEATURE_BITS != 64) )
         #error "D_CFG_DESC_FEATURE_BITS must be 32 or 64"
     #endif
 #endif
 
 // 2.2    The style's defaults
 //------------------------------------------------------------------------------
-#if (D_CFG_DESC_STYLE_TONE < 1) || (D_CFG_DESC_STYLE_TONE > 3)
+#if ( (D_CFG_DESC_STYLE_TONE < 1) ||                                           \
+      (D_CFG_DESC_STYLE_TONE > 3) )
     #error "D_CFG_DESC_STYLE_TONE must be 1 to 3"
 #endif
-#if (D_CFG_DESC_STYLE_SERIAL < 0) || (D_CFG_DESC_STYLE_SERIAL > 2)
+#if ( (D_CFG_DESC_STYLE_SERIAL < 0) ||                                         \
+      (D_CFG_DESC_STYLE_SERIAL > 2) )
     #error "D_CFG_DESC_STYLE_SERIAL must be 0 to 2"
 #endif
-#if (D_CFG_DESC_STYLE_COUNTS < 0) || (D_CFG_DESC_STYLE_COUNTS > 2)
+#if ( (D_CFG_DESC_STYLE_COUNTS < 0) ||                                         \
+      (D_CFG_DESC_STYLE_COUNTS > 2) )
     #error "D_CFG_DESC_STYLE_COUNTS must be 0 to 2"
 #endif
-#if (D_CFG_DESC_STYLE_VALUES < 0) || (D_CFG_DESC_STYLE_VALUES > 2)
+#if ( (D_CFG_DESC_STYLE_VALUES < 0) ||                                         \
+      (D_CFG_DESC_STYLE_VALUES > 2) )
     #error "D_CFG_DESC_STYLE_VALUES must be 0 to 2"
 #endif
-#if (D_CFG_DESC_STYLE_COUNTS_UPTO < 0) || (D_CFG_DESC_STYLE_VALUES_UPTO < 0)
+#if ( (D_CFG_DESC_STYLE_COUNTS_UPTO < 0) ||                                    \
+      (D_CFG_DESC_STYLE_VALUES_UPTO < 0) )
     #error "D_CFG_DESC_STYLE_COUNTS_UPTO and _VALUES_UPTO must be 0 or more"
 #endif
-#if (D_CFG_DESC_STYLE_GROUP < 0) || (D_CFG_DESC_STYLE_GROUP > 2)
+#if ( (D_CFG_DESC_STYLE_GROUP < 0) ||                                          \
+      (D_CFG_DESC_STYLE_GROUP > 2) )
     #error "D_CFG_DESC_STYLE_GROUP must be 0 to 2"
 #endif
-#if (D_CFG_DESC_STYLE_ECHO != 0) && (D_CFG_DESC_ECHO == 0)
+#if ( (D_CFG_DESC_STYLE_ECHO != 0) &&                                          \
+      (D_CFG_DESC_ECHO == 0) )
     #error "D_CFG_DESC_STYLE_ECHO needs D_CFG_DESC_ECHO"
 #endif
-#if (D_CFG_DESC_STYLE_SUMS != 0) && (D_CFG_DESC_STYLE_SUMS != 1)
+#if ( (D_CFG_DESC_STYLE_SUMS != 0) &&                                          \
+      (D_CFG_DESC_STYLE_SUMS != 1) )
     #error "D_CFG_DESC_STYLE_SUMS must be 0 or 1"
 #endif
 
@@ -720,13 +752,16 @@ TABLE OF CONTENTS
 //------------------------------------------------------------------------------
 //   the rules' text is checked as a session is made (d_desc_ties_default),
 // since the preprocessor cannot read a string.
-#if (D_CFG_DESC_TIES != 0) && (D_CFG_DESC_TIES != 1)
+#if ( (D_CFG_DESC_TIES != 0) &&                                                \
+      (D_CFG_DESC_TIES != 1) )
     #error "D_CFG_DESC_TIES must be 0 or 1"
 #endif
-#if (D_CFG_DESC_TIE_OFFER != 0) && (D_CFG_DESC_TIE_OFFER != 1)
+#if ( (D_CFG_DESC_TIE_OFFER != 0) &&                                           \
+      (D_CFG_DESC_TIE_OFFER != 1) )
     #error "D_CFG_DESC_TIE_OFFER must be 0 or 1"
 #endif
-#if (D_CFG_DESC_TIE_TEXT < 16) || (D_CFG_DESC_TIE_TEXT > 65535)
+#if ( (D_CFG_DESC_TIE_TEXT < 16) ||                                            \
+      (D_CFG_DESC_TIE_TEXT > 65535) )
     #error "D_CFG_DESC_TIE_TEXT must be 16 to 65535"
 #endif
 
@@ -734,7 +769,8 @@ TABLE OF CONTENTS
 //------------------------------------------------------------------------------
 //   the tree's path is checked when a session reads it, since the
 // preprocessor cannot read a string.
-#if (D_CFG_DESC_TREE_TEXT < 16) || (D_CFG_DESC_TREE_TEXT > 65535)
+#if ( (D_CFG_DESC_TREE_TEXT < 16) ||                                           \
+      (D_CFG_DESC_TREE_TEXT > 65535) )
     #error "D_CFG_DESC_TREE_TEXT must be 16 to 65535"
 #endif
 

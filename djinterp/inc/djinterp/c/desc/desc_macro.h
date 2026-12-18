@@ -42,7 +42,7 @@
 * path:      /inc/djinterp/c/desc/desc_macro.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*
@@ -83,7 +83,8 @@ TABLE OF CONTENTS
 // 1.  DESC'S OWN BUILD
 //==============================================================================
 
-#if D_CFG_DESC_ENABLED && D_CFG_DESC_MACRO
+#if ( (D_CFG_DESC_ENABLED) &&                                                  \
+      (D_CFG_DESC_MACRO) )
 
 // 1.1    Rings and the build
 //------------------------------------------------------------------------------
@@ -340,9 +341,11 @@ TABLE OF CONTENTS
 // the language has variadic macros: C99, or C++11. A C++98 compiler that has
 // them as an extension still warns of each under -Wpedantic, so the kit
 // goes by the language, not the compiler.
-#if D_CFG_DESC_ENABLED && D_CFG_DESC_MACRO &&                                  \
-    ( D_ENV_LANG_IS_CPP11_OR_HIGHER ||                                         \
-      (!defined(__cplusplus) && D_ENV_LANG_IS_C99_OR_HIGHER) )
+#if ( (D_CFG_DESC_ENABLED)  &&                                                 \
+      (D_CFG_DESC_MACRO)    &&                                                 \
+      ( (D_ENV_LANG_IS_CPP11_OR_HIGHER) ||                                     \
+        ( !defined(__cplusplus) &&                                             \
+          (D_ENV_LANG_IS_C99_OR_HIGHER) ) ) )
     #define D_DESC_MACRO_KIT 1
 #else
     #define D_DESC_MACRO_KIT 0

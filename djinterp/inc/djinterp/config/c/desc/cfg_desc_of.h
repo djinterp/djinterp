@@ -34,7 +34,7 @@
 * path:      /inc/djinterp/config/c/desc/cfg_desc_of.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*
@@ -140,7 +140,9 @@ TABLE OF CONTENTS
 // D_INTERNAL_DESC_OF_MEMORY
 //   constant: 1 when memory's describers are built: desc is, the library
 // is, and memory's knob keeps them; else 0.
-#if ( D_CFG_DESC_ENABLED && D_CFG_DESC_OF && D_CFG_DESC_OF_MEMORY )
+#if ( (D_CFG_DESC_ENABLED)  &&                                                 \
+      (D_CFG_DESC_OF)       &&                                                 \
+      (D_CFG_DESC_OF_MEMORY) )
     #define D_INTERNAL_DESC_OF_MEMORY 1
 #else
     #define D_INTERNAL_DESC_OF_MEMORY 0
@@ -149,7 +151,9 @@ TABLE OF CONTENTS
 // 3.1.2
 // D_INTERNAL_DESC_OF_FILESYS
 //   constant: 1 when filesys's describers are built; else 0.
-#if ( D_CFG_DESC_ENABLED && D_CFG_DESC_OF && D_CFG_DESC_OF_FILESYS )
+#if ( (D_CFG_DESC_ENABLED)  &&                                                 \
+      (D_CFG_DESC_OF)       &&                                                 \
+      (D_CFG_DESC_OF_FILESYS) )
     #define D_INTERNAL_DESC_OF_FILESYS 1
 #else
     #define D_INTERNAL_DESC_OF_FILESYS 0
@@ -158,7 +162,9 @@ TABLE OF CONTENTS
 // 3.1.3
 // D_INTERNAL_DESC_OF_TEST
 //   constant: 1 when DTest's describers are built; else 0.
-#if ( D_CFG_DESC_ENABLED && D_CFG_DESC_OF && D_CFG_DESC_OF_TEST )
+#if ( (D_CFG_DESC_ENABLED)  &&                                                 \
+      (D_CFG_DESC_OF)       &&                                                 \
+      (D_CFG_DESC_OF_TEST) )
     #define D_INTERNAL_DESC_OF_TEST 1
 #else
     #define D_INTERNAL_DESC_OF_TEST 0

@@ -134,7 +134,8 @@ static const struct dj_option_env_name dj_internal_desc_tie_offers[] =
 //   macro: desc.style's built names and its unbuilt ones, as a row's names,
 // name_count, unbuilt and unbuilt_count: units and facts as the knobs build
 // them.
-#if D_CFG_DESC_UNITS && D_CFG_DESC_FACTS
+#if ( (D_CFG_DESC_UNITS) &&                                                    \
+      (D_CFG_DESC_FACTS) )
     #define D_INTERNAL_DESC_STYLES_BUILT  dj_internal_desc_styles, 2u, NULL, 0u
 #elif D_CFG_DESC_UNITS
     #define D_INTERNAL_DESC_STYLES_BUILT                                       \

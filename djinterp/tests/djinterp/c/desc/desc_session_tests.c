@@ -887,7 +887,8 @@ d_tests_desc_budget(
     struct dj_desc*       _session
 )
 {
-#if (D_CFG_DESC_BUDGET != 0) && (D_CFG_DESC_BUDGET <= 262144)
+#if ( (D_CFG_DESC_BUDGET != 0) &&                                              \
+      (D_CFG_DESC_BUDGET <= 262144) )
     struct dj_desc_report   report = { 0 };
     char                    many[1024] = { 0 };
     size_t                  at = 6;

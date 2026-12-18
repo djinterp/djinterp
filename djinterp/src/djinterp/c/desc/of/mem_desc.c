@@ -327,7 +327,8 @@ d_internal_mem_desc_stats_read(
     }
 }
 
-#if D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS
+#if ( (D_CFG_DESC_ENABLED) &&                                                  \
+      (D_CFG_DESC_UNITS) )
 #if D_DESC_BUILT(LINE, STATE)
 static const struct dj_desc_op dj_internal_mem_desc_ops_unused[] =
     { D_DESC_T("unused"), D_DESC_END };
@@ -411,7 +412,8 @@ static const struct dj_desc_unit dj_internal_mem_desc_stats_units[] =
 };
 #endif  // D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS
 
-#if D_CFG_DESC_ENABLED && D_CFG_DESC_FACTS
+#if ( (D_CFG_DESC_ENABLED) &&                                                  \
+      (D_CFG_DESC_FACTS) )
 static const struct dj_desc_field dj_internal_mem_desc_stats_fields[] =
 {
     D_DESC_FIELD("bytes_live",
@@ -543,7 +545,8 @@ d_internal_mem_desc_block_read(
     return d_ostream_value_none();
 }
 
-#if D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS
+#if ( (D_CFG_DESC_ENABLED) &&                                                  \
+      (D_CFG_DESC_UNITS) )
 #if D_DESC_BUILT(LINE, STATE)
 static const struct dj_desc_op dj_internal_mem_desc_ops_block_bytes[] =
     { D_DESC_F(D_MEM_DESC_BLOCK_SIZE), D_DESC_T(" byte"), D_DESC_PL,
@@ -579,7 +582,8 @@ static const struct dj_desc_unit dj_internal_mem_desc_block_units[] =
 };
 #endif  // D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS
 
-#if D_CFG_DESC_ENABLED && D_CFG_DESC_FACTS
+#if ( (D_CFG_DESC_ENABLED) &&                                                  \
+      (D_CFG_DESC_FACTS) )
 static const struct dj_desc_field dj_internal_mem_desc_block_fields[] =
 {
     D_DESC_FIELD("size",
@@ -725,7 +729,8 @@ d_internal_mem_desc_source_read(
     }
 }
 
-#if D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS
+#if ( (D_CFG_DESC_ENABLED) &&                                                  \
+      (D_CFG_DESC_UNITS) )
 #if D_DESC_BUILT(LINE, STATE)
 static const struct dj_desc_op dj_internal_mem_desc_ops_unset[] =
     { D_DESC_T("unset"), D_DESC_END };
@@ -788,7 +793,8 @@ static const struct dj_desc_unit dj_internal_mem_desc_source_units[] =
 };
 #endif  // D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS
 
-#if D_CFG_DESC_ENABLED && D_CFG_DESC_FACTS
+#if ( (D_CFG_DESC_ENABLED) &&                                                  \
+      (D_CFG_DESC_FACTS) )
 static const struct dj_desc_field dj_internal_mem_desc_source_fields[] =
 {
     D_DESC_FIELD("set",
@@ -1135,7 +1141,8 @@ d_internal_mem_desc_arena_contents(
     #define D_MEM_DESC_ARENA_CONTENTS  NULL
 #endif  // D_INTERNAL_MEM_STATS
 
-#if D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS
+#if ( (D_CFG_DESC_ENABLED) &&                                                  \
+      (D_CFG_DESC_UNITS) )
 #if D_DESC_BUILT(LINE, STATE)
 static const struct dj_desc_op dj_internal_mem_desc_ops_arena_used[] =
     { D_DESC_F(D_MEM_DESC_ARENA_USED), D_DESC_T(" of "),
@@ -1253,7 +1260,8 @@ static const struct dj_desc_unit dj_internal_mem_desc_arena_units[] =
 };
 #endif  // D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS
 
-#if D_CFG_DESC_ENABLED && D_CFG_DESC_FACTS
+#if ( (D_CFG_DESC_ENABLED) &&                                                  \
+      (D_CFG_DESC_FACTS) )
 static const struct dj_desc_field dj_internal_mem_desc_arena_fields[] =
 {
     D_DESC_FIELD("used",
@@ -1566,7 +1574,8 @@ d_internal_mem_desc_pool_contents(
     #define D_MEM_DESC_POOL_CONTENTS  NULL
 #endif  // D_INTERNAL_MEM_STATS
 
-#if D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS
+#if ( (D_CFG_DESC_ENABLED) &&                                                  \
+      (D_CFG_DESC_UNITS) )
 #if D_DESC_BUILT(LINE, STATE)
 static const struct dj_desc_op dj_internal_mem_desc_ops_full[] =
     { D_DESC_T("full"), D_DESC_END };
@@ -1705,7 +1714,8 @@ static const struct dj_desc_unit dj_internal_mem_desc_pool_units[] =
 };
 #endif  // D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS
 
-#if D_CFG_DESC_ENABLED && D_CFG_DESC_FACTS
+#if ( (D_CFG_DESC_ENABLED) &&                                                  \
+      (D_CFG_DESC_FACTS) )
 static const struct dj_desc_field dj_internal_mem_desc_pool_fields[] =
 {
     D_DESC_FIELD("live",

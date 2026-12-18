@@ -42,7 +42,7 @@
 * path:      /inc/djinterp/config/c/desc/cfg_desc.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*
@@ -318,11 +318,13 @@ TABLE OF CONTENTS
 
 // 2.1    Ranges
 //------------------------------------------------------------------------------
-#if ( (D_CFG_DESC_RING_MAX < 0) || (D_CFG_DESC_RING_MAX > 3) )
+#if ( (D_CFG_DESC_RING_MAX < 0) ||                                             \
+      (D_CFG_DESC_RING_MAX > 3) )
     #error "D_CFG_DESC_RING_MAX must be 0 (name) to 3 (detailed)"
 #endif
 
-#if ( (D_CFG_DESC_RING < 0) || (D_CFG_DESC_RING > 3) )
+#if ( (D_CFG_DESC_RING < 0) ||                                                 \
+      (D_CFG_DESC_RING > 3) )
     #error "D_CFG_DESC_RING must be 0 (name) to 3 (detailed)"
 #endif
 
@@ -331,11 +333,13 @@ TABLE OF CONTENTS
     #error "D_CFG_DESC_LAYERS_BUILT and D_CFG_DESC_LAYERS are masks of 9 bits"
 #endif
 
-#if ( (D_CFG_DESC_SCOPES < 1) || (D_CFG_DESC_BINDINGS < 2) )
+#if ( (D_CFG_DESC_SCOPES < 1) ||                                               \
+      (D_CFG_DESC_BINDINGS < 2) )
     #error "D_CFG_DESC_SCOPES must be positive, D_CFG_DESC_BINDINGS 2 or more"
 #endif
 
-#if ( (D_CFG_DESC_MACHINES < 0) || (D_CFG_DESC_MACHINES > 0x7) )
+#if ( (D_CFG_DESC_MACHINES < 0) ||                                             \
+      (D_CFG_DESC_MACHINES > 0x7) )
     #error "D_CFG_DESC_MACHINES is a mask of 3 bits: text, JSON, collecting"
 #endif
 
@@ -351,15 +355,18 @@ TABLE OF CONTENTS
     #error "D_CFG_DESC_JSON_INTEGERS and _JSON_NONFINITE are 0 or 1"
 #endif
 
-#if ( (D_CFG_DESC_JSON_UTF8 < 0) || (D_CFG_DESC_JSON_UTF8 > 2) )
+#if ( (D_CFG_DESC_JSON_UTF8 < 0) ||                                            \
+      (D_CFG_DESC_JSON_UTF8 > 2) )
     #error "D_CFG_DESC_JSON_UTF8 must be 0 (stream), 1 (replace) or 2 (refuse)"
 #endif
 
-#if ( (D_CFG_DESC_STYLE == 0) && (D_CFG_DESC_UNITS == 0) )
+#if ( (D_CFG_DESC_STYLE == 0) &&                                               \
+      (D_CFG_DESC_UNITS == 0) )
     #error "D_CFG_DESC_STYLE 0 (prose) needs D_CFG_DESC_UNITS"
 #endif
 
-#if ( (D_CFG_DESC_FORM == 1) && (D_CFG_DESC_TEXT == 0) )
+#if ( (D_CFG_DESC_FORM == 1) &&                                                \
+      (D_CFG_DESC_TEXT == 0) )
     #error "D_CFG_DESC_FORM 1 (text) needs D_CFG_DESC_TEXT"
 #endif
 

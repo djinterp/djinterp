@@ -552,7 +552,8 @@ d_internal_fs_desc_stat32_read(
                                           _field);
 }
 
-#if D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS
+#if ( (D_CFG_DESC_ENABLED) &&                                                  \
+      (D_CFG_DESC_UNITS) )
 // the nouns, one a kind
 static const struct dj_desc_op dj_internal_fs_desc_ops_file[] =
     { D_DESC_T("file"), D_DESC_END };
@@ -671,7 +672,8 @@ static const struct dj_desc_unit dj_internal_fs_desc_stat_units[] =
 };
 #endif  // D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS
 
-#if D_CFG_DESC_ENABLED && D_CFG_DESC_FACTS
+#if ( (D_CFG_DESC_ENABLED) &&                                                  \
+      (D_CFG_DESC_FACTS) )
 // D_FS_DESC_SEEN
 //   macro: a field list's row of a status's state now.
 // A macro, so that it can stand in a static table's initialiser.
@@ -944,7 +946,8 @@ d_internal_fs_desc_dirent32_read(
                                          _field);
 }
 
-#if D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS
+#if ( (D_CFG_DESC_ENABLED) &&                                                  \
+      (D_CFG_DESC_UNITS) )
 static const struct dj_desc_op dj_internal_fs_desc_ops_entry[] =
     { D_DESC_T("directory entry"), D_DESC_END };
 #if D_DESC_BUILT(LINE, IDENTITY)
@@ -1028,7 +1031,8 @@ static const struct dj_desc_unit dj_internal_fs_desc_entry_units[] =
 };
 #endif  // D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS
 
-#if D_CFG_DESC_ENABLED && D_CFG_DESC_FACTS
+#if ( (D_CFG_DESC_ENABLED) &&                                                  \
+      (D_CFG_DESC_FACTS) )
 static const struct dj_desc_field dj_internal_fs_desc_entry_fields[] =
 {
     D_DESC_FIELD("name",
@@ -1218,7 +1222,8 @@ d_internal_fs_desc_notice_read(
     }
 }
 
-#if D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS
+#if ( (D_CFG_DESC_ENABLED) &&                                                  \
+      (D_CFG_DESC_UNITS) )
 static const struct dj_desc_op dj_internal_fs_desc_ops_notice[] =
     { D_DESC_T("filesys notice"), D_DESC_END };
 static const struct dj_desc_op dj_internal_fs_desc_ops_error[] =
@@ -1302,7 +1307,8 @@ static const struct dj_desc_unit dj_internal_fs_desc_notice_units[] =
 };
 #endif  // D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS
 
-#if D_CFG_DESC_ENABLED && D_CFG_DESC_FACTS
+#if ( (D_CFG_DESC_ENABLED) &&                                                  \
+      (D_CFG_DESC_FACTS) )
 static const struct dj_desc_field dj_internal_fs_desc_notice_fields[] =
 {
     D_DESC_FIELD("level",

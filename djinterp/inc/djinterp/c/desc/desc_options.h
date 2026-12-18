@@ -114,7 +114,9 @@ TABLE OF CONTENTS
 // 1.1.1
 // D_DESC_OPTIONS_BUILT
 //   constant: 1 when this build has desc's djin.
-#if D_CFG_DESC_ENABLED && D_CFG_DESC_OPTIONS && RE_STD_HAS_INT64
+#if ( (D_CFG_DESC_ENABLED)  &&                                                 \
+      (D_CFG_DESC_OPTIONS)  &&                                                 \
+      (RE_STD_HAS_INT64) )
     #define D_DESC_OPTIONS_BUILT 1
 #else
     #define D_DESC_OPTIONS_BUILT 0
