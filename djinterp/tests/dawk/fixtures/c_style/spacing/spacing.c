@@ -179,3 +179,29 @@ d_spacing_d_static_bare(
 {
     return 0;
 }
+
+/**
+ * @brief Negative: a D_STATIC_INLINE definition, file-local, with its contract
+ *        above it.
+ *
+ * @return zero.
+ */
+D_STATIC_INLINE
+int
+d_spacing_static_inline(
+    void
+)
+{
+    return 0;
+}
+
+// positive: a D_STATIC_INLINE definition with neither its contract nor a
+// comment opening with its name above it
+D_STATIC_INLINE
+int
+d_spacing_static_inline_bare(
+    void
+)
+{
+    return 0;
+}
