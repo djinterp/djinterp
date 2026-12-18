@@ -16,6 +16,7 @@
 *******************************************************************************/
 #include "./desc_session_tests.hpp"  // corresponding header
 // std
+#include <cstddef>  // std::size_t
 #include <cstring>  // std::strlen
 #include <string>   // std::string
 #include <vector>   // std::vector

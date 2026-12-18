@@ -60,7 +60,7 @@ TABLE OF CONTENTS
 #include <cstddef>  // std::size_t
 #include <string>   // std::string
 // djinterp
-#include "./desc_object.hpp"                 // DObject
+#include "./desc_object.hpp"                  // DObject
 #include "../../c/desc/desc_language.h"       // dj_desc_language
 #include "../../env/cpp/env_cpp98.h"          // D_ENV_CPP98_HAS_EXCEPTION
 

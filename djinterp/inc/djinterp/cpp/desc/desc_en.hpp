@@ -33,7 +33,7 @@
 * path:      /inc/djinterp/cpp/desc/desc_en.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*
@@ -54,13 +54,16 @@ TABLE OF CONTENTS
 #define DJINTERP_DESC_EN_HPP 1
 
 // std
-#include <string>  // std::string
+#include <cstddef>  // std::size_t
+#include <string>   // std::string
 // djinterp
 #include "./desc_common.hpp"           // NS_DESC, whole_text
 #include "./desc_language.hpp"         // DLanguage
 #include "./desc_features.hpp"         // features
 #include "./desc_en_grammar.hpp"       // en::*, English's constructions
 #include "../../c/desc/desc_en.h"      // English, in C
+// re_std
+#include "../../../re_std/cpp/cstdint/cstdint.hpp"  // int64_t
 
 #if D_CFG_DESC_ENGLISH
 

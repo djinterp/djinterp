@@ -58,6 +58,7 @@ TABLE OF CONTENTS
 #define DJINTERP_DESC_LEXICON_HPP 1
 
 // std
+#include <cstddef>  // std::size_t
 #include <cstring>  // std::strchr
 #include <string>   // std::string
 #include <vector>   // std::vector
@@ -65,6 +66,8 @@ TABLE OF CONTENTS
 #include "./desc_common.hpp"      // NS_DESC, whole_text
 #include "./desc_object.hpp"      // DObject
 #include "./desc_language.hpp"    // DLanguage
+// re_std
+#include "../../../re_std/cpp/cstdint/cstdint.hpp"  // uint64_t
 
 
 NS_DJINTERP

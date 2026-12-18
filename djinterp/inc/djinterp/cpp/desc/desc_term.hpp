@@ -45,10 +45,13 @@ TABLE OF CONTENTS
 #define DJINTERP_DESC_TERM_HPP 1
 
 // std
+#include <cstddef>  // std::size_t
 #include <cstring>  // std::strlen
 #include <string>   // std::string
 // djinterp
 #include "./desc_common.hpp"  // NS_DESC, whole_text
+// re_std
+#include "../../../re_std/cpp/cstdint/cstdint.hpp"  // int64_t
 
 
 NS_DJINTERP

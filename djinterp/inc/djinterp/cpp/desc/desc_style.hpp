@@ -31,7 +31,7 @@
 * path:      /inc/djinterp/cpp/desc/desc_style.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*
@@ -52,8 +52,12 @@ TABLE OF CONTENTS
 #ifndef DJINTERP_DESC_STYLE_HPP
 #define DJINTERP_DESC_STYLE_HPP 1
 
+// std
+#include <cstddef>  // std::size_t
 // djinterp
 #include "./desc_common.hpp"  // NS_DESC
+// re_std
+#include "../../../re_std/cpp/cstdint/cstdint.hpp"  // int64_t, uint8_t
 
 
 NS_DJINTERP

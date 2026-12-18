@@ -16,11 +16,14 @@
 *******************************************************************************/
 #include "./desc_session_tests.hpp"  // corresponding header
 // std
-#include <string>  // std::string
-#include <vector>  // std::vector
+#include <cstddef>  // std::size_t
+#include <string>   // std::string
+#include <vector>   // std::vector
 // djinterp
 #include "../../../../inc/djinterp/cpp/desc/desc_session.hpp"  // DSession
 #include "../../../../inc/djinterp/cpp/desc/desc_en.hpp"       // english
+// re_std
+#include "../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // int64_t
 
 
 using namespace djinterp::desc;

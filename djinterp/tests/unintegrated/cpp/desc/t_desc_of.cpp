@@ -17,15 +17,18 @@
 * path:      /tests/unintegrated/cpp/desc/t_desc_of.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 // std
+#include <cstddef>  // NULL
 #include <cstdio>   // std::printf
 #include <cstring>  // std::strcmp
 #include <string>   // std::string
 // djinterp
 #include "../../../../inc/djinterp/cpp/desc/of/filesys_desc.hpp"  // a face
 #include "../../../../inc/djinterp/cpp/desc/of/test_desc.hpp"     // a face
+// re_std
+#include "../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // uint32_t
 
 
 unsigned long g_checks   = 0;

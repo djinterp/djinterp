@@ -13,14 +13,17 @@
 * path:      /tests/unintegrated/cpp/desc/t_desc_units.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 // std
+#include <cstddef>  // NULL, std::size_t
 #include <cstdio>   // std::printf
 #include <cstring>  // std::strcmp
 #include <string>   // std::string
 // djinterp
 #include "../../../../inc/djinterp/cpp/desc/desc_units.hpp"  // the face
+// re_std
+#include "../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // uint32_t
 
 
 unsigned long g_checks   = 0;

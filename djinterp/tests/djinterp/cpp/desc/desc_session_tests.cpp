@@ -18,6 +18,8 @@
 // djinterp
 #include "../../../../inc/djinterp/cpp/desc/desc_session.hpp"  // DSession
 #include "../../../../inc/djinterp/cpp/desc/desc_en.hpp"       // english
+// re_std
+#include "../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // int64_t
 
 
 using namespace djinterp::desc;
