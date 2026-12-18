@@ -503,10 +503,10 @@ d_tests_desc_face_lexicons(
                  (solids.count() == 2u) &&
                  (solids.name() ==
                   "math.solids"));
-    D_TEST_CHECK(
-        _suite,
-        core.find("go",
-                  D_DESC_CATEGORY_VERB).form(D_DESC_WORD_FORM_PAST) == "went");
+    D_TEST_CHECK(_suite,
+                 core.find("go",
+                           D_DESC_CATEGORY_VERB).form(D_DESC_WORD_FORM_PAST) ==
+                 "went");
     D_TEST_CHECK(_suite,
                  core.find("box").form(D_DESC_WORD_FORM_PLURAL) ==
                  "boxes");

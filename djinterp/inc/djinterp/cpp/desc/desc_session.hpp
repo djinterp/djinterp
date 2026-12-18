@@ -54,7 +54,7 @@
 * path:      /inc/djinterp/cpp/desc/desc_session.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*
@@ -248,8 +248,8 @@ public:
     {
         return (_index < count())
                    ? std::string(::d_desc_symbol_text(
-                       m_session,
-                       m_report.readings[_index].name))
+                                     m_session,
+                                     m_report.readings[_index].name))
                    : std::string();
     }
 
@@ -2063,7 +2063,7 @@ NS_INTERNAL
     //   struct: calls a put, which returns bool (false stops) or nothing.
     template<typename Put,
              typename Result = decltype(std::declval<Put&>()(
-                                   std::declval<const std::string&>()))>
+                 std::declval<const std::string&>()))>
     struct call_put
     {
         /**

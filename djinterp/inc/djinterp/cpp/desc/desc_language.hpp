@@ -547,8 +547,8 @@ NS_INTERNAL
                                                                     _out,
                                                                     _capacity);
             D_INTERNAL_DESC_CPP_CATCH(return d_internal_desc_cpp_nothing(
-                _out,
-                _capacity))
+                                                 _out,
+                                                 _capacity))
         }
 
         inline std::size_t
@@ -570,8 +570,8 @@ NS_INTERNAL
                                                                   _out,
                                                                   _capacity);
             D_INTERNAL_DESC_CPP_CATCH(return d_internal_desc_cpp_nothing(
-                _out,
-                _capacity))
+                                                 _out,
+                                                 _capacity))
         }
 
         inline const char*
@@ -618,14 +618,14 @@ NS_INTERNAL
         {
             D_INTERNAL_DESC_CPP_TRY
             return d_internal_desc_cpp_language(_language)->number_write(
-                *_value,
-                _flags,
-                _features,
-                _out,
-                _capacity);
+                       *_value,
+                       _flags,
+                       _features,
+                       _out,
+                       _capacity);
             D_INTERNAL_DESC_CPP_CATCH(return d_internal_desc_cpp_nothing(
-                _out,
-                _capacity))
+                                                 _out,
+                                                 _capacity))
         }
     }
 

@@ -638,18 +638,18 @@ d_tests_desc_receiver_lambdas(
                       "tally");
     std::string out;
     int         calls = 0;
-    auto        zero  = make_receiver(
-        "zero",
-        [&calls](DSessionView& _s, const DTerm& _m, bool _dry,
-                 DReply& _r) -> DStatus::value
-        {
-            ++calls;
+    auto        zero  =
+        make_receiver("zero",
+                      [&calls](DSessionView& _s, const DTerm& _m, bool _dry,
+                               DReply& _r) -> DStatus::value
+                      {
+                          ++calls;
 
-            return d_tests_desc_greet(_s,
-                                      _m,
-                                      _dry,
-                                      _r);
-        });
+                          return d_tests_desc_greet(_s,
+                                                    _m,
+                                                    _dry,
+                                                    _r);
+                      });
 
     (void)words.load(TALLY_WORDS);
     (void)session.use(words);
