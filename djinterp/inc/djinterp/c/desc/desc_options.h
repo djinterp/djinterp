@@ -97,10 +97,10 @@ TABLE OF CONTENTS
 #define DJINTERP_C_DESC_OPTIONS_H 1
 
 // djinterp
-#include "./desc_units.h"                                // the engine
-#include "../option/option_env.h"                        // frames
-#include "../option/option_env_registry.h"               // the registry
-#include "../../config/c/desc/cfg_desc_session.h"               // the registry
+#include "./desc_units.h"                          // the engine
+#include "../option/option_env.h"                  // frames
+#include "../option/option_env_registry.h"         // the registry
+#include "../../config/c/desc/cfg_desc_session.h"  // the session's knobs
 // re_std
 #include "../../../re_std/c/cstdint/dstdint.h"  // uint32_t, RE_STD_HAS_INT64
 

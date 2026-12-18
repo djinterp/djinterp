@@ -19,12 +19,11 @@
 *                                                            revised: 2026.12.18
 *******************************************************************************/
 // std
+#include <stddef.h>  // NULL, size_t
 #include <stdio.h>   // printf, fprintf, fclose
 #include <stdlib.h>  // malloc, free
 #include <string.h>  // strcmp
 #include <time.h>    // clock
-// std
-#include <stddef.h>  // NULL, size_t
 // djinterp
 #include "djinterp/c/filesys/file_open.h"  // d_file_open_stream (DS81 A)
 #include "djinterp/c/desc/desc_en.h"                    // English

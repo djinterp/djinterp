@@ -24,11 +24,10 @@
 *******************************************************************************/
 
 // std
-#include <stdlib.h>  // free, malloc
-#include <string.h>  // strcmp, strlen, strstr
-// std
 #include <stdbool.h>  // bool, true
 #include <stddef.h>   // NULL, size_t
+#include <stdlib.h>   // free, malloc
+#include <string.h>   // strcmp, strlen, strstr
 // djinterp
 #include "../../../../inc/djinterp/c/desc/desc_book.h"  // under test
 #include "../../../../inc/djinterp/c/util/archive/archive_common.h"  // zip

@@ -15,6 +15,11 @@
 *                                                            revised: 2026.12.18
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/desc/desc_pack.h"  // corresponding header
+// std
+#include <stddef.h>  // NULL, size_t
+#include <stdio.h>   // snprintf
+#include <stdlib.h>  // calloc, malloc, free, strtoul
+#include <string.h>  // memcpy, memset, strcmp, strlen, strncmp
 // djinterp
 #include "./desc_internal.h"                                      // the engine
 #include "./desc_specs_data.h"                                    // the specs
@@ -23,11 +28,6 @@
 #include "../../../../inc/djinterp/modules/parsegen/c/abnf.h"     // readers
 #include "../../../../inc/djinterp/modules/parsegen/c/grammar.h"  // grammars
 #include "../../../../inc/djinterp/modules/parsegen/c/lr.h"       // names
-// std
-#include <stddef.h>  // NULL, size_t
-#include <stdio.h>   // snprintf
-#include <stdlib.h>  // calloc, malloc, free, strtoul
-#include <string.h>  // memcpy, memset, strcmp, strlen, strncmp
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t, uint32_t,
                                                        // uint64_t

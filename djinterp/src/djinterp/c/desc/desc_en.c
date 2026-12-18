@@ -16,13 +16,13 @@
 *                                                            revised: 2026.12.18
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/desc/desc_en.h"  // corresponding header
-// djinterp
-#include "./desc_internal.h"  // the engine's parts
-#include "./desc_en_data.h"   // its words' tables
 // std
 #include <stddef.h>  // NULL, size_t
 #include <stdlib.h>  // strtoul
 #include <string.h>  // memcmp, strlen
+// djinterp
+#include "./desc_internal.h"  // the engine's parts
+#include "./desc_en_data.h"   // its words' tables
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int16_t, int64_t,
                                                        // uint64_t, INT64_MAX

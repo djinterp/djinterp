@@ -30,9 +30,8 @@ TABLE OF CONTENTS
 #define DJINTERP_TESTS_C_DESC_OF_TESTS_H 1
 
 // std
-#include <string.h>  // strcmp, for D_TESTS_OF_SAYS
-// std
 #include <stddef.h>  // size_t
+#include <string.h>  // strcmp, for D_TESTS_OF_SAYS
 // djinterp
 #include "./desc_tests.h"                                // the sections
 #include "../../../../inc/djinterp/c/desc/desc_units.h"  // the engine

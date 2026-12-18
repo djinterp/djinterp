@@ -63,12 +63,12 @@ TABLE OF CONTENTS
 #ifndef DJINTERP_C_DESC_OF_TEST_DESC_H
 #define DJINTERP_C_DESC_OF_TEST_DESC_H 1
 
-// djinterp
-#include "./desc_of.h"                           // the layout row, the knobs
-#include "../../../modules/test/c/test_suite.h"  // DTest's C types
 // std
 #include <stdbool.h>  // bool
 #include <stddef.h>   // NULL, size_t
+// djinterp
+#include "./desc_of.h"                           // the layout row, the knobs
+#include "../../../modules/test/c/test_suite.h"  // DTest's C types
 
 
 D_EXTERN_C_BEGIN

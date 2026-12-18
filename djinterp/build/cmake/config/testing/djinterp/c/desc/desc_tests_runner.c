@@ -15,9 +15,8 @@
 *                                                            revised: 2026.12.18
 *******************************************************************************/
 // std
-#include <stdio.h>  // fprintf, stderr
-// std
 #include <stddef.h>  // NULL
+#include <stdio.h>   // fprintf, stderr
 // djinterp
 #include "desc_tests.h"  // d_tests_desc*, d_test_suite_*
 

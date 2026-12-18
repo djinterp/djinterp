@@ -25,12 +25,11 @@
 *                                                            revised: 2026.12.18
 *******************************************************************************/
 // std
+#include <stddef.h>  // NULL, size_t
 #include <stdio.h>   // printf, snprintf, fgets, fclose
 #include <stdlib.h>  // strtod
 #include <string.h>  // strlen, strcmp, strstr, strncmp
 #include <time.h>    // clock, CLOCKS_PER_SEC
-// std
-#include <stddef.h>  // NULL, size_t
 // djinterp
 #include "djinterp/c/filesys/file_open.h"  // d_file_open_stream (DS81 A)
 #include "djinterp/c/desc/desc_session.h"  // sessions

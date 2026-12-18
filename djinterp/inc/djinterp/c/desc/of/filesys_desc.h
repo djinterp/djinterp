@@ -68,11 +68,11 @@ TABLE OF CONTENTS
 #ifndef DJINTERP_C_DESC_OF_FILESYS_DESC_H
 #define DJINTERP_C_DESC_OF_FILESYS_DESC_H 1
 
+// std
+#include <stddef.h>  // NULL, size_t
 // djinterp
 #include "./desc_of.h"                     // the layout row, the knobs
 #include "../../filesys/file_common.h"     // the status, entry and notice
-// std
-#include <stddef.h>  // NULL, size_t
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // int32_t, int64_t,
                                                    // uint32_t, uint64_t

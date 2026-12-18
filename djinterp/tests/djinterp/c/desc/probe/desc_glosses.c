@@ -15,10 +15,9 @@
 *                                                            revised: 2026.12.18
 *******************************************************************************/
 // std
+#include <stddef.h>  // NULL, size_t
 #include <stdio.h>   // FILE, fread, printf
 #include <stdlib.h>  // free, malloc
-// std
-#include <stddef.h>  // NULL, size_t
 // djinterp
 #include "djinterp/c/filesys/file_open.h"  // d_file_open_stream (DS81 A)
 #include "djinterp/c/desc/desc_elicit.h"   // d_desc_elicit_gloss

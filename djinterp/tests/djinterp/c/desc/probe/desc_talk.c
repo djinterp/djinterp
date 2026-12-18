@@ -15,12 +15,11 @@
 *                                                            revised: 2026.12.18
 *******************************************************************************/
 // std
-#include <stdio.h>  // fprintf, fgets, stderr, stdin
-#include <string.h>  // strlen, strcmp
-// std
 #include <stddef.h>  // NULL, size_t
+#include <stdio.h>   // fprintf, fgets, stderr, stdin
+#include <string.h>  // strlen, strcmp
 // djinterp
-#include "djinterp/c/desc/desc_en.h"  // English
+#include "djinterp/c/desc/desc_en.h"                    // English
 #include "djinterp/c/container/stack/min_stack_desc.h"  // the stack
 // re_std
 #include "re_std/c/cstdint/dstdint.h"  // uint8_t

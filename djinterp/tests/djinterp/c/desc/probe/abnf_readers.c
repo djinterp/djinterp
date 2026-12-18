@@ -20,17 +20,16 @@
 *                                                            revised: 2026.12.18
 *******************************************************************************/
 // std
-#include <stdio.h>  // fprintf, stderr, stdin
-#include <string.h>  // strcmp
-// std
 #include <stddef.h>  // NULL, size_t
+#include <stdio.h>   // fprintf, stderr, stdin
+#include <string.h>  // strcmp
 // djinterp
-#include "djinterp/c/string_fn.h"  // d_strcpy_s (DS81 A)
-#include "djinterp/c/desc/desc_elicit.h"  // the word form's questions
+#include "djinterp/c/string_fn.h"          // d_strcpy_s (DS81 A)
+#include "djinterp/c/desc/desc_elicit.h"   // the word form's questions
 #include "djinterp/c/desc/desc_session.h"  // sessions, receivers
-#include "djinterp/c/desc/desc_en.h"  // English
+#include "djinterp/c/desc/desc_en.h"       // English
 #include "djinterp/c/desc/desc_lexicon.h"  // lexicons
-#include "djinterp/c/desc/desc_term.h"  // terms
+#include "djinterp/c/desc/desc_term.h"     // terms
 
 
 static char        text[1 << 16];

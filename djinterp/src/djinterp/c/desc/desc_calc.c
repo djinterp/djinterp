@@ -28,17 +28,17 @@
 *                                                            revised: 2026.12.18
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/desc/desc_calc.h"  // corresponding header
+// std
+#include <stdbool.h>  // bool, true
+#include <stddef.h>   // NULL, size_t
+#include <stdlib.h>   // calloc, free
+#include <string.h>   // memset, strcmp
 // djinterp
 #include "./desc_internal.h"  // the engine
 // djinterp: parse's expression core, its parser, signatures and terms
 #include "../../../../inc/djinterp/modules/parse/c/expr/parse.h"      // parse
 #include "../../../../inc/djinterp/modules/parse/c/expr/signature.h"  // ops
 #include "../../../../inc/djinterp/modules/parse/c/expr/term.h"       // terms
-// std
-#include <stdbool.h>  // bool, true
-#include <stddef.h>   // NULL, size_t
-#include <stdlib.h>   // calloc, free
-#include <string.h>   // memset, strcmp
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, uint16_t,
                                                        // uint32_t, INT64_MIN

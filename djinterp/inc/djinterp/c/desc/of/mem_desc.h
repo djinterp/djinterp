@@ -67,14 +67,14 @@ TABLE OF CONTENTS
 #ifndef DJINTERP_C_DESC_OF_MEM_DESC_H
 #define DJINTERP_C_DESC_OF_MEM_DESC_H 1
 
+// std
+#include <stddef.h>  // NULL, size_t
 // djinterp
 #include "./desc_of.h"                 // the layout row, the knobs
 #include "../../memory/mem_common.h"   // struct dj_mem_block, dj_mem_stats
 #include "../../memory/mem_source.h"   // struct dj_mem_source
 #include "../../memory/arena.h"        // struct dj_arena
 #include "../../memory/pool.h"         // struct dj_pool
-// std
-#include <stddef.h>  // NULL, size_t
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // uint8_t, uint32_t
 
