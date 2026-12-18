@@ -26,6 +26,9 @@
 // std
 #include <stdlib.h>  // free, malloc
 #include <string.h>  // strcmp, strlen, strstr
+// std
+#include <stdbool.h>  // bool, true
+#include <stddef.h>   // NULL, size_t
 // djinterp
 #include "../../../../inc/djinterp/c/desc/desc_book.h"  // under test
 #include "../../../../inc/djinterp/c/util/archive/archive_common.h"  // zip
@@ -82,7 +85,8 @@ static const struct dj_tests_desc_book_part dj_internal_tests_desc_book_calc[] =
       "http://schemas.openxmlformats.org/officeDocument/2006/relationships/"
       "sharedStrings\" Target=\"sharedStrings.xml\"/></Relationships>" },
     { "xl/workbook.xml",
-      D_TESTS_DESC_BOOK_WORKBOOK("rId1", "rId2") },
+      D_TESTS_DESC_BOOK_WORKBOOK("rId1",
+                                 "rId2") },
     { "xl/worksheets/sheet1.xml",
       "<worksheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/"
       "2006/main\"><dimension ref=\"A1:A1\"/><sheetData><row r=\"1\">"
@@ -138,7 +142,8 @@ dj_internal_tests_desc_book_openpyxl[] =
       "A3\" t=\"inlineStr\"><is><t>lift</t></is></c><c r=\"G3\"><f>1+2</f>"
       "<v></v></c></row></sheetData></worksheet>" },
     { "xl/workbook.xml",
-      D_TESTS_DESC_BOOK_WORKBOOK("rId1", "rId2") },
+      D_TESTS_DESC_BOOK_WORKBOOK("rId1",
+                                 "rId2") },
     { "xl/_rels/workbook.xml.rels",
       "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/"
       "2006/relationships\"><Relationship Type=\"http://schemas."
@@ -164,7 +169,8 @@ dj_internal_tests_desc_book_excel[] =
     { "_rels/.rels",
       D_TESTS_DESC_BOOK_RELS },
     { "xl/workbook.xml",
-      D_TESTS_DESC_BOOK_WORKBOOK("rId3", "rId1") },
+      D_TESTS_DESC_BOOK_WORKBOOK("rId3",
+                                 "rId1") },
     { "xl/_rels/workbook.xml.rels",
       "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\r\n"
       "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/"
@@ -449,8 +455,12 @@ d_internal_tests_desc_book_calc_set(
 
 /*
 d_tests_desc_book_calc
-  Read as written; set and saved; what was set reads back, the rest as it was;
-the parts not written the same; the shared strings' counts and a cell's style.
+  A package as LibreOffice Calc writes one.
+  Tests the following:
+  - its tabs, read as written
+  - cells set and saved: what was set reads back, the rest as it was
+  - the parts not written, the same bytes
+  - the shared strings' counts, and a cell's style kept
 */
 static
 bool
@@ -576,8 +586,11 @@ d_internal_tests_desc_book_openpyxl_set(
 
 /*
 d_tests_desc_book_openpyxl
-  Inline strings, a number, a formula with no value; the cell set written
-inline and escaped, no shared strings made.
+  A package as openpyxl writes one.
+  Tests the following:
+  - inline strings, a number and a formula with no value, read
+  - the cell set, written inline and escaped
+  - no shared strings made
 */
 static
 bool
@@ -677,9 +690,12 @@ d_internal_tests_desc_book_excel_set(
 
 /*
 d_tests_desc_book_excel
-  Rich and phonetic runs, escapes, cells with no reference, and a target
-through "../"; the style kept, spans dropped from the row set alone, and an
-empty worksheet given rows.
+  A package as Excel writes one, and an empty worksheet.
+  Tests the following:
+  - rich and phonetic runs, escapes, cells with no reference, and a target
+    through "../", read
+  - the style kept, and spans dropped from the row set alone
+  - an empty worksheet given rows
 */
 static
 bool
@@ -818,9 +834,12 @@ d_internal_tests_desc_book_add_set(
 
 /*
 d_tests_desc_book_add
-  A tab added (DS42 B): its part, its line in the workbook, its relationship
-and content type, each as the package writes its own; read back; the tabs
-already there unchanged.
+  A tab added (DS42 B).
+  Tests the following:
+  - its part, its line in the workbook, its relationship and its content
+    type, each as the package writes its own
+  - the tab, read back
+  - the tabs already there, unchanged
 */
 static
 bool
@@ -901,8 +920,12 @@ d_tests_desc_book_add(void)
 
 /*
 d_tests_desc_book_refusals
-  Bytes that are no zip, a tab the workbook has not, cells past the
-worksheet's, and nothing given.
+  What the workbook refuses.
+  Tests the following:
+  - bytes that are no zip
+  - a tab the workbook has not
+  - cells past the worksheet's
+  - nothing given
 */
 static
 bool

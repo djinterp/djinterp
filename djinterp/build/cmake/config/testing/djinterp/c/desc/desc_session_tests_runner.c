@@ -13,10 +13,13 @@
 * path:      /build/cmake/config/testing/djinterp/c/desc/desc_session_tests_runner.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.18
 *******************************************************************************/
+// std
 #include <stdio.h>  // fprintf, stderr
-
+// std
+#include <stddef.h>  // NULL
+// djinterp
 #include "desc_session_tests.h"  // d_tests_desc*, d_test_suite_*
 
 
