@@ -57,7 +57,8 @@ d_internal_probe_elicit(
     // each line of the text
     for (char* at = _text;
          ( (*at != '\0') &&
-           (n < sizeof(dj_internal_lines) / sizeof(dj_internal_lines[0]) - 1u) ); )
+           (n < sizeof(dj_internal_lines) /
+                    sizeof(dj_internal_lines[0]) - 1u) ); )
     {
         char* end = strchr(at,
                            '\n');

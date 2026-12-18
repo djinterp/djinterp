@@ -1588,17 +1588,17 @@ d_tests_desc_frames_wide_verb(
                                                          "roam");
     char                    out[1024] = { 0 };
     unsigned                penalty = 0u;
-    int                     ready = 0;
 
-    ready = ( (session != NULL)               &&
-              (words != NULL)                 &&
-              (d_desc_lexicon_load(words,
-                                   dj_internal_tests_desc_frames_roam,
-                                   strlen(dj_internal_tests_desc_frames_roam),
-                                   NULL,
-                                   0u) == 0)  &&
-              (d_desc_use(session,
-                          words) == D_DESC_OK) );
+    int ready = ( (session != NULL)               &&
+                  (words != NULL)                 &&
+                  (d_desc_lexicon_load(words,
+                                       dj_internal_tests_desc_frames_roam,
+                                       strlen(
+                                           dj_internal_tests_desc_frames_roam),
+                                       NULL,
+                                       0u) == 0)  &&
+                  (d_desc_use(session,
+                              words) == D_DESC_OK) );
 
     (void)d_test_suite_test(_suite,
                             "a verb of 20 phrases reads through each, the "

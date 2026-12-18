@@ -60,7 +60,6 @@ main(
 )
 {
     const struct dj_desc_language*   language = &dj_desc_en;
-    struct dj_min_stack_desc*        stack = NULL;
     struct dj_desc_style             style = { 0 };
     char                             line[512] = { 0 };
     int                              echo = 0;
@@ -84,7 +83,8 @@ main(
     }
 
     struct dj_desc* session = d_desc_new(language);
-    stack   = (session != NULL) ? d_min_stack_desc_new(session) : NULL;
+    struct dj_min_stack_desc* stack = (session != NULL) ? d_min_stack_desc_new(
+                                                              session) : NULL;
 
     // no stack
     if (stack == NULL)

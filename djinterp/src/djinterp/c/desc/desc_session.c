@@ -285,9 +285,8 @@ d_desc_new(
     const struct dj_desc_language* _language
 )
 {
-    struct dj_desc*   session = NULL;
-    size_t            size = 0u;
-    char              why[256] = { 0 };
+    size_t size = 0u;
+    char   why[256] = { 0 };
 
     // a pack says where its features sit; the engine reads none without
     if ( (_language == NULL) ||
@@ -296,8 +295,8 @@ d_desc_new(
         return NULL;
     }
 
-    session = (struct dj_desc*)calloc(1,
-                                      sizeof(*session));
+    struct dj_desc* session = (struct dj_desc*)calloc(1,
+                                                      sizeof(*session));
 
     if (session == NULL)
     {
@@ -1803,8 +1802,6 @@ d_internal_desc_reading_of(
     struct dj_desc_reading*      _reading
 )
 {
-    struct dj_desc_seen* kept = NULL;
-
     // no memory for its parts
     if (d_desc_internal_reading_parts(_session,
                                       _from->trace,
@@ -1814,8 +1811,9 @@ d_internal_desc_reading_of(
         return D_DESC_BUDGET;
     }
 
-    kept = (struct dj_desc_seen*)d_desc_internal_arena_get(_session->scratch,
-                                                           sizeof(*kept));
+    struct dj_desc_seen* kept =
+        (struct dj_desc_seen*)d_desc_internal_arena_get(_session->scratch,
+                                                        sizeof(*kept));
 
     // no memory for the reading
     if (kept == NULL)
@@ -2441,7 +2439,6 @@ d_internal_desc_other_ways(
 )
 {
     struct dj_desc_report other = { 0 };
-    struct dj_desc_token*   tokens = NULL;
     uint8_t                 ways[D_CFG_DESC_CONTRACTIONS + 1] = { 0 };
     size_t                  seen   = _session->ambiguous;
     size_t                  combos = 1;
@@ -2459,9 +2456,10 @@ d_internal_desc_other_ways(
         combos  *= ways[k];
     }
 
-    tokens = (struct dj_desc_token*)d_desc_internal_arena_get(
-                 _session->scratch,
-                 sizeof(*tokens) * (D_CFG_DESC_TOKENS + 1u));
+    struct dj_desc_token* tokens =
+        (struct dj_desc_token*)d_desc_internal_arena_get(
+            _session->scratch,
+            sizeof(*tokens) * (D_CFG_DESC_TOKENS + 1u));
 
     // each other way of reading them, its cost the ways' sum
     for (size_t c = 1;
@@ -2750,11 +2748,10 @@ d_internal_desc_accept(
     struct dj_desc_reply*          _reply
 )
 {
-    const struct dj_desc_term* meaning = NULL;
-
-    meaning = d_desc_scope_meaning(_session,
-                                   _meaning,
-                                   _receiver->domain);
+    const struct dj_desc_term* meaning =
+        d_desc_scope_meaning(_session,
+                             _meaning,
+                             _receiver->domain);
 
     // no memory for the scoped meaning
     if ( (meaning == NULL) &&
@@ -3684,7 +3681,6 @@ d_internal_desc_suggest_near(
     size_t                         _refused
 )
 {
-    const struct dj_desc_term*   unknown = NULL;
     const char*                  near[2] = { 0 };
     char                         retried[D_DESC_REPORT_TEXT] = { 0 };
     char                         word[64] = { 0 };
@@ -3692,7 +3688,8 @@ d_internal_desc_suggest_near(
     size_t                       k = 0u;
     int                          graded = 0;
 
-    unknown = d_internal_desc_first_new(_report->readings[_refused].meaning);
+    const struct dj_desc_term* unknown =
+        d_internal_desc_first_new(_report->readings[_refused].meaning);
 
     // no new word, no text, or a word of no size
     if ( (unknown == NULL)  ||
@@ -3779,7 +3776,6 @@ d_desc_offer(
 {
     struct dj_desc_reply   refusal = { 0 };
     size_t                 best     = 0;
-    size_t                 accepted = 0;
     long                   refused  = -1;
 
     if ( (_session == NULL)   ||
@@ -3816,12 +3812,12 @@ d_desc_offer(
         return _report->status;
     }
 
-    accepted = d_internal_desc_dry_runs(_session,
-                                        _receiver,
-                                        _report,
-                                        &best,
-                                        &refused,
-                                        &refusal);
+    size_t accepted = d_internal_desc_dry_runs(_session,
+                                               _receiver,
+                                               _report,
+                                               &best,
+                                               &refused,
+                                               &refusal);
 
     // one reading accepted: offered
     if (accepted == 1u)

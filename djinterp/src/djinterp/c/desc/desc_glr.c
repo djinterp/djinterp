@@ -672,10 +672,8 @@ d_internal_desc_glr_make(
     struct dj_desc* _session
 )
 {
-    struct dj_desc_glr* glr = NULL;
-
-    glr = (struct dj_desc_glr*)calloc(1u,
-                                      sizeof(*glr));
+    struct dj_desc_glr* glr = (struct dj_desc_glr*)calloc(1u,
+                                                          sizeof(*glr));
 
     // no memory for the parser
     if (glr == NULL)
@@ -1055,12 +1053,12 @@ d_internal_desc_glr_new(
     const struct dj_internal_desc_glr_key* _key
 )
 {
-    struct dj_internal_desc_glr_piece*   made = NULL;
-    const struct dj_desc_piece**         kids = NULL;
+    const struct dj_desc_piece** kids = NULL;
 
-    made = (struct dj_internal_desc_glr_piece*)d_desc_internal_arena_get(
-               _parse->session->scratch,
-               sizeof(*made));
+    struct dj_internal_desc_glr_piece* made =
+        (struct dj_internal_desc_glr_piece*)d_desc_internal_arena_get(
+            _parse->session->scratch,
+            sizeof(*made));
 
     // the kids copied into the scratch
     if ( (made != NULL) &&
@@ -1300,12 +1298,12 @@ d_internal_desc_glr_items(
 {
     const struct dj_parsegen_tables*   t = _parse->glr->tables;
     const uint32_t                     lhs = t->production_lhs[_production];
-    const struct dj_desc_elem*         e = NULL;
     const struct dj_desc_result*       r = NULL;
     unsigned                           at = _kids[0]->at;
     unsigned                           kind = D_DESC_PIECE_RESULT;
 
-    e = d_desc_internal_lr_piece_elem(_parse->glr->lr,
+    const struct dj_desc_elem* e =
+        d_desc_internal_lr_piece_elem(_parse->glr->lr,
                                       t->production_handle[_production]);
 
     // a run's, a list's or a join's reading, by the production's shape
@@ -1436,11 +1434,11 @@ d_internal_desc_glr_construction(
     unsigned*                          _cost
 )
 {
-    const struct dj_parsegen_tables*     t = _parse->glr->tables;
-    const struct dj_desc_construction*   x = NULL;
+    const struct dj_parsegen_tables* t = _parse->glr->tables;
 
-    x  = &_parse->session->grammar.constructions[
-             t->production_handle[_production]];
+    const struct dj_desc_construction* x =
+        &_parse->session->grammar.constructions[
+            t->production_handle[_production]];
     const unsigned at = d_internal_desc_glr_first(_kids,
                                                   _count);
 
@@ -1632,7 +1630,6 @@ d_internal_desc_glr_reduce(
         (struct dj_internal_desc_glr_parse*)_ctx;
     // filled before it is read, on the reading path: not zeroed
     const struct dj_desc_piece*          kids[D_INTERNAL_DESC_GLR_KIDS];
-    struct dj_internal_desc_glr_piece*   made = NULL;
     unsigned                             cost = 0u;
 
     (void)_handle;
@@ -1658,11 +1655,12 @@ d_internal_desc_glr_reduce(
         }
     }
 
-    made = d_internal_desc_glr_apply(parse,
-                                     _production,
-                                     kids,
-                                     _count,
-                                     &cost);
+    struct dj_internal_desc_glr_piece* made =
+        d_internal_desc_glr_apply(parse,
+                                  _production,
+                                  kids,
+                                  _count,
+                                  &cost);
 
     // no piece made
     if (made == NULL)
@@ -2825,8 +2823,6 @@ d_internal_desc_glr_again(
 )
 {
     const struct dj_parsegen_forest*     f = _kbest->forest;
-    const struct dj_desc_piece**         kids = NULL;
-    struct dj_internal_desc_glr_piece*   made = NULL;
     unsigned                             cost = 0u;
 
     const uint32_t family = (f->nodes[_node].flags &
@@ -2844,9 +2840,10 @@ d_internal_desc_glr_again(
     }
 
     const uint32_t count = f->families[family].child_count;
-    kids  = (const struct dj_desc_piece**)d_desc_internal_arena_get(
-                _parse->session->scratch,
-                sizeof(*kids) * (count + 1u));
+    const struct dj_desc_piece** kids =
+        (const struct dj_desc_piece**)d_desc_internal_arena_get(
+            _parse->session->scratch,
+            sizeof(*kids) * (count + 1u));
 
     // each child made again
     for (uint32_t i = 0;
@@ -2865,13 +2862,14 @@ d_internal_desc_glr_again(
                                                                    i));
     }
 
-    made = (kids != NULL)
-               ? d_internal_desc_glr_apply(_parse,
-                                           f->families[family].production,
-                                           kids,
-                                           count,
-                                           &cost)
-               : NULL;
+    struct dj_internal_desc_glr_piece* made =
+        (kids != NULL)
+            ? d_internal_desc_glr_apply(_parse,
+                                        f->families[family].production,
+                                        kids,
+                                        count,
+                                        &cost)
+            : NULL;
 
     return (made != NULL)
                ? &made->piece
@@ -3058,18 +3056,17 @@ d_internal_desc_glr_result(
     const struct dj_internal_desc_glr_reading* _reading
 )
 {
-    const struct dj_desc_piece*    piece = NULL;
-    struct dj_desc_result*         copy = NULL;
-
     _parse->intern = 0;
-    piece          = d_internal_desc_glr_again(_parse,
-                                               _kbest,
-                                               _reading->node,
-                                               _reading->rank);
+    const struct dj_desc_piece* piece =
+        d_internal_desc_glr_again(_parse,
+                                  _kbest,
+                                  _reading->node,
+                                  _reading->rank);
     _parse->intern = 1;
-    copy           = (struct dj_desc_result*)d_desc_internal_arena_get(
-                         _parse->session->scratch,
-                         sizeof(*copy));
+    struct dj_desc_result* copy =
+        (struct dj_desc_result*)d_desc_internal_arena_get(
+            _parse->session->scratch,
+            sizeof(*copy));
 
     // a sentence that read no words at all is read where it begins
     const struct dj_desc_result* read =
@@ -3121,7 +3118,6 @@ d_internal_desc_glr_readings(
 )
 {
     const struct dj_parsegen_forest_node*   top = &_forest->nodes[_forest->top];
-    struct dj_internal_desc_glr_reading*    readings = NULL;
     struct dj_internal_desc_glr_reading     moving = { 0 };
     struct dj_internal_desc_glr_order       order = { 0 };
     struct dj_parsegen_kbest                kbest = { 0 };
@@ -3144,7 +3140,7 @@ d_internal_desc_glr_readings(
         }
     }
 
-    readings      =
+    struct dj_internal_desc_glr_reading* readings =
         (struct dj_internal_desc_glr_reading*)d_desc_internal_arena_get(
             _parse->session->scratch,
             sizeof(*readings) * (top->family_count + 1u));
@@ -3376,7 +3372,6 @@ d_internal_desc_glr_predicted(
 )
 {
     const struct dj_parsegen_tables*   t = _parse->glr->tables;
-    uint32_t*                          queue = NULL;
     uint32_t                           head = 0;
     uint32_t                           tail = 0;
     uint32_t                           s = 0u;
@@ -3385,7 +3380,7 @@ d_internal_desc_glr_predicted(
     uint8_t* seen =
         (uint8_t*)d_desc_internal_arena_get(_parse->session->scratch,
                                             t->symbol_count);
-    queue =
+    uint32_t* queue =
         (uint32_t*)d_desc_internal_arena_get(_parse->session->scratch,
                                              sizeof(*queue) * t->symbol_count);
 
@@ -3574,7 +3569,6 @@ d_internal_desc_glr_up(
     const uint32_t                     rule  = t->production_lhs[_production];
     const uint8_t                      shape =
         _w->parse->glr->productions[_production].shape;
-    uint32_t*                          predicted = NULL;
 
     // a construction: what it expected
     if (shape == D_INTERNAL_DESC_GLR_CONSTRUCTION)
@@ -3619,9 +3613,9 @@ d_internal_desc_glr_up(
         }
     }
 
-    predicted = (uint32_t*)d_desc_internal_arena_get(
-                    _w->parse->session->scratch,
-                    sizeof(*predicted) * (t->production_count + 1u));
+    uint32_t* predicted = (uint32_t*)d_desc_internal_arena_get(
+                              _w->parse->session->scratch,
+                              sizeof(*predicted) * (t->production_count + 1u));
     const int n = (predicted != NULL)
                       ? d_internal_desc_glr_predicted(_w->parse,
                                                       state,
@@ -3739,16 +3733,16 @@ d_internal_desc_glr_agreeing(
 )
 {
     const struct dj_parsegen_tables*   t = _parse->glr->tables;
-    struct dj_internal_desc_glr_walk*  w = NULL;
-    uint32_t*                          predicted = NULL;
     unsigned                           places = 0;
 
-    w         = (struct dj_internal_desc_glr_walk*)d_desc_internal_arena_get(
-                    _parse->session->scratch,
-                    sizeof(*w));
-    predicted = (uint32_t*)d_desc_internal_arena_get(
-                    _parse->session->scratch,
-                    sizeof(*predicted) * (t->production_count + 1u));
+    struct dj_internal_desc_glr_walk* w         =
+        (struct dj_internal_desc_glr_walk*)d_desc_internal_arena_get(
+            _parse->session->scratch,
+            sizeof(*w));
+    uint32_t*                         predicted =
+        (uint32_t*)d_desc_internal_arena_get(
+            _parse->session->scratch,
+            sizeof(*predicted) * (t->production_count + 1u));
 
     // no scratch for the walk
     if ( (w == NULL) ||

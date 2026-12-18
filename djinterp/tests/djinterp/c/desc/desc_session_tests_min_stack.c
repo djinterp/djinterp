@@ -410,8 +410,6 @@ d_tests_desc_cut(
 {
     static const char* const    said  = "call the stack \xC3\x89lan";
     static const char* const    whole = "I called the stack \xC3\x89lan.";
-    struct dj_desc*             session = NULL;
-    struct dj_min_stack_desc*   stack = NULL;
     struct dj_desc_report       report = { 0 };
     struct dj_desc_reply        reply = { 0 };
     char                        text[64] = "";
@@ -421,8 +419,8 @@ d_tests_desc_cut(
                             "a reply cut short is cut between "
                             "characters");
 
-    session = d_desc_new(&dj_desc_en);
-    stack   = d_min_stack_desc_new(session);
+    struct dj_desc*           session = d_desc_new(&dj_desc_en);
+    struct dj_min_stack_desc* stack   = d_min_stack_desc_new(session);
 
     if ( (stack != NULL)                      &&
          (d_desc_read(session,

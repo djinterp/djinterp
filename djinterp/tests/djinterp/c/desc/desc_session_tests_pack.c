@@ -975,7 +975,6 @@ d_tests_desc_pack_senses(
     struct dj_desc_receiver      receiver = { 0 };
     struct dj_desc_report        report = { 0 };
     struct dj_desc_reply         reply = { 0 };
-    const struct dj_desc_term*   kept = NULL;
     char                         seen[256] = { 0 };
     char                         why[512] = { 0 };
     int                          all = 1;
@@ -1052,8 +1051,9 @@ d_tests_desc_pack_senses(
                              6u,
                              &report) ==
                  D_DESC_OK);
-    kept   = d_desc_term_keep(session,
-                              report.readings[0].meaning);
+    const struct dj_desc_term* kept =
+        d_desc_term_keep(session,
+                         report.readings[0].meaning);
     const struct dj_desc_term* scoped = d_desc_scope_meaning(session,
                                                              kept,
                                                              "test.sled");

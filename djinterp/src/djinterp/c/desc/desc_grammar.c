@@ -1075,13 +1075,11 @@ d_internal_desc_slot_braces(
     size_t                           _size
 )
 {
-    size_t                 words[3][2];  // filled before it is read
-    size_t                 n = 0u;
-    size_t                 s = 0u;
+    size_t words[3][2];  // filled before it is read
 
-    n = d_internal_desc_braced_words(_text,
-                                     _size,
-                                     words);
+    size_t n = d_internal_desc_braced_words(_text,
+                                            _size,
+                                            words);
     struct dj_desc_elem* e = d_internal_desc_elem(_c);
 
     // no element for the slot
@@ -1091,7 +1089,7 @@ d_internal_desc_slot_braces(
     }
 
     e->slot = (uint8_t)_c->slots++;
-    s       = (n != 0u) ? words[0][1] - words[0][0] : 0u;
+    size_t s = (n != 0u) ? words[0][1] - words[0][0] : 0u;
 
     // more slots than a construction holds
     if (_c->slots > D_CFG_DESC_SLOTS)
@@ -2992,13 +2990,12 @@ d_internal_desc_expect_own(
     size_t                           _size
 )
 {
-    const struct dj_desc_grammar*   g = &_c->session->grammar;
-    uint32_t                        own = 0u;
+    const struct dj_desc_grammar* g = &_c->session->grammar;
 
-    own = (_c->scope != NULL) ? d_internal_desc_scoped_name(_c,
-                                                            _text,
-                                                            _size)
-                              : 0u;
+    uint32_t own = (_c->scope != NULL) ? d_internal_desc_scoped_name(_c,
+                                                                     _text,
+                                                                     _size)
+                                       : 0u;
 
     // a construction of the pack's own, by its scoped name
     for (size_t i = 0;

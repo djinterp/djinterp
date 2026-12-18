@@ -115,11 +115,9 @@ d_desc_internal_term_new(
     unsigned         _kind
 )
 {
-    struct dj_desc_term* term = NULL;
-
-    term = (struct dj_desc_term*)d_desc_internal_arena_get(
-               _arena,
-               sizeof(struct dj_desc_term));
+    struct dj_desc_term* term = (struct dj_desc_term*)d_desc_internal_arena_get(
+                                    _arena,
+                                    sizeof(struct dj_desc_term));
 
     // a new term, its kind set and the rest zero
     if (term != NULL)
@@ -326,8 +324,6 @@ d_desc_term_list(
     size_t                            _count
 )
 {
-    const struct dj_desc_term**   items = NULL;
-
     // a session, items where any are counted, and a count a list can hold
     if ( (_session == NULL)  ||
          ((_items == NULL) &&
@@ -339,9 +335,10 @@ d_desc_term_list(
 
     struct dj_desc_term* term = d_desc_internal_term_new(_session->scratch,
                                                          D_DESC_TERM_LIST);
-    items = (const struct dj_desc_term**)d_desc_internal_arena_get(
-                _session->scratch,
-                sizeof(*items) * (_count + 1u));
+    const struct dj_desc_term** items =
+        (const struct dj_desc_term**)d_desc_internal_arena_get(
+            _session->scratch,
+            sizeof(*items) * (_count + 1u));
 
     // a spent arena makes no list
     if ( (term == NULL) ||
@@ -540,7 +537,6 @@ d_internal_desc_sexp_list(
 )
 {
     const struct dj_desc_term*    items[64] = { 0 };
-    const struct dj_desc_term**   kept = NULL;
     size_t                        count = 0;
 
     // lists nested deeper than 32 do not read
@@ -590,9 +586,10 @@ d_internal_desc_sexp_list(
     --_s->depth;
     struct dj_desc_term* term = d_desc_internal_term_new(_s->arena,
                                                          D_DESC_TERM_LIST);
-    kept = (const struct dj_desc_term**)d_desc_internal_arena_get(
-               _s->arena,
-               sizeof(*kept) * (count + 1u));
+    const struct dj_desc_term** kept =
+        (const struct dj_desc_term**)d_desc_internal_arena_get(
+            _s->arena,
+            sizeof(*kept) * (count + 1u));
 
     // a spent arena keeps no list
     if ( (term == NULL) ||

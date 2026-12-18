@@ -1034,7 +1034,6 @@ d_desc_rules_lemma(
     struct dj_internal_desc_rules_out   o = { 0 };
     // work: filled before it is read
     char                                work[D_INTERNAL_DESC_RULES_WORD];
-    long                                got = 0;
     int                                 whole = 0;
 
     if ( (_rules == NULL) ||
@@ -1044,17 +1043,17 @@ d_desc_rules_lemma(
                                           _capacity);
     }
 
-    got = d_internal_desc_rules_apply(_rules,
-                                      d_internal_desc_rules_set(_rules,
-                                                                _category,
-                                                                _form,
-                                                                1u),
-                                      NULL,
-                                      _word,
-                                      _size,
-                                      work,
-                                      &whole,
-                                      0);
+    long got = d_internal_desc_rules_apply(_rules,
+                                           d_internal_desc_rules_set(_rules,
+                                                                     _category,
+                                                                     _form,
+                                                                     1u),
+                                           NULL,
+                                           _word,
+                                           _size,
+                                           work,
+                                           &whole,
+                                           0);
 
     if (got < 0)
     {

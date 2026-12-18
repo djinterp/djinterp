@@ -534,7 +534,6 @@ d_internal_tests_desc_calc_tree(
                                          "neg" };
     size_t                     at = strlen(_out);
     unsigned                   op = 0u;
-    unsigned                   count = 0u;
     unsigned                   i = 0u;
 
     // at the deepest, or by chance: a number
@@ -557,12 +556,12 @@ d_internal_tests_desc_calc_tree(
 
     op    = d_internal_tests_desc_calc_next(_r,
                                             7u);
-    count = ( ( (op == 0u) ||
-                (op == 2u) ) &&
-              (d_internal_tests_desc_calc_next(_r,
-                                               4u) == 0u) )
-                ? 3u
-                : (op == 6u) ? 1u : 2u;
+    unsigned count = ( ( (op == 0u) ||
+                         (op == 2u) ) &&
+                       (d_internal_tests_desc_calc_next(_r,
+                                                        4u) == 0u) )
+                         ? 3u
+                         : (op == 6u) ? 1u : 2u;
     (void)snprintf(_out + at,
                    _size - at,
                    "(%s",

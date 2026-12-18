@@ -617,9 +617,6 @@ d_desc_internal_distance(
     uint32_t  a[64];
     uint32_t  b[64];
     unsigned  rows[3][65];
-    unsigned* two     = NULL;
-    unsigned* one     = NULL;
-    unsigned* now     = NULL;
     unsigned* swap    = NULL;
     size_t    a_count = d_internal_desc_characters(_a,
                                                    _a_size,
@@ -642,9 +639,9 @@ d_desc_internal_distance(
         return _most + 1u;
     }
 
-    two = rows[0];
-    one = rows[1];
-    now = rows[2];
+    unsigned* two = rows[0];
+    unsigned* one = rows[1];
+    unsigned* now = rows[2];
 
     // the first row: insertions only
     for (j = 0; j <= b_count; ++j)

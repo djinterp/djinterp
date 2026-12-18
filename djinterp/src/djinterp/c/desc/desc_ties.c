@@ -328,7 +328,6 @@ d_desc_ties_default(
 )
 {
     static const char rules[] = D_CFG_DESC_TIE_RULES;
-    int               status = 0;
 
     // no place for the chain
     if (_ties == NULL)
@@ -341,9 +340,9 @@ d_desc_ties_default(
            sizeof(*_ties));
     _ties->accept = (uint8_t)D_CFG_DESC_TIES;
     _ties->offer  = (uint8_t)D_CFG_DESC_TIE_OFFER;
-    status        = d_desc_ties_parse(_ties,
-                                      rules,
-                                      sizeof(rules) - 1u);
+    int status = d_desc_ties_parse(_ties,
+                                   rules,
+                                   sizeof(rules) - 1u);
 
     // a knob whose chain does not read: the near rule alone
     if (status != 0)
@@ -502,7 +501,6 @@ d_internal_desc_flat_items(
 )
 {
     const struct dj_desc_trace*    at = NULL;
-    const struct dj_desc_trace**   items = NULL;
     size_t                         n = 0;
 
     // the run's items, each a node down its left side
@@ -523,9 +521,10 @@ d_internal_desc_flat_items(
         return;
     }
 
-    items = (const struct dj_desc_trace**)d_desc_internal_arena_get(
-                _f->session->scratch,
-                sizeof(*items) * n);
+    const struct dj_desc_trace** items =
+        (const struct dj_desc_trace**)d_desc_internal_arena_get(
+            _f->session->scratch,
+            sizeof(*items) * n);
 
     // no memory for the items: the parts are spent
     if (items == NULL)
@@ -651,8 +650,7 @@ d_desc_internal_reading_parts(
     uint16_t*                   _count
 )
 {
-    struct dj_internal_desc_flat   flat = { 0 };
-    struct dj_desc_part*           kept = NULL;
+    struct dj_internal_desc_flat flat = { 0 };
 
     *_parts       = NULL;
     *_count       = 0u;
@@ -677,9 +675,9 @@ d_desc_internal_reading_parts(
         return 0;
     }
 
-    kept = (struct dj_desc_part*)d_desc_internal_arena_get(
-               _session->scratch,
-               sizeof(*kept) * flat.count);
+    struct dj_desc_part* kept = (struct dj_desc_part*)d_desc_internal_arena_get(
+                                    _session->scratch,
+                                    sizeof(*kept) * flat.count);
 
     // a spent arena keeps no parts
     if (kept == NULL)

@@ -1457,8 +1457,6 @@ d_internal_desc_elicit_complete(
     const struct dj_desc_elicit* _form
 )
 {
-    const struct dj_internal_desc_pair* forms = NULL;
-
     // each ask the category needs, of its kind
     for (size_t i = 0; _form->kind->needs[i].name != NULL; ++i)
     {
@@ -1475,8 +1473,9 @@ d_internal_desc_elicit_complete(
         }
     }
 
-    forms = d_internal_desc_elicit_own(_form,
-                                       "forms");
+    const struct dj_internal_desc_pair* forms =
+        d_internal_desc_elicit_own(_form,
+                                   "forms");
 
     // each form of the category: a choice of the forms question
     for (size_t f = 0; f < D_INTERNAL_DESC_ELICIT_FORMS; ++f)
@@ -1652,7 +1651,6 @@ d_internal_desc_elicit_forget(
     char   forms[D_DESC_ELICIT_NAME] = { 0 };
     char   typed[D_DESC_ELICIT_NAME] = { 0 };
     size_t kept                      = 0u;
-    int    asked                     = 0;
 
     (void)d_internal_desc_elicit_name(_form,
                                       "forms",
@@ -1660,11 +1658,11 @@ d_internal_desc_elicit_forget(
     (void)d_internal_desc_elicit_name(_form,
                                       "form.",
                                       typed);
-    asked = (strcmp(_name,
-                    forms) == 0) ? 1
-          : (strcmp(_name,
-                    "verb.preps") == 0) ? 2
-                                               : 0;
+    int asked = (strcmp(_name,
+                        forms) == 0) ? 1
+              : (strcmp(_name,
+                        "verb.preps") == 0) ? 2
+                                                   : 0;
 
     // each answer, kept unless it is one forgotten
     for (size_t i = 0; i < _form->answer_count; ++i)
@@ -1963,13 +1961,11 @@ d_internal_desc_elicit_noun_flags(
          (lang != NULL)     &&
          (lang->article != NULL) )
     {
-        const char* rule = NULL;
-
         flags &= ~(unsigned)(D_DESC_FLAG_AN | D_DESC_FLAG_A);
-        rule   = lang->article(lang,
-                               _form->lemma,
-                               strlen(_form->lemma),
-                               flags);
+        const char* rule = lang->article(lang,
+                                         _form->lemma,
+                                         strlen(_form->lemma),
+                                         flags);
 
         // an article the rule would not give: flagged
         if ( (rule != NULL) &&
@@ -2115,7 +2111,6 @@ d_internal_desc_elicit_degree(
                                         "grade");
     int         with[D_INTERNAL_DESC_ELICIT_FORMS] = { 0 };
     int         more                               = 0;
-    int         none                               = 0;
 
     // its grade not said yet
     if (grade == NULL)
@@ -2123,8 +2118,8 @@ d_internal_desc_elicit_degree(
         return;
     }
 
-    none = (strcmp(grade,
-                   "none") == 0);
+    int none = (strcmp(grade,
+                       "none") == 0);
 
     // each of its forms: none where it is ungraded, or where it is said with
     // its word line
@@ -2132,7 +2127,6 @@ d_internal_desc_elicit_degree(
     {
         char           rest[D_DESC_ELICIT_NAME] = { 0 };
         char           said[D_DESC_ELICIT_TEXT] = { 0 };
-        const char*    typed                    = NULL;
         const unsigned w                        =
             dj_internal_desc_elicit_forms[f].form;
 
@@ -2146,8 +2140,8 @@ d_internal_desc_elicit_degree(
                        sizeof(rest),
                        "form.%s",
                        dj_internal_desc_elicit_forms[f].name);
-        typed   = d_internal_desc_elicit_own_said(_form,
-                                                  rest);
+        const char* typed = d_internal_desc_elicit_own_said(_form,
+                                                            rest);
         with[f] = ( (typed != NULL)                                   &&
                     (d_internal_desc_elicit_said_with(_form,
                                                       f,
@@ -2218,8 +2212,7 @@ d_internal_desc_elicit_settled(
     // each form of the category, as typed
     for (size_t f = 0; f < D_INTERNAL_DESC_ELICIT_FORMS; ++f)
     {
-        char        rest[D_DESC_ELICIT_NAME] = { 0 };
-        const char* typed                    = NULL;
+        char rest[D_DESC_ELICIT_NAME] = { 0 };
 
         // another category's
         if (dj_internal_desc_elicit_forms[f].category != _form->kind->category)
@@ -2231,8 +2224,8 @@ d_internal_desc_elicit_settled(
                        sizeof(rest),
                        "form.%s",
                        dj_internal_desc_elicit_forms[f].name);
-        typed = d_internal_desc_elicit_own_said(_form,
-                                                rest);
+        const char* typed = d_internal_desc_elicit_own_said(_form,
+                                                            rest);
 
         // a form typed; a noun's plural only where it differs
         if ( (typed != NULL) &&
@@ -2771,7 +2764,6 @@ d_internal_desc_elicit_fill(
     for (size_t i = 0; i < _text.n; ++i)
     {
         char                          part[D_DESC_ELICIT_TEXT] = { 0 };
-        const char*                   close                    = NULL;
         struct dj_internal_desc_slice name                     = { NULL, 0u };
 
         // not a slot: as it is
@@ -2786,9 +2778,9 @@ d_internal_desc_elicit_fill(
             continue;
         }
 
-        close   = (const char*)memchr(_text.at + i,
-                                      '}',
-                                      _text.n - i);
+        const char* close = (const char*)memchr(_text.at + i,
+                                                '}',
+                                                _text.n - i);
         name.at = _text.at + i + 1u;
         name.n  = (close != NULL) ? (size_t)(close - name.at) : 0u;
 
@@ -2868,10 +2860,9 @@ d_internal_desc_elicit_sentence(
     size_t                              _capacity
 )
 {
-    struct dj_internal_desc_fill        fill                       =
+    struct dj_internal_desc_fill fill                       =
         { NULL, NULL, NULL, _blank };
-    const struct dj_internal_desc_pair* ph                         = NULL;
-    char                                phrase[D_DESC_ELICIT_TEXT] = { 0 };
+    char                         phrase[D_DESC_ELICIT_TEXT] = { 0 };
 
     // a choice: its text, filled
     if (_choice != NULL)
@@ -2889,10 +2880,11 @@ d_internal_desc_elicit_sentence(
         return -1;
     }
 
-    ph = d_internal_desc_elicit_named(_form,
-                                      D_INTERNAL_DESC_ELICIT_PHRASE,
-                                      _prep,
-                                      strlen(_prep));
+    const struct dj_internal_desc_pair* ph =
+        d_internal_desc_elicit_named(_form,
+                                     D_INTERNAL_DESC_ELICIT_PHRASE,
+                                     _prep,
+                                     strlen(_prep));
 
     // a phrase for the preposition, where there is one
     if (ph != NULL)
@@ -4143,9 +4135,6 @@ d_internal_desc_elicit_log2(
 {
     double x     = _x;
     double e     = 0.0;
-    double z     = 0.0;
-    double z2    = 0.0;
-    double term  = 0.0;
     double sum   = 0.0;
 
     // halved or doubled to [0.5, 1)
@@ -4161,9 +4150,9 @@ d_internal_desc_elicit_log2(
         e += 1.0;
     }
 
-    z    = (x - 1.0) / (x + 1.0);
-    z2   = z * z;
-    term = z;
+    double z    = (x - 1.0) / (x + 1.0);
+    double z2   = z * z;
+    double term = z;
 
     // the series of atanh
     for (int k = 1; k < 48; k += 2)
@@ -4202,7 +4191,6 @@ d_internal_desc_elicit_worth(
                                                             _q,
                                                             c,
                                                             &taken);
-        double         p     = 0.0;
 
         // no count: a bit
         if (like == 0u)
@@ -4212,7 +4200,7 @@ d_internal_desc_elicit_worth(
             continue;
         }
 
-        p     = ((double)taken + 1.0) / ((double)like + 2.0);
+        double p = ((double)taken + 1.0) / ((double)like + 2.0);
         bits -= (p * d_internal_desc_elicit_log2(p)) +
                 ((1.0 - p) * d_internal_desc_elicit_log2(1.0 - p));
     }
@@ -4406,8 +4394,6 @@ d_internal_desc_elicit_gloss_words(
     for (const char* p = _gloss; *p != '\0'; )
     {
         const char* start = p;
-        size_t      n     = 0u;
-        int         known = 0;
 
         // its letters
         while ( (*p != '\0') &&
@@ -4416,7 +4402,7 @@ d_internal_desc_elicit_gloss_words(
             ++p;
         }
 
-        n = (size_t)(p - start);
+        size_t n = (size_t)(p - start);
 
         // a possessive 's
         if ( (*p == '\'') &&
@@ -4438,9 +4424,9 @@ d_internal_desc_elicit_gloss_words(
             continue;
         }
 
-        known = d_desc_known(_session,
-                             start,
-                             n);
+        int known = d_desc_known(_session,
+                                 start,
+                                 n);
 
         // a number word
         for (size_t i = 0;
@@ -4556,7 +4542,6 @@ d_internal_desc_elicit_chosen(
     for (const char* p = _answer; *p != '\0'; )
     {
         const char* start = p;
-        size_t      n     = 0u;
         size_t      c     = 0u;
 
         // up to a space or comma
@@ -4567,7 +4552,7 @@ d_internal_desc_elicit_chosen(
             ++p;
         }
 
-        n = (size_t)(p - start);
+        size_t n = (size_t)(p - start);
 
         // the spaces and commas after
         while ( (*p == ' ') ||
@@ -5176,7 +5161,6 @@ d_internal_desc_elicit_frame(
     {
         const char* p                        = _form->preps[i];
         char        name[D_DESC_ELICIT_NAME] = { 0 };
-        const char* role                     = NULL;
 
         // one not said
         if (!d_internal_desc_elicit_has(preps,
@@ -5190,8 +5174,8 @@ d_internal_desc_elicit_frame(
                        sizeof(name),
                        "verb.role.%s",
                        p);
-        role = d_internal_desc_elicit_said(_form,
-                                           name);
+        const char* role = d_internal_desc_elicit_said(_form,
+                                                       name);
         d_internal_desc_elicit_marked(p,
                                       (role != NULL) ? role : p,
                                       ( (_needed != NULL) &&
@@ -5208,14 +5192,13 @@ d_internal_desc_elicit_frame(
     {
         const char* p                        = _form->free_[i];
         char        name[D_DESC_ELICIT_NAME] = { 0 };
-        const char* role                     = NULL;
 
         (void)snprintf(name,
                        sizeof(name),
                        "verb.role.%s",
                        p);
-        role = d_internal_desc_elicit_said(_form,
-                                           name);
+        const char* role = d_internal_desc_elicit_said(_form,
+                                                       name);
 
         if ( (role != NULL)    &&
              (strcmp(role,
@@ -5399,7 +5382,6 @@ d_internal_desc_elicit_settle(
 {
     char*                       frames                         = NULL;
     size_t                      size                           = 0u;
-    size_t                      framed                         = 0u;
     char                        refused[D_DESC_ELICIT_TEXT]    = { 0 };
     const struct dj_desc_entry* had                            =
         d_internal_desc_elicit_entry(_form);
@@ -5422,12 +5404,12 @@ d_internal_desc_elicit_settle(
 
     e = *had;
 
-    framed = (_form->kind->category == D_DESC_CATEGORY_VERB)
-        ? d_internal_desc_elicit_frames(_form,
-                                        NULL,
-                                        0u,
-                                        &size)
-        : 0u;
+    size_t framed = (_form->kind->category == D_DESC_CATEGORY_VERB)
+               ? d_internal_desc_elicit_frames(_form,
+                                               NULL,
+                                               0u,
+                                               &size)
+               : 0u;
 
     // a verb's frames, counted, then written as long as they are
     if (framed != 0u)
@@ -5509,9 +5491,7 @@ d_internal_desc_elicit_check_one(
     int                    _accepted
 )
 {
-    struct dj_internal_desc_check* c  = NULL;
-    struct dj_desc_report*         r  = NULL;
-    size_t                         at = strlen(_form->findings);
+    size_t at = strlen(_form->findings);
 
     // no room for another sentence
     if (_form->check_count >= D_INTERNAL_DESC_ELICIT_CHECKS)
@@ -5530,7 +5510,7 @@ d_internal_desc_elicit_check_one(
         }
     }
 
-    c = &_form->checks[_form->check_count++];
+    struct dj_internal_desc_check* c = &_form->checks[_form->check_count++];
     (void)snprintf(c->text,
                    sizeof(c->text),
                    "%s",
@@ -5540,8 +5520,8 @@ d_internal_desc_elicit_check_one(
                    "%s",
                    _from);
     c->accepted = _accepted;
-    r           = (struct dj_desc_report*)calloc(1u,
-                                                 sizeof(*r));
+    struct dj_desc_report* r = (struct dj_desc_report*)calloc(1u,
+                                                              sizeof(*r));
     c->reads    = ( (r != NULL)  &&
                     (d_desc_read(_form->session,
                                  _text,
@@ -5589,13 +5569,12 @@ d_internal_desc_elicit_check_seen(
 {
     struct dj_desc_elicit_question q;  // filled before it is read
     char                           name[D_DESC_ELICIT_NAME] = { 0 };
-    const char*                    said                     = NULL;
 
     (void)d_internal_desc_elicit_name(_form,
                                       _seen->name,
                                       name);
-    said = d_internal_desc_elicit_said(_form,
-                                       name);
+    const char* said = d_internal_desc_elicit_said(_form,
+                                                   name);
 
     // a question not asked, or not made
     if ( (said == NULL) ||
@@ -6278,7 +6257,6 @@ d_desc_elicit_next(
         for (size_t i = 0; i < left.count; ++i)
         {
             struct dj_desc_elicit_question q;  // filled before it is read
-            double                         worth = 0.0;
 
             // a question not made
             if (d_internal_desc_elicit_make(_form,
@@ -6288,8 +6266,8 @@ d_desc_elicit_next(
                 return -1;
             }
 
-            worth = d_internal_desc_elicit_worth(_form,
-                                                 &q);
+            double worth = d_internal_desc_elicit_worth(_form,
+                                                        &q);
 
             // the most worth so far
             if (worth > best)
@@ -6413,10 +6391,7 @@ d_desc_elicit_line(
     size_t                       _capacity
 )
 {
-    struct dj_desc_lexicon* one  = NULL;
-    char*                   text = NULL;
-    size_t                  size = 0u;
-    size_t                  at   = 0u;
+    size_t at = 0u;
 
     // an empty line first
     if ( (_out != NULL) &&
@@ -6431,13 +6406,15 @@ d_desc_elicit_line(
         return 0u;
     }
 
-    one  = d_internal_desc_elicit_settle((struct dj_desc_elicit*)_form,
-                                         NULL,
-                                         0u);
-    size = d_desc_lexicon_write(one,
-                                NULL,
-                                0u);
-    text = (one != NULL) ? (char*)malloc(size + 1u) : NULL;
+    struct dj_desc_lexicon* one  =
+        d_internal_desc_elicit_settle((struct dj_desc_elicit*)_form,
+                                      NULL,
+                                      0u);
+    size_t                  size = d_desc_lexicon_write(one,
+                                                        NULL,
+                                                        0u);
+    char*                   text = (one != NULL) ? (char*)malloc(
+                                                              size + 1u) : NULL;
 
     // the line, where it settled and there is memory for it
     if (text != NULL)
@@ -6521,9 +6498,7 @@ d_desc_elicit_row(
     size_t                       _capacity
 )
 {
-    size_t length = 0u;
-    char*  line   = NULL;
-    size_t at     = 0u;
+    size_t at = 0u;
 
     // an empty row first
     if ( (_out != NULL) &&
@@ -6559,10 +6534,10 @@ d_desc_elicit_row(
                                     "\n");
     }
 
-    length = d_desc_elicit_line(_form,
-                                NULL,
-                                0u);
-    line   = (char*)malloc(length + 1u);
+    size_t length = d_desc_elicit_line(_form,
+                                       NULL,
+                                       0u);
+    char*  line   = (char*)malloc(length + 1u);
 
     // the line, where there is memory for it
     if (line != NULL)

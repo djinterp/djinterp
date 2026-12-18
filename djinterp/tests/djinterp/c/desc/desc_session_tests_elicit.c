@@ -536,7 +536,6 @@ d_tests_desc_elicit_frames(
         struct dj_tests_desc_elicit_run run        = { 0 };
         char                            line[1024] = { 0 };
         size_t                          n          = 0u;
-        struct dj_desc_elicit*          form       = NULL;
 
         script[n++] = cases[i].takes;
         script[n++] = cases[i].check;
@@ -547,13 +546,14 @@ d_tests_desc_elicit_frames(
             script[n++] = tail[k];
         }
 
-        form = d_internal_tests_desc_elicit_word(session,
-                                                 D_DESC_CATEGORY_VERB,
-                                                 cases[i].lemma,
-                                                 script,
-                                                 &run,
-                                                 line,
-                                                 sizeof(line));
+        struct dj_desc_elicit* form =
+            d_internal_tests_desc_elicit_word(session,
+                                              D_DESC_CATEGORY_VERB,
+                                              cases[i].lemma,
+                                              script,
+                                              &run,
+                                              line,
+                                              sizeof(line));
         each = ( (each)                                        &&
                  (form != NULL)                                &&
                  (d_internal_tests_desc_elicit_settled(&run))  &&
@@ -623,7 +623,6 @@ d_tests_desc_elicit_needed(
         struct dj_tests_desc_elicit_run run        = { 0 };
         char                            line[1024] = { 0 };
         size_t                          n          = 0u;
-        struct dj_desc_elicit*          form       = NULL;
 
         script[n++] = cases[i].takes;
         script[n++] = cases[i].check;
@@ -634,13 +633,14 @@ d_tests_desc_elicit_needed(
             script[n++] = tail[k];
         }
 
-        form = d_internal_tests_desc_elicit_word(session,
-                                                 D_DESC_CATEGORY_VERB,
-                                                 "seem",
-                                                 script,
-                                                 &run,
-                                                 line,
-                                                 sizeof(line));
+        struct dj_desc_elicit* form =
+            d_internal_tests_desc_elicit_word(session,
+                                              D_DESC_CATEGORY_VERB,
+                                              "seem",
+                                              script,
+                                              &run,
+                                              line,
+                                              sizeof(line));
         D_TEST_CHECK(_suite,
                      ( (form != NULL) &&
                        (d_internal_tests_desc_elicit_settled(&run)) ));
@@ -1117,7 +1117,6 @@ d_tests_desc_elicit_nouns(
         char                            line[1024] = { 0 };
         char                            out[2048]  = { 0 };
         size_t                          n          = 0u;
-        struct dj_desc_elicit*          form       = NULL;
 
         // its answers
         for (size_t k = 0; nouns[i].answers[k] != NULL; ++k)
@@ -1133,13 +1132,14 @@ d_tests_desc_elicit_nouns(
 
         (void)d_test_suite_test(_suite,
                                 nouns[i].lemma);
-        form = d_internal_tests_desc_elicit_word(session,
-                                                 D_DESC_CATEGORY_NOUN,
-                                                 nouns[i].lemma,
-                                                 script,
-                                                 &run,
-                                                 line,
-                                                 sizeof(line));
+        struct dj_desc_elicit* form =
+            d_internal_tests_desc_elicit_word(session,
+                                              D_DESC_CATEGORY_NOUN,
+                                              nouns[i].lemma,
+                                              script,
+                                              &run,
+                                              line,
+                                              sizeof(line));
         (void)d_desc_elicit_row(form,
                                 out,
                                 sizeof(out));
@@ -1293,19 +1293,19 @@ d_tests_desc_elicit_adj_adv(
     char                            out[2048]  = { 0 };
     char                            why[256]   = { 0 };
     struct dj_desc_elicit_question  q = { 0 };
-    struct dj_desc_elicit*          form       = NULL;
 
     (void)d_test_suite_test(_suite,
                             "an adjective: graded, its forms the "
                             "rules', none listed");
 
-    form = d_internal_tests_desc_elicit_word(session,
-                                             D_DESC_CATEGORY_ADJ,
-                                             "big",
-                                             big,
-                                             &run,
-                                             line,
-                                             sizeof(line));
+    struct dj_desc_elicit* form =
+        d_internal_tests_desc_elicit_word(session,
+                                          D_DESC_CATEGORY_ADJ,
+                                          "big",
+                                          big,
+                                          &run,
+                                          line,
+                                          sizeof(line));
     D_TEST_CHECK(_suite,
                  ( (form != NULL) &&
                    (d_internal_tests_desc_elicit_settled(&run)) ));
@@ -1743,7 +1743,6 @@ d_tests_desc_elicit_check(
     struct dj_tests_desc_elicit_run run        = { 0 };
     char                            line[1024] = { 0 };
     size_t                          n          = 0u;
-    struct dj_desc_elicit*          form       = NULL;
 
     memset(&run,
            0,
@@ -1762,12 +1761,12 @@ d_tests_desc_elicit_check(
     }
 
     script[n++] = "verb.check=s2 s9 s10 s11";
-    form        = d_desc_elicit_new(session,
-                                    dj_desc_en_elicit,
-                                    D_DESC_CATEGORY_VERB,
-                                    "push",
-                                    NULL,
-                                    0u);
+    struct dj_desc_elicit* form = d_desc_elicit_new(session,
+                                                    dj_desc_en_elicit,
+                                                    D_DESC_CATEGORY_VERB,
+                                                    "push",
+                                                    NULL,
+                                                    0u);
 
     (void)d_test_suite_test(_suite,
                             "a sentence accepted before, left: its "

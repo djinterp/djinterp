@@ -117,7 +117,6 @@ d_internal_check(
     struct dj_min_stack_desc*   stack   = NULL;
     struct dj_desc_lr*          lr      = NULL;
     struct dj_desc_lr_counts    counts = { 0 };
-    int                         status = 0;
 
     // the stack's words, where asked
     if ( (_stack) &&
@@ -141,9 +140,9 @@ d_internal_check(
     }
 
     clock_t start = clock();
-    status = d_desc_lr_build(session,
-                             _kind | (_declared ? D_DESC_LR_EXAMPLES : 0u),
-                             &lr);
+    int status = d_desc_lr_build(session,
+                                 _kind | (_declared ? D_DESC_LR_EXAMPLES : 0u),
+                                 &lr);
     d_desc_lr_counts(lr,
                      &counts);
     printf("%s: %s, %.0f ms: %lu constructions and %lu pieces, %lu rules, "

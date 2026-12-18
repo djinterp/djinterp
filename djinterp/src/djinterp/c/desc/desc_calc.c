@@ -310,9 +310,9 @@ d_internal_desc_calc_define(
     struct dj_parse_expr_mixfix   m = { 0 };
     uint32_t                      id  = d_internal_desc_calc_index(_op) + 1u;
     uint32_t                      cls = D_INTERNAL_DESC_CALC_OP + id - 1u;
-    uint8_t                       assoc = 0u;
 
-    assoc = _op->right ? D_PARSE_EXPR_ASSOC_RIGHT : D_PARSE_EXPR_ASSOC_LEFT;
+    uint8_t assoc = (_op->right) ? D_PARSE_EXPR_ASSOC_RIGHT
+                                 : D_PARSE_EXPR_ASSOC_LEFT;
 
     // an explicit form of one operand, "the negative of", is a prefix that
     // reads on at the form's floor
@@ -770,16 +770,16 @@ d_internal_desc_calc_operator(
 )
 {
     const struct dj_desc_token*     t = &_s->chart->tokens[_s->at];
-    const struct dj_desc_calc_op*   op = NULL;
     size_t                          words = 0u;
 
     const int comma = ( (t->kind == D_DESC_TOKEN_PUNCT)  &&
                         (t->length == 1u)                &&
                         (t->text[0] == ',') );
-    op    = d_internal_desc_calc_word(_s,
-                                      _s->at + (comma ? 1u : 0u),
-                                      0,
-                                      &words);
+    const struct dj_desc_calc_op* op =
+        d_internal_desc_calc_word(_s,
+                                  _s->at + (comma ? 1u : 0u),
+                                  0,
+                                  &words);
 
     // a comma closes the innermost group, unless "and" after it ends a form's
     // operands
@@ -926,8 +926,7 @@ d_internal_desc_calc_tree(
     const struct dj_desc_term* const* _leaves
 )
 {
-    const struct dj_parse_expr_node*   n = &_term->nodes[_node];
-    const struct dj_desc_term**        items = NULL;
+    const struct dj_parse_expr_node* n = &_term->nodes[_node];
 
     // a leaf is a number already made
     if (n->kind == D_PARSE_EXPR_NODE_LEAF)
@@ -944,9 +943,10 @@ d_internal_desc_calc_tree(
     }
 
     const struct dj_desc_calc_op* op = &dj_internal_desc_calc_ops[n->op - 1u];
-    items = (const struct dj_desc_term**)d_desc_internal_arena_get(
-                _session->scratch,
-                sizeof(*items) * (n->count + 1u));
+    const struct dj_desc_term** items =
+        (const struct dj_desc_term**)d_desc_internal_arena_get(
+            _session->scratch,
+            sizeof(*items) * (n->count + 1u));
 
     // a spent arena, or an operation with no head: no term
     if ( (items == NULL) ||

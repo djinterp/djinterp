@@ -1330,17 +1330,16 @@ d_internal_desc_en_number_read(
     size_t     good      = 0;
     int64_t    good_v    = 0;
     int        good_ord  = 0;
-    int        negative = 0;
     int        before    = 0;   // the last word's class, 0 none
     int        ordinal   = 0;
 
     (void)_language;
 
-    negative = ( (_count != 0u) &&
-                 (d_internal_desc_en_one_of(
-                      _words[0],
-                      _sizes[0],
-                      dj_internal_desc_en_numbers_negative)) );
+    int negative = ( (_count != 0u) &&
+                     (d_internal_desc_en_one_of(
+                          _words[0],
+                          _sizes[0],
+                          dj_internal_desc_en_numbers_negative)) );
     size_t i = (size_t)negative;
 
     for (; i < _count; ++i)

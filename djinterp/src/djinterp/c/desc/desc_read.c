@@ -172,11 +172,10 @@ d_internal_desc_copy_state(
     const struct dj_internal_desc_state* _state
 )
 {
-    struct dj_internal_desc_state* copy = NULL;
-
-    copy = (struct dj_internal_desc_state*)d_desc_internal_arena_get(
-               _r->session->scratch,
-               sizeof(*copy));
+    struct dj_internal_desc_state* copy =
+        (struct dj_internal_desc_state*)d_desc_internal_arena_get(
+            _r->session->scratch,
+            sizeof(*copy));
 
     // no scratch for the copy
     if (copy == NULL)
@@ -338,9 +337,7 @@ d_internal_desc_result(
     unsigned                        _plural
 )
 {
-    struct dj_desc_result* result = NULL;
-
-    result =
+    struct dj_desc_result* result =
         (struct dj_desc_result*)d_desc_internal_arena_get(_r->session->scratch,
                                                           sizeof(*result));
 
@@ -454,7 +451,6 @@ d_internal_desc_expect(
     const char*                     text = NULL;
     size_t                          i = 0u;
     size_t                          l = 0u;
-    uint8_t                         word = 0u;
 
     if (c->quiet)
     {
@@ -508,7 +504,7 @@ d_internal_desc_expect(
         }
     }
 
-    word = (uint8_t)(_word ? 1u : 0u);
+    uint8_t word = (uint8_t)(_word ? 1u : 0u);
 
     for (i = 0; i < c->expected_count; ++i)
     {
@@ -770,7 +766,6 @@ d_internal_desc_fill_list(
 {
     // filled before it is read, on the reading path: not zeroed
     const struct dj_desc_term*    items[96];
-    const struct dj_desc_term**   kept = NULL;
     const struct dj_desc_term*    filled = NULL;
     const struct dj_desc_term*    spliced = NULL;
     size_t                        count = 0;
@@ -822,9 +817,10 @@ d_internal_desc_fill_list(
 
     struct dj_desc_term* term = d_desc_internal_term_new(_r->session->scratch,
                                                          D_DESC_TERM_LIST);
-    kept = (const struct dj_desc_term**)d_desc_internal_arena_get(
-               _r->session->scratch,
-               sizeof(*kept) * (count + 1u));
+    const struct dj_desc_term** kept =
+        (const struct dj_desc_term**)d_desc_internal_arena_get(
+            _r->session->scratch,
+            sizeof(*kept) * (count + 1u));
 
     // no scratch for the list
     if ( (term == NULL) ||
@@ -895,13 +891,12 @@ d_internal_desc_list_term(
     const struct dj_desc_term*        _more
 )
 {
-    const struct dj_desc_term**   kept = NULL;
-
     struct dj_desc_term* term = d_desc_internal_term_new(_r->session->scratch,
                                                          D_DESC_TERM_LIST);
-    kept = (const struct dj_desc_term**)d_desc_internal_arena_get(
-               _r->session->scratch,
-               sizeof(*kept) * (_count + 2u));
+    const struct dj_desc_term** kept =
+        (const struct dj_desc_term**)d_desc_internal_arena_get(
+            _r->session->scratch,
+            sizeof(*kept) * (_count + 2u));
 
     // no scratch for the list
     if ( (term == NULL) ||
@@ -959,15 +954,13 @@ d_internal_desc_trace(
     size_t                             _end
 )
 {
-    struct dj_desc_trace*          node = NULL;
-    const struct dj_desc_trace**   kids = NULL;
-
-    node =
+    struct dj_desc_trace*        node =
         (struct dj_desc_trace*)d_desc_internal_arena_get(_r->session->scratch,
                                                          sizeof(*node));
-    kids = (const struct dj_desc_trace**)d_desc_internal_arena_get(
-               _r->session->scratch,
-               sizeof(*kids) * (_count + 1u));
+    const struct dj_desc_trace** kids =
+        (const struct dj_desc_trace**)d_desc_internal_arena_get(
+            _r->session->scratch,
+            sizeof(*kids) * (_count + 1u));
 
     // no scratch for the trace
     if ( (node == NULL) ||
@@ -1818,14 +1811,14 @@ d_internal_desc_number_result(
 {
     const struct dj_desc_language*   language = _r->session->language;
     const struct dj_desc_token*      last = &_r->chart->tokens[_end - 1u];
-    struct dj_desc_result*           result = NULL;
     int64_t                          integer = 0;
 
-    result = d_internal_desc_result(_r,
-                                    _end,
-                                    _term,
-                                    0,
-                                    d_internal_desc_count_plural(_term));
+    struct dj_desc_result* result =
+        d_internal_desc_result(_r,
+                               _end,
+                               _term,
+                               0,
+                               d_internal_desc_count_plural(_term));
 
     // no scratch for the result
     if (result == NULL)
@@ -2159,8 +2152,7 @@ d_internal_desc_sense_term(
     size_t                          _at
 )
 {
-    const struct dj_desc_term**   items = NULL;
-    size_t                        n = 2u * (size_t)_lexeme->sense_count;
+    size_t n = 2u * (size_t)_lexeme->sense_count;
 
     struct dj_desc_term* term = d_internal_desc_word_term(
         _r,
@@ -2176,9 +2168,10 @@ d_internal_desc_sense_term(
         return term;
     }
 
-    items = (const struct dj_desc_term**)d_desc_internal_arena_get(
-                _r->session->scratch,
-                sizeof(*items) * n);
+    const struct dj_desc_term** items =
+        (const struct dj_desc_term**)d_desc_internal_arena_get(
+            _r->session->scratch,
+            sizeof(*items) * n);
 
     // each sense, a pair: its domain and its sense
     for (size_t i = 0;
@@ -2301,7 +2294,6 @@ d_internal_desc_lexeme(
     const unsigned                   form = _lexeme->analysis.form;
     const dj_desc_features           verbform = D_DESC_DIM(language,
                                                            VERBFORM);
-    struct dj_desc_result*           result = NULL;
 
     // a .framed slot takes a verb with frames only (desc_frames.c)
     if ( (entry->category != _category) ||
@@ -2366,11 +2358,12 @@ d_internal_desc_lexeme(
         plural = 2u;
     }
 
-    result = d_internal_desc_result(_r,
-                                    _at + _lexeme->analysis.words,
-                                    term,
-                                    0,
-                                    plural);
+    struct dj_desc_result* result =
+        d_internal_desc_result(_r,
+                               _at + _lexeme->analysis.words,
+                               term,
+                               0,
+                               plural);
 
     if (result == NULL)
     {
@@ -2972,9 +2965,8 @@ d_internal_desc_list_first(
     const struct dj_desc_result*    _first
 )
 {
-    struct dj_desc_result* f = NULL;
-
-    f = d_internal_desc_result(_r,
+    struct dj_desc_result* f =
+        d_internal_desc_result(_r,
                                _first->end,
                                d_internal_desc_list_term(_r,
                                                          NULL,
@@ -3029,7 +3021,6 @@ d_internal_desc_list_more(
 )
 {
     const struct dj_desc_trace*   kids[2] = { 0 };
-    struct dj_desc_result*        g = NULL;
     unsigned                      serial = 0;
 
     *_extra = 0;
@@ -3046,7 +3037,8 @@ d_internal_desc_list_more(
         *_extra = (_f->term->count < 2u) ? 1u : 0u;
     }
 
-    g = d_internal_desc_result(_r,
+    struct dj_desc_result* g =
+        d_internal_desc_result(_r,
                                _more->end,
                                d_internal_desc_list_term(_r,
                                                          _f->term->items,
@@ -3389,15 +3381,14 @@ d_internal_desc_lemma_wanted(
 )
 {
     const struct dj_desc_lexicon*   lexicon = NULL;
-    const struct dj_desc_entry*     entry = NULL;
     char                            text[64] = { 0 };
-    size_t                          size = 0u;
 
-    entry = d_desc_internal_find_word(_r->session,
-                                      d_desc_symbol_text(_r->session,
-                                                         _e->symbol),
-                                      0u,
-                                      &lexicon);
+    const struct dj_desc_entry* entry =
+        d_desc_internal_find_word(_r->session,
+                                  d_desc_symbol_text(_r->session,
+                                                     _e->symbol),
+                                  0u,
+                                  &lexicon);
 
     *_word = 1;
 
@@ -3430,14 +3421,14 @@ d_internal_desc_lemma_wanted(
                                      _s->features[_e->agree - 1u]);
     }
 
-    size = d_desc_internal_entry_form(
-               _r->session->language,
-               entry,
-               d_desc_internal_form_choose(_r->session->language,
-                                           entry,
-                                           want),
-               text,
-               sizeof(text));
+    size_t size = d_desc_internal_entry_form(
+                      _r->session->language,
+                      entry,
+                      d_desc_internal_form_choose(_r->session->language,
+                                                  entry,
+                                                  want),
+                      text,
+                      sizeof(text));
 
     return ( (size == 0u) ||
              (size >= sizeof(text)) )
@@ -4445,9 +4436,9 @@ d_internal_desc_features_of(
     const dj_desc_features           pl = D_DESC_VAL(language,
                                                      NUMBER,
                                                      PL);
-    dj_desc_features                 features = 0u;
 
-    features = (_x->lead < _x->slots) ? _s->features[_x->lead] : _s->lemmas;
+    dj_desc_features features =
+        (_x->lead < _x->slots) ? _s->features[_x->lead] : _s->lemmas;
 
     // a number leading: singular and the third person
     if ( (_x->lead < _x->slots) &&
@@ -4769,12 +4760,12 @@ d_internal_desc_category(
 )
 {
     const struct dj_desc_grammar*        g = &_r->session->grammar;
-    struct dj_desc_memo*                 memo = NULL;
     struct dj_internal_desc_states       states = { 0 };
     struct dj_internal_desc_results      out = { NULL, NULL };
     struct dj_internal_desc_state*       start = NULL;
 
-    memo = &_r->chart->memo[_category * (_r->chart->count + 1u) + _at];
+    struct dj_desc_memo* memo =
+        &_r->chart->memo[_category * (_r->chart->count + 1u) + _at];
 
     // read here already
     if (memo->state != 0u)
@@ -5186,17 +5177,17 @@ d_internal_desc_every_form(
 {
     const struct dj_desc_language*   language = _r->session->language;
     const struct dj_desc_lexicon*    lexicon = NULL;
-    const struct dj_desc_entry*      entry = NULL;
     struct dj_internal_desc_state    none = { 0 };
     dj_desc_features                 agreement[16] = { 0 };
     char                             text[64] = { 0 };
     size_t                           size = 0u;
 
-    entry = d_desc_internal_find_word(_r->session,
-                                      d_desc_symbol_text(_r->session,
-                                                         _e->symbol),
-                                      0u,
-                                      &lexicon);
+    const struct dj_desc_entry* entry =
+        d_desc_internal_find_word(_r->session,
+                                  d_desc_symbol_text(_r->session,
+                                                     _e->symbol),
+                                  0u,
+                                  &lexicon);
     const size_t n = d_internal_desc_agreements(language,
                                                 agreement,
                                                 16u);

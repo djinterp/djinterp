@@ -1052,8 +1052,7 @@ d_internal_desc_lr_piece(
     size_t             _index
 )
 {
-    struct dj_internal_desc_lr_piece*   grown = NULL;
-    char                                name[D_INTERNAL_DESC_LR_NAME] = { 0 };
+    char name[D_INTERNAL_DESC_LR_NAME] = { 0 };
 
     const size_t n = d_desc_internal_piece_name(_lr->session,
                                                 _index,
@@ -1076,11 +1075,12 @@ d_internal_desc_lr_piece(
                               name);
     }
 
-    grown = (struct dj_internal_desc_lr_piece*)d_internal_desc_lr_grow(
-                _lr->pieces,
-                &_lr->piece_capacity,
-                _lr->piece_count,
-                sizeof(*grown));
+    struct dj_internal_desc_lr_piece* grown =
+        (struct dj_internal_desc_lr_piece*)d_internal_desc_lr_grow(
+            _lr->pieces,
+            &_lr->piece_capacity,
+            _lr->piece_count,
+            sizeof(*grown));
 
     // no memory for the piece
     if (grown == NULL)
@@ -1300,15 +1300,15 @@ d_internal_desc_lr_said(
     uint32_t           _index
 )
 {
-    struct dj_internal_desc_lr_said*   grown = NULL;
-    char                               first[24] = { 0 };
-    char                               second[24] = { 0 };
+    char first[24] = { 0 };
+    char second[24] = { 0 };
 
-    grown = (struct dj_internal_desc_lr_said*)d_internal_desc_lr_grow(
-                _lr->said,
-                &_lr->said_capacity,
-                _lr->said_count,
-                sizeof(*grown));
+    struct dj_internal_desc_lr_said* grown =
+        (struct dj_internal_desc_lr_said*)d_internal_desc_lr_grow(
+            _lr->said,
+            &_lr->said_capacity,
+            _lr->said_count,
+            sizeof(*grown));
 
     // no memory for the declaration
     if (grown == NULL)
@@ -1832,13 +1832,12 @@ d_internal_desc_lr_find(
     const char*                  _words
 )
 {
-    struct dj_desc_lr_finding*   grown = NULL;
-
-    grown = (struct dj_desc_lr_finding*)d_internal_desc_lr_grow(
-                _lr->findings,
-                &_lr->finding_capacity,
-                _lr->finding_count,
-                sizeof(*grown));
+    struct dj_desc_lr_finding* grown =
+        (struct dj_desc_lr_finding*)d_internal_desc_lr_grow(
+            _lr->findings,
+            &_lr->finding_capacity,
+            _lr->finding_count,
+            sizeof(*grown));
 
     // no memory for the finding
     if (grown == NULL)
@@ -2034,8 +2033,7 @@ d_internal_desc_lr_example_of(
     uint32_t           _conflict
 )
 {
-    struct dj_parsegen_counterexample   example = { 0 };
-    size_t                              need = 0u;
+    struct dj_parsegen_counterexample example = { 0 };
 
     // no counterexample within the search's budget
     if ( (d_parsegen_lr_counterexample(_lr->tables,
@@ -2048,12 +2046,12 @@ d_internal_desc_lr_example_of(
         return NULL;
     }
 
-    need = d_parsegen_counterexample_render(_lr->tables,
-                                            &example,
-                                            d_internal_desc_lr_example,
-                                            _lr,
-                                            NULL,
-                                            0u);
+    size_t need = d_parsegen_counterexample_render(_lr->tables,
+                                                   &example,
+                                                   d_internal_desc_lr_example,
+                                                   _lr,
+                                                   NULL,
+                                                   0u);
     char* text = (char*)d_arena_allocate(&_lr->arena,
                                          need + 1u,
                                          1u);
@@ -2502,8 +2500,6 @@ d_desc_lr_build(
     struct dj_desc_lr** _lr
 )
 {
-    struct dj_desc_lr*   lr = NULL;
-
     // nothing made yet
     if (_lr != NULL)
     {
@@ -2518,8 +2514,8 @@ d_desc_lr_build(
         return D_DESC_BAD_ARGUMENT;
     }
 
-    lr = (struct dj_desc_lr*)calloc(1u,
-                                    sizeof(*lr));
+    struct dj_desc_lr* lr = (struct dj_desc_lr*)calloc(1u,
+                                                       sizeof(*lr));
 
     // no memory for the build
     if (lr == NULL)

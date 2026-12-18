@@ -613,13 +613,12 @@ d_internal_desc_items(
     size_t                            _count
 )
 {
-    const struct dj_desc_term**   kept = NULL;
-
     struct dj_desc_term* term = d_desc_internal_term_new(_w->session->scratch,
                                                          D_DESC_TERM_LIST);
-    kept = (const struct dj_desc_term**)d_desc_internal_arena_get(
-               _w->session->scratch,
-               sizeof(*kept) * (_count + 1u));
+    const struct dj_desc_term** kept =
+        (const struct dj_desc_term**)d_desc_internal_arena_get(
+            _w->session->scratch,
+            sizeof(*kept) * (_count + 1u));
 
     // no memory for the list
     if ( (term == NULL) ||
@@ -860,7 +859,6 @@ d_internal_desc_say_number(
     const struct dj_desc_language*   language = _w->session->language;
     char                             text[256] = { 0 };
     size_t                           size = 0u;
-    unsigned                         flags = 0u;
 
     // only a number is said as one
     if ( (_term == NULL) ||
@@ -869,8 +867,9 @@ d_internal_desc_say_number(
         return 0;
     }
 
-    flags = (_w->style->number_flags == ~0u) ? language->number_flags
-                                              : _w->style->number_flags;
+    unsigned flags = (_w->style->number_flags == ~0u)
+                         ? language->number_flags
+                         : _w->style->number_flags;
 
     // in words, or in digits
     if (d_internal_desc_words(_w->style,
@@ -941,13 +940,13 @@ d_internal_desc_pronoun_features(
 {
     const struct dj_desc_language*   language = _w->session->language;
     const struct dj_desc_lexicon*    lexicon  = NULL;
-    const struct dj_desc_entry*      entry = NULL;
 
-    entry    = d_desc_internal_find_word(_w->session,
-                                         d_desc_symbol_text(_w->session,
-                                                            _symbol->symbol),
-                                         D_DESC_CATEGORY_PRONOUN,
-                                         &lexicon);
+    const struct dj_desc_entry* entry =
+        d_desc_internal_find_word(_w->session,
+                                  d_desc_symbol_text(_w->session,
+                                                     _symbol->symbol),
+                                  D_DESC_CATEGORY_PRONOUN,
+                                  &lexicon);
     dj_desc_features features = (entry != NULL) ? entry->features : 0u;
 
     // a third-person pronoun with no gender takes its antecedent's
@@ -1206,10 +1205,10 @@ d_internal_desc_slot_features(
     const struct dj_desc_term* const*  _bound
 )
 {
-    const struct dj_desc_language*   language = _w->session->language;
-    const struct dj_desc_elem*       e = NULL;
+    const struct dj_desc_language* language = _w->session->language;
 
-    e = d_internal_desc_slot_elem(&_w->session->grammar,
+    const struct dj_desc_elem* e =
+        d_internal_desc_slot_elem(&_w->session->grammar,
                                   _x,
                                   _slot);
 
@@ -1347,9 +1346,8 @@ d_internal_desc_slot_plural(
     const struct dj_desc_term* const*  _bound
 )
 {
-    const struct dj_desc_elem*   e = NULL;
-
-    e = d_internal_desc_slot_elem(&_w->session->grammar,
+    const struct dj_desc_elem* e =
+        d_internal_desc_slot_elem(&_w->session->grammar,
                                   _x,
                                   _slot);
 
@@ -1574,7 +1572,6 @@ d_internal_desc_say_word(
     const struct dj_desc_lexicon*   lexicon = NULL;
     struct dj_desc_entry            made = { 0 };
     char                            text[256] = { 0 };
-    unsigned                        form = 0u;
 
     // only a word of a category is said as one
     if ( (_term == NULL)                      ||
@@ -1610,7 +1607,7 @@ d_internal_desc_say_word(
                                                                   made.lemma,
                                                                   category,
                                                                   &lexicon);
-    form          = d_internal_desc_word_form(_w,
+    unsigned form = d_internal_desc_word_form(_w,
                                               _x,
                                               _e,
                                               category,
@@ -1701,7 +1698,6 @@ d_internal_desc_say_lemma(
 {
     const struct dj_desc_lexicon*   lexicon = NULL;
     char                            text[256] = { 0 };
-    unsigned                        form = 0u;
 
     const char* lemma = d_desc_symbol_text(_w->session,
                                            _e->symbol);
@@ -1720,16 +1716,16 @@ d_internal_desc_say_lemma(
                                    0);
     }
 
-    form = (_e->mode & D_DESC_MODE_BASE)
-               ? D_DESC_WORD_FORM_BASE
-               : d_desc_internal_form_choose(_w->session->language,
-                                             entry,
-                                             d_internal_desc_wanted(
-                                                 _w,
-                                                 _x,
-                                                 _e,
-                                                 entry->category,
-                                                 _bound));
+    unsigned form = (_e->mode & D_DESC_MODE_BASE)
+                        ? D_DESC_WORD_FORM_BASE
+                        : d_desc_internal_form_choose(_w->session->language,
+                                                      entry,
+                                                      d_internal_desc_wanted(
+                                                          _w,
+                                                          _x,
+                                                          _e,
+                                                          entry->category,
+                                                          _bound));
     const size_t size = d_desc_lexicon_form(lexicon,
                                             entry,
                                             form,
@@ -1983,11 +1979,11 @@ d_internal_desc_sum_open(
     unsigned                        _at
 )
 {
-    const struct dj_desc_calc_op*   op = d_internal_desc_sum_op(_w,
-                                                                _t);
-    const struct dj_desc_calc_op*   form = NULL;
+    const struct dj_desc_calc_op* op = d_internal_desc_sum_op(_w,
+                                                              _t);
 
-    form = (op != NULL) ? d_desc_internal_calc_op(op->open) : NULL;
+    const struct dj_desc_calc_op* form = (op != NULL) ? d_desc_internal_calc_op(
+                                                            op->open) : NULL;
 
     // no explicit form, a left operand, or one of another arity
     if ( (form == NULL)                       ||
@@ -3692,11 +3688,11 @@ d_desc_internal_say_in(
     size_t                      _capacity
 )
 {
-    struct dj_internal_desc_writer*   w = NULL;
-    struct dj_internal_desc_page      page = { 0 };
-    size_t                            at = 0;
+    struct dj_internal_desc_page page = { 0 };
+    size_t                       at = 0;
 
-    w = (struct dj_internal_desc_writer*)d_desc_internal_arena_get(
+    struct dj_internal_desc_writer* w =
+        (struct dj_internal_desc_writer*)d_desc_internal_arena_get(
             _session->scratch,
             sizeof(*w));
 

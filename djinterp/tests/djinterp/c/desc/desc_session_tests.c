@@ -303,15 +303,14 @@ d_tests_desc_characters(
 )
 {
     // a word whose first letter is the ligature oe
-    static const char       oeuvre[] = "noun \xC5\x93uvre\n";
-    struct dj_desc*         session = NULL;
-    struct dj_desc_report   report = { 0 };
-    char                    upper[64] = { 0 };
-    char                    message[64] = { 0 };
-    size_t                  i = 0u;
-    int                     all = 1;
+    static const char     oeuvre[] = "noun \xC5\x93uvre\n";
+    struct dj_desc_report report = { 0 };
+    char                  upper[64] = { 0 };
+    char                  message[64] = { 0 };
+    size_t                i = 0u;
+    int                   all = 1;
 
-    session = d_desc_new(&dj_desc_en);
+    struct dj_desc* session = d_desc_new(&dj_desc_en);
     D_TEST_CHECK(_suite,
                  session != NULL);
 
@@ -424,22 +423,17 @@ d_tests_desc_lexicons(
         "noun box\nnoun party\nnoun leaf\nnoun sheep invariant\n"
         "noun \"goal box\"\nverb stop\nverb go s=goes past=went "
         "participle=gone\n";
-    struct dj_desc_lexicon* core = NULL;
-    struct dj_desc_lexicon* solids = NULL;
-    struct dj_desc_lexicon* both = NULL;
-    struct dj_desc_lexicon* back = NULL;
     struct dj_desc_analysis found[4] = { 0 };
-    const struct dj_desc_entry* entry = NULL;
     char                      form[64] = { 0 };
 
-    core   = d_desc_lexicon_new(&dj_desc_en,
-                                "core");
-    solids = d_desc_lexicon_new(&dj_desc_en,
-                                "math.solids");
-    both   = d_desc_lexicon_new(&dj_desc_en,
-                                "both");
-    back   = d_desc_lexicon_new(&dj_desc_en,
-                                "back");
+    struct dj_desc_lexicon* core   = d_desc_lexicon_new(&dj_desc_en,
+                                                        "core");
+    struct dj_desc_lexicon* solids = d_desc_lexicon_new(&dj_desc_en,
+                                                        "math.solids");
+    struct dj_desc_lexicon* both   = d_desc_lexicon_new(&dj_desc_en,
+                                                        "both");
+    struct dj_desc_lexicon* back   = d_desc_lexicon_new(&dj_desc_en,
+                                                        "back");
 
     (void)d_test_suite_test(_suite,
                             "every form indexed, by rule or listed");
@@ -476,9 +470,10 @@ d_tests_desc_lexicons(
                                         5,
                                         found,
                                         4) == 2u);
-    entry = d_desc_lexicon_find(core,
-                                "stop",
-                                D_DESC_CATEGORY_VERB);
+    const struct dj_desc_entry* entry =
+        d_desc_lexicon_find(core,
+                            "stop",
+                            D_DESC_CATEGORY_VERB);
     (void)d_desc_lexicon_form(core,
                               entry,
                               D_DESC_WORD_FORM_ING,
@@ -965,12 +960,10 @@ d_tests_desc_grammar(
     static const char* const  note = "S x.noted : zork \"zap\"  # a note\n"
                                      "    => (statement (say \"a # b\")) # a "
                                      "note\n";
-    struct dj_desc*           session = NULL;
-    struct dj_desc_lexicon*   words = NULL;
     char                      why[256] = { 0 };
     size_t                    i = 0u;
 
-    session = d_desc_new(&dj_desc_en);
+    struct dj_desc* session = d_desc_new(&dj_desc_en);
 
     (void)d_test_suite_test(_suite,
                             "the English core grammar loads");
@@ -1025,8 +1018,8 @@ d_tests_desc_grammar(
                                                        "zork zap")),
         d_test_text_cstr("(statement (say \"a # b\"))"));
 
-    words = d_desc_lexicon_new(&dj_desc_en,
-                               "stack");
+    struct dj_desc_lexicon* words = d_desc_lexicon_new(&dj_desc_en,
+                                                       "stack");
     (void)d_desc_lexicon_load(words,
                               dj_internal_tests_desc_stack_words,
                               strlen(dj_internal_tests_desc_stack_words),
@@ -1570,7 +1563,6 @@ d_tests_desc_tie_reading(
     struct dj_desc_report      report = { 0 };
     struct dj_desc_reply       reply = { 0 };
     struct dj_desc_ties        ties = *d_desc_ties(_session);
-    const struct dj_desc_part* part = NULL;
     size_t                     i = 0u;
     int                        nested = 1;
 
@@ -1652,7 +1644,7 @@ d_tests_desc_tie_reading(
                                 16u,
                                 &report) == D_DESC_OK) &&
                    (report.readings[0].part_count > 2u) ));
-    part = report.readings[0].parts;
+    const struct dj_desc_part* part = report.readings[0].parts;
 
     // each part after the first, nested in it
     for (i = 1;

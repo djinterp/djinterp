@@ -426,13 +426,13 @@ d_desc_features_read(
     dj_desc_features*              _out
 )
 {
-    const struct dj_desc_feature_name*   names = NULL;
-    dj_desc_features                     features = 0u;
-    size_t                               at       = 0;
-    size_t                               end = 0u;
-    size_t                               k = 0u;
+    dj_desc_features features = 0u;
+    size_t           at       = 0;
+    size_t           end      = 0u;
+    size_t           k        = 0u;
 
-    names = d_internal_desc_layout(_language)->names;
+    const struct dj_desc_feature_name* names =
+        d_internal_desc_layout(_language)->names;
 
     // a language with no feature names reads only nothing
     if (names == NULL)
@@ -496,10 +496,10 @@ d_desc_features_write(
     size_t                         _capacity
 )
 {
-    const struct dj_desc_feature_name*   names = NULL;
-    size_t                               at = 0;
+    size_t at = 0;
 
-    names = d_internal_desc_layout(_language)->names;
+    const struct dj_desc_feature_name* names =
+        d_internal_desc_layout(_language)->names;
 
     // an empty text first
     if (_capacity != 0u)
@@ -566,15 +566,14 @@ d_desc_lexicon_new(
     const char*                    _name
 )
 {
-    struct dj_desc_lexicon*   lexicon = NULL;
-
     // no language
     if (_language == NULL)
     {
         return NULL;
     }
 
-    lexicon = (struct dj_desc_lexicon*)malloc(sizeof(*lexicon));
+    struct dj_desc_lexicon* lexicon =
+        (struct dj_desc_lexicon*)malloc(sizeof(*lexicon));
 
     // no memory for the lexicon
     if (lexicon == NULL)
@@ -1009,8 +1008,7 @@ d_internal_desc_lexicon_grow(
     struct dj_desc_lexicon* _lexicon
 )
 {
-    struct dj_desc_entry*   grown = NULL;
-    size_t                  capacity = 0u;
+    size_t capacity = 0u;
 
     // room still: nothing to do
     if (_lexicon->count != _lexicon->capacity)
@@ -1019,8 +1017,9 @@ d_internal_desc_lexicon_grow(
     }
 
     capacity = (_lexicon->capacity == 0u) ? 32u : _lexicon->capacity * 2u;
-    grown    = (struct dj_desc_entry*)realloc(_lexicon->entries,
-                                              sizeof(*grown) * capacity);
+    struct dj_desc_entry* grown =
+        (struct dj_desc_entry*)realloc(_lexicon->entries,
+                                       sizeof(*grown) * capacity);
 
     // no memory for the entries
     if (grown == NULL)
@@ -2057,7 +2056,6 @@ d_internal_desc_refuses_field(
     const size_t size   = quoted ? _size - 2u : _size;
     const size_t words  = d_internal_desc_words_in(value,
                                                    size);
-    char*        kept   = NULL;
 
     // only a verb refuses words
     if (_entry->category != D_DESC_CATEGORY_VERB)
@@ -2092,8 +2090,8 @@ d_internal_desc_refuses_field(
                                           _size);
     }
 
-    kept = (char*)d_desc_internal_arena_get(&_lexicon->arena,
-                                            size + 1u);
+    char* kept = (char*)d_desc_internal_arena_get(&_lexicon->arena,
+                                                  size + 1u);
 
     // no memory for the list
     if (kept == NULL)
@@ -3590,9 +3588,8 @@ d_desc_lexicon_write(
     size_t                        _capacity
 )
 {
-    const struct dj_desc_entry**   sorted = NULL;
-    size_t                         at = 0;
-    size_t                         n  = 0;
+    size_t at = 0;
+    size_t n  = 0;
 
     // no lexicon: nothing written
     if (_lexicon == NULL)
@@ -3600,8 +3597,8 @@ d_desc_lexicon_write(
         return 0;
     }
 
-    sorted = (const struct dj_desc_entry**)malloc(
-                 sizeof(*sorted) * (_lexicon->count + 1u));
+    const struct dj_desc_entry** sorted = (const struct dj_desc_entry**)malloc(
+        sizeof(*sorted) * (_lexicon->count + 1u));
 
     // no memory to sort
     if (sorted == NULL)
@@ -4082,9 +4079,6 @@ d_desc_lexicon_place(
     struct dj_internal_desc_place place                          = { 0 };
     char                          key[D_INTERNAL_DESC_PLACE_KEY] = { 0 };
     unsigned                      category                       = 0u;
-    size_t                        length                         = 0u;
-    size_t                        at                             = 0u;
-    long                          start                          = 0;
 
     // the arguments
     if ( (_line == NULL)      ||
@@ -4100,7 +4094,7 @@ d_desc_lexicon_place(
     *_out      = NULL;
     *_out_size = 0u;
     *_at       = 0u;
-    length     = strlen(_line);
+    size_t length = strlen(_line);
 
     // a line that is one entry
     if ( (strchr(_line,
@@ -4151,21 +4145,22 @@ d_desc_lexicon_place(
         return 1;
     }
 
-    at    = (place.same != D_INTERNAL_DESC_PLACE_NONE)  ? place.same
-          : (place.before != D_INTERNAL_DESC_PLACE_NONE) ? place.before
-          : (place.after != D_INTERNAL_DESC_PLACE_NONE)  ? place.after
-                                                         : place.part_end;
-    start = d_internal_desc_place_write(_text,
-                                        _size,
-                                        at,
-                                        (place.same !=
-                                         D_INTERNAL_DESC_PLACE_NONE)
-                                            ? place.same_end - place.same
-                                            : 0u,
-                                        _line,
-                                        length,
-                                        _out,
-                                        _out_size);
+    size_t at    =
+        (place.same != D_INTERNAL_DESC_PLACE_NONE)     ? place.same
+        : (place.before != D_INTERNAL_DESC_PLACE_NONE) ? place.before
+        : (place.after != D_INTERNAL_DESC_PLACE_NONE)  ? place.after
+                                                       : place.part_end;
+    long   start = d_internal_desc_place_write(_text,
+                                               _size,
+                                               at,
+                                               (place.same !=
+                                                D_INTERNAL_DESC_PLACE_NONE)
+                                                   ? place.same_end - place.same
+                                                   : 0u,
+                                               _line,
+                                               length,
+                                               _out,
+                                               _out_size);
 
     // no memory
     if (start < 0)

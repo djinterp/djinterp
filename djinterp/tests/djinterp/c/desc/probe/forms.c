@@ -192,8 +192,9 @@ d_internal_dump(
 
         printf("%s\t%s\t%s\t%s\t%s\t",
                (e->domain != NULL) ? e->domain : "core",
-               dj_internal_category[(e->category < D_PROBE_CATEGORIES) ? e->category
-                                                           : 0u],
+               dj_internal_category[(e->category < D_PROBE_CATEGORIES)
+                                        ? e->category
+                                        : 0u],
                e->lemma,
                flags,
                features);

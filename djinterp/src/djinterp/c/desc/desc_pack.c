@@ -546,17 +546,17 @@ d_internal_desc_spec_read(
     size_t          _why_capacity
 )
 {
-    const struct dj_parsegen_abnf_reader*   reader = NULL;
-    struct dj_parsegen_abnf_result          result = { 0 };
-    char                                    where[96] = { 0 };
-    char                                    expected[192] = { 0 };
-    uint32_t                                member = 0u;
-    unsigned                                line = 0u;
-    unsigned                                column = 0u;
-    size_t                                  n = 0;
+    struct dj_parsegen_abnf_result result = { 0 };
+    char                           where[96] = { 0 };
+    char                           expected[192] = { 0 };
+    uint32_t                       member = 0u;
+    unsigned                       line = 0u;
+    unsigned                       column = 0u;
+    size_t                         n = 0;
 
-    reader = d_internal_desc_spec_reader(_session,
-                                         _format);
+    const struct dj_parsegen_abnf_reader* reader =
+        d_internal_desc_spec_reader(_session,
+                                    _format);
 
     // no reader for the format
     if (reader == NULL)
@@ -694,7 +694,6 @@ d_internal_desc_line_words(
 )
 {
     size_t i = 0u;
-    size_t n      = 0;
     int    quoted = 0;
 
     // the line's words, up to a # outside quotes
@@ -750,7 +749,7 @@ d_internal_desc_line_words(
            _text + _from,
            _to - _from);
     _out[_to - _from] = '\0';
-    n                 = _to - _from;
+    size_t n = _to - _from;
 
     return n;
 }
@@ -960,7 +959,6 @@ d_internal_desc_field(
     };
     char*      value = _words;
     char       where[32];  // filled before it is read
-    unsigned   bit = 0u;
     size_t     k = 0u;
 
     // the key, up to a space
@@ -998,7 +996,7 @@ d_internal_desc_field(
     {
     }
 
-    bit = (keys[k] != NULL) ? (1u << k) : 0u;
+    unsigned bit = (keys[k] != NULL) ? (1u << k) : 0u;
 
     // no such key, a key twice, or no value
     if ( (bit == 0u)            ||
@@ -2426,10 +2424,8 @@ d_internal_desc_pack_new(
     size_t      _size
 )
 {
-    struct dj_desc_pack* pack = NULL;
-
-    pack = (struct dj_desc_pack*)calloc(1u,
-                                        sizeof(*pack));
+    struct dj_desc_pack* pack = (struct dj_desc_pack*)calloc(1u,
+                                                             sizeof(*pack));
 
     // no memory for the pack or its text
     if ( (pack == NULL) ||
@@ -2471,8 +2467,7 @@ d_desc_pack_load(
     size_t                            _why_capacity
 )
 {
-    struct dj_desc_pack_limits   limits = { 0 };
-    struct dj_desc_pack*         held = NULL;
+    struct dj_desc_pack_limits limits = { 0 };
 
     // nothing loaded yet
     if (_pack != NULL)
@@ -2530,9 +2525,10 @@ d_desc_pack_load(
                                            &limits,
                                            _why,
                                            _why_capacity);
-    held   = (status == D_DESC_OK) ? d_internal_desc_pack_held(_session,
-                                                               pack)
-                                   : NULL;
+    struct dj_desc_pack* held =
+        (status == D_DESC_OK) ? d_internal_desc_pack_held(_session,
+                                                          pack)
+                              : NULL;
 
     // the same pack again, as a module made twice loads it: held once more
     if (held != NULL)
@@ -3207,7 +3203,6 @@ d_internal_desc_corpus(
 {
     const struct dj_internal_desc_part* p =
         &_pack->parts[D_INTERNAL_DESC_PART_CORPUS];
-    struct dj_internal_desc_trial*   t = NULL;
     const char*                      text = _pack->text + p->at;
     size_t                           at   = 0;
     unsigned                         line = p->line;
@@ -3219,7 +3214,8 @@ d_internal_desc_corpus(
         return D_DESC_OK;
     }
 
-    t = (struct dj_internal_desc_trial*)malloc(sizeof(*t));
+    struct dj_internal_desc_trial* t =
+        (struct dj_internal_desc_trial*)malloc(sizeof(*t));
 
     // no memory to check it
     if (t == NULL)

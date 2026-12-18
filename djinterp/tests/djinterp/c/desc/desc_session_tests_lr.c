@@ -147,8 +147,7 @@ d_tests_desc_lr_undeclared(
     const struct dj_desc_language* _language
 )
 {
-    const struct dj_desc_lr_finding*   f = NULL;
-    struct dj_desc*                    session = NULL;
+    struct dj_desc* session = NULL;
 
     struct dj_desc_lr* lr = d_internal_tests_desc_lr_build(_language,
                                                            NULL,
@@ -159,7 +158,8 @@ d_tests_desc_lr_undeclared(
                             "by what made it and its words, with a "
                             "sentence");
 
-    f = d_internal_tests_desc_lr_find(lr,
+    const struct dj_desc_lr_finding* f =
+        d_internal_tests_desc_lr_find(lr,
                                       D_DESC_LR_UNDECLARED);
     D_TEST_CHECK(_suite,
                  ( (lr != NULL) &&
@@ -263,14 +263,12 @@ d_tests_desc_lr_declared(
     static const char* const expect =
         "expect n.one shift on on # 5 on 6, or 5 then on 6\n"
         "expect [ very ] shift on very # very said, or left out\n";
-    const struct dj_desc_lr_finding*   f = NULL;
     struct dj_desc*                    session = NULL;
-    struct dj_desc_lr*                 lr = NULL;
     struct dj_desc_lr_counts           counts = { 0 };
 
-    lr = d_internal_tests_desc_lr_build(_language,
-                                        expect,
-                                        &session);
+    struct dj_desc_lr* lr = d_internal_tests_desc_lr_build(_language,
+                                                           expect,
+                                                           &session);
 
     (void)d_test_suite_test(_suite,
                             "an expect line declares a conflict, a "
@@ -282,7 +280,8 @@ d_tests_desc_lr_declared(
                  d_internal_tests_desc_lr_find(lr,
                                                D_DESC_LR_UNDECLARED) ==
                  NULL);
-    f = d_internal_tests_desc_lr_find(lr,
+    const struct dj_desc_lr_finding* f =
+        d_internal_tests_desc_lr_find(lr,
                                       D_DESC_LR_DECLARED);
     D_TEST_CHECK_TEXT(_suite,
                       "declared",
@@ -341,19 +340,18 @@ d_tests_desc_lr_lines(
         "expect [very] shift on very # very said, or left out\n"
         "expect n.zz shift on on # no such construction\n"
         "expect {many PRE.pl} shift on on # no such piece\n";
-    const struct dj_desc_lr_finding*   f = NULL;
     struct dj_desc*                    session = NULL;
-    struct dj_desc_lr*                 lr = NULL;
 
-    lr = d_internal_tests_desc_lr_build(_language,
-                                        expect,
-                                        &session);
+    struct dj_desc_lr* lr = d_internal_tests_desc_lr_build(_language,
+                                                           expect,
+                                                           &session);
 
     (void)d_test_suite_test(_suite,
                             "a line's word with no conflict left on "
                             "it is found, with its text and line");
 
-    f = d_internal_tests_desc_lr_find(lr,
+    const struct dj_desc_lr_finding* f =
+        d_internal_tests_desc_lr_find(lr,
                                       D_DESC_LR_STALE);
     D_TEST_CHECK_TEXT(_suite,
                       "stale",

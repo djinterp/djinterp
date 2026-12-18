@@ -230,8 +230,6 @@ d_internal_desc_djin_answer(
     size_t _capacity
 )
 {
-    size_t length = 0u;
-
     // the input's end
     if (fgets(_out,
               (int)_capacity,
@@ -240,7 +238,7 @@ d_internal_desc_djin_answer(
         return 0;
     }
 
-    length = strlen(_out);
+    size_t length = strlen(_out);
 
     // a line longer than the room: the rest of it read and dropped
     if ( (length == _capacity - 1u) &&
@@ -421,22 +419,20 @@ d_internal_desc_djin_load(
     char   bad[D_INTERNAL_DESC_DJIN_WHY] = { 0 };
     char*  text                          = NULL;
     size_t size                          = 0u;
-    int    error                         = 0;
-    int    line                          = 0;
 
     // the run's limit set before any line is read; an empty lexicon takes
     // any limit desc.frame_phrases lets
     (void)d_desc_lexicon_set_frame_phrases(_lexicon,
                                            d_desc_option_frame_phrases());
-    error = d_cli_read_file(_path,
-                            &text,
-                            &size);
-    line  = (error == 0) ? d_desc_lexicon_load(_lexicon,
-                                               text,
-                                               size,
-                                               bad,
-                                               sizeof(bad))
-                         : 0;
+    int error = d_cli_read_file(_path,
+                                &text,
+                                &size);
+    int line  = (error == 0) ? d_desc_lexicon_load(_lexicon,
+                                                   text,
+                                                   size,
+                                                   bad,
+                                                   sizeof(bad))
+                             : 0;
 
     d_cli_free(text);
 
@@ -642,25 +638,23 @@ d_internal_desc_djin_domains(
     char   folder[D_INTERNAL_DESC_DJIN_PATH] = { 0 };
     char   path[D_INTERNAL_DESC_DJIN_PATH]   = { 0 };
     char*  names[D_INTERNAL_DESC_DJIN_FILES] = { NULL };
-    long   count                             = 0;
-    int    held                              = 0;
 
     _tree->domains = d_desc_lexicon_new(_session->language,
                                         "tree's domains");
-    held           = ( (_tree->domains != NULL)                   &&
-                       (d_desc_lexicon_set_frame_phrases(
-                            _tree->domains,
-                            d_desc_option_frame_phrases()) == 0)  &&
-                       (d_internal_desc_djin_path(folder,
-                                                  sizeof(folder),
-                                                  _tree->dir,
-                                                  _session->language->tag,
-                                                  NULL) == 0) ) ? 0 : -1;
-    count          = (held == 0)
-        ? d_internal_desc_djin_files(folder,
-                                     names,
-                                     D_INTERNAL_DESC_DJIN_FILES)
-        : -1;
+    int  held  = ( (_tree->domains != NULL)                   &&
+                   (d_desc_lexicon_set_frame_phrases(
+                        _tree->domains,
+                        d_desc_option_frame_phrases()) == 0)  &&
+                   (d_internal_desc_djin_path(folder,
+                                              sizeof(folder),
+                                              _tree->dir,
+                                              _session->language->tag,
+                                              NULL) == 0) ) ? 0 : -1;
+    long count = (held == 0)
+    ? d_internal_desc_djin_files(folder,
+                                 names,
+                                 D_INTERNAL_DESC_DJIN_FILES)
+    : -1;
 
     // a lexicon that does not load
     if (count < 0)
@@ -878,7 +872,6 @@ d_internal_desc_djin_settled(
                                   probe,
                                   sizeof(probe));
     char* const  text     = (char*)malloc(length + 2u);
-    int          held     = 0;
 
     // no memory
     if (text == NULL)
@@ -898,10 +891,10 @@ d_internal_desc_djin_settled(
         text[length + 1u] = '\0';
     }
 
-    held = ( (d_internal_desc_djin_put(_call,
-                                       _heading)) &&
-             (d_internal_desc_djin_put(_call,
-                                       text)) ) ? 1 : 0;
+    int held = ( (d_internal_desc_djin_put(_call,
+                                           _heading)) &&
+                 (d_internal_desc_djin_put(_call,
+                                           text)) ) ? 1 : 0;
     free(text);
 
     return held;
@@ -933,8 +926,6 @@ d_internal_desc_djin_ask_all(
     // each question, until the form has none
     while (next == 1)
     {
-        int read = 0;
-
         // a question that cannot be asked
         if (d_internal_desc_djin_ask(_call,
                                      &question) == 0)
@@ -942,8 +933,8 @@ d_internal_desc_djin_ask_all(
             return D_CLI_EXIT_TROUBLE;
         }
 
-        read = d_internal_desc_djin_answer(answer,
-                                           sizeof(answer));
+        int read = d_internal_desc_djin_answer(answer,
+                                               sizeof(answer));
 
         // the input ended, or a blank line: the word left unsettled
         if (read == 0)
@@ -1315,7 +1306,6 @@ d_internal_desc_djin_next_text(
                         D_DESC_ELICIT_TEXT + 64u + _question->count *
                         (D_DESC_ELICIT_NAME + D_DESC_ELICIT_TEXT + 16u);
     char* const  text = (char*)malloc(room);
-    size_t       used = 0u;
 
     // no memory for the text
     if (text == NULL)
@@ -1323,13 +1313,13 @@ d_internal_desc_djin_next_text(
         return NULL;
     }
 
-    used = (size_t)snprintf(text,
-                            room,
-                            "%s%s%s: %s",
-                            _why,
-                            (_why[0] != '\0') ? "\n" : "",
-                            _question->name,
-                            _question->prompt);
+    size_t used = (size_t)snprintf(text,
+                                   room,
+                                   "%s%s%s: %s",
+                                   _why,
+                                   (_why[0] != '\0') ? "\n" : "",
+                                   _question->name,
+                                   _question->prompt);
 
     // each choice, while there is room
     for (size_t i = 0u;
@@ -1670,9 +1660,8 @@ d_internal_desc_djin_rows(
            (r < d_desc_tab_rows(_batch->verbs)) );
          ++r)
     {
-        char                   why[D_INTERNAL_DESC_DJIN_WHY] = { 0 };
-        char                   word[D_DESC_ELICIT_NAME]      = { 0 };
-        struct dj_desc_elicit* form                          = NULL;
+        char why[D_INTERNAL_DESC_DJIN_WHY] = { 0 };
+        char word[D_DESC_ELICIT_NAME]      = { 0 };
 
         (void)snprintf(word,
                        sizeof(word),
@@ -1688,12 +1677,12 @@ d_internal_desc_djin_rows(
         }
 
         ++_batch->rows;
-        form = d_desc_elicit_new(_batch->session,
-                                 dj_desc_en_elicit,
-                                 D_DESC_CATEGORY_VERB,
-                                 word,
-                                 why,
-                                 sizeof(why));
+        struct dj_desc_elicit* form = d_desc_elicit_new(_batch->session,
+                                                        dj_desc_en_elicit,
+                                                        D_DESC_CATEGORY_VERB,
+                                                        word,
+                                                        why,
+                                                        sizeof(why));
         held = (form != NULL)
             ? d_internal_desc_djin_drive(_batch,
                                          r,
@@ -1848,7 +1837,6 @@ d_internal_desc_djin_line_at(
 {
     size_t at   = 0u;
     size_t line = 1u;
-    size_t end  = 0u;
 
     // to the line's start
     while ( (at < _size) &&
@@ -1859,7 +1847,7 @@ d_internal_desc_djin_line_at(
     }
 
     *_start = at;
-    end     = at;
+    size_t end = at;
 
     // to its end
     while ( (end < _size) &&
@@ -2034,8 +2022,6 @@ d_internal_desc_djin_into_has(
     size_t out_size                   = 0u;
     size_t at                         = 0u;
     size_t start                      = 0u;
-    size_t length                     = 0u;
-    int    placed                     = 0;
 
     d_internal_desc_djin_domain_at(_into->text,
                                    _into->size,
@@ -2044,10 +2030,10 @@ d_internal_desc_djin_into_has(
                                    sizeof(domain));
     d_internal_desc_djin_undomain(_line,
                                   domain);
-    length = d_internal_desc_djin_line_at(_into->text,
-                                          _into->size,
-                                          _at,
-                                          &start);
+    size_t length = d_internal_desc_djin_line_at(_into->text,
+                                                 _into->size,
+                                                 _at,
+                                                 &start);
 
     // the file's line, as the settled one is
     if ( (length == strlen(_line)) &&
@@ -2071,18 +2057,18 @@ d_internal_desc_djin_into_has(
         return 0;
     }
 
-    placed = d_desc_lexicon_place(_into->text,
-                                  _into->size,
-                                  _line,
-                                  (_args->has_domain != 0)
-                                      ? NULL
-                                      : D_INTERNAL_DESC_DJIN_PART,
-                                  D_DESC_PLACE_REPLACE,
-                                  &out,
-                                  &out_size,
-                                  &at,
-                                  _why,
-                                  _cap);
+    int placed = d_desc_lexicon_place(_into->text,
+                                      _into->size,
+                                      _line,
+                                      (_args->has_domain != 0)
+                                          ? NULL
+                                          : D_INTERNAL_DESC_DJIN_PART,
+                                      D_DESC_PLACE_REPLACE,
+                                      &out,
+                                      &out_size,
+                                      &at,
+                                      _why,
+                                      _cap);
 
     // the word's line, replaced
     if (placed == 0)
@@ -2228,9 +2214,8 @@ d_internal_desc_djin_into_rows(
     size_t                                    _cap
 )
 {
-    struct dj_desc_lexicon* check = NULL;
-    size_t                  found = 0u;
-    int                     held  = 0;
+    size_t found = 0u;
+    int    held  = 0;
 
     // each settled row's line, placed
     for (size_t r = 1u;
@@ -2253,11 +2238,11 @@ d_internal_desc_djin_into_rows(
             : 0;
     }
 
-    check = ( (held == 0) &&
-              (_into->kept == 0u) )
-        ? d_desc_lexicon_new(_batch->session->language,
-                             "check")
-        : NULL;
+    struct dj_desc_lexicon* check = ( (held == 0) &&
+                                      (_into->kept == 0u) )
+                                ? d_desc_lexicon_new(_batch->session->language,
+                                                     "check")
+                                : NULL;
     held  = ( (check != NULL)                            &&
               (d_desc_lexicon_set_frame_phrases(
                    check,
@@ -2410,16 +2395,13 @@ d_internal_desc_djin_sheet_tree(
     char                              name[D_DESC_ELICIT_NAME + 8u]   = { 0 };
     char                              why[D_INTERNAL_DESC_DJIN_WHY]   = { 0 };
     struct dj_internal_desc_djin_into into                            = { 0 };
-    int                               error                           = 0;
-    int                               held                            = 0;
-    int                               status                          = 0;
 
     (void)snprintf(name,
                    sizeof(name),
                    "%s.lex",
                    (_args->has_domain != 0) ? _args->domain : "core");
     into.read = 1;
-    error     = (d_internal_desc_djin_path(path,
+    int error = (d_internal_desc_djin_path(path,
                                            sizeof(path),
                                            _args->tree.dir,
                                            _batch->session->language->tag,
@@ -2428,7 +2410,7 @@ d_internal_desc_djin_sheet_tree(
         : d_cli_read_file(path,
                           &into.text,
                           &into.size);
-    held      = ( (error == 0)                                        &&
+    int held  = ( (error == 0)                                        &&
                   (d_internal_desc_djin_into_rows(_batch,
                                                   _args,
                                                   &into,
@@ -2442,12 +2424,12 @@ d_internal_desc_djin_sheet_tree(
                            into.size)
         : error;
     held      = (error != 0) ? -1 : held;
-    status    = d_internal_desc_djin_into_said(_call,
-                                               path,
-                                               &into,
-                                               error,
-                                               held,
-                                               why);
+    int status = d_internal_desc_djin_into_said(_call,
+                                                path,
+                                                &into,
+                                                error,
+                                                held,
+                                                why);
 
     // the text, freed as it was made
     if (into.read != 0)
@@ -2821,7 +2803,6 @@ d_internal_desc_djin_place(
                                                           _at,
                                                           _why,
                                                           _cap);
-    struct dj_desc_lexicon* check  = NULL;
 
     // the word's line replaced, where it has one and --replace says so
     if ( (placed == 1) &&
@@ -2840,11 +2821,11 @@ d_internal_desc_djin_place(
     }
 
     // the new text read back whole, the word in it
-    check = ( (placed == 0) ||
-              (placed == 2) )
-        ? d_desc_lexicon_new(_session->language,
-                             "check")
-        : NULL;
+    struct dj_desc_lexicon* check = ( (placed == 0) ||
+                                      (placed == 2) )
+                                ? d_desc_lexicon_new(_session->language,
+                                                     "check")
+                                : NULL;
 
     if ( (check != NULL) &&
          ( (d_desc_lexicon_set_frame_phrases(
@@ -3174,8 +3155,7 @@ d_internal_desc_djin_form_run(
     struct dj_djin_call* _call
 )
 {
-    struct dj_internal_desc_djin_args args     = { 0 };
-    unsigned                          category = 0u;
+    struct dj_internal_desc_djin_args args = { 0 };
 
     // arguments that do not read
     if (d_internal_desc_djin_args(_call,
@@ -3192,9 +3172,9 @@ d_internal_desc_djin_form_run(
     }
 
     // the word, and its category by name
-    category = (args.has_named != 0)
-        ? d_internal_desc_djin_category(args.named)
-        : 0u;
+    unsigned category = (args.has_named != 0)
+                 ? d_internal_desc_djin_category(args.named)
+                 : 0u;
 
     // no word, or no category named
     if ( (args.has_word == 0) ||
