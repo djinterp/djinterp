@@ -16,7 +16,7 @@
 * path:      /src/djinterp/modules/parse/c/lex/lex_literal.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.22
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/parse/c/lex/lex_literal.h"  // corresponding header
 // std
@@ -1559,7 +1559,11 @@ d_internal_escape(
 }
 
 /**
- * @brief Reads one c-char or s-char: an escape, or a source character.
+ * @brief Reads one c-char or s-char: an escape, or a source character. A
+ *        line ending in a raw literal is one newline, as phase 1 reads every
+ *        line ending ([lex.string]: a source-file new-line in a raw string
+ *        literal is a new-line in the literal), so CR LF and a lone CR read
+ *        as LF, whatever the checkout.
  *
  * @param[in,out] _d    the decode.
  * @param[in]     _at   where it begins.
@@ -1586,6 +1590,22 @@ d_internal_c_char(
                                  _at,
                                  _end,
                                  _out);
+    }
+
+    // a line ending, which only a raw literal holds: one newline
+    if ( (_raw)  &&
+         (_d->text[_at] == '\r') )
+    {
+        const bool paired = ( ((_at + 1u) < _end)  &&
+                              (_d->text[_at + 1u] == '\n') );
+
+        _out->value       = (uint32_t)'\n';
+        _out->units       = d_internal_units_of(_d,
+                                                _d->out->encoding,
+                                                (uint32_t)'\n');
+        _out->unit_escape = false;
+
+        return _at + (paired ? 2u : 1u);
     }
 
     uint32_t     code  = (uint32_t)(unsigned char)_d->text[_at];

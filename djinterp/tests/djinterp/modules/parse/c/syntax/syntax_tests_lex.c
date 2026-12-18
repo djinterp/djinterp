@@ -1,15 +1,16 @@
 /*******************************************************************************
 * djinterp [parse.syntax]                                     syntax_tests_lex.c
 *
-* Parse's syntax suite, block "lex": two readings of the scanner the items
-* stand on, each as Clang's raw lexer reads the text: C23's `::`, and a
-* comment that a line splice comes before.
+* Parse's syntax suite, block "lex": three readings of the scanner the items
+* stand on, each as Clang reads the text: C23's `::`; a comment that a line
+* splice comes before; and a raw string's line endings, each one newline in
+* the literal, whatever the checkout.
 *
 *
 * path:      /tests/djinterp/modules/parse/c/syntax/syntax_tests_lex.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 #include "./syntax_tests.h"  // corresponding header
 
@@ -53,6 +54,62 @@ d_tests_syntax_lex_kinds(
     d_lex_destroy(lexer);
 
     return count;
+}
+
+/**
+ * @brief Lexes a text as C++ at the newest level and decodes its first raw
+ *        string literal.
+ *
+ * @param[in]  _text  the text, terminated.
+ * @param[out] _out   receives the decoded literal.
+ * @return true where the text held a raw string, decoded.
+ */
+static
+bool
+d_internal_raw_literal(
+    const char*            _text,
+    struct dj_lex_literal* _out
+)
+{
+    struct dj_source source = {0};
+
+    d_source_init(&source,
+                  _text,
+                  strlen(_text),
+                  "t.cpp");
+
+    struct dj_lexer* const lexer = d_lex_cpp_create(&source,
+                                                    0u,
+                                                    0u);
+
+    // no scanner: nothing to decode
+    if (lexer == NULL)
+    {
+        return false;
+    }
+
+    struct dj_token token = {0};
+    bool            found = false;
+
+    // each token, to the first raw string
+    while ( (!found)  &&
+            (d_lex_next(lexer,
+                        &token)) )
+    {
+        // the raw string, decoded
+        if (token.kind == D_TOKEN_RAW_STRING)
+        {
+            found = d_lex_literal_decode_token(lexer,
+                                               NULL,
+                                               &token,
+                                               NULL,
+                                               _out);
+        }
+    }
+
+    d_lex_destroy(lexer);
+
+    return found;
 }
 
 /*
@@ -131,6 +188,45 @@ d_tests_syntax_lex_splice(void)
                     (tokens[2].kind == D_TOKEN_COMMENT)               &&
                     (tokens[2].span.offset == 20u)                    &&
                     ((tokens[2].flags & D_TOKEN_FLAG_SPLICED) != 0u) );
+
+    return true;
+}
+
+/*
+d_tests_syntax_lex_raw
+  A raw string's line endings, as its literal holds them.
+  Tests the following:
+  - a raw string whose lines end LF, CR LF or CR holds as many characters
+    each way: a line ending is one newline in the literal ([lex.string]), as
+    Clang reads it, so a Windows checkout counts what a Unix one does
+  - a line splice inside one stays, its backslash a character and its line
+    ending one newline, either ending
+*/
+bool
+d_tests_syntax_lex_raw(void)
+{
+    struct dj_lex_literal lf   = {0};
+    struct dj_lex_literal crlf = {0};
+    struct dj_lex_literal cr   = {0};
+
+    D_TEST_REQUIRE(d_internal_raw_literal("a = R\"j({\n  1\n})j\";\n",
+                                          &lf));
+    D_TEST_REQUIRE(d_internal_raw_literal("a = R\"j({\r\n  1\r\n})j\";\r\n",
+                                          &crlf));
+    D_TEST_REQUIRE(d_internal_raw_literal("a = R\"j({\r  1\r})j\";\r",
+                                          &cr));
+    D_TEST_REQUIRE( (lf.characters == 7u)    &&
+                    (crlf.characters == 7u)  &&
+                    (cr.characters == 7u)    &&
+                    ((crlf.flags & D_LEX_LITERAL_FLAG_RAW) != 0u) );
+
+    // a splice inside: kept, its line ending one newline
+    D_TEST_REQUIRE(d_internal_raw_literal("b = R\"x(a\\\nb)x\";\n",
+                                          &lf));
+    D_TEST_REQUIRE(d_internal_raw_literal("b = R\"x(a\\\r\nb)x\";\r\n",
+                                          &crlf));
+    D_TEST_REQUIRE( (lf.characters == 4u)  &&
+                    (crlf.characters == 4u) );
 
     return true;
 }
