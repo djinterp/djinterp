@@ -68,6 +68,7 @@ TABLE OF CONTENTS
 NS_DJINTERP
 NS_DESC
 
+// forward declarations
 class DLanguage;
 
 NS_INTERNAL

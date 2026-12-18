@@ -73,6 +73,9 @@ TABLE OF CONTENTS
 NS_DJINTERP
 NS_DESC
 
+// forward declarations
+class DSource;
+
 
 //==============================================================================
 // 1.  ENTRIES
@@ -378,8 +381,6 @@ struct DPolicy
 
 // 2.2    DLexicon
 //------------------------------------------------------------------------------
-class DSource;
-
 // DLexicon
 //   class: a lexicon, which it owns and frees. One that could not be made
 // (no memory) is not open, and every operation on it fails or finds nothing.
