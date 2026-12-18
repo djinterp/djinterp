@@ -16,9 +16,12 @@
 #include "./desc_tests.h"  // corresponding header
 
 // std
+#include <stddef.h>  // NULL, size_t
 #include <string.h>  // memcmp, memcpy, memset, strcmp
 // djinterp
 #include "../../../../inc/djinterp/c/desc/desc.h"  // the core under test
+// re_std
+#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
 
 
 // dj_tests_desc_collector

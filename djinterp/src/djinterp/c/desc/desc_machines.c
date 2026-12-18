@@ -11,15 +11,19 @@
 * path:      /src/djinterp/c/desc/desc_machines.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.16
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/desc/desc_machines.h"  // corresponding header
 
 // std
 #include <errno.h>   // EILSEQ
+#include <stddef.h>  // NULL, size_t
 #include <string.h>  // strlen
 // djinterp
 #include "../../../../inc/djinterp/c/text/ostream_template.h"  // values
+// re_std
+#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, uint8_t,
+                                                       // uint32_t, uint64_t
 
 
 //==============================================================================

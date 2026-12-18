@@ -53,7 +53,7 @@
 * path:      /inc/djinterp/c/desc/desc_options.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.16
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*
@@ -101,6 +101,8 @@ TABLE OF CONTENTS
 #include "../option/option_env.h"                        // frames
 #include "../option/option_env_registry.h"               // the registry
 #include "../../config/c/desc/cfg_desc_session.h"               // the registry
+// re_std
+#include "../../../re_std/c/cstdint/dstdint.h"  // uint32_t, RE_STD_HAS_INT64
 
 
 //==============================================================================

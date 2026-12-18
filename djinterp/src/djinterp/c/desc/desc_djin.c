@@ -29,6 +29,7 @@
 #include "../../../../inc/djinterp/c/desc/desc_djin.h"  // corresponding header
 // std
 #include <errno.h>   // errno
+#include <stddef.h>  // NULL, size_t
 #include <stdio.h>   // fgets, getc, snprintf, stdin
 #include <stdlib.h>  // free, malloc, qsort
 #include <string.h>  // memcpy, strchr, strcmp, strlen, strstr
@@ -47,6 +48,8 @@
 #include "../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_option.h"  // options
 #include "../../../../inc/djinterp/tools/cli/c/cli_io.h"  // files
 #include "../../../../inc/djinterp/tools/cli/c/cli_program.h"  // reports
+// re_std
+#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t
 
 
 /*

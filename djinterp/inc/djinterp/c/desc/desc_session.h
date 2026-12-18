@@ -62,7 +62,7 @@
 * path:      /inc/djinterp/c/desc/desc_session.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*
@@ -103,6 +103,8 @@ TABLE OF CONTENTS
 #include "./desc_language.h"    // languages
 #include "./desc_style.h"       // styles, evidence
 #include "./desc.h"             // fn_desc_put
+// re_std
+#include "../../../re_std/c/cstdint/dstdint.h"  // uint8_t, uint16_t, uint32_t
 
 
 D_EXTERN_C_BEGIN

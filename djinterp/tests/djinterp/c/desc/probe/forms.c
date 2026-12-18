@@ -14,12 +14,14 @@
 * path:      /tests/djinterp/c/desc/probe/forms.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.26
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 // std
 #include <stdio.h>   // printf, fprintf, snprintf, stderr
 #include <stdlib.h>  // malloc, free
 #include <string.h>  // strcat, strlen, memcpy
+// std
+#include <stddef.h>  // NULL, size_t
 // djinterp
 #include "djinterp/c/desc/desc_session.h"  // sessions
 #include "djinterp/c/desc/desc_en.h"       // English

@@ -18,6 +18,7 @@
 // std
 #include <errno.h>   // EILSEQ
 #include <locale.h>  // setlocale, LC_NUMERIC
+#include <stddef.h>  // NULL, size_t
 #include <stdio.h>   // printf
 #include <string.h>  // strcmp, strstr
 // djinterp
@@ -26,6 +27,9 @@
 #include "../../../../inc/djinterp/c/option/option_env_desc.h"  // a frame's
                                                                 // facts
 #include "../../../../inc/djinterp/c/util/ostream/ostream.h"  // fixed streams
+// re_std
+#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, uint32_t,
+                                                       // INT64_MAX, INT64_MIN
 
 
 //==============================================================================

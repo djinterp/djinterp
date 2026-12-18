@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/c/desc/desc_of_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*
@@ -31,10 +31,14 @@ TABLE OF CONTENTS
 
 // std
 #include <string.h>  // strcmp, for D_TESTS_OF_SAYS
+// std
+#include <stddef.h>  // size_t
 // djinterp
 #include "./desc_tests.h"                                // the sections
 #include "../../../../inc/djinterp/c/desc/desc_units.h"  // the engine
 #include "../../../../inc/djinterp/c/desc/of/desc_of.h"  // the layout row
+// re_std
+#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
 
 
 //==============================================================================

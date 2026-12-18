@@ -14,8 +14,12 @@
 *******************************************************************************/
 #include "./desc_internal.h"  // corresponding header
 // std
+#include <stddef.h>  // NULL, size_t
 #include <stdio.h>   // snprintf
 #include <string.h>  // memcpy, strlen
+// re_std
+#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, uint8_t,
+                                                       // uint16_t, uint32_t
 
 
 //==============================================================================

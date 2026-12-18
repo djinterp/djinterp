@@ -24,6 +24,7 @@
 *******************************************************************************/
 #include "./desc_session_tests.h"  // corresponding header
 // std
+#include <stddef.h>  // NULL, size_t
 #include <stdio.h>   // snprintf
 #include <string.h>  // memset, strcmp, strlen, strstr
 // djinterp

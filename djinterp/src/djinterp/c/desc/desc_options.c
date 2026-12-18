@@ -14,10 +14,14 @@
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/desc/desc_options.h"  // corresponding header
 // std
+#include <stddef.h>  // NULL
 #include <string.h>  // strcmp, strlen
 // djinterp
 #include "../../../../inc/djinterp/c/desc/desc_machines.h"  // describe's
                                                             // choices
+// re_std
+#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, uint32_t,
+                                                       // INT64_MAX, INT64_MIN
 
 #if D_DESC_OPTIONS_BUILT
 

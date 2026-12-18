@@ -11,9 +11,13 @@
 * path:      /src/djinterp/c/desc/of/mem_desc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/desc/of/mem_desc.h"  // corresponding header
+// std
+#include <stddef.h>  // NULL, size_t
+// re_std
+#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t, uint32_t
 
 #if D_INTERNAL_DESC_OF_MEMORY
 

@@ -12,14 +12,18 @@
 * path:      /tests/djinterp/c/desc/probe/desc_talk.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.25
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 // std
 #include <stdio.h>  // fprintf, fgets, stderr, stdin
 #include <string.h>  // strlen, strcmp
+// std
+#include <stddef.h>  // NULL, size_t
 // djinterp
 #include "djinterp/c/desc/desc_en.h"  // English
 #include "djinterp/c/container/stack/min_stack_desc.h"  // the stack
+// re_std
+#include "re_std/c/cstdint/dstdint.h"  // uint8_t
 
 
 /**

@@ -16,11 +16,14 @@
 *******************************************************************************/
 #include "./desc_session_tests.h"  // corresponding header
 // std
+#include <stddef.h>  // NULL, size_t
 #include <stdio.h>   // snprintf
 #include <string.h>  // memcpy, strcmp, strlen, strstr
 // djinterp
 #include "../../../../inc/djinterp/c/desc/desc_en.h"       // English
 #include "../../../../inc/djinterp/c/desc/desc_session.h"  // sessions, packs
+// re_std
+#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint64_t
 
 
 //==============================================================================

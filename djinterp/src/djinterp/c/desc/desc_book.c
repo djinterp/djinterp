@@ -26,6 +26,7 @@
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/desc/desc_book.h"  // corresponding header
 // std
+#include <stddef.h>  // NULL, size_t
 #include <stdio.h>   // snprintf
 #include <stdlib.h>  // calloc, free, malloc, realloc, strtoul
 #include <string.h>  // memcmp, memcpy, memmove, memset, strchr, strcmp,

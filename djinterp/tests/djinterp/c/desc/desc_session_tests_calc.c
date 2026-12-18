@@ -20,12 +20,16 @@
 *******************************************************************************/
 #include "./desc_session_tests.h"  // corresponding header
 // std
+#include <stddef.h>  // NULL, size_t
 #include <stdio.h>   // snprintf
 #include <string.h>  // strcmp, strlen
 // djinterp
 #include "../../../../inc/djinterp/c/desc/desc_session.h"  // sessions
 #include "../../../../inc/djinterp/c/desc/desc_en.h"       // English
 #include "../../../../inc/djinterp/c/container/stack/min_stack_desc.h"  // push
+// re_std
+#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, uint8_t,
+                                                       // uint32_t
 
 
 //==============================================================================

@@ -34,11 +34,15 @@
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/desc/desc_elicit.h"  // corresponding header
 // std
+#include <stddef.h>  // NULL, size_t
 #include <stdio.h>   // snprintf
 #include <stdlib.h>  // calloc, free, qsort, strtoul
 #include <string.h>  // memchr, memcmp, memcpy, strchr, strcmp, strlen
 // djinterp
-#include "./desc_internal.h"  // dj_desc, dj_desc_frame, d_desc_internal_frame_read
+#include "./desc_internal.h"  // dj_desc, dj_desc_frame,
+                              // d_desc_internal_frame_read
+// re_std
+#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint16_t
 
 
 //==============================================================================

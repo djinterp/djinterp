@@ -39,7 +39,7 @@
 * path:      /inc/djinterp/c/desc/of/test_desc.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.16
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*
@@ -66,6 +66,9 @@ TABLE OF CONTENTS
 // djinterp
 #include "./desc_of.h"                           // the layout row, the knobs
 #include "../../../modules/test/c/test_suite.h"  // DTest's C types
+// std
+#include <stdbool.h>  // bool
+#include <stddef.h>   // NULL, size_t
 
 
 D_EXTERN_C_BEGIN

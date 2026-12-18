@@ -14,8 +14,11 @@
 #include "./desc_of_tests.h"  // corresponding header
 
 // std
+#include <stddef.h>  // NULL, size_t
 #include <stdio.h>   // snprintf
 #include <string.h>  // memset, strcmp
+// re_std
+#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, uint32_t
 
 
 //==============================================================================

@@ -43,7 +43,7 @@
 * path:      /inc/djinterp/c/desc/of/mem_desc.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*
@@ -73,6 +73,10 @@ TABLE OF CONTENTS
 #include "../../memory/mem_source.h"   // struct dj_mem_source
 #include "../../memory/arena.h"        // struct dj_arena
 #include "../../memory/pool.h"         // struct dj_pool
+// std
+#include <stddef.h>  // NULL, size_t
+// re_std
+#include "../../../../re_std/c/cstdint/dstdint.h"  // uint8_t, uint32_t
 
 
 D_EXTERN_C_BEGIN

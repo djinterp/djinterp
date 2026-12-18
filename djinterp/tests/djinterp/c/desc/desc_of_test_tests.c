@@ -11,12 +11,15 @@
 * path:      /tests/djinterp/c/desc/desc_of_test_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 #include "./desc_of_tests.h"  // corresponding header
 
 // std
-#include <string.h>  // memset
+#include <stdbool.h>  // bool, false, true
+#include <stddef.h>   // NULL, size_t
+#include <stdio.h>    // stderr
+#include <string.h>   // memset
 // djinterp
 #include "../../../../inc/djinterp/c/desc/of/test_desc.h"     // the describers
 #include "../../../../inc/djinterp/c/util/ostream/ostream.h"  // an ostream

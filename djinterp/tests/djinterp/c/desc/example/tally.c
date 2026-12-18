@@ -20,6 +20,10 @@
 #include <string.h>  // strlen, strcspn
 #include "djinterp/c/desc/desc_session.h"  // sessions, receivers
 #include "djinterp/c/desc/desc_en.h"       // English
+// std
+#include <stddef.h>  // NULL, size_t
+// re_std
+#include "re_std/c/cstdint/dstdint.h"  // int64_t
 
 
 // the words the tally adds to desc's core English, which has add, reset

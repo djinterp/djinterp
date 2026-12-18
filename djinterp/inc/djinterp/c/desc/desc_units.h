@@ -50,7 +50,7 @@
 * path:      /inc/djinterp/c/desc/desc_units.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*
@@ -137,6 +137,8 @@ TABLE OF CONTENTS
 // djinterp
 #include "./desc.h"                                // facts, sinks, puts
 #include "../../config/c/desc/cfg_desc.h"          // D_CFG_DESC_*
+// re_std
+#include "../../../re_std/c/cstdint/dstdint.h"  // uint8_t, uint32_t
 
 
 D_EXTERN_C_BEGIN

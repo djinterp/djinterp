@@ -22,6 +22,8 @@
 // std
 #include <stdio.h>  // fprintf, stderr, stdin
 #include <string.h>  // strcmp
+// std
+#include <stddef.h>  // NULL, size_t
 // djinterp
 #include "djinterp/c/string_fn.h"  // d_strcpy_s (DS81 A)
 #include "djinterp/c/desc/desc_elicit.h"  // the word form's questions

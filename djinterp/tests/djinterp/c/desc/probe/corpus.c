@@ -39,6 +39,8 @@
 #include <ctype.h>   // isspace, tolower
 #include <stdio.h>   // printf, fprintf, snprintf, fgets, fclose
 #include <string.h>  // strlen, strcmp, memcpy, strchr, strstr
+// std
+#include <stddef.h>  // NULL, size_t
 // djinterp
 #include "djinterp/c/filesys/file_open.h"  // d_file_open_stream (DS81 A)
 #include "djinterp/c/desc/desc_session.h"               // sessions

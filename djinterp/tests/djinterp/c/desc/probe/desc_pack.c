@@ -24,10 +24,14 @@
 #include <stdio.h>   // printf, fread, fwrite
 #include <stdlib.h>  // malloc, realloc, free
 #include <string.h>  // memcpy, strlen, strncmp, strrchr, strstr
+// std
+#include <stddef.h>  // NULL, size_t
 // djinterp
 #include "djinterp/c/filesys/file_open.h"  // d_file_open_stream (DS81 A)
 #include "djinterp/c/desc/desc_session.h"   // sessions, packs
 #include "djinterp/c/desc/desc_en.h"        // English
+// re_std
+#include "re_std/c/cstdint/dstdint.h"  // uint64_t
 
 
 /**

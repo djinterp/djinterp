@@ -16,12 +16,15 @@
 #include "./desc_tests.h"  // corresponding header
 
 // std
+#include <stddef.h>  // NULL, size_t
 #include <stdio.h>   // snprintf
 #include <string.h>  // memset, strcmp, strncmp, strstr
 // djinterp
 #include "../../../../inc/djinterp/c/desc/desc_units.h"    // the engine
 #include "../../../../inc/djinterp/c/desc/desc_options.h"  // the djin
 #include "../../../../inc/djinterp/c/desc/desc_macro.h"    // the macro layer
+// re_std
+#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, uint32_t
 
 
 //==============================================================================

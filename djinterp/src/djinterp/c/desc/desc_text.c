@@ -23,10 +23,14 @@
 *******************************************************************************/
 #include "./desc_internal.h"  // corresponding header
 // std
+#include <stddef.h>  // NULL, size_t
 #include <string.h>  // memcpy, memmove, memset, strcspn
 // djinterp
 #include "../../../../inc/djinterp/modules/parse/c/source/source_reader.h"  // decoding
 #include "../../../../inc/djinterp/c/text/symbol/emoji/emoji.h"  // encoding
+// re_std
+#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, uint16_t,
+                                                       // uint32_t, uint64_t
 
 
 //==============================================================================

@@ -28,9 +28,13 @@
 #include "../../../../inc/djinterp/modules/parsegen/c/lr.h"       // tables
 // std
 #include <stdarg.h>  // va_list
+#include <stddef.h>  // NULL, size_t
 #include <stdio.h>   // snprintf, vsnprintf
 #include <stdlib.h>  // realloc, free, qsort
 #include <string.h>  // memcpy, memset, strcmp, strlen
+// re_std
+#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, uint8_t,
+                                                       // uint16_t, uint32_t
 
 
 //==============================================================================

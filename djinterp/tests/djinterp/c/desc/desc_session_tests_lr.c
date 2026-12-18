@@ -17,6 +17,7 @@
 *******************************************************************************/
 #include "./desc_session_tests.h"  // corresponding header
 // std
+#include <stddef.h>  // NULL, size_t
 #include <stdlib.h>  // malloc, free
 #include <string.h>  // strcmp, strlen, strstr
 // djinterp

@@ -14,16 +14,20 @@
 * path:      /src/djinterp/c/desc/desc_units.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.16
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/desc/desc_units.h"  // corresponding header
 
 // std
 #include <ctype.h>   // tolower, toupper
+#include <stddef.h>  // NULL, size_t
 #include <string.h>  // strchr, strlen
 // djinterp
 #include "../../../../inc/djinterp/c/desc/desc_macro.h"  // D_DESC_MACRO_BUILD
 #include "../../../../inc/djinterp/c/util/ostream/ostream.h"  // fixed streams
+// re_std
+#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t, uint32_t,
+                                                       // uint64_t
 
 #if D_CFG_DESC_ENABLED && D_CFG_DESC_MACRO && D_CFG_DESC_AT_BUILD
     #pragma message(D_DESC_MACRO_BUILD)

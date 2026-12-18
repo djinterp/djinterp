@@ -29,7 +29,11 @@
 *******************************************************************************/
 #include "./desc_internal.h"  // the engine
 // std
+#include <stddef.h>  // NULL, size_t
 #include <string.h>  // memchr, memcmp, memcpy, memset, strchr, strlen
+// re_std
+#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t, uint16_t,
+                                                       // uint32_t, uint64_t
 
 
 //==============================================================================

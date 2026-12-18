@@ -75,6 +75,9 @@ TABLE OF CONTENTS
 #include "../../../../inc/djinterp/c/desc/desc_session.h"    // the API
 #include "../../../../inc/djinterp/c/text/text_intern.h"     // symbols
 #include "../../../../inc/djinterp/c/memory/arena.h"         // dj_arena
+// re_std
+#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t, uint16_t,
+                                                       // uint32_t, uint64_t
 
 
 D_EXTERN_C_BEGIN

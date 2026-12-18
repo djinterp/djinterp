@@ -17,6 +17,7 @@
 *******************************************************************************/
 #include "./desc_session_tests.h"  // corresponding header
 // std
+#include <stddef.h>  // NULL, size_t
 #include <stdlib.h>  // free
 #include <string.h>  // memcmp, memcpy, memset, strcmp, strlen, strstr
 // djinterp
@@ -25,6 +26,9 @@
 #include "../../../../inc/djinterp/c/string_fn.h"  // d_strcat_s (DS81 A)
 #include "../../../../inc/djinterp/c/text/number_to_string_en.h"  // nts_*
 #include "../../../../inc/djinterp/modules/parse/c/source/source_reader.h"  // decoding
+// re_std
+#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, uint8_t,
+                                                       // uint32_t
 
 
 //==============================================================================

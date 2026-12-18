@@ -11,14 +11,18 @@
 * path:      /tests/djinterp/c/desc/desc_of_filesys_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 #include "./desc_of_tests.h"  // corresponding header
 
 // std
-#include <string.h>  // memcpy, memset
+#include <stdbool.h>  // bool
+#include <stddef.h>   // NULL, size_t
+#include <string.h>   // memcpy, memset
 // djinterp
 #include "../../../../inc/djinterp/c/desc/of/filesys_desc.h"  // describers
+// re_std
+#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t
 
 
 //==============================================================================
